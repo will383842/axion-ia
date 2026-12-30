@@ -136,7 +136,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini à la signature. Devis à partir de 24 à 48 h selon la complexité. Hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : code source, modèles IA, contenus et accès restent intégralement votre propriété, transférables à tout intégrateur de la French Tech Alpes ou repris par vos équipes. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — une seule équipe pour tout votre projet sites web et SaaS à Chambéry.",
+          "Engagement contractuel sur le périmètre défini à la signature. Devis selon la complexité. Hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : code source, modèles IA, contenus et accès restent intégralement votre propriété, transférables à tout intégrateur de la French Tech Alpes ou repris par vos équipes. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — une seule équipe pour tout votre projet sites web et SaaS à Chambéry.",
       },
       en: {
         hero: "In Chambéry, digital is no abstraction: it clusters at the Savoie Technolac park (~230 companies, ~1,000 researchers, the INES solar-energy institute) and lives in editors born here — Pixminds (Lexip mouse, awarded at CES Las Vegas), Lunabee Studio (mobile apps), Geomap-imagis and GeoCode (GIS geo-solutions), or Resalab, the white-label booking SaaS adopted by alpine tourism offices. Axion-IA.com designs AI-augmented websites and SaaS platforms on site for this fabric: Technolac editors, Alpes Tourisme Lab startups, hotel-restaurants of the Tarentaise/Maurienne resorts, Savoyard brands (Opinel, Cafés Folliet) and Bissy industrials. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -246,7 +246,7 @@ export const CHAMBERY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le délai moyen pour démarrer une mission IA à Chambéry ?",
-      a: "Nous démarrons une mission à Chambéry sous 5 à 10 jours ouvrés en moyenne, selon la disponibilité de nos experts seniors et la complexité du projet.",
+      a: "Nous démarrons une mission à Chambéry, selon la disponibilité de nos experts seniors et la complexité du projet.",
     },
     {
       q: "Axion-IA.com garantit-il la conformité RGPD et AI Act à Chambéry ?",

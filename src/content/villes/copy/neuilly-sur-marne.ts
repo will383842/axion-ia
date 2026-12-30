@@ -37,8 +37,8 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
       en: "Audit sur place IA à Neuilly-sur-Marne dès {{price:audit-flash|flat}} — 4 heures pour cartographier les processus à automatiser dans votre commerce, structure de services ou cabinet médico-social.",
     },
     interventions: {
-      fr: "Intervention en groupe à Neuilly-sur-Marne dès {{price:intervention-4h|flat}} — Williams intervient sur site pour automatiser un workflow (relances, planning, reporting).",
-      en: "Intervention en groupe à Neuilly-sur-Marne dès {{price:intervention-4h|flat}} — Williams intervient sur site pour automatiser un workflow (relances, planning, reporting).",
+      fr: "Intervention en groupe à Neuilly-sur-Marne dès {{price:intervention-4h|flat}} — notre équipe intervient sur site pour automatiser un workflow (relances, planning, reporting).",
+      en: "Intervention en groupe à Neuilly-sur-Marne dès {{price:intervention-4h|flat}} — notre équipe intervient sur site pour automatiser un workflow (relances, planning, reporting).",
     },
     implementation: {
       fr: "Implémentation IA en code custom à Neuilly-sur-Marne dès {{price:impl-poc|entry}} — développement sur mesure et conformité RGPD pour les TPE et PME du Nord-Est parisien.",
@@ -135,7 +135,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis à partir de 24 à 48 h selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur, le projet est repris en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
+          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur, le projet est repris en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
       },
       en: {
         hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les organisations de Neuilly-sur-Marne (93330), en bordure de Marne à 13,1 km à l'est de Paris. La ville concentre un pôle public de santé mentale unique en Seine-Saint-Denis — l'EPS de Ville-Évrard (environ 2 537 agents, son IFSI) et l'EPS de Maison Blanche, tous deux sur le même domaine — auquel s'ajoutent l'éco-quartier du Parc de Maison Blanche (env. 40 000 m² d'activités tertiaires créées sur 58,6 ha d'ancien foncier hospitalier) et la Z.I. des Chanoux (37,68 ha, environ 664 entreprises). Pour ces structures médico-sociales, ces PME industrielles et ces commerces nivéens, nous construisons en code custom : portails patients/usagers, intranets, e-commerce multi-CMS et interfaces IA — UX/UI, mobile et hébergement UE conformes RGPD compris.",
@@ -221,7 +221,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis à partir de 24 à 48 h selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur, le projet est repris en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
+          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur, le projet est repris en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Neuilly-sur-Marne ?",
-      a: "Oui, nous intervenons dans vos locaux à Neuilly-sur-Marne, comme partout en France. Délai standard : 5 jours ouvrés après confirmation.",
+      a: "Oui, nous intervenons dans vos locaux à Neuilly-sur-Marne, comme partout en France. Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes proches de Neuilly-sur-Marne ?",

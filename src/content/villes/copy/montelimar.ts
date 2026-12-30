@@ -132,7 +132,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini au lancement à Montélimar. Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données et DPO sur demande. Code, données et briques IA restent votre propriété pleine et entière : la plateforme est reprenable par vos équipes ou par tout prestataire de la Drôme, sans verrou éditeur. UX/UI mobile-first, e-commerce multi-CMS et SaaS sur mesure sont couverts par la même équipe. Devis établi à partir de 24-48 h selon la complexité.",
+          "Engagement contractuel sur le périmètre défini au lancement à Montélimar. Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données et DPO sur demande. Code, données et briques IA restent votre propriété pleine et entière : la plateforme est reprenable par vos équipes ou par tout prestataire de la Drôme, sans verrou éditeur. UX/UI mobile-first, e-commerce multi-CMS et SaaS sur mesure sont couverts par la même équipe. Devis établi selon la complexité.",
       },
       en: {
         hero: "In Montélimar (26), the gateway to Provence, Axion-IA.com builds AI-augmented websites and SaaS platforms for the real businesses of southern Drôme: the IGP nougat houses (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) whose \"Nougat de Montélimar\" name has held an EU Protected Geographical Indication since 26 November 2024, Autajon's luxury folding-carton site, the Rhône valley logistics operators (Groupe Charles André at the ZI de Gournier, STIM) and the SMEs of the agglomeration's eleven business parks. E-commerce stores, B2B portals, customer areas: custom code, multi-CMS, mobile-first UX/UI and embedded AI, hosted in the European Union and GDPR-compliant.",
@@ -218,7 +218,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope defined at kick-off in Montélimar. EU hosting by default, GDPR compliance, data minimisation and DPO on request. Code, data and AI components remain wholly yours: the platform can be taken over by your teams or any Drôme provider, with no vendor lock-in. Mobile-first UX/UI, multi-CMS e-commerce and custom SaaS are covered by the same team. Quotes issued from 24-48 h depending on complexity.",
+          "Contractual commitment on the scope defined at kick-off in Montélimar. EU hosting by default, GDPR compliance, data minimisation and DPO on request. Code, data and AI components remain wholly yours: the platform can be taken over by your teams or any Drôme provider, with no vendor lock-in. Mobile-first UX/UI, multi-CMS e-commerce and custom SaaS are covered by the same team. Quotes issued depending on complexity.",
       },
     },
   },
@@ -238,7 +238,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Montélimar ?",
-      a: "Nous nous engageons à intervenir sur site à Montélimar dans un délai de 5 à 8 jours ouvrés après prise de contact.",
+      a: "Nous nous engageons à intervenir sur site à Montélimar après prise de contact.",
     },
     {
       q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Montélimar ?",

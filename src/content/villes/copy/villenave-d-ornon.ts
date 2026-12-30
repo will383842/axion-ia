@@ -5,10 +5,10 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA.com accompagne les TPE et PME de Villenave-d'Ornon, commune de 42 545 habitants au sud de Bordeaux Métropole, sur la rive gauche de la Garonne. Williams intervient sur site auprès des artisans, commerçants, viticulteurs et entreprises de la zone d'activités locale pour livrer du code custom — Python ou TypeScript — propriétaire, documenté, sans dépendance no-code.";
+  "Axion-IA.com accompagne les TPE et PME de Villenave-d'Ornon, commune de 42 545 habitants au sud de Bordeaux Métropole, sur la rive gauche de la Garonne. Notre équipe intervient sur site auprès des artisans, commerçants, viticulteurs et entreprises de la zone d'activités locale pour livrer du code custom — Python ou TypeScript — propriétaire, documenté, sans dépendance no-code.";
 
 const DIRECT_ANSWER_FR =
-  "Axion-IA.com intervient à Villenave-d'Ornon pour les TPE et PME girondines : viticulteurs des Graves et Pessac-Léognan, artisans BTP et sous-traitants de Bordeaux Métropole, commerçants de la zone d'activités (9,8 % du territoire communal), professions libérales et acteurs de la filière vigne-vin gravitant autour de l'ISVV. Williams intervient sur place pour cadrer le besoin, livrer du code custom et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, 1-à-1 {{price:intervention-dirigeants|flat}}.";
+  "Axion-IA.com intervient à Villenave-d'Ornon pour les TPE et PME girondines : viticulteurs des Graves et Pessac-Léognan, artisans BTP et sous-traitants de Bordeaux Métropole, commerçants de la zone d'activités (9,8 % du territoire communal), professions libérales et acteurs de la filière vigne-vin gravitant autour de l'ISVV. Notre équipe intervient sur place pour cadrer le besoin, livrer du code custom et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, 1-à-1 {{price:intervention-dirigeants|flat}}.";
 
 const ECOSYSTEM_FR =
   "Villenave-d'Ornon est la 6e commune de Gironde avec 42 545 habitants (Insee 2023), intégrée à Bordeaux Métropole. Le tissu économique combine une importante zone d'activités industrielle et commerciale (9,8 % du territoire), la filière vigne-vin avec l'Institut des Sciences de la Vigne et du Vin (ISVV) sur le site d'Inrae-Bordeaux, l'Hôpital militaire Robert-Picqué, un lycée agricole et un commerce de proximité dynamique. Les viticulteurs des AOC Graves et Pessac-Léognan constituent un bassin de clientèle local spécifique.";
@@ -65,7 +65,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Villenave-d'Ornon",
             detail:
-              "Kick-off sur site dans vos locaux — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE ou secteur Pont-de-la-Maye. On clarifie objectifs, parcours utilisateurs, contraintes métier (traçabilité déchets, données œnologiques, santé) et périmètre IA. Devis détaillé remis à partir de 24 à 48 h selon la complexité.",
+              "Kick-off sur site dans vos locaux — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE ou secteur Pont-de-la-Maye. On clarifie objectifs, parcours utilisateurs, contraintes métier (traçabilité déchets, données œnologiques, santé) et périmètre IA. Devis détaillé remis selon la complexité.",
           },
           {
             step: "Architecture & maquettes UX/UI",
@@ -129,7 +129,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis et intervenez-vous sur site ?",
-            a: "Devis détaillé à partir de 24 à 48 h selon la complexité du projet. Williams intervient sur site à Villenave-d'Ornon — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE ou secteur Pont-de-la-Maye.",
+            a: "Devis détaillé à partir de 24 à 48 h selon la complexité du projet. Notre équipe intervient sur site à Villenave-d'Ornon — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE ou secteur Pont-de-la-Maye.",
           },
           {
             q: "Comment garantissez-vous la conformité RGPD, notamment pour la santé-innovation du site Robert-Picqué ?",
@@ -137,7 +137,7 @@ const VILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom propriétaire et documenté : vous êtes propriétaire de votre site ou plateforme, sans licence SaaS récurrente ni verrou éditeur. Hébergement sur cloud UE (OVHcloud, Scaleway), conformité RGPD par défaut, registre des traitements et DPA fournis. Stack portable, reprenable par tout intégrateur de Bordeaux Métropole ou par vos équipes. Devis détaillé à partir de 24 à 48 h selon la complexité.",
+          "Code custom propriétaire et documenté : vous êtes propriétaire de votre site ou plateforme, sans licence SaaS récurrente ni verrou éditeur. Hébergement sur cloud UE (OVHcloud, Scaleway), conformité RGPD par défaut, registre des traitements et DPA fournis. Stack portable, reprenable par tout intégrateur de Bordeaux Métropole ou par vos équipes. Devis détaillé selon la complexité.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Villenave-d'Ornon, Gironde's 6th-largest town and the southern gateway of Bordeaux Métropole. The town concentrates a very specific fabric: the environmental, water and waste services hub of the Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, Dégremont France), the vine-and-wine research hub of the ISVV on the INRAE site (EGFV unit, Inno'Vin cluster, CIVB) and the emerging health-innovation cluster on the Robert-Picqué site. We deliver custom code — UX/UI, showcase sites, multi-CMS e-commerce, AI-native platforms (RAG chatbot, semantic search, agents) — hosted in the EU, GDPR by default, with no vendor lock-in.",
@@ -215,7 +215,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and does Williams travel on site?",
-            a: "Detailed quote from 24 to 48 hours depending on project complexity. Williams travels on site to Villenave-d'Ornon — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE or the Pont-de-la-Maye area.",
+            a: "Detailed quote from 24 to 48 hours depending on project complexity. Our team travels on site to Villenave-d'Ornon — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE or the Pont-de-la-Maye area.",
           },
           {
             q: "How do you ensure GDPR compliance, notably for the Robert-Picqué health-innovation site?",
@@ -243,7 +243,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Villenave-d'Ornon ?",
-      a: "Audit sur place bookable sous 5 à 10 jours ouvrés selon disponibilités. Formation collective livrée en 2 à 4 semaines selon complexité. Pour les propriétés en période de vendanges, calendrier adapté aux contraintes du chai.",
+      a: "Audit sur place bookable selon disponibilités. Formation collective livrée en 2 à 4 semaines selon complexité. Pour les propriétés en période de vendanges, calendrier adapté aux contraintes du chai.",
     },
     {
       q: "Quelles communes autour de Villenave-d'Ornon couvrez-vous ?",

@@ -631,7 +631,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           "Boulogne-Billancourt concentre un tissu dense de dirigeants et managers d'entreprises (Renault, TF1, Boursorama) et de PME conseil qui cherchent à monter en compétence IA de façon personnalisée.",
           "Nos consultants s'adaptent à votre agenda : sessions en présentiel au Trapèze, au Quai du Point-du-Jour ou dans vos bureaux, ou en visio selon vos contraintes.",
           "Le parcours couvre votre outil de travail réel : vos emails, vos présentations, vos reportings, vos supports de négociation, vos documents contractuels — rien de générique.",
-          "Confidentialité maximale : format 1-to-1, aucun partage avec d'autres participants, confidentialité stricte assurée dès la première session.",
+          "Format 1-to-1 : aucun partage avec d'autres participants, dès la première session.",
           "Progression mesurée : après chaque session, vous identifiez les cas d'usage que vous maîtrisez et ceux à approfondir. Pas de formation pour la formation.",
           "Disponibilité flexible : sessions ponctuelles ou programme régulier selon votre besoin — d'une session de cadrage à un accompagnement mensuel sur plusieurs mois.",
         ],
@@ -703,7 +703,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Mes échanges et données restent-ils strictement confidentiels ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, aucun partage avec d'autres participants ou clients. Le format 1-to-1 garantit une confidentialité totale sur vos cas, vos données et vos enjeux stratégiques.",
+            a: "Oui. Confidentialité stricte dès le démarrage, aucun partage avec d'autres participants ou clients. Le format 1-to-1 se déroule sans autre participant : vos cas, vos données et vos enjeux stratégiques restent dans la session.",
           },
           {
             q: "Ce format est-il adapté à quelqu'un qui n'a jamais utilisé l'IA ?",
@@ -715,7 +715,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sessions au rythme qui vous convient, sans engagement de volume minimum. Confidentialité totale : Confidentialité stricte, format 1-to-1, aucun partage. Outils opérationnels dès la première session : vous pratiquez sur vos propres cas, pas des exercices fictifs.",
+          "Sessions au rythme qui vous convient, sans engagement de volume minimum. Format 1-to-1, aucun partage. Outils opérationnels dès la première session : vous pratiquez sur vos propres cas, pas des exercices fictifs.",
       },
       en: {
         hero: "Axion-IA.com's individual coaching in Boulogne-Billancourt targets executives, managers and consultants who want to embed AI into their daily professional practice — no group session, no standard programme. Each journey is built around YOUR real use cases, in person at your Boulogne offices or over video, at the pace that suits you.",
@@ -812,7 +812,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Boulogne-Billancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Boulogne-Billancourt, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Boulogne-Billancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Boulogne-Billancourt, itérations à distance.",
         whyHere: [
           "Projets web & SaaS boulonnais : sièges d'entreprises (Renault, TF1, Boursorama), district médias & finance, quartier d'affaires du Trapèze (1re ZAC tertiaire d'Île-de-France hors La Défense), PME de la proche couronne.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -823,7 +823,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           {
             step: "Cadrage à Boulogne-Billancourt",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -895,10 +895,10 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
       },
       en: {
-        hero: "In Boulogne-Billancourt, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Boulogne-Billancourt kick-off, remote iterations.",
+        hero: "In Boulogne-Billancourt, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Boulogne-Billancourt kick-off, remote iterations.",
         whyHere: [
           "Boulogne-Billancourt web & SaaS projects: company HQs (Renault, TF1, Boursorama), media & finance district, Trapèze business district (greater Paris's leading tertiary development outside La Défense), inner-suburb SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -909,7 +909,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           {
             step: "Scoping in Boulogne-Billancourt",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -981,7 +981,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-area provider or taken in-house.",
       },
     },
   },

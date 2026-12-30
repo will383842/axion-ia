@@ -61,7 +61,7 @@ export const ESVRES_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Esvres  ?",
-      a: "L'audit sur place est tarifé selon vos enjeux. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
+      a: "L'audit sur place est tarifé selon vos enjeux. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible après validation.",
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Esvres ?",

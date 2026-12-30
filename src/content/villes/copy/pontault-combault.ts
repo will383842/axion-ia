@@ -136,7 +136,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, sans engagement opaque. Sites et plateformes conçus mobile-first avec budget de performance strict (vitesse, stabilité visuelle, recherche locale). Hébergement en Union européenne et conformité RGPD par défaut. Vous restez intégralement propriétaire du code, des données produit et du contenu : tout est transférable à un autre prestataire ou repris en interne, sans verrou éditeur ni dépendance à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — pas un assemblage de modèles génériques recyclés.",
+          "Devis remis selon la complexité, sans engagement opaque. Sites et plateformes conçus mobile-first avec budget de performance strict (vitesse, stabilité visuelle, recherche locale). Hébergement en Union européenne et conformité RGPD par défaut. Vous restez intégralement propriétaire du code, des données produit et du contenu : tout est transférable à un autre prestataire ou repris en interne, sans verrou éditeur ni dépendance à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — pas un assemblage de modèles génériques recyclés.",
       },
       en: {
         hero: "In Pontault-Combault, the economy revolves around shelves and warehouses rather than offices: the town hosts Costco's 2nd French warehouse (opened late 2021 in the ZAC des 4 Chênes), a Carrefour hypermarket, a Castorama and the off-price retailer Stokomani, alongside a cluster of imported-tile distributors (Grespania France, Ceramica Fusaro and Giacomini showrooms in the ZAC du Pontillault) and the Arpents logistics hub. Axion-IA.com designs AI-augmented websites and SaaS platforms for these retailers, distributors and logistics firms: multi-CMS e-commerce, product configurators and catalogues, click-and-collect, quote chatbots and semantic search — custom code, polished UX/UI and mobile, EU hosting compliant with GDPR.",
@@ -242,7 +242,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Pontault-Combault ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Pontault-Combault ?",

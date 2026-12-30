@@ -11,9 +11,9 @@ export const DENAIN_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Denain, sous-préfecture du Nord rattachée à la Communauté d'agglomération de la Porte du Hainaut (20 665 habitants en 2023). Ancien bassin houiller — quinze fosses ayant produit 34 millions de tonnes de charbon — et berceau sidérurgique des locomotives Derosne et Cail, la commune a tourné la page de l'industrie lourde et accueille désormais la plateforme logistique Maersk ouverte en septembre 2024 sur le site de l'ex-Usinor. Nous outillons les dirigeants locaux avec du code Python et TypeScript hébergé en France, sans no-code, pour automatiser devis, factures, suivi de commandes et reporting d'atelier. Tarifs publics fixes : Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site {{price:intervention-4h|flat}}, implémentation {{price:intervention-dirigeants|flat}}. Le cœur de cible reste l'artisan, le commerçant et la PME industrielle de moins de 50 salariés.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Denain (Nord, Hauts-de-France) pour auditer et implémenter des automatisations IA chez les TPE et PME du bassin de la Porte du Hainaut. Notre Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches répétitives (saisie, relances clients, devis, reporting) puis recommande des micro-automatisations en code custom Python/TypeScript hébergées en France. Aucun no-code, aucune boîte noire : tout reste auditable et conforme RGPD. Intervention sur site à {{price:intervention-4h|flat}} sous cinq jours ouvrés, accompagnement individuel 1-to-1 à {{price:intervention-dirigeants|flat}} pour les dirigeants. Les PME industrielles héritières du tissu métallurgique et logistique denaisien tirent un bénéfice rapide des gains de productivité administratifs.",
+    "Axion-IA.com se déplace à Denain (Nord, Hauts-de-France) pour auditer et implémenter des automatisations IA chez les TPE et PME du bassin de la Porte du Hainaut. Notre Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches répétitives (saisie, relances clients, devis, reporting) puis recommande des micro-automatisations en code custom Python/TypeScript hébergées en France. Aucun no-code, aucune boîte noire : tout reste auditable et conforme RGPD. Intervention sur site à {{price:intervention-4h|flat}}, accompagnement individuel 1-to-1 à {{price:intervention-dirigeants|flat}} pour les dirigeants. Les PME industrielles héritières du tissu métallurgique et logistique denaisien tirent un bénéfice rapide des gains de productivité administratifs.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Denain (Nord, Hauts-de-France) pour auditer et implémenter des automatisations IA chez les TPE et PME du bassin de la Porte du Hainaut. Notre Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches répétitives (saisie, relances clients, devis, reporting) puis recommande des micro-automatisations en code custom Python/TypeScript hébergées en France. Aucun no-code, aucune boîte noire : tout reste auditable et conforme RGPD. Intervention sur site à {{price:intervention-4h|flat}} sous cinq jours ouvrés, accompagnement individuel 1-to-1 à {{price:intervention-dirigeants|flat}} pour les dirigeants. Les PME industrielles héritières du tissu métallurgique et logistique denaisien tirent un bénéfice rapide des gains de productivité administratifs.",
+    "Axion-IA.com se déplace à Denain (Nord, Hauts-de-France) pour auditer et implémenter des automatisations IA chez les TPE et PME du bassin de la Porte du Hainaut. Notre Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches répétitives (saisie, relances clients, devis, reporting) puis recommande des micro-automatisations en code custom Python/TypeScript hébergées en France. Aucun no-code, aucune boîte noire : tout reste auditable et conforme RGPD. Intervention sur site à {{price:intervention-4h|flat}}, accompagnement individuel 1-to-1 à {{price:intervention-dirigeants|flat}} pour les dirigeants. Les PME industrielles héritières du tissu métallurgique et logistique denaisien tirent un bénéfice rapide des gains de productivité administratifs.",
   seoHook: "logistique & PME industrielles",
   ecosystemFr:
     "Le tissu économique denaisien s'articule autour de la logistique (plateforme Maersk-Amazon cross-docking sur l'ancien site Usinor depuis 2024), des PME mécaniques et de la sous-traitance automobile (proximité de Toyota Onnaing et de Stellantis à Valenciennes-Trith). Les communes voisines Douchy-les-Mines, Escaudain, Lourches, Haulchin, Haveluy, Wallers, Oisy et Wavrechain-sous-Denain forment un bassin d'emploi continu avec Valenciennes (10 km). Le patrimoine minier UNESCO — Terril Renard, Fosse Mathilde, Cité Chabaud-Latour — irrigue un tourisme industriel naissant.",
@@ -36,8 +36,8 @@ export const DENAIN_COPY: VilleCopy = {
       en: "Audit sur place 4 h à Denain ({{price:audit-flash|flat}}) pour cartographier les tâches répétitives des TPE et PME logistiques, mécaniques ou commerciales du bassin de la Porte du Hainaut.",
     },
     interventions: {
-      fr: "Intervention sur site à Denain dès {{price:intervention-4h|flat}} en cinq jours ouvrés : automatisation devis, factures, reporting d'atelier, suivi de commandes pour artisans et PME.",
-      en: "Intervention sur site à Denain dès {{price:intervention-4h|flat}} en cinq jours ouvrés : automatisation devis, factures, reporting d'atelier, suivi de commandes pour artisans et PME.",
+      fr: "Intervention sur site à Denain dès {{price:intervention-4h|flat}} : automatisation devis, factures, reporting d'atelier, suivi de commandes pour artisans et PME.",
+      en: "Intervention sur site à Denain dès {{price:intervention-4h|flat}} : automatisation devis, factures, reporting d'atelier, suivi de commandes pour artisans et PME.",
     },
     implementation: {
       fr: "Implémentation IA code custom à Denain à partir de {{price:impl-poc|entry}} pour TPE et PME industrielles ou logistiques voisines de la plateforme Maersk.",
@@ -51,7 +51,7 @@ export const DENAIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Denain des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire qui a tourné la page du charbon et de la sidérurgie pour devenir un hub logistique : la plateforme GLP de 100 000 m² exploitée par Maersk pour Amazon, inaugurée en 2025 sur le Parc d'activités des Pierres Blanches (ex-friche Usinor de 85 ha), et l'usine Lesaffre qui s'implante sur le même bassin. Au cœur de la Porte du Hainaut, à 10 km de Valenciennes, à la jonction des autoroutes A2 et A21 le long du canal de l'Escaut. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Denain, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Denain des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire qui a tourné la page du charbon et de la sidérurgie pour devenir un hub logistique : la plateforme GLP de 100 000 m² exploitée par Maersk pour Amazon, inaugurée en 2025 sur le Parc d'activités des Pierres Blanches (ex-friche Usinor de 85 ha), et l'usine Lesaffre qui s'implante sur le même bassin. Au cœur de la Porte du Hainaut, à 10 km de Valenciennes, à la jonction des autoroutes A2 et A21 le long du canal de l'Escaut. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Denain, itérations à distance.",
         whyHere: [
           "Bascule logistique sur les Pierres Blanches : la plateforme GLP de 100 000 m² exploitée par Maersk pour Amazon (≈350 emplois), embranchée fer et à la jonction A2/A21 le long du canal de l'Escaut, appelle des portails de suivi de commandes, de gestion d'entrepôt et des tableaux de bord temps réel — terrain idéal pour des applications métier et des automatisations branchées sur votre WMS.",
           "Sous-traitance automobile et mécanique : à proximité de Toyota Onnaing et de Stellantis à Valenciennes-Trith, les PME industrielles héritières du tissu métallurgique denaisien gagnent un portail fournisseur, un reporting d'atelier ou une recherche sémantique dans les nomenclatures — on greffe l'IA sur l'existant, sans imposer de refonte coûteuse ni de migration risquée.",
@@ -62,7 +62,7 @@ export const DENAIN_COPY: VilleCopy = {
           {
             step: "Cadrage à Denain",
             detail:
-              "Atelier sur site — centre-ville, Parc d'activités des Pierres Blanches sur l'ex-friche Usinor, ateliers du bassin : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme à partir de 24-48 h selon la complexité, sans engagement.",
+              "Atelier sur site — centre-ville, Parc d'activités des Pierres Blanches sur l'ex-friche Usinor, ateliers du bassin : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme selon la complexité, sans engagement.",
           },
           {
             step: "Conception UX/UI",
@@ -134,10 +134,10 @@ export const DENAIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un outil déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Tout est documenté et transférable à un prestataire des Hauts-de-France ou repris en interne par vos équipes, à tout moment, sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un outil déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Tout est documenté et transférable à un prestataire des Hauts-de-France ou repris en interne par vos équipes, à tout moment, sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Denain des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire qui a tourné la page du charbon et de la sidérurgie pour devenir un hub logistique : la plateforme GLP de 100 000 m² exploitée par Maersk pour Amazon, inaugurée en 2025 sur le Parc d'activités des Pierres Blanches (ex-friche Usinor de 85 ha), et l'usine Lesaffre qui s'implante sur le même bassin. Au cœur de la Porte du Hainaut, à 10 km de Valenciennes, à la jonction des autoroutes A2 et A21 le long du canal de l'Escaut. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Denain, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Denain des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un territoire qui a tourné la page du charbon et de la sidérurgie pour devenir un hub logistique : la plateforme GLP de 100 000 m² exploitée par Maersk pour Amazon, inaugurée en 2025 sur le Parc d'activités des Pierres Blanches (ex-friche Usinor de 85 ha), et l'usine Lesaffre qui s'implante sur le même bassin. Au cœur de la Porte du Hainaut, à 10 km de Valenciennes, à la jonction des autoroutes A2 et A21 le long du canal de l'Escaut. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Denain, itérations à distance.",
         whyHere: [
           "Bascule logistique sur les Pierres Blanches : la plateforme GLP de 100 000 m² exploitée par Maersk pour Amazon (≈350 emplois), embranchée fer et à la jonction A2/A21 le long du canal de l'Escaut, appelle des portails de suivi de commandes, de gestion d'entrepôt et des tableaux de bord temps réel — terrain idéal pour des applications métier et des automatisations branchées sur votre WMS.",
           "Sous-traitance automobile et mécanique : à proximité de Toyota Onnaing et de Stellantis à Valenciennes-Trith, les PME industrielles héritières du tissu métallurgique denaisien gagnent un portail fournisseur, un reporting d'atelier ou une recherche sémantique dans les nomenclatures — on greffe l'IA sur l'existant, sans imposer de refonte coûteuse ni de migration risquée.",
@@ -148,7 +148,7 @@ export const DENAIN_COPY: VilleCopy = {
           {
             step: "Cadrage à Denain",
             detail:
-              "Atelier sur site — centre-ville, Parc d'activités des Pierres Blanches sur l'ex-friche Usinor, ateliers du bassin : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme à partir de 24-48 h selon la complexité, sans engagement.",
+              "Atelier sur site — centre-ville, Parc d'activités des Pierres Blanches sur l'ex-friche Usinor, ateliers du bassin : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme selon la complexité, sans engagement.",
           },
           {
             step: "Conception UX/UI",
@@ -220,7 +220,7 @@ export const DENAIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un outil déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Tout est documenté et transférable à un prestataire des Hauts-de-France ou repris en interne par vos équipes, à tout moment, sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un outil déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Tout est documenté et transférable à un prestataire des Hauts-de-France ou repris en interne par vos équipes, à tout moment, sans dépendance à Axion-IA.com.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const DENAIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Denain depuis la commande ?",
-      a: "Nous nous déplaçons à Denain sous cinq jours ouvrés, l'audit sur place donne lieu à un rapport écrit, les implémentations courantes (devis, factures, relances) sont déployées en deux à trois semaines.",
+      a: "Nous nous déplaçons à Denain, l'audit sur place donne lieu à un rapport écrit, les implémentations courantes (devis, factures, relances) sont déployées en deux à trois semaines.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Denain ?",

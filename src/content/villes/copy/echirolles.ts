@@ -132,7 +132,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : périmètre et livrables fixés au devis, remis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en code source, hébergés dans l'UE et conformes RGPD par défaut. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout intégrateur de la métropole grenobloise. Performances Web Vitals suivies à la livraison. Kick-off et recette toujours en présentiel sur site à Échirolles.",
+          "Engagement contractuel : périmètre et livrables fixés au devis, remis selon la complexité. Sites et plateformes développés en code source, hébergés dans l'UE et conformes RGPD par défaut. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout intégrateur de la métropole grenobloise. Performances Web Vitals suivies à la livraison. Kick-off et recette toujours en présentiel sur site à Échirolles.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Échirolles, the 2nd employment basin of Isère and 2nd city of its metropolitan area. The town is distinctive: it hosts one of Bull/Atos's main R&D sites dedicated to high-performance computing (HPC), a rare retail density (Espace Comboire with ~150 stores, Grand'Place with ~80 shops), heavy industry (Caterpillar) and a private health hub (Clinique des Cèdres). We build IA-native platforms in source code — RAG chatbots, semantic search, conversational agents, multi-CMS e-commerce, UX/UI and mobile — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
@@ -230,7 +230,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Échirolles ?",
-      a: "Nous intervenons sur site à Échirolles sous 5 jours ouvrés après signature du devis. Pour les demandes urgentes, un cadrage en visioconférence est proposé sous 48 h.",
+      a: "Nous intervenons sur site à Échirolles après signature du devis. Pour les demandes urgentes, un cadrage en visioconférence est proposé.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes proches d'Échirolles ?",

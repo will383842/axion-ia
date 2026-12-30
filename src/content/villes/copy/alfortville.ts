@@ -134,7 +134,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Vous restez propriétaire du code source, des accès et des données : hébergement en UE conforme RGPD, aucun verrou éditeur, reprise possible par vos équipes ou tout intégrateur du Val-de-Marne. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA (chatbot RAG, search sémantique, agents) en code maîtrisé. Devis remis à partir de 24-48 h selon la complexité, kick-off sur site à Alfortville. Aucun chiffre client ni témoignage inventé : nos engagements sont contractuels et vérifiables.",
+          "Vous restez propriétaire du code source, des accès et des données : hébergement en UE conforme RGPD, aucun verrou éditeur, reprise possible par vos équipes ou tout intégrateur du Val-de-Marne. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA (chatbot RAG, search sémantique, agents) en code maîtrisé. Devis remis selon la complexité, kick-off sur site à Alfortville. Aucun chiffre client ni témoignage inventé : nos engagements sont contractuels et vérifiables.",
       },
       en: {
         hero: 'Alfortville spreads its ~8,700 businesses along a 350-hectare peninsula at the confluence of the Seine and Marne: a fabric overwhelmingly made of micro-firms (average ~3 staff), dominated by last-mile urban logistics — led by Star\'s Service on rue Félix Mothiro, 500-999 employees — the independent retail of "Little Armenia" (garment-making, food, services), and public works / fluid networks embodied by Valentin (a EUROVIA subsidiary). Axion-IA.com builds AI-augmented websites and SaaS platforms for these players, in owned source code, EU-hosted, from the shopkeeper on rue Étienne-Dolet to the riverside logistics SME.',
@@ -232,7 +232,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Alfortville ?",
-      a: "Nous intervenons à Alfortville sous 5 jours ouvrés après signature du devis. Pour une demande urgente, une visioconférence de cadrage peut être planifiée sous 48 h.",
+      a: "Nous intervenons à Alfortville après signature du devis. Pour une demande urgente, une visioconférence de cadrage peut être planifiée.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes proches d'Alfortville ?",

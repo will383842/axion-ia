@@ -65,7 +65,7 @@ export const AIRE_SUR_LA_LYS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Aire-sur-la-Lys ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, dans vos locaux.",
+      a: "Intervention après validation. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

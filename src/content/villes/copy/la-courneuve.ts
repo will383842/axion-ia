@@ -136,7 +136,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis public et sans engagement, à partir de 24 à 48 h selon la complexité. Hébergement en Union européenne, conformité RGPD intégrée dès la conception, traçabilité des traitements. Vous gardez la pleine maîtrise du code, des contenus et des intégrations après livraison — site reprenable par tout prestataire ou par vos équipes, aucun verrou éditeur ni dépendance Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée, ancrés dans la réalité économique de La Courneuve.",
+          "Devis public et sans engagement selon la complexité. Hébergement en Union européenne, conformité RGPD intégrée dès la conception, traçabilité des traitements. Vous gardez la pleine maîtrise du code, des contenus et des intégrations après livraison — site reprenable par tout prestataire ou par vos équipes, aucun verrou éditeur ni dépendance Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée, ancrés dans la réalité économique de La Courneuve.",
       },
       en: {
         hero: "In La Courneuve, the economy plays out across the Mermoz and Rateau business zones — over 270 trading, logistics and recycling firms, around 1,700 jobs, activity parks such as Gicram, Urbaparc and the Parc des Damiers — in the shadow of the Banque de France cash centre, a fully automated site built on the former Babcock factory. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players: online product catalogues, automated quoting, order and flow tracking, client portals. Custom code, European Union hosting compliant with GDPR, zero vendor lock-in — built for a fabric in full Grand Paris transformation, as the Six-Routes station (lines 16 and 17, 2027) arrives.",
@@ -230,7 +230,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à La Courneuve ?",
-      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos entrepôts, ateliers ou bureaux à La Courneuve et dans le Grand Paris, généralement sous cinq jours ouvrés après validation de la mission.",
+      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos entrepôts, ateliers ou bureaux à La Courneuve et dans le Grand Paris, après validation de la mission.",
     },
     {
       q: "Quels gains l'IA apporte-t-elle à une TPE de logistique de La Courneuve ?",

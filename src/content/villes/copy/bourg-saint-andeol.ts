@@ -31,8 +31,8 @@ export const BOURG_SAINT_ANDEOL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Bourg-Saint-Andéol : diagnostic de terrain adapté aux TPE viticoles, oléicoles, artisans BTP et commerçants du sud-Ardèche. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié sous 5 jours ouvrés.",
-      en: "Audit IA à Bourg-Saint-Andéol : diagnostic de terrain adapté aux TPE viticoles, oléicoles, artisans BTP et commerçants du sud-Ardèche. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié sous 5 jours ouvrés.",
+      fr: "Audit IA à Bourg-Saint-Andéol : diagnostic de terrain adapté aux TPE viticoles, oléicoles, artisans BTP et commerçants du sud-Ardèche. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
+      en: "Audit IA à Bourg-Saint-Andéol : diagnostic de terrain adapté aux TPE viticoles, oléicoles, artisans BTP et commerçants du sud-Ardèche. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
       fr: "Interventions IA sur site à Bourg-Saint-Andéol : formats adaptés à votre exploitation viticole, votre moulin oléicole, votre chantier BTP ou votre commerce. Format atelier 1 journée pour vos équipes terrain.",
@@ -54,7 +54,7 @@ export const BOURG_SAINT_ANDEOL_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Bourg-Saint-Andéol ?",
-      a: "Nous intervenons généralement sous 5 à 10 jours ouvrés après signature du devis, selon la disponibilité de votre exploitation, chantier ou commerce. Visio possible sous 48-72h pour démarrer l'audit.",
+      a: "Nous intervenons après signature du devis, selon la disponibilité de votre exploitation, chantier ou commerce. Visio possible pour démarrer l'audit.",
     },
     {
       q: "Couvrez-vous les communes proches comme Pierrelatte, Saint-Marcel-d'Ardèche ou Donzère ?",

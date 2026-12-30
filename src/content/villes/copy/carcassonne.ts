@@ -136,7 +136,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, à tarifs publics. Conception UX/UI et mobile-first, e-commerce multi-CMS et SaaS sur mesure augmentés par l'IA. Hébergement en Union européenne et conformité RGPD par défaut. Aucun verrou éditeur : code, comptes et données restent à votre nom, transférables à tout intégrateur audois ou toulousain. Vos équipes sont formées et autonomes après la mise en ligne.",
+          "Devis selon la complexité, à tarifs publics. Conception UX/UI et mobile-first, e-commerce multi-CMS et SaaS sur mesure augmentés par l'IA. Hébergement en Union européenne et conformité RGPD par défaut. Aucun verrou éditeur : code, comptes et données restent à votre nom, transférables à tout intégrateur audois ou toulousain. Vos équipes sont formées et autonomes après la mise en ligne.",
       },
       en: {
         hero: "Carcassonne is no ordinary city for the web: its UNESCO-listed medieval Cité is the 3rd most visited national monument in France (close to 800,000 entries to the Château comtal alone), its Salvaza airport pours in British, Irish and Belgian visitors via Ryanair, and its economy blends a sizeable luxury leather-goods maker (Algo / Groupe AS, ~1,100 staff, the Manufacture and Malleterie workshops) with the AOC Minervois, Corbières, Cabardès and Malepère wine estates that ring the city. Axion-IA.com designs and ships AI-augmented websites and SaaS platforms for these exact realities: multilingual booking and shop fronts for heritage tourism, online wine sales for estates, premium showcases for luxury craft — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, at public rates. UX/UI and mobile-first design, multi-CMS e-commerce and custom AI-augmented SaaS. EU hosting and GDPR compliance by default. No vendor lock-in: code, accounts and data stay in your name, transferable to any integrator in the Aude or Toulouse. Your teams are trained and autonomous after go-live.",
+          "Quote depending on complexity, at public rates. UX/UI and mobile-first design, multi-CMS e-commerce and custom AI-augmented SaaS. EU hosting and GDPR compliance by default. No vendor lock-in: code, accounts and data stay in your name, transferable to any integrator in the Aude or Toulouse. Your teams are trained and autonomous after go-live.",
       },
     },
   },

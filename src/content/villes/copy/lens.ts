@@ -135,7 +135,7 @@ export const LENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement des données en Union européenne et conformité RGPD par défaut, DPA sur demande. Devis remis à partir de 24 à 48 heures selon la complexité, kick-off sur site à Lens ou sur Delta 3 / Euralogistic à Dourges. Vous restez propriétaire intégral du code et de l'infrastructure : la plateforme est reprenable par vos équipes ou tout prestataire des Hauts-de-France, sans dépendance contractuelle ni verrou éditeur.",
+          "Code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement des données en Union européenne et conformité RGPD par défaut, DPA sur demande. Devis remis selon la complexité, kick-off sur site à Lens ou sur Delta 3 / Euralogistic à Dourges. Vous restez propriétaire intégral du code et de l'infrastructure : la plateforme est reprenable par vos équipes ou tout prestataire des Hauts-de-France, sans dépendance contractuelle ni verrou éditeur.",
       },
       en: {
         hero: "Lens and the Lens-Liévin agglomeration have shifted from coal to services and logistics: the Delta 3 trimodal platform in Dourges (rail, road, waterway, ~330,000 sq m of warehouses) hosts the operations of Décathlon, Kiabi, Leroy Merlin, Dachser and Oxybul, while Lens Hospital remains the territory's largest employer with around 2,500 staff. In Lens, Axion-IA.com designs AI-augmented websites and SaaS platforms for this logistics, e-commerce, healthcare and tourism fabric: carrier portals, order tracking, multi-CMS storefronts, RAG chatbots — custom code, European Union hosting and GDPR compliance, with no vendor lock-in.",
@@ -233,7 +233,7 @@ export const LENS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Lens ?",
-      a: "Nous intervenons à Lens sous 5 jours ouvrés après validation. Nous nous déplaçons dans votre entreprise, partout en France.",
+      a: "Nous intervenons à Lens après validation. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Axion-IA.com couvre-t-il Liévin, Avion ou Loos-en-Gohelle autour de Lens ?",

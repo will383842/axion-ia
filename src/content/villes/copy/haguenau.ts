@@ -134,7 +134,7 @@ export const HAGUENAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS livrés à Haguenau sont développés en code custom et vous appartiennent : pas de verrou éditeur, pas d'abonnement plateforme imposé, code remis à vos équipes. Hébergement en Union européenne, conformité RGPD dès le cadrage (minimisation, registre des traitements, clauses sous-traitance signées). Devis à partir de 24 à 48 h selon la complexité, tarifs cadrés avant démarrage. Nous revendiquons UX/UI, mobile-first, e-commerce multi-CMS et briques IA, avec une mesure des Web Vitals à la livraison.",
+          "Tous nos sites et plateformes SaaS livrés à Haguenau sont développés en code custom et vous appartiennent : pas de verrou éditeur, pas d'abonnement plateforme imposé, code remis à vos équipes. Hébergement en Union européenne, conformité RGPD dès le cadrage (minimisation, registre des traitements, clauses sous-traitance signées). Devis selon la complexité, tarifs cadrés avant démarrage. Nous revendiquons UX/UI, mobile-first, e-commerce multi-CMS et briques IA, avec une mesure des Web Vitals à la livraison.",
       },
       en: {
         hero: "Custom AI-augmented websites and SaaS platforms in Haguenau: Axion-IA.com builds sites and business applications for Alsace's densest industrial fabric, where one job in three is industrial (versus one in five regionally). We serve the Industry 4.0 manufacturers and equipment makers of the Sandlach industrial zone (SEW Usocome, Schaeffler, Siemens, Mars Wrigley), the retail chains of the Taubenhof commercial zone (Decathlon, Norauto, King Jouet, Action) and the potter-artisans of Soufflenheim and Betschdorf. Fast front-ends, multi-CMS e-commerce, ERP-connected B2B portals, RAG chatbots and semantic search — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -232,7 +232,7 @@ export const HAGUENAU_COPY: VilleCopy = {
     },
     {
       q: "Vous déplacez-vous à Haguenau ?",
-      a: "Oui. Axion IA intervient partout en France, dans vos locaux. Williams intervient à Haguenau sous 5 jours ouvrés.",
+      a: "Oui. Axion IA intervient partout en France, dans vos locaux. Notre équipe intervient à Haguenau.",
     },
     {
       q: "Quelles communes de l'agglomération haguenovienne couvrez-vous ?",

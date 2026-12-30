@@ -59,7 +59,7 @@ export const CASTRIES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Castries ?",
-      a: "Déplacement de nos consultants sous 5 jours ouvrés après validation de la mission. Pour les TPE et artisans pressés (devis urgent, panne d'outil), nous proposons un créneau d'audit visio sous 48 h.",
+      a: "Déplacement de nos consultants après validation de la mission. Pour les TPE et artisans pressés (devis urgent, panne d'outil), nous proposons un créneau d'audit visio.",
     },
     {
       q: "Quelles garanties RGPD pour les données traitées à Castries ?",

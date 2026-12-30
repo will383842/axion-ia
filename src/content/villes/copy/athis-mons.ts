@@ -138,7 +138,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom et propriété complète : vous repartez avec le code source, les modèles et la documentation, sans verrou éditeur ni dépendance Axion-IA.com. Hébergement Union européenne par défaut et conformité RGPD stricte — un point essentiel pour les acteurs du pôle aviation civile d'Athis-Mons (CRNA Nord, DSAC-Nord, services Orly) et leurs données sensibles. Performance web tenue (LCP, INP, CLS conformes aux budgets Web Vitals) et accessibilité. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature.",
+          "Code custom et propriété complète : vous repartez avec le code source, les modèles et la documentation, sans verrou éditeur ni dépendance Axion-IA.com. Hébergement Union européenne par défaut et conformité RGPD stricte — un point essentiel pour les acteurs du pôle aviation civile d'Athis-Mons (CRNA Nord, DSAC-Nord, services Orly) et leurs données sensibles. Performance web tenue (LCP, INP, CLS conformes aux budgets Web Vitals) et accessibilité. Devis remis selon la complexité, périmètre et livrables définis avant signature.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Athis-Mons (Essonne, Grand-Orly Seine Bièvre territory), a town with a unique economic signature in the Paris region: at 9 rue de Champagne it hosts the CRNA Nord (en-route air navigation control centre, DSNA/DGAC), the DSAC-Nord and the SNA Région Parisienne, next to the Paris-Orly airport footprint, 13.6% of which sits on its territory. Around this hub revolve aeronautical subcontractors, airport services and a retail fabric (Carrefour Athis-Mons shopping centre, Pont d'Athis shops). We build business portals, multi-CMS e-commerce and internal tools with RAG chatbots, semantic search and agents — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -236,7 +236,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à Athis-Mons ?",
-      a: `Pour les TPE et PME d'Athis-Mons, nous planifions l'Audit sur place sous 5 jours ouvrés après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour les TPE et PME d'Athis-Mons, nous planifions l'Audit sur place après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Intervenez-vous aussi à Juvisy-sur-Orge, Paray-Vieille-Poste et Ablon-sur-Seine ?",

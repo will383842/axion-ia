@@ -65,7 +65,7 @@ export const NOVES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Noves ?",
-      a: "Nos consultants interviennent sur site à Noves sous 5 jours ouvrés.",
+      a: "Nos consultants interviennent sur site à Noves.",
     },
   ],
 };

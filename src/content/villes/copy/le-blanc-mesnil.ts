@@ -134,7 +134,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous remettons un devis à partir de 24 à 48 h selon la complexité, sur périmètre précis et tarif clair, sans jeu de devis opaque. Tous nos sites web et plateformes SaaS sont codés sur mesure, hébergés en Union européenne et conformes RGPD par défaut. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce sur CMS multiples comme sur stack propriétaire, et l'intégration IA (chatbot RAG, recherche sémantique, agents). Vous restez propriétaire du code et des modèles, sans verrou éditeur ni dépendance Axion-IA.com : votre plateforme est maintenable par vos équipes ou par tout intégrateur d'Île-de-France après la mission.",
+          "Nous remettons un devis selon la complexité, sur périmètre précis et tarif clair, sans jeu de devis opaque. Tous nos sites web et plateformes SaaS sont codés sur mesure, hébergés en Union européenne et conformes RGPD par défaut. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce sur CMS multiples comme sur stack propriétaire, et l'intégration IA (chatbot RAG, recherche sémantique, agents). Vous restez propriétaire du code et des modèles, sans verrou éditeur ni dépendance Axion-IA.com : votre plateforme est maintenable par vos équipes ou par tout intégrateur d'Île-de-France après la mission.",
       },
       en: {
         hero: "Le Blanc-Mesnil has a distinctive economic profile in Paris's inner northern ring: a cluster of German companies based in the ZI du Coudray and Pont-Yblon zones — Miele (French HQ since 1960, avenue Albert-Einstein), Hella, MAN, Bott, Rhenus Freight International — alongside a strong logistics and e-commerce sector (Vente-Privée Logistique / Veepee, Amazon) and a major recycling hub (Paprec IDF Nord, around 250,000 tonnes of industrial waste processed per year). Axion-IA.com designs AI-augmented websites and SaaS platforms here, custom-coded in-house, for the micro-businesses, SMEs and group subsidiaries based in the Paris Terres d'Envol territory, 7 km from Paris between Roissy-CDG and Le Bourget.",
@@ -232,7 +232,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA au Blanc-Mesnil ?",
-      a: "Une fois la mission validée, nous intervenons sur site au Blanc-Mesnil sous 5 jours ouvrés en moyenne, en fonction de la disponibilité de notre équipe et de la complexité du besoin.",
+      a: "Une fois la mission validée, nous intervenons sur site au Blanc-Mesnil, en fonction de la disponibilité de notre équipe et de la complexité du besoin.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes voisines du Blanc-Mesnil ?",

@@ -134,7 +134,7 @@ export const PESSAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis détaillé à partir de 24 à 48 h selon la complexité, sans forfait caché. Développement en code custom (TypeScript, Python, Node.js) avec UX/UI, version mobile et e-commerce multi-CMS ; briques IA hébergées en UE, conformes RGPD, données traitées sur votre infrastructure. Aucun verrou éditeur ni dépendance Axion-IA.com : code, modèles et documentation runbook restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur de la French Tech Bordeaux. Adapté aux contraintes de souveraineté des acteurs défense, électronique et santé de Pessac.",
+          "Devis détaillé selon la complexité, sans forfait caché. Développement en code custom (TypeScript, Python, Node.js) avec UX/UI, version mobile et e-commerce multi-CMS ; briques IA hébergées en UE, conformes RGPD, données traitées sur votre infrastructure. Aucun verrou éditeur ni dépendance Axion-IA.com : code, modèles et documentation runbook restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur de la French Tech Bordeaux. Adapté aux contraintes de souveraineté des acteurs défense, électronique et santé de Pessac.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Pessac, the third economic hub of Bordeaux Métropole, where the fabric is not a retail downtown but a cluster of specialized technology parks: the Grand Bersol zone (~19,000 jobs) with Thales Systèmes Aéroportés and Serma Technologies, the Cité de la Photonique and the Ampéris park run by SEML Route des Lasers, the biotech-health Bioparc, and the Europarc (AXA, Atos) and Canteranne (Renault, Monnaie de Paris) parks. For these players in airborne defense, optics-laser, biotech and tertiary services, we develop in custom code — business portals, RAG platforms, multi-CMS e-commerce, conversational agents — hosted in the EU, with no vendor lock-in.",
@@ -228,11 +228,11 @@ export const PESSAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA.com pour une intervention à Pessac ?",
-      a: "Nos tarifs publics s'appliquent à Pessac comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Devis envoyé sous 48 h, pas de forfait caché.",
+      a: "Nos tarifs publics s'appliquent à Pessac comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Devis écrit, pas de forfait caché.",
     },
     {
       q: "Sous quel délai un consultant Axion-IA.com peut-il se déplacer à Pessac ?",
-      a: "Notre délai standard d'intervention sur site est de 5 jours ouvrés après validation du devis.",
+      a: "Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Intervenez-vous aussi dans les communes voisines de Pessac ?",

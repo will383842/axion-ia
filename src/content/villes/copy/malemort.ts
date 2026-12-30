@@ -61,7 +61,7 @@ export const MALEMORT_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Malemort ?",
-      a: "Intervention sous 5 jours ouvrés.",
+      a: "Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Proposez-vous des formations IA pour équipes commerce à Malemort ?",

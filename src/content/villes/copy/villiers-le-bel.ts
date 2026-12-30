@@ -133,7 +133,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous concevons des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile-first, e-commerce multi-CMS — pour les entreprises de Villiers-le-Bel et de Roissy Pays de France. Devis à partir de 24-48 h selon la complexité. Hébergement en Union européenne, conformité RGPD et AI Act, DPA contractuel. Code, contenus et accès vous appartiennent : aucun verrou éditeur, reprise possible en interne ou par tout prestataire.",
+          "Nous concevons des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile-first, e-commerce multi-CMS — pour les entreprises de Villiers-le-Bel et de Roissy Pays de France. Devis selon la complexité. Hébergement en Union européenne, conformité RGPD et AI Act, DPA contractuel. Code, contenus et accès vous appartiennent : aucun verrou éditeur, reprise possible en interne ou par tout prestataire.",
       },
       en: {
         hero: "Villiers-le-Bel (95400, 30,053 residents, Roissy Pays de France) concentrates a fabric of very small businesses — wholesale trade, transport and logistics directly tied to Roissy-CDG, plus local trades and services — spread between the Technopolitain Val de France business park (20.26 ha, ~254 companies, in an Urban Free Zone) and the ZAC des Tissonvilliers III developed by Grand Paris Aménagement. Axion-IA.com designs AI-augmented websites and SaaS platforms for them, from a Technopolitain wholesaler's e-commerce to a carrier's logistics portal on Avenue des Entrepreneurs.",
@@ -219,7 +219,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We design AI-augmented websites and SaaS platforms — UX/UI, mobile-first, multi-CMS e-commerce — for businesses in Villiers-le-Bel and Roissy Pays de France. Quote from 24-48h depending on complexity. European Union hosting, GDPR and AI Act compliance, contractual DPA. Code, content and access belong to you: no vendor lock-in, takeover possible in-house or by any provider.",
+          "We design AI-augmented websites and SaaS platforms — UX/UI, mobile-first, multi-CMS e-commerce — for businesses in Villiers-le-Bel and Roissy Pays de France. Quote depending on complexity. European Union hosting, GDPR and AI Act compliance, contractual DPA. Code, content and access belong to you: no vendor lock-in, takeover possible in-house or by any provider.",
       },
     },
   },
@@ -239,7 +239,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention sur site à Villiers-le-Bel ?",
-      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible sous 48-72h en Val-d'Oise selon la disponibilité de nos consultants.",
+      a: "Nous convenons de la date avec vous après un premier échange. Intervention possible en Val-d'Oise selon la disponibilité de nos consultants.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Villiers-le-Bel ?",

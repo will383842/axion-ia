@@ -138,7 +138,7 @@ export const SARCELLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et tarifs annoncés avant signature. Tous nos sites et plateformes SaaS sont développés en code custom et hébergés dans l'Union européenne, conformes RGPD avec registre de traitement et minimisation des données. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout prestataire francilien. UX/UI mobile-first, e-commerce multi-CMS et briques IA optionnelles selon votre métier — joaillerie, industrie du Val de France ou startup Numixs.",
+          "Devis remis selon la complexité, périmètre et tarifs annoncés avant signature. Tous nos sites et plateformes SaaS sont développés en code custom et hébergés dans l'Union européenne, conformes RGPD avec registre de traitement et minimisation des données. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout prestataire francilien. UX/UI mobile-first, e-commerce multi-CMS et briques IA optionnelles selon votre métier — joaillerie, industrie du Val de France ou startup Numixs.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Sarcelles (Val-d'Oise, 59,173 inhabitants, sub-prefecture town). We serve three very different ecosystems: the city's diamond dealers, precious-stone wholesalers and jewellers (premium product catalogues, gemmological traceability, secure online sales), the manufacturers and logistics firms of the Parc d'Activité Technopolitain Val de France (75 ha, nearly 593 establishments — Daimler Buses France, Gilson, Sepur, Paprec) that need business portals and internal SaaS tools, and the young companies incubated at Station Numixs, attached to the Cergy IUT GEII department on the Sarcelles campus. Custom code, EU GDPR-compliant hosting, mobile-first UX/UI, multi-CMS e-commerce.",
@@ -236,7 +236,7 @@ export const SARCELLES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à Sarcelles ?",
-      a: `Pour les TPE et PME de Sarcelles, l'Audit sur place est planifié sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour les TPE et PME de Sarcelles, l'Audit sur place est planifié avec vous. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Intervenez-vous à Garges-lès-Gonesse, Villiers-le-Bel et Saint-Brice-sous-Forêt, autour de Sarcelles ?",

@@ -134,7 +134,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Code sur mesure dont vous êtes intégralement propriétaire à la livraison — front, back, e-commerce multi-CMS, briques IA — avec documentation technique remise. Hébergement en Union européenne par défaut, conforme RGPD, adapté aux exigences de souveraineté des données de l'écosystème industriel et défense du Nord-Cotentin. Aucun verrou éditeur : votre site ou votre SaaS reste évolutif en interne ou avec tout intégrateur normand.",
+          "Devis remis selon la complexité. Code sur mesure dont vous êtes intégralement propriétaire à la livraison — front, back, e-commerce multi-CMS, briques IA — avec documentation technique remise. Hébergement en Union européenne par défaut, conforme RGPD, adapté aux exigences de souveraineté des données de l'écosystème industriel et défense du Nord-Cotentin. Aucun verrou éditeur : votre site ou votre SaaS reste évolutif en interne ou avec tout intégrateur normand.",
       },
       en: {
         hero: "In Cherbourg-en-Cotentin, digital is built around Normandy's most strategic industrial triangle: Naval Group's Barracuda submarine shipyard (around 3,400 staff), Orano's La Hague reprocessing plant, EDF's Flamanville EPR and the port's offshore wind hub (LM Wind Power factory, Haliade-X 14 MW blades). Axion-IA.com designs AI-augmented websites and SaaS platforms for the subcontractors of the Les Fourches industrial zone, marine-renewable-energy suppliers, cross-Channel port services and town-centre retailers — custom code, GDPR-compliant EU hosting, zero vendor lock-in.",
@@ -232,7 +232,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Cherbourg-en-Cotentin ?",
-      a: "Une fois la mission validée, nous nous engageons à intervenir sur site à Cherbourg-en-Cotentin dans un délai de 5 jours ouvrés en moyenne, sous réserve de disponibilité de notre équipe.",
+      a: "Une fois la mission validée, nous nous engageons à intervenir sur site à Cherbourg-en-Cotentin, sous réserve de disponibilité de notre équipe.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes déléguées de Cherbourg-en-Cotentin ?",

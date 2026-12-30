@@ -10,9 +10,9 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
   pitchEn:
     "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
+    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Nos interventions sont planifiées après validation.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Nos interventions sont planifiées sous 5 jours ouvrés après validation.",
+    "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Nos interventions sont planifiées après validation.",
   seoHook: "TPE PME tertiaire & reconversion industrielle",
   ecosystemFr:
     "Le tissu économique d'Ivry-sur-Seine est en pleine reconversion : après une longue tradition industrielle, la ville mise sur le projet Ivry Confluences (145 ha, mixte logement-bureaux-commerces) pour attirer un nouveau tissu de TPE-PME tertiaires, services, ESS et économie créative. Le bassin local reste dense en commerces de proximité, ateliers, agences et prestataires B2B. Les sociétés présentes ou voisines (Fnac Darty, E.Leclerc) côtoient un tissu majoritaire de petites structures, qui constituent notre cible principale.",
@@ -134,7 +134,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Développement en code custom, sans no-code : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement dans votre entreprise, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
+          "Devis selon la complexité. Développement en code custom, sans no-code : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement dans votre entreprise, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
       },
       en: {
         hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA.com builds AI-augmented websites and SaaS platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
@@ -220,7 +220,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. Custom-code development, no no-code: bespoke UX/UI, mobile-first, multi-CMS e-commerce and AI features (RAG chatbot, semantic search). EU hosting by default, GDPR compliance built in from design (minimization, traceability, accessibility). No vendor lock-in: code, content and access remain entirely yours, taken over in-house or by any integrator. We respect a strict Web Vitals performance budget for fast, well-indexed pages.",
+          "Quote depending on complexity. Custom-code development, no no-code: bespoke UX/UI, mobile-first, multi-CMS e-commerce and AI features (RAG chatbot, semantic search). EU hosting by default, GDPR compliance built in from design (minimization, traceability, accessibility). No vendor lock-in: code, content and access remain entirely yours, taken over in-house or by any integrator. We respect a strict Web Vitals performance budget for fast, well-indexed pages.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Ivry-sur-Seine ?",
-      a: "Nous intervenons à Ivry-sur-Seine dans les 5 jours ouvrés après validation.",
+      a: "Nous intervenons à Ivry-sur-Seine après validation.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour d'Ivry-sur-Seine ?",

@@ -66,7 +66,7 @@ export const PIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'entrée et les délais à Pignan ?",
-      a: "Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Williams intervient à Pignan sous 5 jours ouvrés, dans vos locaux. Tarifs publics, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Notre équipe intervient à Pignan, dans vos locaux. Tarifs publics, pas de devis opaque.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Pignan ?",

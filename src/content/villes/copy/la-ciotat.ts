@@ -136,7 +136,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes SaaS hébergés en Union européenne, conformes RGPD, avec UX/UI, version mobile et e-commerce multi-CMS pris en charge en plus des briques IA. Code, contenus et configuration vous appartiennent : aucun verrou éditeur, aucun abonnement imposé, transfert possible à toute équipe interne ou prestataire régional. Pour la clientèle internationale du refit et du tourisme, multilingue et sécurité traités dès la conception.",
+          "Devis remis selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes SaaS hébergés en Union européenne, conformes RGPD, avec UX/UI, version mobile et e-commerce multi-CMS pris en charge en plus des briques IA. Code, contenus et configuration vous appartiennent : aucun verrou éditeur, aucun abonnement imposé, transfert possible à toute équipe interne ou prestataire régional. Pour la clientèle internationale du refit et du tourisme, multilingue et sécurité traités dès la conception.",
       },
       en: {
         hero: "La Ciotat has turned its former shipbuilding yards into Europe's leading superyacht refit and maintenance hub, built around La Ciotat Shipyards (SPL), the Atlas ship lift (4,300 tonnes, yachts up to 115 m) and some fifty specialised firms — MB92 La Ciotat, Monaco Marine, Nautec and their painting, mechanics, fit-out, home-automation and marine-carpentry subcontractors. For these players, as for the digital companies of the Athélia parks and the tourism businesses around the harbour and the calanques, Axion-IA.com builds AI-augmented websites and SaaS platforms: refit-progress portals, multi-trade quote configurators, multilingual owner areas. Custom code, hosting in the European Union with GDPR compliance, no vendor lock-in.",
@@ -230,7 +230,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à La Ciotat, y compris sur la zone des chantiers ?",
-      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos ateliers, hôtels ou commerces de La Ciotat, y compris sur la zone des chantiers, pour observer vos processus réels, généralement sous cinq jours ouvrés.",
+      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos ateliers, hôtels ou commerces de La Ciotat, y compris sur la zone des chantiers, pour observer vos processus réels.",
     },
     {
       q: "Quels gains l'IA apporte-t-elle à une TPE de la filière yachting de La Ciotat ?",

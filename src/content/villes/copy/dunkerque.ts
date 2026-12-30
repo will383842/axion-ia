@@ -11,9 +11,9 @@ export const DUNKERQUE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com intervient à Dunkerque, troisième port maritime français, auprès des entreprises du Nord. Notre cabinet national se déplace pour auditer, former et déployer des solutions IA sur mesure auprès des sous-traitants portuaires, des artisans, des cabinets de services et des commerces locaux. Le port et son écosystème industriel (ArcelorMittal, Air Liquide, Polimeri Europe) génèrent un tissu dense de PME et de sous-traitants que nous accompagnons en priorité.",
   directAnswerFr:
-    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Williams intervient sur site sous 5 jours ouvrés. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Notre équipe intervient sur site. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
   directAnswerEn:
-    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Williams intervient sur site sous 5 jours ouvrés. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com accompagne à Dunkerque les entreprises liées au Grand Port Maritime, à la grande distribution, à la pétrochimie sous-traitée, à la métallurgie et aux services aux entreprises. Notre approche : audits IA opérationnels, formations dirigeants, implémentations en code source propriétaire et sites web augmentés. Notre équipe intervient sur site. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
   seoHook: "port, métallurgie & sous-traitance",
   ecosystemFr:
     "Dunkerque est portée par le Grand Port Maritime, premier employeur de la ville devant la grande distribution. L'écosystème industriel local rassemble ArcelorMittal (sidérurgie), Air Liquide (gaz industriels), Polimeri Europe (pétrochimie) et la centrale nucléaire voisine de Gravelines. Autour de ces donneurs d'ordre gravitent des centaines d'entreprises de sous-traitance, logistique, maintenance et services.",
@@ -52,7 +52,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Les formations IA Axion-IA.com à Dunkerque se déroulent sur site, dans vos locaux du Dunkerquois, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — devis, suivi de commandes, planning maintenance, tâches administratives. Williams intervient sur Dunkerque sous 5 jours ouvrés après validation du devis. Chaque session est calibrée sur les enjeux du bassin : sous-traitance portuaire du Grand Port Maritime, logistique, maintenance industrielle, métallurgie, grande distribution et services aux entreprises. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour des groupes de 2 à 15 personnes.",
+        hero: "Les formations IA Axion-IA.com à Dunkerque se déroulent sur site, dans vos locaux du Dunkerquois, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — devis, suivi de commandes, planning maintenance, tâches administratives. Notre équipe intervient sur Dunkerque après validation du devis. Chaque session est calibrée sur les enjeux du bassin : sous-traitance portuaire du Grand Port Maritime, logistique, maintenance industrielle, métallurgie, grande distribution et services aux entreprises. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour des groupes de 2 à 15 personnes.",
         whyHere: [
           "Dunkerque est un terrain de formation prioritaire pour Axion-IA.com : autour du Grand Port Maritime, premier employeur de la ville, gravitent des centaines d'entreprises de maintenance, logistique et services dont les équipes ont des cas d'usage IA très concrets à automatiser.",
           "Tout le bassin couvert en présentiel : zone portuaire, Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines, et l'ensemble de la Communauté Urbaine de Dunkerque.",
@@ -133,14 +133,14 @@ export const DUNKERQUE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai intervenez-vous à Dunkerque et quelles communes couvrez-vous ?",
-            a: "Nous intervenons sur Dunkerque sous 5 jours ouvrés en moyenne après validation du devis, parfois plus vite selon disponibilités, ainsi qu'à Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines et dans l'ensemble de la Communauté Urbaine de Dunkerque.",
+            a: "Nous intervenons sur Dunkerque après validation du devis, parfois plus vite selon disponibilités, ainsi qu'à Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines et dans l'ensemble de la Communauté Urbaine de Dunkerque.",
           },
         ],
         guarantees:
           "Créneau confirmé dès la validation de la réservation. En cas de problème technique de notre fait le jour de la formation, la session est reportée. Notre engagement porte sur l'opérationnel : chaque participant repart avec ses outils IA installés et configurés pour son usage réel, dans l'objectif d'une autonomie dès le lendemain. Vocabulaire et démos ajustés à votre secteur dunkerquois — portuaire, logistique, maintenance, services — sans session générique recyclée. Chaque livrable intègre une analyse RGPD et AI Act, avec contrôle des données par le client.",
       },
       en: {
-        hero: "Les formations IA Axion-IA.com à Dunkerque se déroulent sur site, dans vos locaux du Dunkerquois, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — devis, suivi de commandes, planning maintenance, tâches administratives. Williams intervient sur Dunkerque sous 5 jours ouvrés après validation du devis. Chaque session est calibrée sur les enjeux du bassin : sous-traitance portuaire du Grand Port Maritime, logistique, maintenance industrielle, métallurgie, grande distribution et services aux entreprises. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour des groupes de 2 à 15 personnes.",
+        hero: "Les formations IA Axion-IA.com à Dunkerque se déroulent sur site, dans vos locaux du Dunkerquois, en formats d'une demi-journée à deux journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — devis, suivi de commandes, planning maintenance, tâches administratives. Notre équipe intervient sur Dunkerque après validation du devis. Chaque session est calibrée sur les enjeux du bassin : sous-traitance portuaire du Grand Port Maritime, logistique, maintenance industrielle, métallurgie, grande distribution et services aux entreprises. Le format Formation 4 heures démarre à {{price:intervention-4h|flat}} pour des groupes de 2 à 15 personnes.",
         whyHere: [
           "Dunkerque est un terrain de formation prioritaire pour Axion-IA.com : autour du Grand Port Maritime, premier employeur de la ville, gravitent des centaines d'entreprises de maintenance, logistique et services dont les équipes ont des cas d'usage IA très concrets à automatiser.",
           "Tout le bassin couvert en présentiel : zone portuaire, Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines, et l'ensemble de la Communauté Urbaine de Dunkerque.",
@@ -221,7 +221,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai intervenez-vous à Dunkerque et quelles communes couvrez-vous ?",
-            a: "Nous intervenons sur Dunkerque sous 5 jours ouvrés en moyenne après validation du devis, parfois plus vite selon disponibilités, ainsi qu'à Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines et dans l'ensemble de la Communauté Urbaine de Dunkerque.",
+            a: "Nous intervenons sur Dunkerque après validation du devis, parfois plus vite selon disponibilités, ainsi qu'à Grande-Synthe, Coudekerque-Branche, Leffrinckoucke, Bourbourg, Gravelines et dans l'ensemble de la Communauté Urbaine de Dunkerque.",
           },
         ],
         guarantees:
@@ -313,7 +313,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code source propriétaire livré au client, hébergement dans l'Union européenne conforme RGPD par défaut, et aucun lock-in éditeur : votre plateforme reste maintenable par vos équipes ou par tout intégrateur du Dunkerquois et des Hauts-de-France. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables fixés avant démarrage. Conception UX/UI, mobile et e-commerce multi-CMS incluse selon le scope retenu, avec formation de vos équipes et documentation à la passation.",
+          "Code source propriétaire livré au client, hébergement dans l'Union européenne conforme RGPD par défaut, et aucun lock-in éditeur : votre plateforme reste maintenable par vos équipes ou par tout intégrateur du Dunkerquois et des Hauts-de-France. Devis remis selon la complexité, périmètre et livrables fixés avant démarrage. Conception UX/UI, mobile et e-commerce multi-CMS incluse selon le scope retenu, avec formation de vos équipes et documentation à la passation.",
       },
       en: {
         hero: "Axion-IA.com designs AI-native websites and SaaS platforms in Dunkerque, France's 3rd maritime port and the country's leading hub for low-carbon reindustrialisation. We equip the subcontractors and service providers of the Grand Port Maritime, the SMEs in maintenance and logistics orbiting ArcelorMittal Dunkerque, Aluminium Dunkerque and the Gravelines power plant, as well as the new players in the battery sector (Verkor gigafactory in Bourbourg) and hydrogen (Dunkirk Hydrogen Valley, H2V, Air Liquide). RAG chatbots over technical documentation, order- and TEU-tracking portals, semantic search over quality reference systems, business conversational agents: custom code delivered to the client, European Union GDPR-compliant hosting, zero vendor lock-in.",
@@ -411,7 +411,7 @@ export const DUNKERQUE_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Dunkerque ?",
-      a: "Nous intervenons à Dunkerque sous 5 jours ouvrés en moyenne après validation du devis. Les missions de formation ou d'audit peuvent démarrer plus rapidement selon disponibilités.",
+      a: "Nous intervenons à Dunkerque après validation du devis. Les missions de formation ou d'audit peuvent démarrer plus rapidement selon disponibilités.",
     },
     {
       q: "Quelles communes autour de Dunkerque sont couvertes ?",

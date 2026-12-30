@@ -33,8 +33,8 @@ export const SURESNES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Suresnes : diagnostic adapté aux TPE et PME de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
-      en: "Audit IA à Suresnes : diagnostic adapté aux TPE et PME de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
+      fr: "Audit IA à Suresnes : diagnostic adapté aux TPE et PME de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié.",
+      en: "Audit IA à Suresnes : diagnostic adapté aux TPE et PME de l'ouest parisien (éditeurs logiciels, agences, cabinets conseil, commerces). Audit sur place {{price:audit-flash|flat}}, ROI quantifié.",
     },
     interventions: {
       fr: "Interventions IA sur site à Suresnes : formats adaptés à vos bureaux ouest parisien, votre cabinet, votre boutique ou en visio. Atelier 1 journée pour vos équipes opérationnelles.",
@@ -135,7 +135,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD systématique (et HDS pour les données de santé de l'écosystème Foch/Servier). Code custom sans no-code : votre site ou votre SaaS, son code et sa documentation restent intégralement entre vos mains, repris par tout intégrateur de l'ouest parisien (Paris Ouest La Défense) ou par vos équipes en interne — aucun verrou, aucune dépendance contractuelle à Axion-IA.com.",
+          "Devis remis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD systématique (et HDS pour les données de santé de l'écosystème Foch/Servier). Code custom sans no-code : votre site ou votre SaaS, son code et sa documentation restent intégralement entre vos mains, repris par tout intégrateur de l'ouest parisien (Paris Ouest La Défense) ou par vos équipes en interne — aucun verrou, aucune dépendance contractuelle à Axion-IA.com.",
       },
       en: {
         hero: "Suresnes is no dormitory town of western Paris: it is the global headquarters of two groups — Servier (pharmaceuticals, 50 rue Carnot) and Groupe Bel (The Laughing Cow, Babybel, located on allée de Longchamp on the former Coty perfume factory site) — and home to a hospital already recognised as a French benchmark for AI in healthcare, Hôpital Foch. Axion-IA.com designs AI-augmented websites and SaaS platforms here, in custom code, for a fabric where nearly two thirds of companies have fewer than ten employees: software publishers and digital agencies, health and medtech practices around Foch, food players (MRS Groupe, Griffith Foods, Eat Sentive) and the strong communication-marketing-data cluster present in Suresnes.",
@@ -233,7 +233,7 @@ export const SURESNES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Suresnes ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés après signature du devis. Visio de cadrage possible sous 48h. Axion IA intervient partout en France, dans vos locaux, y compris à Suresnes.",
+      a: "Nous intervenons après signature du devis. Visio de cadrage possible. Axion IA intervient partout en France, dans vos locaux, y compris à Suresnes.",
     },
     {
       q: "Couvrez-vous les communes proches comme Puteaux, Nanterre, Rueil-Malmaison ou Saint-Cloud ?",

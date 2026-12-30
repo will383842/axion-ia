@@ -11,9 +11,9 @@ export const CACHAN_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Cachan (94230, Val-de-Marne, 31 103 habitants), commune de la proche banlieue sud de Paris située à 7,4 km au sud de Notre-Dame, dans le déploiement d'automatisations IA sur mesure en code custom. Desservie par la gare Arcueil-Cachan du RER B et bientôt par la ligne 15 du Grand Paris Express, la ville accueille un tissu de services lié à la présence de l'École normale supérieure Paris-Saclay et de l'ESTP, avec un mix de commerces de proximité, sociétés d'ingénierie et professions libérales.",
   directAnswerFr:
-    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Williams intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas de no-code : chaque solution est développée sur mesure, RGPD by design.",
+    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Notre équipe intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas de no-code : chaque solution est développée sur mesure, RGPD by design.",
   directAnswerEn:
-    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Williams intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas de no-code : chaque solution est développée sur mesure, RGPD by design.",
+    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Notre équipe intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas de no-code : chaque solution est développée sur mesure, RGPD by design.",
   seoHook: "ingénierie & services universitaires",
   ecosystemFr:
     "Cachan, 31 103 habitants en 2023 dans l'arrondissement de L'Haÿ-les-Roses, s'appuie sur un tissu économique tertiaire structuré autour de l'École normale supérieure Paris-Saclay, de l'ESTP et de plusieurs instituts d'ingénierie. Le maillage de TPE et PME locales (services, ingénierie, professions libérales, commerces de proximité, restauration) bénéficie de la proximité immédiate d'Arcueil, Bagneux, Villejuif, Bourg-la-Reine et L'Haÿ-les-Roses, et de l'accès direct au cœur de Paris via le RER B.",
@@ -37,8 +37,8 @@ export const CACHAN_COPY: VilleCopy = {
       en: "Audit sur place IA à Cachan dès {{price:audit-flash|flat}} — 4 heures pour regarder votre entreprise cachanaise dans son ensemble, puis viser les automatisations prioritaires là où elle gagnerait le plus.",
     },
     interventions: {
-      fr: "Formation collective à Cachan dès {{price:intervention-4h|flat}} — Williams intervient sur site pour automatiser un workflow concret (devis, relances, reporting).",
-      en: "Formation collective à Cachan dès {{price:intervention-4h|flat}} — Williams intervient sur site pour automatiser un workflow concret (devis, relances, reporting).",
+      fr: "Formation collective à Cachan dès {{price:intervention-4h|flat}} — notre équipe intervient sur site pour automatiser un workflow concret (devis, relances, reporting).",
+      en: "Formation collective à Cachan dès {{price:intervention-4h|flat}} — notre équipe intervient sur site pour automatiser un workflow concret (devis, relances, reporting).",
     },
     implementation: {
       fr: "Implémentation IA en code custom à Cachan dès {{price:impl-poc|entry}} — développement sur mesure, hébergement Europe et conformité RGPD pour les TPE/PME du Val-de-Marne.",
@@ -63,7 +63,7 @@ export const CACHAN_COPY: VilleCopy = {
           {
             step: "Cadrage à Cachan",
             detail:
-              "Kick-off sur site à Cachan — dans vos locaux, à La Fabrique ou au coworking Start Way — pour cartographier vos parcours utilisateurs réels, vos contraintes métier (bureau d'études, commerce de proximité, profession libérale) et les cas où l'IA apporte un gain concret. Devis remis à partir de 24-48 h selon la complexité.",
+              "Kick-off sur site à Cachan — dans vos locaux, à La Fabrique ou au coworking Start Way — pour cartographier vos parcours utilisateurs réels, vos contraintes métier (bureau d'études, commerce de proximité, profession libérale) et les cas où l'IA apporte un gain concret. Devis remis selon la complexité.",
           },
           {
             step: "Architecture & design UX/UI",
@@ -135,7 +135,7 @@ export const CACHAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Site et SaaS développés en code custom, hébergement Union européenne et conformité RGPD by design. UX/UI, mobile-first et e-commerce multi-CMS inclus, intégration IA là où elle crée de la valeur — sans dépendance à une plateforme propriétaire. Vous gardez la propriété pleine du code, des données et des accès : reprise possible en interne ou par tout prestataire francilien, zéro lock-in Axion-IA.com. Devis à partir de 24-48 h selon la complexité, tarifs transparents.",
+          "Site et SaaS développés en code custom, hébergement Union européenne et conformité RGPD by design. UX/UI, mobile-first et e-commerce multi-CMS inclus, intégration IA là où elle crée de la valeur — sans dépendance à une plateforme propriétaire. Vous gardez la propriété pleine du code, des données et des accès : reprise possible en interne ou par tout prestataire francilien, zéro lock-in Axion-IA.com. Devis selon la complexité, tarifs transparents.",
       },
       en: {
         hero: "Cachan is going through a singular economic shift: the departure of École normale supérieure Paris-Saclay to the Renzo Piano campus in Gif-sur-Yvette has freed up land in the heart of town, while ESTP (civil engineering and construction) keeps its campus there and the opening of the Line 15 South station at Arcueil-Cachan (Q1 2027) sets up a wave of new arrivals. On this ground — engineering firms, La Fabrique and Start Way coworking startups, retailers of the RD920, town-centre and La Plaine hubs — Axion-IA.com builds AI-augmented websites and SaaS platforms, in custom code, EU hosting and GDPR compliance.",
@@ -149,7 +149,7 @@ export const CACHAN_COPY: VilleCopy = {
           {
             step: "Framing in Cachan",
             detail:
-              "On-site kick-off in Cachan — at your premises, at La Fabrique or Start Way coworking — to map your real user journeys, business constraints (design office, local retailer, professional practice) and where AI delivers a concrete gain. Quote delivered from 24-48 h depending on complexity.",
+              "On-site kick-off in Cachan — at your premises, at La Fabrique or Start Way coworking — to map your real user journeys, business constraints (design office, local retailer, professional practice) and where AI delivers a concrete gain. Quote delivered depending on complexity.",
           },
           {
             step: "Architecture & UX/UI design",
@@ -221,7 +221,7 @@ export const CACHAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Websites and SaaS built in custom code, European Union hosting and GDPR compliance by design. UX/UI, mobile-first and multi-CMS e-commerce included, AI integration where it creates value — with no dependency on a proprietary platform. You keep full ownership of code, data and access: recoverable in-house or by any Île-de-France provider, zero Axion-IA.com lock-in. Quote from 24-48 h depending on complexity, transparent pricing.",
+          "Websites and SaaS built in custom code, European Union hosting and GDPR compliance by design. UX/UI, mobile-first and multi-CMS e-commerce included, AI integration where it creates value — with no dependency on a proprietary platform. You keep full ownership of code, data and access: recoverable in-house or by any Île-de-France provider, zero Axion-IA.com lock-in. Quote depending on complexity, transparent pricing.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const CACHAN_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps faut-il pour intervenir à Cachan ?",
-      a: "Williams intervient à Cachan dans un délai de 5 jours ouvrés après confirmation.",
+      a: "Notre équipe intervient à Cachan après confirmation.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes proches de Cachan ?",

@@ -134,7 +134,7 @@ export const ARRAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous gardez la pleine propriété, hébergement en Union européenne conforme RGPD avec registre de traitement fourni. UX/UI responsive et mobile-first, e-commerce multi-CMS au choix (jamais imposé), briques IA intégrées sans verrou éditeur. Aucune dépendance Axion-IA.com : reprise possible en interne ou par tout prestataire des Hauts-de-France. Devis à partir de 24-48 h selon la complexité, tarifs publics, scope contractuel défini avant tout développement.",
+          "Code custom dont vous gardez la pleine propriété, hébergement en Union européenne conforme RGPD avec registre de traitement fourni. UX/UI responsive et mobile-first, e-commerce multi-CMS au choix (jamais imposé), briques IA intégrées sans verrou éditeur. Aucune dépendance Axion-IA.com : reprise possible en interne ou par tout prestataire des Hauts-de-France. Devis selon la complexité, tarifs publics, scope contractuel défini avant tout développement.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Arras and its Urban Community (46 communes). The local fabric is clear-cut: food processing (Häagen-Dazs for thirty years, Cérélia and its France/Southern Europe head office at Actiparc, Ingredia, Vandemoortele), advanced biopharma with the LFB plasma-derived medicines gigafactory commissioned in late 2024 on Actiparc, and a major logistics hub at the A1/A26 motorway crossing (Actiparc, Artoipole). We build AI-native platforms for these sectors — traceability portals, supplier areas, B2B configurators, regulatory document search — in custom code, hosted in the EU, with no vendor lock-in.",
@@ -220,7 +220,7 @@ export const ARRAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code that you fully own, EU hosting compliant with GDPR with a processing register provided. Responsive, mobile-first UX/UI, multi-CMS e-commerce of your choice (never imposed), integrated AI blocks with no vendor lock-in. No Axion-IA.com dependency: re-takeable in-house or by any Hauts-de-France provider. Quote from 24-48 h depending on complexity, public pricing, contractual scope defined before any development.",
+          "Custom code that you fully own, EU hosting compliant with GDPR with a processing register provided. Responsive, mobile-first UX/UI, multi-CMS e-commerce of your choice (never imposed), integrated AI blocks with no vendor lock-in. No Axion-IA.com dependency: re-takeable in-house or by any Hauts-de-France provider. Quote depending on complexity, public pricing, contractual scope defined before any development.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const ARRAS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le délai d'intervention d'Axion-IA.com à Arras ?",
-      a: "Nous intervenons sur site à Arras dans les 5 jours ouvrés après validation de votre demande.",
+      a: "Nous intervenons sur site à Arras après validation de votre demande.",
     },
     {
       q: "Les interventions d'Axion-IA.com à Arras sont-elles conformes au RGPD ?",

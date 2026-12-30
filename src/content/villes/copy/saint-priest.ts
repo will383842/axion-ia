@@ -136,7 +136,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, scope écrit avant signature. Sites et plateformes construits pour la performance (Web Vitals stricts) et la citabilité par les moteurs IA. Hébergement en Union européenne, conformité RGPD et AI Act cadrées dès la conception. Aucun verrou éditeur : code, contenus et données restent les vôtres, transférables à tout intégrateur de la métropole lyonnaise. Votre équipe est formée à l'édition et au pilotage du chatbot pour rester autonome après la mise en ligne.",
+          "Devis selon la complexité, scope écrit avant signature. Sites et plateformes construits pour la performance (Web Vitals stricts) et la citabilité par les moteurs IA. Hébergement en Union européenne, conformité RGPD et AI Act cadrées dès la conception. Aucun verrou éditeur : code, contenus et données restent les vôtres, transférables à tout intégrateur de la métropole lyonnaise. Votre équipe est formée à l'édition et au pilotage du chatbot pour rester autonome après la mise en ligne.",
       },
       en: {
         hero: "In Saint-Priest, Axion-IA.com builds AI-augmented websites and SaaS platforms for the densest industrial and logistics fabric in eastern Lyon: mechanical and metalworking subcontractors of the ZI Mi-Plaine (France's second largest industrial zone by employment), logistics and wholesale operators, tech SMEs and engineering offices of the Parc Technologique de Lyon-Porte des Alpes, suppliers orbiting Renault Trucks, Montabert or Boehringer Ingelheim. B2B quote front-ends, supplier portals, technical configurators, customer areas connected to your ERP: custom code, a RAG chatbot fed with your catalogues and datasheets, hosting in the European Union and GDPR compliance by design.",
@@ -242,7 +242,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Priest ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Priest ?",

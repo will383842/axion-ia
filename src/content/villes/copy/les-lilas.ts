@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_LILAS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME des Lilas, commune de 23 800 habitants en Seine-Saint-Denis, limitrophe du 19e arrondissement de Paris. Le tissu local mêle services aux entreprises, santé (Maternité des Lilas, 180 salariés), télécoms (TDF, tour 124 m), industrie spécialisée (Drieux-Combaluzier, ascenseurs, 220 salariés) et transports (Centre Bus RATP, ~800 salariés). Williams intervient sur site pour cadrer et déployer les cas d'usage IA des dirigeants lilasiens en code custom.",
+    "Axion-IA.com accompagne les TPE et PME des Lilas, commune de 23 800 habitants en Seine-Saint-Denis, limitrophe du 19e arrondissement de Paris. Le tissu local mêle services aux entreprises, santé (Maternité des Lilas, 180 salariés), télécoms (TDF, tour 124 m), industrie spécialisée (Drieux-Combaluzier, ascenseurs, 220 salariés) et transports (Centre Bus RATP, ~800 salariés). Notre équipe intervient sur site pour cadrer et déployer les cas d'usage IA des dirigeants lilasiens en code custom.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME des Lilas, commune de 23 800 habitants en Seine-Saint-Denis, limitrophe du 19e arrondissement de Paris. Le tissu local mêle services aux entreprises, santé (Maternité des Lilas, 180 salariés), télécoms (TDF, tour 124 m), industrie spécialisée (Drieux-Combaluzier, ascenseurs, 220 salariés) et transports (Centre Bus RATP, ~800 salariés). Williams intervient sur site pour cadrer et déployer les cas d'usage IA des dirigeants lilasiens en code custom.",
+    "Axion-IA.com accompagne les TPE et PME des Lilas, commune de 23 800 habitants en Seine-Saint-Denis, limitrophe du 19e arrondissement de Paris. Le tissu local mêle services aux entreprises, santé (Maternité des Lilas, 180 salariés), télécoms (TDF, tour 124 m), industrie spécialisée (Drieux-Combaluzier, ascenseurs, 220 salariés) et transports (Centre Bus RATP, ~800 salariés). Notre équipe intervient sur site pour cadrer et déployer les cas d'usage IA des dirigeants lilasiens en code custom.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace aux Lilas (93260, Seine-Saint-Denis) pour accompagner les TPE et PME locales. Williams réalise des audits de processus, prototype des solutions IA et implémente en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons les services aux entreprises, la santé de proximité (autour de la Maternité des Lilas), les télécoms et le tissu commercial de Mairie des Lilas et Serge Gainsbourg (métro 11).",
+    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace aux Lilas (93260, Seine-Saint-Denis) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, prototype des solutions IA et implémente en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons les services aux entreprises, la santé de proximité (autour de la Maternité des Lilas), les télécoms et le tissu commercial de Mairie des Lilas et Serge Gainsbourg (métro 11).",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace aux Lilas (93260, Seine-Saint-Denis) pour accompagner les TPE et PME locales. Williams réalise des audits de processus, prototype des solutions IA et implémente en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons les services aux entreprises, la santé de proximité (autour de la Maternité des Lilas), les télécoms et le tissu commercial de Mairie des Lilas et Serge Gainsbourg (métro 11).",
+    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace aux Lilas (93260, Seine-Saint-Denis) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, prototype des solutions IA et implémente en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons les services aux entreprises, la santé de proximité (autour de la Maternité des Lilas), les télécoms et le tissu commercial de Mairie des Lilas et Serge Gainsbourg (métro 11).",
   seoHook: "TPE/PME Seine-Saint-Denis Paris Est",
   ecosystemFr:
     "Les Lilas accueillent plusieurs employeurs structurants : Centre Bus RATP (~800 salariés, premier employeur), Drieux-Combaluzier (ascenseurs, 220 salariés), Maternité des Lilas (180 salariés), TDF (télécoms, 150 salariés, tour de 124 m). Le commerce de proximité s'organise autour de la mairie et des deux stations de la ligne 11 du métro. Tissu dense de TPE/PME tertiaires en lien direct avec Paris Est et le 19e arrondissement.",
@@ -32,8 +32,8 @@ export const LES_LILAS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Williams intervient sur site pour relier les métiers entre eux dans une même lecture et prioriser, là où le cabinet ou le commerce gagnerait le plus, des usages IA exploitables en 90 jours.",
-      en: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Williams intervient sur site pour relier les métiers entre eux dans une même lecture et prioriser, là où le cabinet ou le commerce gagnerait le plus, des usages IA exploitables en 90 jours.",
+      fr: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Notre équipe intervient sur site pour relier les métiers entre eux dans une même lecture et prioriser, là où le cabinet ou le commerce gagnerait le plus, des usages IA exploitables en 90 jours.",
+      en: "Audit IA aux Lilas pour TPE/PME tertiaires, cabinets libéraux santé et commerces de proximité. Notre équipe intervient sur site pour relier les métiers entre eux dans une même lecture et prioriser, là où le cabinet ou le commerce gagnerait le plus, des usages IA exploitables en 90 jours.",
     },
     interventions: {
       fr: "Interventions ponctuelles aux Lilas pour PME de services, structures santé et acteurs des télécoms. Refonte de prompts, intégration LLM via APIs, debug de pipelines existants en Python ou TypeScript.",
@@ -51,7 +51,7 @@ export const LES_LILAS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente aux Lilas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 23 800 habitants à la porte Est de Paris, limitrophe du 19e, où près de 2 335 entreprises — dont 77 % de commerces et services — animent un tissu tertiaire structuré autour de la ZAC Cœur de Ville et de la ligne 11 du métro. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Lilas, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente aux Lilas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 23 800 habitants à la porte Est de Paris, limitrophe du 19e, où près de 2 335 entreprises — dont 77 % de commerces et services — animent un tissu tertiaire structuré autour de la ZAC Cœur de Ville et de la ligne 11 du métro. Devis ferme selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Lilas, itérations à distance.",
         whyHere: [
           "Tissu tertiaire dense en lien direct avec Paris Est et le 19e : avec environ 2 335 entreprises locales dont plus de 1 800 en commerces et services, les cabinets de services aux entreprises et professions libérales gagnent un site vitrine performant, une prise de rendez-vous en ligne et des automatisations back-office greffées sur l'existant sans refonte lourde.",
           "Santé de proximité structurante autour de la Maternité des Lilas (180 salariés), de la médecine de ville et des cabinets libéraux : nous construisons des espaces patients et des outils internes RGPD-first, avec données sensibles hébergées en UE, registre des traitements maîtrisé et chatbot d'orientation ancré sur vos protocoles.",
@@ -62,7 +62,7 @@ export const LES_LILAS_COPY: VilleCopy = {
           {
             step: "Cadrage aux Lilas",
             detail:
-              "Atelier sur site — autour de la mairie, de la ZAC Cœur de Ville, des stations de la ligne 11 ou de votre cabinet : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — autour de la mairie, de la ZAC Cœur de Ville, des stations de la ligne 11 ou de votre cabinet : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -134,10 +134,10 @@ export const LES_LILAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, sans interrompre votre activité ni vos prises de contact. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act 2026 : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Île-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, sans interrompre votre activité ni vos prises de contact. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act 2026 : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Île-de-France ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente aux Lilas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 23 800 habitants à la porte Est de Paris, limitrophe du 19e, où près de 2 335 entreprises — dont 77 % de commerces et services — animent un tissu tertiaire structuré autour de la ZAC Cœur de Ville et de la ligne 11 du métro. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Lilas, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente aux Lilas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune dense de 23 800 habitants à la porte Est de Paris, limitrophe du 19e, où près de 2 335 entreprises — dont 77 % de commerces et services — animent un tissu tertiaire structuré autour de la ZAC Cœur de Ville et de la ligne 11 du métro. Devis ferme selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Lilas, itérations à distance.",
         whyHere: [
           "Tissu tertiaire dense en lien direct avec Paris Est et le 19e : avec environ 2 335 entreprises locales dont plus de 1 800 en commerces et services, les cabinets de services aux entreprises et professions libérales gagnent un site vitrine performant, une prise de rendez-vous en ligne et des automatisations back-office greffées sur l'existant sans refonte lourde.",
           "Santé de proximité structurante autour de la Maternité des Lilas (180 salariés), de la médecine de ville et des cabinets libéraux : nous construisons des espaces patients et des outils internes RGPD-first, avec données sensibles hébergées en UE, registre des traitements maîtrisé et chatbot d'orientation ancré sur vos protocoles.",
@@ -148,7 +148,7 @@ export const LES_LILAS_COPY: VilleCopy = {
           {
             step: "Cadrage aux Lilas",
             detail:
-              "Atelier sur site — autour de la mairie, de la ZAC Cœur de Ville, des stations de la ligne 11 ou de votre cabinet : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — autour de la mairie, de la ZAC Cœur de Ville, des stations de la ligne 11 ou de votre cabinet : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -220,7 +220,7 @@ export const LES_LILAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, sans interrompre votre activité ni vos prises de contact. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act 2026 : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Île-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, sans interrompre votre activité ni vos prises de contact. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act 2026 : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Île-de-France ou repris en interne par vos équipes.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const LES_LILAS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA aux Lilas ?",
-      a: "Audits Sur place à partir de {{price:audit-flash|flat}} pour 4 heures sur site aux Lilas. Tarifs publics sur axion-ia.com/tarifs. Devis personnalisé sous 48 h pour les missions plus longues.",
+      a: "Audits Sur place à partir de {{price:audit-flash|flat}} pour 4 heures sur site aux Lilas. Tarifs publics sur axion-ia.com/tarifs. Devis personnalisé pour les missions plus longues.",
     },
     {
       q: "Intervenez-vous aux Lilas pour intervenir sur site ?",
@@ -236,7 +236,7 @@ export const LES_LILAS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA aux Lilas ?",
-      a: "Williams intervient aux Lilas dans les 5 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit.",
+      a: "Notre équipe intervient aux Lilas après signature du devis. L'Audit sur place débouche sur un rendu écrit.",
     },
     {
       q: "Comment Axion-IA.com gère-t-elle le RGPD et l'AI Act aux Lilas ?",

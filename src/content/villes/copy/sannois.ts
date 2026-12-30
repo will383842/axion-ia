@@ -134,7 +134,7 @@ export const SANNOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis clair à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA.com, transférable à tout prestataire du Val Parisis ou repris en interne. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
+          "Devis clair selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA.com, transférable à tout prestataire du Val Parisis ou repris en interne. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
       },
       en: {
         hero: "In Sannois, Axion-IA.com designs AI-augmented websites and SaaS platforms for a distinctive local economy: a town of ~27,000 residents with a heavily micro-business fabric (1,948 registered companies, over 70% in retail and services, and 419 very small firms of 1 to 9 staff), yet anchored by a genuine digital hub — Le Tremplin Val Parisis, the former Pépinière de Sannois, a 700 m² digital facility set right opposite the train station and run by the Wacano network and its community of 350+ companies. We equip both the merchants of the Place du Général Leclerc market and the young startups in its Digital, Fundraising and International accelerators. Custom code, careful UX/UI, mobile-first, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -228,7 +228,7 @@ export const SANNOIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les délais d'intervention d'Axion-IA.com à Sannois ?",
-      a: "Williams intervient sur site à Sannois dans les 5 jours ouvrés suivant la validation, comme partout en France.",
+      a: "Notre équipe intervient sur site à Sannois après la validation, comme partout en France.",
     },
     {
       q: "Quels sont les tarifs des services d'Axion-IA.com à Sannois ?",

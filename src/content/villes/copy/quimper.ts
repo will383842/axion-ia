@@ -8,13 +8,13 @@ import type { VilleCopy } from "./types";
 
 export const QUIMPER_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer, prototyper et déployer.",
+    "Axion-IA.com accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Notre équipe intervient sur site pour auditer, prototyper et déployer.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer, prototyper et déployer.",
+    "Axion-IA.com accompagne les TPE et PME de Quimper, préfecture du Finistère (64 385 habitants, troisième ville de Bretagne), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. Située à la confluence de l'Odet, du Steïr, du Frout et du Jet, classée Ville d'art et d'histoire, Quimper combine un patrimoine fort (cathédrale Saint-Corentin, faïenceries) et une économie tertiarisée portée par les services, le tourisme, la santé et un tissu industriel historique (agroalimentaire, faïence, textile). Nous concevons pour les artisans, commerçants du centre historique, prestataires touristiques, PME agroalimentaires et professionnels de santé des solutions IA sur mesure en code custom francophone — jamais en no-code. Notre équipe intervient sur site pour auditer, prototyper et déployer.",
   directAnswerFr:
-    "À Quimper (Finistère, Bretagne), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Williams intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
+    "À Quimper (Finistère, Bretagne), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Notre équipe intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
   directAnswerEn:
-    "À Quimper (Finistère, Bretagne), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Williams intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
+    "À Quimper (Finistère, Bretagne), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre historique, artisans, prestataires touristiques (cathédrale Saint-Corentin, faïenceries de Locmaria), PME agroalimentaires et de la transformation des produits de la mer, professionnels de santé, services. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, planning équipes, OCR factures fournisseurs, suivi qualité agroalimentaire, reporting. Cadrage clair, conformité RGPD by design. Notre équipe intervient sur site pour cadrer, prototyper et transférer la solution à votre équipe.",
   seoHook: "agroalimentaire, tourisme & artisanat d'art",
   ecosystemFr:
     "L'économie quimpéroise s'appuie sur un socle tertiaire (services aux entreprises, santé, administration préfectorale), un tourisme patrimonial soutenu (Ville d'art et d'histoire, quatre fleurs), et un tissu industriel historique : faïenceries de Locmaria, agroalimentaire et transformation halieutique, textile. La communauté d'agglomération Quimper Bretagne Occidentale rassemble 14 communes pour ~101 591 habitants, ce qui élargit le bassin économique au-delà de la ville-centre.",
@@ -38,8 +38,8 @@ export const QUIMPER_COPY: VilleCopy = {
       en: "Audit IA à Quimper — cartographie des processus à automatiser chez les TPE/PME du centre historique, des faïenceries de Locmaria, de l'agroalimentaire ou du tourisme. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervention sur site à Quimper — Williams intervient pour cadrer et déployer un agent IA opérationnel (suivi qualité agroalimentaire, OCR factures, planning saisonnier tourisme). Formation 4 h dès {{price:intervention-4h|flat}}.",
-      en: "Intervention sur site à Quimper — Williams intervient pour cadrer et déployer un agent IA opérationnel (suivi qualité agroalimentaire, OCR factures, planning saisonnier tourisme). Formation 4 h dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention sur site à Quimper — notre équipe intervient pour cadrer et déployer un agent IA opérationnel (suivi qualité agroalimentaire, OCR factures, planning saisonnier tourisme). Formation 4 h dès {{price:intervention-4h|flat}}.",
+      en: "Intervention sur site à Quimper — notre équipe intervient pour cadrer et déployer un agent IA opérationnel (suivi qualité agroalimentaire, OCR factures, planning saisonnier tourisme). Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA pour TPE/PME quimpéroises : agents en code custom francophone (Python, Node) intégrés à vos outils existants (Sage, Pennylane, EBP, Notion, Google Workspace). Forfait dès {{price:impl-poc|entry}}.",
@@ -136,7 +136,7 @@ export const QUIMPER_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes développés en code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement en Union européenne et conformité RGPD by design. Vous conservez l'intégralité du code et des accès : aucun lock-in Axion-IA.com, la solution est reprise en interne ou par tout intégrateur breton. Kick-off et recette en présentiel à Quimper, du centre historique au technopôle Créac'h Gwen.",
+          "Devis remis selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes développés en code custom (UX/UI, mobile, e-commerce multi-CMS et briques IA), hébergement en Union européenne et conformité RGPD by design. Vous conservez l'intégralité du code et des accès : aucun lock-in Axion-IA.com, la solution est reprise en interne ou par tout intégrateur breton. Kick-off et recette en présentiel à Quimper, du centre historique au technopôle Créac'h Gwen.",
       },
       en: {
         hero: "Quimper's economy is built on agri-food, which accounts for nearly 45% of jobs across the Cornouaille basin (Hénaff, Entremont/Eurosérum, Bonduelle in Rosporden, Krampouz), alongside a new-energy cluster at l'Odet (Bolloré/Blue Solutions in Ergué-Gabéric, Sabella and its tidal turbines), a naval fabric (Piriou, CDK Technologies) and a digital and embedded-electronics core at the Créac'h Gwen technopole (Cimut, Interface Concept). Axion-IA.com designs AI-augmented websites and SaaS platforms here, in custom French-language code, for these industrial SMEs, tourism operators (City of Art and History, Festival de Cornouaille) and craft makers such as the Locmaria faience workshops.",
@@ -210,7 +210,7 @@ export const QUIMPER_COPY: VilleCopy = {
           },
           {
             q: "How fast do I get a quote for a web project in Quimper?",
-            a: "The quote is delivered from 24 to 48 h depending on complexity, after an initial framing exchange. For a more structural project (business SaaS, B2B agri-food e-commerce, naval/energy technical portal), we set the scope during the on-site kick-off in Quimper before pricing.",
+            a: "The quote is delivered depending on complexity, after an initial framing exchange. For a more structural project (business SaaS, B2B agri-food e-commerce, naval/energy technical portal), we set the scope during the on-site kick-off in Quimper before pricing.",
           },
           {
             q: "Do you work with the digital and energy players of the Créac'h Gwen technopole and l'Odet?",
@@ -222,7 +222,7 @@ export const QUIMPER_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 h depending on complexity, scope and deliverables defined before signature. Sites and platforms built in custom code (UX/UI, mobile, multi-CMS e-commerce and AI blocks), hosting in the European Union and GDPR compliance by design. You keep all the code and accesses: no Axion-IA.com lock-in, the solution is taken over in-house or by any Brittany integrator. Kick-off and acceptance in person in Quimper, from the historic centre to the Créac'h Gwen technopole.",
+          "Quote delivered depending on complexity, scope and deliverables defined before signature. Sites and platforms built in custom code (UX/UI, mobile, multi-CMS e-commerce and AI blocks), hosting in the European Union and GDPR compliance by design. You keep all the code and accesses: no Axion-IA.com lock-in, the solution is taken over in-house or by any Brittany integrator. Kick-off and acceptance in person in Quimper, from the historic centre to the Créac'h Gwen technopole.",
       },
     },
   },
@@ -238,7 +238,7 @@ export const QUIMPER_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Quimper ?",
-      a: "Une formation collective est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est remis par écrit. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité fonctionnelle.",
+      a: "Une formation collective est planifiée après validation du devis. L'Audit sur place est remis par écrit. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité fonctionnelle.",
     },
     {
       q: "Quels secteurs économiques quimpérois ciblez-vous en priorité ?",

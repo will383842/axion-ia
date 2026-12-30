@@ -135,7 +135,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un standard non négociable pour les acteurs crédit/fintech (Cofidis) et e-commerce (Decathlon Digital, Auchan, Norauto) de Villeneuve-d'Ascq. Code custom intégralement transmis : vous gardez la propriété et la maîtrise de votre site ou SaaS — modèles, prompts, intégrations CMS/ERP — sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. La plateforme est reprenable par vos équipes ou tout intégrateur de la métropole lilloise. Devis remis à partir de 24 à 48 h selon la complexité.",
+          "Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un standard non négociable pour les acteurs crédit/fintech (Cofidis) et e-commerce (Decathlon Digital, Auchan, Norauto) de Villeneuve-d'Ascq. Code custom intégralement transmis : vous gardez la propriété et la maîtrise de votre site ou SaaS — modèles, prompts, intégrations CMS/ERP — sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. La plateforme est reprenable par vos équipes ou tout intégrateur de la métropole lilloise. Devis remis selon la complexité.",
       },
       en: {
         hero: "Villeneuve-d'Ascq is a rare case in France: across 27.46 km² and 23 business zones it combines headquarters with heavy digital stakes — Decathlon and its Decathlon Digital division (over 2,000 developers in e-commerce, mobile and cybersecurity), the Auchan group central buying office, Cofidis (consumer credit in nine European countries), Norauto International (Digital Commerce, Data) and Bonduelle — with a deep-tech hub: the Haute-Borne science park (over 200 companies, 8,500 jobs, CNRS labs IRCICA and IRI) adjoining the Cité scientifique campus. Axion-IA.com builds AI-augmented websites and SaaS platforms there — RAG chatbots, semantic search, conversational agents — in custom code, hosted in Europe (GDPR), with no vendor lock-in.",
@@ -237,7 +237,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Villeneuve-d'Ascq ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
+      a: "Notre équipe intervient après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Villeneuve-d'Ascq couvrez-vous ?",

@@ -136,7 +136,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transparent à partir de 24 à 48 h selon la complexité, sans dérive horaire cachée. Conception UX/UI et mobile soignée, performances web optimisées, hébergement en Union européenne et conformité RGPD dès la conception. Vous gardez le contrôle : code, accès et données restent dans votre entreprise, exécutables par tout prestataire de la French Tech Saint-Nazaire La Baule Pornic ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+          "Devis transparent selon la complexité, sans dérive horaire cachée. Conception UX/UI et mobile soignée, performances web optimisées, hébergement en Union européenne et conformité RGPD dès la conception. Vous gardez le contrôle : code, accès et données restent dans votre entreprise, exécutables par tout prestataire de la French Tech Saint-Nazaire La Baule Pornic ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
       },
       en: {
         hero: "In Saint-Nazaire we build AI-augmented websites and SaaS platforms for the companies of this estuary factory-city: subcontractors of Chantiers de l'Atlantique and Airbus, SMEs in the naval-aerospace supply chain, and marine-energy players around the Banc de Guérande offshore wind farm and the Nantes Saint-Nazaire seaport. Fast brochure sites, supplier portals, parts-quote configurators, multi-CMS B2B e-commerce and custom business platforms — with RAG chatbot, semantic search and content generation, owned code, careful UX/UI and mobile, EU hosting and GDPR compliance by design.",
@@ -242,7 +242,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Nazaire ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Saint-Nazaire ?",

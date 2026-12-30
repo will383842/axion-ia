@@ -134,7 +134,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS livrés à Aulnay-sous-Bois sont en code custom, hébergés en Europe par défaut, avec un plan RGPD documenté. Devis à partir de 24-48 h selon la complexité. Vous conservez la pleine propriété du code, des contenus et des intégrations (e-commerce multi-CMS, portails logistiques, agents IA) — aucun lock-in éditeur, reprise possible en interne ou par tout intégrateur francilien. UX/UI, version mobile et conformité incluses dès la conception.",
+          "Tous nos sites et plateformes SaaS livrés à Aulnay-sous-Bois sont en code custom, hébergés en Europe par défaut, avec un plan RGPD documenté. Devis selon la complexité. Vous conservez la pleine propriété du code, des contenus et des intégrations (e-commerce multi-CMS, portails logistiques, agents IA) — aucun lock-in éditeur, reprise possible en interne ou par tout intégrateur francilien. UX/UI, version mobile et conformité incluses dès la conception.",
       },
       en: {
         hero: "In Aulnay-sous-Bois, professional web work revolves first around logistics and retail: operators at Garonor and the SEGRO Logistics Park need customer portals, shipment tracking and document agents wired into their TMS/WMS; the retailers of O'Parinor (Carrefour hypermarket, 180+ stores) want e-commerce storefronts and click-and-collect; the manufacturers of the ZI Les Mardelles, like the L'Oréal site, face regulatory traceability requirements that few agencies know how to turn into interfaces. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — in custom code, hosted in Europe and GDPR-compliant.",
@@ -220,7 +220,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "All websites and SaaS platforms delivered in Aulnay-sous-Bois are custom-coded, hosted in Europe by default, with a documented GDPR plan. Quote from 24-48 h depending on complexity. You keep full ownership of the code, content and integrations (multi-CMS e-commerce, logistics portals, AI agents) — no vendor lock-in, recoverable in-house or by any Île-de-France integrator. UX/UI, mobile version and compliance included from the design stage.",
+          "All websites and SaaS platforms delivered in Aulnay-sous-Bois are custom-coded, hosted in Europe by default, with a documented GDPR plan. Quote depending on complexity. You keep full ownership of the code, content and integrations (multi-CMS e-commerce, logistics portals, AI agents) — no vendor lock-in, recoverable in-house or by any Île-de-France integrator. UX/UI, mobile version and compliance included from the design stage.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const AULNAY_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Aulnay-sous-Bois (93600) ?",
-      a: "Nous intervenons sous 5 à 10 jours ouvrés à Aulnay-sous-Bois, notamment sur les zones de Garonor et de Parinor.",
+      a: "Nous intervenons à Aulnay-sous-Bois, notamment sur les zones de Garonor et de Parinor.",
     },
     {
       q: "Intervenez-vous dans les communes proches d'Aulnay-sous-Bois ?",

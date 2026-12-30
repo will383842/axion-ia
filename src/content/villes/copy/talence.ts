@@ -133,7 +133,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom et plateforme entièrement reprenables : vous récupérez le code source, les modèles et les accès, sans verrou éditeur ni dépendance contractuelle — repris en interne ou par tout intégrateur de la French Tech Bordeaux. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception, DPA fourni. Web Vitals optimisés (performance mobile, accessibilité). Devis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature.",
+          "Code custom et plateforme entièrement reprenables : vous récupérez le code source, les modèles et les accès, sans verrou éditeur ni dépendance contractuelle — repris en interne ou par tout intégrateur de la French Tech Bordeaux. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception, DPA fourni. Web Vitals optimisés (performance mobile, accessibilité). Devis selon la complexité, périmètre et livrables définis avant signature.",
       },
       en: {
         hero: "Axion-IA.com designs websites and AI-augmented SaaS platforms in Talence (33), the southern inner ring of Bordeaux and a major scientific campus of Nouvelle-Aquitaine. We work with research spin-offs from the Haut-Carré domain, start-ups supported by the Talence Pépinière incubator and TISD, the laboratories of the Peixotto campus (LaBRI, IMS, ISM) and the healthcare professionals of the Médoquine district. AI-native platforms — RAG chatbots, semantic search, conversational agents —, showcase sites and multi-CMS e-commerce stores, all in custom code, hosted in the European Union and GDPR-compliant.",
@@ -227,11 +227,11 @@ export const TALENCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une intervention IA à Talence ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site, livré sous 5 jours ouvrés), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics consultables.",
+      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics consultables.",
     },
     {
       q: "Axion-IA.com intervient-il à Talence ?",
-      a: "Oui. Nous intervenons partout en France, dans vos locaux. Délai d'intervention sous 5 jours ouvrés.",
+      a: "Oui. Nous intervenons partout en France, dans vos locaux. Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Talence ?",

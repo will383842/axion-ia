@@ -136,7 +136,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Aucun verrou éditeur : code, contenus et intégrations IA restent votre propriété, plateforme reprenable par tout prestataire de l'est francilien ou par vos équipes internes. Optimisation Web Vitals et accessibilité incluses. Vos référents internes formés sont autonomes après la mise en production.",
+          "Devis remis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Aucun verrou éditeur : code, contenus et intégrations IA restent votre propriété, plateforme reprenable par tout prestataire de l'est francilien ou par vos équipes internes. Optimisation Web Vitals et accessibilité incluses. Vos référents internes formés sont autonomes après la mise en production.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the players of the Cité Descartes, in Champs-sur-Marne (77). This 123-hectare technology cluster concentrates around a quarter of France's R&D on the sustainable city, around Université Gustave Eiffel, ESIEE Paris, École des Ponts ParisTech, the CSTB and the Efficacity institute. We build AI-native platforms for deep-tech startups born from research, urban and building engineering consultancies, and the corporate offices located on the campus — RAG chatbot, semantic search, client portal, automatic lead qualification. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",

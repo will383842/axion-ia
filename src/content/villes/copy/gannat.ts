@@ -58,7 +58,7 @@ export const GANNAT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Gannat ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
+      a: "Nous convenons de la date avec vous après un premier échange. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles Limagne et les éleveurs ?",

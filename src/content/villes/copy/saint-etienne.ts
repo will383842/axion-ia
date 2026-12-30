@@ -96,7 +96,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Préparation",
             detail:
-              "Brief de cadrage à distance : signature Confidentialité assurée, accès aux documents clés (organigramme, processus, indicateurs de production ou de service selon votre activité).",
+              "Brief de cadrage à distance : accès aux documents clés (organigramme, processus, indicateurs de production ou de service selon votre activité).",
           },
           {
             step: "Kick-off sur site",
@@ -529,7 +529,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles chez moi ?",
-            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE. RGPD strict, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous pour des contextes industriels ?",
@@ -820,7 +820,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Saint-Étienne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Étienne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Étienne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Étienne, itérations à distance.",
         whyHere: [
           "Projets web & SaaS stéphanois : industries créatives & design (Cité du design, UNESCO Design), industrie de précision & mécanique, retail (siège Casino), santé-textile, PME de la Loire.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -831,7 +831,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Saint-Étienne",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -903,10 +903,10 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région stéphanoise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région stéphanoise ou repris en interne.",
       },
       en: {
-        hero: "In Saint-Étienne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Saint-Étienne kick-off, remote iterations.",
+        hero: "In Saint-Étienne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Saint-Étienne kick-off, remote iterations.",
         whyHere: [
           "Saint-Étienne web & SaaS projects: creative industries & design (Cité du design, UNESCO Design), precision industry & mechanics, retail (Casino HQ), health-textile, Loire SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -917,7 +917,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Scoping in Saint-Étienne",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -989,7 +989,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Saint-Étienne-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Saint-Étienne-area provider or taken in-house.",
       },
     },
   },

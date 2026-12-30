@@ -633,7 +633,7 @@ export const LYON_COPY: VilleCopy = {
           "Lyon concentre des dirigeants d'entreprises industrielles (Vallée de la Chimie, Renault Trucks, équipementiers) et de PME biotech (Gerland, Lyonbiopôle) qui ne trouvent pas de pairs pour parler IA en toute confidentialité — notre coaching 1-to-1 répond exactement à ce besoin.",
           "L'écosystème EM Lyon et INSA produit chaque année des cadres dirigeants lyonnais qui prennent des postes à responsabilité sans avoir été formés sur l'IA opérationnelle — le coaching 1-to-1 comble ce gap en quelques sessions.",
           "Les sièges Part-Dieu (banque, assurance, conseil) et les directions Confluence (services numériques, startups scale-up) sont accessibles en moins de 30 minutes depuis n'importe quel point de la Métropole — les sessions présentielles s'intègrent sans friction dans l'agenda.",
-          "Confidentialité absolue : aucun compte-rendu ne sort de la session, aucune référence client publiée sans accord explicite. Essentiel pour les dirigeants de groupes industriels ou de structures sensibles (pharma, médical, données réglementées).",
+          "Aucun compte-rendu ne sort de la session, aucune référence client publiée sans accord explicite. Essentiel pour les dirigeants de groupes industriels ou de structures sensibles (pharma, médical, données réglementées).",
           "Format hybride : sessions courtes fréquentes ou sessions longues espacées selon votre rythme de dirigeant. Présentiel Lyon ou distanciel pur, ou mix — vous choisissez à chaque session.",
           "Ancrage sectoriel lyonnais : vos cas concrets (reporting qualité chimie, gouvernance données cliniques, négociation fournisseurs, management équipes R&D) sont nos supports de travail. Aucun exemple générique, aucun slide recyclé.",
         ],
@@ -814,7 +814,7 @@ export const LYON_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lyon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lyon, itérations à distance.",
         whyHere: [
           "Projets web & SaaS lyonnais : PME industrielles de la vallée de la Chimie, biotech/santé Gerland (Lyonbiopôle), scale-ups de Part-Dieu et Confluence (H7), banque/assurance.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -825,7 +825,7 @@ export const LYON_COPY: VilleCopy = {
           {
             step: "Cadrage à Lyon",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -897,10 +897,10 @@ export const LYON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région lyonnaise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région lyonnaise ou repris en interne.",
       },
       en: {
-        hero: "In Lyon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Lyon kick-off, remote iterations.",
+        hero: "In Lyon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Lyon kick-off, remote iterations.",
         whyHere: [
           "Lyon web & SaaS projects: industrial SMEs of the Vallée de la Chimie, Gerland health/biotech (Lyonbiopôle), Part-Dieu and Confluence scale-ups (H7), banking/insurance.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -911,7 +911,7 @@ export const LYON_COPY: VilleCopy = {
           {
             step: "Scoping in Lyon",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -983,7 +983,7 @@ export const LYON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Lyon-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Lyon-area provider or taken in-house.",
       },
     },
   },

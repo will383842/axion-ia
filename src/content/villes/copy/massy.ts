@@ -136,7 +136,7 @@ export const MASSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : livrable mis en ligne dans les délais convenus à la signature, devis remis à partir de 24 à 48 heures selon la complexité. Conformité RGPD et hébergement en Union européenne par défaut, DPO sur demande. Aucun verrou éditeur : le code, les modèles et les contenus de votre site ou SaaS restent intégralement dans votre entreprise, repris en interne ou transférables à tout intégrateur francilien. UX/UI, mobile, e-commerce multi-CMS et briques IA sont livrés et documentés ; vos référents internes sont formés et autonomes après la mise en ligne.",
+          "Engagement contractuel : livrable mis en ligne dans les délais convenus à la signature, devis remis selon la complexité. Conformité RGPD et hébergement en Union européenne par défaut, DPO sur demande. Aucun verrou éditeur : le code, les modèles et les contenus de votre site ou SaaS restent intégralement dans votre entreprise, repris en interne ou transférables à tout intégrateur francilien. UX/UI, mobile, e-commerce multi-CMS et briques IA sont livrés et documentés ; vos référents internes sont formés et autonomes après la mise en ligne.",
       },
       en: {
         hero: "In Massy, the leading economic city of the Essonne (around 2,500 companies, 32,000 jobs), Axion-IA.com designs AI-augmented websites and SaaS platforms for the tertiary fabric of the Massy-Atlantis district and the Massy TGV station hub. This area concentrates major headquarters — Carrefour (French and global HQ), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — and a dense ecosystem of IT services firms, consultancies and business-service providers around Atlantis (90 hectares, around 12,000 employees). For these organisations we deliver AI-native platforms: B2B portals, client areas, configurators and line-of-business SaaS with RAG chatbots, semantic search and conversational agents — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -230,7 +230,7 @@ export const MASSY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Massy ?",
-      a: "Oui. Nos experts IA interviennent dans vos locaux à Massy, notamment au quartier Atlantis, pour audits, interventions et implémentations, généralement sous cinq jours ouvrés après validation.",
+      a: "Oui. Nos experts IA interviennent dans vos locaux à Massy, notamment au quartier Atlantis, pour audits, interventions et implémentations, après validation.",
     },
     {
       q: "Accompagnez-vous les ESN et cabinets de conseil de Massy ?",

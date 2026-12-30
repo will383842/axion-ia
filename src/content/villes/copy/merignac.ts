@@ -136,7 +136,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure et propriété intégrale : vous récupérez sources, données et documentation, exécutables par tout intégrateur de la French Tech Bordeaux ou repris en interne, sans verrou Axion-IA.com. Hébergement en Union européenne et conformité RGPD par défaut, contraintes de souveraineté et de confidentialité appliquées dès la conception pour les acteurs de la filière défense. Performances web maîtrisées (mobile-first, Web Vitals), UX/UI et accessibilité contrôlées à la recette. Devis à partir de 24 à 48 h selon la complexité, tarifs transparents, sans engagement de maintenance imposé.",
+          "Code sur mesure et propriété intégrale : vous récupérez sources, données et documentation, exécutables par tout intégrateur de la French Tech Bordeaux ou repris en interne, sans verrou Axion-IA.com. Hébergement en Union européenne et conformité RGPD par défaut, contraintes de souveraineté et de confidentialité appliquées dès la conception pour les acteurs de la filière défense. Performances web maîtrisées (mobile-first, Web Vitals), UX/UI et accessibilité contrôlées à la recette. Devis selon la complexité, tarifs transparents, sans engagement de maintenance imposé.",
       },
       en: {
         hero: "In Mérignac, the regional capital of aerospace, space and defence, the economy is driven by prime contractors — Dassault Aviation (assembling the Rafale and Falcon jets since 1950), the Thales campus opened in 2016 (Rafale radars), ArianeGroup (Ariane 5 and Ariane 6 launchers), Sabena Technics (aircraft MRO, headquartered on Rue Marcel Issartier) and Roxel (missile propulsion) — together with the cloud of Tier-1/Tier-2 subcontractors around them, plus the retailers and services of the fast-changing Mérignac Soleil district. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players: supplier portals, technical configurators, RAG chatbots on documentation, client areas — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU/GDPR hosting, no vendor lock-in.",
@@ -230,7 +230,7 @@ export const MERIGNAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il sur site à Mérignac ?",
-      a: "Oui. Nos experts IA se déplacent à Mérignac et dans toute la métropole bordelaise pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation.",
+      a: "Oui. Nos experts IA se déplacent à Mérignac et dans toute la métropole bordelaise pour réaliser audits, interventions et implémentations dans vos locaux, après validation.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants aéronautiques de Mérignac ?",

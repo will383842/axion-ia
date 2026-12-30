@@ -57,7 +57,7 @@ export const COURNONTERRAL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une implémentation IA à Cournonterral ?",
-      a: "Audit sur place : 2 jours ouvrés. Intervention sur site : sous 2 semaines. Implémentation custom (automatisation devis, chatbot, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée.",
+      a: "Nous convenons de la date avec vous après un premier échange. Nous convenons de la date avec vous après un premier échange. Implémentation custom (automatisation devis, chatbot, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée.",
     },
     {
       q: "Vos solutions IA sont-elles conformes RGPD pour les TPE/PME de Cournonterral ?",

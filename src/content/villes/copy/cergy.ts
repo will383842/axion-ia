@@ -134,7 +134,7 @@ export const CERGY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Développement en code custom (TypeScript, Python, Node.js), hébergement Europe et conformité RGPD par défaut, sans dépendance à une plateforme no-code captive. Vous conservez la pleine propriété du code, des prompts et des intégrations, transférables à tout intégrateur d'Île-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et briques IA livrés par une seule équipe, du cadrage sur site à Cergy jusqu'à la passation.",
+          "Devis selon la complexité. Développement en code custom (TypeScript, Python, Node.js), hébergement Europe et conformité RGPD par défaut, sans dépendance à une plateforme no-code captive. Vous conservez la pleine propriété du code, des prompts et des intégrations, transférables à tout intégrateur d'Île-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et briques IA livrés par une seule équipe, du cadrage sur site à Cergy jusqu'à la passation.",
       },
       en: {
         hero: "Cergy, prefecture of Val-d'Oise and heart of the Cergy-Pontoise agglomeration (~92,000 jobs, ~11,000 companies), concentrates a rare fabric: SPIE's European headquarters and the Saint-Christophe Campus (~1,800 staff across 30+ companies), the 3M / 3M Health headquarters, Louis Vuitton Malletier's largest logistics center worldwide, ESSEC and its Essec Ventures incubator, and three signature sectors — eco-mobility (Johnson Controls), cosmetics-health (Cosmetic Valley) and aerospace-security (ASTech, ~6,000 jobs). Axion-IA.com designs AI-augmented websites and SaaS platforms for this industry-services-retail mix, in custom code, EU hosting GDPR, with no vendor lock-in.",
@@ -220,7 +220,7 @@ export const CERGY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. Development in custom code (TypeScript, Python, Node.js), EU hosting and GDPR compliance by default, with no dependency on a captive no-code platform. You keep full ownership of the code, prompts and integrations, transferable to any Île-de-France integrator or taken in-house. UX/UI, mobile, multi-CMS e-commerce and AI blocks delivered by a single team, from on-site framing in Cergy to handover.",
+          "Quote depending on complexity. Development in custom code (TypeScript, Python, Node.js), EU hosting and GDPR compliance by default, with no dependency on a captive no-code platform. You keep full ownership of the code, prompts and integrations, transferable to any Île-de-France integrator or taken in-house. UX/UI, mobile, multi-CMS e-commerce and AI blocks delivered by a single team, from on-site framing in Cergy to handover.",
       },
     },
   },
@@ -228,11 +228,11 @@ export const CERGY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA.com pour une intervention à Cergy ?",
-      a: "Nos tarifs publics s'appliquent à Cergy comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Aucun forfait caché, devis envoyé sous 48 h.",
+      a: "Nos tarifs publics s'appliquent à Cergy comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Aucun forfait caché, devis écrit.",
     },
     {
       q: "Sous quel délai un consultant Axion-IA.com peut-il se déplacer à Cergy ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Notre délai standard d'intervention sur site est de 5 jours ouvrés après validation du devis.",
+      a: "Nous intervenons partout en France, dans vos locaux. Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Intervenez-vous aussi dans les communes voisines de Cergy ?",

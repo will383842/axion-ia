@@ -129,7 +129,7 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transmis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en code custom (pas de no-code opaque), avec UX/UI, design mobile-first et e-commerce multi-CMS. Hébergement en Union européenne et conformité RGPD par défaut. Vous gardez la pleine maîtrise : code source, contenus et hébergement vous appartiennent, transférables à tout intégrateur ou repris en interne, sans verrou Axion-IA.com. Kick-off sur site à Cormeilles-en-Parisis.",
+          "Devis transmis selon la complexité. Sites et plateformes développés en code custom (pas de no-code opaque), avec UX/UI, design mobile-first et e-commerce multi-CMS. Hébergement en Union européenne et conformité RGPD par défaut. Vous gardez la pleine maîtrise : code source, contenus et hébergement vous appartiennent, transférables à tout intégrateur ou repris en interne, sans verrou Axion-IA.com. Kick-off sur site à Cormeilles-en-Parisis.",
       },
       en: {
         hero: "Axion-IA.com supports micro-businesses and SMEs in Cormeilles-en-Parisis (Val-d'Oise, CA Val Parisis) on their AI-augmented websites and SaaS platforms. The local fabric is distinctive: the Placoplatre quarry, owned by the Saint-Gobain group, still extracts Cormeilles gypsum — heir to the Lambert plaster works (1822) and accounting on its own for nearly 10% of France's plaster production — while the former Lafarge cement brownfield is being converted into the Seine Parisii district with its marina on the Seine. Between the Carrefour des Champs Guillaume business park (construction and transport), the Bois Rochefort leisure hub and the Avenue Foch shops, we build showcase sites, multi-CMS e-commerce and custom-code business applications, hosted in the European Union and GDPR-compliant, with UX/UI, mobile and embedded AI.",
@@ -222,7 +222,7 @@ export const CORMEILLES_EN_PARISIS_COPY: VilleCopy = {
     },
     {
       q: "Quels sont les délais pour une intervention IA à Cormeilles-en-Parisis ?",
-      a: "Williams intervient habituellement sous 5 à 10 jours ouvrés à Cormeilles-en-Parisis. Les délais d'implémentation varient selon la complexité du projet, généralement 2 à 6 semaines.",
+      a: "Notre équipe intervient à Cormeilles-en-Parisis. Les délais d'implémentation varient selon la complexité du projet, généralement 2 à 6 semaines.",
     },
     {
       q: "Axion-IA.com se déplace-t-il dans les communes autour de Cormeilles-en-Parisis ?",

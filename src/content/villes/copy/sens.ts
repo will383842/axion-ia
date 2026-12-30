@@ -132,7 +132,7 @@ export const SENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : votre site et vos briques IA sont exécutables par tout intégrateur de l'Yonne ou repris en interne, sans verrou éditeur ni dépendance Axion-IA.com. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
+          "Devis remis selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : votre site et vos briques IA sont exécutables par tout intégrateur de l'Yonne ou repris en interne, sans verrou éditeur ni dépendance Axion-IA.com. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Sens (89) and the Sénonais area. The local fabric — cable industry (Prysmian Group site in Gron), plastics and packaging (Plast'n Bio, Solodem, Plastikpack, the new Allemandou factory), multimodal logistics (Gron river port on the Yonne, rail siding on the Paris-Lyon line, the Salcy and Vauguillettes zones at the A5/A6/A19 crossroads) — shares one need: B2B portals, technical catalogues and back-offices wired to AI. We build bespoke: showcase sites, multi-CMS e-commerce, business apps, RAG chatbots on your documentation, all hosted in the EU and GDPR-compliant.",
@@ -238,7 +238,7 @@ export const SENS_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Sens ?",
-      a: "Nous nous engageons à intervenir sur site à Sens dans un délai de 5 à 8 jours ouvrés après prise de contact.",
+      a: "Nous nous engageons à intervenir sur site à Sens après prise de contact.",
     },
     {
       q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Sens ?",

@@ -92,7 +92,7 @@ export const CHOLET_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce essentiel augmenté IA",
             detail:
-              "Pour artisans, façonniers chaussure/textile, commerces et indépendants du Choletais : site vitrine ou boutique e-commerce mobile-first, fiches produit assistées par IA, chatbot simple. Devis à partir de 24-48 h selon la complexité.",
+              "Pour artisans, façonniers chaussure/textile, commerces et indépendants du Choletais : site vitrine ou boutique e-commerce mobile-first, fiches produit assistées par IA, chatbot simple. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -178,7 +178,7 @@ export const CHOLET_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Showcase site or essential AI-augmented e-commerce",
             detail:
-              "For Choletais craftspeople, footwear/textile makers, shops and freelancers: mobile-first showcase or e-commerce store, AI-assisted product sheets, simple chatbot. Quote within 24-48 h depending on complexity.",
+              "For Choletais craftspeople, footwear/textile makers, shops and freelancers: mobile-first showcase or e-commerce store, AI-assisted product sheets, simple chatbot. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
@@ -234,7 +234,7 @@ export const CHOLET_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Cholet après prise de contact ?",
-      a: "L'Audit sur place est planifié sous 5 à 10 jours ouvrés. Une intervention ciblée est généralement cadrée sous 2 à 3 semaines. Les implémentations plus lourdes (intégration ERP, automatisation atelier) s'étalent sur 4 à 8 semaines selon la complexité.",
+      a: "L'Audit sur place est planifié avec vous. Une intervention ciblée est généralement cadrée sous 2 à 3 semaines. Les implémentations plus lourdes (intégration ERP, automatisation atelier) s'étalent sur 4 à 8 semaines selon la complexité.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes proches de Cholet ?",

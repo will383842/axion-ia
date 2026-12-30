@@ -10,9 +10,9 @@ export const MURET_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com, cabinet de conseil en intelligence artificielle pour TPE et PME francophones, intervient à Muret, sous-préfecture de la Haute-Garonne de 26 079 habitants, située à 23 km au sud de Toulouse et siège du Muretain Agglo. Notre équipe accompagne les sous-traitants aéronautiques de la bande toulousaine, PME pharmaceutiques (proximité Pierre Fabre), commerces de détail et artisans du bâtiment. Nous automatisons en code custom (Python, Node.js) les devis, relances, reporting qualité et qualification de leads. Notre cœur de cible reste TPE et PME de moins de 50 salariés.",
   directAnswerFr:
-    "Axion-IA.com accompagne les TPE et PME de Muret (Haute-Garonne, 26 079 habitants, 5e commune du département) dans l'automatisation IA de leurs processus. Le tissu local compte des employeurs comme Étienne Lacroix (pyrotechnie), Pierre Fabre (pharmacie) et Mecaprotec (aéronautique), entourés d'un dense réseau de sous-traitants. Nous intervenons sur site pour automatiser devis, relances, reporting qualité, gestion documentaire — en code custom Python/Node.js, jamais en no-code. Notre équipe se déplace dans un délai de 5 jours ouvrés. Les TPE et PME restent notre cœur de cible.",
+    "Axion-IA.com accompagne les TPE et PME de Muret (Haute-Garonne, 26 079 habitants, 5e commune du département) dans l'automatisation IA de leurs processus. Le tissu local compte des employeurs comme Étienne Lacroix (pyrotechnie), Pierre Fabre (pharmacie) et Mecaprotec (aéronautique), entourés d'un dense réseau de sous-traitants. Nous intervenons sur site pour automatiser devis, relances, reporting qualité, gestion documentaire — en code custom Python/Node.js, jamais en no-code. Notre équipe se déplace dans vos locaux. Les TPE et PME restent notre cœur de cible.",
   directAnswerEn:
-    "Axion-IA.com accompagne les TPE et PME de Muret (Haute-Garonne, 26 079 habitants, 5e commune du département) dans l'automatisation IA de leurs processus. Le tissu local compte des employeurs comme Étienne Lacroix (pyrotechnie), Pierre Fabre (pharmacie) et Mecaprotec (aéronautique), entourés d'un dense réseau de sous-traitants. Nous intervenons sur site pour automatiser devis, relances, reporting qualité, gestion documentaire — en code custom Python/Node.js, jamais en no-code. Notre équipe se déplace dans un délai de 5 jours ouvrés. Les TPE et PME restent notre cœur de cible.",
+    "Axion-IA.com accompagne les TPE et PME de Muret (Haute-Garonne, 26 079 habitants, 5e commune du département) dans l'automatisation IA de leurs processus. Le tissu local compte des employeurs comme Étienne Lacroix (pyrotechnie), Pierre Fabre (pharmacie) et Mecaprotec (aéronautique), entourés d'un dense réseau de sous-traitants. Nous intervenons sur site pour automatiser devis, relances, reporting qualité, gestion documentaire — en code custom Python/Node.js, jamais en no-code. Notre équipe se déplace dans vos locaux. Les TPE et PME restent notre cœur de cible.",
   seoHook: "sous-traitance aéronautique & commerce de gros",
   ecosystemFr:
     "Muret, sous-préfecture de la Haute-Garonne, est intégrée à la Muretain Agglo et tire son dynamisme économique de sa position au sud de la métropole toulousaine. L'écosystème local mêle pyrotechnie (Étienne Lacroix), pharmacie (Pierre Fabre), aéronautique (Mecaprotec) et un tissu dense de TPE et PME en commerce de gros, transport, hôtellerie-restauration et artisanat. L'aérodrome de Muret-Lherm structure une filière maintenance et services aéronautiques.",
@@ -51,7 +51,7 @@ export const MURET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Muret des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture de la Haute-Garonne de 26 079 habitants, 5e commune du département, adossée à la métropole toulousaine à 23 km et siège du Muretain Agglo, où cohabitent sous-traitants aéronautiques de la bande toulousaine (proximité des grands donneurs d'ordre), pyrotechnie (Étienne Lacroix), pharmacie (écosystème pharmaceutique local) et un tissu dense de TPE du commerce de gros, du transport, de l'hôtellerie-restauration et de l'artisanat du bâtiment. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Muret, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Muret des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture de la Haute-Garonne de 26 079 habitants, 5e commune du département, adossée à la métropole toulousaine à 23 km et siège du Muretain Agglo, où cohabitent sous-traitants aéronautiques de la bande toulousaine (proximité des grands donneurs d'ordre), pyrotechnie (Étienne Lacroix), pharmacie (écosystème pharmaceutique local) et un tissu dense de TPE du commerce de gros, du transport, de l'hôtellerie-restauration et de l'artisanat du bâtiment. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Muret, itérations à distance.",
         whyHere: [
           "Filière aéronautique sous-traitante structurée autour de l'aérodrome de Muret-Lherm et de la proximité de Mecaprotec (traitements de surface) : ces ateliers vivent de devis techniques, de reporting qualité et de traçabilité documentaire. C'est le terrain idéal pour des portails clients, des configurateurs de devis en ligne et des agents qui qualifient automatiquement les demandes entrantes, branchés sur l'ERP qualité et la GED.",
           "Position de sous-préfecture adossée à Toulouse, desservie par l'autoroute A64 (trois sorties) et par la gare de Muret, terminus de 14 lignes Tisséo vers le métro toulousain : nos sites mobile-first, nos boutiques e-commerce et nos chatbots multilingues captent une clientèle qui circule entre Muret et la métropole, au service des commerces de centre-ville et de l'hôtellerie-restauration.",
@@ -62,7 +62,7 @@ export const MURET_COPY: VilleCopy = {
           {
             step: "Cadrage à Muret",
             detail:
-              "Atelier sur site — centre-ville autour de la gare, zones d'activité du Muretain Agglo, aérodrome de Muret-Lherm : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des processus métier. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville autour de la gare, zones d'activité du Muretain Agglo, aérodrome de Muret-Lherm : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des processus métier. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -134,10 +134,10 @@ export const MURET_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un atelier ou un commerce du Muretain qui ne peut pas couper son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in, transférable à tout prestataire local de la région toulousaine ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un atelier ou un commerce du Muretain qui ne peut pas couper son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in, transférable à tout prestataire local de la région toulousaine ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Muret des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture de la Haute-Garonne de 26 079 habitants, 5e commune du département, adossée à la métropole toulousaine à 23 km et siège du Muretain Agglo, où cohabitent sous-traitants aéronautiques de la bande toulousaine (proximité des grands donneurs d'ordre), pyrotechnie (Étienne Lacroix), pharmacie (écosystème pharmaceutique local) et un tissu dense de TPE du commerce de gros, du transport, de l'hôtellerie-restauration et de l'artisanat du bâtiment. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Muret, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Muret des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture de la Haute-Garonne de 26 079 habitants, 5e commune du département, adossée à la métropole toulousaine à 23 km et siège du Muretain Agglo, où cohabitent sous-traitants aéronautiques de la bande toulousaine (proximité des grands donneurs d'ordre), pyrotechnie (Étienne Lacroix), pharmacie (écosystème pharmaceutique local) et un tissu dense de TPE du commerce de gros, du transport, de l'hôtellerie-restauration et de l'artisanat du bâtiment. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Muret, itérations à distance.",
         whyHere: [
           "Filière aéronautique sous-traitante structurée autour de l'aérodrome de Muret-Lherm et de la proximité de Mecaprotec (traitements de surface) : ces ateliers vivent de devis techniques, de reporting qualité et de traçabilité documentaire. C'est le terrain idéal pour des portails clients, des configurateurs de devis en ligne et des agents qui qualifient automatiquement les demandes entrantes, branchés sur l'ERP qualité et la GED.",
           "Position de sous-préfecture adossée à Toulouse, desservie par l'autoroute A64 (trois sorties) et par la gare de Muret, terminus de 14 lignes Tisséo vers le métro toulousain : nos sites mobile-first, nos boutiques e-commerce et nos chatbots multilingues captent une clientèle qui circule entre Muret et la métropole, au service des commerces de centre-ville et de l'hôtellerie-restauration.",
@@ -148,7 +148,7 @@ export const MURET_COPY: VilleCopy = {
           {
             step: "Cadrage à Muret",
             detail:
-              "Atelier sur site — centre-ville autour de la gare, zones d'activité du Muretain Agglo, aérodrome de Muret-Lherm : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des processus métier. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville autour de la gare, zones d'activité du Muretain Agglo, aérodrome de Muret-Lherm : objectifs business, parcours utilisateurs, audit de la stack, des contenus et des processus métier. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -220,7 +220,7 @@ export const MURET_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un atelier ou un commerce du Muretain qui ne peut pas couper son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in, transférable à tout prestataire local de la région toulousaine ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un atelier ou un commerce du Muretain qui ne peut pas couper son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in, transférable à tout prestataire local de la région toulousaine ou repris en interne.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const MURET_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai pouvez-vous intervenir à Muret ?",
-      a: "Nous démarrons à Muret dans un délai de 5 jours ouvrés après validation de la mission.",
+      a: "Nous démarrons à Muret après validation de la mission.",
     },
     {
       q: "Couvrez-vous les communes proches de Muret ?",

@@ -136,7 +136,7 @@ export const VALENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transparent à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande. Code, contenus et modèles IA restent intégralement votre propriété et sont repris par vos équipes ou par tout intégrateur de la French Tech Valence-Romans, sans dépendance Axion-IA.com imposée. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et briques IA sous un seul interlocuteur, avec une exigence de sécurité adaptée aux secteurs industriels et réglementés du bassin valentinois.",
+          "Devis transparent selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande. Code, contenus et modèles IA restent intégralement votre propriété et sont repris par vos équipes ou par tout intégrateur de la French Tech Valence-Romans, sans dépendance Axion-IA.com imposée. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et briques IA sous un seul interlocuteur, avec une exigence de sécurité adaptée aux secteurs industriels et réglementés du bassin valentinois.",
       },
       en: {
         hero: "In Valence (Drôme), Axion-IA.com builds AI-augmented websites and SaaS platforms for the city's real economic fabric: mechatronics and aerospace manufacturers in the wake of Crouzet, Thales' helicopter avionics hub and SKF Aerospace; food-processing companies (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard); and digital and R&D firms at the Rovaltain–Valence TGV ecopark in Alixan. Custom code, UX/UI and mobile included, multi-CMS e-commerce, RAG chatbot and semantic search — hosted in the European Union, GDPR-compliant, no vendor lock-in.",
@@ -222,7 +222,7 @@ export const VALENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Transparent quote from 24-48 h depending on complexity. EU hosting by default, GDPR and AI Act compliance, DPO on request. Code, content and AI models remain entirely your property and are taken over by your teams or any French Tech Valence-Romans integrator, with no imposed Axion-IA.com dependency. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks under a single point of contact, with security requirements suited to the industrial and regulated sectors of the Valence area.",
+          "Transparent quote depending on complexity. EU hosting by default, GDPR and AI Act compliance, DPO on request. Code, content and AI models remain entirely your property and are taken over by your teams or any French Tech Valence-Romans integrator, with no imposed Axion-IA.com dependency. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks under a single point of contact, with security requirements suited to the industrial and regulated sectors of the Valence area.",
       },
     },
   },

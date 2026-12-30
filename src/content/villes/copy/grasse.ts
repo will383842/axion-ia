@@ -231,7 +231,7 @@ export const GRASSE_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Grasse ?",
-      a: "Nous intervenons sur site à Grasse dans un délai de 5 jours ouvrés à compter de la signature du devis, selon la disponibilité du planning.",
+      a: "Nous intervenons sur site à Grasse à compter de la signature du devis, selon la disponibilité du planning.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Grasse ?",

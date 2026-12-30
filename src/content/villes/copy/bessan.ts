@@ -58,7 +58,7 @@ export const BESSAN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Bessan depuis votre première prise de contact ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines, livraison selon périmètre.",
+      a: "Nous convenons de la date avec vous après un premier échange. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines, livraison selon périmètre.",
     },
     {
       q: "Travaillez-vous avec la cave coopérative « Le rosé de Bessan » ou les domaines AOC Languedoc ?",

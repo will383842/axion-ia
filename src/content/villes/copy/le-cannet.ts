@@ -136,7 +136,7 @@ export const LE_CANNET_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code applicatif livré et documenté, propriété intégrale du client — aucun verrou éditeur, aucune solution no-code propriétaire. Hébergement en Union européenne par défaut, conformité RGPD (DPA signé avant toute collecte, minimisation, traçabilité), DPO sur demande. Performance Web Vitals stricte intégrée dès la conception. Devis transparent à partir de 24 à 48 h selon la complexité ; périmètre, stack et brique IA détaillés avant signature. La plateforme reste maintenable par vos équipes ou tout intégrateur de la région, sans contrat de prestation continue imposé.",
+          "Code applicatif livré et documenté, propriété intégrale du client — aucun verrou éditeur, aucune solution no-code propriétaire. Hébergement en Union européenne par défaut, conformité RGPD (DPA signé avant toute collecte, minimisation, traçabilité), DPO sur demande. Performance Web Vitals stricte intégrée dès la conception. Devis transparent selon la complexité ; périmètre, stack et brique IA détaillés avant signature. La plateforme reste maintenable par vos équipes ou tout intégrateur de la région, sans contrat de prestation continue imposé.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Le Cannet (Alpes-Maritimes, Cannes Pays de Lérins agglomeration). The local fabric — 1,281 employer establishments, 1,024 new businesses created in 2024 of which 276 in specialised, technical and administrative-support services — is dominated by B2B service micro-firms, neighbourhood retail (boulevard Carnot, Rocheville, Vieux Cannet), French Riviera hospitality and a dense silver economy (senior-services residences, six care homes). We deliver bespoke application code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, AI agents — hosted in the EU and GDPR-compliant, with no vendor lock-in and no no-code dependency.",
@@ -234,7 +234,7 @@ export const LE_CANNET_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA au Cannet après prise de contact ?",
-      a: "L'Audit sur place est planifié sous 5 à 10 jours ouvrés. Une intervention en groupe est cadrée sous 2 à 3 semaines. Les implémentations plus complexes (CRM hôtelier, back-office événementiel) s'étalent sur 4 à 8 semaines.",
+      a: "L'Audit sur place est planifié avec vous. Une intervention en groupe est cadrée sous 2 à 3 semaines. Les implémentations plus complexes (CRM hôtelier, back-office événementiel) s'étalent sur 4 à 8 semaines.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes proches du Cannet ?",

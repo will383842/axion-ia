@@ -136,7 +136,7 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, hébergement en Union européenne conforme RGPD par défaut. Code, contenus et accès vous appartiennent : aucun lock-in éditeur, votre site ou plateforme est repris en interne ou par tout intégrateur du Grand Paris Sud. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et IA embarquée sur un même projet, avec optimisation Web Vitals et SEO local Corbeil-Essonnes / Essonne. Pour les secteurs sensibles du bassin — aéronautique (Safran), microélectronique (Altis/X-FAB), santé (CHSF) — nous appliquons souveraineté et confidentialité des données dès la conception.",
+          "Devis selon la complexité, hébergement en Union européenne conforme RGPD par défaut. Code, contenus et accès vous appartiennent : aucun lock-in éditeur, votre site ou plateforme est repris en interne ou par tout intégrateur du Grand Paris Sud. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et IA embarquée sur un même projet, avec optimisation Web Vitals et SEO local Corbeil-Essonnes / Essonne. Pour les secteurs sensibles du bassin — aéronautique (Safran), microélectronique (Altis/X-FAB), santé (CHSF) — nous appliquons souveraineté et confidentialité des données dès la conception.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for the highly technical fabric of Corbeil-Essonnes (91, Essonne): subcontractors and engineering offices orbiting Safran Aircraft Engines (Évry-Corbeil site, engine machining and assembly, additive manufacturing, electron beam welding) and the microelectronics ecosystem inherited from Altis Semiconductor, taken over by X-FAB; healthcare players around the Centre Hospitalier Sud Francilien; food processing at Moulins Soufflet on the quai de l'Apport-Paris; trade, construction and logistics in the Apport-Paris, Coquibus and Montconseil business parks. UX/UI, mobile, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, agents) — custom code, EU hosting, GDPR-compliant, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, EU hosting GDPR-compliant by default. Code, content and access belong to you: no vendor lock-in, your site or platform can be taken back in-house or by any Grand Paris Sud integrator. We cover UX/UI, mobile, multi-CMS e-commerce and embedded AI in a single project, with Web Vitals optimization and local SEO Corbeil-Essonnes / Essonne. For the basin's sensitive sectors — aerospace (Safran), microelectronics (Altis/X-FAB), healthcare (CHSF) — we apply data sovereignty and confidentiality by design.",
+          "Quote depending on complexity, EU hosting GDPR-compliant by default. Code, content and access belong to you: no vendor lock-in, your site or platform can be taken back in-house or by any Grand Paris Sud integrator. We cover UX/UI, mobile, multi-CMS e-commerce and embedded AI in a single project, with Web Vitals optimization and local SEO Corbeil-Essonnes / Essonne. For the basin's sensitive sectors — aerospace (Safran), microelectronics (Altis/X-FAB), healthcare (CHSF) — we apply data sovereignty and confidentiality by design.",
       },
     },
   },

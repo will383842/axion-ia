@@ -135,7 +135,7 @@ export const AUXERRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis fourni à partir de 24 à 48 h selon la complexité. Code sur mesure que vous possédez, hébergement en Union européenne par défaut et conformité RGPD sur tous les sites et plateformes livrés. UX/UI et mobile-first, e-commerce multi-CMS et brique IA assemblés selon votre métier réel — PME industrielle de Monéteau, domaine viticole du Chablisien, commerce du centre d'Auxerre ou nouvelle implantation d'AuxR_Parc. Aucun verrou éditeur : contenus, modèles et plateforme sont transférables à tout intégrateur ou repris en interne. Kick-off systématiquement à Auxerre ou dans l'Auxerrois.",
+          "Devis fourni selon la complexité. Code sur mesure que vous possédez, hébergement en Union européenne par défaut et conformité RGPD sur tous les sites et plateformes livrés. UX/UI et mobile-first, e-commerce multi-CMS et brique IA assemblés selon votre métier réel — PME industrielle de Monéteau, domaine viticole du Chablisien, commerce du centre d'Auxerre ou nouvelle implantation d'AuxR_Parc. Aucun verrou éditeur : contenus, modèles et plateforme sont transférables à tout intégrateur ou repris en interne. Kick-off systématiquement à Auxerre ou dans l'Auxerrois.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for the Auxerre business community — capital of the Yonne department and its leading employment area, with 7,536 active businesses across the Auxerrois agglomeration. This page is for local industrial SMEs as well as for the Chablis wine estates (Irancy, Saint-Bris-le-Vineux, Chitry) wanting to sell online, and for downtown shops and services. Custom code, UX/UI and mobile-first, multi-CMS e-commerce, an AI layer (RAG chatbot, semantic search, agents) — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
@@ -233,7 +233,7 @@ export const AUXERRE_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous à Auxerre ?",
-      a: "Oui, nous intervenons à Auxerre pour réaliser audits, interventions et implémentations directement dans vos locaux, dans un délai de 5 jours ouvrés.",
+      a: "Oui, nous intervenons à Auxerre pour réaliser audits, interventions et implémentations directement dans vos locaux.",
     },
     {
       q: "Quels secteurs auxerrois Axion-IA.com accompagne-t-il ?",

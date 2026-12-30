@@ -136,7 +136,7 @@ export const LORIENT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Chaque site ou plateforme est livré avec un hébergement en Union européenne conforme RGPD, un code et des données dont vous restez intégralement propriétaire, et une documentation permettant à vos équipes ou à tout prestataire breton de reprendre la main — sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA embarquée. Devis à partir de 24 à 48 h selon la complexité.",
+          "Chaque site ou plateforme est livré avec un hébergement en Union européenne conforme RGPD, un code et des données dont vous restez intégralement propriétaire, et une documentation permettant à vos équipes ou à tout prestataire breton de reprendre la main — sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA embarquée. Devis selon la complexité.",
       },
       en: {
         hero: "Lorient (56) builds its economy on the sea and on high-technology composites: the Keroman fishing port — France's leading landing point for fresh fish, run by the SEM Lorient Keroman — feeds a dense seafood-processing sector (Cinq Degrés Ouest for shellfish, canneries such as Capitaine Cook), while the former submarine base, converted into Lorient La Base, hosts the Offshore Racing Centre and the Bretagne Sailing Valley, where some fifty companies (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) build carbon sails, masts and hulls. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Lorient micro-businesses and SMEs: B2B seafood-traceability portals, cannery e-commerce, and planning and reporting tools for offshore racing teams.",
@@ -250,7 +250,7 @@ export const LORIENT_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Lorient ?",
-      a: "Sous 5 jours ouvrés après validation. Nous planifions un premier rendez-vous sur site, suivi d'un audit puis d'un plan d'action chiffré.",
+      a: "La date est convenue avec vous après validation. Nous planifions un premier rendez-vous sur site, suivi d'un audit puis d'un plan d'action chiffré.",
     },
   ],
 };

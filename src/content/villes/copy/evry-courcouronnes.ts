@@ -134,7 +134,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini au devis, fourni à partir de 24 à 48 h selon la complexité. Conformité RGPD et hébergement des données en Union européenne par défaut, DPO sur demande. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA. Aucun verrou éditeur — votre site ou plateforme, votre code, votre documentation restent intégralement dans votre entreprise et reprenables en interne ou par tout intégrateur de l'écosystème Paris-Saclay après la mission.",
+          "Engagement contractuel sur le périmètre défini au devis, fourni selon la complexité. Conformité RGPD et hébergement des données en Union européenne par défaut, DPO sur demande. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA. Aucun verrou éditeur — votre site ou plateforme, votre code, votre documentation restent intégralement dans votre entreprise et reprenables en interne ou par tout intégrateur de l'écosystème Paris-Saclay après la mission.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Évry-Courcouronnes, capital of the Essonne and home to Genopole, France's leading biocluster — over 100,000 m² gathering around a hundred biotechnology companies across three axes: innovative therapies, industrial biotech and digital genomics. We build AI-native platforms for campus startups (Emerit Science, bYoRNA, Echoliv, Fungu'it), laboratories linked to the CNRGH, aerospace players around Arianespace and retailers of the Le Spot hyper-mall (formerly Évry 2). RAG chatbots, semantic search, conversational agents and business portals: custom code, EU hosting with GDPR compliance, zero vendor lock-in.",
@@ -236,7 +236,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Évry-Courcouronnes ?",
-      a: "Williams intervient sur site à Évry-Courcouronnes dans un délai de 5 jours ouvrés après validation.",
+      a: "Notre équipe intervient sur site à Évry-Courcouronnes après validation.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Évry-Courcouronnes ?",

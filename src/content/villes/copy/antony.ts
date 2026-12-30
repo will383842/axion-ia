@@ -36,8 +36,8 @@ export const ANTONY_COPY: VilleCopy = {
       en: "Audit IA à Antony : diagnostic pour TPE commerçantes, PME tertiaires, cabinets libéraux et établissements de santé. Audit sur place {{price:audit-flash|flat}} avec ROI chiffré sur 12 mois.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site sous 5 jours ouvrés.",
-      en: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site sous 5 jours ouvrés.",
+      fr: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site.",
+      en: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site.",
     },
     implementation: {
       fr: "Implémentation IA à Antony : code custom Python/TypeScript pour PME tertiaires, intégration CRM, workflows administratifs et facturation. Pas de no-code, pas d'outils boîte noire.",
@@ -134,7 +134,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel clair : périmètre, livrables et calendrier fixés à la signature, devis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut et conformité RGPD — indispensable pour les laboratoires et fabricants de dispositifs médicaux d'Antonypôle comme pour les cabinets libéraux. Code source et modèles IA livrés et transférables : aucun lock-in éditeur, vos équipes restent autonomes après la mission. Nous revendiquons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — sans sous-traiter le cœur du projet.",
+          "Engagement contractuel clair : périmètre, livrables et calendrier fixés à la signature, devis selon la complexité. Hébergement en UE par défaut et conformité RGPD — indispensable pour les laboratoires et fabricants de dispositifs médicaux d'Antonypôle comme pour les cabinets libéraux. Code source et modèles IA livrés et transférables : aucun lock-in éditeur, vos équipes restent autonomes après la mission. Nous revendiquons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — sans sous-traiter le cœur du projet.",
       },
       en: {
         hero: "Antony (92) is not a generic tertiary commuter town: it is one of southern Île-de-France's biopharma and medical-device hubs. The Antonypôle park (61.92 ha, ~378 companies) concentrates Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria and Diasorin, and the health/biotech sector alone accounts for ~3,800 jobs (15.5% of local employment). Axion-IA.com designs on site AI-augmented websites and SaaS platforms for these laboratories, medical-device makers, opticians (Essilor, Atol) and tertiary SMEs around La Croix-de-Berny — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -220,7 +220,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear contractual commitment: scope, deliverables and schedule fixed at signature, quote from 24-48 h depending on complexity. EU hosting by default and GDPR compliance — essential for Antonypôle laboratories and medical-device makers as well as private practices. Source code and AI models delivered and transferable: no vendor lock-in, your teams stay autonomous after the engagement. We own the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — without subcontracting the core of the project.",
+          "Clear contractual commitment: scope, deliverables and schedule fixed at signature, quote depending on complexity. EU hosting by default and GDPR compliance — essential for Antonypôle laboratories and medical-device makers as well as private practices. Source code and AI models delivered and transferable: no vendor lock-in, your teams stay autonomous after the engagement. We own the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — without subcontracting the core of the project.",
       },
     },
   },
@@ -240,7 +240,7 @@ export const ANTONY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur site à Antony ?",
-      a: "Nous intervenons sur site à Antony sous 5 jours ouvrés après validation.",
+      a: "Nous intervenons sur site à Antony après validation.",
     },
     {
       q: "Comment Axion-IA.com garantit la conformité RGPD à Antony ?",

@@ -322,7 +322,7 @@ export const POITIERS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Axion-IA.com livre des sites et plateformes SaaS dont vous gardez la pleine maîtrise : code custom, prompts et architecture IA vous appartiennent, repris en interne ou par tout intégrateur de Nouvelle-Aquitaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis à partir de 24 à 48 h selon la complexité, tarifs publics sans frais cachés ni dépendance à un éditeur unique. Nous nous déplaçons sur site à Poitiers, au Futuroscope et dans toute la Vienne.",
+          "Axion-IA.com livre des sites et plateformes SaaS dont vous gardez la pleine maîtrise : code custom, prompts et architecture IA vous appartiennent, repris en interne ou par tout intégrateur de Nouvelle-Aquitaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis selon la complexité, tarifs publics sans frais cachés ni dépendance à un éditeur unique. Nous nous déplaçons sur site à Poitiers, au Futuroscope et dans toute la Vienne.",
       },
       en: {
         hero: "In Poitiers, AI-augmented web has a natural home: the Futuroscope Technopole concentrates France's leading outsourced customer-relations industry (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) in the Téléport's \"@\" buildings, alongside Eurofins Cerep in bioanalysis, board-game publisher Libellud, Novamex/L'Arbre Vert and a university hospital of nearly 7,500 staff. Axion-IA.com builds AI-native sites and SaaS platforms for these players — RAG chatbots wired to your knowledge bases, ticket deflection, semantic search, booking and edtech portals — with code you control, EU/GDPR hosting, no vendor lock-in.",

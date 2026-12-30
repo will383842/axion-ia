@@ -135,7 +135,7 @@ export const ALBI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous livrons du code source propriétaire, hébergé en Union européenne et conforme RGPD, sans verrou éditeur : vos équipes albigeoises gardent la maîtrise pleine du site, du SaaS et des modèles IA après la mission. Devis remis à partir de 24-48 h selon la complexité, périmètre et livrables définis par écrit avant tout engagement. Optimisation Web Vitals mobile et desktop incluse. Pour les cas santé/galénique liés à l'écosystème RAPSODEE et Pierre Fabre, contraintes de traçabilité et de souveraineté des données appliquées dès la conception.",
+          "Nous livrons du code source propriétaire, hébergé en Union européenne et conforme RGPD, sans verrou éditeur : vos équipes albigeoises gardent la maîtrise pleine du site, du SaaS et des modèles IA après la mission. Devis remis selon la complexité, périmètre et livrables définis par écrit avant tout engagement. Optimisation Web Vitals mobile et desktop incluse. Pour les cas santé/galénique liés à l'écosystème RAPSODEE et Pierre Fabre, contraintes de traçabilité et de souveraineté des données appliquées dès la conception.",
       },
       en: {
         hero: "In Albi, Axion-IA.com builds AI-augmented websites and SaaS platforms for a highly distinctive local economy: the galenics and health sector structured around the RAPSODEE centre and the GALA platform of IMT Mines Albi-Carmaux and the Pierre Fabre ecosystem in the Tarn, the small-batch precision industry of the Nouvelle Fonderie Gillet, the deep-tech start-ups of the Albi-InnoProd technopole, pastel craftsmanship and the high-footfall heritage tourism of the UNESCO Episcopal City. We deliver proprietary code, hosted in the EU and GDPR-compliant, with RAG chatbots, semantic search and business automations integrated into your existing tools.",
@@ -221,7 +221,7 @@ export const ALBI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We deliver proprietary source code, hosted in the European Union and GDPR-compliant, with no vendor lock-in: your Albi teams keep full control of the site, the SaaS and the AI models after the engagement. Quote provided from 24-48 h depending on complexity, with scope and deliverables defined in writing before any commitment. Web Vitals optimisation for mobile and desktop included. For health/galenics cases tied to the RAPSODEE and Pierre Fabre ecosystem, data traceability and sovereignty constraints are applied from the design stage.",
+          "We deliver proprietary source code, hosted in the European Union and GDPR-compliant, with no vendor lock-in: your Albi teams keep full control of the site, the SaaS and the AI models after the engagement. Quote provided depending on complexity, with scope and deliverables defined in writing before any commitment. Web Vitals optimisation for mobile and desktop included. For health/galenics cases tied to the RAPSODEE and Pierre Fabre ecosystem, data traceability and sovereignty constraints are applied from the design stage.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const ALBI_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Albi ?",
-      a: "Williams intervient sur site à Albi sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes (audit, formation) peuvent démarrer encore plus rapidement.",
+      a: "Notre équipe intervient sur site à Albi après validation du devis. Les missions courtes (audit, formation) peuvent démarrer encore plus rapidement.",
     },
     {
       q: "Quelles communes autour d'Albi sont couvertes par Axion-IA.com ?",

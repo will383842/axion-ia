@@ -740,7 +740,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Confidentialité totale garantie par Confidentialité assurée à chaque parcours. Sessions opérationnelles : vous repartez avec des outils actifs sur votre poste dès la première session. Pas de contenu générique recyclé : chaque session travaille sur vos vrais documents et vos vrais projets. Si l'IA ne vous apporte pas de valeur concrète après la première session, pas de facturation pour la suite.",
+          "Sessions opérationnelles : vous repartez avec des outils actifs sur votre poste dès la première session. Pas de contenu générique recyclé : chaque session travaille sur vos vrais documents et vos vrais projets. Si l'IA ne vous apporte pas de valeur concrète après la première session, pas de facturation pour la suite.",
       },
       en: {
         hero: "Axion-IA.com's 1-to-1 coaching in Montreuil is designed for executives, managers and experts who want to master AI on their real use cases — without going through a group format. Individual sessions on site in Montreuil or remote, pace and depth adapted to your schedule and sector: gaming, finance, digital, social economy.",
@@ -833,7 +833,7 @@ export const MONTREUIL_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Montreuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montreuil, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montreuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montreuil, itérations à distance.",
         whyHere: [
           "Projets web & SaaS montreuillois : jeux vidéo (siège Ubisoft), finance & développement (AFD, BNP Paribas Personal Finance), numérique (Capgemini, Bas-Montreuil), TPE créatives — 4e ville d'Île-de-France.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -844,7 +844,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           {
             step: "Cadrage à Montreuil",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -916,10 +916,10 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
       },
       en: {
-        hero: "In Montreuil, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Montreuil kick-off, remote iterations.",
+        hero: "In Montreuil, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Montreuil kick-off, remote iterations.",
         whyHere: [
           "Montreuil web & SaaS projects: video games (Ubisoft HQ), finance & development (AFD, BNP Paribas Personal Finance), digital (Capgemini, Bas-Montreuil), creative micro-businesses — Île-de-France's 4th city.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -930,7 +930,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           {
             step: "Scoping in Montreuil",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -1002,7 +1002,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-area provider or taken in-house.",
       },
     },
   },

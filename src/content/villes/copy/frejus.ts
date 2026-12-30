@@ -136,7 +136,7 @@ export const FREJUS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne et conformité RGPD intégrées dès la conception, traitements documentés et données clients minimisées. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans une même prestation, sans verrou éditeur : code, contenus et accès restent intégralement les vôtres, repris en interne ou confiés à tout prestataire de la région. Devis remis à partir de 24-48 h selon la complexité. La première rencontre a lieu sur site à Fréjus pour ancrer le projet dans la réalité de votre saison.",
+          "Hébergement en Union européenne et conformité RGPD intégrées dès la conception, traitements documentés et données clients minimisées. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans une même prestation, sans verrou éditeur : code, contenus et accès restent intégralement les vôtres, repris en interne ou confiés à tout prestataire de la région. Devis remis selon la complexité. La première rencontre a lieu sur site à Fréjus pour ancrer le projet dans la réalité de votre saison.",
       },
       en: {
         hero: "In Fréjus, the economy runs to a seasonal beat: heritage tourism around the Roman arena and the Saint-Léonce episcopal city, boating and dining at Port-Fréjus, year-round events at the Base Nature François Léotard, and a dense fabric of small businesses in retail, trades and construction based at the Parc d'Activités du Capitou. Axion-IA.com builds AI-augmented websites and SaaS platforms for these companies — online booking, automated quotes, multilingual assistants — designed to absorb the summer peaks with lean teams. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement, on site in Fréjus.",

@@ -135,7 +135,7 @@ export const DRANCY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme à partir de 24 à 48 h selon la complexité, scope et livrables écrits avant tout démarrage. Conception UX/UI, mobile-first, e-commerce multi-CMS et briques IA en code sur mesure — jamais de plateforme no-code imposée. Hébergement en UE conforme RGPD par défaut. Vous gardez le code, les modèles et la documentation : projet portable, exécutable par tout intégrateur d'Île-de-France ou repris en interne, sans dépendance contractuelle à Axion-IA.com. Performance web tenue dès la conception.",
+          "Devis ferme selon la complexité, scope et livrables écrits avant tout démarrage. Conception UX/UI, mobile-first, e-commerce multi-CMS et briques IA en code sur mesure — jamais de plateforme no-code imposée. Hébergement en UE conforme RGPD par défaut. Vous gardez le code, les modèles et la documentation : projet portable, exécutable par tout intégrateur d'Île-de-France ou repris en interne, sans dépendance contractuelle à Axion-IA.com. Performance web tenue dès la conception.",
       },
       en: {
         hero: "Drancy is not just another commuter town in Seine-Saint-Denis: it is the industrial birthplace of elm.leblanc, founded here in 1932, now an Industry 4.0 Competence Center of the Bosch Thermotechnology division from which most gas boilers sold in France come out. Around the ZAC L'Avenir business zone sit Robert Bosch France, automotive supplier Hitachi Astemo, pharmaceutical distributor Alliance Healthcare Répartition, Carrefour Hypermarchés and Lidl, while the future Drancy-Bobigny station on Line 15 Est (works started September 2025) and the Le Bourget-Drancy transport hub (Lines 16/17) are reshaping local office real estate. For this industrial, logistics and retail fabric, Axion-IA.com builds AI-augmented websites and SaaS platforms — in custom code, hosted in the EU, with no no-code lock-in.",
@@ -233,7 +233,7 @@ export const DRANCY_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il se déplacer à Drancy ?",
-      a: "Notre équipe se déplace sur site à Drancy sous 5 jours ouvrés en moyenne.",
+      a: "Notre équipe se déplace sur site à Drancy.",
     },
     {
       q: "Couvrez-vous les communes limitrophes de Drancy ?",

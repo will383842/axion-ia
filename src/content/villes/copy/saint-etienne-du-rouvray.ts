@@ -136,7 +136,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, sur la base d'un cadrage réalisé à Saint-Étienne-du-Rouvray ou à distance. Hébergement en Union européenne et conformité RGPD intégrées dès la conception ; pour les structures du Madrillet et les centres d'essais manipulant des données techniques sensibles, gouvernance des accès renforcée. Vous restez propriétaire du code, des accès et de l'hébergement : sites livrés sans verrou éditeur, reprenables en interne ou par tout prestataire de la Métropole Rouen Normandie. Performances Web Vitals et accessibilité sous contrôle à la livraison.",
+          "Devis remis selon la complexité, sur la base d'un cadrage réalisé à Saint-Étienne-du-Rouvray ou à distance. Hébergement en Union européenne et conformité RGPD intégrées dès la conception ; pour les structures du Madrillet et les centres d'essais manipulant des données techniques sensibles, gouvernance des accès renforcée. Vous restez propriétaire du code, des accès et de l'hébergement : sites livrés sans verrou éditeur, reprenables en interne ou par tout prestataire de la Métropole Rouen Normandie. Performances Web Vitals et accessibilité sous contrôle à la livraison.",
       },
       en: {
         hero: "In Saint-Étienne-du-Rouvray, the economy runs on two fronts: the Rouen Madrillet Innovation technopark (200 hectares, ~2,500 jobs, ~80 companies and start-ups around ESIGELEC, ESITech, INSA Rouen, CESI and the CORIA, GPM and LITIS laboratories) and the Z.I. du Bord de Seine (~73 hectares of logistics and printing, home to Amazon France Transport, Dachser and Kiloutou). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: technical showcases for deep-tech spin-offs, booking and tracking portals for logistics providers, client areas with semantic search. UX/UI, mobile, multi-CMS e-commerce and generative AI — code and hosting under control, in the EU, GDPR-compliant.",
@@ -242,7 +242,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Étienne-du-Rouvray ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Saint-Étienne-du-Rouvray ?",

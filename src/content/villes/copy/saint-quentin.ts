@@ -136,7 +136,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne et conformité RGPD et AI Act intégrées dès la conception. Budget de performance respecté : sites rapides sur mobile (Web Vitals maîtrisés), pensés pour la recherche locale et B2B. Devis remis à partir de 24 à 48 h selon la complexité. Vous restez propriétaire de votre code, de vos données et de vos contenus, transférables à tout prestataire des Hauts-de-France ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+          "Hébergement en Union européenne et conformité RGPD et AI Act intégrées dès la conception. Budget de performance respecté : sites rapides sur mobile (Web Vitals maîtrisés), pensés pour la recherche locale et B2B. Devis remis selon la complexité. Vous restez propriétaire de votre code, de vos données et de vos contenus, transférables à tout prestataire des Hauts-de-France ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
       },
       en: {
         hero: "Saint-Quentin concentrates an export-driven manufacturing base rare for a town in the Aisne: Yamaha Motor Manufacturing Europe (former MBK), France's last motorcycle and scooter plant, which started an electric-bike motor line in March 2024; the L'Oréal cosmetics hub with Soprocos (the CeraVe dermatological range produced for Europe, a €70m investment) and Fapagau perfumery in Gauchy; Le Creuset and its cookware foundries; Tereos in sugar and agri-industry. This fabric now leans on EuraTechnologies Saint-Quentin, an incubator dedicated to industry, robotics and digital (\"robonumérique\") on avenue Archimède. Axion-IA.com designs AI-augmented websites and SaaS platforms for these manufacturers, e-merchants and robonumeric startups, hosted in the European Union and GDPR-compliant.",
@@ -242,7 +242,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Quentin ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Quentin ?",

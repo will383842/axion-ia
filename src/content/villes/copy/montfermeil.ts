@@ -134,7 +134,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous gardez la pleine propriété, transférable à tout prestataire ou repris en interne — aucun verrou éditeur, aucune dépendance Axion-IA.com. Hébergement en Union européenne, conformité RGPD native et exigences données de santé prises en compte pour les acteurs médico-sociaux montfermeillois (GHI Le Raincy-Montfermeil, Centre des Ormes). Devis sous 24 à 48 h selon la complexité, tarifs et périmètre cadrés avant signature. Sites mobile-first, accessibles et soignés sur les performances. Vos référents internes sont formés pour rester autonomes après la mise en ligne.",
+          "Code custom dont vous gardez la pleine propriété, transférable à tout prestataire ou repris en interne — aucun verrou éditeur, aucune dépendance Axion-IA.com. Hébergement en Union européenne, conformité RGPD native et exigences données de santé prises en compte pour les acteurs médico-sociaux montfermeillois (GHI Le Raincy-Montfermeil, Centre des Ormes). Devis selon la complexité, tarifs et périmètre cadrés avant signature. Sites mobile-first, accessibles et soignés sur les performances. Vos référents internes sont formés pour rester autonomes après la mise en ligne.",
       },
       en: {
         hero: "Axion-IA.com's AI-augmented websites and SaaS platforms in Montfermeil (93) are built for the town's real fabric: healthcare and medico-social organisations around the Groupe Hospitalier Intercommunal Le Raincy-Montfermeil and the Centre de Long Séjour des Ormes (Énéal, Groupe SOS Seniors), culture and creation players gravitating around the Ateliers Médicis, local shops of the town-centre ZAC (rue Henri Barbusse, Tuilerie and Barbusse blocks) and BTP craftspeople driven by the Plateau urban renewal. We deliver accessible interfaces, mobile-first sites and AI-native SaaS (RAG chatbot, semantic search, smart booking) — custom code, European Union hosting, GDPR-compliant, zero vendor lock-in. We work at your premises in Montfermeil, as everywhere in France.",
@@ -236,7 +236,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Montfermeil ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
+      a: "Nous convenons de la date avec vous après un premier échange. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
     },
     {
       q: "Accompagnez-vous les structures de santé et d'action sociale de Montfermeil ?",

@@ -49,7 +49,7 @@ export const GENNES_VAL_DE_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Gennes-Val-de-Loire ?",
-      a: "Oui, Axion-IA.com intervient à Gennes-Val-de-Loire et sur tout le Val de Loire angevin (Doué-en-Anjou, Brissac Loire Aubance, Saumur). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Gennes-Val-de-Loire et sur tout le Val de Loire angevin (Doué-en-Anjou, Brissac Loire Aubance, Saumur). Nos consultants se déplacent sur site.",
     },
     {
       q: "Tarifs audit IA à Gennes-Val-de-Loire  : quel budget prévoir ?",

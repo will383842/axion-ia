@@ -58,7 +58,7 @@ export const CARBONNE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Carbonne ?",
-      a: "Première intervention sous 5 à 10 jours ouvrés après validation. Pour les implémentations longues, planning défini lors de l'audit. Nous intervenons partout en France, dans vos locaux.",
+      a: "Première intervention après validation. Pour les implémentations longues, planning défini lors de l'audit. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Carbonne ?",

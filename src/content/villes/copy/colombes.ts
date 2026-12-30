@@ -134,7 +134,7 @@ export const COLOMBES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Chaque site ou plateforme SaaS livré à Colombes est développé en code custom, versionné et documenté, et reste votre propriété pleine et entière — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. L'hébergement est en Union européenne et conforme RGPD par défaut, avec minimisation des données et clauses de confidentialité dans chaque devis, ce qui répond aux exigences des acteurs pharma et santé de la ville (UCB Pharma, Biogaran). Le devis est établi à partir de 24 à 48 h selon la complexité, sans prix croisé ni frais cachés, et le transfert de propriété du code et de la documentation est complet à la livraison.",
+          "Chaque site ou plateforme SaaS livré à Colombes est développé en code custom, versionné et documenté, et reste votre propriété pleine et entière — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. L'hébergement est en Union européenne et conforme RGPD par défaut, avec minimisation des données et clauses de confidentialité dans chaque devis, ce qui répond aux exigences des acteurs pharma et santé de la ville (UCB Pharma, Biogaran). Le devis est établi selon la complexité, sans prix croisé ni frais cachés, et le transfert de propriété du code et de la documentation est complet à la livraison.",
       },
       en: {
         hero: "In Colombes, Axion-IA.com designs AI-augmented websites and SaaS platforms for a distinctive economic fabric: tertiary headquarters and offices backing onto La Défense — Arkema and UCB Pharma on rue d'Estienne d'Orves, Shell in the Les Portes de la Défense building, plus Oracle, Tetra Pak, PepsiCo, Biogaran and Snef, federated by the Club Colombes Expansion — and the dense network of SMEs and micro-businesses (94% with fewer than 10 employees) across the Kléber and Equilibre parks and the Fossés-Jean technology park. We build bespoke AI-native platforms: customer portals, multi-CMS e-commerce, line-of-business SaaS with RAG chatbot and semantic search — custom code, UX/UI and mobile, European Union hosting compliant with GDPR, no vendor lock-in.",
@@ -248,7 +248,7 @@ export const COLOMBES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission à Colombes ?",
-      a: "Un Audit sur place se planifie sous 5 à 10 jours ouvrés. Une intervention sur site démarre en général sous 2 à 3 semaines après validation du devis. Les implémentations plus lourdes sont jalonnées par sprints de 2 semaines avec livrable utile à chaque jalon.",
+      a: "Un Audit sur place se planifie avec vous. Une intervention sur site démarre en général sous 2 à 3 semaines après validation du devis. Les implémentations plus lourdes sont jalonnées par sprints de 2 semaines avec livrable utile à chaque jalon.",
     },
   ],
 };

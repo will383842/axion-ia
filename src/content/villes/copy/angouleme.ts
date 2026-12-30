@@ -135,7 +135,7 @@ export const ANGOULEME_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites et plateformes livrés en code custom ou multi-CMS, portables et exécutables par vos équipes ou tout intégrateur de Nouvelle-Aquitaine après la mission — aucun lock-in Axion-IA.com. Hébergement en Union européenne et conformité RGPD par défaut. Devis à partir de 24 à 48 h selon la complexité, périmètre et architecture détaillés avant toute ligne de code. Performances Web Vitals mesurées à la mise en production. Vous conservez la propriété complète du code, des modèles IA et des contenus, qu'il s'agisse d'un portfolio de studio Magelis, d'un portail industriel GrandAngoulême ou d'une boutique packaging.",
+          "Sites et plateformes livrés en code custom ou multi-CMS, portables et exécutables par vos équipes ou tout intégrateur de Nouvelle-Aquitaine après la mission — aucun lock-in Axion-IA.com. Hébergement en Union européenne et conformité RGPD par défaut. Devis selon la complexité, périmètre et architecture détaillés avant toute ligne de code. Performances Web Vitals mesurées à la mise en production. Vous conservez la propriété complète du code, des modèles IA et des contenus, qu'il s'agisse d'un portfolio de studio Magelis, d'un portail industriel GrandAngoulême ou d'une boutique packaging.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Angoulême, where two worlds few cities combine coexist: the image industries — Pôle Image Magelis, more than 200 companies, France's second largest animation production hub, with studios such as Blue Spirit, Unique Animation, La Station Animation and FOST, and the video game studios Hibernian Workshop and Bulwark Studios — and a heavy industrial base (Leroy-Somer, Schneider Electric, Saft, Naval Group, the paper-and-board packaging sector). We build AI-native platforms for both ecosystems: animation production pipelines, studio portfolios, mechatronics industrial ERPs, packaging e-commerce sites. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -233,7 +233,7 @@ export const ANGOULEME_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Angoulême ?",
-      a: "Après validation du devis, Williams et l'équipe Axion-IA.com se déplacent à Angoulême sous 5 jours ouvrés en moyenne pour les missions standard, et plus rapidement pour les Audits Sur place.",
+      a: "Après validation du devis, notre équipe se déplace à Angoulême pour les missions standard, et plus rapidement pour les Audits Sur place.",
     },
     {
       q: "Axion-IA.com couvre-t-il les communes autour d'Angoulême ?",

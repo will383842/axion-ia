@@ -10,9 +10,9 @@ export const TAVERNY_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com, cabinet de conseil en intelligence artificielle pour TPE et PME francophones, intervient à Taverny, commune de 27 593 habitants du Val-d'Oise, à 20 km au nord-ouest de Paris. La zone industrielle de Taverny s'étend sur 70 hectares et regroupe environ 170 entreprises (mécanique de précision, transport, chimie, électronique) pour 3 000 emplois — un tissu dense de TPE et PME sous-traitantes parfaitement aligné avec notre cœur de cible. Nous automatisons en code custom les devis, relances, reporting qualité et gestion documentaire.",
   directAnswerFr:
-    "Axion-IA.com accompagne les TPE et PME de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les TPE et PME restent notre cœur de cible.",
+    "Axion-IA.com accompagne les TPE et PME de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site. Les TPE et PME restent notre cœur de cible.",
   directAnswerEn:
-    "Axion-IA.com accompagne les TPE et PME de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les TPE et PME restent notre cœur de cible.",
+    "Axion-IA.com accompagne les TPE et PME de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site. Les TPE et PME restent notre cœur de cible.",
   seoHook: "mécanique de précision & électronique",
   ecosystemFr:
     "Taverny abrite une zone industrielle de 70 hectares regroupant environ 170 entreprises de tailles variées pour 3 000 emplois, spécialisées en mécanique de précision, transport, chimie et électronique. La commune accueille également la base aérienne 921 « Frères Mahé » (rouverte en septembre 2024). Le tissu économique mêle PME industrielles sous-traitantes, commerces de détail, restauration et services aux entreprises — un terrain dense pour les automatisations Axion-IA.com.",
@@ -134,7 +134,7 @@ export const TAVERNY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité, sans engagement. Développement en code custom (jamais de no-code fragile), hébergement dans l'Union européenne et conformité RGPD par défaut. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont inclus dans notre périmètre. Vous restez propriétaire du code, des accès et des modèles : la solution est reprenable en interne ou par tout intégrateur d'Île-de-France, sans verrou éditeur ni dépendance contractuelle continue.",
+          "Devis remis selon la complexité, sans engagement. Développement en code custom (jamais de no-code fragile), hébergement dans l'Union européenne et conformité RGPD par défaut. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont inclus dans notre périmètre. Vous restez propriétaire du code, des accès et des modèles : la solution est reprenable en interne ou par tout intégrateur d'Île-de-France, sans verrou éditeur ni dépendance contractuelle continue.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Taverny (Val-d'Oise), where the local economy is dominated by industrial subcontracting: the Châtaigniers business park (54.2 ha), the Chêne Bocquet and Écouardes parks together host around 165 companies and over 3,000 jobs, centred on precision engineering, springs and metal wire (CGR Comptoir Général du Ressort), machining (CIFR Industries) and boilermaking/sheet metal (CFP Industries). We build technical showcase sites, customer/supplier portals and SaaS back-offices where AI handles quotes, work orders, quality control reports and parts catalogues — in custom code, hosted in the EU and GDPR-compliant.",
@@ -232,7 +232,7 @@ export const TAVERNY_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai pouvez-vous intervenir à Taverny ?",
-      a: "Notre équipe se déplace à Taverny dans un délai de 5 jours ouvrés après validation.",
+      a: "Notre équipe se déplace à Taverny après validation.",
     },
     {
       q: "Couvrez-vous les communes proches de Taverny ?",

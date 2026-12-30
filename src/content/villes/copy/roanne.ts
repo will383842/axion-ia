@@ -134,7 +134,7 @@ export const ROANNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, kick-off sur site à Roanne. Nous concevons en code propriétaire (UX/UI, mobile, e-commerce multi-CMS et IA), sans no-code ni dépendance à une plateforme tierce : vous gardez la pleine propriété du code, des données et des modèles, maintenables en interne ou par tout prestataire du bassin roannais. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception (minimisation, traçabilité, clauses conformes au droit européen).",
+          "Devis selon la complexité, kick-off sur site à Roanne. Nous concevons en code propriétaire (UX/UI, mobile, e-commerce multi-CMS et IA), sans no-code ni dépendance à une plateforme tierce : vous gardez la pleine propriété du code, des données et des modèles, maintenables en interne ou par tout prestataire du bassin roannais. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception (minimisation, traçabilité, clauses conformes au droit européen).",
       },
       en: {
         hero: "Roanne, sub-prefecture of the Loire and central town of Roannais Agglomération (~81,000 inhabitants, 15 communes), concentrates a rare production economy: the KNDS France defence plant (ex-Nexter, armoured combat vehicles), the Michelin factory producing premium tyres for luxury cars, France's 2nd knitting and knitwear basin (Garnier Thiebaut, Carré Blanc, Griffon), a world-class gastronomic trio (Troisgros, Pralus, Révillon) and a dense agri-food sector (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA.com designs AI-augmented websites and SaaS platforms on site for these players — from a knitwear brand's e-commerce store to the B2B portal of a mechanical subcontractor at ECOPARC Bonvert — in proprietary code, EU-hosted and GDPR-compliant.",
@@ -232,7 +232,7 @@ export const ROANNE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Roanne ?",
-      a: "Une fois la mission validée, nous intervenons sur site à Roanne dans un délai de 5 jours ouvrés en moyenne, en fonction de la disponibilité de notre équipe et de la complexité du besoin.",
+      a: "Une fois la mission validée, nous intervenons sur site à Roanne, en fonction de la disponibilité de notre équipe et de la complexité du besoin.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes voisines de Roanne ?",

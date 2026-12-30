@@ -5,7 +5,7 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA.com accompagne les TPE et PME de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Williams intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun no-code propriétaire, pas de SaaS verrouillant : du code documenté, livré et maintenable.";
+  "Axion-IA.com accompagne les TPE et PME de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Notre équipe intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun no-code propriétaire, pas de SaaS verrouillant : du code documenté, livré et maintenable.";
 
 const DIRECT_ANSWER_FR =
   "Axion-IA.com intervient à Carpentras pour les TPE et PME du Vaucluse : viticulteurs des AOC Ventoux et Côtes-du-Rhône, commerçants du marché provençal du vendredi (classé Site remarquable du goût), artisans BTP, professions libérales et restaurateurs. La ville est desservie par le réseau Avignon-TGV (30 km, 38 min de train). Nous intervenons partout en France, dans vos locaux, pour cadrer le besoin, livrer du code custom Python ou TypeScript, et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, accompagnement 1-à-1 {{price:intervention-dirigeants|flat}} — tarifs publics, pas de licence cachée.";
@@ -137,7 +137,7 @@ const VILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom documenté, livré et maintenable : vous êtes propriétaire de la plateforme et de tous les accès, sans verrou éditeur ni licence SaaS récurrente imposée. Hébergement en Union européenne par défaut, conformité RGPD (DPA, registre des traitements, pas d'entraînement de modèle externe sur vos données clients viticoles ou commerciales). Maquettes UX/UI validées avant développement, performances Web mesurées à la livraison, formation de votre équipe à Carpentras incluse. Devis établi à partir de 24-48 h selon la complexité ; maintenance reprenable en interne ou par tout prestataire local.",
+          "Code custom documenté, livré et maintenable : vous êtes propriétaire de la plateforme et de tous les accès, sans verrou éditeur ni licence SaaS récurrente imposée. Hébergement en Union européenne par défaut, conformité RGPD (DPA, registre des traitements, pas d'entraînement de modèle externe sur vos données clients viticoles ou commerciales). Maquettes UX/UI validées avant développement, performances Web mesurées à la livraison, formation de votre équipe à Carpentras incluse. Devis établi selon la complexité ; maintenance reprenable en interne ou par tout prestataire local.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Carpentras and the Comtat Venaissin, grounded in their real activity: online sales for AOC Ventoux and Côtes-du-Rhône-Villages wine estates, B2B catalogues for the agrifood players of the Bellecour / Carpensud zone (grocery, fruit and vegetables, plant-based processing), e-commerce stores for berlingot confectioners and the Friday-market traders. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, headless) and AI building blocks (RAG chatbot, semantic search, product-sheet generation) — EU hosting, GDPR-compliant, zero vendor lock-in. The kick-off happens on site in Carpentras, including at the La Gare Numérique third-place.",
@@ -223,7 +223,7 @@ const VILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Documented custom code, delivered and maintainable: you own the platform and all access, with no vendor lock-in and no imposed recurring SaaS licence. EU hosting by default, GDPR compliance (DPA, processing register, no external model training on your wine or commercial customer data). UX/UI mockups validated before development, web performance measured at delivery, training of your team in Carpentras included. Quote issued from 24-48 h depending on complexity; maintenance can be taken in-house or by any local provider.",
+          "Documented custom code, delivered and maintainable: you own the platform and all access, with no vendor lock-in and no imposed recurring SaaS licence. EU hosting by default, GDPR compliance (DPA, processing register, no external model training on your wine or commercial customer data). UX/UI mockups validated before development, web performance measured at delivery, training of your team in Carpentras included. Quote issued depending on complexity; maintenance can be taken in-house or by any local provider.",
       },
     },
   },
@@ -243,7 +243,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Carpentras ?",
-      a: "Audit sur place bookable sous 5 à 10 jours ouvrés selon disponibilités. Formation collective livrée en 2 à 4 semaines selon complexité du cadrage. Pour les caves en pleine vendange, Axion-IA.com s'adapte au calendrier agricole.",
+      a: "Audit sur place bookable selon disponibilités. Formation collective livrée en 2 à 4 semaines selon complexité du cadrage. Pour les caves en pleine vendange, Axion-IA.com s'adapte au calendrier agricole.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Carpentras ?",

@@ -134,7 +134,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre et le calendrier fixés à la signature. Hébergement en Union européenne conforme RGPD par défaut, minimisation et traçabilité des données, conformité intégrée dès la conception. Devis remis à partir de 24-48 h selon la complexité. Le code, les contenus et la documentation vous appartiennent et sont repris par vos équipes ou tout prestataire de votre choix après la mission — aucun verrou éditeur ni dépendance Axion-IA.com. Performance web (Web Vitals) testée avant mise en ligne.",
+          "Engagement contractuel sur le périmètre et le calendrier fixés à la signature. Hébergement en Union européenne conforme RGPD par défaut, minimisation et traçabilité des données, conformité intégrée dès la conception. Devis remis selon la complexité. Le code, les contenus et la documentation vous appartiennent et sont repris par vos équipes ou tout prestataire de votre choix après la mission — aucun verrou éditeur ni dépendance Axion-IA.com. Performance web (Web Vitals) testée avant mise en ligne.",
       },
       en: {
         hero: "In Villeneuve-Saint-Georges, Axion-IA.com designs AI-augmented websites and SaaS platforms for an economy made up mostly of micro-businesses and SMEs: rail subcontractors orbiting the SNCF Villeneuve Maintenance Technicentre (TMV), tradespeople and industrial firms in the Flandres, Graviers, Plateau and Triage business zones (construction, boiler-making, chemicals, transport, food processing), retailers around the Val Pompadour hub and healthcare providers tied to the Lucie & Raymond Aubrac Intercommunal Hospital. Custom UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, quote and document automation) — proprietary code, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -220,7 +220,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope and schedule set at signature. EU GDPR-compliant hosting by default, data minimization and traceability, compliance built in from design. Quote provided from 24-48 h depending on complexity. The code, content and documentation belong to you and are taken over by your teams or any provider of your choice after the mission — no vendor lock-in or Axion-IA.com dependency. Web performance (Web Vitals) tested before go-live.",
+          "Contractual commitment on the scope and schedule set at signature. EU GDPR-compliant hosting by default, data minimization and traceability, compliance built in from design. Quote provided depending on complexity. The code, content and documentation belong to you and are taken over by your teams or any provider of your choice after the mission — no vendor lock-in or Axion-IA.com dependency. Web performance (Web Vitals) tested before go-live.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Villeneuve-Saint-Georges ?",
-      a: "Nous intervenons sur site à Villeneuve-Saint-Georges dans les 5 jours ouvrés après validation de la mission.",
+      a: "Nous intervenons sur site à Villeneuve-Saint-Georges après validation de la mission.",
     },
     {
       q: "Quelles communes autour de Villeneuve-Saint-Georges couvrez-vous ?",

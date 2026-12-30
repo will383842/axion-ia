@@ -136,7 +136,7 @@ export const PLAISIR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant le développement. UX/UI desktop et mobile, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Sylius) ou code sur mesure, briques IA intégrées — adaptés au commerce du Grand Plaisir, à la logistique des Gâtines comme à la sous-traitance high-tech de SQY. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception. Aucun verrou éditeur : code, contenus et accès restent à votre nom, repris en interne ou confiés à tout prestataire des Yvelines après la mission.",
+          "Devis selon la complexité, périmètre et livrables définis avant le développement. UX/UI desktop et mobile, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Sylius) ou code sur mesure, briques IA intégrées — adaptés au commerce du Grand Plaisir, à la logistique des Gâtines comme à la sous-traitance high-tech de SQY. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception. Aucun verrou éditeur : code, contenus et accès restent à votre nom, repris en interne ou confiés à tout prestataire des Yvelines après la mission.",
       },
       en: {
         hero: "In Plaisir, the local economy plays out on three fronts: the Grand Plaisir retail hub (Auchan, Decathlon, IKEA), one of the largest in the Yvelines; the Gâtines industrial estate (46.7 ha) where Zodiac aerospace, the Lenôtre culinary school and the freight operator Hesnault — established back in 1961 — sit side by side; and the adjacency to the SQY High-tech cluster, 300 hectares and around 17,000 skilled jobs in aerospace, defense and security (Airbus, Thales, Safran). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: storefronts and e-commerce for Grand Plaisir retailers, tracking portals for Gâtines logistics, business applications for SQY high-tech subcontractors. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -238,7 +238,7 @@ export const PLAISIR_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps avant une première intervention à Plaisir ?",
-      a: "Nous nous engageons généralement à démarrer sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous nous engageons généralement à démarrer après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Plaisir ?",

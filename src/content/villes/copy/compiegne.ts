@@ -11,9 +11,9 @@ export const COMPIEGNE_COPY: VilleCopy = {
   pitchEn:
     "Compiègne, sous-préfecture de l'Oise (40 761 habitants en 2023), est un pôle universitaire et touristique à 71 km au nord de Paris. Axion-IA.com y accompagne les TPE et PME locales — commerces du centre-ville historique, prestataires de services autour du Château et de la Forêt domaniale, sous-traitants industriels du bassin de Margny-lès-Compiègne — dans la mise en place d'automatisations IA sur mesure : devis, relances, suivi client, reporting. Notre approche reste artisanale et codée maison, sans no-code, pour des dirigeants qui veulent garder la main sur leurs données.",
   directAnswerFr:
-    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme no-code propriétaire.",
+    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Notre équipe intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme no-code propriétaire.",
   directAnswerEn:
-    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme no-code propriétaire.",
+    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Notre équipe intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme no-code propriétaire.",
   seoHook: "UTC & tourisme patrimonial",
   ecosystemFr:
     "Le tissu économique compiégnois s'articule autour de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial lié au Château et à la Forêt domaniale (5ᵉ plus grande forêt d'État de France), et d'un réseau dense de TPE/PME dans le commerce, les services aux entreprises et la sous-traitance. Margny-lès-Compiègne, Venette, Clairoix, Choisy-au-Bac et Jaux complètent l'agglomération.",
@@ -134,7 +134,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement clair : devis à partir de 24-48 h selon la complexité, périmètre et livrables définis avant le démarrage. UX/UI + mobile + e-commerce multi-CMS + briques IA en code custom. Hébergement en UE, conformité RGPD, DPA sur demande. Le code et les contenus vous appartiennent intégralement — aucune dépendance no-code propriétaire, aucun verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur des Hauts-de-France après notre mission.",
+          "Engagement clair : devis selon la complexité, périmètre et livrables définis avant le démarrage. UX/UI + mobile + e-commerce multi-CMS + briques IA en code custom. Hébergement en UE, conformité RGPD, DPA sur demande. Le code et les contenus vous appartiennent intégralement — aucune dépendance no-code propriétaire, aucun verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur des Hauts-de-France après notre mission.",
       },
       en: {
         hero: "In Compiègne, whose employment area remains one of the most industrialized in Hauts-de-France (18% of jobs in industry, against a clear 56% services majority), Axion-IA.com designs AI-augmented websites and SaaS platforms for a very specific fabric: industrial sites in the chemicals/green-chemistry and mechanical-systems sectors (Colgate-Palmolive on Avenue du Verma, Weylchem, DSM Résines, Saint-Gobain, CIE Automotive, Poclain Hydraulics), spin-offs and engineers from UTC, the ~10,500 businesses of the agglomeration (ARC) spread across the Parc Technologique des Rives de l'Oise, the Parc Tertiaire et Scientifique or the ZI Le Meux–Armancourt, and heritage-tourism players around the Imperial Château and the state forest. Custom code, EU/GDPR hosting, zero no-code dependency.",
@@ -220,7 +220,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear commitment: quote from 24-48 h depending on complexity, scope and deliverables defined before start. UX/UI + mobile + multi-CMS e-commerce + custom-code AI blocks. EU hosting, GDPR compliance, DPA on request. The code and content are entirely yours — no proprietary no-code dependency, no vendor lock-in: your site or platform stays maintainable by your teams or any Hauts-de-France integrator after our mission.",
+          "Clear commitment: quote depending on complexity, scope and deliverables defined before start. UX/UI + mobile + multi-CMS e-commerce + custom-code AI blocks. EU hosting, GDPR compliance, DPA on request. The code and content are entirely yours — no proprietary no-code dependency, no vendor lock-in: your site or platform stays maintainable by your teams or any Hauts-de-France integrator after our mission.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention Axion-IA.com à Compiègne ?",
-      a: "Williams intervient à Compiègne sous 5 à 10 jours ouvrés après validation de la mission. Pour un Audit sur place, le rapport est livré après la visite sur site.",
+      a: "Notre équipe intervient à Compiègne après validation de la mission. Pour un Audit sur place, le rapport est livré après la visite sur site.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Compiègne ?",

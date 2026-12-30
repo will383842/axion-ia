@@ -663,7 +663,7 @@ export const CAEN_COPY: VilleCopy = {
           "Sessions disponibles à Caen intra-muros et dans toutes les communes du bassin Caen la Mer — EffiScience, plateau Nord, Mondeville, Colombelles, Hérouville-Saint-Clair.",
           "Programme personnalisé dès le premier échange : vos outils, votre secteur, vos cas d'usage prioritaires — aucun syllabus générique imposé.",
           "Progression mesurée à chaque séance : vous repartez avec des livrables concrets (prompt library, workflow automatisé, guide usage interne) utilisables immédiatement.",
-          "Confidentialité totale : Confidentialité stricte, vos projets et données restent dans le périmètre de la session.",
+          "Vos projets et données restent dans le périmètre de la session.",
         ],
         methodology: [
           {
@@ -741,11 +741,11 @@ export const CAEN_COPY: VilleCopy = {
           },
           {
             q: "Quelle est la différence entre le coaching 1-to-1 et une intervention collective ?",
-            a: "Le coaching individuel est centré sur VOS cas, VOS outils, VOS blocages — rythme libre, confidentialité totale, livrables personnalisés. L'intervention collective est plus efficace pour former plusieurs collaborateurs simultanément sur des thèmes communs.",
+            a: "Le coaching individuel est centré sur VOS cas, VOS outils, VOS blocages — rythme libre, livrables personnalisés. L'intervention collective est plus efficace pour former plusieurs collaborateurs simultanément sur des thèmes communs.",
           },
         ],
         guarantees:
-          "Programme calibré sur vos objectifs dès le diagnostic initial. Confidentialité stricte, confidentialité absolue. Livrables concrets à chaque séance : vous ne repartez jamais les mains vides. Aucun lock-in Axion-IA.com — les outils et workflows livrés vous appartiennent.",
+          "Programme calibré sur vos objectifs dès le diagnostic initial. Confidentialité stricte. Livrables concrets à chaque séance : vous ne repartez jamais les mains vides. Aucun lock-in Axion-IA.com — les outils et workflows livrés vous appartiennent.",
       },
       en: {
         hero: "Axion-IA.com's 1-to-1 AI coaching in Caen supports executives, managers and experts who want to build AI skills at their own pace. Sessions on site at your Caen offices or remote, use cases built around your sector reality — electronics, automotive, health, research, equine industry.",
@@ -842,7 +842,7 @@ export const CAEN_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Caen des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Caen, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Caen des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Caen, itérations à distance.",
         whyHere: [
           "Projets web & SaaS caennais : électronique & automobile (NXP Semiconductors, Bosch, Renault Trucks), recherche IA & cybersécurité (GREYC, ENSICAEN), filière équine (pôle Hippolia), PME de Caen la Mer.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -853,7 +853,7 @@ export const CAEN_COPY: VilleCopy = {
           {
             step: "Cadrage à Caen",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -925,10 +925,10 @@ export const CAEN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région caennaise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région caennaise ou repris en interne.",
       },
       en: {
-        hero: "In Caen, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Caen kick-off, remote iterations.",
+        hero: "In Caen, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Caen kick-off, remote iterations.",
         whyHere: [
           "Caen web & SaaS projects: electronics & automotive (NXP Semiconductors, Bosch, Renault Trucks), AI & cybersecurity research (GREYC, ENSICAEN), equine sector (Hippolia cluster), Caen la Mer SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -939,7 +939,7 @@ export const CAEN_COPY: VilleCopy = {
           {
             step: "Scoping in Caen",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -1011,7 +1011,7 @@ export const CAEN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Caen-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Caen-area provider or taken in-house.",
       },
     },
   },

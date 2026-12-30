@@ -65,7 +65,7 @@ export const MONTIGNY_EN_GOHELLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Montigny-en-Gohelle ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

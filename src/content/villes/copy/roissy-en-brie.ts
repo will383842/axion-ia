@@ -10,9 +10,9 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Roissy-en-Brie (23 229 habitants, Seine-et-Marne), commune de Paris-Vallée de la Marne située à 25 km au sud-est de Paris. Le recensement 2019 a dénombré 1 107 unités économiques locales, principalement en commerce, transport, hôtellerie-restauration, construction et industrie légère. Nous intervenons sur site pour automatiser devis, relances, reporting et suivi de chantier avec du code IA sur mesure, sans no-code générique.",
   directAnswerFr:
-    "À Roissy-en-Brie, Axion-IA.com propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Williams intervient directement dans vos locaux à Roissy-en-Brie. Notre offre démarre à {{price:intervention-4h|flat}} pour le format collectif (1 journée), adapté aux 1 107 entreprises locales recensées en 2019, majoritairement des structures de 1 à 50 salariés. Pas de no-code : du code propriétaire, conforme RGPD, intégré à vos outils.",
+    "À Roissy-en-Brie, Axion-IA.com propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Notre équipe intervient directement dans vos locaux à Roissy-en-Brie. Notre offre démarre à {{price:intervention-4h|flat}} pour le format collectif (1 journée), adapté aux 1 107 entreprises locales recensées en 2019, majoritairement des structures de 1 à 50 salariés. Pas de no-code : du code propriétaire, conforme RGPD, intégré à vos outils.",
   directAnswerEn:
-    "À Roissy-en-Brie, Axion-IA.com propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Williams intervient directement dans vos locaux à Roissy-en-Brie. Notre offre démarre à {{price:intervention-4h|flat}} pour le format collectif (1 journée), adapté aux 1 107 entreprises locales recensées en 2019, majoritairement des structures de 1 à 50 salariés. Pas de no-code : du code propriétaire, conforme RGPD, intégré à vos outils.",
+    "À Roissy-en-Brie, Axion-IA.com propose aux TPE et PME locales des audits IA, des interventions d'automatisation et des implémentations de code IA sur mesure. Notre équipe intervient directement dans vos locaux à Roissy-en-Brie. Notre offre démarre à {{price:intervention-4h|flat}} pour le format collectif (1 journée), adapté aux 1 107 entreprises locales recensées en 2019, majoritairement des structures de 1 à 50 salariés. Pas de no-code : du code propriétaire, conforme RGPD, intégré à vos outils.",
   seoHook: "commerce détail & transports terrestres",
   ecosystemFr:
     "Roissy-en-Brie est limitrophe d'Émerainville, Croissy-Beaubourg, Pontault-Combault, Pontcarré et Ozoir-la-Ferrière. La commune fait partie de l'agglomération Paris-Vallée de la Marne. 45 % du territoire reste couvert par les bois et forêts, ce qui structure une urbanisation maîtrisée. Une importante station de transformation électrique EDF-RTE (400 kV / 225 kV) est implantée sur la commune. Le tissu économique local repose sur le commerce, le transport routier, la restauration et la construction, en lien direct avec les zones d'activités de Pontault-Combault et Émerainville.",
@@ -50,7 +50,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Roissy-en-Brie des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 229 habitants de Paris-Vallée de la Marne, à 25 km au sud-est de Paris, où le tissu repose sur le commerce de détail, le transport routier, la restauration et la construction — plus de 1 100 établissements locaux recensés, répartis entre le centre-ville et des zones structurantes comme la Z.I. des 50 Arpents, le Techniparc de la ZAC de la Vallée et le parc commercial Gecko. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Roissy-en-Brie, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Roissy-en-Brie des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 229 habitants de Paris-Vallée de la Marne, à 25 km au sud-est de Paris, où le tissu repose sur le commerce de détail, le transport routier, la restauration et la construction — plus de 1 100 établissements locaux recensés, répartis entre le centre-ville et des zones structurantes comme la Z.I. des 50 Arpents, le Techniparc de la ZAC de la Vallée et le parc commercial Gecko. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Roissy-en-Brie, itérations à distance.",
         whyHere: [
           "Commerce de détail dominant et clientèle de proximité reliée par le RER E (gare de Roissy-en-Brie, branche Tournan) : entre le centre-ville et le parc commercial Gecko, le terrain est idéal pour des boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et des parcours click-and-collect augmentés à l'IA, plutôt que des sites vitrines figés qui ne convertissent pas la demande locale.",
           "Forte densité de transporteurs routiers, de logisticiens et d'artisans du BTP, ancrée sur la Z.I. des 50 Arpents (pôle logistique d'une dizaine d'hectares, plus d'une centaine d'entreprises) et les zones voisines de Pontault-Combault et Émerainville : on greffe des automatisations métier — extraction de bons de commande, suivi de chantier, suivi de tournées, devis — directement sur vos logiciels existants, sans refonte coûteuse.",
@@ -61,7 +61,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
           {
             step: "Cadrage à Roissy-en-Brie",
             detail:
-              "Atelier sur site — centre-ville, abords de la gare RER E, Z.I. des 50 Arpents, Techniparc de la ZAC de la Vallée ou zones voisines de Pontault-Combault et Émerainville : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, abords de la gare RER E, Z.I. des 50 Arpents, Techniparc de la ZAC de la Vallée ou zones voisines de Pontault-Combault et Émerainville : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -133,10 +133,10 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour une boutique du parc Gecko ou un transporteur des 50 Arpents en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Solution transférable à tout prestataire local de Seine-et-Marne ou de Paris-Vallée de la Marne, ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour une boutique du parc Gecko ou un transporteur des 50 Arpents en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Solution transférable à tout prestataire local de Seine-et-Marne ou de Paris-Vallée de la Marne, ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Roissy-en-Brie des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 229 habitants de Paris-Vallée de la Marne, à 25 km au sud-est de Paris, où le tissu repose sur le commerce de détail, le transport routier, la restauration et la construction — plus de 1 100 établissements locaux recensés, répartis entre le centre-ville et des zones structurantes comme la Z.I. des 50 Arpents, le Techniparc de la ZAC de la Vallée et le parc commercial Gecko. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Roissy-en-Brie, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Roissy-en-Brie des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 23 229 habitants de Paris-Vallée de la Marne, à 25 km au sud-est de Paris, où le tissu repose sur le commerce de détail, le transport routier, la restauration et la construction — plus de 1 100 établissements locaux recensés, répartis entre le centre-ville et des zones structurantes comme la Z.I. des 50 Arpents, le Techniparc de la ZAC de la Vallée et le parc commercial Gecko. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Roissy-en-Brie, itérations à distance.",
         whyHere: [
           "Commerce de détail dominant et clientèle de proximité reliée par le RER E (gare de Roissy-en-Brie, branche Tournan) : entre le centre-ville et le parc commercial Gecko, le terrain est idéal pour des boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et des parcours click-and-collect augmentés à l'IA, plutôt que des sites vitrines figés qui ne convertissent pas la demande locale.",
           "Forte densité de transporteurs routiers, de logisticiens et d'artisans du BTP, ancrée sur la Z.I. des 50 Arpents (pôle logistique d'une dizaine d'hectares, plus d'une centaine d'entreprises) et les zones voisines de Pontault-Combault et Émerainville : on greffe des automatisations métier — extraction de bons de commande, suivi de chantier, suivi de tournées, devis — directement sur vos logiciels existants, sans refonte coûteuse.",
@@ -147,7 +147,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
           {
             step: "Cadrage à Roissy-en-Brie",
             detail:
-              "Atelier sur site — centre-ville, abords de la gare RER E, Z.I. des 50 Arpents, Techniparc de la ZAC de la Vallée ou zones voisines de Pontault-Combault et Émerainville : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, abords de la gare RER E, Z.I. des 50 Arpents, Techniparc de la ZAC de la Vallée ou zones voisines de Pontault-Combault et Émerainville : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -219,7 +219,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour une boutique du parc Gecko ou un transporteur des 50 Arpents en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Solution transférable à tout prestataire local de Seine-et-Marne ou de Paris-Vallée de la Marne, ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de surprise en cours de route. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour une boutique du parc Gecko ou un transporteur des 50 Arpents en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Solution transférable à tout prestataire local de Seine-et-Marne ou de Paris-Vallée de la Marne, ou reprise en interne par vos équipes.",
       },
     },
   },
@@ -227,7 +227,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs d'Axion-IA.com pour une intervention à Roissy-en-Brie ?",
-      a: "Nos tarifs publics commencent à {{price:audit-flash|flat}} pour un Audit sur place (4 h sur site), {{price:intervention-4h|flat}} pour le format collectif (1 journée) et {{price:intervention-dirigeants|flat}} pour une implémentation ou une session un-à-un. Devis personnalisé sous 48 h.",
+      a: "Nos tarifs publics commencent à {{price:audit-flash|flat}} pour un Audit sur place (4 h sur site), {{price:intervention-4h|flat}} pour le format collectif (1 journée) et {{price:intervention-dirigeants|flat}} pour une implémentation ou une session un-à-un. Devis personnalisé.",
     },
     {
       q: "Comment se déroule une mission à Roissy-en-Brie ?",
@@ -235,7 +235,7 @@ export const ROISSY_EN_BRIE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une implémentation IA à Roissy-en-Brie ?",
-      a: "Le format collectif (1 journée) se planifie sous 5 à 10 jours ouvrés. Une implémentation complète (intégration ERP/CRM, automatisations chaînées) prend généralement 3 à 6 semaines selon le périmètre validé en audit.",
+      a: "Le format collectif (1 journée) se planifie avec vous. Une implémentation complète (intégration ERP/CRM, automatisations chaînées) prend généralement 3 à 6 semaines selon le périmètre validé en audit.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Roissy-en-Brie ?",

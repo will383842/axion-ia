@@ -134,7 +134,7 @@ export const VINCENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent dans votre entreprise, transférables à tout prestataire francilien ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au cadrage.",
+          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent dans votre entreprise, transférables à tout prestataire francilien ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis selon la complexité, périmètre et livrables fixés au cadrage.",
       },
       en: {
         hero: "In Vincennes (94), France's second densest city, Axion-IA.com builds AI-augmented websites and SaaS platforms for a fabric of over 12,000 establishments dominated by micro-businesses, SMEs, professional practices and financial services — the very city where BRED Banque Populaire was founded in 1919. Practices on avenue de Paris and rue de Fontenay, named headquarters (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), town-centre retail and Domaine du Bois players: we deliver custom code (UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search), EU-hosted, with no vendor lock-in.",
@@ -220,7 +220,7 @@ export const VINCENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom, maintainable and documented code: your access, your models and your code stay with you, transferable to any Île-de-France provider or taken in-house — no vendor lock-in, no contractual dependency on Axion-IA.com. EU hosting by default and GDPR compliance built in from design, with reinforced care for Vincennes professional practices and financial services. Quote from 24-48 h depending on complexity, scope and deliverables set at framing.",
+          "Custom, maintainable and documented code: your access, your models and your code stay with you, transferable to any Île-de-France provider or taken in-house — no vendor lock-in, no contractual dependency on Axion-IA.com. EU hosting by default and GDPR compliance built in from design, with reinforced care for Vincennes professional practices and financial services. Quote depending on complexity, scope and deliverables set at framing.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const VINCENNES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Vincennes ?",
-      a: "Williams intervient à Vincennes sous 5 jours ouvrés. Audit sur place restitué par écrit. Interventions selon planning convenu, généralement 2 à 4 semaines.",
+      a: "Notre équipe intervient à Vincennes. Audit sur place restitué par écrit. Interventions selon planning convenu, généralement 2 à 4 semaines.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Vincennes ?",

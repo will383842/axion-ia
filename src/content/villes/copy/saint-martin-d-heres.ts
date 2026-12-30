@@ -135,7 +135,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, périmètre et livrables fixés au contrat. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'IA appliquée (chatbot RAG, recherche sémantique, agents). Hébergement en Union européenne par défaut, conformité RGPD et AI Act. Aucun lock-in : le code et les modèles restent votre propriété, transférables à tout intégrateur de Saint-Martin-d'Hères ou de la Métropole. Performances Web Vitals tenues sur vos pages stratégiques.",
+          "Devis selon la complexité, périmètre et livrables fixés au contrat. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'IA appliquée (chatbot RAG, recherche sémantique, agents). Hébergement en Union européenne par défaut, conformité RGPD et AI Act. Aucun lock-in : le code et les modèles restent votre propriété, transférables à tout intégrateur de Saint-Martin-d'Hères ou de la Métropole. Performances Web Vitals tenues sur vos pages stratégiques.",
       },
       en: {
         hero: "Saint-Martin-d'Hères, the second-largest town in Isère, is a singular case for Axion-IA.com: this is where ALMA, a CAD/CAM software publisher founded in 1979 by mathematicians spun off from the local university, became a world leader in cutting and sheet-metal software; where most of the university campus stretches (Institut Néel, LNCMI, Polytech); and where precision industry (SGL Carbon Technic, graphite heat exchangers) coexists with leading-edge healthcare (Clinique Belledonne, IVF). We design on site AI-augmented websites and SaaS platforms for these publishers, laboratories, manufacturers and SMEs across the town's business zones.",
@@ -233,7 +233,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Saint-Martin-d'Hères ?",
-      a: "Williams intervient à Saint-Martin-d'Hères sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes peuvent démarrer plus rapidement selon disponibilités.",
+      a: "Notre équipe intervient à Saint-Martin-d'Hères après validation du devis. Les missions courtes peuvent démarrer plus rapidement selon disponibilités.",
     },
     {
       q: "Quelles communes autour de Saint-Martin-d'Hères sont couvertes ?",

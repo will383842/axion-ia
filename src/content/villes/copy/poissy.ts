@@ -84,7 +84,7 @@ export const POISSY_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Recette sur site à Poissy, mise en production, mesure des performances et formation de vos équipes pour qu'elles administrent le site sans dépendance à Axion-IA.com. Devis détaillé fourni à partir de 24-48 h selon la complexité ; vous gardez la pleine maîtrise du code et des contenus.",
+              "Recette sur site à Poissy, mise en production, mesure des performances et formation de vos équipes pour qu'elles administrent le site sans dépendance à Axion-IA.com. Devis détaillé fourni selon la complexité ; vous gardez la pleine maîtrise du code et des contenus.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const POISSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Vous gardez la pleine maîtrise : le code, les contenus et les briques IA de votre site ou plateforme restent à vous, transférables à tout intégrateur ou repris en interne, sans verrou éditeur ni abonnement Axion-IA.com imposé. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception, et respect de budgets de performance stricts (chargement rapide, stabilité visuelle) pour un site réellement efficace en conversion et en recherche locale. Devis détaillé à partir de 24-48 h selon la complexité ; vos équipes pisciacaises sont formées pour administrer la plateforme en autonomie après la mise en ligne.",
+          "Vous gardez la pleine maîtrise : le code, les contenus et les briques IA de votre site ou plateforme restent à vous, transférables à tout intégrateur ou repris en interne, sans verrou éditeur ni abonnement Axion-IA.com imposé. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception, et respect de budgets de performance stricts (chargement rapide, stabilité visuelle) pour un site réellement efficace en conversion et en recherche locale. Devis détaillé selon la complexité ; vos équipes pisciacaises sont formées pour administrer la plateforme en autonomie après la mise en ligne.",
       },
       en: {
         hero: "Poissy is shifting before our eyes: the Stellantis plant, heir to the historic PSA Peugeot Citroën site, will stop assembling vehicles (DS3 Crossback, Opel Mokka and electric Mokka GSE) around 2028 to convert into a parts and dismantling centre, while the grEEn-campus delivered in spring 2025 (72,000 m² along the Seine) brings R&D, tertiary functions and software there, and the Powertrain Center of Excellence at 18 rue des Prés concentrates ~2,200 engineers on electrification. Axion-IA.com builds AI-augmented websites and SaaS platforms for this shifting basin: tier 2-3 subcontractors who must diversify beyond automotive, SMEs of the Technoparc and the ZA des Béthunes, and town-centre shops around the Collégiale Notre-Dame. UX/UI, mobile, multi-CMS e-commerce and AI combined, EU hosting, GDPR-compliant.",
@@ -170,7 +170,7 @@ export const POISSY_COPY: VilleCopy = {
           {
             step: "Launch & autonomy",
             detail:
-              "Acceptance on site in Poissy, go-live, performance measurement and team training so they run the site without Axion-IA.com dependency. Detailed quote provided from 24-48 h depending on complexity; you keep full control of code and content.",
+              "Acceptance on site in Poissy, go-live, performance measurement and team training so they run the site without Axion-IA.com dependency. Detailed quote provided depending on complexity; you keep full control of code and content.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const POISSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "You keep full control: the code, content and AI blocks of your site or platform remain yours, transferable to any integrator or taken in-house, with no vendor lock-in or imposed Axion-IA.com subscription. EU hosting by default, GDPR compliance built in from design, and adherence to strict performance budgets (fast loading, visual stability) for a site that truly performs in conversion and local search. Detailed quote from 24-48 h depending on complexity; your Poissy teams are trained to run the platform autonomously after launch.",
+          "You keep full control: the code, content and AI blocks of your site or platform remain yours, transferable to any integrator or taken in-house, with no vendor lock-in or imposed Axion-IA.com subscription. EU hosting by default, GDPR compliance built in from design, and adherence to strict performance budgets (fast loading, visual stability) for a site that truly performs in conversion and local search. Detailed quote depending on complexity; your Poissy teams are trained to run the platform autonomously after launch.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const POISSY_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Poissy ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Poissy ?",

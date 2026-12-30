@@ -11,9 +11,9 @@ export const GAGNY_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans no-code, pour les dirigeants gabiniens.",
   directAnswerFr:
-    "Axion-IA.com intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE et PME locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Williams intervient sur site sous 5 jours ouvrés.",
+    "Axion-IA.com intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE et PME locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Notre équipe intervient sur site.",
   directAnswerEn:
-    "Axion-IA.com intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE et PME locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Williams intervient sur site sous 5 jours ouvrés.",
+    "Axion-IA.com intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE et PME locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Notre équipe intervient sur site.",
   seoHook: "commerce détail, BTP & services aux entreprises",
   ecosystemFr:
     "Gagny est intégrée à la Métropole du Grand Paris et bénéficie d'une desserte RER E avec deux gares (Gagny et Le Chénay-Gagny) reliant Paris-Est en environ 20 minutes. Le tissu économique gabinien est dominé par les commerces de proximité, l'artisanat du bâtiment (héritage de l'exploitation historique du plâtre de Paris jusqu'aux années 1950), la restauration, les services à la personne et l'enseignement. La ville accueille également l'Arena Léon-Yves Bohain pour les événements sportifs et culturels.",
@@ -135,7 +135,7 @@ export const GAGNY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous restez propriétaire, hébergement Union européenne et conformité RGPD vérifiée (anonymisation, journalisation, contrats de sous-traitance conformes CNIL). Aucun lock-in : votre site ou plateforme SaaS est repris par n'importe quel prestataire ou par vos équipes gabiniennes après livraison. Devis établi à partir de 24-48 h selon la complexité, tarifs au scope défini en cadrage, sans dérive cachée. Cadrage et recette en présentiel à Gagny ; formation incluse pour que votre équipe administre seule le site et ses fonctions IA.",
+          "Code custom dont vous restez propriétaire, hébergement Union européenne et conformité RGPD vérifiée (anonymisation, journalisation, contrats de sous-traitance conformes CNIL). Aucun lock-in : votre site ou plateforme SaaS est repris par n'importe quel prestataire ou par vos équipes gabiniennes après livraison. Devis établi selon la complexité, tarifs au scope défini en cadrage, sans dérive cachée. Cadrage et recette en présentiel à Gagny ; formation incluse pour que votre équipe administre seule le site et ses fonctions IA.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for Gagny's micro-businesses, SMEs and project founders (Seine-Saint-Denis, RER E line). On a fabric of around 5,900 establishments dominated by micro-firms — retail, construction trades, local services — we equip the players growing with the city: Village du Chénay merchants, future Cœur de Ville and food-hall tenants, and new services in the Le Parc de Maison Blanche eco-district. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, content generation), EU hosting, GDPR-compliant, no vendor lock-in.",
@@ -221,7 +221,7 @@ export const GAGNY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code that you own, European Union hosting and verified GDPR compliance (anonymisation, logging, CNIL-compliant processing contracts). No lock-in: your site or SaaS platform can be taken over by any provider or your Gagny teams after delivery. Quote issued from 24-48 h depending on complexity, pricing on the scope defined at framing, with no hidden drift. Framing and acceptance in person in Gagny; training included so your team administers the site and its AI features on its own.",
+          "Custom code that you own, European Union hosting and verified GDPR compliance (anonymisation, logging, CNIL-compliant processing contracts). No lock-in: your site or SaaS platform can be taken over by any provider or your Gagny teams after delivery. Quote issued depending on complexity, pricing on the scope defined at framing, with no hidden drift. Framing and acceptance in person in Gagny; training included so your team administers the site and its AI features on its own.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const GAGNY_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps avant une intervention à Gagny ?",
-      a: "Williams intervient à Gagny dans les 5 jours ouvrés suivant la signature du devis.",
+      a: "Notre équipe intervient à Gagny après la signature du devis.",
     },
     {
       q: "Axion-IA.com respecte-t-il le RGPD à Gagny ?",

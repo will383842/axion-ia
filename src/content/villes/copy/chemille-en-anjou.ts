@@ -51,7 +51,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
         whyHere: [
           "Capitale historique des plantes médicinales et des semences, Chemillé concentre une filière végétale rare en France : pour les horticulteurs, pépiniéristes et producteurs de simples des Mauges, on bâtit des catalogues en ligne avec recherche sémantique par variété, fiches culture, calendrier de plantation et gestion de stocks de plants — bien au-delà d'une simple vitrine, jusqu'à la vente directe e-commerce.",
           "Agroalimentaire dense et exigeant en traçabilité autour de Cholet : nos plateformes sur mesure relient production, planification et étiquetage, avec des agents IA qui automatisent devis, bons de livraison, étiquetage par lot et suivi qualité pour les ateliers, coopératives et conserveries locales, branchés sur leur ERP existant.",
@@ -62,7 +62,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
           {
             step: "Cadrage à Chemillé-en-Anjou",
             detail:
-              "Atelier sur site — bourg de Chemillé, zone d'activité des Mauges, exploitation horticole ou atelier agroalimentaire : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité plantation/vendanges. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — bourg de Chemillé, zone d'activité des Mauges, exploitation horticole ou atelier agroalimentaire : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité plantation/vendanges. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -134,10 +134,10 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de plantation ou de vendanges. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire des Mauges ou du Choletais, ou repris en interne par vos équipes à Chemillé.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de plantation ou de vendanges. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire des Mauges ou du Choletais, ou repris en interne par vos équipes à Chemillé.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
         whyHere: [
           "Capitale historique des plantes médicinales et des semences, Chemillé concentre une filière végétale rare en France : pour les horticulteurs, pépiniéristes et producteurs de simples des Mauges, on bâtit des catalogues en ligne avec recherche sémantique par variété, fiches culture, calendrier de plantation et gestion de stocks de plants — bien au-delà d'une simple vitrine, jusqu'à la vente directe e-commerce.",
           "Agroalimentaire dense et exigeant en traçabilité autour de Cholet : nos plateformes sur mesure relient production, planification et étiquetage, avec des agents IA qui automatisent devis, bons de livraison, étiquetage par lot et suivi qualité pour les ateliers, coopératives et conserveries locales, branchés sur leur ERP existant.",
@@ -148,7 +148,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
           {
             step: "Cadrage à Chemillé-en-Anjou",
             detail:
-              "Atelier sur site — bourg de Chemillé, zone d'activité des Mauges, exploitation horticole ou atelier agroalimentaire : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité plantation/vendanges. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — bourg de Chemillé, zone d'activité des Mauges, exploitation horticole ou atelier agroalimentaire : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité plantation/vendanges. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -220,7 +220,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de plantation ou de vendanges. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire des Mauges ou du Choletais, ou repris en interne par vos équipes à Chemillé.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de plantation ou de vendanges. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire des Mauges ou du Choletais, ou repris en interne par vos équipes à Chemillé.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer un projet IA à Chemillé-en-Anjou ?",
-      a: "Audit sur place réalisable sous 5 jours ouvrés après prise de contact. Intervention terrain sous 10 jours ouvrés. Implémentation code custom : 4 à 8 semaines selon périmètre.",
+      a: "Audit sur place réalisable après prise de contact. Nous convenons de la date avec vous après un premier échange. Implémentation code custom : 4 à 8 semaines selon périmètre.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD pour les entreprises de Chemillé-en-Anjou ?",

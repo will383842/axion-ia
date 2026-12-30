@@ -10,9 +10,9 @@ export const CORTE_COPY: VilleCopy = {
     "Corte (2B), sous-préfecture et cœur historique de la Corse, abrite l'Université de Corse Pasquale Paoli et sa citadelle emblématique. TPE artisans, PME de services, commerçants de centre-ville, acteurs touristiques et professions libérales forment le tissu économique local. Axion-IA.com couvre les activités professionnelles du bassin du centre Corse.",
   seoHook: "université, tourisme & artisanat corse",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corte (2B). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, acteurs touristiques, professions libérales et structures liées à l'Université de Corse. Audit sur place sur mesure.",
   ecosystemFr:
     "Corte est la capitale historique de la Corse et siège de l'Université de Corse Pasquale Paoli (environ 4 700 étudiants). Sous-préfecture de Haute-Corse, la ville domine le centre montagneux de l'île. L'économie repose sur les services universitaires, le tourisme culturel et de montagne (citadelle, gorges de la Restonica, vallée du Tavignano), le commerce de proximité, l'artisanat et les services publics.",
   ecosystemEn:
@@ -65,7 +65,7 @@ export const CORTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Corte ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, dans vos locaux. Livrable actionnable.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention. Nous intervenons partout en France, dans vos locaux. Livrable actionnable.",
     },
   ],
 };

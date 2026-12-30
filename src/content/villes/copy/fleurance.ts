@@ -49,7 +49,7 @@ export const FLEURANCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Fleurance dans le Gers ?",
-      a: "Oui, Axion-IA.com intervient à Fleurance et dans toute la Lomagne gersoise. Intervention sous 5 jours ouvrés.",
+      a: "Oui, Axion-IA.com intervient à Fleurance et dans toute la Lomagne gersoise. Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Tarifs audit IA à Fleurance  : quel budget prévoir ?",

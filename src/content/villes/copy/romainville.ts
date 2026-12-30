@@ -132,7 +132,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité. Hébergement en Union européenne conforme RGPD par défaut, avec contraintes de souveraineté renforcées pour les données sensibles des labos Biocitech. Aucun verrou éditeur : code, données et hébergement vous appartiennent et sont réversibles vers vos équipes ou tout intégrateur local. Kick-off et recette toujours en présentiel à Romainville.",
+          "Devis selon la complexité. Hébergement en Union européenne conforme RGPD par défaut, avec contraintes de souveraineté renforcées pour les données sensibles des labos Biocitech. Aucun verrou éditeur : code, données et hébergement vous appartiennent et sont réversibles vers vos équipes ou tout intégrateur local. Kick-off et recette toujours en présentiel à Romainville.",
       },
       en: {
         hero: "Romainville (93230) is no generic suburb: it is a former Roussel-Uclaf pharmaceutical brownfield turned into a rare crossover between life sciences and contemporary art. The Biocitech park (102 avenue Gaston Roussel), the only ICPE-certified technology park in the Paris region, hosts biotech and fine-chemistry firms steps away from Komunuma, one of Europe's largest art districts (Fondation Fiminco, FRAC Île-de-France, galleries Air de Paris, In Situ and Vincent Sator). With the arrival of Métro line 11 (Romainville-Carnot station, June 2024), the brand-new Paddock Paris outlet retail and a fabric of ~1,400 businesses driven by services, construction and retail, Axion-IA.com designs AI-augmented websites and SaaS platforms here, on site, for organisations whose business needs are very different from a classic high-street shop.",
@@ -234,7 +234,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps pour démarrer une intervention IA à Romainville ?",
-      a: "Nous démarrons sous 5 à 10 jours ouvrés selon la complexité. Un audit sur place sur site peut être lancé en moins d'une semaine. Pour les urgences opérationnelles (incident, deadline), nous activons un mode pompier avec déplacement sous 48 à 72 heures.",
+      a: "La date de démarrage dépend de la complexité du projet. Un audit sur place sur site peut être lancé en moins d'une semaine. Pour les urgences opérationnelles (incident, deadline), nous activons un mode pompier avec déplacement.",
     },
     {
       q: "Vos interventions sont-elles compatibles avec les exigences RGPD et AI Act dans la pharma ?",

@@ -134,7 +134,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA.com. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis à partir de 24-48 h selon la complexité, sans engagement.",
+          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA.com. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis selon la complexité, sans engagement.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
@@ -232,7 +232,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour intervenir à Savigny-le-Temple ?",
-      a: "Nous intervenons sous 5 à 10 jours ouvrés à Savigny-le-Temple.",
+      a: "Nous intervenons à Savigny-le-Temple.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Savigny-le-Temple ?",

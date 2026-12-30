@@ -133,7 +133,7 @@ export const HOUILLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement Axion-IA.com : devis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature, sans coût caché. Sites rapides et mobile-first, hébergement Union européenne, conformité RGPD by design. Vous restez pleinement propriétaire de votre site, de votre code et de vos données : aucune dépendance éditeur, aucun verrou Axion-IA.com — votre plateforme est reprenable en interne ou par tout prestataire de la boucle de Seine. Nous formons votre équipe à la gestion quotidienne pour que vous soyez autonome après la mise en ligne.",
+          "Engagement Axion-IA.com : devis selon la complexité, périmètre et livrables définis avant signature, sans coût caché. Sites rapides et mobile-first, hébergement Union européenne, conformité RGPD by design. Vous restez pleinement propriétaire de votre site, de votre code et de vos données : aucune dépendance éditeur, aucun verrou Axion-IA.com — votre plateforme est reprenable en interne ou par tout prestataire de la boucle de Seine. Nous formons votre équipe à la gestion quotidienne pour que vous soyez autonome après la mise en ligne.",
       },
       en: {
         hero: "In Houilles, Axion-IA.com designs AI-augmented websites and SaaS platforms for a distinctive local economy: here, activity revolves around high-density proximity retail — the covered market on avenue Carnot (160 traders across 5,000 m², one of the largest in the Paris region) and the Braderie de Houilles on the first Sunday of October, France's second largest after Lille. We build e-commerce storefronts, digital loyalty programs and booking platforms for the traders, art craftspeople, liberal professions and service micro-businesses of the Seine loop — custom code, careful UX/UI, mobile-first, EU hosting, GDPR-compliant, zero vendor lock-in.",
@@ -235,7 +235,7 @@ export const HOUILLES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Houilles ?",
-      a: "Première intervention sous 5 à 10 jours ouvrés après validation de la commande. Pour les implémentations plus longues, planning défini lors de la phase d'audit. Pas de file d'attente bidon.",
+      a: "Première intervention après validation de la commande. Pour les implémentations plus longues, planning défini lors de la phase d'audit. Pas de file d'attente bidon.",
     },
     {
       q: "Quelles communes proches de Houilles accompagnez-vous ?",

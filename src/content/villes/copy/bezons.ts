@@ -134,7 +134,7 @@ export const BEZONS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Plateforme livrée en code custom, sans verrou éditeur : vous gardez l'intégralité du code source, des modèles IA et des accès, transférables à tout intégrateur d'Île-de-France ou repris en interne. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un cadre adapté aux exigences de souveraineté de l'écosystème IT bezonnais (Atos, Eviden, Bull et leurs sous-traitants). Périmètre et livrables figés au démarrage, devis remis à partir de 24 à 48 h selon la complexité. Aucune dépendance contractuelle continue imposée.",
+          "Plateforme livrée en code custom, sans verrou éditeur : vous gardez l'intégralité du code source, des modèles IA et des accès, transférables à tout intégrateur d'Île-de-France ou repris en interne. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un cadre adapté aux exigences de souveraineté de l'écosystème IT bezonnais (Atos, Eviden, Bull et leurs sous-traitants). Périmètre et livrables figés au démarrage, devis remis selon la complexité. Aucune dépendance contractuelle continue imposée.",
       },
       en: {
         hero: "Bezons (Val-d'Oise, 95870) is no generic office suburb: it is the address of Atos SE's and Eviden's world headquarters, housed together in the River Ouest building at 80 quai Voltaire, at the heart of a dense IT cluster where Bull and Dell occupy the Z.I. EST activity zone (24.63 hectares, nearly 329 companies). Axion-IA.com designs AI-augmented websites and SaaS platforms for the micro-businesses, SMEs and subcontractors orbiting this ecosystem of software publishers and corporate headquarters. Axion-IA.com works at your premises anywhere in France, including in Bezons. Custom code, European Union hosting compliant with GDPR, zero vendor lock-in — for Bezons leaders who want a platform they own, not a rental.",
@@ -236,7 +236,7 @@ export const BEZONS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer un projet IA à Bezons ?",
-      a: "Nous intervenons à Bezons dans un délai de 5 jours ouvrés après validation. L'Audit sur place se déroule sur une demi-journée, l'implémentation s'étale typiquement sur 4 à 8 semaines.",
+      a: "Nous intervenons à Bezons après validation. L'Audit sur place se déroule sur une demi-journée, l'implémentation s'étale typiquement sur 4 à 8 semaines.",
     },
     {
       q: "Intervenez-vous dans les communes voisines de Bezons ?",

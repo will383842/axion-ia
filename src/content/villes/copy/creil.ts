@@ -210,7 +210,7 @@ export const CREIL_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we get a quote?",
-            a: "From 24 to 48 h depending on project complexity. After an initial framing exchange in Creil or by video, we provide a clear, costed functional scope — no opaque quote. The precise delivery schedule is then set with your teams.",
+            a: "Depending on project complexity. After an initial framing exchange in Creil or by video, we provide a clear, costed functional scope — no opaque quote. The precise delivery schedule is then set with your teams.",
           },
           {
             q: "Who owns the code and data after the project?",

@@ -135,7 +135,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis détaillé établi à partir de 24-48 h selon la complexité, sans abonnement imposé. Code custom intégralement transférable : vous conservez la propriété du code, des accès et de la documentation, avec reprise possible en interne ou par tout prestataire des Yvelines — aucun verrou Axion-IA.com. Hébergement en UE par défaut, conformité RGPD documentée (DPA signé avant tout traitement). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA sur un même projet.",
+          "Devis détaillé établi selon la complexité, sans abonnement imposé. Code custom intégralement transférable : vous conservez la propriété du code, des accès et de la documentation, avec reprise possible en interne ou par tout prestataire des Yvelines — aucun verrou Axion-IA.com. Hébergement en UE par défaut, conformité RGPD documentée (DPA signé avant tout traitement). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA sur un même projet.",
       },
       en: {
         hero: "Rambouillet is more than a forested sub-prefecture in the Yvelines: the town hosts the headquarters of EBP, a publisher of management software (accounting, payroll, invoicing, the Hubbix SaaS platform) part of the Cegid group since 2024, and concentrates in the Bel Air–La Forêt and Le Pâtis business parks a fabric of industrial SMEs (Rehau, Schüco, SNEF) and town-centre retailers. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players — storefronts, customer portals, e-commerce, domain chatbots — in custom code, hosted in the EU, with no vendor lock-in.",
@@ -233,7 +233,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai vous déplacez-vous à Rambouillet ?",
-      a: "Notre équipe nationale intervient à Rambouillet sous 5 jours ouvrés après validation du devis. Nous intervenons partout en France, dans vos locaux.",
+      a: "Notre équipe nationale intervient à Rambouillet après validation du devis. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Rambouillet ?",

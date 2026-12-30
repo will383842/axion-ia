@@ -136,7 +136,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception, données clients cartographiées et minimisées. Devis à partir de 24-48 h selon la complexité. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA appliquée — du site de réservation pour le nautisme de Port Santa Lucia à la plateforme SaaS métier pour les PME des Technoparcs Epsilon. Aucun lock-in : code, contenus et accès restent à votre nom, reprenables par vos équipes ou tout prestataire du bassin Fréjus-Saint-Raphaël.",
+          "Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception, données clients cartographiées et minimisées. Devis selon la complexité. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA appliquée — du site de réservation pour le nautisme de Port Santa Lucia à la plateforme SaaS métier pour les PME des Technoparcs Epsilon. Aucun lock-in : code, contenus et accès restent à votre nom, reprenables par vos équipes ou tout prestataire du bassin Fréjus-Saint-Raphaël.",
       },
       en: {
         hero: "Saint-Raphaël (Var) combines two economies few towns hold together: an intense coastal tourism and boating hub — Port Santa Lucia (1,636 berths, the 3rd-largest marina on the Côte d'Azur), the Clean Port-certified Old Port, the Valescure Golf course (1895) and its Najeti hotel offering — and a genuine B2B technology layer, the Epsilon I and II technology parks (38 ha) home to cosmetics, pharmaceuticals, molecular biology, precision mechanics and industrial computing firms. In Saint-Raphaël, Axion-IA.com designs AI-augmented websites and SaaS platforms for both worlds: booking engines and e-commerce for seafront hospitality and boating, and business portals and SaaS apps for the SMEs of the Epsilon parks and the Fréjus-Saint-Raphaël basin.",
@@ -222,7 +222,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hosting in the European Union, GDPR and AI Act compliance built in by design, customer data mapped and minimized. Quote from 24-48 h depending on complexity. We claim UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and applied AI — from a booking site for Port Santa Lucia boating to a business SaaS platform for the Epsilon technology-park SMEs. No lock-in: code, content and access stay in your name, recoverable by your teams or any Fréjus-Saint-Raphaël provider.",
+          "Hosting in the European Union, GDPR and AI Act compliance built in by design, customer data mapped and minimized. Quote depending on complexity. We claim UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and applied AI — from a booking site for Port Santa Lucia boating to a business SaaS platform for the Epsilon technology-park SMEs. No lock-in: code, content and access stay in your name, recoverable by your teams or any Fréjus-Saint-Raphaël provider.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Raphaël ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Raphaël ?",

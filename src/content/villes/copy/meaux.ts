@@ -138,7 +138,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Livrables en code custom, hébergés en Europe et conformes RGPD — avec hébergement de données de santé pour les projets liés au GHEF. Nous revendiquons UX/UI soignée, mobile-first, e-commerce multi-CMS (WooCommerce, Shopify, Prestashop) et IA (chatbot RAG, recherche sémantique, automatisation). Devis à partir de 24-48 h selon la complexité, périmètre et prix transparents avant signature. Vous gardez la pleine maîtrise du code, des modèles et des données, transférables à tout intégrateur ou repris en interne, sans verrou éditeur ni dépendance contractuelle.",
+          "Livrables en code custom, hébergés en Europe et conformes RGPD — avec hébergement de données de santé pour les projets liés au GHEF. Nous revendiquons UX/UI soignée, mobile-first, e-commerce multi-CMS (WooCommerce, Shopify, Prestashop) et IA (chatbot RAG, recherche sémantique, automatisation). Devis selon la complexité, périmètre et prix transparents avant signature. Vous gardez la pleine maîtrise du code, des modèles et des données, transférables à tout intégrateur ou repris en interne, sans verrou éditeur ni dépendance contractuelle.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Meaux, sub-prefecture of Seine-et-Marne at the heart of the Brie region. Our ground: the AOP food sector (Société Fromagère de Meaux Saint-Faron in the North industrial zone, Moutarderie Pommery), the healthcare hub around the Grand Hôpital de l'Est Francilien (GHEF) and its subcontractors, the logistics of the Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, Les Saisons de Meaux shopping center) and the agglomeration's craftspeople and retailers. We deliver in custom code, EU/GDPR hosting, with RAG chatbot, semantic search and business automation — no no-code, no vendor lock-in.",
@@ -224,7 +224,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Deliverables in custom code, hosted in Europe and GDPR-compliant — with health-data hosting for GHEF-related projects. We claim polished UX/UI, mobile-first, multi-CMS e-commerce (WooCommerce, Shopify, Prestashop) and AI (RAG chatbot, semantic search, automation). Quote from 24-48 h depending on complexity, transparent scope and price before signature. You keep full control of the code, models and data, transferable to any integrator or taken in-house, with no vendor lock-in or contractual dependency.",
+          "Deliverables in custom code, hosted in Europe and GDPR-compliant — with health-data hosting for GHEF-related projects. We claim polished UX/UI, mobile-first, multi-CMS e-commerce (WooCommerce, Shopify, Prestashop) and AI (RAG chatbot, semantic search, automation). Quote depending on complexity, transparent scope and price before signature. You keep full control of the code, models and data, transferable to any integrator or taken in-house, with no vendor lock-in or contractual dependency.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const MEAUX_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à Meaux ?",
-      a: `Pour les TPE et PME de Meaux, l'Audit sur place est planifié sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour les TPE et PME de Meaux, l'Audit sur place est planifié avec vous. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Intervenez-vous à Trilport, Villenoy et Nanteuil-lès-Meaux ?",

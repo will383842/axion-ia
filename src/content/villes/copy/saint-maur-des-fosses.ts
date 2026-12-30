@@ -134,7 +134,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Code source et accès intégralement à vous, transférables à tout prestataire du Val-de-Marne ou repris en interne — zéro lock-in éditeur. Hébergement en Union européenne et conformité RGPD par défaut, avec registre des traitements et durées de conservation, indispensable pour les cabinets libéraux et de santé de Saint-Maur. Design UX/UI, mobile-first, e-commerce multi-CMS et briques IA inclus dans la même mission, sans sous-traitance opaque.",
+          "Devis remis selon la complexité. Code source et accès intégralement à vous, transférables à tout prestataire du Val-de-Marne ou repris en interne — zéro lock-in éditeur. Hébergement en Union européenne et conformité RGPD par défaut, avec registre des traitements et durées de conservation, indispensable pour les cabinets libéraux et de santé de Saint-Maur. Design UX/UI, mobile-first, e-commerce multi-CMS et briques IA inclus dans la même mission, sans sous-traitance opaque.",
       },
       en: {
         hero: "Saint-Maur-des-Fossés is a distinctly residential and service-led town: the 3rd largest in Val-de-Marne (76,572 inhabitants), it lives on independent local retail spread across Vieux Saint-Maur, La Varenne and Adamville, on liberal professions (health, law, accountancy around the Clinique Gaston Métivet) and on a record flow of sole traders — 1,854 business creations in 2024, 54% of them one-person structures. Axion-IA.com designs on site AI-augmented websites and SaaS platforms for this fabric: e-commerce storefronts for market traders, online booking for professional practices, sites for freelancers — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -220,7 +220,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24-48 h depending on complexity. Source code and accesses entirely yours, transferable to any Val-de-Marne provider or taken in-house — zero vendor lock-in. EU hosting and GDPR compliance by default, with processing register and retention periods, essential for Saint-Maur's liberal and health practices. UX/UI design, mobile-first, multi-CMS e-commerce and AI building blocks included in the same engagement, with no opaque subcontracting.",
+          "Quote provided depending on complexity. Source code and accesses entirely yours, transferable to any Val-de-Marne provider or taken in-house — zero vendor lock-in. EU hosting and GDPR compliance by default, with processing register and retention periods, essential for Saint-Maur's liberal and health practices. UX/UI design, mobile-first, multi-CMS e-commerce and AI building blocks included in the same engagement, with no opaque subcontracting.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Saint-Maur-des-Fossés ?",
-      a: "Nous intervenons à Saint-Maur-des-Fossés sous 5 jours ouvrés après signature du devis, dans n'importe lequel des quartiers (Vieux Saint-Maur, La Varenne, Adamville). Cadrage en visioconférence possible sous 48 h.",
+      a: "Nous intervenons à Saint-Maur-des-Fossés après signature du devis, dans n'importe lequel des quartiers (Vieux Saint-Maur, La Varenne, Adamville). Cadrage en visioconférence possible.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes proches de Saint-Maur-des-Fossés ?",

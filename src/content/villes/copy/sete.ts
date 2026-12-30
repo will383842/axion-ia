@@ -133,7 +133,7 @@ export const SETE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement des données en UE par défaut, conformité RGPD et registre des traitements, DPA signé avant démarrage. Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis avant signature. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS autant que l'IA — du tunnel de vente directe d'huîtres de Thau à la plateforme de suivi d'expédition portuaire. Code, CMS et modèles restent intégralement dans votre entreprise, transférables à tout intégrateur d'Occitanie : zéro no-code verrouillé, zéro lock-in Axion-IA.com.",
+          "Hébergement des données en UE par défaut, conformité RGPD et registre des traitements, DPA signé avant démarrage. Devis selon la complexité, périmètre et livrables définis avant signature. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS autant que l'IA — du tunnel de vente directe d'huîtres de Thau à la plateforme de suivi d'expédition portuaire. Code, CMS et modèles restent intégralement dans votre entreprise, transférables à tout intégrateur d'Occitanie : zéro no-code verrouillé, zéro lock-in Axion-IA.com.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Sète, Occitanie's leading port and France's 2nd Mediterranean commercial and fishing port (~5.8 Mt of cargo in 2024, 10 terminals). We build custom code for the maritime and shellfish-farming fabric of the Thau lagoon — freight forwarders and operators of the Sète-Frontignan Sud de France port, Bouzigues oyster and mussel growers (Médithau, Tarbouriech, Le Corsaire de Thau), fish-auction wholesalers, plus agribusiness (Saipol), seaside tourism and the wine sector of Sète Agglopôle Méditerranée. EU/GDPR hosting, multi-CMS e-commerce, UX/UI and mobile included, no no-code, no lock-in.",
@@ -219,7 +219,7 @@ export const SETE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Data hosted in the EU by default, GDPR compliance and processing register, DPA signed before kick-off. Quote from 24-48 h depending on complexity, scope and deliverables defined before signature. We claim UX/UI, mobile and multi-CMS e-commerce as much as AI — from a Thau oyster direct-sale funnel to a port shipment-tracking platform. Code, CMS and models stay entirely with you, transferable to any Occitanie integrator: no locked no-code, no Axion-IA.com lock-in.",
+          "Data hosted in the EU by default, GDPR compliance and processing register, DPA signed before kick-off. Quote depending on complexity, scope and deliverables defined before signature. We claim UX/UI, mobile and multi-CMS e-commerce as much as AI — from a Thau oyster direct-sale funnel to a port shipment-tracking platform. Code, CMS and models stay entirely with you, transferable to any Occitanie integrator: no locked no-code, no Axion-IA.com lock-in.",
       },
     },
   },
@@ -231,7 +231,7 @@ export const SETE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Sète ?",
-      a: "Williams intervient à Sète sous 5 à 7 jours ouvrés après brief. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines selon le périmètre.",
+      a: "Notre équipe intervient à Sète après brief. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines selon le périmètre.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes autour de Sète ?",

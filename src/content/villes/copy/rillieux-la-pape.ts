@@ -136,7 +136,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis chiffré à partir de 24-48 h selon la complexité, tarifs publics sans devis opaque. Conception UX/UI mobile-first, e-commerce multi-CMS (WordPress, Shopify) ou code sur mesure selon votre besoin, briques IA intégrées (chatbot RAG, génération de devis, recherche sémantique). Hébergement en Union européenne conforme au RGPD par défaut. À la livraison, code, contenus et accès vous reviennent intégralement : aucune dépendance à Axion-IA.com, portabilité totale vers tout intégrateur de la région lyonnaise ou vos équipes internes.",
+          "Devis chiffré selon la complexité, tarifs publics sans devis opaque. Conception UX/UI mobile-first, e-commerce multi-CMS (WordPress, Shopify) ou code sur mesure selon votre besoin, briques IA intégrées (chatbot RAG, génération de devis, recherche sémantique). Hébergement en Union européenne conforme au RGPD par défaut. À la livraison, code, contenus et accès vous reviennent intégralement : aucune dépendance à Axion-IA.com, portabilité totale vers tout intégrateur de la région lyonnaise ou vos équipes internes.",
       },
       en: {
         hero: "Rillieux-la-Pape, on the north-east plateau of the Métropole de Lyon, is a production-driven territory: four activity zones — PERICA (nearly 300 companies and 5,000 jobs, industry and business services), Sermenaz (SMEs and services near the A46), Champ du Roy (retail and trades, including Castorama) and the future Ostérode district (15 hectares on a former military site, around 1,000 jobs targeted by 2028). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric of industrial, logistics and trade micro-businesses and SMEs — precision subcontracting, transport, construction, local retail — with custom code, European Union hosting compliant with GDPR and zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Costed quote from 24-48 h depending on complexity, public pricing with no opaque quotes. Mobile-first UX/UI design, multi-CMS e-commerce (WordPress, Shopify) or custom code as needed, integrated AI blocks (RAG chatbot, quote generation, semantic search). European Union hosting compliant with GDPR by default. On delivery, code, content and access return fully to you: no dependency on Axion-IA.com, full portability to any Lyon-area integrator or your in-house teams.",
+          "Costed quote depending on complexity, public pricing with no opaque quotes. Mobile-first UX/UI design, multi-CMS e-commerce (WordPress, Shopify) or custom code as needed, integrated AI blocks (RAG chatbot, quote generation, semantic search). European Union hosting compliant with GDPR by default. On delivery, code, content and access return fully to you: no dependency on Axion-IA.com, full portability to any Lyon-area integrator or your in-house teams.",
       },
     },
   },

@@ -136,7 +136,7 @@ export const COLMAR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis par écrit avant toute signature. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code source, modèles IA et intégrations (ERP industriel, logiciel de cave, PMS, catalogues du Biopôle) restent votre propriété, repris en interne ou par tout intégrateur du Grand Est. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA en une seule équipe — sites de vente directe pour les domaines de la route des vins, portails techniques pour l'industrie d'équipement, plateformes de réservation pour le tourisme colmarien.",
+          "Devis selon la complexité, périmètre et livrables définis par écrit avant toute signature. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code source, modèles IA et intégrations (ERP industriel, logiciel de cave, PMS, catalogues du Biopôle) restent votre propriété, repris en interne ou par tout intégrateur du Grand Est. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA en une seule équipe — sites de vente directe pour les domaines de la route des vins, portails techniques pour l'industrie d'équipement, plateformes de réservation pour le tourisme colmarien.",
       },
       en: {
         hero: "Colmar combines an industrial hub built around Liebherr's France headquarters — three local entities: Liebherr-France SAS (crawler hydraulic, electric, tunnel and demolition excavators), Liebherr-Mining Equipment Colmar SAS (mining excavators) and Liebherr-Components Colmar SAS (high-power diesel engines) — with other manufacturers such as Ricoh Industrie France and Timken Europe, the Scapalsace logistics platform (E. Leclerc North-East), and a wine-science cluster unique in France, the Biopôle Adrien Zeller (INRAE Grand Est-Colmar, IFV, CIVA, RITTMO, UHA). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric, from Alsace Wine Route estates to industrial engineering offices.",
@@ -222,7 +222,7 @@ export const COLMAR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, scope and deliverables defined in writing before any signature. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in: source code, AI models and integrations (industrial ERP, cellar software, PMS, Biopôle catalogues) remain your property, taken over in-house or by any Grand Est integrator. We deliver UX/UI, mobile, multi-CMS e-commerce and AI in a single team — direct-sale sites for Wine Route estates, technical portals for the equipment industry, booking platforms for Colmar tourism.",
+          "Quote depending on complexity, scope and deliverables defined in writing before any signature. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in: source code, AI models and integrations (industrial ERP, cellar software, PMS, Biopôle catalogues) remain your property, taken over in-house or by any Grand Est integrator. We deliver UX/UI, mobile, multi-CMS e-commerce and AI in a single team — direct-sale sites for Wine Route estates, technical portals for the equipment industry, booking platforms for Colmar tourism.",
       },
     },
   },

@@ -58,7 +58,7 @@ export const VILLEMUR_SUR_TARN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Villemur-sur-Tarn ?",
-      a: "Première intervention sous 5 à 10 jours ouvrés après validation de la commande. Pour les implémentations longues en milieu industriel, le planning est défini lors de l'audit. Nous intervenons partout en France, dans vos locaux.",
+      a: "Première intervention après validation de la commande. Pour les implémentations longues en milieu industriel, le planning est défini lors de l'audit. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Villemur-sur-Tarn ?",

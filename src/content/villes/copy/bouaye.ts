@@ -65,7 +65,7 @@ export const BOUAYE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour recevoir un devis à Bouaye ?",
-      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
+      a: "Devis et calendrier fournis après un premier échange de cadrage.",
     },
   ],
 };

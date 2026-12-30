@@ -233,7 +233,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com intervient-il à Schiltigheim ?",
-      a: "Oui, Williams intervient à Schiltigheim dans les 5 jours ouvrés suivant la signature, directement dans votre entreprise ou à l'Espace Européen de l'Entreprise.",
+      a: "Oui, notre équipe intervient à Schiltigheim après la signature, directement dans votre entreprise ou à l'Espace Européen de l'Entreprise.",
     },
     {
       q: "Quels secteurs schilikois Axion-IA.com accompagne-t-il ?",
