@@ -72,6 +72,19 @@ describe("barre de section : nouveau dessin", () => {
     expect(lecteur.map((x) => x.cle)).toEqual(["pilotage", "challenges"]);
   });
 
+  it("« À traiter » et « Pilotage » sont seuls : ni onglets d'« Apporteurs », ni maillon répété", () => {
+    const s = sectionsConsoleV10({ ...BASE, dessin: TOUTES });
+    for (const chemin of ["/apporteurs/a-traiter", "/apporteurs/pilotage"]) {
+      const r = resoudre(s, chemin);
+      expect(r.section.seule, chemin).toBe(true);
+      expect(r.section.pages).toHaveLength(1);
+    }
+    expect(resoudre(s, "/apporteurs").section.seule).toBeUndefined();
+    // Réglage éteint : rien de neuf.
+    const avant = sectionsConsoleV10(BASE);
+    expect(avant.some((x) => x.seule || x.cle === "a-traiter")).toBe(false);
+  });
+
   it("niveaux éteints : « Primes à valider » reste proposé à qui les valide", () => {
     const s = sectionsConsoleV10({ ...BASE, paliersActifs: false, dessin: TOUTES });
     expect(libelles(s, "challenges").pages).toEqual(["Challenges", "Primes à valider"]);

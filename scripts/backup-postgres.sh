@@ -121,9 +121,17 @@ if [[ "${1:-}" == "--restore" ]]; then
   fi
 
   echo "  🔓 Déchiffrement AES-256…"
+  # Phrase précédente (rotation) : seulement si la bibliothèque est à côté du script.
+  PHRASE_SAUVEGARDE_VAR=BACKUP_ENCRYPTION_PASSPHRASE
+  if [ -f "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh" ]; then
+    # shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
+    source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+    choisir_phrase_sauvegarde "${BACKUP_DIR}/${RESTORE_FILE}"
+  fi
+  export BACKUP_ENCRYPTION_PASSPHRASE
   openssl enc -aes-256-cbc -d -pbkdf2 -iter 100000 \
     -in "${BACKUP_DIR}/${RESTORE_FILE}" \
-    -pass "pass:${BACKUP_ENCRYPTION_PASSPHRASE}" \
+    -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
     | gunzip > "${BACKUP_DIR}/restore.sql"
 
   echo "  ⏳ pg_restore…"

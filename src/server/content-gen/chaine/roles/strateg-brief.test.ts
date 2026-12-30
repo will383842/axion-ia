@@ -10,6 +10,7 @@ import {
   schemaSortieCollecteur,
 } from "./collecteur-faits";
 import { SYSTEM_VERIFICATEUR, schemaSortieVerificateur } from "./verificateur-faits";
+import { PROMPT_REDACTEUR_SYSTEME } from "./redacteur";
 import { SYSTEM_EXPERT, schemaSortieExpert } from "./expert-critique";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
 import {
@@ -2195,6 +2196,15 @@ describe("AUD-L33b : vrai refus d'un sujet sans apport", () => {
   });
 });
 
+describe("consignes de FAQ : d'abord les questions sans H2", () => {
+  it("le stratège et le rédacteur disent quand reprendre un intertitre", () => {
+    expect(SYSTEM_STRATEG).toMatch(/faqPrevue[^\n]*d'abord[^\n]*s'il en manque pour atteindre 5/);
+    expect(SYSTEM_STRATEG).toMatch(/faqPrevue[^\n]*ne répète pas la section/);
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("ne répète pas la section");
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("à chacune");
+  });
+});
+
 describe("strategeBrief : FAQ prévue complétée avec les autres questions du brief (essai 8)", () => {
   const autres = [
     "Quels justificatifs faut-il conserver ?",
@@ -2205,7 +2215,7 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
     "Que faire des reçus sur papier ?",
   ];
   const origine = { origine: "search-console" as const, reference: "requête" };
-  const jouer = async (questions: string[], faqPrevue: number[]) => {
+  const jouer = async (questions: string[], faqPrevue: number[], couvertes?: number[]) => {
     const toutes = [
       { question: QUESTION, origine: "plan-editorial", reference: "plan n° 12", principale: true },
       ...questions.map((question) => ({ question, ...origine })),
@@ -2224,7 +2234,11 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
         planHn: [1, 2, 3, 4].map((i) => ({
           type: "informatif",
           intitule: `Quel point numéro ${i} vérifier avant de commencer ?`,
-          question: i <= questions.length && !faqPrevue.includes(i) ? i : null,
+          question: (couvertes ?? [1, 2, 3, 4].filter((n) => !faqPrevue.includes(n))).includes(i)
+            ? i <= questions.length
+              ? i
+              : null
+            : null,
           blocAttendu: null,
         })),
       }),
@@ -2250,5 +2264,13 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
   it("moins de 4 autres questions : rien n'est ajouté", async () => {
     const s = await jouer(autres.slice(0, 3), []);
     expect(s.faqPrevue).toEqual([]);
+  });
+
+  it("assez de questions hors H2 : celles des H2 listées par le modèle sont écartées", async () => {
+    // Index 1 est traité par un H2 ; 2 à 6 ne le sont pas : 5 questions, il n'en manque aucune.
+    const s = await jouer(autres, [1, 2, 3, 4, 5, 6], [1]);
+    expect(s.faqPrevue).toEqual([2, 3, 4, 5, 6]);
+    const t = await jouer(autres, []);
+    expect(t.faqPrevue).toEqual([5, 6, 1, 2, 3]);
   });
 });

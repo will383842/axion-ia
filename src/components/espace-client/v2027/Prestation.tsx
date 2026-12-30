@@ -1,9 +1,9 @@
 /** Page d'une prestation : la frise, ce que le client a à faire, la suite, le contact, les documents. */
 import type { ReactNode } from "react";
 
-import { EtiquetteStatut } from "./CartePrestation";
+import { EtiquetteStatut, pictoDuType, TEINTE_TYPE } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
-import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
+import { EtiquetteDocument, MentionRemplacement, TitreDocument } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
 import { PHRASE_REMIS_AUTREMENT, phraseVide } from "./Documents";
 import { Picto } from "./Pictos";
@@ -44,9 +44,21 @@ export interface PrestationProps {
 /** Au-delà, la frise reste à la verticale : elle ne tient plus sur une ligne. */
 const MAX_EN_LIGNE = 4;
 
+/** Le dernier mot du libellé porte l'italique d'accent ; un libellé d'un seul mot reste droit. */
+function TitreAccent({ texte }: { texte: string }) {
+  const coupe = texte.lastIndexOf(" ");
+  if (coupe < 0) return texte;
+  return (
+    <>
+      {texte.slice(0, coupe + 1)}
+      <em className="acc">{texte.slice(coupe + 1)}</em>
+    </>
+  );
+}
+
 function Frise({ etapes }: { etapes: readonly EtapeFrise[] }) {
   return (
-    <div className="card cadre">
+    <div className="cadre">
       <ol className={etapes.length <= MAX_EN_LIGNE ? "fr h" : "fr"} aria-label="Les étapes">
         {etapes.map((e, i) => (
           <li
@@ -97,7 +109,15 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
             <Picto nom={d.picto ?? "doc"} />
           </span>
           <div className="grow">
-            <b>{d.remplaceePar ? <s>{d.titre}</s> : d.titre}</b>
+            <b>
+              {d.remplaceePar ? (
+                <s>
+                  <TitreDocument titre={d.titre} />
+                </s>
+              ) : (
+                <TitreDocument titre={d.titre} />
+              )}
+            </b>
             <EtiquetteDocument document={d} />
             <MentionRemplacement document={d} />
           </div>
@@ -141,13 +161,22 @@ export function Prestation({
   const avecRestitution = type === "formation" && terminee && cadre.role !== "facturation";
   return (
     <ChassisClient cadre={cadre} courant="accueil" sousPage>
-      <header className="pt pp">
+      <header className={`pt pp ${TEINTE_TYPE[type]}`}>
         <a className="retour" href={cadre.liens.accueil}>
           <Picto nom="chev" /> Accueil
         </a>
-        {numero ? <span className="type ref">{`N°\u00a0${numero}`}</span> : null}
-        <h1>{libelle}</h1>
-        <EtiquetteStatut statut={statut} />
+        <div className="pari">
+          <div className="pari-tx">
+            {numero ? <span className="type ref">{`N°\u00a0${numero}`}</span> : null}
+            <h1>
+              <TitreAccent texte={libelle} />
+            </h1>
+            <EtiquetteStatut statut={statut} />
+          </div>
+          <span className="pari-p" aria-hidden="true">
+            <Picto nom={pictoDuType(type)} />
+          </span>
+        </div>
       </header>
       <div className="pp-g">
         <div className="g-l">
@@ -155,7 +184,9 @@ export function Prestation({
           {tache && !terminee ? (
             <Bloc id="ec-a-faire" titre="À faire de votre côté">
               <div className="card tache-c ouvert">
-                <p className="t2">{tache.titre}</p>
+                <p className="t2">
+                  <TitreDocument titre={tache.titre} />
+                </p>
                 {tache.texte ? <p className="m">{tache.texte}</p> : null}
                 {tache.action ? <LienAction lien={tache.action} /> : null}
               </div>

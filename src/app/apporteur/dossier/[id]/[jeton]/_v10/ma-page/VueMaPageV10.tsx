@@ -45,6 +45,10 @@ function Titre({ texte, id }: { texte: string; id?: string }) {
 function Tete({ etat, children }: { etat: EtatMaPage; children?: ReactNode }) {
   return (
     <Bloc fond="encre" className="sb-tete">
+      <h1 className="sb-titre-page">
+        {T1.titre.slice(0, T1.titre.lastIndexOf(" ") + 1)}
+        <em data-accent="">{T1.titre.slice(T1.titre.lastIndexOf(" ") + 1)}</em>
+      </h1>
       <div data-etat-page="">
         <Titre texte={T.etats[etat]} />
       </div>
@@ -296,7 +300,7 @@ export function VueMaPageV10({
   ) {
     const etat = etatAffiche(vue.etat, false);
     return (
-      <EspaceCadre actif="mapage" {...commun}>
+      <EspaceCadre actif="mapage" {...commun} titreDansLaVue>
         <div className={PILE}>
           {lienAvenant}
           {vue.etat === "preparation" ? (
@@ -387,7 +391,7 @@ export function VueMaPageV10({
   }
 
   return (
-    <EspaceCadre actif="mapage" {...commun}>
+    <EspaceCadre actif="mapage" {...commun} titreDansLaVue>
       <div className={PILE}>
         {lienAvenant}
         <Tete etat="a-faire">

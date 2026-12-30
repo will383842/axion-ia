@@ -5,6 +5,8 @@
 import type { Metadata } from "next";
 import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { Repli } from "@/components/admin/ui/console/Repli";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import {
   ModelesEmails,
   type ModeleAffiche,
@@ -25,6 +27,9 @@ import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 
 export const metadata: Metadata = { title: "E-mails envoyés aux apporteurs | Axion-IA.com Admin" };
+
+const AIDE =
+  "Réécrivez l'objet et le texte des e-mails envoyés aux apporteurs. Variables selon l'e-mail : {prenom}, {entreprise}, {date}, {motif}, {personne}, {apporteur}, et {lien} (le bouton, Kbis seulement). Elles sont remplacées à l'envoi par les vraies valeurs ; les relances (rappels du dossier, relance Kbis) gardent leur texte d'origine, et le mot personnel saisi à l'envoi s'ajoute après le texte. Le « Bonjour », la signature et le pied de page restent en place. Les autres e-mails (virement, avenant, relevé…) ne se modifient pas ici.";
 
 export const dynamic = "force-dynamic";
 
@@ -59,14 +64,32 @@ export default async function ModelesEmailsPage({
   );
   // Les cinq e-mails du changement d'adresse : lisibles, jamais modifiables (aperçu sur charge d'exemple).
   const apercusChangementAdresse = await lireApercusChangementAdresse();
+  const dessin = consoleDessinActif();
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="E-mails envoyés aux apporteurs et aux entreprises présentées"
-        description="Réécrivez l'objet et le texte des e-mails envoyés aux apporteurs. Variables selon l'e-mail : {prenom}, {entreprise}, {date}, {motif}, {personne}, {apporteur}, et {lien} (le bouton, Kbis seulement). Elles sont remplacées à l'envoi par les vraies valeurs ; les relances (rappels du dossier, relance Kbis) gardent leur texte d'origine, et le mot personnel saisi à l'envoi s'ajoute après le texte. Le « Bonjour », la signature et le pied de page restent en place. Les autres e-mails (virement, avenant, relevé…) ne se modifient pas ici."
+        description={
+          dessin ? "Réécrivez l'objet et le texte des e-mails envoyés aux apporteurs." : AIDE
+        }
       />
-      <ModelesEmails modeles={modeles} />
-      <ModelesChangementAdresse apercus={apercusChangementAdresse} />
+      {dessin ? (
+        <div className="mb-4">
+          <Repli titre="Variables et limites">
+            <p>{AIDE}</p>
+          </Repli>
+        </div>
+      ) : null}
+      <ModelesEmails modeles={modeles} {...(dessin ? { dessin } : {})} />
+      {dessin ? (
+        <div className="mt-4">
+          <Repli titre="Changement d'adresse e-mail (texte fixe)">
+            <ModelesChangementAdresse apercus={apercusChangementAdresse} />
+          </Repli>
+        </div>
+      ) : (
+        <ModelesChangementAdresse apercus={apercusChangementAdresse} />
+      )}
     </AdminPageShell>
   );
 }

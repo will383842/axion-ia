@@ -502,11 +502,14 @@ export async function VueAccueil({
   dossier,
   contexte,
   codeEmail,
+  signature,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
   /** La valeur de `?email=` (retour de « Mon adresse e-mail ») : un code fermé, jamais une adresse. */
   codeEmail?: string;
+  /** Nouvel espace : les écrans de signature, posés par la page. */
+  signature?: { contrat: React.ReactNode; signe: React.ReactNode };
 }): Promise<React.JSX.Element | null> {
   // MODE RESTREINT (2026-10-07) : retiré du réseau ou contrat résilié, avec de l'argent
   // encore en jeu. Seul le dépôt des attestations de vigilance reste ouvert — ni signature,
@@ -1281,8 +1284,9 @@ export async function VueAccueil({
     : undefined;
 
   return (
-    <Coquille titre={titre}>
+    <Coquille titre={titre} styleB={espaceV10Pour(dossier.id)}>
       <DossierEnLigne
+        {...(signature ? { nouveau: signature } : {})}
         {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}

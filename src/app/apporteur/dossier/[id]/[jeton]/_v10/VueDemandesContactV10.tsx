@@ -8,6 +8,7 @@ import {
   libelleDemandeMasquee,
 } from "../ma-page/demandes-contact/textes";
 import { Bloc } from "./blocs/Bloc";
+import { Chevron } from "./blocs/Chevron";
 import { Enveloppe } from "./blocs/dessins";
 import { BOUTON_SAFRAN, CarteCompte, LIEN } from "./compte/CartesCompte";
 import { Icone } from "./icones";
@@ -43,7 +44,11 @@ export function VueDemandesContactV10({
   const alerte = erreur && Object.hasOwn(messagesErreur, erreur) ? messagesErreur[erreur] : null;
   return (
     <div data-v10="demandes-contact" className="mt-4 grid gap-4 md:gap-5">
-      <Bloc fond="encre">
+      <Bloc fond="encre" className="sb-tete">
+        <h1 className="sb-titre-page">
+          {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+          <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+        </h1>
         <div className="flex items-center justify-between gap-3">
           <p className="text-[18px] leading-relaxed">{T.intro}</p>
           <Enveloppe className="w-24 shrink-0 min-[900px]:w-32" />
@@ -66,39 +71,54 @@ export function VueDemandesContactV10({
           <p>{T.erreur}</p>
         </Bloc>
       ) : demandes.length === 0 ? (
-        <Bloc fond="sable">
-          <p>{T.vide}</p>
+        <Bloc fond="peche" className="items-center py-8! text-center">
+          <Enveloppe className="w-28" />
+          <p className="text-[20px] font-bold">{T.vide}</p>
         </Bloc>
       ) : (
         <ul className="grid gap-3">
           {demandes.map((d, i) => (
             <li key={`${i}-${d.recueLe}`}>
-              <Bloc fond="blanc">
-                {d.masquee ? (
-                  // Avant la prise : un titre, la date et l'heure de Paris, rien d'autre.
-                  <p className="flex items-center gap-2 font-bold">
-                    <Icone nom="cadenas" taille={22} />
-                    {libelleDemandeMasquee(new Date(d.recueLe))}
-                  </p>
-                ) : (
-                  <p className="font-bold">
-                    {T.recueLe} {jour(d.recueLe)}
-                  </p>
-                )}
-                {d.avecCoordonnees ? (
-                  d.masquee ? null : (
-                    <ul className="grid gap-1 [overflow-wrap:anywhere]">
-                      {d.entreprise ? <li>{d.entreprise}</li> : null}
-                      {d.contact ? <li>{d.contact}</li> : null}
-                      {d.telephone ? <li>{d.telephone}</li> : null}
-                      {d.email ? <li>{d.email}</li> : null}
-                      {d.ville ? <li>{d.ville}</li> : null}
-                      {d.message ? <li>{d.message}</li> : null}
-                    </ul>
-                  )
-                ) : (
-                  <p>{T.sansCoordonnees}</p>
-                )}
+              {/* Repliée : qui et quand ; les coordonnées et le message s'ouvrent. */}
+              <Bloc fond="blanc" className="!p-0">
+                <details className="group">
+                  <summary className="focus-visible:outline-terracotta flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-bold focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      {d.masquee ? (
+                        // Avant la prise : un titre, la date et l'heure de Paris, rien d'autre.
+                        <span className="flex items-center gap-2">
+                          <Icone nom="cadenas" taille={22} />
+                          {libelleDemandeMasquee(new Date(d.recueLe))}
+                        </span>
+                      ) : (
+                        <>
+                          {d.avecCoordonnees && d.entreprise ? (
+                            <span className="block">{d.entreprise}</span>
+                          ) : null}
+                          <span className="block font-semibold">
+                            {T.recueLe} {jour(d.recueLe)}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                    <Chevron />
+                  </summary>
+                  <div className="px-4 pb-4">
+                    {d.avecCoordonnees ? (
+                      d.masquee ? null : (
+                        <ul className="grid gap-1 [overflow-wrap:anywhere]">
+                          {d.contact ? <li>{d.contact}</li> : null}
+                          {d.telephone ? <li>{d.telephone}</li> : null}
+                          {d.email ? <li>{d.email}</li> : null}
+                          {d.ville ? <li>{d.ville}</li> : null}
+                          {d.message ? <li>{d.message}</li> : null}
+                        </ul>
+                      )
+                    ) : (
+                      <p>{T.sansCoordonnees}</p>
+                    )}
+                  </div>
+                </details>
               </Bloc>
             </li>
           ))}

@@ -13,6 +13,9 @@ import { lireVueStatistiques } from "@/features/apporteurs-reseau/releve-mensuel
 import { gardePage } from "@/server/auth/garde-page";
 import { CartesRelevesV10 } from "@/components/admin/apporteurs/v10/argent/CartesRelevesV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { RelevesDessin } from "@/components/admin/apporteurs/releves/dessin/RelevesDessin";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { peutEngager } from "@/server/auth/habilitations";
 
 export const metadata: Metadata = { title: "Relevés mensuels | Axion-IA.com Admin" };
 
@@ -28,6 +31,11 @@ export default async function RelevesApporteursPage({ params }: PageProps) {
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const base = `/fr/${adminPrefix}`;
   const vue = await lireVueStatistiques();
+  if (consoleDessinActif()) {
+    return (
+      <RelevesDessin base={base} vue={vue} peutPreparer={peutEngager(acces.role, "facturer")} />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

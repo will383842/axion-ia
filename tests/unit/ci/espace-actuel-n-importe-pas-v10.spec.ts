@@ -40,13 +40,18 @@ const AIGUILLAGE = new Set([
     "supports",
     "supports/kit-reseaux",
   ].map((d) => `${J}/${d}/page.tsx`),
+  // 2-H7 : avenants, page d'erreur et « Recevoir mon contrat » comme les maquettes, sous le réglage du nouvel espace.
+  ...["avenant/page.tsx", "avenant-appel/page.tsx", "avenant-page/page.tsx", "error.tsx"].map(
+    (f) => `${J}/${f}`,
+  ),
+  "src/app/apporteur/dossier/demande-contrat/[fiche]/[signature]/page.tsx",
   // 2-H5b : la page des liens de l'e-mail de changement de compte, au style B nouvel espace allumé.
   "src/app/apporteur/dossier/compte/[demande]/[signature]/page.tsx",
 ]);
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
 const PERMIS =
-  /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|annuaire|journee-ia|ma-page|photo|textes-v10)\/[\w-]+)$/;
+  /^(Vue\w*V10|CadreV10|PageActiviteV10|(acces|annuaire|dernieres|journee-ia|ma-page|photo|textes-v10)\/[\w-]+|blocs\/dessins)$/;
 
 /**
  * Lot 5-D11 : la console montre à l'équipe la carte « Vos challenges » ELLE-MÊME, pour un aperçu exact
@@ -100,8 +105,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 23 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(23);
+  it("la liste compte 28 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(28);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

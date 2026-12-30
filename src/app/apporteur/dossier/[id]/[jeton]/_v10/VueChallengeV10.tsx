@@ -177,11 +177,14 @@ function Challenge({
   rang,
   contexte,
   base,
+  apresTete,
 }: {
   entree: Entree;
   rang: number;
   contexte: ContexteEspace;
   base: string;
+  /** Posé sous le bloc de tête de la première carte : il porte alors le titre de la page. */
+  apresTete?: React.ReactNode;
 }) {
   const { vue, c, enAffiche, aVenir } = entree;
   const ligne = c && c.avancement !== "indisponible" ? c.avancement : null;
@@ -290,7 +293,12 @@ function Challenge({
 
   return (
     <section aria-label={vue.titre} data-ecran-challenge={vue.id} className="mt-6 grid gap-3">
-      <BlocTete fond={fond} titre={mots.join(" ")} {...(accent ? { accent } : {})} niveau={2}>
+      <BlocTete
+        fond={fond}
+        titre={mots.join(" ")}
+        {...(accent ? { accent } : {})}
+        niveau={apresTete === undefined ? 2 : 1}
+      >
         <div className="grid w-full min-w-0 gap-3">
           <Pastille mot={etat} ton={ton} icone={enregistree ? "coche" : "horloge"} />
           {vue.suspendu || premiersPas || etapesPassees ? (
@@ -385,6 +393,7 @@ function Challenge({
           ))}
         </div>
       </BlocTete>
+      {apresTete}
 
       {m && !fini ? (
         <Mosaique>
@@ -498,7 +507,10 @@ export function VueChallengeV10({
   challenges,
   aAccepter,
   suiviEnPanne = false,
+  sousOnglets,
 }: {
+  /** Les sous-onglets de la rubrique : passés, la vue écrit le titre de la page et les pose dessous. */
+  sousOnglets?: React.ReactNode;
   contexte: ContexteEspace;
   base: string;
   affiche: AfficheEspace | null;
@@ -527,23 +539,48 @@ export function VueChallengeV10({
   ];
   const termines = autres.filter((c) => c.replie);
 
+  const accords =
+    aAccepter.length > 0 ? (
+      <div className="mt-5">
+        <Bloc fond="peche">
+          <h2>{V.reglementAAccepter}</h2>
+          <p>{V.accordAvantVersement}</p>
+          {aAccepter.map((a) => (
+            <a key={a.id} href={`${base}/challenge/reglement/${a.id}`} className={LIEN}>
+              {a.titre} →
+            </a>
+          ))}
+        </Bloc>
+      </div>
+    ) : null;
+
   return (
     <div data-vue-challenge-v10="">
-      {aAccepter.length > 0 ? (
-        <div className="mt-5">
-          <Bloc fond="peche">
-            <h2>{V.reglementAAccepter}</h2>
-            <p>{V.accordAvantVersement}</p>
-            {aAccepter.map((a) => (
-              <a key={a.id} href={`${base}/challenge/reglement/${a.id}`} className={LIEN}>
-                {a.titre} →
-              </a>
-            ))}
-          </Bloc>
+      {sousOnglets !== undefined && entrees.length === 0 ? (
+        <div className="mt-4 grid gap-3">
+          <BlocTete titre={T.titreSeul}>{null}</BlocTete>
+          {sousOnglets}
         </div>
       ) : null}
+      {sousOnglets !== undefined && entrees.length > 0 ? null : accords}
       {entrees.map((e, i) => (
-        <Challenge key={e.vue.id} entree={e} rang={i} contexte={contexte} base={base} />
+        <Challenge
+          key={e.vue.id}
+          entree={e}
+          rang={i}
+          contexte={contexte}
+          base={base}
+          {...(sousOnglets !== undefined && i === 0
+            ? {
+                apresTete: (
+                  <>
+                    {sousOnglets}
+                    {accords}
+                  </>
+                ),
+              }
+            : {})}
+        />
       ))}
       {suiviEnPanne && !affiche?.indisponible ? (
         <div className="mt-4 grid gap-3" data-suivi-en-panne="">

@@ -9,6 +9,7 @@ import { MES_SUPPORTS } from "../../_vues/textes-mes-supports";
 
 export const TEXTES_SUPPORTS = {
   titre: "Mes supports",
+  bandeau: { titre: "Mes", accent: "supports" },
   intro: "Ce que vous remettez à vos clients, et ce qui est pour vous.",
   ancres: {
     pourMoi: "Pour moi",
@@ -19,21 +20,25 @@ export const TEXTES_SUPPORTS = {
     outils: "Mes outils de communication",
   },
   onglets: { fiches: "Fiches", carte: "Ma carte", pourMoi: "Pour moi", imprimer: "Imprimer" },
-  recherche: { libelle: "Chercher une fiche", exemple: "journée, formation, audit…", bouton: "OK" },
+  recherche: {
+    libelle: "Chercher une fiche",
+    exemple: "formation…",
+    bouton: "OK",
+  },
   vedette: {
-    titre: "La fiche la plus remise",
-    phrase: "Prête à imprimer, votre nom et votre QR code sont déjà dessus.",
+    titre: "La plus remise",
+    phrase: "À votre nom, avec votre QR code.",
     imprimer: "Imprimer",
     avis: "Ouverture du PDF pour impression",
   },
   fichesTitre: "Pour mes clients",
-  fichesPhrase: "Les fiches à remettre : choisissez la fiche, regardez l'aperçu, ouvrez le PDF.",
+  fichesPhrase: "Les supports à remettre : choisissez, regardez l'aperçu, ouvrez le PDF.",
   ouvrirPdf: "Ouvrir le PDF",
   voirCarte: "Voir ma carte",
   maPhoto: "Ma photo",
   tousMesReseaux: "Tous mes réseaux",
   vide: (q: string) =>
-    `Aucune fiche ne correspond à «\u00a0${q}\u00a0». Essayez «\u00a0journée\u00a0», «\u00a0formation\u00a0» ou «\u00a0audit\u00a0».`,
+    `Aucun support ne correspond à «\u00a0${q}\u00a0». Essayez «\u00a0formation\u00a0» ou «\u00a0automatisations\u00a0».`,
   voirToutes: "Voir toutes les fiches",
   aucuneFiche: "Aucune fiche n'est encore disponible. Revenez dans quelques jours.",
   // Mêmes mots que l'espace actuel : repris d'une seule source, jamais recopiés.
@@ -50,8 +55,20 @@ export const TEXTES_SUPPORTS = {
     commentCommander: MES_SUPPORTS.commentCommander,
     titre: MES_SUPPORTS.commanderFichesTitre,
     intro: MES_SUPPORTS.commanderFichesIntro,
-    etapes: MES_SUPPORTS.commanderFichesEtapes,
-    journeeIa: MES_SUPPORTS.commanderFichesJourneeIa,
+    etapes: [
+      "Un support, un fichier : commandez chaque support seul, en A4 (210 × 297 mm), recto-verso.",
+      "Importez le «\u00a0PDF pour l'imprimeur\u00a0» tel quel, sans le redimensionner ni le recadrer : il porte déjà son fond perdu, et aucun trait de coupe.",
+      "Un seul support par fichier : ne réunissez pas plusieurs supports sur une même feuille.",
+      MES_SUPPORTS.commanderFichesEtapes[3],
+      MES_SUPPORTS.commanderFichesEtapes[4],
+    ],
+  },
+  flyers: {
+    format: "Flyer A4, recto verso",
+    apercu: "Aperçu à mon nom",
+    verso: "Verso",
+    sansTelephone:
+      "Ce flyer porte votre numéro de téléphone, qui manque à votre dossier. Écrivez-nous pour l'ajouter.",
   },
   kit: { phrase: "Pour présenter votre activité sur vos réseaux." },
   carte: {
@@ -86,8 +103,7 @@ export const TEXTES_SUPPORTS = {
   imprimer: {
     titre: "Bien imprimer",
     conseils: [
-      // Les mots de l'espace actuel (fiche A4 ou A5), avec le nom du lien de cet écran.
-      MES_SUPPORTS.imprimerChezMoi.replace("Télécharger le PDF", "Ouvrir le PDF"),
+      "Ouvrez le PDF, puis imprimez-le en A4, à la taille réelle. Recto-verso pour un flyer.",
       "Pour une carte : papier mat ou satiné de 350 g environ, sans vernis sur le QR code.",
       "Demandez une épreuve papier et scannez le QR code avec votre téléphone avant d'imprimer en nombre.",
     ],

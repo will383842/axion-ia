@@ -62,6 +62,7 @@ export type GabaritApporteur =
   | "apporteur-presentation-recue-rendez-vous"
   | "apporteur-presentation-refusee"
   | "apporteur-presentation-non-retenue"
+  | "apporteur-prime-validee"
   | "apporteur-examen-appel-non-retenu"
   | "apporteur-proposition-ecartee"
   | "entreprise-prise-de-contact-apporteur"
@@ -175,6 +176,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-releve-mensuel",
   "apporteur-file-attente-premier-rang",
   "apporteur-virement-fait",
+  "apporteur-prime-validee",
   // Avenant 2.8 (lot S4, #2512) : gabarits livrés au worker AVANT leur émetteur (lot S3).
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
@@ -269,6 +271,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-releve-mensuel",
   "apporteur-file-attente-premier-rang",
   "apporteur-virement-fait",
+  "apporteur-prime-validee",
   // Avenant 2.8 (lot S4, #2512) : gabarits livrés au worker AVANT leur émetteur (lot S3).
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
