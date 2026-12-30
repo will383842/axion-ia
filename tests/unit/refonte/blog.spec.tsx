@@ -129,9 +129,10 @@ describe("interrupteur", () => {
     expect(lire("src/components/blog/BlogPagination.tsx")).toContain("`/blog/page/${page}`");
     expect(lire(`${B}/_v2027/Corps.tsx`)).toContain('"/fr/blog/page/2"');
   });
-  it("l'ancien rendu des articles de fichier ne bouge pas ; le hub paginé garde l'ancienne vue en repli (lot C3)", () => {
+  it("les articles de fichier passent par le rendu 2027 ; le hub paginé garde l'ancienne vue en repli (lot C3)", () => {
     const art = lire(`${B}/[slug]/page.tsx`);
-    expect(art).toContain("dbBodyHtml !== null && (await pageNouvelle(");
+    expect(art).toContain('if (await pageNouvelle("blog-article", locale)) {');
+    expect(art).toContain("dbBodyHtml ?? htmlDesBlocs(");
     const pagine = sansCommentaires(lire(`${B}/page/[num]/page.tsx`));
     expect(pagine).toContain('pageNouvelle("blog"');
     expect(pagine).toContain("<BlogListingView");

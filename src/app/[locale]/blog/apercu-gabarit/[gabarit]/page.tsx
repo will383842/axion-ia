@@ -16,7 +16,6 @@ import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 import { GABARITS_ARTICLE, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
-import { CorpsArticle2027 } from "../../_v2027/CorpsArticle";
 import { propsExempleArticle } from "./exemple-article";
 
 export const dynamic = "force-dynamic";
@@ -36,5 +35,6 @@ export default async function ApercuGabaritPage({ params }: PageProps) {
   if (!hasLocale(routing.locales, locale)) notFound();
   if (!(GABARITS_ARTICLE as ReadonlyArray<string>).includes(gabarit)) notFound();
   setRequestLocale(locale);
+  const { CorpsArticle2027 } = await import("../../_v2027/CorpsArticle");
   return <CorpsArticle2027 {...propsExempleArticle(gabarit as GabaritArticle)} />;
 }
