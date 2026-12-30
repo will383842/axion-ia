@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
@@ -218,6 +219,103 @@ function Versement({ faits }: { faits: FaitsFin }) {
   );
 }
 
+function Documents({
+  dossier,
+  base,
+  avenants,
+}: {
+  dossier: DossierVue;
+  base: string;
+  avenants: readonly AvenantCompte[];
+}) {
+  return (
+    <Bloc id="documents">
+      <h2 className="font-extrabold">{T.documents.titre}</h2>
+      <ul className="grid gap-3">
+        <li className="grid gap-1">
+          <p className="text-[18px] font-bold">{T.termine.contrat}</p>
+          {dossier.aContratSigne ? (
+            <>
+              {dossier.signeParSocieteAt ? (
+                <p className="text-fg-soft text-[18px]">
+                  {T.documents.signe(dateFrancaise(dossier.signeParSocieteAt))}
+                </p>
+              ) : null}
+              <a href={`${base}/contrat?dl=1`} className={LIEN}>
+                {TEXTES.restreintContrat}
+              </a>
+            </>
+          ) : (
+            <p className="text-fg-soft text-[18px]">{T.documents.aucun}</p>
+          )}
+        </li>
+        {avenants.map(({ id, version, vue, lienContrat }) => (
+          <li key={id} data-avenant={version} className="border-border grid gap-1 border-t pt-3">
+            <p className="text-[18px] font-bold">{vue.titre}</p>
+            {vue.href ? (
+              <a href={vue.href} target="_blank" rel="noopener" className={LIEN}>
+                {TEXTES_COMPTE_V10.avenants.ouvrir(version)}
+              </a>
+            ) : (
+              <p className="text-fg-soft text-[18px]">{TEXTES_COMPTE_V10.avenants.indisponible}</p>
+            )}
+            {lienContrat ? (
+              <a href={lienContrat} target="_blank" rel="noopener" className={LIEN}>
+                {TEXTES_COMPTE_V10.avenants.ouvrirContrat(version)}
+              </a>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </Bloc>
+  );
+}
+
+/** Contrat terminé et tout versé : les factures, le contrat, l'aide. Aucun dépôt, aucun montant à venir. */
+async function VueSoldee({
+  dossier,
+  contexte,
+}: {
+  dossier: DossierVue;
+  contexte: Extract<ContexteEspace, { mode: "apporteur" }>;
+}): Promise<React.JSX.Element> {
+  const { base } = contexte;
+  const aide = `${base}/aide?sujet=autre`;
+  const [vue, avenants] = await Promise.all([
+    lireEspaceCommissions({ id: dossier.id, regimeTva: dossier.regimeTva }),
+    lireAvenants(dossier.id, base),
+  ]);
+  return (
+    <Cadre dossier={dossier} aide={aide}>
+      <div data-v10="contrat-solde" className="grid gap-3">
+        <BlocTete fond="encre" titre={T.termine.titre} accent={T.termine.accent} decor={<Pieces />}>
+          <p className="w-full text-[18px] leading-relaxed">{T.solde.phrase}</p>
+        </BlocTete>
+        <Bloc id="factures">
+          <h2 className="font-extrabold">{T.solde.factures}</h2>
+          <ul className="grid gap-3">
+            {vue.pieces.map((p) => (
+              <li key={p.numero} className="border-border grid gap-1 border-t pt-3">
+                <p className="text-[18px] font-bold [overflow-wrap:anywhere]">
+                  {p.genre === "avoir" ? T.solde.avoir(p.numero) : T.solde.facture(p.numero)}
+                </p>
+                {p.le ? (
+                  <p className="text-fg-soft text-[18px]">{T.solde.le(dateFrancaise(p.le))}</p>
+                ) : null}
+                <a href={`${base}/factures/${encodeURIComponent(p.numero)}?dl=1`} className={LIEN}>
+                  {T.solde.telecharger}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Bloc>
+        <Documents dossier={dossier} base={base} avenants={avenants} />
+        <Deconnexion id={contexte.id} jeton={contexte.jeton} />
+      </div>
+    </Cadre>
+  );
+}
+
 export async function VueEspaceFermeV10({
   dossier,
   contexte,
@@ -250,6 +348,8 @@ export async function VueEspaceFermeV10({
       </Cadre>
     );
   }
+
+  if (dossier.solde) return await VueSoldee({ dossier, contexte });
 
   const [faits, avenants] = await Promise.all([lireFin(dossier), lireAvenants(dossier.id, base)]);
   const aRenvoyer = dossier.pieces.some(
@@ -288,51 +388,7 @@ export async function VueEspaceFermeV10({
           </Case>
         </Mosaique>
 
-        <Bloc id="documents">
-          <h2 className="font-extrabold">{T.documents.titre}</h2>
-          <ul className="grid gap-3">
-            <li className="grid gap-1">
-              <p className="text-[18px] font-bold">{T.termine.contrat}</p>
-              {dossier.aContratSigne ? (
-                <>
-                  {dossier.signeParSocieteAt ? (
-                    <p className="text-fg-soft text-[18px]">
-                      {T.documents.signe(dateFrancaise(dossier.signeParSocieteAt))}
-                    </p>
-                  ) : null}
-                  <a href={`${base}/contrat?dl=1`} className={LIEN}>
-                    {TEXTES.restreintContrat}
-                  </a>
-                </>
-              ) : (
-                <p className="text-fg-soft text-[18px]">{T.documents.aucun}</p>
-              )}
-            </li>
-            {avenants.map(({ id, version, vue, lienContrat }) => (
-              <li
-                key={id}
-                data-avenant={version}
-                className="border-border grid gap-1 border-t pt-3"
-              >
-                <p className="text-[18px] font-bold">{vue.titre}</p>
-                {vue.href ? (
-                  <a href={vue.href} target="_blank" rel="noopener" className={LIEN}>
-                    {TEXTES_COMPTE_V10.avenants.ouvrir(version)}
-                  </a>
-                ) : (
-                  <p className="text-fg-soft text-[18px]">
-                    {TEXTES_COMPTE_V10.avenants.indisponible}
-                  </p>
-                )}
-                {lienContrat ? (
-                  <a href={lienContrat} target="_blank" rel="noopener" className={LIEN}>
-                    {TEXTES_COMPTE_V10.avenants.ouvrirContrat(version)}
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Bloc>
+        <Documents dossier={dossier} base={base} avenants={avenants} />
 
         <Bloc id="depot">
           <details open={faits.attestation === "attendue" || aRenvoyer} className="group">

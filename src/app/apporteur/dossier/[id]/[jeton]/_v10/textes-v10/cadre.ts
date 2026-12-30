@@ -13,6 +13,7 @@ export const TEXTES_CADRE = {
   mesDocuments: "Mes documents",
   maPhoto: "Ma photo : la changer",
   challenge: "Challenge",
+  outils: "Mes réseaux et outils",
   photo: "Ma photo",
   autresPages: "Autres pages de l'espace",
   /** Barre du bas (téléphone) : cinq cases, un mot chacune (P0-3). */

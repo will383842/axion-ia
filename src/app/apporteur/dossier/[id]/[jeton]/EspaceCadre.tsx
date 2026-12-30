@@ -276,6 +276,10 @@ export function EspaceCadre(p: {
   jeton?: string;
   prenom: string;
   titre: string;
+  /** Nouvel espace seulement : la contresignature, pour « depuis … ». L'espace actuel l'ignore. */
+  signeLe?: Date | string | null | undefined;
+  /** Nouvel espace seulement : la page est « Mes réseaux et outils ». */
+  surOutils?: boolean;
   /** Une ligne sous le titre (« Ma page web : pour booster votre visibilité »). */
   sousTitre?: string;
   /** Nouvel espace seulement : le titre posé sur un bandeau de tête. L'espace actuel l'ignore. */
