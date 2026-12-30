@@ -31,17 +31,22 @@ import { useEffect } from "react";
  * message visé (`vers`, l'identifiant d'un élément) pour que les lecteurs
  * d'écran l'annoncent. Il n'anime rien : un défilement animé après une action
  * donne l'impression que la page bouge toute seule.
+ *
+ * ⚠️ « Au montage » seulement : après un second refus sur la même page, React garde le composant en place.
+ * La page lui donne donc une `key` neuve à chaque refus.
  */
-export function RemonterAuMessage({ vers }: { vers?: string }) {
+export function RemonterAuMessage({ vers, voir = false }: { vers?: string; voir?: boolean }) {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     if (vers) {
       const cible = document.getElementById(vers);
       if (cible instanceof HTMLElement) {
         if (!cible.hasAttribute("tabindex")) cible.setAttribute("tabindex", "-1");
+        // `voir` : le message n'est pas en haut de page (dessin 2027), on l'amène au milieu de l'écran.
+        if (voir) cible.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
         cible.focus({ preventScroll: true });
       }
     }
-  }, [vers]);
+  }, [vers, voir]);
   return null;
 }

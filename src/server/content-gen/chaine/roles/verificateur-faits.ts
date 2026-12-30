@@ -331,8 +331,8 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
 /**
- * Identité et faits maison : liste FERMÉE de MORCEAUX (séparés par des virgules ou points-virgules,
- * dans n'importe quel ordre). Un seul morceau inconnu (chiffre, prix, client, résultat,
+ * Identité et faits maison : liste FERMÉE de MORCEAUX (séparés par des virgules, points-virgules ou
+ * deux-points, dans n'importe quel ordre). Un seul morceau inconnu (chiffre, prix, client, résultat,
  * certification, autre siège, autre nom…) fait sortir la phrase : elle reste contrôlée.
  * `faits-maison-filtre.test.ts` échoue si une constante citée change.
  */
@@ -373,7 +373,7 @@ const MORCEAUX_ENTREPRISE = morceaux(
 );
 const MORCEAUX_JOURNEE = morceaux(
   ...COMMUNS,
-  `${JOURNEE} se (?:tient|déroule) (?:dans ${LOCAUX}|${ZONE})`,
+  `${JOURNEE} (?:se (?:tient|déroule)|a lieu) (?:dans ${LOCAUX}|${ZONE})`,
   // Déroulé : consigne du guide (`brand/guide-conviction.ts`) et `OFFRE_JOURNEE_IA.deroule`.
   "audit de toute l['’]entreprise le matin",
   "formation des équipes sur leurs (?:propres )?tâches l['’]après-midi",
@@ -401,7 +401,7 @@ const estOffre = (phrase: string) => PHRASES_DE_L_OFFRE.has(formeOffre(phrase));
 function estIdentite(phrase: string): boolean {
   const t = nu(phrase);
   if (PHRASES_DU_DEROULE.has(t)) return true;
-  const parts = t.split(/ ?[,;] ?/);
+  const parts = t.split(/ ?[,;:] ?/);
   return ANCRES.some(
     ([ancre, liste]) => ancre.test(t) && parts.every((m) => liste.some((r) => r.test(m))),
   );

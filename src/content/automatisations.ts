@@ -59,7 +59,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos clients obtiennent une réponse jour et nuit. Vos avis montent. Vos équipes ne croulent plus sous les mails.",
       intro:
-        "Le service client est la fonction où l'IA donne le résultat le plus visible en premier : moins d'attente, plus d'avis positifs, des équipes soulagées. Voici ce qu'on peut installer chez vous, en forfait fixe.",
+        "Le service client est la fonction où l'IA donne le résultat le plus visible en premier : moins d'attente, plus d'avis positifs, des équipes soulagées. Voici ce qu'on peut installer dans votre entreprise, en forfait fixe.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {

@@ -13,6 +13,9 @@
 
 import { cn } from "@/lib/utils";
 
+// La barre est rendue sur tous les écrans de la console : elle porte la feuille « téléphone ».
+import "@/app/admin-telephone.css";
+
 interface AdminTopbarProps {
   /** Brand (logo + nom). */
   brand?: React.ReactNode;

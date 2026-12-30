@@ -13,6 +13,7 @@ import {
 } from "@/components/espace-client/v2027/Compte";
 import { BoutonAction } from "@/components/espace-client/v2027/Elements";
 import { dayKeyInParis } from "@/lib/calendar-grid";
+import { NOM_NON_RENSEIGNE } from "@/server/espace-client/acces/membre";
 import type { MembreConnecte } from "@/server/espace-client/acces/session";
 import type { MesPersonnes, PersonneLue } from "@/server/espace-client/lecture/personnes";
 import { CHEMIN_COMPTE, type MonCompte } from "@/server/espace-client/lecture/types";
@@ -246,7 +247,7 @@ export function CompteEspace2027({
     <Compte
       cadre={{ ...cadreDe(membre), entreprise: compte.entreprise, role: compte.role }}
       adresseEntreprise={compte.adresse}
-      profil={{ nom: compte.personne, email: compte.email }}
+      profil={{ nom: compte.personne || NOM_NON_RENSEIGNE, email: compte.email }}
       demanderLienHref={CHEMIN_DEMANDER}
       actionDeconnexion={
         <form method="post" action={CHEMIN_QUITTER}>

@@ -110,7 +110,11 @@ function creneauKey(enrollmentId: string, date: string, dj: DemiJourneeLabel): s
 function jourMois(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" }).format(d);
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(d);
 }
 
 export function EmargementGrid({

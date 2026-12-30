@@ -25,6 +25,7 @@ import { lireControle } from "@/lib/equipe/controle-publication-lecture";
 import { PostsReseaux } from "@/components/admin/collaborateurs/PostsReseaux";
 import { lirePostsDeLaFiche } from "@/server/equipe/posts/lecture";
 import { lireInformation } from "@/server/equipe/demandes/reglages";
+import { formatDateFr } from "@/lib/format-date-fr";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -117,8 +118,7 @@ export default async function CollaborateurPage({
           <ul className="mt-2 space-y-1">
             {journal.map((e) => (
               <li key={e.id}>
-                {e.createdAt.toISOString().slice(0, 16).replace("T", " ")} ·{" "}
-                {libelleJournalCollaborateur(e.action)} · {e.actor}
+                {formatDateFr(e.createdAt)} · {libelleJournalCollaborateur(e.action)} · {e.actor}
               </li>
             ))}
           </ul>

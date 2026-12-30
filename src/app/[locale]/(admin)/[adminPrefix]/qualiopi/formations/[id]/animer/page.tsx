@@ -174,7 +174,9 @@ export default async function QualiopiFormationAnimerPage({ params }: PageProps)
       <>
         <span className="inline-flex items-center gap-1 text-[length:var(--text-admin-xs)] font-medium text-[color:var(--color-admin-success)]">
           <CheckCircle2 aria-hidden className="h-3.5 w-3.5" /> Déposé
-          {deposeLe != null ? ` le ${deposeLe.toLocaleDateString("fr-FR")}` : ""}
+          {deposeLe != null
+            ? ` le ${deposeLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
+            : ""}
         </span>
         {aRevoir ? (
           <span className="ml-1 inline-flex items-center gap-1 text-[length:var(--text-admin-xs)] font-medium text-[color:var(--color-admin-warning)]">

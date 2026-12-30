@@ -14,10 +14,11 @@ const d = vi.hoisted(() => ({
   annuler: vi.fn(),
   generer: vi.fn(),
   config: vi.fn(),
+  verrou: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma = {
     trainer: { findUnique: (...a: unknown[]) => d.trainer(...a) },
     documentGenere: {
       findMany: (...a: unknown[]) => d.contrats(...a),
@@ -25,8 +26,11 @@ vi.mock("@/lib/prisma", () => ({
     },
     verificationRegistreSousTraitance: { findMany: (...a: unknown[]) => d.controles(...a) },
     preuveVigilance: { findMany: (...a: unknown[]) => d.preuves(...a) },
-  },
-}));
+    $queryRaw: (...a: unknown[]) => d.verrou(...a),
+    $transaction: (f: (tx: unknown) => unknown): unknown => f(prisma),
+  };
+  return { prisma };
+});
 vi.mock("@/server/qualiopi/documents/documents-service", () => ({
   generateDocument: (...a: unknown[]) => d.generer(...a),
 }));
@@ -178,6 +182,11 @@ describe("preparerContratCadre", () => {
     expect(d.generer.mock.invocationCallOrder[0]).toBeLessThan(
       d.annuler.mock.invocationCallOrder[0] as number,
     );
+    // REFONTE-446 : la pièce visée est verrouillée AVANT l'écriture qui l'annule.
+    expect(d.verrou).toHaveBeenCalledTimes(1);
+    expect(d.verrou.mock.invocationCallOrder[0]!).toBeLessThan(
+      d.annuler.mock.invocationCallOrder[0]!,
+    );
     expect(d.annuler).toHaveBeenCalledWith({
       where: expect.objectContaining({
         id: { in: ["v2"] },
@@ -198,6 +207,11 @@ describe("préparations simultanées", () => {
     ]);
     const r = await preparerContratCadre({ trainerId: ID, maintenant: MAINTENANT, lire });
     expect(r.ok).toBe(false);
+    // REFONTE-446 : la pièce visée est verrouillée AVANT l'écriture qui l'annule.
+    expect(d.verrou).toHaveBeenCalledTimes(1);
+    expect(d.verrou.mock.invocationCallOrder[0]!).toBeLessThan(
+      d.annuler.mock.invocationCallOrder[0]!,
+    );
     expect(d.annuler).toHaveBeenCalledWith({
       where: expect.objectContaining({ id: "doc-neuf", annuleeAt: null }),
       data: expect.objectContaining({ annuleePar: "system" }),

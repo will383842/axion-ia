@@ -17,6 +17,8 @@
  * prestataire de services sans achats dans ce périmètre.
  */
 
+import { jourPiece } from "@/lib/dates-pieces";
+
 export interface FactureFec {
   numero: string;
   dateEmission: Date;
@@ -55,8 +57,7 @@ const COLONNES = [
   "Idevise",
 ] as const;
 
-const fecDate = (d: Date): string =>
-  `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+const fecDate = (d: Date): string => jourPiece(d).replaceAll("-", "");
 
 /** Montant FEC : valeur absolue, décimale à la virgule (norme DGFiP). */
 const fecMontant = (cents: number): string => (Math.abs(cents) / 100).toFixed(2).replace(".", ",");

@@ -31,6 +31,7 @@ vi.mock("@/server/calendly/alertes-reservation", () => ({
 }));
 vi.mock("@/server/calendly/reprise-formulaire", () => ({
   deposerLaReprise: (...a: unknown[]) => deposerLaReprise(...a),
+  effacerLaReprise: async () => undefined,
 }));
 vi.mock("@/server/calendly/emails-bloques", () => ({
   lireInterdiction: async () => ({ interdit: false }),

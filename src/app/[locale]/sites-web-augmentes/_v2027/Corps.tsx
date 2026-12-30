@@ -6,6 +6,7 @@
  * Formulaires : aucun (le lien « Nous écrire » mène au formulaire de contact existant, inchangé).
  * CSS : `public/refonte/pages/sites-web.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  */
+import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import Image from "next/image";
 import { preload } from "react-dom";
 import Link from "next/link";
@@ -212,7 +213,7 @@ function Questions({
 }) {
   const ligne = (q: QuestionSw, i: number) => (
     <details key={q.q} name="faq-sites-web" data-ouvert-ordi={i === 0 ? "" : undefined}>
-      <summary data-faq-q>{q.q}</summary>
+      <summary data-faq-q>{inversionInsecable(q.q)}</summary>
       <div data-faq-a>
         <Reponse q={q} />
       </div>

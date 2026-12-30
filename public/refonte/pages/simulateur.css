@@ -294,7 +294,8 @@
 
 /* Texte courant ≥ 16 px au téléphone : règle de la maquette (taille héritée, jamais sous 16 px) */
 @media (max-width: 767px) {
-  .p27 .roi27 :is(p, li, a, button, label, td, th, summary, small, figcaption, span, dd, dt) {
+  /* Une taille posée sur l'élément (le montant du rapport) reste la sienne ; `:where` ne change pas la force de la règle. */
+  .p27 .roi27 :is(p, li, a, button, label, td, th, summary, small, figcaption, span, dd, dt):not(:where([style*="font-size"])) {
     font-size: max(16px, 1em) !important;
   }
 }

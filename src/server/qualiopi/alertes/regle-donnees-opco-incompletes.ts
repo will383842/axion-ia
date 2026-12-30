@@ -15,8 +15,12 @@
  *
  * Un client particulier n'est jamais concerné. L'alerte mène à la fiche client
  * et se referme dès que la fiche est complète.
+ *
+ * L’alerte vise le client : le tri général des essais ne la voit pas. Les sessions
+ * d’essai sont donc écartées ici, à la lecture.
  */
 
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { normaliserIdcc } from "@/server/qualiopi/financements/etat-fonds-opco";
 import {
   opcoDuClient,
@@ -79,5 +83,7 @@ export function candidatsDonneesOpcoIncompletes(sessions: SessionOpcoAVenir[]): 
 }
 
 export async function regleDonneesOpcoIncompletes(now: Date): Promise<AlerteCandidate[]> {
-  return candidatsDonneesOpcoIncompletes(await sessionsOpcoAVenir(now, HORIZON_DONNEES_OPCO_JOURS));
+  return candidatsDonneesOpcoIncompletes(
+    await sessionsOpcoAVenir(now, HORIZON_DONNEES_OPCO_JOURS, SESSION_REELLE),
+  );
 }

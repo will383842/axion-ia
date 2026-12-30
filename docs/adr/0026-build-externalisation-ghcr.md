@@ -99,7 +99,7 @@ git push main
 1. **Build time** : sans cache mounts, ~25 min vs ~10 min potentiel. Restaurable à `mode=max` + cache mounts après 5+ deploys stables.
 2. **SSG des pages DB-dependent au build** : rendues vides au build (knowledge-\* sub-sitemaps, /fr/ressources entries). ISR `revalidate=3600` ou première visite réactive en runtime.
 3. **Premier deploy Coolify lent** : ~28 min pour pull 5.92 GB layer principale. Builds futurs : ~30s à 2 min (que les layers diff).
-4. **Image GHCR publique** : code source déjà public (repo `will383842/axion-ia` public), donc l'image compilée n'ajoute pas de surface d'attaque significative. Aucun secret baked-in (`.dockerignore` exclut `.env*`, ARGs ne sont que des stubs ou des `NEXT_PUBLIC_*`).
+4. **Image GHCR publique** : code source déjà public (repo `will383842/axion-ia` public), donc l'image compilée n'ajoute pas de surface d'attaque significative. Aucun secret baked-in (`.dockerignore` exclut `.env*`, ARGs ne sont que des stubs ou des `NEXT_PUBLIC_*`). La clé stable des Server Actions, que `next build` recopie dans `.next`, en est retirée dans le même `RUN` (`scripts/ci/retirer-cle-actions.mjs`) ; le serveur la reçoit par sa variable d'environnement `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`.
 5. **Pattern stub magic string** : `DATABASE_URL.includes("stub.invalid")` est le trigger. Si quelqu'un change cette string sans la propager, bug silencieux au build. Documenté dans `AGENTS.md`.
 
 ## Alternatives écartées

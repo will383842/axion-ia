@@ -292,13 +292,14 @@ describe("v2 — interdits", () => {
 });
 
 describe("v2 — versionnage", () => {
-  it("la facture et l'avoir sont en v4 ; les v1 à v3 restent archivées", async () => {
-    expect(versionGabaritCourante("facture")).toBe(4);
-    expect(versionGabaritCourante("avoir")).toBe(4);
+  it("la facture et l'avoir sont en v5 ; les v1 à v4 restent archivées", async () => {
+    expect(versionGabaritCourante("facture")).toBe(5);
+    expect(versionGabaritCourante("avoir")).toBe(5);
     expect(typeGabarit("avoir")).toBe("facture");
     const { gabaritArchive } = await import("../archives");
     expect(gabaritArchive("facture", 1)).not.toBeNull();
     expect(gabaritArchive("facture", 2)).not.toBeNull();
     expect(gabaritArchive("facture", 3)).not.toBeNull();
+    expect(gabaritArchive("facture", 4)).not.toBeNull();
   });
 });

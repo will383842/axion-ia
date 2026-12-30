@@ -937,7 +937,7 @@ export default async function FormationsEntreprise({ params }: Props) {
         tone="paper"
         eyebrow={isFr ? "Partout en France" : "Across France"}
         title={isFr ? "Formations IA près de" : "AI training near"}
-        titleEm={isFr ? "chez vous" : "you"}
+        titleEm={isFr ? "votre entreprise" : "you"}
         description={
           isFr
             ? "Nous intervenons dans toutes les régions, en présentiel dans vos locaux. Trouvez votre ville :"

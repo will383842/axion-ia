@@ -333,7 +333,7 @@ export async function transitionStatementAction(
     // tracé sur le relevé) lève le blocage. Une règle, `desaccordBloquant`.
     if (releve.contesteeAt != null && desaccordBloquant(releve)) {
       return {
-        error: `Facture CONTESTÉE le ${releve.contesteeAt.toLocaleDateString("fr-FR")} : le paiement est bloqué. Motif reçu : « ${releve.contestationMotif ?? "non précisé"} ». Réglez le désaccord — corrigez le relevé, ou annulez la pièce — avant de payer.`,
+        error: `Facture CONTESTÉE le ${releve.contesteeAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} : le paiement est bloqué. Motif reçu : « ${releve.contestationMotif ?? "non précisé"} ». Réglez le désaccord — corrigez le relevé, ou annulez la pièce — avant de payer.`,
       };
     }
     // Le montant peut avoir été saisi maintenant, ou l'avoir été en `facture_recue`.

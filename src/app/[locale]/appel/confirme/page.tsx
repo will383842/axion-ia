@@ -309,6 +309,17 @@ export default async function ConfirmePage({ params, searchParams }: Props) {
     );
   }
 
+  // Réponse de l'agenda perdue : écran au dessin 2027 (`?incertain=1`).
+  if (incertain && (await pageNouvelle("appel", locale))) {
+    const { CorpsIncertain2027 } = await import("../_v2027/EcranIncertain");
+    return (
+      <>
+        <RemonterAuMessage />
+        <CorpsIncertain2027 />
+      </>
+    );
+  }
+
   return (
     <div className="bg-canvas min-h-screen pt-8 pb-20 sm:pt-14">
       <Container>
@@ -785,19 +796,19 @@ function EnCoursDeVerification() {
   return (
     <>
       <TeteDeParcours
-        surtitre="Premier contact · en cours de vérification"
+        surtitre="Rendez-vous · en cours de vérification"
         icone={<HelpCircle className="h-6 w-6" aria-hidden="true" />}
         ton="attention"
         titre="Nous vérifions votre réservation."
-        sous="Votre demande est partie, mais nous n'avons pas reçu la confirmation de notre agenda. Nous vérifions à la main, tout de suite."
+        sous="Nous n'avons pas reçu la réponse de notre agenda. Notre équipe est prévenue et vérifie à la main."
       />
       <div className="border-border-strong bg-paper text-fg-soft space-y-3 rounded-2xl border p-5 text-[15px] shadow-sm sm:p-6">
         <p className="text-fg text-lg font-semibold" style={{ fontFamily: "var(--font-serif)" }}>
-          Ce que vous avez à faire : rien.
+          Ce que vous avez à faire : attendre notre vérification.
         </p>
         <p className="leading-relaxed">
-          Vous recevrez un e-mail dans les prochaines minutes — soit la confirmation de votre
-          rendez-vous, soit une invitation à en choisir un autre.
+          Si une confirmation vous arrive, votre rendez-vous est bien pris. Si vous ne recevez rien,
+          écrivez-nous depuis la page Contact.
         </p>
         <p className="border-terracotta bg-terracotta-soft text-fg rounded-lg border-l-4 px-4 py-3 leading-relaxed">
           <strong className="font-semibold">Merci de ne pas réserver à nouveau</strong> dans

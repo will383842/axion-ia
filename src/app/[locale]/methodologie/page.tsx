@@ -538,7 +538,7 @@ export default async function MethodologyPage({ params }: Props) {
               </h1>
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "Notre méthode passe en 4 étapes : identifier ce qui se passe chez vous, auditer, mettre l’IA en place, puis mesurer. Elle commence par une journée sur place, dans vos locaux, avec vos équipes. On travaille sur vos données et sur votre façon de travailler, pas sur des démonstrations de vendeur."
+                  ? "Notre méthode passe en 4 étapes : identifier ce qui se passe dans votre entreprise, auditer, mettre l’IA en place, puis mesurer. Elle commence par une journée sur place, dans vos locaux, avec vos équipes. On travaille sur vos données et sur votre façon de travailler, pas sur des démonstrations de vendeur."
                   : "Axion-IA.com methodology: we work on your data and on the way you actually work, not on vendor demos."}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -687,7 +687,7 @@ export default async function MethodologyPage({ params }: Props) {
             src="/illustrations/methodologie-terrain.avif"
             caption={
               isFr
-                ? "La méthode se joue chez vous, sur vos dossiers réels"
+                ? "La méthode se joue dans vos locaux, sur vos dossiers réels"
                 : "The method plays out on your site, on your real files"
             }
             alt={

@@ -397,7 +397,7 @@ export function RelancesATraiter({
                     <li key={`${h.palierLibelle}-${i}`}>
                       {h.palierLibelle}
                       {h.envoyeeAtIso !== null
-                        ? ` — le ${new Date(h.envoyeeAtIso).toLocaleDateString("fr-FR")}`
+                        ? ` — le ${new Date(h.envoyeeAtIso).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
                         : ""}
                     </li>
                   ))}
