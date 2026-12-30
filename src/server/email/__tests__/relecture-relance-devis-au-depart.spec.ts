@@ -48,7 +48,10 @@ describe("lecteur relance-devis-client", () => {
     expect(await lecteur()(job as never)).toMatch(/refusé/);
     h.unique.mockResolvedValue({ statut: "accepte", dateValidite: new Date(Date.now() + 1e6) });
     expect(await lecteur()(job as never)).toMatch(/accepté/);
-    h.unique.mockResolvedValue({ statut: "envoye", dateValidite: new Date(Date.now() - 1e6) });
+    h.unique.mockResolvedValue({
+      statut: "envoye",
+      dateValidite: new Date(Date.now() - 2 * 86_400_000),
+    });
     expect(await lecteur()(job as never)).toMatch(/validité du devis est dépassée/);
   });
   it("devis signé : retenue silencieuse, aucune alerte", async () => {
