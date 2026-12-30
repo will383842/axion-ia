@@ -18,10 +18,16 @@
  */
 
 import { z } from "zod";
-import { DEROULE_JOURNEE_IA, ZONE_LANGUES_JOURNEE_IA } from "@/content/journee-ia-commun";
+import {
+  CONDITION_GARANTIE,
+  DEROULE_JOURNEE_IA,
+  GARANTIE_PHRASE,
+  ZONE_LANGUES_JOURNEE_IA,
+} from "@/content/journee-ia-commun";
 import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
+import { formeOffre, PHRASE_PRIX_OFFRE } from "./offre-maison";
 import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
@@ -246,7 +252,7 @@ function lirePhrases(e: EntreeVerification): {
   ) => {
     reste.push(normaliserTitre(t));
     for (const p of phrases(t)) {
-      if (!estVerifiable(p)) continue;
+      if (!estVerifiable(p) || estOffre(p)) continue;
       (admise(p) ? admises : sortie).push({ texte: p, section: s });
     }
   };
@@ -379,6 +385,14 @@ const uneLigne = (t: string) => t.replace(/\s+/g, " ").trim();
 const nu = (t: string) => uneLigne(t).replace(APOSTROPHES, "’").replace(/ ?\.$/, "");
 /** Les deux phrases du déroulé de la landing, reprises telles quelles (`DEROULE_JOURNEE_IA`). */
 const PHRASES_DU_DEROULE = new Set(phrases(DEROULE_JOURNEE_IA).map(nu));
+
+/** La proposition recopiée mot pour mot (`offre-maison.ts`), phrase à phrase comme l'article. */
+const PHRASES_DE_L_OFFRE = new Set(
+  [PHRASE_PRIX_OFFRE, GARANTIE_PHRASE, CONDITION_GARANTIE].flatMap((t) =>
+    [t, ...phrases(t)].map(formeOffre),
+  ),
+);
+const estOffre = (phrase: string) => PHRASES_DE_L_OFFRE.has(formeOffre(phrase));
 
 function estIdentite(phrase: string): boolean {
   const t = nu(phrase);
@@ -527,6 +541,11 @@ export async function verifierFaits(
   const tolerees = new Set<LigneVerification>();
   const tableau: LigneVerification[] = lu.valeur.affirmations
     .filter((a) => !estHypothese(a.affirmation))
+    // Proposition de la maison, mot pour mot : un fait du code, pas une affirmation à sourcer.
+    .filter((a) => {
+      const porteuses = phrasesPorteuses(e, a.affirmation);
+      return !(porteuses.length > 0 ? porteuses.every(estOffre) : estOffre(a.affirmation));
+    })
     .map((a) => {
       let verdict: VerdictAffirmation = a.verdict;
       let motif: MotifVerif | null = a.verdict === "confirme" ? null : "jugement_modele";

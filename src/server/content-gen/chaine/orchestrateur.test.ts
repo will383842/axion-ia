@@ -297,6 +297,10 @@ describe("lancerContenu : abandons", () => {
     const { p } = ports(async () => porteOk);
     expect(await lancerContenu(besoin, p)).toMatchObject({ issue: "a_relire" });
     expect(reecrireSections).toHaveBeenCalledTimes(0);
+    // Les avis partent avec l'appel de l'éditeur, déjà prévu.
+    expect(vi.mocked(editerForme).mock.calls[0]?.[0].avis).toEqual([
+      { section: 0, probleme: "p", attendu: "a" },
+    ]);
   });
 
   it("l'expert abandonne pour le FOND : texte déposé, doute portant son code", async () => {
