@@ -63,6 +63,8 @@ rien. Seul `OUI` exact écrit. Garder une session SSH ouverte pendant la premiè
 - le port 80 ne redirige pas vers HTTPS sur `/`, `/app` et `/terminal/ws` ;
 - la page, le port 80 ou un seul domaine publié par le proxy ne répond pas, même s'il ne répondait déjà pas la veille :
   une absence de réponse ne se compare pas. Retirer d'abord du proxy un domaine qui n'existe plus.
+  Seule exception : une adresse `sslip.io` que Coolify crée seul (conteneur sans page web), muette avant la pose, est
+  écartée ; le journal donne leur nombre.
 
 **IPv6** : contrôlée depuis le runner et depuis le serveur lui-même. « non vérifié » veut dire « pas de réponse », jamais
 « bon » : le runner de GitHub n'a en général pas d'IPv6. Une réponse autre que 403 après la pose fait retirer le fichier.
