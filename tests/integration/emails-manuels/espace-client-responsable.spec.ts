@@ -388,6 +388,20 @@ describe("inviter un collègue", () => {
     expect(await lireSession(await entrer(dernierLien()))).toMatchObject({ role: "facturation" });
   });
 
+  it("adresse d'un autre domaine : invitée quand même, et signalée", async () => {
+    const f = await fiche();
+    const r = await connecte(f);
+    const chezEux = r.email.split("@")[1]!;
+    const meme = await inviterCollegue(r.jeton, saisie({ email: `${randomUUID()}@${chezEux}` }));
+    expect(meme).toMatchObject({ ok: true, autreDomaine: false });
+    const autre = await inviterCollegue(
+      r.jeton,
+      saisie({ prenom: "Bo", email: `${randomUUID()}@ailleurs.invalid` }),
+    );
+    expect(autre).toMatchObject({ ok: true, autreDomaine: true });
+    expect(d.envois).toHaveLength(3);
+  });
+
   it.each([
     [{ prenom: "" }, "prenom"],
     [{ prenom: "a".repeat(81) }, "prenom"],

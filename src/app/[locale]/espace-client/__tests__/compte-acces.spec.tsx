@@ -188,6 +188,13 @@ describe("ce que chaque route transmet, et l'adresse de retour", () => {
     expect(d.inviter).toHaveBeenCalledWith("JETON", SAISIE);
   });
 
+  it("inviter une adresse d'un autre domaine : le retour le dit, sans la nommer", async () => {
+    d.inviter.mockResolvedValue({ ok: true, membreId: INVITEE, autreDomaine: true });
+    expect(vers(await poster(inviter, SAISIE))).toBe(
+      `${COMPTE}?etat=invitation_envoyee&qui=${INVITEE}&domaine=autre`,
+    );
+  });
+
   it.each([
     ["deja_membre", `${COMPTE}?feuille=inviter&etat=deja_membre`],
     ["boite_partagee", `${COMPTE}?feuille=inviter&etat=boite_partagee`],
@@ -428,6 +435,14 @@ describe("ce qu'un geste a donné", () => {
     }
     liste({ personnes: [vous, { ...invitee, etat: "a_renvoyer" }] });
     expect(texte(await html({ etat, qui: INVITEE }))).not.toContain(dit);
+  });
+
+  it("autre domaine : un avertissement, avec la confirmation et seulement avec elle", async () => {
+    const etat = "invitation_envoyee";
+    const alerte = "n’a pas la même fin que celles de votre entreprise";
+    expect(texte(await html({ etat, qui: INVITEE, domaine: "autre" }))).toContain(alerte);
+    expect(texte(await html({ etat, qui: INVITEE }))).not.toContain(alerte);
+    expect(texte(await html({ etat, qui: COLLEGUE, domaine: "autre" }))).not.toContain(alerte);
   });
 
   it.each([

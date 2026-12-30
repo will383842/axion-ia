@@ -55,8 +55,14 @@ export function versCompte(code: CodeDeChamp | CodeDePage | typeof ACCES_RETIRE)
   );
 }
 
-export const versInvitationEnvoyee = (membreId: string): NextResponse =>
-  versPage(`${CHEMIN_COMPTE}?etat=${INVITATION_ENVOYEE}&qui=${membreId}`);
+/** `domaine=autre` : l'adresse invitée ne finit pas comme celles de l'entreprise. */
+export const AUTRE_DOMAINE = "autre";
+
+export const versInvitationEnvoyee = (membreId: string, autreDomaine = false): NextResponse =>
+  versPage(
+    `${CHEMIN_COMPTE}?etat=${INVITATION_ENVOYEE}&qui=${membreId}` +
+      (autreDomaine ? `&domaine=${AUTRE_DOMAINE}` : ""),
+  );
 
 const ORDRE_DES_CHAMPS: readonly ChampInvitation[] = ["prenom", "nom", "email", "role"];
 

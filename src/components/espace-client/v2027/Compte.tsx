@@ -81,7 +81,12 @@ export interface CompteProps {
   /** « Demander un lien » : une autre entreprise s'ouvre par son propre lien. Montré à TOUS, sans rien révéler. */
   demanderLienHref: string;
   /** Sans `nom` après un retrait : la personne n'est plus dans la liste. */
-  confirmation?: { readonly genre: "invitation" | "retrait"; readonly nom?: string };
+  confirmation?: {
+    readonly genre: "invitation" | "retrait";
+    readonly nom?: string;
+    /** L'adresse invitée ne finit pas comme celles de l'entreprise. */
+    readonly autreDomaine?: boolean;
+  };
   /** Ce qu'un geste a donné, hors confirmation. `ecrire` : propose « Nous écrire ». Au Responsable seulement. */
   avis?: { readonly ton: "ok" | "err" | "neu"; readonly titre: string; readonly ecrire?: boolean };
   droitsOuverts?: boolean;
@@ -379,6 +384,14 @@ export function Compte({
       </header>
       {responsable && confirmation ? (
         <Bandeau ton="ok" titre={titreConfirmation(confirmation)} />
+      ) : null}
+      {responsable && confirmation?.autreDomaine ? (
+        <Bandeau
+          ton="neu"
+          titre="Cette adresse n’a pas la même fin que celles de votre entreprise."
+        >
+          <p>Vérifiez que c’est la bonne personne. Sinon, annulez son invitation.</p>
+        </Bandeau>
       ) : null}
       {responsable && avis ? (
         <Bandeau ton={avis.ton} titre={avis.titre}>

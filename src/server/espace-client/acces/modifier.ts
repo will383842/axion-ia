@@ -181,6 +181,31 @@ export async function renvoyerLien(e: Geste): Promise<({ readonly ok: true } & R
 
 // ── L'adresse ────────────────────────────────────────────────────────────────
 
+/**
+ * Aucune adresse de la fiche ne finit comme celle-ci. La console et le Responsable qui invite s'en
+ * préviennent, sans refuser. Une messagerie grand public est commune à tout le monde : la partager ne
+ * rassure pas.
+ */
+export async function adresseDunAutreDomaine(
+  tx: Tx,
+  clientId: string,
+  adresse: string,
+): Promise<boolean> {
+  const connues = await tx.clientContactAdresse.findMany({
+    where: { contact: { clientId }, effaceLe: null },
+    select: { email: true },
+  });
+  const fiche = await tx.client.findUnique({
+    where: { id: clientId },
+    select: { contactEmail: true },
+  });
+  const domaine = domaineDe(adresse);
+  const memeFin = [...connues.map((a) => a.email), fiche?.contactEmail ?? ""].some(
+    (a) => domaineDe(a) === domaine,
+  );
+  return !memeFin || natureDuDomaine(domaine) === "perso";
+}
+
 const ADRESSE = z.string().trim().email().max(254);
 
 /** Ce qui surprend dans une adresse saisie. Dit la RAISON, jamais la fiche où elle a été trouvée. */
@@ -206,20 +231,7 @@ async function raisonsDeDouter(
   if (portee) raisons.push("autre_fiche");
   if (e.dejaSienne) return raisons;
 
-  const connues = await tx.clientContactAdresse.findMany({
-    where: { contact: { clientId: e.clientId }, effaceLe: null },
-    select: { email: true },
-  });
-  const fiche = await tx.client.findUnique({
-    where: { id: e.clientId },
-    select: { contactEmail: true },
-  });
-  const domaine = domaineDe(e.adresse);
-  const memeFin = [...connues.map((a) => a.email), fiche?.contactEmail ?? ""].some(
-    (a) => domaineDe(a) === domaine,
-  );
-  // Une messagerie grand public est commune à tout le monde : la partager ne rassure pas.
-  if (!memeFin || natureDuDomaine(domaine) === "perso") raisons.push("autre_domaine");
+  if (await adresseDunAutreDomaine(tx, e.clientId, e.adresse)) raisons.push("autre_domaine");
   return raisons;
 }
 
