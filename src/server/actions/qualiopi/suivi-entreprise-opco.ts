@@ -1,3 +1,5 @@
+"use server";
+
 /**
  * Lot OPCO A8 — Server Actions du suivi de l'entreprise, depuis `DepotOpcoPanel`.
  *
@@ -10,8 +12,8 @@
  * (`deposer_demande_financeur`). Journal sans adresse ni nom.
  */
 
-"use server";
-
+import { MESSAGE_A_CONTROLER, MESSAGE_INFECTE } from "@/server/securite/fichiers-a-controler";
+import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSignedUrlR2, isR2Configured, TTL_LECTURE_NOMINATIVE_S } from "@/lib/r2-storage";
@@ -77,6 +79,14 @@ export async function lienAccordEntrepriseAction(
     select: { accordFichierKey: true },
   });
   if (!suivi?.accordFichierKey || !isR2Configured()) return { error: "Aucun accord déposé." };
+  // Accord reçu pendant une panne d'antivirus : aucun lien sans un verdict sain.
+  const messageId = /\/accord-([0-9a-f-]{36})\.pdf$/i.exec(suivi.accordFichierKey)?.[1];
+  if (messageId) {
+    const controle = await verifierFichier("OpcoSuiviMessage", messageId);
+    if (controle !== "ok") {
+      return { error: controle === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER };
+    }
+  }
   const url = await getSignedUrlR2(suivi.accordFichierKey, TTL_LECTURE_NOMINATIVE_S, {
     fichier: { nom: "accord-opco.pdf", disposition: "inline" },
   });

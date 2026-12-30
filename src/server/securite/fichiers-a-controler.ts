@@ -21,7 +21,12 @@ import { actives, envoyer } from "./alertes";
 import { poserUneFois, raccourcir } from "./compteurs";
 
 export type CibleFichier =
-  "PieceApporteur" | "ApporteurChangementIbanRib" | "ApporteurFactureRecue" | "TrainerDocument";
+  | "PieceApporteur"
+  | "ApporteurChangementIbanRib"
+  | "ApporteurFactureRecue"
+  | "TrainerDocument"
+  /** Accord de financement joint par l'entreprise ; l'identifiant est celui du message. */
+  | "OpcoSuiviMessage";
 
 /** « aucune » : jamais marqué, le fichier a été contrôlé à son arrivée. */
 export type EtatControle = "aucune" | "a_controler" | "sain" | "infecte";
@@ -132,6 +137,7 @@ const LIBELLE_CIRCUIT: Record<CibleFichier, string> = {
   ApporteurChangementIbanRib: "RIB d'un changement de compte",
   ApporteurFactureRecue: "facture reçue",
   TrainerDocument: "pièce de formateur",
+  OpcoSuiviMessage: "accord de financement",
 };
 
 /**

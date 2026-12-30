@@ -2,6 +2,7 @@
  * La marque « à contrôler » en console : les fichiers reçus pendant une panne d'antivirus, ou
  * bloqués par lui. Rien à afficher : rien ne s'affiche.
  */
+import { prisma } from "@/lib/prisma";
 import {
   etatsControle,
   type CibleFichier,
@@ -30,6 +31,23 @@ export async function lireFichiersMarques(
     });
   } catch {
     // La marque illisible n'ouvre rien : chaque ouverture la relit et refuse.
+    return [];
+  }
+}
+
+/** Les accords joints à un dossier de financement (un par message de l'entreprise). */
+export async function lireAccordsMarques(dossierId: string): Promise<FichierMarque[]> {
+  try {
+    const messages = await prisma.opcoSuiviMessage.findMany({
+      where: { suivi: { dossierId } },
+      select: { id: true },
+      take: 100,
+    });
+    return await lireFichiersMarques(
+      "OpcoSuiviMessage",
+      messages.map((m) => ({ id: m.id, libelle: "accord joint par l'entreprise" })),
+    );
+  } catch {
     return [];
   }
 }

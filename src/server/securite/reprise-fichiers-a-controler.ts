@@ -22,6 +22,10 @@ const ANALYSES_PAR_PASSAGE = 20;
 /** Après trois « muet » de suite, l'antivirus est tenu pour absent : on reviendra. */
 const MUETS_DE_SUITE = 3;
 
+/** La clé de stockage d'un accord joint : la même à l'écriture et à la reprise. */
+export const cleAccord = (dossierId: string, messageId: string): string =>
+  `opco-suivi/${dossierId}/accord-${messageId}.pdf`;
+
 async function lireOctets(cible: CibleFichier, id: string): Promise<Uint8Array | null> {
   switch (cible) {
     case "PieceApporteur": {
@@ -45,6 +49,13 @@ async function lireOctets(cible: CibleFichier, id: string): Promise<Uint8Array |
       });
       const stocke = f?.cleR2 ? await getObjectBufferR2(f.cleR2) : null;
       return stocke ? lireContenuPiece(stocke) : null;
+    }
+    case "OpcoSuiviMessage": {
+      const m = await prisma.opcoSuiviMessage.findUnique({
+        where: { id },
+        select: { suivi: { select: { dossierId: true } } },
+      });
+      return m ? await getObjectBufferR2(cleAccord(m.suivi.dossierId, id)) : null;
     }
     case "TrainerDocument": {
       const c = await prisma.trainerDocumentContenu.findUnique({
