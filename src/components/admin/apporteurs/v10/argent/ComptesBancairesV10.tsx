@@ -31,7 +31,10 @@ export function ComptesBancairesV10({
   adminPrefix,
   lignes,
   etat,
+  noms = new Map(),
 }: {
+  /** Vide pour les rôles qui n'ouvrent pas les dossiers. */
+  noms?: ReadonlyMap<string, string>;
   adminPrefix: string;
   lignes: ReadonlyArray<DemandeConsole>;
   etat: EtatConsole;
@@ -88,7 +91,12 @@ export function ComptesBancairesV10({
                     className="relative border-t border-[color:var(--color-admin-border)] hover:bg-[color:var(--color-admin-bg)]"
                   >
                     <td className="py-2 pr-4">{dateLisible(d.demandeeAt)}</td>
-                    <td className="pr-4">compte se terminant par {d.fin4}</td>
+                    <td className="pr-4 [overflow-wrap:anywhere]">
+                      {noms.has(d.apporteurId) ? (
+                        <span className="block font-semibold">{noms.get(d.apporteurId)}</span>
+                      ) : null}
+                      compte se terminant par {d.fin4}
+                    </td>
                     <td className="pr-4">
                       <span className="inline-flex flex-wrap gap-2">
                         <AdminBadge>{LIBELLE[d.statut] ?? d.statut}</AdminBadge>
