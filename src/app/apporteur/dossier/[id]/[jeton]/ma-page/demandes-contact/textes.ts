@@ -16,11 +16,11 @@ export const TEXTES_ACCES_DEMANDES = {
   exportBouton: "Télécharger le fichier",
   effacementTitre: "Demander l'effacement de mes données",
   effacementTexte:
-    "Si vous le demandez, Axion-IA.com ne vous enverra plus aucun e-mail, y compris sur vos demandes et vos relevés, sauf le lien vers vos données si vous le demandez. Rien n'est supprimé tout de suite : Axion-IA.com examine votre demande et vous répond dans un délai d'un mois. Les obligations légales de conservation (contrat, commissions) s'appliquent.",
+    "Si vous le demandez, Axion-IA.com ne vous enverra plus aucun e-mail, y compris sur vos demandes et vos relevés, sauf le lien vers vos données si vous le demandez. Le lien d'accès à votre espace est coupé aussi : après déconnexion ou perte du lien, aucun nouveau ne partira. Écrivez-nous alors à contact@axion-ia.com. Rien n'est supprimé tout de suite : Axion-IA.com examine votre demande et vous répond dans un délai d'un mois. Les obligations légales de conservation (contrat, commissions) s'appliquent.",
   effacementBouton: "Oui, je demande l'effacement",
   effacementOk: "Votre demande est enregistrée. Axion-IA.com vous répond dans un délai d'un mois.",
   effacementConfirmation:
-    "Je comprends que je ne recevrai plus aucun e-mail d'Axion-IA.com (demandes, relevés, messages de service), sauf le lien vers mes données si je le demande.",
+    "Je comprends que je ne recevrai plus aucun e-mail d'Axion-IA.com (demandes, relevés, messages de service, lien d'accès à mon espace), sauf le lien vers mes données si je le demande. Pour écrire : contact@axion-ia.com.",
   effacementPartiel:
     "Votre demande est enregistrée, mais une étape de mise à l'écart doit être reprise à la main : Axion-IA.com en est prévenu et vous répond dans un délai d'un mois.",
   confirmerManque: "Cochez la case de confirmation pour envoyer votre demande.",

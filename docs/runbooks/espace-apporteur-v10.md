@@ -24,7 +24,9 @@ mesurée du retour arrière).
 - Un pilote voit le nouvel espace **même** interrupteur éteint : mettre `ENABLED` à `false` ne
   suffit pas tant que la liste n'est pas vide.
 - Le nouvel espace n'a ni tâche de fond ni table : rien à poser sur le worker, rien à migrer.
-- Restent dans l'ancien dessin même allumé : l'espace restreint et le contrat pas encore signé.
+  Exceptions, si on les a allumés : carnet, compléments d'entreprise, retours. Ils ont leurs tables et
+  leurs propres réglages, à éteindre à part.
+- L'espace fermé (contrat terminé) et la signature ont eux aussi leur nouvel écran.
 
 ## Les deux outils
 
@@ -197,8 +199,7 @@ Deux étiquettes dans Sentry, sur les erreurs serveur de l'espace apporteur
 | `ecran`   | le modèle de la route (`/apporteur/dossier/[id]/[jeton]/...`), ou `autre`    |
 | `espace`  | `actuel`, `v10`, ou `inconnu` (pilotes désignés et dossier non identifiable) |
 
-`espace` dit ce que l'interrupteur et la liste des pilotes donnent à cet apporteur. Quelques
-pages restent servies dans l'ancien écran même alors (espace restreint, contrat pas encore signé).
+`espace` dit ce que l'interrupteur et la liste des pilotes donnent à cet apporteur.
 
 ⚠️ **Limite.** Les erreurs survenues **dans le navigateur** n'arrivent pas dans Sentry depuis
 l'espace apporteur (la règle de sécurité de ses pages n'autorise que le site lui-même) : « zéro » ne

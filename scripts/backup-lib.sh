@@ -253,7 +253,9 @@ report_backup_run() {
     "${COMPONENT}" "${kind}" "${status}" \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${size}" "${dur}" "${dest}" \
     "${remote_json}" "${reason_json}" "${consec}" "${BACKUP_SOURCE:-cron_vps}" "${HOSTNAME_TAG}")
-  curl -fsS -m 10 -X POST "${BACKUP_REPORT_URL%/}/api/internal/backups" \
+  # Renvoyé si le site redémarre : la clé d'unicité, calculée une fois, évite tout doublon.
+  curl -fsS -m 10 --retry 3 --retry-all-errors --retry-delay "${BACKUP_REPORT_RETRY_DELAY:-10}" \
+    -X POST "${BACKUP_REPORT_URL%/}/api/internal/backups" \
     -H "Content-Type: application/json" \
     -H "X-Backup-Signature: $(_hmac_hex "${body}")" \
     -H "X-Idempotency-Key: $(_uuid_v4)" \

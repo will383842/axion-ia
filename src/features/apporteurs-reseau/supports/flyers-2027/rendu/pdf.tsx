@@ -16,6 +16,8 @@ import {
   renderToBuffer,
 } from "@react-pdf/renderer";
 
+import { garantirGlyphesJustes } from "@/lib/pdf/glyphes-justes";
+
 import { cheminsQr } from "./qr";
 import { corpsDe, signesPoses } from "../corps";
 import {
@@ -133,6 +135,7 @@ export async function rendreFlyerPdf(
     </Page>
   );
 
+  garantirGlyphesJustes();
   return renderToBuffer(
     <Document title={`${flyer.titre} — Axion-IA.com`} author="Axion-IA.com">
       {face(faces[0])}

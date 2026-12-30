@@ -85,3 +85,12 @@ describe("PublicationsV2 — confirmations", () => {
     expect(fireEvent.click(screen.getByRole("button", { name: nom }))).toBe(true);
   });
 });
+
+describe("PublicationsV2 — compte sans droit d'agir", () => {
+  it("aucun bouton d'action (le serveur les refuserait)", async () => {
+    h.statut.value = "published";
+    render(await PublicationsV2({ adminPrefix: "console", searchParams: {}, peutAgir: false }));
+    for (const [nom] of CAS) expect(screen.queryByRole("button", { name: nom })).toBeNull();
+    expect(screen.getByRole("link", { name: "Un titre" })).toBeTruthy();
+  });
+});

@@ -33,6 +33,8 @@
  * lecture impossible est DITE dans l'export (`avertissements`), jamais tue.
  */
 
+import { carnetActif } from "@/features/apporteurs-reseau/interrupteur-carnet";
+import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
@@ -382,36 +384,36 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "adresse ni IP) : rendu avec vos accès, sans l'identifiant de la personne qui a fait le geste. " +
       "L'espace n'est pas ouvert, aucun accès n'est donné à ce jour.",
   },
-  {
-    modele: "ApporteurVerification",
-    motif:
-      "table créée par migration seule, sans écrivain ; son export arrive avec le code qui l'écrit.",
-  },
 ];
 
 /** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   // M-CH2 : à retirer avec leur export (lot 5-D12).
   "ChallengeDecisionJournee",
-  // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
-  "PresentationComplement",
-  // « Ma liste » et carnet : éteints ; à retirer d'ici à l'allumage de `APPORTEUR_CARNET_ENABLED`.
-  "ApporteurListe",
-  "ApporteurListeInterlocuteur",
-  "ApporteurTransmission",
   // Espace client entreprise : à retirer avec leur export (ADR 0086, lot L11).
   "EspaceClientMembre",
   "EspaceClientLien",
   "EspaceClientSession",
   "EspaceClientJournal",
-  // Vérifications d'entreprise des apporteurs : à retirer d'ici avec leur export.
-  "ApporteurVerification",
 ];
 
-/** Le texte de la notice, pour `notice.excludedTables` de l'export. */
-export const NOTICE_EXCLUSIONS_DOSSIER = EXCLUSIONS_EXPORT_DOSSIER.filter(
-  (e) => !MODELES_CHALLENGES_HORS_NOTICE.includes(e.modele),
-).map((e) => `dossier client — ${e.modele} (${e.motif})`);
+/** Tables d'une fonction éteinte : hors notice tant que son réglage l'est (aucun geste à l'allumage). */
+function modelesEteints(): ReadonlyArray<string> {
+  return [
+    ...(completerActif() ? [] : ["PresentationComplement"]),
+    ...(carnetActif()
+      ? []
+      : ["ApporteurListe", "ApporteurListeInterlocuteur", "ApporteurTransmission"]),
+  ];
+}
+
+/** Le texte de la notice, pour `notice.excludedTables` de l'export. Lu à chaque appel. */
+export function noticeExclusionsDossier(): string[] {
+  const eteints = modelesEteints();
+  return EXCLUSIONS_EXPORT_DOSSIER.filter(
+    (e) => !MODELES_CHALLENGES_HORS_NOTICE.includes(e.modele) && !eteints.includes(e.modele),
+  ).map((e) => `dossier client — ${e.modele} (${e.motif})`);
+}
 
 export interface ExportDossierClient {
   readonly personnes: ReadonlyArray<{

@@ -175,7 +175,7 @@ const INVENTAIRE: ReadonlyArray<{ modele: string; statut: Statut; note: string }
     // de l'expéditeur est CHIFFRÉE (`adresseChiffree`) avec une empreinte. Exportée (`emailsNonRanges`).
     modele: "EmailNonRange",
     statut: "traite",
-    note: "MIS À L'ÉCART par l'empreinte (`ecarterEmailsNonRangesPour`), jamais supprimé.",
+    note: "MIS À L’ÉCART par l’empreinte (`ecarterEmailsNonRangesPour`), jamais supprimé ; une demande réservée ouverte reste, nom et adresse masqués.",
   },
 
   // ── Comptes internes : ce ne sont pas des personnes concernées par la route

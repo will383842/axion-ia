@@ -12,6 +12,8 @@ import {
   manquesPourSigner,
   motifDeProlongation,
   normaliserNaf,
+  NAF_A_REVOIR,
+  activiteAVerifier,
   partParrainage,
   sirenValide,
 } from "../regles";
@@ -204,6 +206,15 @@ describe("réseau d'apporteurs — règles du contrat v2", () => {
       ok: true,
       aRevoir: true,
     });
+    // Vendeur à domicile : jamais refusé, « à revoir », et hors de la liste des attestations.
+    expect(jugerAdmission({ active: true, francaise: true, naf: "4799A" })).toEqual({
+      ok: true,
+      aRevoir: true,
+    });
+    expect(NAF_A_REVOIR as readonly string[]).not.toContain("47.99A");
+    expect(activiteAVerifier("47.99A")).toBe(true);
+    expect(activiteAVerifier("69.20Z")).toBe(false);
+    expect(activiteAVerifier(null)).toBe(false);
     expect(normaliserNaf("69.20z")).toBe("69.20Z");
   });
 

@@ -1,7 +1,7 @@
 /**
  * « Trouver des entreprises » (V4-06/07) : les deux formulaires. Ils ne lisent rien de l'annuaire :
  * après le contrôle du lien, ils posent la demande dans un cookie court et reviennent à l'écran, qui
- * fait la lecture (plafonds et disponibilité compris). Aucune écriture en base, rien au journal.
+ * fait la lecture (plafonds et disponibilité compris). Aucune écriture en base ICI, rien au journal.
  *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
  */

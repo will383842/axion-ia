@@ -36,7 +36,7 @@ import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR");
+const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
 export interface PreparerEnvoiFactureInput {
   factureId: string;

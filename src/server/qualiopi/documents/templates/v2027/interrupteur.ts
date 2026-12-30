@@ -2,9 +2,9 @@
  * Interrupteur des PDF charte v2 (refonte 2027) — une clé par lot de pièces.
  *
  * `"ancienne"` = la pièce actuelle, seule émise. `"nouvelle"` = la version `templates/v2027/`.
- * Au socle (lot P0) TOUTES les clés sont à `"ancienne"` : rien ne change pour un client, un stagiaire ou
- * un auditeur. Aucune pièce v2027 n'est encore émise ; les lots P1 à P6c déposent leurs gabarits dans ce
- * dossier, sans jamais toucher ce fichier. La bascule se fait famille par famille, sur oui écrit de
+ * Devis et facture (avoir compris) sont basculés depuis le 30/12/2026 (accord de Will du 29/12) : leur
+ * rendu est désormais DANS `../devis.tsx` et `../facture.tsx`, leur clé dit seulement cet état. Les
+ * autres familles restent à `"ancienne"` : leurs gabarits sont dans ce dossier, non émis. La bascule se fait famille par famille, sur oui écrit de
  * Williams (PB), et change aussi le fichier archivé et `GABARIT_VERSIONS` : ce n'est PAS qu'une ligne ici.
  *
  * Aucun import, aucune lecture d'environnement, de cookie ou de session : le fichier est sûr dans le
@@ -18,9 +18,9 @@ export type ChoixPdf = "ancienne" | "nouvelle";
 
 export const PDF_V2027 = {
   /** P1 — devis. */
-  devis: "ancienne",
+  devis: "nouvelle",
   /** P2 — facture et autofacture. */
-  facture: "ancienne",
+  facture: "nouvelle",
   /** P3a — conventions, contrat de formation, pièces de la charte. */
   conventions: "ancienne",
   /** P3b — contrats des intervenants, lettres de mission, mandat OPCO. */

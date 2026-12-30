@@ -4,7 +4,13 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ verif: vi.fn(), piece: vi.fn(), signer: vi.fn(), devis: vi.fn() }));
+const m = vi.hoisted(() => ({
+  verif: vi.fn(),
+  piece: vi.fn(),
+  signer: vi.fn(),
+  devis: vi.fn(),
+  signatures: vi.fn(),
+}));
 vi.mock("@/server/qualiopi/documents/signature/devis-signature-queries", () => ({
   lireDevisASigner: (...a: unknown[]) => m.devis(...a),
 }));
@@ -12,7 +18,10 @@ vi.mock("@/server/qualiopi/documents/signature/token-document", () => ({
   verifierTokenDocument: (...a: unknown[]) => m.verif(...a),
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { documentGenere: { findUnique: (...a: unknown[]) => m.piece(...a) } },
+  prisma: {
+    documentGenere: { findUnique: (...a: unknown[]) => m.piece(...a) },
+    documentSignature: { count: (...a: unknown[]) => m.signatures(...a) },
+  },
 }));
 vi.mock("@/lib/r2-storage", () => ({
   signedDocumentPdfUrl: (...a: unknown[]) => m.signer(...a),
@@ -131,5 +140,16 @@ describe("GET pdf gardé par le jeton", () => {
   it("build SSG (stub.invalid) : 404", async () => {
     process.env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
     expect((await appeler()).status).toBe(404);
+  });
+});
+
+describe("pièce remplacée (REFONTE-429)", () => {
+  it("404 pour qui n'a pas signé, lecture gardée pour qui a signé", async () => {
+    m.piece.mockResolvedValue(pieceOk({ remplaceeParNumero: "AXI-DOC-2026-002" }));
+    m.signatures.mockResolvedValue(0);
+    expect((await appeler()).status).toBe(404);
+    expect(m.signer).not.toHaveBeenCalled();
+    m.signatures.mockResolvedValue(1);
+    expect((await appeler()).status).toBe(302);
   });
 });
