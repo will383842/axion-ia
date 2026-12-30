@@ -209,10 +209,20 @@ describe("tâche bloquée : ce qui ne change pas", () => {
     expect((await bloquer(tache))[0]).toMatchObject({ status: "sent", error: null });
   });
 
-  it("un autre motif d'échec, ou un autre gabarit : ce chemin n'écrit rien", async () => {
+  it("un autre motif d'échec : ce chemin n'écrit rien", async () => {
     const { tache } = await enfiler("espace-client-lien", lien());
     expect((await bloquer(tache, "autre panne"))[0]?.status).toBe("pending");
+  });
+
+  it("un autre gabarit, aucun envoi commencé : la ligne se clôt en échec, sans le motif des accès", async () => {
+    const { tache } = await enfiler("espace-client-lien", lien());
     const autre = { ...tache, data: { ...tache.data, template: "contact-confirmed" } };
-    expect((await bloquer(autre))[0]?.status).toBe("pending");
+    await bloquer(autre);
+    // REFONTE-455 : elle ne reste plus « en attente » à vie.
+    await vi.waitFor(async () => expect((await journalDe(tache.id))[0]?.status).toBe("failed"));
+    const [ligne] = await journalDe(tache.id);
+    expect(ligne?.failedAt).toEqual(expect.any(Date));
+    expect(ligne?.error).not.toMatch(/interrompu deux fois/);
+    expect(d.envoyer).not.toHaveBeenCalled();
   });
 });
