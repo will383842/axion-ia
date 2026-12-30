@@ -1044,6 +1044,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Postgres. Nommés seuls.
   "src/lib/__tests__/dates-pieces.spec.ts",
   "tests/integration/dates-pieces/emissions-minuit.spec.ts",
+  // Même sujet pour le devis : PDF, numéro, et vraies actions de création et de révision.
+  "src/server/qualiopi/documents/donnees-pdf-devis-minuit.spec.ts",
+  "tests/integration/dates-pieces/devis-minuit.spec.ts",
+  "src/server/qualiopi/numbering/__tests__/annee-devis-minuit.spec.ts",
   // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
   // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
   // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que
