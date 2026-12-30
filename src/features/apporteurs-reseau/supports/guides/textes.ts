@@ -2,6 +2,7 @@
  * Textes des guides « Pour moi » (PUR : aucune base, aucun rendu). Aucune promesse, aucun prix, aucun objectif,
  * « Axion-IA.com » en entier. Les textes pour les médias sont à relire par Williams avant l'allumage.
  */
+import { MENTION_COLLABORATRICE, SOUS_VOTRE_STATUT } from "../../textes-communs/statut";
 
 export const CLES_GUIDES = [
   "se-developper",
@@ -134,7 +135,7 @@ export const GUIDE_MEDIAS: {
       etapes: [
         "Aucun prix, aucun délai, aucun résultat ni aucune aide financière annoncés.",
         "Aucun nom de client, aucun exemple présenté comme réel.",
-        "Vous êtes « Collaborateur » ou « Collaboratrice Axion-IA.com », sous votre propre statut professionnel.",
+        `Vous êtes « Collaborateur » ou « ${MENTION_COLLABORATRICE} », ${SOUS_VOTRE_STATUT}.`,
         "Aucune base de contacts n'est tenue par Axion-IA.com : ceux que vous trouvez restent les vôtres.",
       ],
     },

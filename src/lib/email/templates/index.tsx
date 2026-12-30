@@ -265,6 +265,7 @@ import {
   apporteurReservationTermineeSubject,
 } from "./apporteur-reservation";
 import { ApporteurDemandeAvisEmail, apporteurDemandeAvisSubject } from "./apporteur-demande-avis";
+import { ApporteurAccueilEmail, apporteurAccueilSubject } from "./apporteur-accueil";
 import { ApporteurLienEspaceEmail, apporteurLienEspaceSubject } from "./apporteur-lien-espace";
 import { AvisDemandeClientEmail, avisDemandeClientSubject } from "./avis-demande-client";
 import { AvisPublieEmail, avisPublieSubject } from "./avis-publie";
@@ -1136,6 +1137,8 @@ const TEMPLATES: TemplateMap = {
     component: ApporteurReservationTermineeEmail,
   },
   // Chantier Avis (L8) : livrés au worker AVANT leurs émetteurs (L9/L10/L11), interrupteurs éteints.
+  // Accueil une semaine après la contresignature (lot 11-C1) : livré au worker AVANT son émetteur.
+  "apporteur-accueil": { subject: apporteurAccueilSubject, component: ApporteurAccueilEmail },
   "apporteur-demande-avis": {
     subject: apporteurDemandeAvisSubject,
     component: ApporteurDemandeAvisEmail,

@@ -68,7 +68,7 @@ const RUBRIQUES: Readonly<Record<string, readonly string[]>> = {
     "apporteur-resiliation-notifiee",
     "apporteur-resiliation-effective",
   ],
-  "Votre espace": ["apporteur-lien-espace"],
+  "Votre espace": ["apporteur-lien-espace", "apporteur-accueil"],
   "Votre compte bancaire": [
     "apporteur-compte-a-confirmer",
     "apporteur-compte-demande-bloquee",
