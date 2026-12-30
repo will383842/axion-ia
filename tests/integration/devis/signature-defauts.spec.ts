@@ -690,3 +690,62 @@ describe("REFONTE-446 : la révocation d'une signature passe sous le verrou de l
     }
   }, 60_000);
 });
+
+// ── REFONTE-446 : devis accepté pendant la signature ─────────────────────────
+
+describe("REFONTE-446 : le message dit l'accord quand le devis vient d'être accepté", () => {
+  const accepter = (jeu: Jeu) => (tx: Prisma.TransactionClient) =>
+    tx.devis.update({ where: { id: jeu.devisId! }, data: { statut: "accepte" } });
+
+  async function signerPendantAcceptation(
+    jeu: Jeu,
+    geste: (jeu: Jeu) => ReturnType<typeof signer>,
+    avant: (tx: Prisma.TransactionClient) => Promise<unknown>,
+  ) {
+    const stockage = retenirStockage();
+    const s = geste(jeu);
+    await stockage.entre;
+    const t = tenir(avant);
+    await t.pret;
+    stockage.liberer();
+    t.valider();
+    await t.resultat;
+    return s;
+  }
+
+  it("cette partie n'a pas signé : l'accord existant est annoncé", async () => {
+    const jeu = await creer("devis");
+    const res = await signerPendantAcceptation(jeu, signer, accepter(jeu));
+    expect(res).toMatchObject({
+      ok: false,
+      raison: "devis_deja_accepte",
+      message:
+        "Ce devis a déjà fait l'objet d'un accord. Aucune nouvelle signature n'est nécessaire.",
+    });
+    expect(await signatures(jeu)).toBe(0);
+  });
+
+  it("cette partie a une signature vivante : deja_signe", async () => {
+    const jeu = await creer("devis");
+    const res = await signerPendantAcceptation(jeu, signer, async (tx) => {
+      await tx.documentSignature.create({
+        data: {
+          documentGenereId: jeu.pieceId,
+          provider: "interne",
+          partie: "client",
+          signataireNom: "Camille Durand",
+          documentHashSha256: HASH,
+          methode: "confirmation_accessible",
+          selfHash: (randomUUID() + randomUUID()).replace(/-/g, "").slice(0, 64),
+          hashVersion: 3,
+          mentionVersion: "essai",
+          consentementVersion: "essai",
+          signeAt: new Date(),
+          suppressionPrevueAt: new Date(Date.now() + 365 * JOUR),
+        },
+      });
+      await accepter(jeu)(tx);
+    });
+    expect(res).toMatchObject({ ok: false, raison: "deja_signe" });
+  });
+});

@@ -200,6 +200,8 @@ export type RefusSignatureDocument =
   | "piece_remplacee"
   /** Devis : son statut n'admet plus la signature de cette partie. */
   | "devis_non_signable"
+  /** Devis : il a fait l'objet d'un accord pendant la signature ; cette partie n'avait pas signé. */
+  | "devis_deja_accepte"
   | "porteur_non_autorise"
   | "partie_non_attendue"
   | "parties_requises_absentes"
@@ -339,6 +341,8 @@ const MESSAGES: Record<RefusSignatureDocument, string> = {
   piece_annulee:
     "Cette pièce a été annulée : elle ne fait plus foi et ne peut plus être signée. Votre interlocuteur vous adressera la version qui la remplace.",
   piece_remplacee: "Ce document a été remplacé par une version plus récente.",
+  devis_deja_accepte:
+    "Ce devis a déjà fait l'objet d'un accord. Aucune nouvelle signature n'est nécessaire.",
   devis_non_signable:
     "Ce devis n'est plus en cours : il a été retiré, refusé ou remplacé. Contactez votre interlocuteur pour en recevoir un nouveau.",
   porteur_non_autorise: "Vous n'êtes pas autorisé à signer cette pièce à ce titre.",
@@ -450,6 +454,12 @@ async function relireSousVerrou(
       if (signeParClient > 0) return;
     }
     throw new SignatureRefuseeSousVerrouError("devis_expire");
+  }
+  if (devis.statut === "accepte" || devis.statut === "transforme_convention") {
+    const dejaSignee = await tx.documentSignature.count({
+      where: { documentGenereId, partie: porteur.partie, revokedAt: null },
+    });
+    throw new SignatureRefuseeSousVerrouError(dejaSignee > 0 ? "deja_signe" : "devis_deja_accepte");
   }
   throw new SignatureRefuseeSousVerrouError("devis_non_signable");
 }
