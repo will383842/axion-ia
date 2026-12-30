@@ -1126,7 +1126,7 @@ async function processJobInterne(
       await logStepError(contentGenJobId, "kb_retrieve", err.message);
       const ecrit = await prisma.contentGenJob.updateMany({
         where: { id: contentGenJobId, startedAt: dbJob.startedAt, status: { not: "cancelled" } },
-        data: { status: "failed", errorMessage: err.message },
+        data: { status: "failed", errorMessage: err.message, completedAt: new Date() },
       });
       // Annulé ou relancé entre-temps : on s'arrête sans alerte.
       if (ecrit.count === 0) return;

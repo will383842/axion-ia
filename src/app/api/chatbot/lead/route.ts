@@ -56,6 +56,31 @@ function json(obj: Record<string, unknown>, status: number): Response {
   });
 }
 
+/**
+ * Retrouve ou crée la conversation. Deux envois simultanés d'une session neuve : l'`upsert` de
+ * Prisma lit puis écrit, le second bute donc sur `session_uuid`. La ligne existe alors, on la relit.
+ */
+async function ouvrirConversation(
+  sessionUuid: string,
+  tenantId: string,
+  ipHash: string | null,
+): Promise<{ id: string }> {
+  try {
+    return await prisma.chatConversation.upsert({
+      where: { sessionUuid },
+      update: {},
+      create: { tenantId, sessionUuid, ...(ipHash ? { ipHash } : {}) },
+      select: { id: true },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2002") throw err;
+    return prisma.chatConversation.findUniqueOrThrow({
+      where: { sessionUuid },
+      select: { id: true },
+    });
+  }
+}
+
 export async function POST(req: NextRequest): Promise<Response> {
   if (process.env.CHATBOT_ENABLED !== "true")
     return json({ ok: false, error: "chatbot_disabled" }, 503);
@@ -85,12 +110,7 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   // Lie le lead à la conversation (sessionUuid) ou en crée une.
   const sessionUuid = b.sessionUuid ?? randomUUID();
-  const convo = await prisma.chatConversation.upsert({
-    where: { sessionUuid },
-    update: {},
-    create: { tenantId: tenant.id, sessionUuid, ...(ipHash ? { ipHash } : {}) },
-    select: { id: true },
-  });
+  const convo = await ouvrirConversation(sessionUuid, tenant.id, ipHash);
 
   try {
     const result = await capturerLead(

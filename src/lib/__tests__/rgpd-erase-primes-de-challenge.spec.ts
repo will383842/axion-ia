@@ -49,6 +49,10 @@ const table = vi.hoisted(() => (lignes: () => Array<Record<string, unknown>>) =>
   };
 });
 
+// Dossier sans contrat : jugé sur Postgres (`effacement-et-copie-complets-postgres.spec.ts`).
+vi.mock("@/lib/rgpd-apporteur-sans-contrat", () => ({
+  viderIdentiteProfessionnelle: async () => {},
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma: Record<string, unknown> = {
     apporteurListe: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },

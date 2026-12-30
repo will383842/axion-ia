@@ -4,6 +4,7 @@ import { AdminCard } from "@/components/admin/ui";
 import type { ExplicationPrime, MotifEcart } from "@/features/apporteurs-reseau/challenge-pourquoi";
 import { montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 import { LIBELLES_ORIGINE } from "@/features/apporteurs-reseau/origine-vente-types";
+import { formatDateFrShort } from "@/lib/format-date-fr";
 
 const MOTIFS: Readonly<Record<MotifEcart, string>> = {
   hors_periode: "hors de la période",
@@ -23,8 +24,7 @@ const MOTIFS: Readonly<Record<MotifEcart, string>> = {
   hors_contrat: "hors du contrat",
 };
 
-const jour = (d: Date | string | null): string =>
-  d === null ? "" : new Date(d).toISOString().slice(0, 10).split("-").reverse().join("/");
+const jour = (d: Date | string | null): string => (d === null ? "" : formatDateFrShort(d));
 const ht = (c: number) => `${montantEnLettres(c)} HT`;
 
 export function PourquoiCeMontant({ nom, x }: { nom: string; x: ExplicationPrime }) {

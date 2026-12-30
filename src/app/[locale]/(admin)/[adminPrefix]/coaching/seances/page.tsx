@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" });
+const dateFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short" });
 
 type Seance = Awaited<ReturnType<typeof listAllSessions>>[number];
 

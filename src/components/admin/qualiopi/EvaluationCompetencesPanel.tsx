@@ -370,7 +370,7 @@ function detailLigne(l: LigneEvaluationAffichee): string {
   }
   if (l.nature === "formation_methode") {
     return l.dateSuivie
-      ? `Suivie le ${new Date(`${l.dateSuivie}T12:00:00Z`).toLocaleDateString("fr-FR")}`
+      ? `Suivie le ${new Date(`${l.dateSuivie}T12:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
       : "";
   }
   const criteres = l.nature === "entretien" ? CRITERES_ENTRETIEN : BLOCS_MISE_EN_SITUATION;

@@ -87,7 +87,7 @@ describe("le scénario réel qui a motivé le mécanisme", () => {
     expect(versionGabaritInstantane(instantaneApres)).toBe(courante);
   });
 
-  it("le devis est en v8 (charte v2, 30/12) ; ses v1 à v7 restent rendables par l'archive", () => {
+  it("le devis est en v9 (charte v3, 30/12) ; ses v1 à v8 restent rendables par l'archive", () => {
     // Avant le 16/10 le devis restait en v1 : sa garde de certification change les
     // données, pas le texte. La mention handicap, elle, est du TEXTE rendu : v2, et la
     // v1 est archivée pour que les devis déjà signés se re-rendent à l'identique.
@@ -99,6 +99,6 @@ describe("le scénario réel qui a motivé le mécanisme", () => {
     // est archivée telle quelle.
     // 18/11 : la refonte au style de la charte 2027 passe la pièce en v6 ; la v5 est archivée telle quelle.
     // 29/12 : la formule de tête le slogan court passe la pièce en v7 ; v6 archivée.
-    expect(versionGabaritCourante("devis")).toBe(8);
+    expect(versionGabaritCourante("devis")).toBe(9);
   });
 });

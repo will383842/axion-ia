@@ -88,6 +88,7 @@ function eur(cents: number): string {
 function fmtDate(d: Date | null): string {
   return d
     ? new Intl.DateTimeFormat("fr-FR", {
+        timeZone: "Europe/Paris",
         day: "2-digit",
         month: "2-digit",
         year: "numeric",

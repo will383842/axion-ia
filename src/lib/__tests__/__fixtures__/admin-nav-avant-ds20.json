@@ -1057,13 +1057,6 @@
       "navLevel": 2
     },
     {
-      "href": "/fr/p/imprimes/devenir-apporteur",
-      "label": "Devenir apporteur d'affaires · 13 pages",
-      "icon": "Handshake",
-      "group": "imprimes",
-      "navLevel": 2
-    },
-    {
       "href": "/fr/p/imprimes/trame-echange-apporteur",
       "label": "Trame d'échange",
       "icon": "MessagesSquare",
@@ -2218,13 +2211,6 @@
       "href": "/fr/p/imprimes/flyers-2027",
       "label": "Flyers 2027",
       "icon": "Images",
-      "group": "imprimes",
-      "navLevel": 2
-    },
-    {
-      "href": "/fr/p/imprimes/devenir-apporteur",
-      "label": "Devenir apporteur d'affaires · 13 pages",
-      "icon": "Handshake",
       "group": "imprimes",
       "navLevel": 2
     },

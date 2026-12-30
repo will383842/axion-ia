@@ -36,6 +36,7 @@ import {
 } from "@/server/qualiopi/devis/email-devis-envoi";
 import { resoudreMode } from "@/server/email/outbox-service";
 import { devisRemisEnMainPropre } from "@/server/qualiopi/devis/canal-emission";
+import { limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 import { rendreLienPrecedent } from "@/server/qualiopi/documents/signature/lien-precedent";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
@@ -275,7 +276,7 @@ export async function envoyerDevisEmailAction(
             signataireNom: devis.client.contactNom ?? devis.client.raisonSociale,
             signataireEmail: to,
             signataireQualite: devis.client.contactFonction,
-            borneMetier: devis.dateValidite,
+            borneMetier: limiteValiditeDevis(devis.dateValidite),
           });
           signatureUrl = `${baseSignature}${token}`;
           tokenId = idNeuf;

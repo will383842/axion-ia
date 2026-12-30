@@ -133,8 +133,8 @@ export async function revoquerSignatureAction(donneesFormulaire: FormData): Prom
     extra: { signatureId: parse.data.signatureId },
   });
 
-  revalidatePath(parse.data.retour);
-  redirect(`${parse.data.retour}?revocation=ok`);
+  revalidatePath(retour);
+  redirect(`${retour}?revocation=ok`);
 }
 
 // 2026-08-10 (décision Will) : `revoquerSignatureSeanceAfestAction` (famille

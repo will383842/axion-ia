@@ -45,7 +45,7 @@ import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShel
 import { VslFormulaire } from "@/components/recrutement/VslFormulaire";
 import { VslVue } from "@/components/recrutement/VslVue";
 import { tauxMiseEnService } from "@/components/recrutement/landings/chiffres";
-import { COMMISSION_FORMATION_PAR_JOURNEE_EUR } from "@/content/pricing";
+import { COMMISSION_JOURNEE_IA_EUR } from "@/content/pricing";
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 import {
   VSL_ANCRE,
@@ -108,9 +108,7 @@ export default async function Page({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   // R7 (08/11/2026) : sans chiffre tant que `COMMISSIONS_PUBLIQUES_AFFICHEES` est faux.
-  const montantPublic = COMMISSIONS_PUBLIQUES_AFFICHEES
-    ? euros(COMMISSION_FORMATION_PAR_JOURNEE_EUR)
-    : null;
+  const montantPublic = COMMISSIONS_PUBLIQUES_AFFICHEES ? euros(COMMISSION_JOURNEE_IA_EUR) : null;
   const faq = faqVsl(montantPublic, tauxMiseEnService());
   const commission = commissionVsl(montantPublic);
 

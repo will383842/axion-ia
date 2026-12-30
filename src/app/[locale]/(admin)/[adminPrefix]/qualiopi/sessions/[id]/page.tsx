@@ -690,13 +690,13 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
       ? "aucune proposition envoyée (affectation antérieure au 3 septembre 2026, ou e-mail non parti)."
       : `${LIBELLE_STATUT_MISSION[missionFormateur.statut].toLowerCase()}` +
         (missionFormateur.statut === "en_attente"
-          ? ` depuis le ${missionFormateur.solliciteAt.toLocaleDateString("fr-FR")}` +
+          ? ` depuis le ${missionFormateur.solliciteAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}` +
             (missionFormateur.relanceAt !== null
-              ? `, relancé le ${missionFormateur.relanceAt.toLocaleDateString("fr-FR")}`
+              ? `, relancé le ${missionFormateur.relanceAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
               : "") +
             (missionFormateur.emailEnvoyeAt === null ? " — e-mail de proposition NON parti" : "")
           : missionFormateur.reponduAt !== null
-            ? ` le ${missionFormateur.reponduAt.toLocaleDateString("fr-FR")}`
+            ? ` le ${missionFormateur.reponduAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
             : "") +
         (missionFormateur.statut === "refusee" && missionFormateur.motifRefus !== null
           ? ` — motif : « ${missionFormateur.motifRefus} »`
@@ -883,7 +883,10 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
 
   const base = `/${locale}/${adminPrefix}/qualiopi/sessions`;
   const sessionBase = `${base}/${id}`;
-  const dateValidation = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+  const dateValidation = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "long",
+  });
 
   const subLinkCls =
     "flex items-center gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] px-[var(--space-admin-4)] py-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] transition-colors hover:bg-[color:var(--color-admin-surface)]";

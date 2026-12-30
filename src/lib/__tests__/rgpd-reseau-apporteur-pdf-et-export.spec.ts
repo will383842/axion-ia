@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// Dossier sans contrat : jugé sur Postgres (`effacement-et-copie-complets-postgres.spec.ts`).
+vi.mock("@/lib/rgpd-apporteur-sans-contrat", () => ({
+  viderIdentiteProfessionnelle: async () => {},
+}));
 // La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
 vi.mock("@/server/email-manuel/trace-effacement", () => ({
   preparerTrace: async () => [],

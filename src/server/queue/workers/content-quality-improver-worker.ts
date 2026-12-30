@@ -353,7 +353,11 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
         startedAt: dbJob.startedAt,
         qualityImprovementAttempts: attendu.tentatives ?? dbJob.qualityImprovementAttempts,
       },
-      data: data as never,
+      // Un rejet ferme est un échec : daté, comme les autres, pour la cloche.
+      data: {
+        ...data,
+        ...(data["status"] === "quarantined_critical" ? { completedAt: new Date() } : {}),
+      } as never,
     });
     return r.count > 0;
   };

@@ -286,7 +286,7 @@ export default async function PressReleasesListPage({ params, searchParams }: Pa
       header: "Modifié le",
       cell: (row) => (
         <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)] tabular-nums">
-          {row.updatedAt.toLocaleDateString("fr-FR")}
+          {row.updatedAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
         </span>
       ),
       hiddenBelow: "md",

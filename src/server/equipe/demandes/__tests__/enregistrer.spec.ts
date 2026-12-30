@@ -180,9 +180,42 @@ describe("enregistrerDemandePage [E2]", () => {
     });
     expect(h.findUnique).toHaveBeenCalledWith({
       where: { submissionId: "11111111-1111-4111-8111-111111111111" },
-      select: { transmiseAt: true, informe: true, regime: true, promesseClientAt: true },
+      select: {
+        id: true,
+        memberId: true,
+        apporteurId: true,
+        transmiseAt: true,
+        informe: true,
+        avenantPageId: true,
+        regime: true,
+        gardeJusquAt: true,
+        promesseClientAt: true,
+        repriseAt: true,
+      },
     });
     expect(h.evenement).not.toHaveBeenCalled();
+  });
+
+  it("après P2002, une ligne informable jamais transmise : l'information repart avec le motif écrit", async () => {
+    h.create.mockRejectedValueOnce({ code: "P2002" });
+    h.findUnique.mockResolvedValue({
+      id: "demande-1",
+      memberId: args().membre.id,
+      apporteurId: args().membre.apporteurReseauId,
+      transmiseAt: null,
+      informe: "avec_coordonnees",
+      avenantPageId: null,
+      regime: null,
+      gardeJusquAt: null,
+      promesseClientAt: null,
+      repriseAt: null,
+    });
+    expect(await enregistrerDemandePage(args())).toEqual({ informe: true, avecCoordonnees: true });
+    expect(h.informer).toHaveBeenCalledTimes(1);
+    expect(h.informer.mock.calls[0]![0]).toMatchObject({
+      id: "demande-1",
+      informe: "avec_coordonnees",
+    });
   });
 
   it("après P2002, une ligne déjà transmise rend informe: true", async () => {

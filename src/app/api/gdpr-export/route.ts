@@ -45,6 +45,7 @@ import {
   exporterDossierClientPour,
   noticeExclusionsDossier,
 } from "@/lib/rgpd-dossier-client";
+import { HORS_COPIE_APPORTEUR } from "@/lib/rgpd-apporteur-tables";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
 import {
   exporterAppelsPour,
@@ -327,6 +328,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   // Réseau d'apporteurs (2026-10-05) : le dossier de l'apporteur, ou qui a présenté la personne.
   const reseauApporteurs = await exporterReseauApporteurPour(email);
+  for (const nom of reseauApporteurs.apporteur?.autresRubriques.illisibles ?? []) {
+    avertissements.push(
+      `reseauApporteurs.apporteur.autresRubriques.${nom} : lecture impossible au moment de l'export — cette rubrique peut être incomplète. ` +
+        "Écrivez à contact@axion-ia.com pour une vérification manuelle.",
+    );
+  }
 
   // Lot 39 — la fiche « Équipe » de l'apporteur (page demandée depuis l'espace) : ce qu'elle dit de la
   // personne, l'état de sa photo, ses accords et la date d'effacement prévue. Ni le chemin du fichier
@@ -950,6 +957,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         "newsletter_subscribers.confirm_token, newsletter_subscribers.unsubscribe_token, guide_requests.download_token (jetons d'accès : les exporter reviendrait à remettre une clé, pas une donnée ; ils ne décrivent rien de vous)",
         // Chantier visio — déclarées, jamais tues (`EXCLUSIONS_EXPORT_DOSSIER`).
         ...noticeExclusionsDossier(),
+        // Apporteur : dit seulement à qui a un dossier.
+        ...(reseauApporteurs.apporteur ? HORS_COPIE_APPORTEUR : []),
       ],
       excludedReason:
         "Logs techniques RGPD art. 23 — voir politique-confidentialite § IA générative et transparence.",

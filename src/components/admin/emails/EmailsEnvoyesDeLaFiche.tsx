@@ -97,7 +97,7 @@ export function EmailsEnvoyesDeLaFiche({
         {titre} ({compteur})
       </h2>
       {adresses && adresses.length > 0 ? (
-        <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] [overflow-wrap:anywhere] text-[color:var(--color-admin-fg-muted)]">
           E-mails adressés à : {adresses.join(", ")}
         </p>
       ) : null}
@@ -254,7 +254,7 @@ export function EmailsEnvoyesDeLaFiche({
         </div>
       )}
       {tronque && adresses && adresses.length > 0 ? (
-        <p className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        <p className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] [overflow-wrap:anywhere] text-[color:var(--color-admin-fg-muted)]">
           D&apos;autres e-mails existent au-delà de cette liste. Tout l&apos;historique de cette
           adresse est dans le journal :{" "}
           {adresses.map((a, i) => (

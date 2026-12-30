@@ -92,6 +92,7 @@ import {
   MESSAGE_ACCORD_RETIRE,
 } from "./accord-facture-prime";
 import { annoncerPrimeValidee } from "./prime-validee-annonce";
+import { MESSAGE_REGISTRE_PRIME } from "./message-registre-prime";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -229,8 +230,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle reste « à valider » ; elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.",
   contrat_illisible: MESSAGE_CONTRAT_ILLISIBLE,
   avenant_refuse: MESSAGE_CHALLENGE_FERME,
-  registre:
-    "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
+  registre: MESSAGE_REGISTRE_PRIME,
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   compte_baisse:
     "Le compte a baissé pendant la validation (encaissement rejeté) : rien n'a été versé. Relancez le constat, puis validez de nouveau si la prime reste due.",

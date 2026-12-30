@@ -52,7 +52,7 @@ import {
   type Erreurs,
   type Valeurs,
 } from "@/server/calendly/formulaire-reservation";
-import { deposerLaReprise } from "@/server/calendly/reprise-formulaire";
+import { deposerLaReprise, effacerLaReprise } from "@/server/calendly/reprise-formulaire";
 import { resoudreEventTypePourReservation } from "@/server/calendly/availability";
 import { lireInterdiction } from "@/server/calendly/emails-bloques";
 import { reserverCreneau } from "@/server/calendly/reservation";
@@ -150,9 +150,10 @@ async function replier(
   debut: string,
   erreurs: Erreurs,
   valeurs: Valeurs,
+  choix: string,
   params?: string,
 ): Promise<never> {
-  await deposerLaReprise(debut, erreurs, valeurs);
+  await deposerLaReprise(debut, erreurs, valeurs, choix);
   redirect(urlDuFormulaire(locale, debut, params));
 }
 
@@ -199,9 +200,10 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       debutBrut,
       {
         [CHAMPS.debut]:
-          "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes, votre saisie est conservée.",
+          "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes sans quitter cette page : votre saisie y reste affichée.",
       },
       saisieBrute(fd),
+      choix,
       params,
     );
   }
@@ -236,9 +238,10 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       debutBrut,
       {
         [CHAMPS.debut]:
-          "Nous n'avons pas pu enregistrer ce rendez-vous. Réessayez, ou passez par le lien Calendly en bas du formulaire.",
+          "Nous n'avons pas pu enregistrer ce rendez-vous. Réessayez, ou écrivez-nous depuis la page Contact.",
       },
       saisieBrute(fd),
+      choix,
       params,
     );
   }
@@ -300,7 +303,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     // d'aide (qui rend `Promise<never>`) ne le lui apprend PAS — TypeScript ne
     // propage pas l'inatteignabilité à travers un `await`. Sans ça, tout le code
     // qui suit croit encore la validation possiblement en échec.
-    await deposerLaReprise(debutBrut, validation.erreurs, validation.valeurs);
+    await deposerLaReprise(debutBrut, validation.erreurs, validation.valeurs, choix);
     redirect(urlDuFormulaire(locale, debutBrut, params));
   }
 
@@ -317,8 +320,11 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     await replier(
       locale,
       debutBrut,
-      { [CHAMPS.debut]: "Ce créneau ne peut pas être réservé." },
+      {
+        [CHAMPS.debut]: "Ce créneau ne peut pas être réservé. Écrivez-nous depuis la page Contact.",
+      },
       validation.valeurs,
+      choix,
       params,
     );
   }
@@ -333,9 +339,10 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       debutBrut,
       {
         [CHAMPS.debut]:
-          "Vous avez deja reserve plusieurs rendez-vous recemment. Ecrivez-nous si vous en avez besoin d'un autre.",
+          "Vous avez déjà réservé plusieurs rendez-vous récemment. Si vous en avez besoin d'un autre, écrivez-nous depuis la page Contact.",
       },
       validation.valeurs,
+      choix,
       params,
     );
   }
@@ -343,6 +350,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   const r = await reserverCreneau(validation.demande);
 
   if (r.ok) {
+    await effacerLaReprise();
     // C12 : l'article lu avant la réservation (attribution « au dernier article lu »). Éteint par
     // défaut, jamais bloquant : la réservation est faite, une mesure manquée se tait.
     await enregistrerPageOrigine({ eventUri: r.eventUri, po: suivi.po, choix });
@@ -429,9 +437,10 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
         debutBrut,
         {
           [CHAMPS.debut]:
-            "Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre, le reste de votre saisie est conservé.",
+            "Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre dans les 5 minutes et vos coordonnées seront déjà remplies.",
         },
         validation.valeurs,
+        choix,
         params,
       );
       break;
@@ -459,6 +468,8 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
           `Le rendez-vous existe. Le visiteur attend le format qu'il a choisi. ` +
           `Trancher : corriger le lieu chez Calendly, ou annuler et rappeler.`,
       );
+      // Le rendez-vous est pris : la saisie ne doit pas reparaître sur un autre créneau.
+      await effacerLaReprise();
       redirect(
         `/${locale}/appel/confirme?e=${encodeURIComponent(r.eventUri.split("/").pop() ?? "")}&v=1`,
       );
@@ -497,8 +508,12 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       await replier(
         locale,
         debutBrut,
-        { [CHAMPS.debut]: "Ce créneau ne peut pas être réservé." },
+        {
+          [CHAMPS.debut]:
+            "Ce créneau ne peut pas être réservé. Écrivez-nous depuis la page Contact.",
+        },
         validation.valeurs,
+        choix,
         params,
       );
       break;
@@ -524,17 +539,18 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
           `(CALENDLY_API_TOKEN, portee RUN) et redeployer.
 
 ` +
-          `En attendant, chaque visiteur est renvoye vers Calendly : le parcours ` +
-          `FONCTIONNE, ce qui est exactement ce qui rend cette panne invisible.`,
+          `En attendant, chaque visiteur est invite a ecrire depuis la page Contact : ` +
+          `aucun rendez-vous ne se prend en ligne.`,
       );
       await replier(
         locale,
         debutBrut,
         {
           [CHAMPS.debut]:
-            "Nous n'avons pas pu enregistrer ce rendez-vous. Passez par le lien Calendly en bas du formulaire : il fonctionne.",
+            "Nous n'avons pas pu enregistrer ce rendez-vous. Écrivez-nous depuis la page Contact.",
         },
         validation.valeurs,
+        choix,
         params,
       );
       break;
@@ -552,17 +568,18 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
           `Motif rendu par l'API : ${r.detail}
 
 ` +
-          `Le visiteur est revenu au formulaire, sa saisie conservee, avec le lien ` +
-          `Calendly en repli. Si ce motif revient, le formulaire est casse.`,
+          `Le visiteur est revenu au formulaire, sa saisie conservee, et invite a ` +
+          `reessayer ou a ecrire depuis la page Contact. Si ce motif revient, le formulaire est casse.`,
       );
       await replier(
         locale,
         debutBrut,
         {
           [CHAMPS.debut]:
-            "Nous n'avons pas pu enregistrer ce rendez-vous. Réessayez, ou passez par le lien Calendly en bas du formulaire.",
+            "Nous n'avons pas pu enregistrer ce rendez-vous. Réessayez, ou écrivez-nous depuis la page Contact.",
         },
         validation.valeurs,
+        choix,
         params,
       );
       break;

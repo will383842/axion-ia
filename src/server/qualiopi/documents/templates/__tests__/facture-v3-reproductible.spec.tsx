@@ -65,7 +65,7 @@ const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 describe("🔴 une facture émise sous la v3 se re-rend à l'identique", () => {
   it("la v3 est archivée et la version courante est postérieure", () => {
     expect(gabaritArchive("facture", 3)).not.toBeNull();
-    expect(versionGabaritCourante("facture")).toBe(4);
+    expect(versionGabaritCourante("facture")).toBe(5);
   });
 
   CAS.forEach(([nom, data], i) => {

@@ -42,7 +42,7 @@ export function candidatsDesistementLettreSignee(
       niveau: "important" as AlerteNiveau,
       titre: "Désistement après lettre signée : à vous de décider",
       message:
-        `Le formateur de la session ${m.numero} (${m.titre}, début le ${m.debutLe.toLocaleDateString("fr-FR")}) ` +
+        `Le formateur de la session ${m.numero} (${m.titre}, début le ${m.debutLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}) ` +
         "s'est désisté alors que sa lettre de mission était signée. Elle reste au registre. " +
         "Deux issues : annuler la lettre en indiquant le motif, ou constater le fait en " +
         "consignant un incident « désistement » sur la session.",

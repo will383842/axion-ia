@@ -120,7 +120,7 @@ function statutColor(statut: DocumentValidationStatutValue): string {
 /** Date FR courte, ou « — » si absente. Les props Date sont revivifiées par RSC. */
 function formatDate(d: Date | null): string {
   if (d === null) return "—";
-  return new Date(d).toLocaleDateString("fr-FR");
+  return new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
 export function TrainerDocumentsPanel(props: TrainerDocumentsPanelProps): React.ReactElement {

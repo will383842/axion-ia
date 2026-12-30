@@ -126,7 +126,7 @@ function CarteEnRetard({
     >
       <Carte comme="div" lisere="brique" className="flex w-full flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
-          <p className="flex flex-wrap items-center gap-3">
+          <p className="flex min-w-0 flex-col items-start gap-1">
             <span
               className="grand text-[48px] text-[color:var(--cd-brique)] sm:text-[56px]"
               aria-label={nombreLu(l)}

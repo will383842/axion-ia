@@ -21,6 +21,7 @@ import { fermerAvecMotif } from "./fermer-avec-motif";
 import { fermerDemandesDeContratServies } from "./fermeture-contrat-demande";
 import {
   CLE_MOTIF,
+  MOTIF_A_LA_MAIN,
   CODES_REGROUPES,
   enObjet,
   MOTIF_CONDITION_DISPARUE,
@@ -292,10 +293,19 @@ export async function resoudreAlertesParCode(codes: readonly string[]): Promise<
 
 export async function resoudreAlerte(id: string): Promise<AlerteSysteme | null> {
   if (isStub()) return null;
-  return prisma.alerteSysteme.update({
+  const ouverte = await prisma.alerteSysteme.findUnique({
     where: { id },
-    data: { resolue: true, resolueAt: new Date() },
+    select: { resolue: true, metadata: true },
   });
+  if (ouverte === null) return null;
+  // Déjà fermée (autre onglet, balayage) : on garde sa date et son motif d'origine.
+  const motif = ouverte.resolue
+    ? {}
+    : {
+        resolueAt: new Date(),
+        metadata: { ...enObjet(ouverte.metadata), [CLE_MOTIF]: MOTIF_A_LA_MAIN } as never,
+      };
+  return prisma.alerteSysteme.update({ where: { id }, data: { resolue: true, ...motif } });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

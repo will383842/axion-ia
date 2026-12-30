@@ -208,12 +208,14 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     await eteindreApercu(page);
   });
 
-  test("confirmation « en cours de vérification » inchangée (aucun appel extérieur)", async ({
+  test("confirmation « en cours de vérification » au dessin 2027 (aucun appel extérieur)", async ({
     page,
   }) => {
     await activerApercu(page);
     await page.goto("/fr/appel/confirme?incertain=1");
-    await expect(page.locator('[data-refonte="2027"]')).toHaveCount(0);
+    await expect(page.locator('[data-refonte="2027"]')).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText("Nous vérifions votre réservation.");
+    await expect(page.getByRole("link", { name: "Écrire depuis la page Contact" })).toBeVisible();
     await eteindreApercu(page);
   });
 });

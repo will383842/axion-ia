@@ -22,6 +22,7 @@ import {
 
 import { PhotoPageEquipe } from "./PhotoPageEquipe";
 import { RelierFicheEquipe } from "./RelierFicheEquipe";
+import { formatJourIsoParis } from "@/lib/format-date-fr";
 
 const ETAT: Record<EtatPageEquipe, string> = {
   aucune: "Aucune page demandée",
@@ -46,7 +47,7 @@ const RETRAIT: Record<string, string> = {
   admin: "par Axion-IA.com",
 };
 
-const JOUR = (d: Date) => d.toISOString().slice(0, 10);
+const JOUR = (d: Date) => formatJourIsoParis(d);
 
 export function BlocPageEquipe({
   page,

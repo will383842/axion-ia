@@ -14,7 +14,11 @@ interface Props {
 function dateFr(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "date illisible";
-  return d.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+  return d.toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "long",
+    timeStyle: "short",
+  });
 }
 
 function auth(v: ResultatAuth): string {

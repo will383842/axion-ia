@@ -20,7 +20,11 @@ const STATUTS: Record<string, string> = {
   rejected: "Refusé",
   archived: "Archivé",
 };
-const DATE_FMT = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
+const DATE_FMT = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  dateStyle: "long",
+  timeStyle: "short",
+});
 
 interface PageProps {
   params: Promise<{ adminPrefix: string; id: string }>;
