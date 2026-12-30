@@ -12,6 +12,8 @@ export const ACTION_ANALYSE_DEBUT = "securite.analyse_anciens.debut";
 export const ACTION_ANALYSE_SAIN = "securite.analyse_anciens.sain";
 export const ACTION_ANALYSE_INFECTE = "securite.analyse_anciens.infecte";
 export const ACTION_ANALYSE_REVOIR = "securite.analyse_anciens.revoir";
+/** Une ligne par passage : ce qu'il reste, et ce qui n'a pas pu être lu. */
+export const ACTION_ANALYSE_PASSAGE = "securite.analyse_anciens.passage";
 
 export const CIBLE_FICHIER = "FichierAncien";
 export const CIBLE_PIECE_MESSAGE = "SubmissionAttachment";

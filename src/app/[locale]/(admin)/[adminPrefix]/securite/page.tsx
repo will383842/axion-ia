@@ -60,6 +60,29 @@ function lien(prefixe: string, r: Retrouve): string | null {
   return null;
 }
 
+function EtatDuPassage({ p }: { p: Extract<Analyse, { etat: "commencee" }>["dernierPassage"] }) {
+  if (!p) {
+    return (
+      <p className="admin-meta-block">
+        <strong>Aucun passage terminé : ces comptes ne prouvent rien.</strong>
+      </p>
+    );
+  }
+  return (
+    <p className="admin-meta-block">
+      <strong>
+        Dernier passage le {jour(p.le)} : {pluriel(p.restants, "restant")}.
+        {p.illisibles.length > 0
+          ? ` Illisible : ${p.illisibles.join(", ")}. L'analyse est incomplète.`
+          : ""}
+        {p.nonLus > 0
+          ? ` ${pluriel(p.nonLus, "fichier")} impossible${p.nonLus > 1 ? "s" : ""} à lire.`
+          : ""}
+      </strong>
+    </p>
+  );
+}
+
 function AnalyseAnciens({ a, prefixe }: { a: Analyse | null; prefixe: string }) {
   return (
     <AdminCard>
@@ -79,6 +102,7 @@ function AnalyseAnciens({ a, prefixe }: { a: Analyse | null; prefixe: string }) 
               revoir
             </strong>
           </p>
+          <EtatDuPassage p={a.dernierPassage} />
           <p className="admin-meta">
             « À revoir » : pas de réponse de l&apos;antivirus, ou fichier trop gros pour lui. Ce
             compte ne dit pas que tous les fichiers ont été analysés.

@@ -5,6 +5,7 @@ const h = vi.hoisted(() => ({
   lignes: [] as Array<{ action: string; changes: unknown; createdAt: Date }>,
   panne: false,
   version: null as unknown,
+  passage: null as unknown,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -24,6 +25,7 @@ vi.mock("@/server/careers/clamav", async (importOriginal) => ({
   versionAntivirus: async () => h.version,
 }));
 vi.mock("../analyse-anciens", () => ({
+  lireDernierPassage: async () => h.passage,
   lireBilanAnalyse: async () => ({ analyses: 3, sains: 1, infectes: 1, aRevoir: 1 }),
 }));
 
@@ -38,6 +40,7 @@ beforeEach(() => {
   h.lignes = [];
   h.panne = false;
   h.version = null;
+  h.passage = null;
 });
 
 describe("synthèse de sécurité", () => {
@@ -83,6 +86,17 @@ describe("synthèse de sécurité", () => {
   it("analyse commencée : son compte rendu", async () => {
     h.lignes = [l("securite.analyse_anciens.debut")];
     expect((await lire()).analyse).toMatchObject({ etat: "commencee", analyses: 3, aRevoir: 1 });
+  });
+
+  it("analyse commencée : le dernier passage est rendu avec ses trous", async () => {
+    h.lignes = [l("securite.analyse_anciens.debut")];
+    h.passage = {
+      le: maintenant,
+      restants: 5,
+      nonLus: 5,
+      illisibles: ["dossier des candidatures"],
+    };
+    expect((await lire()).analyse).toMatchObject({ dernierPassage: h.passage });
   });
 
   it("réservée au super-administrateur et à l'administrateur", () => {

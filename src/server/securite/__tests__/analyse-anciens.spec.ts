@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   version: { moteur: "1", signaturesLe: new Date() } as unknown,
   pieces: [] as Array<{ id: string; cleStockage: string }>,
   stockees: [] as Array<{ pieceId: string }>,
+  cvEnregistres: 0,
+  stockageEnPanne: false,
 }));
 
 type Filtre = Record<string, unknown>;
@@ -41,7 +43,7 @@ vi.mock("@/lib/prisma", () => ({
     apporteurFactureRecue: { findMany: async () => [] },
     trainerDocumentContenu: { findMany: async () => [] },
     opcoSuiviMessage: { findMany: async () => [] },
-    jobApplication: { findFirst: async () => null },
+    jobApplication: { findFirst: async () => null, count: async () => h.cvEnregistres },
     customerReview: { findFirst: async () => null },
   },
 }));
@@ -49,8 +51,10 @@ vi.mock("@/features/apporteurs-reseau/pieces-chiffrement", () => ({
   lireContenuPiece: (o: Buffer) => o,
 }));
 vi.mock("@/lib/r2-storage", () => ({
-  fluxTelechargementR2: async (cle: string) =>
-    new Response(Buffer.from(cle)).body as ReadableStream,
+  fluxTelechargementR2: async (cle: string) => {
+    if (h.stockageEnPanne) throw new Error("stockage en panne");
+    return new Response(Buffer.from(cle)).body as ReadableStream;
+  },
   getObjectBufferR2: async () => null,
 }));
 async function lire(flux: AsyncIterable<Uint8Array>): Promise<string> {
@@ -65,7 +69,7 @@ vi.mock("@/server/careers/clamav", () => ({
   analyserOctets: async (o: Uint8Array) => rendre(Buffer.from(o).toString()),
 }));
 
-import { lireBilanAnalyse, passerAnalyseAnciens } from "../analyse-anciens";
+import { lireBilanAnalyse, lireDernierPassage, passerAnalyseAnciens } from "../analyse-anciens";
 import { fichierNoteInfecte } from "../marques-analyse";
 
 let base: string;
@@ -88,6 +92,8 @@ beforeEach(async () => {
   h.verdict.clear();
   h.pieces = [];
   h.stockees = [];
+  h.cvEnregistres = 0;
+  h.stockageEnPanne = false;
   h.version = { moteur: "1", signaturesLe: new Date() };
   await rm(base, { recursive: true, force: true });
   await mkdir(base);
@@ -167,5 +173,30 @@ describe("analyse des anciens fichiers", () => {
     expect(
       h.journal.filter((l) => l["action"] === "securite.fichier.controle_infecte"),
     ).toHaveLength(1);
+  });
+
+  it("dossier absent : le passage le dit, au lieu d'un zéro sans preuve", async () => {
+    await rm(base, { recursive: true, force: true });
+    await passer();
+    expect(await lireDernierPassage()).toMatchObject({ illisibles: ["dossier des candidatures"] });
+  });
+
+  it("dossier vide alors que des CV sont enregistrés : signalé", async () => {
+    h.cvEnregistres = 4;
+    await passer();
+    expect(await lireDernierPassage()).toMatchObject({ illisibles: ["dossier des candidatures"] });
+  });
+
+  it("stockage distant en panne : les pièces sautées restent visibles", async () => {
+    h.stockageEnPanne = true;
+    h.pieces = [{ id: "11111111-1111-4111-8111-111111111111", cleStockage: "cle" }];
+    await passer();
+    expect(await lireDernierPassage()).toMatchObject({ restants: 1, nonLus: 1, illisibles: [] });
+  });
+
+  it("passage complet : rien de restant, rien d'illisible", async () => {
+    await deposer("a/1.pdf", "un");
+    await passer();
+    expect(await lireDernierPassage()).toMatchObject({ restants: 0, nonLus: 0, illisibles: [] });
   });
 });

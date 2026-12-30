@@ -27,6 +27,7 @@ import { ACTION_CONTROLE_INFECTE, type CibleFichier } from "./fichiers-a-control
 import {
   ACTION_ANALYSE_DEBUT,
   ACTION_ANALYSE_INFECTE,
+  ACTION_ANALYSE_PASSAGE,
   ACTION_ANALYSE_REVOIR,
   ACTION_ANALYSE_SAIN,
   CIBLE_FICHIER,
@@ -90,9 +91,19 @@ async function dossierDe(racine: string, chemin: string): Promise<Dossier | null
   return avis ? { type: "customer_review", id: avis.id } : null;
 }
 
-async function fichiersDuVolume(avant: Date): Promise<Fichier[]> {
+const SOURCE_VOLUME = "dossier des candidatures";
+
+/** `null` : le dossier ne se lit pas, ou il est vide alors que des CV sont enregistrés. */
+async function fichiersDuVolume(avant: Date): Promise<Fichier[] | null> {
   const racine = getCvStorageBasePath();
-  const entrees = await readdir(racine, { recursive: true, withFileTypes: true }).catch(() => []);
+  const entrees = await readdir(racine, { recursive: true, withFileTypes: true }).catch(() => null);
+  if (!entrees) return null;
+  if (!entrees.some((e) => e.isFile())) {
+    const attendus = await prisma.jobApplication.count({
+      where: { cvStoragePath: { not: null }, submittedAt: { lte: avant } },
+    });
+    if (attendus > 0) return null;
+  }
   const sortie: Fichier[] = [];
   for (const e of entrees) {
     if (!e.isFile() || e.name.endsWith(".part")) continue;
@@ -274,6 +285,28 @@ async function noter(
 export interface Passage {
   readonly traites: number;
   readonly restants: number;
+  /** Fichiers connus dont le contenu n'a pas pu être lu (stockage en panne, fichier absent). */
+  readonly nonLus: number;
+  /** Sources entières qui n'ont pas pu être lues : leurs fichiers ne sont pas dans `restants`. */
+  readonly illisibles: string[];
+}
+
+export type DernierPassage = Omit<Passage, "traites"> & { readonly le: Date };
+
+export async function lireDernierPassage(): Promise<DernierPassage | null> {
+  const l = await prisma.activityLog.findFirst({
+    where: { action: ACTION_ANALYSE_PASSAGE },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, changes: true },
+  });
+  if (!l) return null;
+  const c = (l.changes ?? {}) as Partial<Passage>;
+  return {
+    le: l.createdAt,
+    restants: c.restants ?? 0,
+    nonLus: c.nonLus ?? 0,
+    illisibles: c.illisibles ?? [],
+  };
 }
 
 /** `null` : interrupteur éteint ou antivirus sans réponse ; rien n'est noté. */
@@ -287,10 +320,16 @@ export async function passerAnalyseAnciens({
 
   const debut = await dateDeDebut();
   const etats = await etatsNotes();
+  const illisibles: string[] = [];
+  const lire = async (nom: string, source: () => Promise<Fichier[] | null>) => {
+    const fichiers = await source().catch(() => null);
+    if (!fichiers) illisibles.push(nom);
+    return fichiers ?? [];
+  };
   const attente = [
-    ...(await fichiersDuVolume(debut)),
-    ...(await piecesDeMessage(debut)),
-    ...(await piecesEnregistrees()),
+    ...(await lire(SOURCE_VOLUME, () => fichiersDuVolume(debut))),
+    ...(await lire("pièces jointes des messages", () => piecesDeMessage(debut))),
+    ...(await lire("pièces enregistrées en base", piecesEnregistrees)),
   ].filter((f) => !etats.get(`${f.cible}:${f.id}`)?.clos);
   // Jamais essayés d'abord : un fichier sans verdict ne retient pas les autres.
   const essais = (f: Fichier) => etats.get(`${f.cible}:${f.id}`)?.essais ?? 0;
@@ -299,6 +338,7 @@ export async function passerAnalyseAnciens({
   const fin = Date.now() + dureeMs;
   let traites = 0;
   let muets = 0;
+  let nonLus = 0;
   for (const f of attente) {
     if (traites >= maximum || muets >= MUETS_DE_SUITE || Date.now() >= fin) break;
     let verdict: VerdictAntivirus | null;
@@ -307,8 +347,11 @@ export async function passerAnalyseAnciens({
     } catch {
       verdict = { issue: "indisponible", raison: "lecture : erreur" };
     }
-    // Contenu absent : rien à dire de ce fichier.
-    if (!verdict) continue;
+    // Contenu illisible : aucun verdict, mais le passage le compte.
+    if (!verdict) {
+      nonLus += 1;
+      continue;
+    }
     traites += 1;
     muets = 0;
     if (verdict.issue === "infecte") {
@@ -337,5 +380,9 @@ export async function passerAnalyseAnciens({
     }
     if (pauseMs > 0) await new Promise((r) => setTimeout(r, pauseMs));
   }
-  return { traites, restants: attente.length - traites };
+  const bilan = { restants: attente.length - traites, nonLus, illisibles };
+  await prisma.activityLog.create({
+    data: { adminUserId: null, action: ACTION_ANALYSE_PASSAGE, changes: bilan },
+  });
+  return { traites, ...bilan };
 }

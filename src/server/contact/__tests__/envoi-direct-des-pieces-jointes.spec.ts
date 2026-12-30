@@ -84,10 +84,10 @@ vi.mock("@/lib/prisma", () => ({
         h.lignes.push(...data);
         return { count: data.length };
       },
-      aggregate: async () => ({
+      aggregate: async ({ where }: { where: { OR?: Array<Record<string, unknown>> } }) => ({
         _sum: {
           tailleOctets: h.lignes
-            .filter((l) => ["attendue", "controle", "recue", "quarantaine"].includes(l.statut))
+            .filter((l) => (where.OR ?? [where]).some((c) => correspond(l, c)))
             .reduce((t, l) => t + l.tailleOctets, 0),
         },
       }),
@@ -493,5 +493,13 @@ describe("plafond de stockage global sur 24 h et durée des URL", () => {
     expect(r2.signerEnvoiDirectR2).not.toHaveBeenCalled();
     expect(h.lignes.length).toBe(avant);
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("un fichier infecté gardé compte dans le plafond", async () => {
+    const l = deposer("gros.pdf", "pdf", PDF, { annonce: PLAFOND_OCTETS_24H - 500 });
+    Object.assign(l, { statut: "refusee", motifRefus: "infecte" });
+    await expect(ouvrirEnvoisPiecesJointes(SUB, [piece(1000)], MAINTENANT)).rejects.toBeInstanceOf(
+      PlafondStockageAtteint,
+    );
   });
 });

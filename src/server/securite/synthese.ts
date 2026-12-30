@@ -6,7 +6,12 @@ import { ACTION_HONEYPOT } from "@/lib/security/honeypot-observable";
 import { prisma } from "@/lib/prisma";
 import { signaturesTropVieilles, versionAntivirus } from "@/server/careers/clamav";
 
-import { lireBilanAnalyse, type BilanAnalyse } from "./analyse-anciens";
+import {
+  lireBilanAnalyse,
+  lireDernierPassage,
+  type BilanAnalyse,
+  type DernierPassage,
+} from "./analyse-anciens";
 import { ACTION_ANALYSE_DEBUT, ACTION_ANALYSE_INFECTE } from "./marques-analyse";
 
 export const JOURS_SYNTHESE = 30;
@@ -28,6 +33,8 @@ export type Analyse =
   | ({
       readonly etat: "commencee";
       readonly infectesListe: ReadonlyArray<Retrouve>;
+      /** `null` : aucun passage terminé, les comptes ne prouvent rien. */
+      readonly dernierPassage: DernierPassage | null;
     } & BilanAnalyse);
 
 /** Un fichier infecté à retrouver : sa nature et son dossier, jamais son nom. */
@@ -84,6 +91,7 @@ async function lireAnalyse(): Promise<Analyse | null> {
     return {
       etat: "commencee",
       ...(await lireBilanAnalyse()),
+      dernierPassage: await lireDernierPassage(),
       infectesListe: infectes.map((l) => {
         const c = (l.changes ?? {}) as { nature?: string; dossier?: Retrouve["dossier"] };
         return { nature: c.nature ?? "fichier", dossier: c.dossier ?? null };

@@ -199,13 +199,19 @@ async function alerterPlafondUneFoisParJour(deja: number, demande: number): Prom
   });
 }
 
-/** Octets réservés (URL délivrées) ou conservés sur 24 h, hors pièces refusées / non reçues. */
+/**
+ * Octets réservés (URL délivrées) ou conservés sur 24 h. Un fichier infecté est gardé : il compte.
+ * Les autres refus et les pièces non reçues, non.
+ */
 async function octetsReserves24h(maintenant: Date): Promise<number> {
   const r = await prisma.submissionAttachment.aggregate({
     _sum: { tailleOctets: true },
     where: {
       createdAt: { gte: new Date(maintenant.getTime() - FENETRE_PLAFOND_MS) },
-      statut: { in: ["attendue", "controle", "recue", "quarantaine"] },
+      OR: [
+        { statut: { in: ["attendue", "controle", "recue", "quarantaine"] } },
+        { statut: "refusee", motifRefus: "infecte" },
+      ],
     },
   });
   return r?._sum?.tailleOctets ?? 0;

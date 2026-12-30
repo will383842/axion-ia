@@ -19,7 +19,7 @@
  */
 
 import { constants } from "node:fs";
-import { mkdir, open, rename, rm, stat, unlink } from "node:fs/promises";
+import { mkdir, open, readdir, rename, rm, stat, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
@@ -45,6 +45,18 @@ export function cheminVideo(applicationId: string, videoId: string): string {
 }
 
 const partiel = (chemin: string) => `${chemin}.part`;
+
+/**
+ * Identifiants des vidéos dont le fichier complet est sur le disque, fichiers refusés et gardés
+ * compris. Ils occupent une place : rien n'est effacé pour en libérer une.
+ */
+export async function videosSurDisque(applicationId: string): Promise<string[]> {
+  const noms = await readdir(dossierVideos(applicationId)).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === "ENOENT") return [] as string[];
+    throw e;
+  });
+  return noms.filter((n) => UUID.test(n));
+}
 
 /**
  * Quand un envoi a-t-il bougé pour la dernière fois ? L'heure d'écriture du
