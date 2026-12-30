@@ -25,7 +25,8 @@ const texteDe = (html: string) =>
 /** « 1, 10 et 100 pièces » : des nombres nus énumérés devant la chose qu'ils comptent. */
 const NB = "\\d+(?:[ \\u00a0\\u202f.]\\d{3})*";
 const LISTE_DE_LOTS = new RegExp(
-  `(?<![\\d,.])(${NB}(?:(?:, | et | ou | à )${NB})+) (pièces?|unités?|exemplaires?|lots?)(?!\\p{L})`,
+  // « de 50 à 500 pièces » seulement en fin de titre : « 45 à 100 pièces » peut être un prix.
+  `(?<![\\d,.])(${NB}(?:(?:, | et | ou )${NB})+|(?<=(?<!\\p{L})[Dd]e )${NB} à ${NB}(?= \\p{L}+ ?(?:[?!.,:;]|$))) (pièces?|unités?|exemplaires?|lots?)(?!\\p{L})`,
   "gu",
 );
 /** La chose devant chaque nombre : « 10 pièces et 100 pièces ». */
