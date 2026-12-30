@@ -39,6 +39,7 @@ import {
   devisDansSaValidite,
   limiteValiditeDevis,
 } from "@/server/qualiopi/devis/date-validite";
+import { messageValiditeBrouillon } from "@/server/qualiopi/devis/message-validite-depassee";
 import { nextNumero } from "@/server/qualiopi/numbering/allocate";
 import { withNumberRetry } from "@/server/qualiopi/numbering/retry";
 import {
@@ -291,7 +292,6 @@ const MSG_PAS_EMAIL = `Ce client n'a pas d'adresse e-mail de contact. Ajoutez-la
 const MSG_MAIN_PROPRE =
   " Si vous remettez le devis en main propre, utilisez « Remis en main propre » sur la fiche du devis.";
 const MSG_PDF_RATE = `Le PDF du devis n'a pas pu être créé. ${MSG_RIEN_NE_PART} Réessayez dans un instant.`;
-const MSG_VALIDITE_DEPASSEE = `La date de validité de ce devis est passée : prolongez-la sur la fiche du devis, puis envoyez-le. ${MSG_RIEN_NE_PART}`;
 const MSG_VERROU =
   "Cet envoi est déjà en cours. Patientez quelques secondes, puis rechargez la page.";
 const MSG_DEJA_ENVOYE =
@@ -469,7 +469,10 @@ export async function sendDevisAction(
         }
         // Validité passée : refus avant tout PDF, jeton ou courriel.
         if (!devisDansSaValidite(devis.dateValidite, new Date())) {
-          throw new EnvoiRefuse(MSG_VALIDITE_DEPASSEE, "validite_depassee");
+          throw new EnvoiRefuse(
+            `${messageValiditeBrouillon(devis, "envoyez-le")} ${MSG_RIEN_NE_PART}`,
+            "validite_depassee",
+          );
         }
         // (a ter) Journée IA : un devis d'avant (ou une révision qui en recopie les lignes) peut
         // porter une ligne de frais de déplacement ; elle ne part jamais chez le client.

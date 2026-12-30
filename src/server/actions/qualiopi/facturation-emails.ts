@@ -37,6 +37,10 @@ import {
 import { resoudreMode } from "@/server/email/outbox-service";
 import { devisRemisEnMainPropre } from "@/server/qualiopi/devis/canal-emission";
 import { devisDansSaValidite, limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
+import {
+  messageValiditeBrouillon,
+  messageValiditeEnvoye,
+} from "@/server/qualiopi/devis/message-validite-depassee";
 import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 import { rendreLienPrecedent } from "@/server/qualiopi/documents/signature/lien-precedent";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
@@ -164,8 +168,11 @@ export async function envoyerDevisEmailAction(
   // Validité passée : refus avant tout jeton (un jeton neuf révoquerait l'ancien lien) et tout e-mail.
   if (!devisDansSaValidite(devis.dateValidite, new Date())) {
     return {
-      error:
-        "La date de validité de ce devis est passée : prolongez-la sur la fiche du devis, puis renvoyez-le. Rien n'a été envoyé.",
+      error: `${
+        devis.statut === "brouillon"
+          ? messageValiditeBrouillon(devis, "envoyez-le")
+          : messageValiditeEnvoye(devis, "renvoyez-le")
+      } Rien n'a été envoyé.`,
     };
   }
   // Devis à formules : échec FERMÉ si l'interrupteur est éteint. Sinon un renvoi émettrait un
