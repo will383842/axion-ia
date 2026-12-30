@@ -858,9 +858,9 @@ const TXT = {
     referralCta: "Partager sur LinkedIn",
     signatureRole: EMAIL_SIGNATURE.roleFr,
     signatureEquipe: "L'équipe Axion-IA.com",
-    /** Positionnement (Will, 2026-09-23) — même phrase que les signatures Zoho. */
+    /** Positionnement (REFONTE-456) : remplace l'ancienne accroche, désormais interdite. */
     signaturePositionnement:
-      "Vous entendez parler d’IA partout et ne savez plus par où commencer ? On fait le tri, et on s’en occupe pour vous, de bout en bout.",
+      "Nous repérons où votre entreprise peut gagner plus, puis nous le mettons en place avec vous.",
     signatureServices:
       "Audit IA · Implémentation de systèmes automatisés · Formation · Coaching 1-to-1",
     signatureRdv: "Prendre rendez-vous",
@@ -898,7 +898,7 @@ const TXT = {
     signatureRole: EMAIL_SIGNATURE.roleEn,
     signatureEquipe: "The Axion-IA.com team",
     signaturePositionnement:
-      "Hearing about AI everywhere and no longer sure where to start? We cut through the noise, and handle it for you, end to end.",
+      "We find where your company can gain more, then we put it in place with you.",
     signatureServices: "AI audit · Automated systems implementation · Training · 1-to-1 coaching",
     signatureRdv: "Book a call",
     signatureLinkedin: "LinkedIn",
