@@ -88,6 +88,8 @@ import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
 // `process.env.COMPANY_*` dont le repli était la chaîne vide (donc un e-mail
 // sans adresse ni SIREN, en silence). Voir l'en-tête de `legal-footer.ts`.
 import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "../legal-footer";
+// Module PUR (jetons du châssis 2027) : aucun cycle.
+import { POLICE_TEXTE } from "../v2027/jetons";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { SLOGAN_AXION_COURT, SLOGAN_AXION_COURT_EN } from "@/lib/marque/slogan";
 
@@ -1345,7 +1347,8 @@ function EmailLayoutActuel({
 
 export const emailStyles = {
   paragraphStyle,
-  headingStyle,
+  /** Intertitre écrit dans le corps d'un gabarit : police des titres du châssis 2027 (REFONTE-450). */
+  headingStyle: { ...headingStyle, fontFamily: POLICE_TEXTE },
   ctaStyle,
   signatureStyle,
   COLORS: {
@@ -1355,6 +1358,7 @@ export const emailStyles = {
     terracotta: C.orange,
     border: C.border,
   },
-  SERIF,
+  /** Police des titres, montants et signatures du châssis 2027 (REFONTE-450). */
+  POLICE_TEXTE,
   SANS,
 };
