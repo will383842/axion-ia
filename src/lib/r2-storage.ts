@@ -712,6 +712,9 @@ export async function listerObjetsR2(
       ...(suite ? { ContinuationToken: suite } : {}),
     }),
   );
+  // Sans jeton, la suite est inatteignable : ne jamais rendre cette page comme la dernière.
+  if (r.IsTruncated && !r.NextContinuationToken)
+    throw new Error("liste R2 tronquée sans jeton de suite");
   return {
     objets: (r.Contents ?? [])
       .filter((o): o is typeof o & { Key: string } => typeof o.Key === "string")
@@ -721,7 +724,7 @@ export async function listerObjetsR2(
         taille: Number(o.Size ?? 0),
         etag: o.ETag ?? "",
       })),
-    suite: r.IsTruncated && r.NextContinuationToken ? r.NextContinuationToken : null,
+    suite: r.IsTruncated ? (r.NextContinuationToken as string) : null,
   };
 }
 
