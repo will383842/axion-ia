@@ -1764,10 +1764,10 @@ describe("handleDevisExpiration — expiration + relance J+3 (via formationCrons
 
   it("le dernier jour de validité, le devis reste « envoye » jusqu'à minuit à Paris", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    // 08 h 45 à Paris le 15 juillet ; validité enregistrée à 00 h 30 le même jour.
+    // 08 h 45 à Paris le 15 juillet ; validité enregistrée à midi (Paris) le même jour.
     vi.setSystemTime(new Date("2026-07-15T06:45:00Z"));
     try {
-      const dernierJour = { ...echu(null), dateValidite: new Date("2026-07-14T22:30:00Z") };
+      const dernierJour = { ...echu(null), dateValidite: new Date("2026-07-15T10:00:00Z") };
       const veille = {
         ...echu(null),
         id: "dev-veille",

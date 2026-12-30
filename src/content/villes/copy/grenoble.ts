@@ -68,7 +68,7 @@ export const GRENOBLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "Avant d'investir, sachez ce que l'IA peut changer chez vous, à Grenoble. Sur devis, après un premier échange gratuit. Nous étudions vos tâches, qu'il s'agisse de dossiers clients dans un cabinet, de commandes dans un commerce, de planning dans un atelier ou de notes techniques dans un laboratoire.",
+        hero: "Avant d'investir, sachez ce que l'IA peut changer dans votre entreprise, à Grenoble. Sur devis, après un premier échange gratuit. Nous étudions vos tâches, qu'il s'agisse de dossiers clients dans un cabinet, de commandes dans un commerce, de planning dans un atelier ou de notes techniques dans un laboratoire.",
         whyHere: [
           "L'économie grenobloise mêle recherche, industrie, énergie et services : un audit doit partir de votre métier, pas d'un modèle tout fait.",
           "Les gains visés sont concrets : de meilleures marges, des charges de personnel plus légères, plus de chiffre d'affaires, de productivité et de rentabilité. Ce sont des buts à vérifier, pas des résultats acquis.",
@@ -495,7 +495,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "Qui s'occupe de la solution après la mission ?",
-            a: "Les personnes formées chez vous, avec le mode d'emploi remis. Un suivi par nos soins peut être proposé à part, sans obligation.",
+            a: "Les personnes formées dans votre entreprise, avec le mode d'emploi remis. Un suivi par nos soins peut être proposé à part, sans obligation.",
           },
           {
             q: "Où nos données sont-elles traitées ?",
@@ -961,7 +961,7 @@ export const GRENOBLE_COPY: VilleCopy = {
     },
     {
       q: "Qu'apporte Axion-IA.com à une PME grenobloise ?",
-      a: "Un travail tourné vers vos résultats : marges, charges de personnel, chiffre d'affaires, productivité et rentabilité. Ce sont les buts visés, que nous traduisons en tâches précises à tester chez vous.",
+      a: "Un travail tourné vers vos résultats : marges, charges de personnel, chiffre d'affaires, productivité et rentabilité. Ce sont les buts visés, que nous traduisons en tâches précises à tester dans votre entreprise.",
     },
     {
       q: "Les interventions se font-elles sur place ou en visio ?",

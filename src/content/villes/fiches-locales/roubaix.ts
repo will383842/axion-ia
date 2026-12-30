@@ -231,7 +231,7 @@ export const FICHE_ROUBAIX: FicheLocale = {
     },
     {
       q: "Êtes-vous liés à la Plaine Images ou à EuraCreative ?",
-      a: "Non, aucun partenariat ni aucun contrat ne nous lie à ces deux structures, qui décrivent sur leurs sites un site créatif situé entre Roubaix et Tourcoing. Agence, studio ou commerce du secteur : le déroulé est le même, un audit de ses usages, puis une formation construite sur ses propres documents.",
+      a: "Non, nous ne sommes liés à aucune des deux. Elles décrivent sur leurs sites un site créatif situé entre Roubaix et Tourcoing. Agence, studio ou commerce du secteur : le déroulé est le même, un audit de ses usages, puis une formation construite sur ses propres documents.",
     },
   ],
   identite: {

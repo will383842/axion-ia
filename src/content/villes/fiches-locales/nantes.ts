@@ -128,7 +128,7 @@ export const FICHE_NANTES: FicheLocale = {
     tissu:
       "Nantes affiche 10 028 établissements employeurs privés et 133 493 salariés au 31 décembre 2025 (Urssaf). Le contraste entre secteurs frappe : les activités scientifiques, techniques et administratives rassemblent 2 475 établissements et 29 801 salariés, près du triple des salariés du commerce (11 085, pour 1 493 établissements). L’hébergement-restauration emploie 7 471 personnes dans 1 161 établissements, les autres services 7 488 dans 1 367. Autre particularité nantaise : l’information et la communication occupent 19 317 salariés dans 719 établissements, soit plus que le commerce malgré un nombre d’établissements bien inférieur ; l’agroalimentaire compte 157 établissements et 1 372 salariés.",
     ecosysteme:
-      "Trois organismes situent Nantes. Nantes Université, qui présente ses formations, ses laboratoires et la vie de ses campus. Atlanpole, qui s’adresse aux chercheurs, entrepreneurs et dirigeants, de la pré-incubation à l’accélération, à Nantes et en Pays de la Loire. Le pôle EMC2, qui soutient les entreprises dans le montage de projets innovants pour la transformation industrielle. Rien de plus que ce que disent leurs sites : nous les avons lus avant de publier, aucun partenariat n’existe, et nulle marque n’est citée pour éviter toute fausse référence.",
+      "Trois organismes situent Nantes. Nantes Université, qui présente ses formations, ses laboratoires et la vie de ses campus. Atlanpole, qui s’adresse aux chercheurs, entrepreneurs et dirigeants, de la pré-incubation à l’accélération, à Nantes et en Pays de la Loire. Le pôle EMC2, qui soutient les entreprises dans le montage de projets innovants pour la transformation industrielle.",
     zone: "Nantes Métropole réunit 24 communes et 683 981 habitants, de Rezé à Carquefou, avec Saint-Herblain, Vertou, Orvault, Bouguenais, Couëron, La Chapelle-sur-Erdre et Sainte-Luce-sur-Loire. Nous ne tenons pas d’agence à Nantes : l’audit et la formation se déroulent dans vos locaux. Le jour, l’adresse et l’effectif se calent pendant le premier échange. Compter de 2 à 4 h d’audit selon l’entreprise, puis 4 h de formation, 15 personnes au plus.",
   },
   faqLocale: [
@@ -138,11 +138,11 @@ export const FICHE_NANTES: FicheLocale = {
     },
     {
       q: "La journée est-elle possible à Saint-Herblain, Rezé ou Vertou ?",
-      a: "Oui, partout dans les 24 communes de Nantes Métropole, de Basse-Goulaine à Vertou, y compris Carquefou, Orvault, Bouguenais ou Thouaré-sur-Loire. Aucune agence nantaise n’existe : le matin d’audit comme l’après-midi de formation ont lieu chez vous. Avant de réserver, la conversation, sans frais, arrête la date et l’adresse ; rien ne vous est demandé tant que vous n’avez pas décidé.",
+      a: "Oui, partout dans les 24 communes de Nantes Métropole, de Basse-Goulaine à Vertou, y compris Carquefou, Orvault, Bouguenais ou Thouaré-sur-Loire. Aucune agence nantaise n’existe : le matin d’audit comme l’après-midi de formation ont lieu dans vos locaux. Avant de réserver, la conversation, sans frais, arrête la date et l’adresse ; rien ne vous est demandé tant que vous n’avez pas décidé.",
     },
     {
       q: "Atlanpole et le pôle EMC2 sont-ils vos partenaires ?",
-      a: "Non. Atlanpole, qui épaule chercheurs et entrepreneurs de la pré-incubation à l’accélération, et le pôle EMC2, tourné vers la transformation industrielle, figurent ici comme repères, avec Nantes Université. Aucun accord n’a été passé avec eux, et nous ne citons aucune entreprise. Chaque site officiel, relu avant publication, est listé en pied de page, daté du jour de la relecture.",
+      a: "Non. Atlanpole, qui épaule chercheurs et entrepreneurs de la pré-incubation à l’accélération, et le pôle EMC2, tourné vers la transformation industrielle, sont des repères du territoire, avec Nantes Université. La Journée IA part de vos propres tâches et se tient dans vos locaux.",
     },
   ],
   identite: {

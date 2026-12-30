@@ -133,7 +133,7 @@ function devis(over: Record<string, unknown> = {}, clientOver: Record<string, un
     montantTotalHtCents: 150000,
     montantOpcoEstimeCents: null,
     resteAChargeCents: null,
-    dateValidite: new Date("2026-12-31T00:00:00Z"),
+    dateValidite: new Date("2099-12-31T00:00:00Z"),
     client: {
       type: "entreprise",
       raisonSociale: "Client SA",
@@ -205,6 +205,18 @@ describe("sendDevisAction — rien ne part, rien n'est « envoye »", () => {
   it("(3b) adresse bloquée : « Remis en main propre » cité (classique seulement)", async () => {
     h.enqueueEmail.mockResolvedValue({ enqueued: false, retenu: "oppose" });
     expect(erreur(await sendDevisAction(ID))).toContain("« Remis en main propre »");
+  });
+
+  it("(1c) validité passée : refus qui demande de prolonger, ni PDF, ni jeton, ni courriel", async () => {
+    h.txDevisFindUnique.mockResolvedValue(
+      devis({ dateValidite: new Date("2026-01-15T00:00:00Z") }),
+    );
+    const r = await sendDevisAction(ID);
+    expect(erreur(r)).toContain("La date de validité de ce devis est passée : prolongez-la");
+    expect(h.generateDocument).not.toHaveBeenCalled();
+    expect(h.creerToken).not.toHaveBeenCalled();
+    expect(h.enqueueEmail).not.toHaveBeenCalled();
+    aucuneEcritureEnvoye();
   });
 
   it("(2) generateDocument lève : refus, ni jeton ni courriel", async () => {
