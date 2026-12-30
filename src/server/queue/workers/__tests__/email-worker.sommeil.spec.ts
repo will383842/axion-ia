@@ -50,7 +50,7 @@ vi.mock("@/lib/prisma", () => ({
     $transaction: vi.fn().mockResolvedValue([]),
   },
 }));
-vi.mock("@/lib/redis", () => ({ redis: {} }));
+vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
 vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getObjectBufferR2: vi.fn() }));
 vi.mock("@/server/email/email-log", () => ({
   cloturerJournal: (...a: unknown[]) => d.cloturer(...a),

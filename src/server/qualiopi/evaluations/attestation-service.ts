@@ -111,7 +111,7 @@ export const FORMATEUR_NON_RENSEIGNE = "Non renseigné";
  * été constatée ni une compétence notée.
  *
  * C'est l'inverse de la hiérarchie attendue : l'attestation de fin de formation
- * est DUE au stagiaire par l'article L.6353-1, elle lui sert de preuve auprès
+ * est prévue pour le stagiaire par l'article L.6313-7, elle lui sert de preuve auprès
  * d'un employeur, et c'est elle qui documente l'indicateur 11. La garder moins
  * que la pièce du payeur revient à dire qu'on se protège mieux d'un contrôle
  * que d'une fausse déclaration faite à la personne formée.
@@ -284,7 +284,7 @@ async function lirePreuvesAttestation(
  * 1. Lit enrollment + session + formation + trainee.
  * 2. Idempotence : si attestationGenereeAt set et pas force → retourne existant.
  * 3. Classifie la présence via classifierPresence (taux.ts).
- * 4. Complète si ≥ seuil, sinon PARTIELLE — y compris sous 60 % (L.6353-1).
+ * 4. Complète si ≥ seuil, sinon PARTIELLE — y compris sous 60 % (L.6313-7).
  * 5. Construit AttestationData / AttestationPartielleData.
  * 6. generateDocument → DocumentGenere.
  * 7. update Enrollment (attestationResultat, documentId, genereeAt).
@@ -405,8 +405,8 @@ export async function genererAttestationPourEnrollment(
   }
 
   // 2b. 🔴 Décision Will D2 (2026-09-14, audit initial) — fin de l'invariant S2.
-  //     Un stagiaire exclu ou en abandon ne recevait AUCUNE pièce. L.6353-1
-  //     al. 2 la lui doit à l'issue de la formation : il reçoit une attestation
+  //     Un stagiaire exclu ou en abandon ne recevait AUCUNE pièce. L'organisme
+  //     la lui remet à l'issue de la formation (L.6313-7) : il reçoit une attestation
   //     PARTIELLE de ses heures réellement suivies, jamais la complète — même si
   //     son taux dépasse le seuil, la pièce n'affirme pas qu'il a suivi l'action
   //     jusqu'au bout. Les preuves (taux mesuré, trace) restent exigées.
@@ -627,7 +627,7 @@ export async function genererAttestationPourEnrollment(
   // seulement le verdict. `objectifsStr` (la liste complète du catalogue) était
   // imprimée sous « Compétences acquises » sans que rien ne consulte
   // l'évaluation : l'attestation affirmait l'acquisition de tous les objectifs,
-  // y compris ceux notés « non acquis ». L6353-1 exige les résultats de
+  // y compris ceux notés « non acquis ». L.6313-7 : la pièce porte les résultats de
   // l'évaluation ; le document restituait le programme.
   const resultatsFinale = await getFinaleResultats(enrollmentId);
   // 🔴 Vérification E2E 2026-07-26. Une évaluation existante mais dont AUCUNE

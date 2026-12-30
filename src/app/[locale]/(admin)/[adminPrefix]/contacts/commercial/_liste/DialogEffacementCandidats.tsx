@@ -171,7 +171,7 @@ function ContenuDialogue({
         </button>
         <button
           type="button"
-          className="admin-button-refuse"
+          className="admin-button admin-button-refuse"
           disabled={!peutConfirmer}
           onClick={() => void confirmer()}
         >

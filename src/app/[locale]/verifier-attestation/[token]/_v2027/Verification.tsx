@@ -169,7 +169,7 @@ export function Verification2027({ d }: { d: DonneesVerification }) {
         </dl>
       </section>
       <p className="micro">
-        Page de vérification d’<span className="nw">Axion-IA.com</span>, organisme de formation.
+        Page de vérification d’<span className="nw">Axion-IA.com</span>.
         {statut === "valide" ? "" : " Ce document n’est plus opposable."}
       </p>
       {statut === "valide" ? null : (
