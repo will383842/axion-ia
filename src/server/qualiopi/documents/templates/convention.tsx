@@ -14,15 +14,20 @@ import {
   assainirEspacesPdf,
   type PreuvesParPartie,
 } from "@/server/qualiopi/documents/base-layout";
-import { BlocSignature, EncadreDoux, PageCharte } from "@/server/qualiopi/documents/charte/v1";
 import {
+  Carte,
+  CarteSignatures,
   Champ,
-  ChampListe,
-  ChampNda,
-  SectionCarte,
-  stylesPiece,
-  tauxFr,
-} from "@/server/qualiopi/documents/templates/pieces-charte";
+  Grille,
+  ListeCochee,
+  Para,
+  PageContrat,
+  TitreNumerote,
+  sc,
+} from "@/server/qualiopi/documents/charte/v3/contrat";
+import { CHARTE3_COULEURS as C3 } from "@/server/qualiopi/documents/charte/v3/couleurs";
+import { mm } from "@/server/qualiopi/documents/charte/v3/typo";
+import { tauxFr } from "@/server/qualiopi/documents/templates/pieces-charte";
 import { ACOMPTE_DEFAUT_PERCENT } from "@/server/qualiopi/documents/acompte-defaut";
 import { TEXTE_GARANTIE_JOURNEE_IA } from "@/server/qualiopi/devis/assistant/textes-rubriques";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
@@ -124,13 +129,28 @@ export interface ConventionData {
 // ============================================================
 
 const local = {
-  annexeList: { marginTop: 4 },
-  annexeItem: stylesPiece.annexe,
-  listItem: stylesPiece.puce,
-  amountRow: stylesPiece.ligneMontant,
-  amountLabel: stylesPiece.libelleMontant,
-  amountValue: stylesPiece.valeurMontant,
-  subrogationNote: stylesPiece.note,
+  sousTitre: { fontSize: 12, fontWeight: 800 as const, marginBottom: mm(1.6), lineHeight: 1.25 },
+  intitule: {
+    fontSize: 18,
+    fontWeight: 800 as const,
+    letterSpacing: -0.5,
+    color: C3.brique,
+    lineHeight: 1.2,
+    marginBottom: mm(2.6),
+  },
+  listItem: { ...sc.para, paddingLeft: mm(3), marginBottom: mm(1) },
+  amountRow: {
+    flexDirection: "row" as const,
+    justifyContent: "space-between" as const,
+    borderBottomWidth: 0.85,
+    borderBottomColor: C3.filet,
+    paddingVertical: mm(1.4),
+  },
+  amountLabel: { fontSize: 10.5, color: C3.texte, flex: 1, paddingRight: 8 },
+  amountValue: { fontSize: 11.5, fontWeight: 800 as const, color: C3.texte },
+  subrogationNote: sc.mention,
+  corps: { marginLeft: mm(11), marginBottom: mm(2.6) },
+  retrait: { marginLeft: mm(11) },
 };
 
 // ============================================================
@@ -150,6 +170,49 @@ function formatEur(montant: number): string {
       currency: "EUR",
       minimumFractionDigits: 2,
     }).format(montant),
+  );
+}
+
+// ============================================================
+// Mise en forme
+// ============================================================
+
+/**
+ * Article numéroté : titre en galet, texte en retrait. Le titre et le premier alinéa sont
+ * insécables (jamais un titre seul en bas de page), sauf `long` : un premier alinéa plus haut que
+ * la page serait rogné.
+ */
+function Section({
+  titre,
+  rang,
+  mot,
+  long = false,
+  children,
+}: {
+  titre: string;
+  rang: number;
+  mot?: string;
+  long?: boolean;
+  children?: React.ReactNode;
+}): React.ReactElement {
+  const [premier, ...suite] = React.Children.toArray(children);
+  const tete = <TitreNumerote titre={titre} rang={rang} {...(mot === undefined ? {} : { mot })} />;
+  if (long) {
+    return (
+      <View>
+        {tete}
+        <View style={local.corps}>{children}</View>
+      </View>
+    );
+  }
+  return (
+    <View style={{ marginBottom: mm(2.6) }}>
+      <View wrap={false}>
+        {tete}
+        <View style={local.retrait}>{premier}</View>
+      </View>
+      <View style={local.retrait}>{suite}</View>
+    </View>
   );
 }
 
@@ -181,18 +244,21 @@ function ClauseConditionSuspensiveOpco({
   const seuil = libelleSeuilClause(p.seuil);
   const gras = { fontWeight: "bold" as const };
   return (
-    <SectionCarte title="5 bis. Condition suspensive de prise en charge par l'opérateur de compétences">
-      <Text style={stylesPiece.paragraphe}>
+    <Section
+      rang={4}
+      titre="5 bis. Condition suspensive de prise en charge par l'opérateur de compétences"
+    >
+      <Text style={sc.para}>
         <Text style={gras}>{"1. La condition."}</Text>
         {` La présente convention est conclue sous la condition suspensive que l'opérateur de compétences du Client, ${opco}, accorde par écrit, au plus tard le ${dateLimite}, une prise en charge de l'action au moins égale à ${seuil}.`}
       </Text>
-      <Text style={stylesPiece.paragraphe}>
+      <Text style={sc.para}>
         <Text style={gras}>{"2. Les diligences."}</Text>
         {
           " Le Client dépose sa demande de prise en charge auprès de son opérateur de compétences dans les délais et selon les modalités fixés par celui-ci ; Axion-IA lui remet sans délai les pièces nécessaires. La condition est réputée accomplie si le Client en a empêché l'accomplissement (article 1304-3 du code civil)."
         }
       </Text>
-      <Text style={stylesPiece.paragraphe}>
+      <Text style={sc.para}>
         <Text style={gras}>{"3. L'accomplissement."}</Text>
         {
           " Si l'accord écrit est obtenu dans le délai, la condition est accomplie et la convention produit ses effets "
@@ -202,29 +268,29 @@ function ClauseConditionSuspensiveOpco({
           " (article 1304-6 du code civil). La part du prix non prise en charge reste due par le Client, dans les conditions des conditions générales de vente."
         }
       </Text>
-      <Text style={stylesPiece.paragraphe}>
+      <Text style={sc.para}>
         <Text style={gras}>{"4. La renonciation."}</Text>
         {
           " La condition est stipulée dans l'intérêt exclusif du Client. Il peut y renoncer par écrit tant qu'elle n'est ni accomplie ni défaillie (article 1304-4 du code civil) : la convention produit alors ses effets à compter de sa date de signature, et le prix est dû dans les conditions des conditions générales de vente."
         }
       </Text>
-      <Text style={stylesPiece.paragraphe}>
+      <Text style={sc.para}>
         <Text style={gras}>{"5. La défaillance."}</Text>
         {` À défaut d'accord écrit au moins égal à ${seuil} au ${dateLimite}, ou en cas de refus ou d'accord inférieur notifié avant cette date, la condition défaille : la convention est caduque de plein droit et réputée n'avoir jamais existé. Aucune somme n'est due par le Client et les sommes versées lui sont restituées. Aucune action n'est exécutée avant l'accomplissement de la condition ou la renonciation du Client.`}
       </Text>
-      <Text style={stylesPiece.paragraphe}>
+      <Text style={sc.para}>
         <Text style={gras}>{"6. Après la défaillance."}</Text>
         {
           " Un accord de prise en charge obtenu après la défaillance ne fait pas revivre la présente convention. Les parties peuvent conclure une nouvelle convention, qui prend effet à sa propre date de signature."
         }
       </Text>
-      <Text style={stylesPiece.paragraphe}>
+      <Text style={sc.para}>
         <Text style={gras}>{"7. Champ de la clause."}</Text>
         {
           " La présente clause ne s'applique que si elle figure à la convention. À défaut, la prise en charge par l'opérateur de compétences ne conditionne pas la convention, et elle est régie par les conditions générales de vente."
         }
       </Text>
-    </SectionCarte>
+    </Section>
   );
 }
 
@@ -268,8 +334,12 @@ export function ConventionPdf({
 
   return (
     <Document>
-      <PageCharte
-        docTitle="Convention de formation professionnelle"
+      <PageContrat
+        titre="Convention de formation"
+        mot="professionnelle"
+        sousTitres={[`N° ${data.numero}`]}
+        hauteur={58}
+        rappel={["Convention de formation professionnelle", `N° ${data.numero}`]}
         docNumber={data.numero}
         identite={identite}
         {...(data.estCopie ? { estCopie: true as const } : {})}
@@ -277,95 +347,82 @@ export function ConventionPdf({
         {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
       >
         {/* Mention légale de tête */}
-        <EncadreDoux>{LEGAL_MENTIONS.convention}</EncadreDoux>
+        <Para style={sc.gras}>{LEGAL_MENTIONS.convention}</Para>
 
         {/* 1. Parties */}
-        <SectionCarte title="1. Parties">
-          <Text style={stylesPiece.sousTitre}>Organisme de formation (prestataire)</Text>
-          <Champ label="Raison sociale" value={identite.raisonSociale} required />
-          <Champ label="SIRET" value={identite.siret} required />
-          <ChampNda nda={identite.nda} />
-          {/*
-            🔴 F29 — la ligne n'apparaît QUE si le numéro existe.
-            Marquée `required`, elle imprimait « Non renseigné » dans le style
-            des champs manquants sur chaque convention, contrat et certificat —
-            c'est-à-dire précisément les pièces qui partent chez le client, chez
-            l'OPCO et chez le certificateur. Attirer l'œil en rouge sur une
-            absence est pire que l'omettre : un organisme non encore certifié
-            n'a simplement pas de numéro Qualiopi à porter, et la ligne n'a
-            aucune raison d'exister. Même traitement que la facture et le devis.
-          */}
-          {identite.qualiopi && data.certificationObtenue === true ? (
-            <Champ label="Certification Qualiopi" value={identite.qualiopi} />
-          ) : null}
-          <Champ label="Siège social" value={identite.adresseSiege} required />
-          <Champ label="Email" value={identite.email || "—"} />
-          <Champ label="Téléphone" value={identite.telephone || "—"} />
-
-          <Text style={[stylesPiece.sousTitre, { marginTop: 8 }]}>Client (commanditaire)</Text>
-          <Champ label="Raison sociale" value={data.client.raisonSociale} />
-          <Champ label="SIRET" value={data.client.siret} />
-          <Champ label="Adresse" value={data.client.adresse} />
-          <Champ label="Contact" value={data.client.contact} />
-        </SectionCarte>
+        <TitreNumerote titre="1. Parties" rang={0} />
+        <View style={{ flexDirection: "row", columnGap: mm(4), marginBottom: mm(2.6) }}>
+          <View style={{ flex: 1 }}>
+            <Carte style={{ flexGrow: 1 }}>
+              <Text style={local.sousTitre}>Organisme de formation (prestataire)</Text>
+              <Champ label="Raison sociale" value={identite.raisonSociale} required />
+              <Grille>
+                <Champ label="SIRET" value={identite.siret} required largeur="58%" />
+                {identite.nda.trim() === "" ? null : (
+                  <Champ label="NDA" value={identite.nda.trim()} largeur="42%" />
+                )}
+              </Grille>
+              {/* F29 — la ligne n'apparaît QUE si le numéro existe. */}
+              {identite.qualiopi && data.certificationObtenue === true ? (
+                <Champ label="Certification Qualiopi" value={identite.qualiopi} />
+              ) : null}
+              <Champ label="Siège social" value={identite.adresseSiege} required />
+              <Champ label="Email" value={identite.email || "—"} />
+              <Champ label="Téléphone" value={identite.telephone || "—"} />
+            </Carte>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Carte teinte="peche" style={{ flexGrow: 1 }}>
+              <Text style={local.sousTitre}>Client (commanditaire)</Text>
+              <Champ label="Raison sociale" value={data.client.raisonSociale} />
+              <Champ label="SIRET" value={data.client.siret} />
+              <Champ label="Adresse" value={data.client.adresse} />
+              <Champ label="Contact" value={data.client.contact} />
+            </Carte>
+          </View>
+        </View>
 
         {/* 2. Objet */}
-        <SectionCarte title="2. Objet de la convention">
-          <Champ label="Intitulé" value={data.intitule} />
-          <ChampListe label="Objectifs" items={data.objectifs} />
-          <Champ label="Public visé" value={data.publicVise} />
-          <Champ
-            label="Durée"
-            value={`${data.dureeHeures} heure${data.dureeHeures > 1 ? "s" : ""}`}
-          />
-          <Champ label="Date de début" value={data.dateDebut} />
-          <Champ label="Date de fin" value={data.dateFin} />
-          <Champ label="Modalité" value={data.modalite} />
-          <Champ label="Lieu" value={data.lieu} />
-          <Champ
-            label="Effectif prévu"
-            value={`${data.effectif} stagiaire${data.effectif > 1 ? "s" : ""}`}
-          />
-          {/*
-            🔴 Lot 1ter §6 — LA CONVENTION NOMME LES STAGIAIRES.
-
-            Vérifié sur pièce réelle : `AXI-DOC-2026-032` portait « Effectif
-            prévu : 1 stagiaire » et ne nommait PERSONNE, alors que Simone Blanc
-            y était inscrite. Ce n'est pas un défaut d'affichage : la même
-            personne doit se retrouver sur l'émargement, l'évaluation et
-            l'attestation. Sans nom ici, la chaîne de preuve démarre dans le
-            flou — et c'est précisément ce rapprochement qu'un auditeur vient
-            faire.
-
-            Et si personne n'est inscrit, la pièce le DIT. Une convention muette
-            sur ce point se lit comme une convention sans stagiaire, ce qui
-            n'existe pas : le silence y est une affirmation fausse.
-          */}
-          <Champ
-            label="Stagiaires"
-            value={
-              data.stagiairesNommes && data.stagiairesNommes.length > 0
-                ? data.stagiairesNommes.join(" · ")
-                : (data.stagiairesADesigner ??
-                  "Stagiaires à désigner par le client — liste nominative annexée avant le démarrage de l'action.")
-            }
-          />
-          {data.ecartEffectif != null && (
-            <Champ label="Écart d'effectif" value={data.ecartEffectif} />
-          )}
-          {/*
-            🔴 Trois mentions du contenu de la convention (D.6353-1), absentes de la
-            convention jusqu'au 2026-08-02 : moyens pédagogiques et techniques,
-            modalités de suivi de l'exécution et d'appréciation des résultats,
-            sanction de la formation. Leur absence rend la convention
-            incomplète au regard du texte qu'elle invoque en tête de page — et
-            c'est exactement ce qu'un instructeur DREETS lit en premier.
-
-            Les replis décrivent le dispositif RÉEL de la plateforme
-            (émargement par demi-journée, positionnement, évaluation des acquis,
-            attestation) : les inventer par session les ferait diverger de ce que
-            le système produit effectivement.
-          */}
+        <TitreNumerote titre="2. Objet de la convention" rang={1} mot="convention" />
+        <Carte style={{ marginBottom: mm(2.6) }}>
+          <Text style={sc.libelle}>Intitulé</Text>
+          <Text style={local.intitule}>{data.intitule}</Text>
+          <Carte teinte="anis" style={{ marginBottom: mm(2.6) }}>
+            <Text style={sc.libelle}>Objectifs</Text>
+            <ListeCochee items={data.objectifs} />
+          </Carte>
+          <Grille>
+            <Champ label="Public visé" value={data.publicVise} largeur="33.3%" />
+            <Champ
+              label="Durée"
+              value={`${data.dureeHeures} heure${data.dureeHeures > 1 ? "s" : ""}`}
+              largeur="33.3%"
+            />
+            <Champ label="Date de début" value={data.dateDebut} largeur="33.3%" />
+            <Champ label="Date de fin" value={data.dateFin} largeur="33.3%" />
+            <Champ label="Modalité" value={data.modalite} largeur="33.3%" />
+            <Champ label="Lieu" value={data.lieu} largeur="33.3%" />
+            <Champ
+              label="Effectif prévu"
+              value={`${data.effectif} stagiaire${data.effectif > 1 ? "s" : ""}`}
+              largeur="33.3%"
+            />
+            {/* Lot 1ter §6 — LA CONVENTION NOMME LES STAGIAIRES, ou dit qu'il n'y en a pas encore. */}
+            <Champ
+              label="Stagiaires"
+              largeur="66.6%"
+              value={
+                data.stagiairesNommes && data.stagiairesNommes.length > 0
+                  ? data.stagiairesNommes.join(" · ")
+                  : (data.stagiairesADesigner ??
+                    "Stagiaires à désigner par le client — liste nominative annexée avant le démarrage de l'action.")
+              }
+            />
+            {data.ecartEffectif != null && (
+              <Champ label="Écart d'effectif" value={data.ecartEffectif} />
+            )}
+          </Grille>
+          {/* Les trois mentions du contenu de la convention (D.6353-1). */}
           <Champ
             label="Moyens pédagogiques et techniques"
             value={
@@ -387,10 +444,10 @@ export function ConventionPdf({
               "Attestation de fin de formation (dernier alinéa de l'article L.6313-7 du Code du travail)."
             }
           />
-        </SectionCarte>
+        </Carte>
 
         {/* 3. Conditions financières */}
-        <SectionCarte title="3. Conditions financières">
+        <Section titre="3. Conditions financières" rang={2}>
           <View style={local.amountRow}>
             <Text style={local.amountLabel}>Prix total HT</Text>
             <Text style={local.amountValue}>{formatEur(data.prixHt)}</Text>
@@ -417,7 +474,7 @@ export function ConventionPdf({
               </View>
             </>
           ) : (
-            <Text style={stylesPiece.paragraphe}>
+            <Text style={sc.para}>
               Payable en totalité à réception de facture — aucun acompte à la signature.
             </Text>
           )}
@@ -429,35 +486,35 @@ export function ConventionPdf({
             `null` en régime assujetti → aucun bloc, ce qui est correct.
           */}
           {identite.mentionTvaRegime ? (
-            <Text style={stylesPiece.mention}>{identite.mentionTvaRegime}</Text>
+            <Text style={sc.mention}>{identite.mentionTvaRegime}</Text>
           ) : (
             /* En régime assujetti, aucune mention n'était portée : le client
                découvrait la TVA sur la facture. On dit que les prix sont HT. */
-            <Text style={stylesPiece.mention}>
+            <Text style={sc.mention}>
               Prix exprimés hors taxes. La taxe sur la valeur ajoutée au taux en vigueur au jour de
               la facturation s&apos;y ajoute.
             </Text>
           )}
-          <Text style={stylesPiece.mention}>
+          <Text style={sc.mention}>
             Règlement à trente (30) jours à compter de la date d&apos;émission de la facture. Tout
             retard de paiement entraîne de plein droit des pénalités au taux directeur de la Banque
             centrale européenne majoré de 10 points, ainsi qu&apos;une indemnité forfaitaire de
             recouvrement de 40 € (articles L.441-10 et D.441-5 du Code de commerce).
           </Text>
           {data.journeeIa === true ? (
-            <Text style={stylesPiece.paragraphe}>{TEXTE_GARANTIE_JOURNEE_IA}</Text>
+            <Text style={sc.para}>{TEXTE_GARANTIE_JOURNEE_IA}</Text>
           ) : null}
-        </SectionCarte>
+        </Section>
 
         {/* 4. Conditions d'annulation */}
-        <SectionCarte title="4. Conditions d'annulation et acompte">
+        <Section titre="4. Conditions d'annulation et acompte" rang={3} long>
           {/*
             🔴 26/11/2026 — décision du dirigeant : dès qu'un acompte est versé, il reste acquis si le client annule, SANS condition de délai ; la personne morale non professionnelle (CGV 53.3) est traitée comme le client professionnel, avec la clause RÉCIPROQUE (R.212-2 2° (applicable aux non-professionnels par R.212-5) du code de la consommation) ; 26/11 (2e décision) : l'organisme REPORTE au lieu d'annuler (2 dates sous 6 mois, sans frais, acompte reporté) ; acompte rendu + indemnité égale (PM non pro seule) en dernier recours seulement. L'ancienne ligne « Annulation à plus de
             15 jours ouvrés avant le début : 0 % » (acomptes remboursés) est supprimée. Les
             montants dus au-delà de l'acompte (50 % / 100 %) sont inchangés mais ne sont jamais
             inférieurs à l'acompte versé. TVA : aucune exonération.
           */}
-          <Text style={stylesPiece.paragraphe}>
+          <Text style={sc.para}>
             En cas de désistement du client, l&apos;acompte prévu au devis ou à la présente
             convention, dès qu&apos;il a été versé, reste acquis à l&apos;organisme, quel que soit
             le délai d&apos;annulation. Il est conservé à titre de dédit et d&apos;indemnité
@@ -528,7 +585,7 @@ export function ConventionPdf({
             convenue entre les parties, le report se substituant alors à l&apos;annulation ;
             l&apos;acompte versé reste alors imputé sur le prix.
           </Text>
-          <Text style={stylesPiece.paragraphe}>
+          <Text style={sc.para}>
             Les sommes ainsi conservées ou dues, y compris l&apos;acompte conservé du client,
             constituent un dédit : elles ne sont pas le prix d&apos;une action de formation, sont
             facturées à part (mention « Indemnité de dédit – ne constitue pas une dépense de
@@ -551,7 +608,7 @@ export function ConventionPdf({
               ? " La défaillance de la condition suspensive de l'article 5 bis rend la présente convention caduque ; les sommes versées sont alors restituées."
               : ""}
           </Text>
-        </SectionCarte>
+        </Section>
 
         {/*
           Sections 5 à 9 — 2026-08-02.
@@ -570,14 +627,14 @@ export function ConventionPdf({
         */}
 
         {/* 5. Obligations des parties */}
-        <SectionCarte title="5. Obligations des parties">
-          <Text style={stylesPiece.paragraphe}>
+        <Section titre="5. Obligations des parties" rang={0}>
+          <Text style={sc.para}>
             L&apos;organisme s&apos;engage à réaliser l&apos;action conformément au programme
             annexé, à mettre à disposition les moyens décrits ci-dessus, à remettre au client les
             documents attestant de la réalisation (feuille d&apos;émargement, attestation) et à
             respecter la confidentialité des informations dont il a connaissance.
           </Text>
-          <Text style={stylesPiece.paragraphe}>
+          <Text style={sc.para}>
             Le client s&apos;engage à assurer la présence des participants inscrits, à informer
             l&apos;organisme de toute contrainte d&apos;accessibilité au plus tôt afin que les
             adaptations nécessaires soient étudiées, et — lorsque la formation se déroule sur site —
@@ -609,7 +666,7 @@ export function ConventionPdf({
             mieux que le silence, qui était l'état précédent.
           */}
           {data.certificationObtenue === true ? (
-            <Text style={stylesPiece.paragraphe}>
+            <Text style={sc.para}>
               Lorsque le client sollicite une prise en charge auprès d&apos;un financeur (opérateur
               de compétences, France Travail ou tout autre organisme), cette démarche relève de la
               relation entre le client et son financeur. Elle ne modifie ni le prix convenu, ni son
@@ -629,7 +686,7 @@ export function ConventionPdf({
               l&apos;article 4 s&apos;applique.
             </Text>
           ) : null}
-        </SectionCarte>
+        </Section>
 
         {/* 5 bis. INT-T65-A — imprimée SEULEMENT si la case a été cochée. */}
         {data.conditionSuspensiveOpco && data.certificationObtenue === true ? (
@@ -637,42 +694,42 @@ export function ConventionPdf({
         ) : null}
 
         {/* 6. Données personnelles */}
-        <SectionCarte title="6. Données à caractère personnel">
-          <Text style={stylesPiece.paragraphe}>
+        <Section titre="6. Données à caractère personnel" rang={1}>
+          <Text style={sc.para}>
             Chaque partie agit en qualité de responsable de traitement pour les données qu&apos;elle
             collecte. L&apos;organisme traite les données d&apos;identité, d&apos;émargement et
             d&apos;évaluation des participants aux seules fins d&apos;exécuter la présente
             convention et de satisfaire à ses obligations légales, notamment la conservation des
             pièces justificatives pendant cinq (5) ans.
           </Text>
-          <Text style={stylesPiece.paragraphe}>
+          <Text style={sc.para}>
             Les personnes concernées disposent des droits d&apos;accès, de rectification,
             d&apos;effacement, de limitation et d&apos;opposition prévus par le Règlement (UE)
             2016/679, exerçables auprès de {identite.dpoEmail || identite.email || "l'organisme"}.
             Elles peuvent introduire une réclamation auprès de la CNIL. Aucune donnée n&apos;est
             cédée à des tiers à des fins commerciales.
           </Text>
-        </SectionCarte>
+        </Section>
 
         {/* 7. Propriété intellectuelle et confidentialité */}
-        <SectionCarte title="7. Propriété intellectuelle et confidentialité">
-          <Text style={stylesPiece.paragraphe}>
+        <Section titre="7. Propriété intellectuelle et confidentialité" rang={2}>
+          <Text style={sc.para}>
             Les supports pédagogiques, méthodes et contenus demeurent la propriété exclusive de
             l&apos;organisme. Ils sont remis aux participants pour leur usage professionnel
             personnel ; toute reproduction, diffusion à des tiers, revente ou utilisation à des fins
             de formation par le client est soumise à l&apos;accord écrit préalable de
             l&apos;organisme.
           </Text>
-          <Text style={stylesPiece.paragraphe}>
+          <Text style={sc.para}>
             Chaque partie s&apos;engage à ne pas divulguer les informations confidentielles portées
             à sa connaissance à l&apos;occasion de l&apos;action, pendant sa durée et les deux (2)
             années qui suivent son terme.
           </Text>
-        </SectionCarte>
+        </Section>
 
         {/* 8. Responsabilité et force majeure */}
-        <SectionCarte title="8. Responsabilité et force majeure">
-          <Text style={stylesPiece.paragraphe}>
+        <Section titre="8. Responsabilité et force majeure" rang={3}>
+          <Text style={sc.para}>
             L&apos;organisme est tenu d&apos;une obligation de moyens quant à l&apos;atteinte des
             objectifs pédagogiques, dont la réalisation dépend de l&apos;implication des
             participants. Sa responsabilité éventuelle est limitée au montant hors taxes
@@ -683,7 +740,7 @@ export function ConventionPdf({
             générales de vente), ni aux sommes à restituer et à l&apos;indemnité prévues à
             l&apos;article 4.
           </Text>
-          <Text style={stylesPiece.paragraphe}>
+          <Text style={sc.para}>
             Aucune des parties ne peut être tenue responsable d&apos;un manquement résultant
             d&apos;un cas de force majeure au sens de l&apos;article 1218 du Code civil. La partie
             empêchée en informe l&apos;autre sans délai. Si l&apos;empêchement est celui du client,
@@ -692,66 +749,82 @@ export function ConventionPdf({
             l&apos;article 4 (article 46.4 des conditions générales de vente), sans indemnité au
             titre de la force majeure.
           </Text>
-        </SectionCarte>
+        </Section>
 
         {/* 9. Différends */}
-        <SectionCarte title="9. Droit applicable et différends">
-          <Text style={stylesPiece.paragraphe}>
+        <Section titre="9. Droit applicable et différends" rang={4}>
+          <Text style={sc.para}>
             La présente convention est régie par le droit français. En cas de différend relatif à sa
             formation, son exécution ou son interprétation, les parties s&apos;efforceront de
             trouver une solution amiable. À défaut d&apos;accord dans un délai de trente (30) jours
             à compter de la première notification écrite, le litige sera porté devant le tribunal
             compétent du ressort du siège de l&apos;organisme.
           </Text>
-          <Text style={stylesPiece.paragraphe}>
+          <Text style={sc.para}>
             Toute réclamation relative au déroulement de l&apos;action peut être adressée à{" "}
             {identite.email || "l'organisme"} ; elle est enregistrée, traitée et fait l&apos;objet
             d&apos;une réponse motivée.
           </Text>
-        </SectionCarte>
+        </Section>
 
-        {/* 10. Annexes */}
-        <SectionCarte title="10. Documents annexés">
-          <View style={local.annexeList}>
-            <Text style={local.annexeItem}>– Programme détaillé de la formation</Text>
-            <Text style={local.annexeItem}>– Règlement intérieur des stagiaires</Text>
-            <Text style={local.annexeItem}>– Conditions générales de vente (CGV)</Text>
+        {/* Annexes et signatures restent ensemble : jamais une page qui ne porte que les cadres. */}
+        <View wrap={false}>
+          {/* 10. Annexes, et handicap (L15, NC12, indicateur 26), côte à côte */}
+          <View
+            style={{ flexDirection: "row", columnGap: mm(4), marginBottom: mm(4) }}
+            wrap={false}
+          >
+            <View style={{ flex: 1 }}>
+              <Carte style={{ flexGrow: 1 }}>
+                <TitreNumerote titre="10. Documents annexés" rang={2} />
+                <ListeCochee
+                  couleur={C3.brique}
+                  items={[
+                    "Programme détaillé de la formation",
+                    "Règlement intérieur des stagiaires",
+                    "Conditions générales de vente (CGV)",
+                  ]}
+                />
+              </Carte>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Carte teinte="anis" style={{ flexGrow: 1 }}>
+                <Text style={local.sousTitre}>Accessibilité et situation de handicap</Text>
+                <Text style={sc.para}>
+                  {
+                    "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."
+                  }
+                </Text>
+              </Carte>
+            </View>
           </View>
-        </SectionCarte>
 
-        {/* Handicap (L15, NC12, indicateur 26) — non numérotée, pour ne renuméroter
-            aucune section : référent, contact et possibilité d'adaptation. */}
-        <SectionCarte title="Accessibilité et situation de handicap">
-          <Text style={stylesPiece.paragraphe}>
-            {
-              "Situation de handicap : notre référent handicap étudie avec vous, avant la formation, les adaptations possibles (supports, rythme, accès, modalités). Contact : handicap@axion-ia.com."
-            }
-          </Text>
-        </SectionCarte>
-
-        {/* 11. Signatures */}
-        {/* « Fait à » = ville du siège : la pièce est établie par l'OF, pas sur le
-            lieu de formation. Un blanc ici sortait « Fait à ______ » sur une pièce
-            signée électroniquement, que personne ne complète jamais à la main. */}
-        <BlocSignature titre="11. Signatures">
-          <SignatureZone
-            intro="La présente convention est établie en deux exemplaires originaux, un pour chaque partie."
-            faitLe={`${identite.rcsVille || "_________________________"}, le ${data.dateConvention}`}
-            parties={[
-              {
-                titre: "Pour l'organisme de formation",
-                signature: data.signatures?.axionia ?? null,
-                nom: identite.raisonSociale || "Axion-IA SAS",
-              },
-              {
-                titre: "Pour le client",
-                signature: data.signatures?.client ?? null,
-                nom: data.client.raisonSociale,
-              },
-            ]}
-          />
-        </BlocSignature>
-      </PageCharte>
+          {/* 11. Signatures — « Fait à » = ville du siège : la pièce est établie par l'OF. */}
+          <CarteSignatures titre="11. Signatures">
+            <Para>
+              La présente convention est établie en deux exemplaires originaux, un pour chaque
+              partie.
+            </Para>
+            <Para
+              style={sc.gras}
+            >{`Fait à ${identite.rcsVille || "_________________________"}, le ${data.dateConvention}`}</Para>
+            <SignatureZone
+              parties={[
+                {
+                  titre: "Pour l'organisme de formation",
+                  signature: data.signatures?.axionia ?? null,
+                  nom: identite.raisonSociale || "Axion-IA SAS",
+                },
+                {
+                  titre: "Pour le client",
+                  signature: data.signatures?.client ?? null,
+                  nom: data.client.raisonSociale,
+                },
+              ]}
+            />
+          </CarteSignatures>
+        </View>
+      </PageContrat>
     </Document>
   );
 }

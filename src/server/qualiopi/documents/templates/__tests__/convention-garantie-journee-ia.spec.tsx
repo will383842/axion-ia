@@ -76,9 +76,9 @@ const ANCIEN_PARAGRAPHE_SIGNE =
 const norm = (t: string) => t.replace(/[\s\u00a0\u202f]+/g, " ").trim();
 
 describe("convention — remboursement de la Journée IA", () => {
-  it("la version courante est la 13 (règle des 10 000 € HT par an) ; les v12, v11, v10, v9 (paragraphe « 3 fois le prix ») et v8 sont archivées", () => {
-    expect(GABARIT_VERSIONS.convention).toBe(13);
-    for (const v of [12, 11, 10, 9, 8]) {
+  it("la version courante est la 14 (dessin accepté) ; la v13 (règle des 10 000 € HT par an), les v12, v11, v10, v9 (paragraphe « 3 fois le prix ») et v8 sont archivées", () => {
+    expect(GABARIT_VERSIONS.convention).toBe(14);
+    for (const v of [13, 12, 11, 10, 9, 8]) {
       expect(gabaritArchive("convention", v), `v${v}`).toBeDefined();
     }
   });
