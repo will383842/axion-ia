@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.6, 18/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.9, 30/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -4273,6 +4273,16 @@ Chaque support a sa mini-grille. Ce qui est marqué **[À VALIDER]** est une pro
 - **Logo** : PNG, en-tête, 160 px de large au moins. Pied : « Axion-IA.com », et « AXION IA SAS » dans la mention légale.
 - **Mini-grille** : un seul bouton principal ; aucune image porteuse de texte ; texte alternatif du logo « Axion-IA.com » ; vouvoiement.
 
+**Version plus légère, à compter de la mise en ligne de la PR #5671.** Pour les e-mails du site, elle remplace ci-dessus les lignes « Fonds » et « Logo », et les tailles du titre et du bouton. Code : `src/lib/email/v2027/`.
+
+- **Fond** : blanc, sans carte, sans barre en haut ; ni fond ivoire, ni bloc encadré, ni bandeau coloré.
+- **Logo** : 120 px de large, aligné à gauche. Pied inchangé dans son contenu, précédé d'un filet de 1 px.
+- **Titre** : 24 px en 800 (22 px sur petit téléphone). Corps 16 px.
+- **Surtitre** : une petite ligne brique au-dessus du titre, sans pastille.
+- **Récapitulatif** : sans cadre ; une seule information en grand (36 px en 800, brique ; 30 px sur petit téléphone), sous son libellé : le montant (facturation), l'heure ou la date (rendez-vous), les dates (formation). Les autres lignes en petit, « clé : valeur ».
+- **Bouton** : un seul bouton plein `#b23f16`, texte blanc, 52 px de haut, en pilule, aligné à gauche, pleine largeur au téléphone. Le lien vers l'espace est un simple lien souligné.
+- **Étapes, signature, bandeau, note de sécurité** : texte courant ; numéros d'étape en brique sans disque ; aucun trait latéral.
+
 ### 13.3 PDF : guides, livrets, contrats, attestations
 
 - **Format** : A4 portrait (210 × 297 mm) ; présentations en A4 paysage.
@@ -4290,6 +4300,7 @@ Chaque support a sa mini-grille. Ce qui est marqué **[À VALIDER]** est une pro
 ### 13.4 Documents commerciaux : devis, présentations
 
 - **Devis** : A4 portrait, gabarit PDF du § 13.3, sans couverture mocha ; en-tête ivoire avec logo couleur à gauche ; montants en Manrope 800 ; total sur bandeau pêche ; **TVA toujours affichée**.
+- **Formule de tête** (devis, factures, avoirs) : le slogan court, « Nous transformons votre entreprise. L’IA est le moyen. » (§ 2), et lui seul. « Organisme de formation » n'y figure plus en tête ; les mentions légales du pied restent.
 - **Présentations** : 16:9 (1920 × 1080) **[À VALIDER]** ; une idée par diapositive, 30 mots au plus, un visuel par diapositive, chiffres géants ; fonds en alternance ivoire, mocha, aplat d'appoint ; titre 48 px au moins, texte 24 px au moins ; logo + numéro en pied.
 - **Mini-grille** : 2 couleurs d'appoint au plus par document ; aucune promesse au-delà du catalogue ; vouvoiement.
 
@@ -4360,7 +4371,7 @@ Base : la signature e-mail actuelle, mise à la charte :
 
 - Bloc texte en tableau, 480 px de large au plus, trait vertical à gauche 3 px `#b23f16` (au lieu de `#c24a1b`).
 - « L'équipe Axion-IA.com » en Fraunces (repli Georgia) gras 16 px `#1a1815`.
-- Accroche en italique 12,5 px `#524b41` : « Vous entendez parler d'IA partout et ne savez plus par où commencer ? On fait le tri, et on s'en occupe pour vous, de bout en bout. »
+- Accroche en italique 12,5 px `#524b41` : « Nous transformons votre entreprise. L’IA est le moyen. »
 - Services en 12 px gris : « Audit IA · Implémentation de systèmes automatisés · Formation · Coaching 1-to-1 ».
 - contact@axion-ia.com · **axion-ia.com** (gras `#b23f16`) ; « Prendre rendez-vous : axion-ia.com/fr/appel » (gras `#8c3010`) ; LinkedIn · Facebook (`#8c3010`).
 - Dernière ligne 11 px gris : « AXION IA SAS · interventions dans toute la France » (raison sociale réglementaire, inchangée).
@@ -4381,7 +4392,7 @@ L'offre principale d'Axion-IA.com. Source de vérité des décisions : décision
 
 - **Nom** : « La Journée IA ». Le prix (1 490 € HT, dans vos locaux, partout en France) est lu dans `pricing.ts`.
 - Le tarif hors métropole (1 690 € HT) n'apparaît que dans les CGV, article 47.5 ; jamais ailleurs.
-- **Ce que le client obtient** (les 6 gains, concrets, zéro terme technique) :
+- **Ce que le client obtient** (concret, zéro terme technique ; ne pas annoncer de nombre au public) :
   1. au moins 10 000 € de gains identifiés par an, sinon la journée est remboursée intégralement (sur demande écrite, conditions : CGV art. 47.10) ;
   2. la formation de vos équipes l'après-midi, jusqu'à 15 personnes, avec une attestation par personne ;
   3. Le Bras droit IA, « votre assistant intelligent » : mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine. Plus de productivité, plus de rentabilité ;
@@ -4393,8 +4404,8 @@ L'offre principale d'Axion-IA.com. Source de vérité des décisions : décision
 - **Premier contact** : « un échange, en visio ou par téléphone, gratuit, sans engagement ». L'étiquette « Diagnostic IA » ne s'écrit plus, ni en public ni en interne (`PREMIER_CONTACT` dans `src/content/offre.ts`). **Jamais de durée.**
 - **Bouton** : « Réserver un appel » (vers `/appel`), un seul bouton principal par écran (V12).
 - **Version apporteur** : jamais de lien ni de bouton qui contourne l'apporteur (pas de « Réserver un appel », pas d'`axion-ia.com/appel`). L'appel à l'action est l'apporteur : prénom, téléphone en grand, QR de sa page. La version générique garde `/appel`.
-- **Interdits** : jamais « prix ferme » ; jamais « 45 minutes » ni aucune durée pour le premier contact ; jamais « garanti », « offert », « GRATUIT 1 AN », « chiffre d'affaires » comme résultat promis ; jamais « TPE et PME » seuls (entreprises, associations, collectivités, organisations) ; jamais « partout en France » seul quand la place le permet ; jamais « Grenoble » ; jamais de fausse urgence, faux témoignage ni fausse rareté ; jamais l'étranger ni son prix en public : uniquement dans les CGV (décision de la direction du 13/12/2026).
-- **Avant toute mise en ligne ou impression** des 6 gains : Le Bras droit IA ouvert chez un vrai client et son nom vérifié (INPI, EUIPO) ; la page entreprise réellement livrée ; les CGV (art. 47.7 et 47.10) publiées avec la déduction. Tant que ce n'est pas fait, le public garde la garantie actuelle des CGV. La règle des 10 000 € est déjà en vigueur.
+- **Interdits** : jamais « prix ferme » ; jamais « 45 minutes » ni aucune durée pour le premier contact ; jamais « garanti », « offert », « GRATUIT 1 AN », « chiffre d'affaires » comme résultat promis ; jamais « TPE et PME » seuls (entreprises, associations, collectivités, organisations) ; jamais « partout en France » seul quand la place le permet ; Grenoble est le siège : on peut le dire, avec « partout en France » ; jamais de fausse urgence, faux témoignage ni fausse rareté ; jamais l'étranger ni son prix en public : uniquement dans les CGV (décision de la direction du 13/12/2026).
+- **Avant toute mise en ligne ou impression** des 6 gains : Le Bras droit IA ouvert chez un vrai client et son nom vérifié (INPI, EUIPO) ; la page entreprise réellement livrée ; les CGV (art. 47.7 et 47.10) publiées avec la déduction. La règle des 10 000 € est déjà en vigueur.
 
 ## 14. Accessibilité
 
@@ -4506,7 +4517,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.5 du 16/12/2026.
+- **Version en vigueur** : 3.9 du 30/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4526,6 +4537,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.6     | 18/12/2026 | Cartes illustrées : les 4 motifs (arches, soleil, galets, vagues), la table rubrique → touche, la pastille inclinée, le logo et la géométrie des cartes (§ 10.1 à 10.4) ; gris de texte et contrastes mesurés (§ 4 bis) ; deux familles de visuels sur les réseaux, contradiction du § 13.5 levée.                                                                                                             |
 | 3.7     | 19/12/2026 | Articles : retour des photos Unsplash dans les nouveaux articles (décision de la direction du 19/12/2026, remplace la règle v3.4) ; exception à l'interdit des photos de banque d'images limitée aux articles ; illustration de rubrique en repli et pour l'image de partage (§ 10).                                                                                                                           |
 | 3.8     | 23/12/2026 | § 2 et exemple du bloc B2 : l’équipe d’Axion-IA.com suit le dossier ; plus de « un seul interlocuteur » (AU28).                                                                                                                                                                                                                                                                                                |
+| 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur).                                                                                                  |
 
 ---
 
