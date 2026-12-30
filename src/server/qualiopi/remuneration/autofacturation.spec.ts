@@ -172,6 +172,12 @@ describe("fenêtre de contestation", () => {
     expect(dateLimiteContestation(LE_10).toISOString()).toBe("2026-09-18T09:00:00.000Z");
   });
 
+  it("garde les 8 jours quand l'heure d'hiver tombe dans la fenêtre", () => {
+    // Transmise le 25/10/2027 à 0 h 50 à Paris : le terme reste le 02/11 à 0 h 50.
+    const transmise = new Date("2027-10-24T22:50:00.000Z");
+    expect(dateLimiteContestation(transmise).toISOString()).toBe("2027-11-01T23:50:00.000Z");
+  });
+
   it("ne mute pas la date reçue", () => {
     const source = new Date(LE_10);
     dateLimiteContestation(source);
