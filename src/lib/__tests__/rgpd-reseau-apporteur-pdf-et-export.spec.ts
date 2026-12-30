@@ -11,6 +11,11 @@ vi.mock("@/server/email-manuel/trace-effacement", () => ({
 // conservation légale) ; l'export art. 15 restitue e-mail, IBAN, commissions et la preuve
 // de signature (sans le texte du contrat).
 vi.mock("server-only", () => ({}));
+// Le retrait de la page publique a ses propres essais (PostgreSQL) : ici, aucune page.
+vi.mock("@/lib/rgpd-page-publique", () => ({ pagePubliqueEnLigne: async () => null }));
+vi.mock("@/features/apporteurs-reseau/page-equipe-retrait", () => ({
+  retirerPageEquipeDeLApporteur: async () => ({ etat: "aucune_fiche" }),
+}));
 
 const h = vi.hoisted(() => ({
   appFindUnique: vi.fn(),
