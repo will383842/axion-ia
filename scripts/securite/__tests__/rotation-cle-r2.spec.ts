@@ -112,7 +112,11 @@ const lisibleSousNouvelle = (o: Objet, clair: Buffer): void => {
   expect(dechiffrerOctetsPii(o.octets)).toEqual(clair);
 };
 
-beforeEach(() => cles(NOUVELLE, ANCIENNE));
+beforeEach(() => {
+  cles(NOUVELLE, ANCIENNE);
+  // Phase A de R30 : posé avec l'ancienne clé ; exigé par le script.
+  process.env.PII_EMPREINTE_SECRET = ANCIENNE;
+});
 afterEach(() => {
   delete process.env.PII_ENCRYPTION_KEY;
   delete process.env.PII_ENCRYPTION_KEYS_LECTURE;
@@ -484,6 +488,48 @@ describe("verdict strict pour les fichiers réécrits", () => {
   });
 });
 
+describe("facture déjà sous la clé courante : le contenu est comparé à la base", () => {
+  it.each(["essai", "appliquer"] as const)(
+    "%s, contenu conforme : compté comme avant",
+    async (mode) => {
+      const s = fauxStockage();
+      s.poser(facture(1), sous(NOUVELLE, PDF));
+      const r = await rotationR2({
+        port: s.port,
+        empreinteAttendue: attendue(),
+        clesEnBase: async () => [facture(1)],
+        mode,
+      });
+      expect(factures(r)).toMatchObject({ courante: 1, empreinteDifferente: 0, sansLigne: 0 });
+      expect(conclusionR2({ ...r, inventaire: {} })).toMatchObject({
+        complet: true,
+        anomalie: false,
+      });
+      expect(s.ecritures).toEqual([]);
+    },
+  );
+
+  it("contenu différent : anomalie nommée, code 1, aucune écriture", async () => {
+    const s = fauxStockage();
+    s.poser(facture(1), sous(NOUVELLE, Buffer.from("autre contenu")));
+    const r = await lancer(["--appliquer", "--inventaire"], s);
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain(`à instruire [empreinteDifferente] ${facture(1)}`);
+    expect(r.sortie).toContain("1 à empreinte différente de la base");
+    expect(r.sortie).toContain("VERDICT R2 : REFUSÉ");
+    expect(r.sortie).not.toContain("autre contenu");
+    expect(s.ecritures).toEqual([]);
+  });
+
+  it("ne masque pas un objet encore sous l'ancienne clé", async () => {
+    const s = fauxStockage();
+    s.poser(facture(1), sous(NOUVELLE, Buffer.from("autre contenu")));
+    s.poser(facture(2), sous(ANCIENNE, PDF));
+    const r = await rotationR2({ port: s.port, empreinteAttendue: attendue() });
+    expect(conclusionR2(r).lignes.join("\n")).toContain("1 objet(s) encore sous l'ancienne clé");
+  });
+});
+
 describe("réponse de l'écriture perdue, pannes, affichage", () => {
   it("un 412 sur un objet déjà bien réécrit compte « réécrit », pas « conflit »", async () => {
     const s = fauxStockage();
@@ -672,6 +718,22 @@ describe("executer : gardes de clés avant toute écriture", () => {
     const r = await lancer(["--appliquer"], s, () => fauxBase({ temoin: temoinSous(ANCIENNE) }));
     expect(r.code).toBe(2);
     expect(s.ecritures).toEqual([]);
+  });
+
+  it("--appliquer sans PII_EMPREINTE_SECRET : code 2, rien d'ouvert ni d'écrit", async () => {
+    const s = uneFacture();
+    delete process.env.PII_EMPREINTE_SECRET;
+    const r = await lancer(["--appliquer"], s);
+    expect(r).toMatchObject({ code: 2, ouvertures: 0 });
+    expect(r.refus).toContain("PII_EMPREINTE_SECRET absente");
+    expect(s.ecritures).toEqual([]);
+  });
+
+  it("essai sans PII_EMPREINTE_SECRET : compte, mais refuse de conclure (code 3)", async () => {
+    delete process.env.PII_EMPREINTE_SECRET;
+    const r = await lancer(["--inventaire"], uneFacture(NOUVELLE));
+    expect(r.code).toBe(3);
+    expect(r.sortie).toContain("PII_EMPREINTE_SECRET absente");
   });
 
   it("essai sans clé de lecture : compte, mais refuse de conclure (code 3)", async () => {

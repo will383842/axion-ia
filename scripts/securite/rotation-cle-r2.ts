@@ -2,17 +2,18 @@
  * ROTATION DE LA CLÉ PII : les fichiers chiffrés dans R2 (#2464, fiche 4). Procédure : docs/runbooks/R30-rotation-cle-pii.md.
  *
  * Usage (dans le conteneur du worker, depuis /app, ou depuis un clone du dépôt ; avec DATABASE_URL, les variables R2_*,
- * PII_ENCRYPTION_KEY = NOUVELLE clé et PII_ENCRYPTION_KEYS_LECTURE = ANCIENNE clé) :
+ * PII_ENCRYPTION_KEY = NOUVELLE clé, PII_ENCRYPTION_KEYS_LECTURE = ANCIENNE clé et PII_EMPREINTE_SECRET posé) :
  *   node_modules/.bin/tsx scripts/securite/rotation-cle-r2.ts                          # essai (par défaut) : n'écrit rien
  *   … rotation-cle-r2.ts --appliquer --limite 1   # réécrit une seule facture
  *   … rotation-cle-r2.ts --appliquer              # réécrit les factures
  *   … rotation-cle-r2.ts --inventaire             # en plus : tout le compartiment, 4 octets par objet
  *
  * Factures : réécrites sur place, à condition que l'objet n'ait pas changé (`If-Match`), après contrôle de l'empreinte
- * gardée en base et relecture. Son des visios : JAMAIS réécrit, seulement compté.
+ * gardée en base et relecture ; une facture déjà sous la clé courante est comparée aussi à cette empreinte. Son des visios : JAMAIS réécrit, seulement compté.
  * Ce script ne supprime aucun objet. Il n'affiche que des nombres et des noms d'objets.
  *
- * `--appliquer` est REFUSÉ, avant toute écriture, sans les deux clés bien formées et différentes (`verifierCles`), ou
+ * `--appliquer` est REFUSÉ, avant toute écriture, sans les deux clés bien formées et différentes (`verifierCles`), sans
+ * `PII_EMPREINTE_SECRET` (ou si la clé courante vaut sa valeur), ou
  * si le témoin de clé (`settings`, clé `visio.temoin-cle`) ne se déchiffre pas avec la clé courante. En essai, les
  * mêmes manques n'arrêtent pas le comptage mais empêchent de conclure.
  * Codes de sortie (priorité 2 > 1 > 3 > 0) : 2 = refus d'usage, rien n'est écrit ; 1 = anomalie ou échec ;
@@ -67,6 +68,8 @@ export interface RapportPrefixe extends FichierChiffre {
   nonAxb1: number;
   sansLigne: number;
   empreinteDifferente: number;
+  /** Parmi `empreinteDifferente` : ceux déjà sous la clé courante (ils ne sont pas « restants »). */
+  couranteDifferente: number;
   reecrits: number;
   conflits: number;
   /** Disparus entre la liste et la lecture. Son : purge en cours, sans objet. Facture : à instruire. */
@@ -137,6 +140,8 @@ async function lireEntier(
   return (await port.entete(cle)) ? "change" : "disparu";
 }
 
+const empreinte = (clair: Buffer): string => createHash("sha256").update(clair).digest("hex");
+
 const estAxb1 = (o: Buffer): boolean =>
   o.subarray(0, ENTETE_OCTETS_V1.length).equals(ENTETE_OCTETS_V1);
 
@@ -198,6 +203,7 @@ export async function rotationR2(opts: {
       nonAxb1: 0,
       sansLigne: 0,
       empreinteDifferente: 0,
+      couranteDifferente: 0,
       reecrits: 0,
       conflits: 0,
       disparus: 0,
@@ -252,6 +258,14 @@ export async function rotationR2(opts: {
       const classe = cleQuiDechiffreOctets(lu.octets);
       if (classe === "courante") {
         r.courante += 1;
+        if (!reecrivable) return;
+        // « Bonne clé » ne dit pas « bon contenu » : comparé aussi quand la base a une empreinte. Jamais d'écriture.
+        const enBase = await opts.empreinteAttendue(cle);
+        if (enBase !== null && empreinte(dechiffrerOctetsPii(lu.octets)) !== enBase) {
+          r.empreinteDifferente += 1;
+          r.couranteDifferente += 1;
+          noter("empreinteDifferente", cle);
+        }
         return;
       }
       if (classe === null) {
@@ -266,7 +280,7 @@ export async function rotationR2(opts: {
       if (attendue === null) {
         r.sansLigne += 1;
         noter("sansLigne", cle);
-      } else if (createHash("sha256").update(clair).digest("hex") !== attendue) {
+      } else if (empreinte(clair) !== attendue) {
         r.empreinteDifferente += 1;
         noter("empreinteDifferente", cle);
         return;
@@ -383,7 +397,7 @@ export function conclusionR2(r: RapportR2): {
         anomalie = true;
         refus.push(`${p.prefixe} : ${n} ${texte}`);
       }
-    const restant = p.lecture - p.reecrits - p.empreinteDifferente;
+    const restant = p.lecture - p.reecrits - (p.empreinteDifferente - p.couranteDifferente);
     if (restant > 0) refus.push(`${p.prefixe} : ${restant} objet(s) encore sous l'ancienne clé`);
     if (p.tropGros > 0) refus.push(`${p.prefixe} : ${p.tropGros} trop gros, non lu(s)`);
     if (reecrivable && p.objets === 0)
@@ -495,7 +509,10 @@ function motifCles(): string | null {
   }
   // Pendant une rotation, PII_EMPREINTE_SECRET porte l'ANCIENNE clé (R30) : la retrouver en clé courante = inversion.
   const courante = (process.env["PII_ENCRYPTION_KEY"] ?? "").toLowerCase();
-  if ((process.env["PII_EMPREINTE_SECRET"] ?? "").toLowerCase() === courante)
+  const empreinteSecret = (process.env["PII_EMPREINTE_SECRET"] ?? "").toLowerCase();
+  if (!empreinteSecret)
+    return "PII_EMPREINTE_SECRET absente : impossible de vérifier que les clés ne sont pas inversées (R30, phase A). Rien n'a été écrit.";
+  if (empreinteSecret === courante)
     return "PII_ENCRYPTION_KEY est la valeur de PII_EMPREINTE_SECRET (l'ancienne clé) : clés inversées ou phase B absente. Rien n'a été écrit.";
   return null;
 }
