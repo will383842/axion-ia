@@ -236,6 +236,13 @@ async function Fiche({
       <h2 className="text-fg text-[24px] leading-tight font-extrabold">{f.denomination}</h2>
       {f.enseigne ? <p className="text-fg-soft text-[18px]">{f.enseigne}</p> : null}
       <Etat valeur={f.disponibilite} />
+      {f.disponibilite === "disponible"
+        ? T.ficheOuverte.map((phrase) => (
+            <p key={phrase} className="text-fg mt-3 text-[18px]">
+              {phrase}
+            </p>
+          ))
+        : null}
       <dl className="mt-4 space-y-3 text-[18px]">
         {lignes.map(([terme, valeur]) =>
           valeur ? (

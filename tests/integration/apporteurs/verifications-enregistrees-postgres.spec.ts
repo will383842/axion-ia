@@ -24,8 +24,10 @@ vi.mock("server-only", () => ({}));
 
 import { annuaireOuvertPour } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { PREFIXE_NOTE_ESSAI } from "@/features/apporteurs-reseau/dossier-essai";
+import { prendreEnCharge } from "@/features/apporteurs-reseau/prise-en-charge-societe";
 import {
-  enregistrerDisponiblesMontres,
+  abstentionsDesVerifications,
+  enregistrerFicheOuverte,
   enregistrerVerification,
   finReserveVerification,
 } from "@/features/apporteurs-reseau/verifications-enregistrees";
@@ -88,16 +90,22 @@ describe("écriture", () => {
   it("« Trouver » : une ligne par établissement et par jour de Paris, par apporteur", async () => {
     const c = await apporteur();
     const [x, y] = [siretNeuf(), siretNeuf()];
-    await enregistrerDisponiblesMontres(c.id, [x, y, x], LE);
+    await enregistrerFicheOuverte(c.id, x, LE);
+    await enregistrerFicheOuverte(c.id, y, LE);
+    const soir = new Date("2026-12-01T22:59:00Z");
     await Promise.all([
-      enregistrerDisponiblesMontres(c.id, [x], new Date("2026-12-01T22:59:00Z")),
-      enregistrerDisponiblesMontres(c.id, [x], new Date("2026-12-01T22:59:00Z")),
+      enregistrerFicheOuverte(c.id, x, soir),
+      enregistrerFicheOuverte(c.id, x, soir),
     ]);
     expect(await lignes(c.id)).toHaveLength(2);
+    expect(await lignes(c.id)).toMatchObject([
+      { origine: "trouver", reponse: "disponible", verifieeAt: LE },
+      { origine: "trouver", reponse: "disponible", verifieeAt: LE },
+    ]);
     // Minuit passé à Paris : un autre jour.
-    await enregistrerDisponiblesMontres(c.id, [x], new Date("2026-12-01T23:01:00Z"));
+    await enregistrerFicheOuverte(c.id, x, new Date("2026-12-01T23:01:00Z"));
     expect(await lignes(c.id)).toHaveLength(3);
-    await enregistrerDisponiblesMontres(b.id, [x], LE);
+    await enregistrerFicheOuverte(b.id, x, LE);
     expect(await lignes(b.id)).toHaveLength(1);
   });
 });
@@ -141,6 +149,77 @@ describe("la réserve de 30 jours", () => {
       expect(await finReserveVerification(siret.slice(0, 9), siret, LE)).toBeNull();
     },
   );
+});
+
+describe("la liste « ne pas démarcher »", () => {
+  const pour = async (siret: string, le = LE) =>
+    (await abstentionsDesVerifications(le)).filter((f) => f.cle.startsWith(siret.slice(0, 9)));
+
+  it("l'établissement vérifié, par « Vérifier » ou par la fiche, jusqu'au 30e jour qui suit", async () => {
+    const [x, y] = [siretNeuf(), siretNeuf()];
+    await enregistrerVerification(b.id, x, "disponible", LE);
+    await enregistrerFicheOuverte(b.id, y, LE);
+    expect(await pour(x)).toEqual([{ cle: x, finLe: "2026-12-31" }]);
+    expect(await pour(y)).toEqual([{ cle: y, finLe: "2026-12-31" }]);
+    expect(await pour(x, new Date("2026-12-31T22:59:00Z"))).toHaveLength(1);
+    expect(await pour(x, new Date("2026-12-31T23:01:00Z"))).toEqual([]);
+  });
+
+  it("contrat d'avant la 2.6 : l'entreprise entière", async () => {
+    const x = siretNeuf();
+    await enregistrerVerification((await apporteur("2.3")).id, x, "disponible", LE);
+    expect(await pour(x)).toEqual([{ cle: x.slice(0, 9), finLe: "2026-12-31" }]);
+  });
+
+  it("autre réponse, dossier d'essai ou personne effacée : rien", async () => {
+    const [x, y, z] = [siretNeuf(), siretNeuf(), siretNeuf()];
+    await enregistrerVerification(b.id, x, "non_disponible", LE);
+    const essai = await apporteur("2.13", `${PREFIXE_NOTE_ESSAI} recette`);
+    await enregistrerVerification(essai.id, y, "disponible", LE);
+    const parti = await apporteur();
+    await enregistrerVerification(parti.id, z, "disponible", LE);
+    await eraseReseauApporteurForEmail(parti.email);
+    for (const s of [x, y, z]) expect(await pour(s)).toEqual([]);
+  });
+
+  it("déclarée ensuite par le même apporteur : levée (veille) ; la réserve d'un autre demeure", async () => {
+    const x = siretNeuf();
+    const [c, d] = [await apporteur(), await apporteur()];
+    await enregistrerVerification(c.id, x, "disponible", LE);
+    const p = await prisma.presentationEntreprise.create({
+      data: {
+        apporteurId: c.id,
+        siren: x.slice(0, 9),
+        denomination: "SOCIETE FICTIVE",
+        personneNom: "Essai",
+        personneEmail: "Essai",
+        recueAt: new Date(LE.getTime() + 3_600_000),
+      },
+    });
+    const etab = (siret: string) => ({ presentationId: p.id, siret, entreprise: false });
+    // Un autre établissement de la même entreprise : la réserve reste.
+    await prisma.presentationEtablissement.create({ data: etab(`${x.slice(0, 9)}00020`) });
+    expect(await pour(x)).toEqual([{ cle: x, finLe: "2026-12-31" }]);
+    await prisma.presentationEtablissement.updateMany({
+      where: { presentationId: p.id },
+      data: { siret: x },
+    });
+    expect(await pour(x)).toEqual([{ cle: x, finLe: "2026-11-30" }]);
+    await enregistrerVerification(d.id, x, "disponible", LE);
+    expect((await pour(x)).map((f) => f.finLe).sort()).toEqual(["2026-11-30", "2026-12-31"]);
+  });
+});
+
+describe("la demande vient de l'entreprise elle-même", () => {
+  it("la réserve n'empêche pas la prise en charge née de sa demande d'appel", async () => {
+    const x = siretNeuf();
+    const siren = x.slice(0, 9);
+    await enregistrerVerification(b.id, x, "disponible", LE);
+    expect(await finReserveVerification(siren, x, LE)).not.toBeNull();
+    expect(await prendreEnCharge(siren, x, "systeme", "offre caduque", LE)).toMatchObject({
+      ok: true,
+    });
+  });
 });
 
 it("« Trouver » : ouvert au contrat 2.13 seulement, fermé éteint", async () => {

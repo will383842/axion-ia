@@ -3,16 +3,19 @@
  * réserve de 30 jours que la Société s'impose ensuite.
  *
  * L'écriture LÈVE : l'appelant ne donne alors pas la réponse. « Vérifier » garde chaque réponse ;
- * « Trouver » ne garde que « disponible », une fois par établissement et par jour (relire la page
- * n'ajoute rien).
+ * « Trouver » ne garde que la FICHE OUVERTE qui répond « disponible », une fois par établissement et
+ * par jour (la relire n'ajoute rien) ; la liste des résultats n'est pas une vérification.
+ *
+ * La réserve ne vise que les démarches de la Société. Quand l'entreprise l'appelle elle-même, la Société
+ * répond : `prendreEnChargeDansTx` ne lit pas ce registre, seul le geste de la console le lit.
  */
 
 import { createHash, randomUUID } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
 
-import { idsDossiersEssai } from "./dossiers-essai-lecture";
-import { memePerimetre, signeAvant26 } from "./etablissement-presentation";
+import { idsApporteursHorsEssai, idsDossiersEssai } from "./dossiers-essai-lecture";
+import { lireEtablissements, memePerimetre, signeAvant26 } from "./etablissement-presentation";
 import { JOURS_SANS_DECLARATION_APRES_FIN, jourParis } from "./regle-attribution";
 import { finDuNiemeJourParis } from "./regles";
 import { tableAbsente } from "./reservation-presentation";
@@ -42,7 +45,7 @@ export async function enregistrerVerification(
   });
 }
 
-/** Le même établissement, montré le même jour (Paris) au même apporteur : le même identifiant. */
+/** La même fiche, ouverte le même jour (Paris) par le même apporteur : le même identifiant. */
 function idDuJour(apporteurId: string, siret: string, maintenant: Date): string {
   const h = createHash("sha256")
     .update(JSON.stringify(["trouver", apporteurId, siret, jourParis(maintenant)]))
@@ -50,23 +53,24 @@ function idDuJour(apporteurId: string, siret: string, maintenant: Date): string 
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
-/** « Trouver » : les établissements montrés « disponible ». */
-export async function enregistrerDisponiblesMontres(
+/** « Trouver » : l'apporteur a ouvert la fiche d'un établissement « disponible ». */
+export async function enregistrerFicheOuverte(
   apporteurId: string,
-  sirets: readonly string[],
+  siret: string,
   maintenant: Date = new Date(),
 ): Promise<void> {
-  if (sirets.length === 0) return;
   await prisma.apporteurVerification.createMany({
-    data: [...new Set(sirets)].map((siret) => ({
-      id: idDuJour(apporteurId, siret, maintenant),
-      apporteurId,
-      origine: "trouver",
-      siren: siret.slice(0, 9),
-      siret,
-      reponse: "disponible",
-      verifieeAt: maintenant,
-    })),
+    data: [
+      {
+        id: idDuJour(apporteurId, siret, maintenant),
+        apporteurId,
+        origine: "trouver",
+        siren: siret.slice(0, 9),
+        siret,
+        reponse: "disponible",
+        verifieeAt: maintenant,
+      },
+    ],
     skipDuplicates: true,
   });
 }
@@ -124,4 +128,74 @@ export async function finReserveVerification(
   // « Les 30 jours qui suivent » : le jour de la vérification est le premier, on en compte donc 31.
   const fin = finDuNiemeJourParis(derniere.verifieeAt, JOURS_SANS_DECLARATION_APRES_FIN + 1);
   return fin.getTime() > maintenant.getTime() ? fin : null;
+}
+
+const jourDe = (d: Date, jours: number) => jourParis(finDuNiemeJourParis(d, jours));
+
+/**
+ * La même réserve, pour la liste « ne pas démarcher » du CRM : une clé (SIRET, ou SIREN pour un contrat
+ * d'avant la 2.6) et son dernier jour, inclus. L'apporteur a ensuite déclaré l'entreprise : le même
+ * article permet à la Société de la contacter, la clé repart donc avec la veille de la vérification
+ * (levée) ; la réserve due à un autre apporteur demeure. Table pas encore migrée : liste vide ; toute
+ * autre erreur remonte.
+ */
+export async function abstentionsDesVerifications(
+  maintenant: Date,
+): Promise<{ cle: string; finLe: string }[]> {
+  let lignes: {
+    apporteurId: string;
+    siren: string | null;
+    siret: string | null;
+    verifieeAt: Date;
+  }[];
+  try {
+    lignes = await prisma.apporteurVerification.findMany({
+      where: {
+        reponse: "disponible",
+        effaceeAt: null,
+        verifieeAt: {
+          gte: new Date(maintenant.getTime() - (JOURS_SANS_DECLARATION_APRES_FIN + 2) * JOUR_MS),
+        },
+      },
+      select: { apporteurId: true, siren: true, siret: true, verifieeAt: true },
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return [];
+    throw err;
+  }
+  if (lignes.length === 0) return [];
+  const ids = [...new Set(lignes.map((l) => l.apporteurId))];
+  const [horsEssai, dossiers, declarations] = await Promise.all([
+    idsApporteursHorsEssai(ids),
+    prisma.apporteurReseau.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, signatureApporteur: true },
+    }),
+    prisma.presentationEntreprise.findMany({
+      where: { apporteurId: { in: ids }, statut: { in: ["reservee", "confirmee"] } },
+      select: { id: true, apporteurId: true, siren: true },
+    }),
+  ]);
+  const signatures = new Map(dossiers.map((d) => [d.id, d.signatureApporteur]));
+  const etablissements = await lireEtablissements(declarations.map((p) => p.id));
+  const aujourdhui = jourParis(maintenant);
+  const fins: { cle: string; finLe: string }[] = [];
+  for (const l of lignes) {
+    if (!l.siren || !l.siret || !horsEssai.has(l.apporteurId)) continue;
+    const fin = jourDe(l.verifieeAt, JOURS_SANS_DECLARATION_APRES_FIN + 1);
+    if (fin < aujourdhui) continue;
+    const entreprise = signeAvant26(signatures.get(l.apporteurId));
+    const verifiee = { siret: l.siret, entreprise, exclus: [] };
+    const declaree = declarations.some(
+      (p) =>
+        p.apporteurId === l.apporteurId &&
+        p.siren === l.siren &&
+        memePerimetre(verifiee, etablissements.get(p.id)!),
+    );
+    fins.push({
+      cle: entreprise ? l.siren : l.siret,
+      finLe: declaree ? jourDe(l.verifieeAt, 0) : fin,
+    });
+  }
+  return fins;
 }

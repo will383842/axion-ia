@@ -300,13 +300,13 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_VERIFIER_ENABLED",
     libelle: "Vérifier une entreprise",
     effet:
-      "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Chaque réponse est enregistrée (article 3.5). Ne pas allumer tant que la liste « ne pas démarcher » n'en tient pas compte.",
+      "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Chaque réponse est enregistrée (article 3.5). Allumer d'abord l'envoi au CRM de la liste « ne pas démarcher », qui en tient compte.",
   },
   {
     nom: "APPORTEUR_ANNUAIRE_ENABLED",
     libelle: "Annuaire des entreprises",
     effet:
-      "Le nouvel espace propose « Trouver des entreprises » et « Mes échanges » aux apporteurs dont le contrat en vigueur est la 2.13. Chaque entreprise montrée « disponible » est enregistrée comme une vérification (article 3.5) : ne pas allumer tant que la liste « ne pas démarcher » n'en tient pas compte.",
+      "Le nouvel espace propose « Trouver des entreprises » et « Mes échanges » aux apporteurs dont le contrat en vigueur est la 2.13. Seule la fiche ouverte d'une entreprise « disponible » est enregistrée comme une vérification (article 3.5), jamais la liste. Allumer d'abord l'envoi au CRM de la liste « ne pas démarcher », qui en tient compte.",
   },
   {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",

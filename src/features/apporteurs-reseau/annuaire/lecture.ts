@@ -17,7 +17,7 @@ import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 
 import { annuaireActif } from "../interrupteur-annuaire";
-import { enregistrerDisponiblesMontres } from "../verifications-enregistrees";
+import { enregistrerFicheOuverte } from "../verifications-enregistrees";
 import {
   aDureeFixe,
   DUREE_REPONSE_MS,
@@ -204,16 +204,10 @@ async function disponibilites<T extends EntrepriseAnnuaire>(
   const calculees = new Map<string, Disponibilite>();
   for (const e of rendues) if (e.siret && e.disponibilite) calculees.set(e.siret, e.disponibilite);
   const figees = await figerDisponibilites(apporteurId, calculees);
-  const montrees = rendues.map((e) => ({
+  return rendues.map((e) => ({
     ...e,
     disponibilite: (e.siret && figees.get(e.siret)) || e.disponibilite,
   }));
-  // Article 3.5 : « disponible » vaut vérification. Écriture en échec : rien n'est montré.
-  await enregistrerDisponiblesMontres(
-    apporteurId,
-    montrees.flatMap((e) => (e.siret && e.disponibilite === "disponible" ? [e.siret] : [])),
-  );
-  return montrees;
 }
 
 /**
@@ -285,6 +279,10 @@ export async function lireFicheEntreprise(
     const compte = await compterFiches(apporteurId, [lue.siren]);
     if (compte !== "ok") return { etat: compte };
     const [fiche] = await disponibilites(apporteurId, [lue]);
+    // Article 3.5 : la fiche OUVERTE vaut vérification, jamais la liste. Écriture en échec : elle lève,
+    // la fiche n'est pas montrée.
+    if (fiche!.siret && fiche!.disponibilite === "disponible")
+      await enregistrerFicheOuverte(apporteurId, fiche!.siret);
     return { etat: "ok", fiche: fiche! };
   });
 }

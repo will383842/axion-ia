@@ -226,6 +226,28 @@ describe("écran", () => {
       expect(texte).toContain(t);
   });
 
+  it("fiche « Disponible » : ce que l'ouverture donne, sans promettre plus que l'article 3.5", async () => {
+    h.cookies.set(COOKIE_FICHE, "90000000100012");
+    const texte = texteVisible(await page("a1", "jeton-a", "fiche"));
+    for (const t of ["30 jours", "article 3.5", "Rien n&#x27;est réservé", "nous lui répondons"])
+      expect(texte).toContain(t);
+    expect(texte).not.toMatch(/garanti|exclusi|protég/i);
+  });
+
+  it.each(["non_disponible", "deja_a_vous", null])(
+    "fiche %j : aucune réserve annoncée",
+    async (d) => {
+      h.lireFiche.mockResolvedValue({ etat: "ok", fiche: entreprise(1, d, "Atelier Exemple") });
+      h.cookies.set(COOKIE_FICHE, "90000000100012");
+      expect(texteVisible(await page("a1", "jeton-a", "fiche"))).not.toMatch(/30 jours|3\.5/);
+    },
+  );
+
+  it("la liste n'annonce aucune réserve", async () => {
+    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));
+    expect(texteVisible(await page("a1", "jeton-a"))).not.toMatch(/30 jours|3\.5/);
+  });
+
   it("l'emplacement du carnet rend ce qu'on lui donne, sur la carte et sur la fiche", async () => {
     const commun = {
       dossier: DOSSIERS["jeton-a"] as never,

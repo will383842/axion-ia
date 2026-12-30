@@ -236,6 +236,24 @@ describe.skipIf(!jetable)("gestes de l'équipe sur Postgres réel", () => {
     ]);
   });
 
+  it("reprise : la réserve des vérifications (art. 3.5) ne bloque pas, l'entreprise a appelé elle-même", async () => {
+    const { id, siren } = await semer({ etat: "option" });
+    const apporteurId = randomUUID();
+    await prisma.apporteurVerification.create({
+      data: {
+        apporteurId,
+        origine: "verifier",
+        siren,
+        siret: `${siren}00011`,
+        reponse: "disponible",
+        verifieeAt: new Date(T0.getTime() - 86_400_000),
+      },
+    });
+    const r = await g.reprendreDemandeAppel({ demandeId: id }, deps().d, chemin);
+    expect(r).toMatchObject({ ok: true, priseEnCharge: true });
+    await prisma.apporteurVerification.deleteMany({ where: { apporteurId } });
+  });
+
   it("reprise : l'option libérée laisse la place à une autre demande du même SIRET", async () => {
     const siren = nouveauSiren();
     const siret = siretDe(siren);

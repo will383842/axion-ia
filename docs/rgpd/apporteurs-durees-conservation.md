@@ -20,13 +20,14 @@ quatre derniers caractères gardés comme preuve du compte payé).
 
 ## Vérifications d'entreprise (article 3.5 du contrat)
 
-« Vérifier une entreprise » (toute réponse) et « Trouver des entreprises » (réponse « Disponible ») écrivent une ligne dans `apporteur_verifications` : l'apporteur, le SIREN et le SIRET, la réponse, la date, l'écran. Aucun nom de personne, aucune adresse.
+« Vérifier une entreprise » (toute réponse) et la fiche ouverte dans « Trouver des entreprises » (réponse « Disponible », une fois par jour et par établissement) écrivent une ligne dans `apporteur_verifications` : l'apporteur, le SIREN et le SIRET, la réponse, la date, l'écran. La liste des résultats n'écrit rien. Aucun nom de personne, aucune adresse.
 
 - **Pourquoi** : pendant les 30 jours qui suivent une vérification, la Société ne démarche pas l'entreprise et ne la prend pas en charge. La ligne en est la preuve.
-- **Durée proposée, à valider avant l'allumage** : 5 ans après la vérification (C. com. L.110-4, C. civ. 2224). L'effet dure 30 jours ; le reste ne sert qu'à répondre à une contestation.
+- **Durée, citée dans la notice** : 5 ans après la vérification (C. com. L.110-4, C. civ. 2224). L'effet dure 30 jours ; le reste ne sert qu'à répondre à une contestation.
 - **Aucune mise à l'écart automatique**, comme pour le reste du dossier (décision du 03/12/2026).
 - **À la demande de la personne** : l'export rend ses lignes ; l'effacement vide les deux numéros et date la ligne, sans la supprimer.
-- **Avant d'allumer** : dire cette donnée et sa durée dans la notice de confidentialité (`src/content/legal.ts`).
+- **CRM** : la liste « ne pas démarcher » reçoit le numéro et une date de fin, jamais l'apporteur ni le motif.
+- **Reste à coder avant fin 2031** : le retrait des deux numéros au bout de 5 ans. Rien ne le fait aujourd'hui, et la notice (`src/content/legal.ts`) annonce cette durée.
 
 ## Garde-fous
 

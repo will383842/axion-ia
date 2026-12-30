@@ -36,7 +36,7 @@ vi.mock("../../verifier-disponibilite", () => ({
   aDureeFixe: h.duree,
   verifierDisponibilite: h.calcul,
 }));
-vi.mock("../../verifications-enregistrees", () => ({ enregistrerDisponiblesMontres: h.ecrire }));
+vi.mock("../../verifications-enregistrees", () => ({ enregistrerFicheOuverte: h.ecrire }));
 vi.mock("../ouverture", () => ({ annuaireOuvertPour: async () => h.ouvert }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: async (cle: string, c: { limit: number; surPanne?: string }) => {
@@ -329,24 +329,39 @@ describe("réponse", () => {
   });
 });
 
-describe("article 3.5 : « disponible » est enregistré", () => {
-  it("recherche et fiche : les établissements montrés « disponible », eux seuls", async () => {
-    await rechercherEntreprises("a", demande);
-    crm = repondre(200, { ...FICHE, siren: SIRET.slice(0, 9), siret: SIRET });
-    await lireFicheEntreprise("a", SIRET);
-    expect(h.ecrire.mock.calls).toEqual([
-      ["a", ["10000000900017"]],
-      ["a", [SIRET]],
-    ]);
-    h.calcul.mockResolvedValue("non_disponible");
-    await rechercherEntreprises("b", demande);
-    expect(h.ecrire).toHaveBeenLastCalledWith("b", []);
+describe("article 3.5 : seule la fiche ouverte est enregistrée", () => {
+  beforeEach(() => {
+    crm = vi.fn(async (...a: unknown[]) =>
+      Response.json(
+        String(a[0]).endsWith(CHEMIN_FICHE)
+          ? { ...FICHE, siren: SIRET.slice(0, 9), siret: SIRET }
+          : RESULTAT,
+      ),
+    );
   });
 
-  it("écriture en échec : rien n'est montré", async () => {
+  it("la liste montre « disponible » et n'écrit rien", async () => {
+    const r = await rechercherEntreprises("a", demande);
+    expect(r.etat === "ok" && r.entreprises[0]!.disponibilite).toBe("disponible");
+    expect(h.ecrire).not.toHaveBeenCalled();
+  });
+
+  it("la fiche « disponible » est écrite pour l'apporteur qui l'ouvre", async () => {
+    const r = await lireFicheEntreprise("a", SIRET);
+    expect(r.etat === "ok" && r.fiche.disponibilite).toBe("disponible");
+    expect(h.ecrire.mock.calls).toEqual([["a", SIRET]]);
+  });
+
+  it.each(["non_disponible", "deja_a_vous"])("fiche « %s » : rien n'est écrit", async (reponse) => {
+    h.calcul.mockResolvedValue(reponse);
+    expect((await lireFicheEntreprise("a", SIRET)).etat).toBe("ok");
+    expect(h.ecrire).not.toHaveBeenCalled();
+  });
+
+  it("écriture en échec : la fiche ne dit pas « disponible » ; la liste n'en dépend pas", async () => {
     h.ecrire.mockRejectedValue(new Error("base"));
-    expect(await rechercherEntreprises("a", demande)).toEqual({ etat: "indisponible" });
     expect(await lireFicheEntreprise("a", SIRET)).toEqual({ etat: "indisponible" });
+    expect((await rechercherEntreprises("a", demande)).etat).toBe("ok");
   });
 
   it("contrat qui n'ouvre pas l'annuaire : ni CRM, ni écriture", async () => {
