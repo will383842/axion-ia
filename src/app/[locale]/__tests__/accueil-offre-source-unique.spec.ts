@@ -18,7 +18,7 @@ describe("accueil — textes branchés sur la source unique de l'offre", () => {
 
   it("la cible publique, sans borne d'effectif", () => {
     expect(CONTENU.pmeTpe.chapeau).toBe(
-      `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à commencer avec l’IA\u202f: une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
+      `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à commencer avec l’IA\u202f: une journée sur place pour prendre la vue d’ensemble de l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
     );
   });
 });

@@ -13,7 +13,7 @@ export function VueRetraitV10({
   texte,
   confirmer,
 }: {
-  dossier: Pick<DossierVue, "id" | "prenom">;
+  dossier: Pick<DossierVue, "id" | "prenom"> & { signeParSocieteAt?: Date | null };
   jeton: string;
   texte: string;
   confirmer: string;
@@ -26,6 +26,7 @@ export function VueRetraitV10({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.retrait.titre}
     >
       <div className="mt-5 max-w-[640px]">

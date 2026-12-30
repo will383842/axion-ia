@@ -1427,7 +1427,7 @@ describe("Accueil V10 : virement gelé et pièce refusée", () => {
     expect(texte(await rendreV10())).toContain("au plus tard le");
     h.gele = true;
     const t = texte(await rendreV10());
-    expect(t).toContain("vos virements sont en attente de notre réponse.");
+    expect(t).toContain("vos versements sont en attente de notre réponse.");
     expect(t).not.toContain("Prochain versement");
     expect(t).not.toContain("au plus tard le");
     expect(t).not.toMatch(/1\s000,00 €/);

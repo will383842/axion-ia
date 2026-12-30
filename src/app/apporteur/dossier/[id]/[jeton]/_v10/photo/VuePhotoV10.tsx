@@ -20,7 +20,7 @@ export function VuePhotoV10({
   vue,
   resultat,
 }: {
-  dossier: Pick<DossierVue, "id" | "prenom">;
+  dossier: Pick<DossierVue, "id" | "prenom"> & { signeParSocieteAt?: Date | null };
   jeton: string;
   vue: VuePhoto;
   resultat: ResultatLu;
@@ -34,6 +34,7 @@ export function VuePhotoV10({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       titreDansLaVue
     >

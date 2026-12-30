@@ -106,7 +106,7 @@ export function VueOutilsUnifiesV10({
         <p className="text-[18px] font-bold">{T.couleurs}</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {CHOIX_COULEURS.map((c) => {
-            const actif = (couleurs ?? "brique") === c.cle;
+            const actif = couleurs === c.cle;
             return (
               <li key={c.cle}>
                 <a

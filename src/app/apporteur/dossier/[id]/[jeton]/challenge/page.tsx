@@ -31,6 +31,7 @@ import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnC
 import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { VueChallenge } from "../_vues/VueChallenge";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,8 @@ export default async function ChallengePage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
@@ -91,6 +94,7 @@ export default async function ChallengePage({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={TITRE}
       titreDansLaVue={nouveau}
       sousOngletsParLaVue={nouveau}

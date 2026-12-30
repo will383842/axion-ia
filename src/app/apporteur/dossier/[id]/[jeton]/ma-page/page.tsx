@@ -115,6 +115,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={T.titre}
       >
         <p className="bg-paper border-border mt-5 rounded-2xl border p-4 text-[16px]">
@@ -214,6 +215,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={mapageSousTitre}
     >

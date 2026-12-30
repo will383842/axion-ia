@@ -131,6 +131,7 @@ export function MaPageV2({
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={T1.titre}
       >
         {avenantPage ? <LienAvenantPage base={base} /> : null}
@@ -167,6 +168,7 @@ export function MaPageV2({
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={T1.titre}
       >
         {avenantPage ? <LienAvenantPage base={base} /> : null}
@@ -252,6 +254,7 @@ export function MaPageV2({
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={T1.titre}
       >
         {avenantPage ? <LienAvenantPage base={base} /> : null}
@@ -354,6 +357,7 @@ export function MaPageV2({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T1.titre}
     >
       {avenantPage ? <LienAvenantPage base={base} /> : null}
