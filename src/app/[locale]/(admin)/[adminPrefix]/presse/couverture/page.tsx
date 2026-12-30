@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · liste des retombées (couverture médias).
+ * Admin — Espace presse · liste des retombées (couverture médias).
  *
  * Liste toutes les retombées presse externes (brouillons inclus). Lecture
  * directe via prisma (Server Component force-dynamic). Le bouton « Nouveau »
@@ -23,7 +23,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Couverture médias | Axion-IA Admin",
+  title: "Espace presse — Couverture médias | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
