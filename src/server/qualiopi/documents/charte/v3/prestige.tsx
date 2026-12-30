@@ -678,17 +678,18 @@ export function PiedPrestige({
         <Text style={{ fontSize: 8, fontWeight: 800, lineHeight: 1.35, color: C.brique }}>
           {SLOGAN_AXION_COURT}
         </Text>
-        {(compact ? [joindre(lignesIdentite(identite), "  ·  ")] : lignesIdentite(identite)).map(
-          (l, i) => (
-            <Text
-              key={i}
-              hyphenationCallback={sansCesure}
-              style={{ fontSize: 8, lineHeight: 1.3, color: C.doux }}
-            >
-              {l}
-            </Text>
-          ),
-        )}
+        {(compact
+          ? [joindre(lignesIdentite(identite), " · ").replace(/ {2}· {2}/g, " · ")]
+          : lignesIdentite(identite)
+        ).map((l, i) => (
+          <Text
+            key={i}
+            hyphenationCallback={sansCesure}
+            style={{ fontSize: 8, lineHeight: 1.3, color: C.doux }}
+          >
+            {l}
+          </Text>
+        ))}
       </View>
       {/* `lineHeight: 0` est VOULU : un `<Text render>` à interligne non nul disparaît. */}
       <Text

@@ -5,7 +5,10 @@
  * le certificat tient sur une page, l'attestation sur deux.
  */
 
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import React from "react";
+import QRCode from "qrcode";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -57,11 +60,25 @@ describe("v3 : tous les mots de la v2 sont encore imprimés", () => {
   }
 });
 
-describe("v3 : nombre de pages", () => {
+// `SORTIE_PDF=<dossier>` : garde les PDF rendus, pour les regarder.
+describe("v3 : nombre de pages (avec le QR code)", () => {
+  let qrDataUrl = "";
+  beforeAll(async () => {
+    qrDataUrl = await QRCode.toDataURL(
+      "https://www.axion-ia.com/fr/verifier-attestation/jeton-qr-de-test-attestation",
+      { margin: 0 },
+    );
+  });
   for (const cas of CAS_PRESTIGE) {
     const attendu = cas.piece === "certificat" ? 1 : 2;
     it(`${cas.piece} ${cas.nom} : ${attendu} page(s)`, async () => {
-      const pdf = await renderToBuffer(element(COURANTS[cas.piece], cas) as never);
+      const avecQr = { ...cas, data: { ...cas.data, qrDataUrl } } as CasPrestige;
+      const pdf = await renderToBuffer(element(COURANTS[cas.piece], avecQr) as never);
+      const sortie = process.env["SORTIE_PDF"];
+      if (sortie) {
+        mkdirSync(sortie, { recursive: true });
+        writeFileSync(join(sortie, `${cas.piece}-${cas.nom}.pdf`), pdf);
+      }
       expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(attendu);
     }, 60_000);
   }
