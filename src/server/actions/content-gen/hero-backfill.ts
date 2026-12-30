@@ -27,6 +27,7 @@ import {
 } from "@/server/content-gen/images/backfill-hero";
 import {
   scanDuplicateImages,
+  scanHeroDuplicateTargets,
   type DuplicateArticle,
 } from "@/server/content-gen/images/duplicate-report";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
@@ -150,6 +151,49 @@ export async function replaceDuplicateHero(
     const item = result.items[0];
     if (result.updated > 0) return { replaced: true };
     return { replaced: false, reason: item?.reason ?? "aucune photo pertinente et inutilisée" };
+  } catch (err) {
+    Sentry.captureException(err);
+    return { error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+// ─── Photos principales en double : par petits lots, avec aperçu avant écriture ───
+
+/** Chaque article peut demander plusieurs recherches Unsplash : lot volontairement petit. */
+const LOT_DOUBLONS = 10;
+
+export interface DuplicateHeroBatch {
+  /** Articles dont la photo principale est à changer (avant ce lot si aperçu, après sinon). */
+  remaining: number;
+  items: BackfillHeroItem[];
+}
+
+/**
+ * La photo reste sur l'article le plus ancien ; les autres en reçoivent une nouvelle. `ecrire` faux
+ * = aperçu, aucune écriture. Sans photo libre, l'article garde la sienne.
+ */
+export async function fixDuplicateHeroes(input: {
+  ecrire: boolean;
+}): Promise<DuplicateHeroBatch | { error: string }> {
+  try {
+    const { ecrire } = z.object({ ecrire: z.boolean() }).strict().parse(input);
+    if (ecrire) {
+      await requireAdminWriteRateLimited("hero-fix-duplicates", { limit: 10, windowSec: 60 });
+    } else {
+      await requireAdmin();
+    }
+    if (!process.env.UNSPLASH_ACCESS_KEY) {
+      return { error: "UNSPLASH_ACCESS_KEY absente côté serveur (doctrine Unsplash-only)." };
+    }
+    const cibles = await scanHeroDuplicateTargets();
+    if (cibles.length === 0) return { remaining: 0, items: [] };
+    const result = await backfillHeroImages({
+      articleIds: cibles.slice(0, LOT_DOUBLONS),
+      dryRun: !ecrire,
+    });
+    if (!ecrire) return { remaining: cibles.length, items: result.items };
+    revalidatePath("/[locale]/blog", "page");
+    return { remaining: cibles.length - result.updated, items: result.items };
   } catch (err) {
     Sentry.captureException(err);
     return { error: err instanceof Error ? err.message : String(err) };

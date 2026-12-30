@@ -194,6 +194,28 @@
         ],
         "dessin": "message"
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Que relire si vous sortez d'un poste salarié ?",
+      "accent": "relire",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "La clause de non-concurrence",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1910",
+            "texte": "Si votre ancien contrat en contient une, cette page explique ce qu'elle peut interdire."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {
