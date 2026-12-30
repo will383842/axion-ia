@@ -228,20 +228,20 @@
     "description": "Publier sur LinkedIn ou Facebook quand on est apporteur d'affaires : ce que le contrat permet, ce qu'il écarte, et trois messages prêts à adapter."
   },
   "pourquoi-un-montant-fixe-et-public": {
-    "title": "Apporteur d'affaires : pourquoi un montant public ?",
+    "title": "Commission d'apporteur d'affaires : pourquoi l'afficher ?",
     "description": "Pourquoi Axion-IA.com affiche la commission de La Journée IA avant tout échange, ce que ce chiffre public vaut face au contrat, et comment le vérifier."
   },
   "prescripteur-definition": {
-    "title": "Prescripteur ou apporteur d'affaires : la définition",
-    "description": "Ce que désigne le mot prescripteur dans le langage courant, ce qui change avec un contrat et une commission, et comment passer de l'un à l'autre."
+    "title": "Prescripteur : définition et différence avec l'apporteur",
+    "description": "Ce que désigne le mot prescripteur, ce qu'un contrat et une commission y changent, et comment un prescripteur devient apporteur d'affaires."
   },
   "presenter-un-dirigeant-sans-rien-vendre": {
-    "title": "Apporteur d'affaires : présenter sans rien vendre",
-    "description": "La frontière entre présenter et vendre : ce que vous faites, ce que vous laissez à Axion-IA.com et comment parler de votre commission."
+    "title": "Présenter un client sans vendre : le rôle de l'apporteur",
+    "description": "Où s'arrête le rôle d'un apporteur d'affaires : ce que vous dites au dirigeant, ce qu'Axion-IA.com explique, et comment annoncer votre commission."
   },
   "presenter-un-proche-ou-sa-propre-entreprise": {
-    "title": "Apporteur d'affaires : présenter un proche ?",
-    "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer."
+    "title": "Apporteur d'affaires : peut-on présenter un proche ?",
+    "description": "Entreprise d'un parent ou d'un ami, votre société, votre employeur, un client à vous : ce qu'un apporteur d'affaires peut déclarer, cas par cas."
   },
   "primes-et-challenges-apporteur-d-affaires": {
     "title": "Primes et challenges d'apporteur d'affaires",
@@ -348,8 +348,8 @@
     "description": "Recruteur ou consultant RH : quand un poste manque ou change, présenter l'entreprise à Axion-IA.com sans sortir de votre mission."
   },
   "revendeur-ia-ou-apporteur-d-affaires": {
-    "title": "Revendeur IA ou apporteur d'affaires ?",
-    "description": "Qui fixe le prix, qui vend, qui facture et qui répond après la vente : les rôles du revendeur et de l'apporteur d'affaires face au client."
+    "title": "Revendeur IA ou apporteur d'affaires : les différences",
+    "description": "Prix, vente, facture, support, réclamations : ce que porte un revendeur de solutions d'IA et ce que fait un apporteur d'affaires, dans un tableau."
   },
   "salarie-apporteur-d-affaires": {
     "title": "Salarié : peut-on être apporteur d'affaires ?",
@@ -357,35 +357,35 @@
   },
   "secteurs-apporteur-d-affaires": {
     "title": "Apporteur d'affaires : dans quel secteur démarrer ?",
-    "description": "Industrie, transport, vigne, cabinets : partez du milieu que vous connaissez pour choisir les questions à poser à un dirigeant."
+    "description": "Industrie, transport, hôtellerie, cabinets, associations : partez du milieu que vous connaissez. Une page par métier et une première question à poser."
   },
   "situation-type-agent": {
-    "title": "Apporteur d'affaires : présenter entre deux visites",
-    "description": "Exemple type : un agent indépendant en tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites."
+    "title": "Exemple : un agent en tournée devient apporteur d'affaires",
+    "description": "Exemple type : un agent indépendant entend un besoin chez un acheteur, puis déclare l'entreprise à Axion-IA.com entre deux visites de sa tournée."
   },
   "situation-type-club": {
-    "title": "Apporteur d'affaires : un exemple en club d'affaires",
-    "description": "Exemple type : lors d'une réunion de club d'affaires, un membre propose à un autre d'être contacté au sujet de La Journée IA."
+    "title": "Exemple : recommander un membre de son club d'affaires",
+    "description": "Exemple type, du tour de table à la déclaration : un apporteur d'affaires recommande un autre membre de son club, avec son accord et sans gêne."
   },
   "situation-type-commercial": {
-    "title": "Apporteur d'affaires : l'exemple d'un commercial",
-    "description": "Exemple type : un commercial repère chez un client un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite."
+    "title": "Exemple d'apporteur d'affaires : un commercial, un client",
+    "description": "Exemple type : lors d'une visite, un commercial indépendant repère un besoin autour de l'IA, déclare l'entreprise et laisse Axion-IA.com mener la suite."
   },
   "situation-type-consultant": {
-    "title": "Apporteur d'affaires : l'exemple d'une consultante",
-    "description": "Exemple type : en pleine mission, un dirigeant interroge sa consultante sur l'IA. Elle oriente, déclare l'entreprise et reste dans son métier."
+    "title": "Mon client me parle d'IA : l'exemple d'une consultante",
+    "description": "Exemple type : en pleine mission, un dirigeant interroge sa consultante sur l'IA. Elle l'oriente vers Axion-IA.com, le déclare et garde sa mission."
   },
   "situation-type-retraite": {
-    "title": "Apporteur d'affaires : l'exemple d'un retraité",
-    "description": "Exemple type : un retraité reste en contact avec d'anciens confrères dirigeants et en présente un à Axion-IA.com, à son rythme."
+    "title": "Exemple d'un retraité apporteur d'affaires, pas à pas",
+    "description": "Exemple type, du déjeuner d'anciens à la déclaration : un retraité présente à Axion-IA.com un ancien confrère toujours dirigeant, à son rythme."
   },
   "situation-type-vdi": {
-    "title": "Apporteur d'affaires : l'exemple d'un VDI",
-    "description": "Exemple type d'un VDI : parmi ses hôtes et ses relations, un dirigeant parle de paperasse. Voici comment la présentation se déroule."
+    "title": "Exemple : un VDI présente l'entreprise d'une cliente",
+    "description": "Exemple type d'un vendeur à domicile (VDI) : une invitée qui dirige parle de paperasse, et il présente son entreprise à Axion-IA.com, à part."
   },
   "situations-types-apporteur-d-affaires": {
-    "title": "Apporteur d'affaires : six situations types",
-    "description": "Six situations écrites comme des exemples : qui la personne connaît, ce qu'elle fait, ce qui suit. Un aperçu concret de l'apport d'affaires."
+    "title": "Exemples d'apporteurs d'affaires : six situations types",
+    "description": "Commercial, VDI, agent, consultante, retraité, membre de club : six exemples types comparés, de la première phrase à la commission."
   },
   "teleprospecteur-apporteur-d-affaires": {
     "title": "Téléprospecteur : devenir apporteur d'affaires ?",

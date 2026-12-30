@@ -1,13 +1,14 @@
 {
   "slug": "situations-types-apporteur-d-affaires",
-  "titre": "Apporteur d'affaires : six situations types",
-  "description": "Six situations écrites comme des exemples : qui la personne connaît, ce qu'elle fait, ce qui suit. Un aperçu concret de l'apport d'affaires.",
+  "titre": "Exemples d'apporteurs d'affaires : six situations types",
+  "description": "Commercial, VDI, agent, consultante, retraité, membre de club : six exemples types comparés, de la première phrase à la commission.",
   "h1": "À quoi ressemble l'activité d'un apporteur d'affaires ?",
   "h1Accent": "ressemble",
   "accroche": "Des vies très différentes, et la même envie de rencontres.",
-  "reponse": "Elle part d'une relation que vous avez déjà et d'un souci que ce contact vous confie. Six scénarios montrent ce chemin depuis des points de départ différents.",
-  "fil": "Situations types",
-  "misAJour": "2026-12-29",
+  "reponse": "L'activité d'un apporteur d'affaires part d'une relation qu'il a déjà et d'un souci que ce contact lui confie. Axion-IA.com la montre en six scénarios : commercial, VDI, agent, consultante, retraité, membre de club.",
+  "chapo": "Chaque scénario suit une personne imaginée, de la conversation à la déclaration. Le tableau plus bas les compare.",
+  "fil": "Six exemples types",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "scenes",
     "mots": ["Rencontre", "Présentation", "Suite"],
@@ -73,6 +74,46 @@
       }
     },
     {
+      "id": "comparer",
+      "intertitre": "Qu'est-ce qui change d'un exemple à l'autre ?",
+      "accent": "change",
+      "fond": "sable",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "entetes": [
+          "Qui présente",
+          "Où la conversation naît",
+          "Ce que le dirigeant ou son équipe confie"
+        ],
+        "lignes": [
+          ["Un commercial", "Une visite de suivi", "Les mêmes données saisies dans trois outils"],
+          ["Un VDI", "Une réunion à domicile", "Des comptes rendus qui occupent les soirées"],
+          [
+            "Un agent en tournée",
+            "Le pas de la porte, commande prise",
+            "Une direction qui réfléchit à l'IA"
+          ],
+          [
+            "Une consultante",
+            "La fin d'une réunion de mission",
+            "Une question hors de son domaine"
+          ],
+          ["Un retraité", "Un déjeuner d'anciens", "Des documents longs à retrouver"],
+          ["Un membre de club", "Un aparté au café", "L'envie de commencer, sans savoir comment"]
+        ]
+      }
+    },
+    {
       "id": "trame",
       "intertitre": "Quels gestes reviennent d'un scénario à l'autre ?",
       "accent": "gestes",
@@ -115,7 +156,7 @@
     },
     {
       "id": "reseau",
-      "intertitre": "Où trouver votre premier contact ?",
+      "intertitre": "Où un apporteur d'affaires trouve-t-il son premier contact ?",
       "accent": "premier contact",
       "fond": "sable",
       "bloc": {
@@ -147,8 +188,8 @@
     },
     {
       "id": "mention",
-      "intertitre": "Pourquoi une mention sur chaque fiche ?",
-      "accent": "mention",
+      "intertitre": "Pourquoi la mention « exemple type » sur chaque page ?",
+      "accent": "exemple type",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -174,6 +215,10 @@
     "carte": "Entre réunion, travail et voisinage, la carte à imprimer accompagne la première question posée à un dirigeant."
   },
   "liens": [
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
     {
       "type": "page",
       "slug": "qui-peut-devenir-apporteur-d-affaires"

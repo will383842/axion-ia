@@ -1,14 +1,14 @@
 {
   "slug": "situation-type-agent",
-  "titre": "Apporteur d'affaires : présenter entre deux visites",
-  "description": "Exemple type : un agent indépendant en tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites.",
-  "h1": "Comment glisser une présentation dans sa tournée ?",
-  "h1Accent": "tournée",
+  "titre": "Exemple : un agent en tournée devient apporteur d'affaires",
+  "description": "Exemple type : un agent indépendant entend un besoin chez un acheteur, puis déclare l'entreprise à Axion-IA.com entre deux visites de sa tournée.",
+  "h1": "Agent indépendant en tournée : comment présenter un client à Axion-IA.com ?",
+  "h1Accent": "en tournée",
   "accroche": "Une tournée ordinaire, un client curieux, et tout s'enchaîne.",
-  "reponse": "L'agent indépendant pose une question au responsable visité, puis déclare l'entreprise si cette personne accepte d'être contactée. Sa gamme reste le sujet de la visite, et Axion-IA.com traite l'autre sujet de son côté.",
+  "reponse": "Un agent indépendant pose une question au responsable visité, puis déclare l'entreprise à Axion-IA.com si cette personne accepte d'être contactée. Sa gamme reste le sujet de la visite ; l'équipe s'occupe du reste.",
   "chapo": "Voyez ici un exemple type, ce n'est pas un témoignage : la tournée et ses étapes sont composées pour illustrer.",
-  "fil": "La présentation en tournée",
-  "misAJour": "2026-12-29",
+  "fil": "Exemple : un agent en tournée",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "situation",
     "mots": ["Une étape prévue", "Une question en partant", "Une note dans la voiture"],
@@ -67,8 +67,8 @@
     },
     {
       "id": "etapes",
-      "intertitre": "Quelles adresses de la tournée s'y prêtent ?",
-      "accent": "adresses",
+      "intertitre": "Quels clients de la tournée présenter ?",
+      "accent": "tournée",
       "fond": "peche",
       "bloc": {
         "type": "exemples",
@@ -108,8 +108,8 @@
     },
     {
       "id": "poche",
-      "intertitre": "Que note-t-il avant de repartir ?",
-      "accent": "note-t-il",
+      "intertitre": "Que noter sur le client avant de repartir ?",
+      "accent": "noter",
       "fond": "sable",
       "bloc": {
         "type": "cartes",
@@ -143,8 +143,8 @@
     },
     {
       "id": "commission",
-      "intertitre": "Qu'ajoute cette question à ses revenus de tournée ?",
-      "accent": "question",
+      "intertitre": "Que rapporte une entreprise présentée en tournée ?",
+      "accent": "rapporte",
       "fond": "mocha",
       "chapo": "La somme s'ajoute à ce que la tournée rapporte déjà.",
       "bloc": {
@@ -207,8 +207,8 @@
   "questionsIntertitre": "Qu'est-ce qui inquiète un agent en tournée ?",
   "questions": [
     {
-      "question": "Le client risque-t-il de mêler cette offre à ma gamme ?",
-      "reponse": "Non, si les deux sujets restent séparés. L'agent ne la détaille pas et ne la vend pas. Le premier message vient d'Axion-IA.com, sous son propre nom.",
+      "question": "Un client peut-il confondre La Journée IA avec la gamme de l'agent ?",
+      "reponse": "Non, si les deux sujets restent séparés : l'agent ne détaille pas La Journée IA et ne la vend pas. Le premier message vient d'Axion-IA.com, sous son propre nom.",
       "sources": [
         {
           "type": "site",
@@ -219,7 +219,7 @@
     },
     {
       "question": "Que faire si le chef d'atelier n'est pas le décideur ?",
-      "reponse": "La fiche désigne la personne rencontrée. Une autre personne de l'établissement peut ensuite tenir le rendez-vous.",
+      "reponse": "Déclarez-le quand même s'il accepte d'être contacté : la fiche désigne la personne rencontrée. Une autre personne de l'établissement peut ensuite tenir le rendez-vous avec Axion-IA.com.",
       "sources": [
         {
           "type": "site",
@@ -276,11 +276,15 @@
   "liens": [
     {
       "type": "page",
-      "slug": "recommander-la-journee-ia-hotelier"
+      "slug": "agent-commercial-ou-apporteur-d-affaires"
     },
     {
       "type": "page",
-      "slug": "agent-commercial-ou-apporteur-d-affaires"
+      "slug": "commercial-independant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-grossiste"
     },
     {
       "type": "page",

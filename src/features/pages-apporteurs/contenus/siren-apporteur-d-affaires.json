@@ -5,7 +5,8 @@
   "h1": "Faut-il un SIREN pour être apporteur d'affaires ?",
   "h1Accent": "SIREN",
   "accroche": "Un numéro en poche, et vous voilà prêt à commencer.",
-  "reponse": "Pour signer le contrat d'Axion-IA.com, oui : un SIREN valide et actif est demandé. Sans numéro, vous pouvez déjà vous informer et prendre un premier rendez-vous.",
+  "reponse": "Oui, chez Axion-IA.com : un apporteur d'affaires signe son contrat avec un numéro SIREN valide et actif. Sans numéro, vous pouvez déjà vous informer et prendre un premier rendez-vous.",
+  "chapo": "Un seul numéro ne sert pas à tout : voici lequel est demandé à chaque étape, et auprès de qui l'obtenir.",
   "fil": "SIREN et apport d'affaires",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-30",
@@ -17,8 +18,8 @@
   "sections": [
     {
       "id": "raison",
-      "intertitre": "Pourquoi ce numéro est-il demandé ?",
-      "accent": "numéro",
+      "intertitre": "Pourquoi un SIREN est-il demandé à l'apporteur ?",
+      "accent": "SIREN",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
@@ -102,6 +103,33 @@
             "texte": "Vous indiquez aussi le SIRET de l'établissement visité quand vous présentez une entreprise.",
             "dessin": "route"
           }
+        ]
+      }
+    },
+    {
+      "id": "etapes",
+      "intertitre": "Quel numéro est demandé, et à quelle étape ?",
+      "accent": "étape",
+      "fond": "peche",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "entetes": ["Étape chez Axion-IA.com", "Ce qui est demandé"],
+        "lignes": [
+          ["Premier rendez-vous", "Aucun numéro"],
+          ["Signature du contrat", "Votre SIREN, valide et actif"],
+          ["Déclaration d'une entreprise", "Le SIRET de l'établissement présenté"],
+          ["Paiement de la commission", "SIREN actif, régime de TVA et coordonnées bancaires"],
+          ["Au-delà d'un certain cumul", "Attestation de vigilance et extrait d'immatriculation"]
         ]
       }
     },
@@ -256,7 +284,7 @@
     },
     {
       "question": "Une micro-entreprise suffit-elle pour signer le contrat d'apporteur d'affaires ?",
-      "reponse": "Le contrat demande un SIREN valide et actif. Pour choisir la forme adaptée à votre cas, consultez les organismes officiels.",
+      "reponse": "Oui, si son SIREN est valide et actif : le contrat d'Axion-IA.com n'impose pas de forme juridique. Pour savoir si elle convient à votre cas, consultez les organismes officiels.",
       "sources": [
         {
           "type": "plan12A",
@@ -270,7 +298,7 @@
     },
     {
       "question": "Mon numéro SIREN existe mais mon activité est arrêtée, puis-je signer ?",
-      "reponse": "Il faut une entreprise qui n'a pas cessé : reprenez une activité déclarée, puis présentez votre numéro actif à la signature.",
+      "reponse": "Non : le contrat d'apporteur d'affaires demande une entreprise qui n'a pas cessé. Reprenez d'abord une activité déclarée, puis présentez votre numéro actif à la signature.",
       "sources": [
         {
           "type": "plan12A",
@@ -280,7 +308,7 @@
     },
     {
       "question": "Puis-je prendre un premier rendez-vous sans numéro SIREN ?",
-      "reponse": "Oui, l'échange sert justement à voir où vous en êtes. Vous apportez votre numéro au moment de signer le contrat.",
+      "reponse": "Oui, ce rendez-vous avec Axion-IA.com sert à voir où vous en êtes. Le SIREN n'est demandé qu'au moment de signer le contrat d'apporteur.",
       "sources": [
         {
           "type": "plan12A",
