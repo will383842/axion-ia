@@ -74,10 +74,9 @@ describe("gabarit Cas v2027", () => {
     }
   });
 
-  it("aucun avis ni témoignage ajouté ; la note « aucun client cité » exige un contrôle sans problème", () => {
+  it("aucun avis, témoignage ni phrase de méthode ajoutés", () => {
     const h = html(preparerCas2027(entree(CORPS)));
     expect(h).not.toMatch(/témoignage|avis client|« /i);
-    // Texte court : le contrôle des cas relève des problèmes, la promesse n’est pas affichée.
     expect(h).not.toContain("g-note");
     expect(h).not.toContain("Aucun client n’est cité");
   });

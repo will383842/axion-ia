@@ -21,6 +21,7 @@ interface Ligne {
   indexationTier: "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
   status: string;
   publishedAt: Date;
+  parentArticleId: string | null;
 }
 
 const table: Ligne[] = [];
@@ -41,14 +42,16 @@ function ligne(i: number, over: Partial<Ligne> = {}): Ligne {
     status: "published",
     // i petit = plus récent
     publishedAt: new Date(2026, 11, 1, 0, 0, 0, 0 - i),
+    parentArticleId: null,
     ...over,
   };
 }
 
-// Mini-évaluateur du `where` utilisé par readers.ts (champs plats, `in`, `OR`).
+// Mini-évaluateur du `where` utilisé par readers.ts (champs plats, `in`, `OR`, `AND`).
 function correspond(l: Ligne, where: Record<string, unknown>): boolean {
   return Object.entries(where).every(([k, v]) => {
     if (k === "OR") return (v as Record<string, unknown>[]).some((w) => correspond(l, w));
+    if (k === "AND") return (v as Record<string, unknown>[]).every((w) => correspond(l, w));
     const val = (l as unknown as Record<string, unknown>)[k];
     if (v && typeof v === "object" && "in" in (v as object)) {
       return ((v as { in: unknown[] }).in as unknown[]).includes(val);

@@ -14,13 +14,13 @@ export interface LienEntree {
 }
 
 const COMMISSION: ReadonlyArray<readonly [string, string]> = [
-  ["combien-gagne-un-apporteur-d-affaires", "Combien gagne un apporteur d’affaires ?"],
+  ["combien-gagne-un-apporteur-d-affaires", "Combien gagne un apporteur d’affaires\u00a0?"],
   ["simulateur-commission-apporteur-d-affaires", "Calculer un exemple de commission"],
 ];
 
 const COMPRENDRE: ReadonlyArray<readonly [string, string]> = [
-  ["comment-fonctionne-l-apport-d-affaires", "Comment fonctionne l’apport d’affaires ?"],
-  ["qui-peut-devenir-apporteur-d-affaires", "Qui peut devenir apporteur d’affaires ?"],
+  ["comment-fonctionne-l-apport-d-affaires", "Comment fonctionne l’apport d’affaires\u00a0?"],
+  ["qui-peut-devenir-apporteur-d-affaires", "Qui peut devenir apporteur d’affaires\u00a0?"],
   ["questions-apporteur-d-affaires", "Toutes les questions sur l’apport d’affaires"],
 ];
 

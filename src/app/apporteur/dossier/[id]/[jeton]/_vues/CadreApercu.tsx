@@ -16,6 +16,7 @@ export function CadreApercu({
   rond,
   texte,
   texteErreur,
+  echecAvantChargement = false,
 }: {
   src: string;
   alt: string;
@@ -29,14 +30,23 @@ export function CadreApercu({
   texte: string;
   /** « Aperçu indisponible, actualisez la page » */
   texteErreur: string;
+  /** Nouvel espace : une image refusée avant que la page soit prête dit aussi « indisponible ». */
+  echecAvantChargement?: boolean | undefined;
 }): React.JSX.Element {
   const [etat, setEtat] = useState<"attente" | "pret" | "erreur">("attente");
   const pret = etat === "pret";
   const image = useRef<HTMLImageElement>(null);
   // L'image a pu arriver avant l'hydratation : son `load` est alors déjà passé.
   useEffect(() => {
-    if (image.current?.complete && image.current.naturalWidth > 0) setEtat("pret");
-  }, []);
+    const img = image.current;
+    if (!img?.complete) return;
+    if (img.naturalWidth > 0) setEtat("pret");
+    else if (echecAvantChargement)
+      img.decode().then(
+        () => setEtat("pret"),
+        () => setEtat("erreur"),
+      );
+  }, [echecAvantChargement]);
   return (
     <div
       aria-busy={etat === "attente"}

@@ -102,7 +102,6 @@ export function encadreInformation(responsable: string, contact: string): readon
 export const AJOUT = {
   titre: "Aider l'Observatoire de l'IA (facultatif)",
   bouton: "Ajouter mes réponses",
-  antiRobotEnCours: "Vérification anti-robot en cours : réessayez dans un instant.",
   caseManquante: "Cochez la case pour envoyer vos réponses",
   enCours: "Envoi en cours…",
   confirmation: "Merci, vos réponses ont été ajoutées.",
@@ -112,8 +111,6 @@ export const AJOUT = {
   copier: "Copier",
   copie: "Code copié",
   echec: "L'ajout n'a pas abouti. Votre score reste affiché ; rien n'a été enregistré.",
-  antiRobotBloque:
-    "La vérification anti-robot n'a pas pu se charger. Rien n'a été envoyé ; votre score reste affiché.",
   lienConfidentialite: "En savoir plus : politique de confidentialité",
   dejaAjoute: "Vos réponses ont déjà été ajoutées depuis ce navigateur.",
 } as const;

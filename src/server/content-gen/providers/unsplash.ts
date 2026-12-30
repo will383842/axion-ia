@@ -328,6 +328,10 @@ export interface QualityPhotoRequest {
    * du meilleur au moins bon ; la première acceptée gagne (et est réservée).
    */
   readonly accept: (urlRegular: string) => Promise<boolean>;
+  /** Page de résultats (1 par défaut). */
+  readonly page?: number;
+  /** Reçoit le nombre de pages disponibles pour cette requête. */
+  readonly onTotalPages?: (total: number) => void;
 }
 
 /**
@@ -360,6 +364,7 @@ export async function findQualityUnsplashPhoto(
   url.searchParams.set("orientation", "landscape");
   url.searchParams.set("content_filter", "high");
   url.searchParams.set("per_page", "20");
+  if (req.page && req.page > 1) url.searchParams.set("page", String(req.page));
 
   const search: UnsplashSearchResponse = await withRetry(async () => {
     const res = await fetchRecherche(url.toString(), apiKey);
@@ -367,6 +372,7 @@ export async function findQualityUnsplashPhoto(
     return (await res.json()) as UnsplashSearchResponse;
   });
 
+  req.onTotalPages?.(search.total_pages);
   const ranked = rankPhotos(filterFreeOnly(search.results ?? []), req.terms);
   let chosen: UnsplashPhoto | null = null;
   for (const { photo } of ranked) {

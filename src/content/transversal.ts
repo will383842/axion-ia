@@ -531,7 +531,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe la facturation ?",
       answer:
-        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l'acompte convenu. Le règlement s'effectue par virement, à la commande pour les prestations courantes ; au-delà d'un certain montant, un échelonnement — acompte au démarrage, solde à la livraison — peut être convenu et figure alors au devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
       keyPoints: [
         "Devis détaillé valable 30 jours : la commande est ferme à la signature",
         "Règlement par virement bancaire, aucun contrat récurrent ni engagement de durée",
@@ -558,7 +558,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Signature et règlement",
           detail:
-            "La commande devient ferme au retour du devis signé, avec l'acompte convenu s'il y en a un. Virement bancaire ; l'échéancier éventuel figure au devis.",
+            "La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.",
         },
         {
           title: "Livraison puis facture",
@@ -2002,7 +2002,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Que contient le rapport d'un audit IA ?",
       answer:
-        "Le rapport d'audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit et le périmètre fixé par le devis écrit. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct, 3 à 5 quick-wins priorisés, une roadmap stratégique 12-24 mois, un cadre de gouvernance IA.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
+        "Le rapport d'audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit et le périmètre fixé par le devis écrit. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct, les premières actions à lancer, dans l'ordre, en commençant par celles qui peuvent rapporter vite, une roadmap stratégique 12-24 mois, un cadre de gouvernance IA.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
       keyPoints: [
         "Cartographie des processus et des points de friction",
         "Cas d'usage priorisés, chacun avec ROI et temps gagné estimés",
@@ -2010,10 +2010,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Feuille de route séquencée, selon le niveau et le périmètre",
         "Annexes selon le format : prompts testés, quick-wins, roadmap, gouvernance",
       ],
-      facts: [
-        { figure: "5", label: "blocs dans le rapport" },
-        { figure: "3-5", label: "quick-wins priorisés" },
-      ],
+      facts: [{ figure: "5", label: "blocs dans le rapport" }],
       nuances: [
         {
           title: "Ce n'est pas un catalogue d'outils",
@@ -2492,7 +2489,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se déroule une mission avec Axion-IA.com ?",
       answer:
-        "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un premier échange gratuit, en visio ou par téléphone, pour cerner le besoin, puis un devis. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.\n\nIdentifier, c'est une journée sur site : 3 à 5 process candidats, des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c'est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d'un document de 25 à 40 pages et d'un atelier de restitution. Implémenter, c'est six à huit semaines du cadrage technique à la mise en production. Mesurer, c'est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.\n\nLa méthode est découplée du contrat long : vous pouvez vous arrêter à la fin de n'importe quelle étape, et le même intervenant senior vous suit du cadrage à la livraison.",
+        "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un premier échange gratuit, en visio ou par téléphone, pour cerner le besoin, puis un devis. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.\n\nIdentifier, c'est une journée sur site : nous prenons la vue d'ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c'est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d'un document de 25 à 40 pages et d'un atelier de restitution. Implémenter, c'est six à huit semaines du cadrage technique à la mise en production. Mesurer, c'est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.\n\nLa méthode est découplée du contrat long : vous pouvez vous arrêter à la fin de n'importe quelle étape, et le même intervenant senior vous suit du cadrage à la livraison.",
       keyPoints: [
         "Quatre temps séparés, un livrable concret à chaque étape",
         "Premier échange gratuit, puis un devis",
@@ -2509,7 +2506,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Identifier",
           detail:
-            "Une journée sur site pour cartographier vos process : 3 à 5 candidats retenus, démonstrations sur vos données anonymisées, quick-wins déployables sous 30 jours. Livrable : la cartographie terrain.",
+            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, démonstrations sur vos données anonymisées, quick-wins déployables sous 30 jours. Livrable : la cartographie terrain.",
         },
         {
           title: "Auditer",
@@ -2700,15 +2697,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Le gain est sur le temps de bureau, pour rendre les équipes au terrain",
       ],
       facts: [
-        { figure: "3-5", label: "process passés au crible" },
-        { figure: "1 j", label: "d'audit IA au maximum" },
+        { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
         { figure: "6-8 sem.", label: "pour une implémentation" },
       ],
       steps: [
         {
           title: "Mesurer le temps de bureau",
           detail:
-            "Combien d'heures par devis, par compte-rendu, par dossier d'appel d'offres. C'est l'objet de l'audit IA : cartographier 3 à 5 process candidats et chiffrer le gain récupérable.",
+            "Combien d'heures par devis, par compte-rendu, par dossier d'appel d'offres. C'est l'objet de l'audit IA : prendre la vue d'ensemble de votre entreprise et chiffrer ce qu'elle peut gagner.",
         },
         {
           title: "Attaquer le devis en premier",
@@ -2900,7 +2896,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les gains rapides du bureau financent les chantiers data plus lourds",
       ],
       facts: [
-        { figure: "3-5", label: "process passés au crible" },
+        { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
         { figure: "6-8 sem.", label: "pour une implémentation" },
       ],
       steps: [
@@ -3550,7 +3546,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quelles erreurs éviter quand on se lance dans l'IA ?",
       answer:
-        "Cinq erreurs reviennent presque toujours : vouloir tout automatiser d'un coup, choisir l'outil avant d'avoir défini le besoin, négliger la confidentialité des données, déployer sans former les équipes, et ne jamais mesurer ce que le projet a rapporté. Elles ont un point commun : elles font démarrer le projet par la technologie au lieu du travail réel.\n\nLa méthode inverse paraît plus lente sur le papier et se révèle bien plus rapide en pratique. On part d'un cas concret à fort impact, on prouve le gain sur vos propres données, on sécurise le cadre, on embarque les équipes, puis on étend à d'autres process. Sur une journée de cartographie terrain, 3 à 5 process candidats suffisent à repérer les deux ou trois qui méritent vraiment un déploiement.\n\nUn dernier réflexe : distinguer l'outil de l'usage. Une licence souscrite pour toute la structure, sans référent, sans règle de relecture et sans cas d'usage identifié, ne produit pas d'IA dans l'entreprise — elle produit une ligne de dépense.",
+        "Cinq erreurs reviennent presque toujours : vouloir tout automatiser d'un coup, choisir l'outil avant d'avoir défini le besoin, négliger la confidentialité des données, déployer sans former les équipes, et ne jamais mesurer ce que le projet a rapporté. Elles ont un point commun : elles font démarrer le projet par la technologie au lieu du travail réel.\n\nLa méthode inverse paraît plus lente sur le papier et se révèle bien plus rapide en pratique. On part d'un cas concret à fort impact, on prouve le gain sur vos propres données, on sécurise le cadre, on embarque les équipes, puis on étend à d'autres process. Une journée sur site permet de prendre la vue d'ensemble de l'entreprise, puis de choisir par quoi commencer.\n\nUn dernier réflexe : distinguer l'outil de l'usage. Une licence souscrite pour toute la structure, sans référent, sans règle de relecture et sans cas d'usage identifié, ne produit pas d'IA dans l'entreprise — elle produit une ligne de dépense.",
       keyPoints: [
         "Tout automatiser d'un coup : le piège le plus coûteux",
         "Choisir l'outil avant le besoin, c'est partir à l'envers",
@@ -3560,7 +3556,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       facts: [
         { figure: "5", label: "erreurs les plus fréquentes" },
-        { figure: "3-5", label: "process passés en revue" },
+        { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
         { figure: "1", label: "cas d'usage pour démarrer" },
       ],
       steps: [
@@ -4182,7 +4178,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Identifier",
           detail:
-            "Une journée sur site pour cartographier vos process, retenir trois à cinq candidats à l'IA et repérer les gains rapides déployables sous trente jours.",
+            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains rapides déployables sous trente jours.",
         },
         {
           title: "Auditer",
@@ -4869,8 +4865,8 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     fr: {
       title: "Comment préparer une intervention IA ?",
       excerpt:
-        "Comment préparer une intervention IA Axion-IA.com : les 3-5 process à cibler, les participants à mobiliser, les données à réunir et la journée à bloquer.",
-      body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) lister 3-5 process candidats à l'IA, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, emails, comptes-rendus) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise — l'intervenant arrive avec son équipement et ses modèles IA.",
+        "Comment préparer une intervention IA Axion-IA.com : ce que vous voulez améliorer, les participants à mobiliser, les données à réunir et la journée à bloquer.",
+      body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) noter ce qui freine votre entreprise, ce qui lui coûte et ce qui pourrait lui rapporter plus, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, emails, comptes-rendus) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise — l'intervenant arrive avec son équipement et ses modèles IA.",
     },
     en: {
       title: "How to prepare an AI session?",

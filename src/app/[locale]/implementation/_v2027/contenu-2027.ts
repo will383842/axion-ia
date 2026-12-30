@@ -43,7 +43,7 @@ export const HUB = {
   h2Questions: { avant: "Vos questions sur la mise en ", accent: "place" },
   h2Fin: { avant: "Une équipe plus ", accent: "productive", apres: "\u00a0?" },
   main: {
-    titre: "L’IA propose, vous validez",
+    titre: "Rien ne part sans votre accord",
     lignes: [
       { avant: "Elle ", accent: "propose", apres: "." },
       { avant: "Vous ", accent: "validez", apres: "." },

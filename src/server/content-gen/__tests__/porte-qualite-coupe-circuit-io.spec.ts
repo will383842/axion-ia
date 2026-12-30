@@ -34,6 +34,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
+  choisirPlafondDepart,
   lireVueCoupeCircuitIo,
   rearmerCoupeCircuit,
   releverPlafondSecurite,
@@ -187,5 +188,59 @@ describe("anti-doublon des alertes", () => {
     const appel = notifyMock.mock.calls[0]?.[0] as { dedupKey?: string } | undefined;
     expect(appel?.dedupKey).toContain("2026-11-27T10:00:00.000Z");
     expect(appel?.dedupKey).toContain("doctrine_publiee");
+  });
+});
+
+describe("plafond de départ choisi par le propriétaire (défaut 9)", () => {
+  it("rien d'enregistré : 3 par jour, et l'écran n'écrit rien", async () => {
+    expect((await lireVueCoupeCircuitIo()).plafondActuel).toBe(3);
+    expect(persistMock).not.toHaveBeenCalled();
+  });
+
+  it("1 à 20 : enregistré, les autres réglages de la clé sont gardés", async () => {
+    configs.set(CLE_PLAFOND_SECURITE, { plafondJour: 3, pasRelevement: 2, budgetJourUsd: 9 });
+    expect(await choisirPlafondDepart(ACTEUR, 10)).toEqual({ ok: true, plafond: 10 });
+    expect(configs.get(CLE_PLAFOND_SECURITE)).toEqual({
+      plafondJour: 10,
+      plafondPrecedent: 3,
+      pasRelevement: 2,
+      budgetJourUsd: 9,
+    });
+    expect((await lireVueCoupeCircuitIo()).plafondActuel).toBe(10);
+    for (const n of [1, 20]) expect((await choisirPlafondDepart(ACTEUR, n)).ok).toBe(true);
+  });
+
+  it("baisser : le coupe-circuit ne peut pas remonter à l'ancienne valeur", async () => {
+    configs.set(CLE_PLAFOND_SECURITE, { plafondJour: 10, plafondPrecedent: 3 });
+    await choisirPlafondDepart(ACTEUR, 2);
+    expect(configs.get(CLE_PLAFOND_SECURITE)).toEqual({ plafondJour: 2, plafondPrecedent: 2 });
+  });
+
+  it("hors bornes, décimal ou absent : refusé, rien d'écrit", async () => {
+    for (const n of [0, 21, 2.5, -1, Number.NaN, null]) {
+      const r = await choisirPlafondDepart(ACTEUR, n);
+      expect(!r.ok && r.raison).toContain("1 à 20");
+    }
+    expect(persistMock).not.toHaveBeenCalled();
+  });
+
+  it("même valeur : rien d'écrit", async () => {
+    expect(await choisirPlafondDepart(ACTEUR, 3)).toEqual({ ok: true, plafond: 3 });
+    expect(persistMock).not.toHaveBeenCalled();
+  });
+
+  it("coupe-circuit déclenché ou illisible : baisser oui, augmenter non", async () => {
+    for (const etat of [{ actif: true, motifs: ["indexation_sous_50"] }, "abîmé"]) {
+      configs.set(CLE_PLAFOND_SECURITE, { plafondJour: 5 });
+      configs.set(CLE_COUPE_CIRCUIT, etat);
+      expect((await choisirPlafondDepart(ACTEUR, 8)).ok).toBe(false);
+      expect((await choisirPlafondDepart(ACTEUR, 4)).ok).toBe(true);
+    }
+  });
+
+  it("plafond illisible en base : refusé, la configuration n'est pas écrasée", async () => {
+    readMock.mockRejectedValue(new Error("db down"));
+    expect((await choisirPlafondDepart(ACTEUR, 5)).ok).toBe(false);
+    expect(persistMock).not.toHaveBeenCalled();
   });
 });

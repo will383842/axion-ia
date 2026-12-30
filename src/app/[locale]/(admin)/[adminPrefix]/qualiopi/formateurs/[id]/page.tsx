@@ -3,6 +3,10 @@
  * Édition identité + habilitations par formation + vérification sous-traitant + activation.
  */
 
+import {
+  FichiersAControler,
+  lireFichiersMarques,
+} from "@/components/admin/securite/FichiersAControler";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -215,6 +219,15 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
     // surface qui couvre les lettres-cadre sans session (coaching/audit).
     lireLettresMissionConsoleDuFormateur(trainer.id, role),
   ]);
+  const marquees = await lireFichiersMarques(
+    "TrainerDocument",
+    documents
+      .filter((d) => d.aContenu)
+      .map((d) => ({
+        id: d.id,
+        libelle: `${d.type.replace(/_/g, " ")}, reçue le ${d.createdAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`,
+      })),
+  );
   // Un seul instant pour toute la page — conformité, missions et activité —,
   // sinon deux compteurs voisins peuvent se contredire d'une milliseconde.
   const now = new Date();
@@ -592,6 +605,8 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
           ← Retour aux formateurs
         </Link>
       </div>
+
+      <FichiersAControler fichiers={marquees} />
 
       {bandeau ? (
         <div

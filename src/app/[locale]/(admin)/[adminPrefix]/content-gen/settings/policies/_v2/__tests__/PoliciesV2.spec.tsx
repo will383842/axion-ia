@@ -48,7 +48,9 @@ const base = {
 };
 
 /** Rend l'écran, puis enregistre le formulaire tel qu'affiché (comme le navigateur). */
-async function enregistrerSansToucher(cfg: typeof base & { publicationAutoBlog?: boolean }) {
+async function enregistrerSansToucher(
+  cfg: typeof base & { publicationAutoBlog?: boolean; publicationAutoChaine?: boolean },
+) {
   actions.length = 0;
   updatePolicies.mockClear();
   const html = renderToStaticMarkup(
@@ -57,9 +59,11 @@ async function enregistrerSansToucher(cfg: typeof base & { publicationAutoBlog?:
   const cochee = /<input[^>]*name="publicationAutoBlog"[^>]*checked/.test(html);
   const f = new FormData();
   if (cochee) f.set("publicationAutoBlog", "on");
+  const chaine = /<input[^>]*name="publicationAutoChaine"[^>]*checked/.test(html);
+  if (chaine) f.set("publicationAutoChaine", "on");
   for (const [k, v] of Object.entries(base)) if (typeof v === "number") f.set(k, String(v));
   await actions.at(-1)!(f);
-  return { cochee, ecrit: updatePolicies.mock.calls[0]?.[0] };
+  return { html, cochee, chaine, ecrit: updatePolicies.mock.calls[0]?.[0] };
 }
 
 describe("case « publication automatique du blog »", () => {
@@ -100,5 +104,29 @@ describe("articles par jour sous relecture", () => {
     const r = await saisir("61");
     expect(r.retour).toMatchObject({ ok: false });
     expect(updatePolicies).not.toHaveBeenCalled();
+  });
+});
+
+describe("case « publication automatique du blog » : le texte dit vrai (défaut 7)", () => {
+  it("dit qu'elle ne publie rien seule et nomme les deux cases nécessaires", async () => {
+    const { html } = await enregistrerSansToucher(base);
+    expect(html).toContain("Cette case ne publie rien à elle seule");
+    expect(html).not.toContain("se publie sans relecture humaine, à la cadence habituelle");
+  });
+});
+
+describe("case « titres 2027 sans relecture » (défaut 8)", () => {
+  it("réglage absent : décochée, enregistrer n'allume rien", async () => {
+    const r = await enregistrerSansToucher(base);
+    expect(r.html).toContain(
+      "Publier sans relecture les titres 2027 qui passent tous les contrôles",
+    );
+    expect(r.chaine).toBe(false);
+    expect(r.ecrit).toMatchObject({ publicationAutoChaine: false });
+  });
+  it("réglage à true : cochée et conservée", async () => {
+    const r = await enregistrerSansToucher({ ...base, publicationAutoChaine: true });
+    expect(r.chaine).toBe(true);
+    expect(r.ecrit).toMatchObject({ publicationAutoChaine: true });
   });
 });

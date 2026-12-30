@@ -33,6 +33,7 @@ vi.mock("@/lib/prisma", () => {
       update: (...a: unknown[]) => m.preuveUpdate(...a),
     },
     activityLog: {
+      findMany: async () => [],
       findFirst: (...a: unknown[]) => m.logFindFirst(...a),
       create: (...a: unknown[]) => m.logCreate(...a),
     },
@@ -40,6 +41,11 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma: client };
 });
+
+const antivirus = vi.hoisted(() => ({ verifier: vi.fn(async (): Promise<string> => "ok") }));
+vi.mock("@/server/securite/reprise-fichiers-a-controler", () => ({
+  verifierFichier: antivirus.verifier,
+}));
 
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireHabilitation: vi.fn(async () => m.session),
@@ -227,4 +233,16 @@ describe("validerAttestationVigilance", () => {
     const r = await validerAttestationVigilance({ ...base, resultat: "invalide" });
     expect("error" in r).toBe(true);
   });
+});
+
+describe("attestation reçue pendant une panne d'antivirus", () => {
+  it.each(["muet", "infecte", "trop_gros"])(
+    "verdict « %s » : jamais déclarée authentique, aucune preuve écrite",
+    async (issue) => {
+      antivirus.verifier.mockResolvedValueOnce(issue);
+      const r = await validerAttestationVigilance(base);
+      expect(r).toHaveProperty("error", expect.stringMatching(/antivirus/i));
+      expect(m.preuveCreate).not.toHaveBeenCalled();
+    },
+  );
 });

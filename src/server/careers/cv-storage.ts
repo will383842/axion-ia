@@ -6,6 +6,7 @@ import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
 import {
+  analyserFlux,
   analyserOctets,
   type DossierFichier,
   type SourceFichier,
@@ -145,15 +146,48 @@ export async function verifierAuDepot(
   return attendreVerdict(octets, { circuit }, delaiMs);
 }
 
+/** Sous la coupure du relais HTTP (environ deux minutes), réponse comprise. */
+export const DELAI_FLUX_MS = 45_000;
+
+/** Raisons d'un antivirus qui a coupé ou refusé un fichier pour sa taille. */
+const REFUS_DE_TAILLE = /size limit exceeded|^(read|write) (ECONNRESET|EPIPE)$/i;
+
+/**
+ * Comme `verifierAuDepot`, pour un fichier déjà posé au stockage et trop gros pour la mémoire :
+ * il est relu en flux. Interrupteur éteint : « ok » sans rien lire. `surTropGros` est appelé quand
+ * le « muet » vient de la taille du fichier.
+ */
+export async function verifierFluxAuDepot(
+  ouvrir: () => Promise<AsyncIterable<Uint8Array>>,
+  circuit: string,
+  delaiMs: number = DELAI_FLUX_MS,
+  surTropGros?: () => void,
+): Promise<LectureVerifiee["etat"]> {
+  if (!controleOuvertureActif()) return "ok";
+  const analyse = ouvrir().then(async (flux) => {
+    const verdict = await analyserFlux(flux, delaiMs, circuit);
+    if (verdict.issue === "indisponible" && REFUS_DE_TAILLE.test(verdict.raison)) surTropGros?.();
+    return verdict;
+  });
+  return borner(analyse, delaiMs);
+}
+
 async function attendreVerdict(
   octets: Buffer,
   source: SourceFichier,
   delaiMs: number,
 ): Promise<LectureVerifiee["etat"]> {
+  return borner(analyserOctets(octets, delaiMs, source), delaiMs);
+}
+
+async function borner(
+  analyse: Promise<VerdictAntivirus>,
+  delaiMs: number,
+): Promise<LectureVerifiee["etat"]> {
   // Le délai du client antivirus est un délai d'INACTIVITÉ ; celui-ci borne l'attente totale.
   let minuteur: NodeJS.Timeout | undefined;
   const verdict = await Promise.race<VerdictAntivirus>([
-    analyserOctets(octets, delaiMs, source),
+    analyse,
     new Promise((resolve) => {
       minuteur = setTimeout(
         () => resolve({ issue: "indisponible", raison: "délai dépassé" }),

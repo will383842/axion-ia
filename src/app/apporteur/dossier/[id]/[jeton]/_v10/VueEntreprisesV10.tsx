@@ -119,6 +119,7 @@ export async function VueEntreprisesV10({
         id={dossier.id}
         jeton={contexte.jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={TEXTES_CARNET.titre}
         titreDansLaVue
       >
@@ -198,6 +199,7 @@ export async function VueEntreprisesV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       bandeau={{ decor: <Vitrine className="sb-decor sb-decor-bandeau" /> }}
     >

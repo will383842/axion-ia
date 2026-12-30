@@ -961,6 +961,10 @@
 .p27 .im-loc #fiche-locale > section:nth-of-type(even) {
   background: var(--color-sand);
 }
+/* « Sources », dernière bande de la fiche : l'espace bas du socle (« Mis à jour le … » était collé au bord) */
+.p27 .im-loc #fiche-locale > section:last-child {
+  padding-bottom: var(--sec-v);
+}
 /* la colonne du texte reste celle de la page */
 .p27 .im-loc #fiche-locale > section > div {
   max-width: var(--container);
@@ -992,8 +996,97 @@
 .p27 .im-loc .im-hero .p27-micro {
   color: var(--color-fg-soft);
 }
-.p27 .im-loc .im-hero-v > :not(.im-galerie) {
-  display: none;
+/* fond de repli : visible seulement si la photo ne se charge pas (ou pas encore) */
+.p27 .im-loc .im-hero-v > .im-photo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
+  /* REFONTE-478 : ni texte alternatif ni icône à l'écran (le texte reste lu par les lecteurs d'écran) */
+  color: transparent;
+  font-size: 0;
+}
+/* sans effet sur une image chargée ; sur une image en échec, recouvre l'icône du navigateur du fond de la charte */
+.p27 .im-loc .im-hero-v > .im-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
+}
+/* téléphone et tablette (REFONTE-476) : le visuel passe sous le titre, avant le paragraphe. L'ordre du HTML ne change
+   pas : seul l'affichage déplace une image non focalisable ; le lien vers la galerie reste en dernier. */
+@media (max-width: 899px) {
+  .p27 .im-loc .im-hero-l {
+    display: flex;
+    flex-direction: column;
+  }
+  .p27 .im-loc .im-hero-tx,
+  .p27 .im-loc .im-hero-v {
+    display: contents;
+  }
+  .p27 .im-loc .im-hero-tx > * {
+    order: 2;
+  }
+  .p27 .im-loc .im-hero-tx > .im-chip,
+  .p27 .im-loc .im-hero-tx > .p27-h--1 {
+    order: 0;
+  }
+  .p27 .im-loc .im-hero-tx > .im-chip {
+    align-self: flex-start;
+  }
+  .p27 .im-loc .im-hero-v > .im-galerie {
+    order: 3;
+  }
+  /* en colonne flexible les marges ne fusionnent plus : on garde l'espace d'avant au-dessus du bouton */
+  .p27 .im-loc .im-hero-tx > .im-actions {
+    margin-top: var(--s-1);
+  }
+  .p27 .im-loc .im-hero-v > .im-photo {
+    order: 1;
+    width: 100%;
+    height: auto;
+    /* les visuels sont carrés et portent un dessin et du texte : montrés entiers, largeur limitée (REFONTE-478) */
+    aspect-ratio: 1;
+    max-width: 19rem;
+    margin: 0 auto var(--s-1);
+    border-radius: 32px;
+  }
+  .p27 .im-loc .im-hero-v > .im-plaque {
+    position: relative;
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-1) var(--s-2);
+    min-height: 9rem;
+    margin-block: 0 var(--s-1);
+    padding: var(--s-2);
+    border-radius: 32px;
+    background:
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in srgb, var(--color-pep-safran) 55%, transparent),
+        transparent 42%
+      ),
+      linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
+    color: var(--color-paper);
+    font: 800 2rem / 1 var(--font-sans);
+    letter-spacing: -0.04em;
+  }
+  .p27 .im-loc .im-hero-v > .im-plaque:not([data-nombre]) > span {
+    min-width: 2.2ch;
+    text-align: center;
+  }
+  .p27 .im-loc .im-hero-v > .im-plaque[data-nombre] {
+    font-size: 5rem;
+    letter-spacing: -0.06em;
+  }
+  .p27 .im-loc .im-hero-v > .im-plaque .im-contour {
+    width: 6.5rem;
+    height: 6.5rem;
+    margin-top: 0;
+  }
 }
 @media (min-width: 900px) {
   .p27 .im-loc .im-hero-l {

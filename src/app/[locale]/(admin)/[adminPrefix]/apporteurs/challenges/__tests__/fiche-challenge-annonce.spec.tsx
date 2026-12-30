@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   decision: null as string | null,
   role: "super_admin" as string,
   finLe: "2099-01-31",
+  programmee: null as string | null,
   compter: vi.fn(async (..._a: unknown[]) => 7),
 }));
 
@@ -73,6 +74,7 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
     version: "v",
     annonceDecision: h.decision,
     annonceDecideeAt: new Date("2098-12-10T09:00:00.000Z"),
+    ...(h.programmee ? { publicationProgrammeeLe: new Date(h.programmee) } : {}),
     annonceTermineeAt: h.decision === "envoyee" ? new Date("2098-12-20T07:30:00.000Z") : null,
   }),
 }));
@@ -96,6 +98,7 @@ beforeEach(() => {
   h.decision = null;
   h.role = "super_admin";
   h.finLe = "2099-01-31";
+  h.programmee = null;
   process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
   process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = "true";
 });
@@ -152,6 +155,25 @@ describe("A5 : ligne d'état d'un challenge publié", () => {
     h.decision = decision;
     render(await Fiche({ params, searchParams: sp }));
     expect(screen.getByTestId("etat-annonce").textContent).toBe(texte);
+  });
+});
+
+describe("R2 : un brouillon programmé dit sa date sur la fiche", () => {
+  it("date à venir", async () => {
+    h.programmee = "2098-12-15T08:00:00.000Z";
+    render(await Fiche({ params, searchParams: sp }));
+    expect(screen.getByText("Publication programmée le 15/12/2098.")).toBeTruthy();
+  });
+  it("date passée : elle n'a pas eu lieu", async () => {
+    h.programmee = "2020-01-15T08:00:00.000Z";
+    render(await Fiche({ params, searchParams: sp }));
+    expect(
+      screen.getByText("Publication prévue le 15/01/2020 : elle n'a pas eu lieu."),
+    ).toBeTruthy();
+  });
+  it("pas de programmation : aucune phrase", async () => {
+    render(await Fiche({ params, searchParams: sp }));
+    expect(screen.queryByTestId("publication-programmee")).toBeNull();
   });
 });
 

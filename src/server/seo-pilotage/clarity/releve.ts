@@ -62,6 +62,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Rubriques jamais gardées : espaces de personnes et adresses à jeton. */
 export const SEGMENTS_ECARTES: ReadonlySet<string> = new Set([
+  "apercu-contenu",
   "apporteur",
   "booking",
   "document",
