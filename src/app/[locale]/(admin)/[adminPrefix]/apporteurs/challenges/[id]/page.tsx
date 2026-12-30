@@ -142,10 +142,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
     : null;
   const jourEnvoi = dateFr(
-    jourEnvoiAnnonce(
-      { debutLe: c.debutLe, finLe: c.finLe, annonceDecideeAt: maintenant },
-      maintenant,
-    ),
+    jourEnvoiAnnonce({ debutLe: c.debutLe, finLe: c.finLe, annonceDecideeAt: maintenant }),
   );
   // Un brouillon programmé le dit ici, pas seulement au calendrier.
   const jourProgramme =

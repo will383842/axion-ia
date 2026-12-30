@@ -10,19 +10,20 @@ const dateFr = (iso: string): string => iso.split("-").reverse().join("/");
 export const HEURE_UTC_PASSAGE_ANNONCE = 7;
 
 /**
- * Le jour où l'e-mail partira vraiment : le jour d'annonce, jamais avant le prochain passage du matin.
- * Une annonce décidée après ce passage part donc le lendemain.
+ * Le jour où l'e-mail partira vraiment : le jour d'annonce, jamais avant le premier passage du matin qui
+ * suit la décision. Une annonce décidée après ce passage part donc le lendemain.
  */
-export function jourEnvoiAnnonce(
-  c: { debutLe: string; finLe?: string; annonceDecideeAt: Date },
-  maintenant: Date,
-): string {
-  const passage = new Date(maintenant);
+export function jourEnvoiAnnonce(c: {
+  debutLe: string;
+  finLe?: string;
+  annonceDecideeAt: Date;
+}): string {
+  const passage = new Date(c.annonceDecideeAt);
   if (passage.getUTCHours() >= HEURE_UTC_PASSAGE_ANNONCE)
     passage.setUTCDate(passage.getUTCDate() + 1);
-  const prochain = passage.toISOString().slice(0, 10);
+  const premier = passage.toISOString().slice(0, 10);
   const jour = jourAnnonce(c);
-  return jour > prochain ? jour : prochain;
+  return jour > premier ? jour : premier;
 }
 
 export function libelleEtatAnnonce(
@@ -34,14 +35,11 @@ export function libelleEtatAnnonce(
     annonceTermineeAt?: Date | null;
   },
   nbEnvoyes: number,
-  maintenant: Date = new Date(),
 ): string {
   switch (c.annonceDecision) {
     case "a_envoyer":
       return c.annonceDecideeAt
-        ? `Annonce prévue le ${dateFr(
-            jourEnvoiAnnonce({ ...c, annonceDecideeAt: c.annonceDecideeAt }, maintenant),
-          )}.`
+        ? `Annonce prévue le ${dateFr(jourEnvoiAnnonce({ ...c, annonceDecideeAt: c.annonceDecideeAt }))}.`
         : "Aucune annonce.";
     case "envoyee": {
       const quand = c.annonceTermineeAt ? ` le ${dateFr(jourParisDe(c.annonceTermineeAt))}` : "";

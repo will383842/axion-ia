@@ -21,19 +21,19 @@ describe("jour d'envoi d'une annonce", () => {
   it("décidée avant le passage : le jour même ; après : le lendemain", () => {
     const avant = new Date("2026-12-29T06:59:00Z");
     const apres = new Date("2026-12-29T07:00:00Z");
-    expect(jourEnvoiAnnonce({ ...c, annonceDecideeAt: avant }, avant)).toBe("2026-12-29");
-    expect(jourEnvoiAnnonce({ ...c, annonceDecideeAt: apres }, apres)).toBe("2026-12-30");
+    expect(jourEnvoiAnnonce({ ...c, annonceDecideeAt: avant })).toBe("2026-12-29");
+    expect(jourEnvoiAnnonce({ ...c, annonceDecideeAt: apres })).toBe("2026-12-30");
   });
 
   it("jamais avant le jour d'annonce", () => {
     const tot = new Date("2026-12-01T10:00:00Z");
-    expect(jourEnvoiAnnonce({ ...c, annonceDecideeAt: tot }, tot)).toBe("2026-12-20");
+    expect(jourEnvoiAnnonce({ ...c, annonceDecideeAt: tot })).toBe("2026-12-20");
   });
 
   it("la ligne d'état dit le même jour", () => {
     const apres = new Date("2026-12-29T10:00:00Z");
     expect(
-      libelleEtatAnnonce({ ...c, annonceDecideeAt: apres, annonceDecision: "a_envoyer" }, 0, apres),
+      libelleEtatAnnonce({ ...c, annonceDecideeAt: apres, annonceDecision: "a_envoyer" }, 0),
     ).toBe("Annonce prévue le 30/12/2026.");
   });
 });

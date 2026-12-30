@@ -775,9 +775,14 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   if (peutDecider && paliers) {
     for (const l of lignes) {
       if (l.statut !== "a_valider" || l.niveau === null || l.montantCents === null) continue;
-      const r = await validerPrime(l.id, true, "", undefined, undefined, true);
-      if (r.ok && r.verifiableHtCents !== undefined && r.verifiableHtCents < l.montantCents)
-        verifiables.set(l.id, r.verifiableHtCents);
+      // Une lecture en échec ne dit rien : la page et ses boutons restent, le clic revérifie tout.
+      try {
+        const r = await validerPrime(l.id, true, "", undefined, undefined, true);
+        if (r.ok && r.verifiableHtCents !== undefined && r.verifiableHtCents < l.montantCents)
+          verifiables.set(l.id, r.verifiableHtCents);
+      } catch {
+        // Rien à afficher pour cette ligne.
+      }
     }
   }
   const phraseVerifiable = (id: string): string | null => {
