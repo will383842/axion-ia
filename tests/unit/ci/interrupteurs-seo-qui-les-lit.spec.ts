@@ -27,7 +27,7 @@ const ENTREES_SITE = execFileSync("git", ["ls-files", "src"], {
       f,
     ),
   );
-/** Le second est lancé dans le conteneur du worker après chaque mise en ligne (`content-gen-seed.yml`). */
+/** Le second est lancé à la main dans le conteneur du worker (`content-gen-seed.yml`). */
 const ENTREES_WORKER = ["src/server/queue/worker.ts", "prisma/seeds/content-gen/index.ts"];
 
 describe("qui lit chaque interrupteur SEO", () => {

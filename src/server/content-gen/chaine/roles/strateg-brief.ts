@@ -17,6 +17,7 @@
  */
 
 import { z } from "zod";
+import { CONSIGNE_PDF } from "./adresses-pdf";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
 import { H2_MAX, H2_MIN } from "../../quality/seo-avant-publication";
 import { slugify } from "@/lib/slug";
@@ -701,6 +702,7 @@ export const SYSTEM_STRATEG = [
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
+  CONSIGNE_PDF,
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Écris une lacune par page concurrente lue (ce qu'elle ne dit pas) dans lacunesConcurrents. Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
   "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles ; d'abord celles que le plan ne traite pas déjà, et seulement s'il en manque pour atteindre 5, des questions des H2 (la réponse, courte, ne répète pas la section) ; moins si tu n'en as pas assez, sans jamais en inventer.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",

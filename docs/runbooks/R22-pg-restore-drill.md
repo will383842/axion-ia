@@ -178,3 +178,15 @@ Différences :
 - Code : `axionia/scripts/backup-postgres.sh`
 - Mémoire `axionia_session_2026-05-09_stabilisation_complete` — snapshot Hetzner discipline
 - ADR 0009 — hosting + backup strategy
+
+## Phrase de sauvegarde précédente (après rotation)
+
+Les archives chiffrées avant une rotation restent chiffrées avec l'ancienne phrase. Tout ce qui les
+restaure essaie `BACKUP_ENCRYPTION_PASSPHRASE`, puis `BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE` si elle
+est définie, et le journal dit « phrase courante » ou « phrase précédente »
+(`scripts/lib-dechiffrer-sauvegarde.sh`). Le chiffrement n'utilise que la courante.
+
+- Workflows : poser le secret GitHub `BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE`.
+- Restauration à la main (`--restore`, `RESTORE_KEY`) : exporter la même variable.
+- Prouver qu'une archive ancienne se restaure : lancer `restore-drill-monthly` avec **un seul** test et
+  l'entrée `archive` (clé R2, ex. `postgres/monthly/<nom>.enc`). Ce résultat n'est pas envoyé à la console.

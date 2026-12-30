@@ -63,9 +63,9 @@ describe("Demandes de contact, style B", () => {
 const resumes = (html: string) => html.match(/<summary[\s\S]*?<\/summary>/g) ?? [];
 
 describe("Replis du style B : on voit qu'ils s'ouvrent", () => {
-  it("demandes de contact : deux replis fermés, chacun avec son chevron", () => {
+  it("demandes de contact : la demande et les deux droits, repliés, chacun avec son chevron", () => {
     const html = contact();
-    expect(resumes(html)).toHaveLength(2);
+    expect(resumes(html)).toHaveLength(3);
     for (const r of resumes(html)) expect(r).toContain("data-chevron");
     expect(html).not.toMatch(/<details[^>]* open/);
   });
@@ -80,7 +80,8 @@ describe("Replis du style B : on voit qu'ils s'ouvrent", () => {
     const html = renderToStaticMarkup(
       <VueAideV10 ctx={ctx} reservation={commentReservation(60, 6)} />,
     );
-    expect(resumes(html)).toHaveLength(6);
+    // Six questions, et « Poser une question » qui replie le formulaire.
+    expect(resumes(html)).toHaveLength(7);
     for (const r of resumes(html)) expect(r).toContain("data-chevron");
   });
 

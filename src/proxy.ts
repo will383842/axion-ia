@@ -26,6 +26,7 @@ import {
   isEmbedPath,
   isLectureEmailPath,
 } from "./lib/csp";
+import { CACHE_COURT_APPEL, peutRecevoirLeCacheCourtAppel } from "./lib/http/cache-court-appel";
 import { cheminMalEncode, reponseEncodageInvalide } from "./lib/http/encodage-url";
 import { reponseMaintenance } from "@/lib/maintenance/reponse";
 // « Voir en tant que » — module PUR (Web Crypto seulement).
@@ -730,6 +731,20 @@ export default async function proxy(req: NextRequest, ev: NextFetchEvent) {
     }
   } catch {
     // fail-safe — ne jamais casser la réponse pour un strip de cookie.
+  }
+  // Cache court de /fr/appel (`APPEL_CACHE_COURT`, éteint). Posé ici, avant le rendu : Next
+  // n'écrase pas un `Cache-Control` déjà présent. `x-middleware-set-cookie` : copie interne du
+  // cookie de next-intl que Next réémet en `Set-Cookie` sur cette page dynamique, même après le
+  // nettoyage ci-dessus ; il faut retirer les deux.
+  if (
+    res &&
+    res.status === 200 &&
+    !res.headers.has("location") &&
+    peutRecevoirLeCacheCourtAppel(req)
+  ) {
+    res.headers.set("Cache-Control", CACHE_COURT_APPEL);
+    res.headers.delete("set-cookie");
+    res.headers.delete("x-middleware-set-cookie");
   }
   return res;
 }

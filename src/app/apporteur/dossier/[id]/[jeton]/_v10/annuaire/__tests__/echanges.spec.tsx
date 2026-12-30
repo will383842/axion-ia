@@ -131,7 +131,18 @@ describe("écran", () => {
     expect(t).not.toContain("Information reçue");
     expect(t).not.toMatch(/\b41\b|jours?\b/);
     // Les dates ôtées, plus aucun chiffre : ni total, ni compte dans un filtre ou un onglet.
-    expect(t.replace(/\d{1,2} \p{L}+ \d{4}/gu, "")).not.toMatch(/\d/);
+    // Les dates écrites en entier, les dates de calendrier (jour et mois abrégé), les titres de mois.
+    const sansDates = t
+      .replace(/\d{1,2} \p{L}+ \d{4}/gu, "")
+      .replace(
+        /\d{1,2}\s+(janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.)/gu,
+        "",
+      )
+      .replace(
+        /(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) 20\d\d/gu,
+        "",
+      );
+    expect(sansDates).not.toMatch(/\d/);
     expect(t).not.toMatch(MOTS_INTERDITS);
   });
 
