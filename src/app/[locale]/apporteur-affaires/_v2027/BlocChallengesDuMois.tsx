@@ -25,15 +25,18 @@ export async function BlocChallengesDuMois() {
             <p className="lap-ct">
               Du {jourEnLettres(c.premierJour, true)} au {jourEnLettres(c.dernierJour, true)}
             </p>
-            <p className="lap-ct">Sur le CA encaissé, à titre indicatif et selon le contrat.</p>
+            <p className="lap-ct">
+              Montant fixe, versé selon le règlement du challenge, seulement pour des Journées IA
+              payées en entier.
+            </p>
             {c.paliers.map((p) => (
               <div key={p.seuil}>
                 <p className="lap-n">
                   <span className="lap-nb">{montantEnLettres(p.montantHtCents)} HT</span>
                 </p>
                 <p className="lap-ct">
-                  À partir de {p.seuil} {p.seuil === 1 ? "vente" : "ventes"}, selon les conditions
-                  ci-dessous
+                  À partir de {p.seuil} {p.seuil === 1 ? "Journée IA" : "Journées IA"}, selon les
+                  conditions ci-dessous
                 </p>
               </div>
             ))}

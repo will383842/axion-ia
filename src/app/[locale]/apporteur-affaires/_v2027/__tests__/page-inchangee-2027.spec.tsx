@@ -101,7 +101,7 @@ describe("la page avec des challenges publiés", () => {
     const rendues = cartes(await pageAvecBloc());
     expect(rendues).toHaveLength(1);
     expect(rendues[0]).toContain("123 € HT");
-    expect(rendues[0]).toContain("CA encaissé");
+    expect(rendues[0]).toContain("payées en entier");
   });
 
   it("deux challenges", async () => {
@@ -129,7 +129,7 @@ describe("la page avec des challenges publiés", () => {
     }));
     const [a] = cartes(await pageAvecBloc());
     expect(a).toMatch(
-      /123 € HT\s*À partir de 3 ventes[\s\S]*456 € HT\s*À partir de 8 ventes[\s\S]*789 € HT\s*À partir de 12 ventes/,
+      /123 € HT\s*À partir de 3 Journées IA[\s\S]*456 € HT\s*À partir de 8 Journées IA[\s\S]*789 € HT\s*À partir de 12 Journées IA/,
     );
     expect(a).toContain("Chaque montant est un total");
   });

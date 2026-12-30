@@ -73,14 +73,18 @@ describe("bloc « Challenges du mois »", () => {
 
     expect(cartes[0]!.querySelector("h3")?.textContent).toBe(MARS.titre);
     expect(mars).toContain("Du 1er mars 2027 au 31 mars 2027");
-    expect(mars).toContain("Sur le CA encaissé, à titre indicatif et selon le contrat.");
-    expect(mars).toMatch(/300 € HT\s*À partir de 3 ventes, selon les conditions ci-dessous/);
-    expect(mars).toMatch(/1 234,50 € HT\s*À partir de 7 ventes, selon les conditions ci-dessous/);
+    expect(mars).toContain(
+      "Montant fixe, versé selon le règlement du challenge, seulement pour des Journées IA payées en entier.",
+    );
+    expect(mars).toMatch(/300 € HT\s*À partir de 3 Journées IA, selon les conditions ci-dessous/);
+    expect(mars).toMatch(
+      /1 234,50 € HT\s*À partir de 7 Journées IA, selon les conditions ci-dessous/,
+    );
     for (const c of MARS.conditions) expect(mars).toContain(c);
     expect(mars).not.toContain(HIVER.conditions[0]);
 
     expect(hiver).toContain("Du 15 décembre 2026 au 15 mars 2027");
-    expect(hiver).toMatch(/2 000 € HT\s*À partir de 1 vente, selon les conditions ci-dessous/);
+    expect(hiver).toMatch(/2 000 € HT\s*À partir de 1 Journée IA, selon les conditions ci-dessous/);
     expect(hiver).toContain(HIVER.conditions[0]);
   });
 
@@ -106,8 +110,11 @@ describe("bloc « Challenges du mois »", () => {
     lire.mockResolvedValue([MARS, HIVER]);
     const html = await rendre();
     const t = texte(docDe(html).body);
-    // Le garde vise « à partir de » devant un PRIX : seul le libellé exact du seuil, un nombre de ventes, en sort.
-    const sansSeuil = t.replace(/À partir de \d+ ventes?, selon les conditions ci-dessous/g, "");
+    // Le garde vise « à partir de » devant un PRIX : seul le libellé exact du seuil, un nombre de Journées IA, en sort.
+    const sansSeuil = t.replace(
+      /À partir de \d+ Journées? IA, selon les conditions ci-dessous/g,
+      "",
+    );
     expect(sansSeuil).not.toBe(t);
     expect(trouverInterdits(sansSeuil)).toEqual([]);
     expect(t).not.toMatch(/garanti|offert|—|–|\p{Extended_Pictographic}/iu);
