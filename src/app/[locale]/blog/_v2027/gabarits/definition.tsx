@@ -38,6 +38,8 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
 
   let definition = intro.match(RE_PARAGRAPHE)?.[0] ?? null;
   let etiquette = "Définition";
+  // Section vidée : son ancre passe au bloc de définition.
+  let ancre = "";
   if (definition) {
     intro = intro.replace(definition, "");
   } else {
@@ -49,7 +51,10 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
       etiquette = titre || etiquette;
       const reste = section.replace(definition, "");
       // Sans autre contenu, le titre devient l'étiquette de la définition.
-      sections[i] = texte(reste.replace(RE_H2, "")) === "" ? "" : reste;
+      const vide = texte(reste.replace(RE_H2, "")) === "";
+      const id = section.match(RE_H2)?.[1]?.match(/\bid="([^"]+)"/)?.[1];
+      if (vide && id) ancre = ` id="${id}"`;
+      sections[i] = vide ? "" : reste;
     }
   }
 
@@ -65,6 +70,8 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
       // Première liste seulement : chaque terme du glossaire passe en pastille, le reste y demeure.
       const reste = s.replace(m[0], "").replace(RE_LISTE, (tout, ouvre: string, li: string) => {
         const gardes = li.replace(/<li\b[^>]*>([\s\S]*?)<\/li>/g, (item: string, dans: string) => {
+          // Un <li> qui porte déjà son lien reste tel quel.
+          if (/<a\s/i.test(dans)) return item;
           const nom = texte(dans);
           const t = getGlossaryTermBySlug(slugify(nom));
           if (!t || vus.has(t.slug) || vus.size >= TERMES_MAX) return item;
@@ -91,7 +98,7 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
   });
 
   const tete = definition
-    ? `<section class="g-def" aria-labelledby="t-def"><small id="t-def">${echapper(etiquette)}</small>${definition}</section>`
+    ? `<section class="g-def"${ancre} aria-labelledby="t-def"><small id="t-def">${echapper(etiquette)}</small>${definition}</section>`
     : "";
   const corps = tete + intro + sortie.join("");
   const origine = /^https?:\/\/[^/]+/.exec(pageUrl)?.[0] ?? "https://axion-ia.com";

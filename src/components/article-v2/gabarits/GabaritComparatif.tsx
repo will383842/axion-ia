@@ -33,7 +33,7 @@ function ancreLibre(html: string | null, pris: ReadonlyArray<{ anchor: string }>
 
 export function GabaritComparatif(p: ArticleGabaritProps) {
   const t = useTranslations("articleGabarits.comparatif");
-  const duel = extraireDuel(p.view.title);
+  const duel = extraireDuel(p.view.title, p.html ?? "");
   const extrait = p.html ? remonterPremierTableau(p.html) : null;
   const ANCRE_TABLEAU = ancreLibre(p.html, p.tocItems);
 

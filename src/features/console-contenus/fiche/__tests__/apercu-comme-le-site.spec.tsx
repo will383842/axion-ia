@@ -82,7 +82,7 @@ describe("aperçu console = rendu public 2027", () => {
 
   it("rend les blocs et la feuille du gabarit, pas seulement son nom", () => {
     expect(rendre("guide")).toContain("/refonte/pages/blog-gabarit-guide.css");
-    expect(rendre("selection")).toContain('class="g-neutre"');
+    expect(rendre("selection")).toContain("/refonte/pages/blog-gabarit-selection.css");
   });
 
   it("lecture seule : aucun JSON-LD, aucun formulaire, aucun préfixe admin", () => {

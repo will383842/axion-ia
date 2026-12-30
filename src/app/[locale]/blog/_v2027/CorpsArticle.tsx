@@ -204,7 +204,8 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   const scene = sceneDe(p.slug ?? null, p.categorySlug);
   const dernier = p.fil[p.fil.length - 1];
   const filNav = p.fil.map((it, i) => (rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it));
-  const pastilleGabarit = p.gabarit ? LIBELLE_GABARIT_2027[p.gabarit] : null;
+  const pastilleGabarit =
+    p.gabarit && !sortie?.sansPastille ? LIBELLE_GABARIT_2027[p.gabarit] : null;
   // Encarts partenaires : jamais dans la colonne collante (`.a-som`), seulement dans `.a-main`.
   // Interrupteur PARRAINAGE_BLOC=off : corps rendu d'un seul tenant, comme avant.
   const maintenant = p.maintenant ?? new Date();

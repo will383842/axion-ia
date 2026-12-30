@@ -1,6 +1,11 @@
 import { compterMots } from "@/lib/blog/analyse";
-import { extraireDuel, marquerCellules, remonterPremierTableau } from "@/lib/blog/comparatif";
-import { listeVisible } from "@/lib/seo/gabarits-articles-jsonld";
+import {
+  extraireDuel,
+  habillerTableaux,
+  marquerCellules,
+  remonterPremierTableau,
+} from "@/lib/blog/comparatif";
+import { listeVisible, texteLisible } from "@/lib/seo/gabarits-articles-jsonld";
 import { abaisserH1 } from "@/server/content-gen/blog/transformations";
 import type { BlocCorps2027, PreparerGabarit2027 } from "./types";
 
@@ -40,6 +45,10 @@ function marquerEnBref(html: string): string {
   const debut = m.index;
   return `${html.slice(0, debut)}<p data-en-bref${m[1] ?? ""}>${m[2] ?? ""}</p>${html.slice(debut + m[0].length)}`;
 }
+
+/** Un prix ou une note dans l'article : la phrase de méthode ne prétend plus qu'il n'y en a pas. */
+const RE_PRIX_OU_NOTE =
+  /\b(?:co[uû]ts?|prix|tarifs?|tarification|budgets?|notes?|notation|euros?|EUR)\b|€/i;
 
 /** Titre qui annonce une comparaison, même sans « A ou B ». */
 const RE_COMPARAISON = /compar|versus|\bvs\b|diff[ée]rence|\bface à\b/i;
@@ -85,19 +94,6 @@ function trouverH2(html: string, regle: RegExp): { debut: number; fin: number } 
   return null;
 }
 
-/** Tableaux laissés à leur place : même cadre défilant que le tableau remonté, texte inchangé. */
-function habillerTableaux(html: string): string {
-  return html.replace(
-    /(?:<div class="table-scroll">\s*)?(<table\b(?:(?!<table\b)[\s\S])*?<\/table>)(\s*<\/div>)?/gi,
-    (tout, tableau: string, ferme: string | undefined) => {
-      const enveloppe = /^<div/i.test(tout);
-      if (enveloppe && !ferme) return tout;
-      const cadre = `<div class="cmp-tab" role="region" tabindex="0" aria-label="Tableau">${marquerCellules(tableau)}</div>`;
-      return enveloppe ? cadre : cadre + (ferme ?? "");
-    },
-  );
-}
-
 /**
  * Gabarit « Comparatif » : le texte du générateur n'est jamais réécrit. Le face-à-face A / ou / B
  * vient du titre, le premier tableau du corps est remonté sous l'introduction (avec sa légende,
@@ -106,13 +102,13 @@ function habillerTableaux(html: string): string {
  */
 export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageUrl }) => {
   const corps = abaisserH1(html);
-  const duel = extraireDuel(titre);
+  const duel = extraireDuel(titre, corps);
   const compare = duel !== null || RE_COMPARAISON.test(titre);
   // Gabarit deviné d'après un simple tableau : l'article ne compare rien. Le tableau reste alors à sa
   // place, avec le texte qui l'annonce, et la phrase de neutralité (fausse ici) n'est pas affichée.
   const extrait = compare ? remonterPremierTableau(corps) : null;
   const orphelin = extrait ? titreOrphelin(corps, extrait.reste) : null;
-  const reste = orphelin?.reste ?? extrait?.reste ?? habillerTableaux(corps);
+  const reste = orphelin?.reste ?? extrait?.reste ?? habillerTableaux(corps, "cmp-tab");
 
   // Introduction (avant le premier H2) puis sections.
   const premierH2 = reste.search(/<h2\b/i);
@@ -122,14 +118,15 @@ export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageU
   const blocs: BlocCorps2027[] = [];
   if (intro.trim() !== "") blocs.push({ type: "html", html: intro });
 
-  if (compare) {
+  if (duel) {
+    const sansPrixNiNote = !RE_PRIX_OU_NOTE.test(texteLisible(corps));
     blocs.push({
       type: "noeud",
       cle: "neutralite",
       noeud: (
         <p className="cmp-neutre" data-aeo="neutrality">
-          <strong>Notre méthode.</strong> Mêmes critères pour les deux, aucun gagnant désigné,
-          aucune note, aucun prix.
+          <strong>Notre méthode.</strong> Mêmes critères pour les deux, aucun gagnant désigné
+          {sansPrixNiNote ? ", aucune note, aucun prix" : ""}.
         </p>
       ),
     });
@@ -209,6 +206,7 @@ export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageU
     jsonLdEnPlus: liste ? [liste] : [],
     feuille: FEUILLE_COMPARATIF_2027,
     systemeInterdit: true,
+    sansPastille: !compare,
     ...(pointEncart === undefined ? {} : { pointEncart }),
   };
 };
