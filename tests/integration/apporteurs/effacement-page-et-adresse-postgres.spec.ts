@@ -205,8 +205,12 @@ describe.skipIf(!jetable)("effacement demandé : adresse et page publique sur Po
   it("S2 : l'effacement fait à la main retire la page", async () => {
     const a = await apporteur();
     const membre = await page(a, { status: "publie" });
-    const { eraseReseauApporteurForEmail } = await import("@/lib/rgpd-erase");
-    expect(await eraseReseauApporteurForEmail(a.email)).toMatchObject({ pagePublique: true });
+    const { effacerApporteurALaMain } =
+      await import("@/features/apporteurs-reseau/effacement-manuel");
+    expect(await effacerApporteurALaMain(a.email)).toMatchObject({
+      apporteur: "efface",
+      pagePublique: true,
+    });
     const m = await prisma.teamMember.findUniqueOrThrow({ where: { id: membre } });
     expect(m.status).toBe("retire");
     expect(m.showOnMap).toBe(false);

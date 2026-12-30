@@ -71,8 +71,6 @@ import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
 import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
-import { pagePubliqueEnLigne } from "@/lib/rgpd-page-publique";
-import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { neutraliserLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
@@ -4168,10 +4166,6 @@ export interface EraseReseauApporteurResult {
    * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
    */
   connexionsMisesAEcart?: number;
-  /** Présent et vrai : une page publique était en ligne ; l'effacement a demandé son retrait. */
-  pagePublique?: true;
-  /** Présent et vrai : le retrait a échoué. ⚠️ À retirer à la main depuis la console. */
-  pageNonRetiree?: true;
   /** Présent et vrai : dossier gardé parce que le PDF du contrat manque. ⚠️ À signaler à la direction. */
   contratSansPdf?: true;
 }
@@ -4366,26 +4360,6 @@ export async function viderListeEtCarnet(
   }
 }
 
-/** `pagePublique` : une page était en ligne. `pageNonRetiree` : le retrait a échoué, à faire à la main. */
-async function retirerLaPagePublique(
-  emailHash: string,
-  apporteurId: string,
-): Promise<{ pagePublique?: true; pageNonRetiree?: true }> {
-  let enLigne = false;
-  try {
-    enLigne = (await pagePubliqueEnLigne({ emailHash, apporteurId })) !== null;
-  } catch (err) {
-    signalerErreurReseau("effacement : page publique non vérifiée", err);
-  }
-  const { retirerPageEquipeDeLApporteur } =
-    await import("@/features/apporteurs-reseau/page-equipe-retrait");
-  const r = await retirerPageEquipeDeLApporteur(apporteurId, "personne");
-  return {
-    ...(enLigne ? { pagePublique: true as const } : {}),
-    ...(r.etat === "erreur" ? { pageNonRetiree: true as const } : {}),
-  };
-}
-
 export async function eraseReseauApporteurForEmail(
   email: string,
 ): Promise<EraseReseauApporteurResult> {
@@ -4459,10 +4433,6 @@ export async function eraseReseauApporteurForEmail(
     },
   });
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
-  // Sa page publique (prénom, présentation, photo) sort de ligne avec l'effacement fait à la main. Mise à
-  // l'écart, jamais supprimée ; `retirerPageEquipeDeLApporteur` ne lève pas. Import à la demande : ce
-  // module est lu partout, celui du retrait n'est utile qu'ici.
-  const page = await retirerLaPagePublique(empreinte, a.id);
   // « Présenté par » : qu'il ait présenté ou été présenté, dossier conservé ou non, le lien est coupé. Le côté
   // « présentateur » passe en second : il a besoin de `presentateur_id` pour retrouver ses lignes.
   // Par la candidature AUSSI : le dossier peut ne pas être rattaché, ou son adresse avoir changé.
@@ -4743,7 +4713,6 @@ export async function eraseReseauApporteurForEmail(
       apporteur: "conserve_obligation_legale",
       presentationsAnonymisees: presentations.count,
       connexionsMisesAEcart,
-      ...page,
       ...(sansPdf ? { contratSansPdf: true as const } : {}),
     };
   }
@@ -4784,7 +4753,6 @@ export async function eraseReseauApporteurForEmail(
     apporteur: "efface",
     presentationsAnonymisees: presentations.count,
     connexionsMisesAEcart,
-    ...page,
   };
 }
 
