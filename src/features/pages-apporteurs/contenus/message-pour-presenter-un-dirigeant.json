@@ -1,13 +1,13 @@
 {
   "slug": "message-pour-presenter-un-dirigeant",
-  "titre": "Apporteur d'affaires : quel message au dirigeant ?",
-  "description": "Des modèles courts à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com.",
-  "h1": "Quel message envoyer pour présenter un dirigeant ?",
+  "titre": "Message à un dirigeant : 3 modèles pour avoir son accord",
+  "description": "Trois modèles de message à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com.",
+  "h1": "Quel message envoyer à un dirigeant avant de le présenter ?",
   "h1Accent": "message",
   "accroche": "Quelques mots sincères suffisent souvent à faire se rencontrer deux personnes.",
-  "reponse": "Quelques lignes suffisent : pourquoi vous pensez à lui, ce qu'est La Journée IA, et la demande d'accord pour donner son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
-  "fil": "Le message au dirigeant",
-  "misAJour": "2026-12-29",
+  "reponse": "L'apporteur d'affaires écrit en quelques lignes pourquoi il pense à ce dirigeant, ce qu'est La Journée IA, et demande son accord pour transmettre son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
+  "fil": "Modèles de message au dirigeant",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "bulles",
     "mots": ["Votre message", "Son accord"],
@@ -73,7 +73,7 @@
       "intertitre": "Quels mots adapter selon votre lien ?",
       "accent": "lien",
       "fond": "peche",
-      "chapo": "Trois bases à reprendre à votre façon : un ancien client, une connaissance de club, un voisin de zone d'activité.",
+      "chapo": "Trois bases à reprendre à votre façon : un ancien client, une connaissance de club, un voisin de zone d'activité. Ajoutez-y la phrase sur votre commission, donnée juste après.",
       "bloc": {
         "type": "bulles",
         "sources": [
@@ -260,7 +260,7 @@
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "La page de La Journée IA"
+      "libelle": "La Journée IA, la page à joindre à votre message"
     },
     {
       "type": "page",
@@ -304,7 +304,7 @@
     },
     {
       "question": "Quel objet mettre à un e-mail qui demande son accord à un dirigeant ?",
-      "reponse": "Un objet qui reprend votre lien, comme « Suite à notre discussion au club ». Il rappelle qui écrit et pourquoi, sans ressembler à une publicité.",
+      "reponse": "L'objet le plus clair reprend votre lien, comme « Suite à notre discussion au club ». Il rappelle qui écrit et pourquoi, sans ressembler à une publicité.",
       "sources": [
         {
           "type": "plan12A",
@@ -314,7 +314,7 @@
     },
     {
       "question": "Vaut-il mieux envoyer un SMS ou un e-mail pour demander l'accord d'un dirigeant ?",
-      "reponse": "Choisissez le canal que vous utilisez déjà avec cette personne. L'essentiel est d'obtenir un accord clair avant de transmettre ses coordonnées, et de garder sa réponse.",
+      "reponse": "Choisissez le canal que vous utilisez déjà avec cette personne. L'essentiel est d'obtenir un accord clair avant de transmettre ses coordonnées à Axion-IA.com, et de garder sa réponse.",
       "sources": [
         {
           "type": "plan12A",
@@ -350,7 +350,7 @@
     },
     {
       "question": "Combien de temps une entreprise présentée par message me reste-t-elle réservée ?",
-      "reponse": "Elle est réservée 60 jours après votre déclaration. Si le dirigeant réserve un rendez-vous dans ce délai, l'entreprise vous est attribuée pendant 6 mois.",
+      "reponse": "Axion-IA.com vous la réserve 60 jours après votre déclaration. Si le dirigeant réserve un rendez-vous dans ce délai, l'entreprise vous est attribuée pendant 6 mois.",
       "sources": [
         {
           "type": "site",

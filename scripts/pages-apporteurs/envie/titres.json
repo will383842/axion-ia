@@ -96,8 +96,8 @@
     "description": "Assistante indépendante ou office manager : partir des tâches qui reviennent chaque semaine pour présenter une entreprise à Axion-IA.com."
   },
   "assurance-et-responsabilite-apporteur-d-affaires": {
-    "title": "Apporteur d'affaires : faut-il une assurance ?",
-    "description": "Ce que dit notre contrat sur l'assurance de l'apporteur, ce dont vous répondez, et pourquoi interroger un assureur avant de commencer."
+    "title": "Apporteur d'affaires : faut-il une assurance RC pro ?",
+    "description": "L'assurance d'un apporteur d'affaires : ce que dit le contrat d'Axion-IA.com, ce dont vous répondez, et les questions à poser à un assureur."
   },
   "ce-que-nous-fournissons-aux-apporteurs": {
     "title": "Apporteur d'affaires : ce que nous vous fournissons",
@@ -108,16 +108,16 @@
     "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter des entreprises autres que la vôtre."
   },
   "client-rembourse-commission-apporteur-d-affaires": {
-    "title": "Apporteur d'affaires : quand la commission est-elle due ?",
-    "description": "Quand la commission d'un apporteur est-elle due chez Axion-IA.com : au paiement complet de la facture par le client, avec un décompte écrit."
+    "title": "Commission d'apporteur d'affaires : quand est-elle due ?",
+    "description": "Devis signé, acompte, solde, remboursement : à chaque étape, ce que devient la commission d'un apporteur d'affaires chez Axion-IA.com."
   },
   "coach-de-dirigeants-apporteur-d-affaires": {
     "title": "Coach de dirigeants : devenir apporteur d'affaires ?",
     "description": "Coach de dirigeants : recommander La Journée IA à la personne que vous accompagnez, en disant clairement que vous serez rémunéré."
   },
   "code-ape-apporteur-d-affaires": {
-    "title": "Apporteur d'affaires : quel code APE ?",
-    "description": "Le code APE décrit l'activité principale : ce qu'il montre, pourquoi il change avec la NAF 2025, et ce que le contrat d'apporteur demande vraiment."
+    "title": "Quel code APE pour un apporteur d'affaires ? (NAF 2025)",
+    "description": "Aucun code APE n'est imposé pour signer : ce que ce code décrit, ce que change la NAF 2025 et ce que demande le contrat d'apporteur d'affaires."
   },
   "commercial-salarie-ou-apporteur-d-affaires": {
     "title": "Commercial salarié ou apporteur d'affaires ?",
@@ -128,16 +128,16 @@
     "description": "Forfait ou pourcentage pour un apporteur d'affaires : ce que chaque calcul permet de prévoir, et sur quelle vente chacun porte chez Axion-IA.com."
   },
   "commission-pour-recommander-une-journee-d-ia": {
-    "title": "Apporteur d'affaires : recommander une journée d'IA",
-    "description": "Recommander une journée d'IA à une entreprise contre une commission porte un nom : l'apport d'affaires. Ce que cela suppose et quand c'est payé."
+    "title": "Recommander une journée d'IA : quelle commission ?",
+    "description": "Recommander une journée d'IA à une entreprise peut ouvrir une commission : le nom de cette activité, ce qu'elle demande et le moment du paiement."
   },
   "comparer-les-offres-d-apporteur-d-affaires": {
     "title": "Comparer deux offres d'apporteur d'affaires",
     "description": "Dix questions à poser à chaque société avant de choisir, avec nos réponses écrites : paiement, contrat, frais, exclusivité, réservation et arrêt."
   },
   "contact-deja-equipe-prestataire-informatique": {
-    "title": "Apporteur d'affaires : contact déjà équipé, que faire ?",
-    "description": "Un contact suivi par un prestataire peut tout de même être présenté : La Journée IA part des tâches des équipes, avec leurs outils habituels."
+    "title": "Il a déjà un prestataire informatique : que répondre ?",
+    "description": "Un dirigeant suivi par un prestataire informatique peut être présenté : La Journée IA part des tâches des équipes, pas du dépannage. Les mots à dire."
   },
   "contrat-apporteur-d-affaires-clause-par-clause": {
     "title": "Contrat d'apporteur d'affaires : que contient-il ?",
@@ -160,7 +160,7 @@
     "description": "Inscrit à France Travail : comment devenir apporteur d'affaires, déclarer l'activité, créer un SIREN actif et présenter vos premiers contacts."
   },
   "deux-apporteurs-presentent-la-meme-entreprise": {
-    "title": "Apporteur d'affaires : deux présentations, qui l'emporte ?",
+    "title": "Deux apporteurs d'affaires, un client : qui est retenu ?",
     "description": "Premier enregistré, premier servi : comment le contrat départage deux déclarations, ce qu'est la file d'attente et quand une déclaration est refusée."
   },
   "devenir-apporteur-d-affaires-dans-l-ia": {
@@ -168,12 +168,12 @@
     "description": "Le chemin pour présenter des organisations à une société d'IA sans être technicien : les étapes, le partage des rôles et les conditions."
   },
   "dirigeant-pense-que-l-ia-n-est-pas-pour-lui": {
-    "title": "Apporteur d'affaires : « L'IA, pas pour nous »",
+    "title": "« L'IA, ce n'est pas pour nous » : que répondre ?",
     "description": "Votre contact juge que l'IA ne concerne pas son entreprise : une réponse calme, un exemple de son métier, et le moment de s'arrêter."
   },
   "duree-de-reservation-d-une-entreprise-presentee": {
-    "title": "Apporteur d'affaires : la durée de réservation",
-    "description": "De votre déclaration à la fin de l'attribution : les durées du contrat d'apporteur d'Axion-IA.com, les conditions de prolongation et ce qui suit."
+    "title": "Client réservé à un apporteur d'affaires : quelle durée ?",
+    "description": "60 jours de réservation, puis 6 mois d'attribution : le calendrier du contrat d'apporteur d'affaires d'Axion-IA.com, avec un exemple daté."
   },
   "entreprises-qui-recherchent-des-apporteurs-d-affaires": {
     "title": "Quelles entreprises cherchent un apporteur d'affaires ?",
@@ -200,32 +200,32 @@
     "description": "Un lexique court pour débuter : argent, contrat, structure et noms voisins, chaque mot défini simplement avec la page qui le détaille."
   },
   "impot-sur-les-commissions-d-apporteur-d-affaires": {
-    "title": "Impôt sur les commissions d'apporteur d'affaires",
-    "description": "Qui déclare quoi après le paiement : ce que fait Axion-IA.com, ce qui reste à l'apporteur selon son statut, et les fiches officielles à lire."
+    "title": "Commission d'apporteur d'affaires : quel impôt déclarer ?",
+    "description": "Comment déclarer une commission d'apporteur d'affaires : ce que fait Axion-IA.com, ce qui vous revient selon votre statut, les fiches officielles."
   },
   "mandataire-immobilier-apporteur-d-affaires": {
     "title": "Mandataire immobilier : être apporteur d'affaires ?",
     "description": "Mandataire immobilier indépendant : passer des particuliers aux dirigeants, à partir des locaux et des voisins d'entreprise que vous croisez."
   },
   "message-pour-presenter-un-dirigeant": {
-    "title": "Apporteur d'affaires : quel message au dirigeant ?",
-    "description": "Des modèles courts à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com."
+    "title": "Message à un dirigeant : 3 modèles pour avoir son accord",
+    "description": "Trois modèles de message à adapter pour demander à un dirigeant son accord avant de transmettre ses coordonnées à Axion-IA.com."
   },
   "offre-apporteur-d-affaires-serieuse": {
     "title": "Offre d'apporteur d'affaires : est-elle sérieuse ?",
-    "description": "Quatre points à contrôler avant de s'engager : ce que l'on vous demande de payer, ce qui est écrit, quand l'argent arrive et ce que vous pouvez lire."
+    "description": "Offre sérieuse ou arnaque ? Quatre points à contrôler avant de signer : les frais demandés, le montant écrit, le moment du paiement et le contrat."
   },
   "ou-devenir-apporteur-d-affaires-en-france": {
-    "title": "Devenir apporteur d'affaires partout en France",
-    "description": "Les régions de métropole, les mêmes conditions partout, aucune zone réservée : où exercer l'apport d'affaires pour Axion-IA.com."
+    "title": "Devenir apporteur d'affaires en France : les régions",
+    "description": "Île-de-France, Bretagne, Occitanie, Corse : où exercer l'apport d'affaires pour Axion-IA.com, à qui en parler dans chaque région, sans zone réservée."
   },
   "parler-d-ia-a-un-dirigeant-que-vous-connaissez": {
-    "title": "Apporteur d'affaires : comment parler d'IA ?",
-    "description": "Une question sur une tâche qui lui pèse, quelques mots à éviter et le bon moment pour proposer un échange avec Axion-IA.com."
+    "title": "Comment parler d'IA à un dirigeant, sans jargon ?",
+    "description": "Trois questions pour ouvrir la discussion, les mots à éviter et le bon moment pour proposer à un dirigeant un échange avec Axion-IA.com."
   },
   "parler-de-l-offre-sur-les-reseaux-sociaux": {
-    "title": "Apporteur d'affaires : parler de l'offre en ligne",
-    "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts."
+    "title": "Apporteur d'affaires sur LinkedIn : que peut-on publier ?",
+    "description": "Publier sur LinkedIn ou Facebook quand on est apporteur d'affaires : ce que le contrat permet, ce qu'il écarte, et trois messages prêts à adapter."
   },
   "pourquoi-un-montant-fixe-et-public": {
     "title": "Apporteur d'affaires : pourquoi un montant public ?",
