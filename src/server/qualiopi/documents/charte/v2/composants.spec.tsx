@@ -112,6 +112,22 @@ describe("charte v2 — le texte de la page est celui de la v1", () => {
 });
 
 describe("charte v2 — rendu réel", () => {
+  it("couverture : titre, sous-titre et raison sociale longs tiennent sur une seule page", async () => {
+    const { buffer } = await renderPdfToBuffer(
+      <Document>
+        <PageCouverture
+          docTitle={"Transformer son organisation pas à pas ".repeat(3).slice(0, 120)}
+          docNumber="AXI-ESSAI-2026-001"
+          identite={{ ...IDENTITE, raisonSociale: "Coopérative fictive du plateau ".repeat(3) }}
+          sousTitre={"Un sous-titre inventé pour l'essai. ".repeat(9).slice(0, 300)}
+          estCopie
+          estSpecimen
+        />
+      </Document>,
+    );
+    expect(buffer.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  }, 60_000);
+
   const document = (
     <Document>
       <PageCouverture docTitle="Convention" docNumber="N-1" identite={IDENTITE}>
