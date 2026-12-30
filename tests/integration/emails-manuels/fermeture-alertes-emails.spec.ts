@@ -495,7 +495,8 @@ describe("dans le doute, l'alerte reste ouverte", () => {
     const a = `f4b-${randomUUID().slice(0, 8)}@axion-ia.com`;
     await ligne({ recipient: a, status: "bounced", bounceType: "hard", bouncedAt: ago(10) });
     await ligne({ recipient: a, status: "sent", sentAt: ago(5) });
-    await verifierSanteEmails(new Date());
+    // Deux jours plus tard : les rejets du jour laissés par d'autres fichiers sont hors fenêtre.
+    await verifierSanteEmails(new Date(Date.now() + 2 * JOUR));
     const relais = await db.alerteSysteme.findFirstOrThrow({
       where: { code: "email_rebond_dur", cibleId: cibleDe(a) },
     });
