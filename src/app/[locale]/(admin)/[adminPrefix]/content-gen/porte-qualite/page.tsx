@@ -60,6 +60,7 @@ const nombre = (n: number | null): string => (n === null ? "indisponible" : Stri
 
 function dateLisible(d: Date): string {
   return new Date(d).toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

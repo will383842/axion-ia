@@ -350,7 +350,7 @@ export default async function QualiopiRemunerationPage({ params, searchParams }:
                     ) : (
                       <>
                         <span className="tabular-nums">
-                          {r.echeance.toLocaleDateString("fr-FR")}
+                          {r.echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                         </span>
                         {r.retardJours !== null && (
                           <>

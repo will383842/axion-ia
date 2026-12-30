@@ -54,6 +54,15 @@ const FORMATTER_FR_TIME = new Intl.DateTimeFormat("fr-FR", {
 });
 
 /**
+ * "2026-05-14" — jour civil de Paris, pour les écrans qui montrent la forme ISO.
+ * Renvoie "—" si null/undefined.
+ */
+export function formatJourIsoParis(d: Date | string | null | undefined): string {
+  const fr = formatDateFrShort(d);
+  return fr === "—" ? fr : fr.split("/").reverse().join("-");
+}
+
+/**
  * "16:23" — heure seule, pour les listes qui séparent date et heure en deux
  * colonnes (boîte de réception messages).
  */

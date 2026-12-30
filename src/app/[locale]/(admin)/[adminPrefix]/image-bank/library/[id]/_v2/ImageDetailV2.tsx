@@ -104,6 +104,7 @@ export function ImageDetailV2({ base, image, titleDisplay }: Props): React.React
                 image.publishedAt === null
                   ? "Non publié"
                   : image.publishedAt.toLocaleString("fr-FR", {
+                      timeZone: "Europe/Paris",
                       dateStyle: "long",
                       timeStyle: "short",
                     })

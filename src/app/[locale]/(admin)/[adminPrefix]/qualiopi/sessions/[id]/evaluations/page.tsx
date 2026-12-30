@@ -268,7 +268,9 @@ export default async function EvaluationsPage({ params, searchParams }: PageProp
                               </span>
                             </td>
                             <td className={cellCls}>
-                              {new Date(ev.dateEvaluation).toLocaleDateString("fr-FR")}
+                              {new Date(ev.dateEvaluation).toLocaleDateString("fr-FR", {
+                                timeZone: "Europe/Paris",
+                              })}
                             </td>
                             <td className={cellCls}>
                               {ev.scorePct} % ({ev.scoreObtenu}/{ev.scoreMax})

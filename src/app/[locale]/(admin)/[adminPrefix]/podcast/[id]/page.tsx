@@ -33,7 +33,13 @@ interface PageProps {
 }
 
 const fmt = (d: Date | null) =>
-  d ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(d) : "—";
+  d
+    ? new Intl.DateTimeFormat("fr-FR", {
+        timeZone: "Europe/Paris",
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(d)
+    : "—";
 
 // La fiche affichait « Origine : form » — la valeur de colonne, pas son sens.
 const LIBELLE_ORIGINE: Record<string, string> = {

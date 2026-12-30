@@ -99,9 +99,9 @@ export default async function QualiopiAuditsPage({ params }: PageProps) {
                   <td>{a.clientNom ?? "—"}</td>
                   <td>{a.formateurNom ?? "— non affecté —"}</td>
                   <td className="tabular-nums">
-                    {a.dateDebut.toLocaleDateString("fr-FR")}
+                    {a.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                     {a.dateFin.getTime() !== a.dateDebut.getTime() &&
-                      ` → ${a.dateFin.toLocaleDateString("fr-FR")}`}
+                      ` → ${a.dateFin.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
                   </td>
                   <td className="text-right tabular-nums">{euros(a.montantHtCents)}</td>
                   <td>

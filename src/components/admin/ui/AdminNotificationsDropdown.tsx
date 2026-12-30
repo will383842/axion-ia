@@ -151,6 +151,7 @@ export function AdminNotificationsDropdown({
                     dateTime={it.createdAt}
                   >
                     {new Date(it.createdAt).toLocaleString("fr-FR", {
+                      timeZone: "Europe/Paris",
                       dateStyle: "short",
                       timeStyle: "short",
                     })}

@@ -16,7 +16,11 @@ import type { EscalationRow } from "@/features/admin-chatbot/actions";
 import { EscaladeResolveButton } from "./EscaladeResolveButton";
 
 function frDate(d: Date): string {
-  return new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  return new Date(d).toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 }
 
 const TABS: ReadonlyArray<{ key: string; label: string }> = [

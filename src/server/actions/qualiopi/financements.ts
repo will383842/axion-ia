@@ -885,7 +885,9 @@ export async function exportComptaCsvAction(input: {
   const eurosFmt = (cents: number): string => (cents / 100).toFixed(2).replace(".", ",");
 
   const rows = factures.map((f) => {
-    const dateEmission = f.emiseAt ? f.emiseAt.toLocaleDateString("fr-FR") : "";
+    const dateEmission = f.emiseAt
+      ? f.emiseAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })
+      : "";
     const tvaCents = f.montantTvaCents ?? 0;
     const ttcCents = f.montantTtcCents ?? f.montantHtCents + tvaCents;
     const regimeLabel = REGIME_TVA_CSV[f.regimeTva] ?? (f.tvaExoneree ? "Exonérée" : "Assujetti");

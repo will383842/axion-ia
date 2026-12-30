@@ -59,7 +59,7 @@ const rechercheSchema = z.object({
 });
 
 const TAKE = 5;
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" });
+const dateFmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short" });
 
 /** ` · `-join en ignorant les segments vides/null. */
 function sous(...parts: Array<string | null | undefined>): string {

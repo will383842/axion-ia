@@ -634,8 +634,8 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
       {ndaRecuLe ? (
         <p className="admin-alert admin-alert-warning mb-[var(--space-admin-5)]" role="status">
           Numéro de déclaration d&apos;activité reçu de l&apos;espace formateur le{" "}
-          {ndaRecuLe.toLocaleDateString("fr-FR")}, à vérifier : aucune mission tant que le contrôle
-          du registre n&apos;a pas été refait.
+          {ndaRecuLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}, à vérifier : aucune
+          mission tant que le contrôle du registre n&apos;a pas été refait.
         </p>
       ) : null}
 
@@ -835,7 +835,9 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
               : {
                   documentId: contratTravail.id,
                   numero: contratTravail.numero,
-                  emisLe: contratTravail.createdAt.toLocaleDateString("fr-FR"),
+                  emisLe: contratTravail.createdAt.toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
+                  }),
                 }
           }
           contratDesynchronise={contratDesynchronise}
@@ -854,7 +856,9 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
             contratNotifie === null || contratNotifie.sentAt === null
               ? null
               : {
-                  leLisible: contratNotifie.sentAt.toLocaleDateString("fr-FR"),
+                  leLisible: contratNotifie.sentAt.toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
+                  }),
                   rebond: contratNotifie.status === "bounced",
                 }
           }
