@@ -57,6 +57,8 @@ export interface BuildCspOptions {
    * `'none'` pour autoriser l'iframe depuis n'importe quel domaine tiers.
    */
   embed?: boolean;
+  /** Page framable par le site lui-même seulement (aperçu de relecture) : `'self'`. */
+  memeOrigine?: boolean;
   /**
    * L'origine du document est-elle une adresse de bouclage
    * (`localhost`, `127.0.0.1`, `[::1]`) ?
@@ -146,6 +148,7 @@ export function buildCspHeader({
   embed = false,
   origineBouclage = false,
   lectureEmail = false,
+  memeOrigine = false,
 }: BuildCspOptions): string {
   if (lectureEmail) {
     return [
@@ -292,7 +295,7 @@ export function buildCspHeader({
     // être whitelistés sinon l'iframe reste blanche (fix 2026-05-27).
     `frame-src 'self' https://challenges.cloudflare.com${stripeFrame} https://plausible.axion-ia.com https://calendly.com https://*.calendly.com`,
     // Route d'embed widget → framable partout. Sinon `'none'` (anti-clickjacking).
-    embed ? "frame-ancestors *" : "frame-ancestors 'none'",
+    embed ? "frame-ancestors *" : memeOrigine ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
     "form-action 'self'",
     "base-uri 'self'",
     "object-src 'none'",

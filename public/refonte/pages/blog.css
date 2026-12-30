@@ -856,8 +856,8 @@
 .p27 .bgp .a-top{padding-block:clamp(8px,1.5vw,32px) clamp(24px,3vw,56px)}
 .p27 .bgp .a-top .in{display:grid;gap:var(--s-5);grid-template-columns:minmax(0,1fr)}
 .p27 .bgp .a-retour{display:none}
-.p27 .bgp.blog-pg h1.a-h1{font:800 var(--fs-h1-long)/1.05 var(--font-sans);letter-spacing:-.04em;text-wrap:balance;max-width:21ch;overflow-wrap:anywhere}
-.p27 .bgp .a-chapo{font:500 clamp(1.1875rem,1.05rem + .6vw,1.5rem)/1.5 var(--font-sans);max-width:56ch;color:var(--color-fg)}
+.p27 .bgp.blog-pg h1.a-h1{font:800 var(--fs-h1-long)/1.05 var(--font-sans);letter-spacing:-.04em;text-wrap:balance;max-width:14.15em;overflow-wrap:anywhere}
+.p27 .bgp .a-chapo{font:500 clamp(1.1875rem,1.05rem + .6vw,1.5rem)/1.5 var(--font-sans);max-width:35em;color:var(--color-fg)}
 .p27 .bgp .a-by{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;font:600 .9375rem/1.4 var(--font-sans);padding-block:12px;border-block:1px solid var(--color-sand-deep)}
 .p27 .bgp .a-by .qui{display:flex;align-items:center;gap:12px}
 .p27 .bgp .a-por{width:52px;height:52px;border-radius:50%;object-fit:cover;aspect-ratio:1;flex:none;background:var(--color-sand)}
@@ -961,9 +961,9 @@
 .p27 .bgp .b-rub .tx{min-width:0}
 .p27 .bgp .a-pn a small,.p27 .bgp .b-brefd>summary,.p27 .bgp .b-card .b-meta,.p27 .bgp .a-fig figcaption,.p27 .bgp .a-som h2,.p27 .bgp .a-ia,.p27 .bgp .b-kick,.p27 .bgp .a-somt,.p27 .bgp .a-som a::before{font-size:1rem}
 @media(max-width:767px){.p27 .bgp .b-hero .b-chapo{display:none}}
-.p27 .bgp .a-txt ul,.p27 .bgp .a-txt ol:not(.a-et){margin:var(--s-4) 0 0;padding-left:1.4em;max-width:64ch;font:400 clamp(1.0625rem,1rem + .3vw,1.25rem)/1.7 var(--font-sans)}
+.p27 .bgp .a-txt ul,.p27 .bgp .a-txt ol:where(:not(.a-et)){margin:var(--s-4) 0 0;padding-left:1.4em;max-width:64ch;font:400 clamp(1.0625rem,1rem + .3vw,1.25rem)/1.7 var(--font-sans)}
 .p27 .bgp .a-txt ul{list-style:disc}
-.p27 .bgp .a-txt ol:not(.a-et){list-style:decimal}
+.p27 .bgp .a-txt ol:where(:not(.a-et)){list-style:decimal}
 .p27 .bgp .a-txt li+li{margin-top:var(--s-2)}
 .p27 .bgp .a-txt a{color:var(--color-terracotta);text-decoration:underline;text-underline-offset:3px}
 .p27 .bgp .a-txt h3{font:800 1.1875rem/1.25 var(--font-sans);letter-spacing:-.015em;margin-top:var(--s-5)}

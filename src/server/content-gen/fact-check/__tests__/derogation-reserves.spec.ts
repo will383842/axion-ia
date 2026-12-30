@@ -201,7 +201,7 @@ describe("mention IA", () => {
     expect(Object.keys(r.sortie as object).filter((k) => /ia|disclaim|mention/i.test(k))).toEqual(
       [],
     );
-    for (const g of ["GabaritAnalyse", "GabaritActualite", "GabaritFaq", "GabaritChiffres"]) {
+    for (const g of ["GabaritActualite", "GabaritGuidePilier"]) {
       const src = readFileSync(`src/components/article-v2/gabarits/${g}.tsx`, "utf8");
       expect(src).toMatch(/<AiContentDisclaimer locale=\{loc\} \/>/);
       expect(src).not.toMatch(/derogation/i);
