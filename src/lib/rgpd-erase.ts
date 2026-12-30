@@ -25,6 +25,7 @@
 
 import { SUJET_EFFACE } from "@/features/apporteurs-reseau/retours/modele";
 import { peutEtreLaMeme } from "@/features/apporteurs-reseau/carnet/meme-personne";
+import { empreinteTelephone } from "@/features/apporteurs-reseau/ma-liste";
 import {
   viderOriginesVentes,
   viderOriginesVentesClients,
@@ -4197,23 +4198,39 @@ async function mettreALEcartLesComplements(
 /** Marqueur d'une copie de contact effacée : la colonne n'admet pas le vide. */
 const CHARGE_EFFACEE = "[effacé]";
 
-/** Les copies transmises dont l'adresse figée a cette empreinte, lues par lots. */
-async function copiesPortant(emailHash: string): Promise<string[]> {
-  const trouvees: string[] = [];
+/** La personne d'une copie, telle que figée à l'envoi. */
+type PersonneCopiee = {
+  email?: unknown;
+  telephone?: unknown;
+  nom?: unknown;
+  prenom?: unknown;
+};
+
+const texteOuNul = (v: unknown): string | null => (typeof v === "string" ? v : null);
+
+/** Les copies transmises que `retient` reconnaît, lues par lots. */
+async function copiesPortant(
+  retient: (p: PersonneCopiee) => boolean,
+): Promise<{ id: string; apporteurId: string; listeId: string; interlocuteurId: string | null }[]> {
+  const trouvees: Awaited<ReturnType<typeof copiesPortant>> = [];
   for (let apres: string | undefined; ;) {
     const lot = await prisma.apporteurTransmission.findMany({
       where: { effaceLe: null, NOT: { chargeChiffree: CHARGE_EFFACEE } },
       orderBy: { id: "asc" },
       take: 500,
       ...(apres ? { cursor: { id: apres }, skip: 1 } : {}),
-      select: { id: true, chargeChiffree: true },
+      select: {
+        id: true,
+        apporteurId: true,
+        listeId: true,
+        interlocuteurId: true,
+        chargeChiffree: true,
+      },
     });
-    for (const t of lot) {
+    for (const { chargeChiffree, ...t } of lot) {
       try {
-        const lu = JSON.parse(decryptPii(t.chargeChiffree)) as { personne?: { email?: unknown } };
-        const email = lu.personne?.email;
-        if (typeof email === "string" && hashEmailForLookup(email) === emailHash)
-          trouvees.push(t.id);
+        const lu = JSON.parse(decryptPii(chargeChiffree)) as { personne?: PersonneCopiee };
+        if (lu.personne && retient(lu.personne)) trouvees.push(t);
       } catch {
         // Copie illisible : rien à y reconnaître.
       }
@@ -4223,14 +4240,44 @@ async function copiesPortant(emailHash: string): Promise<string[]> {
   }
 }
 
+const aCetteAdresse = (emailHash: string) => (p: PersonneCopiee) =>
+  typeof p.email === "string" && hashEmailForLookup(p.email) === emailHash;
+
+/**
+ * Les copies qui portent ce NUMÉRO sous un nom qui répond à celui cherché : la fiche a pu changer de
+ * numéro depuis l'envoi. Sans nom, rien : un numéro peut être un standard partagé. Lecture seule.
+ */
+export async function copiesAuNumero({ phoneHash, nom }: { phoneHash: string; nom: string }) {
+  const voulu = { prenom: null, nom: nom.trim() };
+  if (!voulu.nom) return [];
+  return copiesPortant(
+    (p) =>
+      typeof p.telephone === "string" &&
+      empreinteTelephone(p.telephone) === phoneHash &&
+      peutEtreLaMeme(voulu, { prenom: texteOuNul(p.prenom), nom: texteOuNul(p.nom) }),
+  );
+}
+
+/** Vide les copies désignées, et elles seules : aucune fiche n'est touchée. */
+export async function viderCopiesTransmises(
+  where: Prisma.ApporteurTransmissionWhereInput,
+  effaceLe: Date = new Date(),
+): Promise<void> {
+  await prisma.apporteurTransmission.updateMany({
+    where: { ...where, effaceLe: null },
+    data: {
+      chargeChiffree: CHARGE_EFFACEE,
+      empreinte: "0".repeat(64),
+      dernierCode: null,
+      etat: "retiree",
+      effaceLe,
+    },
+  });
+}
+
 /** Les apporteurs qui gardent une copie transmise portant cette adresse. Lecture seule. */
 export async function apporteursAvecCopieDe(emailHash: string): Promise<string[]> {
-  const ids = await copiesPortant(emailHash);
-  if (ids.length === 0) return [];
-  const lignes = await prisma.apporteurTransmission.findMany({
-    where: { id: { in: ids } },
-    select: { apporteurId: true },
-  });
+  const lignes = await copiesPortant(aCetteAdresse(emailHash));
   return [...new Set(lignes.map((l) => l.apporteurId))];
 }
 
@@ -4306,20 +4353,13 @@ export async function viderListeEtCarnet(
           ? { apporteurId: cible.apporteurId, interlocuteurId: cible.id }
           : cible;
     const viderCopies = (where: Prisma.ApporteurTransmissionWhereInput) =>
-      prisma.apporteurTransmission.updateMany({
-        where: { ...where, effaceLe: null },
-        data: {
-          chargeChiffree: CHARGE_EFFACEE,
-          empreinte: "0".repeat(64),
-          dernierCode: null,
-          etat: "retiree",
-          effaceLe,
-        },
-      });
+      viderCopiesTransmises(where, effaceLe);
     await viderCopies(transmissions);
     if ("emailHash" in cible)
       // L'adresse a pu changer sur la fiche après l'envoi : la copie figée porte encore l'ancienne.
-      await viderCopies({ id: { in: await copiesPortant(cible.emailHash) } });
+      await viderCopies({
+        id: { in: (await copiesPortant(aCetteAdresse(cible.emailHash))).map((c) => c.id) },
+      });
     await prisma.apporteurListeInterlocuteur.updateMany({
       where: { ...cible, effaceLe: null },
       data: {

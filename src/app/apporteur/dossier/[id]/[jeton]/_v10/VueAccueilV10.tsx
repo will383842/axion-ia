@@ -287,8 +287,10 @@ export async function VueAccueilV10({
       texte: V.aFaireReglement,
       href: lienDocument(contexte, "/challenge"),
     });
+  // Accord possible et pas encore donné : une seule consigne, l'accord (lien en tête). La facture que la
+  // personne préfère écrire elle-même reste dans son repli, sur « Mes commissions ».
   const aFacturer = (espaceCommissions?.horsEntreprise ?? []).filter(
-    (c) => c.etat === "facture_a_envoyer",
+    (c) => c.etat === "facture_a_envoyer" && !c.accordPossible,
   );
   if (aFacturer.length > 0)
     lignes.push({
@@ -591,7 +593,8 @@ export async function VueAccueilV10({
         <div className="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-12">
           {premierJour ? null : (
             <div
-              className={`min-w-0 [&>div]:mt-0 [&>div]:h-full [&>div>section]:h-full ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
+              // Plusieurs challenges empilés : la carte garde sa hauteur, sans grand vide dessous.
+              className={`min-w-0 [&>div]:mt-0 ${defis.length > 1 ? "min-[1100px]:self-start" : "[&>div]:h-full [&>div>section]:h-full"} ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
             >
               <EntreprisesEnCours
                 aDejaDeclare={declarations.length > 0}

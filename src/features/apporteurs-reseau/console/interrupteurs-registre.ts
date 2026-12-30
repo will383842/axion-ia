@@ -270,7 +270,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CARNET_ENABLED",
     libelle: "Ma liste et carnet",
     effet:
-      "Le nouvel espace propose « Ma liste » : la liste personnelle de l'apporteur, que la console ne lit pas.",
+      "Le nouvel espace propose « Mon carnet » aux contrats 2.13 : la console n'en lit rien, sauf pour répondre à une demande d'effacement.",
     conteneur: "site-et-worker",
   },
   {
@@ -356,7 +356,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
     libelle: "Challenges : plusieurs niveaux",
-    effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
+    effet:
+      "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné. Ouvre aussi le budget et ses alertes, le calendrier, l'origine des ventes et l'état du programme.",
     risque: "argent",
     conteneur: "site-et-worker",
   },
@@ -401,7 +402,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Changement de compte bancaire",
     effet: "L'apporteur peut demander à changer le compte sur lequel il est payé.",
     risque: "argent",
-    conteneur: "site-et-worker",
+    conteneur: "site",
   },
   {
     nom: "APPORTEUR_COMMISSION_TEST_ENABLED",
@@ -421,7 +422,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
     libelle: "Versement mensuel",
     effet:
-      "La console des commissions montre la liste du mois, avec un seul virement par personne. Une facture retardée par une information manquante de l'apporteur a 30 jours à partir de son émission (contrat 2.13 : le 10 du mois qui suit). Un remboursement partiel du client est déduit avant le virement. À poser sur le site ET sur le worker. Avant d'éteindre, virer ou solder les factures qui portent un avoir en attente.",
+      "La console des commissions montre la liste du mois, avec un seul virement par personne. Une facture retardée par une information manquante de l'apporteur a 30 jours à partir de son émission (contrat 2.13 : le 10 du mois qui suit). Un remboursement partiel du client est déduit avant le virement. À poser sur le site ET sur le worker. Ne plus l'éteindre dès qu'une personne est en contrat 2.13 : son versement est promis le 10. Avant d'éteindre, virer ou solder les factures qui portent un avoir en attente.",
     risque: "argent",
     conteneur: "site-et-worker",
   },
@@ -469,7 +470,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEURS_CONTRAT_2_13",
     libelle: "Contrat version 2.13",
     effet:
-      "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.13 et l'avenant n° 4 peut être proposé, accepté et enregistré.",
+      "Seulement si le contrat 2.11 et le versement mensuel sont allumés aussi (versement mensuel : site ET worker, à allumer avant) : qui n'a jamais signé reçoit le contrat 2.13 et l'avenant n° 4 peut être proposé, accepté et enregistré.",
     risque: "argent",
     conteneur: "site",
   },

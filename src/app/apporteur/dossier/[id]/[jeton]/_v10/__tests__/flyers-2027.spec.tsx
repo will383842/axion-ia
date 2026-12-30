@@ -24,10 +24,10 @@ const rendu = async (prenom: string, telephone: string | null, q = "") =>
 afterEach(() => vi.unstubAllEnvs());
 
 describe("flyers 2027 dans Mes supports", () => {
-  it("montre les deux flyers sans prix, leur aperçu et leurs PDF", async () => {
+  it("montre les sept flyers sans prix, leur aperçu et leurs PDF", async () => {
     const html = await rendu("Lea <i>", "0600000000");
-    expect(html.match(/data-carte-flyer=/g)).toHaveLength(2);
-    expect(html.match(/data-apercu-flyer=/g)).toHaveLength(2);
+    expect(html.match(/data-carte-flyer=/g)).toHaveLength(7);
+    expect(html.match(/data-apercu-flyer=/g)).toHaveLength(7);
     expect(html).toContain("Lea &lt;i&gt; Fictif");
     expect(html).not.toContain("<i>");
     expect(html).toContain('href="/apporteur/dossier/d1/j/supports/flyer/formations/pdf"');
@@ -48,10 +48,10 @@ describe("flyers 2027 dans Mes supports", () => {
     expect(html).not.toContain("data-aucun-resultat");
   });
 
-  it("réglage des prix allumé : les quatre, l'aperçu à prix sans adresse publique", async () => {
+  it("réglage des prix allumé : les neuf, l'aperçu à prix sans adresse publique", async () => {
     vi.stubEnv("APPORTEUR_FLYERS_PRIX_ENABLED", "true");
     const html = await rendu("Noa", "0600000000");
-    expect(html.match(/data-carte-flyer=/g)).toHaveLength(4);
+    expect(html.match(/data-carte-flyer=/g)).toHaveLength(9);
     expect(html).toContain("data:image/webp;base64,");
   });
 

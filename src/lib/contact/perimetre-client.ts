@@ -25,6 +25,7 @@
 // jamais ne la recopie. Une liste recopiée à la main finit toujours par
 // diverger — et la divergence ne se voit qu'en comparant deux chiffres.
 
+import { TYPE_RAPPEL } from "@/lib/appel/rappel";
 import { TYPE_GROUPS } from "@/lib/schemas/unified-contact-schema";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 
@@ -35,12 +36,14 @@ import { estApporteur } from "@/lib/commercial-application/est-apporteur";
  *   formulaire unifié (audit, mise en œuvre, formation, un-à-un, devis) ;
  * - `support_client` : quelqu'un qui est DÉJÀ client ;
  * - `simulateur_roi` : le rapport du simulateur, posé par
- *   `features/roi-report/actions.ts` avec `type: contact`.
+ *   `features/roi-report/actions.ts` avec `type: contact` ;
+ * - `rappel` : « On vous rappelle », laissé depuis la page de rendez-vous.
  */
 export const PERIMETRE_CLIENT = [
   ...TYPE_GROUPS.projet,
   "support_client",
   "simulateur_roi",
+  TYPE_RAPPEL,
 ] as const;
 
 export type TypeClient = (typeof PERIMETRE_CLIENT)[number];

@@ -79,8 +79,8 @@ visibles et plus aucune ne se valide. Aucune migration dans ces lots, aucune nou
 Le script `scripts/apporteurs/reprise-historique-iban.ts` (essai à blanc par défaut) ne modifie aucune fiche ; ses lignes
 `dossier_initial` restent (ajout seul), comme le reste de l'historique.
 
-**Lots 7 (virements, gel) et 8 (RGPD, purge, alerte 10 jours) : NON livrés** : ils attendent des décisions du dirigeant (D-4, D-6, D-7).
-**Ne jamais allumer l'interrupteur avant le lot 7** (plan §9, point 5).
+**Lot 7 (virements, gel) : en ligne** (`GEL_VIREMENTS_DISPONIBLE` vaut `true` dans `gel-virements.ts`). Purge et alerte à 10 jours (lot 8) : présentes dans le code (`iban-purge.ts`, `changement-iban-regles.ts`).
+**Avant d'allumer** : `IBAN_EMPREINTE_SECRET` posé sur le site, sinon toute demande est refusée. Avant d'éteindre : trancher les demandes ouvertes, elles gèlent toujours les virements.
 
 ## Lot 7 : `IBAN_EMPREINTE_SECRET` absent au moment d'un virement
 

@@ -11,6 +11,7 @@ import {
   lireMessagesSansReponse,
 } from "@/features/apporteurs-reseau/messages-recus";
 import { etatEcheances } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { validationPermiseA } from "@/features/apporteurs-reseau/changement-iban-regles";
 import { WHERE_PIECE_A_JUGER } from "@/features/apporteurs-reseau/pieces-a-juger";
@@ -342,6 +343,25 @@ export async function lireComplementATraiter(
           nombre: (await idsContratsSansPreuve()).length,
           plusAncien: null,
         })),
+      ),
+    );
+  }
+  // Compléments proposés par les apporteurs : administrateurs seulement, et seulement allumé.
+  if (options.contrats && completerActif()) {
+    ajouts.push(
+      ligne(
+        "complements-a-decider",
+        "Entreprises",
+        "Compléments d'entreprise à décider",
+        "Proposés par un apporteur : validez ou refusez chacun.",
+        "/apporteurs/entreprises",
+        await ou(async () => {
+          const l = await prisma.presentationComplement.findMany({
+            where: { statut: "propose" },
+            select: { proposeLe: true },
+          });
+          return mesurer(l.map((x) => x.proposeLe));
+        }),
       ),
     );
   }

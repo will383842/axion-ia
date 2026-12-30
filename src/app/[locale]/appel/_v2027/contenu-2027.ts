@@ -101,6 +101,27 @@ export const ETAPES_AVANT = [
   },
 ] as const;
 export const PICTO_ETAPE_3 = "il-echange";
+/** Aucun créneau et formulaire « On vous rappelle » : ni e-mail ni rappels de rendez-vous ne partent, on ne les promet pas. */
+export const ETAPES_RAPPEL = [
+  {
+    titre: "Vous laissez votre numéro",
+    court: "Votre numéro",
+    texte: "Choisissez le moment qui vous convient.",
+    picto: "il-lire",
+  },
+  {
+    titre: "Nous vous rappelons",
+    court: "Nous vous rappelons",
+    texte: "Au numéro que vous avez laissé.",
+    picto: "il-cloche",
+  },
+  {
+    titre: "Vous échangez avec l’équipe",
+    court: "Votre échange",
+    texte: "Au téléphone, vous parlez de votre projet.",
+    picto: PICTO_ETAPE_3,
+  },
+] as const;
 /** Pied du ticket « Votre créneau » (identique pour les deux portes). */
 export const PIED_TICKET = "Un échange gratuit et sans engagement";
 
@@ -113,8 +134,10 @@ export const NOM_FIL = "Réserver un appel";
 export const TITRE_META = "Appel gratuit : par où commencer avec l’IA";
 export const DESCRIPTION_META =
   "Réserver un appel avec Axion-IA.com : un échange gratuit et sans engagement, en visio ou par téléphone. Choisissez un créneau, c’est réservé.";
-export const EN_BREF =
-  "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge. Vous choisissez votre créneau en ligne.";
+/** Sans créneau affiché, l'introduction s'arrête là : aucun créneau à choisir. */
+export const EN_BREF_SANS_CRENEAU =
+  "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge.";
+export const EN_BREF = `${EN_BREF_SANS_CRENEAU} Vous choisissez votre créneau en ligne.`;
 
 export const INDISPONIBLE = {
   titre: "Les créneaux ne s’affichent pas pour le moment.",
@@ -208,6 +231,25 @@ export const FORMULAIRE = {
   },
   reperes: ["Échange gratuit", "Sans engagement", "Visio ou téléphone"],
   titreEtapes: "Ce qui va se passer",
+} as const;
+
+/** « On vous rappelle » : le formulaire de la page de rendez-vous (textes de Williams, 29/12/2026). */
+export const RAPPEL = {
+  invite: "Aucun horaire ne vous convient ? On vous rappelle.",
+  titre: "On vous rappelle",
+  sansCreneau: "Les créneaux ne s’affichent pas pour le moment. Laissez-nous votre numéro.",
+  nom: "Votre nom",
+  entreprise: "Votre entreprise",
+  telephone: "Votre téléphone",
+  telephoneAide: "Hors de France, commencez par + et l’indicatif du pays.",
+  moment: "Quand vous appeler ?",
+  envoi: "Être rappelé",
+  information: "Vos coordonnées servent uniquement à vous rappeler et à suivre votre demande.",
+  aCorriger: "Votre demande n’est pas encore envoyée.",
+  retour: "Voir les créneaux",
+  h1: { avant: "On vous ", accent: "rappelle", apres: "" },
+  h1Envoye: { avant: "C’est ", accent: "noté", apres: "" },
+  envoye: "Votre demande est enregistrée. Nous vous rappelons au numéro que vous avez laissé.",
 } as const;
 
 export const CONFIRMATION = {
