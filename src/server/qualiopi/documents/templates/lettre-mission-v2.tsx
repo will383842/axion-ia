@@ -27,16 +27,13 @@
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
-import {
-  QualiopiPage,
-  DocSection,
-  FieldRow,
-  DataTable,
-  SignatureZone,
-  pdfStyles,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+import { Document, Text, View } from "@react-pdf/renderer";
+import { SignatureZone, type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
+import { Tableau } from "@/server/qualiopi/documents/charte/v3/composants";
+import { CarteSignatures, PageContrat, sc } from "@/server/qualiopi/documents/charte/v3/contrat";
+import { CHARTE3_COULEURS as C3 } from "@/server/qualiopi/documents/charte/v3/couleurs";
+import { mm } from "@/server/qualiopi/documents/charte/v3/typo";
+import { LettreMissionV2Pdf as LettreMissionPremierDessin } from "./archives/lettre-mission-v2.v3-premier-dessin";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { formaterEurosCents } from "@/server/qualiopi/formateurs-independants/lettre-mission-v2-calcul";
 
@@ -104,11 +101,58 @@ export interface LettreMissionV2Data {
   /** « Aucune » par défaut : jamais un engagement ajouté sans accord écrit distinct. */
   mentionExpresse: string | null;
   dateMission: string;
+  /**
+   * REFONTE-486 — posé à l'ÉMISSION : `3` = dessin accepté (charte v3). Absent : lettre émise avant,
+   * rejouée avec `archives/lettre-mission-v2.v3-premier-dessin.tsx`. Le numéro de version reste 3.
+   */
+  dessin?: 3;
   signatures?: PreuvesParPartie;
 }
 
 function pluriel(n: number, mot: string): string {
   return `${n} ${mot}${n > 1 ? "s" : ""}`;
+}
+
+/** Corps de 10,5 pt (charte), interligne resserré : la lettre tient sur une page. */
+const texte = { fontSize: 10.5, lineHeight: 1.2, marginBottom: 1.5 };
+const fort = { fontWeight: 800 as const };
+
+/** Une section : son titre ouvre la première ligne, aucune ligne perdue. */
+function Section({
+  titre,
+  children,
+}: {
+  titre: string;
+  children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <Text style={texte}>
+      <Text style={[fort, { color: C3.brique }]}>{titre}. </Text>
+      {children}
+    </Text>
+  );
+}
+
+/** Les parties : une carte par partie, deux par rangée. */
+function Partie({ label, value }: { label: string; value: string }): React.ReactElement {
+  return (
+    <View style={{ width: "50%", paddingRight: mm(2), paddingBottom: mm(1.2) }}>
+      <View
+        style={{
+          flexGrow: 1,
+          backgroundColor: C3.pecheClaire,
+          borderRadius: mm(2.5),
+          paddingVertical: mm(0.8),
+          paddingHorizontal: mm(2.5),
+        }}
+      >
+        <Text style={{ fontSize: 8, fontWeight: 700, color: C3.doux, lineHeight: 1.25 }}>
+          {label}
+        </Text>
+        <Text style={{ fontSize: 10.5, lineHeight: 1.2 }}>{value}</Text>
+      </View>
+    </View>
+  );
 }
 
 export function LettreMissionV2Pdf({
@@ -118,57 +162,68 @@ export function LettreMissionV2Pdf({
   data: LettreMissionV2Data;
   identite: OrganismeIdentite;
 }): React.ReactElement {
+  // Lettre émise avant le dessin accepté : elle se rejoue et se signe avec SON gabarit.
+  if (data.dessin !== 3) return <LettreMissionPremierDessin data={data} identite={identite} />;
   const p = data.partie;
   const tarifDemi = data.tarifJourneeHtCents / 2;
   const nomSignataire = p.forme === "organisme" ? p.denomination : p.nomPrenom;
   return (
     <Document>
-      <QualiopiPage
-        docTitle="Lettre de mission"
+      <PageContrat
+        titre="Lettre de"
+        mot="mission"
+        motEnLigne
+        compact
+        tailleTitre={22}
+        hauteur={32}
+        sousTitres={[
+          `N° ${data.numero}`,
+          "Conditions particulières du contrat-cadre de sous-traitance de formation",
+        ]}
+        rappel={["Lettre de mission", `N° ${data.numero}`]}
         docNumber={data.numero}
         identite={identite}
-        eyebrow="Conditions particulières du contrat-cadre de sous-traitance de formation"
       >
-        <DocSection title="Les parties">
-          <FieldRow
+        <Text style={[fort, texte]}>Les parties</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          <Partie
             label="Axion"
             value={`${identite.raisonSociale || "Axion-IA SAS"} · SIRET ${identite.siret} · Numéro de déclaration d'activité ${identite.nda ?? "—"}`}
           />
           {p.forme === "independant" ? (
-            <FieldRow
+            <Partie
               label="Formateur indépendant"
               value={`${p.denomination ? `${p.denomination}, représentée par ${p.nomPrenom}` : p.nomPrenom} · SIRET ${p.siret} · Numéro de déclaration d'activité ${p.nda}`}
             />
           ) : (
-            <FieldRow
+            <Partie
               label="Organisme sous-traitant"
               value={`${p.denomination} · SIRET ${p.siret} · Numéro de déclaration d'activité ${p.nda} · Intervenant désigné : ${p.intervenant}`}
             />
           )}
-          <FieldRow
+          <Partie
             label="Contrat-cadre"
             value={`Version ${data.contratCadre.version}, signé le ${data.contratCadre.signeLe}, en vigueur`}
           />
-          <FieldRow
+          <Partie
             label="Votre accord"
             value={`Mission acceptée dans votre espace le ${data.accordLe}`}
           />
-        </DocSection>
+        </View>
 
-        <DocSection title="1. La formation">
-          <Text style={pdfStyles.paragraph}>
-            {data.formation.intitule} · référence {data.formation.reference} · client :{" "}
-            {data.formation.client} · {pluriel(data.formation.stagiaires, "stagiaire")} prévu
-            {data.formation.stagiaires > 1 ? "s" : ""}. Le programme et les compétences visées sont
-            joints à cette lettre.
-            {data.formation.adaptationHandicap
-              ? ` Adaptations signalées pour une personne en situation de handicap : ${data.formation.adaptationHandicap}.`
-              : ""}
-          </Text>
-        </DocSection>
+        <Section titre="1. La formation">
+          {data.formation.intitule} · référence {data.formation.reference} · client :{" "}
+          {data.formation.client} · {pluriel(data.formation.stagiaires, "stagiaire")} prévu
+          {data.formation.stagiaires > 1 ? "s" : ""}. Le programme et les compétences visées sont
+          joints à cette lettre.
+          {data.formation.adaptationHandicap
+            ? ` Adaptations signalées pour une personne en situation de handicap : ${data.formation.adaptationHandicap}.`
+            : ""}
+        </Section>
 
-        <DocSection title="2. Dates et lieu">
-          <DataTable
+        <Text style={[texte, fort, { color: C3.brique }]}>2. Dates et lieu</Text>
+        <View style={{ marginBottom: 2 }}>
+          <Tableau
             columns={[
               { key: "date", header: "Date", flex: 1 },
               { key: "horaires", header: "Horaires", flex: 1 },
@@ -182,46 +237,46 @@ export function LettreMissionV2Pdf({
               lieu: j.lieu,
             }))}
           />
-          <Text style={pdfStyles.paragraph}>
+          <Text style={texte}>
             Total : {pluriel(data.journees, "journée")} et{" "}
             {pluriel(data.demiJournees, "demi-journée")}.
           </Text>
-        </DocSection>
+        </View>
 
-        <DocSection title="3. Honoraires">
-          <Text style={pdfStyles.paragraph}>
+        <View>
+          <Section titre="3. Honoraires">
             {formaterEurosCents(data.tarifJourneeHtCents)} HT par journée × {data.journees} +{" "}
             {formaterEurosCents(tarifDemi)} HT par demi-journée × {data.demiJournees} ={" "}
             {formaterEurosCents(data.honorairesHtCents)} HT.
-          </Text>
-          <Text style={pdfStyles.paragraph}>
+          </Section>
+          <Text style={texte}>
             Déplacement :{" "}
             {data.deplacement === null
               ? "compris dans les honoraires."
               : `forfait de ${formaterEurosCents(data.deplacement.forfaitParJourHtCents)} HT par journée de déplacement × ${data.deplacement.joursDeplacement} = ${formaterEurosCents(data.deplacement.totalHtCents)} HT.`}
           </Text>
-          <Text style={pdfStyles.paragraph}>
+          <Text style={texte}>
             Total de la mission : {formaterEurosCents(data.totalHtCents)} HT. TVA :{" "}
             {data.mentionTva}.
           </Text>
-        </DocSection>
+        </View>
 
-        <DocSection title="4. Facture et paiement">
+        <View>
           {data.autofacturation ? (
-            <Text style={pdfStyles.paragraph}>
+            <Section titre="4. Facture et paiement">
               Axion établit la facture à votre nom (autofacture) dès que tout est complet : les
               feuilles de présence signées et, pour le dernier mois de la mission, le bilan de fin
               de formation remis s&apos;il vous revient. Vous la recevez dans votre espace et par
               e-mail, et vous pouvez la contester dans les 8 jours.
-            </Text>
+            </Section>
           ) : (
-            <Text style={pdfStyles.paragraph}>
+            <Text style={texte}>
               Vous adressez votre facture à Axion dès que tout est complet : les feuilles de
               présence signées et, pour le dernier mois de la mission, le bilan de fin de formation
               remis s&apos;il vous revient.
             </Text>
           )}
-          <Text style={pdfStyles.paragraph}>
+          <Text style={texte}>
             <Text style={{ fontWeight: "bold" }}>
               Le virement part au plus tard 30 jours après la date de la facture
             </Text>
@@ -231,90 +286,94 @@ export function LettreMissionV2Pdf({
               ? " Une facture et un virement par mois de journées réalisées."
               : ""}
           </Text>
-          <Text style={pdfStyles.paragraph}>
+          <Text style={texte}>
             À partir de 5 000 € hors taxes d&apos;honoraires avec nous, le règlement attend aussi
             votre attestation de vigilance URSSAF : le délai de paiement est suspendu tant
             qu&apos;elle manque (article 18.2 du contrat-cadre).
           </Text>
-        </DocSection>
+        </View>
 
-        <DocSection title="5. Feuilles de présence">
-          <Text style={pdfStyles.paragraph}>
-            Elles sont signées par demi-journée, dans l&apos;outil d&apos;Axion ou sur papier, puis
-            remises à Axion.
-          </Text>
-        </DocSection>
+        <Section titre="5. Feuilles de présence">
+          Elles sont signées par demi-journée, dans l&apos;outil d&apos;Axion ou sur papier, puis
+          remises à Axion.
+        </Section>
 
-        <DocSection title="6. Annulation">
-          <Text style={pdfStyles.paragraph}>
+        <View>
+          <Section titre="6. Annulation">
             Si Axion annule moins de 72 heures avant la première journée annulée, la moitié des
             honoraires des journées annulées vous est due, hors forfait de déplacement. Rien
             n&apos;est dû pour une annulation à 72 heures ou plus.
-          </Text>
+          </Section>
           {data.financeurEnAttente ? (
-            <Text style={pdfStyles.paragraph}>
+            <Text style={texte}>
               Cette formation attend l&apos;accord de son financeur. Un refus notifié avant votre
               acceptation n&apos;ouvre aucun droit. Un refus notifié après votre acceptation est
               traité comme une annulation par Axion.
             </Text>
           ) : null}
-        </DocSection>
+        </View>
 
-        <DocSection title="7. Si vous êtes empêché">
-          <Text style={pdfStyles.paragraph}>
-            Prévenez Axion dès que possible, depuis votre espace. Aucune pénalité n&apos;est due.
-            Vous pouvez proposer une personne de qualification équivalente pour vous remplacer ;
-            Axion accepte ou non.
-            {p.forme === "organisme"
-              ? " Le remplacement de l'intervenant désigné suppose l'accord écrit d'Axion."
-              : ""}
-          </Text>
-        </DocSection>
+        <Section titre="7. Si vous êtes empêché">
+          Prévenez Axion dès que possible, depuis votre espace. Aucune pénalité n&apos;est due. Vous
+          pouvez proposer une personne de qualification équivalente pour vous remplacer ; Axion
+          accepte ou non.
+          {p.forme === "organisme"
+            ? " Le remplacement de l'intervenant désigné suppose l'accord écrit d'Axion."
+            : ""}
+        </Section>
 
-        <DocSection title="8. Tout le reste est dans le contrat-cadre">
-          <Text style={pdfStyles.paragraph}>
+        {/* La fin de la lettre reste d'un bloc : jamais une page qui ne porte que les cadres. */}
+        <View wrap={false}>
+          <Section titre="8. Tout le reste est dans le contrat-cadre">
             Vous animez la formation avec vos propres méthodes, dans le respect du programme joint.
             La confidentialité, les données personnelles, les prises de vue, la propriété de vos
             supports, la non-sollicitation, la responsabilité et la fin des relations suivent le
             contrat-cadre. Cette lettre ne vous impose aucun engagement supplémentaire.
-          </Text>
-        </DocSection>
+          </Section>
 
-        <DocSection title="9. Ordre des documents">
-          <Text style={pdfStyles.paragraph}>
-            En cas de contradiction entre cette lettre et le contrat-cadre, le contrat-cadre
-            l&apos;emporte, sauf mention expresse ci-dessous. Les données propres à la mission
-            (formation, dates, lieu, journées et demi-journées, honoraires, forfait de déplacement)
-            sont celles de cette lettre.
-          </Text>
-          <Text style={pdfStyles.paragraph}>
-            Mention expresse : {data.mentionExpresse ?? "Aucune"}.
-          </Text>
-        </DocSection>
+          <View>
+            <Section titre="9. Ordre des documents">
+              En cas de contradiction entre cette lettre et le contrat-cadre, le contrat-cadre
+              l&apos;emporte, sauf mention expresse ci-dessous. Les données propres à la mission
+              (formation, dates, lieu, journées et demi-journées, honoraires, forfait de
+              déplacement) sont celles de cette lettre.
+            </Section>
+            <Text style={texte}>Mention expresse : {data.mentionExpresse ?? "Aucune"}.</Text>
+          </View>
 
-        <DocSection title="Signatures">
-          <SignatureZone
-            faitLe={`Le ${data.dateMission}`}
-            parties={[
-              {
-                titre: p.forme === "organisme" ? "Pour l'organisme" : "Pour le formateur",
-                signature: data.signatures?.formateur ?? null,
-                nom: nomSignataire,
-                mention: "Signé dans son espace",
-              },
-              {
-                titre: "Pour Axion-IA SAS",
-                signature: data.signatures?.axionia ?? null,
-                nom: identite.raisonSociale || "Axion-IA SAS",
-              },
-            ]}
-          />
-          <Text style={pdfStyles.legalNote}>
-            La contresignature d&apos;Axion n&apos;est pas nécessaire pour que la formation ait
-            lieu.
-          </Text>
-        </DocSection>
-      </QualiopiPage>
+          {/* « Fait à <ville>, le … » si la ville est connue ; sinon « Le … » seul. */}
+          <CarteSignatures
+            titre="Signatures"
+            hauteurCadre={15}
+            compact
+            aCote={
+              identite.rcsVille
+                ? `Fait à ${identite.rcsVille}, le ${data.dateMission}`
+                : `Le ${data.dateMission}`
+            }
+          >
+            <SignatureZone
+              parties={[
+                {
+                  titre: p.forme === "organisme" ? "Pour l'organisme" : "Pour le formateur",
+                  signature: data.signatures?.formateur ?? null,
+                  nom: nomSignataire,
+                  mention: "Signé dans son espace",
+                },
+                {
+                  titre: "Pour Axion-IA SAS",
+                  signature: data.signatures?.axionia ?? null,
+                  nom: identite.raisonSociale || "Axion-IA SAS",
+                },
+              ]}
+            />
+            <Text style={[sc.mention, { marginTop: 2, marginBottom: 0 }]}>
+              La contresignature d&apos;Axion n&apos;est pas nécessaire pour que la formation ait
+              lieu.
+            </Text>
+          </CarteSignatures>
+        </View>
+      </PageContrat>
     </Document>
   );
 }

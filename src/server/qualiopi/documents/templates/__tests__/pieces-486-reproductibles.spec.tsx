@@ -39,6 +39,9 @@ import {
   lettre486,
 } from "./cas-486.spec-util";
 
+/** Une lettre émise AVANT le dessin accepté : sa photo ne porte pas `dessin`. */
+const { dessin: _dessin, ...LETTRE_AVANT } = lettre486();
+
 const CAS = [
   {
     nom: "convention v13",
@@ -76,7 +79,7 @@ const CAS = [
     nom: "lettre de mission v3",
     type: "lettre_mission",
     version: 3,
-    data: lettre486(),
+    data: LETTRE_AVANT,
     parties: ["formateur", "axionia"],
     sha: "f57e7e0ab30f6b377699237f9b498a1ef9e86cf8a4dc6fad97c729fb0294e759",
   },

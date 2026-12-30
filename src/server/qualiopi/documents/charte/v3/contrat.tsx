@@ -292,6 +292,8 @@ export interface PageContratProps {
   /** Hauteur du bandeau, en millimètres ; `null` : feuillet suivant d'une longue pièce, sans bandeau. */
   hauteur: number | null;
   tailleTitre?: number;
+  /** Pièce qui doit tenir sur une page : bandeau bas, sous-titres sur une ligne. */
+  compact?: boolean;
   /** Deux lignes de l'en-tête des pages suivantes. */
   rappel: readonly [string, string];
   docNumber: string;
@@ -363,7 +365,11 @@ function BandeauContrat({
   sousTitres,
   hauteur,
   tailleTitre = 25,
-}: Pick<PageContratProps, "titre" | "mot" | "motEnLigne" | "sousTitres" | "tailleTitre"> & {
+  compact = false,
+}: Pick<
+  PageContratProps,
+  "titre" | "mot" | "motEnLigne" | "sousTitres" | "tailleTitre" | "compact"
+> & {
   hauteur: number;
 }): React.ReactElement {
   const h = hauteur;
@@ -372,22 +378,22 @@ function BandeauContrat({
       <Svg width={mm(210)} height={mm(h)} viewBox={`0 0 210 ${h}`}>
         {defs()}
         <Path d={`M0 0H210V${h}H14A14 14 0 0 1 0 ${h - 14}Z`} fill="url(#v3br)" />
-        {portail(180, h, 0.42, true)}
-        {portail(153, h, 0.27, false)}
+        {portail(compact ? 195 : 180, h, compact ? 0.23 : 0.42, true)}
+        {portail(compact ? 176 : 153, h, compact ? 0.14 : 0.27, false)}
         <Path
-          d="M140 12q5-5 10 0t10 0"
+          d={compact ? "M140 9q5-5 10 0t10 0" : "M140 12q5-5 10 0t10 0"}
           fill="none"
           stroke={C.safran}
           strokeWidth={1}
           strokeLinecap="round"
         />
-        <Circle cx={133} cy={24} r={2} fill={C.safran} />
+        <Circle cx={133} cy={compact ? 18 : 24} r={2} fill={C.safran} />
       </Svg>
       <View
         style={{
           position: "absolute",
           left: M.margeCote,
-          top: mm(6),
+          top: mm(compact ? 3.5 : 6),
           width: mm(130),
           flexDirection: "row",
           alignItems: "center",
@@ -407,7 +413,14 @@ function BandeauContrat({
           {SLOGAN_AXION_COURT}
         </Text>
       </View>
-      <View style={{ position: "absolute", left: M.margeCote, top: mm(22), width: mm(122) }}>
+      <View
+        style={{
+          position: "absolute",
+          left: M.margeCote,
+          top: mm(compact ? 17 : 22),
+          width: mm(compact ? 150 : 122),
+        }}
+      >
         <Text
           style={{
             fontSize: tailleTitre,
@@ -432,8 +445,16 @@ function BandeauContrat({
             </Text>
           )}
         </Text>
-        {sousTitres.map((l, i) => (
-          <Text key={i} style={{ fontSize: 9.5, fontWeight: 700, color: C.clair, lineHeight: 1.4 }}>
+        {(compact ? [sousTitres.join("   ·   ")] : sousTitres).map((l, i) => (
+          <Text
+            key={i}
+            style={{
+              fontSize: compact ? 8.5 : 9.5,
+              fontWeight: 700,
+              color: C.clair,
+              lineHeight: 1.4,
+            }}
+          >
             {l}
           </Text>
         ))}
@@ -445,9 +466,13 @@ function BandeauContrat({
 export function PageContrat(props: PageContratProps): React.ReactElement {
   const { docNumber, identite, estCopie, estSpecimen, specimenMotif, children } = props;
   const estEssai = docNumber.includes(SEGMENT_ESSAI);
-  const pied = lignesPied(identite);
+  const lignes = lignesPied(identite);
+  // Pièce d'une page : raison sociale, adresse et numéros sur une seule ligne.
+  const pied = props.compact
+    ? [joindre(lignes.slice(0, -1), "  ·  "), lignes.at(-1) ?? ""]
+    : lignes;
   return (
-    <Page size="A4" style={sc.page}>
+    <Page size="A4" style={props.compact ? [sc.page, { paddingBottom: mm(19) }] : sc.page}>
       {EnteteSuite({ rappel: props.rappel })}
       {props.hauteur === null ? null : (
         <>
@@ -474,7 +499,7 @@ export function PageContrat(props: PageContratProps): React.ReactElement {
         </View>
       ) : null}
       {sansCesure(children)}
-      <View style={sc.pied} fixed>
+      <View style={props.compact ? [sc.pied, { bottom: mm(5) }] : sc.pied} fixed>
         {pied.slice(0, -1).map((l, i) => (
           <Text key={i} style={sc.piedLigne}>
             {l}
@@ -715,10 +740,16 @@ export function CarteSignatures({
   titre,
   rang = 1,
   hauteurCadre = 34,
+  compact = false,
+  aCote,
   children,
 }: {
+  /** Texte posé sur la ligne du titre (« Fait à … »), pour gagner une ligne. */
+  aCote?: string;
   titre: string;
   rang?: number;
+  /** Carte sans décor, au plus près : pièce d'une page. */
+  compact?: boolean;
   /** Hauteur minimale de chaque cadre, en millimètres. */
   hauteurCadre?: number;
   children: React.ReactNode;
@@ -726,8 +757,11 @@ export function CarteSignatures({
   const { repere, titre: reste } = decouperTitre(titre);
   const [fond, chiffre] = GALETS[rang % GALETS.length]!;
   return (
-    <View style={sc.signatures} wrap={false}>
-      <View style={{ position: "absolute", right: mm(8), top: mm(2) }}>
+    <View
+      style={compact ? [sc.signatures, { paddingVertical: mm(1.5) }] : sc.signatures}
+      wrap={false}
+    >
+      <View style={{ position: "absolute", right: mm(8), top: mm(compact ? -1 : 2) }}>
         <Svg width={mm(26)} height={mm(12)} viewBox="0 0 56 26">
           {defs()}
           {portail(44, 26, 0.21, true)}
@@ -735,32 +769,44 @@ export function CarteSignatures({
           <Circle cx={9} cy={20} r={2.6} fill={C.safran} />
         </Svg>
       </View>
-      <View style={[sc.titre, { minHeight: mm(9) }]}>
+      <View style={[sc.titre, compact ? { marginBottom: 0 } : { minHeight: mm(9) }]}>
         {repere === null ? null : (
           <View style={[sc.galet, { backgroundColor: fond }]}>
             <Text style={[sc.galetTexte, { color: chiffre }]}>{repere}</Text>
           </View>
         )}
-        <Text style={sc.signaturesTitre}>{reste}</Text>
+        <Text style={compact ? [sc.signaturesTitre, { fontSize: 13 }] : sc.signaturesTitre}>
+          {reste}
+        </Text>
+        {aCote === undefined ? null : (
+          <Text style={{ marginLeft: mm(6), fontSize: CORPS }}>{aCote}</Text>
+        )}
       </View>
-      {agrandirCadres(habillerSignatures(children), mm(hauteurCadre))}
+      {agrandirCadres(habillerSignatures(children), mm(hauteurCadre), compact)}
     </View>
   );
 }
 
-/** Cadres de signature plus hauts que ceux du devis : on signe aussi à la main. */
-function agrandirCadres(noeud: React.ReactNode, hauteur: number): React.ReactNode {
-  if (Array.isArray(noeud)) return React.Children.map(noeud, (n) => agrandirCadres(n, hauteur));
+/** Cadres de signature plus hauts que ceux du devis (on signe aussi à la main), ou serrés. */
+function agrandirCadres(noeud: React.ReactNode, hauteur: number, serre: boolean): React.ReactNode {
+  if (Array.isArray(noeud)) {
+    return React.Children.map(noeud, (n) => agrandirCadres(n, hauteur, serre));
+  }
   if (!React.isValidElement(noeud)) return noeud;
   const element = noeud as React.ReactElement<Record<string, unknown>>;
   const enfants = element.props["children"] as React.ReactNode;
   const style = element.props["style"];
-  const nouveau = style === base.sigBox ? [base.sigBox, { minHeight: hauteur }] : style;
+  const nouveau =
+    style === base.sigBox
+      ? [base.sigBox, { minHeight: hauteur, ...(serre ? { paddingVertical: mm(1) } : {}) }]
+      : serre && style === base.sigMention
+        ? [base.sigMention, { marginTop: 0 }]
+        : style;
   return React.cloneElement(
     element,
     nouveau === undefined ? {} : { style: nouveau },
     ...(Array.isArray(enfants)
-      ? enfants.map((n) => agrandirCadres(n, hauteur))
-      : [agrandirCadres(enfants, hauteur)]),
+      ? enfants.map((n) => agrandirCadres(n, hauteur, serre))
+      : [agrandirCadres(enfants, hauteur, serre)]),
   );
 }

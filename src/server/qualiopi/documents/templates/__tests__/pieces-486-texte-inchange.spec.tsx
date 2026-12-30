@@ -16,6 +16,8 @@ import { ConventionTripartitePdf as TripartiteAvant } from "../archives/conventi
 import { ConventionPdf as ConventionAvant } from "../archives/convention.v13";
 import { ContratCadrePdf as ContratAvant } from "../archives/contrat-cadre.v4-premier-dessin";
 import { ContratCadrePdf } from "../contrat-cadre";
+import { LettreMissionV2Pdf as LettreAvant } from "../archives/lettre-mission-v2.v3-premier-dessin";
+import { LettreMissionV2Pdf } from "../lettre-mission-v2";
 import { ConventionTripartitePdf } from "../convention-tripartite";
 import { ConventionPdf } from "../convention";
 import {
@@ -24,6 +26,7 @@ import {
   CONVENTION_486,
   IDENTITE_486,
   TRIPARTITE_486,
+  lettre486,
 } from "./cas-486.spec-util";
 
 /** Mots d'un rendu, sans ponctuation isolée ni puces ; apostrophes et casse normalisées. */
@@ -198,4 +201,46 @@ describe("REFONTE-486 — mêmes mots qu'avant", () => {
       expect(ecart(avant, apres)).toEqual({ ...SLOGAN_AJOUTE, ...ANCIEN_BANDEAU });
     });
   }
+});
+
+describe("REFONTE-486 — lettre de mission : mêmes mots, « Fait à » corrigé", () => {
+  const { dessin: _dessin, ...data } = lettre486();
+
+  it("ville connue : « Fait à <ville>, le … » ; le reste est identique hors cadre de page", () => {
+    const avant = mots(LettreAvant, data, IDENTITE_486);
+    const apres = mots(LettreMissionV2Pdf, { ...data, dessin: 3 }, IDENTITE_486);
+    // « Fait à Le 06/05/2026 » → « Fait à Saint-Étienne, le 06/05/2026 ».
+    // Retiré : l'ancien en-tête (raison sociale, adresse, numéros), tous gardés par le pied.
+    // « Saint-Étienne » : retiré avec l'adresse, rendu par « Fait à Saint-Étienne ».
+    expect(ecart(avant, apres)).toEqual({
+      ...SLOGAN_AJOUTE,
+      n: 1,
+      "1": -1,
+      rue: -1,
+      de: -1,
+      la: -1,
+      formation: -1,
+      "42000": -1,
+      "axion-ia": -1,
+      sas: -1,
+      siret: -1,
+      "12345678900011": -1,
+      nda: -1,
+      "84000000000": -1,
+    });
+  });
+
+  it("jamais « Fait à Le » ; ville inconnue : « Le … » seul", () => {
+    const texte = (rcsVille: string) =>
+      collectPdfText(
+        React.createElement(LettreMissionV2Pdf, {
+          data: { ...data, dessin: 3 },
+          identite: { ...IDENTITE_486, rcsVille },
+        }),
+      ).replace(/\s+/g, " ");
+    expect(texte("Saint-Étienne")).toContain("Fait à Saint-Étienne, le 06/05/2026");
+    expect(texte("")).toContain("Le 06/05/2026");
+    expect(texte("")).not.toContain("Fait à");
+    expect(texte("Saint-Étienne")).not.toContain("Fait à Le");
+  });
 });
