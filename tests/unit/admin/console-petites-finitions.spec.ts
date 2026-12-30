@@ -20,7 +20,7 @@ describe("petites finitions de la console", () => {
       const route = lire(
         `src/app/[locale]/(admin)/[adminPrefix]/contacts/candidatures/[id]/${piece}/route.ts`,
       );
-      expect(route).toContain("refusFichierAbsent()");
+      expect(route).toContain("return refusFichierAbsent(await stockageInaccessible());");
     }
   });
 });
