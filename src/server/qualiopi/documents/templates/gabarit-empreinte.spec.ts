@@ -573,8 +573,10 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
     "3f0def1de8db74088970128a900fda8587caacffce683130b0e0110d269f4656",
   "src/server/qualiopi/documents/charte/v2/typo.ts":
     "1f8ad353c3d899f6bc9ee088f9928fc5beaed79dd06480d958cb479eef4e3b09",
+  // Relevée de nouveau le 30/12/2026 (REFONTE-454) : ajout de `faireSuivreLesCaracteres` (449) ;
+  // devis, facture et avoir rendus seuls : mêmes octets avant et après, v8 et v4 pas encore en ligne.
   "src/server/qualiopi/documents/charte/v2/polices.ts":
-    "e8e588ea4b88519f0cbeb2c08c38139cd33e64cc95b2e7317586cc29d9dbc036",
+    "8c816caf109b1e956e3dc96243165d09c258ab91f0f34b335a9a091442f1e5fe",
   "src/server/qualiopi/documents/charte/v2/logo.ts":
     "e520a52a9430a3225a788cb30c15d0b896c9ce193599a69ca8b302c8a9693b17",
   "src/server/qualiopi/documents/charte/v2/index.ts":
