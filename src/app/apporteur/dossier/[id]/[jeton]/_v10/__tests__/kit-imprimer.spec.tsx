@@ -70,17 +70,19 @@ describe("Mon kit à imprimer", () => {
     expect(html).toContain('href="/apporteur/dossier/d1/j/supports/kit/zip"');
     expect(html).toContain("sans partenariat avec Axion-IA.com");
     expect(html).toContain("L’impression est à vos frais");
-    expect(html).toContain("Rien ne vous est imposé");
+    expect(html).toContain("rien n’est obligatoire");
     expect(html).toContain("300 g ou plus");
     // La section « Ma carte », ailleurs sur la page, garde sa note technique ; le kit, lui, ne donne aucun chiffre.
     expect(kitDe(html)).not.toMatch(/fond perdu/i);
   });
 
-  it("n'écrit aucun prix, ne suppose pas de dépliant ni de liste au dos des formations", async () => {
+  it("n'écrit aucun prix ; le dépliant remplace « Toutes nos offres » et la liste au dos est supposée", async () => {
     const kit = kitDe(await rendu()).replace(/data:image[^"]*/g, "");
     expect(kit).not.toMatch(/€|\beuros?\b/i);
-    expect(kit).not.toMatch(/dépliant/i);
-    expect(kit).not.toMatch(/quel métier/i);
+    expect(kit).toContain('data-kit-document="depliant"');
+    expect(kit).not.toContain("Toutes nos offres");
+    expect(kit).toContain("Quel métier voulez-vous former en premier");
+    expect(kit).toContain("sur le bord court");
   });
 
   it("sans téléphone : le dit et propose d'écrire, sans aucun téléchargement de flyer", async () => {
@@ -94,7 +96,7 @@ describe("Mon kit à imprimer", () => {
   it("après un échec du dossier compressé : le message, et les documents un par un", async () => {
     const html = await rendu({ erreur: true });
     expect(html).toContain("data-kit-erreur");
-    expect(html).toContain("/supports/flyer/global/pdf?sortie=imprimeur");
+    expect(html).toContain("/supports/flyer/depliant/pdf?sortie=imprimeur");
     expect(await rendu()).not.toContain("data-kit-erreur");
   });
 

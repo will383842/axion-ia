@@ -2,7 +2,10 @@
 // liens simples et <details>. Remplace « Bien imprimer » quand le réglage du kit est allumé.
 
 import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
-import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import {
+  couvertureDepliant,
+  type DonneesFlyers,
+} from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import {
   CLES_KIT,
   DOCUMENTS_KIT,
@@ -64,7 +67,8 @@ function Vignette({
   flyers: DonneesFlyers;
   className: string;
 }): React.JSX.Element {
-  const recto = flyers.flyers.find((f) => f.cle === cle)?.recto;
+  const recto =
+    cle === "depliant" ? couvertureDepliant() : flyers.flyers.find((f) => f.cle === cle)?.recto;
   return (
     <span className={`shrink-0 ${className}`}>
       {recto ? (
@@ -72,8 +76,8 @@ function Vignette({
         <img
           src={recto}
           alt=""
-          width={640}
-          height={898}
+          width={cle === "depliant" ? 320 : 640}
+          height={cle === "depliant" ? 456 : 898}
           loading="lazy"
           decoding="async"
           className="h-auto w-full rounded-md shadow-md"
@@ -195,11 +199,9 @@ export function KitImprimer({
                   <p className="text-terracotta-deep text-[18px] leading-snug font-extrabold">
                     {m.cles.map((c) => DOCUMENTS_KIT[c].nom).join(" + ")}
                   </p>
-                  {m.phrase ? (
-                    <blockquote className="bg-terracotta-soft col-span-2 mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
-                      {`«\u00a0${m.phrase}\u00a0»`}
-                    </blockquote>
-                  ) : null}
+                  <blockquote className="bg-terracotta-soft col-span-2 mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
+                    {`«\u00a0${m.phrase}\u00a0»`}
+                  </blockquote>
                 </div>
               </Bloc>
             </li>

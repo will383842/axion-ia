@@ -1,31 +1,49 @@
-// La liste imprimée suit le catalogue : ajouter, retirer ou renommer une formation fait rougir cet essai. Il faut
-// alors corriger `formations-imprimees.ts` ET refaire le document imprimé (dépliant, verso du flyer Formations).
+// La liste DESSINÉE (verso du flyer Formations, intérieur du dépliant), relue dans les fichiers livrés par
+// `scripts/apporteurs/fonds-flyers-2027.mjs`, suit le catalogue : une formation ajoutée, retirée, renommée ou
+// de durée changée fait rougir cet essai. Il faut alors refaire les DEUX documents, puis relancer le script.
 import { describe, expect, it } from "vitest";
 
 import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 
-import { FORMATIONS_IMPRIMEES } from "../formations-imprimees";
+import dessinees from "../formations-dessinees.json";
 
-const imprimees = FORMATIONS_IMPRIMEES.flatMap((g) => g.lignes);
+/** « — » du catalogue et « , » du dessin, apostrophes droites et courbes : la même chose. */
+const net = (t: string): string => t.replace(/’/g, "'").replace(/ — /g, ", ");
+const GROUPES = {
+  generale: "Pour tous les services",
+  metier: "Par métier",
+  secteur: "Par secteur",
+} as const;
+const DUREES: Record<string, readonly [string, string]> = {
+  "4h": ["4 heures", "4 h"],
+  "1j": ["1 jour", "1 j"],
+  "2j": ["2 jours", "2 j"],
+};
 
-describe("la liste des formations imprimée", () => {
-  it("reprend exactement le catalogue : mêmes identifiants, mêmes titres", () => {
-    const catalogue = FORMATIONS_V2.map((f) => [f.id, f.titreFr]).sort();
-    expect(imprimees.map((l) => [l.id, l.titre]).sort()).toEqual(catalogue);
+const attendu = (documentDessine: 0 | 1) =>
+  FORMATIONS_V2.filter((f) => f.categorie)
+    .map((f) => [GROUPES[f.categorie!], net(f.titreFr), DUREES[f.duree]?.[documentDessine]])
+    .sort();
+
+describe.each([
+  ["le verso du flyer Formations", dessinees.flyerFormations, 0],
+  ["le dépliant", dessinees.depliant, 1],
+] as const)("la liste dessinée sur %s", (_nom, lignes, rang) => {
+  const formations = lignes.filter((l) => l.groupe !== "Séminaire");
+
+  it("reprend exactement le catalogue : titres, groupes et durées", () => {
+    expect(formations.map((l) => [l.groupe, net(l.titre), l.duree]).sort()).toEqual(attendu(rang));
   });
 
-  it("n'imprime chaque formation qu'une fois, sous un libellé non vide", () => {
-    expect(new Set(imprimees.map((l) => l.id)).size).toBe(imprimees.length);
-    expect(new Set(imprimees.map((l) => l.libelle)).size).toBe(imprimees.length);
-    expect(imprimees.every((l) => l.libelle.length > 0)).toBe(true);
-  });
-
-  it("range chaque formation dans le groupe de sa catégorie, sans aucun prix", () => {
-    const groupes = { generale: 0, metier: 1, secteur: 2 } as const;
-    for (const f of FORMATIONS_V2) {
-      const rang = f.categorie ? groupes[f.categorie] : 3;
-      expect(FORMATIONS_IMPRIMEES[rang]?.lignes.some((l) => l.id === f.id)).toBe(true);
-    }
-    expect(JSON.stringify(FORMATIONS_IMPRIMEES)).not.toMatch(/€|\bHT\b/);
+  it("finit par le seul séminaire du catalogue, sans aucun prix", () => {
+    const seminaires = FORMATIONS_V2.filter((f) => !f.categorie);
+    const dessines = lignes.filter((l) => l.groupe === "Séminaire");
+    expect(seminaires).toHaveLength(1);
+    expect(dessines).toHaveLength(1);
+    // Le titre catalogue est « Séminaire IA — … » ; le dépliant n'imprime que sa suite.
+    const suite = seminaires[0]!.titreFr.split(" — ")[1]!;
+    expect(net(dessines[0]!.titre)).toContain(net(suite));
+    expect(dessines[0]!.duree).toBe(DUREES[seminaires[0]!.duree]?.[rang]);
+    expect(JSON.stringify(lignes)).not.toMatch(/€|\bHT\b/);
   });
 });
