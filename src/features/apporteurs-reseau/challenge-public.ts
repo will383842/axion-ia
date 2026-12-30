@@ -17,12 +17,18 @@ import {
   jourEnLettres,
   jourParisDe,
   LIBELLE_PRODUIT_PLURIEL,
+  lireConditionDePrix,
+  montantEnLettres,
   periodeEnLettres,
   PRODUITS_CHALLENGE,
   type ProduitChallenge,
 } from "./challenge-regles";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { challengesPagePubliqueActifs } from "./interrupteur-challenges-page-publique";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+
+/** Un titre public ne promet rien : « garanti » et « offert », accords compris. */
+const TITRE_QUI_PROMET = /(?<!\p{L})(garanti|offert)e?s?(?!\p{L})/iu;
 
 export type ChallengePublic = {
   titre: string;
@@ -44,6 +50,7 @@ function conditionsDe(c: {
   paiementJusquAu: string | null;
   reglement: string;
   plusieursNiveaux: boolean;
+  prixMinimumCents: number | null;
 }): string[] {
   const produits = LIBELLE_PRODUIT_PLURIEL[c.produit];
   return [
@@ -55,6 +62,11 @@ function conditionsDe(c: {
     ...(c.plusieursNiveaux
       ? [
           "Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est celle du plus haut niveau atteint.",
+        ]
+      : []),
+    ...(c.prixMinimumCents !== null
+      ? [
+          `Une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins ${montantEnLettres(c.prixMinimumCents)} HT.`,
         ]
       : []),
     // Le visiteur n'a pas d'espace : la phrase de l'encart (`challenge-encart.ts`) est adaptée.
@@ -110,6 +122,10 @@ export async function lireChallengesPublics(
       if (!c.reglement.trim() || c.seuil < 1 || c.primeHtCents <= 0) return ecarter();
       if (formulesInterdites(c.titre).length || formulesInterdites(c.reglement).length)
         return ecarter();
+      if (TITRE_QUI_PROMET.test(c.titre)) return ecarter();
+      // Niveaux éteints : un règlement à prix minimum est déjà tu par `lireNiveauxMontres`.
+      const prix = challengesPaliersActifs() ? lireConditionDePrix(c.reglement) : null;
+      if (prix?.etat === "douteuse") return ecarter();
       const premierJour = enJour(c.debutLe);
       const dernierJour = enJour(c.finLe);
       return [
@@ -125,6 +141,7 @@ export async function lireChallengesPublics(
             paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
             reglement: c.reglement,
             plusieursNiveaux: niveaux !== undefined,
+            prixMinimumCents: prix?.etat === "minimum" ? prix.cents : null,
           }),
         },
       ];
