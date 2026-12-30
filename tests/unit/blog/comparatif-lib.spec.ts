@@ -11,7 +11,9 @@ describe("extraireDuel", () => {
   });
   it("accepte vs, contre et versus", () => {
     expect(extraireDuel("Zapier vs Make")).toEqual({ a: "Zapier", b: "Make" });
-    expect(extraireDuel("Cloud contre local")).toEqual({ a: "Cloud", b: "local" });
+    const tetes = "<table><tr><th>Cloud</th><th>Local</th></tr></table>";
+    expect(extraireDuel("Cloud contre local", tetes)).toEqual({ a: "Cloud", b: "local" });
+    expect(extraireDuel("Lutter contre la fraude", tetes)).toBeNull();
     expect(extraireDuel("Excel versus Sheets")).toEqual({ a: "Excel", b: "Sheets" });
   });
   it("rend null sans séparateur net, ou avec plus de deux camps", () => {

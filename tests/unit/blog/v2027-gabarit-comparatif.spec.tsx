@@ -110,4 +110,32 @@ describe("gabarit comparatif v2027", () => {
   it("n'invente aucune section Sources", () => {
     expect(tout).not.toMatch(/Sources/);
   });
+
+  it("un titre laissé seul par le tableau remonté part avec lui, ancre comprise", () => {
+    const r = rendu(
+      preparerComparatif2027(
+        entree(
+          `<h2 id="a">Contexte</h2><p>x</p><h2 id="t">Le tableau</h2>${TABLEAU}<h2 id="b">Fin</h2><p>y</p>`,
+        ),
+      ).blocs,
+    );
+    expect(r.match(/Le tableau/g)).toHaveLength(1);
+    expect(r.indexOf('id="t"')).toBeLessThan(r.indexOf("<table"));
+    expect(r).not.toContain("Tableau récapitulatif");
+  });
+
+  it("article qui ne compare rien : tableau à sa place, aucune phrase « pour les deux »", () => {
+    const s = preparerComparatif2027(
+      entree(
+        `<h2 id="a">Six blocs</h2><p>Les voici.</p>${TABLEAU}<p>Suite.</p>`,
+        "Budget IA en une page",
+      ),
+    );
+    const r = rendu(s.blocs);
+    expect(r).not.toContain("Mêmes critères pour les deux");
+    expect(r.indexOf("Les voici.")).toBeLessThan(r.indexOf("<table"));
+    expect(r.indexOf("<table")).toBeLessThan(r.indexOf("Suite."));
+    expect(r).toContain('class="cmp-tab"');
+    expect((r.match(/<div/g) ?? []).length).toBe((r.match(/<\/div>/g) ?? []).length);
+  });
 });

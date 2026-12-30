@@ -162,9 +162,14 @@ const ENVELOPPE_FERMANTE = /^\s*<\/div>/i;
  * Sépare le premier `<table>` (tableaux imbriqués compris) du reste ; l'enveloppe défilante
  * `.table-scroll` qui l'entoure exactement part avec lui (le gabarit pose la sienne).
  */
-export function extrairePremierTableau(
-  html: string,
-): { tableau: string; reste: string; titreRetire: string | null } | null {
+export function extrairePremierTableau(html: string): {
+  tableau: string;
+  reste: string;
+  /** `id` du titre d'origine, s'il est parti avec le tableau. */
+  titreRetire: string | null;
+  /** HTML du titre et de la phrase d'introduction partis avec le tableau : à rendre avec lui. */
+  enteteRetire?: string;
+} | null {
   if (!html) return null;
   let profondeur = 0;
   let debut = -1;
@@ -208,7 +213,12 @@ export function extrairePremierTableau(
         ?.slice(1, 3)
         .find(Boolean) ?? null;
   }
-  return { tableau: html.slice(debut, fin), reste: avant + apres, titreRetire };
+  return {
+    tableau: html.slice(debut, fin),
+    reste: avant + apres,
+    titreRetire,
+    ...(titre ? { enteteRetire: titre[0] } : {}),
+  };
 }
 
 /** Première ancre libre : ni dans le sommaire, ni en `id` du corps (celui du titre `-titre` compris). */

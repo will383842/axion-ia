@@ -95,7 +95,7 @@ function chiffresGeants(r: Releve): string | null {
     .join("");
   if (items === "") return null;
   return (
-    `<h2 class="g-bars-t" id="releve-chiffres">Les chiffres du relevé</h2>` +
+    `<h2 data-plat class="g-bars-t" id="releve-chiffres">Les chiffres du relevé</h2>` +
     `<ul class="g-big" aria-label="Les chiffres du relevé">${items}</ul>`
   );
 }
@@ -111,7 +111,7 @@ function barres(r: Releve): string | null {
     )
     .join("");
   return (
-    `<h2 class="g-bars-t" id="releve-maturite">Où en sont les entreprises dans l’adoption de l’IA</h2>` +
+    `<h2 data-plat class="g-bars-t" id="releve-maturite">Où en sont les entreprises dans l’adoption de l’IA</h2>` +
     `<ul class="g-bars" aria-label="Répartition par niveau d’adoption">${lignes}</ul>` +
     `<p class="g-note">Part des répondants, en pourcentage. Les barres illustrent la valeur, qui est toujours écrite à côté.</p>`
   );

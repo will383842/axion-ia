@@ -24,6 +24,43 @@ export function itemListBlog2027(
   };
 }
 
+/** Réunit deux valeurs JSON-LD d'une même propriété, sans doublon. */
+function reunir(a: unknown, b: unknown): unknown {
+  const vus = new Set<string>();
+  const liste = [a, b].flat().filter((x) => {
+    const cle = JSON.stringify(x);
+    if (x === undefined || x === null || vus.has(cle)) return false;
+    vus.add(cle);
+    return true;
+  });
+  return liste.length === 1 ? liste[0] : liste;
+}
+
+/**
+ * Ajoute au graphe de la page les nœuds d'un gabarit (contrat de `gabarits/types.ts`). Un nœud qui
+ * porte l'`@id` d'un nœud présent est un fragment : il y est fusionné, ses valeurs s'ajoutent aux
+ * siennes. Un article ou un fil d'Ariane sans nœud à compléter est ignoré : jamais un second.
+ */
+export function fusionnerJsonLd2027(
+  graphe: ReadonlyArray<Record<string, unknown>>,
+  enPlus: ReadonlyArray<Record<string, unknown>>,
+): Array<Record<string, unknown>> {
+  const sortie = graphe.map((n) => ({ ...n }));
+  for (const { "@context": _contexte, ...noeud } of enPlus) {
+    const cible = noeud["@id"] ? sortie.find((n) => n["@id"] === noeud["@id"]) : undefined;
+    if (cible) {
+      for (const [cle, valeur] of Object.entries(noeud)) {
+        if (cle === "@id" || cle === "@type") continue;
+        cible[cle] = cible[cle] === undefined ? valeur : reunir(cible[cle], valeur);
+      }
+    } else if (!UNIQUES.has(String(noeud["@type"]))) {
+      sortie.push(noeud);
+    }
+  }
+  return sortie;
+}
+const UNIQUES = new Set(["BlogPosting", "BreadcrumbList", "FAQPage"]);
+
 /** CollectionPage d'un hub : `abstract` = « En bref » visible, `speakable` sur ce paragraphe. */
 export function collectionBlog2027(opts: {
   chemin: string;

@@ -712,14 +712,14 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // ArticleTransparencyBlock.tsx`), lu en texte pour compter ses étiquettes. Aucun import,
   // aucun code du pipeline : même cas que `services-ssot.spec.ts` ci-dessus. Nominatif.
   /^tests\/unit\/seo\/un-seul-mis-a-jour-par-article\.spec\.ts$/,
-  // Gabarits d'articles, socle S1 (2026-11) : le squelette `ArticleGabarit` CONSOMME les
+  // Gabarits d'articles, socle S1 (2026-11) : les gabarits restants (actualité, guide pilier) CONSOMMENT les
   // briques d'article déjà publiques (`@/components/content-gen/Article*`, `@/server/
   // content-gen/blog/*`) et ses tests les lisent. Le marqueur vient de ces seuls chemins
   // d'import ; aucun code du pipeline éditorial n'est exécuté ni modifié. Nominatif.
-  /^src\/components\/article-v2\/(ArticleGabarit|HerosArticle|PhotoArticle|types|gabarits\/Gabarit[A-Za-z]+)\.tsx?$/,
+  /^src\/components\/article-v2\/(HerosArticle|PhotoArticle|types|gabarits\/Gabarit(?:Actualite|GuidePilier))\.tsx?$/,
   // S2 : table des photos de repli, indexée par le type `GabaritArticle` (import de type seul).
   /^src\/lib\/blog\/photos-repli\.ts$/,
-  /^tests\/unit\/blog\/(gabarits-(socle|aiguillage-page|rendu-socle)|article-v2-(composants|garde-fous)|gabarit-(cas|definition|selection|faq|actualite|chiffres|guide-pilier|comparatif)|charger-releve)\.spec\.tsx?$/,
+  /^tests\/unit\/blog\/(gabarits-(socle|aiguillage-page)|article-v2-(composants|garde-fous)|gabarit-(actualite|guide-pilier)|charger-releve)\.spec\.tsx?$/,
 ];
 
 /**
@@ -879,12 +879,14 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/lib/knowledge/titre-affichable.test.ts",
   "tests/unit/blog/dates-lisibles.spec.tsx",
   "tests/unit/blog/faq-page-unique.spec.tsx",
-  "tests/unit/blog/gabarits-gardiens-structure.spec.tsx",
   "tests/unit/blog/gabarits-v2-faq-et-alt.spec.tsx",
   "tests/unit/blog/v2027-encarts-partenaires.spec.tsx",
   "tests/unit/blog/v2027-gabarit-analyse.spec.tsx",
   "tests/unit/blog/v2027-gabarit-chiffres.spec.tsx",
   "tests/unit/blog/v2027-gabarit-faq.spec.tsx",
+  "tests/unit/blog/v2027-gabarits-affiches.spec.tsx",
+  "tests/e2e/gabarits-articles.spec.ts",
+  "tests/e2e/gabarits-telephone.spec.ts",
   "tests/unit/blog/voisins-vignettes.spec.ts",
   "tests/unit/console/content-gen-feedback-role.spec.ts",
   "tests/unit/console/ecrans-lot-f2.spec.tsx",
