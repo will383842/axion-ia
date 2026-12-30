@@ -25,6 +25,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { HORS_SESSION_D_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { evenementsDepuisDossiers } from "@/server/qualiopi/financements/condition-suspensive-service";
 import {
@@ -141,6 +142,7 @@ export async function regleConditionSuspensiveOpco(now: Date): Promise<AlerteCan
     prisma.documentGenere.findMany({
       where: {
         ...apres,
+        ...HORS_SESSION_D_ESSAI,
         type: { in: ["convention", "convention_tripartite"] },
         conditionSuspensiveOpco: true,
         etatConditionSuspensive: "en_attente",

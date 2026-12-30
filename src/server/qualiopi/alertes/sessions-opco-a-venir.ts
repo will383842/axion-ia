@@ -19,6 +19,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import type { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
@@ -47,11 +48,14 @@ export type SessionOpcoAVenir = {
 export async function sessionsOpcoAVenir(
   now: Date,
   horizonJours: number,
+  /** `SESSION_REELLE` pour une règle dont l'alerte vise la session elle-même. */
+  filtre: Partial<typeof SESSION_REELLE> = {},
 ): Promise<SessionOpcoAVenir[]> {
   const sessions = await lireParPages(({ apres, bornes }) =>
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...filtre,
         statut: "planifiee",
         dateDebut: { gt: now, lte: new Date(now.getTime() + horizonJours * JOUR_MS) },
         OR: [

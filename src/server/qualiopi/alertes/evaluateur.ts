@@ -28,6 +28,7 @@ import {
   STATUTS_ACCORD_DONNE,
 } from "@/server/qualiopi/trainers/mission-formateur";
 import { instantRelance } from "@/server/qualiopi/trainers/delai-reponse-mission";
+import { HORS_ESSAI, SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { listIndisposEntre } from "@/server/qualiopi/trainers/availability-queries";
 import {
@@ -524,6 +525,7 @@ async function regleSessionBloqueeEnCours(now: Date): Promise<AlerteCandidate[]>
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: "en_cours",
         // Fenêtre GLISSANTE, pas seulement un plancher : sans borne haute, le
         // premier passage du cron remonterait d'un coup TOUTES les sessions jamais
@@ -641,6 +643,7 @@ async function regleEmargementAucuneSignature(now: Date): Promise<AlerteCandidat
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: { in: ["planifiee", "en_cours"] },
         dateDebut: { lte: now },
         // Fenêtre encore rattrapable : les jetons vivent 48 h après la fin.
@@ -766,6 +769,7 @@ async function regleSessionSansDispositifEmargement(now: Date): Promise<AlerteCa
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: { in: ["planifiee", "en_cours"] },
         // Elle a commencé, et pas il y a un mois : fenêtre glissante de 7 jours,
         // pour la même raison que R03ter — sans borne haute, le premier passage
@@ -918,6 +922,7 @@ async function regleSortiesKitNonPretes(now: Date): Promise<AlerteCandidate[]> {
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: { in: ["planifiee", "en_cours"] },
         // Borne basse comme les règles voisines : sans elle, la première
         // exécution remonterait tout l'historique d'un coup.
@@ -3936,6 +3941,7 @@ async function regleFormateurDesisteSession(now: Date): Promise<AlerteCandidate[
         sessionId: { not: null },
         dateIncident: { gte: daysAgo(365, now) },
         session: {
+          ...SESSION_REELLE,
           statut: { in: ["planifiee", "en_cours"] },
           dateFin: { gte: daysAgo(2, now) },
         },
@@ -4051,7 +4057,12 @@ async function regleConvocationStagiaireManquante(now: Date): Promise<AlerteCand
     prisma.enrollment.findMany({
       where: {
         ...apres,
-        session: { statut: "planifiee", dateDebut: { lte: dansDeuxJours, gte: now } },
+        ...HORS_ESSAI,
+        session: {
+          ...SESSION_REELLE,
+          statut: "planifiee",
+          dateDebut: { lte: dansDeuxJours, gte: now },
+        },
         ...inscriptionsActives(),
         convocationEnvoyeeAt: null,
       },
@@ -4111,6 +4122,7 @@ async function regleSessionDistancielSansLien(now: Date): Promise<AlerteCandidat
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: { in: ["planifiee", "en_cours"] },
         lieuType: "distanciel",
         dateDebut: { lte: daysFromNow(2, now) },
@@ -4368,6 +4380,7 @@ async function regleEmargementPartiel(now: Date): Promise<AlerteCandidate[]> {
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: { in: ["planifiee", "en_cours"] },
         dateDebut: { lte: now },
         dateFin: { gte: finJetons },
@@ -4456,6 +4469,7 @@ async function regleEffectifDepasse(now: Date): Promise<AlerteCandidate[]> {
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: { in: ["planifiee", "en_cours"] },
         // Fenêtre glissante : sans borne, le premier passage remonterait tout
         // l'historique des sessions jamais rectifiées.
@@ -4520,6 +4534,7 @@ async function regleSessionRealiseeNonFacturee(now: Date): Promise<AlerteCandida
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: "realisee",
         // 🔑 Le relais de `facture_auto_non_emise`, qui parle de J+1 à J+14 : la
         // MÊME constante, pour que les deux alertes ne se chevauchent jamais.
@@ -4969,14 +4984,24 @@ async function regleHonorairesOrganismeATraiter(_now: Date): Promise<AlerteCandi
         ...apres,
         organismeSousTraitantId: { not: null },
         emargementContresignatures: {
-          some: { revokedAt: null, sessionId: { not: null }, date: { gte: new Date(bascule) } },
+          some: {
+            revokedAt: null,
+            sessionId: { not: null },
+            session: SESSION_REELLE,
+            date: { gte: new Date(bascule) },
+          },
         },
       },
       select: {
         id: true,
         organismeSousTraitant: { select: { nom: true } },
         emargementContresignatures: {
-          where: { revokedAt: null, sessionId: { not: null }, date: { gte: new Date(bascule) } },
+          where: {
+            revokedAt: null,
+            sessionId: { not: null },
+            session: SESSION_REELLE,
+            date: { gte: new Date(bascule) },
+          },
           select: {
             sessionId: true,
             session: {
@@ -5243,7 +5268,7 @@ async function regleFormateurDesactiveEncoreAffecte(_now: Date): Promise<AlerteC
       where: {
         ...apres,
         trainer: { actif: false },
-        session: { statut: { in: ["planifiee", "en_cours"] } },
+        session: { ...SESSION_REELLE, statut: { in: ["planifiee", "en_cours"] } },
       },
       select: {
         id: true,
@@ -5330,6 +5355,7 @@ async function regleStagiairesNonPrevenusChangementFormateur(
         retireAt: { gte: daysAgo(30, now) },
         role: "principal",
         session: {
+          ...SESSION_REELLE,
           statut: "planifiee",
           dateDebut: { gt: now },
           enrollments: { some: { ...inscriptionsActives() } },

@@ -20,6 +20,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { nomTiersLisible } from "./nom-organisme-tiers";
 import {
@@ -116,6 +117,7 @@ export async function regleSuiviEntrepriseOpco(now: Date): Promise<AlerteCandida
         statut: { not: "clos" },
         suiviEntreprise: { isNot: null },
         trainingSession: {
+          ...SESSION_REELLE,
           dateDebut: { gte: new Date(now.getTime() - RETARD_MAX_JOURS * JOUR_MS) },
         },
       },

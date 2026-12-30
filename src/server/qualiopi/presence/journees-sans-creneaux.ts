@@ -40,6 +40,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages } from "@/server/qualiopi/socle/lire-par-pages";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import { demiJourneesDuJour } from "@/server/qualiopi/presence/repartition-distanciel";
@@ -93,6 +94,7 @@ export async function sessionsAvecJourneesSansCreneaux(
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: { in: ["planifiee", "en_cours", "realisee"] },
         dateDebut: { gte: depuis },
         enrollments: { some: { ...inscriptionsActives() } },

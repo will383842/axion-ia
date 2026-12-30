@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   essais: new Set<string>(),
   releves: [] as unknown[],
   pages: 0,
+  wheres: [] as Record<string, unknown>[],
   kits: 0,
 }));
 
@@ -46,6 +47,8 @@ vi.mock("@/lib/prisma", () => {
       if (nom === "etatFondsOpco") return lot(h.releves as Ligne[], args);
       if (nom !== h.table || !h.concerne(args.where ?? {})) return [];
       h.pages += 1;
+      // Seules les lectures par pages : d'autres règles lisent la même table sans borne.
+      if (args.take === 500) h.wheres.push(args.where ?? {});
       return lot(h.lignes as Ligne[], args);
     },
     findUnique: async () => null,
@@ -113,6 +116,8 @@ vi.mock("../parcours/voyants-indicateurs", async (original) => ({
 
 import { TAILLE_PAGE } from "@/server/qualiopi/socle/lire-par-pages";
 import { evaluerAlertesDetaille, PLAFOND_CANDIDATES_PAR_REGLE } from "./evaluateur";
+import { regleFondsOpcoSuspendusSession } from "./regle-fonds-opco-suspendus-session";
+import { sessionsOpcoAVenir } from "./sessions-opco-a-venir";
 
 const JOUR = 86_400_000;
 const T0 = Date.now();
@@ -190,6 +195,9 @@ interface Cas {
 
 const a = (where: object, ...cles: string[]) => cles.every((c) => c in where);
 const texte = (where: object) => JSON.stringify(where);
+/** Les critères de la règle, hors curseur et hors filtre d'essai. */
+const criteres = (where: object) =>
+  Object.keys(where).filter((c) => c !== "id" && c !== "estTestInterne" && c !== "NOT");
 
 const CAS: readonly Cas[] = [
   {
@@ -219,7 +227,7 @@ const CAS: readonly Cas[] = [
     table: "trainingSession",
     concerne: (w) =>
       a(w, "statut", "dateDebut") &&
-      Object.keys(w).filter((c) => c !== "id").length === 2 &&
+      criteres(w).length === 2 &&
       "lte" in (w["dateDebut"] as object),
     vraie: session(""),
     ecartee: { kitSorties: { sorties: [1], valideLe: dans(-1) } },
@@ -251,9 +259,7 @@ const CAS: readonly Cas[] = [
   {
     code: "effectif_depasse",
     table: "trainingSession",
-    concerne: (w) =>
-      a(w, "statut", "dateDebut", "dateFin") &&
-      Object.keys(w).filter((c) => c !== "id").length === 3,
+    concerne: (w) => a(w, "statut", "dateDebut", "dateFin") && criteres(w).length === 3,
     vraie: session("", { enrollments: [inscrit(false), inscrit(false)] }),
     ecartee: { enrollments: [inscrit(false)] },
   },
@@ -373,7 +379,8 @@ const CAS: readonly Cas[] = [
   {
     code: "voyant_ind_04_sans_trace",
     table: "trainingSession",
-    concerne: (w) => w["estTestInterne"] === false && !a(w, "montantHtCents", "dateDebut"),
+    concerne: (w) =>
+      w["estTestInterne"] === false && a(w, "statut", "dateFin") && criteres(w).length === 2,
     vraie: session(""),
     ecartee: {},
   },
@@ -478,6 +485,7 @@ beforeEach(() => {
   h.releves = [];
   h.pages = 0;
   h.kits = 0;
+  h.wheres = [];
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -560,5 +568,63 @@ describe("au-delà d'une page", () => {
     poser(kit, 30);
     await evaluerAlertesDetaille();
     expect(h.kits).toBe(1);
+  });
+});
+
+/** Les règles dont la cible est une session ou une inscription : l'essai s'y écarte en base. */
+const ESSAIS_NON_CHARGES = [
+  "session_bloquee_en_cours",
+  "emargement_aucune_signature",
+  "session_sans_dispositif_emargement",
+  "kit_sorties_non_pretes",
+  "journee_sans_creneaux",
+  "session_distanciel_sans_lien",
+  "emargement_partiel",
+  "effectif_depasse",
+  "session_realisee_non_facturee",
+  "convocation_stagiaire_manquante",
+  "formateur_desiste_session",
+  "formateur_desactive_encore_affecte",
+  "stagiaires_non_prevenus_changement_formateur",
+  "honoraires_organisme_a_traiter",
+  "formateur_desistement_lettre_signee",
+  "voyant_ind_04_sans_trace",
+  "condition_suspensive_opco",
+  "depot_opco_a_faire",
+  "delai_facturation_opco",
+  "subrogation_incompatible_regime",
+  "opco_refus_a_traiter",
+];
+
+const ECARTE_L_ESSAI = /"estTestInterne":(false|true)/;
+
+describe("les essais ne sont pas chargés puis jetés : la requête les écarte", () => {
+  it.each(ESSAIS_NON_CHARGES)("%s", async (code) => {
+    poser(
+      CAS.find((c) => c.code === code)!,
+      0,
+    );
+    await evaluerAlertesDetaille();
+    expect(h.wheres.length).toBeGreaterThan(0);
+    for (const w of h.wheres) expect(texte(w)).toMatch(ECARTE_L_ESSAI);
+  });
+
+  it("les sessions des fonds suspendus aussi", async () => {
+    poser(
+      CAS.find((c) => c.code === "donnees_opco_incompletes")!,
+      0,
+    );
+    await regleFondsOpcoSuspendusSession(new Date());
+    expect(h.wheres).toHaveLength(1);
+    expect(texte(h.wheres[0]!)).toMatch(ECARTE_L_ESSAI);
+  });
+
+  it("le lecteur partagé ne filtre pas pour les règles qui visent un client", async () => {
+    poser(
+      CAS.find((c) => c.code === "donnees_opco_incompletes")!,
+      0,
+    );
+    await sessionsOpcoAVenir(new Date(), 60);
+    expect(texte(h.wheres[0]!)).not.toMatch(ECARTE_L_ESSAI);
   });
 });

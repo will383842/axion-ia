@@ -23,6 +23,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { nomOpcoDuClient } from "@/server/qualiopi/financements/opco-referentiel";
 import { nomTiersLisible } from "./nom-organisme-tiers";
@@ -89,6 +90,7 @@ export async function regleSubrogationIncompatibleRegime(now: Date): Promise<Ale
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         opcoSubrogation: true,
         statut: { in: ["planifiee", "en_cours", "realisee"] },
         dateFin: { gte: new Date(now.getTime() - FENETRE_JOURS * JOUR_MS) },

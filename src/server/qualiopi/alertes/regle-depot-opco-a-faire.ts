@@ -15,6 +15,7 @@
 
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import { prisma } from "@/lib/prisma";
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import {
   dateLimiteDepotPourSession,
@@ -77,6 +78,7 @@ export async function regleDepotOpcoAFaire(now: Date): Promise<AlerteCandidate[]
     prisma.trainingSession.findMany({
       where: {
         ...apres,
+        ...SESSION_REELLE,
         statut: "planifiee",
         financementType: { in: ["opco", "mixte"] },
         dateDebut: {

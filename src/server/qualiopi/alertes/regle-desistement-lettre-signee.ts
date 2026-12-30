@@ -15,6 +15,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { lireParPages, trierParDate } from "@/server/qualiopi/socle/lire-par-pages";
 import { envoiAllume } from "@/server/qualiopi/formateurs-independants/interrupteurs-envoi";
 import type { AlerteNiveau } from "../../../../prisma/generated/client";
@@ -60,7 +61,7 @@ export async function regleDesistementLettreSignee(now: Date): Promise<AlerteCan
         ...apres,
         statut: "desistee",
         role: "principal",
-        session: { is: { dateFin: { gt: now } } },
+        session: { is: { ...SESSION_REELLE, dateFin: { gt: now } } },
         // La lettre de CE formateur sur CETTE session : vivante et signée par lui.
         lettreMission: {
           is: { annuleeAt: null, signatures: { some: { revokedAt: null, partie: "formateur" } } },
