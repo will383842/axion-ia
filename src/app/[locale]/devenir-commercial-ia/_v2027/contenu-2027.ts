@@ -130,7 +130,7 @@ export const COMMENT = {
   etapes: [
     { titre: "Vous présentez", texte: "Une entreprise que vous connaissez." },
     { titre: "Nous rencontrons", texte: "Axion-IA.com prend le relais." },
-    { titre: "Le client paie", texte: "La Journée IA est réalisée, puis payée." },
+    { titre: "Le client paie", texte: "L’entreprise règle La Journée IA en entier." },
     {
       titre: "Vous êtes payé",
       texte: "Votre commission est versée par virement, selon votre contrat.",

@@ -43,7 +43,7 @@ describe("couleurs des e-mails : charte § 13.2", () => {
 
   it("le châssis rend les couleurs du miroir de la charte", async () => {
     const { html } = await renderEmailTemplate("candidature-recue", "fr", PAYLOAD_EXEMPLE);
-    expect(html).toContain(`background-color:${COULEURS_MARQUE.bg}`);
+    expect(html).toContain(`background-color:${COULEURS_MARQUE.paper}`);
     expect(html).toContain(`background-color:${COULEURS_MARQUE.terracotta}`);
     expect(html).toContain(`color:${COULEURS_MARQUE.fg}`);
     expect(html).toContain(`color:${COULEURS_MARQUE["fg-soft"]}`);

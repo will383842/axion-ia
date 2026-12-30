@@ -51,7 +51,7 @@ export const MESSAGES_ERREUR_PRESSE: Readonly<Record<string, string>> = {
   unsupported_mime:
     "Le contenu du fichier ne correspond pas à un PDF, quelle que soit son extension.",
   invalid_status: "Ce changement de statut n'est pas possible depuis l'état actuel du communiqué.",
-  invalid_tag: "Ce mot-clé n'existe pas dans la taxonomie de la salle de presse.",
+  invalid_tag: "Ce mot-clé n'existe pas dans la taxonomie de l'espace presse.",
   not_found:
     "Cet élément n'existe plus. Il a peut-être été supprimé depuis l'ouverture de l'écran.",
 };

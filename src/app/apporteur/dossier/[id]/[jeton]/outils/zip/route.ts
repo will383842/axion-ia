@@ -1,6 +1,9 @@
 // « Tout télécharger » de « Mes outils » : les visuels, le logo et les textes à publier, dans une archive.
 
+import { getClientIp } from "@/lib/client-ip";
 import { ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { hashIp } from "@/lib/security/ip-hash";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import {
   bioGuide,
@@ -27,6 +30,23 @@ export async function GET(
   try {
     const refus = await refusOutils(id, jeton);
     if (refus) return refus;
+    // Chaque archive dessine toutes les images : limite à part, plus serrée que les images une par une.
+    let ip: string | null = null;
+    try {
+      ip = hashIp(await getClientIp());
+    } catch {
+      ip = null;
+    }
+    const debit = await checkRateLimit(`apporteur-dossier:outils-zip:${ip ?? "sans-ip"}`, {
+      limit: 5,
+      windowSec: 900,
+      surPanne: "laisser-passer",
+    });
+    if (!debit.allowed)
+      return new Response("Trop de demandes", {
+        status: 429,
+        headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
+      });
     const q = new URL(requete.url).searchParams;
     const accord = q.get("accord") === "f" ? "f" : "m";
     const couleurs = lireCouleurs(q.get("couleurs"));

@@ -10,13 +10,20 @@
 import type { ReactNode } from "react";
 import { Recapitulatif } from "../blocs";
 import type { Habillage } from "../habillage";
-import { recapFormation } from "./formation-recap";
+import { recapFormation, vedetteFormation } from "./formation-recap";
 
 export const HABILLAGE_FORMATION: Habillage = {
   pastille: (c): string | undefined =>
     c.layout.eyebrow ?? (c.locale === "fr" ? "Formation" : "Training"),
   avantCorps: (c): ReactNode => {
     const recap = recapFormation(c.nom, c.payload, c.locale);
-    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+    return recap === null ? null : (
+      <Recapitulatif
+        titre={recap.titre}
+        lignes={recap.lignes}
+        vedette={vedetteFormation(recap, c.locale)}
+        locale={c.locale}
+      />
+    );
   },
 };
