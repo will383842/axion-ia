@@ -235,7 +235,7 @@ export const WILLIAMS_JOURNEE_IA = {
     {
       titre: "Le matin, dans vos locaux : nous trouvons où part votre argent.",
       texte:
-        "Service par service, avec vous et les personnes prévues. Nous retenons les 3 à 5 tâches qui vous rapporteront le plus, le plus vite.",
+        "Nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner.",
     },
     {
       titre: "L'après-midi : vos équipes deviennent plus productives.",
@@ -448,7 +448,7 @@ export const WILLIAMS_ENTETES = {
     surTitre: "Journée IA",
     question: "Que se passe-t-il pendant une Journée IA ?",
     reponse:
-      "La Journée IA d'Axion-IA.com se déroule en une journée dans l'entreprise. Le matin, l'équipe repère service par service les trois à cinq tâches qui coûtent le plus. L'après-midi, jusqu'à quinze personnes sont formées sur leurs propres dossiers. Le dirigeant reçoit ensuite un rapport chiffré, puis choisit librement la suite.",
+      "La Journée IA d'Axion-IA.com se déroule en une journée dans l'entreprise. Le matin, l'équipe prend la vue d'ensemble de l'entreprise, puis va là où elle peut gagner le plus : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus. L'après-midi, jusqu'à quinze personnes sont formées sur leurs propres dossiers. Le dirigeant reçoit ensuite un rapport chiffré, puis choisit librement la suite.",
   },
   services: {
     surTitre: "Services",
