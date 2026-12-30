@@ -192,6 +192,8 @@
 .p27 .rdm .recapitulatif.dyn{margin:0 0 4px}
 .p27 .rdm .choix{display:grid;gap:12px;grid-template-columns:1fr 1fr;border:0;padding:0;margin:0}
 .p27 .rdm .choix.q4{grid-template-columns:1fr 1fr}
+.p27 .rdm .choix.c3{grid-template-columns:repeat(3,1fr)}
+.p27 .rdm .choix.c3 .opt span{justify-content:center}
 .p27 .rdm .opt{position:relative}
 .p27 .rdm .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .p27 .rdm .opt span{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border:2px solid var(--line);border-radius:20px;background:var(--paper);font-weight:800;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s var(--ease)}

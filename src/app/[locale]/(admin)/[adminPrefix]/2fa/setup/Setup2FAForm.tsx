@@ -2,6 +2,7 @@
 // use-client: formulaire du mot de passe et du code ; son état vient de ZoneActivation.
 
 import { useEffect, useRef } from "react";
+import { MSG_MOT_DE_PASSE_INCORRECT } from "@/features/admin-auth/messages-identite";
 import { useActivation } from "./ZoneActivation";
 
 export function Setup2FAForm() {
@@ -11,6 +12,7 @@ export function Setup2FAForm() {
   useEffect(() => {
     if (!state.ok && state.error) erreurRef.current?.focus();
   }, [state]);
+  const motDePasseFaux = !state.ok && state.error === MSG_MOT_DE_PASSE_INCORRECT;
   return (
     <form action={formAction} className="admin-form">
       <div className="admin-field">
@@ -24,6 +26,8 @@ export function Setup2FAForm() {
           required
           autoComplete="current-password"
           className="admin-input"
+          aria-invalid={motDePasseFaux ? true : undefined}
+          aria-describedby={motDePasseFaux ? "code-erreur" : undefined}
           disabled={pending}
         />
       </div>

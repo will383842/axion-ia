@@ -49,7 +49,7 @@ export function messageRefusPreuvesManquantes(manquantes: ReadonlyArray<string>)
   return (
     "Attestation refusée — " +
     manquantes.join(" ; ") +
-    ". L'attestation de fin de formation est due au stagiaire (L.6353-1) : " +
+    ". L'attestation de fin de formation est due au stagiaire (article L. 6313-7 du Code du travail) : " +
     "elle peut être émise malgré ces manques, mais seulement " +
     `${MARQUEUR_REFUS_RATTRAPABLE} (${MOTIF_PREUVES_MIN} caractères minimum). ` +
     "Ce motif est porté au registre et lu par l'auditeur."

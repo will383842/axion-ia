@@ -55,6 +55,7 @@ import {
   chargeAvecRallonge,
   peutContinuerArticle,
   rallongeBudgetUsd,
+  totalAutoriseUsd,
 } from "../budget-article";
 import { signalerBudgetArticle } from "../budget-article-alerte";
 
@@ -133,5 +134,12 @@ describe("alerte et bouton", () => {
     ).toBe(true);
     expect(peutContinuerArticle({ ...base, status: "cancelled", outputJsonRaw: null })).toBe(false);
     expect(peutContinuerArticle({ ...base, errorMessage: null, outputJsonRaw: null })).toBe(false);
+  });
+});
+
+describe("total annoncé quand le job porte son plafond", () => {
+  it("le plafond du job borne : jamais plus que ce plafond et la rallonge", () => {
+    expect(totalAutoriseUsd({ plafondJobUsd: 1 }, false)).toBe(4);
+    expect(totalAutoriseUsd({ plafondJobUsd: 4 }, true)).toBe(4);
   });
 });
