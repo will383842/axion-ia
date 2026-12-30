@@ -18,6 +18,7 @@ import { checkDedup, checkOutlineDedup } from "../quality/dedup-guard";
 import { checkDoctrine, financementPublicAutoriseAujourdhui } from "../quality/doctrine-check";
 import { CLE_CONFIG_PORTE } from "../porte-qualite/observation";
 import { chargeUtilePlan365 } from "../plan-365/plan-365";
+import { secteurDuSujet } from "../plan-365/rubrique";
 import { lireAutresPages } from "../plan-365/controle-doublon-io";
 import { selectHeroImage } from "../images/select-hero-image";
 import { altHeroFrancais, altImageDeHero } from "../images/alt-hero-francais";
@@ -227,6 +228,7 @@ export function creerPortsDepot(): PortsDepot {
               costUsd: 0,
               outputJsonRaw: d.sortie as never,
               createdBy: CREATEUR_DEPOT,
+              ...secteurDuSujet(d.sujet),
             },
             select: { id: true },
           });

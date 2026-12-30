@@ -112,6 +112,7 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={v10 ? T.titre : DOCUMENTS_TITRE}
         titreDansLaVue={v10}
         sousOngletsParLaVue={v10}

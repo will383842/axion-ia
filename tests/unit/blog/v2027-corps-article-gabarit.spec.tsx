@@ -42,9 +42,7 @@ import {
   CorpsArticle2027,
   type PropsArticle2027,
 } from "../../../src/app/[locale]/blog/_v2027/CorpsArticle";
-import { jsonLdDuGabarit2027 } from "../../../src/app/[locale]/blog/_v2027/gabarit-presentation";
 
-const URL_PAGE = "https://axion-ia.com/fr/blog/x";
 const BASE: PropsArticle2027 = {
   titre: "Make ou Zapier : lequel choisir ?",
   chapo: "Chapo",
@@ -90,19 +88,8 @@ describe("CorpsArticle2027 : gabarit", () => {
   });
 
   it("comparatif : data-gabarit, pastille et un ItemList", () => {
-    const jsonLdGabarit = jsonLdDuGabarit2027("comparatif", {
-      html: HTML_COMPARATIF,
-      titre: BASE.titre,
-      pageUrl: URL_PAGE,
-      categorySlug: BASE.categorySlug,
-    });
     const h = renderToStaticMarkup(
-      <CorpsArticle2027
-        {...BASE}
-        html={HTML_COMPARATIF}
-        gabarit="comparatif"
-        jsonLdGabarit={jsonLdGabarit}
-      />,
+      <CorpsArticle2027 {...BASE} html={HTML_COMPARATIF} gabarit="comparatif" />,
     );
     expect(h).toContain('data-gabarit="comparatif"');
     expect(h).toContain("Comparatif");
@@ -127,35 +114,15 @@ describe("CorpsArticle2027 : gabarit", () => {
   });
 
   it("guide : un seul HowTo", () => {
-    const jsonLdGabarit = jsonLdDuGabarit2027("guide", {
-      html: HTML_GUIDE,
-      titre: "Brancher Make en 3 étapes",
-      pageUrl: URL_PAGE,
-      categorySlug: null,
-    });
-    renderToStaticMarkup(
-      <CorpsArticle2027
-        {...BASE}
-        html={HTML_GUIDE}
-        gabarit="guide"
-        jsonLdGabarit={jsonLdGabarit}
-      />,
-    );
+    renderToStaticMarkup(<CorpsArticle2027 {...BASE} html={HTML_GUIDE} gabarit="guide" />);
     expect(types().filter((t) => t === "HowTo")).toHaveLength(1);
     expect(types().filter((t) => t === "BlogPosting")).toHaveLength(1);
   });
 
   it("analyse : data-gabarit sans pastille ni JSON-LD en plus", () => {
-    expect(
-      jsonLdDuGabarit2027("analyse", {
-        html: "<p>x</p>",
-        titre: "t",
-        pageUrl: URL_PAGE,
-        categorySlug: null,
-      }),
-    ).toEqual([]);
     const h = renderToStaticMarkup(<CorpsArticle2027 {...BASE} gabarit="analyse" />);
     expect(h).toContain('data-gabarit="analyse"');
     expect(h).not.toContain("data-pastille-gabarit");
+    expect(types()).toEqual(["BlogPosting", "BreadcrumbList"]);
   });
 });

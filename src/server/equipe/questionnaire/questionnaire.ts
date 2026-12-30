@@ -6,7 +6,8 @@
  *    touche pas la base ;
  *  - UN SEUL message pour inconnu, expiré, révoqué, déjà utilisé, fiche en cours d'effacement :
  *    la réponse ne dit jamais lequel ;
- *  - l'envoi exige Turnstile, une limite par IP hachée (5 / heure) et par jeton (3 / heure) ;
+ *  - l'envoi exige une invitation valide (pas de vérification anti-robot) ; essais bornés par IP hachée, puis
+ *    envois COMPLETS limités par IP hachée (5 / heure) et par jeton (3 / heure) ;
  *  - validation Zod stricte (schéma versionné), attestation de responsabilité ET consentement de
  *    publication contrôlés côté serveur ; photo sans case « photo » cochée refusée ;
  *  - UNE transaction : invitation consommée (usage unique, même en double envoi simultané), fiche
@@ -25,7 +26,6 @@ import { prisma } from "@/lib/prisma";
 import { estSlugRedirige } from "@/lib/equipe/redirections";
 import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { verifyTurnstile } from "@/lib/turnstile";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
 import {
   TEAM_ATTESTATION_VERSION_COURANTE,
@@ -47,8 +47,9 @@ import { hacherJetonQuestionnaire } from "./jeton";
 
 export const PHOTO_QUESTIONNAIRE_MAX_OCTETS = 5 * 1024 * 1024;
 const FORME_JETON = /^[A-Za-z0-9_-]{43}$/;
+const ESSAIS_PAR_IP = 30;
 const IP_PAR_HEURE = 5;
-const TENTATIVES_PAR_JETON = 3;
+const ENVOIS_PAR_JETON = 3;
 const HEURE = 3600;
 
 /** Suite du message neutre, sans sa première phrase : à afficher sous un titre qui la dit déjà. */
@@ -103,7 +104,6 @@ export interface EntreeSoumission {
   readonly reponse: unknown;
   readonly attestation: boolean;
   readonly photo: Buffer | null;
-  readonly turnstile: string | null;
   readonly ip: string;
   readonly userAgent: string | null;
 }
@@ -112,14 +112,15 @@ export type ResultatSoumission =
   | { readonly ok: true; readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec" }
   | {
       readonly ok: false;
-      readonly motif: "neutre" | "limite" | "turnstile" | "invalide";
+      readonly motif: "neutre" | "limite" | "invalide";
       readonly message: string;
     };
 
-const refus = (
-  motif: "neutre" | "limite" | "turnstile" | "invalide",
-  message: string,
-): ResultatSoumission => ({ ok: false, motif, message });
+const refus = (motif: "neutre" | "limite" | "invalide", message: string): ResultatSoumission => ({
+  ok: false,
+  motif,
+  message,
+});
 
 export type Tx = Pick<
   typeof prisma,
@@ -318,19 +319,18 @@ export async function soumettreQuestionnaire(
   if (!FORME_JETON.test(entree.jeton)) return refus("neutre", MESSAGE_NEUTRE);
   const tokenHash = hacherJetonQuestionnaire(entree.jeton);
 
-  // 1. Limite par adresse IP hachée (jamais l'adresse en clair dans Redis).
+  // 1. Anti-martèlement : essais par adresse IP hachée (jamais l'adresse en clair dans Redis).
   const empreinteIp = hashIp(entree.ip) ?? "inconnue";
-  const parIp = await checkRateLimit(`equipe-questionnaire:ip:${empreinteIp}`, {
-    limit: IP_PAR_HEURE,
+  const essais = await checkRateLimit(`equipe-questionnaire:essai:${empreinteIp}`, {
+    limit: ESSAIS_PAR_IP,
     windowSec: HEURE,
   });
-  if (!parIp.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
+  if (!essais.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
 
-  // 2. Turnstile, strict : sans lui, rien n'est lu.
-  const humain = await verifyTurnstile(entree.turnstile, entree.ip).catch(() => false);
-  if (!humain) return refus("turnstile", "La vérification anti-robot a échoué. Réessayez.");
+  // 2. Aucune vérification anti-robot : l'invitation personnelle suffit, et une vraie personne
+  // n'est jamais bloquée.
 
-  // 3. Invitation (même message neutre pour tout refus) puis limite par jeton.
+  // 3. Invitation (même message neutre pour tout refus).
   const invite = await prisma.teamQuestionnaireInvite.findUnique({ where: { tokenHash } });
   if (
     !invite ||
@@ -341,12 +341,6 @@ export async function soumettreQuestionnaire(
   ) {
     return refus("neutre", MESSAGE_NEUTRE);
   }
-  const parJeton = await checkRateLimit(`equipe-questionnaire:jeton:${tokenHash}`, {
-    limit: TENTATIVES_PAR_JETON,
-    windowSec: HEURE,
-    surPanne: "refuser",
-  });
-  if (!parJeton.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
 
   // 4. Validation stricte, avant tout effet.
   const schema = schemaReponse(invite.category, invite.questionnaireVersion);
@@ -372,6 +366,20 @@ export async function soumettreQuestionnaire(
     const t = await traiterPhoto(entree.photo);
     if (!t.ok) return refus("invalide", t.erreur);
   }
+
+  // Limites d'ENVOIS : consommées seulement par une réponse complète.
+  const parIp = await checkRateLimit(`equipe-questionnaire:ip:${empreinteIp}`, {
+    limit: IP_PAR_HEURE,
+    windowSec: HEURE,
+  });
+  const parJeton = parIp.allowed
+    ? await checkRateLimit(`equipe-questionnaire:jeton:${tokenHash}`, {
+        limit: ENVOIS_PAR_JETON,
+        windowSec: HEURE,
+        surPanne: "refuser",
+      })
+    : parIp;
+  if (!parJeton.allowed) return refus("limite", "Trop de tentatives. Réessayez dans une heure.");
 
   // 5. Effet : une seule transaction.
   const maintenant = new Date();

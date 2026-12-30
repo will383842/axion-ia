@@ -46,7 +46,7 @@ import {
 } from "./commun";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
-import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { nombresDe } from "./nombres";
 import {
   CODE_NON_EXAMINEE,
   LIBELLE_NATURE,
@@ -58,6 +58,7 @@ import {
   chiffresAdmis,
   chiffresDeLIntertitre,
   chiffresPosesDansLExemple,
+  marquerBlocsExemple,
   cleAdmise,
   refuseLAdmission,
 } from "./chiffres-admis";
@@ -258,7 +259,7 @@ function lirePhrases(e: EntreeVerification): {
   };
   const ajouterHtml = (html: string, s: Correction["section"]) => {
     const segs = segmenterHtml(html);
-    const hyp = marquerBlocsHypotheses(segs).map(
+    const hyp = marquerBlocsExemple(segs, editeurs).map(
       (h, k) => h && !porteUnPrixMaison(sansBalises(segs[k]!)),
     );
     const poses = chiffresPosesDansLExemple(segs, editeurs);
@@ -311,7 +312,10 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
   };
   const ajouterHtml = (html: string, s: Correction["section"]) => {
     const segs = segmenterHtml(html);
-    const hyp = marquerBlocsHypotheses(segs);
+    const hyp = marquerBlocsExemple(
+      segs,
+      e.faits.map((f) => f.editeur),
+    );
     segs.forEach((seg, k) => {
       if (!hyp[k] && !/^<h[23]/i.test(seg)) ajouter(sansBalises(seg), s);
     });

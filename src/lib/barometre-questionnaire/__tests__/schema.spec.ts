@@ -148,12 +148,14 @@ describe("schéma du questionnaire", () => {
       expect(ok(avec(UTILISATEUR, { consentement: false }))).toBe(false);
       expect(ok(sans(UTILISATEUR, "consentement"))).toBe(false);
     });
-    it("version du consentement, empreinte et jeton", () => {
+    it("version du consentement et empreinte ; jeton facultatif", () => {
       expect(ok(avec(UTILISATEUR, { consentVersion: "autre" }))).toBe(false);
       expect(ok(avec(UTILISATEUR, { consentVersion: "barometre-q-v2" }))).toBe(false);
       expect(ok(avec(UTILISATEUR, { codeRetraitHash: "ABC" }))).toBe(false);
       expect(ok(avec(UTILISATEUR, { codeRetraitHash: "A".repeat(64) }))).toBe(false);
-      expect(ok(avec(UTILISATEUR, { turnstileToken: "" }))).toBe(false);
+      // Jeton facultatif : sans vérification, la réponse est gardée et marquée.
+      expect(ok(avec(UTILISATEUR, { turnstileToken: "" }))).toBe(true);
+      expect(ok(sans(UTILISATEUR, "turnstileToken"))).toBe(true);
     });
   });
 });

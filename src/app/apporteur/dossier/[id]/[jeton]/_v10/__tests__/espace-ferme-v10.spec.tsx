@@ -6,6 +6,7 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 
 const h = vi.hoisted(() => ({
   virements: [] as unknown[],
+  pieces: [] as unknown[],
   annonce: null as null | { htCents: number | null; quand: string },
   indisponible: false,
   panne: false,
@@ -39,7 +40,7 @@ vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
     return {
       entreprises: [],
       horsEntreprise: [],
-      pieces: [],
+      pieces: h.pieces,
       tronque: false,
       virements: h.virements,
       virementsIndisponibles: h.indisponible,
@@ -104,6 +105,7 @@ const virement = (htCents: number) => ({
 beforeEach(() => {
   Object.assign(h, {
     virements: [],
+    pieces: [],
     annonce: null,
     indisponible: false,
     panne: false,
@@ -148,7 +150,7 @@ describe("contrat terminé", () => {
     h.gel = true;
     const html = await rendre(dossier("aaa"));
     expect(html).toContain(
-      "Vous changez de compte bancaire : vos virements sont en attente de notre réponse.",
+      "Vous changez de compte bancaire : vos versements sont en attente de notre réponse.",
     );
     expect(html).not.toContain('data-taille="geant"');
     expect(html).not.toContain("au plus tard");
@@ -258,5 +260,26 @@ describe("attestation", () => {
     const t = renderToStaticMarkup(<AttestationB etat={{ genre: "demandee" }} />);
     expect(t).toMatch(/4\s000\s€/);
     expect(t).toMatch(/5\s000\s€/);
+  });
+});
+
+describe("contrat terminé et tout versé", () => {
+  it("la page reste : les factures à télécharger et le contrat, aucun montant ni dépôt", async () => {
+    h.pieces = [
+      { numero: "AXI-APP-2026-0001", genre: "facture", le: new Date("2026-11-15T10:00:00Z") },
+      { numero: "AXI-APP-2026-0003", genre: "avoir", le: null },
+    ];
+    const html = await rendre(dossier("aaa", { solde: true }));
+    expect(html).toContain('data-v10="contrat-solde"');
+    expect(html).toContain(
+      'href="/apporteur/dossier/aaa/jeton-aaa/factures/AXI-APP-2026-0001?dl=1"',
+    );
+    expect(html).toContain("Facture AXI-APP-2026-0001");
+    expect(html).toContain("Avoir AXI-APP-2026-0003");
+    expect(html).toContain("/contrat?dl=1");
+    expect(html).toContain("Se déconnecter");
+    expect(html).not.toContain("data-depot");
+    expect(html).not.toContain("au plus tard");
+    expect(new Set(h.lus)).toEqual(new Set(["aaa"]));
   });
 });

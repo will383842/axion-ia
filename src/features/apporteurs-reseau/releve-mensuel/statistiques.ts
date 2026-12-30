@@ -96,6 +96,17 @@ export interface AnomalieEcran {
   detail: string;
 }
 
+/** Titre du bandeau : un relevé pas encore préparé est un reste à faire, pas une anomalie. */
+export function titreAnomalies(anomalies: readonly AnomalieEcran[]): string {
+  const aPreparer = anomalies.filter((a) => a.code === "completude").length;
+  const aCorriger = anomalies.length - aPreparer;
+  const morceaux = [
+    ...(aPreparer ? [`${aPreparer} à préparer`] : []),
+    ...(aCorriger ? [`${aCorriger} anomalie(s) à corriger`] : []),
+  ];
+  return `${morceaux.join(" et ")} avant tout envoi`;
+}
+
 /** Apporteur attendu dans la période (cibles de la préparation : signés avant la coupure + Q4 b). */
 export interface CibleReleve {
   apporteurId: string;

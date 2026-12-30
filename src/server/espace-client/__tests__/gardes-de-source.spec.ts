@@ -390,6 +390,7 @@ describe("l'interrupteur", () => {
   const entrees = sous(ROUTES).filter((f) => /(?:page|route)\.tsx?$/.test(f));
   it("toutes les entrées sont connues", () => {
     expect(entrees.map((f) => f.slice(ROUTES.length + 1)).sort()).toEqual([
+      "a-savoir/page.tsx",
       "acces-invalide/page.tsx",
       "acces/[jeton]/route.ts",
       "acces/entrer/page.tsx",

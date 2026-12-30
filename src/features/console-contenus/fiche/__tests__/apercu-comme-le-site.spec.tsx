@@ -80,6 +80,11 @@ describe("aperçu console = rendu public 2027", () => {
     expect(h.match(/<h1/g)).toHaveLength(1);
   });
 
+  it("rend les blocs et la feuille du gabarit, pas seulement son nom", () => {
+    expect(rendre("guide")).toContain("/refonte/pages/blog-gabarit-guide.css");
+    expect(rendre("selection")).toContain("/refonte/pages/blog-gabarit-selection.css");
+  });
+
   it("lecture seule : aucun JSON-LD, aucun formulaire, aucun préfixe admin", () => {
     const h = rendre("guide");
     expect(h).not.toContain("application/ld+json");

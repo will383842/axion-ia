@@ -10,6 +10,7 @@ export const FEUILLE_DEFINITION_2027 = "blog-gabarit-definition";
 const SOMMAIRE_MIN = 4;
 const TERMES_MAX = 6;
 const RE_PARAGRAPHE = /<p\b[^>]*>[\s\S]*?<\/p>/;
+const RE_LISTE = /<((?:ul|ol)\b[^>]*)>([\s\S]*?)<\/(?:ul|ol)>/;
 const RE_H2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/;
 
 const texte = (h: string) =>
@@ -27,8 +28,8 @@ interface Terme {
 }
 
 /**
- * Gabarit « Définition » : la définition passe en tête, « Termes liés » ne garde que les
- * termes qui existent au glossaire. Le texte du générateur n'est jamais réécrit.
+ * Gabarit « Définition » : la définition passe en tête ; dans « Termes liés », un terme du glossaire
+ * devient un lien, les autres restent en liste simple dessous (aucun texte perdu). Le texte du générateur n'est jamais réécrit.
  */
 export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) => {
   const morceaux = abaisserH1(html).split(/(?=<h2\b)/);
@@ -37,6 +38,8 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
 
   let definition = intro.match(RE_PARAGRAPHE)?.[0] ?? null;
   let etiquette = "Définition";
+  // Section vidée : son ancre passe au bloc de définition.
+  let ancre = "";
   if (definition) {
     intro = intro.replace(definition, "");
   } else {
@@ -48,7 +51,10 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
       etiquette = titre || etiquette;
       const reste = section.replace(definition, "");
       // Sans autre contenu, le titre devient l'étiquette de la définition.
-      sections[i] = texte(reste.replace(RE_H2, "")) === "" ? "" : reste;
+      const vide = texte(reste.replace(RE_H2, "")) === "";
+      const id = section.match(RE_H2)?.[1]?.match(/\bid="([^"]+)"/)?.[1];
+      if (vide && id) ancre = ` id="${id}"`;
+      sections[i] = vide ? "" : reste;
     }
   }
 
@@ -61,17 +67,23 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
     if (/^termes?\s+li[ée]s?\b/i.test(titre)) {
       const vus = new Set<string>();
       const items: string[] = [];
-      for (const li of s.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)) {
-        const nom = texte(li[1] ?? "");
-        const t = getGlossaryTermBySlug(slugify(nom));
-        if (!t || vus.has(t.slug) || vus.size >= TERMES_MAX) continue;
-        vus.add(t.slug);
-        lies.push(t);
-        items.push(`<li><a href="/fr/glossaire/${t.slug}">${echapper(nom)}</a></li>`);
-      }
-      const reste = s.replace(m[0], "").replace(/<(ul|ol)\b[\s\S]*?<\/\1>/, "");
-      // Aucun terme connu : seule la liste disparaît, le texte du générateur reste.
-      if (items.length === 0) return texte(reste) === "" ? "" : m[0] + reste;
+      // Première liste seulement : chaque terme du glossaire passe en pastille, le reste y demeure.
+      const reste = s.replace(m[0], "").replace(RE_LISTE, (tout, ouvre: string, li: string) => {
+        const gardes = li.replace(/<li\b[^>]*>([\s\S]*?)<\/li>/g, (item: string, dans: string) => {
+          // Un <li> qui porte déjà son lien reste tel quel.
+          if (/<a\s/i.test(dans)) return item;
+          const nom = texte(dans);
+          const t = getGlossaryTermBySlug(slugify(nom));
+          if (!t || vus.has(t.slug) || vus.size >= TERMES_MAX) return item;
+          vus.add(t.slug);
+          lies.push(t);
+          items.push(`<li><a href="/fr/glossaire/${t.slug}">${nom}</a></li>`);
+          return "";
+        });
+        const liste = texte(gardes) === "" ? "" : `<${ouvre}>${gardes}</${ouvre.split(" ")[0]}>`;
+        return items.length === 0 ? tout : liste;
+      });
+      if (items.length === 0) return s;
       const id = attrs.match(/\bid="([^"]+)"/)?.[1] ?? "termes-lies";
       return (
         `<nav class="g-lies" aria-label="${echapper(titre)}"><h2 class="g-sect-t" id="${echapper(id)}">${m[2]}</h2>` +
@@ -86,7 +98,7 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
   });
 
   const tete = definition
-    ? `<section class="g-def" aria-labelledby="t-def"><small id="t-def">${echapper(etiquette)}</small>${definition}</section>`
+    ? `<section class="g-def"${ancre} aria-labelledby="t-def"><small id="t-def">${echapper(etiquette)}</small>${definition}</section>`
     : "";
   const corps = tete + intro + sortie.join("");
   const origine = /^https?:\/\/[^/]+/.exec(pageUrl)?.[0] ?? "https://axion-ia.com";

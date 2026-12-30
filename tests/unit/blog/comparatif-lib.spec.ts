@@ -1,6 +1,11 @@
 /** Gabarit Comparatif (M-G3) — fonctions pures : face-à-face, tableau remonté, cellules Oui/Non/Partiel. */
 import { describe, expect, it } from "vitest";
-import { extraireDuel, marquerCellules, remonterPremierTableau } from "@/lib/blog/comparatif";
+import {
+  extraireDuel,
+  marquerCellules,
+  remettreLegende,
+  remonterPremierTableau,
+} from "@/lib/blog/comparatif";
 
 describe("extraireDuel", () => {
   it("sépare un titre « A ou B » et ignore la fin après les deux-points", () => {
@@ -11,7 +16,9 @@ describe("extraireDuel", () => {
   });
   it("accepte vs, contre et versus", () => {
     expect(extraireDuel("Zapier vs Make")).toEqual({ a: "Zapier", b: "Make" });
-    expect(extraireDuel("Cloud contre local")).toEqual({ a: "Cloud", b: "local" });
+    const tetes = "<table><tr><th>Cloud</th><th>Local</th></tr></table>";
+    expect(extraireDuel("Cloud contre local", tetes)).toEqual({ a: "Cloud", b: "local" });
+    expect(extraireDuel("Lutter contre la fraude", tetes)).toBeNull();
     expect(extraireDuel("Excel versus Sheets")).toEqual({ a: "Excel", b: "Sheets" });
   });
   it("rend null sans séparateur net, ou avec plus de deux camps", () => {
@@ -88,5 +95,21 @@ describe("marquerCellules", () => {
     expect(marquerCellules('<td data-col="A" class="z">Oui</td>')).toContain(
       'data-col="A" class="z cellule cellule--oui"',
     );
+  });
+});
+
+describe("remettreLegende", () => {
+  const CORPS = "<thead><tr><th>x</th></tr></thead></table>";
+  it("remet le texte nu dans une <caption>, inchangé, une seule fois", () => {
+    const h = remettreLegende(`<table class="t">Les prix <em>comparés</em>${CORPS}`);
+    expect(h).toBe(`<table class="t"><caption>Les prix <em>comparés</em></caption>${CORPS}`);
+    expect(remettreLegende(h)).toBe(h);
+    expect(marquerCellules(`<table>Légende${CORPS}`)).toBe(
+      `<table><caption>Légende</caption>${CORPS}`,
+    );
+  });
+  it("laisse un tableau sans texte nu ou avec sa légende", () => {
+    for (const t of [`<table>\n  ${CORPS}`, `<table><caption>L</caption>${CORPS}`])
+      expect(remettreLegende(t)).toBe(t);
   });
 });

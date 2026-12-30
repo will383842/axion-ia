@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   CAS_SPECIAUX,
   COLONNES_CHIFFREES,
+  COLONNES_JSON,
   colonnesALire,
   colonnesReecrivables,
   type ColonneChiffree,
@@ -24,11 +25,13 @@ import {
 import {
   conclusion,
   controlePii,
-  extraireJson,
   rotationPii,
   type ClientRotation,
   type RapportRotation,
 } from "../rotation-cle-pii";
+import { controleJson, rotationJson } from "../rotation-cle-json";
+
+import { fauxClientSql } from "./faux-client-json";
 
 const ANCIENNE = randomBytes(32).toString("hex");
 const NOUVELLE = randomBytes(32).toString("hex");
@@ -75,7 +78,7 @@ describe("registre COLONNES_CHIFFREES (PR-2)", () => {
   });
 
   it("couvre chaque famille relevée par l'audit, en plus des 7 tables d'apporteurs", () => {
-    const modeles = new Set(colonnesALire().map((c) => c.modele));
+    const modeles = new Set([...colonnesALire(), ...COLONNES_JSON].map((c) => c.modele));
     for (const attendu of [
       "apporteurReseau",
       "presentationEntreprise",
@@ -123,7 +126,6 @@ describe("registre COLONNES_CHIFFREES (PR-2)", () => {
       }
       if (c.majAt) expect(modele!.champs.get(c.majAt), `${c.modele}.${c.majAt}`).toBe("DateTime");
       if (c.format === "octets") expect(typeChamp).toBe("Bytes");
-      else if (c.json) expect(typeChamp).toBe("Json");
       else expect(typeChamp).toBe("String");
     }
   });
@@ -179,10 +181,10 @@ describe("registre COLONNES_CHIFFREES (PR-2)", () => {
     expect(exclues.length).toBeGreaterThan(0);
     const ok = new Set(colonnesReecrivables());
     for (const c of exclues) expect(ok.has(c)).toBe(false);
-    // Toute colonne JSON est lue mais jamais écrite.
-    for (const c of colonnesALire().filter((x) => x.json)) {
-      expect(c.nonReecrivable, `${c.modele}.${c.champ}`).toBeTruthy();
-    }
+    // Les JSON ne sont plus des cas spéciaux : ils ont leur propre liste, réécrite feuille par feuille.
+    expect(CAS_SPECIAUX.map((c) => c.genre)).toEqual(["cle-double", "r2", "r2"]);
+    const json = new Set(COLONNES_JSON.map((c) => `${c.modele}.${c.champ}`));
+    for (const c of colonnesALire()) expect(json.has(`${c.modele}.${c.champ}`)).toBe(false);
   });
 });
 
@@ -249,13 +251,19 @@ const COL_OCT: ColonneChiffree = {
   champ: "octets",
   format: "octets",
 };
-const COL_JSON: ColonneChiffree = {
-  modele: "rapportAvantAudit",
-  cle: "id",
-  champ: "propositionsFiche",
-  format: "v1",
-  json: ["chiffre"],
-  nonReecrivable: "JSON : test",
+const COL_JSON = COLONNES_JSON.find((c) => c.modele === "rapportAvantAudit")!;
+const tableJson = (lignes: Ligne[]) => ({
+  rapports_avant_audit: { cle: "id", colonne: "propositions_fiche", lignes },
+});
+/** La table `rapportAvantAudit` vue par le SQL : la colonne porte son nom SQL. */
+const lignesJson = (): Ligne[] => {
+  sousCle(ANCIENNE);
+  const chiffre = encryptPii("proposition fictive");
+  sousCle(NOUVELLE, ANCIENNE);
+  return [
+    { id: "r1", propositions_fiche: { v: 1, chiffre } },
+    { id: "r2", propositions_fiche: null },
+  ];
 };
 const COL_COMPOSEE: ColonneChiffree = {
   modele: "transcriptionSegment",
@@ -287,10 +295,6 @@ function tablesSousAncienne(): Record<string, Ligne[]> {
     trainerDocumentContenu: [
       { trainerDocumentId: "d1", octets: chiffrerOctetsPii(Buffer.from("octets fictifs")) },
     ],
-    rapportAvantAudit: [
-      { id: "r1", propositionsFiche: { v: 1, chiffre: encryptPii("proposition fictive") } },
-      { id: "r2", propositionsFiche: null },
-    ],
     transcriptionSegment: [
       { transcriptionId: "x1", ordre: 1, texte: encryptPii("parole fictive") },
     ],
@@ -299,17 +303,6 @@ function tablesSousAncienne(): Record<string, Ligne[]> {
   return tables;
 }
 
-describe("extraireJson", () => {
-  it("descend le chemin, sinon undefined", () => {
-    expect(extraireJson({ v: 1, chiffre: "x" }, ["chiffre"])).toBe("x");
-    expect(extraireJson({ a: { b: "y" } }, ["a", "b"])).toBe("y");
-    expect(extraireJson({ a: 1 }, ["b"])).toBeUndefined();
-    expect(extraireJson(null, ["a"])).toBeUndefined();
-    expect(extraireJson(["x"], ["0"])).toBeUndefined();
-    expect(extraireJson("texte", ["a"])).toBeUndefined();
-  });
-});
-
 // ─── Mode contrôle ────────────────────────────────────────────────────────────────────────────────────────────────
 
 describe("controlePii (--controle)", () => {
@@ -317,7 +310,7 @@ describe("controlePii (--controle)", () => {
   beforeEach(() => {
     tables = tablesSousAncienne();
   });
-  const COLONNES = [COL_V1, COL_V2, COL_OCT, COL_JSON, COL_COMPOSEE];
+  const COLONNES = [COL_V1, COL_V2, COL_OCT, COL_COMPOSEE];
 
   it("lecture seule : aucune écriture, et ni clair ni chiffré dans le journal", async () => {
     const { client, traces } = fauxClient(tables);
@@ -341,7 +334,10 @@ describe("controlePii (--controle)", () => {
     expect(par("contenuChiffre")).toMatchObject({ lues: 3, valeurs: 3, illisibles: 0 });
     expect(par("iban")).toMatchObject({ valeurs: 1 });
     expect(par("octets")).toMatchObject({ valeurs: 1 });
-    expect(par("propositionsFiche")).toMatchObject({ lues: 2, valeurs: 1, vides: 1 });
+    const json = fauxClientSql(tableJson(lignesJson()));
+    const [j] = await controleJson({ client: json.client, colonnes: [COL_JSON] });
+    expect(j).toMatchObject({ champ: "propositionsFiche", valeurs: 1, illisibles: 0 });
+    expect(json.traces.ecritures).toBe(0);
     expect(par("texte")).toMatchObject({ lues: 0, valeurs: 0, empreinte: null });
     expect(par("texte").ignoree).toContain("clé composée");
     expect(r.empreinteGlobale).toMatch(/^[0-9a-f]{64}$/);
@@ -358,19 +354,20 @@ describe("controlePii (--controle)", () => {
       mode: "appliquer",
     });
     expect(rot.colonnes.find((c) => c.champ === "contenuChiffre")).toMatchObject({ reecrites: 3 });
-    // Les chiffrés ont bien bougé (courante) ; le JSON, lui, n'est jamais écrit.
+    // Les chiffrés ont bien bougé (courante) ; les JSON sont vus plus bas (`controleJson`).
     for (const l of tables.clientNote!) {
       expect(cleQuiDechiffre(l.contenuChiffre as string)).toBe("courante");
     }
     expect(tables.clientNote!.map((l) => l.contenuChiffre)).not.toEqual(chiffreAvant);
-    expect(
-      cleQuiDechiffre(
-        extraireJson(tables.rapportAvantAudit![0]!.propositionsFiche, ["chiffre"]) as string,
-      ),
-    ).toBe("lecture");
-
     const apres = await controlePii({ client, colonnes: COLONNES });
     expect(apres).toEqual(avant);
+
+    const lignes = lignesJson();
+    const json = fauxClientSql(tableJson(lignes));
+    const jsonAvant = await controleJson({ client: json.client, colonnes: [COL_JSON] });
+    await rotationJson({ client: json.client, colonnes: [COL_JSON], mode: "appliquer" });
+    expect(json.traces.ecritures).toBe(1);
+    expect(await controleJson({ client: json.client, colonnes: [COL_JSON] })).toEqual(jsonAvant);
   });
 
   it("l'empreinte change si un seul clair change, et ne dépend pas de l'ordre de lecture", async () => {
@@ -424,17 +421,19 @@ describe("controlePii (--controle)", () => {
 });
 
 describe("rotationPii : colonnes JSON et clé composée (PR-2)", () => {
-  it("JSON : lue et comptée en essai comme en appliquer, JAMAIS écrite", async () => {
-    const tables = tablesSousAncienne();
-    const { client, traces } = fauxClient(tables);
-    const avant = JSON.stringify(tables.rapportAvantAudit);
-    for (const mode of ["essai", "appliquer"] as const) {
-      const r = await rotationPii({ client, colonnes: [COL_JSON], mode });
-      expect(r.colonnes[0]).toMatchObject({ lues: 2, lecture: 1, vides: 1, reecrites: 0 });
-      expect(r.colonnes[0]!.ignoree).toContain("JSON");
-    }
+  it("JSON : comptée sans écriture en essai, réécrite feuille seule en appliquer", async () => {
+    const lignes = lignesJson();
+    const avant = JSON.stringify(lignes);
+    const { client, traces } = fauxClientSql(tableJson(lignes));
+    const [essai] = await rotationJson({ client, colonnes: [COL_JSON] });
+    expect(essai).toMatchObject({ lues: 1, lecture: 1, reecrites: 0 });
     expect(traces.ecritures).toBe(0);
-    expect(JSON.stringify(tables.rapportAvantAudit)).toBe(avant);
+    expect(JSON.stringify(lignes)).toBe(avant);
+    const [applique] = await rotationJson({ client, colonnes: [COL_JSON], mode: "appliquer" });
+    expect(applique).toMatchObject({ lecture: 1, reecrites: 1 });
+    const doc = lignes[0]!.propositions_fiche as { v: number; chiffre: string };
+    expect(doc.v).toBe(1);
+    expect(cleQuiDechiffre(doc.chiffre)).toBe("courante");
   });
 
   it("clé primaire composée : signalée « ignorée », jamais comptée « 0 à traiter »", async () => {
@@ -470,7 +469,7 @@ const MODELES: ModeleDmmf[] = [
 ];
 const REGISTRE_MINI: ColonneChiffree[] = [
   { modele: "clientNote", cle: "id", champ: "contenuChiffre", format: "v1" },
-  { modele: "setting", cle: "key", champ: "value", format: "v1", json: ["chiffre"] },
+  { modele: "setting", cle: "key", champ: "value", format: "v1" },
 ];
 
 describe("inventaire des colonnes chiffrées", () => {
