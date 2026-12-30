@@ -32,6 +32,11 @@ import { Fragment, type ReactElement } from "react";
 import { EmailLayout, emailStyles } from "./_layout";
 import { assemblerParagraphes, listeTexte } from "../texte-par-defaut";
 import { paragraphesLibres } from "./texte-libre-reseau";
+import {
+  DUREE_DU_CONTRAT,
+  lireDepart,
+  type DepartSixMois,
+} from "@/features/apporteurs-reseau/depart-six-mois";
 import { objetLibreOuNull, remplirModele, type ValeursModele } from "./objet-libre-reseau";
 import { ligneAPreparer } from "./_bareme-apporteur";
 import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/regles";
@@ -64,6 +69,10 @@ interface Payload {
   auDix?: boolean;
   /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
   regleRendezVous?: boolean;
+  /** « Contrat signé » : point de départ des 6 mois (`DepartSixMois`). Absent : « selon votre contrat ». */
+  departSixMois?: string;
+  /** « Non commissionné » : article du contrat de la personne. Absent : « annexe 1 ». */
+  articleContrat?: string;
   /** « Contrat signé » : `true` seulement si la fonction « page équipe » est allumée (phrase vers l'espace). */
   pageEquipeProposee?: boolean;
   /** Manquement (art. 4.5 bis) : les faits, tels que saisis dans la console. */
@@ -214,6 +223,17 @@ export function phraseVirement(auDix: unknown): string {
   return PHRASE_VIREMENT.selonContrat;
 }
 
+/** Contrats 2.8 et suivants : le point de départ des 6 mois selon la version signée. */
+function ensuiteAttribution(mois: number, depart: DepartSixMois): string {
+  const suivi = "Vous n'avez pas à suivre le client : nous nous en occupons.";
+  const grille = "toute commande d'une prestation de votre grille, signée pendant";
+  if (depart === "reservation")
+    return `Elle vous est attribuée dès qu'un premier rendez-vous avec nous est réservé pendant ces 60 jours (même s'il a lieu plus tard), ou dès qu'elle signe une commande pendant ces 60 jours. Ensuite, ${grille} les ${mois} mois qui suivent cette réservation ou cette commande, vous est commissionnée. ${suivi}`;
+  if (depart === "rendez_vous")
+    return `Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours. Ensuite, ${grille} les ${mois} mois qui suivent ce rendez-vous ou cette commande, vous est commissionnée. ${suivi}`;
+  return `Elle vous est attribuée selon les règles écrites dans votre contrat. Ensuite, ${grille} ${DUREE_DU_CONTRAT}, vous est commissionnée. ${suivi}`;
+}
+
 export const COPY_DEMARRAGE = {
   contratSigne: {
     // ≤ 45 caractères (§3.4).
@@ -238,15 +258,15 @@ export const COPY_DEMARRAGE = {
     ensuite: [
       "Nous vous répondons pour vous confirmer que c'est noté.",
       "L'entreprise vous est réservée 60 jours à partir de votre déclaration.",
-      (mois: number) =>
-        `Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours. Toutes ses commandes signées pendant ${mois} mois à compter de ce rendez-vous ou de cette commande vous sont commissionnées. Vous n'avez pas à suivre le client : nous nous en occupons.`,
+      // Selon le contrat de la personne (`departSixMois` de la charge).
+      (mois: number, depart: DepartSixMois = "contrat") => ensuiteAttribution(mois, depart),
     ],
     // Règle du silence (contrats antérieurs à la 2.8, ou drapeau éteint) : texte d'origine.
     ensuiteSilence: [
       "Nous vous répondons pour vous confirmer que c'est noté.",
       "L'entreprise vous est réservée : la date de votre déclaration fait foi.",
       (mois: number) =>
-        `Une fois l'entreprise attribuée, toutes ses commandes signées pendant ${mois} mois à compter de votre déclaration vous sont commissionnées. Vous n'avez pas à suivre le client : nous nous en occupons.`,
+        `Une fois l'entreprise attribuée, toute commande d'une prestation de votre grille, signée pendant les ${mois} mois qui suivent votre déclaration, vous est commissionnée. Vous n'avez pas à suivre le client : nous nous en occupons.`,
     ],
     parrainage: (pct: string, mois: number) =>
       `Parrainage : si vous présentez une personne qui devient elle-même apporteur, vous touchez ${pct} des commissions nées de ses commandes signées pendant les ${mois} mois qui suivent la signature de son contrat par Axion-IA.com.`,
@@ -271,7 +291,7 @@ export const COPY_DEMARRAGE = {
     confirmation: (personne: string | null) =>
       `Nous prenons contact avec ${personne ?? "la personne que vous avez rencontrée"} de votre part : nous lui indiquons que c'est vous qui nous avez parlé d'elle (votre prénom et votre nom, jamais vos coordonnées).`,
     protection: (mois: number, jours: number) =>
-      `Dès qu'elle nous répond, ou au plus tard ${jours} jours après notre message, l'entreprise vous est attribuée : toutes ses commandes signées pendant ${mois} mois à compter de votre déclaration vous sont commissionnées.`,
+      `Dès qu'elle nous répond, ou au plus tard ${jours} jours après notre message, l'entreprise vous est attribuée : toute commande d'une prestation de votre grille, signée pendant les ${mois} mois qui suivent votre déclaration, vous est commissionnée.`,
     relais: "Nous prenons le relais : vous n'avez rien d'autre à faire.",
   },
   presentationRefusee: {
@@ -509,8 +529,8 @@ export const COPY_DEMARRAGE = {
     subject: "Une prestation n'est pas commissionnée",
     title: "Prestation non commissionnée",
     preview: "La décision et son motif.",
-    texte:
-      "Une entreprise que vous nous avez présentée a commandé un produit créé après la signature de votre contrat, qui ne figure pas dans votre grille de commissions. Comme le prévoit votre contrat (annexe 1, A1.7), nous avons décidé que ce produit n'est pas commissionné, pour le motif suivant :",
+    texte: (article: string) =>
+      `Une entreprise que vous nous avez présentée a commandé un produit créé après la signature de votre contrat, qui ne figure pas dans votre grille de commissions. Comme le prévoit votre contrat (${article}), nous avons décidé que ce produit n'est pas commissionné, pour le motif suivant :`,
     suite:
       "Cette décision ne concerne que ce produit : vos autres commissions et vos attributions en cours ne changent pas.",
   },
@@ -732,7 +752,7 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
           <Text style={puce}>1. {e1}</Text>
           <Text style={puce}>2. {e2}</Text>
           <Text style={emailStyles.paragraphStyle}>
-            3. {e3(FENETRE_ATTRIBUTION_APPORTEUR_MOIS)}
+            3. {e3(FENETRE_ATTRIBUTION_APPORTEUR_MOIS, lireDepart(p.departSixMois))}
           </Text>
 
           <Text style={puce}>• {t.parrainage(pourcent(PCT_PARRAINAGE), PARRAINAGE_MOIS)}</Text>
@@ -1402,7 +1422,9 @@ export function ApporteurNonCommissionneEmail({ locale, payload }: Props) {
       signature="fondateur-court"
     >
       <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.texte}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {t.texte(texteOuNull(p.articleContrat) ?? "annexe 1")}
+      </Text>
       <Text style={{ ...emailStyles.paragraphStyle, fontStyle: "italic" }}>
         « {texteOuNull(p.motifNonCommissionne) ?? ""} »
       </Text>
@@ -1792,7 +1814,7 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
         t.merci,
         `${t.presenterTitre}\n${t.presenter}\n${liste(t.champs)}`,
         t.prevenir,
-        `${t.ensuiteTitre}\n1. ${e1}\n2. ${e2}\n3. ${e3(FENETRE_ATTRIBUTION_APPORTEUR_MOIS)}`,
+        `${t.ensuiteTitre}\n1. ${e1}\n2. ${e2}\n3. ${e3(FENETRE_ATTRIBUTION_APPORTEUR_MOIS, lireDepart(payload.departSixMois))}`,
         `• ${t.parrainage(pourcent(PCT_PARRAINAGE), PARRAINAGE_MOIS)}`,
         t.paiement(p.auDix),
         "Votre contrat signé des deux parties est en pièce jointe.",

@@ -13,7 +13,10 @@
 import { Font } from "@react-pdf/renderer";
 import fs from "node:fs";
 import path from "node:path";
-import { registerQualiopiPdfFonts } from "@/server/qualiopi/documents/fonts";
+import {
+  faireSuivreLesCaracteres,
+  registerQualiopiPdfFonts,
+} from "@/server/qualiopi/documents/fonts";
 import { QUALIOPI_BRAND_FONTS } from "@/server/qualiopi/brand/brand-tokens";
 
 export const FICHIER_MANROPE_800 = "Manrope-ExtraBold.ttf";
@@ -54,6 +57,7 @@ export function enregistrerPolicesV2(): void {
       family: QUALIOPI_BRAND_FONTS.sans,
       fonts: [{ src: repli, fontWeight: GRAISSE_EXTRA }],
     });
+    faireSuivreLesCaracteres(QUALIOPI_BRAND_FONTS.sans);
   } catch (err) {
     console.warn("[charte-v2-polices] Font.register Manrope 800 échoué :", err);
   }

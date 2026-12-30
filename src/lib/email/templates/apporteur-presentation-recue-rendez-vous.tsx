@@ -29,6 +29,11 @@ import { EmailLayout, emailStyles } from "./_layout";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { salutation } from "../salutation";
 import { FENETRE_ATTRIBUTION_APPORTEUR_MOIS } from "@/lib/commercial-application/kit-apporteur";
+import {
+  lireDepart,
+  DUREE_DU_CONTRAT,
+  type DepartSixMois,
+} from "@/features/apporteurs-reseau/depart-six-mois";
 import type { Locale } from "../../../../prisma/generated/client";
 
 /** Durée pendant laquelle l'entreprise est gardée à l'apporteur : celle du moteur des règles. */
@@ -42,6 +47,8 @@ interface Payload {
   entreprise?: string;
   /** Dernier jour de la réservation, déjà formaté en heure de Paris : « 24 janvier 2027 ». */
   dateFinReservation?: string;
+  /** `DepartSixMois`. Absent : « selon votre contrat ». */
+  departSixMois?: string;
 }
 
 interface Props {
@@ -64,8 +71,22 @@ export const COPY_PRESENTATION_RECUE_RENDEZ_VOUS = {
   recu: (e: string, jours: number, date: string | null) =>
     `Nous avons bien reçu votre présentation de ${e || "l'entreprise"} : elle vous est gardée ${jours} jours${date ? `, jusqu'au ${date}` : " à compter de votre saisie"}. Nous venons de lui écrire de votre part.`,
   suiteTitre: "La suite",
-  validation: (date: string | null, jours: number, mois: number) =>
-    `Elle sera validée à votre nom dès qu'un premier rendez-vous avec Axion-IA.com aura eu lieu, s'il a été pris ${date ? "jusqu'à cette date incluse" : `pendant ces ${jours} jours`}. Les ${mois} mois pendant lesquels elle vous est rattachée partent alors du jour de ce rendez-vous.`,
+  // Selon le contrat de la personne : rendez-vous réservé (2.11+), tenu (2.8 à 2.10), ou « votre contrat ».
+  validation: (
+    date: string | null,
+    jours: number,
+    mois: number,
+    depart: DepartSixMois = "contrat",
+  ) => {
+    const delai = date ? "jusqu'à cette date incluse" : `pendant ces ${jours} jours`;
+    if (depart === "reservation")
+      return `Elle sera validée à votre nom dès qu'un premier rendez-vous avec Axion-IA.com est réservé ${delai}. Le rendez-vous peut avoir lieu plus tard. Les ${mois} mois pendant lesquels elle vous est rattachée partent du jour de la réservation de ce rendez-vous.`;
+    if (depart === "rendez_vous")
+      return `Elle sera validée à votre nom dès qu'un premier rendez-vous avec Axion-IA.com aura eu lieu, s'il a été pris ${delai}. Les ${mois} mois pendant lesquels elle vous est rattachée partent alors du jour de ce rendez-vous.`;
+    return `Elle sera validée à votre nom selon les règles écrites dans votre contrat, et vous sera rattachée pendant ${DUREE_DU_CONTRAT}.`;
+  },
+  rendezVousReserveParVous:
+    "Un rendez-vous que vous réservez vous-même, ou que quelqu'un réserve pour votre compte, ne compte pas.",
   devis: (jours: number) => `Une commande signée pendant ces ${jours} jours compte aussi.`,
   // Art. 3.4 bis : avec la date de fin sous les yeux, « cette date » est celle du dernier jour.
   sansRendezVous: (date: string | null) =>
@@ -89,6 +110,7 @@ export function ApporteurPresentationRecueRendezVousEmail({ locale, payload }: P
   const t = COPY_PRESENTATION_RECUE_RENDEZ_VOUS;
   const prenom = texteOuNull(p.prenom) ?? (texteOuNull(p.contactName) ?? "").split(/\s+/)[0];
   const date = texteOuNull(p.dateFinReservation);
+  const depart = lireDepart(p.departSixMois);
   return (
     <EmailLayout
       famille="B"
@@ -106,12 +128,21 @@ export function ApporteurPresentationRecueRendezVousEmail({ locale, payload }: P
         {t.suiteTitre}
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {t.validation(date, RESERVATION_RENDEZ_VOUS_JOURS, FENETRE_ATTRIBUTION_APPORTEUR_MOIS)}
+        {t.validation(
+          date,
+          RESERVATION_RENDEZ_VOUS_JOURS,
+          FENETRE_ATTRIBUTION_APPORTEUR_MOIS,
+          depart,
+        )}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{t.devis(RESERVATION_RENDEZ_VOUS_JOURS)}</Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {t.rendezVousAnnule(RESERVATION_RENDEZ_VOUS_JOURS)}
-      </Text>
+      {depart === "rendez_vous" ? (
+        <Text style={emailStyles.paragraphStyle}>
+          {t.rendezVousAnnule(RESERVATION_RENDEZ_VOUS_JOURS)}
+        </Text>
+      ) : depart === "reservation" ? (
+        <Text style={emailStyles.paragraphStyle}>{t.rendezVousReserveParVous}</Text>
+      ) : null}
       <Text style={emailStyles.paragraphStyle}>{t.sansRendezVous(date)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.commission}</Text>
     </EmailLayout>

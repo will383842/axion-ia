@@ -36,6 +36,7 @@ export function FeuillePhoto({
         <input type="hidden" name="jeton" value={jeton} />
         <p className="text-fg-soft text-[18px]">{T.conseil}</p>
         <p className="text-fg-soft mt-1 text-[18px]">{T.apercuCercle}</p>
+        <p className="text-fg-soft mt-1 text-[18px]">{T.examen}</p>
         <ChampPhoto
           choisir={T.choisir}
           changer={T.changer}

@@ -14,6 +14,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { alerteInterne } from "./alerte-interne";
 import { publierChallenge } from "./challenge-donnees";
+import { refusDuTexteEtDeLaPeriode } from "./challenge-refus-texte";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR } from "./challenge-messages";
@@ -178,6 +179,12 @@ export async function programmerPublication(
   const cartes = afficheDepuisBase(c.affiche)?.cartes.length ? true : false;
   if (cartes && !d.confirmeAffiche) return non(MESSAGES_ERREUR.cases);
   if ((await empreinteProgrammee(c)) !== d.empreinte) return non(MESSAGES_ERREUR.modifie);
+  // Formation, montants, clauses et chevauchement : les mêmes refus que le jour dit.
+  const paliers = (await lirePaliers([c])).get(c.id) ?? [
+    { marche: 1, seuil: c.seuil, montantHtCents: c.primeHtCents },
+  ];
+  const texte = await refusDuTexteEtDeLaPeriode(prisma, c, paliers);
+  if (texte) return non(MESSAGES_ERREUR[texte]);
 
   return prisma.$transaction(
     async (tx) => {
