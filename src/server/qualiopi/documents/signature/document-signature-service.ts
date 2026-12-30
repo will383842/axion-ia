@@ -1620,23 +1620,33 @@ export async function revoquerSignatureDocument(input: {
     return { ok: false, raison: "deja_revoquee", message: "Cette signature est déjà révoquée." };
   }
 
-  const successeur = await prisma.documentSignature.count({
-    where: {
-      documentGenereId: ligne.documentGenereId,
-      revokedAt: null,
-      prevHash: ligne.selfHash,
-    },
-  });
-  if (successeur > 0) {
-    return {
-      ok: false,
-      raison: "revocation_maillon_interne_interdite",
-      message:
-        "Cette signature n'est pas la dernière apposée sur cette pièce : la révoquer romprait le chaînage et ferait apparaître le registre comme falsifié. Révoquez d'abord les signatures postérieures, puis re-signez dans l'ordre.",
-    };
-  }
+  return prisma.$transaction(async (tx): Promise<ResultatRevocationDocument> => {
+    // Le verrou de la pièce (verrou 2), PUIS la relecture par des instructions distinctes : une
+    // signature en cours d'inscription est attendue, et son maillon est alors vu.
+    await verrouillerPiece(tx, ligne.documentGenereId);
+    const relue = await tx.documentSignature.findUnique({
+      where: { id: ligne.id },
+      select: { revokedAt: true },
+    });
+    if (relue === null || relue.revokedAt !== null) {
+      return { ok: false, raison: "deja_revoquee", message: "Cette signature est déjà révoquée." };
+    }
+    const successeur = await tx.documentSignature.count({
+      where: {
+        documentGenereId: ligne.documentGenereId,
+        revokedAt: null,
+        prevHash: ligne.selfHash,
+      },
+    });
+    if (successeur > 0) {
+      return {
+        ok: false,
+        raison: "revocation_maillon_interne_interdite",
+        message:
+          "Cette signature n'est pas la dernière apposée sur cette pièce : la révoquer romprait le chaînage et ferait apparaître le registre comme falsifié. Révoquez d'abord les signatures postérieures, puis re-signez dans l'ordre.",
+      };
+    }
 
-  await prisma.$transaction(async (tx) => {
     await tx.documentSignature.update({
       where: { id: ligne.id },
       data: {
@@ -1658,7 +1668,6 @@ export async function revoquerSignatureDocument(input: {
       where: { id: ligne.documentGenereId },
       data: { statutSignature: restantes > 0 ? "partielle" : "en_attente" },
     });
+    return { ok: true };
   });
-
-  return { ok: true };
 }
