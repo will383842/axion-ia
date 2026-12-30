@@ -516,7 +516,15 @@ describe(
   "délai maximal : une ancienne exécution n'abîme pas la nouvelle",
   { timeout: 30_000 },
   () => {
-    afterEach(() => vi.useRealTimers());
+    // La génération « sans réponse » est rompue après chaque cas : sans cela, le worker garde le
+    // contenu marqué « en cours » (module partagé) et le cas suivant est repoussé.
+    let rompre: (() => void) | undefined;
+    afterEach(async () => {
+      vi.useRealTimers();
+      rompre?.();
+      rompre = undefined;
+      await new Promise((r) => setTimeout(r, 50));
+    });
 
     async function depasserLeDelai(entreTemps?: () => void) {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -524,7 +532,10 @@ describe(
       const generationAtteinte = new Promise<void>((r) => (atteint = r));
       h.etat.surGeneration = () => {
         atteint();
-        return new Promise<void>(() => undefined); // le fournisseur ne répond jamais
+        // le fournisseur ne répond jamais
+        return new Promise<void>((_, rejeter) => {
+          rompre = () => rejeter(new Error("fin du cas"));
+        });
       };
       const exec = lancer();
       exec.catch(() => undefined);
