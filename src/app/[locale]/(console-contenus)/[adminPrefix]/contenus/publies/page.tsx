@@ -81,11 +81,12 @@ export default async function PagePublies({
             </span>
           </div>
           <div className="cc-encart cc-lime">
-            <span className="cc-gros">{NOMBRE.format(d.vues)}</span>
+            {/* `viewsCount` n'est écrit nulle part : un « 0 » passerait pour une mesure. */}
+            <span className="cc-gros">{d.vues > 0 ? NOMBRE.format(d.vues) : "—"}</span>
             <span>
               <b>visites en tout</b>
               <br />
-              le détail du mois : bientôt
+              {d.vues > 0 ? "le détail du mois : bientôt" : "pas encore mesurées"}
             </span>
           </div>
           <div className="cc-encart cc-framb">
