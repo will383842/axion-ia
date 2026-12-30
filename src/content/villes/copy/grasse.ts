@@ -61,7 +61,7 @@ export const GRASSE_COPY: VilleCopy = {
           {
             step: "Cadrage à Grasse",
             detail:
-              "Réunion de lancement sur site à Grasse — chez vous, dans une maison de Plan-de-Grasse ou dans les locaux du pôle PASS avenue Riou Blanquet. Nous cartographions vos flux réels : catalogue de matières premières, formules, commandes B2B, boutique, contraintes réglementaires IFRA/REACH/Cosmétique.",
+              "Réunion de lancement dans votre entreprise à Grasse, que vous soyez à Plan-de-Grasse ou au pôle PASS, avenue Riou Blanquet. Nous cartographions vos flux réels : catalogue de matières premières, formules, commandes B2B, boutique, contraintes réglementaires IFRA/REACH/Cosmétique.",
           },
           {
             step: "Architecture & maquettes UX/UI",

@@ -21,14 +21,9 @@ export interface ValiditeBrouillonProps {
   majLe: string;
 }
 
-/** Jour civil `AAAA-MM-JJ` à Paris (la validité court jusqu'à 23 h 59 min 59 s, heure de Paris). */
-function jourParis(iso: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Paris",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(iso));
+/** Jour IMPRIMÉ `AAAA-MM-JJ` (jour UTC de la date enregistrée), valeur du champ date. */
+function jourImprime(iso: string): string {
+  return new Date(iso).toISOString().slice(0, 10);
 }
 
 export function ValiditeBrouillon({
@@ -40,7 +35,7 @@ export function ValiditeBrouillon({
   const router = useRouter();
   const champId = useId();
   const [enCours, startTransition] = useTransition();
-  const [date, setDate] = useState(() => jourParis(dateValidite));
+  const [date, setDate] = useState(() => jourImprime(dateValidite));
   const [majCourante, setMajCourante] = useState(majLe);
   const [erreur, setErreur] = useState<string | null>(null);
   const [succes, setSucces] = useState(false);

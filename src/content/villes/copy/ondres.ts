@@ -49,7 +49,7 @@ export const ONDRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ondres et le littoral landais ?",
-      a: "Oui, Axion-IA.com intervient à Ondres et tout le littoral sud des Landes (Tarnos, Labenne, Capbreton, Saint-Martin-de-Seignanx). Couverture plage et bourg. Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, Axion-IA.com intervient à Ondres et tout le littoral sud des Landes (Tarnos, Labenne, Capbreton, Saint-Martin-de-Seignanx). Couverture plage et bourg. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour les hébergeurs saisonniers ?",

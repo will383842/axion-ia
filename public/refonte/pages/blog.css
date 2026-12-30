@@ -968,6 +968,8 @@
 .p27 .bgp .a-txt a{color:var(--color-terracotta);text-decoration:underline;text-underline-offset:3px}
 .p27 .bgp .a-txt h3{font:800 1.1875rem/1.25 var(--font-sans);letter-spacing:-.015em;margin-top:var(--s-5)}
 .p27 .bgp .a-txt table{display:block;max-width:100%;overflow-x:auto}
+/* Tableau simple au téléphone : ombre au bord droit tant qu'il reste une suite (même recette que Comparatif et Sélection). */
+@media(max-width:767px){.p27 .bgp .a-txt table:not(.cmp-tab table):not(.g-tab table){background:linear-gradient(to left,var(--color-paper) 40%,transparent) right/48px 100% no-repeat local,linear-gradient(to left,color-mix(in srgb,var(--color-mocha) 28%,transparent),transparent) right/20px 100% no-repeat scroll,var(--color-paper)}}
 @media(max-width:767px){.p27 .bgp p,.p27 .bgp li,.p27 .bgp a,.p27 .bgp button,.p27 .bgp label,.p27 .bgp td,.p27 .bgp th,.p27 .bgp summary,.p27 .bgp small,.p27 .bgp figcaption,.p27 .bgp span,.p27 .bgp dd,.p27 .bgp dt{font-size:max(16px,1em)!important}}
 .p27 .bgp .a-by .qui a{text-decoration:underline;text-underline-offset:3px}
 

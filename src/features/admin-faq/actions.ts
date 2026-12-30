@@ -11,6 +11,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { champDuRefus, messageZod } from "@/lib/formulaire/message-zod";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
@@ -133,9 +134,23 @@ export async function getFAQDetailAction(id: string) {
 
 const slugSchema = z
   .string()
-  .min(3, "Slug min 3 chars.")
+  .min(3)
   .max(180)
-  .regex(/^[a-z0-9-]+$/, "Slug : minuscules + chiffres + tirets uniquement.");
+  .regex(/^[a-z0-9-]+$/);
+
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  slug: "Slug (URL)",
+  category: "Catégorie",
+  questionFr: "Question (FR)",
+  questionEn: "Question (EN)",
+  answerFr: "Réponse (FR)",
+  answerEn: "Réponse (EN)",
+  metaTitle: "Meta title",
+  metaDescription: "Meta description",
+  displayOrder: "Ordre",
+  status: "Statut",
+};
 
 const upsertSchema = z.object({
   id: z.string().uuid().optional(), // optionnel = create
@@ -151,7 +166,8 @@ const upsertSchema = z.object({
   status: z.enum(["draft", "published", "archived"]).default("draft"),
 });
 export type UpsertFAQState =
-  { ok: true; id: string; created: boolean } | { ok: false; error: string };
+  | { ok: true; id: string; created: boolean }
+  | { ok: false; error: string; champ?: string | undefined };
 
 export async function upsertFAQAction(
   _prev: UpsertFAQState,
@@ -177,7 +193,11 @@ export async function upsertFAQAction(
     status: formData.get("status") || "draft",
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return {
+      ok: false,
+      error: messageZod(parsed.error, LIBELLES),
+      champ: champDuRefus(parsed.error),
+    };
   }
 
   const ip = await getClientIp();
@@ -223,7 +243,7 @@ export async function upsertFAQAction(
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Slug déjà utilisé." };
+      return { ok: false, error: "Slug déjà utilisé.", champ: "slug" };
     }
     return { ok: false, error: "Erreur interne." };
   }

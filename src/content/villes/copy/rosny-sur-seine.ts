@@ -42,8 +42,8 @@ export const ROSNY_SUR_SEINE_COPY: VilleCopy = {
       en: "Implémentation IA à Rosny-sur-Seine : automatisation flux logistiques, gestion stocks PME industrielle, agents conversationnels artisans, CRM augmenté commerçants, planification tournées bords de Seine.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rosny-sur-Seine : sessions chez vous ou en visio. Artisans, dirigeants PME industrielles, commerçants et professions libérales du bassin mantois souhaitant maîtriser l'IA dans leur pratique quotidienne.",
-      en: "Coaching 1-to-1 à Rosny-sur-Seine : sessions chez vous ou en visio. Artisans, dirigeants PME industrielles, commerçants et professions libérales du bassin mantois souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      fr: "Coaching 1-to-1 à Rosny-sur-Seine : sessions dans votre entreprise ou en visio. Artisans, dirigeants PME industrielles, commerçants et professions libérales du bassin mantois souhaitant maîtriser l'IA dans leur pratique quotidienne.",
+      en: "Coaching 1-to-1 à Rosny-sur-Seine : sessions dans votre entreprise ou en visio. Artisans, dirigeants PME industrielles, commerçants et professions libérales du bassin mantois souhaitant maîtriser l'IA dans leur pratique quotidienne.",
     },
   },
   faqGeolocalisee: [

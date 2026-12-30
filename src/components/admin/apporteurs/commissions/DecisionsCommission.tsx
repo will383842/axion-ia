@@ -155,7 +155,7 @@ export function NonCommissionneForm({ id }: { id: string }) {
       action={constaterNonCommissionneAction}
       className="flex flex-col gap-[var(--space-admin-2)]"
     >
-      <p className="font-medium">Produit non commissionné (A1.7)</p>
+      <p className="font-medium">Produit non commissionné (annexe 1)</p>
       <input type="hidden" name="id" value={id} />
       <input
         name="motif"
@@ -181,7 +181,7 @@ export function HorsGrilleForm({ id }: { id: string }) {
   return (
     <form action={marquerHorsGrilleAction}>
       <input type="hidden" name="id" value={id} />
-      <BoutonEnvoi className="admin-button-secondary">Produit hors grille (A1.7)</BoutonEnvoi>
+      <BoutonEnvoi className="admin-button-secondary">Produit hors grille (annexe 1)</BoutonEnvoi>
     </form>
   );
 }

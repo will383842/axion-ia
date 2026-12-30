@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArticleSources, type ArticleSourceItem } from "@/components/content-gen/ArticleSources";
+import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
 import {
   estUrlPhotoUnsplash,
@@ -295,7 +296,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                 </p>
               ) : null}
               <h1 className="a-h1" id="hero-heading">
-                {p.titre}
+                {inversionInsecable(p.titre)}
               </h1>
               {p.chapo ? (
                 <p className="a-chapo" data-en-bref>
@@ -392,7 +393,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       <ol>
                         {sommaire.map((s) => (
                           <li key={s.anchor}>
-                            <a href={`#${s.anchor}`}>{s.title}</a>
+                            <a href={`#${s.anchor}`}>{inversionInsecable(s.title)}</a>
                           </li>
                         ))}
                       </ol>

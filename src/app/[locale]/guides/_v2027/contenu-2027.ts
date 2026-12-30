@@ -26,7 +26,7 @@ export const FAQ_GUIDES_2027 = [
   },
   {
     q: "Et si je veux un cadrage personnalisé ?",
-    r: "Un premier échange, en visio ou par téléphone, est gratuit et sans engagement. Il permet de voir si la Journée IA, qui passe votre entreprise en revue chez vous, répond à votre besoin.",
+    r: "Un premier échange, en visio ou par téléphone, est gratuit et sans engagement. Il permet de voir si la Journée IA, qui passe votre entreprise en revue sur place, répond à votre besoin.",
   },
 ] as const;
 

@@ -16,7 +16,9 @@
  *     celle du serveur au démarrage ;
  *   - `cache/` (`.rscinfo`, et le cache webpack s'il est actif) : copies de travail de
  *     la clé. Le dossier ne va pas dans l'image ; il est supprimé en entier pour que
- *     la clé ne reste pas non plus dans la couche de construction.
+ *     la clé ne reste pas non plus dans la couche de construction ;
+ *   - `standalone/.next/cache/.rscinfo` : la même copie, suivie par le traçage des
+ *     fichiers, et qui, elle, part dans l'image. Next ne la lit qu'à la construction.
  *
  * ⛔ La valeur de la clé n'est jamais affichée.
  */
@@ -80,6 +82,8 @@ for (const chemin of fichiers(dossier)) {
     ];
     for (const entree of entrees) delete entree.env?.[VARIABLE];
     writeFileSync(chemin, JSON.stringify(manifeste, null, 2));
+  } else if (nom === ".rscinfo") {
+    rmSync(chemin);
   }
 }
 

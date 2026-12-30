@@ -258,7 +258,7 @@ export const FICHE_VITRY_SUR_SEINE: FicheLocale = {
     tissu:
       "À Vitry-sur-Seine, l’Urssaf recensait fin 2025 1 666 employeurs privés et 20 208 salariés. Le commerce compte le plus d’établissements (330), devant la construction (277) et les services scientifiques et administratifs (245), qui dominent pourtant l’emploi avec 5 206 salariés. Les transports totalisent 121 établissements et 2 838 salariés, les autres industries 34 établissements et 1 139 salariés, l’agroalimentaire 42 établissements et 445 salariés. Cette base industrielle, au bord de la Seine, fait de Vitry une commune où l’atelier côtoie le bureau.",
     ecosysteme:
-      "Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France donnent la lecture francilienne de l’innovation et de l’entreprise ; aucun lien ne nous unit à eux.",
+      "Repères franciliens de l’innovation et de l’entreprise : Cap Digital, Systematic Paris-Region et la CCI Paris Île-de-France. Numérique, ingénierie de pointe et chambre consulaire : trois angles sur la région parisienne, que les ateliers, les dépôts, les commerces et les bureaux peuvent garder en tête.",
     zone: "Autour de Vitry, le bassin d’emploi réunit Ivry-sur-Seine, Alfortville, Choisy-le-Roi, Thiais et Villejuif, toutes membres comme elle de la Métropole du Grand Paris (130 communes, 7 142 540 habitants). À Vitry comme à Choisy-le-Roi, tout se passe sur place ; un échange gratuit au préalable fixe le jour et l’adresse.",
   },
   faqLocale: [

@@ -1,9 +1,21 @@
 // Contrôle en lecture : on joue le vrai script du serveur, contre un faux `docker` qui exécute pour de vrai les
 // commandes « dans le conteneur » et contre un faux antivirus. Dépôt PUBLIC : rien d'autre que les réponses prévues.
-import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { execFile, execFileSync } from "node:child_process";
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import {
+  chmodSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer as serveurHttp, type IncomingMessage, type Server as Http } from "node:http";
 import { createServer, type Server } from "node:net";
+import { createServer as serveurTls, type Server as Tls } from "node:tls";
 import type { AddressInfo } from "node:net";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -18,6 +30,13 @@ const SCRIPTS = [
   "scripts/vps/controle-production-lecture.sh",
 ];
 const RUNNER = "scripts/ci/espaces-copie-lecture.sh";
+const COPIE = "scripts/ci/copie-verrouillee-lecture.mjs";
+// Les scripts que le workflow compare : les lanceurs et le contrôle du miroir.
+const DU_SERVEUR = readdirSync("scripts/vps")
+  .filter((f) => /^run-.*\.sh$/.test(f) || f === "verifier-miroir-storagebox.sh")
+  .sort();
+const empreinte = (t: Buffer) => createHash("sha256").update(t).digest("hex");
+const ATTENDUS = DU_SERVEUR.map((f) => `${f}:${empreinte(readFileSync(`scripts/vps/${f}`))}`);
 const BASE = "axion-ia-backups-base-immutable";
 const PIECES = "axion-ia-backups-immutable";
 const NOTE =
@@ -33,14 +52,56 @@ let reponse = "PONG\0";
 // Faux espace de copie : note ce qu'il reçoit, rend ce que le test demande.
 let espace: Http;
 let demandes: Pick<IncomingMessage, "method" | "url" | "headers">[] = [];
-let rendu: { statut: number; corps: string };
+let rendu: { statut: number; corps: string | ((url: string) => string) };
 const cles = () => ({
   R2_ENDPOINT: `http://127.0.0.1:${(espace.address() as AddressInfo).port}`,
   R2_ACCESS_KEY_ID: "SENTINELLEID",
   R2_SECRET_ACCESS_KEY: "SENTINELLESECRET",
 });
 
+// Trois certificats jetables : celui du panneau, un autre nom, et un que personne n'a délivré.
+let origine: Tls;
+let certs: Record<"panneau" | "autre" | "inconnu", { cert: string; key: string }>;
+function certificat(nom: string, jours: number) {
+  const dossier = mkdtempSync(join(tmpdir(), "cert-"));
+  execFileSync(
+    "openssl",
+    [
+      ..."req -x509 -newkey rsa:2048 -nodes".split(" "),
+      ...["-keyout", join(dossier, "k"), "-out", join(dossier, "c"), "-days", String(jours)],
+      ...["-subj", `/CN=${nom}`, "-addext", `subjectAltName=DNS:${nom}`],
+    ],
+    { stdio: "ignore" },
+  );
+  const rendu = {
+    cert: readFileSync(join(dossier, "c"), "utf8"),
+    key: readFileSync(join(dossier, "k"), "utf8"),
+  };
+  rmSync(dossier, { recursive: true });
+  return rendu;
+}
+// Le fichier des certificats du proxy, tel que Traefik l'écrit.
+const acme = (contenus: Record<string, string>) =>
+  writeFileSync(
+    join(racine, "acme.json"),
+    JSON.stringify(
+      Object.fromEntries(
+        Object.entries(contenus).map(([resolveur, pem]) => [
+          resolveur,
+          {
+            Account: { PrivateKey: "SENTINELLE" },
+            Certificates: [{ certificate: Buffer.from(pem).toString("base64"), key: "SENTINELLE" }],
+          },
+        ]),
+      ),
+    ),
+  );
+const RESOLVEUR = "--certificatesresolvers.letsencrypt.acme.";
+
 const ARGS = [
+  `${RESOLVEUR}storage=/traefik/acme.json`,
+  `${RESOLVEUR}httpchallenge=true`,
+  `${RESOLVEUR}httpchallenge.entrypoint=http`,
   "--ping=true",
   "--entrypoints.http.address=:80",
   "--entrypoints.https.address=:443",
@@ -61,6 +122,7 @@ case "$1" in
   ps) for a in "$@"; do case "$a" in name=^*) n="\${a#name=^}"; [ "$n" = "$ABSENT-" ] || echo "\${n}SENTINELLE" ;; esac; done ;;
   inspect) case "$*" in *Mounts*) echo "/data/coolify/proxy|/traefik" ;; *) cat "$BAC/args" ;; esac ;;
   exec) shift; c="$1"; shift
+    if [ "$c" = coolify-proxy ] && [ "$1" = cat ]; then [ "$2" = /traefik/acme.json ] && exec cat "$BAC/acme.json"; exit 1; fi
     if [ "$c" = coolify-proxy ]; then printf 'Version:      %s\\nGo version:   go1\\n' "$VERSION"; exit 0; fi
     [ "$c" = "$MUET-SENTINELLE" ] && { echo "SENTINELLE erreur" >&2; exit 1; }
     [ "$c" = "$SANS_CLES-SENTINELLE" ] && unset R2_SECRET_ACCESS_KEY
@@ -92,7 +154,7 @@ exports.PrismaClient = class {
   espace = serveurHttp((q, s) => {
     demandes.push({ method: q.method, url: q.url, headers: q.headers });
     s.statusCode = rendu.statut;
-    s.end(rendu.corps);
+    s.end(typeof rendu.corps === "string" ? rendu.corps : rendu.corps(q.url!));
   });
   await new Promise<void>((r) => espace.listen(0, "127.0.0.1", r));
   antivirus = createServer((s) => {
@@ -103,10 +165,20 @@ exports.PrismaClient = class {
     });
   });
   await new Promise<void>((r) => antivirus.listen(0, "127.0.0.1", r));
+  certs = {
+    panneau: certificat("coolify.axion-ia.com", 27),
+    autre: certificat("sentinelle.invalid", 27),
+    inconnu: certificat("coolify.axion-ia.com", 80),
+  };
+  origine = serveurTls(certs.panneau, (s) => s.end());
+  origine.on("tlsClientError", () => {});
+  await new Promise<void>((r) => origine.listen(0, "127.0.0.1", r));
+  mkdirSync(join(racine, "opt/axion-ia"), { recursive: true });
 });
 afterAll(() => {
   antivirus.close();
   espace.close();
+  origine.close();
   rmSync(racine, { recursive: true, force: true });
 });
 beforeEach(() => {
@@ -117,6 +189,9 @@ beforeEach(() => {
   writeFileSync(join(racine, "sql"), "");
   writeFileSync(join(racine, "args"), ARGS.join("\n"));
   writeFileSync(join(racine, "verbes"), "");
+  origine.setSecureContext(certs.panneau);
+  acme({ letsencrypt: certs.panneau.cert });
+  for (const f of DU_SERVEUR) copyFileSync(`scripts/vps/${f}`, join(racine, "opt/axion-ia", f));
   const journal = join(racine, "var/log/documents-mirror.log");
   writeFileSync(journal, "SENTINELLE piece.pdf\n");
   const quand = new Date("2026-12-27T05:17:03Z");
@@ -126,12 +201,13 @@ beforeEach(() => {
 function jouer(
   env: Record<string, string> = {},
   scripts = SCRIPTS,
+  attendus = ATTENDUS,
 ): Promise<{ code: number; sortie: string }> {
   const code = scripts.map((f) => readFileSync(f, "utf8")).join("\n");
   return new Promise((resolve) => {
     const p = execFile(
       "bash",
-      ["-s", "--", "site", "worker"],
+      ["-s", "--", "site", "worker", ...attendus],
       {
         env: {
           PATH: `${racine}/bin:${process.env["PATH"]}`,
@@ -139,19 +215,27 @@ function jouer(
           RACINE_ESSAI: racine,
           PORT: String((antivirus.address() as AddressInfo).port),
           VERSION: "3.6.1",
+          ORIGINE_ESSAI: `127.0.0.1:${(origine.address() as AddressInfo).port}`,
           ...cles(),
           ...env,
         } as never,
       },
       (err, stdout, stderr) =>
-        resolve({ code: err ? Number(err.code ?? 1) : 0, sortie: stdout + stderr }),
+        // Le certificat naît à la seconde du test : « 27 » ou « 26 » jours selon l'instant.
+        resolve({
+          code: err ? Number(err.code ?? 1) : 0,
+          sortie: (stdout + stderr).replace(
+            /(jours restants : )(27|80)$/m,
+            (_t, debut, n) => debut + String(Number(n) - 1),
+          ),
+        }),
     );
     p.stdin!.end(code);
   });
 }
 
 describe("ce que le contrôle affiche", () => {
-  it("tout répond : treize lignes et une note, rien d'autre", async () => {
+  it("tout répond : les lignes prévues et une note, rien d'autre", async () => {
     const r = await jouer({ VALEUR: "true" });
     expect(r.sortie.trim().split("\n")).toEqual([
       "Antivirus, depuis le site : oui",
@@ -167,6 +251,9 @@ describe("ce que le contrôle affiche", () => {
       "Contrat apporteur, version suivante déjà signée ou proposée : aucune",
       "Commission à verser dont la facture payée n'a pas ses encaissements : aucune",
       "Apporteur signé sans fichier de contrat : aucun",
+      ...DU_SERVEUR.map((f) => `Script du serveur ${f}, identique à celui de main : oui`),
+      "Certificat de l'origine pour coolify, jours restants : 26",
+      "Certificat de l'origine pour coolify, renouvellement prévu : http",
       NOTE,
     ]);
     expect(r.code).toBe(0);
@@ -236,7 +323,6 @@ async function signatureAttendue(q: (typeof demandes)[number]): Promise<string> 
   const { SignatureV4 } = createRequire(depuis.resolve("@aws-sdk/signature-v4-multi-region"))(
     "@smithy/signature-v4",
   );
-  const { createHash, createHmac } = await import("node:crypto");
   class Sha256 {
     private h;
     constructor(cle?: Uint8Array | string) {
@@ -517,7 +603,320 @@ describe("ce qui est lu dans la base", () => {
   });
 });
 
+describe("scripts de sauvegarde du serveur", () => {
+  const ligne = (sortie: string, f: string) =>
+    new RegExp(`^Script du serveur ${f}, identique à celui de main : (.*)$`, "m").exec(sortie)?.[1];
+  const sur = (f: string) => join(racine, "opt/axion-ia", f);
+
+  it("les dix scripts du rapport : neuf lanceurs et le contrôle du miroir", () => {
+    expect(DU_SERVEUR).toHaveLength(10);
+  });
+
+  it("modifié : « non » ; disparu : « absent » ; le run reste vert", async () => {
+    writeFileSync(sur("run-r2-backup.sh"), "SENTINELLE\n");
+    rmSync(sur("run-files-backup.sh"));
+    const r = await jouer();
+    expect(ligne(r.sortie, "run-r2-backup.sh")).toBe("non");
+    expect(ligne(r.sortie, "run-files-backup.sh")).toBe("absent");
+    expect(ligne(r.sortie, "run-backup-digest.sh")).toBe("oui");
+    expect(r.code).toBe(0);
+    expect(r.sortie).not.toContain("SENTINELLE");
+  });
+
+  it("🔴 ce qui n'est pas un fichier lisible : « illisible », jamais « oui » ni « non »", async () => {
+    rmSync(sur("run-r2-backup.sh"));
+    mkdirSync(sur("run-r2-backup.sh"));
+    const r = await jouer();
+    rmSync(sur("run-r2-backup.sh"), { recursive: true });
+    expect([ligne(r.sortie, "run-r2-backup.sh"), r.code]).toEqual(["illisible", 1]);
+  });
+
+  it("🔴 dossier introuvable : « illisible », jamais « absent »", async () => {
+    const r = await jouer({ RACINE_ESSAI: join(racine, "nulle-part") });
+    expect(r.sortie.match(/identique à celui de main : illisible$/gm)).toHaveLength(10);
+    expect(r.code).not.toBe(0);
+  });
+
+  it.each([[[]], [["SENTINELLE;x:abc"]]])(
+    "🔴 aucune empreinte reçue, ou mal formée (%j) : rouge, rien n'est recopié",
+    async (attendus) => {
+      const r = await jouer({}, SCRIPTS, attendus);
+      expect(r.sortie).toContain("Scripts de sauvegarde du serveur : illisible");
+      expect(r.code).not.toBe(0);
+      expect(r.sortie).not.toContain("SENTINELLE");
+    },
+  );
+
+  it("les fichiers du serveur ne sont pas modifiés", async () => {
+    chmodSync(sur("run-r2-backup.sh"), 0o644);
+    const avant = readFileSync(sur("run-r2-backup.sh"));
+    await jouer();
+    expect(readFileSync(sur("run-r2-backup.sh"))).toEqual(avant);
+  });
+});
+
+describe("certificat de l'origine", () => {
+  const jours = (s: string) => /jours restants : (.*)$/m.exec(s)?.[1];
+  const moyen = (s: string) => /renouvellement prévu : (.*)$/m.exec(s)?.[1];
+  const lire = async (env: Record<string, string> = {}) => {
+    const r = await jouer(env);
+    expect(r.sortie).not.toMatch(/SENTINELLE|PRIVATE|BEGIN|acme/);
+    return { jours: jours(r.sortie), moyen: moyen(r.sortie), code: r.code };
+  };
+  const reglages = (...lignes: string[]) =>
+    writeFileSync(
+      join(racine, "args"),
+      [...ARGS.filter((a) => !a.includes("challenge")), ...lignes].join("\n"),
+    );
+
+  it.each([
+    ["dnschallenge.provider=SENTINELLE", "dns", 0],
+    ["tlschallenge=true", "tls", 0],
+    ["httpchallenge=false", "illisible", 1],
+  ])("défi « %s » : « %s »", async (reglage, attendu, code) => {
+    reglages(RESOLVEUR + reglage);
+    expect(await lire()).toEqual({ jours: "26", moyen: attendu, code });
+  });
+
+  it("🔴 deux défis pour le même émetteur : « illisible »", async () => {
+    reglages(`${RESOLVEUR}httpchallenge=true`, `${RESOLVEUR}dnschallenge=true`);
+    expect((await lire()).moyen).toBe("illisible");
+  });
+
+  it("l'émetteur est celui qui a délivré le certificat SERVI, pas un autre", async () => {
+    writeFileSync(
+      join(racine, "args"),
+      [
+        ...ARGS,
+        "--certificatesresolvers.autre.acme.storage=/traefik/acme.json",
+        "--certificatesresolvers.autre.acme.dnschallenge=true",
+      ].join("\n"),
+    );
+    acme({ letsencrypt: certs.inconnu.cert, autre: certs.panneau.cert });
+    expect((await lire()).moyen).toBe("dns");
+  });
+
+  it("🔴 certificat servi qu'aucun émetteur ne garde : jours lus, moyen « illisible »", async () => {
+    origine.setSecureContext(certs.inconnu);
+    expect(await lire()).toEqual({ jours: "79", moyen: "illisible", code: 1 });
+  });
+
+  it("🔴 certificat d'un autre nom (celui par défaut du proxy) : deux « illisible »", async () => {
+    origine.setSecureContext(certs.autre);
+    acme({ letsencrypt: certs.autre.cert });
+    expect(await lire()).toEqual({ jours: "illisible", moyen: "illisible", code: 1 });
+  });
+
+  it("origine muette : deux « illisible »", async () => {
+    expect(await lire({ ORIGINE_ESSAI: "127.0.0.1:1" })).toEqual({
+      jours: "illisible",
+      moyen: "illisible",
+      code: 1,
+    });
+  });
+
+  it("fichier des certificats abîmé : moyen « illisible », rien n'en sort", async () => {
+    writeFileSync(join(racine, "acme.json"), `SENTINELLE ${randomBytes(8).toString("hex")}`);
+    expect(await lire()).toEqual({ jours: "26", moyen: "illisible", code: 1 });
+  });
+});
+
+describe("copie verrouillée de la base", () => {
+  const JETON = "SENTINELLEJETON";
+  const COMPTE = "0123456789abcdef0123456789abcdef";
+  const HEURE = 3_600_000;
+  type Objet = [agee: number, taille: number];
+  let api: Http;
+  let pages: Objet[][] = [];
+  let verrou: { statut: number; corps: unknown };
+  let demandesApi: Pick<IncomingMessage, "method" | "url" | "headers">[] = [];
+  const regle = (surcharge = {}) => ({
+    id: "SENTINELLE",
+    enabled: true,
+    prefix: "",
+    condition: { type: "Age", maxAgeSeconds: 3_024_000 },
+    ...surcharge,
+  });
+  const liste = (i: number) =>
+    `<ListBucketResult><IsTruncated>${i + 1 < pages.length}</IsTruncated>` +
+    (pages[i] ?? [])
+      .map(
+        ([agee, taille]) =>
+          `<Contents><Key>SENTINELLE.enc</Key><LastModified>${new Date(Date.now() - agee * HEURE - 60_000).toISOString()}</LastModified><Size>${taille}</Size></Contents>`,
+      )
+      .join("") +
+    (i + 1 < pages.length ? `<NextContinuationToken>suite+${i + 1}=</NextContinuationToken>` : "") +
+    "</ListBucketResult>";
+
+  beforeAll(async () => {
+    api = serveurHttp((q, s) => {
+      demandesApi.push({ method: q.method, url: q.url, headers: q.headers });
+      s.statusCode = verrou.statut;
+      s.end(JSON.stringify(verrou.corps));
+    });
+    await new Promise<void>((r) => api.listen(0, "127.0.0.1", r));
+  });
+  afterAll(() => {
+    api.close();
+  });
+  beforeEach(() => {
+    demandesApi = [];
+    pages = [[[38, 60e6]], [[14, 64e6]]];
+    verrou = { statut: 200, corps: { success: true, result: { rules: [regle()] } } };
+  });
+
+  // Le faux espace commun rend `rendu` : ici, une page par jeton de suite.
+  const jouerCopie = (env: Record<string, string> = {}) =>
+    new Promise<{ code: number; lignes: string[]; sortie: string }>((resolve) => {
+      rendu = {
+        statut: 200,
+        corps: (url: string) => liste(Number(/suite%2B(\d)/.exec(url)?.[1] ?? 0)),
+      };
+      Object.assign(rendu, env["STATUT_R2"] ? { statut: Number(env["STATUT_R2"]) } : {});
+      execFile(
+        process.execPath,
+        [COPIE],
+        {
+          env: {
+            ...cles(),
+            CLOUDFLARE_R2_LECTURE_TOKEN: JETON,
+            CLOUDFLARE_COMPTE: COMPTE,
+            CLOUDFLARE_API_ESSAI: `http://127.0.0.1:${(api.address() as AddressInfo).port}`,
+            ...env,
+          } as never,
+        },
+        (err, stdout, stderr) => {
+          const sortie = stdout + stderr;
+          expect(sortie).not.toMatch(/SENTINELLE|127\.0\.0\.1|0123456789abcdef/);
+          resolve({
+            code: err ? Number(err.code ?? 1) : 0,
+            sortie,
+            lignes: stdout
+              .trim()
+              .split("\n")
+              .map((l) => l.replace(/^Copie verrouillée de la base, /, "")),
+          });
+        },
+      );
+    });
+
+  it("à jour : quatre réponses, sur toutes les pages, sans nom d'objet", async () => {
+    const r = await jouerCopie();
+    expect(r.lignes).toEqual([
+      "objet le plus récent, âge en heures : 14",
+      "objets de moins de 48 h : 2",
+      "taille plausible : oui",
+      "verrou présent : oui",
+    ]);
+    expect(r.code).toBe(0);
+    expect(demandes.map((d) => `${d.method} ${d.url}`)).toEqual([
+      `GET /${BASE}?list-type=2&max-keys=1000`,
+      `GET /${BASE}?continuation-token=suite%2B1%3D&list-type=2&max-keys=1000`,
+    ]);
+    for (const d of demandes) expect(d.headers.authorization).toBe(await signatureAttendue(d));
+    expect(demandesApi.map((d) => [d.method, d.url, d.headers.authorization])).toEqual([
+      ["GET", `/client/v4/accounts/${COMPTE}/r2/buckets/${BASE}/lock`, `Bearer ${JETON}`],
+    ]);
+  });
+
+  it.each([
+    [
+      "ancienne",
+      [
+        [
+          [60, 64e6],
+          [84, 63e6],
+        ],
+      ],
+      ["60", "0", "oui"],
+    ],
+    [
+      "tronquée",
+      [
+        [
+          [3, 2e6],
+          [27, 64e6],
+        ],
+      ],
+      ["3", "2", "non"],
+    ],
+    ["vide de contenu", [[[3, 200]]], ["3", "1", "non"]],
+    ["sans objet", [[]], ["aucun objet", "0", "non"]],
+  ] as [string, Objet[][], string[]][])("copie %s", async (_n, p, attendu) => {
+    pages = p;
+    const r = await jouerCopie();
+    expect(r.lignes.slice(0, 3).map((l) => l.split(" : ")[1])).toEqual(attendu);
+    expect(r.code).toBe(0);
+  });
+
+  it.each([
+    ["aucune règle", [], "non"],
+    ["règle éteinte", [regle({ enabled: false })], "non"],
+    ["règle d'un autre préfixe", [regle({ prefix: "autre/" })], "non"],
+    ["règle sur le préfixe de la base", [regle({ prefix: "postgres/" })], "oui"],
+    ["règle sans fin", [regle({ condition: { type: "Indefinite" } })], "oui"],
+    ["date passée", [regle({ condition: { type: "Date", date: "2020-01-01T00:00:00Z" } })], "non"],
+  ])("🔴 verrou, %s : « %s »", async (_n, rules, attendu) => {
+    verrou = { statut: 200, corps: { success: true, result: { rules } } };
+    const r = await jouerCopie();
+    expect(r.lignes[3]).toBe(`verrou présent : ${attendu}`);
+    expect(r.code).toBe(0);
+  });
+
+  it.each([
+    ["jeton refusé", { statut: 403, corps: { success: false } }, {}],
+    ["réponse d'une autre forme", { statut: 200, corps: { success: true } }, {}],
+    ["compte mal formé", null, { CLOUDFLARE_COMPTE: "SENTINELLE" }],
+  ])("🔴 %s : verrou « illisible », jamais « oui », et rouge", async (_n, reponse, env) => {
+    if (reponse) verrou = reponse;
+    const r = await jouerCopie(env);
+    expect(r.lignes[3]).toBe("verrou présent : illisible");
+    expect(r.lignes[2]).toBe("taille plausible : oui");
+    expect(r.code).toBe(1);
+  });
+
+  it("sans jeton de lecture : « non contrôlé », jamais « oui », et le run reste vert", async () => {
+    const r = await jouerCopie({ CLOUDFLARE_R2_LECTURE_TOKEN: "" });
+    expect(r.lignes[3]).toBe("verrou : non contrôlé (jeton absent)");
+    expect(r.code).toBe(0);
+  });
+
+  it.each([
+    ["espace refusé", { STATUT_R2: "403" }],
+    ["adresse qui ne répond pas", { R2_ENDPOINT: "http://127.0.0.1:1" }],
+    ["clés absentes", { R2_SECRET_ACCESS_KEY: "" }],
+  ])("🔴 %s : les trois lectures « illisible »", async (_n, env) => {
+    const r = await jouerCopie(env);
+    expect(r.lignes.slice(0, 3).map((l) => l.split(" : ")[1])).toEqual(Array(3).fill("illisible"));
+    expect(r.code).toBe(1);
+  });
+
+  it("🔴 aucune autre demande que des lectures", () => {
+    const code = readFileSync(COPIE, "utf8");
+    expect(code).not.toMatch(/"(PUT|POST|DELETE|PATCH)"|node:fs|child_process/);
+  });
+});
+
 describe("workflow", () => {
+  it("compare les dix scripts par leur empreinte, calculée sur main", () => {
+    const yaml = codeYaml(WORKFLOW);
+    expect(yaml).toContain(
+      "for f in scripts/vps/run-*.sh scripts/vps/verifier-miroir-storagebox.sh; do",
+    );
+    expect(yaml).toContain("sha256sum");
+    expect(yaml).toContain("${attendus[*]}");
+  });
+  it("le jeton de lecture du verrou n'est donné qu'à son étape, sans repli", () => {
+    const yaml = codeYaml(WORKFLOW);
+    expect(yaml.match(/secrets\.CLOUDFLARE_[A-Z0-9_]*/g)).toEqual([
+      "secrets.CLOUDFLARE_R2_LECTURE_TOKEN",
+    ]);
+    const etape = yaml.slice(yaml.indexOf("- name: Lire la copie verrouillée de la base"));
+    expect(etape).toMatch(/^.*\n\s+if: \$\{\{ !cancelled\(\) \}\}/);
+    expect(etape).toContain("secrets.CLOUDFLARE_R2_LECTURE_TOKEN");
+    expect(etape).toContain(COPIE);
+  });
+
   const yaml = codeYaml(WORKFLOW);
   it("manuel, réservé au propriétaire, sur main", () => {
     expect(yaml).toMatch(/^on:\n {2}workflow_dispatch:\n\n?[a-z]/m);
@@ -543,7 +942,7 @@ describe("workflow", () => {
       .map((f) => readFileSync(f, "utf8"))
       .join("\n")
       .replace(/^\s*#.*$/gm, "")
-      .replace(/^(PING|SONDE_R2|SONDE_BASE)='[^']*'$/gm, "")
+      .replace(/^(PING|SONDE_R2|SONDE_BASE|SONDE_CERT)='[^']*'$/gm, "")
       .replace(/ # <.*$/gm, "");
     expect(code).not.toMatch(/\b(rm|mv|cp|tee|touch|install|mkdir|restart|stop|kill|run)\b/);
     expect(code.replace(/2?>\/dev\/null/g, "")).not.toMatch(/>\s*["$/\w]/);

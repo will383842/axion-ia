@@ -1040,6 +1040,13 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Recette console (FIN-3) : ce test appelle la VRAIE règle « fiche client incomplète » contre un
   // vrai Postgres, pour prouver que le filtre des essais n'écarte aucune vraie alerte. Nommé seul.
   "tests/integration/alertes/essais-et-fermeture-postgres.spec.ts",
+  // Ce test appelle le VRAI balayage des alertes contre un vrai Postgres : une alerte fermée à la
+  // main ne revient que si le fait a changé, ce que porte la base réelle. Nommé seul.
+  "tests/integration/alertes/fermees-a-la-main-postgres.spec.ts",
+  // Dates des pièces autour de minuit : le FEC et les émetteurs de factures, contre un vrai
+  // Postgres. Nommés seuls.
+  "src/lib/__tests__/dates-pieces.spec.ts",
+  "tests/integration/dates-pieces/emissions-minuit.spec.ts",
   // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
   // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
   // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que

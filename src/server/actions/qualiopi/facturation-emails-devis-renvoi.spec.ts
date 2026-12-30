@@ -107,7 +107,7 @@ function devis(over: Record<string, unknown> = {}) {
     documentGenere: { annuleeAt: null, signatures: [] },
     fichierPdfUrl: "documents/2026/devis/AXI-DOC-001.pdf",
     montantTotalHtCents: 1000,
-    dateValidite: new Date("2026-12-31T00:00:00Z"),
+    dateValidite: new Date("2099-12-31T00:00:00Z"),
     client: {
       raisonSociale: "Client SA",
       contactEmail: ADRESSE,
@@ -473,5 +473,25 @@ describe("renvoi en validation d'un devis à formules : formules, drapeau et mar
     expect(d.creerToken).not.toHaveBeenCalled();
     expect(p).not.toHaveProperty("signatureUrl");
     expect(optionsEnfile()).toMatchObject({ exigerValidation: true });
+  });
+});
+
+describe("renvoi — validité passée", () => {
+  it.each(["validation", "auto"])(
+    "mode « %s » : refus qui demande de prolonger, aucun jeton, aucun e-mail",
+    async (mode) => {
+      d.resoudreMode.mockResolvedValue(mode);
+      d.findUnique.mockResolvedValue(devis({ dateValidite: new Date("2026-01-15T00:00:00Z") }));
+      const r = await envoyerDevisEmailAction({ devisId: ID });
+      expect("error" in r && r.error).toContain("prolongez-la sur la fiche du devis");
+      expect(d.creerToken).not.toHaveBeenCalled();
+      expect(d.enqueueEmail).not.toHaveBeenCalled();
+    },
+  );
+
+  it("la date écrite dans l'e-mail est le jour imprimé sur le PDF (UTC)", async () => {
+    d.findUnique.mockResolvedValue(devis({ dateValidite: new Date("2099-07-14T22:30:00Z") }));
+    await envoyerDevisEmailAction({ devisId: ID });
+    expect(payloadEnfile()["dateValiditeLabel"]).toBe("14/07/2099");
   });
 });

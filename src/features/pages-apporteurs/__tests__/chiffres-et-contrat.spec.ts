@@ -1,7 +1,7 @@
 /** Les chiffres des pages sont ceux de `pricing.ts`, du calcul et du texte du contrat. */
 import { describe, expect, it } from "vitest";
 
-import { COMMISSION_FORMATION_PAR_JOURNEE_EUR, JOURNEE_IA_TIER } from "@/content/pricing";
+import { COMMISSION_JOURNEE_IA_EUR, JOURNEE_IA_TIER } from "@/content/pricing";
 import { CONTRAT_V2_MARKDOWN } from "@/features/apporteurs-reseau/contrat-v2";
 import { TAUX_BPS } from "@/features/apporteurs-reseau/regles";
 
@@ -13,7 +13,7 @@ const normal = (s: string) => s.replace(/[\u00a0\u202f]/g, " ");
 
 describe("chiffres", () => {
   it("lus dans pricing.ts", () => {
-    expect(c.commissionEur).toBe(COMMISSION_FORMATION_PAR_JOURNEE_EUR);
+    expect(c.commissionEur).toBe(COMMISSION_JOURNEE_IA_EUR);
     expect(c.prixEur).toBe(JOURNEE_IA_TIER.priceFlat);
   });
 

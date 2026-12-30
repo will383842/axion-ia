@@ -29,6 +29,7 @@ import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { FOUNDER } from "@/lib/brand";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { guideApporteursPourLlms, ligneGuideApporteursLlms } from "@/app/_llms/guide-apporteurs";
 import { EN_BREF_APPORTEURS } from "@/content/recrutement/en-bref-apporteurs";
 import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
@@ -102,6 +103,11 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
     ...autourDeLaJournee.map((o) => `- [${o.nom}](${o.url}): ${o.definition}`),
   ].join("\n");
 
+  const ligneGuideApporteurs = ligneGuideApporteursLlms(
+    await guideApporteursPourLlms(SITE_URL),
+    SITE_URL,
+  );
+
   // Avis clients : même règle que les pages /avis (404 tant qu'aucun avis n'est publié).
   // Annoncer /fr/avis et son flux sans avis publié, c'était envoyer les moteurs sur des 404.
   const ligneAvis = avisEnLigne
@@ -166,7 +172,7 @@ ${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA.com face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
 - [Rejoindre l'équipe Axion-IA.com](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
-- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés ; les images faites par IA n'annoncent aucune licence. Attribution : « Axion-IA.com, CC BY 4.0 ». Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.
+${ligneGuideApporteurs}- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés ; les images faites par IA n'annoncent aucune licence. Attribution : « Axion-IA.com, CC BY 4.0 ». Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.

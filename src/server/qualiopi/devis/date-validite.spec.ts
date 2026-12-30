@@ -69,16 +69,18 @@ describe("validité d'un devis : jusqu'à la fin du jour imprimé, heure de Pari
     });
   }
 
-  it("date par défaut : 30 jours, enregistrée en fin de journée, jour imprimé (UTC) inchangé", () => {
+  it("date par défaut : 30 jours, comptés depuis le jour de Paris, enregistrée en fin de journée", () => {
     // [instant de création, jour imprimé attendu, instant enregistré]
     const cas = [
-      // 00 h 30 à Paris le 16 juillet : le serveur (UTC) est encore le 15.
-      ["2026-07-15T22:30:00Z", "2026-08-14", "2026-08-14T21:59:59.000Z"],
-      // 00 h 30 à Paris le 16 décembre.
-      ["2026-12-15T23:30:00Z", "2027-01-14", "2027-01-14T22:59:59.000Z"],
+      // 00 h 30 à Paris le 16 juillet : le serveur (UTC) est encore le 15, le devis part du 16.
+      ["2026-07-15T22:30:00Z", "2026-08-15", "2026-08-15T21:59:59.000Z"],
+      // 00 h 30 à Paris le 1er janvier : le serveur est encore en décembre.
+      ["2026-12-31T23:30:00Z", "2027-01-31", "2027-01-31T22:59:59.000Z"],
+      // Même jour, à midi : même date.
+      ["2027-01-01T11:00:00Z", "2027-01-31", "2027-01-31T22:59:59.000Z"],
       // Les 30 jours enjambent le passage à l'heure d'été, puis le retour à l'heure d'hiver.
       ["2026-03-01T12:00:00Z", "2026-03-31", "2026-03-31T21:59:59.000Z"],
-      ["2026-09-30T23:30:00Z", "2026-10-30", "2026-10-30T22:59:59.000Z"],
+      ["2026-09-30T23:30:00Z", "2026-10-31", "2026-10-31T22:59:59.000Z"],
     ] as const;
     for (const [creation, jour, attendu] of cas) {
       const d = dateValiditeParDefaut(new Date(creation));
@@ -87,4 +89,54 @@ describe("validité d'un devis : jusqu'à la fin du jour imprimé, heure de Pari
       expect(d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })).toBe(jour);
     }
   });
+});
+
+describe("validité d'un devis : le jour retenu est le jour imprimé", () => {
+  const jourUtc = (d: Date) => d.toISOString().slice(0, 10);
+  const jourParis = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+
+  it("date enregistrée tard le soir en UTC : la limite suit le jour imprimé", () => {
+    const d = new Date("2026-07-14T22:30:00.000Z"); // imprimé le 14, déjà le 15 à Paris
+    expect(limiteValiditeDevis(d).toISOString()).toBe("2026-07-14T22:00:00.000Z");
+  });
+
+  // Heure par heure autour de chaque date : été, hiver, les deux changements d'heure.
+  for (const [saison, debut] of [
+    ["été", "2026-07-13"],
+    ["hiver", "2026-12-13"],
+    ["passage à l'heure d'été", "2026-03-27"],
+    ["retour à l'heure d'hiver", "2026-10-23"],
+  ] as const) {
+    it(`« échu selon le seuil » équivaut à « hors validité », ${saison}`, () => {
+      const t0 = Date.parse(`${debut}T00:00:00.000Z`);
+      const HEURE = 3_600_000;
+      const enregistrees = [];
+      // Cinq jours, aux heures UTC où le jour de Paris et le jour UTC se séparent, et à midi.
+      for (let jour = 0; jour < 5; jour++) {
+        for (const h of [0, 12, 21, 22, 23]) {
+          const t = t0 + (jour * 24 + h) * HEURE;
+          enregistrees.push(new Date(t), new Date(t + HEURE - 1));
+        }
+      }
+      const ecarts: string[] = [];
+      let comparaisons = 0;
+      for (let h = -24; h < 7 * 24; h++) {
+        for (const decalage of [0, HEURE - 1]) {
+          const maintenant = new Date(t0 + h * HEURE + decalage);
+          const seuil = seuilExpirationDevis(maintenant);
+          for (const d of enregistrees) {
+            comparaisons++;
+            const echu = d < seuil;
+            const horsValidite = !devisDansSaValidite(d, maintenant);
+            const attendu = jourParis(maintenant) > jourUtc(d);
+            if (echu !== horsValidite || echu !== attendu) {
+              ecarts.push(`${d.toISOString()} / ${maintenant.toISOString()}`);
+            }
+          }
+        }
+      }
+      expect(comparaisons).toBe(8 * 24 * 2 * 5 * 5 * 2);
+      expect(ecarts.slice(0, 5)).toEqual([]);
+    });
+  }
 });

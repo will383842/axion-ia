@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: locale === "fr" ? TITRE_FR : "About · French AI company · Axion-IA.com",
     description:
       locale === "fr"
-        ? `Axion-IA.com, entreprise française fondée par ${FOUNDER.fullName}. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail chez vous.`
+        ? `Axion-IA.com, entreprise française fondée par ${FOUNDER.fullName}. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail dans vos équipes.`
         : "Axion-IA.com is a French company for AI in business. Mission, team, values, timeline.",
     alternates: { fr: "/a-propos", en: "/about" },
   });
