@@ -30,18 +30,21 @@ async function debordement(page: Page): Promise<number> {
   );
 }
 
-test.beforeEach(async ({ page }) => {
+// Connexion DANS le test (jamais dans un crochet) : son budget doit couvrir celui de la connexion.
+test.describe.configure({ timeout: 300_000 });
+
+async function seConnecter(page: Page): Promise<void> {
   try {
     await loginAsAdmin(page);
   } catch (erreur) {
     if (baseSemeeAttendue()) throw erreur;
     test.skip(true, "base locale non semée");
   }
-});
+}
 
 for (const largeur of [390, 768]) {
   test(`aucun débordement de côté à ${largeur} px`, async ({ page }) => {
-    test.setTimeout(240_000);
+    await seConnecter(page);
     await page.setViewportSize({ width: largeur, height: 844 });
     const trop: string[] = [];
     const chemins = [...ECRANS];
@@ -67,7 +70,7 @@ for (const largeur of [390, 768]) {
 }
 
 test("un identifiant mal formé donne la page introuvable", async ({ page }) => {
-  test.setTimeout(120_000);
+  await seConnecter(page);
   for (const chemin of ["qualiopi/sessions/xxx", "faq/xxx", "users/xxx", "contacts/messages/xxx"]) {
     await page.goto(`${racine}/${chemin}`);
     await expect(

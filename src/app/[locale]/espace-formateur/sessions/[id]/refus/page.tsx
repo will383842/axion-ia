@@ -3,7 +3,7 @@
  *
  * Le formateur qui refuse depuis la fiche de la session perd le droit de la lire : la
  * recharger donnait « page introuvable ». Cette page confirme, sans AUCUNE donnée de la
- * session ni identifiant dans l'adresse, et ramène à l'accueil de l'espace.
+ * session (l'identifiant de l'adresse n'est pas lu), et ramène à l'accueil de l'espace.
  */
 
 import type { Metadata } from "next";
@@ -13,8 +13,8 @@ import { pageNouvelle } from "@/lib/refonte/choix";
 import { requireFormateur } from "@/server/formateur/guard";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
 
-import { CoquilleFormateur } from "../_coquille";
-import { HabillageA } from "../_habillage-a";
+import { CoquilleFormateur } from "../../../_coquille";
+import { HabillageA } from "../../../_habillage-a";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function MissionRefuseePage(): Promise<React.ReactElement> {
+export default async function RefusEnregistrePage(): Promise<React.ReactElement> {
   await requireFormateur();
   const nouvelle = await pageNouvelle("espace-formateur", "fr");
   return (

@@ -34,7 +34,7 @@ async function refuser() {
 describe("réponse à une mission", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    h.connecte.mockResolvedValue({ data: {} });
+    h.connecte.mockResolvedValue({ data: { sessionId: "s1" } });
     h.jeton.mockResolvedValue({ data: {} });
   });
 
@@ -42,7 +42,7 @@ describe("réponse à une mission", () => {
     monter({ missionId: "m1" });
     await refuser();
     await waitFor(() =>
-      expect(h.replace).toHaveBeenCalledWith("/fr/espace-formateur/mission-refusee"),
+      expect(h.replace).toHaveBeenCalledWith("/fr/espace-formateur/sessions/s1/refus"),
     );
     expect(h.refresh).not.toHaveBeenCalled();
   });
