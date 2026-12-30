@@ -40,14 +40,14 @@ Passage à la télévision (ou tout pic annoncé : radio, grand média, campagne
    l'arrêt, prix. Sauvegardes récentes avant l'arrêt (`scripts/backup-*.sh`, état **à vérifier**).
    Après redémarrage : `/api/healthz` répond, site, worker, staging, espace apporteurs et DocuSeal aussi.
 3. **Fusionner ce qui doit être en ligne**, dont le drapeau `APPEL_CACHE_COURT`.
-   **À VÉRIFIER** : ce drapeau est livré par une autre PR, éteint par défaut ; il n'est pas sur `main` à
-   la date de cette fiche. Lire sa description avant de s'en servir (effet, variable, portée).
+   Il est livré par la PR #5676, éteint par défaut, lu par le **site** seul : `/fr/appel` est gardée
+   60 s en copie. Seule la valeur `true` exacte l'allume (`src/lib/http/cache-court-appel.ts`).
 
 ### J-1
 
-1. **Allumer `APPEL_CACHE_COURT`** si sa PR est en ligne. **À VÉRIFIER** : la façon de le poser
-   (la liste de `coolify-drapeau.yml` est fermée) et le redéploiement qu'il exige. À faire **avant** le
-   gel. Ensuite, contrôler `/fr/appel` (commande ci-dessous) et une réservation de bout en bout.
+1. **Allumer `APPEL_CACHE_COURT`**, avec l'accord du fondateur : workflow `coolify-drapeau.yml`, cible
+   `site` (la cible par défaut redéploie aussi le worker, pour rien), valeur `true`, `redeploy=true`.
+   Relire l'état avec `coolify-lire-drapeaux.yml`. À faire **avant** le gel. Ensuite, contrôler `/fr/appel` (commande ci-dessous) et une réservation de bout en bout.
 2. **Geler les fusions et les mises en ligne** : ne plus rien fusionner sur `main`, ne lancer aucun
    workflow de mise en ligne, ne changer aucun drapeau. Chaque mise en ligne **vide tout le cache
    Cloudflare** (`purge_everything`, job `deploy` de `.github/workflows/deploy-coolify.yml`) et redémarre
@@ -117,7 +117,8 @@ redéploie et **fait perdre les formulaires** envoyés pendant la coupure.
 ### Après
 
 1. Attendre que le trafic soit revenu à la normale (processeur proche de la médiane).
-2. Éteindre `APPEL_CACHE_COURT` (**à vérifier** selon sa PR).
+2. Éteindre `APPEL_CACHE_COURT` : même workflow, cible `site`, valeur `false` (le formulaire propose
+   `true` par défaut), `redeploy=true`, sinon l'arrêt attend la prochaine mise en ligne.
 3. Relâcher le kill switch (console, même page), reprendre le Studio et le staging.
 4. Lever le gel. ⚠️ Une seule migration par mise en ligne : fusionner les lots en attente un par un
    (voir `AGENTS.md`).
