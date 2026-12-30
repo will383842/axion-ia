@@ -51,7 +51,9 @@ export function GestesCarnetTermine({ apporteurId }: { apporteurId: string }) {
             <input type="checkbox" name="confirme" value="oui" required />
             <span>Effacer tout son carnet, sans retour possible</span>
           </label>
-          <AdminSubmitButton variant="destructive">Effacer son carnet</AdminSubmitButton>
+          <AdminSubmitButton variant="destructive" className="admin-button-danger">
+            Effacer son carnet
+          </AdminSubmitButton>
         </form>
       )}
       <Reponse etat={efface} />

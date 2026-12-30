@@ -114,7 +114,9 @@ export function FormulaireCarnets() {
                     : "Effacer les fiches cochées, sans retour possible"}
                 </span>
               </label>
-              <AdminSubmitButton variant="destructive">Effacer des carnets</AdminSubmitButton>
+              <AdminSubmitButton variant="destructive" className="admin-button-danger">
+                Effacer des carnets
+              </AdminSubmitButton>
             </form>
           ) : null}
         </>
