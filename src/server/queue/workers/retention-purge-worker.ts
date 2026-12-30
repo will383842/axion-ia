@@ -442,7 +442,7 @@ export function startRetentionPurgeWorker(): Worker<RetentionPurgeJobData> {
   worker.on("ready", () => console.log("[retention-purge-worker] ready"));
   worker.on("failed", (job, err) => {
     console.error(`[retention-purge-worker] failed: ${err.message}`);
-    captureWorkerError("retention-purge", "retention-purge", undefined, err);
+    captureWorkerError("retention-purge", "retention-purge", job, err);
   });
 
   return worker;

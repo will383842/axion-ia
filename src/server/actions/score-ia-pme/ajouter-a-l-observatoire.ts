@@ -111,12 +111,15 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
 
     // Limite de débit par EMPREINTE d'IP (jamais l'IP en clair dans la clé Redis).
     const ip = await getClientIp();
-    const connexion = hashIp(ip) ?? "inconnu";
+    // Sans IP lisible, tout le monde partage le seau « inconnu » : sa limite est plus large
+    // (filet global, pas une limite par personne), comme au Baromètre.
+    const empreinte = hashIp(ip);
+    const connexion = empreinte ?? "inconnu";
     const trop = { ok: false as const, error: "Trop de tentatives. Merci de réessayer plus tard." };
 
     // Anti-martèlement, avant la vérification : large.
     const essais = await checkRateLimit(`${RATE_LIMIT_PREFIX}:essai:${connexion}`, {
-      limit: 30,
+      limit: empreinte ? 30 : 120,
       windowSec: 600,
     });
     if (!essais.allowed) return trop;
@@ -130,7 +133,7 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
       verifie
         ? `${RATE_LIMIT_PREFIX}:${connexion}`
         : `${RATE_LIMIT_PREFIX}:non-verifie:${connexion}`,
-      { limit: verifie ? 12 : 5, windowSec: 600 },
+      { limit: empreinte ? (verifie ? 12 : 5) : 60, windowSec: 600 },
     );
     if (!envois.allowed) return trop;
 

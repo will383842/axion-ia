@@ -23,9 +23,19 @@ export type VerdictAntivirus =
   | { readonly issue: "infecte"; readonly signature: string }
   | { readonly issue: "indisponible"; readonly raison: string };
 
-/** Dossier auquel un fichier est rattaché. Sert au journal seulement, jamais aux messages. */
+/** Dossier auquel un fichier est rattaché. Sert au journal ; aux messages avec `nommerDossier`. */
 export interface DossierFichier {
-  readonly type: "JobApplication" | "Submission" | "customer_review" | "collaborator_review";
+  readonly type:
+    | "JobApplication"
+    | "Submission"
+    | "customer_review"
+    | "collaborator_review"
+    /** Les fichiers « à contrôler » (`securite/fichiers-a-controler.ts`). */
+    | "PieceApporteur"
+    | "ApporteurChangementIbanRib"
+    | "ApporteurFactureRecue"
+    | "TrainerDocument"
+    | "OpcoSuiviMessage";
   readonly id: string;
 }
 
@@ -34,6 +44,8 @@ export interface SourceFichier {
   /** Vrai : le fichier est gardé quel que soit le verdict (dépôt d'un CV ou d'une photo). */
   readonly conserve?: true;
   readonly dossier?: DossierFichier;
+  /** Fichier gardé à retrouver : le message porte le type et l'identifiant interne du dossier. */
+  readonly nommerDossier?: true;
 }
 
 const HOTE = process.env.CLAMAV_HOST ?? "axion-clamav";

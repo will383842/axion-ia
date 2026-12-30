@@ -19,7 +19,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireHabilitation } from "@/server/actions/qualiopi/_guards";
 import { journaliser } from "@/server/journal/journaliser";
-import { MESSAGE_A_CONTROLER, MESSAGE_INFECTE } from "@/server/securite/fichiers-a-controler";
+import { messageControle, type IssueControle } from "@/server/securite/fichiers-a-controler";
 import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import {
   ACTIONS_CREATION_PIECE,
@@ -118,14 +118,14 @@ export async function validerAttestationVigilance(
 
   // Fichier reçu pendant une panne d'antivirus : jamais déclaré authentique sans verdict sain.
   if (v.resultat === "valide") {
-    let controle: "ok" | "infecte" | "muet";
+    let controle: IssueControle;
     try {
       controle = await verifierFichier("TrainerDocument", piece.id);
     } catch {
       return { error: "La pièce n'a pas pu être lue : réessayez." };
     }
     if (controle !== "ok") {
-      return { error: controle === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER };
+      return { error: messageControle(controle) };
     }
   }
 

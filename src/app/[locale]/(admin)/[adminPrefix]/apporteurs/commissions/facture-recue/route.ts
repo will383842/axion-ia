@@ -19,7 +19,7 @@ import { prisma } from "@/lib/prisma";
 import { getObjectBufferR2 } from "@/lib/r2-storage";
 import { peutEngager } from "@/server/auth/habilitations";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
-import { verifierAvantUsage } from "@/server/securite/fichiers-a-controler";
+import { MESSAGE_TROP_GROS, verifierAvantUsage } from "@/server/securite/fichiers-a-controler";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +67,7 @@ export async function GET(
   const controle = await verifierAvantUsage("ApporteurFactureRecue", id, async () => octets);
   if (controle === "infecte")
     return new NextResponse("L'antivirus a trouvé un risque dans ce fichier.", { status: 409 });
+  if (controle === "trop_gros") return new NextResponse(MESSAGE_TROP_GROS, { status: 409 });
   if (controle === "muet")
     return new NextResponse(
       "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",

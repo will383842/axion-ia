@@ -10,6 +10,8 @@ const d = vi.hoisted(() => ({
   session: null as unknown,
   piece: null as unknown,
   droitPhoto: false,
+  verdict: { issue: "sain" } as { issue: string; raison?: string },
+  marques: [] as Array<{ targetId: string; action: string }>,
   log: vi.fn(),
   signaler: vi.fn(),
 }));
@@ -24,10 +26,10 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   lireOctetsPiece: async () => d.piece,
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { activityLog: { create: d.log, findMany: async () => [] } },
+  prisma: { activityLog: { create: d.log, findMany: async () => d.marques } },
 }));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({ signalerErreurReseau: d.signaler }));
-vi.mock("@/server/careers/clamav", () => ({ analyserOctets: async () => ({ issue: "sain" }) }));
+vi.mock("@/server/careers/clamav", () => ({ analyserOctets: async () => d.verdict }));
 
 import { GET } from "./route";
 
@@ -50,6 +52,8 @@ beforeEach(() => {
   d.session = { user: { id: "u1", role: "admin" } };
   d.droitPhoto = false;
   d.piece = null;
+  d.verdict = { issue: "sain" };
+  d.marques = [];
 });
 
 describe("GET apporteurs/[id]/pieces/[pieceId]", () => {
@@ -130,5 +134,25 @@ describe("GET apporteurs/[id]/pieces/[pieceId]", () => {
     d.piece = pieceDe("photo", "image/jpeg");
     await GET(new Request("https://exemple.test"), ctx());
     expect(d.log).not.toHaveBeenCalled();
+  });
+});
+
+describe("pièce « à contrôler »", () => {
+  it("antivirus muet : 503, rien n'est servi ni tracé", async () => {
+    d.piece = pieceDe("rib", "application/pdf");
+    d.marques = [{ targetId: PIECE, action: "securite.fichier.a_controler" }];
+    d.verdict = { issue: "indisponible", raison: "délai" };
+    const r = await GET(new Request("https://exemple.test"), ctx());
+    expect(r.status).toBe(503);
+    expect(d.log).not.toHaveBeenCalled();
+  });
+
+  it("trop grosse pour l'antivirus : 409, demander un fichier plus léger", async () => {
+    d.piece = pieceDe("rib", "application/pdf");
+    d.marques = [{ targetId: PIECE, action: "securite.fichier.controle_trop_gros" }];
+    d.verdict = { issue: "indisponible", raison: "INSTREAM size limit exceeded. ERROR" };
+    const r = await GET(new Request("https://exemple.test"), ctx());
+    expect(r.status).toBe(409);
+    expect(await r.text()).toMatch(/plus léger/);
   });
 });

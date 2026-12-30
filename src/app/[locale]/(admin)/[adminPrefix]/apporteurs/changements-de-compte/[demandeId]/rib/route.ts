@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { analyserOctets } from "@/server/careers/clamav";
 import { journaliser } from "@/server/journal/journaliser";
-import { noterVerdict } from "@/server/securite/fichiers-a-controler";
+import { MESSAGE_TROP_GROS, noterVerdict } from "@/server/securite/fichiers-a-controler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,6 +46,7 @@ export async function GET(
   const verdict = await analyserOctets(rib.octets, 30_000, "RIB, à l'ouverture");
   const suite = await noterVerdict("ApporteurChangementIbanRib", demandeId.toLowerCase(), verdict);
   if (suite === "infecte") return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
+  if (suite === "trop_gros") return refus(409, MESSAGE_TROP_GROS);
   if (suite === "muet") {
     return refus(
       503,

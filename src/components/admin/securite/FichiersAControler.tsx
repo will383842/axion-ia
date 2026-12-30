@@ -27,7 +27,9 @@ export async function lireFichiersMarques(
     );
     return fichiers.flatMap((f) => {
       const etat = etats.get(f.id);
-      return etat === "a_controler" || etat === "infecte" ? [{ ...f, etat }] : [];
+      return etat === "a_controler" || etat === "infecte" || etat === "trop_gros"
+        ? [{ ...f, etat }]
+        : [];
     });
   } catch {
     // La marque illisible n'ouvre rien : chaque ouverture la relit et refuse.
@@ -52,6 +54,11 @@ export async function lireAccordsMarques(dossierId: string): Promise<FichierMarq
   }
 }
 
+const LIBELLE_ETAT: Partial<Record<EtatControle, string>> = {
+  infecte: "Bloqué par l'antivirus",
+  trop_gros: "Trop gros pour l'antivirus, demander un fichier plus léger",
+};
+
 export function FichiersAControler({ fichiers }: { fichiers: readonly FichierMarque[] }) {
   if (fichiers.length === 0) return null;
   return (
@@ -59,8 +66,7 @@ export function FichiersAControler({ fichiers }: { fichiers: readonly FichierMar
       <ul>
         {fichiers.map((f) => (
           <li key={f.id}>
-            <strong>{f.etat === "infecte" ? "Bloqué par l'antivirus" : "À contrôler"}</strong> :{" "}
-            {f.libelle}
+            <strong>{LIBELLE_ETAT[f.etat] ?? "À contrôler"}</strong> : {f.libelle}
           </li>
         ))}
       </ul>

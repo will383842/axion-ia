@@ -190,6 +190,20 @@ const demander = (over: Record<string, unknown> = {}) =>
   } as Parameters<typeof demanderChangementIban>[0]);
 
 describe("demande", () => {
+  it("RIB reçu pendant une panne d'antivirus : marqué « à contrôler » avec la demande", async () => {
+    const controle = await m.controlerPiece();
+    m.controlerPiece.mockResolvedValue({ ...controle, aControler: true });
+    expect((await demander()).ok).toBe(true);
+    const marque = m.prisma.activityLog.create.mock.calls.map((c) => c[0].data);
+    expect(marque).toContainEqual(
+      expect.objectContaining({
+        action: "securite.fichier.a_controler",
+        targetType: "ApporteurChangementIbanRib",
+        targetId: m.prisma.apporteurChangementIban.create.mock.calls[0]![0].data.id,
+      }),
+    );
+  });
+
   it("la demande ne touche jamais la fiche : ni IBAN, ni pièce RIB, ni version du lien", async () => {
     const r = await demander();
     expect(r.ok).toBe(true);

@@ -78,7 +78,7 @@ export async function lirePieceDeposee(demande: {
     doc.id,
     async () => new Uint8Array(clair),
   );
-  if (controle !== "ok") return { ok: false, statut: controle === "infecte" ? 409 : 503 };
+  if (controle !== "ok") return { ok: false, statut: controle === "muet" ? 503 : 409 };
 
   try {
     await journaliser(

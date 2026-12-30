@@ -12,7 +12,7 @@
  * (`deposer_demande_financeur`). Journal sans adresse ni nom.
  */
 
-import { MESSAGE_A_CONTROLER, MESSAGE_INFECTE } from "@/server/securite/fichiers-a-controler";
+import { messageControle } from "@/server/securite/fichiers-a-controler";
 import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -84,7 +84,7 @@ export async function lienAccordEntrepriseAction(
   if (messageId) {
     const controle = await verifierFichier("OpcoSuiviMessage", messageId);
     if (controle !== "ok") {
-      return { error: controle === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER };
+      return { error: messageControle(controle) };
     }
   }
   const url = await getSignedUrlR2(suivi.accordFichierKey, TTL_LECTURE_NOMINATIVE_S, {

@@ -21,7 +21,7 @@ import {
 } from "@/server/actions/qualiopi/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { motifPieceNonProbante } from "@/server/qualiopi/trainers/piece-competence";
-import { MESSAGE_A_CONTROLER, MESSAGE_INFECTE } from "@/server/securite/fichiers-a-controler";
+import { messageControle, type IssueControle } from "@/server/securite/fichiers-a-controler";
 import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import {
   ACTION_DEPOT_FORMATEUR,
@@ -242,14 +242,14 @@ export async function validateTrainerDocumentAction(
 
     // Fichier reçu pendant une panne d'antivirus : jamais validé sans un verdict sain.
     if (piece.contenu) {
-      let controle: "ok" | "infecte" | "muet";
+      let controle: IssueControle;
       try {
         controle = await verifierFichier("TrainerDocument", id);
       } catch {
         return { error: "Erreur lors de la validation de la pièce." };
       }
       if (controle !== "ok") {
-        return { error: controle === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER };
+        return { error: messageControle(controle) };
       }
     }
 

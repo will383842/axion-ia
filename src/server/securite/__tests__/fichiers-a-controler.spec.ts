@@ -16,6 +16,18 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $queryRaw: async () => {
+      const closes = new Set(
+        m.lignes
+          .filter((l) => l.action !== "securite.fichier.a_controler")
+          .map((l) => `${l.targetType}:${l.targetId}`),
+      );
+      return m.lignes.filter(
+        (l) =>
+          l.action === "securite.fichier.a_controler" &&
+          !closes.has(`${l.targetType}:${l.targetId}`),
+      );
+    },
     activityLog: {
       create: async ({ data }: { data: Record<string, string> }) => {
         m.lignes.push({ ...(data as never as (typeof m.lignes)[0]), createdAt: new Date() });
@@ -58,6 +70,7 @@ vi.mock("@/lib/pii-crypto", () => ({ dechiffrerOctetsPii: (b: Buffer) => b }));
 import {
   etatControle,
   marquerAControler,
+  messageControle,
   noterVerdict,
   prevenirFichierAControler,
   verifierAvantUsage,
@@ -107,6 +120,31 @@ describe("marque « à contrôler »", () => {
     expect(m.analyser.mock.calls[0]![2]).toMatchObject({ conserve: true });
     expect(await noterVerdict("PieceApporteur", ID, { issue: "sain" })).toBe("infecte");
     expect(await etatControle("PieceApporteur", ID)).toBe("infecte");
+  });
+
+  it("trop gros pour l'antivirus : noté une fois, plus jamais analysé, toujours bloqué", async () => {
+    await marquer();
+    m.contenus.set(ID, octets);
+    m.analyser.mockResolvedValue({
+      issue: "indisponible",
+      raison: "INSTREAM size limit exceeded. ERROR",
+    });
+    expect(await verifierAvantUsage("PieceApporteur", ID, lire)).toBe("trop_gros");
+    expect(await etatControle("PieceApporteur", ID)).toBe("trop_gros");
+    expect(await verifierAvantUsage("PieceApporteur", ID, lire)).toBe("trop_gros");
+    expect(await reprendreFichiersAControler()).toEqual({ sains: 0, infectes: 0, muets: 0 });
+    expect(m.analyser).toHaveBeenCalledTimes(1);
+    expect(messageControle("trop_gros")).toMatch(/plus léger/);
+  });
+
+  it("le verdict infecté d'un fichier gardé nomme le dossier", async () => {
+    await marquer();
+    await verifierAvantUsage("PieceApporteur", ID, lire);
+    expect(m.analyser.mock.calls[0]![2]).toMatchObject({
+      conserve: true,
+      dossier: { type: "PieceApporteur", id: ID },
+      nommerDossier: true,
+    });
   });
 
   it("contenu introuvable ou antivirus qui lève : pas de verdict", async () => {

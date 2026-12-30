@@ -243,10 +243,7 @@ export async function lireContenuDepose(trainerDocumentId: string): Promise<Recu
     if (controle !== "ok") {
       return {
         ok: false,
-        motif:
-          controle === "infecte"
-            ? "pièce bloquée par l'antivirus"
-            : "pièce à contrôler par l'antivirus",
+        motif: MOTIF_CONTROLE[controle],
       };
     }
     return { ok: true, buffer: clair, extension };
@@ -254,6 +251,12 @@ export async function lireContenuDepose(trainerDocumentId: string): Promise<Recu
     return { ok: false, motif: "pièce déposée illisible" };
   }
 }
+
+const MOTIF_CONTROLE = {
+  infecte: "pièce bloquée par l'antivirus",
+  muet: "pièce à contrôler par l'antivirus",
+  trop_gros: "pièce trop grosse pour l'antivirus : demander un fichier plus léger",
+} as const;
 
 export interface ResultatPiecesCompetence {
   readonly nbInclus: number;

@@ -32,10 +32,9 @@ import { peutEngager } from "@/server/auth/habilitations";
 import { journaliser } from "@/server/journal/journaliser";
 import { controlerPiece } from "@/server/pieces/depot-controle";
 import {
-  MESSAGE_A_CONTROLER,
-  MESSAGE_INFECTE,
   marquerAControler,
   prevenirFichierAControler,
+  messageControle,
 } from "@/server/securite/fichiers-a-controler";
 import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -640,7 +639,7 @@ export async function validerDemande(e: {
   // ARGENT : aucun compte n'est changé au vu d'un RIB sans verdict « sain » de l'antivirus.
   const controleRib = await verifierFichier("ApporteurChangementIbanRib", d.id);
   if (controleRib !== "ok") {
-    return refus(controleRib === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER);
+    return refus(messageControle(controleRib));
   }
   // Contrôle par saisie : l'empreinte seule parle.
   const saisi = empreinteIban(ibanNormalise(e.ibanRecopie));

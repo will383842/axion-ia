@@ -92,7 +92,7 @@ import {
   type PreuveImmatriculation,
 } from "./preuve-immatriculation";
 import { retraitDe } from "./retrait";
-import { MESSAGE_A_CONTROLER, MESSAGE_INFECTE } from "@/server/securite/fichiers-a-controler";
+import { messageControle } from "@/server/securite/fichiers-a-controler";
 import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import { assurerCodeCarte } from "./carte-code";
 import { invitationAutoActive } from "./page-equipe-invitation";
@@ -153,7 +153,7 @@ export async function jugerPiece(
   if (verdict === "conforme") {
     const controle = await verifierFichier("PieceApporteur", p.id);
     if (controle !== "ok") {
-      return { ok: false, message: controle === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER };
+      return { ok: false, message: messageControle(controle) };
     }
   }
   const maintenant = new Date();

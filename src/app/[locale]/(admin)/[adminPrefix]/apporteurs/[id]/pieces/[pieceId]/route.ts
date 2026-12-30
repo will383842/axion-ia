@@ -18,7 +18,7 @@ import { lireOctetsPiece } from "@/features/apporteurs-reseau/requetes-console";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
 import { analyserOctets } from "@/server/careers/clamav";
-import { noterVerdict } from "@/server/securite/fichiers-a-controler";
+import { MESSAGE_TROP_GROS, noterVerdict } from "@/server/securite/fichiers-a-controler";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import {
   peutLireContratEtPiecesApporteur,
@@ -64,6 +64,7 @@ export async function GET(
   // Un fichier « à contrôler » perd sa marque sur un verdict sain ; bloqué, il le reste.
   const suite = await noterVerdict("PieceApporteur", pieceId.toLowerCase(), verdict);
   if (suite === "infecte") return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
+  if (suite === "trop_gros") return refus(409, MESSAGE_TROP_GROS);
   if (suite === "muet") {
     return refus(
       503,

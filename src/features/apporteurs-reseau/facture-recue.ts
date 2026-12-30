@@ -15,10 +15,9 @@ import { prisma } from "@/lib/prisma";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { chiffrerPieceAuRepos, controlerPiece } from "@/server/pieces/depot-controle";
 import {
-  MESSAGE_A_CONTROLER,
-  MESSAGE_INFECTE,
   marquerAControler,
   prevenirFichierAControler,
+  messageControle,
 } from "@/server/securite/fichiers-a-controler";
 import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 
@@ -376,7 +375,7 @@ export async function declarerConforme(e: {
   // ARGENT : pas de virement au vu d'un fichier sans verdict « sain » de l'antivirus.
   const controleFichier = await verifierFichier("ApporteurFactureRecue", facture.id);
   if (controleFichier !== "ok") {
-    return echec(controleFichier === "infecte" ? MESSAGE_INFECTE : MESSAGE_A_CONTROLER);
+    return echec(messageControle(controleFichier));
   }
   const ids = [...facture.commissionIds].sort();
   const promises = (await lirePrimesAttendues({ apporteurId: facture.apporteurId, ids })).flatMap(
