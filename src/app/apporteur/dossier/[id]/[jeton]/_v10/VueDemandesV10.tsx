@@ -495,6 +495,7 @@ export function VueDemandesV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.demandesTitre}
       bandeau={{
         decor: <Telephone className="sb-decor sb-decor-bandeau" />,

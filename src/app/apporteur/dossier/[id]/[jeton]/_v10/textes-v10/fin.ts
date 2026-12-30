@@ -24,6 +24,14 @@ export const TEXTES_FIN_V10 = {
     deposer: "Déposer une attestation demandée",
     question: "Poser une question",
   },
+  solde: {
+    phrase: "Tout vous a été versé. Vos factures restent ici.",
+    factures: "Vos factures",
+    facture: (numero: string) => `Facture ${numero}`,
+    avoir: (numero: string) => `Avoir ${numero}`,
+    le: (date: string) => `du ${date}`,
+    telecharger: "Télécharger (PDF)",
+  },
   documents: {
     titre: "Vos documents",
     signe: (date: string) => `Signé le ${date}`,
@@ -39,9 +47,9 @@ export const TEXTES_FIN_V10 = {
 export const TEXTES_ATTESTATION_V10 = {
   titre: "Votre attestation de l'URSSAF",
   demandee: (approche: string, seuil: string) =>
-    `Nous vous la demandons à partir de ${approche} de commissions. À partir de ${seuil}, le virement attend sans elle.`,
-  bloqueeTitre: "Votre virement attend",
-  bloquee: "Déposez votre attestation de l'URSSAF et le virement repart.",
+    `Nous vous la demandons à partir de ${approche} de commissions. À partir de ${seuil}, le versement attend sans elle.`,
+  bloqueeTitre: "Votre versement attend",
+  bloquee: "Déposez votre attestation de l'URSSAF et le versement repart.",
   renvoyerTitre: "À renvoyer",
   recueTitre: "Attestation reçue.",
   recue: "Nous la vérifions.",
@@ -50,11 +58,13 @@ export const TEXTES_ATTESTATION_V10 = {
 } as const;
 
 export const TEXTES_BANQUE_V10 = {
-  examen: "Pendant l'examen, vos virements attendent.",
+  /** Le bouton « Bloquer » a son propre lien, dans l'e-mail : la page de confirmation le dit. */
+  pasVous: "Ce n'est pas vous ? Cliquez sur « Bloquer cette demande » dans le même e-mail.",
+  examen: "Pendant l'examen, vos versements attendent.",
   nousEcrire: "Nous écrire",
   etapes: [
     "Vous confirmez par e-mail",
     "Nous vérifions et vous appelons",
-    "Vos virements repartent",
+    "Vos versements repartent",
   ],
 } as const;

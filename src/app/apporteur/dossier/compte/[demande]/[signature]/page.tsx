@@ -12,6 +12,7 @@ import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-ib
 import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
 import { VuePageLienCompteV10 } from "../../../[id]/[jeton]/_v10/VuePageLienCompteV10";
+import { TEXTES_BANQUE_V10 } from "../../../[id]/[jeton]/_v10/textes-v10/fin";
 import { Coquille, EcranEtat } from "../../../[id]/[jeton]/Coquille";
 import { TEXTES_COMPTE as T } from "../../../[id]/[jeton]/textes-compte";
 
@@ -73,7 +74,12 @@ export default async function PageLienCompte({
     );
     if (v10)
       return (
-        <VuePageLienCompteV10 titre={T.confirmerTitre} ligne={T.confirmerLigne} fin4={lien.fin4}>
+        <VuePageLienCompteV10
+          titre={T.confirmerTitre}
+          ligne={T.confirmerLigne}
+          fin4={lien.fin4}
+          aide={TEXTES_BANQUE_V10.pasVous}
+        >
           {formulaire}
         </VuePageLienCompteV10>
       );

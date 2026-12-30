@@ -188,6 +188,7 @@ export async function demanderEffacementDemandesContact(
   const r = await ecarterPourDemandeEffacement({
     email: adresse,
     origine: "libre-service",
+    lieu: "l'espace de l'apporteur (« Ma page », demandes de contact)",
     motif: "espace collaborateur › Ma page › demandes de contact",
     cible: { type: "apporteur_reseau", id: apporteurId },
     ip,

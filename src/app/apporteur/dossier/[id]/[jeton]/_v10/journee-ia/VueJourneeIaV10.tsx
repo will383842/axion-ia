@@ -89,6 +89,7 @@ export async function VueJourneeIaV10(
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={T.intro}
     >

@@ -198,6 +198,25 @@ jobs:
           cat /tmp/healthz.json
           echo ""
 
+      - name: Préparer SSH (clé d'hôte vérifiée)
+        if: inputs.restart == 'true'
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::warning::HETZNER_SSH_KEY not set — skip SSH verify."
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+
       - name: SSH verify env var in container
         if: inputs.restart == 'true'
         env:
@@ -212,14 +231,13 @@ jobs:
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
-          CONTAINER=$(ssh -o BatchMode=yes root@178.105.55.15 "docker ps --format '{{.Names}}' | awk -v uuid=\"$COOLIFY_APP_UUID\" '\$1 ~ \"^\"uuid {print \$1; exit}'")
+          CONTAINER=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker ps --format '{{.Names}}' | awk -v uuid=\"$COOLIFY_APP_UUID\" '\$1 ~ \"^\"uuid {print \$1; exit}'")
           if [ -z "$CONTAINER" ]; then
             echo "::warning::No container matching COOLIFY_APP_UUID prefix found."
             exit 0
           fi
           echo "──── docker exec $CONTAINER printenv | grep -i openai_embeddings ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$CONTAINER' printenv | grep -i openai_embeddings || echo '(OPENAI_EMBEDDINGS_ENABLED not set in container env)'"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '$CONTAINER' printenv | grep -i openai_embeddings || echo '(OPENAI_EMBEDDINGS_ENABLED not set in container env)'"
           echo "──── Container started_at ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker inspect '$CONTAINER' --format '{{.State.StartedAt}}'"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker inspect '$CONTAINER' --format '{{.State.StartedAt}}'"
           exit 0

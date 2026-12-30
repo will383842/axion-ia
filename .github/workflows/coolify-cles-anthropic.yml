@@ -60,6 +60,7 @@ jobs:
           COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
           APPLIQUER: ${{ inputs.appliquer }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           # Pas de `set -x` : il afficherait les valeurs.
@@ -123,13 +124,15 @@ jobs:
             # La clé SSH vit dans $TMP (umask 077), effacé par le `trap` : rien dans ~/.ssh.
             printf '%s\n' "$HETZNER_SSH_KEY" > "$TMP/id_ssh"
             chmod 600 "$TMP/id_ssh"
-            ssh-keyscan -H -T 8 178.105.55.15 > "$TMP/known_hosts" 2>/dev/null
+            # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+            [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+            printf '%s\n' "$CLE_HOTE" > "$TMP/known_hosts"
             # Conteneur repéré par DEUX filtres docker cumulés, comparés côté VPS : l'étiquette
             # coolify.managed=true ET le nom commençant par <uuid>- (regex ancrée ; Coolify nomme
             # ses conteneurs <uuid>-<horodatage>). Jamais un nom figé. Il doit y en avoir
             # EXACTEMENT UN en état running, sinon échec sans rien lire. Le nom est ensuite
             # revérifié ici (préfixe + caractères autorisés).
-            lignes=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 \
+            lignes=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
               "docker ps --filter status=running --filter label=coolify.managed=true --filter name=^${COOLIFY_WORKER_APP_UUID}- --format '{{.Names}}'") \
               || { echo "::error::SSH impossible (docker ps a échoué) : aucune valeur lisible."; exit 1; }
             candidats=$(printf '%s\n' "$lignes" | awk -v u="$COOLIFY_WORKER_APP_UUID" 'index($1, u "-") == 1 {print $1}')
@@ -146,9 +149,9 @@ jobs:
             lire_ssh() { # $1 = suffixe de clé (1, 2 ou 3) ; la valeur n'est JAMAIS affichée
               local v=""
               case "$1" in
-                1) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY" 2>/dev/null | tr -d '\r\n') || v="" ;;
-                2) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_2" 2>/dev/null | tr -d '\r\n') || v="" ;;
-                3) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_3" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                1) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                2) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_2" 2>/dev/null | tr -d '\r\n') || v="" ;;
+                3) v=$(ssh -i "$TMP/id_ssh" -o IdentitiesOnly=yes -o UserKnownHostsFile="$TMP/known_hosts" -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '${CONTENEUR}' printenv ANTHROPIC_API_KEY_3" 2>/dev/null | tr -d '\r\n') || v="" ;;
               esac
               if [ -n "$v" ]; then echo "::add-mask::$v"; fi
               CLE[$1]="$v"

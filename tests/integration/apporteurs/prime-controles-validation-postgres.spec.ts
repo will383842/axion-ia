@@ -640,6 +640,30 @@ describe.skipIf(!jetable)("contrôles à la validation d'une prime sur Postgres 
       expect(await commissions()).toEqual([11_100]);
     });
 
+    it("part vérifiable : lue comme la validation, sans rien écrire", async () => {
+      await etalee([...TOT, null, null, null, null, null]);
+      const { vue } = await vues();
+      const traces = () => prisma.activityLog.count({ where: { targetId: vue.id } });
+      const avant = await traces();
+      const lire = () => actions.validerPrime(vue.id, true, "", undefined, undefined, true);
+      expect(await lire()).toEqual({ ok: true, verifiableHtCents: 33_300 });
+      expect(await commissions()).toEqual([]);
+      expect(await primeDe(a1)).toMatchObject({ statut: "a_valider", motif: vue.motif });
+      expect(await traces()).toBe(avant);
+      // La même somme que le clic.
+      expect(await valider(vue.id, 77_700)).toMatchObject({ ok: true, verseCents: 33_300 });
+    });
+
+    it("part vérifiable sous le premier niveau : zéro, et aucun motif écrit", async () => {
+      await etalee(["2020-02-01", null, null]);
+      const { vue } = await vues();
+      expect(await actions.validerPrime(vue.id, true, "", undefined, undefined, true)).toEqual({
+        ok: true,
+        verifiableHtCents: 0,
+      });
+      expect(await primeDe(a1)).toMatchObject({ statut: "a_valider", motif: vue.motif });
+    });
+
     it("sous le premier niveau vérifié : rien", async () => {
       await etalee(["2020-02-01", null, null]);
       const { vue } = await vues();
