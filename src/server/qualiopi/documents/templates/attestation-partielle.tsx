@@ -157,7 +157,7 @@ export function AttestationPartiellePdf({
           : {})}
         faitA={`Fait à ${identite.rcsVille || identite.adresseSiege || "—"}, le ${data.dateEmission}`}
         signataire={`Le représentant légal : ${identificationSignataire(signataire)}`}
-        titreFormation="La formation concernée"
+        titreFormation="Formation concernée"
         champs={[
           { libelle: "Intitulé", valeur: formation.intitule },
           {
