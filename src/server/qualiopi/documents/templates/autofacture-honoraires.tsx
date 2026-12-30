@@ -38,28 +38,39 @@
  * « parce qu'elles nous visent » aurait rendu la facture non conforme à
  * l'art. L.441-9 — et aurait été un choix intéressé.
  *
+ * ── Dessin (REFONTE-484, 30/12/2026) ────────────────────────────────────────
+ *
+ * Charte v3, comme le devis et la facture. Seul le DESSIN a changé : mêmes textes, montants, TVA,
+ * mentions et numéros. La page (`charte/v3/autofacture.tsx`) n'imprime pas le slogan, qui parlerait à
+ * la place du vendeur. Aucun chemin ne redessine une pièce déjà dessinée : pas de version archivée.
+ *
  * NE PAS "use client" — rendu serveur exclusif (@react-pdf/renderer).
  */
 
 import React from "react";
 import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
 
+import { formatEurosFromCents } from "@/server/qualiopi/documents/base-layout";
 import {
-  QualiopiPage,
-  DocSection,
-  FieldRow,
-  DataTable,
-  LegalCallout,
-  formatEurosFromCents,
-} from "@/server/qualiopi/documents/base-layout";
+  Carte,
+  Cartouches,
+  CHARTE3_COULEURS as C,
+  mm,
+  Tableau,
+  TitreSection,
+  Totaux,
+  type LigneTotal,
+} from "@/server/qualiopi/documents/charte/v3";
+import {
+  LigneChamp,
+  ouNonRenseigne,
+  PageAutofacture,
+  stylesAutofacture,
+} from "@/server/qualiopi/documents/charte/v3/autofacture";
+import { composerPiece } from "./v2027/composition-pieces";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { computeTotauxFacture, mentionTva, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
-import {
-  brandColor,
-  QUALIOPI_PDF_TYPE as T,
-  QUALIOPI_PDF_SPACE as S,
-} from "@/server/qualiopi/brand/brand-tokens";
 import {
   lignesFacture,
   mentionsAutofacture,
@@ -71,50 +82,18 @@ import { DELAI_CONTESTATION_JOURS } from "@/server/qualiopi/remuneration/autofac
 import type { TvaRegimeHonoraires } from "@/server/qualiopi/remuneration/calcul";
 
 const styles = StyleSheet.create({
-  totalRow: {
-    flexDirection: "row",
-    width: 240,
-    paddingVertical: 3,
-    borderBottomWidth: 1,
-    borderBottomColor: brandColor("border"),
-  },
-  totalLabel: {
-    fontSize: T.base,
-    flex: 1,
-    color: brandColor("fg-soft"),
-    fontWeight: "bold",
-  },
-  totalValue: {
-    fontSize: T.base,
-    color: brandColor("fg"),
-    fontFamily: "Inconsolata",
-    textAlign: "right",
-  },
-  totalsBlock: { marginTop: S.xl, alignItems: "flex-end" },
-  totalTtcRow: {
-    flexDirection: "row",
-    width: 240,
-    paddingVertical: S.md,
-    backgroundColor: brandColor("mocha"),
-    paddingHorizontal: S.md,
-    marginTop: S.xs,
-    borderRadius: S.radius,
-  },
-  totalTtcLabel: { fontSize: T.lg, flex: 1, color: brandColor("primary-fg"), fontWeight: "bold" },
-  totalTtcValue: {
-    fontSize: T.lg,
-    color: brandColor("primary-fg"),
-    fontFamily: "Inconsolata",
-    fontWeight: "bold",
-    textAlign: "right",
-  },
-  legalLine: {
-    fontSize: T.xs,
-    color: brandColor("fg"),
-    lineHeight: T.lineNormal,
-    marginBottom: S.xs,
-  },
+  rangee: { flexDirection: "row" },
+  separateur: { width: mm(3.5) },
+  colonne: { flex: 1 },
+  mention: { fontSize: 8.5, color: C.texte, lineHeight: 1.3, marginBottom: 1.5 },
 });
+
+/**
+ * Moins de lignes que ceci : titre, tableau et totaux restent ensemble, les mentions suivent. À partir
+ * de là, le tableau peut se couper : totaux et mentions gardent alors les deux dernières lignes, pour
+ * que les mentions ne partent jamais seules en page 2.
+ */
+const LIGNES_SECABLES = 3;
 
 export interface AutofactureData {
   /** Numéro de la pièce, série `AXI-AUTOF` (jamais la série des ventes). */
@@ -173,18 +152,76 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
   const apporteur = data.presentation === "apporteur";
   const sansTva = apporteur && data.regimeHonoraires === "franchise_293b";
   const qualiteFournisseur = apporteur ? "L'apporteur" : "Le sous-traitant";
+  const eyebrow = avoir
+    ? "Avoir établi par mandat de facturation"
+    : "Facture établie par mandat de facturation";
+  const docTitle = avoir ? `Avoir — ${mentions.titre}` : mentions.titre;
+  const secable = lignes.length >= LIGNES_SECABLES;
 
-  return (
+  // Totaux : UNE liste, la dernière ligne est posée en grand. Aucun calcul ici.
+  const lignesTotaux: LigneTotal[] = [
+    {
+      libelle: avoir ? "Total HT de l'avoir" : "Total HT",
+      montant: formatEurosFromCents(totaux.totalHtCents),
+    },
+    ...(sansTva ? [] : totaux.ventilation).map((v) => ({
+      libelle: `TVA (${v.tauxPercent} %)`,
+      montant: formatEurosFromCents(v.montantTvaCents),
+    })),
+    {
+      libelle: sansTva
+        ? avoir
+          ? "Total de l'avoir"
+          : "Total à payer"
+        : avoir
+          ? "Avoir TTC"
+          : "Total TTC",
+      montant: formatEurosFromCents(totaux.totalTtcCents),
+    },
+  ];
+
+  const mentionsLegales = (
+    <Carte
+      titre={avoir ? "Mentions légales" : "Conditions de règlement et mentions légales"}
+      teinte="peche"
+      insecable
+    >
+      <View>
+        {mentionRegimeTva ? <Text style={styles.mention}>{mentionRegimeTva}</Text> : null}
+        {/*
+          ⚠️ Ces trois mentions visent l'ACHETEUR — c'est-à-dire nous. Elles
+          restent obligatoires (art. L.441-9, L.441-10, D.441-5 C. com.) et
+          elles disent ce que NOTRE retard coûterait. Les omettre parce
+          qu'elles nous sont défavorables aurait été un choix intéressé, et
+          aurait rendu la pièce non conforme.
+        */}
+        {avoir ? (
+          <Text style={styles.mention}>
+            {`Le présent avoir ne donne lieu à aucun paiement : son montant est déduit du virement de l'autofacture qui l'accompagne (${avoir.imputation.replace(/^déduit du virement de l'autofacture /, "")}).`}
+          </Text>
+        ) : (
+          <>
+            <Text style={styles.mention}>{LEGAL_MENTIONS.facturePenalitesRetard}</Text>
+            <Text style={styles.mention}>{LEGAL_MENTIONS.factureIndemniteRecouvrement}</Text>
+            <Text style={styles.mention}>{LEGAL_MENTIONS.factureEscompte}</Text>
+          </>
+        )}
+      </View>
+    </Carte>
+  );
+
+  return composerPiece(
     <Document>
-      <QualiopiPage
-        docTitle={avoir ? `Avoir — ${mentions.titre}` : mentions.titre}
-        docNumber={`N° ${data.numero}`}
+      <PageAutofacture
+        bandeau={{
+          // La mention d'autofacturation EST le titre ; « Avoir — » le précède sur un avoir.
+          titre: avoir ? "Avoir —" : mentions.titre,
+          mot: avoir ? mentions.titre : "",
+          sousTitre: `${eyebrow} · N° ${data.numero}`,
+        }}
+        reference={`${docTitle} · N° ${data.numero}`}
+        docNumber={data.numero}
         identite={identite}
-        eyebrow={
-          avoir
-            ? "Avoir établi par mandat de facturation"
-            : "Facture établie par mandat de facturation"
-        }
         {...(data.estCopie === true ? { estCopie: true } : {})}
         {...(data.estSpecimen ? { estSpecimen: true as const } : {})}
         {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
@@ -194,98 +231,130 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
           lecteur qui ne lirait que le haut de la page doit déjà savoir que cette
           pièce n'a pas été écrite par celui qui la facture.
         */}
-        <LegalCallout variant="legal" title={mentions.titre}>
-          <Text style={styles.legalLine}>
-            {avoir
-              ? mentions.pourLeCompte.replace(/^Facture établie/, "Avoir établi")
-              : mentions.pourLeCompte}
-          </Text>
-          {data.mandatReference ? (
-            <Text style={styles.legalLine}>{data.mandatReference}</Text>
-          ) : null}
-          <Text style={styles.legalLine}>
-            {`${qualiteFournisseur} conserve la qualité de fournisseur et demeure seul redevable, le cas échéant, de la TVA mentionnée sur ${avoir ? "le présent avoir" : "la présente facture"}.`}
-          </Text>
-          <Text style={styles.legalLine}>
-            {`${piece} lui est ${avoir ? "transmis" : "transmise"} dès son émission. Il dispose de ${delaiJours} jours pour en contester le contenu, soit jusqu'au ${data.contestationAvant} inclus ; à défaut, ${avoir ? "il est réputé accepté" : "elle est réputée acceptée"}. ${data.mandatFin ?? "Le mandat de facturation est révocable à tout moment par écrit, sans effet rétroactif sur les factures déjà émises."} Catégorie de l'opération : prestation de services.`}
-          </Text>
-        </LegalCallout>
+        <Carte titre={mentions.titre} teinte="peche" insecable>
+          <View>
+            <Text style={stylesAutofacture.encartTexte}>
+              {avoir
+                ? mentions.pourLeCompte.replace(/^Facture établie/, "Avoir établi")
+                : mentions.pourLeCompte}
+            </Text>
+            {data.mandatReference ? (
+              <Text style={stylesAutofacture.encartTexte}>{data.mandatReference}</Text>
+            ) : null}
+            <Text style={stylesAutofacture.encartTexte}>
+              {`${qualiteFournisseur} conserve la qualité de fournisseur et demeure seul redevable, le cas échéant, de la TVA mentionnée sur ${avoir ? "le présent avoir" : "la présente facture"}.`}
+            </Text>
+            <Text style={stylesAutofacture.encartTexte}>
+              {`${piece} lui est ${avoir ? "transmis" : "transmise"} dès son émission. Il dispose de ${delaiJours} jours pour en contester le contenu, soit jusqu'au ${data.contestationAvant} inclus ; à défaut, ${avoir ? "il est réputé accepté" : "elle est réputée acceptée"}. ${data.mandatFin ?? "Le mandat de facturation est révocable à tout moment par écrit, sans effet rétroactif sur les factures déjà émises."} Catégorie de l'opération : prestation de services.`}
+            </Text>
+          </View>
+        </Carte>
 
-        <DocSection title="Informations de facturation">
-          <FieldRow label={avoir ? "N° d'avoir" : "N° de facture"} value={data.numero} required />
-          <FieldRow label="Date d'émission" value={data.dateEmission} required />
-          {avoir ? (
-            <FieldRow
-              label="Facture rectifiée"
-              value={`N° ${avoir.factureInitiale}${avoir.dateFactureInitiale ? ` du ${avoir.dateFactureInitiale}` : ""}`}
-              required
-            />
-          ) : null}
-          {data.datePrestation && !avoir ? (
-            <FieldRow label="Date de la prestation" value={data.datePrestation} required />
-          ) : null}
-          <FieldRow label="Période des prestations" value={data.periodeLabel} required />
-          {avoir ? (
-            <FieldRow label="Imputation" value={avoir.imputation} required />
-          ) : (
-            <FieldRow label="Date d'échéance" value={data.dateEcheance} required />
-          )}
-        </DocSection>
+        <Cartouches
+          items={[
+            {
+              libelle: avoir ? "N° d'avoir" : "N° de facture",
+              valeur: ouNonRenseigne(data.numero),
+            },
+            { libelle: "Date d'émission", valeur: ouNonRenseigne(data.dateEmission) },
+            // Un avoir ne se paie pas : pas d'échéance.
+            ...(avoir
+              ? []
+              : [
+                  {
+                    libelle: "Date d'échéance",
+                    valeur: ouNonRenseigne(data.dateEcheance),
+                    fort: true,
+                  },
+                ]),
+          ]}
+        />
+
+        <Carte titre="Informations de facturation" insecable>
+          <View>
+            {avoir ? (
+              <LigneChamp
+                label="Facture rectifiée"
+                value={`N° ${avoir.factureInitiale}${avoir.dateFactureInitiale ? ` du ${avoir.dateFactureInitiale}` : ""}`}
+                required
+              />
+            ) : null}
+            {data.datePrestation && !avoir ? (
+              <LigneChamp label="Date de la prestation" value={data.datePrestation} required />
+            ) : null}
+            <LigneChamp label="Période des prestations" value={data.periodeLabel} required />
+            {avoir ? <LigneChamp label="Imputation" value={avoir.imputation} required /> : null}
+          </View>
+        </Carte>
 
         {/*
-          🔴 LE VENDEUR EST LE FORMATEUR. Toutes ses lignes sont `required` :
-          ce sont les mentions obligatoires de SA facture (art. R123-238 C. com.,
-          242 nonies A ann. II CGI), et une mention absente d'une facture n'est
-          pas une donnée manquante, c'est une IRRÉGULARITÉ. Affichée
-          « Non renseigné », elle se corrige avant l'envoi ; omise, personne ne
-          la voit — la doctrine de `documents/conformite.ts`, appliquée ici à
-          l'identité d'un tiers.
+          🔴 LE VENDEUR EST LE FORMATEUR (ou l'apporteur), et sa carte vient EN PREMIER, à gauche.
+          Toutes ses lignes sont `required` : ce sont les mentions obligatoires de SA facture
+          (art. R123-238 C. com., 242 nonies A ann. II CGI), et une mention absente d'une facture
+          n'est pas une donnée manquante, c'est une IRRÉGULARITÉ. Affichée « Non renseigné », elle
+          se corrige avant l'envoi ; omise, personne ne la voit.
         */}
-        <DocSection title="Fournisseur (vendeur)">
-          <FieldRow label="Nom" value={sousTraitant.nom} required />
-          <FieldRow
-            label="Adresse professionnelle"
-            value={sousTraitant.adresseProfessionnelle}
-            required
-          />
-          <FieldRow
-            label={data.libelleIdentifiantFournisseur ?? "SIRET"}
-            value={sousTraitant.siret}
-            required
-          />
-          {/*
-            ⚠️ Le n° de TVA n'est exigé QUE de l'assujetti. Le réclamer en
-            franchise 293 B ou en exonération formation afficherait
-            « Non renseigné » sur une facture parfaitement régulière — une fausse
-            alerte sur une pièce comptable, ce qui apprend à ignorer les vraies.
-          */}
-          {data.regimeHonoraires === "assujetti_20" ? (
-            <FieldRow
-              label="N° TVA intracommunautaire"
-              value={sousTraitant.numeroTvaIntracom ?? ""}
-              required
-            />
-          ) : null}
-          {sousTraitant.email ? <FieldRow label="Email" value={sousTraitant.email} /> : null}
-        </DocSection>
-
-        <DocSection title="Client (acheteur)">
-          <FieldRow label="Raison sociale" value={identite.raisonSociale} required />
-          <FieldRow label="Adresse" value={identite.adresseSiege} required />
-          <FieldRow label="SIRET" value={identite.siret} required />
-          {identite.tvaIntracom ? (
-            <FieldRow label="N° TVA intracommunautaire" value={identite.tvaIntracom} />
-          ) : null}
-        </DocSection>
+        <View style={styles.rangee}>
+          <View style={styles.colonne}>
+            <Carte titre="Fournisseur (vendeur)" insecable>
+              <View>
+                <LigneChamp label="Nom" value={sousTraitant.nom} required />
+                <LigneChamp
+                  label="Adresse professionnelle"
+                  value={sousTraitant.adresseProfessionnelle}
+                  required
+                />
+                <LigneChamp
+                  label={data.libelleIdentifiantFournisseur ?? "SIRET"}
+                  value={sousTraitant.siret}
+                  required
+                />
+                {/*
+                  ⚠️ Le n° de TVA n'est exigé QUE de l'assujetti. Le réclamer en franchise 293 B ou
+                  en exonération formation afficherait « Non renseigné » sur une facture
+                  parfaitement régulière — une fausse alerte, qui apprend à ignorer les vraies.
+                */}
+                {data.regimeHonoraires === "assujetti_20" ? (
+                  <LigneChamp
+                    label="N° TVA intracommunautaire"
+                    value={sousTraitant.numeroTvaIntracom ?? ""}
+                    required
+                  />
+                ) : null}
+                {sousTraitant.email ? (
+                  <LigneChamp label="Email" value={sousTraitant.email} />
+                ) : null}
+              </View>
+            </Carte>
+          </View>
+          <View style={styles.separateur} />
+          <View style={styles.colonne}>
+            <Carte titre="Client (acheteur)" insecable>
+              <View>
+                <LigneChamp label="Raison sociale" value={identite.raisonSociale} required />
+                <LigneChamp label="Adresse" value={identite.adresseSiege} required />
+                <LigneChamp label="SIRET" value={identite.siret} required />
+                {identite.tvaIntracom ? (
+                  <LigneChamp label="N° TVA intracommunautaire" value={identite.tvaIntracom} />
+                ) : null}
+              </View>
+            </Carte>
+          </View>
+        </View>
 
         {/*
-          Recette lot 2, D5 : le titre et l'en-tête du tableau ne restent jamais seuls en bas de page. Cette vue
-          vide demande ~90 pt de place derrière elle (titre + en-tête + première ligne) ; à défaut, la section
-          passe en entier à la page suivante. Aucun montant ni aucun texte ne change.
+          Recette lot 2, D5 : le titre et l'en-tête du tableau ne restent jamais seuls en bas de page.
+          Tableau court : titre, tableau, totaux ensemble. Sinon il peut se couper, la tête est
+          répétée, les totaux et les mentions gardent les deux dernières lignes.
         */}
         <View minPresenceAhead={90} />
-        <DocSection title={avoir ? "Détail de l'avoir" : "Détail des honoraires"}>
-          <DataTable
+        <View wrap={secable}>
+          {avoir ? (
+            <TitreSection debut="Détail de" mot="l'avoir" />
+          ) : (
+            <TitreSection debut="Détail des" mot="honoraires" />
+          )}
+          <Tableau
             columns={[
               { key: "designation", header: "Désignation", flex: 4 },
               { key: "total", header: "Montant HT", flex: 1.6, align: "right" },
@@ -294,59 +363,17 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
               designation: l.designation,
               total: formatEurosFromCents(l.prixUnitaireHtCents),
             }))}
+            suite={
+              <View>
+                <Totaux lignes={lignesTotaux} />
+                {secable ? mentionsLegales : null}
+              </View>
+            }
           />
-        </DocSection>
-
-        <View style={styles.totalsBlock}>
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>{avoir ? "Total HT de l'avoir" : "Total HT"}</Text>
-            <Text style={styles.totalValue}>{formatEurosFromCents(totaux.totalHtCents)}</Text>
-          </View>
-          {(sansTva ? [] : totaux.ventilation).map((v) => (
-            <View key={v.tauxPercent} style={styles.totalRow}>
-              <Text style={styles.totalLabel}>{`TVA (${v.tauxPercent} %)`}</Text>
-              <Text style={styles.totalValue}>{formatEurosFromCents(v.montantTvaCents)}</Text>
-            </View>
-          ))}
-          <View style={styles.totalTtcRow}>
-            <Text style={styles.totalTtcLabel}>
-              {sansTva
-                ? avoir
-                  ? "Total de l'avoir"
-                  : "Total à payer"
-                : avoir
-                  ? "Avoir TTC"
-                  : "Total TTC"}
-            </Text>
-            <Text style={styles.totalTtcValue}>{formatEurosFromCents(totaux.totalTtcCents)}</Text>
-          </View>
         </View>
 
-        <LegalCallout
-          variant="legal"
-          title={avoir ? "Mentions légales" : "Conditions de règlement et mentions légales"}
-        >
-          {mentionRegimeTva ? <Text style={styles.legalLine}>{mentionRegimeTva}</Text> : null}
-          {/*
-            ⚠️ Ces trois mentions visent l'ACHETEUR — c'est-à-dire nous. Elles
-            restent obligatoires (art. L.441-9, L.441-10, D.441-5 C. com.) et
-            elles disent ce que NOTRE retard coûterait. Les omettre parce
-            qu'elles nous sont défavorables aurait été un choix intéressé, et
-            aurait rendu la pièce non conforme.
-          */}
-          {avoir ? (
-            <Text style={styles.legalLine}>
-              {`Le présent avoir ne donne lieu à aucun paiement : son montant est déduit du virement de l'autofacture qui l'accompagne (${avoir.imputation.replace(/^déduit du virement de l'autofacture /, "")}).`}
-            </Text>
-          ) : (
-            <>
-              <Text style={styles.legalLine}>{LEGAL_MENTIONS.facturePenalitesRetard}</Text>
-              <Text style={styles.legalLine}>{LEGAL_MENTIONS.factureIndemniteRecouvrement}</Text>
-              <Text style={styles.legalLine}>{LEGAL_MENTIONS.factureEscompte}</Text>
-            </>
-          )}
-        </LegalCallout>
-      </QualiopiPage>
-    </Document>
+        {secable ? null : mentionsLegales}
+      </PageAutofacture>
+    </Document>,
   );
 }
