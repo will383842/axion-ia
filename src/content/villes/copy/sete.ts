@@ -31,8 +31,8 @@ export const SETE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA sur site à Sète dès {{price:audit-flash|flat}} : analyse des process chez les TPE/PME du port, de la conchyliculture de Thau et de l'hôtellerie-restauration pour identifier 3 à 5 cas d'usage IA prioritaires en code custom.",
-      en: "Audit sur place IA sur site à Sète dès {{price:audit-flash|flat}} : analyse des process chez les TPE/PME du port, de la conchyliculture de Thau et de l'hôtellerie-restauration pour identifier 3 à 5 cas d'usage IA prioritaires en code custom.",
+      fr: "Audit sur place IA sur site à Sète dès {{price:audit-flash|flat}} : analyse des process chez les TPE/PME du port, de la conchyliculture de Thau et de l'hôtellerie-restauration à partir d'un portrait entier de l'entreprise sétoise, pour placer les usages IA prioritaires en code custom là où ils peuvent rapporter le plus.",
+      en: "Audit sur place IA sur site à Sète dès {{price:audit-flash|flat}} : analyse des process chez les TPE/PME du port, de la conchyliculture de Thau et de l'hôtellerie-restauration à partir d'un portrait entier de l'entreprise sétoise, pour placer les usages IA prioritaires en code custom là où ils peuvent rapporter le plus.",
     },
     interventions: {
       fr: "Interventions IA à Sète dès {{price:intervention-4h|flat}} : automatisation des relances clients pour transitaires portuaires, outils de traçabilité pour conchyliculteurs de Bouzigues, gestion des réservations pour restaurateurs du front de mer.",

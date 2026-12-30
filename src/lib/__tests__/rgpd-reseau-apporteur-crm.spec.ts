@@ -45,6 +45,7 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
     apporteurRetour: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurVerification: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: { findMany: async () => [] },
     apporteurAppel: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
@@ -233,5 +234,38 @@ describe("export apporteur : sa fiche dans le CRM", () => {
     expect(json).not.toContain("empreinte-technique");
     expect(json).not.toContain("200_cree");
     expect(json).not.toContain("dernierCode");
+  });
+});
+
+describe("copie de droit : prénom et nom dits tels qu'ils sont", () => {
+  const etapes = () => {
+    for (const v of ["", "_RESEAU", "_RESEAU_ETAPES", "_RESEAU_EMPREINTES"])
+      vi.stubEnv(`CRM_SYNC${v}_ENABLED`, "true");
+  };
+  const lire = async () => {
+    h.crm.mockResolvedValue({ ...LIGNE, empreinte: "Etechnique" });
+    return (await exporter()).apporteur!.ficheCrmPro!.donnees;
+  };
+
+  it("noms éteints : non transmis à ce jour, ou avant l'arrêt", async () => {
+    const d = await lire();
+    expect(d).toContain(
+      "prénom et nom : non transmis à ce jour, ou transmis avant l'arrêt de ce réglage",
+    );
+    expect(d).not.toContain("prénom et nom : transmis");
+  });
+
+  it("noms allumés : transmis", async () => {
+    etapes();
+    vi.stubEnv("CRM_SYNC_RESEAU_NOMS_ENABLED", "true");
+    expect(await lire()).toContain("prénom et nom : transmis");
+  });
+
+  it("envoi tenté, étapes allumées : « a pu recevoir » aussi les données d'étape", async () => {
+    etapes();
+    h.crm.mockResolvedValue({ ...LIGNE, acquitteLe: null, empreinte: "Etechnique" });
+    const d = (await exporter()).apporteur!.ficheCrmPro!;
+    expect(d.etat).toBe("envoi_tente");
+    expect(d.donnees).toContain("a pu recevoir : étape du parcours et sa date");
   });
 });

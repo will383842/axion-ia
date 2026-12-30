@@ -314,9 +314,14 @@ export default async function CommissionsApporteursPage({ params, searchParams }
     }),
   ]);
   // Recette 99, N1 : où enregistrer l'encaissement. Lecture seule, pour le lien ; aucun calcul.
-  const fichesFactures = await lireFichesDesFactures(
-    virements.flatMap((v) => v.facturesNonCouvertes ?? []),
-  );
+  const fichesFactures = await lireFichesDesFactures([
+    ...virements.flatMap((v) => v.facturesNonCouvertes ?? []),
+    // Versement mensuel : la liste du mois a les siennes.
+    ...[
+      ...(versement?.personnes.flatMap((p) => p.autres) ?? []),
+      ...(versement?.aPart.map((x) => x.piece) ?? []),
+    ].flatMap((v) => v.facturesNonCouvertes ?? []),
+  ]);
   const enExamenParNumero = new Map(enExamen.map((x) => [x.numero, x]));
   const numerosAffiches = new Set(
     versement
@@ -494,6 +499,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
       {mensuel && !dessin ? (
         <VersementDuMois
           lu={versement}
+          fichesFactures={fichesFactures}
           examens={enExamen.length}
           adminPrefix={adminPrefix}
           peutPayer={peutPayer}

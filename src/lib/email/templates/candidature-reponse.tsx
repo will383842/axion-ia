@@ -100,7 +100,7 @@ export function CandidatureReponseEmail({
           ...emailStyles.signatureStyle,
           margin: "28px 0 0 0",
           fontWeight: 600,
-          fontFamily: emailStyles.SERIF,
+          fontFamily: emailStyles.POLICE_TEXTE,
         }}
       >
         {nomSignature}

@@ -45,11 +45,11 @@ import { LIBELLE_SUJET_CONTESTATION } from "@/features/apporteurs-reseau/demande
 
 import Page from "../page";
 
-const rendre = async () =>
+const rendre = async (vue?: string) =>
   renderToStaticMarkup(
     await Page({
       params: Promise.resolve({ adminPrefix: "x" }),
-      searchParams: Promise.resolve({}),
+      searchParams: Promise.resolve(vue ? { vue } : {}),
     }),
   );
 
@@ -126,5 +126,43 @@ describe("/apporteurs/messages", () => {
       expect(html, role).not.toContain("Camille");
       expect(html, role).not.toContain("Question inventée");
     }
+  });
+
+  it("à répondre : les trois moyens, jamais « sans réponse à donner » sur une contestation", async () => {
+    allumer();
+    let html = await rendre();
+    for (const v of ["email", "telephone", "sans_reponse_a_donner"])
+      expect(html).toContain(`value="${v}"`);
+    h.messages[0] = {
+      ...h.messages[0],
+      subject: `Demande d'aide : ${LIBELLE_SUJET_CONTESTATION}`,
+    };
+    html = await rendre();
+    expect(html).toContain(`value="telephone"`);
+    expect(html).not.toContain(`value="sans_reponse_a_donner"`);
+  });
+
+  it("répondus : le moyen noté se lit ; ancienne valeur vide, rien d'ajouté", async () => {
+    allumer();
+    const repondu = (id: string, traiteMode: string | null) => ({
+      ...h.messages[0],
+      id,
+      traiteAt: new Date("2026-12-29T09:00:00Z"),
+      traiteMode,
+    });
+    h.messages = [
+      repondu("e", "email"),
+      repondu("t", "telephone"),
+      repondu("s", "sans_reponse_a_donner"),
+    ];
+    let texte = (await rendre("repondus")).replace(/<[^>]+>|<!-- -->/g, "");
+    expect(texte).toContain("Par e-mail");
+    expect(texte).toContain("Par téléphone");
+    expect(texte).toContain("Sans réponse à donner");
+
+    h.messages = [repondu("v", null)];
+    texte = (await rendre("repondus")).replace(/<[^>]+>|<!-- -->/g, "");
+    expect(texte).toContain("Noté le");
+    expect(texte).not.toMatch(/par e-mail|par téléphone|sans réponse à donner/i);
   });
 });

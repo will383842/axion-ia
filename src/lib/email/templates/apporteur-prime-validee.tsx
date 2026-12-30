@@ -29,6 +29,10 @@ export interface PayloadPrimeValidee {
   recevoirAvant?: string;
   /** La prime reste due même sans avoir accepté l'avenant. */
   sansAvenant?: boolean;
+  /** Contrat 2.13 : la facture est payée le 10 du mois qui suit sa réception. Absent : 30 jours. */
+  auDix?: boolean;
+  /** La personne peut donner son accord dans son espace au lieu d'écrire sa facture. */
+  accordPossible?: boolean;
   /** Les lignes à écrire sur la facture. Vide : la personne nous écrit avant de l'établir. */
   aEcrire?: string[];
   /** Adresse où envoyer la facture. */
@@ -39,9 +43,11 @@ const texte = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 
 export const COPY_PRIME_VALIDEE = {
   title: "Votre prime est validée",
-  subject: (surFacture: boolean, piecesAttendues = false) =>
+  subject: (surFacture: boolean, piecesAttendues = false, accordPossible = false) =>
     surFacture
-      ? "Prime validée : envoyez-nous votre facture"
+      ? accordPossible
+        ? "Prime validée : votre accord ou votre facture"
+        : "Prime validée : envoyez-nous votre facture"
       : piecesAttendues
         ? "Prime validée : il nous manque des pièces"
         : "Prime validée : vous n'avez rien à faire",
@@ -56,6 +62,11 @@ export const COPY_PRIME_VALIDEE = {
   delaiAvecDate: (recevoirAvant: string, datePromise: string) =>
     `Nous la payons dans les 30 jours qui suivent sa réception, et au plus tard le ${datePromise} si nous la recevons au plus tard le ${recevoirAvant}.`,
   delai: "Nous la payons dans les 30 jours qui suivent sa réception.",
+  delaiAuDixAvecDate: (recevoirAvant: string, datePromise: string) =>
+    `Nous la payons au plus tard le 10 du mois qui suit sa réception, et au plus tard le ${datePromise} si nous la recevons au plus tard le ${recevoirAvant}.`,
+  delaiAuDix: "Nous la payons au plus tard le 10 du mois qui suit sa réception.",
+  accord:
+    "Vous préférez ne pas écrire de facture ? Donnez votre accord dans votre espace, page « Mes commissions » : nous l'établissons pour vous.",
   delaiPieces:
     "Des pièces nous manquent encore : envoyez votre facture dès maintenant, le virement se fera quand nous les aurons reçues et vérifiées.",
   aEcrireTitre: "À écrire sur votre facture :",
@@ -76,7 +87,11 @@ export const apporteurPrimeValideeSubject = (
   payload: Record<string, unknown> = {},
 ): string => {
   const p = payload as PayloadPrimeValidee;
-  return COPY_PRIME_VALIDEE.subject(p.surFacture === true, p.piecesAttendues === true);
+  return COPY_PRIME_VALIDEE.subject(
+    p.surFacture === true,
+    p.piecesAttendues === true,
+    p.accordPossible === true,
+  );
 };
 
 const para = emailStyles.paragraphStyle;
@@ -116,9 +131,15 @@ export function ApporteurPrimeValideeEmail({
             {p.piecesAttendues === true
               ? c.delaiPieces
               : datePromise && recevoirAvant
-                ? c.delaiAvecDate(recevoirAvant, datePromise)
-                : c.delai}
+                ? (p.auDix === true ? c.delaiAuDixAvecDate : c.delaiAvecDate)(
+                    recevoirAvant,
+                    datePromise,
+                  )
+                : p.auDix === true
+                  ? c.delaiAuDix
+                  : c.delai}
           </Text>
+          {p.accordPossible === true ? <Text style={para}>{c.accord}</Text> : null}
           {aEcrire.length > 0 ? (
             <>
               <Text style={para}>{c.aEcrireTitre}</Text>

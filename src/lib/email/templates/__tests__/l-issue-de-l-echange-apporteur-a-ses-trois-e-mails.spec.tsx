@@ -34,6 +34,7 @@ function texte(h: string): string {
 function payload(g: GabaritIssueApporteur, extra: Record<string, unknown> = {}) {
   return {
     contactName: "Camille Martin",
+    ...(g === "apporteur-issue-retenu" ? { departSixMois: "rendez_vous" } : {}),
     ...(g === "apporteur-issue-absent"
       ? { calendlyUrl: CALENDLY, dateEchange: "mardi 22 septembre" }
       : {}),

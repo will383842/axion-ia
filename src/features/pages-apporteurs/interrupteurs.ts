@@ -216,4 +216,9 @@ export const DROIT_VERIFIE: ReadonlyArray<RelectureDroit> = [
     date: "2026-12-27",
     relecteurs: ["relecture-droit-3", "relecture-droit-2"],
   },
+  {
+    slug: "artisan-apporteur-d-affaires",
+    date: "2026-12-30",
+    relecteurs: ["Relecture Opus", "Seconde relecture Opus de la source"],
+  },
 ];

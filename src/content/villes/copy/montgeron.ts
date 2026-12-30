@@ -31,8 +31,8 @@ export const MONTGERON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo) 3 à 5 cas d'usage IA prioritaires, en code custom, sans dépendance no-code.",
-      en: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo) 3 à 5 cas d'usage IA prioritaires, en code custom, sans dépendance no-code.",
+      fr: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo), après un panorama de toute leur activité, les usages IA prioritaires à plus fort potentiel, en code custom, sans dépendance no-code.",
+      en: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo), après un panorama de toute leur activité, les usages IA prioritaires à plus fort potentiel, en code custom, sans dépendance no-code.",
     },
     interventions: {
       fr: "Interventions IA à Montgeron dès {{price:intervention-4h|flat}} : automatisation devis-relances pour artisans BTP, agendas et rappels pour professions libérales, qualification de leads pour agences immobilières du Val d'Yerres Val de Seine.",

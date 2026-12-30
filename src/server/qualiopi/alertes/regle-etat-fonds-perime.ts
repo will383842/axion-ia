@@ -11,6 +11,8 @@
  * OPCO n'a pas d'identifiant en base) : UNE alerte, qui nomme les OPCO
  * concernés, et se referme dès que chacun a son premier relevé.
  *
+ * Une session d'essai n'amorce jamais la veille.
+ *
  * La recherche des OPCO sans relevé LÈVE sur panne : une lecture vide
  * refermerait l'alerte ouverte. Aucune donnée personnelle dans le texte.
  */
@@ -28,6 +30,7 @@ import {
   opcoLabel,
   type OpcoId,
 } from "@/server/qualiopi/financements/opco-referentiel";
+import { ciblesDEssai, viseUnEssai } from "@/server/qualiopi/essai/cibles-essai";
 import type { AlerteCandidate } from "./evaluateur";
 import { sessionsOpcoAVenir } from "./sessions-opco-a-venir";
 
@@ -71,7 +74,14 @@ export function candidatsEtatFondsPerime(
 
 export async function regleEtatFondsPerime(now: Date): Promise<AlerteCandidate[]> {
   const dernier = await dernierReleveEtatFonds();
-  const sessions = await sessionsOpcoAVenir(now, HORIZON_VEILLE_JOURS);
+  const lues = await sessionsOpcoAVenir(now, HORIZON_VEILLE_JOURS);
+  // L'alerte ne vise aucune session : le tri général des essais ne peut pas l'écarter, on le fait ici.
+  const essais = await ciblesDEssai(
+    lues.map((s) => ({ cibleType: "TrainingSession", cibleId: s.id })),
+  );
+  const sessions = lues.filter(
+    (s) => !viseUnEssai({ cibleType: "TrainingSession", cibleId: s.id }, essais),
+  );
   const opcos = [
     ...new Set(
       sessions

@@ -88,6 +88,8 @@ const h = vi.hoisted(() => {
     },
     documentSignatureToken: { findUnique: async () => null },
   };
+  // Verrous de ligne (REFONTE-429) : sans effet sur une base simulée.
+  prisma["$queryRaw"] = async () => [];
   prisma["$transaction"] = async (cb: (tx: unknown) => unknown) => cb(prisma);
   const courant = { trainerId: A };
   return { A, B, IDS, prisma, signatures, courant };
