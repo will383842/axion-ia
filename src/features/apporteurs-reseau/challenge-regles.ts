@@ -715,13 +715,17 @@ export function attenteApresRapport(reglement: string | undefined): number | nul
   return m ? Number(m[1]) : null;
 }
 
-/** À la PUBLICATION seulement : le règlement parle-t-il du rapport ou d'un auto-achat que le contrôle ne sait pas lire ? */
-export function clauseNonLue(reglement: string): "rapport" | "auto_achat" | null {
+/** À la PUBLICATION seulement : le règlement parle-t-il du rapport ou d'un auto-achat ou des ventes d'Axion que le contrôle ne sait pas lire ? */
+export function clauseNonLue(reglement: string): "rapport" | "auto_achat" | "origine" | null {
   const t = aPlat(reglement);
   if (/(?<!par )rapport/.test(t) && attenteApresRapport(reglement) === null) return "rapport";
   const parleDAutoAchat =
     /propre (entreprise|société|compte)|auto-achat|vous commandez|(command|achet|pass)ées? (par|pour) (vous|votre)/;
-  return parleDAutoAchat.test(t) && !reglementExclutLAutoAchat(reglement) ? "auto_achat" : null;
+  if (parleDAutoAchat.test(t) && !reglementExclutLAutoAchat(reglement)) return "auto_achat";
+  // « Une Journée que nous avons trouvée ne compte pas » : autre phrase que celle que l'outil applique.
+  const parleDesVentesAxion =
+    /\b(?:axion|nous)\b[^.]{0,40}\btrouvée?s?\b|\btrouvée?s?\b[^.]{0,40}\b(?:axion|nous)\b/;
+  return parleDesVentesAxion.test(t) && !reglementExclutVentesAxion(reglement) ? "origine" : null;
 }
 
 /** Le règlement DU challenge écarte-t-il une Journée commandée par l'apporteur lui-même ? */

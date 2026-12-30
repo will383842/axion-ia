@@ -21,6 +21,7 @@ import {
   deleteBannedPhrase,
   toggleBannedPhrase,
 } from "@/server/actions/content-gen/banned-phrases";
+import { refusDeSaisie } from "@/server/actions/content-gen/_refus-saisie";
 
 interface PhraseRow {
   id: string;
@@ -38,11 +39,21 @@ export function BannedPhrasesV2({ rows }: Props): React.ReactElement {
   async function create(formData: FormData) {
     "use server";
     const reason = formData.get("reason") ? String(formData.get("reason")) : undefined;
-    await createBannedPhrase({
-      pattern: String(formData.get("pattern") ?? ""),
-      ...(reason ? { reason } : {}),
-      severity: String(formData.get("severity") ?? "warn"),
-    });
+    try {
+      await createBannedPhrase({
+        pattern: String(formData.get("pattern") ?? ""),
+        ...(reason ? { reason } : {}),
+        severity: String(formData.get("severity") ?? "warn"),
+      });
+    } catch (e) {
+      // Doublon (contrainte unique) ou saisie refusée : message dans le formulaire.
+      const doublon = (e as { code?: unknown }).code === "P2002";
+      return {
+        ok: false as const,
+        message: doublon ? "Cette expression est déjà dans la liste." : refusDeSaisie(e),
+      };
+    }
+    return { ok: true as const };
   }
 
   async function toggle(formData: FormData) {
@@ -81,7 +92,7 @@ export function BannedPhrasesV2({ rows }: Props): React.ReactElement {
       />
 
       <AdminCard className="mb-[var(--space-admin-5)]">
-        <form action={create}>
+        <FormulaireAction action={create} messageSucces="Expression ajoutée.">
           <h2 className="admin-h2">Ajouter</h2>
           <div className="admin-filters-grid">
             <div className="admin-field">
@@ -119,7 +130,7 @@ export function BannedPhrasesV2({ rows }: Props): React.ReactElement {
               + Ajouter
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
 
       {rows.length === 0 ? (

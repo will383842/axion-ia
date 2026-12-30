@@ -33,8 +33,8 @@ export const CACHAN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à Cachan dès {{price:audit-flash|flat}} — 4 heures pour cartographier vos processus TPE/PME et identifier 3 à 5 automatisations prioritaires.",
-      en: "Audit sur place IA à Cachan dès {{price:audit-flash|flat}} — 4 heures pour cartographier vos processus TPE/PME et identifier 3 à 5 automatisations prioritaires.",
+      fr: "Audit sur place IA à Cachan dès {{price:audit-flash|flat}} — 4 heures pour regarder votre entreprise cachanaise dans son ensemble, puis viser les automatisations prioritaires là où elle gagnerait le plus.",
+      en: "Audit sur place IA à Cachan dès {{price:audit-flash|flat}} — 4 heures pour regarder votre entreprise cachanaise dans son ensemble, puis viser les automatisations prioritaires là où elle gagnerait le plus.",
     },
     interventions: {
       fr: "Formation collective à Cachan dès {{price:intervention-4h|flat}} — Williams intervient sur site pour automatiser un workflow concret (devis, relances, reporting).",

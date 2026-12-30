@@ -123,6 +123,7 @@ beforeEach(() => {
   vi.stubEnv("APPORTEURS_CONTRAT_2_11", "true");
   vi.stubEnv("APPORTEURS_CONTRAT_2_12", "");
   vi.stubEnv("APPORTEURS_CONTRAT_2_13", "");
+  vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
 });
 
 describe("ouvrir", () => {

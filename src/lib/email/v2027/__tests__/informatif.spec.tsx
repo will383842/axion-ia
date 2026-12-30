@@ -196,7 +196,7 @@ describe("informatif : chaque message rendu en 2027", () => {
 });
 
 describe("roi-report : les montants sont ceux de la charge, mis en forme comme dans le corps", () => {
-  it("le bloc « Votre estimation » reprend valeur, fourchette, heures et temps plein", () => {
+  it("le bloc « Votre estimation » reprend fourchette, heures et temps plein", () => {
     const html = decoder(roi.html);
     expect(roi.html).toContain('data-bloc="recapitulatif"');
     expect(html).toContain("Votre estimation");
@@ -208,10 +208,17 @@ describe("roi-report : les montants sont ceux de la charge, mis en forme comme d
     expect(decoder(roi.subject)).toContain("67 890 €");
   });
 
-  it("le texte brut porte le bloc", () => {
-    const texte = decoder(roi.text);
-    expect(texte).toContain("Valeur annuelle du temps récupérable");
-    expect(texte).toContain("67 890 €");
+  it("la valeur annuelle et son libellé ne sont écrits qu'une fois, en HTML comme en texte brut", () => {
+    for (const [r, libelle, montant] of [
+      [roi, "Valeur annuelle du temps récupérable", "67 890 €"],
+      [roiEn, "Annual value of the time you can recover", "€67,890"],
+    ] as const) {
+      const corps = decoder(r.html.slice(r.html.indexOf("<body")));
+      for (const sortie of [corps, decoder(r.text)]) {
+        expect(sortie.split(libelle)).toHaveLength(2);
+        expect(sortie.split(montant)).toHaveLength(2);
+      }
+    }
   });
 
   it("la version anglaise reprend les mêmes nombres", () => {
@@ -232,12 +239,11 @@ describe("recapInformatif : jamais de chiffre faux", () => {
   it("nombres repris tels que posés, sans calcul ni arrondi", () => {
     const r = recapInformatif("roi-report", CHARGE_ROI, "fr");
     expect(r?.lignes.map((l) => l.cle)).toEqual([
-      "Valeur annuelle du temps récupérable",
       "Fourchette réaliste",
       "Heures par an",
       "Équivalent temps plein",
     ]);
-    expect(r?.lignes[1]?.valeur).toBe(
+    expect(r?.lignes[0]?.valeur).toBe(
       `de ${new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(45000)} à ${new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(90500)}`,
     );
   });
@@ -257,7 +263,7 @@ describe("recapInformatif : jamais de chiffre faux", () => {
         savedEurLow: Number.NaN,
         savedEurHigh: 2000,
         savedHoursPerYear: undefined,
-        fteRecovered: Number.NaN,
+        fteRecovered: 2,
       },
       "fr",
     );

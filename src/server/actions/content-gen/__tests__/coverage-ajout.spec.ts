@@ -263,6 +263,7 @@ describe("incrementCampaignTarget", () => {
       await incrementCampaignTarget("c1", 50, await coche(50));
       expect(ecritures.mock.calls[0]![0].data).toEqual({
         totalTargetCount: { increment: 50 },
+        estimatedCostUsd: { increment: 75 },
         ...plus,
       });
     },

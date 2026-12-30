@@ -22,6 +22,8 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
+import { lireParPages } from "@/server/qualiopi/socle/lire-par-pages";
 import type { Opco } from "../../../../prisma/generated/client";
 import {
   etatFondsPour,
@@ -122,7 +124,7 @@ export function candidatsFondsOpcoSuspendusSession(
 }
 
 export async function regleFondsOpcoSuspendusSession(now: Date): Promise<AlerteCandidate[]> {
-  const sessions = await sessionsOpcoAVenir(now, HORIZON_FONDS_SUSPENDUS_JOURS);
+  const sessions = await sessionsOpcoAVenir(now, HORIZON_FONDS_SUSPENDUS_JOURS, SESSION_REELLE);
   const opcos = [
     ...new Set(
       sessions
@@ -132,10 +134,12 @@ export async function regleFondsOpcoSuspendusSession(now: Date): Promise<AlerteC
     ),
   ].sort();
   if (opcos.length === 0) return [];
-  const releves = await prisma.etatFondsOpco.findMany({
-    where: { opco: { in: opcos as Opco[] } },
-    orderBy: [{ releveLe: "desc" }, { createdAt: "desc" }],
-    take: 2000,
-  });
+  // `etatFondsPour` retient lui-même le plus récent : l'ordre de lecture est libre.
+  const releves = await lireParPages(({ apres, bornes }) =>
+    prisma.etatFondsOpco.findMany({
+      where: { ...apres, opco: { in: opcos as Opco[] } },
+      ...bornes,
+    }),
+  );
   return candidatsFondsOpcoSuspendusSession(sessions, releves, now);
 }

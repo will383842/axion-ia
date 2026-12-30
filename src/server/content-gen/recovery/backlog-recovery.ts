@@ -50,6 +50,7 @@ import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/brancheme
 import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
 import { effacerBrouillon } from "../queue/effacer-brouillon";
 import { estLancementManuel } from "../queue/marque-lancement-manuel";
+import { TYPE_ACTUALITE } from "../rss/type-actualite";
 import { motifAnnulationHumain } from "../quality/demande-humaine";
 import { rendreFicheSansEchec } from "../quality/demande-humaine-io";
 import {
@@ -173,6 +174,10 @@ export function requeuedTodayWhere(startOfDay: Date) {
  * (reprise, jobs créés un autre jour). Une seule définition, lue par
  * l'orchestrateur (budget du tick) et par le monitoring (la chaîne est-elle
  * à l'arrêt, ou simplement à son plafond ?).
+ *
+ * Les actualités NEUVES (`TYPE_ACTUALITE`) sont à part (décision du 29/12/2026) : elles ont leur propre
+ * plafond (jour et semaine, `content-rss-fetch-worker`) et ne prennent aucune place aux articles. Une
+ * actualité RELANCÉE reste comptée : c'est ce compte qui borne la reprise du retard.
  */
 export async function countConsumedToday(startOfDay: Date): Promise<{
   readonly createdToday: number;
@@ -181,7 +186,11 @@ export async function countConsumedToday(startOfDay: Date): Promise<{
 }> {
   const [createdToday, requeuedToday] = await Promise.all([
     prisma.contentGenJob.count({
-      where: { createdAt: { gte: startOfDay }, status: { not: "cancelled" } },
+      where: {
+        createdAt: { gte: startOfDay },
+        status: { not: "cancelled" },
+        contentType: { not: TYPE_ACTUALITE },
+      },
     }),
     prisma.contentGenJob.count({
       where: { ...requeuedTodayWhere(startOfDay), createdAt: { lt: startOfDay } },
