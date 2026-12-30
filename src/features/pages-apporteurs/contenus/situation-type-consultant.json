@@ -191,6 +191,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Comment vérifier si votre métier de conseil est réglementé ?",
+      "accent": "réglementé",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Les activités réglementées",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+            "texte": "Certains conseils demandent un titre ou une inscription : cette fiche aide à le savoir."
+          }
+        ]
+      }
     }
   ],
   "vitrine": {

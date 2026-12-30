@@ -77,6 +77,7 @@ export function VueMesCommissionsV10({
   dossier: {
     id: string;
     prenom: string;
+    signeParSocieteAt?: Date | null;
     pieces?: readonly Pick<PieceVue, "type" | "statut" | "expireAt">[];
   };
   contexte: ContexteEspace;
@@ -477,6 +478,7 @@ export function VueMesCommissionsV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       contexte={contexte}
       sousOngletsParLaVue

@@ -38,7 +38,13 @@ export async function GET(
     session: { userId: session.user.id, role },
   });
   if (!r.ok) {
-    return new NextResponse(r.statut === 403 ? "Forbidden" : "Not found", {
+    const TEXTES = {
+      403: "Forbidden",
+      404: "Not found",
+      409: "L'antivirus a trouvé un risque dans ce fichier.",
+      503: "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",
+    } as const;
+    return new NextResponse(TEXTES[r.statut], {
       status: r.statut,
       headers: EN_TETES_NEUTRES,
     });

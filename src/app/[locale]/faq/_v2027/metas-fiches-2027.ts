@@ -52,7 +52,7 @@ export const METAS_FICHES_FAQ_2027: Readonly<Record<string, MetaFiche2027>> = {
   },
   facturation: {
     description:
-      "Un devis détaillé, valable 30 jours, puis un règlement par virement à la commande. Au-delà d’un certain montant, un échelonnement peut figurer au devis.",
+      "Un devis écrit, adapté à votre entreprise et à votre projet. Les conditions de paiement y figurent. Devis valable 30 jours, règlement par virement.",
   },
   "comment-commencer": {
     titre: "Par où commencer avec l’IA en entreprise ?",

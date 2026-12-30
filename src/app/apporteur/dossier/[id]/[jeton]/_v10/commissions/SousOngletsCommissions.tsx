@@ -1,10 +1,12 @@
-import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
+import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+
+import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { OngletsSoulignes, type OngletSouligne } from "../blocs/OngletsSoulignes";
 import { TEXTES_COMMISSIONS_V10 as T } from "../textes-v10/commissions";
 
 /**
  * Les sous-onglets de la rubrique « Mes commissions » : À venir et versé (cette page), Mon activité,
- * Factures et relevés, Grille. « Prime du mois » n'y est PAS (la vague challenges est à part).
+ * Challenge (challenges ouverts, jamais en console), Factures et relevés, Grille.
  * La grille n'a pas de page en vue administrateur : rendue sans lien. Serveur.
  */
 export function SousOngletsCommissions({
@@ -12,7 +14,7 @@ export function SousOngletsCommissions({
   actif = "avenir",
 }: {
   contexte: ContexteEspace;
-  actif?: "avenir" | "activite" | "factures" | "grille";
+  actif?: "avenir" | "activite" | "challenge" | "factures" | "grille";
 }) {
   const grille = lienDocument(contexte, "/commissions");
   const onglets: OngletSouligne[] = [
@@ -26,6 +28,15 @@ export function SousOngletsCommissions({
       libelle: T.onglets.activite,
       actif: actif === "activite",
     },
+    ...(challengesEspaceActifs() && !estConsole(contexte)
+      ? [
+          {
+            href: lienOnglet(contexte, "/challenge"),
+            libelle: T.onglets.challenge,
+            actif: actif === "challenge",
+          },
+        ]
+      : []),
     {
       href: lienOnglet(contexte, "/factures"),
       libelle: T.onglets.factures,

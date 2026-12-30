@@ -80,8 +80,23 @@ export function computeDuplicates(refs: readonly ArticleRef[]): DuplicateArticle
   return out.sort((a, b) => b.duplicates.length - a.duplicates.length);
 }
 
-/** Charge les articles publiés (FR) et leurs clés de photos, puis détecte les doublons. */
-export async function scanDuplicateImages(): Promise<DuplicateArticle[]> {
+/**
+ * Photos principales en double : la photo reste sur le PREMIER article de la liste (le plus ancien),
+ * les identifiants rendus sont ceux des autres, à qui en donner une nouvelle.
+ */
+export function heroDuplicateTargets(refs: readonly ArticleRef[]): string[] {
+  const gardees = new Set<string>();
+  const aChanger: string[] = [];
+  for (const r of refs) {
+    if (!r.heroKey) continue;
+    if (gardees.has(r.heroKey)) aChanger.push(r.articleId);
+    else gardees.add(r.heroKey);
+  }
+  return aChanger;
+}
+
+/** Charge les articles publiés (FR) et leurs clés de photos, du plus ancien au plus récent. */
+async function loadPublishedRefs(): Promise<ArticleRef[]> {
   const articles = await prisma.article.findMany({
     where: { status: "published" },
     select: {
@@ -89,6 +104,7 @@ export async function scanDuplicateImages(): Promise<DuplicateArticle[]> {
       featuredImage: true,
       translations: { where: { locale: "fr" }, select: { slug: true, title: true }, take: 1 },
     },
+    orderBy: { publishedAt: "asc" },
   });
   const bodyRows = await prisma.$queryRaw<Array<{ articleId: string; keys: string[] | null }>>`
     SELECT t.article_id::text AS "articleId",
@@ -105,5 +121,13 @@ export async function scanDuplicateImages(): Promise<DuplicateArticle[]> {
     heroKey: photoKeyFromUrl(a.featuredImage),
     bodyKeys: bodyByArticle.get(a.id) ?? [],
   }));
-  return computeDuplicates(refs);
+  return refs;
+}
+
+export async function scanDuplicateImages(): Promise<DuplicateArticle[]> {
+  return computeDuplicates(await loadPublishedRefs());
+}
+
+export async function scanHeroDuplicateTargets(): Promise<string[]> {
+  return heroDuplicateTargets(await loadPublishedRefs());
 }

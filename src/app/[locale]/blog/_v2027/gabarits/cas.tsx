@@ -1,4 +1,3 @@
-import { analyserArticleCas, TYPE_CAS } from "@/server/content-gen/quality/controle-cas";
 import { completerPrincipal } from "@/lib/seo/gabarits-articles-jsonld";
 import { abaisserH1 } from "@/server/content-gen/blog/transformations";
 import type { PreparerGabarit2027 } from "./types";
@@ -36,7 +35,7 @@ function frise(h: string): string {
 /**
  * Gabarit « Cas » : fiche « Contexte » alimentée par les seules métadonnées connues (la ville
  * d'ancrage, la mention France), frise et « Ce que l'équipe a appris » seulement si le HTML
- * les contient. Aucun avis, aucun témoignage, aucun texte de remplissage.
+ * les contient. Aucun avis, aucun témoignage, aucune phrase ajoutée sur le contenu de l'article.
  */
 export const preparerCas2027: PreparerGabarit2027 = ({ html, villeNom, pageUrl }) => {
   const corps0 = abaisserH1(html);
@@ -57,13 +56,9 @@ export const preparerCas2027: PreparerGabarit2027 = ({ html, villeNom, pageUrl }
     ville ? `<div><dt>Lieu</dt><dd>${echapper(ville)}</dd></div>` : "",
     "<div><dt>Intervention</dt><dd>Partout en France</dd></div>",
   ].join("");
-  const note =
-    analyserArticleCas(corps0, TYPE_CAS).problemes.length === 0
-      ? '<p class="g-note"><strong>À savoir.</strong> Aucun client n’est cité et aucun résultat chiffré n’est donné.</p>'
-      : "";
   const fiche =
     '<aside class="g-ctx" aria-labelledby="t-ctx"><span class="g-tampon">Démarche concrète</span>' +
-    `<h2 id="t-ctx">Contexte</h2><dl>${lignes}</dl></aside>${note}`;
+    `<h2 id="t-ctx">Contexte</h2><dl>${lignes}</dl></aside>`;
 
   const tete = habille.match(RE_EN_BREF)?.[0] ?? "";
   const corps = tete ? habille.replace(tete, () => tete + fiche) : fiche + habille;

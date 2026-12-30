@@ -5,7 +5,8 @@
 // Helper DÉDIÉ (ne pas réutiliser getCvStorageBasePath ni l'image-bank) — même
 // doctrine que `src/server/careers/cv-storage.ts` : volume Coolify en prod,
 // dossier git-ignoré hors public/ en dev.
-import { controlerFichierRecu } from "@/server/careers/cv-storage";
+import { verifierAuDepot } from "@/server/careers/cv-storage";
+import { signalerAccepteSansControle } from "@/server/securite/alertes-fichiers";
 import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
@@ -107,16 +108,37 @@ export interface StoredConsoleDoc {
   hashSha256: string;
 }
 
+const CIRCUIT_ANTIVIRUS = "document ajouté en console";
+
+export const MESSAGE_DOCUMENT_REFUSE =
+  "L'antivirus a refusé ce fichier : il n'a pas été enregistré.";
+
+/** Fichier refusé par l'antivirus : rien n'est écrit. Le message est affichable tel quel. */
+export class DocumentRefuseAntivirus extends Error {
+  constructor() {
+    super(MESSAGE_DOCUMENT_REFUSE);
+    this.name = "DocumentRefuseAntivirus";
+  }
+}
+
+/** Pour `.catch` : le refus devient une valeur, toute autre erreur remonte. */
+export function refusAntivirus(e: unknown): { refus: string } {
+  if (e instanceof DocumentRefuseAntivirus) return { refus: e.message };
+  throw e;
+}
+
 /** Écrit un document sur disque + calcule son hash. Retourne le chemin + hash à persister. */
 export async function storeConsoleDoc(
   buffer: Buffer,
   originalName: string,
 ): Promise<StoredConsoleDoc> {
+  const controle = await verifierAuDepot(buffer, CIRCUIT_ANTIVIRUS);
+  if (controle === "infecte") throw new DocumentRefuseAntivirus();
   const dir = join(getConsoleDocsBasePath(), randomUUID());
   await mkdir(dir, { recursive: true });
   const filePath = join(dir, sanitizeConsoleDocFileName(originalName));
   await writeFile(filePath, buffer);
-  await controlerFichierRecu(buffer, "document ajouté en console");
+  if (controle === "muet") await signalerAccepteSansControle(CIRCUIT_ANTIVIRUS);
   const hashSha256 = createHash("sha256").update(buffer).digest("hex");
   return { storagePath: filePath, hashSha256 };
 }

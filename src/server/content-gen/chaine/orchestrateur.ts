@@ -30,6 +30,7 @@ import {
   pointCleDepuis,
   SEUIL_PUBLICATION_DEPART,
   PLAFOND_COUT_USD,
+  porteSansReserve,
   publicationAutorisee,
   refusDepuisVerdict,
   type EntreePorte,
@@ -208,6 +209,12 @@ export interface ContenuARelire {
   readonly coutUsd: number;
   /** Appel Journée IA : relecture humaine obligatoire (règle existante). */
   readonly relectureObligatoire: boolean;
+  /**
+   * Posé quand la chaîne n'a RIEN à signaler : aucun défaut de fond, aucun doute ni avis noté, tous les
+   * contrôles évalués. N'enlève pas `relectureObligatoire` : seul un réglage de console, éteint par
+   * défaut, s'en sert au moment de publier (`quality/chaine-sans-relecture`).
+   */
+  readonly sansReserve?: true;
   /** C44 : posé quand la relecture ne tient QU'À un avis « à nuancer » (sinon : la note de fond). */
   readonly motifRelecture?: "avis_a_nuancer";
   /**
@@ -450,6 +457,12 @@ function critereEtPreuve(defauts: ReadonlyArray<Correction>): { critere: string;
 const estAvisANuancer = (c: Correction): boolean =>
   c.probleme.startsWith(`${CODE_A_NUANCER} :`) || c.probleme.startsWith(`${CODE_NON_EXAMINEE} :`);
 const estDoute = (c: CorrectionARelire): boolean => c.nature === "doute";
+/** Ce que la fiche garde pour la personne qui relit : doutes, avis du vérificateur, sources trop rares. */
+export const estAvisPourRelecteur = (c: CorrectionARelire): boolean =>
+  estDoute(c) ||
+  estAvisANuancer(c) ||
+  c.probleme === "phrase_retiree" ||
+  c.probleme === CODE_PEU_DE_SOURCES;
 /** Ce qu'une reprise doit retrouver : doutes, avis du vérificateur et phrases retirées. */
 const aMemoriser = (c: CorrectionARelire): boolean =>
   estAvisANuancer(c) || estDoute(c) || c.probleme === "phrase_retiree";
@@ -725,26 +738,37 @@ function sectionDePorte(section: string): Correction["section"] {
 }
 
 /**
- * Meta-description par défaut : la réponse directe, finie en fin de phrase et d'au plus 160
- * caractères (fourchette `META_LENGTH.metaDescription`, contrôlée par la porte, B11).
- * Coupe à la dernière fin de phrase ; à défaut, sur un mot entier, avec un point final.
+ * Meta-description par défaut : la réponse directe, d'au plus 160 caractères (haut de la fourchette
+ * `META_LENGTH.metaDescription`, contrôlée par la porte, B11).
+ * Coupe à la dernière phrase entière, même sous 140 caractères (la longueur est un défaut léger,
+ * une phrase coupée se voit). Si la première phrase dépasse 160 : mot entier, sans mot de liaison
+ * ni virgule en fin, puis un point.
  */
 export function metaDescriptionDepuis(directAnswer: string): string {
-  // Fourchette META_LENGTH.metaDescription (140-160) ; recopiée ici : l'orchestrateur est pur (C10).
+  // Recopié de META_LENGTH : l'orchestrateur est pur (C10).
   const max = 160;
-  const min = 140;
   const texte = directAnswer.replace(/\s+/g, " ").trim();
-  const fin = /[.!?»)"”]$/;
+  const fin = /[.!?…»)"”]$/;
   if (texte.length <= max) return fin.test(texte) || texte.length === 0 ? texte : `${texte}.`;
-  const coupe = texte.slice(0, max + 1);
-  let derniere = -1;
-  for (const m of coupe.matchAll(/[.!?](?=\s|$)/g)) {
-    if (m.index !== undefined && m.index + 1 <= max) derniere = m.index + 1;
+  // Fin de phrase : ponctuation suivie d'une espace. Ne comptent pas « M. Durand » (abréviations),
+  // ni « etc. » ou « … » suivis d'une minuscule.
+  const phrase = /(?<!(?<![\p{L}\p{N}])(?:M|MM|Me|Dr|St|cf|ex|p|env))[.!?…]+(?:\s?[»)"”])*(?=\s)/gu;
+  let derniere = 0;
+  for (const m of texte.matchAll(phrase)) {
+    const bout = m.index + m[0].length;
+    const enSuspens = /(?:etc\.|…|\.\.\.)$/.test(texte.slice(0, bout));
+    if (enSuspens && /^\s\p{Ll}/u.test(texte.slice(bout))) continue;
+    if (bout <= max) derniere = bout;
   }
-  if (derniere >= min) return coupe.slice(0, derniere).trim();
-  const court = coupe.slice(0, max - 1);
-  const espace = court.lastIndexOf(" ");
-  const base = (espace > 80 ? court.slice(0, espace) : court).replace(/[\s,;:–—-]+$/, "");
+  if (derniere > 0) return texte.slice(0, derniere);
+  // On garde un caractère pour le point ; on lit un caractère de plus pour ne pas couper un mot.
+  const tranche = texte.slice(0, max);
+  const espace = tranche.lastIndexOf(" ");
+  let base = espace > 0 ? tranche.slice(0, espace) : texte.slice(0, max - 1);
+  // Jusqu'à point fixe : « parce que la, » perd la virgule, puis « la », « que », « parce ».
+  const queue =
+    /(?:[\s,;:–—«("“-]+|\s(?:à|a|au|aux|afin|ainsi|alors|après|avant|avec|car|ce|ces|cet|cette|chaque|chez|comme|d[’']une?|dans|de|depuis|des|donc|dont|du|en|entre|et|jusqu[’']au?x?|la|le|les|leur|leurs|lorsque|mais|moins|mon|ma|mes|ne|ni|nos|notre|où|ou|par|parce|pendant|plus|pour|puis|quand|que|qui|sa|sans|se|selon|ses|si|soit|son|sous|sur|ta|tes|ton|très|un|une|vers|vos|votre))$/iu;
+  while (queue.test(base)) base = base.replace(queue, "");
   return `${base}.`;
 }
 
@@ -1132,6 +1156,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     note: number;
     versionPorte: string;
     autreMotif: boolean;
+    /** La porte et la chaîne n'ont rien à signaler (les avis notés sont vérifiés ici). */
+    sansReserve?: boolean;
     memoriser?: boolean;
     /** Écritures de secours (journal, refus), après la mémorisation du texte et avant le dépôt. */
     avantDepot?: () => Promise<void>;
@@ -1169,6 +1195,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       coutUsd: total(),
       // C44 : les avertissements de forme ne forcent plus la relecture humaine.
       relectureObligatoire: autreMotif || avis,
+      ...(d.sansReserve === true && !corrections.some(estAvisPourRelecteur)
+        ? { sansReserve: true as const }
+        : {}),
       ...(avis && !autreMotif ? { motifRelecture: "avis_a_nuancer" as const } : {}),
       ...(corrections.length > 0 ? { correctionsARelire: corrections } : {}),
     };
@@ -2280,12 +2309,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (!noteValide(sortie.note)) {
           throw new DepotEnLEtat("autre", "Note de la porte illisible", "porte", true);
         }
-        const autreMotif =
-          brief.relectureHumaineObligatoire ||
-          fondNonCorrige ||
-          phrasesRetirees ||
-          formeAuPlafond ||
-          (!formeSeule && !publicationAutorisee(appelPorte));
+        const reserveDeLaChaine =
+          brief.relectureHumaineObligatoire || fondNonCorrige || phrasesRetirees || formeAuPlafond;
+        const autreMotif = reserveDeLaChaine || (!formeSeule && !publicationAutorisee(appelPorte));
         // Ce que la porte n'a pas évalué n'est jamais compté comme réussi.
         if (!formeSeule && !publicationAutorisee(appelPorte)) noterCriteres(avertissements, sortie);
         return finaliser({
@@ -2295,6 +2321,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           note: sortie.note,
           versionPorte: sortie.versionPorte,
           autreMotif,
+          sansReserve: !reserveDeLaChaine && porteSansReserve(sortie),
         });
       };
       // Lot porte : défauts non graves (échecs corrigeables seuls, note ≥ 85, plafond de coût tenu).

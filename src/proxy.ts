@@ -71,6 +71,8 @@ import {
   estPieceEspaceClient,
   exigeSessionEspaceClient,
 } from "./server/espace-client/routes";
+// Aperçu d'un contenu à relire (iframe de la console) : module PUR.
+import { ENTETES_APERCU_CONTENU, estApercuContenu } from "./lib/apercu-contenu";
 // Tour France IA — interrupteur et porte d'aperçu, modules PURS (Web Crypto seulement).
 import { TOUR_PUBLIC } from "./features/tour-de-france/visibilite";
 import {
@@ -106,9 +108,18 @@ export function poserEnTetesDeSecurite(req: NextRequest, response: Response, non
   // (`router-server.js` pose `resHeaders` avant le handler ; `send-response.js` n'ajoute
   // un en-tête de la route que s'il est absent). C'est donc ce bloc qui protège le corps.
   const lectureEmail = isLectureEmailPath(req.nextUrl.pathname);
+  // Aperçu de relecture : framé par la console, même origine seulement.
+  const apercuContenu = estApercuContenu(req.nextUrl.pathname);
   response.headers.set(
     "Content-Security-Policy",
-    buildCspHeader({ nonce, strict, embed, origineBouclage, lectureEmail }),
+    buildCspHeader({
+      nonce,
+      strict,
+      embed,
+      origineBouclage,
+      lectureEmail,
+      ...(apercuContenu ? { memeOrigine: true } : {}),
+    }),
   );
   // COEP `unsafe-none` site-wide (audit Calendly 2026-07-07).
   //
@@ -143,6 +154,11 @@ export function poserEnTetesDeSecurite(req: NextRequest, response: Response, non
     "Referrer-Policy",
     lectureEmail ? "no-referrer" : "strict-origin-when-cross-origin",
   );
+  if (apercuContenu) {
+    for (const [cle, valeur] of Object.entries(ENTETES_APERCU_CONTENU)) {
+      response.headers.set(cle, valeur);
+    }
+  }
   // Espace client : jamais en cache, jamais indexé, et aucun Referer (le chemin d'accès porte un jeton).
   if (estEspaceClient(req.nextUrl.pathname)) {
     for (const [cle, valeur] of Object.entries(ENTETES_ESPACE_CLIENT)) {

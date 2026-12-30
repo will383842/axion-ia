@@ -37,6 +37,9 @@ export const RATE_LIMIT_PREFIX = "barometre-q";
 /** Valeur de `campagne` pour cette enquête. */
 export const CAMPAGNE = "barometre-2027";
 
+/** Réponses reçues sans vérification anti-robot : gardées, écartées de tout chiffre publié. */
+export const CAMPAGNE_NON_VERIFIEE = `${CAMPAGNE}-nv`;
+
 /** Aucune statistique publiée sur un croisement de moins de réponses. */
 export const N_MIN_PUBLICATION = 10;
 

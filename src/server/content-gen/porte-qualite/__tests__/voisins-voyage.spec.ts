@@ -81,4 +81,34 @@ describe("B06 : la comparaison sémantique utilise Voyage, jamais OpenAI", () =>
       "sans vecteur",
     );
   });
+
+  it("voisin mis en ligne à l'instant, vecteur pas encore écrit : attendu, puis comparé", async () => {
+    vi.useFakeTimers();
+    try {
+      let lectures = 0;
+      queryRawUnsafe.mockImplementation(async (sql: string) => {
+        if (!sql.includes("count(*)")) return [{ id: "a1", similarity: 0.5 }];
+        return ++lectures < 3 ? [{ n: 1, recents: 1 }] : [{ n: 0, recents: 0 }];
+      });
+      const p = portsContexteReel().voisins(contenu as never, "j1");
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect((await p)[0]).toMatchObject({ id: "a1" });
+      expect(lectures).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("vecteur jamais écrit : l'attente est bornée, puis « corpus incomplet »", async () => {
+    vi.useFakeTimers();
+    try {
+      queryRawUnsafe.mockImplementation(async () => [{ n: 1, recents: 1 }]);
+      const p = portsContexteReel().voisins(contenu as never, "j1");
+      const attendu = expect(p).rejects.toThrow("sans vecteur");
+      await vi.advanceTimersByTimeAsync(20_000);
+      await attendu;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

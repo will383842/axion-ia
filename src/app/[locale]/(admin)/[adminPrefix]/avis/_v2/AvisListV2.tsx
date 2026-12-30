@@ -17,6 +17,8 @@ import type { AdminTableColumn } from "@/components/admin/ui";
 import type { AdminReview } from "@/features/admin-reviews/actions";
 import { clientSectorLabel } from "@/content/sectors";
 import { serviceLineLabel } from "@/lib/reviews/service-lines";
+import { estSourceNonVerifiee } from "@/lib/antispam-formulaires";
+import { LIBELLE_ANTISPAM_NON_VERIFIE } from "@/lib/careers/antispam-non-verifie";
 import { estPublieSansPhoto, TEXTE_PUBLIE_SANS_PHOTO } from "@/lib/reviews/publication-sans-photo";
 import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { publishForm, hideForm } from "../actions-form";
@@ -74,6 +76,9 @@ export function AvisListV2({
               {r.authorFirstName} {r.authorLastInitial}
             </span>
             {r.isVerified ? <AdminBadge tone="success">Vérifié</AdminBadge> : null}
+            {estSourceNonVerifiee(r.source) ? (
+              <AdminBadge tone="warning">{LIBELLE_ANTISPAM_NON_VERIFIE}</AdminBadge>
+            ) : null}
             {r.featured ? (
               <AdminBadge tone="neutral">
                 <Star size={12} aria-hidden="true" className="mr-1 inline-block align-[-1px]" />

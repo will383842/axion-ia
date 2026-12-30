@@ -89,7 +89,7 @@ export function VueActiviteV10({
   arriveeLe,
   jamaisRien = false,
 }: {
-  dossier: { id: string; prenom: string };
+  dossier: { id: string; prenom: string; signeParSocieteAt?: Date | null };
   contexte: ContexteEspace;
   vue: StatsEspaceVue;
   periode: PeriodeActivite;
@@ -134,6 +134,7 @@ export function VueActiviteV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       contexte={contexte}
       titreDansLaVue={!vue.vide}

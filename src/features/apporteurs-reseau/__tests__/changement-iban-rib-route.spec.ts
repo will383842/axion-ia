@@ -9,7 +9,7 @@ vi.mock("@/auth", () => ({ auth }));
 vi.mock("@/server/careers/clamav", () => ({ analyserOctets }));
 vi.mock("../requetes-changements-iban", () => ({ lireRibDemande }));
 vi.mock("@/server/journal/journaliser", () => ({ journaliser }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({ prisma: { activityLog: { findMany: async () => [] } } }));
 vi.mock("@/server/auth/garde-route-console", () => ({
   refuserSiHorsConsole: vi.fn(async () => null),
 }));

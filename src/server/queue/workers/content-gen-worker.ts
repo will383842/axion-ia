@@ -252,7 +252,12 @@ import {
 } from "@/server/content-gen/fact-check/verificateur-deux-phases";
 import { financementPublicCitable } from "@/server/qualiopi/config/financing";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
-import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import { relectureChaineExigee } from "@/server/content-gen/quality/chaine-sans-relecture";
+import { ajouterNotePhrasesSansPreuve } from "@/server/content-gen/quality/phrases-sans-preuve-note-io";
+import {
+  CLE_PHRASES_SANS_PREUVE,
+  type PhraseSansPreuveVerifiee,
+} from "@/server/content-gen/fact-check/verifier-phrases-sans-preuve";
 import { garderAdresseCorrigee } from "@/server/content-gen/publication/adresse-finale";
 // Fix 2026-08-15 (audit e2e, C8) — lecture du kill switch en fail-SAFE : une
 // erreur DB transitoire « dé-gelait » silencieusement un arrêt d'urgence
@@ -371,6 +376,7 @@ import { getVilleCore, getRegionByDepartement } from "@/content/villes/core";
 import {
   autoPublicationBlogActive,
   autoPublicationNewsActive,
+  sansRelectureAutorisee,
 } from "@/server/content-gen/quality/relecture-obligatoire";
 
 interface PoliciesConfig {
@@ -2808,6 +2814,8 @@ async function processJobInterne(
     let sourcesFactCheck: ReadonlyArray<{ url: string; title: string }> | null = null;
     let factCheckClaudeAboutiSansReserve = false;
     let affirmationsCouvertesFc: number | undefined;
+    /** Promesses et clients nommés, sans chiffre, montrés au vérificateur : une note, jamais une barrière. */
+    let phrasesSansPreuveVues: ReadonlyArray<PhraseSansPreuveVerifiee> | undefined;
     let coutFactCheckUsd = 0;
     const nomCampagneJourneeIA = dbJob.campaignId
       ? ((
@@ -2849,6 +2857,7 @@ async function processJobInterne(
           coutFactCheckUsd += d.coutUsd;
           factCheckClaudeAboutiSansReserve = d.barriere === null;
           affirmationsCouvertesFc = d.affirmationsCouvertes;
+          phrasesSansPreuveVues = d.phrasesSansPreuve;
           barriereB = d.barriere;
           await logStep(
             contentGenJobId,
@@ -3308,6 +3317,7 @@ async function processJobInterne(
       coutFactCheckUsd = decisionFc.coutUsd;
       factCheckClaudeAboutiSansReserve = decisionFc.barriere === null;
       affirmationsCouvertesFc = decisionFc.affirmationsCouvertes;
+      phrasesSansPreuveVues = decisionFc.phrasesSansPreuve;
       await logStep(
         contentGenJobId,
         "validation",
@@ -3628,6 +3638,8 @@ async function processJobInterne(
       ...(factCheckClaudeAboutiSansReserve && affirmationsCouvertesFc !== undefined
         ? { [CLE_AFFIRMATIONS_VERIFIEES]: affirmationsCouvertesFc }
         : {}),
+      // Verdicts sur les phrases sans chiffre (clé ABSENTE quand le texte n'en porte pas).
+      ...(phrasesSansPreuveVues ? { [CLE_PHRASES_SANS_PREUVE]: phrasesSansPreuveVues } : {}),
       // Lot L2 — barrières de relecture franchies (traçabilité console).
       ...(barrieresFail ? { barrieresRelecture: barrieresAPersister(barrieresRelecture) } : {}),
       // P0 2026-06-13 — Traçabilité des fautes dures (SIREN/prix non-SSOT) ayant
@@ -3728,12 +3740,13 @@ async function processJobInterne(
     // repasse au-dessus du seuil. Comportement des types non-RSS inchangé
     // (`rssAutoPublishRequested` est faux hors RSS).
     // Plan 365 (CONTENT_PLAN_365_PUBLICATION_AUTO) : approuvé sans humain seulement si le réglage
-    // est allumé, la vérification des faits a abouti sans réserve et il n'y a aucun blocage dur
+    // est allumé, si la relecture obligatoire est levée dans la console, la vérification des faits a abouti sans réserve et il n'y a aucun blocage dur
     // ni note sous le seuil. La porte qualité est rejouée par le worker de publication.
     const plan365AutoRequested =
       !isRss &&
       !blockingFail &&
       score >= qualityThreshold &&
+      sansRelectureAutorisee(policies) &&
       verifierConditionsAvantPorte({
         inputPayload,
         contentType,
@@ -3755,7 +3768,8 @@ async function processJobInterne(
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
     // Article marqué « à relire » par la chaîne : aucune note ni aucun interrupteur ne l'approuve.
-    if (marqueRelectureObligatoire(output)) {
+    // Seule exception, réglage de console éteint par défaut : article de la chaîne sans aucune réserve.
+    if (relectureChaineExigee(output, policies)) {
       nextStatus = "needs_review";
     }
     // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
@@ -3944,6 +3958,12 @@ async function processJobInterne(
           data: { status: "pending", reviewedBy: null, reviewedAt: null },
         })
         .catch(() => undefined);
+      // Simple note pour la personne qui relit : ne bloque rien, ne lève jamais.
+      await ajouterNotePhrasesSansPreuve(prisma, contentGenJobId, {
+        contentType,
+        output: persistedOutput,
+        inputPayload,
+      });
     }
 
     if (nextStatus === "approved") {
