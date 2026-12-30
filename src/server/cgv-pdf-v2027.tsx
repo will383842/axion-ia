@@ -42,6 +42,7 @@ import {
   Titre,
 } from "@/server/qualiopi/documents/charte/v2";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { paginationSurUneLigne } from "@/server/qualiopi/documents/templates/v2027/pied-2027";
 
 const s = StyleSheet.create({
   version: { fontSize: T.libelle.taille, color: C.doux, marginBottom: 10 },
@@ -184,7 +185,9 @@ async function produireCgvPdf2027(
   const doc = (
     <CgvPdf2027 fr={fr} version={version} libelle={libelle} {...(identite ? { identite } : {})} />
   );
-  const flux = await pdf(doc).toBuffer();
+  const flux = await pdf(
+    paginationSurUneLigne(doc, (identite ?? identiteStatiqueCgv()).raisonSociale),
+  ).toBuffer();
   return await new Promise<Buffer>((resolve, reject) => {
     const morceaux: Buffer[] = [];
     flux.on("data", (c: Buffer | Uint8Array) =>

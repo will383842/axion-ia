@@ -30,6 +30,7 @@ import {
   Titre,
 } from "@/server/qualiopi/documents/charte/v2";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { paginationSurUneLigne } from "@/server/qualiopi/documents/templates/v2027/pied-2027";
 import type { ContenuGuide, SectionGuide } from "./fabrique-pdf";
 import { LIEN_CONTACT, sousTitreCouverture } from "./guide-pdf";
 
@@ -235,5 +236,10 @@ export async function rendreGuidePdf2027(
   contenu: ContenuGuide,
   identite?: OrganismeIdentite,
 ): Promise<Buffer> {
-  return enBuffer(<GuidePdf2027 contenu={contenu} {...(identite ? { identite } : {})} />);
+  return enBuffer(
+    paginationSurUneLigne(
+      <GuidePdf2027 contenu={contenu} {...(identite ? { identite } : {})} />,
+      (identite ?? identiteStatiqueGuide()).raisonSociale,
+    ),
+  );
 }

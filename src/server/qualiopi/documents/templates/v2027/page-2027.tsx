@@ -21,6 +21,7 @@ import {
   PageCharte as PageSocle,
   type PageCharteProps as PageSocleProps,
 } from "../../charte/v2";
+import { piedSurUneLigne } from "./pied-2027";
 
 const G = T.graisses;
 
@@ -260,7 +261,7 @@ export function PageCharte({
       </>
     ),
   });
-  return props.eyebrow === undefined ? elargirEntete(page) : page;
+  return piedSurUneLigne(props.eyebrow === undefined ? elargirEntete(page) : page);
 }
 
 /** Au-delà (en lignes estimées), un bloc ne tient pas à coup sûr sur une page. */
