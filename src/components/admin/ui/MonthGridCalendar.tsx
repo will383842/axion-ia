@@ -84,7 +84,9 @@ interface Props {
 function libelleJour(cle: string): string {
   const d = new Date(`${cle}T12:00:00`);
   if (Number.isNaN(d.getTime())) return cle;
-  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(d);
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long" }).format(
+    d,
+  );
 }
 
 const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];

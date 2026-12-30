@@ -29,9 +29,8 @@ describe("JUR-T44b — aucun imprimé proposé ne pointe vers le PDF apporteur",
     for (const l of liens) expect(l.url).not.toContain(NOM_DU_PDF);
   });
 
-  it("la fiche de l'imprimé ne dit plus qu'il est envoyé automatiquement", () => {
-    const fiche = IMPRIMES.find((i) => i.id === "devenir-apporteur");
-    expect(fiche?.resume ?? "").not.toMatch(/envoyé automatiquement/i);
+  it("la fiche de l'ancienne plaquette n'existe plus (retirée le 30/12/2026)", () => {
+    expect(IMPRIMES.map((i) => i.id)).not.toContain("devenir-apporteur");
   });
 
   it("le formulaire du tunnel n'annonce plus le document", () => {

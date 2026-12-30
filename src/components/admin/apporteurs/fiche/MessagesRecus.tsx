@@ -46,7 +46,7 @@ export function MessagesRecus({
           {messages.map((m) => (
             <li
               key={m.id}
-              className="border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-2)] first:border-t-0 first:pt-0"
+              className="min-w-0 border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-2)] [overflow-wrap:anywhere] first:border-t-0 first:pt-0"
             >
               <div className="flex flex-wrap justify-between gap-[var(--space-admin-2)]">
                 <strong>{m.objet}</strong>

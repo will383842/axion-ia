@@ -52,6 +52,7 @@
  * `autofacture-rattrapage.graphe-worker.spec.ts`.
  */
 
+import { anneePiece } from "@/lib/dates-pieces";
 import { journaliserSortieBloquee } from "@/server/qualiopi/essai/sorties";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -485,7 +486,7 @@ async function emettreSousVerrou(
   // `AXI-FACT` numérote ce que l'organisme vend. Une autofacture est une pièce
   // d'ACHAT : l'intercaler y ferait mentir la continuité que cette série existe
   // pour garantir.
-  const annee = maintenant.getFullYear();
+  const annee = anneePiece(maintenant);
   let numero: string;
   try {
     numero = await nextNumero("autofacture", annee, async (prefixe) => {
@@ -841,7 +842,7 @@ export async function emettrePieceAvoirMission(
       if (!verifierTotauxConformes(lignes, a.tvaRegime, -a.totalTtcCents).conforme) return null;
       const identite = await getOrganismeIdentite();
       const maintenant = new Date();
-      const numero = await nextNumero("autofacture", maintenant.getFullYear(), async (prefixe) => {
+      const numero = await nextNumero("autofacture", anneePiece(maintenant), async (prefixe) => {
         const rows = await prisma.trainerStatement.findMany({
           where: { numeroFacture: { startsWith: prefixe } },
           select: { numeroFacture: true },

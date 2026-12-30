@@ -101,7 +101,7 @@ export async function ecrireApresDelai(input: {
     };
   }
 
-  const date = mission.session.dateDebut.toLocaleDateString("fr-FR");
+  const date = mission.session.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
   await creerOuDedup({
     code: "formateur_message_apres_delai",
     niveau: "important",

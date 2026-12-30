@@ -318,7 +318,6 @@ export function DeposerVideos({ jeton }: { jeton: string }) {
                     ? "text-accent-red shrink-0 font-medium"
                     : "min-w-0 font-medium"
                 }
-                title={v.motifRejet ?? undefined}
               >
                 {v.id === progres?.id
                   ? "Envoi…"
@@ -335,6 +334,9 @@ export function DeposerVideos({ jeton }: { jeton: string }) {
                 >
                   Retirer
                 </button>
+              ) : null}
+              {v.statut === "rejetee" && v.motifRejet ? (
+                <span className="text-fg-soft basis-full">{v.motifRejet}</span>
               ) : null}
             </li>
           ))}

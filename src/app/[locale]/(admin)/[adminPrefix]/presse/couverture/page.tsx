@@ -100,7 +100,7 @@ export default async function MediaCoverageListPage({ params }: PageProps) {
       header: "Publié le",
       cell: (row) => (
         <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)] tabular-nums">
-          {row.publishedAt.toLocaleDateString("fr-FR")}
+          {row.publishedAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
         </span>
       ),
       hiddenBelow: "md",

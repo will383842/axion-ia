@@ -229,7 +229,9 @@ export default async function QualiopiAppreciationsPage({ params }: PageProps) {
                   key={a.id}
                   className="border-b border-[color:var(--color-admin-border)] last:border-b-0"
                 >
-                  <td className={cellCls}>{a.dateAppreciation.toLocaleDateString("fr-FR")}</td>
+                  <td className={cellCls}>
+                    {a.dateAppreciation.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                  </td>
                   <td className={cellCls}>{SOURCE_LABELS[a.source] ?? a.source}</td>
                   <td className={cellCls}>{renderNote(a.note)}</td>
                   <td className={cellCls}>

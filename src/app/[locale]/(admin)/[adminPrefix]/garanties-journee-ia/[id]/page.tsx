@@ -218,7 +218,8 @@ export default async function GarantieFichePage({ params, searchParams }: PagePr
                       </option>
                       {devisDuClient.map((v) => (
                         <option key={v.id} value={v.id}>
-                          {v.numero} du {v.createdAt.toLocaleDateString("fr-FR")}
+                          {v.numero} du{" "}
+                          {v.createdAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                         </option>
                       ))}
                     </select>

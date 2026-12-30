@@ -1,3 +1,5 @@
+import { jugerConservation } from "@/lib/rgpd-apporteur-conservation";
+import { PREFIXE_NOTE_ESSAI } from "../dossier-essai";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -484,7 +486,16 @@ describe("07/10 : la contresignature est réservée avant le PDF (double clic)",
   });
 
   it("l'effacement RGPD ne conserve qu'un contrat VRAIMENT contresigné (PDF référencé)", () => {
+    const juger = (contratSigneCle: string | null, noteInterne: string | null = null) =>
+      jugerConservation({
+        signeParSocieteAt: new Date(),
+        contratSigneCle,
+        noteInterne,
+        commissions: 0,
+      });
+    expect(juger("contrat.pdf")).toMatchObject({ conserver: true, sansPdf: false });
+    expect(juger(null, `${PREFIXE_NOTE_ESSAI}x`)).toMatchObject({ conserver: false });
     const src = readFileSync(resolve(__dirname, "../../../lib/rgpd-erase.ts"), "utf8");
-    expect(src).toContain("(a.signeParSocieteAt !== null && a.contratSigneCle !== null)");
+    expect(src).toContain("= jugerConservation({");
   });
 });

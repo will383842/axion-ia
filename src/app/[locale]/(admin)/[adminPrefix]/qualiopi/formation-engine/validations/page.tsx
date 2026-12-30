@@ -158,6 +158,7 @@ export default async function FormationEngineValidationsPage({ params }: PagePro
                       className="font-mono text-[length:var(--text-admin-xs)]"
                     >
                       {v.createdAt.toLocaleDateString("fr-FR", {
+                        timeZone: "Europe/Paris",
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric",

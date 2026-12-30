@@ -105,7 +105,7 @@ function fmtEur(cents: number): string {
 }
 
 function fmtDate(d: Date | null): string {
-  return d ? d.toLocaleDateString("fr-FR") : "—";
+  return d ? d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "—";
 }
 
 function isStatut(v: string | undefined): v is FactureFormationStatut {

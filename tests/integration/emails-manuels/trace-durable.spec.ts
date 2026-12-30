@@ -531,6 +531,9 @@ describe("trace durable d'un effacement", () => {
     const depart = await enFile("Client", k.clientId);
     await eraseReseauApporteurForEmail(a);
     await sansTrace(); // effacement passé, sans trace : le ménage doit la poser
+    // Depuis, l'effacement date la fiche et le ménage y est refusé : ici, un effacement d'avant cette date.
+    expect(await supprimerDefinitivement(id, acteur.id, "x")).toMatchObject({ ok: false });
+    await db.apporteurReseau.update({ where: { id }, data: { effaceLe: null } });
     const nom = "[erased-rgpd-art17] [erased-rgpd-art17]";
     expect(await supprimerDefinitivement(id, acteur.id, nom)).toMatchObject({ ok: true });
     expect(await depart(b)).toMatchObject(RETENU);

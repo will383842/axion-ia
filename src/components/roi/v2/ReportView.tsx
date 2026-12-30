@@ -123,7 +123,7 @@ export function ReportView({
             selon votre rythme d&apos;adoption.
           </p>
 
-          <dl className="relative mt-6 grid grid-cols-3 gap-2.5">
+          <dl className="relative mt-6 grid grid-cols-3 gap-1.5 sm:gap-2.5">
             <Kpi
               icon={Clock}
               value={n(report.daysFreedPerMonth)}
@@ -484,7 +484,7 @@ function Kpi({
   // libellé (un `dt` en `sr-only` PLUS le même texte visible dans le `dd`),
   // que les lecteurs d'écran annonçaient donc deux fois de suite.
   return (
-    <div className="flex flex-col rounded-2xl border border-[var(--sim-border)] bg-[var(--sim-surface)] p-3">
+    <div className="flex flex-col rounded-2xl border border-[var(--sim-border)] bg-[var(--sim-surface)] px-1 py-3 sm:px-3">
       <Icon aria-hidden="true" className="mb-1.5 h-4 w-4 text-[var(--sim-accent-strong)]" />
       <dt className="order-2 mt-1.5 text-[11.5px] leading-snug text-[var(--sim-fg-soft)]">
         {label}

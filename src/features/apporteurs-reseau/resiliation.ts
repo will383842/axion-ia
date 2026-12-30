@@ -29,7 +29,7 @@ import { randomUUID } from "node:crypto";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
-import { estEnPreavis } from "./preavis-textes";
+import { estEnPreavis, precisionDernierJour } from "./preavis-textes";
 
 import { jobIdDejaGare } from "@/server/email/outbox-service";
 
@@ -1091,7 +1091,7 @@ export async function notifierResiliation(e: {
   }
   return {
     ok: true,
-    message: `Résiliation enregistrée le ${jourLong(e.notifieeLe)} ; elle prendra effet le ${jourLong(plan.effetLe)}.${avisEmail || " L'e-mail de notification est parti."}`,
+    message: `Résiliation enregistrée le ${jourLong(e.notifieeLe)} ; elle prendra effet le ${jourLong(plan.effetLe)}. ${precisionDernierJour(jourLong(dernierJourDuContrat(plan.effetLe)), jourLong(plan.effetLe))}${avisEmail || " L'e-mail de notification est parti."}`,
   };
 }
 

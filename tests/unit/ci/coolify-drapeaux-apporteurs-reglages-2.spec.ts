@@ -37,6 +37,7 @@ function valider(cle: string, cible: string, valeur: string): number | null {
 }
 
 const SITE = [
+  "APPORTEUR_EFFACEMENT_CONSOLE_ENABLED",
   "APPORTEUR_KIT_IMPRIMER_ENABLED",
   "APPORTEUR_GUIDES_ENABLED",
   "APPORTEUR_OUTILS_COMMUNICATION_ENABLED",
