@@ -60,6 +60,9 @@ export function LienExterne({
   );
 }
 
+// La peau « dossier » met les pastilles à 13 px : jamais sous 14 px sur cet écran.
+const PASTILLE_LISIBLE = "text-[14px]!";
+
 const PETIT_TITRE = "text-[14px] font-semibold text-[color:var(--cd-doux)]";
 
 function Contenu({ contenu, nom }: { contenu: ContenuBacklinks; nom: string }) {
@@ -106,7 +109,7 @@ function Details({ site, aujourdHui }: { site: SiteBacklinks; aujourdHui: string
               const { libelle, ...pastille } = PASTILLE_ALERTE[alerte.niveau];
               return (
                 <li key={i} className="flex flex-wrap items-center gap-2">
-                  <AdminBadge {...pastille} plein compact={false}>
+                  <AdminBadge {...pastille} plein compact={false} className={PASTILLE_LISIBLE}>
                     {libelle}
                   </AdminBadge>
                   <span>{accorderAlerte(alerte.texte)}</span>
@@ -148,7 +151,12 @@ export function FicheSite({ site, aujourdHui }: { site: SiteBacklinks; aujourdHu
         <div className="flex flex-col items-start gap-1">
           <h3 className="text-[17px] leading-tight font-bold">{site.nom}</h3>
           {site.famille ? <p className="doux">{site.famille}</p> : null}
-          <AdminBadge {...PASTILLE_CASE[caseSite]} plein compact={false}>
+          <AdminBadge
+            {...PASTILLE_CASE[caseSite]}
+            plein
+            compact={false}
+            className={PASTILLE_LISIBLE}
+          >
             {LIBELLE_CASE[caseSite]}
           </AdminBadge>
           <p className="doux">{ditNombres(site.nb)}</p>
@@ -157,7 +165,13 @@ export function FicheSite({ site, aujourdHui }: { site: SiteBacklinks; aujourdHu
         <div className="grid gap-4 min-[480px]:grid-cols-2 lg:contents">
           <div className="flex flex-col items-start gap-1">
             <p className={PETIT_TITRE}>En ligne ?</p>
-            <AdminBadge tone={controle.tone} forme={controle.forme} plein compact={false}>
+            <AdminBadge
+              tone={controle.tone}
+              forme={controle.forme}
+              plein
+              compact={false}
+              className={PASTILLE_LISIBLE}
+            >
               {controle.mot}
             </AdminBadge>
             {controle.le ? <p className="doux">{`Vu le ${ecrireJour(controle.le)}`}</p> : null}
