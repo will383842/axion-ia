@@ -69,6 +69,21 @@ const OFFRE_DU_LECTEUR = /(?<![\p{L}'’-])(?:son|ses|leurs?) offres?(?!\p{L})/g
 const OFFRE_COMMUNE =
   /(?<![\p{L}-])(?:votre offre|offres? (?:commerciales?|fournisseurs?|allegees?))(?!\p{L})/gu;
 /*
+ * « Atelier », lieu de travail du lecteur (usinage, menuiserie, mécanique) : liste FERMÉE de
+ * tournures, en tête de phrase (ou juste après une balise, dans le HTML brut). Toute autre reste
+ * le nom d'offre.
+ */
+const ATELIER_LIEU_DE_TRAVAIL =
+  /(?<=(?:^|[.!?>])\s*)(?:un atelier chiffre (?:une pièce|une série|son devis|ses pièces)|beaucoup d(?:['’]|&rsquo;|&#39;)ateliers chiffrent|chaque atelier fixe (?:le sien|la sienne|son taux|sa marge|son coefficient)|dans les ateliers,)(?![\p{L}-])/giu;
+/** Vocabulaire d'un atelier vendu : un seul dans le texte, et rien n'est retiré. */
+const ATELIER_VENDU =
+  /(?<!\p{L})(?:participants?|stagiaires?|inscri|reserv|anim(?:e|es|ee|ees|ation|ateurs?|atrices?)(?!\p{L})|seances?|billets?|places? limitees?)/u;
+
+/** Le texte sans les emplois « lieu de travail » ; tel quel s'il parle d'un atelier vendu. */
+const sansLieuDeTravail = (texte: string): string =>
+  ATELIER_VENDU.test(comparable(texte)) ? texte : texte.replace(ATELIER_LIEU_DE_TRAVAIL, " ");
+
+/*
  * Notre prestation décrite sans la nommer (« une journée dans vos locaux », « 950 € HT la
  * journée ») : le seul prix qu'on affiche est celui d'une journée sur place. Lu sans accents.
  */
@@ -106,8 +121,10 @@ const comparable = (texte: string): string =>
     .replace(/[\u2010\u2011]/g, "-");
 
 /** Mot maison ou nom d'offre, lu tel quel puis sans accents. */
-const parleDeLaMaison = (texte: string): boolean =>
-  PHRASE_OFFRE_HORS_TAXE.test(texte) || PHRASE_OFFRE_HORS_TAXE.test(comparable(texte));
+const parleDeLaMaison = (texte: string): boolean => {
+  const lu = sansLieuDeTravail(texte);
+  return PHRASE_OFFRE_HORS_TAXE.test(lu) || PHRASE_OFFRE_HORS_TAXE.test(comparable(lu));
+};
 
 /** Reste-t-il un « offre » une fois retirés les emplois communs ? */
 const resteUneOffre = (texte: string): boolean =>
@@ -126,7 +143,7 @@ const fermeDansLeBloc = (texte: string): boolean =>
  * agir. Au moindre doute : faux.
  */
 function paragrapheSuivantTolere(texte: string): boolean {
-  const lu = comparable(texte);
+  const lu = comparable(sansLieuDeTravail(texte));
   const maison = MOTS_MAISON.test(lu);
   const noms = [...lu.matchAll(NOMS_OFFRE)];
   if (!maison && noms.length === 0) return true;
@@ -543,7 +560,8 @@ function phrasesSituees(c: ContenuPorte): Phrase[] {
  * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
  * aucune journée vendue dans le bloc, ses titres ou avant lui (cf. `JOURNEE_SUR_PLACE`,
  * `PRIX_A_LA_JOURNEE`) ;
- * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
+ * montant qui n'est aucun tarif actuel ou ancien. « Atelier » lieu de travail du lecteur
+ * (cf. `ATELIER_LIEU_DE_TRAVAIL`) n'est pas un nom d'offre. Au moindre doute, pas d'exception.
  * Le corps en base a perdu ses marqueurs : sans relecture humaine (publication automatique),
  * l'exception ne s'applique pas, et c'est VOULU. `relectureHumaine` les remet (approbation).
  */
