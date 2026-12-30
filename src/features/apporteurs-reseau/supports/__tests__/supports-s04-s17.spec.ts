@@ -307,7 +307,10 @@ describe("S17 · comment je suis payé (apporteur seul)", () => {
     expect(texte).toContain("« Mes commissions »");
     // Les seuls nombres sont les trente jours (et la numérotation).
     // « 293 » est l'article du CGI (293 B).
-    const nombres = (texte.match(/\d+/g) ?? []).filter((n) => !["30", "293"].includes(n));
+    // « annexe 1 » renvoie au contrat (audit d'argent n° 7) : ni un montant ni un taux.
+    const nombres = (texte.replace(/annexe 1/g, "").match(/\d+/g) ?? []).filter(
+      (n) => !["30", "293"].includes(n),
+    );
     expect(nombres).toEqual([]);
   });
   it("« Axion-IA.com » s'écrit en entier ; paragraphes de 40 mots au plus ; jamais « agent » ni « salarié »", () => {

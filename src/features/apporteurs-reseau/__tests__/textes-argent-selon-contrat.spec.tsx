@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { render } from "@react-email/components";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -14,6 +15,7 @@ import {
   ApporteurNonCommissionneEmail,
   COPY_DEMARRAGE,
 } from "@/lib/email/templates/apporteur-demarrage";
+import { TrameEchangeApporteur } from "@/features/admin-imprimes/TrameEchangeApporteur";
 import { ApporteurPresentationRecueRendezVousEmail } from "@/lib/email/templates/apporteur-presentation-recue-rendez-vous";
 
 import { articleProduitsNouveaux } from "../article-produits-nouveaux";
@@ -133,5 +135,75 @@ describe("n° 19 : la trame d'échange", () => {
     );
     expect(trame).toContain("à compter de cette réservation");
     expect(trame).not.toMatch(/confirme (toujours la mise en relation|qu'elle a échangé)/);
+  });
+});
+
+const lireSource = (f: string) =>
+  readFileSync(path.join(process.cwd(), f), "utf8").replace(/\s+/g, " ");
+
+describe("suite de l'audit : trame, guide, console", () => {
+  const trame = () =>
+    renderToStaticMarkup(<TrameEchangeApporteur prenom="Camille" />).replaceAll("&#x27;", "'");
+
+  it("n° 1 : la trame de la console suit le contrat proposé (2.11)", () => {
+    vi.stubEnv("APPORTEURS_CONTRAT_2_11", "true");
+    const t = trame();
+    expect(t).toContain("Dès qu'elle réserve son 1er rendez-vous");
+    expect(t).toContain("réservation du 1er rendez-vous, ou commande");
+    expect(t).not.toContain("Dès son 1er rendez-vous");
+  });
+
+  it("n° 1 : la trame de la console suit le contrat proposé (2.8 et 2.9)", () => {
+    vi.stubEnv("APPORTEURS_CONTRAT_2_11", "false");
+    const t = trame();
+    expect(t).toContain("Dès son 1er rendez-vous");
+    expect(t).not.toContain("réserve son 1er rendez-vous");
+  });
+
+  it("n° 10 et 12 : la trame ne promet ni toute commande, ni un prix unique", () => {
+    const t = trame();
+    expect(t).toContain("prestation de sa grille");
+    expect(t).toContain("en France métropolitaine");
+    expect(t).not.toContain("le même pour tous");
+    expect(t).not.toMatch(/1 690/);
+  });
+
+  it("n° 10 : la note de la fiche « Devenir apporteur » se limite à la grille", () => {
+    expect(FICHE_DEVENIR_APPORTEUR.verso.touchez.note).toContain(
+      "commande d'une prestation de votre grille",
+    );
+  });
+
+  it("n° 1 : le guide de démarrage dit la règle de chaque contrat", () => {
+    const g = lireSource("docs/apporteurs/guide-demarrage-apporteur.html");
+    expect(g).toContain(
+      "Rendez-vous réservé pendant ces 60 jours (contrat 2.11 et suivants), ou pris dans ce délai puis tenu (2.8 et 2.9)",
+    );
+    expect(g).toContain("2.8 et 2.9 : rendez-vous tenu, ou annulé par Axion-IA.com");
+    expect(g).not.toContain("puis annulé par Axion IA");
+  });
+
+  it("n° 1 : l'ancienne trame ne fait plus partir les 6 mois du rendez-vous", () => {
+    const t = lireSource("docs/imprimes/trame-echange-apporteur.html");
+    expect(t).not.toContain("6 mois à compter de ce rendez-vous");
+  });
+
+  it("n° 13 et 14 : la console ne cite plus A1.7 et dit quelles commandes comptent", () => {
+    for (const f of [
+      "src/components/admin/apporteurs/commissions/DecisionsCommission.tsx",
+      "src/server/email/outbox-policy.ts",
+      "src/server/email/apercu/catalogue.ts",
+      "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/commissions/page.tsx",
+    ])
+      expect(lireSource(f), f).not.toMatch(/\(A1\.7\)|, A1\.7\)/);
+    // Sans les commentaires : seul ce qui est écrit à l'écran ou dans un message compte.
+    const horsGrille = readFileSync(
+      path.join(process.cwd(), "src/features/apporteurs-reseau/hors-grille.ts"),
+      "utf8",
+    ).replace(/^\s*(\/\/|\/\*|\*).*$/gm, "");
+    expect(horsGrille).not.toContain("A1.7");
+    expect(lireSource("src/components/admin/apporteurs/fiche/BlocsFiche.tsx")).toContain(
+      "sur ses commandes signées dans les 6 mois",
+    );
   });
 });

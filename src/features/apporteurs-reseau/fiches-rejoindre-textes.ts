@@ -171,7 +171,7 @@ export const FICHE_DEVENIR_APPORTEUR = {
           },
         },
       ],
-      note: "La commission naît de chaque commande signée et payée par une entreprise que vous avez présentée.",
+      note: "La commission naît de chaque commande d'une prestation de votre grille, signée et payée par une entreprise que vous avez présentée.",
     },
     espace: {
       titre: "Votre espace personnel, sur votre téléphone",

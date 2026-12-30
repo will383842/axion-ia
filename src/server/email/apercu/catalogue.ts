@@ -891,7 +891,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:
-      "Console Commissions : « Produit non commissionné » sur une prestation hors grille (annexe 1, A1.7)",
+      "Console Commissions : « Produit non commissionné » sur une prestation hors grille (annexe 1)",
     destinataire: "l'apporteur de la commande",
     source: "features/apporteurs-reseau/envois.ts",
   },
