@@ -10,6 +10,7 @@ import { formatDateFrShort, formatTimeFr } from "@/lib/format-date-fr";
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { categoriesVisibles, conditionRole, peutVoirEmailsNonRanges } from "./acces";
+import { estAdministration } from "./administration";
 import {
   LIBELLES_CATEGORIES,
   LIBELLES_MOTIFS,
@@ -175,18 +176,24 @@ export async function lireEmailsNonRanges(
     };
     const affichees = lignes.map((l) => {
       const texteNonGarde = l.objetChiffre === null && l.extraitChiffre === null;
+      const adresse = adresseAffichee(l.adresseChiffree);
+      const categorie = estCategorie(l.categorie) ? l.categorie : "autre";
       return {
         id: l.id,
         spam: l.dossier === "spam",
         recuLe: quand(l.recuLe),
-        adresse: adresseAffichee(l.adresseChiffree),
+        adresse,
         nom: texte(l.nomChiffre, "Nom illisible"),
         objet:
           texte(l.objetChiffre, "Objet illisible") ??
           (texteNonGarde ? "Objet non affiché" : "Sans objet"),
         extrait: texte(l.extraitChiffre, "Extrait illisible"),
         texteNonGarde,
-        categorie: LIBELLES_CATEGORIES[estCategorie(l.categorie) ? l.categorie : "autre"],
+        // Jamais dans le Spam : l'expéditeur y est trop souvent imité.
+        categorie:
+          categorie === "autre" && l.dossier !== "spam" && estAdministration(adresse)
+            ? "Administration"
+            : LIBELLES_CATEGORIES[categorie],
         dejaConnu: l.situation === "connu",
         pieceJointe: l.aPieceJointe,
         traiteLe: l.traiteLe ? quand(l.traiteLe) : null,

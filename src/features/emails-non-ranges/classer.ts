@@ -16,7 +16,8 @@ import {
   type Entetes,
 } from "@/lib/commercial-application/reponse-entrante";
 import type { MessageZoho } from "@/server/zoho-mail/client";
-import type { Categorie, RaisonExclusion } from "./categories";
+import { estAdministration } from "./administration";
+import type { Categorie, Dossier, MotifAutomatique, RaisonExclusion } from "./categories";
 import { CATEGORIE_SANS_TEXTE } from "./valeurs";
 
 export type MessageATrier = Pick<
@@ -32,6 +33,8 @@ export interface MessageGarde {
   readonly extrait: string | null;
   readonly categorie: Categorie;
   readonly destinataire: string;
+  /** Message automatique ou lettre : inscrit directement dans « Rangés automatiquement ». `null` : à traiter. */
+  readonly rangement: MotifAutomatique | null;
 }
 
 export type Tri = { readonly garde: MessageGarde } | { readonly exclu: RaisonExclusion };
@@ -107,6 +110,12 @@ export function contientCodeOuLienDeConnexion(brut: string): boolean {
 
 function porteUnCode(m: MessageATrier): boolean {
   return contientCodeOuLienDeConnexion(`${m.subject}\n${m.summary}`);
+}
+
+/** Un code, pas seulement un lien (le dernier motif) : un avis d'administration qui renvoie à un espace reste. */
+function estMessageDeCode(m: MessageATrier): boolean {
+  const t = normaliser(enClair(`${m.subject}\n${m.summary}`));
+  return CODES_ET_LIENS.slice(0, -1).some((r) => r.test(t));
 }
 
 const ADRESSE_ROBOT =
@@ -340,37 +349,64 @@ function nomAffiche(m: MessageATrier): string | null {
 
 /**
  * Le tri complet. `entetes: null` = illisibles après plusieurs essais : le message est gardé quand même,
- * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu, quel que soit son expéditeur.
+ * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu ni rangé, quel que soit son
+ * expéditeur.
+ *
+ * Messages automatiques et lettres : en réception, inscrits et rangés d'office (expéditeur, date, objet, jamais
+ * d'extrait) ; dans le Spam, seulement comptés. Exception : un avis d'administration envoyé par « noreply »
+ * reste à traiter.
  */
-export function classer(m: MessageATrier, entetes: Entetes | null): Tri {
+export function classer(
+  m: MessageATrier,
+  entetes: Entetes | null,
+  dossier: Dossier = "reception",
+): Tri {
   const { categorie, destinataire } = categoriser(m, entetes);
-  const exclu = categorie === CATEGORIE_SANS_TEXTE ? null : exclusionSansReseau(m);
-  if (exclu) return { exclu };
-  // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
-  if (entetes && categorie !== CATEGORIE_SANS_TEXTE && estRapportAutomatique(m, entetes)) {
-    return { exclu: "robot" };
+  const reserve = categorie === CATEGORIE_SANS_TEXTE;
+  const adresse = adresseDe(m);
+  if (!reserve) {
+    if (!adresse) return { exclu: "expediteur-illisible" };
+    if (estAdresseDeNotreDomaine(adresse)) return { exclu: "notre-domaine" };
   }
   const code = porteUnCode(m);
-  if (entetes && categorie !== CATEGORIE_SANS_TEXTE) {
-    if (estAutomatique(entetes)) return { exclu: code ? "code-connexion" : "robot" };
-    if (
+  const administration = !reserve && adresse !== null && estAdministration(adresse);
+  const avis = administration && estRobot(adresse) && !estMessageDeCode(m);
+  const automatique = code ? "code-connexion" : "message-automatique";
+  let rangement: MotifAutomatique | null = null;
+  if (!reserve && !avis) {
+    // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
+    if (entetes && estRapportAutomatique(m, entetes)) rangement = "rapport-automatique";
+    else if (estRobot(adresse!) || (entetes && estAutomatique(entetes))) rangement = automatique;
+    else if (
+      entetes &&
       estNewsletter(entetes) &&
       categorie !== "candidature" &&
       !objetEstUneReponse(enClair(m.subject))
     ) {
-      return { exclu: "newsletter" };
+      rangement = "lettre-information";
     }
   }
-  const masquer = code || categorie === CATEGORIE_SANS_TEXTE || entetes === null;
+  if (rangement !== null && dossier === "spam") {
+    return {
+      exclu:
+        rangement === "lettre-information"
+          ? "newsletter"
+          : rangement === "code-connexion"
+            ? "code-connexion"
+            : "robot",
+    };
+  }
+  const masquer = code || reserve || entetes === null;
   const objet = sansUrl(m.subject);
   return {
     garde: {
-      adresse: adresseDe(m) ?? ADRESSE_ILLISIBLE,
+      adresse: adresse ?? ADRESSE_ILLISIBLE,
       nom: nomAffiche(m),
       objet: masquer || !objet ? null : objetEnregistre(objet),
-      extrait: masquer ? null : extraitCourt(sansUrl(m.summary)),
-      categorie,
+      extrait: masquer || rangement !== null ? null : extraitCourt(sansUrl(m.summary)),
+      categorie: administration && categorie !== "candidature" ? "autre" : categorie,
       destinataire,
+      rangement,
     },
   };
 }

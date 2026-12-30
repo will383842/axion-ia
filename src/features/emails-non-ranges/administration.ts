@@ -1,0 +1,54 @@
+// Expéditeurs d'administration, d'OPCO, d'URSSAF et de banque : fonction PURE, sur le domaine de l'adresse.
+// L'étiquette est calculée à l'affichage : la base n'admet pas de catégorie de plus sans migration.
+
+const DOMAINES: readonly string[] = [
+  // Administrations et organismes sociaux (`gouv.fr` couvre les impôts et les ministères).
+  "gouv.fr",
+  "urssaf.fr",
+  "net-entreprises.fr",
+  "service-public.fr",
+  "inpi.fr",
+  "insee.fr",
+  "infogreffe.fr",
+  "francetravail.fr",
+  "ameli.fr",
+  "msa.fr",
+  "cnil.fr",
+  "caissedesdepots.fr",
+  // OPCO.
+  "opco-atlas.fr",
+  "akto.fr",
+  "opcoep.fr",
+  "lopcommerce.com",
+  "ocapiat.fr",
+  "afdas.com",
+  "constructys.fr",
+  "opco2i.fr",
+  "uniformation.fr",
+  "opcomobilites.fr",
+  "opco-sante.fr",
+  // Banques.
+  "bnpparibas.com",
+  "bnpparibas.net",
+  "societegenerale.fr",
+  "sg.fr",
+  "credit-agricole.fr",
+  "creditmutuel.fr",
+  "cic.fr",
+  "lcl.fr",
+  "banquepopulaire.fr",
+  "caisse-epargne.fr",
+  "labanquepostale.fr",
+  "banque-france.fr",
+  "hsbc.fr",
+  "qonto.com",
+  "shine.fr",
+  "revolut.com",
+];
+
+export function estAdministration(adresse: string): boolean {
+  const arobase = adresse.lastIndexOf("@");
+  if (arobase < 0) return false;
+  const hote = adresse.slice(arobase + 1).toLowerCase();
+  return DOMAINES.some((d) => hote === d || hote.endsWith(`.${d}`));
+}

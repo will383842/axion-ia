@@ -19,7 +19,7 @@ function garde(x: ExempleSpam): boolean {
     subject: x.subject,
     summary: x.summary ?? "",
   };
-  return aRetenirDuSpam(m) && "garde" in classer(m, normaliserEntetes(x.entetes ?? {}));
+  return aRetenirDuSpam(m) && "garde" in classer(m, normaliserEntetes(x.entetes ?? {}), "spam");
 }
 const gardes = (liste: readonly ExempleSpam[]): string[] =>
   liste.filter(garde).map((x) => x.subject);
