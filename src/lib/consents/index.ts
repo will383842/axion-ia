@@ -96,6 +96,8 @@ export const CONSENT_FORM_REFS = {
 } as const;
 
 export interface RecordConsentEventInput {
+  /** UUID imposé quand le même fait peut être consigné deux fois : la seconde écriture ne fait rien. */
+  id?: string | undefined;
   /** Adresse en clair — hachée ici, jamais stockée telle quelle. */
   email: string;
   formRef: string;
@@ -125,6 +127,7 @@ export async function recordConsentEvent(input: RecordConsentEventInput): Promis
 
     await prisma.consentEvent.create({
       data: {
+        ...(input.id ? { id: input.id } : {}),
         personKey,
         formRef: input.formRef,
         consentVersion: input.consentVersion,
@@ -140,6 +143,8 @@ export async function recordConsentEvent(input: RecordConsentEventInput): Promis
 
     return true;
   } catch (error) {
+    // `id` imposé déjà présent : la preuve est au registre.
+    if (input.id && (error as { code?: unknown } | null)?.code === "P2002") return true;
     console.error("[consents] écriture du registre de preuve échouée:", error);
     return false;
   }

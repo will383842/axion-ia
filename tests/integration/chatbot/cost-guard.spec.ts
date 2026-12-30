@@ -5,12 +5,14 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { getDefaultTenant } from "@/server/chatbot/tenant";
 import { evaluateCostCap, getMonthlySpend } from "@/server/chatbot/cost/cost-guard";
+import { preparerChatbot } from "./preparer";
 
 describe("Phase 4 — cost-guard T-30 (DB + Redis réels)", () => {
   let tenantId: string;
   let convoId: string;
 
   beforeAll(async () => {
+    await preparerChatbot();
     const t = await getDefaultTenant();
     tenantId = t!.id;
     const convo = await prisma.chatConversation.create({
