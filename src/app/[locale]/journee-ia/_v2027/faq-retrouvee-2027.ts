@@ -18,7 +18,7 @@ export const FAQ_RETROUVEE_JOURNEE: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Combien de temps la Journée IA prend-elle à nos équipes${Q}`,
-    r: `La Journée IA occupe vos équipes une seule journée. Le matin, chaque service nous reçoit à son tour. L’après-midi, jusqu’à ${PERSONNES_MAX} personnes sont formées. Le soir, nous faisons le point avec vous sur toute l’entreprise. La date et les horaires sont fixés avec vous.`,
+    r: `La Journée IA occupe vos équipes une seule journée. Le matin, nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner. L’après-midi, jusqu’à ${PERSONNES_MAX} personnes sont formées. Le soir, nous faisons le point avec vous sur votre entreprise. La date et les horaires sont fixés avec vous.`,
   },
   {
     q: `Que deviennent nos données pendant la Journée IA${Q}`,

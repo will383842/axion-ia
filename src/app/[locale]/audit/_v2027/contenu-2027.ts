@@ -116,7 +116,7 @@ export const HUB = {
   faq: [
     {
       q: "Qu’est-ce qu’un audit IA en entreprise ?",
-      r: "Un audit IA passe votre entreprise en revue, service par service, pour repérer les tâches répétitives que l’IA peut préparer. Elles sont classées par rentabilité, puis chiffrées en heures et en euros. Vous repartez avec une vue complète de votre entreprise et un plan d’action écrit, pas avec un discours sur l’IA.",
+      r: "Un audit IA passe votre entreprise en revue, service par service, pour repérer les tâches répétitives que l’IA peut préparer. Elles sont classées par rentabilité, puis chiffrées en heures et en euros. Vous repartez avec une vue d’ensemble de votre entreprise et un plan d’action écrit, pas avec un discours sur l’IA.",
     },
     {
       q: "Quelle différence entre un audit IA et un audit informatique ?",

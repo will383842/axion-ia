@@ -46,7 +46,7 @@ export const METAS_ARTICLES_AIDE: Readonly<Record<string, { titre: string; descr
     "preparer-une-intervention": {
       titre: "Préparer une intervention IA : 4 préparatifs",
       description:
-        "Préparer une intervention IA d’Axion-IA.com : toute votre entreprise, les participants, les documents à rassembler, la journée à réserver.",
+        "Préparer une intervention IA d’Axion-IA.com : ce que vous voulez améliorer, les participants, les documents à rassembler, la journée à réserver.",
     },
     "perimetre-audit-ia": {
       titre: "Périmètre d’un audit IA : ce qu’il couvre",

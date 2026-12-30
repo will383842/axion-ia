@@ -323,7 +323,7 @@ export async function CorpsAccueil2027() {
                 />
               </div>
               <h3>L’audit</h3>
-              <p>Où partent vos heures, service par service.</p>
+              <p>Nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner.</p>
             </article>
             <article className="mom">
               <span className="geant" aria-hidden="true" data-m="après-midi"></span>

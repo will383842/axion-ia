@@ -42,8 +42,8 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
           {
             teinte: "safran",
             icone: "clip",
-            titre: "Toute votre entreprise",
-            detail: "Tous vos services : ce qui freine, ce qui coûte, ce qui peut rapporter plus.",
+            titre: "Une vue d’ensemble, puis l’essentiel",
+            detail: "Ce qui freine, ce qui coûte, ce qui peut rapporter plus.",
           },
           {
             teinte: "peche",
@@ -70,7 +70,7 @@ export const STRUCTURE_ARTICLES: Readonly<Record<string, StructureArticleAide>> 
     categorie: "Avant l'intervention",
     titre: "Comment préparer une intervention IA ?",
     extrait:
-      "Comment préparer une intervention IA Axion-IA.com : toute votre entreprise à regarder, les participants, les documents et la journée à réserver.",
+      "Comment préparer une intervention IA Axion-IA.com : ce que vous voulez améliorer, les participants, les documents et la journée à réserver.",
   },
   "perimetre-audit-ia": {
     icone: "search",

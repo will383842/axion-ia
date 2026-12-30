@@ -13,7 +13,7 @@ export interface CorrectionAide {
 
 export const CORRECTIONS_AIDE: Readonly<Record<string, CorrectionAide>> = {
   "preparer-une-intervention": {
-    body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) noter, pour toute votre entreprise et tous vos services, ce qui freine, ce qui coûte et ce qui peut rapporter plus, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, e-mails, documents de travail) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise : l'intervenant arrive avec son équipement et ses modèles IA.",
+    body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) noter ce qui freine votre entreprise, ce qui lui coûte et ce qui pourrait lui rapporter plus, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, e-mails, documents de travail) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise : l'intervenant arrive avec son équipement et ses modèles IA.",
   },
   "perimetre-audit-ia": {
     excerpt:

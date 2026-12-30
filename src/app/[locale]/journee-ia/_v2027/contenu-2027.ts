@@ -98,7 +98,7 @@ export const PHRASE_AI_ACT =
 
 /** La phrase courte du premier écran. */
 export const PHRASE_HERO =
-  "Le matin, l’audit de toute votre entreprise. L’après-midi, la formation de vos équipes.";
+  "Le matin, l’audit de votre entreprise. L’après-midi, la formation de vos équipes.";
 
 /** La grande illustration du premier écran : texte alternatif et les deux étiquettes. */
 export const ILLUSTRATION = {
@@ -153,7 +153,9 @@ export const PILIERS = [
 // ── Ce que nous regardons ───────────────────────────────────────────────────────────────────────────────────────────
 
 export const REGARD = {
-  titre: { avant: "Toute votre entreprise, ", accent: "pas un bout" },
+  titre: { avant: "Une vue d’ensemble, ", accent: "puis l’essentiel" },
+  chapeau:
+    "Nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus : ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus.",
   lignes: [
     {
       icone: "j-heures",
@@ -171,7 +173,9 @@ export const REGARD = {
       detail: "servir plus de clients avec la même équipe, mieux facturer, mieux suivre.",
     },
   ],
-  alt: "Votre entreprise en coupe, service par service : chiffre d’affaires, marge, charges, heures, accueil, atelier et stock.",
+  plusieursSites:
+    "Vous avez plusieurs sites ou de nombreux services\u00a0? Nous fixons avec vous, avant la journée, ceux que nous regardons en premier.",
+  alt: "Votre entreprise en coupe : chiffre d’affaires, marge, charges, heures, accueil, atelier et stock.",
   note: `Les ventes possibles vous sont présentées à part : elles ne comptent pas dans les ${SEUIL_EUR}.`,
 } as const;
 
@@ -235,12 +239,12 @@ export const DEROULE = {
     {
       id: "matin",
       scene: "scene-matin",
-      alt: "Deux personnes devant un grand panneau d’outils : l’audit de la journée, service par service, chez le client.",
+      alt: "Deux personnes devant un grand panneau d’outils : l’audit de la journée, chez le client.",
       titre: "Le matin, l’audit.",
       inverse: false,
       accroche: "Vous travaillez plus. Il ne vous reste pas plus.",
       texte:
-        "Nous regardons toute votre entreprise avec vous, service par service. Et vos comptes, si vous le voulez.",
+        "Nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner. Et vos comptes, si vous le voulez.",
       exemple: {
         alt: "Exemple, pas le vôtre : trois tâches classées par priorité, la veille réglementaire, les factures fournisseurs et le planning des équipes.",
       },
@@ -359,7 +363,7 @@ const Q = "\u00a0?";
 export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   {
     q: `Qu’est-ce que la Journée IA${Q}`,
-    r: `La Journée IA est une journée d’Axion-IA.com dans vos locaux : l’audit de toute votre entreprise le matin, la formation de jusqu’à ${PERSONNES_MAX} personnes l’après-midi, le point avec vous le soir, puis un rapport chiffré. Elle s’adresse aux entreprises, associations, collectivités et administrations, partout en France. Pour votre métier : l’IA par secteur.`,
+    r: `La Journée IA est une journée d’Axion-IA.com dans vos locaux : l’audit de votre entreprise le matin, la formation de jusqu’à ${PERSONNES_MAX} personnes l’après-midi, le point avec vous le soir, puis un rapport chiffré. Elle s’adresse aux entreprises, associations, collectivités et administrations, partout en France. Pour votre métier : l’IA par secteur.`,
     liens: [{ texte: "l’IA par secteur", href: "/fr/secteurs" }],
   },
   {
@@ -381,7 +385,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Que faut-il préparer pour la Journée IA${Q}`,
-    r: "Pour la Journée IA, tout se passe dans votre entreprise, avec vos outils habituels. Le matin, chaque service nous reçoit à son tour (la cartographie de l’entreprise) ; l’après-midi, les personnes formées travaillent sur leurs tâches. Rien ne part sans votre accord : vous fixez avec nous ce que l’on confie à l’IA.",
+    r: "Pour la Journée IA, tout se passe dans votre entreprise, avec vos outils habituels. Le matin, nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner (la cartographie de l’entreprise) ; l’après-midi, les personnes formées travaillent sur leurs tâches. Rien ne part sans votre accord : vous fixez avec nous ce que l’on confie à l’IA.",
     liens: [{ texte: "la cartographie de l’entreprise", href: "/fr/cartographie" }],
   },
   {

@@ -257,13 +257,14 @@ export async function CorpsJourneeIA2027() {
         </div>
       </section>
 
-      {/* 2. Toute votre entreprise : la liste et le grand immeuble */}
+      {/* 2. La vue d’ensemble : la liste et le grand immeuble */}
       <section className="band regard" id="regard" aria-labelledby="t-regard">
         <div className="in hj-rg">
           <div>
             <h2 className="h2" id="t-regard">
               <Accent t={REGARD.titre} />
             </h2>
+            <p>{REGARD.chapeau}</p>
             <ul className="hj-l">
               {REGARD.lignes.map((l) => (
                 <li key={l.fort} className="ligne">
@@ -274,6 +275,7 @@ export async function CorpsJourneeIA2027() {
                 </li>
               ))}
             </ul>
+            <p>{REGARD.plusieursSites}</p>
             <p className="note-v">{REGARD.note}</p>
           </div>
           <Image
