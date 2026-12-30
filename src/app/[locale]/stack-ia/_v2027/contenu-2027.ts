@@ -42,7 +42,7 @@ export const USAGE_OUTIL: Record<string, string> = {
 export const ECARTES_STACK_2027 = [
   "Les outils sans source ni limites claires.",
   "Les outils choisis pour une commission.",
-  "Les outils qui exigent de tout changer chez vous.",
+  "Les outils qui exigent de tout changer dans votre entreprise.",
   "Les effets de mode sans usage précis.",
 ] as const;
 

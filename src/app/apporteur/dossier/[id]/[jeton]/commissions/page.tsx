@@ -11,6 +11,7 @@
 // la garde `la-grille-de-reference-est-celle-du-contrat.spec.ts` compare au contrat.
 
 import { contratAuDixDe } from "@/features/apporteurs-reseau/espace-commissions";
+import { renvoiJourneeIa } from "@/features/apporteurs-reseau/renvoi-journee-ia";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import type { Metadata } from "next";
 
@@ -103,6 +104,7 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
         {dossier.articleProduitsNouveaux ?? "annexe 1"}. Les produits de votre contrat gardent la
         commission qui y figure.
       </p>
+      <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{renvoiJourneeIa(dossier)}</p>
       <p className="text-fg-muted mt-2 text-[14px]">
         Montants hors taxes. Une commission est due dans les conditions de votre contrat. Grille
         publiée le {dateFr(DATE_PUBLICATION_GRILLE)} ; chaque ligne indique depuis quand son montant
@@ -188,6 +190,7 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre="Grille de référence des commissions"
     >
       {contenu}

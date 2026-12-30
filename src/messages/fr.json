@@ -54,7 +54,7 @@
     "viewDesign": "Voir les tokens",
     "heroEyebrow": "Agence conseil IA pour les entreprises",
     "heroTitlePart1": "Plus de rentabilité, moins de charges.",
-    "heroTitleEm": "Mettez l’IA au travail chez vous.",
+    "heroTitleEm": "Mettez l’IA au travail dans votre entreprise.",
     "heroTitlePart2": "",
     "heroDescription": "Formation, coaching, audit, automatisation : on vous simplifie l'IA. Vous n'avez à vous soucier de rien.",
     "heroCtaPrimary": "Démarrer · {price}",
@@ -235,7 +235,7 @@
     "relatedEyebrow": "Articles connexes",
     "relatedTitle": "À lire aussi",
     "ctaTitle": "Une journée pour passer à l’action",
-    "ctaDescription": "La Journée IA identifie, chez vous, les tâches à automatiser en priorité.",
+    "ctaDescription": "La Journée IA identifie, dans votre entreprise, les tâches à automatiser en priorité.",
     "ctaButton": "Découvrir la Journée IA",
     "cityPrefix": "Cet article concerne ",
     "cityLink": "l'IA à {ville}",
@@ -462,7 +462,7 @@
     "hero": {
       "eyebrow": "Podcast dirigeants",
       "title": "Votre podcast d'entreprise,",
-      "titleEm": "tourné chez vous",
+      "titleEm": "tourné dans vos locaux",
       "description": "Nous venons filmer un épisode avec vous, dans vos locaux. Vous parlez de votre métier, de votre parcours et de votre entreprise. C'est gratuit et sans contrepartie."
     },
     "intro": {
@@ -494,7 +494,7 @@
       "phone": "Téléphone",
       "city": "Ville",
       "postalCode": "Code postal",
-      "locationHint": "Nous tournons chez vous : dites-nous où vous êtes installé.",
+      "locationHint": "Nous tournons dans vos locaux : dites-nous où vous êtes installé.",
       "activity": "En quelques mots, votre activité",
       "activityPlaceholder": "Ce que fait votre entreprise, depuis quand, combien vous êtes…",
       "consent": "J'accepte qu'Axion-IA.com conserve ces informations pour me recontacter au sujet de ce tournage, conformément au RGPD.",

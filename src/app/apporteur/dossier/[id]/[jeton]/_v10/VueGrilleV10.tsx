@@ -10,6 +10,7 @@ import {
   grilleDeReference,
   type TableauGrille,
 } from "@/features/apporteurs-reseau/grille-reference";
+import { renvoiJourneeIa } from "@/features/apporteurs-reseau/renvoi-journee-ia";
 import historique from "@/features/apporteurs-reseau/grille-reference-historique.json";
 
 import { Coquille } from "../Coquille";
@@ -174,7 +175,13 @@ export function VueGrilleV10({
   sousContrat,
   auDix = false,
 }: {
-  dossier: { id: string; prenom: string };
+  dossier: {
+    id: string;
+    prenom: string;
+    signeParSocieteAt?: Date | null;
+    contratDepuis2_8?: boolean;
+    articleProduitsNouveaux?: string;
+  };
   contexte: ContexteEspace;
   /** Branche signée hors mode restreint : le cadre complet ; sinon la coquille simple. */
   sousContrat: boolean;
@@ -193,7 +200,7 @@ export function VueGrilleV10({
     <>
       <p className="mt-3 text-[18px]">{T.sousContrat}</p>
       <p className="text-fg-soft mt-2 text-[18px]">
-        {T.hors} {T.publiee(dateFr(DATE_PUBLICATION_GRILLE))}
+        {renvoiJourneeIa(dossier)} {T.hors} {T.publiee(dateFr(DATE_PUBLICATION_GRILLE))}
       </p>
     </>
   );
@@ -315,6 +322,7 @@ export function VueGrilleV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : {})}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       contexte={contexte}
       bandeau={{ decor: <Pieces className="sb-decor sb-decor-bandeau" /> }}

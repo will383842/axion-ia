@@ -43,6 +43,7 @@ export const TEXTES_DECLARATION = {
     `Nous écrirons à ${prenom} dans les prochaines heures, de votre part.`,
   autre: "Déclarer une autre entreprise",
   listeTitre: "Vos déclarations",
+  droitGarde: "Droit gardé jusqu'à la fin du contrat",
   listeVide: "Aucune déclaration pour le moment.",
   // 2026-10-07 (décision de Will) : ce qui se passe après la déclaration. Aucun délai
   // de réponse promis. La durée vient de `PROTECTION_MOIS` (jamais écrite à la main).

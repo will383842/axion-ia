@@ -16,7 +16,10 @@ import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDemandesAccord } from "@/features/apporteurs-reseau/accord-facture-prime";
 import { accordFacturePrimeActif } from "@/features/apporteurs-reseau/interrupteur-accord-facture-prime";
-import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
+import {
+  contratAuDixDe,
+  lireEspaceCommissions,
+} from "@/features/apporteurs-reseau/espace-commissions";
 import type { CommissionVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -27,6 +30,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
 import { lireChallengesDesCommissions, VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +61,8 @@ export default async function MesCommissionsPage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || !peutLireSesPieces(dossier)) notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
@@ -100,6 +106,8 @@ export default async function MesCommissionsPage({
         releves={releves}
         sousContrat={sousContrat}
         challenges={await lireChallengesDesCommissions(dossier.id, lignes)}
+        // Seul le contrat 2.13 paie « au 10 » : illisible ou erreur, le texte actuel reste.
+        contrat2_13={await contratAuDixDe(dossier.id).catch(() => false)}
         {...(accord ? { accord } : {})}
       />
     );

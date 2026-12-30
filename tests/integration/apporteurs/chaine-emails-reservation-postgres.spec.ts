@@ -11,6 +11,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  etat,
   baseJetable,
   couperLeReseau,
   demarrerWorker,
@@ -22,6 +23,11 @@ import {
 } from "./outillage-chaine-emails";
 import { creerSemence, dateAttendue, type Semence } from "./semence-chaine-emails";
 
+vi.mock("@/lib/redis", async (importOriginal) =>
+  (await import("./outillage-chaine-emails")).redisSimule(
+    await importOriginal<typeof import("@/lib/redis")>(),
+  ),
+);
 vi.mock("bullmq", async () => (await import("./outillage-chaine-emails")).bullmqSimule());
 vi.mock("@/server/queue/connection", async () =>
   (await import("./outillage-chaine-emails")).connexionSimulee(),
@@ -98,6 +104,18 @@ describe.skipIf(!baseJetable)("chaîne e-mails de réservation sur Postgres rée
     // Un second appel de l'émetteur ne double pas l'accusé (journal des e-mails).
     expect(await emails.envoyerAccuseDeclaration(p.id)).toBe(false);
     expect(jobsPour(a.email)).toHaveLength(0);
+  });
+
+  it("la même tâche rejouée n'envoie pas une seconde fois", async () => {
+    const a = await apporteur();
+    await declarer(a);
+    const [tache] = jobsPour(a.email);
+    await faireLesDeparts();
+    expect(mailsPour(a.email)).toHaveLength(1);
+    // Le worker reprend la même tâche (arrêt avant qu'elle quitte la file) : la trace l'arrête.
+    etat.jobs.set(tache!.id, tache!);
+    await faireLesDeparts();
+    expect(mailsPour(a.email)).toHaveLength(1);
   });
 
   it("contrat sans version : dossier à l'étude, aucun accusé", async () => {

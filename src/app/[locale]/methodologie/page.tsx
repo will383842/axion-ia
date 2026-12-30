@@ -162,7 +162,7 @@ export default async function MethodologyPage({ params }: Props) {
       ? [
           {
             name: "Identifier",
-            text: "Cartographie terrain en 1 journée d'intervention sur site. 3-5 process candidats à l'IA, démos live sur vos données anonymisées, identification des quick-wins déployables sous 30 jours.",
+            text: "Cartographie terrain en 1 journée d'intervention sur site. Process candidats à l'IA, démos live sur vos données anonymisées, identification des quick-wins déployables sous 30 jours.",
           },
           {
             name: "Auditer",
@@ -180,7 +180,7 @@ export default async function MethodologyPage({ params }: Props) {
       : [
           {
             name: "Identify",
-            text: "Field mapping in 1 day on-site session. 3-5 candidate processes for AI, live demos on your anonymised data, identification of quick-wins deployable within 30 days.",
+            text: "Field mapping in 1 day on-site session. Candidate processes for AI, live demos on your anonymised data, identification of quick-wins deployable within 30 days.",
           },
           {
             name: "Audit",
@@ -208,8 +208,8 @@ export default async function MethodologyPage({ params }: Props) {
       Icon: Search,
       figureFr: "1 jour",
       figureEn: "1 day",
-      labelFr: "sur site · 3-5 process",
-      labelEn: "on site · 3-5 processes",
+      labelFr: "sur site · vue d'ensemble",
+      labelEn: "on site · overview",
     },
     {
       accent: "primary" as const,
@@ -256,7 +256,7 @@ export default async function MethodologyPage({ params }: Props) {
           h: "Identifier",
           p: "Une journée sur site pour cartographier vos process et repérer où l'IA fait gagner du temps.",
           bullets: [
-            "3 à 5 process candidats retenus",
+            "Process candidats à l'IA retenus",
             "Démos live sur vos données anonymisées",
             "Quick-wins déployables sous 30 jours",
           ],
@@ -538,7 +538,7 @@ export default async function MethodologyPage({ params }: Props) {
               </h1>
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "Notre méthode passe en 4 étapes : identifier ce qui se passe chez vous, auditer, mettre l’IA en place, puis mesurer. Elle commence par une journée sur place, dans vos locaux, avec vos équipes. On travaille sur vos données et sur votre façon de travailler, pas sur des démonstrations de vendeur."
+                  ? "Notre méthode passe en 4 étapes : identifier ce qui se passe dans votre entreprise, auditer, mettre l’IA en place, puis mesurer. Elle commence par une journée sur place, dans vos locaux, avec vos équipes. On travaille sur vos données et sur votre façon de travailler, pas sur des démonstrations de vendeur."
                   : "Axion-IA.com methodology: we work on your data and on the way you actually work, not on vendor demos."}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -687,7 +687,7 @@ export default async function MethodologyPage({ params }: Props) {
             src="/illustrations/methodologie-terrain.avif"
             caption={
               isFr
-                ? "La méthode se joue chez vous, sur vos dossiers réels"
+                ? "La méthode se joue dans vos locaux, sur vos dossiers réels"
                 : "The method plays out on your site, on your real files"
             }
             alt={

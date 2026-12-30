@@ -51,6 +51,7 @@ import {
   type CleFileATraiter,
 } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionnaire";
+import { formatDateFr } from "@/lib/format-date-fr";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const JOUR = (d: Date | string) => new Date(d).toISOString().slice(0, 16).replace("T", " ");
+const JOUR = (d: Date | string) => formatDateFr(d);
 
 /** JJ/MM/AAAA, heure de Paris. */
 const JJMMAAAA = (d: Date | string) =>

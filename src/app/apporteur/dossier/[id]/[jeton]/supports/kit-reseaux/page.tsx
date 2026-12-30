@@ -95,6 +95,7 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={KIT_RESEAUX.titre}
       bandeau={{ decor: <Bulles className="sb-decor sb-decor-bandeau" /> }}
     >

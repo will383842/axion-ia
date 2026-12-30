@@ -29,6 +29,13 @@
  * « non jugé ». Verdict aligné sur content-publish-worker.ts : retenu pour le FOND si et seulement si
  * `relectureObligatoire`, sinon publiable.
  *
+ * SEULE EXCEPTION, propre au compte rendu de l'essai (la porte et la production ne changent pas) :
+ * sans base, B06 est toujours « non évalué » avec la raison « non branchée ». Cette ligne est rangée
+ * sous « non jugé dans l'essai », jamais comptée dans le FOND. Si elle est la seule cause de la
+ * relecture, le verdict est « bon, sauf B06 non jugé dans l'essai » (code de sortie inchangé, donc 0).
+ * Le B05 « non branché » (critère de FORME, lui aussi sans source dans l'essai) reste affiché sous
+ * FORME et n'empêche pas ce verdict. Toute autre cause de relecture, ou tout doute, retient l'article.
+ *
  * CE QUE L'ESSAI NE REPRODUIT PAS (répété en tête du résumé) : les réglages de la porte lus en base
  * (porte évaluée avec `reglagesDepuisConfig(null)`), la preuve des faits du worker de publication
  * (`verifierPreuveDesFaits`), le CostLedger et les plafonds jour/mois (réservation et solde en
@@ -44,6 +51,7 @@ import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { besoinDepuisSujetPlan365 } from "@/server/content-gen/chaine/branchement/adaptateurs";
 import { consigneJourneeIA } from "@/server/content-gen/knowledge/journee-ia-fiche";
 import { CODES_FOND, CODES_FORME } from "@/server/content-gen/chaine/fond-forme";
+import { MARQUE_DESACCORD } from "@/server/content-gen/chaine/desaccord";
 import {
   PlafondAtteintError,
   MODELE_OPUS,
@@ -83,6 +91,7 @@ const CSV_TITRES = "docs/contenu/titres-2027-priorite.csv";
 
 export type VerdictEssai =
   | "publiable"
+  | "bon, sauf B06 non jugé dans l'essai"
   | "retenu pour le FOND"
   | "bloqué pour la FORME"
   | "arrêté par le plafond de l'essai"
@@ -256,6 +265,8 @@ export interface LigneEssai {
   readonly jetonsSortie: number;
   readonly reecritures: number;
   readonly problemesFond: readonly string[];
+  /** Critère que l'essai ne peut pas juger (B06 sans voisins) : affiché à part, hors FOND. */
+  readonly nonJuges?: readonly string[];
   readonly avertissementsForme: readonly string[];
   readonly verdict: VerdictEssai;
   /** Vrai si la ligne est publiable alors qu'un problème de FOND est signalé. */
@@ -505,6 +516,36 @@ function causeAbandon(
   return { classe, texte };
 }
 
+/** Raisons exactes de la porte quand une source n'est pas branchée (cas de l'essai, sans base). */
+const B06_NON_BRANCHE = "B06 : Comparaison sémantique non branchée : aucun voisin fourni.";
+const B05_NON_BRANCHE = "B05 : Registre des intentions non branché : aucune intention fournie.";
+/** Arrêt de la chaîne dû aux seuls critères non branchés. */
+const ARRET_NON_BRANCHE = /^Critères non évalués : (?:B05, )?B06$/;
+
+const estB06NonBranche = (c: Correction & { readonly demandeePar: string }): boolean =>
+  c.demandeePar === "porte" && c.probleme === B06_NON_BRANCHE;
+
+/**
+ * Vrai si la relecture obligatoire ne tient QU'À la comparaison B06 non branchée. Au moindre autre
+ * indice (doute, avis, phrase retirée, refus d'un rôle, brief à relire, sources en désaccord), faux.
+ */
+function retenuPourB06Seul(
+  contenu: Extract<IssueContenu, { issue: "a_relire" }>["contenu"],
+  mesure: MesureTitre,
+): boolean {
+  const corrections = contenu.correctionsARelire ?? [];
+  if (!corrections.some(estB06NonBranche) || contenu.motifRelecture !== undefined) return false;
+  if (mesure.trace?.brief?.relectureHumaineObligatoire === true) return false;
+  if (mesure.trace?.faits?.some((f) => f.enonce.startsWith(MARQUE_DESACCORD))) return false;
+  if (mesure.refus?.some((r) => r.role !== "porte")) return false;
+  return corrections.every((c) => {
+    if (c.probleme === "phrase_retiree" || c.probleme.startsWith("affirmation_")) return false;
+    if (c.probleme.startsWith("arret_chaine")) return ARRET_NON_BRANCHE.test(c.attendu);
+    if (c.nature !== "doute") return true;
+    return c.demandeePar === "porte" && [B05_NON_BRANCHE, B06_NON_BRANCHE].includes(c.probleme);
+  });
+}
+
 export function analyserIssue(
   id: string,
   titre: string,
@@ -516,12 +557,19 @@ export function analyserIssue(
     const c = issue.contenu;
     const fond: string[] = [];
     const forme: string[] = [];
+    const nonJuges: string[] = [];
     for (const corr of c.correctionsARelire ?? []) {
       const texte = `${corr.demandeePar} : ${corr.probleme}`;
+      if (estB06NonBranche(corr)) {
+        nonJuges.push(texte);
+        continue;
+      }
       // Code inconnu d'une correction d'un article DÉPOSÉ : classé comme avant (la chaîne : forme).
       (classerProbleme(corr.probleme) === "fond" ? fond : forme).push(texte);
     }
-    if (c.relectureObligatoire && fond.length === 0)
+    const saufB06 =
+      c.relectureObligatoire === true && fond.length === 0 && retenuPourB06Seul(c, mesure);
+    if (c.relectureObligatoire && fond.length === 0 && !saufB06)
       fond.push(
         (c.correctionsARelire ?? []).some((x) => x.probleme === "phrase_retiree")
           ? "phrases retirées par la réparation mécanique (relecture obligatoire)"
@@ -530,15 +578,20 @@ export function analyserIssue(
             : "fond non corrigé (relecture obligatoire)",
       );
     // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient pour le FOND.
-    const retenu = c.relectureObligatoire === true;
+    const retenu = c.relectureObligatoire === true && !saufB06;
     return {
       ...base,
       etat: "a_relire",
       coutUsd: c.coutUsd,
       reecritures: c.reecrituresFaites,
       problemesFond: fond,
+      ...(nonJuges.length > 0 ? { nonJuges } : {}),
       avertissementsForme: forme,
-      verdict: retenu ? "retenu pour le FOND" : "publiable",
+      verdict: retenu
+        ? "retenu pour le FOND"
+        : saufB06
+          ? "bon, sauf B06 non jugé dans l'essai"
+          : "publiable",
       fondPublieSansRelecture: !retenu && fond.length > 0,
     };
   }
@@ -747,6 +800,7 @@ export function afficherBilan(b: BilanEssai): string {
         `${x.reecritures} réécriture(s) · FOND : ${x.problemesFond.length} · FORME : ${x.avertissementsForme.length} · ${x.verdict}${x.fondPublieSansRelecture ? ` · ⚠ ${DRAPEAU_FOND_PUBLIE}` : ""}`,
     );
     for (const p of x.problemesFond) l.push(`    FOND   ${p}`);
+    for (const p of x.nonJuges ?? []) l.push(`    NON JUGÉ DANS L'ESSAI  ${p}`);
     for (const p of x.avertissementsForme) l.push(`    FORME  ${p}`);
     for (const p of x.causesNonDeterminees ?? []) l.push(`    CAUSE NON DÉTERMINÉE  ${p}`);
     for (const d of detailLigne(x)) l.push(`    ${d}`);
@@ -806,6 +860,12 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
   if (fonds.length === 0) l.push("Aucun.");
   for (const x of fonds) l.push(`- ${x.id} : ${x.problemesFond.map(echapper).join(" ; ")}`);
   l.push("");
+  const nonJugees = b.lignes.filter((x) => (x.nonJuges?.length ?? 0) > 0);
+  if (nonJugees.length > 0) {
+    l.push("## Non jugé dans l'essai", "");
+    for (const x of nonJugees) l.push(`- ${x.id} : ${x.nonJuges!.map(echapper).join(" ; ")}`);
+    l.push("");
+  }
   const inconnues = b.lignes.filter((x) => (x.causesNonDeterminees?.length ?? 0) > 0);
   if (inconnues.length > 0) {
     l.push("## Cause non déterminée", "");

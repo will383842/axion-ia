@@ -35,7 +35,7 @@ export const OG_IMAGE_ALT = `${NOM_PAGE} \u00b7 ${OG_EYEBROW}`;
  * Dernière phrase du H1, après « Plus de rentabilité, moins de charges. ». Lue par `Corps.tsx` seulement : `llms.txt` prend
  * la même phrase dans `_accueil/contenu.ts` (`SLOGAN_LLMS`), les deux sont donc à changer ensemble.
  */
-export const ACCROCHE_H1 = "Mettez l’IA au travail chez vous.";
+export const ACCROCHE_H1 = "Mettez l’IA au travail dans votre entreprise.";
 
 /** Bloc « derniers articles » (liens internes vers le blog, depuis la page la plus visitée). */
 export const BLOG_ACCUEIL = {
@@ -59,7 +59,7 @@ export const PRESTATIONS = [
 const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   {
     q: "Par où commencer avec l’IA dans une entreprise\u202f?",
-    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com examine votre organisation service par service, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, gratuit et sans engagement.",
+    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com prend la vue d’ensemble de votre organisation, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, gratuit et sans engagement.",
   },
   {
     q: "Que fait Axion-IA.com, au-delà de la Journée IA\u202f?",
@@ -87,7 +87,7 @@ const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Où intervient Axion-IA.com\u202f?",
-    r: "Axion-IA.com intervient dans vos locaux, partout en France\u202f: nos collaborateurs viennent chez vous, avec vos outils habituels. Entreprise, association, collectivité ou administration, la Journée IA se tient chez vous, avec vos équipes. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. Les régions couvertes sont listées sur [la page Où nous intervenons](/fr/implantations).",
+    r: "Axion-IA.com intervient partout en France\u202f: nos collaborateurs viennent dans vos locaux et travaillent avec vos outils habituels. Entreprise, association, collectivité ou administration, la Journée IA se tient dans votre structure, avec vos équipes. Le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. Les régions couvertes sont listées sur [la page Où nous intervenons](/fr/implantations).",
   },
 ];
 

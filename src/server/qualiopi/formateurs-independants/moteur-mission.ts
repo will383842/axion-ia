@@ -32,6 +32,7 @@ import {
   MOTIF_CHANGEMENT_FORMATEUR,
   genererLettreMissionV2,
 } from "@/server/qualiopi/documents/lettre-mission-v2-generation";
+import { verrouillerPiece } from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import { PIECES_ENGAGEANTES } from "@/server/qualiopi/documents/signature/pieces-engageantes";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
 import type { Prisma } from "../../../../prisma/generated/client";
@@ -613,6 +614,8 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
   // l'autre, la lettre serait morte et l'indemnité oubliée.
   const lettreId = m.lettreMissionId;
   const annulee = await prisma.$transaction(async (tx) => {
+    // Verrou d'abord : une signature en cours est attendue, puis vue par l'écriture qui suit.
+    await verrouillerPiece(tx, lettreId);
     const r = await tx.documentGenere.updateMany({
       where: {
         id: lettreId,

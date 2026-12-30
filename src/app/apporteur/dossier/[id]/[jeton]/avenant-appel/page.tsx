@@ -54,6 +54,7 @@ import { RetourEspace } from "../RetourEspace";
 import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantAppelAction, refuserAvenantAppelAction } from "./actions";
+import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -118,6 +119,8 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
   if (!(await avenantAppelActif())) notFound();
   const { id, jeton } = await params;
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const ligne = await lireAvenantPage(dossier.id, VERSION_AVENANT_APPEL);

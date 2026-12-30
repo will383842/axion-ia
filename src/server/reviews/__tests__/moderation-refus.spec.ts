@@ -46,6 +46,7 @@ import {
   rejectReviewAction,
   replyReviewAction,
 } from "@/features/admin-reviews/actions";
+import { NOTE_PHOTO_ECARTEE } from "@/lib/antispam-formulaires";
 import { brancherEnvoiAvis, debrancherEnvoiAvis } from "../envoi-avis";
 
 const EMPTY = { ok: false as const, error: "" };
@@ -86,6 +87,29 @@ beforeEach(() => {
   brancherEnvoiAvis(m.port);
 });
 
+describe("avis reçu sans vérification anti-spam", () => {
+  it("refus : aucun e-mail à l'adresse saisie", async () => {
+    m.review.findUnique.mockResolvedValue(
+      ligne({
+        source: "form-non-verifie",
+        motifRefus: "hors_sujet",
+        contactEmailEnc: "tiers@societe.fr",
+      }),
+    );
+    const r = await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "hors_sujet" }));
+    expect(r.ok).toBe(true);
+    expect(m.port.refusAvis).not.toHaveBeenCalled();
+  });
+
+  it("refus : la note « photo à redemander » est gardée", async () => {
+    m.review.findUnique.mockResolvedValue(ligne({ moderationNotes: NOTE_PHOTO_ECARTEE }));
+    await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "hors_sujet", notes: "doublon" }));
+    const data = m.review.updateMany.mock.calls[0]![0].data;
+    expect(data.moderationNotes).toContain(NOTE_PHOTO_ECARTEE);
+    expect(data.moderationNotes).toContain("doublon");
+  });
+});
+
 describe("publication : la date de première publication ne bouge plus", () => {
   it("première publication : posée une fois, publishedAt = maintenant", async () => {
     await publishReviewAction(EMPTY, fd({ id: "r1" }));
@@ -119,6 +143,7 @@ describe("refus avec motif", () => {
 
   it("refus → 1 job avis-refuse et motif_refus_notifie_at posé", async () => {
     m.review.findUnique
+      .mockResolvedValueOnce(ligne()) // avant le refus (note interne)
       .mockResolvedValueOnce(ligne({ status: "rejected", motifRefus: "hors_sujet" })) // après setStatus
       .mockResolvedValueOnce({
         motifRefus: "hors_sujet",
@@ -147,11 +172,14 @@ describe("refus avec motif", () => {
     brancherEnvoiAvis({
       refusAvis: async () => "non_branche",
     });
-    m.review.findUnique.mockResolvedValueOnce(ligne({ status: "rejected" })).mockResolvedValueOnce({
-      motifRefus: "doublon",
-      contactEmailEnc: "p@s.fr",
-      authorFirstName: "P",
-    });
+    m.review.findUnique
+      .mockResolvedValueOnce(ligne())
+      .mockResolvedValueOnce(ligne({ status: "rejected" }))
+      .mockResolvedValueOnce({
+        motifRefus: "doublon",
+        contactEmailEnc: "p@s.fr",
+        authorFirstName: "P",
+      });
     const r = await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "avis_en_double" }));
     expect(r).toEqual({ ok: true });
     expect(m.review.update).not.toHaveBeenCalled();
@@ -163,6 +191,7 @@ describe("refus avec motif", () => {
     for (const reglage of [null, { value: false }]) {
       m.setting.mockResolvedValue(reglage);
       m.review.findUnique
+        .mockResolvedValueOnce(ligne())
         .mockResolvedValueOnce(ligne({ status: "rejected" }))
         .mockResolvedValueOnce({
           motifRefus: "hors_sujet",

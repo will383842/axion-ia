@@ -309,12 +309,12 @@ export function AvantApres({ avant, apres }: { avant: string; apres: string }) {
 }
 
 /** Offre : prix (`pricing.ts`), règle de remboursement et condition (`journee-ia-commun.ts`), lien CGV. */
-export function OffreJournee() {
+export function OffreJournee({ lieu = "dans votre entreprise" }: { lieu?: string }) {
   const prix = insecable(formatTierPrice(JOURNEE_IA_TIER));
   return (
     <section className="band peche" id="offre" aria-labelledby="t-o">
       <div className="in">
-        <H2 id="t-o" avant="La Journée IA, chez " accent="vous" />
+        <H2 id="t-o" avant="La Journée IA, " accent={lieu} />
         <div className="sc-of">
           <div className="prix">
             <b>{prix}</b>

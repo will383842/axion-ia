@@ -155,7 +155,7 @@ describe("versement mensuel allumé : deux factures du même mois, contrat au 10
     expect(argentEnAttente(gelee)).toBe(true);
     expect(sansDatesSiGel(gelee).virements).toEqual([]);
     const t = rendre(gelee);
-    expect(t).toContain("vos virements sont en attente de notre réponse");
+    expect(t).toContain("vos versements sont en attente de notre réponse");
     expect(t).not.toContain("Confirmez votre nouveau compte");
     expect(t).not.toContain("10 janvier 2027");
     expect(t).not.toContain("Prochain versement");

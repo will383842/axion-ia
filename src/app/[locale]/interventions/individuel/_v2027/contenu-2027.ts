@@ -30,7 +30,7 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
     { icone: "recherche", titre: "Vos tâches", texte: "Le point de départ de la journée." },
     { icone: "equipe", titre: "Un expert", texte: "Rien qu’avec vous." },
     { icone: "document", titre: "Un livrable", texte: "Écrit, à votre nom." },
-    { icone: "globe", titre: "Où vous voulez", texte: "Chez vous ou à distance." },
+    { icone: "globe", titre: "Où vous voulez", texte: "Sur place ou à distance." },
   ],
   bloc: {
     genre: "formats",
@@ -58,7 +58,7 @@ export const CONFIG_INDIVIDUEL: ConfigIntervention = {
     },
     {
       q: "Où a lieu la journée ?",
-      r: "Chez vous, partout en France, ou à distance, ou un mélange des deux, selon votre préférence. Le lieu et les dates sont précisés au devis.",
+      r: "Sur place, partout en France, ou à distance, ou un mélange des deux, selon votre préférence. Le lieu et les dates sont précisés au devis.",
     },
     {
       q: "Combien ça coûte ?",

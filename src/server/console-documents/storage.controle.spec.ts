@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
-const controle = vi.hoisted(() => ({ recu: vi.fn(async () => undefined) }));
+const controle = vi.hoisted(() => ({ recu: vi.fn(async () => "ok") }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/server/careers/cv-storage", () => ({ controlerFichierRecu: controle.recu }));
+vi.mock("@/server/careers/cv-storage", () => ({ verifierAuDepot: controle.recu }));
 
 import { storeConsoleDoc } from "./storage";
 
@@ -18,7 +18,7 @@ afterAll(() => {
 });
 
 describe("storeConsoleDoc", () => {
-  it("enregistre le fichier et le passe au contrôle", async () => {
+  it("passe le fichier au contrôle puis l'enregistre", async () => {
     vi.stubEnv("CONSOLE_DOCS_PATH", dossier);
     const octets = Buffer.from("%PDF-1.7 essai");
     const r = await storeConsoleDoc(octets, "essai.pdf");

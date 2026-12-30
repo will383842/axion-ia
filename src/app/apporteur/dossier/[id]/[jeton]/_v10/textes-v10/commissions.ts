@@ -61,6 +61,23 @@ export const TEXTES_ANCIENS = {
   ],
 } as const;
 
+/**
+ * Contrat 2.13 SEULEMENT (art. 4.5) : la prime versée reste acquise (audit d'argent n° 11). Les autres
+ * contrats gardent la phrase du fondateur ci-dessus.
+ */
+export const PRIMES_2_13 =
+  "Une prime déjà versée vous reste acquise, sauf fraude ou erreur. Avant le versement, une Journée annulée, remboursée ou impayée ne compte plus.";
+
+/** « Comment lire cette page » : la phrase des primes suit le contrat de la personne. */
+export function commentSelonContrat(
+  lignes: readonly string[],
+  contrat2_13: boolean,
+): readonly string[] {
+  if (!contrat2_13) return lignes;
+  const i = lignes.indexOf("Pour vos primes :");
+  return lignes.map((l, n) => (n === i + 1 ? PRIMES_2_13 : l));
+}
+
 /** Versement mensuel, contrat 2.13 : les trois phrases qui disaient « 30 jours ». */
 export const TEXTES_VERSEMENT_AU_DIX = {
   comment: TEXTES_ANCIENS.comment.map((l) =>
@@ -78,11 +95,12 @@ export const TEXTES_COMMISSIONS_V10 = {
   onglets: {
     avenirEtVerse: "À venir et versé",
     activite: "Mon activité",
+    challenge: "Challenge",
     factures: "Factures et relevés",
     grille: "Grille",
   },
   prochainVersement: "Prochain versement",
-  autreVersement: "Virement à venir",
+  autreVersement: "Versement à venir",
   detailVersement: "TVA et règle de versement",
   hors: "HT",
   avenirTitre: "À venir",
@@ -91,10 +109,10 @@ export const TEXTES_COMMISSIONS_V10 = {
   sansCommissionTitre: "Entreprises sans commission pour l'instant",
   autresEntreprisesTitre: "Autres entreprises présentées",
   listeCoupee:
-    "Votre liste est longue : vos commissions les plus anciennes et vos prochains virements ne sont pas affichés ici. Écrivez-nous pour les obtenir.",
+    "Votre liste est longue : vos commissions les plus anciennes et vos prochains versements ne sont pas affichés ici. Écrivez-nous pour les obtenir.",
   /** Une prime n'a pas d'encaissement client : sa date vient du règlement. */
   virementPrime:
-    "Ce virement contient une prime : sa date est fixée par le règlement du challenge.",
+    "Ce versement contient une prime : sa date est fixée par le règlement du challenge.",
   pourquoi: "Pourquoi ce montant ?",
   pastille: {
     versee: "Versée",

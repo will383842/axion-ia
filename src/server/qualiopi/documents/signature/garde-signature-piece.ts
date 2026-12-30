@@ -31,6 +31,17 @@ export async function verrouillerPiece(
   await tx.$queryRaw`SELECT id::text AS id FROM documents_generes WHERE id = ${documentGenereId}::uuid FOR NO KEY UPDATE`;
 }
 
+/**
+ * Verrou (2) sur PLUSIEURS pièces, identifiants triés : deux écritures qui visent les mêmes pièces
+ * les prennent dans le même ordre. Avant toute annulation automatique filtrée sur les signatures.
+ */
+export async function verrouillerPieces(
+  tx: Prisma.TransactionClient,
+  documentGenereIds: readonly string[],
+): Promise<void> {
+  for (const id of [...new Set(documentGenereIds)].sort()) await verrouillerPiece(tx, id);
+}
+
 /** Verrou (3) : la ligne du jeton. La révocation (`updateMany`) attend ce verrou. */
 export async function verrouillerJeton(
   tx: Prisma.TransactionClient,

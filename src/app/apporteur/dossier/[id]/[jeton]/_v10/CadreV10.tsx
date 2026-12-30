@@ -7,6 +7,7 @@ import { Fragment } from "react";
 
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
 
 import { seDeconnecterAction } from "../actions-deconnexion";
 import { entreeDuMenu, menuSimplifie, ongletsVisibles, type EspaceCadre } from "../EspaceCadre";
@@ -24,6 +25,7 @@ import { BlocTete, type FondTete } from "./blocs/BlocTete";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { Contrat } from "./blocs/dessins";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
+import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
 import { SUFFIXE_JOURNEE_IA } from "./journee-ia/lien";
@@ -32,8 +34,6 @@ import { PlusFeuille } from "./PlusFeuille";
 import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 
 type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
-  /** La date de contresignature, si la page la connaît : sinon la ligne « depuis » est absente. */
-  signeLe?: Date | string | null;
   /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
   sousOngletsParLaVue?: boolean;
   /** La vue pose elle-même le titre (h1) dans son propre bloc de tête : le cadre ne l'écrit pas. */
@@ -110,6 +110,12 @@ const TUILE: Partial<Record<Onglet | "journee", string>> = {
   documents: "bg-white/10 text-mocha-fg",
   aide: "bg-[color-mix(in_srgb,var(--color-terracotta-on-mocha)_22%,transparent)] text-terracotta-on-mocha",
 };
+/**
+ * Écran bas (menu de gauche, à partir de 900 px de large) : sous 800 px de haut, profil sur une ligne et espacements
+ * réduits, cibles de 44 px et texte de 18 px gardés, pour que le bas fixe ne recouvre aucune ligne ; sous 700 px,
+ * les titres de groupe ne restent que pour les lecteurs d'écran. Au-dessus de 800 px, rien ne change.
+ */
+
 /** La marque : le fichier officiel, jamais redessiné, seul : sa pilule blanche le protège sur mocha (charte § 3). */
 const LOGO = "/images/axion-ia-logo-vectoriel-couleur.svg";
 
@@ -179,7 +185,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
       <summary
         className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha
-            ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10"
+            ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10 [@media(max-height:800px)]:min-h-[44px]"
             : "text-terracotta-deep hover:bg-sand min-h-[48px] px-1 underline underline-offset-4"
         }`}
       >
@@ -240,7 +246,7 @@ function LienPanneau({
     </>
   );
   const base =
-    "relative flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold";
+    "relative flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold [@media(max-height:800px)]:min-h-[44px]";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -326,10 +332,21 @@ function TeteBandeau({
 }
 
 /** Les sous-onglets de « Mes commissions » et « Mes documents » (menu simplifié). */
+/** Comme `entreeDuMenu`, mais le challenge se range sous « Mes commissions » quand elle est ouverte. */
+function rubriqueDe(actif: Onglet) {
+  return actif === "challenge" && ongletsVisibles().includes("commissions")
+    ? "commissions"
+    : entreeDuMenu(actif);
+}
+
 function ongletsDeRubrique(actif: Onglet, lien: (o: Onglet) => string | null): OngletSouligne[] {
-  const entree = entreeDuMenu(actif);
+  const entree = rubriqueDe(actif);
   if (!menuSimplifie() || (entree !== "commissions" && entree !== "documents")) return [];
-  const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
+  const table: Partial<Record<Onglet, string>> = { ...SOUS_ONGLETS[entree] };
+  if (ongletsVisibles().includes("commissions")) {
+    if (entree === "commissions") table.challenge = SOUS_ONGLETS.documents.challenge;
+    else delete table.challenge;
+  }
   return (Object.keys(table) as Onglet[])
     .filter((cle) => cle !== "challenge" || challengesEspaceActifs())
     .map((cle) => ({
@@ -347,6 +364,9 @@ export function SousOngletsRubrique({
   actif: Onglet;
   contexte: ContexteEspace;
 }) {
+  // Le challenge porte les mêmes onglets que le reste de « Mes commissions ».
+  if (actif === "challenge" && rubriqueDe(actif) === "commissions")
+    return <SousOngletsCommissions contexte={contexte} actif="challenge" />;
   const onglets = ongletsDeRubrique(actif, (o) => lienOnglet(contexte, SUFFIXES[o]));
   return onglets.length > 1 ? (
     <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={onglets} />
@@ -374,7 +394,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
   const surJourneeIa = p.surJourneeIa === true;
-  const actifMenu = surJourneeIa ? null : simplifie ? entreeDuMenu(actif) : actif;
+  const surOutils = p.surOutils === true;
+  const actifMenu = surJourneeIa || surOutils ? null : simplifie ? rubriqueDe(actif) : actif;
+  // « Mes réseaux et outils » (le moteur commun allumé) : après « Mes supports » ; jamais en console.
+  const outils = !enConsole && outilsUnifiesActifs() ? lienOnglet(contexte, "/outils") : null;
   // « La Journée IA » (éteint par défaut) : juste après « Accueil » ; jamais en console.
   const journeeIa =
     !enConsole && ongletJourneeIaActif() ? lienOnglet(contexte, SUFFIXE_JOURNEE_IA) : null;
@@ -410,11 +433,14 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   /** Une seule rubrique allumée : sur « Aide », c'est « Aide », pas « Mes documents ». */
   const allume = (o: Onglet) => (sansAide && actif === "aide" ? o === "aide" : o === actifMenu);
   const dansPlus: Onglet[] = sansAide ? [...horsBarre, "aide"] : horsBarre;
-  const plusActif = surJourneeIa || (actifMenu !== null && dansPlus.includes(actifMenu));
+  const plusActif =
+    surJourneeIa || surOutils || (actifMenu !== null && dansPlus.includes(actifMenu));
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
   const ressources: Onglet[] = visibles.filter(
     (o) => !TRAVAIL.includes(o) && o !== "documents" && o !== "aide",
   );
+  /** L'entrée après laquelle se pose « Mes réseaux et outils ». */
+  const dernierRessource = ressources.includes("supports") ? "supports" : ressources.at(-1);
   const aAide = sansAide || visibles.includes("aide");
   const aMonCompte = visibles.includes("documents");
 
@@ -423,8 +449,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 h-[calc(100dvh-1.5rem)]";
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
-      <div className="mt-2">
-        <p className="text-mocha-fg-muted px-2 text-[18px] font-bold">{titreGroupe}</p>
+      <div className="mt-2 [@media(max-height:800px)]:mt-0.5">
+        <p className="text-mocha-fg-muted px-2 text-[18px] font-bold [@media(max-height:700px)]:sr-only">
+          {titreGroupe}
+        </p>
         <ul className="flex flex-col">
           {liste.map((o) => (
             <Fragment key={o}>
@@ -439,6 +467,17 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
                     href={journeeIa}
                     texte={TEXTES_JOURNEE_IA.menu}
                     icone="journee"
+                  />
+                </li>
+              ) : null}
+              {o === dernierRessource && outils !== null ? (
+                <li>
+                  <LienPanneau
+                    o={o}
+                    actif={surOutils}
+                    href={outils}
+                    texte={T.outils}
+                    icone="reseaux"
                   />
                 </li>
               ) : null}
@@ -478,6 +517,15 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         actif: allume(o),
       });
   }
+  if (outils !== null)
+    tuilesPlus.push({
+      cle: "outils",
+      href: outils,
+      texte: T.outils,
+      icone: "reseaux",
+      fond: "bg-sand text-fg",
+      actif: surOutils,
+    });
   // « Ma photo » (maquette B 3), jamais en console.
   if (aMonCompte && !enConsole) {
     const href = lienOnglet(contexte, "/photo");
@@ -522,26 +570,32 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       {/* Ordinateur : le panneau mocha flottant. */}
       <aside className="hidden p-3 min-[900px]:block">
         <div
-          className={`bg-mocha text-mocha-fg ${DEGRADE_PANNEAU} flex scroll-pb-[160px] [scrollbar-width:thin] flex-col overflow-y-auto rounded-3xl px-3.5 pt-3.5 ${OMBRE_PANNEAU} ${colonne}`}
+          className={`bg-mocha text-mocha-fg ${DEGRADE_PANNEAU} flex scroll-pb-[160px] [scrollbar-width:thin] flex-col overflow-y-auto rounded-3xl px-3.5 pt-3.5 [@media(max-height:800px)]:pt-1.5 ${OMBRE_PANNEAU} ${colonne}`}
         >
-          <Logo className="mx-auto h-auto w-[108px] shrink-0" />
-          <div className="mt-2 flex shrink-0 flex-col items-center rounded-3xl bg-white/[0.07] px-3 py-2 text-center">
+          <Logo className="mx-auto h-auto w-[108px] shrink-0 [@media(max-height:800px)]:w-[72px]" />
+          <div className="mt-2 flex shrink-0 flex-col items-center rounded-3xl bg-white/[0.07] px-3 py-2 text-center [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:flex-row [@media(max-height:800px)]:justify-center [@media(max-height:800px)]:gap-3 [@media(max-height:800px)]:rounded-2xl [@media(max-height:800px)]:py-1">
             <span className="rounded-full shadow-[0_0_0_3px_var(--color-pep-safran),0_10px_18px_-6px_var(--color-ink)]">
               <PhotoLien
                 href={versPhoto(visibles.includes("documents"))}
                 nom={prenom}
                 dossier={dossierPhoto}
-                className="size-16 text-[26px]"
+                className="size-16 text-[26px] [@media(max-height:800px)]:size-11 [@media(max-height:800px)]:text-[18px]"
               />
             </span>
-            <p className="mt-1.5 max-w-full truncate text-[20px] font-extrabold">{prenom}</p>
-            {depuis ? <p className="text-mocha-fg-muted text-[18px]">{T.depuis(depuis)}</p> : null}
+            <p className="mt-1.5 max-w-full truncate text-[20px] font-extrabold [@media(max-height:800px)]:mt-0 [@media(max-height:800px)]:min-w-0">
+              {prenom}
+            </p>
+            {depuis ? (
+              <p className="text-mocha-fg-muted text-[18px] [@media(max-height:800px)]:hidden">
+                {T.depuis(depuis)}
+              </p>
+            ) : null}
           </div>
           {!enConsole && visibles.includes("entreprises") && lien("entreprises") !== null ? (
             <BoutonPrincipal
               variante="safran"
               href={`${lien("entreprises")}#declarer`}
-              className="mt-3 w-full px-1! text-[18px]! whitespace-nowrap"
+              className="mt-3 w-full px-1! text-[18px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
             >
               <Icone nom="declarer" taille={20} className="shrink-0" />
               {T.declarer}
@@ -552,7 +606,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             {groupe(T.groupeRessources, ressources)}
           </nav>
           {/* Toujours visible, même sur un écran bas : le reste du menu défile derrière. */}
-          <div className="bg-ink sticky bottom-0 z-10 -mx-3.5 mt-auto flex shrink-0 flex-col rounded-t-2xl px-3.5 py-2">
+          <div className="bg-ink sticky bottom-0 z-10 -mx-3.5 mt-auto flex shrink-0 flex-col rounded-t-2xl px-3.5 py-2 [@media(max-height:800px)]:py-0.5">
             {aMonCompte ? (
               <LienPanneau o="documents" actif={allume("documents")} href={lien("documents")} />
             ) : null}
@@ -630,7 +684,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
           </>
         )}
-        {sousOnglets.length > 1 ? (
+        {actif === "challenge" && !p.sousOngletsParLaVue ? (
+          <SousOngletsRubrique actif={actif} contexte={contexte} />
+        ) : sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
           </div>

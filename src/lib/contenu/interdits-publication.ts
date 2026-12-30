@@ -418,7 +418,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   {
     code: "faites-le-vous-meme",
     re: new RegExp(
-      String.raw`${B}faites-? ?le-? ?(?:vous-? ?meme|seule?s?)|${B}faire (?:vous|soi)-? ?meme|do it yourself|${B}diy${E}`,
+      String.raw`${B}faites-? ?le-? ?(?:vous-? ?memes?|seule?s?)${E}|${B}faire (?:vous|soi)-? ?meme|do it yourself|${B}diy${E}`,
       "g",
     ),
     raison: "« Faites-le vous-même » est interdit : Axion-IA.com s'occupe de tout.",

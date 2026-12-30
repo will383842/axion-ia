@@ -461,7 +461,7 @@ async function regleReclamationsSansReponse(now: Date): Promise<AlerteCandidate[
     code: "reclamation_sans_reponse_j15",
     niveau: "critique" as AlerteNiveau,
     titre: "Réclamation sans réponse depuis +15 jours",
-    message: `La réclamation ${r.numero} de ${r.reclamantNom} (reçue le ${r.dateReception.toLocaleDateString("fr-FR")}) n'a pas encore de réponse.`,
+    message: `La réclamation ${r.numero} de ${r.reclamantNom} (reçue le ${r.dateReception.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}) n'a pas encore de réponse.`,
     cibleType: "Reclamation",
     cibleId: r.id,
   }));
@@ -689,10 +689,10 @@ async function regleEmargementAucuneSignature(now: Date): Promise<AlerteCandidat
     // que l'envoi a eu lieu — pas de relancer quelqu'un qui n'a rien reçu.
     message:
       `Session ${s.numero}${s.titreSession ? ` — ${s.titreSession}` : ""} : un lien de signature ` +
-      `existe depuis le ${s.dateDebut.toLocaleDateString("fr-FR")} et PERSONNE n'a signé. ` +
+      `existe depuis le ${s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} et PERSONNE n'a signé. ` +
       `⚠️ Vérifiez D'ABORD que le lien a bien été ENVOYÉ : le fabriquer et l'envoyer sont deux ` +
       `gestes distincts, et cette alerte ne sait pas si l'envoi a eu lieu. ` +
-      `Les jetons expirent 48 h après le ${s.dateFin.toLocaleDateString("fr-FR")} : après, ` +
+      `Les jetons expirent 48 h après le ${s.dateFin.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} : après, ` +
       `l'émargement ne sera plus rattrapable et l'écart devra être consigné (ind. 12).`,
     cibleType: "TrainingSession" as const,
     cibleId: s.id,
@@ -754,7 +754,7 @@ async function regleRappelJ7NonEnvoye(now: Date): Promise<AlerteCandidate[]> {
     titre: "Rappel J-7 jamais envoyé",
     message:
       `Session ${s.numero}${s.titreSession ? ` — ${s.titreSession}` : ""} : commencée le ` +
-      `${s.dateDebut.toLocaleDateString("fr-FR")} sans qu'aucun rappel J-7 ne soit parti. ` +
+      `${s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} sans qu'aucun rappel J-7 ne soit parti. ` +
       `Le rappel porte les informations logistiques finales (lieu, horaires, accès) ; ` +
       `après le début, il n'est plus envoyable. L'écart est à consigner : le certificateur ` +
       `vérifie que le stagiaire a été informé. Cette alerte reste affichée ` +
@@ -873,7 +873,7 @@ async function regleSessionSansFormateur(now: Date): Promise<AlerteCandidate[]> 
     // commencées depuis des semaines. Une alerte qui annonce au futur un fait
     // passé se lit comme une erreur du système, et on cesse de la lire.
     const passee = s.dateDebut.getTime() < now.getTime();
-    const date = s.dateDebut.toLocaleDateString("fr-FR");
+    const date = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     return {
       code: "session_sans_formateur",
       // 🔴 2026-09-05 (audit du moteur, trou n°10) — le niveau était FIXE à
@@ -963,7 +963,7 @@ async function regleSortiesKitNonPretes(now: Date): Promise<AlerteCandidate[]> {
     const validees = s.kitSorties?.valideLe != null;
     if (nbSorties > 0 && validees) continue;
 
-    const date = s.dateDebut.toLocaleDateString("fr-FR");
+    const date = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     const passee = s.dateDebut.getTime() < now.getTime();
     const quand = passee ? `a démarré le ${date}` : `démarre le ${date}`;
 
@@ -1059,7 +1059,7 @@ async function regleDiaporamaManquant(now: Date): Promise<AlerteCandidate[]> {
       // Même règle de langue que R03bis : une session déjà démarrée se dit au
       // passé — une alerte qui annonce au futur un fait accompli cesse d'être lue.
       const passee = s.dateDebut.getTime() < now.getTime();
-      const date = s.dateDebut.toLocaleDateString("fr-FR");
+      const date = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
       return {
         code: "diaporama_manquant_session",
         niveau: "important" as AlerteNiveau,
@@ -1163,7 +1163,7 @@ async function regleContactSurPlaceAbsent(now: Date): Promise<AlerteCandidate[]>
     ].filter((m): m is string => m !== null);
 
     const dejaConvoque = s.sessionFormateurs.some((sf) => sf.convocationJ7EnvoyeeAt !== null);
-    const date = s.dateDebut.toLocaleDateString("fr-FR");
+    const date = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     const quoi = manques.join(" et ");
 
     // 🔴 Vu à l'écran le 2026-09-04, pas dans les tests : la première version
@@ -1710,21 +1710,21 @@ async function regleQualiopiExpiration(now: Date): Promise<AlerteCandidate[]> {
       code: "qualiopi_expire",
       niveau: "critique",
       titre: "Certification qualité expirée",
-      message: `La certification qualité a expiré le ${validite.toLocaleDateString("fr-FR")}. Renouvellement urgent.`,
+      message: `La certification qualité a expiré le ${validite.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}. Renouvellement urgent.`,
     });
   } else if (validite <= daysFromNow(30, now)) {
     alertes.push({
       code: "qualiopi_expire_j30",
       niveau: "critique",
       titre: "Certification qualité : expire dans 30 jours",
-      message: `La certification qualité expire le ${validite.toLocaleDateString("fr-FR")} (dans ≤30 jours).`,
+      message: `La certification qualité expire le ${validite.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} (dans ≤30 jours).`,
     });
   } else if (validite <= daysFromNow(90, now)) {
     alertes.push({
       code: "qualiopi_expire_j90",
       niveau: "important",
       titre: "Certification qualité : expire dans 90 jours",
-      message: `La certification qualité expire le ${validite.toLocaleDateString("fr-FR")} (dans ≤90 jours).`,
+      message: `La certification qualité expire le ${validite.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} (dans ≤90 jours).`,
     });
   }
 
@@ -1837,7 +1837,7 @@ async function regleVeilleInactive(now: Date): Promise<AlerteCandidate[]> {
   });
   if (!derniere || derniere.dateVeille <= threshold) {
     const msgDate = derniere
-      ? `Dernière entrée : ${derniere.dateVeille.toLocaleDateString("fr-FR")}.`
+      ? `Dernière entrée : ${derniere.dateVeille.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.`
       : "Aucune entrée de veille enregistrée.";
     return [
       {
@@ -1882,7 +1882,7 @@ async function regleCvFormateurPerime(now: Date): Promise<AlerteCandidate[]> {
     titre: "CV formateur non mis à jour depuis 12 mois",
     message: `Le CV de ${f.prenom} ${f.nom} ${
       f.cvUploadedAt
-        ? `date du ${f.cvUploadedAt.toLocaleDateString("fr-FR")} (>12 mois)`
+        ? `date du ${f.cvUploadedAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} (>12 mois)`
         : "n'a jamais été uploadé"
     }. Mise à jour requise.`,
     cibleType: "Trainer",
@@ -1933,7 +1933,7 @@ async function regleSousTraitantsQualiopi(now: Date): Promise<AlerteCandidate[]>
         code: "sous_traitant_qualiopi_expire",
         niveau: "critique",
         titre: "Certification qualité du sous-traitant expirée (sessions futures en cours)",
-        message: `La vérification de la certification qualité du formateur sous-traitant ${t.prenom} ${t.nom} date du ${t.sousTraitantVerifieAt.toLocaleDateString("fr-FR")} : elle a plus de ${VALIDITE_MOIS} mois.`,
+        message: `La vérification de la certification qualité du formateur sous-traitant ${t.prenom} ${t.nom} date du ${t.sousTraitantVerifieAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} : elle a plus de ${VALIDITE_MOIS} mois.`,
         cibleType: "Trainer",
         cibleId: t.id,
       });
@@ -1945,7 +1945,7 @@ async function regleSousTraitantsQualiopi(now: Date): Promise<AlerteCandidate[]>
         code: "sous_traitant_qualiopi_expire_j60",
         niveau: "important",
         titre: "Certification qualité du sous-traitant : expire dans 60 jours",
-        message: `La vérification de la certification qualité du formateur sous-traitant ${t.prenom} ${t.nom} (du ${t.sousTraitantVerifieAt.toLocaleDateString("fr-FR")}) atteint ${VALIDITE_MOIS} mois dans ${joursRestants} jours.`,
+        message: `La vérification de la certification qualité du formateur sous-traitant ${t.prenom} ${t.nom} (du ${t.sousTraitantVerifieAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}) atteint ${VALIDITE_MOIS} mois dans ${joursRestants} jours.`,
         cibleType: "Trainer",
         cibleId: t.id,
       });
@@ -2057,7 +2057,7 @@ async function regleVigilanceSousTraitance(now: Date): Promise<AlerteCandidate[]
         code: "sous_traitant_rc_pro_expiree",
         niveau: "critique",
         titre: "Attestation RC pro sous-traitant expirée",
-        message: `L'attestation RC pro de ${c.libelle} a expiré le ${c.rcProEcheanceAt.toLocaleDateString("fr-FR")}. Elle avait été fournie et acceptée : demander le renouvellement avant toute nouvelle mission.`,
+        message: `L'attestation RC pro de ${c.libelle} a expiré le ${c.rcProEcheanceAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}. Elle avait été fournie et acceptée : demander le renouvellement avant toute nouvelle mission.`,
         cibleType: c.cibleType,
         cibleId: c.cibleId,
       });
@@ -2066,7 +2066,7 @@ async function regleVigilanceSousTraitance(now: Date): Promise<AlerteCandidate[]
         code: "sous_traitant_rc_pro_expire_j60",
         niveau: "important",
         titre: "Attestation RC pro sous-traitant expire dans 60 jours",
-        message: `L'attestation RC pro de ${c.libelle} expire le ${c.rcProEcheanceAt.toLocaleDateString("fr-FR")}.`,
+        message: `L'attestation RC pro de ${c.libelle} expire le ${c.rcProEcheanceAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.`,
         cibleType: c.cibleType,
         cibleId: c.cibleId,
       });
@@ -2077,7 +2077,7 @@ async function regleVigilanceSousTraitance(now: Date): Promise<AlerteCandidate[]
         code: "sous_traitant_verification_annuelle_due",
         niveau: "important",
         titre: "Vérification annuelle d'un sous-traitant à effectuer",
-        message: `Les pièces de ${c.libelle} (NDA, assurance, CV) sont à revérifier avant le ${c.prochaineVerifAt.toLocaleDateString("fr-FR")} — article 8 de la procédure de sous-traitance.`,
+        message: `Les pièces de ${c.libelle} (NDA, assurance, CV) sont à revérifier avant le ${c.prochaineVerifAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} — article 8 de la procédure de sous-traitance.`,
         cibleType: c.cibleType,
         cibleId: c.cibleId,
       });
@@ -2173,7 +2173,7 @@ async function regleOpco(now: Date): Promise<AlerteCandidate[]> {
       code: "opco_sans_accord",
       niveau: "important",
       titre: "Session dans 7 jours sans accord de paiement par un tiers",
-      message: `La session ${s.numero} démarre le ${s.dateDebut.toLocaleDateString("fr-FR")} sans accord de paiement par un tiers (statut : non demandé).`,
+      message: `La session ${s.numero} démarre le ${s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} sans accord de paiement par un tiers (statut : non demandé).`,
       cibleType: "TrainingSession",
       cibleId: s.id,
     });
@@ -2254,7 +2254,7 @@ async function regleConventionTripartite(now: Date): Promise<AlerteCandidate[]> 
     // faut décider qui facture. Une alerte qui continue à dire « faites signer »
     // quand il n'y a plus rien à signer se fait ignorer.
     const demarree = s.dateDebut.getTime() <= now.getTime();
-    const date = s.dateDebut.toLocaleDateString("fr-FR");
+    const date = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     return {
       code: "convention_tripartite_manquante",
       niveau: "critique" as AlerteNiveau,
@@ -2342,7 +2342,7 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
       code: "facture_impayee_j60",
       niveau: "critique",
       titre: "Facture impayée depuis +60 jours",
-      message: `${f.statut === "partiellement_payee" ? `Le solde de la facture ${f.numero} est impayé` : `La facture ${f.numero} est impayée`} depuis plus de 60 jours (échéance : ${f.echeanceAt.toLocaleDateString("fr-FR")}, reste à payer : ${reste} TTC). Aucun palier de relance automatique n'existe au-delà de 30 jours : cette créance demande une décision (mise en demeure, échéancier, provision).`,
+      message: `${f.statut === "partiellement_payee" ? `Le solde de la facture ${f.numero} est impayé` : `La facture ${f.numero} est impayée`} depuis plus de 60 jours (échéance : ${f.echeanceAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}, reste à payer : ${reste} TTC). Aucun palier de relance automatique n'existe au-delà de 30 jours : cette créance demande une décision (mise en demeure, échéancier, provision).`,
       cibleType: "FactureFormation",
       cibleId: f.id,
     });
@@ -2414,7 +2414,7 @@ async function regleFactureSansEcheance(): Promise<AlerteCandidate[]> {
         code: "facture_sans_echeance",
         niveau: "important" as AlerteNiveau,
         titre: "Facture émise sans date d'échéance",
-        message: `La facture ${f.numero}${f.emiseAt !== null ? ` (émise le ${f.emiseAt.toLocaleDateString("fr-FR")})` : ""} n'a pas de date d'échéance : elle est INVISIBLE du circuit de relance tant que celle-ci manque — jamais marquée en retard, jamais proposée à la relance, absente du prévisionnel de trésorerie. Renseignez l'échéance sur la fiche facture (le passage quotidien du cron la reconstitue sinon à partir de la date d'émission et du délai du client).`,
+        message: `La facture ${f.numero}${f.emiseAt !== null ? ` (émise le ${f.emiseAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })})` : ""} n'a pas de date d'échéance : elle est INVISIBLE du circuit de relance tant que celle-ci manque — jamais marquée en retard, jamais proposée à la relance, absente du prévisionnel de trésorerie. Renseignez l'échéance sur la fiche facture (le passage quotidien du cron la reconstitue sinon à partir de la date d'émission et du délai du client).`,
         cibleType: "FactureFormation",
         cibleId: f.id,
       }))
@@ -2494,7 +2494,7 @@ async function regleRelanceSansEffet(now: Date): Promise<AlerteCandidate[]> {
       code: "relance_sans_effet",
       niveau: "important",
       titre: "Relance envoyée sans effet depuis +15 jours",
-      message: `La relance « ${libellePalier(r.palier)} » de la facture ${f.numero}, envoyée le ${r.traiteeAt.toLocaleDateString("fr-FR")}, n'a donné lieu à aucun encaissement depuis. Passez au palier suivant depuis le hub facturation, ou tranchez (échéancier, mise en demeure, recouvrement).`,
+      message: `La relance « ${libellePalier(r.palier)} » de la facture ${f.numero}, envoyée le ${r.traiteeAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}, n'a donné lieu à aucun encaissement depuis. Passez au palier suivant depuis le hub facturation, ou tranchez (échéancier, mise en demeure, recouvrement).`,
       cibleType: "FactureFormation",
       cibleId: f.id,
     });
@@ -2567,7 +2567,7 @@ async function regleDevisSansReponse(now: Date): Promise<AlerteCandidate[]> {
       code: "devis_sans_reponse",
       niveau: "important",
       titre: "Devis envoyé sans réponse depuis +7 jours",
-      message: `Le devis ${d.numero} (${d.client.raisonSociale}) est parti le ${d.sentAt.toLocaleDateString("fr-FR")} sans acceptation ni refus : relancer le client.`,
+      message: `Le devis ${d.numero} (${d.client.raisonSociale}) est parti le ${d.sentAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} sans acceptation ni refus : relancer le client.`,
       cibleType: "Devis",
       cibleId: d.id,
     });
@@ -2611,7 +2611,7 @@ async function regleDevisExpireJ7(now: Date): Promise<AlerteCandidate[]> {
       code: "devis_expire_j7",
       niveau: "important" as AlerteNiveau,
       titre: "Devis expire dans moins de 7 jours",
-      message: `Le devis ${d.numero} (${d.client.raisonSociale}) expire le ${d.dateValidite.toLocaleDateString("fr-FR")} : dernière fenêtre pour relancer le client avant l'échéance.`,
+      message: `Le devis ${d.numero} (${d.client.raisonSociale}) expire le ${d.dateValidite.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} : dernière fenêtre pour relancer le client avant l'échéance.`,
       cibleType: "Devis",
       cibleId: d.id,
     }));
@@ -2644,7 +2644,7 @@ async function regleDevisExpire(now: Date): Promise<AlerteCandidate[]> {
     code: "devis_expire",
     niveau: "info" as AlerteNiveau,
     titre: "Devis expiré sans suite",
-    message: `Le devis ${d.numero} (${d.client.raisonSociale}) a expiré le ${d.dateValidite.toLocaleDateString("fr-FR")} sans acceptation ni révision : créer un nouveau devis ou clôturer la piste.`,
+    message: `Le devis ${d.numero} (${d.client.raisonSociale}) a expiré le ${d.dateValidite.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} sans acceptation ni révision : créer un nouveau devis ou clôturer la piste.`,
     cibleType: "Devis",
     cibleId: d.id,
   }));
@@ -2682,7 +2682,7 @@ async function regleDevisSigneConvention(_now: Date): Promise<AlerteCandidate[]>
     code: "devis_signe_convention",
     niveau: "important" as AlerteNiveau,
     titre: "Devis signé — session et convention à créer",
-    message: `Le devis ${d.numero} (${d.client.raisonSociale}) est signé${d.acceptedAt != null ? ` depuis le ${d.acceptedAt.toLocaleDateString("fr-FR")}` : ""} : créer la session puis générer la convention ; pour un devis 1-to-1 (conseil), créer le parcours — contrat de prestation, pas de convention de formation.`,
+    message: `Le devis ${d.numero} (${d.client.raisonSociale}) est signé${d.acceptedAt != null ? ` depuis le ${d.acceptedAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}` : ""} : créer la session puis générer la convention ; pour un devis 1-to-1 (conseil), créer le parcours — contrat de prestation, pas de convention de formation.`,
     cibleType: "Devis",
     cibleId: d.id,
   }));
@@ -2786,11 +2786,11 @@ async function regleSignatureEnAttente(now: Date): Promise<AlerteCandidate[]> {
     });
     if (!verdict.reclamer || verdict.motif === null) continue;
 
-    const depuis = p.updatedAt.toLocaleDateString("fr-FR");
+    const depuis = p.updatedAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     const situation =
       verdict.motif === "attente"
         ? ""
-        : ` La session ${p.session?.numero ?? ""} commence le ${p.session?.dateDebut.toLocaleDateString("fr-FR") ?? ""}.`;
+        : ` La session ${p.session?.numero ?? ""} commence le ${p.session?.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) ?? ""}.`;
 
     candidates.push({
       code: partielle ? "signature_contreseing_du" : "signature_en_attente",
@@ -2887,7 +2887,7 @@ async function regleExemplaireSigneNonTransmis(now: Date): Promise<AlerteCandida
     );
     if (joignables.length === 0) continue;
 
-    const depuis = p.updatedAt.toLocaleDateString("fr-FR");
+    const depuis = p.updatedAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     candidates.push({
       code: "exemplaire_signe_non_transmis",
       niveau: "critique" as const,
@@ -3002,7 +3002,7 @@ async function regleDossiersFinancement(now: Date): Promise<AlerteCandidate[]> {
       code: "dossier_financement_sans_reponse",
       niveau: "important",
       titre: "Dossier de financement envoyé sans réponse depuis +30 jours",
-      message: `Le dossier ${libelleDossier(d)} (${d.financeurNom ?? "organisme tiers non nommé"}) est parti le ${d.envoyeAt.toLocaleDateString("fr-FR")} sans accord ni refus : relancer l'organisme tiers.`,
+      message: `Le dossier ${libelleDossier(d)} (${d.financeurNom ?? "organisme tiers non nommé"}) est parti le ${d.envoyeAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} sans accord ni refus : relancer l'organisme tiers.`,
       cibleType: "DossierFinancement",
       cibleId: d.id,
     });
@@ -3031,7 +3031,9 @@ async function regleDossiersFinancement(now: Date): Promise<AlerteCandidate[]> {
   });
   for (const d of enRetard) {
     if (!d.echeanceFinanceurAt) continue;
-    const echeance = d.echeanceFinanceurAt.toLocaleDateString("fr-FR");
+    const echeance = d.echeanceFinanceurAt.toLocaleDateString("fr-FR", {
+      timeZone: "Europe/Paris",
+    });
     const financeur = d.financeurNom ?? "organisme tiers non nommé";
     alertes.push({
       code: "financeur_paiement_en_retard",
@@ -3149,7 +3151,7 @@ async function regleVigilanceUrssaf(now: Date): Promise<AlerteCandidate[]> {
           code: "vigilance_urssaf_expire_j30",
           niveau: "important",
           titre: "Attestation de vigilance URSSAF à renouveler sous 30 jours",
-          message: `L'attestation de vigilance URSSAF de ${nomComplet} atteint ses ${CONFORMITE_DEFAUTS.vigilanceValiditeMois} mois le ${expireLe.toLocaleDateString("fr-FR")} (dans ${joursRestants} jours) : demander le renouvellement dès maintenant.`,
+          message: `L'attestation de vigilance URSSAF de ${nomComplet} atteint ses ${CONFORMITE_DEFAUTS.vigilanceValiditeMois} mois le ${expireLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} (dans ${joursRestants} jours) : demander le renouvellement dès maintenant.`,
           cibleType: "Trainer",
           cibleId: t.id,
         });
@@ -3183,7 +3185,7 @@ async function regleRgpdSuppression(now: Date): Promise<AlerteCandidate[]> {
     code: "suppression_rgpd_j30",
     niveau: "important" as AlerteNiveau,
     titre: "Demande de suppression RGPD non traitée depuis 30 jours",
-    message: `Une demande de suppression RGPD (trainee ${d.traineeId}) est en attente depuis le ${d.demandeAt.toLocaleDateString("fr-FR")} (>30 jours).`,
+    message: `Une demande de suppression RGPD (trainee ${d.traineeId}) est en attente depuis le ${d.demandeAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} (>30 jours).`,
     cibleType: "RgpdDemande",
     cibleId: d.id,
   }));
@@ -3224,7 +3226,7 @@ async function regleConventionFormation(now: Date): Promise<AlerteCandidate[]> {
     // démarrage » et « la session a démarré sans » n'appellent pas la même
     // urgence, même si le niveau reste critique dans les deux cas.
     const dejaDemarree = s.statut !== "planifiee";
-    const dateFr = s.dateDebut.toLocaleDateString("fr-FR");
+    const dateFr = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     return {
       code: "convention_formation_manquante",
       niveau: "critique" as AlerteNiveau,
@@ -3296,7 +3298,7 @@ async function regleBaremeOpcoPerime(now: Date): Promise<AlerteCandidate[]> {
       titre: "Barème de l'organisme tiers à rafraîchir (relevé trop ancien)",
       message: `Le barème ${opcoLabel(b.opco)} ${
         b.releveLe
-          ? `a été relevé le ${b.releveLe.toLocaleDateString("fr-FR")} (> ${mois} mois)`
+          ? `a été relevé le ${b.releveLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} (> ${mois} mois)`
           : "n'a pas de date de relevé"
       }. Vérifiez le portail de l'organisme tiers et créez une nouvelle version si les plafonds ont changé.`,
       cibleType: "BaremeOpco",
@@ -3363,7 +3365,7 @@ async function regleAucunBaremeOpco(now: Date): Promise<AlerteCandidate[]> {
       code: "aucun_bareme_opco",
       niveau: "important",
       titre,
-      message: `La session ${s.numero} (début le ${s.dateDebut.toLocaleDateString("fr-FR")}) est financée par l'organisme tiers ${nomTiersLisible(nomOpcoDuClient(client))} sans barème applicable${idcc ? ` pour l'IDCC ${idcc}` : ""}. Saisissez le barème avant d'engager le dossier.`,
+      message: `La session ${s.numero} (début le ${s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}) est financée par l'organisme tiers ${nomTiersLisible(nomOpcoDuClient(client))} sans barème applicable${idcc ? ` pour l'IDCC ${idcc}` : ""}. Saisissez le barème avant d'engager le dossier.`,
       cibleType: "TrainingSession",
       cibleId: s.id,
     });
@@ -3424,7 +3426,7 @@ async function regleOffresNonVerifiees(now: Date): Promise<AlerteCandidate[]> {
     .map((o) =>
       o.derniereVerifCoherenceAt === null
         ? `${o.code} « ${o.titreFr} » (jamais vérifiée)`
-        : `${o.code} « ${o.titreFr} » (vérifiée pour la dernière fois le ${o.derniereVerifCoherenceAt.toLocaleDateString("fr-FR")})`,
+        : `${o.code} « ${o.titreFr} » (vérifiée pour la dernière fois le ${o.derniereVerifCoherenceAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })})`,
     )
     .join(" ; ");
   const n = offres.length;
@@ -3717,7 +3719,7 @@ async function regleMissionFormateurExpiree(now: Date): Promise<AlerteCandidate[
     if (m.session.missionsFormateur.length > 0) continue;
     if (vues.has(m.session.id)) continue;
     vues.add(m.session.id);
-    const date = m.session.dateDebut.toLocaleDateString("fr-FR");
+    const date = m.session.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     out.push({
       code: "formateur_mission_expiree",
       niveau: "critique",
@@ -3887,7 +3889,7 @@ async function regleFormateurNonHabiliteAssigne(now: Date): Promise<AlerteCandid
         ? "Session animée par un formateur non habilité"
         : "Formateur principal non habilité sur cette formation",
       message: demarree
-        ? `${f.prenom} ${f.nom} anime ${designerSession(s)}, démarrée le ${s.dateDebut.toLocaleDateString("fr-FR")}, ` +
+        ? `${f.prenom} ${f.nom} anime ${designerSession(s)}, démarrée le ${s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}, ` +
           "sans habilitation active sur cette formation. L'écart n'est plus prévisible, il est au dossier : " +
           "les indicateurs 21 et 22 portent sur la qualification de celui qui a réellement dispensé l'action. " +
           "Habilitez-le en versant la preuve de compétence à sa fiche, ou consignez l'écart."
@@ -4003,8 +4005,8 @@ async function regleFormateurDesisteSession(now: Date): Promise<AlerteCandidate[
         ? `${i.trainer.prenom} ${i.trainer.nom}`.trim()
         : (i.sousTraitant?.nom ?? "L'intervenant");
     const fait = i.faitIntervenant === "desistement" ? "s'est désisté" : "a annulé tardivement";
-    const quand = i.dateIncident.toLocaleDateString("fr-FR");
-    const debut = s.dateDebut.toLocaleDateString("fr-FR");
+    const quand = i.dateIncident.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+    const debut = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     const demarree = s.dateDebut.getTime() <= now.getTime();
 
     out.push({
@@ -4087,7 +4089,7 @@ async function regleConvocationStagiaireManquante(now: Date): Promise<AlerteCand
         titre: "Stagiaire non convoqué à moins de 2 jours du début",
         message:
           `${e.trainee.prenom} ${e.trainee.nom} n'a reçu aucune convocation pour la session ` +
-          `${e.session.numero}, qui démarre le ${e.session.dateDebut.toLocaleDateString("fr-FR")}. ` +
+          `${e.session.numero}, qui démarre le ${e.session.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}. ` +
           `L'information du bénéficiaire avant l'entrée en formation est due (indicateur 9), et ` +
           `sans convocation il ne saura ni où ni quand se présenter. Envoyez-la depuis la fiche ` +
           `de session.`,
@@ -4151,7 +4153,7 @@ async function regleSessionDistancielSansLien(now: Date): Promise<AlerteCandidat
       .filter((s) => s.lieuType === "distanciel" && (s.lieuVisioUrl ?? "").trim().length === 0)
       .map((s) => {
         const demarree = s.dateDebut.getTime() <= now.getTime();
-        const date = s.dateDebut.toLocaleDateString("fr-FR");
+        const date = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
         return {
           code: "session_distanciel_sans_lien",
           niveau: "critique" as AlerteNiveau,
@@ -4313,7 +4315,7 @@ async function regleSessionSansLieu(now: Date): Promise<AlerteCandidate[]> {
   }
 
   return [...parSession.values()].map(({ session: s, defaut, numeros }) => {
-    const date = s.dateDebut.toLocaleDateString("fr-FR");
+    const date = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     // Présentiel ou hybride seulement (le distanciel pur est écarté plus haut) :
     // le refus d'émettre s'applique donc toujours à la session visée.
     const aSaisir = "le lieu (adresse et ville du client, ou « Nos locaux »)";
@@ -4437,7 +4439,7 @@ async function regleEmargementPartiel(now: Date): Promise<AlerteCandidate[]> {
       message:
         `${designerSession(s)} : ${sansTrace.length} inscrit(s) sur ${total} ne portent aucune ` +
         `trace de présence — ${noms}${reste}. Les liens d'émargement expirent 48 h après le ` +
-        `${s.dateFin.toLocaleDateString("fr-FR")} : après, une attestation délivrée à ces ` +
+        `${s.dateFin.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} : après, une attestation délivrée à ces ` +
         `personnes ne serait adossée à aucune preuve, et l'écart devra être consigné.`,
       cibleType: "TrainingSession",
       cibleId: s.id,
@@ -4497,7 +4499,7 @@ async function regleEffectifDepasse(now: Date): Promise<AlerteCandidate[]> {
       titre: "Plus d'inscrits que l'effectif prévu",
       message:
         `${designerSession(s)} compte ${s.enrollments.length} inscrits actifs pour ` +
-        `${s.nbParticipantsPrevus} prévus (démarrage le ${s.dateDebut.toLocaleDateString("fr-FR")}). ` +
+        `${s.nbParticipantsPrevus} prévus (démarrage le ${s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}). ` +
         `L'effectif conditionne le montant conventionné, le paiement par un tiers au barème « par ` +
         `stagiaire » et l'engagement pédagogique du catalogue : régularisez la convention, ou ` +
         `reportez les inscrits en trop sur une autre date.`,
@@ -4577,7 +4579,7 @@ async function regleSessionRealiseeNonFacturee(now: Date): Promise<AlerteCandida
     if (emises.length > 0) continue;
     const brouillons = s.facturesFormation.filter((f) => f.statut === "brouillon").length;
     const avoiree = s.facturesFormation.some((f) => f.statut !== "annulee" && !factureVivante(f));
-    const fin = s.dateFin.toLocaleDateString("fr-FR");
+    const fin = s.dateFin.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     const montant = (s.montantHtCents / 100).toLocaleString("fr-FR", {
       style: "currency",
       currency: "EUR",
@@ -4952,7 +4954,7 @@ async function regleReleveFormateurEchu(now: Date): Promise<AlerteCandidate[]> {
       titre: "Honoraires de formateur échus",
       message:
         `${montant} TTC sont dus à ${qui} (${piece}, période ${String(r.periodeMonth).padStart(2, "0")}/${r.periodeYear}) : ` +
-        `l'échéance du ${echeance.toLocaleDateString("fr-FR")} est dépassée de ${retard} jour${retard > 1 ? "s" : ""}. ` +
+        `l'échéance du ${echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} est dépassée de ${retard} jour${retard > 1 ? "s" : ""}. ` +
         `Le contrat de sous-traitance fait courir de plein droit, sans mise en demeure, des pénalités au taux BCE majoré de 10 points ` +
         `et une indemnité forfaitaire de recouvrement de 40 €. Payez le relevé, ou dites au formateur ce qui bloque.`,
       cibleType: "TrainerStatement",
@@ -5141,7 +5143,7 @@ async function regleAutofactureNonTransmise(_now: Date): Promise<AlerteCandidate
       message:
         `La facture ${r.numeroFacture ?? "d'honoraires"} de ${qui} (${montant} TTC, période ` +
         `${String(r.periodeMonth).padStart(2, "0")}/${r.periodeYear}) a été établie le ` +
-        `${r.autofactureAt.toLocaleDateString("fr-FR")} EN SON NOM, et ne lui a jamais été ` +
+        `${r.autofactureAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} EN SON NOM, et ne lui a jamais été ` +
         `transmise. Aucun délai de contestation n'a couru : la payer reviendrait à solder une ` +
         `pièce qu'il n'a jamais pu contester, et la régularité de l'autofacturation en dépend. ` +
         (sansEmail
@@ -5211,7 +5213,7 @@ async function regleRcProFormateurHorsSousTraitance(now: Date): Promise<AlerteCa
     if (t.rcProEcheanceAt === null) continue;
 
     const nom = `${t.prenom} ${t.nom}`.trim();
-    const echeance = t.rcProEcheanceAt.toLocaleDateString("fr-FR");
+    const echeance = t.rcProEcheanceAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     if (t.rcProEcheanceAt <= now) {
       alertes.push({
         code: "formateur_rc_pro_expiree",
@@ -5292,7 +5294,7 @@ async function regleFormateurDesactiveEncoreAffecte(_now: Date): Promise<AlerteC
     vues.add(s.id);
 
     const qui = `${l.trainer.prenom} ${l.trainer.nom}`.trim();
-    const debut = s.dateDebut.toLocaleDateString("fr-FR");
+    const debut = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     const demarree = s.statut === "en_cours";
 
     out.push({
@@ -5394,8 +5396,8 @@ async function regleStagiairesNonPrevenusChangementFormateur(
     if (s.formateurPrincipalId === null) continue;
 
     const ancien = `${r.trainer.prenom} ${r.trainer.nom}`.trim();
-    const quand = r.retireAt.toLocaleDateString("fr-FR");
-    const debut = s.dateDebut.toLocaleDateString("fr-FR");
+    const quand = r.retireAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+    const debut = s.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
     out.push({
       code: "stagiaires_non_prevenus_changement_formateur",

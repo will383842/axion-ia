@@ -368,7 +368,7 @@ export function FormulaireContactManuel({
             {doublons.map((t) => (
               <li key={t.id}>
                 {t.nom ?? "sans nom"} — {t.etape ?? t.type} · reçu le{" "}
-                {new Date(t.recuLe).toLocaleDateString("fr-FR")}
+                {new Date(t.recuLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
               </li>
             ))}
           </ul>

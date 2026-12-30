@@ -130,10 +130,10 @@ describe("accès et états", () => {
     expect(screen.getByText(/n'avance plus pour la boîte de réception/)).toBeTruthy();
     expect(screen.getByText(/2 messages n'ont pas pu être lus/)).toBeTruthy();
     expect(screen.getByText("Messages automatiques : 2")).toBeTruthy();
-    expect(vue.container.textContent).not.toContain("Autres messages du dossier Spam");
+    expect(vue.container.textContent).not.toContain("Publicités du dossier Spam");
     vue.unmount();
     const spam = await afficher({ onglet: "spam" });
-    expect(screen.getByText("Autres messages du dossier Spam : 7")).toBeTruthy();
+    expect(screen.getByText("Publicités du dossier Spam : 7")).toBeTruthy();
     expect(screen.getByText(/Tout n'a pas encore été lu dans le dossier spam/)).toBeTruthy();
     expect(spam.container.textContent).not.toMatch(/plus d'une heure|n'avance plus|automatiques/);
   });

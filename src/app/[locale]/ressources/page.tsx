@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Resources · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. Gratuit. Pour agir : la Journée IA, chez vous."
+        ? "Articles, FAQ, glossaire et guides pour comprendre ce que l’IA change dans votre entreprise, sans jargon. Gratuit. Pour agir : la Journée IA, sur place."
         : "Articles, FAQ, case studies, AI glossary, guides — all Axion-IA.com resources in one place.",
   });
   return {

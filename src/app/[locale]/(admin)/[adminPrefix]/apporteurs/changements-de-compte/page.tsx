@@ -17,7 +17,9 @@ import {
   etatConsole,
   listerDemandesConsole,
 } from "@/features/apporteurs-reseau/requetes-changements-iban";
+import { lireNomsDesDemandes } from "@/features/apporteurs-reseau/noms-des-demandes";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { ComptesBancairesV10 } from "@/components/admin/apporteurs/v10/argent/ComptesBancairesV10";
 import { ComptesDessin } from "./_dessin/ComptesDessin";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
@@ -47,10 +49,16 @@ export default async function ChangementsDeComptePage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const etat = etatConsole();
   const lignes = await listerDemandesConsole();
-  if (consoleDessinActif())
-    return <ComptesDessin adminPrefix={adminPrefix} lignes={lignes} etat={etat} />;
-  if (consoleV10Active())
-    return <ComptesBancairesV10 adminPrefix={adminPrefix} lignes={lignes} etat={etat} />;
+  const dessin = consoleDessinActif();
+  if (dessin || consoleV10Active()) {
+    // Le nom de la personne, pour les seuls rôles qui ouvrent son dossier : deux demandes du même
+    // jour se distinguent. Aucun numéro de compte en plus.
+    const noms = peutOuvrirDossierApporteur(acces.role)
+      ? await lireNomsDesDemandes(lignes.map((d) => d.apporteurId))
+      : new Map<string, string>();
+    const Vue = dessin ? ComptesDessin : ComptesBancairesV10;
+    return <Vue adminPrefix={adminPrefix} lignes={lignes} etat={etat} noms={noms} />;
+  }
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte`;
   return (
     <AdminPageShell width="wide">

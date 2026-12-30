@@ -35,9 +35,17 @@ export const phraseVide = (aucun: string, tronque: boolean): string =>
 export const PHRASE_LIEN_ENVOYE =
   "Le lien de signature a été envoyé par e-mail à la personne désignée pour signer.";
 
+/** Les pièces de session que ce rôle ouvre. Le Lecteur n'en voit aucune : la phrase ne lui est pas montrée. */
+const PIECES_DU_ROLE: Readonly<Record<CadreEspace["role"], string>> = {
+  responsable: "la convention, la facture ou les certificats",
+  facturation: "la convention ou la facture",
+  formation_rh: "la convention ou les certificats",
+  lecteur: "la convention",
+};
+
 /** Vraie que la prestation soit à venir ou passée. Aucune date : rien n'en fixe une. */
-export const PHRASE_REMIS_AUTREMENT =
-  "Certains documents de session, comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
+export const phraseRemisAutrement = (role: CadreEspace["role"]): string =>
+  `Certains documents de session, comme ${PIECES_DU_ROLE[role]}, vous sont remis par votre interlocuteur habituel.`;
 
 export interface DocumentASigner {
   readonly cle: string;
@@ -136,6 +144,9 @@ export function Documents({
   ressources,
 }: DocumentsProps) {
   const responsable = cadre.role === "responsable";
+  const phrase = phraseRemisAutrement(cadre.role);
+  // Filtre « Conventions » vide parce que la pièce est retenue : « aucune » serait faux.
+  const aLaPlaceDAucune = remisAutrement && filtre === "conventions" && documents.length === 0;
   const tous = cadre.liens.documents;
   const filtres = [
     { cle: "tous", libelle: "Tous", href: tous, actif: filtre === null },
@@ -192,7 +203,7 @@ export function Documents({
           <p className="et-l">
             Aucun document à afficher pour l’instant. Il en manque un&nbsp;? Écrivez-nous.
           </p>
-          {remisAutrement ? <p className="et-l">{PHRASE_REMIS_AUTREMENT}</p> : null}
+          {remisAutrement ? <p className="et-l">{phrase}</p> : null}
           <div className="et-a">
             <LienAction
               lien={{ libelle: "Nous écrire", href: cadre.liens.ecrire, picto: "mail" }}
@@ -242,7 +253,11 @@ export function Documents({
               </>
             ) : (
               <div className="vide">
-                <p>{phraseVide(filtre ? FILTRES[filtre].aucun : "Aucun document", tronque)}</p>
+                <p>
+                  {aLaPlaceDAucune
+                    ? phrase
+                    : phraseVide(filtre ? FILTRES[filtre].aucun : "Aucun document", tronque)}
+                </p>
                 {filtre ? (
                   <a className="lnk" href={tous}>
                     Voir tous les documents
@@ -250,7 +265,7 @@ export function Documents({
                 ) : null}
               </div>
             )}
-            {remisAutrement ? <p className="ressources m">{PHRASE_REMIS_AUTREMENT}</p> : null}
+            {remisAutrement && !aLaPlaceDAucune ? <p className="ressources m">{phrase}</p> : null}
             <p className="ressources m">
               Un document manque&nbsp;?{" "}
               <a className="lnk" href={cadre.liens.ecrire}>

@@ -298,7 +298,7 @@ export async function Header() {
                 phare
                 sub={
                   isFr
-                    ? `Une journée chez vous · ${prixJournee}`
+                    ? `Une journée dans vos locaux · ${prixJournee}`
                     : `One day with you · ${prixJournee}`
                 }
               />

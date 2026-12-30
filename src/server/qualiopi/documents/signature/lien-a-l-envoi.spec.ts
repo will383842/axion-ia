@@ -2,6 +2,7 @@
  * Lien de signature créé À L'ENVOI (lot B2).
  * Mocks Prisma comme les specs voisines ; aucun fichier existant n'est modifié.
  */
+import { limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -373,7 +374,7 @@ describe("devis-premier-envoi", () => {
       signataireNom: "Contact",
       signataireEmail: ADRESSE,
       signataireQualite: "Gérant",
-      borneMetier: devisRelu().dateValidite,
+      borneMetier: limiteValiditeDevis(devisRelu().dateValidite as Date),
     });
     // verrou : même clé que l'envoi et la remise en main propre
     expect(JSON.stringify(h.queryRaw.mock.calls[0])).toContain("devis.envoi:" + DEVIS_ID);

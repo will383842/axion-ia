@@ -127,8 +127,7 @@ export const STACK_CATEGORIES: ReadonlyArray<StackCategory> = [
       eyebrow: "04 · Construire & livrer",
       title: "L'atelier",
       titleEm: "des ingénieurs IA-augmentés",
-      description:
-        "Les outils dev qu'on déploie chez nos clients tech-forward et qu'on utilise nous-mêmes pour livrer plus vite, plus sûr.",
+      description: "Les outils dev que nous utilisons pour livrer plus vite, plus sûr.",
     },
     en: {
       eyebrow: "04 · Build & ship",
@@ -493,7 +492,7 @@ export const STACK_TOOLS: ReadonlyArray<StackTool> = [
     fr: {
       tagline: "L'orchestrateur d'automatisations IA, auto-hébergeable.",
       useCase:
-        "L'outil qu'on déploie chez nos clients pour câbler leurs IA à leur stack métier (CRM, mail, ERP, Slack, base interne). Auto-hébergeable = aucune fuite de données vers Make ou Zapier. Le standard 2026 chez les entreprises qui prennent leur souveraineté au sérieux.",
+        "L'outil que nous utilisons pour câbler vos IA à votre stack métier (CRM, mail, ERP, Slack, base interne). Auto-hébergeable = aucune fuite de données vers Make ou Zapier. Le standard 2026 chez les entreprises qui prennent leur souveraineté au sérieux.",
       whenToUse: [
         "Câbler une IA à un CRM ou un ERP",
         "Automatisations multi-étapes (capture → enrichissement → notification)",
@@ -632,7 +631,7 @@ export const STACK_FAQS: ReadonlyArray<StackFaqItem> = [
     fr: {
       question: "Axion-IA.com est-il partenaire commercial des éditeurs cités ?",
       answer:
-        "Non. Aucun des choix présentés sur cette page ne fait l'objet d'un partenariat, d'une commission, ou d'un programme d'affiliation. Les outils sont retenus uniquement sur la base de l'usage terrain quotidien du cabinet et des résultats observés chez nos clients.",
+        "Non. Aucun des choix présentés sur cette page ne fait l'objet d'un partenariat, d'une commission, ou d'un programme d'affiliation. Les outils sont retenus uniquement sur la base de notre usage quotidien.",
     },
     en: {
       question: "Is Axion-IA.com a commercial partner of the vendors listed?",
@@ -645,7 +644,7 @@ export const STACK_FAQS: ReadonlyArray<StackFaqItem> = [
     fr: {
       question: "Faut-il choisir entre Claude et ChatGPT ?",
       answer:
-        "Non, on déploie les deux. ChatGPT pour la culture interne et la production quotidienne (interface familière, adoption massive). Claude pour les tâches qui demandent du raisonnement profond : analyse de documents longs, conception, code. Chez nos clients, les deux abonnements sont systématiquement présents dans la stack 2026.",
+        "Non, on déploie les deux. ChatGPT pour la culture interne et la production quotidienne (interface familière, adoption massive). Claude pour les tâches qui demandent du raisonnement profond : analyse de documents longs, conception, code. Les deux se complètent.",
     },
     en: {
       question: "Do you have to choose between Claude and ChatGPT?",

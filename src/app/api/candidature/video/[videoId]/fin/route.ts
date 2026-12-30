@@ -2,6 +2,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 
+import { motifPourLeCandidat } from "@/lib/careers/videos";
 import { finaliserVideo } from "@/server/careers/videos-candidat";
 
 import { candidatureDuJeton, videoDuCandidat } from "../../_autorisation";
@@ -21,7 +22,7 @@ export async function POST(
   if (v?.statut === "analyse" || v?.statut === "disponible") return NextResponse.json({ ok: true });
   if (v?.statut === "rejetee") {
     return NextResponse.json(
-      { ok: false, error: v.motifRejet ?? "Cette vidéo a été refusée." },
+      { ok: false, error: motifPourLeCandidat(v.motifRejet) ?? "Cette vidéo a été refusée." },
       { status: 422 },
     );
   }

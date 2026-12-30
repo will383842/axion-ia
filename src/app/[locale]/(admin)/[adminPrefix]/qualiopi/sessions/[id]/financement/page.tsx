@@ -12,6 +12,10 @@
  * Server Component. Force-dynamic. Robots noindex.
  */
 
+import {
+  FichiersAControler,
+  lireAccordsMarques,
+} from "@/components/admin/securite/FichiersAControler";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -208,6 +212,10 @@ export default async function FinancementSessionPage({ params }: PageProps) {
           : Promise.resolve(null),
       ])
     : [null, null, null, null];
+  // Accord reçu pendant une panne d'antivirus : la marque se voit sur le dossier.
+  const accordMarque = regimePaiement.dossierId
+    ? await lireAccordsMarques(regimePaiement.dossierId)
+    : [];
   // Ne garder que les entrées en échec pour l'affichage des alertes.
   const alertes = financementValidations
     .filter((e) => e.result.ok === false)
@@ -231,11 +239,13 @@ export default async function FinancementSessionPage({ params }: PageProps) {
     "mt-0.5 text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-fg)]";
 
   const dateDebut = trainingSession.dateDebut.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   });
   const dateFin = trainingSession.dateFin.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -365,7 +375,10 @@ export default async function FinancementSessionPage({ params }: PageProps) {
                 <p className={infoValueCls}>
                   {trainingSession.edofVerifieAt != null ? (
                     <span className="text-[color:var(--color-admin-success)]">
-                      Oui — {new Date(trainingSession.edofVerifieAt).toLocaleDateString("fr-FR")}
+                      Oui —{" "}
+                      {new Date(trainingSession.edofVerifieAt).toLocaleDateString("fr-FR", {
+                        timeZone: "Europe/Paris",
+                      })}
                     </span>
                   ) : (
                     <span className="text-[color:var(--color-admin-error)]">Non vérifié</span>
@@ -402,7 +415,10 @@ export default async function FinancementSessionPage({ params }: PageProps) {
               <p className={infoLabelCls}>Convention tripartite</p>
               <p className={infoValueCls}>
                 Signée —{" "}
-                {new Date(trainingSession.conventionTripartiteSigneeAt).toLocaleDateString("fr-FR")}
+                {new Date(trainingSession.conventionTripartiteSigneeAt).toLocaleDateString(
+                  "fr-FR",
+                  { timeZone: "Europe/Paris" },
+                )}
               </p>
             </div>
           )}
@@ -453,6 +469,7 @@ export default async function FinancementSessionPage({ params }: PageProps) {
           <h2 className={sectionHeadCls}>Dépôt de la demande de prise en charge</h2>
           <BandeauEtatFonds bandeau={pretADeposer.bandeau} />
           <NotesDossierFinancement notes={dossierDepot?.notes} />
+          <FichiersAControler fichiers={accordMarque} />
           <DepotOpcoPanel
             sessionId={id}
             dossierId={regimePaiement.dossierId}
@@ -592,7 +609,9 @@ export default async function FinancementSessionPage({ params }: PageProps) {
                     <td className="px-[var(--space-admin-4)] py-[var(--space-admin-3)]">
                       {f.emiseAt != null ? (
                         <span className="whitespace-nowrap">
-                          {new Date(f.emiseAt).toLocaleDateString("fr-FR")}
+                          {new Date(f.emiseAt).toLocaleDateString("fr-FR", {
+                            timeZone: "Europe/Paris",
+                          })}
                         </span>
                       ) : (
                         <span className="text-[color:var(--color-admin-fg-muted)]">—</span>

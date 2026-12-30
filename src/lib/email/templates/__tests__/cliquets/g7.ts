@@ -72,6 +72,7 @@ export const GROUPE_G7 = {
     "apporteur-prime-validee",
     "apporteur-lien-espace",
     "apporteur-demande-avis",
+    "apporteur-accueil",
     "apporteur-demande-via-page",
     // Annonce d'un challenge (A2). Dettes : `nonMigre` et `salutationHorsOuverture` seulement, comme les 48 autres
     // gabarits du groupe (le châssis n'émet pas `data-destinataire` et sépare lui-même la salutation) ; aucune autre.
@@ -116,6 +117,8 @@ export const GROUPE_G7 = {
       "equipe-questionnaire-invitation",
       "equipe-page-en-ligne",
       "apporteur-demande-avis",
+      // Accueil (11-C1) : mêmes deux dettes que tout gabarit apporteur.
+      "apporteur-accueil",
       "apporteur-file-attente-premier-rang",
       "apporteur-echange-confirme",
       "apporteur-echange-rappel-j1",
@@ -218,6 +221,8 @@ export const GROUPE_G7 = {
       "equipe-questionnaire-invitation",
       "equipe-page-en-ligne",
       "apporteur-demande-avis",
+      // Accueil (11-C1) : l'habillage apporteur pose la salutation seule sur sa ligne.
+      "apporteur-accueil",
       "apporteur-file-attente-premier-rang",
       "apporteur-echange-confirme",
       "apporteur-echange-rappel-j1",

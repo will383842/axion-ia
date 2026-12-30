@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { changementIbanActif } from "@/features/apporteurs-reseau/interrupteur-changement-iban";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
   lirePreRemplissageModifier,
@@ -115,6 +116,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={T.titre}
       >
         <p className="bg-paper border-border mt-5 rounded-2xl border p-4 text-[16px]">
@@ -214,6 +216,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={mapageSousTitre}
     >
@@ -261,7 +264,17 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
         <p className="mt-1 text-[16px]">
           {dossier.ibanMasque ? T.ribOk(dossier.ibanMasque) : T.ribOkSansMasque}
         </p>
-        <a href={base} className={`${LIEN} mt-1`}>
+        {/* Nouvel espace : le bloc du compte est dans « Mes documents » ; éteint, on écrit, comme là-bas. */}
+        <a
+          href={
+            !espaceV10Pour(dossier.id)
+              ? base
+              : changementIbanActif()
+                ? `${base}/documents#compte`
+                : `${base}/aide?sujet=autre`
+          }
+          className={`${LIEN} mt-1`}
+        >
           {T.ribLien}
         </a>
       </section>

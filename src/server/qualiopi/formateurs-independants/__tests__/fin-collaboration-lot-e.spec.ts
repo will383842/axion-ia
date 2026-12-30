@@ -29,6 +29,8 @@ const { appels, reponses, client } = vi.hoisted(() => {
     {
       get(_t, cle: string) {
         if (cle === "$transaction") return async (fn: (tx: unknown) => unknown) => fn(client);
+        // Verrou de ligne des pièces avant leur annulation.
+        if (cle === "$queryRaw") return async () => [];
         return modele(cle);
       },
     },

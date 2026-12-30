@@ -40,9 +40,16 @@ export function Entrer2027({
         avant="Entrer dans "
         accent="l’espace client"
         phrase={
-          <>
-            Vous entrez en tant que <strong>{personne}</strong>, pour <strong>{entreprise}</strong>.
-          </>
+          personne ? (
+            <>
+              Vous entrez en tant que <strong>{personne}</strong>, pour{" "}
+              <strong>{entreprise}</strong>.
+            </>
+          ) : (
+            <>
+              Vous entrez dans l’espace client de <strong>{entreprise}</strong>.
+            </>
+          )
         }
       />
       <div className="centre">

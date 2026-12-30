@@ -185,7 +185,7 @@ export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Par où commencer si ma situation n'y figure pas ?",
-    r: "Le premier pas est un échange avec une personne de l'équipe Axion-IA.com. Vous décrivez votre activité, nous regardons avec vous vos comptes et votre fonctionnement réel, puis nous disons ce qui peut être mis en place chez vous. La mise en place se fait sur devis, après un échange.",
+    r: "Le premier pas est un échange avec une personne de l'équipe Axion-IA.com. Vous décrivez votre activité, nous regardons avec vous vos comptes et votre fonctionnement réel, puis nous disons ce qui peut être mis en place dans votre entreprise. La mise en place se fait sur devis, après un échange.",
   },
 ];
 

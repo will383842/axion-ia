@@ -92,6 +92,7 @@ import {
   MESSAGE_ACCORD_RETIRE,
 } from "./accord-facture-prime";
 import { annoncerPrimeValidee } from "./prime-validee-annonce";
+import { MESSAGE_REGISTRE_PRIME } from "./message-registre-prime";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -212,6 +213,8 @@ export type ResultatPrime =
       verseCents?: number;
       attendCents?: number;
       plafondDepasse?: true;
+      /** Lecture seule : le niveau vérifiable aujourd'hui (challenge à niveaux seulement). */
+      verifiableHtCents?: number;
     }
   | { ok: false; code: CodeErreurPrime; message: string };
 
@@ -227,8 +230,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle reste « à valider » ; elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.",
   contrat_illisible: MESSAGE_CONTRAT_ILLISIBLE,
   avenant_refuse: MESSAGE_CHALLENGE_FERME,
-  registre:
-    "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
+  registre: MESSAGE_REGISTRE_PRIME,
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   compte_baisse:
     "Le compte a baissé pendant la validation (encaissement rejeté) : rien n'a été versé. Relancez le constat, puis validez de nouveau si la prime reste due.",
@@ -470,6 +472,8 @@ export async function validerPrime(
   complementVise?: string | null,
   /** La somme affichée à côté du bouton (toujours transmise par les formulaires). */
   montantVu?: number,
+  /** Mêmes contrôles, sans rien écrire : rend seulement ce qui est vérifiable aujourd'hui. */
+  lectureSeule = false,
 ): Promise<ResultatPrime> {
   const s = await sessionPrime();
   if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
@@ -533,6 +537,8 @@ export async function validerPrime(
     )
       return refus("paliers_eteints");
 
+    // Une présentation ne se compte pas par niveaux, et son refus écrit un motif.
+    if (lectureSeule && prime.presenteId) return { ok: true };
     let presentation: Extract<ControlePresentation, { ok: true }> | null = null;
     if (prime.presenteId) {
       const c = await controlerPresentation(
@@ -682,6 +688,10 @@ export async function validerPrime(
       );
       controle = premierRefus(codes) ?? ((await lienAvecUnClient(comptage)) ? "lien_client" : null);
     } else controle = await controlerComptage(comptage);
+    if (lectureSeule)
+      return parNiveau && corrige === null && !complement
+        ? { ok: true, verifiableHtCents: retenu?.palier.montantHtCents ?? 0 }
+        : { ok: true };
     // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;

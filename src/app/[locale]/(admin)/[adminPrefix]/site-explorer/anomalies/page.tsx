@@ -130,9 +130,10 @@ export default async function SiteExplorerAnomaliesPage({ params, searchParams }
                   {a.siteRoute.pathRendered ?? a.siteRoute.pathPattern}
                 </a>
                 <p className="text-xs text-[color:var(--color-admin-fg-disabled)]">
-                  Détectée : {new Date(a.detectedAt).toLocaleDateString("fr-FR")}
+                  Détectée :{" "}
+                  {new Date(a.detectedAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                   {a.resolvedAt &&
-                    ` — Résolue : ${new Date(a.resolvedAt).toLocaleDateString("fr-FR")}`}
+                    ` — Résolue : ${new Date(a.resolvedAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
                 </p>
               </div>
               {!a.resolvedAt && <ResolveAnomalyButton anomalyId={a.id} />}

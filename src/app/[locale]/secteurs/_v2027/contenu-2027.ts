@@ -183,11 +183,11 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à une petite entreprise du bâtiment ?",
-        r: "Oui, la Journée IA convient à une petite entreprise du bâtiment. Elle se déroule chez vous, avec vous et vos équipes, que vous soyez trois ou cinquante. Les tâches examinées sont les vôtres : plannings, pièces d’appel d’offres, gestion des échéances. Le déroulé tient compte de vos contraintes de chantier, pas d’un modèle tout fait.",
+        r: "Oui, la Journée IA convient à une petite entreprise du bâtiment. Elle se déroule sur place, avec vous et vos équipes, que vous soyez trois ou cinquante. Les tâches examinées sont les vôtres : plannings, pièces d’appel d’offres, gestion des échéances. Le déroulé tient compte de vos contraintes de chantier, pas d’un modèle tout fait.",
       },
       {
         q: "Les équipes sur les chantiers sont-elles concernées ?",
-        r: "Oui, les équipes de chantier peuvent participer à la Journée IA. Photos de chantier, comptes rendus et réserves sont des tâches de terrain que l’IA peut aider à classer et à rédiger. La journée se déroule chez vous : conducteurs de travaux, assistants et chefs d’équipe peuvent y participer ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
+        r: "Oui, les équipes de chantier peuvent participer à la Journée IA. Photos de chantier, comptes rendus et réserves sont des tâches de terrain que l’IA peut aider à classer et à rédiger. La journée se déroule dans vos locaux : conducteurs de travaux, assistants et chefs d’équipe peuvent y participer ; la formation de l’après-midi accueille jusqu’à 15 personnes.",
       },
     ],
     alt: "Vue aérienne d’un chantier avec une équipe en gilets de couleur sur une dalle",
@@ -253,7 +253,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Faut-il arrêter le service pour la journée ?",
-        r: "Non, il n’est pas nécessaire d’arrêter le service. Le déroulé est organisé avec vous pour respecter vos horaires de service et vos périodes de forte activité. La journée se déroule chez vous, avec les personnes que vous choisissez, au moment qui vous convient le mieux, de façon à ne pas désorganiser la salle, la cuisine ni la réception.",
+        r: "Non, il n’est pas nécessaire d’arrêter le service. Le déroulé est organisé avec vous pour respecter vos horaires de service et vos périodes de forte activité. La journée se déroule sur place, avec les personnes que vous choisissez, au moment qui vous convient le mieux, de façon à ne pas désorganiser la salle, la cuisine ni la réception.",
       },
       {
         q: "L’IA peut-elle répondre aux avis en ligne ?",
@@ -261,7 +261,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à un seul établissement ?",
-        r: "Oui, la Journée IA convient à un seul établissement. Un restaurant, un hôtel ou un petit traiteur a les mêmes tâches répétitives qu’un groupe : commandes, plannings, avis, fiches de poste. La journée se déroule chez vous, sur vos propres tâches, et le dirigeant repart avec des priorités classées, même à la tête d’une petite équipe.",
+        r: "Oui, la Journée IA convient à un seul établissement. Un restaurant, un hôtel ou un petit traiteur a les mêmes tâches répétitives qu’un groupe : commandes, plannings, avis, fiches de poste. La journée se déroule sur place, sur vos propres tâches, et le dirigeant repart avec des priorités classées, même à la tête d’une petite équipe.",
       },
     ],
     alt: "Un cuisinier prépare des plats dans une cuisine professionnelle",
@@ -331,7 +331,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela concerne-t-il aussi un petit cabinet ?",
-        r: "Oui, la Journée IA concerne aussi un petit cabinet : il a les mêmes tâches administratives qu’une clinique : rendez-vous, courriers, planning. La journée se déroule chez vous, avec le praticien et son équipe, sans bouleverser vos consultations. Les priorités sont classées pour que vous sachiez par où commencer.",
+        r: "Oui, la Journée IA concerne aussi un petit cabinet : il a les mêmes tâches administratives qu’une clinique : rendez-vous, courriers, planning. La journée se déroule au cabinet, avec le praticien et son équipe, sans bouleverser vos consultations. Les priorités sont classées pour que vous sachiez par où commencer.",
       },
       {
         q: "Les secrétaires et assistants médicaux sont-ils concernés ?",
@@ -405,7 +405,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à un petit cabinet ou à une étude ?",
-        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve lui aussi des tâches à alléger : courriers, relances, tri des pièces, gestion des échéances.",
+        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et se tient au cabinet, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve lui aussi des tâches à alléger : courriers, relances, tri des pièces, gestion des échéances.",
       },
       {
         q: "Faut-il changer de logiciel métier ?",
@@ -549,11 +549,11 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "La formation se fait-elle sur site de production ?",
-        r: "Oui, la formation se fait chez vous, dans vos locaux, avec les équipes concernées. Le déroulé est adapté à vos horaires de production, pour ne pas arrêter une ligne ni désorganiser un quai de chargement. Les personnes formées sont celles que vous choisissez, jusqu’à 15, sur leurs propres tâches de bureau comme d’atelier.",
+        r: "Oui, la formation se fait sur place, dans vos locaux, avec les équipes concernées. Le déroulé est adapté à vos horaires de production, pour ne pas arrêter une ligne ni désorganiser un quai de chargement. Les personnes formées sont celles que vous choisissez, jusqu’à 15, sur leurs propres tâches de bureau comme d’atelier.",
       },
       {
         q: "Quelles tâches l’IA peut-elle alléger chez nous ?",
-        r: "L’IA peut alléger souvent les tâches de bureau qui entourent la production : comptes rendus de réunion, gestion des commandes, mails aux transporteurs, rédaction de procédures et de consignes. L’IA prépare, vos équipes relisent. Le résultat dépend de vos propres tâches, c’est pourquoi la journée commence par les passer en revue chez vous.",
+        r: "L’IA peut alléger souvent les tâches de bureau qui entourent la production : comptes rendus de réunion, gestion des commandes, mails aux transporteurs, rédaction de procédures et de consignes. L’IA prépare, vos équipes relisent. Le résultat dépend de vos propres tâches, c’est pourquoi la journée commence par les passer en revue sur place.",
       },
       {
         q: "Mes données de production restent-elles chez moi ?",
@@ -619,7 +619,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     faq: [
       {
         q: "Je suis seul : est-ce adapté ?",
-        r: "Oui, la Journée IA est adaptée si vous êtes seul : vous avez des tâches à alléger, et la journée se déroule chez vous, sur vos propres tâches, par exemple vos devis. Vous repartez avec des priorités classées, choisies pour une petite structure sans équipe administrative, et vous savez par quoi commencer dès la semaine suivante.",
+        r: "Oui, la Journée IA est adaptée si vous êtes seul : vous avez des tâches à alléger, et la journée se déroule sur place, sur vos propres tâches, par exemple vos devis. Vous repartez avec des priorités classées, choisies pour une petite structure sans équipe administrative, et vous savez par quoi commencer dès la semaine suivante.",
       },
       {
         q: "Combien de temps faut-il me libérer ?",
@@ -705,7 +705,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à un cabinet ou à un service RH ?",
-        r: "Oui, la Journée IA convient à un cabinet comme à un service RH : ils ont des tâches répétitives, comme les comptes rendus d’entretien et les réponses aux candidats. La journée se déroule chez vous, sur vos propres tâches, avec les personnes que vous choisissez ; la formation de l’après-midi accueille jusqu’à 15 personnes. Vous repartez avec des priorités classées.",
+        r: "Oui, la Journée IA convient à un cabinet comme à un service RH : ils ont des tâches répétitives, comme les comptes rendus d’entretien et les réponses aux candidats. La journée se déroule sur place, sur vos propres tâches, avec les personnes que vous choisissez ; la formation de l’après-midi accueille jusqu’à 15 personnes. Vous repartez avec des priorités classées.",
       },
     ],
     alt: "Trois femmes en réunion autour d’une table dans une salle lumineuse",
@@ -820,7 +820,7 @@ export const ACTIVITES_2027 = [
     href: "/implementation",
     voir: "Voir la Mise en place de l’IA",
     pic: "p-cog",
-    appui: "Les outils choisis sont installés et branchés chez vous.",
+    appui: "Les outils choisis sont installés et branchés dans votre entreprise.",
   },
   {
     slug: "sites-web-augmentes",
@@ -873,7 +873,7 @@ export const HUB = {
   moments: [
     {
       moment: "Matin",
-      texte: "L’audit se fait chez vous, sur vos propres tâches.",
+      texte: "L’audit se fait sur place, sur vos propres tâches.",
       icone: "p-sun",
     },
     {
@@ -902,7 +902,7 @@ export const HUB = {
     },
     {
       q: "Qui vient chez moi ?",
-      r: "Un spécialiste de l’équipe Axion-IA.com vient chez vous, dans vos locaux, partout en France. Vos équipes sont formées sur leurs propres tâches, jusqu’à 15 personnes, avec les mots de votre métier. Le décideur et les personnes prévues sont présents pendant l’audit, pour que le travail porte sur votre réalité.",
+      r: "Un spécialiste de l’équipe Axion-IA.com vient dans vos locaux, partout en France. Vos équipes sont formées sur leurs propres tâches, jusqu’à 15 personnes, avec les mots de votre métier. Le décideur et les personnes prévues sont présents pendant l’audit, pour que le travail porte sur votre réalité.",
     },
   ],
 } as const;

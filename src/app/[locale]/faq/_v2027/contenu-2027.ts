@@ -91,7 +91,12 @@ export const AI_ACT = {
   ogAlt: "Former vos équipes à bien utiliser l’IA, avec Axion-IA.com",
   filAriane: "Former vos équipes",
   frise: [
-    { date: "Matin", titre: "L’audit de vos tâches", appui: "Chaque service nous reçoit." },
+    {
+      date: "Matin",
+      titre: "L’audit de vos tâches",
+      appui:
+        "Nous faisons le point avec vous et vos responsables de service, puis nous allons voir là où il y a le plus à gagner.",
+    },
     { date: "Après-midi", titre: "La formation", appui: "Jusqu’à 15 personnes." },
     { date: "Soir", titre: "Le point avec vous", appui: "Vos priorités, classées." },
     { date: "Ensuite", titre: "Votre rapport", appui: "En heures et en euros." },
@@ -191,7 +196,7 @@ export const AI_ACT = {
     },
     {
       q: "Où se passe la formation ?",
-      r: "Chez vous, dans vos locaux, partout en France, avec vos outils habituels. Les personnes formées travaillent sur leurs propres tâches.",
+      r: "Dans vos locaux, partout en France, avec vos outils habituels. Les personnes formées travaillent sur leurs propres tâches.",
     },
     {
       q: "Que reçoit chaque personne formée ?",

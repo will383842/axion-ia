@@ -216,6 +216,33 @@ describe("devis-v1 — signature du client", () => {
     expect(d["facteurVerification"]).toBe("code_email");
   });
 
+  // [saison, dernier jour 23 h 59 min 59 s à Paris, minuit à Paris le lendemain]
+  it.each([
+    ["été", "2026-07-15T21:59:59.000Z", "2026-07-15T22:00:00.000Z"],
+    ["hiver", "2026-11-15T22:59:59.000Z", "2026-11-15T23:00:00.000Z"],
+  ])(
+    "%s, devis classique : signé à 23:59:59 le dernier jour, refusé à minuit",
+    async (_, dernier, minuit) => {
+      mockPrisma.documentGenere.findUnique.mockResolvedValue(
+        piece({
+          numero: NUMERO_PIECE,
+          offre: null,
+          offreSha256: null,
+          dateValidite: new Date(`${dernier.slice(0, 10)}T10:00:00.000Z`),
+        }),
+      );
+      attendRefus(
+        await signerDocument(entreeClassique({ maintenant: new Date(minuit) })),
+        "devis_expire",
+      );
+      expect(
+        await signerDocument(entreeClassique({ maintenant: new Date(dernier) })),
+      ).toMatchObject({
+        ok: true,
+      });
+    },
+  );
+
   it("devis classique : versions devis, aucun facteur", async () => {
     mockPrisma.documentGenere.findUnique.mockResolvedValue(piece(null));
     const res = await signerDocument(entreeClassique());

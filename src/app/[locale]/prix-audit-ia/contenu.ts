@@ -42,7 +42,7 @@ export const TEXTES = {
     elements: [
       "L’audit le matin : l’entreprise est passée en revue service par service, avec vous.",
       "La formation l’après-midi, pour votre équipe (jusqu’à 15 personnes), sur vos propres dossiers.",
-      "Vos 3 à 5 priorités, écrites dans le rapport détaillé.",
+      "Une vue d’ensemble, puis l’essentiel, dans le rapport détaillé.",
       RAPPORT_COMPLET,
     ],
   },
@@ -56,7 +56,7 @@ export const TEXTES = {
     },
     automatisation: {
       nom: "Automatisation IA",
-      texte: "Sur devis écrit. Le forfait est fixé avant de commencer : pas d’heures qui tournent.",
+      texte: "Sur devis écrit, après un échange : pas d’heures qui tournent.",
     },
   },
 
@@ -133,7 +133,7 @@ export const FAQ: ReadonlyArray<QuestionPrix> = [
     id: "prix-audit-ia-automatisation",
     question: "Combien coûte une automatisation IA pour une entreprise ?",
     reponse:
-      "Une automatisation IA pour une entreprise est facturée sur devis écrit. Le forfait est fixé avant de commencer, sans heures qui tournent, et il dépend des outils à relier et du volume traité.",
+      "Une automatisation IA pour une entreprise est facturée sur devis écrit, après un échange, sans heures qui tournent. Le montant dépend des outils à relier et du volume traité.",
   },
   {
     id: "prix-audit-ia-premier-pas",

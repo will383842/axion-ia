@@ -145,9 +145,11 @@ export function NewsControlV2({
           <ul className="admin-meta-block">
             {ecartes.map((e) => (
               <li key={e.hash}>
-                <strong>{new Date(e.date).toLocaleDateString("fr-FR")}</strong> · {e.titreSource} (
-                {e.site}) · même sujet que <a href={`${base}/jobs/${e.avecId}`}>{e.avecTitre}</a> ·{" "}
-                {LIBELLE_REGLE[e.regle]}
+                <strong>
+                  {new Date(e.date).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                </strong>{" "}
+                · {e.titreSource} ({e.site}) · même sujet que{" "}
+                <a href={`${base}/jobs/${e.avecId}`}>{e.avecTitre}</a> · {LIBELLE_REGLE[e.regle]}
                 {e.regle === "saturation_acteur" ? "" : ` · ${Math.round(e.score * 100)} %`}
                 {e.degrade ? " · sans analyse sémantique" : ""}
               </li>

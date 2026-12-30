@@ -1,3 +1,4 @@
+import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import {
+  CreditCarte,
   ImagePhoto,
   dateCourte,
   hrefArticle,
@@ -200,6 +202,7 @@ export function CarteB({ a, scene }: { a: CarteArticle2027; scene?: Scene | null
         </h3>
         {a.chapo ? <p className="b-chapo m-clip">{a.chapo}</p> : null}
         <MetaB lecture={a.lecture} publieLe={a.publieLe} />
+        <CreditCarte a={a} />
       </div>
     </article>
   );
@@ -274,7 +277,7 @@ export function QuestionsB({ items }: { items: ReadonlyArray<{ q: string; r: str
           data-first={i === 0 ? "" : undefined}
         >
           <summary data-faq-q>
-            <span>{x.q}</span>
+            <span>{inversionInsecable(x.q)}</span>
           </summary>
           <div className="b-rep" data-faq-a>
             <p>{x.r}</p>

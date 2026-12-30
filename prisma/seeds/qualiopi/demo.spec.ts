@@ -10,6 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { STATUT_REVUE_COUVRANTE } from "@/server/qualiopi/registres/statuts-revue";
 import { buildDemoData } from "./demo";
+import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 
 describe("buildDemoData() — pureté et complétude du cycle démo Qualiopi", () => {
   const data = buildDemoData();
@@ -149,12 +150,17 @@ describe("buildDemoData() — pureté et complétude du cycle démo Qualiopi", (
 
   // ── Facture ───────────────────────────────────────────────────────────────
 
-  it("facture : émise, en subrogation OPCO, mention exonération TVA dans le devis", () => {
+  it("facture : émise, en subrogation OPCO, TVA facturée (devis et facture)", () => {
     expect(data.facture.statut).toBe("emise");
     expect(data.facture.subrogation).toBe(true);
     expect(data.facture.destinataire).toBe("opco");
     expect(data.facture.montantHtCents).toBe(data.devis.montantTotalHtCents);
-    expect(data.devis.mentionTva).toContain("261-4-4°");
+    expect(data.devis.mentionTva).toBe(LEGAL_MENTIONS.factureTvaAssujetti);
+    expect(data.devis.mentionTva).not.toMatch(/261-4|Exonération de TVA/);
+    expect(data.facture.regimeTva).toBe("assujetti");
+    expect(data.facture.tvaExoneree).toBe(false);
+    expect(data.facture.montantTvaCents).toBe(58000);
+    expect(data.facture.montantTtcCents).toBe(348000);
   });
 
   // ── Indicateur 31 — Réclamation résolue ──────────────────────────────────

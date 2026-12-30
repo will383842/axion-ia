@@ -76,6 +76,7 @@ export function GenererPortailAccesButton({
 
   const expiresLabel = result
     ? result.expiresAt.toLocaleDateString("fr-FR", {
+        timeZone: "Europe/Paris",
         day: "2-digit",
         month: "long",
         year: "numeric",

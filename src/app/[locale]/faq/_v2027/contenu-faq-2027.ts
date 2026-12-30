@@ -162,7 +162,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas une antenne locale",
         detail:
-          "Il n’y a pas de bureau Axion-IA.com à Lyon ou à Nantes. Ce sont les intervenants qui viennent chez vous, à la date convenue, avec leur propre équipement.",
+          "Il n’y a pas de bureau Axion-IA.com à Lyon ou à Nantes. Ce sont les intervenants qui viennent dans vos locaux, à la date convenue, avec leur propre équipement.",
       },
       {
         titre: "Le prix ne dépend pas de la ville",
@@ -465,7 +465,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "pricing",
     q: "Comment se passe la facturation\u00a0?",
     reponse: [
-      "Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l’acompte convenu. Le règlement s’effectue par virement, à la commande pour les prestations courantes ; au-delà d’un certain montant, un échelonnement (acompte au démarrage, solde à la livraison) peut être convenu et figure alors au devis.",
+      "Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.",
       "Tous nos devis sont établis hors taxes : la TVA française à 20 % s’ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture, pas de régie, pas de facturation à l’heure passée, pas de dépassement de périmètre décidé en cours de route. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
     ],
     points: [
@@ -488,7 +488,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Signature et règlement",
         detail:
-          "La commande devient ferme au retour du devis signé, avec l’acompte convenu s’il y en a un. Virement bancaire ; l’échéancier éventuel figure au devis.",
+          "La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.",
       },
       {
         titre: "Livraison puis facture",
@@ -1251,14 +1251,14 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "La mise en place de l’IA est-elle adaptée aux TPE, PME, associations et collectivités\u202f?",
     reponse: [
       "Oui, et c’est souvent simple : peu de couches de validation, un dirigeant qui décide vite, des processus qu’on tient encore en tête. Le seul vrai prérequis, c’est d’avoir une tâche répétitive ou un agacement quotidien à traiter.",
-      "Trois formats servent de porte d’entrée. La formation collective, sur une journée sur site, fait monter l’équipe en compétence sur ses propres cas. L’audit sur place cartographie l’entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l’IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.",
+      "Trois formats servent de porte d’entrée. La formation collective, sur une journée sur site, fait monter l’équipe en compétence sur ses propres cas. L’audit sur place prend la vue d’ensemble de l’entreprise en une journée et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l’IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.",
       "Aucune compétence technique n’est requise pour démarrer, et il n’y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches.",
     ],
     points: [
       "Trois portes d’entrée : formation collective, audit sur place, Pilote IA",
       "Le Pilote IA teste un seul processus avant tout déploiement large",
       "Aucune compétence technique ni équipe data requise pour démarrer",
-      "L’audit sur place cartographie l’entreprise en une journée",
+      "L’audit sur place prend la vue d’ensemble de l’entreprise en une journée",
     ],
     chiffres: [
       {
@@ -1831,10 +1831,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         valeur: "5",
         legende: "blocs dans le rapport",
       },
-      {
-        valeur: "3-5",
-        legende: "quick-wins priorisés",
-      },
     ],
     etapes: [],
     nuances: [
@@ -2312,7 +2308,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment se déroule une mission avec Axion-IA.com\u00a0?",
     reponse: [
       "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, mettre en place, mesurer.",
-      "Identifier, c’est une journée sur site : 3 à 5 process candidats, des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
+      "Identifier, c’est une journée sur site : nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
     ],
     points: [
       "Quatre temps séparés, un livrable concret à chaque étape",
@@ -2494,15 +2490,15 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     chiffres: [
       {
-        valeur: "3-5",
-        legende: "process passés au crible",
+        valeur: "1 journée",
+        legende: "pour voir où votre entreprise peut gagner plus",
       },
     ],
     etapes: [
       {
         titre: "Mesurer le temps de bureau",
         detail:
-          "Combien d’heures par devis, par compte-rendu, par dossier d’appel d’offres. C’est l’objet de l’audit IA : cartographier 3 à 5 process candidats et chiffrer le gain récupérable.",
+          "Combien d’heures par devis, par compte-rendu, par dossier d’appel d’offres. C’est l’objet de l’audit IA : prendre la vue d’ensemble de votre entreprise et chiffrer ce qu’elle peut gagner.",
       },
       {
         titre: "Attaquer le devis en premier",
@@ -2682,8 +2678,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     chiffres: [
       {
-        valeur: "3-5",
-        legende: "process passés au crible",
+        valeur: "1 journée",
+        legende: "pour voir où votre entreprise peut gagner plus",
       },
     ],
     etapes: [
@@ -3309,7 +3305,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quelles erreurs éviter quand on se lance dans l’IA\u00a0?",
     reponse: [
       "Cinq erreurs reviennent presque toujours : vouloir tout automatiser d’un coup, choisir l’outil avant d’avoir défini le besoin, négliger la confidentialité des données, déployer sans former les équipes, et ne jamais mesurer ce que le projet a rapporté. Elles ont un point commun : elles font démarrer le projet par la technologie au lieu du travail réel.",
-      "La méthode inverse paraît plus lente sur le papier et se révèle bien plus rapide en pratique. On part d’un cas concret à fort impact, on prouve le gain sur vos propres données, on sécurise le cadre, on embarque les équipes, puis on étend à d’autres process. Sur une journée de cartographie terrain, 3 à 5 process candidats suffisent à repérer les deux ou trois qui méritent vraiment un déploiement.",
+      "La méthode inverse paraît plus lente sur le papier et se révèle bien plus rapide en pratique. On part d’un cas concret à fort impact, on prouve le gain sur vos propres données, on sécurise le cadre, on embarque les équipes, puis on étend à d’autres process. Une journée sur site permet de prendre la vue d’ensemble de l’entreprise, puis de choisir par quoi commencer.",
       "Un dernier réflexe : distinguer l’outil de l’usage. Une licence souscrite pour toute la structure, sans référent, sans règle de relecture et sans cas d’usage identifié, ne produit pas d’IA dans l’entreprise : elle produit une ligne de dépense.",
     ],
     points: [
@@ -3325,8 +3321,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
         legende: "erreurs les plus fréquentes",
       },
       {
-        valeur: "3-5",
-        legende: "process passés en revue",
+        valeur: "1 journée",
+        legende: "pour voir où votre entreprise peut gagner plus",
       },
       {
         valeur: "1",
@@ -3921,7 +3917,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Identifier",
         detail:
-          "Une journée sur site pour cartographier vos process, retenir trois à cinq candidats à l’IA et repérer les gains rapides déployables sous trente jours.",
+          "Une journée sur site pour prendre la vue d’ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains rapides déployables sous trente jours.",
       },
       {
         titre: "Auditer",

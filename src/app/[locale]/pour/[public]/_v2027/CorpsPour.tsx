@@ -296,7 +296,15 @@ function CorpsPage({ p }: { p: PagePour }) {
           <Titre
             niveau={2}
             id="t-o"
-            texte={{ avant: "La Journée\u00a0IA, ", accent: "chez vous" }}
+            texte={{
+              avant: "La Journée\u00a0IA, ",
+              accent:
+                p.slug === "associations" || p.slug === "federations"
+                  ? "dans votre structure"
+                  : p.slug === "administrations"
+                    ? "sur place"
+                    : "dans votre entreprise",
+            }}
           />
           <div className="sc-of">
             <div className="prix">

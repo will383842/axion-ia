@@ -68,6 +68,7 @@ import {
   rubriquesGaleriePourLlms,
   sectionRubriquesGalerieLlms,
 } from "@/app/_llms/rubriques-galerie";
+import { guideApporteursPourLlms, sectionGuideApporteursLlms } from "@/app/_llms/guide-apporteurs";
 import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
 import {
   collaborateursPourLlms,
@@ -135,6 +136,9 @@ export async function GET() {
   ]);
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
   const sectionSituations = sectionSituationsLlms(await situationsPourLlms(), SITE_URL);
+  const sectionGuideApporteurs = sectionGuideApporteursLlms(
+    await guideApporteursPourLlms(SITE_URL),
+  );
   const sectionCas = sectionCasLlms(await casPourLlms(), SITE_URL);
   // Avis clients (M20) : même règle que les pages /avis (rien tant qu'aucun avis n'est publié).
   const sectionAvis = (await avisPublies())
@@ -267,7 +271,8 @@ ${EN_BREF_APPORTEURS}
 ${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\n\n")}
 
 Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
-${sectionBlog}${sectionVideos}
+
+${sectionGuideApporteurs}${sectionBlog}${sectionVideos}
 ## Versions texte (Markdown)
 
 Les pages indexables de ces rubriques existent aussi en texte brut ; remplacer {slug} par la fin de l’adresse de la page (404 pour une page non indexée).

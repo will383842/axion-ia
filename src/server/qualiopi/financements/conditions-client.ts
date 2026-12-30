@@ -14,6 +14,8 @@
  * Logique PURE — aucun accès Prisma. La lecture en base vit chez l'appelant.
  */
 
+import { ajouterJoursPiece } from "@/lib/dates-pieces";
+
 /** Plafond légal du délai de paiement entre professionnels (art. L441-10 C. com.). */
 export const DELAI_PAIEMENT_MAX_JOURS = 60;
 
@@ -59,9 +61,7 @@ export function calculerEcheanceFacture(
     ? Math.min(DELAI_PAIEMENT_MAX_JOURS, Math.max(1, Math.trunc(brut)))
     : DELAI_PAIEMENT_DEFAUT_JOURS;
 
-  const echeance = new Date(emiseAt.getTime());
-  echeance.setDate(echeance.getDate() + jours);
-  return echeance;
+  return ajouterJoursPiece(emiseAt, jours);
 }
 
 export type ModeFacturation = "acompte_solde" | "solde_unique";
