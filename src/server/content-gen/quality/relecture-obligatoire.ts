@@ -28,6 +28,20 @@ export interface PolitiquesRelecture {
   readonly newsAutoPublish?: boolean;
   /** Réglage C2 : sans lui à `true`, aucun contenu généré ne se publie sans relecture. */
   readonly publicationSansRelectureAutorisee?: boolean;
+  /** « Articles par jour sous relecture » (console, Règles de publication). Absent = 3. */
+  readonly articlesMaxJourSousRelecture?: number;
+}
+
+/** Bornes du réglage : au-delà de 60 (taille maximale de la file de relecture), personne ne relit. */
+export const BORNES_ARTICLES_SOUS_RELECTURE = { min: 1, max: 60 } as const;
+
+/** Valeur absente, non entière ou hors bornes : `ARTICLES_MAX_JOUR_DEFAUT` (3), comme avant. */
+export function articlesMaxSousRelecture(p: PolitiquesRelecture | null | undefined): number {
+  const v = p?.articlesMaxJourSousRelecture;
+  const { min, max } = BORNES_ARTICLES_SOUS_RELECTURE;
+  return typeof v === "number" && Number.isInteger(v) && v >= min && v <= max
+    ? v
+    : ARTICLES_MAX_JOUR_DEFAUT;
 }
 
 /** Plafond du jour hérité (même valeur que `DEFAULT_DAILY_GENERATION_CAP`, sans import circulaire). */
@@ -95,8 +109,8 @@ export function tierNaissancePublication(input: {
 }
 
 /**
- * Plafond de génération du jour. Relecture obligatoire : au plus `ARTICLES_MAX_JOUR_DEFAUT`
- * (3), sinon la file de relecture sature. Ne relève jamais un plafond déjà plus bas.
+ * Plafond de génération du jour. Relecture obligatoire : au plus `articlesMaxSousRelecture`
+ * (3 par défaut, réglable en console), sinon la file de relecture sature. Ne relève jamais un plafond déjà plus bas.
  * Retour arrière : plafond d'avant (clé stockée, sinon 20).
  */
 export function plafondGenerationEffectif(
@@ -114,7 +128,9 @@ export function plafondGenerationEffectif(
   const herite =
     typeof brut === "number" && Number.isFinite(brut) && brut > 0 ? brut : PLAFOND_HERITE_DEFAUT;
   if (plan365PublicationAuto) return herite;
-  return relectureObligatoire(politiques) ? Math.min(herite, ARTICLES_MAX_JOUR_DEFAUT) : herite;
+  return relectureObligatoire(politiques)
+    ? Math.min(herite, articlesMaxSousRelecture(politiques))
+    : herite;
 }
 
 /**

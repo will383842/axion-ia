@@ -74,3 +74,31 @@ describe("case « publication automatique du blog »", () => {
     expect(r.ecrit).toMatchObject({ publicationAutoBlog: true });
   });
 });
+
+describe("articles par jour sous relecture", () => {
+  async function saisir(valeur: string | null, avant?: number) {
+    actions.length = 0;
+    updatePolicies.mockClear();
+    const cfg = { ...base, ...(avant ? { articlesMaxJourSousRelecture: avant } : {}) };
+    const html = renderToStaticMarkup(
+      <PoliciesV2 cfg={cfg} volume={volume as never} adminPrefix="admin" />,
+    );
+    expect(html).toContain('name="articlesMaxJourSousRelecture"');
+    const f = new FormData();
+    for (const [k, v] of Object.entries(base)) if (typeof v === "number") f.set(k, String(v));
+    if (valeur !== null) f.set("articlesMaxJourSousRelecture", valeur);
+    const retour = await actions[actions.length - 1]!(f);
+    return { retour, envoye: updatePolicies.mock.calls[0]?.[0] as Record<string, unknown> };
+  }
+
+  it("saisi : enregistré ; vide : la clé disparaît (retour à 3)", async () => {
+    expect((await saisir("10")).envoye["articlesMaxJourSousRelecture"]).toBe(10);
+    expect((await saisir("", 10)).envoye).not.toHaveProperty("articlesMaxJourSousRelecture");
+  });
+
+  it("hors bornes : refusé, rien n'est enregistré", async () => {
+    const r = await saisir("61");
+    expect(r.retour).toMatchObject({ ok: false });
+    expect(updatePolicies).not.toHaveBeenCalled();
+  });
+});
