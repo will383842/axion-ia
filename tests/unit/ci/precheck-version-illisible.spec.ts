@@ -98,7 +98,11 @@ esac`,
   return {
     code: r.status,
     journal: r.stdout + r.stderr,
-    sortie: readFileSync(sortie, "utf8").trim(),
+    // La sortie `alerte` (envoyée par le job `alerte_blocage`) est lue à part.
+    sortie: readFileSync(sortie, "utf8")
+      .replace(/^alerte=.*\n/m, "")
+      .trim(),
+    alerte: /^alerte=(.*)$/m.exec(readFileSync(sortie, "utf8"))?.[1] ?? "",
     appels: readFileSync(path.join(dossier, "appels"), "utf8"),
   };
 }
@@ -148,7 +152,8 @@ describe("precheck : version en ligne illisible", () => {
     expect([r.code, r.sortie]).toEqual([1, "refus=illisible\ngo=false"]);
     expect(r.journal).toContain("::error::");
     expect(r.journal).toContain("gh workflow run deploy-coolify.yml");
-    expect(r.appels).toContain("/api/internal/deploy-notify");
+    expect(JSON.parse(r.alerte)).toMatchObject({ success: false, actor: "precheck" });
+    expect(r.alerte).not.toContain("secret-factice");
     expect(r.journal).not.toContain("secret-factice");
   });
 
@@ -156,7 +161,7 @@ describe("precheck : version en ligne illisible", () => {
     const r = jouer({ tete: MUET, nouvelles: 2, enCours: 1 });
     expect([r.code, r.sortie]).toEqual([0, "go=true"]);
     expect(r.journal).toContain("::warning::Version en ligne illisible");
-    expect(r.appels).not.toContain("deploy-notify");
+    expect(r.alerte).toBe("");
   });
 
   it("relance pendant un autre run : sautée, sans échec", () => {

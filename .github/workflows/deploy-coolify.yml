@@ -130,19 +130,8 @@ jobs:
       actions: read
     outputs:
       go: ${{ steps.creneau.outputs.go }}
+      alerte: ${{ steps.creneau.outputs.alerte }}
     steps:
-      - name: Script d'alerte
-        continue-on-error: true
-        uses: actions/checkout@v6
-        with:
-          sparse-checkout: scripts/ci
-      - name: Alerte déjà envoyée pour cette panne ?
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/panne-deploiement
-          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: deploy-panne-
       - name: Bon créneau et quelque chose de nouveau ?
         id: creneau
         env:
@@ -152,10 +141,6 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
           RELANCE: ${{ inputs.relance }}
-          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          ETAT_PANNE: ${{ runner.temp }}/panne-deploiement/panne
         run: |
           set -u
           # Lancement manuel (hors relance automatique) : passe toujours, sans contrôle.
@@ -236,13 +221,14 @@ jobs:
             done
             [ "${tour}" = "3" ] || sleep 15
           done
-          # Alerte Telegram (jamais bloquante), une par panne : voir scripts/ci/alerte-deploiement.sh.
+          # Alerte de blocage : ce job ne fait que la transmettre (sortie `alerte`), le job
+          # `alerte_blocage` l'envoie. Aucune étape d'alerte ne s'exécute dans ce job-ci.
           alerter_blocage() {
             local payload
             payload=$(jq -nc --arg sha "${SHA:0:8}" --arg sujet "$1" --arg motif "$2" \
               --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
               '{success:false,sha:$sha,branch:"main",actor:"precheck",subject:("Mise en ligne BLOQUEE : " + $sujet),buildResult:"skipped",deployResult:$motif,runUrl:$runUrl}')
-            PAYLOAD="${payload}" bash scripts/ci/alerte-deploiement.sh || echo "::warning::Alerte de blocage non délivrée."
+            echo "alerte=${payload}" >> "$GITHUB_OUTPUT"
           }
           if [ -n "${prod}" ]; then
             case "${SHA}" in
@@ -306,14 +292,6 @@ jobs:
         if: ${{ failure() && steps.creneau.outputs.refus == 'illisible' }}
         run: |
           echo "Refus sans rapport avec le commit : le prochain passage planifié le rejouera si le site répond."
-
-      - name: Retenir la panne annoncée
-        if: always() && steps.creneau.outputs.change == 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/panne-deploiement
-          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}
 
   # ───────────────────────────────────────────────────────────────────────
   # Build image Docker sur GitHub Actions + push GHCR.
@@ -780,6 +758,8 @@ jobs:
       saute: ${{ steps.garde.outputs.saute }}
       # P-obs-3b : SHA servi par la prod AVANT ce déploiement (journal : liste des PR du lot).
       prod_avant: ${{ steps.prod_avant.outputs.prod_avant }}
+      # Corps de l'alerte « mise en ligne bloquée », envoyée par le job `alerte_blocage`.
+      alerte: ${{ steps.garde.outputs.alerte }}
     steps:
       # D8 (2026-11-15) — « Coolify au repos » AVANT tout POST. Deux déploiements Coolify
       # (site + worker) ne doivent pas se chevaucher : on attend qu'aucun déploiement
@@ -823,19 +803,6 @@ jobs:
             sleep 30
           done
 
-      - name: Script d'alerte
-        continue-on-error: true
-        uses: actions/checkout@v6
-        with:
-          sparse-checkout: scripts/ci
-      - name: Alerte déjà envoyée pour cette panne ?
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/panne-deploiement
-          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: deploy-panne-
-
       # 2026-12-22 — GARDE EN SÉRIE. Le build peut avoir tourné pendant la mise en ligne d'un autre
       # lot : ce qui dépend de l'état de la prod se décide donc ICI, sous le groupe `deploy-coolify`,
       # une fois Coolify au repos. Dans l'ordre : lire la prod, sauter si elle sert déjà ce commit
@@ -854,10 +821,6 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           GH_TOKEN: ${{ github.token }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/axion-ia
-          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          ETAT_PANNE: ${{ runner.temp }}/panne-deploiement/panne
         run: |
           set -euo pipefail
           # Lancement MANUEL (hors relance automatique) : il doit rester possible quand le site est
@@ -951,11 +914,11 @@ jobs:
               if [ "${nb:-0}" -gt 1 ]; then
                 echo "::error::${nb} nouvelles migrations entre la prod (${prod}) et ${SHA} : une seule par mise en ligne. Migrations : $(printf '%s' "${nouvelles}" | tr '\n' ' ')"
                 echo "::error::Fusionner par lots d'une migration, ou lancement manuel : gh workflow run deploy-coolify.yml (sur demande de Will)."
-                # Alerte Telegram (jamais bloquante), une par panne : voir scripts/ci/alerte-deploiement.sh.
+                # Transmise au job `alerte_blocage` : rien ne part d'ici (groupe `deploy-coolify`).
                 payload=$(jq -nc --arg sha "${SHA:0:8}" --arg nb "${nb}" \
                   --arg runUrl "${GITHUB_SERVER_URL}/${REPO}/actions/runs/${RUN_ID}" \
                   '{success:false,sha:$sha,branch:"main",actor:"deploy",subject:("Mise en ligne BLOQUEE : " + $nb + " nouvelles migrations (une seule par mise en ligne)"),buildResult:"success",deployResult:"plusieurs migrations",runUrl:$runUrl}')
-                PAYLOAD="${payload}" bash scripts/ci/alerte-deploiement.sh || echo "::warning::Alerte migrations non délivrée."
+                echo "alerte=${payload}" >> "$GITHUB_OUTPUT"
                 exit 1
               fi
             fi
@@ -980,14 +943,6 @@ jobs:
           printf '%s' "${GH_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
           docker buildx imagetools create -t "${IMAGE}:latest" "${IMAGE}:sha-${SHA:0:7}"
           echo "::notice::${IMAGE}:latest pointe sur sha-${SHA:0:7}."
-
-      - name: Retenir la panne annoncée
-        if: always() && steps.garde.outputs.change == 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/panne-deploiement
-          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Marqueur lu par `precheck` (liste des étapes du run) : un échec dû à une panne passagère ne
       # condamne pas le commit, le cron peut le reprendre. Ne pas renommer sans `precheck`.
@@ -1611,6 +1566,74 @@ jobs:
           done
           echo "::error::Délai dépassé (25 min) : déploiement du worker non terminé."
           exit 1
+
+  # ───────────────────────────────────────────────────────────────────────
+  # Alerte « mise en ligne BLOQUÉE » (precheck ou étape `garde`). Job à part : les jobs qui décident
+  # et mettent en ligne n'ont aucune étape d'alerte, et rien ne les attend après ce job (hors
+  # l'annonce `notify`, pour ne pas sonner deux fois). Une panne ici ne retarde aucune mise en ligne.
+  # ───────────────────────────────────────────────────────────────────────
+  alerte_blocage:
+    name: Alerte de mise en ligne bloquée
+    needs: [precheck, deploy]
+    if: ${{ always() && (needs.precheck.outputs.alerte != '' || needs.deploy.outputs.alerte != '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - name: Script d'alerte
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ci
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+          GIT_HTTP_LOW_SPEED_TIME: "60"
+      # Extrait du dépôt raté : le script est relu par l'API, l'alerte n'est pas perdue.
+      - name: Script d'alerte relu par l'API si l'extrait a raté
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          f=scripts/ci/alerte-deploiement.sh
+          [ -s "${f}" ] && exit 0
+          mkdir -p scripts/ci
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/${GITHUB_REPOSITORY}/contents/scripts/ci/alerte-deploiement.sh?ref=${GITHUB_SHA}" > "${f}.tmp" \
+            && mv "${f}.tmp" "${f}"
+      - name: Alerte déjà envoyée pour cette panne ?
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/panne-deploiement
+          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          restore-keys: deploy-panne-
+      - name: Envoyer l'alerte
+        id: annonce
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          PAYLOAD: ${{ needs.precheck.outputs.alerte || needs.deploy.outputs.alerte }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ETAT_PANNE: ${{ runner.temp }}/panne-deploiement/panne
+        run: |
+          bash scripts/ci/alerte-deploiement.sh || echo "::warning::Alerte de blocage non délivrée."
+
+      - name: Retenir la panne annoncée
+        if: always() && steps.annonce.outputs.change == 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/panne-deploiement
+          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
 
   # ───────────────────────────────────────────────────────────────────────
   # Relance (2026-12-13) : filet. Depuis le 2026-12-22, une fusion arrivée PENDANT ce run a son propre
@@ -2356,7 +2379,7 @@ jobs:
     # `typecheck` (2026-10-08) : s'il échoue, `deploy` est « skipped » ; sans lui ici, ce skipped
     # passait pour un succès et l'annonce disait « déploiement réussi » alors que rien n'était en
     # ligne. Son résultat compte donc comme celui du build.
-    needs: [build, typecheck, deploy, deploy_worker]
+    needs: [build, typecheck, deploy, deploy_worker, alerte_blocage]
     # Un créneau sans rien de nouveau saute le build : ce n'est pas un échec,
     # aucune notification (sinon une fausse alarme jusqu'à 3 fois par jour).
     if: always() && needs.build.result != 'skipped'
@@ -2364,19 +2387,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+          GIT_HTTP_LOW_SPEED_TIME: "60"
         with:
           # P-obs-3b : l'historique (commits seuls) sert à lister les PR du lot.
           fetch-depth: 0
           filter: blob:none
+      # Extrait du dépôt raté : le script est relu par l'API, l'alerte n'est pas perdue.
+      - name: Script d'alerte relu par l'API si l'extrait a raté
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          f=scripts/ci/alerte-deploiement.sh
+          [ -s "${f}" ] && exit 0
+          mkdir -p scripts/ci
+          gh api -H "Accept: application/vnd.github.raw" \
+            "repos/${GITHUB_REPOSITORY}/contents/scripts/ci/alerte-deploiement.sh?ref=${GITHUB_SHA}" > "${f}.tmp" \
+            && mv "${f}.tmp" "${f}"
       - name: Alerte déjà envoyée pour cette panne ?
         continue-on-error: true
+        timeout-minutes: 1
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/panne-deploiement
-          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}
+          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
           restore-keys: deploy-panne-
       - name: Annoncer le résultat
         id: annonce
+        continue-on-error: true
+        timeout-minutes: 2
         env:
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
           BUILD_RESULT: ${{ needs.build.result }}
@@ -2496,7 +2541,8 @@ jobs:
       - name: Retenir la panne annoncée
         if: always() && steps.annonce.outputs.change == 'true'
         continue-on-error: true
+        timeout-minutes: 1
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/panne-deploiement
-          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}
+          key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}

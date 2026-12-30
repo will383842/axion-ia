@@ -41,7 +41,7 @@ function decider(build: string, typecheck: string, deploy: string, worker = "suc
 
 describe("l'annonce de déploiement compte la vérification des types", () => {
   it("`notify` attend `typecheck` et lit son résultat", () => {
-    expect(NOTIFY).toMatch(/needs: \[build, typecheck, deploy, deploy_worker\]/);
+    expect(NOTIFY).toMatch(/needs: \[build, typecheck, deploy, deploy_worker, alerte_blocage\]/);
     expect(NOTIFY).toMatch(/TYPECHECK_RESULT: \$\{\{ needs\.typecheck\.result \}\}/);
   });
 

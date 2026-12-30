@@ -28,7 +28,11 @@ const FENETRE_MS = 7 * 24 * 60 * 60 * 1000;
 const ECHECS_LUS = 10;
 /** Un passage plus court n'a rien pu mettre en ligne : inutile de lire son détail. */
 const DUREE_MIN_MS = 5 * 60_000;
-const CANDIDATS_MAX = 3;
+const CANDIDATS_MAX = 6;
+/** La recherche d'un retour avance jour par jour : GitHub ne rend que 1 000 résultats par requête. */
+const TRANCHE_MS = 24 * 60 * 60_000;
+const PAR_PAGE = 100;
+const PAGES_MAX = 10;
 
 export interface AlerteMiseEnLigne {
   severity: "critical" | "warning" | "info";
@@ -96,14 +100,16 @@ async function lire<T>(chemin: string, params: Record<string, string>): Promise<
   return (await res.json()) as T;
 }
 
+/** GitHub rend les plus récents d'abord ; la page demandée est remise dans l'ordre du temps. */
 async function passages(
   conclusion: "failure" | "success",
   created: string,
   parPage: number,
+  page = 1,
 ): Promise<{ total: number; runs: Run[] }> {
   const corps = await lire<{ total_count?: number; workflow_runs?: Run[] }>(
     `workflows/${WORKFLOW}/runs`,
-    { status: conclusion, created, per_page: String(parPage) },
+    { status: conclusion, created, per_page: String(parPage), page: String(page) },
   );
   if (!Array.isArray(corps.workflow_runs)) throw new Error("réponse illisible");
   const runs = [...corps.workflow_runs].sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -147,25 +153,47 @@ function jobsEnEchec(jobs: Job[] | null): string {
   return noms.length > 0 ? `étape : ${noms.join(", ")}` : "étape non précisée";
 }
 
-/** La première mise en ligne réelle après `de` et avant `a`. */
-async function retour(de: Run, a: Run | undefined): Promise<Run | null | "inconnu"> {
-  let succes: Run[];
+const sansMillis = (t: number): string => new Date(t).toISOString().replace(/\.\d{3}Z$/, "Z");
+
+/**
+ * Le premier passage réussi après `de` (et avant `a`) dont les travaux satisfont `voulu`.
+ * Lu du plus ancien au plus récent : la dernière page d'abord, tranche après tranche.
+ */
+async function premierSucces(
+  de: Run,
+  a: Run | undefined,
+  maintenant: Date,
+  voulu: (jobs: Job[]) => boolean,
+): Promise<Run | null | "inconnu"> {
+  const fin = a ? Date.parse(a.created_at) : maintenant.getTime();
+  let essayes = 0;
+  let pages = 0;
   try {
-    const periode = a ? `${de.created_at}..${a.created_at}` : `>=${de.created_at}`;
-    succes = (await passages("success", periode, 100)).runs;
+    for (let debut = Date.parse(de.created_at); debut < fin; debut += TRANCHE_MS) {
+      const periode = `${sansMillis(debut)}..${sansMillis(Math.min(debut + TRANCHE_MS, fin))}`;
+      const tete = await passages("success", periode, PAR_PAGE);
+      const derniere_page = Math.ceil(tete.total / PAR_PAGE);
+      for (let page = derniere_page; page >= 1; page--) {
+        if (++pages > PAGES_MAX) return "inconnu";
+        const { runs } = page === 1 ? tete : await passages("success", periode, PAR_PAGE, page);
+        for (const r of runs) {
+          const duree = Date.parse(r.updated_at) - Date.parse(r.run_started_at ?? r.created_at);
+          if (duree < DUREE_MIN_MS) continue;
+          if (++essayes > CANDIDATS_MAX) return "inconnu";
+          const jobs = await jobsDe(r);
+          if (jobs === null) return "inconnu";
+          if (voulu(jobs)) return r;
+        }
+      }
+    }
   } catch {
     return "inconnu";
   }
-  const candidats = succes.filter(
-    (r) => Date.parse(r.updated_at) - Date.parse(r.run_started_at ?? r.created_at) >= DUREE_MIN_MS,
-  );
-  for (const r of candidats.slice(0, CANDIDATS_MAX)) {
-    const jobs = await jobsDe(r);
-    if (jobs === null) return "inconnu";
-    if (siteEnvoye(jobs)) return r;
-  }
-  return candidats.length > CANDIDATS_MAX ? "inconnu" : null;
+  return null;
 }
+
+const workerAJour = (jobs: Job[]): boolean =>
+  siteEnvoye(jobs) && jobs.find((j) => j.name === JOB_WORKER)?.conclusion === "success";
 
 interface Panne {
   echecs: Array<{ run: Run; jobs: Job[] | null }>;
@@ -183,23 +211,43 @@ function alerteDePanne(p: Panne): AlerteMiseEnLigne {
     : p.incertain
       ? " · retour non vérifié"
       : "";
+  // Aucun détail lu : le site a pu être mis en ligne, on ne l'affirme pas en échec.
+  const nonLu = p.echecs.every((e) => e.jobs === null);
   return {
-    severity: p.retabli ? "info" : "critical",
-    title: p.retabli ? "Mise en ligne ratée, puis rétablie" : "Mise en ligne en échec",
+    severity: p.retabli ? "info" : nonLu ? "warning" : "critical",
+    title: p.retabli
+      ? "Mise en ligne ratée, puis rétablie"
+      : nonLu
+        ? "Passage en échec, détail non lu"
+        : "Mise en ligne en échec",
     detail: `${combien} depuis le ${date(premier.run.created_at)} · ${jobsEnEchec(dernier.jobs)} · commit ${dernier.run.head_sha.slice(0, 8)}${suite}`,
     url: dernier.run.html_url,
     createdAt: premier.run.created_at,
   };
 }
 
-function alerteEnLigne(run: Run, genre: Genre, jobs: Job[] | null): AlerteMiseEnLigne {
+/** `retabli` : mise à jour ultérieure du worker (sans objet pour un contrôle en échec). */
+function alerteEnLigne(
+  run: Run,
+  genre: Genre,
+  jobs: Job[] | null,
+  retabli: Run | null | "inconnu",
+): AlerteMiseEnLigne {
+  const worker = genre === "worker";
+  const referme = retabli !== null && retabli !== "inconnu" ? retabli : null;
+  const suite = referme
+    ? ` · rétabli le ${date(referme.updated_at)}`
+    : retabli === "inconnu"
+      ? " · retour non vérifié"
+      : "";
   return {
-    severity: genre === "worker" ? "critical" : "warning",
-    title:
-      genre === "worker"
-        ? "Site en ligne, worker non mis à jour"
-        : "Site en ligne, un contrôle a échoué",
-    detail: `le ${date(run.created_at)} · ${jobsEnEchec(jobs)} · commit ${run.head_sha.slice(0, 8)}`,
+    severity: !worker ? "warning" : referme ? "info" : "critical",
+    title: !worker
+      ? "Site en ligne, un contrôle a échoué"
+      : referme
+        ? "Worker non mis à jour, puis rétabli"
+        : "Site en ligne, worker non mis à jour",
+    detail: `le ${date(run.created_at)} · ${jobsEnEchec(jobs)} · commit ${run.head_sha.slice(0, 8)}${suite}`,
     url: run.html_url,
     createdAt: run.created_at,
   };
@@ -228,6 +276,26 @@ async function relire(maintenant: Date): Promise<LectureMisesEnLigne> {
     };
   }
 
+  // Lectures menées de front : à froid, la page attend quelques allers-retours, pas une vingtaine.
+  const lus = await Promise.all(
+    echecs.runs.map(async (run) => {
+      const jobs = await jobsDe(run);
+      return { run, jobs, genre: genreDe(jobs) };
+    }),
+  );
+  const retours = await Promise.all(
+    lus.map(({ run, genre }, i) => {
+      if (genre === "worker") {
+        const plusTard = lus.slice(i + 1).find((l) => l.jobs !== null && workerAJour(l.jobs));
+        return plusTard
+          ? Promise.resolve(plusTard.run)
+          : premierSucces(run, undefined, maintenant, workerAJour);
+      }
+      if (genre === "controle") return Promise.resolve(null);
+      return premierSucces(run, lus[i + 1]?.run, maintenant, siteEnvoye);
+    }),
+  );
+
   const alerts: AlerteMiseEnLigne[] = [];
   let panne: Panne | null = null;
   const clore = () => {
@@ -235,21 +303,17 @@ async function relire(maintenant: Date): Promise<LectureMisesEnLigne> {
     panne = null;
   };
 
-  for (const [i, run] of echecs.runs.entries()) {
-    const jobs = await jobsDe(run);
-    const genre = genreDe(jobs);
-    const enLigne = genre === "controle" || genre === "worker";
-    if (enLigne) {
+  for (const [i, { run, jobs, genre }] of lus.entries()) {
+    const r = retours[i]!;
+    if (genre === "controle" || genre === "worker") {
       // Le site a été envoyé par ce passage : la panne ouverte est finie.
       if (panne) panne.retabli = run;
       clore();
-      alerts.push(alerteEnLigne(run, genre, jobs));
+      alerts.push(alerteEnLigne(run, genre, jobs, r));
       continue;
     }
     panne ??= { echecs: [], retabli: null, incertain: false };
     panne.echecs.push({ run, jobs });
-    const suivant = echecs.runs[i + 1];
-    const r = await retour(run, suivant);
     if (r === "inconnu") panne.incertain = true;
     else if (r) {
       panne.retabli = r;
@@ -259,14 +323,23 @@ async function relire(maintenant: Date): Promise<LectureMisesEnLigne> {
   }
   clore();
 
+  const nonLus = lus.filter((l) => l.jobs === null).length;
+  const notes = [
+    echecs.total > ECHECS_LUS
+      ? `Seuls les ${ECHECS_LUS} derniers passages en échec sont lus, sur ${echecs.total} en 7 jours.`
+      : null,
+    nonLus > 0
+      ? `Détail de ${nonLus} passage${nonLus > 1 ? "s" : ""} en échec non lu : lecture partielle.`
+      : null,
+    "Les passages annulés (remplacés ou trop longs) ne sont pas listés.",
+  ];
+
   return {
     alerts,
     err: null,
-    limite:
-      echecs.total > ECHECS_LUS
-        ? `Seuls les ${ECHECS_LUS} derniers passages en échec sont lus, sur ${echecs.total} en 7 jours.`
-        : null,
-    commits: echecs.runs.map((r) => r.head_sha),
+    limite: notes.filter(Boolean).join(" "),
+    // Un commit mis en ligne ne masque rien : son redéploiement raté chez Coolify doit se voir.
+    commits: lus.filter((l) => l.genre === "rate").map((l) => l.run.head_sha),
   };
 }
 

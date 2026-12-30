@@ -26,6 +26,8 @@ interface Cas {
   readonly site?: { code: string; corps?: string };
   readonly telegram?: boolean;
   readonly env?: Record<string, string>;
+  /** Numéro du passage GitHub : plus grand = plus récent. */
+  readonly run?: number;
 }
 
 function jouer({
@@ -34,6 +36,7 @@ function jouer({
   site = { code: "200", corps: '{"ok":true,"livree":true}' },
   telegram = true,
   env = {},
+  run = 100,
 }: Cas) {
   const faux = join(dossier, "curl");
   writeFileSync(
@@ -73,6 +76,7 @@ esac
       TELEGRAM_BOT_TOKEN: "jeton-factice",
       TELEGRAM_CHAT_ID: "1",
       GITHUB_OUTPUT: join(dossier, "sortie"),
+      GITHUB_RUN_ID: String(run),
       ...env,
     },
   });
@@ -85,7 +89,8 @@ esac
     direct: appels.filter((u) => u.includes("api.telegram.org")).length,
     corps: readFileSync(join(dossier, "corps"), "utf8"),
     sortie: readFileSync(join(dossier, "sortie"), "utf8"),
-    etat: existsSync(etat) ? readFileSync(etat, "utf8").trim() : null,
+    etat: existsSync(etat) ? readFileSync(etat, "utf8").trim().split(" ")[0]! : null,
+    memoire: existsSync(etat) ? readFileSync(etat, "utf8").trim() : null,
   };
 }
 
@@ -156,21 +161,117 @@ describe("jamais perdue", () => {
   });
 });
 
+describe("seul un passage plus récent referme la panne", () => {
+  it("un lot plus ancien qui finit après l'échec d'un plus récent ne referme rien", () => {
+    jouer({ success: false, run: 12 });
+    const ancien = jouer({ success: true, run: 11 });
+    expect(ancien.corps).not.toContain("retour après panne");
+    expect(ancien.etat).toBe("site");
+    expect(jouer({ success: true, run: 13 }).corps).toContain("retour après panne");
+  });
+
+  it("un échec redit sans sonner repousse quand même le passage à battre", () => {
+    jouer({ success: false, run: 10 });
+    const redit = jouer({ success: false, run: 12 });
+    expect(redit.corps).toContain('"silencieux":true');
+    expect(redit.sortie).toContain("change=true");
+    expect(jouer({ success: true, run: 11 }).etat).toBe("site");
+  });
+
+  it("la relance du passage en échec lui-même referme la panne", () => {
+    jouer({ success: false, run: 12 });
+    expect(jouer({ success: true, run: 12 }).etat).toBe("ok");
+  });
+});
+
+describe("retour non délivré puis nouvelle panne", () => {
+  it("la nouvelle panne sonne", () => {
+    jouer({ success: false, run: 1 });
+    jouer({ success: true, run: 2, site: { code: "000" }, telegram: false });
+    const nouvelle = jouer({ success: false, run: 3 });
+    expect(nouvelle.corps).not.toContain('"silencieux":true');
+  });
+});
+
+/** Le bloc d'un job du workflow. */
+function job(nom: string): string {
+  const debut = WORKFLOW.indexOf(`\n  ${nom}:\n`);
+  expect(debut, `job ${nom} absent`).toBeGreaterThan(0);
+  const reste = WORKFLOW.slice(debut + 1);
+  const fin = reste.slice(1).search(/\n  [a-z_]+:\n/);
+  return fin < 0 ? reste : reste.slice(0, fin + 1);
+}
+/** Les étapes d'un job, une chaîne par étape. */
+const etapes = (j: string): string[] => j.split(/\n      (?=- )/).slice(1);
+const etapesDAlerte = (j: string): string[] =>
+  etapes(j).filter((e) =>
+    /alerte-deploiement|panne-deploiement|sparse-checkout: scripts\/ci/.test(e),
+  );
+
+describe("une alerte figée ou ratée ne retarde ni n'arrête une mise en ligne", () => {
+  it("aucune étape d'alerte dans les jobs qui décident et mettent en ligne", () => {
+    for (const nom of ["precheck", "build", "typecheck", "deploy", "deploy_worker"]) {
+      expect(etapesDAlerte(job(nom)), nom).toEqual([]);
+    }
+  });
+
+  it("aucun job de mise en ligne n'attend un job d'alerte", () => {
+    for (const nom of ["build", "typecheck", "deploy", "deploy_worker", "relance", "warm"]) {
+      const besoins = job(nom).match(/\n    needs: (.*)/)?.[1] ?? "";
+      expect(besoins, nom).not.toMatch(/alerte_blocage|notify/);
+    }
+  });
+
+  it("les jobs d'alerte sont hors des groupes de mise en ligne et ne changent pas le verdict", () => {
+    for (const nom of ["alerte_blocage", "notify"]) {
+      expect(job(nom), nom).toContain("continue-on-error: true");
+      expect(job(nom), nom).not.toMatch(/^    concurrency:/m);
+    }
+    expect(job("alerte_blocage")).toContain("timeout-minutes: 5");
+  });
+
+  it("toute étape d'alerte a 1 ou 2 minutes ; les extraits de dépôt coupent un débit nul", () => {
+    for (const nom of ["alerte_blocage", "notify"]) {
+      const liste = etapesDAlerte(job(nom));
+      expect(liste.length, nom).toBeGreaterThan(2);
+      for (const e of liste) {
+        expect(e, e).toMatch(/\n        timeout-minutes: [12]\n/);
+        expect(e, e).toContain("continue-on-error: true");
+      }
+    }
+    for (const nom of ["alerte_blocage", "notify"]) {
+      const extrait = etapes(job(nom)).find((e) => e.includes("actions/checkout@"))!;
+      expect(extrait).toMatch(/timeout-minutes: [123]\n/);
+      expect(extrait).toContain("continue-on-error: true");
+      expect(extrait).toContain("GIT_HTTP_LOW_SPEED_LIMIT");
+      expect(extrait).toContain("GIT_HTTP_LOW_SPEED_TIME");
+    }
+  });
+
+  it("precheck et deploy ne font que transmettre l'alerte en sortie de job", () => {
+    expect(job("precheck")).toContain("alerte: ${{ steps.creneau.outputs.alerte }}");
+    expect(job("deploy")).toContain("alerte: ${{ steps.garde.outputs.alerte }}");
+    const j = job("alerte_blocage");
+    expect(j).toContain("needs: [precheck, deploy]");
+    expect(j).toContain("needs.precheck.outputs.alerte");
+    expect(j).toContain("needs.deploy.outputs.alerte");
+  });
+});
+
 describe("le workflow passe par ce script et garde la mémoire de la panne", () => {
-  const job = (nom: string) => {
-    const debut = WORKFLOW.indexOf(`\n  ${nom}:\n`);
-    const reste = WORKFLOW.slice(debut + 1);
-    const fin = reste.slice(1).search(/\n  [a-z_]+:\n/);
-    return fin < 0 ? reste : reste.slice(0, fin + 1);
-  };
-  for (const nom of ["precheck", "deploy", "notify"]) {
+  for (const nom of ["alerte_blocage", "notify"]) {
     it(`${nom} : script, état relu puis gardé, secrets Telegram existants`, () => {
       const j = job(nom);
       expect(j).toContain("bash scripts/ci/alerte-deploiement.sh");
       expect(j).toContain("actions/cache/restore@v4");
       expect(j).toContain("actions/cache/save@v4");
       expect(j).toContain("secrets.TELEGRAM_BOT_TOKEN");
-      expect(j).toContain("key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}");
+      // Une clé par job : deux enregistrements sous la même clé, le second serait perdu.
+      expect(j).toContain(
+        "key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}",
+      );
+      // Extrait raté : le script est relu par l'API, l'alerte n'est pas perdue.
+      expect(j).toContain("contents/scripts/ci/alerte-deploiement.sh");
     });
   }
 });

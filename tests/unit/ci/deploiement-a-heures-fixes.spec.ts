@@ -95,8 +95,8 @@ describe("🕛 mise en ligne à heures fixes", () => {
     expect(p).toMatch(/nouvelles migrations[\s\S]*exit 1/);
     // Alerte Telegram avant l'échec (sinon silencieux). Prod illisible : le planifié est sauté, push et
     // relance sont refusés, sauf un push pendant un autre run (cf. precheck-version-illisible.spec.ts).
-    // L'alerte passe par le script commun, qui appelle la route du site.
-    expect(p).toContain("bash scripts/ci/alerte-deploiement.sh");
+    // L'alerte part d'un job à part, par le script commun, qui appelle la route du site.
+    expect(p).toContain('echo "alerte=${payload}" >> "$GITHUB_OUTPUT"');
     expect(readFileSync("scripts/ci/alerte-deploiement.sh", "utf8")).toContain(
       "/api/internal/deploy-notify",
     );

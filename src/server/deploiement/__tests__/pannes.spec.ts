@@ -69,7 +69,12 @@ function fauxGitHub(runs: Run[], opts: { statut?: number; jobsEnPanne?: boolean 
       .filter((r) => r.conclusion === voulu)
       .filter((r) => r.created_at >= de && r.created_at <= a)
       .sort((x, y) => y.created_at.localeCompare(x.created_at));
-    return Response.json({ total_count: l.length, workflow_runs: l.map(enveloppe) });
+    const parPage = Number(url.searchParams.get("per_page") ?? "30");
+    const page = Number(url.searchParams.get("page") ?? "1");
+    return Response.json({
+      total_count: l.length,
+      workflow_runs: l.slice((page - 1) * parPage, page * parPage).map(enveloppe),
+    });
   });
   vi.stubGlobal("fetch", appels);
   return appels;
@@ -161,11 +166,64 @@ describe("mises en ligne ratées (passages GitHub)", () => {
     });
   });
 
-  it("détail illisible : l'échec reste signalé, et c'est dit", async () => {
+  it("détail illisible : l'échec reste signalé, sans affirmer que le site n'est pas en ligne", async () => {
     fauxGitHub([run(1, "19:44", "construction")], { jobsEnPanne: true });
     const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    expect(r.alerts[0]).toMatchObject({
+      severity: "warning",
+      title: "Passage en échec, détail non lu",
+    });
+    expect(r.limite).toContain("Détail de 1 passage en échec non lu");
+  });
+
+  it("la première mise en ligne est trouvée même derrière plus de 100 succès", async () => {
+    const sautes = Array.from({ length: 150 }, (_, i) =>
+      run(100 + i, `12:${String(Math.floor(i / 3)).padStart(2, "0")}`, "saute", "success", 1),
+    );
+    fauxGitHub([run(1, "10:00", "construction"), run(2, "10:46", "en-ligne"), ...sautes]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    expect(r.alerts).toHaveLength(1);
+    expect(r.alerts[0]!.severity).toBe("info");
+    expect(r.alerts[0]!.detail).toContain("rétablie le 30/12/2026 12:06");
+  });
+
+  it("une panne de plusieurs jours : la recherche avance jour par jour", async () => {
+    const vieux = { ...run(1, "10:00", "construction"), created_at: "2026-12-24T10:00:00Z" };
+    const retour = { ...run(2, "12:46", "en-ligne"), created_at: "2026-12-26T12:46:00Z" };
+    fauxGitHub([vieux, retour]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    expect(r.alerts[0]!.severity).toBe("info");
+    expect(r.alerts[0]!.detail).toContain("26/12/2026");
+  });
+
+  it("retour non vérifié : dit, et jamais présenté comme rétabli", async () => {
+    const douteux = Array.from({ length: 8 }, (_, i) => run(10 + i, `12:0${i}`, "saute"));
+    fauxGitHub([run(1, "10:00", "construction"), ...douteux]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
     expect(r.alerts[0]!.severity).toBe("critical");
-    expect(r.alerts[0]!.detail).toContain("détail non lu");
+    expect(r.alerts[0]!.detail).toContain("retour non vérifié");
+  });
+
+  it("worker raté puis remis à jour par un passage suivant : refermé", async () => {
+    fauxGitHub([run(1, "19:44", "worker"), run(2, "20:47", "en-ligne")]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    expect(r.alerts).toHaveLength(1);
+    expect(r.alerts[0]).toMatchObject({
+      severity: "info",
+      title: "Worker non mis à jour, puis rétabli",
+    });
+  });
+
+  it("seuls les commits jamais mis en ligne masquent une alerte Coolify", async () => {
+    fauxGitHub([run(1, "19:44", "construction"), run(2, "20:54", "controle")]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    expect(r.commits).toEqual([run(1, "19:44", "construction").head_sha]);
+  });
+
+  it("la page dit que les passages annulés ne sont pas listés", async () => {
+    fauxGitHub([]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    expect(r.limite).toContain("annulés");
   });
 
   it("GitHub muet : la page le sait, jamais « aucun problème »", async () => {

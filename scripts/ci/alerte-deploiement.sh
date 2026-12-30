@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Alerte « Échec déploiement » : une par panne (au premier échec depuis le dernier succès), une au
 # retour. Passe par le site ; s'il ne relaie pas, envoi direct de GitHub vers Telegram.
-# Appelé par .github/workflows/deploy-coolify.yml (jobs precheck, deploy, notify).
+# Appelé par .github/workflows/deploy-coolify.yml (jobs alerte_blocage, notify).
 #
 # PAYLOAD           corps JSON de /api/internal/deploy-notify (champ `success`)
 # NATURE            site (défaut) | worker : un autre genre de panne s'annonce à nouveau
 # DEPLOIEMENT_REEL  "false" : rien n'a été mis en ligne, la panne en cours ne se referme pas
-# ETAT_PANNE        fichier de mémoire (cache Actions) ; vide = sans mémoire, on alerte toujours
+# ETAT_PANNE        fichier de mémoire (cache Actions) ; vide = sans mémoire, on alerte toujours.
+#                   Contenu : « site|worker|retour|ok <numéro du passage> ».
+#                   « retour » = retour pas encore délivré : une nouvelle panne sonne quand même.
+# GITHUB_RUN_ID     numéro du passage : seul un passage au moins aussi récent referme la panne
 # REVALIDATE_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 #
 # Sort toujours 0 : une alerte ne change jamais le verdict d'un déploiement. Aucun secret au journal.
@@ -18,11 +21,26 @@ NATURE="${NATURE:-site}"
 success=$(jq -r '.success' <<<"${PAYLOAD}" 2>/dev/null || echo "")
 [ "${success}" = "true" ] || success=false
 
+RUN="${GITHUB_RUN_ID:-0}"
+[[ "${RUN}" =~ ^[0-9]+$ ]] || RUN=0
 avant=""
+avant_run=0
 if [ -n "${ETAT_PANNE:-}" ] && [ -f "${ETAT_PANNE}" ]; then
-  avant=$(cat "${ETAT_PANNE}" 2>/dev/null || echo "")
+  read -r avant avant_run <"${ETAT_PANNE}" 2>/dev/null || true
 fi
+[[ "${avant_run:-}" =~ ^[0-9]+$ ]] || avant_run=0
 [ "${avant}" = "ok" ] && avant=""
+
+# Écrit la mémoire seulement si elle change (le workflow ne l'enregistre qu'alors).
+retenir() {
+  [ -n "${ETAT_PANNE:-}" ] || return 0
+  [ -f "${ETAT_PANNE}" ] && [ "$(cat "${ETAT_PANNE}")" = "$1" ] && return 0
+  mkdir -p "$(dirname "${ETAT_PANNE}")"
+  printf '%s\n' "$1" >"${ETAT_PANNE}"
+  [ -z "${GITHUB_OUTPUT:-}" ] || echo "change=true" >>"${GITHUB_OUTPUT}"
+}
+# Le passage le plus récent à battre pour refermer la panne.
+recent=$((RUN > avant_run ? RUN : avant_run))
 
 silencieux=false
 retour=false
@@ -31,8 +49,10 @@ if [ "${success}" = "false" ]; then
   if [ "${avant}" = "${NATURE}" ]; then
     silencieux=true
     PAYLOAD=$(jq -c '. + {silencieux:true}' <<<"${PAYLOAD}")
+    retenir "${NATURE} ${recent}"
   fi
-elif [ -n "${avant}" ] && [ "${DEPLOIEMENT_REEL:-true}" = "true" ]; then
+elif [ -n "${avant}" ] && [ "${DEPLOIEMENT_REEL:-true}" = "true" ] && [ "${RUN}" -ge "${avant_run}" ]; then
+  # Un lot plus ancien qui finit après l'échec d'un plus récent ne referme rien.
   retour=true
   PAYLOAD=$(jq -c '.retour = true | .subject = (("[retour après panne] " + (.subject // ""))[0:300])' <<<"${PAYLOAD}")
 fi
@@ -77,15 +97,11 @@ if [ "${livree}" = "false" ] && { [ "${success}" = "false" ] || [ "${retour}" = 
   [ "${livree}" = "true" ] || echo "::warning::Alerte NON délivrée (ni par le site, ni par Telegram) : le passage suivant réessaiera."
 fi
 
-# La mémoire ne change que si l'alerte (ou le retour) est réellement partie.
-if [ "${livree}" = "true" ] && [ -n "${ETAT_PANNE:-}" ]; then
-  nouveau=""
-  [ "${success}" = "false" ] && nouveau="${NATURE}"
-  [ "${retour}" = "true" ] && nouveau="ok"
-  if [ -n "${nouveau}" ] && [ "${nouveau}" != "${avant}" ]; then
-    mkdir -p "$(dirname "${ETAT_PANNE}")"
-    printf '%s\n' "${nouveau}" >"${ETAT_PANNE}"
-    [ -z "${GITHUB_OUTPUT:-}" ] || echo "change=true" >>"${GITHUB_OUTPUT}"
-  fi
+# Une panne ou un retour ne se notent que s'ils sont réellement partis ; un retour resté en
+# souffrance est noté comme tel, pour qu'une nouvelle panne ne soit pas tue.
+if [ "${success}" = "false" ]; then
+  [ "${livree}" = "true" ] && retenir "${NATURE} ${recent}"
+elif [ "${retour}" = "true" ]; then
+  if [ "${livree}" = "true" ]; then retenir "ok ${RUN}"; else retenir "retour ${avant_run}"; fi
 fi
 exit 0
