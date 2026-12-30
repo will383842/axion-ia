@@ -101,7 +101,7 @@ describe("page « demandes de contact » : rendu avant la prise", () => {
     expect(html).not.toMatch(/n°|Demande n/);
     expect(html).toContain("Demande reçue le 01/12 à 11 h 00");
     expect(html).toContain("Demande reçue le 01/07 à 9 h 05");
-    // La date n'est dite qu'une fois par carte : pas de « Reçue le 1 décembre 2026 » en plus.
+    // La date n'est dite qu'une fois par carte : pas de « Reçue le 1er décembre 2026 » en plus.
     expect(compter(html, "01/12")).toBe(1);
     expect(compter(html, "01/07")).toBe(1);
     expect(html).not.toContain("décembre");
@@ -133,7 +133,7 @@ describe("page « demandes de contact » : rendu après la prise", () => {
     for (const v of IDENTITE.slice(0, 5)) expect(compter(html, v)).toBe(1);
     expect(html).not.toContain("12345678900011"); // le SIRET n'est jamais lu
     expect(compter(html, "Lyon")).toBe(1);
-    expect(html).toContain("Reçue le 1 décembre 2026");
+    expect(html).toContain("Reçue le 1er décembre 2026");
     expect(html).not.toContain("Demande reçue");
   });
   it("hors régime : parcours habituel, données visibles", async () => {

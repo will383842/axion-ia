@@ -330,9 +330,9 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
       // de la maquette n'est pas repris.
       expect(texte).not.toMatch(/visio/i);
     });
-    it("le suivi : la rubrique « Vos déclarations » de l'espace", () => {
+    it("le suivi : le nom réel du menu, « Mes entreprises »", () => {
       expect(a.parcours.astuces).toHaveLength(1);
-      expect(a.parcours.astuces[0]).toContain(`« ${T.listeTitre} »`);
+      expect(a.parcours.astuces[0]).toContain("rubrique « Mes entreprises »");
     });
     it("ne promet rien que le code ne fait pas : ni délai, ni résultat, ni commission", () => {
       expect(texte).not.toMatch(

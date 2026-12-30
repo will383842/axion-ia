@@ -26,15 +26,15 @@ const LIEN =
 const enJour = (j: string) => jourEnLettres(j, true);
 
 /** Ce que dit un niveau : le plus haut porte la prime et sa date ; les autres, leur seul virement. */
-function mention(m: MarcheAvancement, plusHaut: boolean, aujourdhui: string) {
+function mention(m: MarcheAvancement, plusHaut: boolean, aujourdhui: string, titrePrime: string) {
   if (m.verseeLe)
     return {
-      titre: plusHaut ? T.primeEnregistree : T.niveauAtteint,
+      titre: plusHaut ? titrePrime : T.niveauAtteint,
       date: T.versee(enJour(m.verseeLe)),
     };
   if (!plusHaut) return { titre: T.niveauAtteint, date: null };
   return {
-    titre: T.primeEnregistree,
+    titre: titrePrime,
     date:
       m.verseeAuPlusTard && m.verseeAuPlusTard >= aujourdhui
         ? T.aVerser(enJour(m.verseeAuPlusTard))
@@ -88,6 +88,9 @@ export function CarteChallengeV10({
   );
   // La prime est-elle déjà dite « enregistrée » sur son niveau ? Sinon elle l'est sous les niveaux.
   const corrigee = !!ligne?.corrigee;
+  // Constatée mais pas encore validée : elle ne se dit pas « enregistrée ».
+  const aValider = ligne?.prime?.etat === "enregistree";
+  const titrePrime = aValider ? T.enVerification : T.primeEnregistree;
   const diteSurUnNiveau = !corrigee && !!montres?.some((p) => p.marche === plusHaut);
   const primeADire =
     !diteSurUnNiveau &&
@@ -162,7 +165,7 @@ export function CarteChallengeV10({
               {montres.map((p) => {
                 const atteinte = atteintes.get(p.marche) ?? null;
                 const dit = atteinte
-                  ? mention(atteinte, p.marche === plusHaut && !corrigee, c.aujourdhui)
+                  ? mention(atteinte, p.marche === plusHaut && !corrigee, c.aujourdhui, titrePrime)
                   : null;
                 return (
                   <li
@@ -231,10 +234,12 @@ export function CarteChallengeV10({
         ) : null}
         {primeADire ? (
           <p data-prime-dite="" className="text-fg mt-2 text-[18px] font-bold">
-            ✓ {T.primeEnregistree}
+            {aValider ? "" : "✓ "}
+            {titrePrime}
             {dateDeLaPrime ? <span className="block font-normal">{dateDeLaPrime}</span> : null}
           </p>
         ) : null}
+        {aValider ? <p className="text-fg mt-2 text-[18px]">{T.montantPeutChanger}</p> : null}
         {corrigee ? <p className="text-fg mt-2 text-[18px]">{T.corrigee}</p> : null}
         {ligne?.suspendue ? (
           <p className="text-fg mt-2 text-[18px] font-bold">{T.suspendue}</p>

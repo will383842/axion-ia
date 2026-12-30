@@ -11,19 +11,14 @@ import { TEXTES_COMMISSIONS } from "../mes-commissions/textes";
 import { lienDocument, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 import { SectionRelevesVue } from "./SectionRelevesVue";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 const TITRE = "Mes factures";
 
 const LIEN =
   "text-terracotta-deep inline-flex min-h-[44px] items-center gap-2 text-[17px] font-bold underline underline-offset-4";
 
-const date = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const date = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
 const PASTILLE = "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[14px] font-bold";
 

@@ -3,10 +3,10 @@
 import { lireAvenantPage } from "@/features/apporteurs-reseau/avenant-page/depot";
 import { VERSION_AVENANT_PAGE } from "@/features/apporteurs-reseau/avenant-page/texte";
 import { VERSION_AVENANT_APPEL } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
-import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { TEXTES_COMPTE_V10 as T } from "../textes-v10/compte";
+import { dateEspace } from "../textes-v10/challenge";
 
 export interface AvenantFacultatif {
   readonly cle: string;
@@ -36,7 +36,7 @@ export async function lireAvenantsFacultatifs(
       sorties.push({
         cle: s.version,
         titre: s.titre,
-        accepteLe: dateFrancaise(l.accepteAt),
+        accepteLe: dateEspace(l.accepteAt),
         href: ouverte ? `${espace}${s.page}` : null,
       });
     } catch {
