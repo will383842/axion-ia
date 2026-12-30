@@ -125,6 +125,26 @@ function CarteModule({ m, rang }: { m: ModuleProgramme; rang: number }): React.R
   );
 }
 
+/**
+ * Un programme court laisse le bas de la page 2 vide : un aplat le comble. La mesure est volontairement
+ * prudente — au moindre doute, rien n'est ajouté (il partirait seul sur une page de plus).
+ */
+function programmeCourt(data: ProgrammeFormationData): boolean {
+  const sequences = data.modules.reduce((n, m) => n + m.sequences.length, 0);
+  const titres = data.modules.flatMap((m) => [m.titre, ...m.sequences.map((q) => q.titre)]);
+  return (
+    data.modules.length >= 3 &&
+    data.modules.length <= 4 &&
+    sequences <= 8 &&
+    titres.every((t) => t.length <= 50) &&
+    data.objectifs.length <= 4 &&
+    (data.ressourcesPedagogiques ?? []).length <= 3 &&
+    data.methodesPedagogiques.length + (data.moyensTechniques ?? "").length <= 160 &&
+    data.modalitesEvaluation.length <= 120 &&
+    data.sanction.length <= 60
+  );
+}
+
 function rangeesDeDeux<X>(liste: readonly X[]): X[][] {
   const rangees: X[][] = [];
   for (let i = 0; i < liste.length; i += 2) rangees.push(liste.slice(i, i + 2));
@@ -315,6 +335,7 @@ export function ProgrammeFormationPdf({
                 sanction de l&apos;action).
               </V3.T>
             </View>
+            {programmeCourt(data) ? V3.AplatDecor({ hauteur: 52 }) : null}
           </>
         ),
       })}

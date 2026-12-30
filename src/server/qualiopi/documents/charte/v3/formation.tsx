@@ -467,6 +467,29 @@ export function PortailDecor({ hauteur = 16 }: { hauteur?: number }): React.Reac
   );
 }
 
+/** Aplat brique à portails, sans texte : comble le bas d'une page quand le contenu est court. */
+export function AplatDecor({ hauteur = 40 }: { hauteur?: number }): React.ReactElement {
+  const largeur = LARGEUR - 32;
+  return (
+    <View style={{ marginTop: mm(3), height: mm(hauteur) }} wrap={false}>
+      <Svg width={mm(largeur)} height={mm(hauteur)} viewBox={`0 0 ${largeur} ${hauteur}`}>
+        {defs()}
+        <Rect x={0} y={0} width={largeur} height={hauteur} rx={5} fill="url(#fbr)" />
+        {portail(138, hauteur, hauteur / 130, true)}
+        {portail(112, hauteur, hauteur / 190, false)}
+        <Path
+          d={`M18 ${hauteur / 2}q6-6 12 0t12 0`}
+          fill="none"
+          stroke={C.safran}
+          strokeWidth={1.2}
+          strokeLinecap="round"
+        />
+        <Circle cx={58} cy={hauteur / 2 - 6} r={2.4} fill={C.safran} />
+      </Svg>
+    </View>
+  );
+}
+
 function Logo({ largeur }: { largeur: number }): React.ReactElement {
   const logo = lireLogo("clair");
   if (!logo) {
