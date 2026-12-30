@@ -8,6 +8,7 @@
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { PublicationsV2 } from "./_v2/PublicationsV2";
 
 export const dynamic = "force-dynamic";
@@ -23,5 +24,12 @@ export default async function PublicationsPage({ params, searchParams }: PagePro
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
-  return <PublicationsV2 adminPrefix={adminPrefix} searchParams={sp} />;
+  const role = (session.user as { role?: string | null }).role;
+  return (
+    <PublicationsV2
+      adminPrefix={adminPrefix}
+      searchParams={sp}
+      peutAgir={peutLancerCampagne(role)}
+    />
+  );
 }

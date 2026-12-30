@@ -5,7 +5,7 @@
 // l'aperçu montre les e-mails EXACTS (vrais gabarits). Changer la civilité efface l'aperçu.
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
   apercuReponseAction,
@@ -58,12 +58,22 @@ export function ReponsePresentation({
   const [textes, setTextes] = useState<Record<string, string>>({});
   const [retour, setRetour] = useState<EtatAction | null>(null);
   const [occupe, lancer] = useTransition();
+  // Déjà répondue par quelqu'un d'autre : la carte quitte la liste avec le refus, la page le dit donc.
+  const refus = useRef<string | null>(null);
+  const annoncer = confirmation?.annoncer;
+  useEffect(
+    () => () => {
+      if (refus.current) annoncer?.(refus.current);
+    },
+    [annoncer],
+  );
 
   function choisir(r: Reponse): void {
     setChoix(r);
     setApercu(null);
     setTextes({});
     setRetour(null);
+    refus.current = null;
   }
 
   /** Affiche l'aperçu rendu ; une coupure garde l'aperçu déjà à l'écran, avec le texte en cours. */
@@ -101,6 +111,7 @@ export function ReponsePresentation({
     if (!choix) return;
     lancer(async () => {
       setRetour(null);
+      refus.current = null;
       const r = await appelSurEtat(() =>
         repondreAction({ id, reponse: choix, civilite, nomFamille, textes, confirmer: true }),
       );
@@ -127,6 +138,8 @@ export function ReponsePresentation({
             : undefined,
         );
       }
+      if (r.etat === "erreur")
+        refus.current = entreprise ? `${entreprise} : ${r.message}` : r.message;
       setRetour(r);
       setApercu(null);
     });

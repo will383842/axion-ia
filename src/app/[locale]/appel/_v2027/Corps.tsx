@@ -19,6 +19,7 @@ import {
   CarteEquipe,
   CeQuiVaSePasser,
   FilEtapes,
+  ListeEtapes,
   Ico,
   Mention,
   Portes,
@@ -29,6 +30,8 @@ import {
   DATE_MAJ_ISO,
   DATE_MAJ_LISIBLE,
   EN_BREF,
+  EN_BREF_SANS_CRENEAU,
+  ETAPES_RAPPEL,
   FAQ,
   NOM_FIL,
   PIED_FAQ,
@@ -62,6 +65,8 @@ export function CorpsAppel2027({
   actionRappel,
 }: PropsCorpsAppel2027): ReactNode {
   const p = PORTES[porte];
+  // Aucun créneau affiché : « On vous rappelle » prend toute la place, la page ne promet plus de réservation.
+  const rappelSeul = Boolean(actionRappel) && !jours?.length;
   const fil = [
     { nom: "Accueil", href: "/" },
     { nom: NOM_FIL, href: "/appel" },
@@ -79,7 +84,7 @@ export function CorpsAppel2027({
               <FilEtapes courante={1} />
               <TitreRdv texte={p.h1} id="hero-heading" />
               <p className="lede" data-en-bref>
-                {porte === "rendez-vous" ? EN_BREF : p.appui}
+                {porte !== "rendez-vous" ? p.appui : rappelSeul ? EN_BREF_SANS_CRENEAU : EN_BREF}
               </p>
               <Mention />
             </div>
@@ -110,7 +115,11 @@ export function CorpsAppel2027({
               <h2 className="how-t" id="t-passe">
                 Ce qui va se passer
               </h2>
-              <CeQuiVaSePasser porte={porte} />
+              {rappelSeul ? (
+                <ListeEtapes etapes={ETAPES_RAPPEL} />
+              ) : (
+                <CeQuiVaSePasser porte={porte} />
+              )}
             </div>
             <CarteEquipe />
           </aside>

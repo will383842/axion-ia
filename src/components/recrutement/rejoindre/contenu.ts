@@ -13,6 +13,9 @@ import {
   FAQ,
   PAGE_WEB,
   PRIMES,
+  QUESTION_COMBIEN,
+  QUESTION_RECHERCHE,
+  REPONSE_COMBIEN_SANS_TAUX,
 } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 
 export const PHRASE_REGIONS =
@@ -148,5 +151,8 @@ export const FAQ_REJOINDRE: readonly QuestionRejoindre[] = [
     question: "Quel est mon statut ?",
     reponse: "Vous exercez sous votre propre statut professionnel d’indépendant.",
   },
-  ...FAQ.filter((f) => f.q !== DOUBLON).map((f) => ({ question: f.q, reponse: f.r })),
+  ...FAQ.filter((f) => f.q !== DOUBLON && f.q !== QUESTION_RECHERCHE).map((f) => ({
+    question: f.q,
+    reponse: f.q === QUESTION_COMBIEN ? REPONSE_COMBIEN_SANS_TAUX : f.r,
+  })),
 ];

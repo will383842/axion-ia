@@ -15,6 +15,8 @@ import type { DevisData } from "./devis";
 import { renderPdfToBuffer } from "@/server/qualiopi/documents/render";
 import { registerPdfTestFontsFallback } from "@/server/qualiopi/documents/register-pdf-test-fonts";
 import { collectPdfTextNormalized } from "../collect-pdf-text";
+import { formatEurosFromCents } from "../base-layout";
+import { htLigneCents } from "@/server/qualiopi/legal/tva";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import type { OrganismeIdentite } from "../organisme";
 
@@ -422,5 +424,20 @@ describe("🔴 DevisPdf — « Signé le » (M1)", () => {
       }),
     );
     expect(text).toContain("Signé le 30/07/2026 à 14:32 (heure de Paris)");
+  });
+});
+
+describe("DevisPdf — total de ligne : le même arrondi que les totaux (REFONTE-467)", () => {
+  // 0,7 × -0,85 € : le produit flottant (-59,4999…) s'arrondit à -59 centimes dans les totaux.
+  // Une seconde ligne évite que le total HT fasse passer l'essai à la place de la ligne.
+  const LIGNE = { designation: "Ajustement", quantite: 0.7, prixUnitaireHtCents: -85 };
+  const lignes = [LIGNE, { designation: "Autre", quantite: 1, prixUnitaireHtCents: -1000 }];
+  const montant = (cents: number) => formatEurosFromCents(cents).replace(/\s+/g, " ");
+
+  it("la ligne imprime le montant de htLigneCents", () => {
+    const text = devisText(makeDevis({ lignes }));
+    expect(htLigneCents(LIGNE)).toBe(-59);
+    expect(text).toContain(montant(htLigneCents(LIGNE)));
+    expect(text).not.toContain(montant(-60));
   });
 });

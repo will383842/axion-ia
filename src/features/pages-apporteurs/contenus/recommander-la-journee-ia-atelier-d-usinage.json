@@ -1,14 +1,14 @@
 {
   "slug": "recommander-la-journee-ia-atelier-d-usinage",
-  "titre": "Apporteur d'affaires : La Journée IA en atelier d'usinage",
-  "description": "Arrêts de machine, petites séries, client qui pèse lourd : des exemples types pour présenter La Journée IA à un dirigeant d'atelier de mécanique.",
-  "h1": "Comment présenter La Journée IA à un atelier d'usinage ?",
+  "titre": "Atelier d'usinage : comment recommander l'IA ?",
+  "description": "Arrêts de machine, petites séries, client qui paie tard : ce qu'un apporteur d'affaires peut évoquer avec un atelier pour présenter La Journée IA.",
+  "h1": "Comment présenter La Journée IA à un atelier d'usinage ou de chaudronnerie ?",
   "h1Accent": "atelier d'usinage",
   "accroche": "Des mains en or, et un bureau qui mérite mieux.",
-  "reponse": "Partez d'un souci d'atelier, comme une machine qui s'arrête ou un client qui paie tard. Proposez ensuite au dirigeant d'être présenté à Axion-IA.com, sans lui parler de programmation.",
+  "reponse": "Une machine arrêtée, un devis sans réponse ou un client qui paie tard ouvre la discussion avec un atelier d'usinage. Proposez au dirigeant de rencontrer Axion-IA.com : un apporteur d'affaires n'a pas à parler de programmation.",
   "chapo": "Un sous-traitant de mécanique vit au rythme de ses machines et de ses donneurs d'ordre. C'est par là que la conversation démarre.",
-  "fil": "Auprès d'un atelier d'usinage",
-  "misAJour": "2026-12-29",
+  "fil": "La Journée IA en atelier d'usinage",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "atelier",
     "mots": ["Arrêts", "Petites séries", "Charge"],
@@ -181,7 +181,7 @@
           }
         ],
         "points": [
-          "« Je connais une entreprise qui passe une journée chez vous pour regarder où l'IA peut servir. Voulez-vous que je vous présente ? »",
+          "« Je connais une entreprise qui passe une journée dans vos ateliers pour regarder où l'IA peut servir. Voulez-vous que je vous présente ? »",
           "Laissez les questions techniques à l'équipe d'Axion-IA.com, même si le dirigeant est curieux.",
           "Parlez de ce que vous avez vu dans l'atelier, avec ses propres mots.",
           "Demandez son accord avant de transmettre ses coordonnées."
@@ -414,7 +414,7 @@
     },
     {
       "question": "Pendant combien de temps un atelier d'usinage déclaré vous est-il réservé ?",
-      "reponse": "Soixante jours à partir de la déclaration. Dès que l'atelier réserve un rendez-vous dans ce délai, il vous est attribué six mois.",
+      "reponse": "Soixante jours à partir de la déclaration à Axion-IA.com. Si l'atelier d'usinage prend rendez-vous dans ce délai, il est attribué six mois à l'apporteur d'affaires.",
       "sources": [
         {
           "type": "site",

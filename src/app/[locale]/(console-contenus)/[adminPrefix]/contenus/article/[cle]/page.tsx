@@ -30,7 +30,7 @@ import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import "@/features/console-contenus/fiche/fiche.css";
 
@@ -219,7 +219,7 @@ export default async function PageFiche({
     );
   }
 
-  const ecrit = peutEcrire(session?.user?.role ?? null);
+  const ecrit = peutLancerCampagne(session?.user?.role);
   // Un article rend le <h1> de la page publique 2027, gabarits allumés ou non. Seule une actualité
   // (gabarit d'actualité) sans les gabarits n'a pas de <h1> : la fiche pose le sien.
   const h1 = fiche.view.isNews && !gabaritsV2Actifs();

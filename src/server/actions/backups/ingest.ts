@@ -2,8 +2,9 @@
  * Backups & DR (ADR 0032) — ingestion d'un BackupRun.
  *
  * Appelée par la route POST /api/internal/backups (auth HMAC).
- * Enrichit rpoTargetMin/ageVsRpoMin à partir de la map RPO_TARGETS_MIN (source
- * unique côté serveur — les scripts restent "bêtes"). Idempotent via la clé header.
+ * Enrichit rpoTargetMin à partir de la map RPO_TARGETS_MIN (source unique côté
+ * serveur — les scripts restent "bêtes"). Le retard n'est PAS calculé ici : à la
+ * réception il est toujours nul (cf. `server/backups/taches.ts`). Idempotent via la clé header.
  */
 
 import { prisma } from "@/lib/prisma";
@@ -35,8 +36,6 @@ export async function ingestBackupRun(
 
   const startedAt = new Date(input.startedAt);
   const rpoTargetMin = RPO_TARGETS_MIN[input.component];
-  const minutesSince = Math.max(0, Math.round((Date.now() - startedAt.getTime()) / 60_000));
-  const ageVsRpoMin = Math.max(0, minutesSince - rpoTargetMin);
 
   const run = await prisma.backupRun.create({
     data: {
@@ -51,7 +50,6 @@ export async function ingestBackupRun(
       destinations: parseDestinations(input.destination),
       remotePath: input.remotePath ?? null,
       rpoTargetMin,
-      ageVsRpoMin,
       failReason: input.failReason ?? null,
       consecutiveFailures: input.consecutiveFailures,
       source: input.source,

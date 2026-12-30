@@ -40,7 +40,12 @@ import {
 } from "@/server/qualiopi/documents/charte/v2";
 import { composerPiece } from "./v2027/composition-pieces";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
-import { computeTotauxFacture, mentionTva, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
+import {
+  computeTotauxFacture,
+  htLigneCents,
+  mentionTva,
+  TAUX_TVA_STANDARD,
+} from "@/server/qualiopi/legal/tva";
 import type { VueFormule, VueFormules } from "@/server/qualiopi/devis/vue-formules";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import type { PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
@@ -685,7 +690,7 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
                 qte: String(ligne.quantite),
                 pu: formatEurosFromCents(ligne.prixUnitaireHtCents),
                 tva: `${pct(tauxLigne(ligne))} %`,
-                total: formatEurosFromCents(ligne.quantite * ligne.prixUnitaireHtCents),
+                total: formatEurosFromCents(htLigneCents(ligne)),
               }))}
             />
 

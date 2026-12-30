@@ -19,7 +19,8 @@ import {
   lirePhotoDevis,
   totauxDepuisPhoto,
 } from "@/server/qualiopi/documents/signature/photo-devis";
-import { mentionTva } from "@/server/qualiopi/legal/tva";
+import { htLigneCents, mentionTva } from "@/server/qualiopi/legal/tva";
+import { devisClassiqueDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export interface LigneDevisAffichee {
   designation: string;
@@ -128,7 +129,16 @@ export async function lireDevisASigner(documentGenereId: string): Promise<DevisA
       dateValidite: true,
       montantTotalHtCents: true,
       client: { select: { raisonSociale: true } },
-      documentGenere: { select: { metadata: true } },
+      documentGenere: {
+        select: {
+          metadata: true,
+          signatures: {
+            where: { partie: "client", revokedAt: null },
+            select: { id: true },
+            take: 1,
+          },
+        },
+      },
     },
   });
   if (devis === null) return null;
@@ -147,7 +157,7 @@ export async function lireDevisASigner(documentGenereId: string): Promise<DevisA
       designation: l.designation,
       quantite: l.quantite,
       prixUnitaireHtLisible: eur(l.prixUnitaireHtCents),
-      totalHtLisible: eur(Math.round(l.quantite * l.prixUnitaireHtCents)),
+      totalHtLisible: eur(htLigneCents(l)),
     }));
     totalHtLisible = eur(totaux.totalHtCents);
     totalTtcLisible = eur(totaux.totalTtcCents);
@@ -173,13 +183,21 @@ export async function lireDevisASigner(documentGenereId: string): Promise<DevisA
   // plus utile que de laisser `signerDocument` refuser plus loin sur un motif
   // que le client ne comprendrait pas.
   //
-  // ⚠️ `expire` est calculé sur le STATUT, pas sur la date : la date de validité
-  // borne déjà le jeton (`calculerExpirationDocument`), et recalculer ici une
-  // seconde règle d'expiration ferait diverger les deux.
+  // `expire` vaut aussi pour un devis CLASSIQUE dont le dernier jour de validité est passé,
+  // même si le passage d'expiration n'a pas encore posé le statut (la durée du lien a un
+  // plancher de 48 h). Jamais pour qui a déjà signé : sa relecture reste ouverte. Les devis à
+  // formules ont leur propre garde, dans la page et le service.
+  const perime =
+    devis.statut === "envoye" &&
+    devis.offre === null &&
+    (devis.documentGenere?.signatures?.length ?? 0) === 0 &&
+    devis.dateValidite != null &&
+    !devisClassiqueDansSaValidite(devis.dateValidite, new Date());
+
   const statutBloquant: DevisASigner["statutBloquant"] =
     devis.statut === "accepte" || devis.statut === "transforme_convention"
       ? "deja_accepte"
-      : devis.statut === "expire"
+      : devis.statut === "expire" || perime
         ? "expire"
         : devis.statut === "refuse"
           ? "refuse"

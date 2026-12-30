@@ -40,7 +40,12 @@ import {
 } from "@/server/qualiopi/documents/charte/v2";
 import { composerPiece } from "./v2027/composition-pieces";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
-import { computeTotauxFacture, mentionTva, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
+import {
+  computeTotauxFacture,
+  htLigneCents,
+  mentionTva,
+  TAUX_TVA_STANDARD,
+} from "@/server/qualiopi/legal/tva";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import type { RegimeTva } from "@/server/qualiopi/legal/tva";
 
@@ -421,7 +426,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
               qte: String(ligne.quantite),
               pu: formatEurosFromCents(ligne.prixUnitaireHtCents),
               tva: `${pct(tauxLigne(ligne))} %`,
-              total: formatEurosFromCents(ligne.quantite * ligne.prixUnitaireHtCents),
+              total: formatEurosFromCents(htLigneCents(ligne)),
             }))}
             // Totaux — ventilation TVA par taux (régime de TVA appliqué). Jamais séparés du tableau.
             suite={<CarteTotaux lignes={lignesTotaux} />}

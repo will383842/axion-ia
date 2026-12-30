@@ -225,15 +225,18 @@ export function MessageSigner2027({
   detail,
   pdf,
   contact,
+  devis = true,
 }: {
   titre: string;
   detail: string;
+  /** `false` pour une pièce qui n'est pas un devis : illustration sans le mot « Devis ». */
+  devis?: boolean;
   /** Lien « Revoir le document » : déjà gardé par le jeton, calculé par la page. */
   pdf?: ReactNode;
   contact?: ReactNode;
 }) {
   return (
-    <ChassisJeton scene="devis">
+    <ChassisJeton scene={devis ? "devis" : "document"}>
       <Etat ton="att" icone="info" titre={titre} phrase={detail}>
         {pdf}
         {contact}
@@ -244,10 +247,16 @@ export function MessageSigner2027({
 }
 
 /** Formulaire de signature existant (`PieceSignatureForm`) posé tel quel dans le châssis. */
-export function PieceASigner2027({ children }: { children: ReactNode }) {
+export function PieceASigner2027({
+  children,
+  devis = true,
+}: {
+  children: ReactNode;
+  devis?: boolean;
+}) {
   return (
     <ChassisJeton>
-      <Feuille scene="devis">{children}</Feuille>
+      <Feuille scene={devis ? "devis" : "document"}>{children}</Feuille>
     </ChassisJeton>
   );
 }

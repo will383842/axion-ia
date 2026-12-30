@@ -9,6 +9,7 @@ import type { Mesure } from "@/server/content-gen/quality/stats-boucle-qualite";
 import type { StatsBoucleAvecMois } from "@/server/content-gen/quality/stats-boucle-qualite-io";
 import { QualityLoopFormClient } from "@/components/admin/content-gen/QualityLoopFormClient";
 import { montantUsd } from "@/lib/montant-usd";
+import { nombreSaisi } from "@/server/content-gen/shared/champ-numerique-reglage";
 
 interface QualityLoopConfig {
   enabled: boolean;
@@ -32,10 +33,13 @@ export function QualityLoopV2({ cfg, stats }: Props): React.ReactElement {
     "use server";
     return updateQualityLoop({
       enabled: formData.get("enabled") === "on",
-      minScoreThreshold: Number(formData.get("minScoreThreshold") ?? 0),
-      targetScore: Number(formData.get("targetScore") ?? 0),
-      maxAttemptsAuto: Number(formData.get("maxAttemptsAuto") ?? 0),
-      monthlyBudgetCapUsd: Number(formData.get("monthlyBudgetCapUsd") ?? 0),
+      minScoreThreshold: nombreSaisi(formData.get("minScoreThreshold"), cfg.minScoreThreshold),
+      targetScore: nombreSaisi(formData.get("targetScore"), cfg.targetScore),
+      maxAttemptsAuto: nombreSaisi(formData.get("maxAttemptsAuto"), cfg.maxAttemptsAuto),
+      monthlyBudgetCapUsd: nombreSaisi(
+        formData.get("monthlyBudgetCapUsd"),
+        cfg.monthlyBudgetCapUsd,
+      ),
     });
   }
 

@@ -44,8 +44,8 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
       en: "Implémentation au Kremlin-Bicêtre de briques IA durables : connecteurs entre vos outils (compta, CRM, agenda), agents internes pour le support et la qualification, pipelines de reporting. Architecture pensée pour rester maintenable, sans dépendance no-code propriétaire.",
     },
     unAUn: {
-      fr: "Sessions un-à-un au Kremlin-Bicêtre pour dirigeants de TPE/PME, chefs de cabinets libéraux et responsables d'agences : 3 à 5 cas d'usage IA examinés sur vos process réels, avec quick wins identifiés et pièges signalés.",
-      en: "Sessions un-à-un au Kremlin-Bicêtre pour dirigeants de TPE/PME, chefs de cabinets libéraux et responsables d'agences : 3 à 5 cas d'usage IA examinés sur vos process réels, avec quick wins identifiés et pièges signalés.",
+      fr: "Sessions un-à-un au Kremlin-Bicêtre pour dirigeants de TPE/PME, chefs de cabinets libéraux et responsables d'agences : un tour complet de votre structure sur vos process réels, puis les usages IA les plus porteurs, avec quick wins identifiés et pièges signalés.",
+      en: "Sessions un-à-un au Kremlin-Bicêtre pour dirigeants de TPE/PME, chefs de cabinets libéraux et responsables d'agences : un tour complet de votre structure sur vos process réels, puis les usages IA les plus porteurs, avec quick wins identifiés et pièges signalés.",
     },
   },
   services: {

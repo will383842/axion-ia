@@ -376,6 +376,7 @@ export async function prochainesEcheances(options?: {
           numero: true,
           createdAt: true,
           annuleeAt: true,
+          remplaceeParNumero: true,
           traineeId: true,
         },
       },

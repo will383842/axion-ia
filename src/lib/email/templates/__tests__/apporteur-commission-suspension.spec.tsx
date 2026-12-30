@@ -77,10 +77,11 @@ describe("produit non commissionné (A1.7)", () => {
     const r = await renderEmailTemplate("apporteur-non-commissionne" as never, "fr", {
       contactName: "Claire Martin",
       motifNonCommissionne: "Atelier interne, hors offre.",
+      articleContrat: "annexe 1, A1.8",
     });
     expect(r.subject).toBe("Une prestation n'est pas commissionnée");
     const t = r.text.replace(/\s+/g, " ");
     expect(t).toContain("Atelier interne, hors offre.");
-    expect(t).toContain("A1.7");
+    expect(t).toContain("(annexe 1, A1.8)");
   });
 });

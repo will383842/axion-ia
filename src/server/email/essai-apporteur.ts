@@ -54,9 +54,20 @@ export function chargeEssai(gabarit: GabaritEssaiApporteur): Record<string, unkn
     case "candidature-commercial-confirmee":
       return { ...commun, submissionId: "essai" };
     case "apporteur-contrat-signe":
-      return { ...commun, dossierUrl: ACCUEIL_ESSAI, regleRendezVous: true, auDix: true };
+      return {
+        ...commun,
+        dossierUrl: ACCUEIL_ESSAI,
+        regleRendezVous: true,
+        departSixMois: "reservation",
+        auDix: true,
+      };
     case "apporteur-presentation-recue-rendez-vous":
-      return { ...commun, entreprise: "Société Exemple", dateFinReservation: "4 décembre 2026" };
+      return {
+        ...commun,
+        entreprise: "Société Exemple",
+        dateFinReservation: "4 décembre 2026",
+        departSixMois: "reservation",
+      };
     // Les dates se suivent : facture en octobre, virement au 10 du mois suivant (`auDix`).
     case "apporteur-releve":
       return {

@@ -109,6 +109,18 @@ export class FactCheckClaudeError extends Error {
     super(message);
     this.name = "FactCheckClaudeError";
   }
+
+  /** En-tête `retry-after` de la réponse, en millisecondes (429 et 529). */
+  reessayerApresMs?: number;
+}
+
+/** `retry-after` : secondes ou date HTTP. Absent ou illisible : `undefined`. */
+export function lireRetryAfterMs(brut: string | null | undefined, maintenant = Date.now()) {
+  if (!brut?.trim()) return undefined;
+  const s = Number(brut);
+  if (Number.isFinite(s)) return s >= 0 ? s * 1000 : undefined;
+  const date = Date.parse(brut);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - maintenant);
 }
 
 /**
@@ -258,11 +270,14 @@ export const appelerMessagesApi: AppelMessages = async (corps) => {
     });
     if (!rep.ok) {
       const detail = await messageErreurApi(rep);
-      throw new FactCheckClaudeError(
+      const erreur = new FactCheckClaudeError(
         `API Anthropic : HTTP ${rep.status}${detail ? ` : ${detail}` : ""}`,
         "appel",
         rep.status,
       );
+      const attente = lireRetryAfterMs(rep.headers?.get("retry-after"));
+      if (attente !== undefined) erreur.reessayerApresMs = attente;
+      throw erreur;
     }
     try {
       return (await rep.json()) as ReponseMessages;

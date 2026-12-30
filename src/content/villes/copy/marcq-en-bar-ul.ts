@@ -30,8 +30,8 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Marcq-en-Barœul : cartographie des tâches chronophages d'un cabinet de conseil, d'une agence ou d'une PME tertiaire. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains.",
-      en: "Audit IA à Marcq-en-Barœul : cartographie des tâches chronophages d'un cabinet de conseil, d'une agence ou d'une PME tertiaire. Nous priorisons 2-3 cas d'usage à fort ROI et chiffrons les gains.",
+      fr: "Audit IA à Marcq-en-Barœul : cartographie des tâches chronophages d'un cabinet de conseil, d'une agence ou d'une PME tertiaire. Après un tour d'horizon complet, nous commençons par les cas d'usage à fort ROI les plus porteurs et chiffrons les gains.",
+      en: "Audit IA à Marcq-en-Barœul : cartographie des tâches chronophages d'un cabinet de conseil, d'une agence ou d'une PME tertiaire. Après un tour d'horizon complet, nous commençons par les cas d'usage à fort ROI les plus porteurs et chiffrons les gains.",
     },
     interventions: {
       fr: "Interventions IA sur site à Marcq-en-Barœul : formats courts pour TPE, professions libérales et indépendants. Vos équipes maîtrisent les outils IA (rédaction, synthèse, propositions) et repartent autonomes.",
