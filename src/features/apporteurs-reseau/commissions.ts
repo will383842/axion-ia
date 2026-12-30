@@ -1159,11 +1159,13 @@ export async function genererPdfAutofacture(e: {
     const [
       { getOrganismeIdentite },
       { renderPdfToBuffer, storeAndSignPdf },
+      { garantirGlyphesJustes },
       { AutofactureHonorairesPdf },
       React,
     ] = await Promise.all([
       import("@/server/qualiopi/documents/organisme"),
       import("@/server/qualiopi/documents/render"),
+      import("@/lib/pdf/glyphes-justes"),
       import("@/server/qualiopi/documents/templates/autofacture-honoraires"),
       import("react"),
     ]);
@@ -1205,6 +1207,7 @@ export async function genererPdfAutofacture(e: {
       ...(e.avoir ? { avoir: e.avoir } : {}),
     });
     if (!construit.ok) throw new Error(`autofacture non établie : ${construit.motif}`);
+    garantirGlyphesJustes();
     const { buffer } = await renderPdfToBuffer(
       React.createElement(AutofactureHonorairesPdf, { data: construit.data }),
     );

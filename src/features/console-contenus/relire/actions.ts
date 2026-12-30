@@ -21,7 +21,7 @@ import {
   rejectReview,
   requestEdits,
 } from "@/server/actions/content-gen/review";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
 import {
@@ -77,7 +77,7 @@ function rafraichir(): void {
 
 async function roleEcrit(): Promise<boolean> {
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  return peutEcrire(session?.user?.role ?? null);
+  return peutLancerCampagne(session?.user?.role);
 }
 
 /**

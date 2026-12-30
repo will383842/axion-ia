@@ -10,7 +10,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { Cadre, compterARelire } from "@/features/console-contenus/contrat-serveur";
 import {
   filtreARelire,
@@ -102,7 +102,7 @@ export default async function PageARelire({
   const maintenant = new Date(); // UN instant figé pour toute la page
 
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
-  const ecrit = peutEcrire(session?.user?.role ?? null);
+  const ecrit = peutLancerCampagne(session?.user?.role);
   const superAdmin = session?.user?.role === "super_admin";
 
   // Seuil : même lecture que `ReviewDetailV2` et que `approveReview` (défaut partagé si illisible).

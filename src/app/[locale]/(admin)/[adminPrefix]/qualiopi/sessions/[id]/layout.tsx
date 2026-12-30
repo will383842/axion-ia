@@ -97,6 +97,7 @@ async function lireEncorePossible(
         where: {
           sessionId,
           annuleeAt: null,
+          remplaceeParNumero: null,
           statutSignature: { in: ["en_attente", "partielle"] },
         },
         select: { type: true },

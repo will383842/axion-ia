@@ -30,6 +30,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     $transaction: async (f: (t: unknown) => unknown) => {
       h.tx = {
+        $queryRaw: async () => [],
         devis: {
           updateMany: (...a: unknown[]) => {
             h.ordre.push("updateMany");

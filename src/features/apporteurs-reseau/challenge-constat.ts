@@ -779,6 +779,8 @@ async function ajusterComplement(
         : rien;
     if (!commission || STATUTS_COMMISSION_ETEINTE.includes(commission.statut)) {
       await retirerComplements(tx, prime, maintenant);
+      // Niveau à vérifier : une autre alerte le dit déjà. « Niveau regagné, réglez à la main » ferait payer deux fois.
+      if ((commission?.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_NIVEAU_A_VERIFIER)) return rien;
       return bloque;
     }
     await rangerVersementsAnnules(tx, prime);

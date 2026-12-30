@@ -60,17 +60,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Setup SSH agent
-        uses: webfactory/ssh-agent@v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
-
-      - name: Trust host key
+      - name: Acces SSH au serveur
         env:
-          HOST: ${{ vars.VPS_HOST || '178.105.55.15' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
+          set -euo pipefail
+          [ -n "${VPS_SSH_KEY:-}" ] || { echo "::error::secret VPS_SSH_KEY absent."; exit 1; }
+          # Cle d'hote du serveur connue d'avance (variable de depot).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          umask 077
           mkdir -p ~/.ssh
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
 
       - name: Controler le miroir hors site
         id: controle
@@ -86,7 +89,7 @@ jobs:
           # prouver qu'il rougit dans QUATRE directions avant de le brancher
           # (trop vieux, trop petit, rien hors site, secret absent).
           set +e
-          ssh -o StrictHostKeyChecking=no -o ConnectTimeout=30 "$VPS_USER@$HOST" \
+          ssh -i ~/.ssh/id_vps -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 "$VPS_USER@$HOST" \
             "SEUIL_AGE_H='$SEUIL_AGE_H' SEUIL_TAILLE_MO='$SEUIL_TAILLE_MO' \
              bash /opt/axion-ia/verifier-miroir-storagebox.sh" \
             > rapport.txt 2>&1
@@ -98,7 +101,10 @@ jobs:
           # Un serveur injoignable ne renvoie pas le code du script : ssh sort
           # en 255. On ne veut surtout pas confondre « tout va bien » avec
           # « je n'ai pas pu demander ».
-          if [ "$CODE" -eq 255 ]; then
+          if grep -q 'Host key verification failed' rapport.txt; then
+            echo "::error::cle d'hote du serveur refusee : verifier la variable CLE_HOTE_SSH."
+            echo "CLE D'HOTE REFUSEE (variable CLE_HOTE_SSH) — le miroir n'a PAS pu etre verifie." >> rapport.txt
+          elif [ "$CODE" -eq 255 ]; then
             echo "::error::VPS injoignable en SSH — le miroir n'a PAS pu etre verifie."
             echo "VPS INJOIGNABLE (ssh code 255) — le miroir n'a PAS pu etre verifie." >> rapport.txt
           fi
@@ -153,3 +159,7 @@ jobs:
         run: |
           echo "::error::Le miroir Storage Box n'est pas fiable — voir le rapport ci-dessus."
           exit 1
+
+      - name: Effacer la cle SSH
+        if: always()
+        run: rm -f ~/.ssh/id_vps

@@ -621,7 +621,10 @@ async function lireSessionsVivantes() {
           opcoStatut: true,
           client: { select: { raisonSociale: true } },
           documents: {
-            where: { statutSignature: { in: ["en_attente", "partielle"] } },
+            where: {
+              statutSignature: { in: ["en_attente", "partielle"] },
+              remplaceeParNumero: null,
+            },
             select: { id: true },
             take: 1,
           },

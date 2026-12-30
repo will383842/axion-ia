@@ -1903,9 +1903,14 @@ async function handleDevisExpiration(): Promise<void> {
   // contresignature peut encore refuser un devis « expire » (acceptée).
   // Forme POSITIVE (OR) : voir `pas-signe-par-le-client.ts`.
 
-  const res = await prisma.devis.updateMany({
-    where: { statut: "envoye", dateValidite: { lt: now }, ...pasSigneParLeClient },
-    data: { statut: "expire" },
+  // Les lignes candidates sont verrouillées AVANT l'écriture, par leur instruction : un devis en
+  // cours de signature est attendu, puis écarté par le filtre relu.
+  const res = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id::text AS id FROM devis WHERE statut = 'envoye' AND date_validite < ${now} ORDER BY id FOR NO KEY UPDATE`;
+    return tx.devis.updateMany({
+      where: { statut: "envoye", dateValidite: { lt: now }, ...pasSigneParLeClient },
+      data: { statut: "expire" },
+    });
   });
 
   const dormants = await prisma.devis.findMany({

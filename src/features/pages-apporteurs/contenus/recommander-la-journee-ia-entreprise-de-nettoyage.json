@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-entreprise-de-nettoyage",
-  "titre": "Apporteur d'affaires : La Journée IA et le nettoyage",
-  "description": "Factures bloquées, marchés publics, échéances oubliées, renforts mal répartis : de quoi parler de La Journée IA à un dirigeant de la propreté.",
+  "titre": "Entreprise de nettoyage et IA : les sujets à aborder",
+  "description": "Factures bloquées, marchés publics, absences du matin : de quoi un apporteur d'affaires peut parler à un dirigeant de la propreté pour présenter La Journée IA.",
   "h1": "Présenter La Journée IA à une entreprise de nettoyage",
   "h1Accent": "nettoyage",
   "accroche": "Ils font briller les bureaux des autres. Éclairez le leur.",
-  "reponse": "Parlez-lui de ce qui freine après le passage des agents : la facture, le contrat, l'organisation des absences. S'il veut en savoir plus, présentez-le à Axion-IA.com, qui mène la suite.",
+  "reponse": "Facture bloquée, marché à renouveler, agent absent : les soucis d'une entreprise de nettoyage se règlent surtout au bureau. Parlez-en au dirigeant, puis présentez-le à Axion-IA.com comme apporteur d'affaires s'il veut en savoir plus.",
   "chapo": "Une société de propreté travaille sur des sites dispersés, chez des clients qui ont chacun leurs exigences. Le bureau recolle les morceaux le soir.",
-  "fil": "Auprès d'une entreprise de propreté",
+  "fil": "La Journée IA en entreprise de nettoyage",
   "illustration": {
     "nom": "immeubles",
     "mots": ["Sites", "Agents", "Factures"],
@@ -371,8 +371,8 @@
       ]
     },
     {
-      "question": "Qui appeler au bureau d'une entreprise de nettoyage pour parler d'IA ?",
-      "reponse": "Commencez par la personne que vous connaissez : gérant, responsable administrative ou chef d'exploitation. Demandez-lui ensuite qui décide d'une journée.",
+      "question": "À qui parler d'IA dans une entreprise de nettoyage ?",
+      "reponse": "Commencez par la personne que vous connaissez : gérant, responsable administrative ou chef d'exploitation. Demandez-lui ensuite qui décide d'une journée comme La Journée IA.",
       "sources": [
         {
           "type": "site",
@@ -437,7 +437,7 @@
     },
     {
       "question": "Comment un apporteur suit-il l'entreprise de nettoyage qu'il a déclarée ?",
-      "reponse": "Son espace personnel montre les entreprises déclarées, les commissions, les factures et les documents. La société reste réservée soixante jours après la déclaration.",
+      "reponse": "L'espace personnel d'Axion-IA.com montre à l'apporteur d'affaires les entreprises déclarées, ses commissions, ses factures et ses documents. L'entreprise de nettoyage lui reste réservée soixante jours après la déclaration.",
       "sources": [
         {
           "type": "plan12A",
@@ -487,5 +487,5 @@
     "texte": "Qui est ce dirigeant qui vous vient en tête ? Présentez-le-nous en rendez-vous, et profitez-en pour nous demander tout ce que vous voulez."
   },
   "avantages": [],
-  "misAJour": "2026-12-29"
+  "misAJour": "2026-12-30"
 }

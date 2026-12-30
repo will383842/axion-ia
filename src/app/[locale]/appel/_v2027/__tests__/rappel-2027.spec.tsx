@@ -67,6 +67,22 @@ describe("On vous rappelle", () => {
     }
   });
 
+  it("sans créneau : les étapes décrivent le rappel, sans e-mail ni rappels de rendez-vous", () => {
+    const etapes = (h: string) => h.match(/<ol class="how"[\s\S]*?<\/ol>/)?.[0] ?? "";
+    const intro = (h: string) => h.match(/<p class="lede"[\s\S]*?<\/p>/)?.[0] ?? "";
+    for (const jours of [[], null]) {
+      const e = etapes(appel(jours, true));
+      expect(e).toContain("Nous vous rappelons");
+      expect(e).not.toMatch(/e-mail|Deux rappels|visio/i);
+      expect(intro(appel(jours, true))).not.toContain("créneau");
+    }
+    // Des créneaux affichés, ou le formulaire éteint : les étapes de la réservation restent.
+    for (const h of [appel(JOURS, true), appel(JOURS, false), appel([], false)]) {
+      expect(etapes(h)).toContain("Vous recevez un e-mail de confirmation");
+      expect(intro(h)).toContain("Vous choisissez votre créneau en ligne.");
+    }
+  });
+
   it("aucun identifiant en double sur la page de rendez-vous", () => {
     const ids = [...appel(JOURS, true).matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]);
     expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]);

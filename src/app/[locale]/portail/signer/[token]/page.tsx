@@ -24,6 +24,7 @@ import { CGV_VERSION, CGV_VERSION_LIBELLE } from "@/content/cgv-version";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
   statutDevisDuLien,
+  typePieceDuLien,
   verifierTokenDocument,
 } from "@/server/qualiopi/documents/signature/token-document";
 import { lireDevisASigner } from "@/server/qualiopi/documents/signature/devis-signature-queries";
@@ -82,6 +83,26 @@ const MESSAGES_DEVIS_REFUSE_EXPIRE = {
   },
 } as const;
 
+/**
+ * Textes d'un lien refusé, accordés au type de la pièce. Type inconnu : « le document ».
+ */
+function messagesLienRefuse(type: string | null) {
+  const circuit = type === null ? null : circuitPour(type);
+  const defini = circuit?.libelleDefini ?? "le document";
+  const feminin = circuit?.genre === "feminin";
+  const duDe = defini.startsWith("le ") ? `du ${defini.slice(3)}` : `de ${defini}`;
+  return {
+    expire: {
+      titre: "Ce lien a expiré",
+      detail: `${majusculeInitiale(defini)} n'est peut-être plus valable. Contactez votre interlocuteur pour en recevoir ${feminin ? "une nouvelle" : "un nouveau"}.`,
+    },
+    revoque: {
+      titre: "Ce lien a été désactivé",
+      detail: `Une version révisée ${duDe} vous a probablement été adressée. Utilisez le lien le plus récent, ou contactez votre interlocuteur.`,
+    },
+  };
+}
+
 /** « le devis » → « Le devis » (début de phrase). */
 function majusculeInitiale(texte: string): string {
   return `${texte.charAt(0).toUpperCase()}${texte.slice(1)}`;
@@ -104,10 +125,13 @@ function Message({
   contact,
   pdfHref,
   nouveau = null,
+  devis = true,
 }: {
   titre: string;
   detail: string;
   contact?: Contact | undefined;
+  /** `false` : la pièce n'est pas un devis (illustration sans le mot « Devis »). */
+  devis?: boolean;
   /** Refonte 2027 : présentation du nouvel écran (mêmes textes, mêmes liens). */
   nouveau?: Ecrans2027 | null;
   /** Lien gardé par le jeton vers l'exemplaire de CETTE pièce (écran « déjà signé »). */
@@ -120,6 +144,7 @@ function Message({
   if (nouveau) {
     return (
       <nouveau.MessageSigner2027
+        devis={devis}
         titre={titre}
         detail={detail}
         pdf={
@@ -204,18 +229,6 @@ export default async function SignerDevisPage({ params }: PageProps) {
     // Motifs différenciés : « votre lien a expiré » est actionnable pour le
     // client et n'apprend rien à un attaquant — ces motifs ne sont atteignables
     // qu'après validation du HMAC.
-    const messages: Record<string, { titre: string; detail: string }> = {
-      expire: {
-        titre: "Ce lien a expiré",
-        detail:
-          "Le devis n'est peut-être plus valable. Contactez votre interlocuteur pour en recevoir un nouveau.",
-      },
-      revoque: {
-        titre: "Ce lien a été désactivé",
-        detail:
-          "Une version révisée du devis vous a probablement été adressée. Utilisez le lien le plus récent, ou contactez votre interlocuteur.",
-      },
-    };
     // 🔴 Refuser un devis révoque ses liens : le client arrive ici, pas sur l'écran « refusé ».
     // Un lien révoqué ou périmé parce que le devis est REFUSÉ ou expiré ne doit pas dire
     // « une version révisée vous a été adressée » : c'est faux. On rend le message « refusé »
@@ -228,11 +241,29 @@ export default async function SignerDevisPage({ params }: PageProps) {
         return <Message nouveau={nouveau} titre={m.titre} detail={m.detail} contact={contact} />;
       }
     }
+    // Le type n'est lu que pour un lien révoqué ou périmé. Illisible : texte neutre.
+    let type: string | null = null;
+    if (verif.raison === "revoque" || verif.raison === "expire") {
+      try {
+        type = await typePieceDuLien(token);
+      } catch {
+        type = null;
+      }
+    }
+    const messages: Record<string, { titre: string; detail: string }> = messagesLienRefuse(type);
     const m = messages[verif.raison] ?? {
       titre: "Lien invalide",
-      detail: "Ce lien ne permet pas d'accéder à un devis à signer.",
+      detail: "Ce lien ne permet pas d'accéder à un document à signer.",
     };
-    return <Message nouveau={nouveau} titre={m.titre} detail={m.detail} contact={contact} />;
+    return (
+      <Message
+        nouveau={nouveau}
+        titre={m.titre}
+        detail={m.detail}
+        contact={contact}
+        devis={type === "devis"}
+      />
+    );
   }
 
   const identite = identiteLue ?? (await getOrganismeIdentite());
@@ -261,6 +292,8 @@ export default async function SignerDevisPage({ params }: PageProps) {
       // valide (il l'est), et rien à l'écran ne disait que l'organisme avait
       // annulé le document que le signataire s'apprêtait à signer.
       annuleeAt: true,
+      // Remplacée par une rectification : même sort, sans nommer la pièce neuve.
+      remplaceeParNumero: true,
       // Contrat-cadre v3 (lot L7c) : la version du gabarit dit si un code est exigé.
       metadata: true,
       client: { select: { raisonSociale: true } },
@@ -302,6 +335,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
       <Message
         nouveau={nouveau}
         contact={contact}
+        devis={piece.type === "devis"}
         titre="Cette pièce a été annulée"
         detail={`${majusculeInitiale(circuit.libelleDefini)} ${await numeroAffiche()} ne fait plus foi et ne peut plus être ${circuit.genre === "masculin" ? "signé" : "signée"}. ${identite.raisonSociale} vous adressera la version qui ${circuit.genre === "masculin" ? "le" : "la"} remplace.`}
       />
@@ -320,8 +354,22 @@ export default async function SignerDevisPage({ params }: PageProps) {
         nouveau={nouveau}
         contact={contact}
         pdfHref={piece.pdfUrl != null && piece.pdfUrl !== "" ? pdfHref : undefined}
+        devis={piece.type === "devis"}
         titre="Vous avez déjà signé cette pièce"
         detail={`Votre signature sur ${circuit.libelleDefini} ${await numeroAffiche()} est enregistrée. ${identite.raisonSociale} vous adressera l'exemplaire contresigné.`}
+      />
+    );
+  }
+
+  // Remplacée : ne se signe plus. APRÈS « déjà signé » : qui a signé garde son écran.
+  if (piece.remplaceeParNumero != null) {
+    return (
+      <Message
+        nouveau={nouveau}
+        contact={contact}
+        devis={piece.type === "devis"}
+        titre="Ce document a été remplacé"
+        detail={`Ce document a été remplacé par une version plus récente. ${identite.raisonSociale} vous adressera cette version.`}
       />
     );
   }
@@ -529,5 +577,9 @@ export default async function SignerDevisPage({ params }: PageProps) {
         : {})}
     />
   );
-  return nouveau ? <nouveau.PieceASigner2027>{formulaire}</nouveau.PieceASigner2027> : formulaire;
+  return nouveau ? (
+    <nouveau.PieceASigner2027 devis={piece.type === "devis"}>{formulaire}</nouveau.PieceASigner2027>
+  ) : (
+    formulaire
+  );
 }

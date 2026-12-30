@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-societe-de-services",
-  "titre": "Apporteur d'affaires : La Journée IA et les services",
-  "description": "Appels d'offres, questionnaires de grands comptes, contrats clients : parler à une société de services du travail qu'elle ne facture pas.",
+  "titre": "Apporteur d'affaires : présenter une société de services",
+  "description": "Appels d'offres, questionnaires de grands clients, contrats : comment parler à une société de services du travail qu'elle ne facture pas.",
   "h1": "Comment présenter La Journée IA à une société de services ?",
   "h1Accent": "services",
   "accroche": "Un ancien collègue, un café, et une idée qui fait son chemin.",
-  "reponse": "Parlez au dirigeant des heures passées hors des missions vendues : dossiers de réponse, questionnaires, contrats. S'il veut y regarder de près, déclarez son entreprise à Axion-IA.com, avec son accord.",
-  "fil": "Auprès d'une société de services",
-  "misAJour": "2026-12-29",
+  "reponse": "Parlez au dirigeant des heures que sa société ne facture pas : réponses aux marchés, questionnaires, contrats. S'il accepte, l'apporteur d'affaires déclare l'entreprise à Axion-IA.com, qui lui explique La Journée IA.",
+  "fil": "La Journée IA dans une société de services",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "cabinet",
     "mots": ["Dossier", "Planning", "Devis"],
@@ -146,8 +146,8 @@
         ],
         "exemples": [
           {
-            "titre": "Une société de nettoyage industriel",
-            "texte": "Chaque grand site demande son propre dossier sur la sécurité et l'environnement.",
+            "titre": "Une société d'accueil en entreprise",
+            "texte": "Chaque grand site demande son propre dossier sur les effectifs et la sécurité.",
             "taille": "pme",
             "dessin": "atelier"
           },
@@ -181,10 +181,10 @@
           }
         ],
         "points": [
-          "Le tarif et la durée de la journée.",
+          "Le prix public de La Journée IA et le devis.",
           "Les attentes sur les marchés et les dossiers.",
           "Les questions sur ses contrats et ses données.",
-          "Le rendez-vous, puis la proposition écrite."
+          "Le premier échange, que le dirigeant réserve lui-même."
         ]
       }
     },
@@ -214,8 +214,8 @@
     },
     {
       "id": "commission",
-      "intertitre": "Combien vaut cette présentation pour vous ?",
-      "accent": "vaut",
+      "intertitre": "Quelle commission quand un prestataire achète ?",
+      "accent": "commission",
       "fond": "ivoire",
       "bloc": {
         "type": "formule",
@@ -325,7 +325,7 @@
     },
     {
       "question": "Un expert-comptable ou un assureur peut-il présenter ses clients prestataires ?",
-      "reponse": "Le contrat d'apporteur n'exige aucune exclusivité, mais votre profession peut avoir ses propres règles. Vérifiez-les, obtenez l'accord du client et signalez votre relation.",
+      "reponse": "Le contrat d'Axion-IA.com n'exige aucune exclusivité, mais un expert-comptable ou un assureur a ses propres règles professionnelles. Il les vérifie, obtient l'accord du client et signale leur relation.",
       "sources": [
         {
           "type": "plan12A",
@@ -349,7 +349,7 @@
     },
     {
       "question": "La Journée IA sert-elle à une entreprise qui répond à des appels d'offres ?",
-      "reponse": "Le matin, l'audit regarde ses tâches réelles, dossiers de réponse compris ; l'après-midi, les équipes sont formées, avec des règles d'usage de l'IA.",
+      "reponse": "Oui, elle part du travail réel : le matin, l'audit de La Journée IA regarde aussi les dossiers de réponse. L'après-midi, les équipes sont formées, avec des règles d'usage de l'IA.",
       "sources": [
         {
           "type": "plan12A",
@@ -359,7 +359,7 @@
     },
     {
       "question": "Puis-je recommander mon ancien employeur, une société de services ?",
-      "reponse": "Votre employeur actuel est exclu. Pour un ancien, vérifiez vos engagements de sortie, puis demandez l'accord d'une personne que vous y avez contactée.",
+      "reponse": "Oui, si c'est bien un ancien employeur : l'employeur actuel est exclu par le contrat. Vérifiez vos engagements de sortie, puis demandez l'accord d'une personne que vous avez contactée dans cette société.",
       "sources": [
         {
           "type": "plan12A",
@@ -369,7 +369,7 @@
     },
     {
       "question": "Quand un prestataire présenté est-il attribué à l'apporteur ?",
-      "reponse": "Dès que l'entreprise réserve un rendez-vous dans les 60 jours de votre déclaration : elle vous est alors attribuée pour 6 mois.",
+      "reponse": "Un prestataire déclaré à Axion-IA.com est attribué à l'apporteur d'affaires pour 6 mois s'il réserve un rendez-vous dans les 60 jours qui suivent la déclaration.",
       "sources": [
         {
           "type": "site",

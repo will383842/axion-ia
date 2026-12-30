@@ -17,21 +17,21 @@ describe("les groupes d'ouverture", () => {
     expect(VAGUES_PAGES.map((v) => `${v.nom}:${v.slugs.length}`)).toEqual([
       "vague-2:14",
       "vague-3:16",
-      "vague-4:14",
+      "vague-4:16",
       "vague-5:15",
-      "vague-6:11",
+      "vague-6:10",
       "vague-7:10",
       "vague-8:12",
     ]);
   });
 
-  it("92 sujets uniques, tous au registre", () => {
-    expect(toutes).toHaveLength(92);
-    expect(new Set(toutes).size).toBe(92);
+  it("93 sujets uniques, tous au registre", () => {
+    expect(toutes).toHaveLength(93);
+    expect(new Set(toutes).size).toBe(93);
     for (const s of toutes) expect(entreeParSlug(s), s).toBeTruthy();
   });
 
-  it("plancher + vagues + page des primes = les 106 contenus écrits", () => {
+  it("plancher + vagues + page des primes = les 107 contenus écrits", () => {
     expect(existsSync(join(__dirname, `../../contenus/${PRIMES}.json`))).toBe(true);
     expect([...PAGES_OUVERTES, ...toutes, PRIMES].sort()).toEqual([...contenus].sort());
   });

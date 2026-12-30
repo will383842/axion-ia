@@ -65,7 +65,7 @@ export const LOIREAUXENCE_COPY: VilleCopy = {
     },
     {
       q: "L'audit sur place {{price:audit-flash|flat}} convient-il aux petites structures ?",
-      a: "Oui, l'audit sur place {{price:audit-flash|flat}} est conçu pour les TPE, indépendants et professions libérales. En 4 heures, diagnostic de 3 à 5 cas IA concrets pour votre activité avec ROI chiffré et plan d'action priorisé.",
+      a: "Oui, l'audit sur place {{price:audit-flash|flat}} est conçu pour les TPE, indépendants et professions libérales. En 4 heures, diagnostic d'ensemble de votre activité à Loireauxence, puis des cas IA concrets là où elle peut gagner le plus, avec ROI chiffré et plan d'action priorisé.",
     },
   ],
 };
