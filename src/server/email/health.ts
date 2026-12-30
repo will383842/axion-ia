@@ -69,7 +69,7 @@ import {
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
 import { BOUNCE_TYPE_LEVE } from "./domaine-d-envoi";
-import { alerterAdresseEnRebond, fermerRebondsDursRegles } from "./fermeture-alertes-rebonds";
+import { fermerRebondsDursRegles } from "./fermeture-alertes-rebonds";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
 import type { EmailManuelSignale, ReponseSignalee } from "./veille-reponses-en-cours";
@@ -77,8 +77,10 @@ import { capturerException, capturerMessage } from "@/lib/observability/sentry-c
 import { clausesMotifDouteux, horsIssueDouteuse } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
+import { redactEmail } from "@/lib/pii-redaction";
 import {
   creerOuActualiser,
+  creerOuDedup,
   resoudreAlertesParCode,
 } from "@/server/qualiopi/alertes/alertes-service";
 import { notify } from "@/server/notifications";
@@ -1385,9 +1387,31 @@ async function rebondsResumesTousSuivis(): Promise<boolean> {
     const suivi = suivies.some(
       (a) => a.cibleId === cible && (!a.resolue || (a.resolueAt?.getTime() ?? 0) >= rebonditLe),
     );
-    if (!suivi) await alerterAdresseEnRebond(adresse, new Date(rebonditLe));
+    if (!suivi) await alerterAdresseEnRebond(adresse, cible, new Date(rebonditLe));
   }
   return true;
+}
+
+/**
+ * Donne à un rebond dur resté sans alerte sa propre alerte, regroupée par adresse : le résumé
+ * « sur 24 h » peut alors se fermer sans que rien ne disparaisse. Peut lever.
+ */
+async function alerterAdresseEnRebond(
+  adresse: string,
+  cibleId: string,
+  rebonditLe: Date,
+): Promise<void> {
+  await creerOuDedup({
+    code: "email_rebond_dur",
+    niveau: "important",
+    titre: "Un e-mail a définitivement rebondi",
+    message:
+      `L'adresse « ${redactEmail(adresse)} » a refusé définitivement un envoi ` +
+      `(dernier rebond le ${dateParis(rebonditLe)}). Tant que l'adresse n'est pas corrigée, ` +
+      `cette personne ne recevra ni convocation, ni attestation.`,
+    cibleType: "EmailLog",
+    cibleId,
+  });
 }
 
 /**

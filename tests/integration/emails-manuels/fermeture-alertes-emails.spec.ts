@@ -45,7 +45,8 @@ import { cibleIdAlerteDepuisEmpreinte } from "../../../src/server/rgpd/constante
 
 const db = new PrismaClient();
 const JOUR = 86_400_000;
-const T = new Date();
+// Un an plus tard : les rebonds laissés par les autres fichiers (base partagée) sont hors fenêtre.
+const T = new Date(Date.now() + 365 * 86_400_000);
 const il = (jours: number) => new Date(T.getTime() - jours * JOUR);
 
 const CODES = [

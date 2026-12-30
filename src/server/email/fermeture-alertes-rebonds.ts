@@ -1,6 +1,6 @@
 /**
- * Fermeture sur PREUVE des alertes « rebond définitif » (une par adresse), et relais des rebonds
- * durs sans alerte avant que le résumé « sur 24 h » ne se ferme. On ferme, on ne supprime rien.
+ * Fermeture sur PREUVE des alertes « rebond définitif » (une par adresse). On ferme, on ne supprime
+ * rien.
  *
  * Une alerte se ferme quand :
  *  - un envoi parti APRÈS le dernier rebond n'a pas rebondi depuis le délai de rattachement ;
@@ -14,10 +14,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { CLE_MOTIF, enObjet } from "@/lib/alertes/motif-fermeture";
-import { redactEmail } from "@/lib/pii-redaction";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { cibleIdAlerteDepuisEmpreinte } from "@/server/rgpd/constantes";
-import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { FENETRE_RATTACHEMENT_HEURES } from "./bounce-service";
 import { BOUNCE_TYPE_LEVE } from "./domaine-d-envoi";
 
@@ -239,24 +237,4 @@ async function adresseCorrigee(dossier: Dossier, assezAncien: Date): Promise<boo
     if (arrive === null) return false;
   }
   return true;
-}
-
-/**
- * Donne à un rebond dur resté sans alerte sa propre alerte, regroupée par adresse : le résumé
- * « sur 24 h » peut alors se fermer sans que rien ne disparaisse. Peut lever.
- */
-export async function alerterAdresseEnRebond(adresse: string, rebonditLe: Date): Promise<void> {
-  const cibleId = cibleDe(adresse);
-  if (cibleId === null) return;
-  await creerOuDedup({
-    code: "email_rebond_dur",
-    niveau: "important",
-    titre: "Un e-mail a définitivement rebondi",
-    message:
-      `L'adresse « ${redactEmail(adresse)} » a refusé définitivement un envoi ` +
-      `(dernier rebond le ${dateParis(rebonditLe)}). Tant que l'adresse n'est pas corrigée, ` +
-      `cette personne ne recevra ni convocation, ni attestation.`,
-    cibleType: "EmailLog",
-    cibleId,
-  });
 }
