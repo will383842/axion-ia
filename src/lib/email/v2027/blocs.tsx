@@ -1,5 +1,5 @@
 /**
- * Blocs réutilisables du châssis 2027 (lot E0) : pastille, récapitulatif, étapes, bandeau d'appoint,
+ * Blocs réutilisables du châssis 2027 (lot E0) : surtitre, récapitulatif, étapes, bandeau d'appoint,
  * note de sécurité. Les lots de famille (E1 à E8) les composent dans leurs crochets d'habillage.
  *
  * Tout est en tableaux `role="presentation"` et en styles en ligne (clients de messagerie), 14 px au
@@ -19,7 +19,7 @@ const texte = (extra: CSSProperties = {}): CSSProperties => ({
   ...extra,
 });
 
-/** Étiquette arrondie au-dessus du titre (le « surtitre » du gabarit). */
+/** Surtitre : une petite ligne brique au-dessus du titre, sans fond. */
 export function Pastille({ children }: { children: ReactNode }): ReactElement {
   return (
     <table role="presentation" cellPadding={0} cellSpacing={0} border={0}>
@@ -29,14 +29,12 @@ export function Pastille({ children }: { children: ReactNode }): ReactElement {
             className="ax-chip"
             data-bloc="surtitre"
             style={{
-              backgroundColor: COULEURS.peche,
               color: COULEURS.briqueProfond,
               fontFamily: POLICE_TEXTE,
               fontSize: `${TAILLES.pastille}px`,
               lineHeight: "18px",
               fontWeight: 700,
-              padding: "5px 12px",
-              borderRadius: "999px",
+              padding: 0,
             }}
           >
             {children}
@@ -53,18 +51,33 @@ export interface LigneRecap {
   readonly valeur: ReactNode;
 }
 
+const PETIT: CSSProperties = {
+  fontFamily: POLICE_TEXTE,
+  fontSize: `${TAILLES.recapCle}px`,
+  lineHeight: 1.5,
+  color: COULEURS.texteDoux,
+};
+
 /**
- * Bloc ivoire à liseré : une ligne par information, la clé en gris, la valeur en gras.
- * En texte brut : « Libellé : valeur », une information par ligne (`TexteSeul`).
+ * Récapitulatif sans cadre ni fond : la valeur principale (`vedette`, la clé de sa ligne) en grand sous son
+ * libellé, puis les autres lignes en petit « clé : valeur ».
+ * En texte brut : « Libellé : valeur », une information par ligne, DANS L'ORDRE DES LIGNES. La grande
+ * valeur est donc une copie d'affichage (`data-skip-in-text`) et sa ligne reste à sa place, cachée à
+ * l'écran (`TexteSeul`) : mettre en vedette ne change jamais le texte brut.
  */
 export function Recapitulatif({
   titre,
   lignes,
+  vedette,
+  locale = "fr",
 }: {
   titre?: string;
   lignes: readonly LigneRecap[];
+  vedette?: string | undefined;
+  locale?: "fr" | "en";
 }): ReactElement | null {
   if (lignes.length === 0) return null;
+  const principale = lignes.find((l) => l.cle === vedette);
   return (
     <table
       role="presentation"
@@ -77,15 +90,7 @@ export function Recapitulatif({
     >
       <tbody>
         <tr>
-          <td
-            className="ax-bloc"
-            style={{
-              backgroundColor: COULEURS.bloc,
-              border: `1px solid ${COULEURS.trait}`,
-              borderRadius: "16px",
-              padding: "16px 18px",
-            }}
-          >
+          <td>
             {titre ? (
               <p
                 style={texte({
@@ -97,42 +102,58 @@ export function Recapitulatif({
                 {titre}
               </p>
             ) : null}
+            {principale ? (
+              <div data-ax="vedette" data-skip-in-text="true" style={{ margin: "0 0 8px 0" }}>
+                <p className="ax-muted" style={{ ...PETIT, margin: 0 }}>
+                  {principale.cle}
+                </p>
+                <p
+                  className="ax-vedette"
+                  style={{
+                    margin: "2px 0 0 0",
+                    fontFamily: POLICE_TEXTE,
+                    fontSize: `${TAILLES.vedette}px`,
+                    lineHeight: 1.2,
+                    fontWeight: 800,
+                    letterSpacing: "-0.02em",
+                    color: COULEURS.brique,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {principale.valeur}
+                </p>
+              </div>
+            ) : null}
             <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0}>
               <tbody>
-                {lignes.map((l, i) => (
-                  <tr key={i}>
-                    <td
-                      className="rk ax-muted"
-                      valign="top"
-                      style={{
-                        padding: "7px 12px 7px 0",
-                        fontFamily: POLICE_TEXTE,
-                        fontSize: `${TAILLES.recapCle}px`,
-                        lineHeight: 1.45,
-                        color: COULEURS.texteDoux,
-                        width: "34%",
-                      }}
-                    >
-                      {l.cle}
-                      <TexteSeul>{" : "}</TexteSeul>
-                    </td>
-                    <td
-                      className="rv"
-                      valign="top"
-                      style={{
-                        padding: "7px 0",
-                        fontFamily: POLICE_TEXTE,
-                        fontSize: `${TAILLES.recapValeur}px`,
-                        lineHeight: 1.45,
-                        fontWeight: 600,
-                        color: COULEURS.texte,
-                      }}
-                    >
-                      {l.valeur}
+                {lignes.map((l, i) => {
+                  const contenu = (
+                    <>
+                      <span className="rk ax-muted">
+                        {l.cle}
+                        {/* L'espace avant les deux-points est français : à l'écran, il est INSÉCABLE (le « : » ne
+                            part jamais seul à la ligne) ; l'espace ordinaire ne vit que dans le texte brut. */}
+                        {locale === "en" ? null : <span data-skip-in-text="true">{"\u00a0"}</span>}
+                        <TexteSeul> </TexteSeul>
+                        {": "}
+                      </span>
+                      <span className="rv" style={{ fontWeight: 600, color: COULEURS.texte }}>
+                        {l.valeur}
+                      </span>
                       <LigneTexteSeul />
-                    </td>
-                  </tr>
-                ))}
+                    </>
+                  );
+                  return (
+                    <tr key={i}>
+                      <td
+                        className="ax-muted"
+                        style={{ ...PETIT, padding: l === principale ? 0 : "2px 0" }}
+                      >
+                        {l === principale ? <TexteSeul>{contenu}</TexteSeul> : contenu}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </td>
@@ -147,7 +168,7 @@ export interface EtapeMessage {
   readonly detail?: string;
 }
 
-/** « Ce qui se passe ensuite » : étapes numérotées, pastille brique. */
+/** « Ce qui se passe ensuite » : étapes numérotées, chiffre brique sans disque. */
 export function Etapes({
   titre,
   etapes,
@@ -169,19 +190,15 @@ export function Etapes({
                     <tr>
                       <td
                         className="ax-num"
-                        align="center"
+                        align="left"
                         width={30}
-                        height={30}
                         style={{
                           width: "30px",
-                          height: "30px",
-                          backgroundColor: COULEURS.brique,
-                          color: COULEURS.surBrique,
+                          color: COULEURS.brique,
                           fontFamily: POLICE_TEXTE,
-                          fontSize: "15px",
-                          lineHeight: "30px",
+                          fontSize: `${TAILLES.corps}px`,
+                          lineHeight: 1.4,
                           fontWeight: 800,
-                          borderRadius: "15px",
                         }}
                       >
                         {i + 1}
@@ -214,7 +231,7 @@ export function Etapes({
   );
 }
 
-/** Bandeau d'appoint, texte foncé sur fond pêche. Un seul par message, au plus (maquette 00). */
+/** Bandeau d'appoint, sans fond ni cadre. Un seul par message, au plus (maquette 00). */
 export function Bandeau({
   children,
   marque = "bandeau",
@@ -235,11 +252,7 @@ export function Bandeau({
       <tbody>
         <tr>
           <td
-            className="ax-trust"
             style={{
-              backgroundColor: COULEURS.peche,
-              borderRadius: "14px",
-              padding: "14px 16px",
               fontFamily: POLICE_TEXTE,
               fontSize: "15px",
               lineHeight: 1.5,
@@ -254,7 +267,7 @@ export function Bandeau({
   );
 }
 
-/** Note de sécurité (e-mails de facturation, liens d'accès) : liseré brique à gauche, texte courant. */
+/** Note de sécurité (e-mails de facturation, liens d'accès) : texte courant, sans trait ni cadre. */
 export function NoteSecurite({ children }: { children: ReactNode }): ReactElement {
   return (
     <table
@@ -270,8 +283,6 @@ export function NoteSecurite({ children }: { children: ReactNode }): ReactElemen
         <tr>
           <td
             style={{
-              borderLeft: `3px solid ${COULEURS.brique}`,
-              padding: "2px 0 2px 14px",
               fontFamily: POLICE_TEXTE,
               fontSize: "15px",
               lineHeight: 1.5,

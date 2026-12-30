@@ -123,6 +123,18 @@ export async function passerAlertesVersement(
     gelees.filter((x) => !x.facturesNonCouvertes),
   );
 
+  // Reprise en attente par pièce : on n'invite pas à virer avant qu'elle soit déduite (jamais tue).
+  const reprises = new Set(
+    [
+      ...lu.aPart.filter((x) => x.repriseEnAttenteCents > 0).map((x) => x.piece),
+      ...lu.personnes
+        .filter((p) => p.repriseEnAttenteCents > 0)
+        .flatMap((p) => [...p.groupees, ...p.autres]),
+    ]
+      .filter((x) => !x.recue && !x.sousAccord)
+      .map((x) => x.numero),
+  );
+
   for (const piece of piecesAReglerAPart(lu, maintenant)) {
     if (piece.facturesNonCouvertes) continue;
     const le = piece.echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
@@ -131,7 +143,7 @@ export async function passerAlertesVersement(
       jobId: `apporteur-versement-a-part-${piece.numero}`,
       code: "apporteur_versement_a_part",
       titre,
-      message: `${titre}, ${piece.echeanceDepassee ? "date limite dépassée : " : "avant le "}${le}. Pièce ${piece.numero}. À virer sans attendre le prochain versement du mois.`,
+      message: `${titre}, ${piece.echeanceDepassee ? "date limite dépassée : " : "avant le "}${le}. Pièce ${piece.numero}. ${reprises.has(piece.numero) ? "Ne virez pas encore : une reprise attend d'être déduite." : "À virer sans attendre le prochain versement du mois."}`,
       cibleType: "ApporteurReseau",
       cibleId: piece.apporteurId,
       chemin: "apporteurs/commissions",

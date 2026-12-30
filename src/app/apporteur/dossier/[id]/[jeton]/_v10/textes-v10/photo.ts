@@ -16,6 +16,9 @@ export const TEXTES_PHOTO_V10 = {
   actuelleAlt: "Votre photo actuelle",
   enregistrer: "Enregistrer",
   apercuCercle: "Elle sera affichée en cercle.",
+  /** Dite AVANT le dépôt : qui examine la photo (information de la personne). */
+  examen:
+    "Une intelligence artificielle examine votre photo avant sa mise en ligne. Une personne d'Axion-IA.com peut la revoir : écrivez-nous.",
   prendre: "Prendre une photo",
   verificationTitre: "Vérification en cours",
   verification: "Nous regardons si la photo convient. Cela prend quelques secondes.",

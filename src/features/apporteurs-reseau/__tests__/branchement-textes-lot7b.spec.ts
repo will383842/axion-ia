@@ -151,6 +151,7 @@ describe("construireEnvoisReponse : la règle choisit l'accusé", () => {
       contactName: "Ana Bel",
       entreprise: "Acme",
       dateFinReservation: "23 janvier 2027",
+      departSixMois: "contrat",
     });
     // Jour 1 = 25/11/2026 : le 60e jour est le 23/01/2027 (saisie + 59).
     // Même clé d'idempotence : jamais deux accusés pour une présentation.

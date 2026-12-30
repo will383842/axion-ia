@@ -28,6 +28,8 @@ export const HABILLAGE_INFORMATIF: Habillage = {
   pastille: (c): string | undefined => c.layout.eyebrow ?? PASTILLES[c.nom]?.[c.locale],
   avantCorps: (c): ReactNode => {
     const recap = recapInformatif(c.nom, c.payload, c.locale);
-    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+    return recap === null ? null : (
+      <Recapitulatif titre={recap.titre} lignes={recap.lignes} locale={c.locale} />
+    );
   },
 };

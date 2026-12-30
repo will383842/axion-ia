@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · édition d'une retombée presse.
+ * Admin — Espace presse · édition d'une retombée presse.
  *
  * Lit la retombée (FR + EN) directement via prisma. Trois actions :
  *  - mettre à jour le contenu (updateMediaCoverage)
@@ -31,7 +31,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Éditer une retombée | Axion-IA Admin",
+  title: "Espace presse — Éditer une retombée | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
@@ -162,7 +162,7 @@ export default async function EditMediaCoveragePage({ params, searchParams }: Pa
           Supprimer cette retombée
         </h2>
         <p className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-soft)]">
-          La suppression est définitive côté salle de presse (soft-delete).
+          La suppression est définitive dans l’espace presse (soft-delete).
         </p>
         <form action={remove} className="mt-[var(--space-admin-4)]">
           <AdminSubmitButton variant="destructive" pendingLabel="Suppression…">

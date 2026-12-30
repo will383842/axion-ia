@@ -4,7 +4,7 @@ const m = vi.hoisted(() => ({
   findMany: vi.fn(async () => []),
   upsert: vi.fn(async (_a: { where: { key: string } }) => ({})),
   writeFileSync: vi.fn(),
-  // Deux formes : `all: true` (lecture des extraits) ou une seule adresse (contrôle des liens).
+  // Comme le vrai : toutes les adresses avec `all: true`, sinon une seule.
   lookup: vi.fn(async (_hote: string, o?: { all?: boolean }) =>
     o?.all ? [{ address: "93.184.216.34" }] : { address: "93.184.216.34", family: 4 },
   ),
@@ -62,8 +62,8 @@ describe("external-links-monitor : bloc des extraits", () => {
     vi.stubEnv("CONTENU_SOURCES_AVEC_EXTRAIT", valeur);
     await runExternalLinksMonitor();
     expect(lectures()).toHaveLength(0);
-    // Aucune résolution propre aux extraits (le contrôle des liens résout les siennes).
-    expect(m.lookup.mock.calls.filter(([, o]) => o?.all)).toEqual([]);
+    // Aucune résolution propre aux extraits : une par requête du contrôle des liens, pas plus.
+    expect(m.lookup).toHaveBeenCalledTimes(requetes.mock.calls.length);
     expect(m.findMany).not.toHaveBeenCalled();
     expect(extraitsEcrits()).toHaveLength(0);
   });

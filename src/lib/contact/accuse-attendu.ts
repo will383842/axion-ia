@@ -45,6 +45,9 @@ export const ORIGINE_SAISIE_MANUELLE = "saisie-manuelle";
  */
 export const ORIGINE_CANDIDATURE_OFFRE = "candidature-offre-emploi";
 
+/** `details.origine` d'une demande « On vous rappelle » (page de rendez-vous) : un numéro, jamais d'adresse. */
+export const ORIGINE_RAPPEL = "rappel-appel";
+
 /**
  * Les dépôts qui, VOLONTAIREMENT, ne reçoivent aucun accusé — et pourquoi.
  * La console l'écrit tel quel au lieu d'un « aucun accusé » qui aurait l'air
@@ -66,6 +69,9 @@ export function absenceVoulue(details: { origine?: string | null }): string | nu
     // une candidature à une offre d'emploi — la personne n'a rien déposé ici.
     case ORIGINE_CANDIDATURE_OFFRE:
       return "Aucun accusé, et c’est voulu : fiche créée depuis une candidature à une offre d’emploi.";
+    // `appel/rappel/actions.ts` : le formulaire ne demande pas d'adresse e-mail.
+    case ORIGINE_RAPPEL:
+      return "Aucun accusé, et c’est voulu : la personne a laissé un numéro, pas d’adresse e-mail.";
     default:
       return null;
   }

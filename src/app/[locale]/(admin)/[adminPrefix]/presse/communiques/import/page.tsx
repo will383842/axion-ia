@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · import groupé de communiqués.
+ * Admin — Espace presse · import groupé de communiqués.
  *
  * Multi-upload : on dépose N PDF d'un coup + une catégorie commune. Chaque PDF
  * devient un communiqué en brouillon (titre pré-rempli = nom du fichier nettoyé).
@@ -25,7 +25,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Import groupé | Axion-IA Admin",
+  title: "Espace presse — Import groupé | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
