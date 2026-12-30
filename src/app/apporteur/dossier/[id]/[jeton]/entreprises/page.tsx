@@ -27,6 +27,7 @@ import { VueEntreprises } from "../_vues/VueEntreprises";
 import { Coquille, EcranEtat } from "../Coquille";
 import { DeclarationEntreprise } from "../DeclarationEntreprise";
 import { TEXTES } from "../textes";
+import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +65,8 @@ export default async function EntreprisesPage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   // Lien personnel : interrupteur éteint = aucun appel, aucun code écrit. Allumé : seulement les déclarations

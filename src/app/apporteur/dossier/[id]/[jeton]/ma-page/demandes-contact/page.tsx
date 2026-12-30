@@ -19,6 +19,7 @@ import { VueDemandesContactV10 } from "../../_v10/VueDemandesContactV10";
 import { EspaceCadre } from "../../EspaceCadre";
 import { demanderEffacementDemandesContactAction } from "./actions";
 import { TEXTES_ACCES_DEMANDES as T, libelleDemandeMasquee } from "./textes";
+import { reserveAvantSignature } from "../../_v10/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,8 @@ export default async function DemandesContactPage({
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   if (!(await accesDemandesContactAllume())) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}`;
@@ -65,6 +68,7 @@ export default async function DemandesContactPage({
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={T.titre}
         titreDansLaVue
       >
@@ -86,6 +90,7 @@ export default async function DemandesContactPage({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
     >
       <p className="mt-4 text-[17px] leading-relaxed">{T.intro}</p>

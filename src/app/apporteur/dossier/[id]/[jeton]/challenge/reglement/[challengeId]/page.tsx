@@ -26,6 +26,7 @@ import { CorpsB } from "../../../_communs/CorpsB";
 import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
 import { accepterReglementAction } from "../../actions";
+import { reserveAvantSignature } from "../../../_v10/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,8 @@ export default async function ReglementChallengePage({ params, searchParams }: P
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   if (!UUID.test(challengeId)) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier) notFound();
   // Contrat fini avec une prime à lui sur CE challenge : le texte qui la fonde reste lisible, sans rien d'autre.
   const enLecture =
@@ -168,6 +171,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={vue.titre}
       bandeau={{}}
     >

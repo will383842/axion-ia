@@ -585,7 +585,7 @@ describe("liste coupée et carte du virement (relecture 3-E)", () => {
   it("dit ce qui manque, et ne range personne « sans commission »", () => {
     const vue = { ...coupee, entreprises: [{ ...coupee.entreprises[0]!, commissions: [] }] };
     const t = texte(v10(vue));
-    expect(t).toContain("vos prochains virements ne sont pas affichés ici");
+    expect(t).toContain("vos prochains versements ne sont pas affichés ici");
     expect(t).not.toContain("sans commission pour l'instant");
     expect(t).toContain("Autres entreprises présentées");
   });

@@ -25,6 +25,7 @@ import { TEXTES } from "../textes";
 import { lireMontantsPieces } from "@/features/apporteurs-reseau/design-v10/montants-pieces";
 import { VueFacturesV10 } from "../_v10/VueFacturesV10";
 import { VueFactures } from "../_vues/VueFactures";
+import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,8 @@ export default async function FacturesPage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;

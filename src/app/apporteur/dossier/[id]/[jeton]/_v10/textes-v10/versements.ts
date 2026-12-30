@@ -25,9 +25,9 @@ export const TEXTES_VERSEMENTS_V10 = {
   /** À la personne de confirmer (24 heures), ou à nous de répondre : jamais l'un pour l'autre. */
   gel: {
     a_confirmer:
-      "Confirmez votre nouveau compte bancaire : cliquez sur le bouton de l'e-mail dans les 24 heures. Vos virements attendent. Vos commissions restent enregistrées.",
+      "Confirmez votre nouveau compte bancaire : cliquez sur le bouton de l'e-mail dans les 24 heures. Vos versements attendent. Vos commissions restent enregistrées.",
     confirmee:
-      "Vous changez de compte bancaire : vos virements sont en attente de notre réponse. Vos commissions restent enregistrées.",
+      "Vous changez de compte bancaire : vos versements sont en attente de notre réponse. Vos commissions restent enregistrées.",
   } satisfies Record<NonNullable<EspaceCommissionsVue["virementsGeles"]>, string>,
   versementIndisponible: "Prochain versement : information indisponible pour le moment.",
   contenu: "Ce que contient ce versement",

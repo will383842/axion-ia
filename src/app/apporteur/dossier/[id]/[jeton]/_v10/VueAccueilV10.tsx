@@ -461,6 +461,7 @@ export async function VueAccueilV10({
       id={dossier.id}
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={premierJour ? T.bienvenue(dossier.prenom) : TEXTES_ESPACE.bonjour(dossier.prenom)}
       titreDansLaVue
     >

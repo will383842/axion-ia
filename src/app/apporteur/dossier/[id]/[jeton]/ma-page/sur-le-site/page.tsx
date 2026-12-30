@@ -82,6 +82,7 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={T.sousTitre}
     >

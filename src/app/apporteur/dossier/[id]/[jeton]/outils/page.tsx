@@ -32,6 +32,7 @@ import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/inter
 import { lireCouleurs } from "@/features/apporteurs-reseau/supports/reseaux/couleurs";
 
 import { VueOutilsUnifiesV10 } from "../_v10/VueOutilsUnifiesV10";
+import { SUPPORTS_RESERVE } from "../_vues/textes-supports";
 import { EcranReserve } from "../_v10/dernieres/EcranReserve";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
@@ -65,7 +66,8 @@ export default async function OutilsCommunicationPage({ params, searchParams }: 
           jeton={jeton}
           pastille="Réservé"
           titre={OUTILS_RESERVES.titre}
-          ligne={OUTILS_RESERVES.texte}
+          // Contrat terminé ou accès limité : « une fois votre contrat signé » serait faux.
+          ligne={dossier?.restreint ? SUPPORTS_RESERVE.restreint.texte : OUTILS_RESERVES.texte}
         />
       );
     return (
@@ -98,6 +100,8 @@ export default async function OutilsCommunicationPage({ params, searchParams }: 
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
+      surOutils={unifie}
       titre="Mes outils de communication"
       titreDansLaVue={unifie}
       bandeau={{}}

@@ -39,6 +39,7 @@ import { RetourRappel } from "./RetourGeste";
 import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
+import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,8 @@ export default async function DemandesPage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   const fenetreAllumee = await fenetreRappelAllumee();
   const gardeEstAllumee = await gardeAllumee();
@@ -135,6 +138,7 @@ export default async function DemandesPage({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={TEXTES_DEMANDES.titre}
     >
       <EncartAvenantAppel etat={encartAppel} base={base} />

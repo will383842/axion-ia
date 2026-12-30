@@ -13,6 +13,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { lireVuePhoto } from "../_v10/photo/lecture";
 import { lireResultat } from "../_communs/resultat-photo";
 import { VuePhotoV10 } from "../_v10/photo/VuePhotoV10";
+import { reserveAvantSignature } from "../_v10/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,8 @@ export default async function PhotoPage({
   const { id, jeton } = await params;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
+  const reserve = reserveAvantSignature(id, jeton, dossier);
+  if (reserve) return reserve;
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   // Réglage éteint (page restée ouverte) : retour à l'accueil, le lien est bon.
   if (!espaceV10Pour(dossier.id))

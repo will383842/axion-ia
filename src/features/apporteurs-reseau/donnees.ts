@@ -55,6 +55,7 @@ import {
   vigilanceDemandee,
   type RaisonRegistre,
 } from "./signature-regles";
+import { facturesAGarder } from "./espace-solde";
 import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { articleProduitsNouveaux } from "./article-produits-nouveaux";
@@ -268,6 +269,8 @@ export interface DossierVue {
    * dossier sont refusés (page ET actions).
    */
   restreint?: true;
+  /** Nouvel espace : contrat terminé et tout versé, la page ne garde que les factures et le contrat. */
+  solde?: true;
   id: string;
   statut: ApporteurReseauStatut;
   versionLien: number;
@@ -423,9 +426,10 @@ async function dossierSelonStatut(
   // déjà plus — cette branche n'est qu'une garde. Sans argent en jeu, page neutre. Rien n'est
   // effacé : tout reste en base, lisible en console.
   if (statut === "resilie") {
-    if (!(await argentEnJeu(id))) return null;
+    const solde = !(await argentEnJeu(id));
+    if (solde && !(await facturesAGarder(id))) return null;
     const vue = await lireDossierPourApporteur(id);
-    return vue ? { ...vue, restreint: true } : null;
+    return vue ? { ...vue, restreint: true, ...(solde ? { solde: true as const } : {}) } : null;
   }
   return lireDossierPourApporteur(id);
 }
