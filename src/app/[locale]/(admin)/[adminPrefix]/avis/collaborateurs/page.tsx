@@ -18,7 +18,10 @@ const STATUTS = [
   ["archived", "Archivés"],
 ] as const;
 
-const DATE_FMT = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+const DATE_FMT = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  dateStyle: "medium",
+});
 
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;

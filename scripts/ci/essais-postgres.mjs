@@ -11,6 +11,7 @@
  *   node scripts/ci/essais-postgres.mjs [--liste]
  */
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -55,6 +56,8 @@ export const AVEC_REDIS = [
   "tests/integration/arret-campagnes/",
   "tests/integration/seo-pilotage/inspection-coupures.spec.ts",
   "tests/integration/signature-recette/",
+  "tests/integration/contact-double-envoi-file.spec.ts",
+  "tests/integration/equipe/reprise-information.spec.ts",
 ];
 
 /** Variables qui désignent la base jetable d'un essai : sans elles, il s'ignore. */
@@ -98,6 +101,11 @@ export function environnementDe(fichier, env) {
   sortie.NODE_OPTIONS = `${env.NODE_OPTIONS ?? ""} --import=${SANS_RESEAU}`.trim();
   // Base Redis distincte et vide : l'essai refuse de démarrer sinon, et la vide en partant.
   if (avecRedis) sortie.INSPECTION_TEST_REDIS_URL = `${redis.replace(/\/\d*$/, "")}/1`;
+  // Le code de signature est scellé dans la file : clé tirée au hasard, pour cette recette SEULE
+  // (d'autres essais vérifient le refus quand la clé manque).
+  if (fichier.startsWith("tests/integration/signature-recette/")) {
+    sortie.PII_ENCRYPTION_KEY = randomBytes(32).toString("hex");
+  }
   return sortie;
 }
 

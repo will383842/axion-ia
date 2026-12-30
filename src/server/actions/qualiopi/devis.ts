@@ -34,6 +34,7 @@ import {
   TITRE_ECHEANCIER,
 } from "@/server/qualiopi/devis/assistant/conditions-prix-unique";
 import { refusFraisJourneeIa } from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
+import { dateValiditeParDefaut, limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { nextNumero } from "@/server/qualiopi/numbering/allocate";
 import { withNumberRetry } from "@/server/qualiopi/numbering/retry";
 import {
@@ -134,7 +135,7 @@ export async function lireBandeauAttributionAction(clientId: string): Promise<st
  * - Numéro : AXI-DEV-<année>-NNN (borne haute de la série + 1).
  * - montantTotalHtCents = Σ lignes.quantite × lignes.prixUnitaireHtCents.
  * - mentionTva : dérivée du régime configuré (`null` si assujetti).
- * - dateValidite = maintenant + 30 jours.
+ * - dateValidite = fin de la journée, 30 jours plus tard.
  * - Si financementSuggere==="opco" et nbParticipants/dureeHeures/modaliteOpco fournis
  *   → estimateOpcoCoverage renseigne montantOpcoEstimeCents/resteAChargeCents.
  */
@@ -170,9 +171,8 @@ export async function createDevisAction(
 
   const year = new Date().getFullYear();
 
-  // Date de validité : +30 jours
-  const dateValidite = new Date();
-  dateValidite.setDate(dateValidite.getDate() + 30);
+  // Date de validité : +30 jours, jusqu'à la fin de la journée.
+  const dateValidite = dateValiditeParDefaut();
 
   // Estimation OPCO si applicable (extraction pure : champs-classiques.ts)
   const {
@@ -641,7 +641,7 @@ export async function sendDevisAction(
               signataireEmail: contactEmail,
               signataireQualite: devis.client.contactFonction,
               // La date de validité borne le lien : tenir une offre ferme au-delà n'aurait aucun sens.
-              borneMetier: devis.dateValidite,
+              borneMetier: limiteValiditeDevis(devis.dateValidite),
             });
             signatureUrl = publicUrl(`/fr/portail/signer/${token}`).toString();
           } catch (err) {
@@ -1344,8 +1344,7 @@ export async function reviseDevisAction(
   const year = new Date().getFullYear();
 
   // Date de validité : +30 jours (comme à la création).
-  const dateValidite = new Date();
-  dateValidite.setDate(dateValidite.getDate() + 30);
+  const dateValidite = dateValiditeParDefaut();
 
   // Allocation numéro séquentiel + insertion, avec retry sur collision (R7).
   // Chantier visio (PR 7) : la révision reste dans le projet de la version

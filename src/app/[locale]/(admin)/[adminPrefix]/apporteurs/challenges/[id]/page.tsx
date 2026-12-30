@@ -41,12 +41,14 @@ import { verifierAjoutCartes } from "@/features/apporteurs-reseau/challenge-affi
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { lireEtatConsoleChallenge } from "@/features/apporteurs-reseau/challenge-suspension";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
-import { libelleEtatAnnonce } from "@/features/apporteurs-reseau/etat-annonce-console";
+import {
+  jourEnvoiAnnonce,
+  libelleEtatAnnonce,
+} from "@/features/apporteurs-reseau/etat-annonce-console";
 import { compterDestinataires } from "@/features/apporteurs-reseau/etape-annonce-challenge";
 import { challengesAnnonceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-annonce";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import {
-  jourAnnonce,
   LIBELLE_CRITERE,
   LIBELLE_PRODUIT,
   montantEnLettres,
@@ -140,8 +142,18 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
     : null;
   const jourEnvoi = dateFr(
-    jourAnnonce({ debutLe: c.debutLe, finLe: c.finLe, annonceDecideeAt: maintenant }),
+    jourEnvoiAnnonce({ debutLe: c.debutLe, finLe: c.finLe, annonceDecideeAt: maintenant }),
   );
+  // Un brouillon programmé le dit ici, pas seulement au calendrier.
+  const jourProgramme =
+    c.statut === "brouillon" && c.publicationProgrammeeLe
+      ? jourParis(c.publicationProgrammeeLe)
+      : null;
+  const phraseProgrammee = jourProgramme
+    ? jourProgramme < aujourdhui
+      ? `Publication prévue le ${dateFr(jourProgramme)} : elle n'a pas eu lieu.`
+      : `Publication programmée le ${dateFr(jourProgramme)}.`
+    : null;
   const nbEnvoyes =
     c.annonceDecision === "envoyee"
       ? await prisma.challengeAnnonce
@@ -627,7 +639,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         moment={moment}
         messageOk={messageRetour(sp.retour)}
         messageErreur={messageErreur(sp.erreur)}
-        etat={etat ? phraseDEtat(c, etat) : null}
+        etat={
+          [etat ? phraseDEtat(c, etat) : null, phraseProgrammee].filter(Boolean).join(" ") || null
+        }
         niveaux={niveauxDessin}
         dates={{
           debutLe: c.debutLe,
@@ -684,6 +698,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       ) : null}
 
       {etat ? <EtatEtGestesChallenge c={c} e={etat} peutPublier={peutPublier} /> : null}
+      {phraseProgrammee ? <p data-testid="publication-programmee">{phraseProgrammee}</p> : null}
 
       {registre ? <AccordsDuReglement lignes={registre} /> : null}
       {paliersPublies ? <AmeliorerPourTous challengeId={c.id} paliers={paliersPublies} /> : null}

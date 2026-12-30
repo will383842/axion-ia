@@ -2127,7 +2127,7 @@ export function DocumentsSection({
                             Annulée
                           </span>
                           <span className="mt-[var(--space-admin-1)] block text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-                            {`Annulée le ${new Date(doc.annuleeAt).toLocaleDateString("fr-FR")}`}
+                            {`Annulée le ${new Date(doc.annuleeAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
                             {doc.annuleePar ? ` par ${doc.annuleePar}` : ""}
                             {doc.annuleeMotif ? ` — ${doc.annuleeMotif}` : ""}
                           </span>
@@ -2175,6 +2175,7 @@ export function DocumentsSection({
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-4)] text-[color:var(--color-admin-fg-muted)]">
                       {new Date(doc.createdAt).toLocaleDateString("fr-FR", {
+                        timeZone: "Europe/Paris",
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric",
@@ -2252,7 +2253,7 @@ export function DocumentsSection({
                           <span className="mt-[var(--space-admin-1)] block text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
                             {`Exemplaire signé remis le ${new Date(
                               doc.exemplaireSigneEnvoyeAt,
-                            ).toLocaleDateString("fr-FR")}`}
+                            ).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
                           </span>
                         ) : (
                           <RelancerRemiseButton

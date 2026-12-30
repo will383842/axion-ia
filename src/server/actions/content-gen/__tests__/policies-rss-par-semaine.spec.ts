@@ -65,3 +65,14 @@ describe("réglage par défaut de rssMaxPerWeek (aucune config stockée)", () =>
     expect(p.rssMaxPerWeek).toBe(5);
   });
 });
+
+describe("titres 2027 sans relecture (défaut 8)", () => {
+  it("absent par défaut ; accepté par l'enregistrement ; refusé s'il n'est pas un booléen", async () => {
+    const base = await getPolicies();
+    expect(base.publicationAutoChaine).toBeUndefined();
+    expect(await updatePolicies({ ...base, publicationAutoChaine: true })).toEqual({ ok: true });
+    expect(h.writes.at(-1)?.value).toMatchObject({ publicationAutoChaine: true });
+    const r = await updatePolicies({ ...base, publicationAutoChaine: "true" as never });
+    expect(r.ok).toBe(false);
+  });
+});

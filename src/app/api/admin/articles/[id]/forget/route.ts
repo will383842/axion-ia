@@ -9,6 +9,8 @@
  *     `onDelete: Restrict` (AI Act art. 50). Cf. le bloc de suppression.
  *   - ReviewQueue lié (si existe)
  *   - ContentGenJob.outputBlogPostId → null (delink, pas de suppression job)
+ *   - FAQ tirées de l'article → archivées (la clé passe à vide : sinon elles
+ *     redeviendraient publiques), puis pages de la FAQ rafraîchies
  *   - IndexNow remove (best-effort)
  *   - revalidatePath pour purger le cache Next.js
  *
@@ -22,6 +24,10 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import {
+  adressesFaqDeLArticle,
+  rafraichirFaqDeLArticle,
+} from "@/server/actions/content-gen/article-purge";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +98,9 @@ export async function DELETE(
   // Le tout dans UNE transaction — un effacement partiel laisserait des traces
   // orphelines et un article vivant.
   //
+  // Lues AVANT : la suppression vide `FAQ.parentArticleId`.
+  const adressesFaq = await adressesFaqDeLArticle(id);
+
   // ⚠️ Les deux droits ne s'opposent pas : la provenance ne porte AUCUNE donnée
   // personnelle (fournisseur, modèle, empreintes, jetons, coût). L'article est
   // effacé, la preuve qu'une IA l'a produit est conservée. Un cliquet vérifie
@@ -133,6 +142,11 @@ export async function DELETE(
       }),
       // Purge ReviewQueue lié.
       prisma.reviewQueue.deleteMany({ where: { job: { outputBlogPostId: null, id } } }),
+      // Questions tirées de l'article : archivées tant qu'elles le désignent encore.
+      prisma.fAQ.updateMany({
+        where: { parentArticleId: id, status: "published" },
+        data: { status: "archived" },
+      }),
       // 3. SUPPRIMER l'article (cascade : translations, tags, slugHistory).
       prisma.article.delete({ where: { id } }),
     ]);
@@ -180,6 +194,7 @@ export async function DELETE(
   } catch {
     // Non-bloquant.
   }
+  await rafraichirFaqDeLArticle(id, "article-forget", adressesFaq);
 
   return NextResponse.json(
     {

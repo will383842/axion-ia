@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import { questionsRendues } from "@/components/content-gen/ArticleFaq";
 import { abaisserH1 } from "@/server/content-gen/blog/transformations";
 import { extraireFaqDuCorps } from "@/server/content-gen/shared/faq-from-body";
@@ -7,14 +8,14 @@ import type { BlocCorps2027, PreparerGabarit2027 } from "./types";
 
 export const FEUILLE_FAQ_2027 = "blog-gabarit-faq";
 
-/** Rang (1 = première) après lequel s'insère l'encart partenaire du milieu. */
-const RANG_ENCART = 4;
-
 // Mêmes motifs que `extraireFaqDuCorps` : on ne crée aucune question, on habille celles du corps.
 const TITRE_FAQ_RE =
   /<h([23])\b[^>]*>\s*(?:<[^>]+>\s*)*(?:faq|questions?\s+fr[ée]quentes?|foire\s+aux\s+questions|questions?\s*(?:\/|-|et)\s*r[ée]ponses?)[^<]*(?:<(?!\/h\1)[^>]+>[^<]*)*<\/h\1>/i;
 const QUESTION_RE =
   /<h[34]\b[^>]*>[\s\S]*?<\/h[34]>|<p\b[^>]*>\s*<strong>[^<]*\?\s*<\/strong>\s*<\/p>/gi;
+
+/** Le titre de la FAQ reste un titre simple : les réponses qui suivent se déplient déjà une à une. */
+const titrePlat = (h: string) => h.replace(/^<h2\b/i, "<h2 data-plat");
 
 /**
  * Gabarit « Questions-réponses » : la grille « Les N questions » (liens `#q-N`) précède les
@@ -50,13 +51,11 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
     return abaisserH1(section.slice(debut, fin));
   };
   const carte = (i: number) => (
-    <details key={`q-${i + 1}`} id={`q-${i + 1}`} {...(i === 0 ? { open: true } : {})}>
-      <summary data-n={i + 1}>{questions[i]}</summary>
+    <details key={`q-${i + 1}`} id={`q-${i + 1}`} {...(i === 0 ? { open: true } : {})} data-m="">
+      <summary data-n={i + 1}>{inversionInsecable(questions[i]!)}</summary>
       <div className="r" dangerouslySetInnerHTML={{ __html: reponseHtml(i) }} />
     </details>
   );
-  const rang = Math.min(RANG_ENCART, n);
-  const indices = Array.from({ length: n }, (_, i) => i);
 
   const blocs: BlocCorps2027[] = [];
   const avant = abaisserH1(html.slice(0, debutSection));
@@ -70,18 +69,18 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
         <ol>
           {questions.map((q, i) => (
             <li key={i}>
-              <a href={`#q-${i + 1}`}>{q}</a>
+              <a href={`#q-${i + 1}`}>{inversionInsecable(q)}</a>
             </li>
           ))}
         </ol>
       </section>
     ),
   });
-  blocs.push({ type: "html", html: abaisserH1(m[0] + intro) });
+  blocs.push({ type: "html", html: abaisserH1(titrePlat(m[0]) + intro) });
   blocs.push({
     type: "noeud",
-    cle: "faq-reponses-1",
-    noeud: <div className="g-qn">{indices.slice(0, rang).map(carte)}</div>,
+    cle: "faq-reponses",
+    noeud: <div className="g-qn">{Array.from({ length: n }, (_, i) => carte(i))}</div>,
   });
   blocs.push({
     type: "noeud",
@@ -94,24 +93,17 @@ export const preparerFaq2027: PreparerGabarit2027 = (entree) => {
       </aside>
     ),
   });
-  let pointEncart: number | undefined;
-  if (n > rang) {
-    pointEncart = blocs.length;
-    blocs.push({
-      type: "noeud",
-      cle: "faq-reponses-2",
-      noeud: <div className="g-qn">{indices.slice(rang).map(carte)}</div>,
-    });
-  }
+  // Jamais dans la liste : l'encart du milieu suit l'encadré. Si rien ne vient après, `corps-gabarit`
+  // le retire (il toucherait la carte de fin).
+  const pointEncart = blocs.length;
   const suite = abaisserH1(apres);
   if (suite.trim() !== "") {
-    if (pointEncart === undefined) pointEncart = blocs.length;
     blocs.push({ type: "html", html: suite });
   }
   return {
     blocs,
     jsonLdEnPlus: [],
     feuille: FEUILLE_FAQ_2027,
-    ...(pointEncart === undefined ? {} : { pointEncart }),
+    pointEncart,
   };
 };

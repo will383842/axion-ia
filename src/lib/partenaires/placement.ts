@@ -100,6 +100,60 @@ function pointsDeCoupe(html: string): number[] {
   return [...new Set(points)].sort((a, b) => a - b);
 }
 
+export type MorceauCorps =
+  /** Une section : son `<h2>` de premier niveau et ce qui le suit. */
+  | { type: "section"; html: string }
+  /** Un bloc complet (`section`, `nav`, `aside`) qui porte son propre `<h2>`. */
+  | { type: "encadre"; html: string }
+  /** Tout le reste (introduction, texte qui suit un encadré). */
+  | { type: "flux"; html: string };
+
+const ENCADRES = new Set(["section", "nav", "aside"]);
+
+/**
+ * Découpe un corps en morceaux de premier niveau, sans jamais couper un bloc ouvert ni réécrire le HTML :
+ * la concaténation des morceaux est le HTML d'entrée. Un bloc jamais refermé reste dans le morceau courant.
+ */
+export function morceauxDuCorps(html: string): MorceauCorps[] {
+  const pile: Array<{ nom: string; debut: number; h2: boolean }> = [];
+  let ignores = 0;
+  const reperes: Array<{ pos: number; type: MorceauCorps["type"] }> = [{ pos: 0, type: "flux" }];
+  BALISE.lastIndex = 0;
+  for (let m = BALISE.exec(html); m; m = BALISE.exec(html)) {
+    if (!m[2]) continue;
+    const nom = m[2].toLowerCase();
+    if (m[1] !== "/") {
+      for (;;) {
+        const haut = pile[pile.length - 1]?.nom;
+        if ((haut === "p" && FERMENT_P.has(nom)) || (haut === "li" && nom === "li")) pile.pop();
+        else break;
+      }
+      if (nom === "h2" && ignores === 0) {
+        if (pile.length === 0) reperes.push({ pos: m.index, type: "section" });
+        else pile[0]!.h2 = true;
+      }
+      if (VIDES.has(nom) || m[4] === "/") continue;
+      if (IGNORES.has(nom)) ignores += 1;
+      pile.push({ nom, debut: m.index, h2: false });
+    } else {
+      const i = pile.map((p) => p.nom).lastIndexOf(nom);
+      if (i === -1) continue;
+      const base = pile[0]!;
+      while (pile.length > i) {
+        const sorti = pile.pop()!;
+        if (IGNORES.has(sorti.nom)) ignores -= 1;
+      }
+      if (pile.length === 0 && base.h2 && ENCADRES.has(base.nom)) {
+        reperes.push({ pos: base.debut, type: "encadre" });
+        reperes.push({ pos: m.index + m[0].length, type: "flux" });
+      }
+    }
+  }
+  return reperes
+    .map((r, i) => ({ type: r.type, html: html.slice(r.pos, reperes[i + 1]?.pos ?? html.length) }))
+    .filter((r) => r.html.trim() !== "");
+}
+
 /** Coupe avant le n-ième `<h2` de premier niveau (n ≥ 1) ; moins de n titres → `[html, ""]`. */
 export function decouperAvantTitre(html: string, n: number): [string, string] {
   const points = pointsDeCoupe(html);
@@ -154,16 +208,47 @@ export function placerEncarts(p: {
     debut = pt;
   }
   segments.push(p.html.slice(debut));
-  const n = points.length; // sections : segments[1..n]
+  return placerDansSegments({
+    segments: segments.map((html) => ({ html, titre: true, coupable: true })),
+    gabarit: p.gabarit,
+    ...(p.pointImpose === undefined ? {} : { pointImpose: p.pointImpose }),
+    ...(p.systemeInterdit === undefined ? {} : { systemeInterdit: p.systemeInterdit }),
+  });
+}
+
+/** Un morceau du corps déjà découpé (gabarits 2027 : le corps mêle HTML et blocs React). */
+export interface SegmentCorps {
+  /** HTML du morceau, ou son équivalent pour un bloc React : sert à estimer la hauteur. */
+  html: string;
+  /** Vrai si le morceau est une section titrée (compte dans « après la 2e section »). */
+  titre: boolean;
+  /** Faux si aucun encart ne peut suivre ce morceau (un titre seul, séparé de son contenu). */
+  coupable: boolean;
+}
+
+/** Mêmes règles que `placerEncarts`, sur un corps déjà découpé ; `segments[0]` est l'introduction. */
+export function placerDansSegments(p: {
+  segments: ReadonlyArray<SegmentCorps>;
+  gabarit: GabaritArticle;
+  /** Indice du morceau APRÈS lequel s'insère l'encart du milieu. */
+  pointImpose?: number;
+  systemeInterdit?: boolean;
+  /** Indice du premier morceau de la FAQ : Systeme.io ne s'insère qu'avant lui. */
+  systemeAvant?: number;
+}): PlacementEncarts {
+  const segments = p.segments.map((s) => s.html);
+  const n = segments.length - 1; // sections : segments[1..n]
+  const coupable = (i: number): boolean => p.segments[i]?.coupable !== false;
+  const titres = p.segments.flatMap((s, i) => (i > 0 && s.titre ? [i] : []));
 
   let finomApres: number | null = null;
-  if (hauteurEstimee(p.html) >= HAUTEUR_MIN_CORPS_PX) {
-    finomApres =
-      p.pointImpose !== undefined
-        ? Math.min(Math.max(Math.trunc(p.pointImpose), 0), n)
-        : n < 3
-          ? 0
-          : 2;
+  if (hauteurEstimee(segments.join("")) >= HAUTEUR_MIN_CORPS_PX) {
+    if (p.pointImpose !== undefined) {
+      finomApres = Math.min(Math.max(Math.trunc(p.pointImpose), 0), n);
+    } else {
+      finomApres = titres.length < 3 ? 0 : (titres[1] ?? 0);
+      while (finomApres < n && !coupable(finomApres)) finomApres += 1;
+    }
   }
 
   const hauteurEntre = (de: number, a: number): number =>
@@ -175,7 +260,12 @@ export function placerEncarts(p: {
     // Ordre d'essai : d'abord juste après « L'essentiel » (i = 0), puis la place la plus tardive en repli.
     // Chaque place doit être à ECART_MIN_SYSTEME_PX au moins de la carte de fin (qui suit segments[n]).
     const ordre = [0, ...Array.from({ length: Math.max(n - 1, 0) }, (_, k) => n - 1 - k)];
-    const places = ordre.filter((i) => hauteurEntre(i, n) >= ECART_MIN_SYSTEME_PX);
+    const places = ordre.filter(
+      (i) =>
+        i < (p.systemeAvant ?? Infinity) &&
+        coupable(i) &&
+        hauteurEntre(i, n) >= ECART_MIN_SYSTEME_PX,
+    );
     const loinDeFinom = (i: number): boolean => {
       if (finomApres === null) return true;
       const [haut, bas] = i > finomApres ? [finomApres, i] : [i, finomApres];

@@ -1,10 +1,6 @@
 // Les deux montants des landings apporteurs, formatés. Jamais écrits en dur dans un texte :
 // ils viennent de pricing.ts (garde no-hardcoded-prices).
-import {
-  COMMISSION_FORMATION_PAR_JOURNEE_EUR,
-  JOURNEE_IA_TIER,
-  getCommissionById,
-} from "@/content/pricing";
+import { COMMISSION_JOURNEE_IA_EUR, JOURNEE_IA_TIER, getCommissionById } from "@/content/pricing";
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 
 export interface Chiffres {
@@ -29,7 +25,7 @@ function euros(montant: number): string {
 export function chiffresApporteurs(): Chiffres {
   return {
     prix: euros(JOURNEE_IA_TIER.priceFlat ?? 0),
-    commission: euros(COMMISSION_FORMATION_PAR_JOURNEE_EUR),
+    commission: euros(COMMISSION_JOURNEE_IA_EUR),
     commissionPublique: COMMISSIONS_PUBLIQUES_AFFICHEES,
   };
 }
@@ -39,7 +35,7 @@ export const JOURNEES_CARTE_DIX = 10;
 
 /** Commission de N Journées IA payées, calculée puis formatée : jamais écrite dans un texte. */
 export function commissionPourJournees(nombre: number): string {
-  return euros(nombre * COMMISSION_FORMATION_PAR_JOURNEE_EUR);
+  return euros(nombre * COMMISSION_JOURNEE_IA_EUR);
 }
 
 /** Taux de commission des frais de mise en service, formaté ; `null` si `pricing.ts` n'en donne plus. */

@@ -230,7 +230,7 @@ export async function getBackupAlerts(adminPrefix: string): Promise<BackupAlert[
       alerts.push({
         source: "backups",
         severity: "warning",
-        title: `Drill ${o.label} périmé`,
+        title: `Essai de restauration ${o.label} à refaire`,
         detail: `aucun test de restauration réussi depuis > ${DRILL_STALE_DAYS} j`,
         url,
         createdAt: o.lastDrillAt ? o.lastDrillAt.toISOString() : null,

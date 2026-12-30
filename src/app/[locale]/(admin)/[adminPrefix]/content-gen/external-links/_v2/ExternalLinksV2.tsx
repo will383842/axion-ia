@@ -61,6 +61,7 @@ export async function ExternalLinksV2({
 
   const lastRunLabel = result.lastMonitorRun?.analyzedAt
     ? new Date(result.lastMonitorRun.analyzedAt).toLocaleString("fr-FR", {
+        timeZone: "Europe/Paris",
         dateStyle: "medium",
         timeStyle: "short",
       })
@@ -180,6 +181,7 @@ export async function ExternalLinksV2({
                     <td>
                       {u.lastUsedAt
                         ? new Date(u.lastUsedAt).toLocaleString("fr-FR", {
+                            timeZone: "Europe/Paris",
                             dateStyle: "short",
                             timeStyle: "short",
                           })

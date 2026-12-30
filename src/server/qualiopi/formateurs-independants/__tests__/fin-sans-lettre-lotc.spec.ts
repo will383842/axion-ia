@@ -48,7 +48,9 @@ const h = vi.hoisted(() => {
       }),
     },
     $transaction: vi.fn(async (f: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
-      Array.isArray(f) ? Promise.all(f) : f({ $executeRaw: vi.fn() }),
+      Array.isArray(f)
+        ? Promise.all(f)
+        : f({ $queryRaw: vi.fn(async () => []), $executeRaw: vi.fn() }),
     ),
   };
   return {

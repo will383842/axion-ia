@@ -59,6 +59,7 @@ jobs:
       - name: Setup SSH (Hetzner CPX42)
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
@@ -68,8 +69,10 @@ jobs:
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
-          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Find axion-ia container
         id: container
@@ -77,7 +80,7 @@ jobs:
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
         run: |
           set -euo pipefail
-          CONTAINERS=$(ssh -o BatchMode=yes root@178.105.55.15 \
+          CONTAINERS=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             'docker ps --format "{{.Names}}|{{.Image}}|{{.Status}}"' 2>&1)
           echo "── All containers ──"
           echo "$CONTAINERS"
@@ -109,7 +112,7 @@ jobs:
           # migrations suivantes (dont add_campaign_template_and_feedback).
           for MIG in "20260521150200_add_article_campaign_id" "20260521150300_add_performance_indexes"; do
             echo "── Resolve --rolled-back $MIG ──"
-            ssh -o BatchMode=yes root@178.105.55.15 \
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
               "docker exec '$CONTAINER' sh -c \
               'cd /app && (/tmp/prisma-fresh/node_modules/.bin/prisma migrate resolve --rolled-back $MIG --schema=/app/prisma/schema.prisma 2>&1 || \
                 /app/prisma-cli/node_modules/.bin/prisma migrate resolve --rolled-back $MIG --schema=/app/prisma/schema.prisma 2>&1 || \
@@ -123,15 +126,15 @@ jobs:
             "prisma/migrations/20260521150300_add_performance_indexes/migration.sql"; do
             curl -fsSL "https://raw.githubusercontent.com/will383842/axion-ia/main/$MIG_PATH" -o "/tmp/$(basename $(dirname $MIG_PATH))-migration.sql"
             FNAME="$(basename $(dirname $MIG_PATH))-migration.sql"
-            scp -o BatchMode=yes "/tmp/$FNAME" "root@178.105.55.15:/tmp/$FNAME"
-            ssh -o BatchMode=yes root@178.105.55.15 \
+            scp -o BatchMode=yes -o StrictHostKeyChecking=yes "/tmp/$FNAME" "root@178.105.55.15:/tmp/$FNAME"
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
               "docker cp /tmp/$FNAME '$CONTAINER':/app/$MIG_PATH"
             echo "  ✓ Copied $MIG_PATH"
           done
 
           echo ""
           echo "──── Run migrate deploy (idempotent ADD COLUMN IF NOT EXISTS + nouveaux indexes) ────"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
             'cd /app && (/tmp/prisma-fresh/node_modules/.bin/prisma migrate deploy --schema=/app/prisma/schema.prisma 2>&1 || \
               /app/prisma-cli/node_modules/.bin/prisma migrate deploy --schema=/app/prisma/schema.prisma 2>&1 || \
@@ -153,7 +156,7 @@ jobs:
           ALL_V='["interventions_formations","audits","implementations","un_a_un","sites_web_augmentes"]'
           ALL_T='["tpe","pme","eti","ge"]'
 
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node -e \
             \"
             const {PrismaClient} = require('/app/prisma/generated/client');
@@ -193,7 +196,7 @@ jobs:
           CONTAINER: ${{ steps.container.outputs.name }}
         run: |
           echo "──── Count CampaignTemplate après seed ────"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' node -e \
             \"try{const{PrismaClient}=require('/app/prisma/generated/client');
             const p=new PrismaClient();
@@ -213,7 +216,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "──── P1-18 — Vérification crontab backup-postgres ────"
-          BACKUP_LINES=$(ssh -o BatchMode=yes root@178.105.55.15 \
+          BACKUP_LINES=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "crontab -l 2>/dev/null | grep -E 'backup-postgres|backup_postgres' || echo 'NO_CRON_FOUND'") || true
           echo "$BACKUP_LINES"
           if echo "$BACKUP_LINES" | grep -q "NO_CRON_FOUND"; then
@@ -238,7 +241,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "──── P1-20 — Prisma migrate status (sanity) ────"
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$CONTAINER' sh -c \
             '/tmp/prisma-fresh/node_modules/.bin/prisma migrate status --schema=/app/prisma/schema.prisma 2>&1 || \
               corepack pnpm prisma migrate status 2>&1 || \

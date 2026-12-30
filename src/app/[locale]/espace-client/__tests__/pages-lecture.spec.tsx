@@ -48,7 +48,9 @@ vi.mock("@/server/espace-client/lecture/compte", () => ({ lireMonCompte: d.compt
 
 vi.mock("@/server/espace-client/lecture/personnes", () => ({ lirePersonnes: d.personnes }));
 
+import { Entrer2027 } from "../_v2027/Ecrans";
 import { plage } from "../_v2027/Espace";
+import ASavoir from "../a-savoir/page";
 import Compte from "../compte/page";
 import Documents from "../documents/page";
 import Accueil from "../page";
@@ -148,7 +150,13 @@ const mesPieces = (pieces: PieceVue[], tronque = false, remisAutrement = false) 
 const mesPrestations = (prestations: Prestation[], tronque = false) =>
   d.prestations.mockResolvedValue({ prestations, tronque });
 const maPrestation = (p: Partial<MaPrestation> = {}) =>
-  d.maPrestation.mockResolvedValue({ prestation: prestation(), pieces: [], tronque: false, ...p });
+  d.maPrestation.mockResolvedValue({
+    prestation: prestation(),
+    pieces: [],
+    tronque: false,
+    remisAutrement: false,
+    ...p,
+  });
 
 const journal = vi.spyOn(console, "error");
 beforeEach(() => {
@@ -426,8 +434,6 @@ describe("accueil", () => {
 describe("documents de session remis hors de l'espace", () => {
   const PHRASE =
     "comme la convention, la facture ou les certificats, vous sont remis par votre interlocuteur habituel.";
-  const session = (nomsOuverts: boolean) => [{ ...prestation().sessions[0]!, nomsOuverts }];
-
   it("la page des documents le dit, vide ou non, et seulement alors", async () => {
     for (const pieces of [[], [facture]]) {
       mesPieces(pieces, false, true);
@@ -439,14 +445,47 @@ describe("documents de session remis hors de l'espace", () => {
     }
   });
 
-  it("la page d'une prestation aussi, si l'une de ses sessions est fermée ; pas au Lecteur", async () => {
-    maPrestation({ prestation: prestation(1, { sessions: session(false) }) });
+  it("la page d'une prestation aussi, et seulement si la lecture le dit ; pas au Lecteur", async () => {
+    maPrestation({ remisAutrement: true });
     expect(texte(await html(Prestation as Page))).toContain(PHRASE);
     d.session.mockResolvedValue(membre("lecteur"));
     expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
     d.session.mockResolvedValue(membre());
-    maPrestation({ prestation: prestation(1, { sessions: session(true) }) });
+    maPrestation();
     expect(texte(await html(Prestation as Page))).not.toContain(PHRASE);
+  });
+});
+
+describe("la phrase « remis autrement » ne nomme que les pièces du rôle", () => {
+  it.each([
+    ["responsable", "comme la convention, la facture ou les certificats,"],
+    ["facturation", "comme la convention ou la facture,"],
+    ["formation_rh", "comme la convention ou les certificats,"],
+  ])("%s", async (role, attendu) => {
+    d.session.mockResolvedValue(membre(role));
+    mesPieces([facture], false, true);
+    maPrestation({ remisAutrement: true });
+    for (const page of [Documents, Prestation]) {
+      expect(texte(await html(page as Page))).toContain(
+        `Certains documents de session, ${attendu}`,
+      );
+    }
+  });
+
+  it("filtre « Conventions » vide, pièce fermée : la phrase, une seule fois, à la place de « Aucune »", async () => {
+    const PHRASE = "vous sont remis par votre interlocuteur habituel.";
+    mesPieces([facture], false, true);
+    const t = texte(await html(Documents as Page, { famille: "conventions" }));
+    expect(t).not.toContain("Aucune convention");
+    expect(t.split(PHRASE)).toHaveLength(2);
+    mesPieces([facture]);
+    expect(texte(await html(Documents as Page, { famille: "conventions" }))).toContain(
+      "Aucune convention pour l’instant.",
+    );
+    mesPieces([piece()], false, true);
+    expect(texte(await html(Documents as Page, { famille: "factures" }))).toContain(
+      "Aucune facture pour l’instant.",
+    );
   });
 });
 
@@ -473,7 +512,7 @@ describe("documents", () => {
     ["responsable", ["devis", "factures", "conventions", "attestations", "livrables"]],
     ["facturation", ["devis", "factures", "conventions"]],
     ["formation_rh", ["conventions", "attestations", "livrables"]],
-    ["lecteur", ["livrables"]],
+    ["lecteur", []],
   ])("%s : ses familles, et pas une de plus", async (role, familles) => {
     d.session.mockResolvedValue(membre(role));
     const h = await html(Documents as Page);
@@ -490,6 +529,18 @@ describe("documents", () => {
     expect(h).not.toMatch(/CONV-EXEMPLE|INTERDIT|N°/);
     const vide = texte(await html(Documents as Page, { famille: "devis" }));
     expect(vide).toContain("Aucun devis");
+  });
+
+  it("Lecteur : l'écran le dit, et sa prestation n'a pas de bloc « Documents » vide", async () => {
+    d.session.mockResolvedValue(membre("lecteur"));
+    mesPieces([]);
+    expect(texte(await html(Documents as Page))).toContain(
+      "Votre rôle ne donne pas accès aux documents.",
+    );
+    maPrestation({ prestation: prestation(1) });
+    expect(await html(Prestation as Page)).not.toContain("ec-documents");
+    d.session.mockResolvedValue(membre());
+    expect(await html(Prestation as Page)).toContain("ec-documents");
   });
 
   it("famille interdite au rôle : comme une valeur inconnue", async () => {
@@ -755,4 +806,74 @@ describe("plage de dates, au jour de Paris", () => {
     // 23 h 30 UTC le 17 : déjà le 18 à Paris.
     ["2027-01-17T23:30Z", "2027-01-18T16:00Z", "18 janvier 2027"],
   ])("%s, %s", (a, b, attendu) => expect(plage(new Date(a), new Date(b))).toBe(attendu));
+});
+
+describe("« À savoir »", () => {
+  const page = ASavoir as unknown as Page;
+
+  it.each(["eteint", "illisible"])("%s, sans cookie de session : introuvable", async (etat) => {
+    d.etat.mockResolvedValue(etat);
+    d.cookie = undefined;
+    await expect(page(args())).rejects.toThrow("404");
+    expect(d.session).not.toHaveBeenCalled();
+  });
+
+  it("sans session : la suite « demander un lien », sans le texte", async () => {
+    d.session.mockResolvedValue(null);
+    await expect(page(args())).rejects.toThrow(SORTIE);
+  });
+
+  it.each([
+    ["responsable", "fermez son accès ou demandez-nous de le faire."],
+    ["facturation", "demandez-nous de fermer son accès."],
+    ["formation_rh", "demandez-nous de fermer son accès."],
+    ["lecteur", "demandez-nous de fermer son accès."],
+  ])("%s : les cinq points, et le point 2 dit ce que ce rôle peut faire", async (role, suite) => {
+    d.session.mockResolvedValue(membre(role));
+    const h = await html(page);
+    const t = texte(h);
+    expect(h.match(/<li class="card"/g)).toHaveLength(5);
+    expect(t).toContain(`Si une personne quitte l’entreprise, ${suite}`);
+    expect(t).toContain("On n’y signe rien et on n’y envoie pas de message.");
+    expect(t).toContain("celui que vous avez reçu ou signé fait foi.");
+    expect(t).toContain(
+      "Le rapport de La Journée IA est envoyé par e-mail à votre entreprise. S’il figure ici, c’est une copie.",
+    );
+    expect(t).toContain("restent inchangés.");
+  });
+
+  it("le bas de l'espace mène à la page et aux conditions générales, avec leur précision", async () => {
+    const h = await html(page);
+    expect(h).toContain('href="/fr/espace-client/a-savoir"');
+    expect(h).toContain('href="/fr/conditions-generales"');
+    expect(texte(h)).toContain(
+      "Conditions générales La version de votre commande est celle que vous avez acceptée.",
+    );
+  });
+});
+
+describe("personne dont le nom n'est pas renseigné", () => {
+  beforeEach(() => {
+    mesPrestations([]);
+    mesPieces([]);
+    d.session.mockResolvedValue({ ...membre(), personne: "" });
+  });
+
+  it("accueil : « Bonjour » seul, et le bouton pour quitter reste là", async () => {
+    const h = await html(Accueil as Page);
+    expect(h).toMatch(/<h1>Bonjour<\/h1>/);
+    expect(texte(h)).toContain("Nom non renseigné");
+    expect(h).toContain("Quitter l’espace");
+    expect(texte(h)).not.toContain("Nom à compléter");
+  });
+
+  it("entrée : la phrase se lit sans nom", () => {
+    const t = texte(
+      renderToStaticMarkup(
+        <Entrer2027 personne="" entreprise="Entreprise Exemple" formulaire={(b) => b} />,
+      ),
+    );
+    expect(t).toContain("Vous entrez dans l’espace client de Entreprise Exemple");
+    expect(t).not.toContain("en tant que");
+  });
 });

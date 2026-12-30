@@ -27,6 +27,7 @@ const p = vi.hoisted(() => ({
   noterRebondSurAbonne: vi.fn(),
   noterAppelRecu: vi.fn(),
   noterAppelWebhook: vi.fn(),
+  noterRefusSignature: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -63,6 +64,7 @@ vi.mock("@/server/newsletter/rebonds", () => ({
 vi.mock("@/server/email/webhook-battement", () => ({
   noterAppelRecu: (...a: unknown[]) => p.noterAppelRecu(...a),
   noterAppelWebhook: (...a: unknown[]) => p.noterAppelWebhook(...a),
+  noterRefusSignature: vi.fn(),
 }));
 
 import { POST } from "./route";

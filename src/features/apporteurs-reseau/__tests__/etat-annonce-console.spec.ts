@@ -23,7 +23,8 @@ describe("libelleEtatAnnonce : ligne d'état en lecture seule", () => {
         },
         0,
       ),
-    ).toBe("Annonce prévue le 24/12/2026.");
+      // Décidée le 24 après le passage du matin : elle part le 25.
+    ).toBe("Annonce prévue le 25/12/2026.");
   });
   it("envoyee : la date de fin de vague et le nombre d'apporteurs", () => {
     const t = new Date("2026-12-20T07:30:00.000Z");

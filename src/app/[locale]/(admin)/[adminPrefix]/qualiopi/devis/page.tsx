@@ -80,6 +80,7 @@ function formatEur(cents: number): string {
 /** Formate une date en "JJ/MM/AAAA" (FR). */
 function formatDate(date: Date): string {
   return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

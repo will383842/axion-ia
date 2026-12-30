@@ -307,13 +307,15 @@ describe("devisSignableParFormules — expiration", () => {
       devisSignableParFormules({ dateValidite: new Date("2026-11-20T00:00:00.000Z") }, maintenant),
     ).toBe(true);
   });
-  it("refusé le jour même de l'échéance dépassée, avant que le cron ne passe le statut à expiré", () => {
+  it("signable tout le dernier jour, même si l'heure enregistrée est passée", () => {
     expect(
       devisSignableParFormules({ dateValidite: new Date("2026-11-10T09:59:59.000Z") }, maintenant),
-    ).toBe(false);
+    ).toBe(true);
   });
-  it("refusé à l'instant exact de l'échéance (borne exclue)", () => {
-    expect(devisSignableParFormules({ dateValidite: maintenant }, maintenant)).toBe(false);
+  it("refusé dès le lendemain, avant que le cron ne passe le statut à expiré", () => {
+    expect(
+      devisSignableParFormules({ dateValidite: new Date("2026-11-09T09:59:59.000Z") }, maintenant),
+    ).toBe(false);
   });
 });
 

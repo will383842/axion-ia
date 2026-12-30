@@ -62,7 +62,10 @@ describe("purge du questionnaire du Baromètre", () => {
     await executerPurgeRetention();
     expect(deleteMany).toHaveBeenCalledTimes(1);
     expect(deleteMany).toHaveBeenCalledWith({
-      where: { campagne: "barometre-2027", jour: { lte: new Date("2026-12-01T00:00:00.000Z") } },
+      where: {
+        campagne: { in: ["barometre-2027", "barometre-2027-nv"] },
+        jour: { lte: new Date("2026-12-01T00:00:00.000Z") },
+      },
     });
   });
 

@@ -23,14 +23,16 @@ export async function ObservatoireV2(): Promise<React.ReactElement> {
   const stats = await getBarometerStats();
   const insights = stats.snapshot?.insights ?? {};
   const computed = stats.lastComputedAt
-    ? new Date(stats.lastComputedAt).toLocaleString("fr-FR")
+    ? new Date(stats.lastComputedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })
     : "jamais";
+  // L'analyse ne porte que sur les réponses retenues.
+  const retenues = stats.totalResponses - stats.nonVerifiedResponses;
 
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Observatoire IA 2026"
-        description={`${stats.totalResponses} réponses (${stats.realResponses} réelles · ${stats.seededResponses} démo) · snapshot recalculé : ${computed}`}
+        description={`${stats.totalResponses} réponses (${stats.realResponses} réelles · ${stats.seededResponses} démo · ${stats.nonVerifiedResponses} non vérifiées écartées) · snapshot recalculé : ${computed}`}
       />
 
       <AdminCard variant="compact" className="mb-[var(--space-admin-5)]">
@@ -140,10 +142,13 @@ export async function ObservatoireV2(): Promise<React.ReactElement> {
         {stats.analysis ? (
           <div className="mt-[var(--space-admin-4)]">
             <p className="admin-help">
-              Générée le {new Date(stats.analysis.generatedAt).toLocaleString("fr-FR")} · ancrée sur{" "}
-              {stats.analysis.basedOnTotal} réponses
-              {stats.analysis.basedOnTotal !== stats.totalResponses
-                ? ` · effectif actuel : ${stats.totalResponses} — régénération conseillée`
+              Générée le{" "}
+              {new Date(stats.analysis.generatedAt).toLocaleString("fr-FR", {
+                timeZone: "Europe/Paris",
+              })}{" "}
+              · ancrée sur {stats.analysis.basedOnTotal} réponses
+              {stats.analysis.basedOnTotal !== retenues
+                ? ` · effectif actuel : ${retenues} — régénération conseillée`
                 : " à jour"}
               .
             </p>

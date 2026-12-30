@@ -287,9 +287,10 @@ describe("CadreV10 : sous-onglets et challenges", () => {
     }
   });
 
-  it("interrupteur challenges allumé : l'onglet « Challenge » apparaît sous « Mes documents »", () => {
+  it("interrupteur challenges allumé : l'onglet « Challenge » est sous « Mes commissions »", () => {
     h.challenges = true;
-    expect(cadre("documents")).toContain(">Challenge<");
+    expect(cadre("factures")).toContain(">Challenge<");
+    expect(cadre("documents")).not.toContain(">Challenge<");
   });
 });
 

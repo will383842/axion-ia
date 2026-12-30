@@ -10,6 +10,7 @@
  * création du plan (issu du devis/catalogue) — jamais en dur ici.
  */
 
+import { ajouterJoursPiece, anneePiece, dateFrPiece } from "@/lib/dates-pieces";
 import { prisma } from "@/lib/prisma";
 import React from "react";
 import { randomUUID } from "node:crypto";
@@ -217,16 +218,16 @@ export async function emettreFactureBrouillon(
     { delaiPaiementJours: delaiGlobal, tauxAcomptePct: 0, modeFacturation: "acompte_solde" },
   ).delaiPaiementJours;
   const now = new Date();
-  const echeance = new Date(now);
-  echeance.setDate(
-    echeance.getDate() + (Number.isFinite(delaiClient) && delaiClient > 0 ? delaiClient : 30),
+  const echeance = ajouterJoursPiece(
+    now,
+    Number.isFinite(delaiClient) && delaiClient > 0 ? delaiClient : 30,
   );
-  const fmt = (d: Date) => d.toLocaleDateString("fr-FR");
+  const fmt = (d: Date) => dateFrPiece(d, now);
 
   // Allocation du numéro légal AXI-FACT à l'ÉMISSION (revue C3) — le brouillon
   // portait un numéro provisoire BROUILLON-*. Le updateMany conditionné au
   // statut `brouillon` sert de verrou anti-double-émission concurrente.
-  const annee = now.getFullYear();
+  const annee = anneePiece(now);
   let numeroFinal: string | null = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     // 🔴 V20 — borne haute. Ce module est aussi celui qui POSE les lignes

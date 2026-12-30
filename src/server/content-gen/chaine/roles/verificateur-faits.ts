@@ -46,7 +46,7 @@ import {
 } from "./commun";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
-import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { nombresDe } from "./nombres";
 import {
   CODE_NON_EXAMINEE,
   LIBELLE_NATURE,
@@ -58,6 +58,7 @@ import {
   chiffresAdmis,
   chiffresDeLIntertitre,
   chiffresPosesDansLExemple,
+  marquerBlocsExemple,
   cleAdmise,
   refuseLAdmission,
 } from "./chiffres-admis";
@@ -258,7 +259,7 @@ function lirePhrases(e: EntreeVerification): {
   };
   const ajouterHtml = (html: string, s: Correction["section"]) => {
     const segs = segmenterHtml(html);
-    const hyp = marquerBlocsHypotheses(segs).map(
+    const hyp = marquerBlocsExemple(segs, editeurs).map(
       (h, k) => h && !porteUnPrixMaison(sansBalises(segs[k]!)),
     );
     const poses = chiffresPosesDansLExemple(segs, editeurs);
@@ -311,7 +312,10 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
   };
   const ajouterHtml = (html: string, s: Correction["section"]) => {
     const segs = segmenterHtml(html);
-    const hyp = marquerBlocsHypotheses(segs);
+    const hyp = marquerBlocsExemple(
+      segs,
+      e.faits.map((f) => f.editeur),
+    );
     segs.forEach((seg, k) => {
       if (!hyp[k] && !/^<h[23]/i.test(seg)) ajouter(sansBalises(seg), s);
     });
@@ -327,8 +331,8 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
 /**
- * Identité et faits maison : liste FERMÉE de MORCEAUX (séparés par des virgules ou points-virgules,
- * dans n'importe quel ordre). Un seul morceau inconnu (chiffre, prix, client, résultat,
+ * Identité et faits maison : liste FERMÉE de MORCEAUX (séparés par des virgules, points-virgules ou
+ * deux-points, dans n'importe quel ordre). Un seul morceau inconnu (chiffre, prix, client, résultat,
  * certification, autre siège, autre nom…) fait sortir la phrase : elle reste contrôlée.
  * `faits-maison-filtre.test.ts` échoue si une constante citée change.
  */
@@ -369,7 +373,7 @@ const MORCEAUX_ENTREPRISE = morceaux(
 );
 const MORCEAUX_JOURNEE = morceaux(
   ...COMMUNS,
-  `${JOURNEE} se (?:tient|déroule) (?:dans ${LOCAUX}|${ZONE})`,
+  `${JOURNEE} (?:se (?:tient|déroule)|a lieu) (?:dans ${LOCAUX}|${ZONE})`,
   // Déroulé : consigne du guide (`brand/guide-conviction.ts`) et `OFFRE_JOURNEE_IA.deroule`.
   "audit de toute l['’]entreprise le matin",
   "formation des équipes sur leurs (?:propres )?tâches l['’]après-midi",
@@ -397,7 +401,7 @@ const estOffre = (phrase: string) => PHRASES_DE_L_OFFRE.has(formeOffre(phrase));
 function estIdentite(phrase: string): boolean {
   const t = nu(phrase);
   if (PHRASES_DU_DEROULE.has(t)) return true;
-  const parts = t.split(/ ?[,;] ?/);
+  const parts = t.split(/ ?[,;:] ?/);
   return ANCRES.some(
     ([ancre, liste]) => ancre.test(t) && parts.every((m) => liste.some((r) => r.test(m))),
   );

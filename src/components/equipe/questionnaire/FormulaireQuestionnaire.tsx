@@ -1,18 +1,11 @@
 "use client";
-// use-client: état de l'envoi (useActionState) + jeton Turnstile ; la soumission reste un formulaire natif.
+// use-client: état de l'envoi (useActionState) ; la soumission reste un formulaire natif.
 
-import { startTransition, useActionState, useCallback, useState } from "react";
-import dynamic from "next/dynamic";
+import { startTransition, useActionState } from "react";
 import type {
   EtatQuestionnaire,
   envoyerQuestionnaireAction,
 } from "@/server/actions/equipe/questionnaire";
-
-// Turnstile n'a pas à peser dans le JS initial de la page.
-const TurnstileDiffere = dynamic(
-  () => import("@/components/forms/TurnstileWidget").then((m) => m.TurnstileWidget),
-  { ssr: false },
-);
 
 const ETAT_INITIAL: EtatQuestionnaire = { etat: "initial" };
 
@@ -41,8 +34,6 @@ export function FormulaireQuestionnaire({
   children: React.ReactNode;
 }) {
   const [etat, soumettre, enCours] = useActionState(action, ETAT_INITIAL);
-  const [token, setToken] = useState("");
-  const effacerToken = useCallback(() => setToken(""), []);
 
   if (etat.etat === "recu") {
     return (
@@ -95,18 +86,12 @@ export function FormulaireQuestionnaire({
         }}
         className="eql-carte"
       >
-        <input type="hidden" name="cf-turnstile-response" value={token} />
         {children}
         {etat.etat === "erreur" && (
           <p role="alert" className="eql-msg eql-err">
             {etat.message}
           </p>
         )}
-        <TurnstileDiffere
-          action="equipe-questionnaire"
-          onToken={setToken}
-          onExpire={effacerToken}
-        />
         <button type="submit" disabled={enCours} className={classeBouton}>
           {enCours ? "Envoi…" : "Envoyer mes réponses"}
         </button>

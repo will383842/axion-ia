@@ -14,6 +14,7 @@
  * Stub-aware.
  */
 
+import { ajouterJoursPiece, anneePiece, dateFrPiece } from "@/lib/dates-pieces";
 import React from "react";
 import { prisma } from "@/lib/prisma";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
@@ -68,7 +69,9 @@ export async function genererFactureCoaching(
   // Garde-fou conformité : facture illégale si identité OF incomplète.
   // Validé hors du try/catch fail-soft de génération PDF (blocage dur).
   assertOrganismeComplet(identite, "facture");
-  const annee = new Date().getFullYear();
+  // Un seul instant pour l'année du numéro, la date imprimée et `emiseAt`.
+  const now = new Date();
+  const annee = anneePiece(now);
   // Échéance : délai du client (spécifique) sinon délai global. RIB depuis
   // legal_overrides (null → bloc omis du PDF).
   const [delaiGlobal, rib] = await Promise.all([
@@ -83,12 +86,11 @@ export async function genererFactureCoaching(
     },
     { delaiPaiementJours: delaiGlobal, tauxAcomptePct: 0, modeFacturation: "acompte_solde" },
   ).delaiPaiementJours;
-  const now = new Date();
-  const echeance = new Date(now);
-  echeance.setDate(
-    echeance.getDate() + (Number.isFinite(delaiJours) && delaiJours > 0 ? delaiJours : 30),
+  const echeance = ajouterJoursPiece(
+    now,
+    Number.isFinite(delaiJours) && delaiJours > 0 ? delaiJours : 30,
   );
-  const fmt = (d: Date) => d.toLocaleDateString("fr-FR");
+  const fmt = (d: Date) => dateFrPiece(d, now);
 
   // Régime de TVA (config, évolutif) + ventilation HT/TVA/TTC. Snapshot facture.
   // 🔴 `normaliserLignesPourActivite` AVANT tout calcul : en régime

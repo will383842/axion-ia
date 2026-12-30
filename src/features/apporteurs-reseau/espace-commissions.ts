@@ -156,6 +156,8 @@ export async function lireEspaceCommissions(
         statut: true,
         contactEnvoyeAt: true,
         protegeeJusquAt: true,
+        confirmeeAt: true,
+        apporteur: { select: { resilieAt: true } },
       },
     }),
     prisma.commissionApporteur.findMany({

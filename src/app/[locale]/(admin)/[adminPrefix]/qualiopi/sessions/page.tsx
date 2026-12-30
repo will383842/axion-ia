@@ -70,6 +70,7 @@ const MODALITE_LABELS: Record<string, string> = {
 
 function formatDateFR(d: Date): string {
   return d.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

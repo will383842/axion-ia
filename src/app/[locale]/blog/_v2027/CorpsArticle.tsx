@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArticleSources, type ArticleSourceItem } from "@/components/content-gen/ArticleSources";
+import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
 import {
   estUrlPhotoUnsplash,
@@ -10,10 +11,22 @@ import {
 } from "@/lib/images/photo-unsplash";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import type { Releve } from "@/server/content-gen/blog/charger-releve";
 import { LIBELLE_GABARIT_2027 } from "./gabarit-presentation";
+import { GABARITS_2027 } from "./gabarits";
+import {
+  CorpsGabarit2027,
+  ouvertureIdentique2027,
+  preparerCorps2027,
+  uneSeuleFaq2027,
+} from "./corps-gabarit";
 import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
-import { EncartParrainage, FinParrainage } from "@/components/partenaires/EncartsParrainage";
-import { placerEncarts } from "@/lib/partenaires/placement";
+import {
+  EncartParrainage,
+  FeuillePartenaires,
+  FinParrainage,
+} from "@/components/partenaires/EncartsParrainage";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { parrainageActif } from "@/lib/partenaires/offres-visibles";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
@@ -27,7 +40,7 @@ import {
   teinteDe,
   type CarteArticle2027,
 } from "./commun";
-import { itemListBlog2027 } from "./jsonld-2027";
+import { fusionnerJsonLd2027, itemListBlog2027 } from "./jsonld-2027";
 import {
   FilB,
   GrilleB,
@@ -96,10 +109,15 @@ export interface PropsArticle2027 {
   readonly jsonLd: ReadonlyArray<Record<string, unknown>>;
   /** Aperçu de la console (lecture seule) : aucun JSON-LD (fil d'Ariane compris). Absent sur le site. */
   readonly apercu?: boolean;
-  /** Gabarit détecté (drapeau BLOG_GABARITS_V2 allumé seulement) : data-gabarit + pastille. Absent = rendu d'avant. */
+  /**
+   * Gabarit détecté (drapeau BLOG_GABARITS_V2 allumé seulement) : ses blocs, sa feuille, son JSON-LD,
+   * data-gabarit et pastille. Absent = corps en simples sections.
+   */
   readonly gabarit?: GabaritArticle;
-  /** JSON-LD propre au gabarit (HowTo du guide, ItemList du comparatif), ajouté au graphe de la page. */
-  readonly jsonLdGabarit?: ReadonlyArray<Record<string, unknown>>;
+  /** Ville de l'article (fiche « Contexte » du gabarit Cas). */
+  readonly villeNom?: string | null;
+  /** Relevé de l'Observatoire rattaché à l'article (gabarit Chiffres) ; sans lui, repli sur Analyse. */
+  readonly releve?: Releve | null;
   readonly fil: ReadonlyArray<{ nom: string; href: string }>;
   readonly sources: ReadonlyArray<ArticleSourceItem>;
   readonly sourcesVerifiees: Date | null;
@@ -125,41 +143,6 @@ export interface PropsArticle2027 {
  * Article v2027 : ne lit que ce que la page a déjà chargé et calculé (mêmes champs que l'ancien rendu, mêmes JSON-LD).
  * Corps serveur, aucun JavaScript client. Le texte de l'article est celui du générateur, jamais modifié ici.
  */
-/** Corps du générateur → sections numérotées de la maquette (`details.a-sec`), sans modifier le texte. */
-export function sectionner(html: string): string {
-  return sectionnerDepuis(html, 0).html;
-}
-
-/** Comme `sectionner`, en reprenant la numérotation à `depart` (segments d'un corps coupé pour les encarts). */
-function sectionnerDepuis(html: string, depart: number): { html: string; n: number } {
-  const morceaux = html.split(/(?=<h2[\s>])/i);
-  const intro = morceaux[0] && !/^<h2[\s>]/i.test(morceaux[0]) ? morceaux.shift() : "";
-  let n = depart;
-  const sections = morceaux.map((m) => {
-    const mt = /^<h2([^>]*)>([\s\S]*?)<\/h2>/i.exec(m);
-    if (!mt) return m;
-    if (/^\s*À vérifier/i.test(mt[2] ?? "")) {
-      const coche = '<svg aria-hidden="true" focusable="false"><use href="#bg-i-check"/></svg>';
-      const liste = m
-        .slice(mt[0].length)
-        .replace(/<li([^>]*)>([\s\S]*?)<\/li>/gi, `<li$1>${coche}<span>$2</span></li>`);
-      return `<section class="a-ver" aria-labelledby="t-ver"><h2 id="t-ver">${mt[2] ?? ""}</h2>${liste}</section>`;
-    }
-    n += 1;
-    const id = /id="([^"]+)"/.exec(mt[1] ?? "")?.[1];
-    const reste = m.slice(mt[0].length);
-    return `<details class="a-sec" data-m${id ? ` id="${id}"` : ""}${n === 1 ? " open data-first" : ""}><summary><span class="a-n" aria-hidden="true">${n}</span><h2>${mt[2] ?? ""}</h2></summary><div class="a-txt">${reste}</div></details>`;
-  });
-  const cit = (x: string) =>
-    x
-      .replace(/<blockquote[^>]*>/gi, '<aside class="a-cit" aria-label="À retenir">')
-      .replace(/<\/blockquote>/gi, "</aside>");
-  return {
-    html: (intro ? `<div class="a-txt">${cit(intro)}</div>` : "") + cit(sections.join("")),
-    n,
-  };
-}
-
 export function CorpsArticle2027(p: PropsArticle2027) {
   const jPub = jourIso(p.publieLe);
   const jMaj = jourIso(p.majLe);
@@ -168,13 +151,49 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   // Fil : Accueil, Blog, [rubrique], article : la rubrique n'est liée que si elle est rendable.
   const rubriqueLiee = p.fil.length > 3;
   const rubriqueNom = libelleRubrique(p.categorySlug, p.categorie || "Blog");
-  const sommaire = p.sommaire.filter((s) => !/^\s*À vérifier/i.test(s.title));
-  const aUnSommaire = sommaire.length >= 3;
-  const puces = (p.essentiel ?? "")
+  // Une seule FAQ à l'écran : les questions restantes rejoignent celle du corps quand il en a une.
+  const fusionFaq = p.gabarit
+    ? uneSeuleFaq2027(p.html, p.faqItems ?? [])
+    : { html: p.html, restantes: p.faqItems ?? [] };
+  const { restantes: faqItems } = fusionFaq;
+  // Gabarit : le premier paragraphe identique à « L'essentiel » n'est montré qu'une fois.
+  const ouverture = p.gabarit ? ouvertureIdentique2027(fusionFaq.html, p.essentiel) : null;
+  const phrases = (p.essentiel ?? "")
     .split(/(?<=[.!?])\s+/)
     .map((t) => t.trim())
-    .filter(Boolean)
-    .slice(0, 3);
+    .filter(Boolean);
+  const essentiel = ouverture && p.gabarit === "definition" ? null : p.essentiel;
+  const html =
+    ouverture && p.gabarit !== "definition" && phrases.length <= 3
+      ? fusionFaq.html.replace(ouverture, () => "")
+      : fusionFaq.html;
+  // Adresse de l'`@id` de l'article déjà dans le graphe : les fragments du gabarit s'y rattachent.
+  const idArticle = p.jsonLd
+    .map((n) => n["@id"])
+    .find((id): id is string => typeof id === "string" && id.endsWith("#article"));
+  const pageUrl = idArticle?.slice(0, -"#article".length) ?? `${SITE_URL}/fr/blog/${p.slug ?? ""}`;
+  const sortie = p.gabarit
+    ? GABARITS_2027[p.gabarit]({
+        html,
+        titre: p.titre,
+        categorySlug: p.categorySlug,
+        villeNom: p.villeNom ?? null,
+        releve: p.releve ?? null,
+        pageUrl,
+      })
+    : null;
+  const corps = preparerCorps2027({
+    blocs: sortie?.blocs ?? [{ type: "html", html }],
+    gabarit: p.gabarit,
+    pointEncart: sortie?.pointEncart,
+    systemeInterdit: sortie?.systemeInterdit,
+    titres: p.sommaire,
+  });
+  const sommaire = (sortie ? corps.sommaire : p.sommaire).filter(
+    (s) => !/^\s*À vérifier/i.test(s.title),
+  );
+  const aUnSommaire = sommaire.length >= 3 && !sortie?.sansSommaire;
+  const puces = phrases.slice(0, 3);
 
   const photoUnsplash = p.photo !== null && estUrlPhotoUnsplash(p.photo.src);
   const photoRetenue =
@@ -186,40 +205,13 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   const scene = sceneDe(p.slug ?? null, p.categorySlug);
   const dernier = p.fil[p.fil.length - 1];
   const filNav = p.fil.map((it, i) => (rubriqueLiee && i === 2 ? { ...it, nom: rubriqueNom } : it));
-  const pastilleGabarit = p.gabarit ? LIBELLE_GABARIT_2027[p.gabarit] : null;
+  const pastilleGabarit =
+    p.gabarit && !sortie?.sansPastille ? LIBELLE_GABARIT_2027[p.gabarit] : null;
   // Encarts partenaires : jamais dans la colonne collante (`.a-som`), seulement dans `.a-main`.
   // Interrupteur PARRAINAGE_BLOC=off : corps rendu d'un seul tenant, comme avant.
   const maintenant = p.maintenant ?? new Date();
-  const placement = parrainageActif()
-    ? placerEncarts({ html: p.html, gabarit: p.gabarit ?? "analyse" })
-    : null;
-  const corpsEnSegments = (): ReactNode => {
-    if (!placement) {
-      return <div id="corps-article" dangerouslySetInnerHTML={{ __html: sectionner(p.html) }} />;
-    }
-    let n = 0;
-    const noeuds: ReactNode[] = [];
-    placement.segments.forEach((seg, k) => {
-      const r = sectionnerDepuis(seg, n);
-      n = r.n;
-      noeuds.push(
-        <div
-          key={`seg-${k}`}
-          {...(k === 0 ? { id: "corps-article" } : {})}
-          style={{ display: "contents" }}
-          dangerouslySetInnerHTML={{ __html: r.html }}
-        />,
-      );
-      if (placement.finomApres === k) {
-        noeuds.push(<EncartParrainage key="encart-finom" maintenant={maintenant} />);
-      }
-      if (placement.systemeApres === k) {
-        noeuds.push(<EncartSystemeIo key="encart-systemeio" maintenant={maintenant} />);
-      }
-    });
-    return <>{noeuds}</>;
-  };
-  const faq = (p.faqItems ?? []).map((x) => ({ q: x.question, r: x.answer }));
+  const encarts = parrainageActif();
+  const faq = faqItems.map((x) => ({ q: x.question, r: x.answer }));
 
   const dimensionsPhoto =
     photoRetenue &&
@@ -238,15 +230,21 @@ export function CorpsArticle2027(p: PropsArticle2027) {
   return (
     <CadrePage2027 cle="blog-article">
       <Feuille2027 />
+      {sortie?.feuille ? (
+        <>
+          <FeuillePage2027 cle="blog-gabarits-commun" />
+          <FeuillePage2027 cle={sortie.feuille} />
+        </>
+      ) : null}
+      {encarts ? <FeuillePartenaires /> : null}
       <SpriteBlog />
       <JsonLd
         graphe={[
-          ...p.jsonLd,
-          ...(p.jsonLdGabarit ?? []),
+          ...fusionnerJsonLd2027(p.jsonLd, p.apercu ? [] : (sortie?.jsonLdEnPlus ?? [])),
           ...(faq.length > 0 && !p.faqSansJsonLd
             ? [
                 buildFaqJsonLd({
-                  items: (p.faqItems ?? []).map((x) => ({
+                  items: faqItems.map((x) => ({
                     question: x.question,
                     answer: x.answer,
                   })),
@@ -298,7 +296,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                 </p>
               ) : null}
               <h1 className="a-h1" id="hero-heading">
-                {p.titre}
+                {inversionInsecable(p.titre)}
               </h1>
               {p.chapo ? (
                 <p className="a-chapo" data-en-bref>
@@ -395,7 +393,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       <ol>
                         {sommaire.map((s) => (
                           <li key={s.anchor}>
-                            <a href={`#${s.anchor}`}>{s.title}</a>
+                            <a href={`#${s.anchor}`}>{inversionInsecable(s.title)}</a>
                           </li>
                         ))}
                       </ol>
@@ -409,7 +407,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                       <p>{p.complements.keyTakeaway.trim()}</p>
                     </aside>
                   ) : null}
-                  {p.essentiel ? (
+                  {essentiel ? (
                     <section className="a-ess" aria-labelledby="t-ess">
                       <h2 id="t-ess">L’essentiel</h2>
                       {puces.length >= 2 ? (
@@ -423,14 +421,23 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                         </ul>
                       ) : (
                         <p className="tldr-answer" data-aeo="tldr">
-                          {p.essentiel}
+                          {essentiel}
                         </p>
                       )}
                     </section>
                   ) : null}
-                  {corpsEnSegments()}
-                  {placement ? (
-                    <FinParrainage maintenant={maintenant} cible={placement.finCible} />
+                  <CorpsGabarit2027
+                    corps={corps}
+                    avecEncarts={encarts}
+                    finom={<EncartParrainage maintenant={maintenant} feuille={false} />}
+                    systeme={<EncartSystemeIo maintenant={maintenant} feuille={false} />}
+                  />
+                  {encarts ? (
+                    <FinParrainage
+                      maintenant={maintenant}
+                      cible={corps.placement.finCible}
+                      feuille={false}
+                    />
                   ) : null}
                   {p.complements?.citation}
                   {p.complements?.ville ? (

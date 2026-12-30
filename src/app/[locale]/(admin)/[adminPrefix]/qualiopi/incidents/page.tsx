@@ -257,7 +257,9 @@ export default async function QualiopiIncidentsPage({ params }: PageProps) {
                   key={i.id}
                   className="border-b border-[color:var(--color-admin-border)] last:border-b-0"
                 >
-                  <td className={cellCls}>{i.dateIncident.toLocaleDateString("fr-FR")}</td>
+                  <td className={cellCls}>
+                    {i.dateIncident.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                  </td>
                   <td className={cellCls}>{TYPE_LABELS[i.type] ?? i.type}</td>
                   <td className={cellCls}>
                     <span
@@ -331,7 +333,7 @@ export default async function QualiopiIncidentsPage({ params }: PageProps) {
                     </span>
                     {i.resoluAt ? (
                       <span className="block text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-                        le {i.resoluAt.toLocaleDateString("fr-FR")}
+                        le {i.resoluAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                       </span>
                     ) : null}
                   </td>

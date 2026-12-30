@@ -347,8 +347,17 @@ const nextConfig: NextConfig = {
         // 2026-12-11 : l'aperçu « Mobile » de Ma page web charge `…/ma-page/apercu/cadre` dans une iframe
         // same-origin (390 px) : ce chemin reçoit `SAMEORIGIN` (règle plus bas), jamais `DENY`.
         source:
-          "/((?!api\\/content-gen\\/preview\\/|.*\\/carrieres\\/widget(?:\\/|$)|apporteur\\/dossier\\/[^/]+\\/[^/]+\\/ma-page\\/apercu\\/cadre\\/?$).*)",
+          "/((?!api\\/content-gen\\/preview\\/|(?:fr|en)\\/apercu-contenu\\/|.*\\/carrieres\\/widget(?:\\/|$)|apporteur\\/dossier\\/[^/]+\\/[^/]+\\/ma-page\\/apercu\\/cadre\\/?$).*)",
         headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
+      // Aperçu de relecture (iframe de la console) : exclu du DENY ci-dessus, `proxy.ts` pose les
+      // mêmes valeurs (`ENTETES_APERCU_CONTENU`).
+      {
+        source: "/:locale(fr|en)/apercu-contenu/:jobId",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
       },
       // ADR 0063 (2026-10-01) — lien public d'une page envoyée au client,
       // `/document/<id>/<jeton>`, servie en bac à sable (origine opaque). Placée

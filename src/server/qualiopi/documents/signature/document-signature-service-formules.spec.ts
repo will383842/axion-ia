@@ -368,18 +368,41 @@ describe("devis à formules — signature du client (sceau V4)", () => {
     attendRefus(await signerDocument(entreeClient()), "choix_incoherent");
   });
 
-  it("🔴 refuse de signer un devis EXPIRÉ (date de validité passée), même si le statut n'a pas bougé", async () => {
+  it("🔴 refuse de signer un devis EXPIRÉ (dernier jour passé), même si le statut n'a pas bougé", async () => {
     mockPrisma.documentGenere.findUnique.mockResolvedValue(
-      piece({ ...DEVIS_FORMULES, dateValidite: new Date("2026-11-10T09:00:00.000Z") }),
+      piece({ ...DEVIS_FORMULES, dateValidite: new Date("2026-11-09T09:00:00.000Z") }),
     );
     attendRefus(await signerDocument(entreeClient()), "devis_expire");
   });
 
-  it("refuse à l'instant exact de l'échéance (borne exclue)", async () => {
+  // [saison, dernier jour 23 h 59 min 59 s à Paris, minuit à Paris le lendemain]
+  it.each([
+    ["été", "2026-07-15T21:59:59.000Z", "2026-07-15T22:00:00.000Z"],
+    ["hiver", "2026-11-15T22:59:59.000Z", "2026-11-15T23:00:00.000Z"],
+  ])("%s : signé à 23:59:59 le dernier jour, refusé à minuit", async (_, dernier, minuit) => {
     mockPrisma.documentGenere.findUnique.mockResolvedValue(
-      piece({ ...DEVIS_FORMULES, dateValidite: MAINTENANT }),
+      piece({ ...DEVIS_FORMULES, dateValidite: new Date(`${dernier.slice(0, 10)}T10:00:00.000Z`) }),
     );
-    attendRefus(await signerDocument(entreeClient()), "devis_expire");
+    const a = (instant: string) => {
+      const t = Date.parse(instant);
+      mockPrisma.documentSignatureCode.findFirst.mockResolvedValue({
+        id: "code-1",
+        utiliseAt: new Date(t - 60_000),
+      });
+      return signerDocument(
+        entreeClient({
+          maintenant: new Date(t),
+          cgvAccepteeAt: new Date(t - 2_000),
+          renforcee: {
+            declarationNom: "Camille Durand",
+            declarationFonction: "Gérante",
+            pouvoirDeclareAt: new Date(t - 1_500),
+          },
+        }),
+      );
+    };
+    attendRefus(await a(minuit), "devis_expire");
+    expect(await a(dernier)).toMatchObject({ ok: true });
   });
 
   it("🔴 signature rejouée : la ligne existe déjà → `deja_signe`, rien d'écrit", async () => {
@@ -664,7 +687,7 @@ describe("devis à formules — signature RENFORCÉE (lot 4 bis)", () => {
 
   it("devis expiré : refusé même avec un code valide", async () => {
     mockPrisma.documentGenere.findUnique.mockResolvedValue(
-      piece({ ...DEVIS_FORMULES, dateValidite: new Date("2026-11-10T10:00:00.000Z") }),
+      piece({ ...DEVIS_FORMULES, dateValidite: new Date("2026-11-09T10:00:00.000Z") }),
     );
     attendRefus(await signerDocument(entreeClient()), "devis_expire");
   });
