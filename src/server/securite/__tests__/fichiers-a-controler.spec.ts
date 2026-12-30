@@ -134,4 +134,13 @@ describe("reprise automatique", () => {
     // Rien n'est retiré du journal.
     expect(m.lignes.filter((l) => l.action === "securite.fichier.a_controler")).toHaveLength(2);
   });
+
+  it("des fichiers effacés ne font pas abandonner les autres", async () => {
+    const absents = ["3", "4", "5", "6", "7"].map(
+      (n) => `${n.repeat(8)}-${n.repeat(4)}-4${n.repeat(3)}-8${n.repeat(3)}-${n.repeat(12)}`,
+    );
+    for (const id of [...absents, ID]) await marquer(id);
+    m.contenus.set(ID, octets);
+    expect(await reprendreFichiersAControler()).toMatchObject({ sains: 1 });
+  });
 });

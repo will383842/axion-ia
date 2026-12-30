@@ -97,10 +97,19 @@ export async function reprendreFichiersAControler(): Promise<BilanReprise> {
   let infectes = 0;
   let muets = 0;
   let deSuite = 0;
-  for (const { cible, id } of attente.slice(0, ANALYSES_PAR_PASSAGE)) {
+  let analyses = 0;
+  for (const { cible, id } of attente) {
+    if (analyses >= ANALYSES_PAR_PASSAGE || deSuite >= MUETS_DE_SUITE) break;
     let issue: "ok" | "infecte" | "muet";
     try {
-      issue = await verifierFichier(cible, id);
+      const octets = await lireOctets(cible, id);
+      // Contenu absent (effacé, stockage indisponible) : ne dit rien de l'antivirus.
+      if (!octets) {
+        muets += 1;
+        continue;
+      }
+      analyses += 1;
+      issue = await verifierAvantUsage(cible, id, async () => octets);
     } catch {
       issue = "muet";
     }
@@ -108,7 +117,6 @@ export async function reprendreFichiersAControler(): Promise<BilanReprise> {
     else if (issue === "infecte") infectes += 1;
     else muets += 1;
     deSuite = issue === "muet" ? deSuite + 1 : 0;
-    if (deSuite >= MUETS_DE_SUITE) break;
   }
   return { sains, infectes, muets };
 }
