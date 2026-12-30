@@ -20,6 +20,7 @@
  * Stub-aware : early-return si DATABASE_URL contient "stub.invalid".
  */
 
+import { ajouterJoursPiece, anneePiece, dateFrPiece } from "@/lib/dates-pieces";
 import { estNumeroEssai, numeroEssai } from "@/server/qualiopi/essai/numerotation";
 import React from "react";
 import { prisma } from "@/lib/prisma";
@@ -195,14 +196,14 @@ export async function genererFactureLibre(
     { delaiPaiementJours: delaiGlobal, tauxAcomptePct: 0, modeFacturation: "acompte_solde" },
   ).delaiPaiementJours;
   const now = new Date();
-  const echeance = new Date(now);
-  echeance.setDate(
-    echeance.getDate() + (Number.isFinite(delaiClient) && delaiClient > 0 ? delaiClient : 30),
+  const echeance = ajouterJoursPiece(
+    now,
+    Number.isFinite(delaiClient) && delaiClient > 0 ? delaiClient : 30,
   );
-  const formatDate = (d: Date) => d.toLocaleDateString("fr-FR");
+  const formatDate = (d: Date) => dateFrPiece(d, now);
 
   const destinataireAdresse = adresseClient(client);
-  const annee = now.getFullYear();
+  const annee = anneePiece(now);
 
   let factureCreee: { id: string; numero: string } | null = null;
 
@@ -665,8 +666,8 @@ export async function genererAvoirFacture(
   assertOrganismeComplet(identite, "facture");
   const rib = await resolveRibFacture();
   const now = new Date();
-  const annee = now.getFullYear();
-  const formatDate = (d: Date) => d.toLocaleDateString("fr-FR");
+  const annee = anneePiece(now);
+  const formatDate = (d: Date) => dateFrPiece(d, now);
 
   let avoirCree: AvoirCree | null = null;
   let soldeeParAvoir = false;

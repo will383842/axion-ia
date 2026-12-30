@@ -20,6 +20,7 @@
  * numeroDossierOpco BLOQUANT si absent.
  */
 
+import { ajouterJoursPiece, anneePiece, dateFrPiece } from "@/lib/dates-pieces";
 import { numeroEssai } from "@/server/qualiopi/essai/numerotation";
 import React from "react";
 import { prisma } from "@/lib/prisma";
@@ -211,7 +212,9 @@ export async function genererFactureFormation(
   const destinataireAdresse = acheteur.adresse ?? undefined;
 
   // ── Numéro séquentiel + retry P2002 ─────────────────────────────────────
-  const annee = new Date().getFullYear();
+  // Un seul instant pour l'année du numéro, la date imprimée et `emiseAt`.
+  const now = new Date();
+  const annee = anneePiece(now);
   const identite = await getOrganismeIdentite();
 
   // Garde-fou conformité : une facture sans identité OF complète (SIRET, NDA,
@@ -267,13 +270,12 @@ export async function genererFactureFormation(
   );
 
   const delaiJours = session.opcoSubrogation ? delaiFinanceur : conditions.delaiPaiementJours;
-  const now = new Date();
-  const echeance = new Date(now);
-  echeance.setDate(
-    echeance.getDate() + (Number.isFinite(delaiJours) && delaiJours > 0 ? delaiJours : 30),
+  const echeance = ajouterJoursPiece(
+    now,
+    Number.isFinite(delaiJours) && delaiJours > 0 ? delaiJours : 30,
   );
 
-  const formatDate = (d: Date) => d.toLocaleDateString("fr-FR");
+  const formatDate = (d: Date) => dateFrPiece(d, now);
 
   // Régime de TVA (config, évolutif) + ventilation HT/TVA/TTC. Snapshot facture.
   const regimeTvaConfig = await getQualiopiConfig("regime_tva");
