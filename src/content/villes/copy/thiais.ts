@@ -53,7 +53,7 @@ export const THIAIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Thiais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et procédures, recherche sémantique, suivi de commandes et agents d'automatisation. Pensé pour le tissu réel de la commune — logisticiens et transporteurs de la zone SENIA / ZAC Thiais-Orly (Lactalis Logistique, Kiloutou, Dat-Schaub France), distributeurs liés au MIN de Rungis voisin et enseignes du pôle Belle Épine. Devis selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Thiais, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Thiais des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et procédures, recherche sémantique, suivi de commandes et agents d'automatisation. Pensé pour le tissu réel de la commune — logisticiens et transporteurs de la zone SENIA / ZAC Thiais-Orly (Lactalis Logistique, Kiloutou, Dat-Schaub France), distributeurs liés au MIN de Rungis voisin et enseignes du pôle Belle Épine. Devis selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Thiais, itérations à distance.",
         whyHere: [
           "Logistique & distribution SENIA / ZAC Thiais-Orly : portails de suivi de commandes, EDI et tableaux de bord pour des acteurs comme Lactalis Logistique, Kiloutou ou Dat-Schaub France, à l'heure de la mutation Grand Paris autour de la gare ligne 14 (en service depuis juin 2024).",
           "Distribution alimentaire et froid liés au MIN de Rungis voisin : sites de prise de commande B2B, traçabilité produits frais et recherche sémantique sur de gros catalogues import-export.",
@@ -102,7 +102,7 @@ export const THIAIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail métier ou client sur mesure pour la logistique du froid et la distribution liée au MIN de Rungis : suivi de commandes, traçabilité et catalogue, branché sur votre SI (WMS, ERP, CRM).",
           },

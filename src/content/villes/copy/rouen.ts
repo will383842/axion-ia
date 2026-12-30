@@ -44,8 +44,8 @@ export const ROUEN_COPY: VilleCopy = {
       en: "Individual AI coaching in Rouen: 1-to-1 executive or manager coaching on your personal business cases — port logistics, industry, pharma, insurance. Pace set to your constraints.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME rouennaises — site vitrine pour industrie, pharma et assurance, espace client interactif logistique HAROPA, dashboard métier connecté à votre CRM/ERP, LIMS ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Rouen SMEs — showcase site for industry, pharma and insurance (Renault Cléon, Safran Nacelles, Janssen-Cilag, Matmut), interactive customer space for HAROPA logistics, business dashboard connected to your CRM/ERP, LIMS or industrial systems. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME rouennaises — site vitrine pour industrie, pharma et assurance, espace client interactif logistique HAROPA, dashboard métier connecté à votre CRM/ERP, LIMS ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Rouen SMEs — showcase site for industry, pharma and insurance (Renault Cléon, Safran Nacelles, Janssen-Cilag, Matmut), interactive customer space for HAROPA logistics, business dashboard connected to your CRM/ERP, LIMS or industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -840,9 +840,9 @@ export const ROUEN_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Rouen des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Rouen, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rouen des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Rouen, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS rouennais : logistique & portuaire (HAROPA Seine, 1er port céréalier européen), industrie (Renault Cléon, Safran Nacelles, pharma Janssen, chimie Lubrizol), numérique (French Tech Normandie), PME de la Métropole Seine.",
+          "Projets web et logiciels en ligne rouennais : logistique & portuaire (HAROPA Seine, 1er port céréalier européen), industrie (Renault Cléon, Safran Nacelles, pharma Janssen, chimie Lubrizol), numérique (French Tech Normandie), PME de la Métropole Seine.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Logistique, industrie & pharma : plateformes métier, tracking, RAG et agents — un terrain naturel à Rouen avec HAROPA et le tissu industriel normand. Hébergement UE, RGPD strict.",
@@ -889,7 +889,7 @@ export const ROUEN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, logistique ou portail client sur mesure, IA intégrée, branchée sur votre SI (TMS, ERP, datalake).",
           },
@@ -903,7 +903,7 @@ export const ROUEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Rouen — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Rouen — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez la logistique et l'industrie à grande échelle ?",
@@ -928,7 +928,7 @@ export const ROUEN_COPY: VilleCopy = {
       en: {
         hero: "In Rouen, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Rouen kick-off, remote iterations.",
         whyHere: [
-          "Rouen web & SaaS projects: logistics & port (HAROPA Seine, Europe's leading cereal port), industry (Renault Cléon, Safran Nacelles, Janssen pharma, Lubrizol chemistry), digital (French Tech Normandie), Seine Métropole SMEs.",
+          "Rouen web et logiciels en ligne projects: logistics & port (HAROPA Seine, Europe's leading cereal port), industry (Renault Cléon, Safran Nacelles, Janssen pharma, Lubrizol chemistry), digital (French Tech Normandie), Seine Métropole SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Logistics, industry & pharma: business platforms, tracking, RAG and agents — a natural fit in Rouen with HAROPA and the Normandy industrial fabric. EU hosting, strict GDPR.",

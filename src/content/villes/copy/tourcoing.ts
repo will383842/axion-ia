@@ -229,11 +229,11 @@ export const TOURCOING_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Tourcoing est le berceau français de la vente à distance reconverti à l'ère du numérique : le bassin Roubaix-Tourcoing a vu naître la VPC (La Redoute, 3 Suisses) et héberge aujourd'hui Showroomprivé, un savoir-faire e-commerce de catalogue produit qui imprègne tout le tissu local. Sur les anciennes friches textiles du quartier de l'Union, le CETI (Centre Européen des Textiles Innovants) et Plaine Images — 150+ entreprises d'industries créatives et numériques — incarnent la même mutation : passer de l'usine à la plateforme. Axion-IA.com conçoit à Tourcoing des sites web et plateformes SaaS augmentés par l'IA pour ces deux mondes — e-commerçants et pure players, ateliers de textile technique (UTTI, Clubtex), studios créatifs et éditeurs de Plaine Images et du Fresnoy. Code sur mesure, UX/UI et mobile, e-commerce multi-CMS, hébergement UE/RGPD, zéro verrou éditeur.",
+        hero: "Tourcoing est le berceau français de la vente à distance reconverti à l'ère du numérique : le bassin Roubaix-Tourcoing a vu naître la VPC (La Redoute, 3 Suisses) et héberge aujourd'hui Showroomprivé, un savoir-faire e-commerce de catalogue produit qui imprègne tout le tissu local. Sur les anciennes friches textiles du quartier de l'Union, le CETI (Centre Européen des Textiles Innovants) et Plaine Images — 150+ entreprises d'industries créatives et numériques — incarnent la même mutation : passer de l'usine à la plateforme. Axion-IA.com conçoit à Tourcoing des sites web et plateformes en ligne augmentés par l'IA pour ces deux mondes — e-commerçants et pure players, ateliers de textile technique (UTTI, Clubtex), studios créatifs et éditeurs de Plaine Images et du Fresnoy. Code sur mesure, UX/UI et mobile, e-commerce multi-CMS, hébergement UE/RGPD, zéro verrou éditeur.",
         whyHere: [
           "Tourcoing-Roubaix est le berceau de la vente à distance (La Redoute, 3 Suisses) et un pôle e-commerce vivant (Showroomprivé) : nous y concevons des boutiques et plateformes produit à fort volume catalogue, avec recherche sémantique et recommandations IA branchées sur vos vraies fiches.",
           "Le quartier de l'Union concentre le CETI et des ateliers de textile technique (UTTI en filature laine, Clubtex en agrotextiles et textiles médicaux) : nous bâtissons des configurateurs produit, des portails B2B et des outils de génération de fiches techniques adaptés à ces process textile.",
-          "Plaine Images réunit 150+ entreprises d'audiovisuel, jeu vidéo, XR, design et marketing digital, à côté du Fresnoy : pour ces studios et éditeurs nous développons des SaaS IA-native, des portfolios performants et des agents conversationnels intégrés.",
+          "Plaine Images réunit 150+ entreprises d'audiovisuel, jeu vidéo, XR, design et marketing digital, à côté du Fresnoy : pour ces studios et éditeurs nous développons des logiciels en ligne IA-native, des portfolios performants et des agents conversationnels intégrés.",
           "Nous nous déplaçons sur tout le bassin tourquennois — quartier de l'Union, Parc de la Marlière, centre-ville — pour le kick-off et la recette en présentiel. Nous intervenons partout en France, dans vos locaux.",
         ],
         methodology: [
@@ -245,7 +245,7 @@ export const TOURCOING_COPY: VilleCopy = {
           {
             step: "Kick-off à Tourcoing",
             detail:
-              "Première venue sur site dans vos locaux tourquennois pour observer vos parcours réels — gestion de catalogue, relation client, devis, fiches produit — et caler l'architecture cible (CMS, headless commerce, ou SaaS sur mesure) avec vos équipes.",
+              "Première venue sur site dans vos locaux tourquennois pour observer vos parcours réels — gestion de catalogue, relation client, devis, fiches produit — et caler l'architecture cible (CMS, headless commerce, ou logiciel en ligne sur mesure) avec vos équipes.",
           },
           {
             step: "Maquettage UX/UI et mobile",
@@ -271,10 +271,10 @@ export const TOURCOING_COPY: VilleCopy = {
               "Pour artisans, commerçants et indépendants tourquennois du centre-ville : site vitrine performant ou boutique e-commerce d'entrée avec quelques dizaines de références, briques IA simples (chatbot, recherche).",
           },
           {
-            price: "Boutique e-commerce ou SaaS métier",
+            price: "Boutique e-commerce ou logiciel métier en ligne",
             sizeLabel: "PME",
             detail:
-              "Pour les e-commerçants et PME du textile technique (type UTTI, Clubtex) ou les studios de Plaine Images : boutique multi-CMS à catalogue dense, portail B2B, configurateur produit ou SaaS IA-native sur mesure.",
+              "Pour les e-commerçants et PME du textile technique (type UTTI, Clubtex) ou les studios de Plaine Images : boutique multi-CMS à catalogue dense, portail B2B, configurateur produit ou logiciel en ligne IA-native sur mesure.",
           },
           {
             sizeLabel: "ETI",
@@ -283,7 +283,7 @@ export const TOURCOING_COPY: VilleCopy = {
               "Pour les acteurs e-commerce et VAD du bassin (héritiers du modèle La Redoute / Showroomprivé) : plateforme catalogue à fort trafic, recherche sémantique, recommandations IA, intégrations ERP/logistique et gouvernance des données.",
           },
           {
-            price: "Programme web & SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             sizeLabel: "Grande entreprise",
             detail:
               "Pour les groupes et grands comptes implantés sur le quartier de l'Union et la métropole lilloise : refonte de plateformes, déploiement IA cascadé, architecture headless et équipe dédiée en mode régie.",
@@ -295,24 +295,24 @@ export const TOURCOING_COPY: VilleCopy = {
             a: "Oui, c'est un de nos terrains centraux à Tourcoing. Le bassin Roubaix-Tourcoing est le berceau de la vente à distance (La Redoute, 3 Suisses) et reste un pôle e-commerce avec des acteurs comme Showroomprivé. Nous construisons des boutiques et plateformes produit à catalogue dense — multi-CMS ou headless — avec recherche sémantique, recommandations IA et génération de fiches produit branchées sur vos données réelles, sans refonte de votre SI existant.",
           },
           {
-            q: "Une entreprise du textile technique du quartier de l'Union peut-elle avoir un site SaaS sur mesure ?",
-            a: "Oui. Pour les ateliers de textile technique et innovant qui gravitent autour du CETI (filature type UTTI, agrotextiles et textiles médicaux type Clubtex), nous développons des portails B2B, des configurateurs produit et des outils de génération de fiches techniques. Ces SaaS s'intègrent à vos process de production et à votre ERP, avec une UX adaptée à des catalogues techniques complexes.",
+            q: "Une entreprise du textile technique du quartier de l'Union peut-elle avoir un site en ligne sur mesure ?",
+            a: "Oui. Pour les ateliers de textile technique et innovant qui gravitent autour du CETI (filature type UTTI, agrotextiles et textiles médicaux type Clubtex), nous développons des portails B2B, des configurateurs produit et des outils de génération de fiches techniques. Ces logiciels en ligne s'intègrent à vos process de production et à votre ERP, avec une UX adaptée à des catalogues techniques complexes.",
           },
           {
             q: "Travaillez-vous avec les studios et éditeurs de Plaine Images et du Fresnoy ?",
-            a: "Oui. Plaine Images réunit plus de 150 entreprises d'audiovisuel, jeu vidéo, XR, design et marketing digital, à côté du Studio national des arts contemporains Le Fresnoy. Pour ces studios créatifs et éditeurs nous concevons des SaaS IA-native, des portfolios haute performance, des sites de produit et des agents conversationnels intégrés — du code sur mesure plutôt qu'un template générique.",
+            a: "Oui. Plaine Images réunit plus de 150 entreprises d'audiovisuel, jeu vidéo, XR, design et marketing digital, à côté du Studio national des arts contemporains Le Fresnoy. Pour ces studios créatifs et éditeurs nous concevons des logiciels en ligne IA-native, des portfolios haute performance, des sites de produit et des agents conversationnels intégrés — du code sur mesure plutôt qu'un template générique.",
           },
           {
             q: "Combien de temps pour obtenir un devis pour mon projet web à Tourcoing ?",
-            a: "Nous remettons un devis à partir de 24-48 h selon la complexité, après un premier échange de cadrage. Pour une boutique e-commerce à catalogue dense, un configurateur textile ou un SaaS sur mesure, le périmètre exact est défini ensemble avant la proposition chiffrée. Le devis détaille le scope, sans coûts cachés.",
+            a: "Nous remettons un devis à partir de 24-48 h selon la complexité, après un premier échange de cadrage. Pour une boutique e-commerce à catalogue dense, un configurateur textile ou un logiciel en ligne sur mesure, le périmètre exact est défini ensemble avant la proposition chiffrée. Le devis détaille le scope, sans coûts cachés.",
           },
           {
-            q: "Où sont hébergées les données de ma boutique ou de mon SaaS ?",
+            q: "Où sont hébergées les données de ma boutique ou de mon logiciel en ligne ?",
             a: "Sur des infrastructures situées en Union européenne, dans le respect du RGPD, ou en on-premise selon votre choix. Aucune donnée client n'est transmise à des modèles tiers sans accord explicite. Pour les acteurs e-commerce et VAD du bassin tourquennois qui manipulent des données clients à grande échelle, nous documentons systématiquement les flux et vous gardez la pleine maîtrise du code et des données.",
           },
         ],
         guarantees:
-          "Devis remis selon la complexité, avec un périmètre clair et sans coûts cachés. Code et contenus vous appartiennent intégralement : aucun verrou éditeur, votre site ou SaaS reste maintenable par vos équipes ou tout prestataire de la métropole lilloise. Hébergement en Union européenne conforme RGPD par défaut, on-premise sur demande. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA — interfaces validées sur vos contenus réels avant développement, performances optimisées (Web Vitals), formation et documentation remises à la mise en ligne.",
+          "Devis remis selon la complexité, avec un périmètre clair et sans coûts cachés. Code et contenus vous appartiennent intégralement : aucun verrou éditeur, votre site ou logiciel en ligne reste maintenable par vos équipes ou tout prestataire de la métropole lilloise. Hébergement en Union européenne conforme RGPD par défaut, on-premise sur demande. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA — interfaces validées sur vos contenus réels avant développement, performances optimisées (Web Vitals), formation et documentation remises à la mise en ligne.",
       },
       en: {
         hero: "Tourcoing is the cradle of French mail-order retail reborn in the digital era: the Roubaix-Tourcoing basin gave birth to distance selling (La Redoute, 3 Suisses) and today hosts Showroomprivé, a product-catalogue e-commerce expertise that runs through the whole local fabric. On the former textile brownfields of the Union district, CETI (European Centre for Innovative Textiles) and Plaine Images — 150+ creative and digital industry companies — embody the same shift: from factory to platform. In Tourcoing, Axion-IA.com designs AI-augmented websites and SaaS platforms for both worlds — e-merchants and pure players, technical-textile workshops (UTTI, Clubtex), creative studios and publishers of Plaine Images and Le Fresnoy. Custom code, UX/UI and mobile, multi-CMS e-commerce, EU/GDPR hosting, zero vendor lock-in.",

@@ -11,9 +11,9 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Saint-Maur-des-Fossés, troisième ville du Val-de-Marne avec 76 572 habitants, située à 5 km au sud-est de Paris sur la presqu'île formée par la Marne. Notre cabinet intervient sur site auprès des commerçants, professions libérales, artisans et PME tertiaires installés à Saint-Maur-des-Fossés, de Saint-Maur – Créteil à La Varenne – Chennevières, avec du code source sur-mesure.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils no-code.",
+    "Axion-IA.com se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils à assembler.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils no-code.",
+    "Axion-IA.com se déplace à Saint-Maur-des-Fossés (Val-de-Marne, 76 572 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Bonneuil-sur-Marne, Champigny-sur-Marne, Chennevières-sur-Marne, Créteil, Joinville-le-Pont, Maisons-Alfort et Sucy-en-Brie, la commune accueille un tissu dense de commerces, professions libérales, artisans et PME de services tertiaires. Nos interventions reposent sur du code source sur-mesure et respectent le RGPD, sans recours à des outils à assembler.",
   seoHook: "commerce de proximité & professions libérales",
   ecosystemFr:
     "Le tissu économique de Saint-Maur-des-Fossés repose sur un commerce de proximité dense réparti sur les quartiers du Vieux Saint-Maur, La Varenne et Adamville, des professions libérales (santé, droit, expertise comptable), des artisans du BTP et des PME de services tertiaires. Avec 6 806 habitants au km² et quatre gares RER A, la commune offre un bassin client local solide et une accessibilité Paris en 15 minutes.",
@@ -51,11 +51,11 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Saint-Maur-des-Fossés est une commune résidentielle et tertiaire à part : 3e ville du Val-de-Marne (76 572 habitants), elle vit du commerce de proximité indépendant réparti sur le Vieux Saint-Maur, La Varenne et Adamville, des professions libérales (santé, droit, expertise comptable autour de la Clinique Gaston Métivet) et d'un flux record d'entreprises individuelles — 1 854 créations en 2024, dont 54 % de structures unipersonnelles. Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ce tissu : vitrines e-commerce de commerçants de marché, prise de RDV en ligne pour cabinets libéraux, sites d'indépendants — code sur-mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Saint-Maur-des-Fossés est une commune résidentielle et tertiaire à part : 3e ville du Val-de-Marne (76 572 habitants), elle vit du commerce de proximité indépendant réparti sur le Vieux Saint-Maur, La Varenne et Adamville, des professions libérales (santé, droit, expertise comptable autour de la Clinique Gaston Métivet) et d'un flux record d'entreprises individuelles — 1 854 créations en 2024, dont 54 % de structures unipersonnelles. Axion-IA.com conçoit sur place des sites web et plateformes logicielles augmentés par l'IA pour ce tissu : vitrines e-commerce de commerçants de marché, prise de RDV en ligne pour cabinets libéraux, sites d'indépendants — code sur-mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Les marchés de La Varenne (Place de Stalingrad) et d'Adamville rouvrent en 2026 entièrement rénovés, avec Halle gourmande, Traiteur Village et l'Atelier du Marché : les commerçants ont besoin de vitrines e-commerce, de click-and-collect et de cartes en ligne — pas de simple page Facebook.",
           "Forte densité de professions libérales et de santé autour de la Clinique Gaston Métivet (94 lits, maternité, chirurgie) : sites de cabinets, prise de RDV intelligente, formulaires conformes RGPD pour données de patients et de clients sensibles.",
-          "54 % des entreprises créées à Saint-Maur en 2024 sont des entreprises individuelles, et 588 relèvent d'activités scientifiques et techniques : un vivier d'indépendants et de micro-structures qui ont besoin d'un site rapide, d'un copilote IA de contenu et d'un mini-SaaS métier, sans budget grand-compte.",
+          "54 % des entreprises créées à Saint-Maur en 2024 sont des entreprises individuelles, et 588 relèvent d'activités scientifiques et techniques : un vivier d'indépendants et de micro-structures qui ont besoin d'un site rapide, d'un copilote IA de contenu et d'un mini-logiciel métier en ligne, sans budget grand-compte.",
           "Un réseau local actif (Saint-Maur Entreprendre) : nous intervenons dans le Vieux Saint-Maur, La Varenne et Adamville pour cadrer le projet en présentiel, sans réduire un commerçant ou un cabinet à un template générique.",
         ],
         methodology: [
@@ -72,7 +72,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           {
             step: "Développement code sur-mesure + IA",
             detail:
-              "Site ou SaaS en code custom, multi-CMS si besoin (vitrine, e-commerce, back-office métier), avec briques IA utiles : chatbot RAG sur votre catalogue ou vos horaires, recherche sémantique, génération de fiches produits, rédaction de réponses clients.",
+              "Site ou logiciel en ligne en code custom, multi-CMS si besoin (vitrine, e-commerce, back-office métier), avec briques IA utiles : chatbot RAG sur votre catalogue ou vos horaires, recherche sémantique, génération de fiches produits, rédaction de réponses clients.",
           },
           {
             step: "Intégrations & conformité RGPD",
@@ -100,7 +100,7 @@ export const SAINT_MAUR_DES_FOSSES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur-mesure",
+            price: "Logiciel en ligne IA-native sur-mesure",
             detail:
               "Pour groupes de cabinets, réseaux de commerces ou éditeurs de la presqu'île : plateforme multi-sites, agents conversationnels, gouvernance des données, intégrations ERP/CRM avancées.",
           },

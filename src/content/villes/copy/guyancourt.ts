@@ -53,11 +53,11 @@ export const GUYANCOURT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Guyancourt, l'économie est rythmée par le Renault Technocentre — 173,54 hectares, plus de 9 000 ingénieurs, premier centre de R&D automobile d'Europe — et par le siège mondial de Bouygues Construction, le bâtiment Challenger (68 000 m², 3 200 salariés, avenue Eugène Freyssinet). Autour gravite un tissu dense de bureaux d'études, sous-traitants ingénierie et prestataires techniques, irrigué par les diplômés de l'UVSQ. Axion-IA.com conçoit pour eux des sites web et plateformes SaaS augmentés par l'IA : portails de documentation technique, qualification de leads B2B, configurateurs et espaces clients — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "À Guyancourt, l'économie est rythmée par le Renault Technocentre — 173,54 hectares, plus de 9 000 ingénieurs, premier centre de R&D automobile d'Europe — et par le siège mondial de Bouygues Construction, le bâtiment Challenger (68 000 m², 3 200 salariés, avenue Eugène Freyssinet). Autour gravite un tissu dense de bureaux d'études, sous-traitants ingénierie et prestataires techniques, irrigué par les diplômés de l'UVSQ. Axion-IA.com conçoit pour eux des sites web et plateformes en ligne augmentés par l'IA : portails de documentation technique, qualification de leads B2B, configurateurs et espaces clients — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "L'orbite du Technocentre Renault et de ses filiales (Ampere Software Technology, DIAC, CAT France, Renault Retail Group) génère une nuée de bureaux d'études et de sous-traitants dont les sites doivent exposer des catalogues de prestations techniques et capter des appels d'offres — un terrain idéal pour des plateformes augmentées par l'IA.",
           "Les fournisseurs et prestataires de Bouygues Construction (siège Challenger) ont besoin de sites vitrines crédibles côté donneur d'ordre : références chantiers, fiches de conformité, prise de contact qualifiée. Nous y intégrons recherche sémantique et pré-qualification IA.",
-          "L'UVSQ (plus de 14 000 étudiants à Guyancourt) alimente un vivier de spin-off, startups deeptech et indépendants tech qui veulent un SaaS IA-native dès le départ : chatbot RAG, search documentaire, génération de contenu technique.",
+          "L'UVSQ (plus de 14 000 étudiants à Guyancourt) alimente un vivier de spin-off, startups deeptech et indépendants tech qui veulent un logiciel en ligne IA-native dès le départ : chatbot RAG, search documentaire, génération de contenu technique.",
           "Sur un marché B2B exigeant et technique comme celui de Saint-Quentin-en-Yvelines (plus de 17 000 établissements, 145 000 emplois), un site générique ne convertit pas : nous bâtissons des sites mobile-first, e-commerce multi-CMS et UX/UI sur mesure ancrés dans le vocabulaire de l'ingénierie.",
         ],
         methodology: [
@@ -69,7 +69,7 @@ export const GUYANCOURT_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes",
             detail:
-              "Conception de l'arborescence et des maquettes UX/UI mobile-first : parcours de qualification des contacts, pages prestations, espace documentation. Choix du socle (CMS headless, e-commerce ou SaaS sur mesure) selon que vous êtes bureau d'études, prestataire Bouygues ou éditeur issu de l'UVSQ.",
+              "Conception de l'arborescence et des maquettes UX/UI mobile-first : parcours de qualification des contacts, pages prestations, espace documentation. Choix du socle (CMS headless, e-commerce ou logiciel en ligne sur mesure) selon que vous êtes bureau d'études, prestataire Bouygues ou éditeur issu de l'UVSQ.",
           },
           {
             step: "Développement & IA",
@@ -102,13 +102,13 @@ export const GUYANCOURT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour une ETI d'ingénierie ou un éditeur issu de l'écosystème UVSQ/Ampere : application web sur mesure, agents conversationnels, RAG sur corpus technique, espace client et intégrations PLM/ERP.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour les directions et grands donneurs d'ordre de la zone (filiales Renault Group type Ampere/DIAC, structures Bouygues Construction) : programme multi-applications, gouvernance, design system et déploiement coordonné.",
           },
@@ -124,11 +124,11 @@ export const GUYANCOURT_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les startups et spin-off issues de l'UVSQ ?",
-            a: "Oui. L'Université de Versailles Saint-Quentin-en-Yvelines, implantée à Guyancourt avec plus de 14 000 étudiants, alimente un vivier de spin-off et d'indépendants tech. Pour eux, nous construisons des plateformes SaaS IA-native dès le départ : chatbot RAG, search documentaire, génération de contenu — code custom, hébergement UE.",
+            a: "Oui. L'Université de Versailles Saint-Quentin-en-Yvelines, implantée à Guyancourt avec plus de 14 000 étudiants, alimente un vivier de spin-off et d'indépendants tech. Pour eux, nous construisons des plateformes en ligne IA-native dès le départ : chatbot RAG, search documentaire, génération de contenu — code custom, hébergement UE.",
           },
           {
             q: "Quels délais pour un devis ?",
-            a: "Nous revenons vers vous avec un devis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine augmenté pour une TPE de Guyancourt est cadré vite ; une plateforme SaaS IA-native pour une PME d'ingénierie demande un cadrage plus approfondi, d'où la fourchette.",
+            a: "Nous revenons vers vous avec un devis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine augmenté pour une TPE de Guyancourt est cadré vite ; une plateforme en ligne IA-native pour une PME d'ingénierie demande un cadrage plus approfondi, d'où la fourchette.",
           },
           {
             q: "Où sont hébergées les données et le site ?",

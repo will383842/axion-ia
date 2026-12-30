@@ -11,9 +11,9 @@ export const BEZONS_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Bezons (36 434 habitants, Val-d'Oise) dans leur transformation par l'intelligence artificielle. Située sur la rive droite de la Seine, à la frontière des Hauts-de-Seine et des Yvelines, Bezons abrite le siège mondial d'Atos ainsi que des implantations SFR et Darty, héritages d'un tissu industriel historique (Rhône-Poulenc, Hispano-Suiza). Nous intervenons partout en France, dans vos locaux.",
   directAnswerFr:
-    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais d'outil à assembler) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais d'outil à assembler) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "Atos, SFR, Darty & tramway T2 La Défense",
   ecosystemFr:
     "Bezons est marquée par un héritage industriel fort (anciennement Rhône-Poulenc, Hispano-Suiza, Le Joint français) reconverti en pôle tertiaire de premier plan : Atos y maintient son siège mondial, aux côtés de SFR et Darty. La commune borde Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, ce qui place les TPE et PME locales dans l'aire d'influence directe de La Défense, accessible en douze minutes par le tramway T2.",
@@ -51,9 +51,9 @@ export const BEZONS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Bezons (Val-d'Oise, 95870) n'est pas une banlieue tertiaire générique : c'est l'adresse du siège mondial d'Atos SE et d'Eviden, réunis dans l'immeuble River Ouest au 80 quai Voltaire, au cœur d'un bassin IT dense où Bull et Dell occupent la Z.I. EST (24,63 hectares, près de 329 entreprises). Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour les TPE, PME et sous-traitants gravitant autour de cet écosystème d'éditeurs logiciels et de sièges sociaux. Code custom, hébergement Union européenne conforme RGPD, zéro dépendance éditeur — pour des dirigeants bezonnais qui veulent une plateforme qu'ils maîtrisent, pas une location.",
+        hero: "Bezons (Val-d'Oise, 95870) n'est pas une banlieue tertiaire générique : c'est l'adresse du siège mondial d'Atos SE et d'Eviden, réunis dans l'immeuble River Ouest au 80 quai Voltaire, au cœur d'un bassin IT dense où Bull et Dell occupent la Z.I. EST (24,63 hectares, près de 329 entreprises). Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA pour les TPE, PME et sous-traitants gravitant autour de cet écosystème d'éditeurs logiciels et de sièges sociaux. Code custom, hébergement Union européenne conforme RGPD, zéro dépendance éditeur — pour des dirigeants bezonnais qui veulent une plateforme qu'ils maîtrisent, pas une location.",
         whyHere: [
-          "L'écosystème IT de Bezons est notre terrain naturel : autour d'Atos, d'Eviden et de Bull, un tissu dense de sous-traitants, d'éditeurs logiciels et de prestataires de services numériques a besoin de portails clients, d'espaces SaaS et de sites métiers fiables — exactement ce que nous construisons en code custom.",
+          "L'écosystème IT de Bezons est notre terrain naturel : autour d'Atos, d'Eviden et de Bull, un tissu dense de sous-traitants, d'éditeurs logiciels et de prestataires de services numériques a besoin de portails clients, d'espaces en ligne et de sites métiers fiables — exactement ce que nous construisons en code custom.",
           "La restructuration en cours d'Atos (projet « All In Pacific », consolidation du campus de Bezons d'ici fin 2025) libère un vivier de talents et d'anciens prestataires qui montent leurs propres structures : ces nouvelles PME numériques bezonnaises ont besoin d'une plateforme web crédible dès le premier jour.",
           "Le bassin « Rives de Seine » Argenteuil-Bezons (3M, Spie, Valeo, Johnson Controls, BP France, Air France) et l'héritage industriel reconverti (Rhône-Poulenc, Hispano-Suiza, Le Joint Français) génèrent une demande de sites vitrines techniques, de configurateurs et de catalogues e-commerce B2B robustes.",
           "Le renouvellement urbain (ZAC Cœur de Ville, ZAC Bords de Seine, projet Bus Entre Seine) fait émerger commerces, professions libérales et services de proximité au pied du tramway T2 : pour eux, nous livrons des sites mobiles-first et des boutiques e-commerce multi-CMS.",
@@ -67,7 +67,7 @@ export const BEZONS_COPY: VilleCopy = {
           {
             step: "Architecture et choix techniques",
             detail:
-              "Nous arrêtons la stack : site éditorial, plateforme SaaS IA-native, ou boutique e-commerce multi-CMS. Choix d'hébergement en Union européenne, modèles IA (Claude, Mistral, GPT, open-source) justifiés selon vos contraintes de souveraineté — particulièrement scrutées chez les sous-traitants de sièges IT comme à Bezons.",
+              "Nous arrêtons la stack : site éditorial, plateforme en ligne IA-native, ou boutique e-commerce multi-CMS. Choix d'hébergement en Union européenne, modèles IA (Claude, Mistral, GPT, open-source) justifiés selon vos contraintes de souveraineté — particulièrement scrutées chez les sous-traitants de sièges IT comme à Bezons.",
           },
           {
             step: "Conception UX/UI et mobile",
@@ -96,11 +96,11 @@ export const BEZONS_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Plateforme web + brique IA sur mesure",
             detail:
-              "Pour les PME numériques et sous-traitants de l'écosystème Atos/Eviden/Bull et de la Z.I. EST : portail client, espace SaaS, chatbot RAG sur votre documentation, intégration CRM/ERP en code custom.",
+              "Pour les PME numériques et sous-traitants de l'écosystème Atos/Eviden/Bull et de la Z.I. EST : portail client, espace en ligne, chatbot RAG sur votre documentation, intégration CRM/ERP en code custom.",
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
               "Pour les ETI industrielles du bassin Rives de Seine (Spie, Valeo, Johnson Controls et leur tissu de fournisseurs) : plateforme métier avec configurateur, search sémantique sur catalogues techniques, agents internes et gouvernance des données.",
           },
@@ -114,7 +114,7 @@ export const BEZONS_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes pour les sous-traitants d'Atos et d'Eviden à Bezons ?",
-            a: "Oui, c'est notre cœur de cible local. Autour du siège River Ouest (80 quai Voltaire) gravite un tissu de prestataires IT, d'éditeurs et d'ex-équipes qui montent leurs structures, accéléré par la consolidation du campus (projet « All In Pacific » d'ici fin 2025). Nous leur livrons portails clients, espaces SaaS et chatbots RAG en code custom, avec hébergement UE conforme RGPD.",
+            a: "Oui, c'est notre cœur de cible local. Autour du siège River Ouest (80 quai Voltaire) gravite un tissu de prestataires IT, d'éditeurs et d'ex-équipes qui montent leurs structures, accéléré par la consolidation du campus (projet « All In Pacific » d'ici fin 2025). Nous leur livrons portails clients, espaces en ligne et chatbots RAG en code custom, avec hébergement UE conforme RGPD.",
           },
           {
             q: "Faites-vous du e-commerce pour les commerces du Cœur de Ville et de la Z.I. EST ?",
@@ -122,7 +122,7 @@ export const BEZONS_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Bezons ?",
-            a: "Un premier devis est remis à partir de 24 à 48 h selon la complexité du projet, après un échange de cadrage. Pour un site vitrine la trajectoire est courte ; pour une plateforme SaaS IA-native multi-modules, le périmètre est précisé avant chiffrage.",
+            a: "Un premier devis est remis à partir de 24 à 48 h selon la complexité du projet, après un échange de cadrage. Pour un site vitrine la trajectoire est courte ; pour une plateforme en ligne IA-native multi-modules, le périmètre est précisé avant chiffrage.",
           },
           {
             q: "Où sont hébergées les données et le code de ma plateforme ?",

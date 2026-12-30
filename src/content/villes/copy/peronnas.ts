@@ -70,7 +70,7 @@ export const PERONNAS_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les artisans BTP et commerçants indépendants ?",
-      a: "Oui, formats TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Code custom intégré à vos outils existants — pas de solution no-code générique.",
+      a: "Oui, formats TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Code custom intégré à vos outils existants — pas de solution à assembler générique.",
     },
   ],
 };

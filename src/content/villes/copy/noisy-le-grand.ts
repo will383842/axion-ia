@@ -46,30 +46,30 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Noisy-le-Grand : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE et PME noiséens : indépendants, professions libérales, dirigeants tertiaires et tech.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à Noisy-le-Grand : plateformes sur mesure pour TPE et PME tertiaires de Marne-la-Vallée — agents conversationnels intégrés, automatisation du suivi client, prise de RDV en ligne.",
-      en: "Sites web & SaaS IA à Noisy-le-Grand : plateformes sur mesure pour TPE et PME tertiaires de Marne-la-Vallée — agents conversationnels intégrés, automatisation du suivi client, prise de RDV en ligne.",
+      fr: "Sites web et logiciels en ligne IA à Noisy-le-Grand : plateformes sur mesure pour TPE et PME tertiaires de Marne-la-Vallée — agents conversationnels intégrés, automatisation du suivi client, prise de RDV en ligne.",
+      en: "Sites web et logiciels en ligne IA à Noisy-le-Grand : plateformes sur mesure pour TPE et PME tertiaires de Marne-la-Vallée — agents conversationnels intégrés, automatisation du suivi client, prise de RDV en ligne.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Noisy-le-Grand site web et plateforme SaaS augmentés par l'IA : Axion-IA.com conçoit des sites et applications métier IA-native pour le tissu tertiaire du Mont d'Est et de Marne-la-Vallée. Le quartier d'affaires concentre des back-offices financiers et d'assurance (RCI Banque / Mobilize Financial Services avenue du Pavé Neuf, Groupama Paris Val de Loire), du marketing agroalimentaire (Lactalis Nestlé Ultra-Frais) et une direction régionale d’un organisme public, sur fond d'un tissu à 70 % d'entreprises individuelles — 1 159 créations d'EI sur les 1 655 établissements ouverts en 2024. Pour ces structures, nous construisons des plateformes sur mesure : agents conversationnels RAG, automatisation du suivi client B2B, prise de RDV et portails self-service, avec hébergement en Union européenne et conformité RGPD. UX/UI, mobile, e-commerce multi-CMS et IA dans la même mission.",
+        hero: "Noisy-le-Grand site web et plateforme en ligne augmentés par l'IA : Axion-IA.com conçoit des sites et applications métier IA-native pour le tissu tertiaire du Mont d'Est et de Marne-la-Vallée. Le quartier d'affaires concentre des back-offices financiers et d'assurance (RCI Banque / Mobilize Financial Services avenue du Pavé Neuf, Groupama Paris Val de Loire), du marketing agroalimentaire (Lactalis Nestlé Ultra-Frais) et une direction régionale d’un organisme public, sur fond d'un tissu à 70 % d'entreprises individuelles — 1 159 créations d'EI sur les 1 655 établissements ouverts en 2024. Pour ces structures, nous construisons des plateformes sur mesure : agents conversationnels RAG, automatisation du suivi client B2B, prise de RDV et portails self-service, avec hébergement en Union européenne et conformité RGPD. UX/UI, mobile, e-commerce multi-CMS et IA dans la même mission.",
         whyHere: [
           "Le Mont d'Est est d'abord un quartier de back-offices financiers et d'assurance : RCI Banque / Mobilize Financial Services (avenue du Pavé Neuf) et Groupama Paris Val de Loire y opèrent des fonctions support à fort volume documentaire, terrain naturel pour des portails B2B et des agents IA de qualification et de traitement de dossiers.",
           "Le tissu économique noiséen est massivement composé de TPE et d'indépendants : 1 159 des 1 655 établissements créés en 2024 sont des entreprises individuelles (70 %). Nous livrons à ces structures des sites vitrines et e-commerce avec assistant IA intégré, sans budget de scale-up.",
-          "Les créations 2024 se concentrent dans les services scientifiques et techniques (441) puis l'information-communication (216) : éditeurs, agences et cabinets pour lesquels nous développons des plateformes SaaS sur mesure, search sémantique et copilotes, plutôt que des templates génériques.",
+          "Les créations 2024 se concentrent dans les services scientifiques et techniques (441) puis l'information-communication (216) : éditeurs, agences et cabinets pour lesquels nous développons des plateformes en ligne sur mesure, search sémantique et copilotes, plutôt que des templates génériques.",
           "Le programme de restructuration du Mont d'Est (environ 37 M€, voté en 2024) et l'arrivée de la gare Noisy-Champs du Grand Paris Express (lignes 15/16/17, Ligne 15 Sud en 2027) redéfinissent le quartier : moment opportun pour refondre un site institutionnel ou commercial avec une couche IA durable.",
         ],
         methodology: [
           {
             step: "Cadrage à Noisy-le-Grand",
             detail:
-              "Kick-off sur site dans vos locaux du Mont d'Est, du Pavé Neuf ou du centre-ville, ou en visio. On cartographie vos parcours réels — prise de RDV, suivi client B2B, dossiers financiers ou marketing — et on identifie où l'IA crée de la valeur sur votre site ou votre SaaS.",
+              "Kick-off sur site dans vos locaux du Mont d'Est, du Pavé Neuf ou du centre-ville, ou en visio. On cartographie vos parcours réels — prise de RDV, suivi client B2B, dossiers financiers ou marketing — et on identifie où l'IA crée de la valeur sur votre site ou votre logiciel en ligne.",
           },
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first, arborescence et choix de socle : CMS (WordPress, Shopify, headless) pour une vitrine ou un e-commerce, ou stack sur mesure pour une plateforme SaaS. Modélisation des données et des intégrations CRM existantes des bureaux tertiaires noiséens.",
+              "Maquettes mobile-first, arborescence et choix de socle : CMS (WordPress, Shopify, headless) pour une vitrine ou un e-commerce, ou stack sur mesure pour une plateforme en ligne. Modélisation des données et des intégrations CRM existantes des bureaux tertiaires noiséens.",
           },
           {
             step: "Développement et couche IA",
@@ -96,7 +96,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme métier ou SaaS IA-native",
+            price: "Plateforme métier ou logiciel en ligne IA-native",
             detail:
               "Pour les PME tertiaires, agences et éditeurs du Mont d'Est et de l'information-communication (216 créations 2024) : portail client, espace self-service, search sémantique et agents RAG intégrés à votre CRM.",
           },
@@ -115,7 +115,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Concevez-vous des sites et SaaS pour les back-offices financiers du Mont d'Est (RCI Banque, Groupama) ?",
+            q: "Concevez-vous des sites et logiciels en ligne pour les back-offices financiers du Mont d'Est (RCI Banque, Groupama) ?",
             a: "Oui. Les fonctions support financières et assurance du quartier d'affaires noiséen, comme celles opérées par RCI Banque / Mobilize Financial Services ou Groupama Paris Val de Loire, manipulent de gros volumes documentaires. Nous y déployons des portails B2B et des agents IA de qualification, de traitement de dossiers et de réponse client, avec hébergement en Union européenne et conformité RGPD stricte.",
           },
           {
@@ -124,11 +124,11 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les agences et éditeurs de la filière information-communication noiséenne ?",
-            a: "Oui. L'information-communication est le 3e secteur de création d'entreprises de la ville en 2024 (216 nouveaux établissements). Pour ces agences et éditeurs, nous construisons des plateformes SaaS sur mesure, du search sémantique et des copilotes, plutôt que des gabarits génériques — code custom, zéro lock-in éditeur.",
+            a: "Oui. L'information-communication est le 3e secteur de création d'entreprises de la ville en 2024 (216 nouveaux établissements). Pour ces agences et éditeurs, nous construisons des plateformes en ligne sur mesure, du search sémantique et des copilotes, plutôt que des gabarits génériques — code custom, zéro lock-in éditeur.",
           },
           {
             q: "Quels CMS et technologies utilisez-vous ?",
-            a: "Selon le besoin : WordPress, Shopify ou headless pour une vitrine ou un e-commerce ; stack sur mesure (Next.js, API, base vectorielle) pour une plateforme SaaS IA-native. Côté modèles, nous combinons propriétaires (Claude, GPT) et open-source (Mistral) selon vos contraintes de confidentialité et de coût. Le choix est justifié, jamais imposé.",
+            a: "Selon le besoin : WordPress, Shopify ou headless pour une vitrine ou un e-commerce ; stack sur mesure (Next.js, API, base vectorielle) pour une plateforme en ligne IA-native. Côté modèles, nous combinons propriétaires (Claude, GPT) et open-source (Mistral) selon vos contraintes de confidentialité et de coût. Le choix est justifié, jamais imposé.",
           },
           {
             q: "Où sont hébergées les données et comment intervenez-vous à Noisy-le-Grand ?",
@@ -136,10 +136,10 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis selon la complexité, grille tarifaire publique. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, ce qui compte pour les back-offices financiers et d'assurance du Mont d'Est. Le code, les données et les accès restent intégralement dans votre entreprise : votre site ou votre SaaS est repris par vos équipes ou par tout prestataire de Marne-la-Vallée, sans verrou Axion-IA.com.",
+          "Devis selon la complexité, grille tarifaire publique. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, ce qui compte pour les back-offices financiers et d'assurance du Mont d'Est. Le code, les données et les accès restent intégralement dans votre entreprise : votre site ou votre logiciel en ligne est repris par vos équipes ou par tout prestataire de Marne-la-Vallée, sans verrou Axion-IA.com.",
       },
       en: {
-        hero: "Noisy-le-Grand AI-augmented websites and SaaS platforms: Axion-IA.com builds AI-native sites and business applications for the tertiary fabric of the Mont d'Est district and Marne-la-Vallée. This business hub concentrates financial and insurance back-offices (RCI Banque / Mobilize Financial Services on avenue du Pavé Neuf, Groupama Paris Val de Loire), food-industry marketing (Lactalis Nestlé Ultra-Frais) and a public-agency regional directorate, against a fabric that is 70% sole proprietorships — 1,159 individual-business registrations out of 1,655 establishments opened in 2024. For these organisations we build bespoke platforms: RAG conversational agents, B2B client-follow-up automation, online booking and self-service portals, with European Union hosting and GDPR compliance. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement.",
+        hero: "Noisy-le-Grand AI-augmented websites and logiciel en ligne platforms: Axion-IA.com builds AI-native sites and business applications for the tertiary fabric of the Mont d'Est district and Marne-la-Vallée. This business hub concentrates financial and insurance back-offices (RCI Banque / Mobilize Financial Services on avenue du Pavé Neuf, Groupama Paris Val de Loire), food-industry marketing (Lactalis Nestlé Ultra-Frais) and a public-agency regional directorate, against a fabric that is 70% sole proprietorships — 1,159 individual-business registrations out of 1,655 establishments opened in 2024. For these organisations we build bespoke platforms: RAG conversational agents, B2B client-follow-up automation, online booking and self-service portals, with European Union hosting and GDPR compliance. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement.",
         whyHere: [
           "The Mont d'Est is first and foremost a district of financial and insurance back-offices: RCI Banque / Mobilize Financial Services (avenue du Pavé Neuf) and Groupama Paris Val de Loire run document-heavy support functions there — a natural fit for B2B portals and AI agents for case qualification and processing.",
           "The Noisy-le-Grand fabric is overwhelmingly micro-businesses and freelancers: 1,159 of the 1,655 establishments created in 2024 are sole proprietorships (70%). We deliver showcase and e-commerce sites with an embedded AI assistant to these structures, without a scale-up budget.",
@@ -222,7 +222,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote depending on complexity, public pricing grid. European Union hosting by default and GDPR compliance built in from the design stage, which matters for the Mont d'Est financial and insurance back-offices. Code, data and access stay entirely with you: your site or SaaS is taken over by your teams or any Marne-la-Vallée provider, with no Axion-IA.com lock-in.",
+          "Quote depending on complexity, public pricing grid. European Union hosting by default and GDPR compliance built in from the design stage, which matters for the Mont d'Est financial and insurance back-offices. Code, data and access stay entirely with you: your site or logiciel en ligne is taken over by your teams or any Marne-la-Vallée provider, with no Axion-IA.com lock-in.",
       },
     },
   },

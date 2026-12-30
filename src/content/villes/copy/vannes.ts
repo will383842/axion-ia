@@ -53,10 +53,10 @@ export const VANNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Vannes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Sur un territoire qui a vu naître des éditeurs SaaS comme MGDIS (dématérialisation des aides publiques) ou Medaviz (télémédecine) et qui ouvre en 2025 son campus cyberdéfense & data science au PIBS, nous travaillons avec une exigence cyber et RGPD native. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vannes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vannes des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Sur un territoire qui a vu naître des éditeurs de logiciels en ligne comme MGDIS (dématérialisation des aides publiques) ou Medaviz (télémédecine) et qui ouvre en 2025 son campus cyberdéfense & data science au PIBS, nous travaillons avec une exigence cyber et RGPD native. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vannes, itérations à distance.",
         whyHere: [
-          "Tissu SaaS vannetais réel : édition logicielle pour le secteur public (MGDIS, PIBS de Kerino), e-santé/télémédecine (Medaviz), groupes numériques comme Dimood, le tout accompagné par la technopole VIPE.",
-          "Exigence cyber native : Vannes abrite l'ENSIBS (école d'ingénieurs cybersécurité), son Cyber Security Center équipé de la CyberRange Airbus, et le campus cyber & data science de 16 M€ ouvrant en 2025 — nous calons nos sites et SaaS sur ces standards (SecNumCloud, hébergement souverain).",
+          "Tissu du logiciel en ligne vannetais réel : édition logicielle pour le secteur public (MGDIS, PIBS de Kerino), e-santé/télémédecine (Medaviz), groupes numériques comme Dimood, le tout accompagné par la technopole VIPE.",
+          "Exigence cyber native : Vannes abrite l'ENSIBS (école d'ingénieurs cybersécurité), son Cyber Security Center équipé de la CyberRange Airbus, et le campus cyber & data science de 16 M€ ouvrant en 2025 — nous calons nos sites et logiciels en ligne sur ces standards (SecNumCloud, hébergement souverain).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : utile pour le nautisme (Multiplast), le tourisme du Golfe du Morbihan ou la cosmétique végétale (écosystème Yves Rocher, La Gacilly).",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois, avec hébergement UE strict et chaîne IA souveraine RGPD — clé pour les données santé Medaviz-like et les services publics MGDIS-like.",
         ],
@@ -102,7 +102,7 @@ export const VANNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour éditeurs et e-santé à la MGDIS / Medaviz, branchée sur votre SI (CRM, ERP, datalake), avec chaîne IA souveraine et durcissement cyber aligné sur les standards du campus cyberdéfense de Vannes.",
           },
@@ -115,12 +115,12 @@ export const VANNES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pouvez-vous respecter les exigences cyber d'un éditeur SaaS public comme on en trouve à Vannes ?",
-            a: "Oui. Vannes a fait de la cybersécurité une spécialité (ENSIBS, Cyber Security Center, CyberRange Airbus, campus cyber & data 2025), et des éditeurs locaux comme MGDIS visent SecNumCloud. Nous concevons sites et SaaS avec durcissement sécurité dès le cadrage, hébergement UE souverain et chaîne IA conforme RGPD — y compris pour des portails de collectivités ou de services publics.",
+            q: "Pouvez-vous respecter les exigences cyber d'un éditeur de logiciels en ligne public comme on en trouve à Vannes ?",
+            a: "Oui. Vannes a fait de la cybersécurité une spécialité (ENSIBS, Cyber Security Center, CyberRange Airbus, campus cyber & data 2025), et des éditeurs locaux comme MGDIS visent SecNumCloud. Nous concevons sites et logiciels en ligne avec durcissement sécurité dès le cadrage, hébergement UE souverain et chaîne IA conforme RGPD — y compris pour des portails de collectivités ou de services publics.",
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Vannes — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, qu'il s'agisse d'un chantier nautique, d'un site touristique du Golfe ou d'un produit e-santé.",
+            a: "Oui. On conçoit l'expérience complète à Vannes — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, qu'il s'agisse d'un chantier nautique, d'un site touristique du Golfe ou d'un produit e-santé.",
           },
           {
             q: "Mes données de santé restent-elles en Europe pour une app type télémédecine ?",

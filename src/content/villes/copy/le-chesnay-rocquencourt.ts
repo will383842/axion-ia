@@ -49,18 +49,18 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines née de la fusion du Chesnay et de Rocquencourt (2019, ~31 900 habitants, agglomération Versailles Grand Parc), abrite le siège national de l'Inria au Domaine de Voluceau — berceau de la recherche informatique française depuis le Plan Calcul de 1967, aujourd'hui hôte de l'Agence des programmes numériques et de l'INESIA. Autour gravitent ~3 180 entreprises : professions libérales (médecins, avocats, expertise-comptable, conseil), commerce de Westfield Parly 2 et services hospitaliers de l'André-Mignot. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA, du cabinet libéral chesnaycourtois aux structures du bassin versaillais.",
+        hero: "Le Chesnay-Rocquencourt, commune nouvelle des Yvelines née de la fusion du Chesnay et de Rocquencourt (2019, ~31 900 habitants, agglomération Versailles Grand Parc), abrite le siège national de l'Inria au Domaine de Voluceau — berceau de la recherche informatique française depuis le Plan Calcul de 1967, aujourd'hui hôte de l'Agence des programmes numériques et de l'INESIA. Autour gravitent ~3 180 entreprises : professions libérales (médecins, avocats, expertise-comptable, conseil), commerce de Westfield Parly 2 et services hospitaliers de l'André-Mignot. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA, du cabinet libéral chesnaycourtois aux structures du bassin versaillais.",
         whyHere: [
           "Une ville où l'informatique est un patrimoine local : le siège de l'Inria au Domaine de Voluceau (Agence des programmes numériques, INESIA) fait du Chesnay-Rocquencourt un terrain naturel pour des plateformes web IA-native — chatbots RAG, recherche sémantique, agents conversationnels — exigeantes sur la rigueur et la souveraineté.",
           "Une forte densité de professions libérales (cabinets médicaux et juridiques, expertise-comptable, conseil) du bassin résidentiel versaillais : sites vitrine et portails de prise de rendez-vous, espaces clients sécurisés, assistants conversationnels filtrant les demandes — avec hébergement UE et respect du secret professionnel.",
           "Le commerce de proximité et premium dans l'orbite de Westfield Parly 2 (~179 enseignes, ~13 M visiteurs/an, clientèle aisée de l'ouest parisien) : boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop), recommandation produit IA, click-and-collect, fiches générées et traduites.",
-          "La reconversion annoncée du site Voluceau (départ de l'Inria vers Satory Ouest, futur quartier) et la proximité du cluster automobile de Satory/Technocentre Renault Guyancourt : un environnement d'acteurs tertiaires et techniques pour qui une plateforme SaaS sur mesure, sans lock-in éditeur, a du sens.",
+          "La reconversion annoncée du site Voluceau (départ de l'Inria vers Satory Ouest, futur quartier) et la proximité du cluster automobile de Satory/Technocentre Renault Guyancourt : un environnement d'acteurs tertiaires et techniques pour qui une plateforme en ligne sur mesure, sans lock-in éditeur, a du sens.",
         ],
         methodology: [
           {
             step: "Cadrage à distance",
             detail:
-              "Atelier de cadrage pour définir le périmètre : type de plateforme (site vitrine cabinet libéral, e-commerce dans l'orbite de Parly 2, SaaS métier, portail patient/client), parcours utilisateurs, cas IA prioritaires (chatbot RAG, recherche sémantique, génération de contenu), contraintes RGPD — secret médical pour les cabinets de l'André-Mignot et alentours, données sensibles pour le tertiaire.",
+              "Atelier de cadrage pour définir le périmètre : type de plateforme (site vitrine cabinet libéral, e-commerce dans l'orbite de Parly 2, logiciel métier en ligne, portail patient/client), parcours utilisateurs, cas IA prioritaires (chatbot RAG, recherche sémantique, génération de contenu), contraintes RGPD — secret médical pour les cabinets de l'André-Mignot et alentours, données sensibles pour le tertiaire.",
           },
           {
             step: "Kick-off au Chesnay-Rocquencourt",
@@ -98,9 +98,9 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier IA-native",
+            price: "Logiciel en ligne métier IA-native",
             detail:
-              "Pour les structures de taille intermédiaire et acteurs techniques de l'ouest yvelinois (orbite Inria/Voluceau, Satory, Technocentre Renault Guyancourt) : application SaaS sur mesure, recherche sémantique, agents conversationnels, gouvernance des données et hébergement souverain.",
+              "Pour les structures de taille intermédiaire et acteurs techniques de l'ouest yvelinois (orbite Inria/Voluceau, Satory, Technocentre Renault Guyancourt) : application en ligne sur mesure, recherche sémantique, agents conversationnels, gouvernance des données et hébergement souverain.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -111,8 +111,8 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA.com conçoit-il des sites web et SaaS au Chesnay-Rocquencourt ?",
-            a: "Oui. Nous concevons sites vitrine, boutiques e-commerce multi-CMS et plateformes SaaS augmentées par l'IA au Chesnay-Rocquencourt et dans toute l'agglomération Versailles Grand Parc (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). Nous couvrons l'UX/UI, le mobile et l'intégration IA (chatbot RAG, recherche sémantique, agents conversationnels), avec hébergement UE conforme au RGPD.",
+            q: "Axion-IA.com conçoit-il des sites web et logiciels en ligne au Chesnay-Rocquencourt ?",
+            a: "Oui. Nous concevons sites vitrine, boutiques e-commerce multi-CMS et plateformes en ligne augmentées par l'IA au Chesnay-Rocquencourt et dans toute l'agglomération Versailles Grand Parc (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). Nous couvrons l'UX/UI, le mobile et l'intégration IA (chatbot RAG, recherche sémantique, agents conversationnels), avec hébergement UE conforme au RGPD.",
           },
           {
             q: "Pourquoi une agence IA au Chesnay-Rocquencourt, ville du siège de l'Inria ?",
@@ -146,7 +146,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
           {
             step: "Remote framing",
             detail:
-              "Framing workshop to define scope: platform type (practice showcase site, Parly 2-orbit e-commerce, business SaaS, patient/client portal), user journeys, priority AI use cases (RAG chatbot, semantic search, content generation), GDPR constraints — medical secrecy for practices near André-Mignot, sensitive data for the tertiary sector.",
+              "Framing workshop to define scope: platform type (practice showcase site, Parly 2-orbit e-commerce, business logiciel en ligne, patient/client portal), user journeys, priority AI use cases (RAG chatbot, semantic search, content generation), GDPR constraints — medical secrecy for practices near André-Mignot, sensitive data for the tertiary sector.",
           },
           {
             step: "Kick-off in Le Chesnay-Rocquencourt",
@@ -198,7 +198,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com build websites and SaaS in Le Chesnay-Rocquencourt?",
-            a: "Yes. We build showcase sites, multi-CMS e-commerce stores and AI-augmented SaaS platforms in Le Chesnay-Rocquencourt and across the Versailles Grand Parc agglomeration (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). We cover UX/UI, mobile and AI integration (RAG chatbot, semantic search, conversational agents), with EU GDPR-compliant hosting.",
+            a: "Yes. We build showcase sites, multi-CMS e-commerce stores and AI-augmented logiciel en ligne platforms in Le Chesnay-Rocquencourt and across the Versailles Grand Parc agglomeration (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). We cover UX/UI, mobile and AI integration (RAG chatbot, semantic search, conversational agents), with EU GDPR-compliant hosting.",
           },
           {
             q: "Why an AI agency in Le Chesnay-Rocquencourt, home to Inria's headquarters?",
@@ -238,7 +238,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
     },
     {
       q: "Quels formats pour les PME tertiaires du bassin versaillais ?",
-      a: "Pour les PME tertiaires au Chesnay et Versailles, nous proposons les 5 services Axion-IA.com : audit Stratégique PME, interventions sur site (1-2 j formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires au Chesnay et Versailles, nous proposons les 5 services Axion-IA.com : audit Stratégique PME, interventions sur site (1-2 j formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure.",
     },
     {
       q: "Comment se passe une mission pour un cabinet médical ?",

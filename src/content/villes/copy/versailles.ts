@@ -53,10 +53,10 @@ export const VERSAILLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Versailles concentre une économie à deux visages que peu de villes cumulent : un tourisme patrimonial mondial — 8,4 millions de visiteurs au Château en 2024, dont près de 80 % d'étrangers, avec hôtellerie de prestige, agences évènementielles et réceptives autour du domaine — et, à Satory-Ouest, un pôle défense, automobile et véhicule autonome de premier plan (Nexter/KNDS, Arquus, Citroën Racing, l'institut VEDECOM et son siège mobiLAB). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : du site multilingue haut de gamme pour le tertiaire touristique aux applications techniques sous contrainte de souveraineté pour les acteurs de la mobilité-défense, en passant par les services aux entreprises proches de l'UVSQ et de Saint-Quentin-en-Yvelines.",
+        hero: "Versailles concentre une économie à deux visages que peu de villes cumulent : un tourisme patrimonial mondial — 8,4 millions de visiteurs au Château en 2024, dont près de 80 % d'étrangers, avec hôtellerie de prestige, agences évènementielles et réceptives autour du domaine — et, à Satory-Ouest, un pôle défense, automobile et véhicule autonome de premier plan (Nexter/KNDS, Arquus, Citroën Racing, l'institut VEDECOM et son siège mobiLAB). Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA : du site multilingue haut de gamme pour le tertiaire touristique aux applications techniques sous contrainte de souveraineté pour les acteurs de la mobilité-défense, en passant par les services aux entreprises proches de l'UVSQ et de Saint-Quentin-en-Yvelines.",
         whyHere: [
           "Tourisme patrimonial international (8,4 M de visiteurs, ~80 % étrangers) : nous construisons des sites multilingues, des moteurs de réservation et des assistants conversationnels pour l'hôtellerie de prestige, les agences réceptives et les organisateurs d'événements corporate dans les espaces du Château, des Trianon et des jardins.",
-          "Pôle Satory-Ouest (Nexter/KNDS, Arquus, Citroën Racing, ~1 630 emplois) et cluster mobilités VEDECOM/mobiLAB : nous développons des plateformes SaaS et portails techniques pour la défense, l'automobile et le véhicule autonome, avec hébergement souverain et cloisonnement adapté aux données sensibles.",
+          "Pôle Satory-Ouest (Nexter/KNDS, Arquus, Citroën Racing, ~1 630 emplois) et cluster mobilités VEDECOM/mobiLAB : nous développons des plateformes en ligne et portails techniques pour la défense, l'automobile et le véhicule autonome, avec hébergement souverain et cloisonnement adapté aux données sensibles.",
           "Gros employeurs publics et enseignement supérieur du bassin — Centre Hospitalier de Versailles, Rectorat de l'Académie de Versailles, Conseil départemental des Yvelines, UVSQ : nous outillons leurs portails, intranets et services en ligne avec recherche sémantique et accessibilité.",
           "Proximité immédiate de Saint-Quentin-en-Yvelines (Technocentre Renault à Guyancourt, Bouygues Construction, Saipem) : nous adressons les PME prestataires et bureaux d'études de cette R&D avec des applications métier et e-commerce B2B sur mesure.",
         ],
@@ -102,7 +102,7 @@ export const VERSAILLES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure",
+            price: "Logiciel en ligne sur mesure",
             detail:
               "Pour les ETI de la mobilité, de l'automobile ou de la défense gravitant autour de Satory (écosystème VEDECOM, sous-traitants Nexter/Arquus) : application IA-native, recherche sémantique sur documentation technique, hébergement souverain.",
           },
@@ -120,7 +120,7 @@ export const VERSAILLES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous développer des plateformes pour les acteurs de la défense et du véhicule autonome de Satory ?",
-            a: "Oui. Le pôle Satory-Ouest (Nexter/KNDS, Arquus, Citroën Racing) et le cluster VEDECOM/mobiLAB ont des besoins logiciels sensibles. Nous développons des SaaS et portails techniques avec recherche sémantique sur documentation, automatisation métier et hébergement souverain, en respectant les contraintes de cloisonnement propres à ces environnements.",
+            a: "Oui. Le pôle Satory-Ouest (Nexter/KNDS, Arquus, Citroën Racing) et le cluster VEDECOM/mobiLAB ont des besoins logiciels sensibles. Nous développons des logiciels en ligne et portails techniques avec recherche sémantique sur documentation, automatisation métier et hébergement souverain, en respectant les contraintes de cloisonnement propres à ces environnements.",
           },
           {
             q: "L'IA et l'hébergement sont-ils conformes au RGPD ?",

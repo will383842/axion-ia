@@ -53,7 +53,7 @@ export const VITROLLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vitrolles, l'activité économique s'organise autour de trois réalités locales : la sous-traitance aéronautique gravitant autour d'Airbus Helicopters et du cluster TEAM Henri-Fabre (à cheval sur Vitrolles, Marignane et Saint-Victoret), un pôle logistique dense adossé à l'aéroport Marseille-Provence (ZI des Estroublans, parc de l'Anjoly, Daher, Géodis), et un commerce de masse structuré par le Centre Commercial Carrefour Grand Vitrolles au Griffon. Axion-IA.com conçoit pour ces entreprises des sites web et des plateformes SaaS augmentés par l'IA : portails de suivi logistique, configurateurs de devis, espaces fournisseurs pour la chaîne aéronautique, e-commerce multi-CMS pour les enseignes des parcs d'activités. Code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "À Vitrolles, l'activité économique s'organise autour de trois réalités locales : la sous-traitance aéronautique gravitant autour d'Airbus Helicopters et du cluster TEAM Henri-Fabre (à cheval sur Vitrolles, Marignane et Saint-Victoret), un pôle logistique dense adossé à l'aéroport Marseille-Provence (ZI des Estroublans, parc de l'Anjoly, Daher, Géodis), et un commerce de masse structuré par le Centre Commercial Carrefour Grand Vitrolles au Griffon. Axion-IA.com conçoit pour ces entreprises des sites web et des plateformes en ligne augmentés par l'IA : portails de suivi logistique, configurateurs de devis, espaces fournisseurs pour la chaîne aéronautique, e-commerce multi-CMS pour les enseignes des parcs d'activités. Code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "La chaîne de sous-traitance aéronautique de Vitrolles (autour d'Airbus Helicopters et du technocentre Henri-Fabre) a des besoins web spécifiques : portails fournisseurs, suivi de commandes pièces, espaces documentaires techniques — nous concevons ces plateformes avec recherche sémantique IA sur catalogues et nomenclatures.",
           "Le pôle logistique des Estroublans et de l'Anjoly (Daher Logistics, Géodis, GXO, CEVA) tourne autour du suivi de flux : nous construisons des portails clients de tracking, des espaces de réservation de créneaux et des tableaux de bord d'expédition, enrichis par l'IA pour les relances et la qualification automatique des demandes.",
@@ -74,7 +74,7 @@ export const VITROLLES_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Construction du site ou de la plateforme SaaS : design responsive mobile-first, intégration aux logiciels existants (suivi de commandes, devis, espaces fournisseurs), puis ajout des briques IA — chatbot RAG sur vos documents, recherche sémantique, génération de réponses.",
+              "Construction du site ou de la plateforme en ligne : design responsive mobile-first, intégration aux logiciels existants (suivi de commandes, devis, espaces fournisseurs), puis ajout des briques IA — chatbot RAG sur vos documents, recherche sémantique, génération de réponses.",
           },
           {
             step: "Recette sur vos données",
@@ -102,13 +102,13 @@ export const VITROLLES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
               "Pour les ETI de la chaîne aéronautique (sous-traitants Airbus Helicopters / Henri-Fabre) ou les logisticiens type Daher/Géodis : plateforme métier sur mesure, portail fournisseurs, recherche sémantique sur catalogues techniques.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web et SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour les grands comptes implantés à Vitrolles et dans le bassin de l'étang de Berre : écosystème de plateformes multi-sites, gouvernance, intégrations ERP/WMS avancées et agents IA à l'échelle.",
           },

@@ -241,7 +241,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Vitry-sur-Seine des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : la plateforme R&D et bioproduction Sanofi héritée des usines Poulenc du Port-à-l'Anglais, les industriels et logisticiens qui se réimplantent dans les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry, terrain à 90 % inondable), et l'écosystème culturel-créatif fédéré autour du MAC VAL et de la scène street art vitriote. Nous livrons du code custom — portails métier, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE, sans dépendance à un éditeur unique.",
+        hero: "Axion-IA.com conçoit à Vitry-sur-Seine des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique singulier : la plateforme R&D et bioproduction Sanofi héritée des usines Poulenc du Port-à-l'Anglais, les industriels et logisticiens qui se réimplantent dans les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry, terrain à 90 % inondable), et l'écosystème culturel-créatif fédéré autour du MAC VAL et de la scène street art vitriote. Nous livrons du code custom — portails métier, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE, sans dépendance à un éditeur unique.",
         whyHere: [
           "Vitry est un territoire de bioproduction et de chimie régulée : la plateforme Sanofi (immunologie, atelier anticorps 40 000 L) et son voisinage Air Liquide imposent aux outils numériques une exigence documentaire et de traçabilité que nos plateformes RAG adressent sans transfert de données hors UE.",
           "Les ZAC Les Ardoines réimplantent industrie productive, hôtel logistique et locaux d'activité à 3 km de Paris : ces PME productives et logisticiens ont besoin de portails clients, de configurateurs et d'e-commerce B2B taillés pour des catalogues techniques, pas de vitrines génériques.",
@@ -290,9 +290,9 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native & portail multi-sites",
+            price: "Logiciel en ligne IA-native & portail multi-sites",
             detail:
-              "Pour les ETI industrielles et de services de Seine-Amont : application SaaS sur mesure, RAG sur base documentaire régulée, intégration ERP/PIM, gouvernance données conforme RGPD et AI Act.",
+              "Pour les ETI industrielles et de services de Seine-Amont : application en ligne sur mesure, RAG sur base documentaire régulée, intégration ERP/PIM, gouvernance données conforme RGPD et AI Act.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -327,7 +327,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           "Hébergement en Union européenne par défaut, conformité RGPD et prise en compte de l'AI Act intégrées dès la conception — un impératif pour les acteurs de bioproduction et de R&D régulée de Vitry-sur-Seine. Aucun verrou éditeur : code custom, e-commerce multi-CMS et modèles IA restent votre propriété, repris en interne ou par tout intégrateur de Seine-Amont. Performance Web Vitals contractualisée et accessibilité visées dès le design. Devis selon la complexité.",
       },
       en: {
-        hero: "In Vitry-sur-Seine, Axion-IA.com builds AI-augmented websites and SaaS platforms for a singular economy: Sanofi's R&D and bioproduction platform, heir to the Poulenc chemical works on the Port-à-l'Anglais quay; the industrial firms and logistics operators returning to the Les Ardoines districts (Gare Ardoines and Seine Gare Vitry, a 90%-floodplain site); and the cultural-creative ecosystem clustered around the MAC VAL museum and Vitry's street-art scene. We deliver custom code — business portals, multi-CMS e-commerce, RAG chatbots, semantic search — hosted in the EU, with no single-vendor lock-in.",
+        hero: "In Vitry-sur-Seine, Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for a singular economy: Sanofi's R&D and bioproduction platform, heir to the Poulenc chemical works on the Port-à-l'Anglais quay; the industrial firms and logistics operators returning to the Les Ardoines districts (Gare Ardoines and Seine Gare Vitry, a 90%-floodplain site); and the cultural-creative ecosystem clustered around the MAC VAL museum and Vitry's street-art scene. We deliver custom code — business portals, multi-CMS e-commerce, RAG chatbots, semantic search — hosted in the EU, with no single-vendor lock-in.",
         whyHere: [
           "Vitry is a regulated bioproduction and chemistry territory: the Sanofi platform (immunology research, a 40,000-litre antibody workshop) and its Air Liquide neighbour demand documentary rigour and traceability from digital tools — needs our RAG platforms address with no data transfer outside the EU.",
           "The Les Ardoines districts are bringing productive industry, a logistics hotel and activity premises back 3 km from Paris: these productive SMEs and logisticians need client portals, configurators and B2B e-commerce built for technical catalogues, not generic showcase sites.",

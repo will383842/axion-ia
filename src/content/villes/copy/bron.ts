@@ -53,10 +53,10 @@ export const BRON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Bron, deuxième commune de la Métropole de Lyon, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très particulier : le retail de masse du centre Aushopping Porte des Alpes (plus de 6 millions de visiteurs par an, enseignes Cultura, Intersport, Sephora, Kiabi, Promod), les ~170 entreprises tertiaires du Parc du Chêne et les ~85 du Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), le pôle universitaire et recherche de l'Université Gustave Eiffel et du Campus Lyon 2 Porte des Alpes, et le pôle santé Le Vinatier / Desgenettes / Édouard Herriot. Code custom, UX/UI, mobile, e-commerce multi-CMS et brique IA (chatbot RAG, recherche sémantique, agents) — hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
+        hero: "À Bron, deuxième commune de la Métropole de Lyon, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique très particulier : le retail de masse du centre Aushopping Porte des Alpes (plus de 6 millions de visiteurs par an, enseignes Cultura, Intersport, Sephora, Kiabi, Promod), les ~170 entreprises tertiaires du Parc du Chêne et les ~85 du Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), le pôle universitaire et recherche de l'Université Gustave Eiffel et du Campus Lyon 2 Porte des Alpes, et le pôle santé Le Vinatier / Desgenettes / Édouard Herriot. Code custom, UX/UI, mobile, e-commerce multi-CMS et brique IA (chatbot RAG, recherche sémantique, agents) — hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Pôle commercial Porte des Alpes : avec un centre Aushopping de 70+ enseignes et une zone de 73,88 ha, les commerces et e-commerçants brondillants ont besoin de boutiques en ligne rapides (Shopify, WooCommerce, PrestaShop, Sylius) couplées à des moteurs de recommandation IA, du search sémantique produit et des chatbots de pré-vente — c'est notre cœur de mission ici.",
-          "Parcs d'activités tertiaires du Chêne (~170 entreprises : informatique, télécoms, biotech) et Saint-Exupéry (~85 entreprises : DHL, Spie Communication, Phonak, Emerson Process, SNEF) : nous y construisons des portails clients, espaces extranet et SaaS métier IA-native pour des PME B2B et prestataires logistiques de l'est lyonnais.",
+          "Parcs d'activités tertiaires du Chêne (~170 entreprises : informatique, télécoms, biotech) et Saint-Exupéry (~85 entreprises : DHL, Spie Communication, Phonak, Emerson Process, SNEF) : nous y construisons des portails clients, espaces extranet et logiciels métier en ligne IA-native pour des PME B2B et prestataires logistiques de l'est lyonnais.",
           "Pôle universitaire et recherche mobilités : l'Université Gustave Eiffel, la Cité des Mobilités (laboratoire LICIT, ex-IFSTTAR) et le Campus Lyon 2 Porte des Alpes génèrent un besoin de plateformes data, d'outils de valorisation de la recherche et d'interfaces conversationnelles sur corpus documentaires.",
           "Pôle santé est lyonnais : à proximité du Centre Hospitalier Le Vinatier, de l'HIA Desgenettes et de l'hôpital Édouard Herriot, les cabinets et structures de santé de Bron requièrent des portails patients, prises de RDV intelligentes et assistants documentaires avec contraintes de confidentialité et hébergement de données de santé maîtrisé.",
         ],
@@ -69,7 +69,7 @@ export const BRON_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first et choix de stack : CMS e-commerce (Shopify, WooCommerce, PrestaShop, Sylius) pour les enseignes Porte des Alpes, ou framework custom (Next.js, headless) pour les SaaS B2B des PME du Parc du Chêne. Performance et accessibilité cadrées dès le départ.",
+              "Maquettes mobile-first et choix de stack : CMS e-commerce (Shopify, WooCommerce, PrestaShop, Sylius) pour les enseignes Porte des Alpes, ou framework custom (Next.js, headless) pour les logiciels en ligne B2B des PME du Parc du Chêne. Performance et accessibilité cadrées dès le départ.",
           },
           {
             step: "Intégration de la brique IA",
@@ -96,9 +96,9 @@ export const BRON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce ou SaaS métier",
+            price: "Plateforme e-commerce ou logiciel métier en ligne",
             detail:
-              "Pour les PME tertiaires du Parc du Chêne et Saint-Exupéry et les enseignes du centre Aushopping : boutique avancée (recommandation, search sémantique) ou portail client/SaaS B2B avec agents conversationnels et automatisation des demandes.",
+              "Pour les PME tertiaires du Parc du Chêne et Saint-Exupéry et les enseignes du centre Aushopping : boutique avancée (recommandation, search sémantique) ou portail client ou logiciel en ligne B2B avec agents conversationnels et automatisation des demandes.",
           },
           {
             sizeLabel: "ETI",
@@ -120,11 +120,11 @@ export const BRON_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME des parcs d'activités du Chêne et Saint-Exupéry ?",
-            a: "Oui. Le Parc du Chêne (~170 entreprises en informatique, télécoms, biotech) et le Parc Saint-Exupéry (~85 entreprises dont DHL, Spie Communication, Phonak, Emerson Process, SNEF) sont notre terrain B2B à Bron. Nous y construisons des portails clients, extranets et SaaS métier IA-native avec agents conversationnels et automatisation des demandes.",
+            a: "Oui. Le Parc du Chêne (~170 entreprises en informatique, télécoms, biotech) et le Parc Saint-Exupéry (~85 entreprises dont DHL, Spie Communication, Phonak, Emerson Process, SNEF) sont notre terrain B2B à Bron. Nous y construisons des portails clients, extranets et logiciels métier en ligne IA-native avec agents conversationnels et automatisation des demandes.",
           },
           {
             q: "Pouvez-vous développer une plateforme data ou de recherche pour l'Université Gustave Eiffel ou la Cité des Mobilités ?",
-            a: "Oui. Le campus brondillant de l'Université Gustave Eiffel et la Cité des Mobilités (laboratoire LICIT, ex-IFSTTAR, ~550 personnes), comme le Campus Lyon 2 Porte des Alpes, ont des besoins de plateformes de valorisation de la recherche, d'outils data et d'interfaces conversationnelles sur corpus documentaires. Nous concevons ces SaaS en code custom, hébergés en UE.",
+            a: "Oui. Le campus brondillant de l'Université Gustave Eiffel et la Cité des Mobilités (laboratoire LICIT, ex-IFSTTAR, ~550 personnes), comme le Campus Lyon 2 Porte des Alpes, ont des besoins de plateformes de valorisation de la recherche, d'outils data et d'interfaces conversationnelles sur corpus documentaires. Nous concevons ces logiciels en ligne en code custom, hébergés en UE.",
           },
           {
             q: "Comment gérez-vous les contraintes RGPD et données de santé pour les structures près du Vinatier ou de Desgenettes ?",
@@ -139,10 +139,10 @@ export const BRON_COPY: VilleCopy = {
           "Sites et plateformes hébergés en Union européenne, conformes RGPD, avec traitement adapté des données sensibles (santé, données clients retail Porte des Alpes, corpus de recherche). UX/UI et mobile-first systématiques, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Sylius) et brique IA intégrée selon vos besoins. Code, accès et documentation intégralement transférés à la livraison : aucun verrou éditeur, vous restez libre de faire évoluer votre plateforme en interne ou avec tout intégrateur de la Métropole de Lyon. Devis selon la complexité.",
       },
       en: {
-        hero: "In Bron, the second-largest commune of the Lyon Métropole, Axion-IA.com builds AI-augmented websites and SaaS platforms for a very specific economic fabric: the mass retail of the Aushopping Porte des Alpes centre (more than 6 million visitors a year, brands such as Cultura, Intersport, Sephora, Kiabi, Promod), the ~170 tertiary companies of the Parc du Chêne and the ~85 of the Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), the university and research hub of Université Gustave Eiffel and the Lyon 2 Porte des Alpes campus, and the Le Vinatier / Desgenettes / Édouard Herriot healthcare cluster. Custom code, UX/UI, mobile, multi-CMS e-commerce and an AI layer (RAG chatbot, semantic search, agents) — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
+        hero: "In Bron, the second-largest commune of the Lyon Métropole, Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for a very specific economic fabric: the mass retail of the Aushopping Porte des Alpes centre (more than 6 million visitors a year, brands such as Cultura, Intersport, Sephora, Kiabi, Promod), the ~170 tertiary companies of the Parc du Chêne and the ~85 of the Parc Saint-Exupéry (DHL, Spie Communication, Phonak, Emerson Process, SNEF), the university and research hub of Université Gustave Eiffel and the Lyon 2 Porte des Alpes campus, and the Le Vinatier / Desgenettes / Édouard Herriot healthcare cluster. Custom code, UX/UI, mobile, multi-CMS e-commerce and an AI layer (RAG chatbot, semantic search, agents) — hosted in the European Union, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Porte des Alpes retail hub: with an Aushopping centre of 70+ brands and a 73.88-hectare commercial zone, Bron retailers and e-merchants need fast online stores (Shopify, WooCommerce, PrestaShop, Sylius) paired with AI recommendation engines, semantic product search and pre-sale chatbots — that is our core mission here.",
-          "Tertiary activity parks: the Parc du Chêne (~170 companies in IT, telecoms, biotech) and Parc Saint-Exupéry (~85 companies including DHL, Spie Communication, Phonak, Emerson Process, SNEF), where we build client portals, extranets and AI-native business SaaS for east-Lyon B2B SMEs and logistics providers.",
+          "Tertiary activity parks: the Parc du Chêne (~170 companies in IT, telecoms, biotech) and Parc Saint-Exupéry (~85 companies including DHL, Spie Communication, Phonak, Emerson Process, SNEF), where we build client portals, extranets and AI-native business logiciel en ligne for east-Lyon B2B SMEs and logistics providers.",
           "University and mobility research hub: Université Gustave Eiffel, the Cité des Mobilités (LICIT lab, formerly IFSTTAR) and the Lyon 2 Porte des Alpes campus generate demand for data platforms, research-valorisation tools and conversational interfaces over document corpora.",
           "East-Lyon healthcare cluster: near the Le Vinatier hospital, the HIA Desgenettes military hospital and the Édouard Herriot hospital, Bron's practices and care structures require patient portals, smart booking and document assistants with strict confidentiality and controlled health-data hosting.",
         ],
@@ -155,7 +155,7 @@ export const BRON_COPY: VilleCopy = {
           {
             step: "UX/UI design and architecture",
             detail:
-              "Mobile-first mockups and stack selection: e-commerce CMS (Shopify, WooCommerce, PrestaShop, Sylius) for Porte des Alpes retailers, or custom framework (Next.js, headless) for the B2B SaaS of Parc du Chêne SMEs. Performance and accessibility framed from the start.",
+              "Mobile-first mockups and stack selection: e-commerce CMS (Shopify, WooCommerce, PrestaShop, Sylius) for Porte des Alpes retailers, or custom framework (Next.js, headless) for the logiciel en ligne B2B of Parc du Chêne SMEs. Performance and accessibility framed from the start.",
           },
           {
             step: "AI layer integration",
@@ -184,7 +184,7 @@ export const BRON_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "E-commerce or business SaaS platform",
             detail:
-              "For tertiary SMEs of the Parc du Chêne and Saint-Exupéry and Aushopping centre brands: advanced store (recommendation, semantic search) or B2B client portal/SaaS with conversational agents and request automation.",
+              "For tertiary SMEs of the Parc du Chêne and Saint-Exupéry and Aushopping centre brands: advanced store (recommendation, semantic search) or B2B client portal/logiciel en ligne with conversational agents and request automation.",
           },
           {
             sizeLabel: "Mid-cap",

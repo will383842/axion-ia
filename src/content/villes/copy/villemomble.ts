@@ -46,17 +46,17 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Villemomble : sessions dans votre cabinet, commerce, bureau ou en visio. Pour gérants de TPE, artisans, professionnels de santé et dirigeants de PME villemomboises.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Villemomble : plateformes et outils SaaS IA sur mesure — prise de RDV intelligente santé, devis en ligne BTP, portails clients et boutiques connectés à vos process.",
-      en: "Sites web augmentés à Villemomble : plateformes et outils SaaS IA sur mesure — prise de RDV intelligente santé, devis en ligne BTP, portails clients et boutiques connectés à vos process.",
+      fr: "Sites web augmentés à Villemomble : plateformes et outils en ligne IA sur mesure — prise de RDV intelligente santé, devis en ligne BTP, portails clients et boutiques connectés à vos process.",
+      en: "Sites web augmentés à Villemomble : plateformes et outils en ligne IA sur mesure — prise de RDV intelligente santé, devis en ligne BTP, portails clients et boutiques connectés à vos process.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Villemomble (93), pour le tissu réel de la commune : artisans du BTP, commerçants de l'avenue Outrebon et des marchés Outrebon (Place de la Résistance) et Époque (Grande Rue), professionnels de santé de la Maison de Santé du 25 avenue du Raincy, et PME de services installées en ZA La Garenne ou à l'Hôtel d'entreprises près de l'A3/A86. Devis selon la complexité, hébergement en Union européenne et conformité RGPD, code et données qui restent les vôtres.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Villemomble (93), pour le tissu réel de la commune : artisans du BTP, commerçants de l'avenue Outrebon et des marchés Outrebon (Place de la Résistance) et Époque (Grande Rue), professionnels de santé de la Maison de Santé du 25 avenue du Raincy, et PME de services installées en ZA La Garenne ou à l'Hôtel d'entreprises près de l'A3/A86. Devis selon la complexité, hébergement en Union européenne et conformité RGPD, code et données qui restent les vôtres.",
         whyHere: [
           "Tissu de TPE-PME de proximité dense — environ une entreprise pour treize habitants : nos chantiers à Villemomble partent des besoins concrets d'un artisan BTP qui veut un devis en ligne, d'un commerçant Outrebon qui veut une vitrine connectée à la carte 'Cœurs de ville', ou d'un cabinet de la Maison de Santé qui veut une prise de RDV intelligente.",
-          "La ZA La Garenne (environ 12,29 ha, près de 125 entreprises) et l'Hôtel d'entreprises près de l'A3/A86 concentrent des PME de services et ateliers artisanaux : portails clients, devis automatisés et outils SaaS métier sur mesure y répondent à des process réels.",
+          "La ZA La Garenne (environ 12,29 ha, près de 125 entreprises) et l'Hôtel d'entreprises près de l'A3/A86 concentrent des PME de services et ateliers artisanaux : portails clients, devis automatisés et outils en ligne métier sur mesure y répondent à des process réels.",
           "Commerce de proximité fort autour de l'avenue Outrebon et des deux marchés municipaux : nous construisons boutiques e-commerce multi-CMS, click-and-collect et fidélité numérique adossés au dynamisme commerçant animé par l'ADEEV (121 avenue de Rosny).",
           "Nous intervenons sur place à Villemomble, comme partout en France, pour les ateliers de cadrage et la recette, puis itérons à distance sur vos données.",
         ],
@@ -74,7 +74,7 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           {
             step: "Développement et brique IA",
             detail:
-              "Intégration sur le CMS adapté (e-commerce, vitrine ou SaaS sur mesure) et ajout des briques IA utiles : agent conversationnel de prise de RDV, qualification de demandes de devis, relances automatiques, recherche sémantique dans vos catalogues ou dossiers.",
+              "Intégration sur le CMS adapté (e-commerce, vitrine ou logiciel en ligne sur mesure) et ajout des briques IA utiles : agent conversationnel de prise de RDV, qualification de demandes de devis, relances automatiques, recherche sémantique dans vos catalogues ou dossiers.",
           },
           {
             step: "Recette sur site",
@@ -102,9 +102,9 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier IA-native multi-sites",
+            price: "Logiciel en ligne métier IA-native multi-sites",
             detail:
-              "Pour une structure plus large du bassin est-francilien : plateforme SaaS sur mesure, recherche sémantique, agents conversationnels et intégrations à vos outils existants, avec gouvernance des données.",
+              "Pour une structure plus large du bassin est-francilien : plateforme en ligne sur mesure, recherche sémantique, agents conversationnels et intégrations à vos outils existants, avec gouvernance des données.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -124,7 +124,7 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           },
           {
             q: "Quel type d'outil pour une entreprise de la ZA La Garenne ou de l'Hôtel d'entreprises ?",
-            a: "Pour les PME de services et ateliers artisanaux de la ZA La Garenne et de l'Hôtel d'entreprises (près de l'A3/A86), nous déployons portails clients, devis en ligne automatisés, CRM augmentés et outils SaaS métier sur mesure connectés à vos process existants.",
+            a: "Pour les PME de services et ateliers artisanaux de la ZA La Garenne et de l'Hôtel d'entreprises (près de l'A3/A86), nous déployons portails clients, devis en ligne automatisés, CRM augmentés et outils en ligne métier sur mesure connectés à vos process existants.",
           },
           {
             q: "Sous quel délai obtient-on un devis ?",
@@ -139,7 +139,7 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           "Devis selon la complexité, périmètre et livrables fixés au contrat. UX/UI mobile-first, e-commerce multi-CMS et briques IA (agents de RDV, devis automatisés, recherche sémantique) intégrés selon votre métier villemomblois. Hébergement en Union européenne par défaut et conformité RGPD. Vous conservez l'intégralité du code et des données, sans dépendance Axion-IA.com ni verrou éditeur : votre site reste repris par vos équipes ou tout intégrateur de l'est francilien.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Villemomble (93), for the town's real fabric: building-trade craftspeople, retailers along avenue Outrebon and at the Outrebon (Place de la Résistance) and Époque (Grande Rue) markets, healthcare professionals at the Maison de Santé at 25 avenue du Raincy, and service SMEs based in the ZA La Garenne business park or the Hôtel d'entreprises near the A3/A86. Quote depending on complexity, European Union hosting and GDPR compliance, code and data that stay yours.",
+        hero: "Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms in Villemomble (93), for the town's real fabric: building-trade craftspeople, retailers along avenue Outrebon and at the Outrebon (Place de la Résistance) and Époque (Grande Rue) markets, healthcare professionals at the Maison de Santé at 25 avenue du Raincy, and service SMEs based in the ZA La Garenne business park or the Hôtel d'entreprises near the A3/A86. Quote depending on complexity, European Union hosting and GDPR compliance, code and data that stay yours.",
         whyHere: [
           "A dense fabric of local micro-businesses and SMEs — roughly one business per thirteen residents: our Villemomble projects start from concrete needs, such as a building-trade craftsperson wanting online quotes, an Outrebon retailer wanting a storefront tied to the 'Cœurs de ville' loyalty card, or a Maison de Santé practice wanting smart appointment booking.",
           "The ZA La Garenne business park (about 12.29 hectares, nearly 125 companies) and the Hôtel d'entreprises near the A3/A86 concentrate service SMEs and craft workshops: client portals, automated quoting and bespoke SaaS tools answer real processes there.",

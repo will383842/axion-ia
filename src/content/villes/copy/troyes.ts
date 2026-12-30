@@ -53,11 +53,11 @@ export const TROYES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Troyes (10), capitale historique de la bonneterie et de la maille, est le berceau de marques textiles nées sur place — Petit Bateau (fondée à Troyes en 1893), Lacoste via le façonnier Devanlay, Absorba — devenues la première capitale européenne des magasins d'usine, dont le McArthurGlen Designer Outlet de Pont-Sainte-Marie qui attire chaque année des millions de visiteurs. Autour, le Parc logistique de l'Aube aligne ses entrepôts e-commerce le long de l'A5, la Technopole de l'Aube en Champagne incube ses start-up et l'Université de Technologie de Troyes (UTT) travaille la cybersécurité, le big data et la supply chain. Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA — catalogues, boutiques outlet, portails de préparation de commandes — hébergés en Europe, sans verrou éditeur.",
+        hero: "Troyes (10), capitale historique de la bonneterie et de la maille, est le berceau de marques textiles nées sur place — Petit Bateau (fondée à Troyes en 1893), Lacoste via le façonnier Devanlay, Absorba — devenues la première capitale européenne des magasins d'usine, dont le McArthurGlen Designer Outlet de Pont-Sainte-Marie qui attire chaque année des millions de visiteurs. Autour, le Parc logistique de l'Aube aligne ses entrepôts e-commerce le long de l'A5, la Technopole de l'Aube en Champagne incube ses start-up et l'Université de Technologie de Troyes (UTT) travaille la cybersécurité, le big data et la supply chain. Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA — catalogues, boutiques outlet, portails de préparation de commandes — hébergés en Europe, sans verrou éditeur.",
         whyHere: [
           "Capitale des magasins d'usine : nous concevons des boutiques en ligne et catalogues pour les marques héritières de la maille troyenne (Petit Bateau, Lacoste/Devanlay, Absorba) et les enseignes de l'écosystème McArthurGlen, avec recherche sémantique produit, fiches générées par IA et gestion fine des fins de série.",
           "Logistique e-commerce dense : le Parc logistique de l'Aube (~600 000 m² le long de l'A5, embranché fer, préparation de commandes e-commerce) appelle des portails de suivi, des API d'expédition et des assistants IA pour les flux outlet et les transformateurs comme Cémoi.",
-          "Écosystème start-up et recherche : la Technopole de l'Aube en Champagne (incubateur cité par le Financial Times, 60+ jeunes pousses) et l'UTT (cybersécurité, big data, OSINT, supply chain) constituent un vivier de plateformes SaaS IA-native que nous savons architecturer.",
+          "Écosystème start-up et recherche : la Technopole de l'Aube en Champagne (incubateur cité par le Financial Times, 60+ jeunes pousses) et l'UTT (cybersécurité, big data, OSINT, supply chain) constituent un vivier de plateformes en ligne IA-native que nous savons architecturer.",
           "Industrie et viticulture auboises : des industriels de l'agglomération (Michelin à La Chapelle-Saint-Luc, Assa Abloy à Sainte-Savine) aux vignerons de la côte des Bar, nous construisons des sites vitrines, configurateurs et espaces clients connectés à l'IA.",
         ],
         methodology: [
@@ -102,7 +102,7 @@ export const TROYES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA sur mesure",
+            price: "Plateforme en ligne IA sur mesure",
             detail:
               "Pour les industriels textiles/agroalimentaires (façonniers, Cémoi) et logisticiens du Parc logistique de l'Aube : portail de préparation de commandes, espace client B2B, API d'expédition et agents IA intégrés à l'ERP.",
           },
@@ -124,11 +124,11 @@ export const TROYES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les start-up de la Technopole de l'Aube et les profils issus de l'UTT ?",
-            a: "Oui. Pour les jeunes pousses incubées à la Technopole de l'Aube en Champagne et les projets adossés à l'UTT, nous architecturons des plateformes SaaS IA-native : chatbot RAG, agents conversationnels, search sémantique. Nous intégrons d'emblée les exigences de cybersécurité et de gouvernance des données chères à l'écosystème troyen.",
+            a: "Oui. Pour les jeunes pousses incubées à la Technopole de l'Aube en Champagne et les projets adossés à l'UTT, nous architecturons des plateformes en ligne IA-native : chatbot RAG, agents conversationnels, search sémantique. Nous intégrons d'emblée les exigences de cybersécurité et de gouvernance des données chères à l'écosystème troyen.",
           },
           {
             q: "Quel délai pour obtenir un devis ?",
-            a: "Un devis est remis à partir de 24-48 h selon la complexité, après un premier échange de cadrage. Nous précisons le périmètre (vitrine, boutique, plateforme SaaS), les intégrations nécessaires (stocks, ERP, transporteurs) et les fonctionnalités IA retenues avant tout chiffrage.",
+            a: "Un devis est remis à partir de 24-48 h selon la complexité, après un premier échange de cadrage. Nous précisons le périmètre (vitrine, boutique, plateforme en ligne), les intégrations nécessaires (stocks, ERP, transporteurs) et les fonctionnalités IA retenues avant tout chiffrage.",
           },
           {
             q: "Où sont hébergées les données et qui garde la main sur le code ?",
@@ -143,7 +143,7 @@ export const TROYES_COPY: VilleCopy = {
         whyHere: [
           "Factory-outlet capital: we build online stores and catalogues for brands descended from Troyes knitwear (Petit Bateau, Lacoste/Devanlay, Absorba) and McArthurGlen ecosystem retailers, with semantic product search, AI-generated product sheets and fine end-of-line stock management.",
           "Dense e-commerce logistics: the Parc logistique de l'Aube (~600,000 m² along the A5, rail-connected, e-commerce order preparation) calls for tracking portals, shipping APIs and AI assistants for outlet flows and processors such as Cémoi.",
-          "Start-up and research ecosystem: the Technopole de l'Aube en Champagne (incubator cited by the Financial Times, 60+ start-ups) and the UTT (cybersecurity, big data, OSINT, supply chain) form a pool of AI-native SaaS platforms we know how to architect.",
+          "Start-up and research ecosystem: the Technopole de l'Aube en Champagne (incubator cited by the Financial Times, 60+ start-ups) and the UTT (cybersecurity, big data, OSINT, supply chain) form a pool of AI-native logiciel en ligne platforms we know how to architect.",
           "Aube industry and wine: from agglomeration industrials (Michelin in La Chapelle-Saint-Luc, Assa Abloy in Sainte-Savine) to the Côte des Bar winegrowers, we build showcase sites, configurators and AI-connected customer portals.",
         ],
         methodology: [
@@ -210,7 +210,7 @@ export const TROYES_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Technopole de l'Aube start-ups and UTT-trained profiles?",
-            a: "Yes. For start-ups incubated at the Technopole de l'Aube en Champagne and projects backed by the UTT, we architect AI-native SaaS platforms: RAG chatbots, conversational agents, semantic search. We build in from the start the cybersecurity and data-governance requirements valued across the Troyes ecosystem.",
+            a: "Yes. For start-ups incubated at the Technopole de l'Aube en Champagne and projects backed by the UTT, we architect AI-native logiciel en ligne platforms: RAG chatbots, conversational agents, semantic search. We build in from the start the cybersecurity and data-governance requirements valued across the Troyes ecosystem.",
           },
           {
             q: "How long to get a quote?",

@@ -45,7 +45,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
       en: "Individual AI coaching in Argenteuil: a dedicated consultant for the executive, freelancer or manager who wants to build AI skills at their own pace, on their real business cases. Flexible format, in-person or remote.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises argenteuillaises et du Val-d'Oise — site vitrine pour commerçants, artisans et acteurs BTP, espace client pour cabinets de services, dashboard métier connecté à votre CRM/ERP ou outil de gestion BTP. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises argenteuillaises et du Val-d'Oise — site vitrine pour commerçants, artisans et acteurs BTP, espace client pour cabinets de services, dashboard métier connecté à votre CRM/ERP ou outil de gestion BTP. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Argenteuil and Val-d'Oise micro-businesses/SMEs — showcase site for traders, craftspeople and construction firms, customer space for service practices, business dashboard connected to your CRM/ERP or construction management tool. Axion-IA.com design system, European hosting.",
     },
   },
@@ -831,9 +831,9 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Argenteuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Argenteuil, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Argenteuil des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Argenteuil, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS argenteuillais : PME diversifiées (commerce, BTP, services), héritage industriel & aéronautique, proximité directe Paris (Saint-Lazare ~12 min), tissu TPE/PME dynamique du Val-d'Oise.",
+          "Projets web et logiciels en ligne argenteuillais : PME diversifiées (commerce, BTP, services), héritage industriel & aéronautique, proximité directe Paris (Saint-Lazare ~12 min), tissu TPE/PME dynamique du Val-d'Oise.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Croissance locale & proximité Paris : sites, e-commerce et automatisations pour PME — on greffe l'IA là où elle paie, sans refonte inutile. Hébergement UE, RGPD strict.",
@@ -880,7 +880,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -894,7 +894,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Argenteuil — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Argenteuil — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour les PME locales (commerce, BTP, services) ?",

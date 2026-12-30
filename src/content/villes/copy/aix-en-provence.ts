@@ -46,7 +46,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Aix-en-Provence: bespoke sessions for executives and managers at industrial SMEs, engineering firms and other SMEs across the Aix-Marseille basin.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises du bassin Aix-Marseille — site vitrine pour sous-traitants aérospatial et cabinets d'ingénierie du Technopôle Arbois, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises du bassin Aix-Marseille — site vitrine pour sous-traitants aérospatial et cabinets d'ingénierie du Technopôle Arbois, espace client interactif, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for SMEs across the Aix-Marseille basin — showcase site for aerospace subcontractors and Arbois Technopole engineering firms, interactive customer space, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
     },
   },
@@ -813,9 +813,9 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Aix-en-Provence des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Aix-en-Provence, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Aix-en-Provence des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Aix-en-Provence, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS aixois : deeptech & énergie (CEA Cadarache, ITER, STMicroelectronics Rousset), industrie (Airbus Helicopters), tourisme & culture, PME du bassin Aix-Marseille.",
+          "Projets web et logiciels en ligne aixois : deeptech & énergie (CEA Cadarache, ITER, STMicroelectronics Rousset), industrie (Airbus Helicopters), tourisme & culture, PME du bassin Aix-Marseille.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Deeptech & industrie : portails techniques, RAG, plateformes data — ou tourisme & culture multilingue. On adapte la brique IA à votre secteur, hébergement UE souverain.",
@@ -862,7 +862,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, deeptech ou portail technique sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -876,7 +876,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Aix-en-Provence — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Aix-en-Provence — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez avec l'écosystème deeptech & énergie ?",

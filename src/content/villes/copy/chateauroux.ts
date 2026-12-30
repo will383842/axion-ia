@@ -53,7 +53,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Châteauroux, le numérique se construit autour de l'ancienne base OTAN devenue plateforme logistique et aéronautique : l'aéroport Châteauroux-Centre « Marcel Dassault » (fret charter, 25 hectares de stockage pour une cinquantaine d'avions, pôle MRO Dale Aviation, Vallair, Satys, Egide), le parc d'Ozans labellisé site industriel clés en main France 2030 (Soprema Steel, DCB Logistics), Safran Seats à Issoudun et le BPO relation client d'Armatis. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels — pour les TPE et PME logistiques, aéronautiques, agroalimentaires et de services du Berry, avec un hébergement en Union européenne conforme RGPD.",
+        hero: "À Châteauroux, le numérique se construit autour de l'ancienne base OTAN devenue plateforme logistique et aéronautique : l'aéroport Châteauroux-Centre « Marcel Dassault » (fret charter, 25 hectares de stockage pour une cinquantaine d'avions, pôle MRO Dale Aviation, Vallair, Satys, Egide), le parc d'Ozans labellisé site industriel clés en main France 2030 (Soprema Steel, DCB Logistics), Safran Seats à Issoudun et le BPO relation client d'Armatis. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels — pour les TPE et PME logistiques, aéronautiques, agroalimentaires et de services du Berry, avec un hébergement en Union européenne conforme RGPD.",
         whyHere: [
           "Logistique et fret aérien comme socle : autour de l'aéroport Châteauroux-Centre et de la plateforme d'Ozans (Soprema Steel, DCB Logistics), nous bâtissons des portails de suivi d'expéditions, des espaces clients transporteurs et des tableaux de bord de flux d'entrepôt connectés à vos outils.",
           "Maintenance aéronautique et sous-traitance industrielle : pour les acteurs MRO du site (peinture, navigabilité, stockage long-courrier) et les sous-traitants de la filière Safran Seats Issoudun, nous développons des applications de gestion documentaire technique, de traçabilité et de planification d'atelier.",
@@ -102,13 +102,13 @@ export const CHATEAUROUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Application SaaS sur mesure",
+            price: "Application en ligne sur mesure",
             detail:
-              "Pour ETI de la filière aéronautique et industrielle (sous-traitance MRO, écosystème Safran Seats Issoudun) ou agroalimentaire : application SaaS multi-utilisateurs, gestion documentaire technique, traçabilité et recherche sémantique.",
+              "Pour ETI de la filière aéronautique et industrielle (sous-traitance MRO, écosystème Safran Seats Issoudun) ou agroalimentaire : application en ligne multi-utilisateurs, gestion documentaire technique, traçabilité et recherche sémantique.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour grands comptes et opérateurs de la plateforme aéroportuaire et logistique : architecture multi-sites, gouvernance des données, agents IA à l'échelle, intégrations aux systèmes de fret, de stockage d'aéronefs et de relation client.",
           },

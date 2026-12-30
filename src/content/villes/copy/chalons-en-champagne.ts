@@ -50,7 +50,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Châlons-en-Champagne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille le tissu réel du bassin — opérateurs logistiques de la plateforme Paris-Vatry (FM Logistic, Geodis, Veolog, Scapest), agro-industrie (usine McCain de Matougues, coopératives Cristal Union/Prodeva), maison Joseph Perrier et services publics du projet Connecte Châlons. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Châlons-en-Champagne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Châlons-en-Champagne des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille le tissu réel du bassin — opérateurs logistiques de la plateforme Paris-Vatry (FM Logistic, Geodis, Veolog, Scapest), agro-industrie (usine McCain de Matougues, coopératives Cristal Union/Prodeva), maison Joseph Perrier et services publics du projet Connecte Châlons. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Châlons-en-Champagne, itérations à distance.",
         whyHere: [
           "Châlons est un hub logistique : la plateforme Paris-Vatry (~30 entreprises, ~1 300 emplois) concentre FM Logistic, Geodis, Veolog (pour LVMH) et Scapest (E. Leclerc) — on construit portails clients, suivi d'expédition et automatisations branchées sur WMS/TMS et flux EDI douane.",
           "Agro-industrie du bassin : usine McCain de Matougues (620-650 t de frites/jour, ~300 agriculteurs partenaires), coopératives Cristal Union et déshydratation Prodeva à Vatry — extranets agriculteurs, traçabilité contrats, tableaux de bord production.",
@@ -99,7 +99,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'agro-industrie et la logistique Vatry, IA intégrée, branchée sur votre SI (WMS, TMS, ERP, EDI douane, datalake).",
           },
@@ -121,7 +121,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Châlons-en-Champagne — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app mobile ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, e-commerce multi-CMS inclus.",
+            a: "Oui. On conçoit l'expérience complète à Châlons-en-Champagne — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app mobile ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, e-commerce multi-CMS inclus.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
@@ -235,7 +235,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
     },
     {
       q: "Quels formats d'intervention proposez-vous à Châlons ?",
-      a: "À Châlons-en-Champagne, nous proposons les 5 formats Axion-IA.com : audit IA (Sur place à Stratégique selon la taille), interventions sur site (demi-journée à 2 jours), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
+      a: "À Châlons-en-Champagne, nous proposons les 5 formats Axion-IA.com : audit IA (Sur place à Stratégique selon la taille), interventions sur site (demi-journée à 2 jours), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web IA sur mesure.",
     },
     {
       q: "Travaillez-vous avec les services préfectoraux et administrations ?",

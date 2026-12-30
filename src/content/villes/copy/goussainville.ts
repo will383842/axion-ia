@@ -53,9 +53,9 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Goussainville (95), aux portes de Roissy-Charles-de-Gaulle, l'économie tourne autour du fret aéroportuaire, de l'entreposage et du transport routier : 946 entreprises et 8 374 salariés, des transitaires comme Dachser et Barsan Global Logistics, et trois pôles logistiques structurants — la Z.A. Le Pied de Fer, la Z.A.E. Le Pont de la Brèche en cours de requalification et la Z.I. du Dessous de l'Orme de la Garde. Axion-IA.com conçoit pour ces logisticiens, transporteurs et services aux entreprises des sites web et plateformes SaaS augmentés par l'IA — portail client de suivi d'expéditions, devis transport et douane, recherche sémantique — en code maîtrisé, hébergement UE/RGPD, sans dépendance éditeur. Nous adressons aussi la facette singulière de la ville : le Vieux Pays patrimonial revitalisé, lieu de tournages et d'attractions comme Abracadaparc.",
+        hero: "À Goussainville (95), aux portes de Roissy-Charles-de-Gaulle, l'économie tourne autour du fret aéroportuaire, de l'entreposage et du transport routier : 946 entreprises et 8 374 salariés, des transitaires comme Dachser et Barsan Global Logistics, et trois pôles logistiques structurants — la Z.A. Le Pied de Fer, la Z.A.E. Le Pont de la Brèche en cours de requalification et la Z.I. du Dessous de l'Orme de la Garde. Axion-IA.com conçoit pour ces logisticiens, transporteurs et services aux entreprises des sites web et plateformes en ligne augmentés par l'IA — portail client de suivi d'expéditions, devis transport et douane, recherche sémantique — en code maîtrisé, hébergement UE/RGPD, sans dépendance éditeur. Nous adressons aussi la facette singulière de la ville : le Vieux Pays patrimonial revitalisé, lieu de tournages et d'attractions comme Abracadaparc.",
         whyHere: [
-          "Goussainville vit du fret aéroportuaire de Roissy : nos sites et SaaS sont calibrés pour les transitaires et transporteurs des zones Le Pied de Fer, Le Pont de la Brèche et Dessous de l'Orme — suivi d'expéditions, portail transporteur, documents douane, là où Dachser et Barsan Global Logistics donnent le tempo local.",
+          "Goussainville vit du fret aéroportuaire de Roissy : nos sites et logiciels en ligne sont calibrés pour les transitaires et transporteurs des zones Le Pied de Fer, Le Pont de la Brèche et Dessous de l'Orme — suivi d'expéditions, portail transporteur, documents douane, là où Dachser et Barsan Global Logistics donnent le tempo local.",
           "Tissu de TPE/PME dense (564 établissements en services, commerce et transport) : nous concevons des vitrines B2B et e-commerce multi-CMS pour la messagerie (Messageries Courses Express), les services aux entreprises et le commerce de gros, plutôt que des sites génériques sans ancrage métier.",
           "Le Vieux Pays, village déserté depuis les années 1970 et aujourd'hui revitalisé, accueille tournages, shootings et l'accrobranche Abracadaparc ouvert en 2024 : nous outillons billetterie, réservation et présence en ligne de ces activités touristiques et culturelles avec IA intégrée.",
           "Implantation aux portes de Roissy : nous intervenons sur site dans les zones d'activité goussainvilloises et les communes voisines (Le Thillay, Louvres, Gonesse, Sarcelles) pour un cadrage en présentiel.",
@@ -97,13 +97,13 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme sur mesure pour logisticiens et transitaires de type Dachser ou Barsan Global Logistics : suivi multimodal, automatisation documentaire douane, search sémantique, agents conversationnels — code custom, intégrations TMS/ERP.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Conception et industrialisation de plateformes pour grands comptes de la logistique aéroportuaire Roissy : portails multi-filiales, gouvernance des données, IA à l'échelle, hébergement souverain UE.",
           },
@@ -136,7 +136,7 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
       en: {
         hero: "In Goussainville (95), at the gates of Roissy-Charles-de-Gaulle airport, the economy revolves around air freight, warehousing and road transport: 946 businesses and 8,374 employees, freight forwarders such as Dachser and Barsan Global Logistics, and three structuring logistics hubs — Z.A. Le Pied de Fer, the Z.A.E. Le Pont de la Brèche under requalification, and Z.I. du Dessous de l'Orme de la Garde. Axion-IA.com builds AI-augmented websites and SaaS platforms for these logisticians, carriers and B2B service firms — shipment-tracking client portals, transport and customs quoting, semantic search — with owned code, EU/GDPR hosting and no vendor lock-in. We also serve the city's singular side: the revitalised heritage Vieux Pays, a film-shoot location and home to attractions such as Abracadaparc.",
         whyHere: [
-          "Goussainville lives off Roissy air freight: our sites and SaaS are calibrated for the forwarders and carriers of the Le Pied de Fer, Le Pont de la Brèche and Dessous de l'Orme zones — shipment tracking, carrier portal, customs documents — where Dachser and Barsan Global Logistics set the local pace.",
+          "Goussainville lives off Roissy air freight: our sites and logiciel en ligne are calibrated for the forwarders and carriers of the Le Pied de Fer, Le Pont de la Brèche and Dessous de l'Orme zones — shipment tracking, carrier portal, customs documents — where Dachser and Barsan Global Logistics set the local pace.",
           "A dense fabric of micro-businesses and SMEs (564 establishments in services, commerce and transport): we build B2B showcase sites and multi-CMS e-commerce for couriers (Messageries Courses Express), B2B services and wholesale trade, rather than generic sites with no business grounding.",
           "The Vieux Pays, a village deserted since the 1970s and now revitalised, hosts film shoots, photo shoots and the Abracadaparc treetop course opened in 2024: we equip ticketing, booking and online presence for these tourism and cultural activities with embedded AI.",
           "We work on site at Goussainville, like everywhere in France, across its activity zones and neighbouring towns (Le Thillay, Louvres, Gonesse, Sarcelles) for in-person framing.",

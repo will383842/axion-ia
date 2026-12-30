@@ -53,12 +53,12 @@ export const CARQUEFOU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Carquefou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Carquefou des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
         whyHere: [
           "Pôle industriel et de sous-traitance autour de la Fleuriaye et de la ZAC du Clouet : pour les PMI et la fabrication de produits métalliques, on greffe sur l'existant un configurateur produit, un espace devis assisté et une base documentaire technique (fiches, plans, normes) interrogeable en langage naturel par vos opérateurs comme par vos clients, mobile-first pour l'atelier.",
           "Négoce et commerce de gros très présents dans le parc d'activités : on construit des portails B2B sur mesure ou en e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec catalogue, tarifs clients différenciés, suivi de commandes, relance et facturation automatisées par agents IA branchés sur votre ERP.",
           "Logistique et transport terrestre à proximité immédiate du périphérique et de l'A11 : nos plateformes optimisent préparation de commandes, planification de tournées et suivi d'expéditions en temps réel, connectées à votre WMS et à vos transporteurs sans tout remplacer, avec recherche sémantique sur les références et tableaux de bord pour les exploitants.",
-          "Technopôle tertiaire de la Fleuriaye et nouvelles technologies : pour les éditeurs et sociétés de services du parc — dans le sillage de CGI France, Explore ou Wiztivi — on conçoit des plateformes SaaS IA-native, des espaces clients et des outils internes, à 10 km de la gare TGV de Nantes et 25 km de Nantes-Atlantique, en hébergement UE conforme RGPD, du widget greffé à la plateforme métier complète selon le budget.",
+          "Technopôle tertiaire de la Fleuriaye et nouvelles technologies : pour les éditeurs et sociétés de services du parc — dans le sillage de CGI France, Explore ou Wiztivi — on conçoit des plateformes en ligne IA-native, des espaces clients et des outils internes, à 10 km de la gare TGV de Nantes et 25 km de Nantes-Atlantique, en hébergement UE conforme RGPD, du widget greffé à la plateforme métier complète selon le budget.",
         ],
         methodology: [
           {
@@ -102,7 +102,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou espace client sur mesure pour les ETI industrielles, logistiques et tertiaires de la Fleuriaye, IA intégrée, branchée sur votre SI (ERP, CRM, WMS) pour orchestrer les flux du nord nantais : préparation de commandes, planification de tournées, documentation technique.",
           },
@@ -127,8 +127,8 @@ export const CARQUEFOU_COPY: VilleCopy = {
             a: "Oui. Pour le négoce et le commerce de gros, on automatise devis, facturation et relance via des agents IA, avec un portail B2B catalogue et suivi de commandes. Pour la logistique et le transport à proximité du périphérique et de l'A11, nos plateformes optimisent préparation de commandes, planification de tournées et suivi d'expéditions, branchées sur votre WMS sans tout remplacer.",
           },
           {
-            q: "Concevez-vous des plateformes SaaS pour les éditeurs du technopôle de la Fleuriaye ?",
-            a: "Oui. Le parc tertiaire de la Fleuriaye concentre près de 1 500 emplois dans les nouvelles technologies, autour d'acteurs comme CGI France, Explore ou Wiztivi. Pour les éditeurs et sociétés de services, on conçoit des plateformes SaaS IA-native, des espaces clients, des outils internes, de la recherche sémantique et des agents d'automatisation, en architecture propre et transférable.",
+            q: "Concevez-vous des plateformes en ligne pour les éditeurs du technopôle de la Fleuriaye ?",
+            a: "Oui. Le parc tertiaire de la Fleuriaye concentre près de 1 500 emplois dans les nouvelles technologies, autour d'acteurs comme CGI France, Explore ou Wiztivi. Pour les éditeurs et sociétés de services, on conçoit des plateformes en ligne IA-native, des espaces clients, des outils internes, de la recherche sémantique et des agents d'automatisation, en architecture propre et transférable.",
           },
           {
             q: "Mes données et catalogues restent-ils en Europe, et le devis est-il ferme ?",
@@ -139,12 +139,12 @@ export const CARQUEFOU_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre la prise de commandes ni les flux logistiques du parc de la Fleuriaye. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Solution transférable à tout prestataire local du nord nantais ou de la métropole de Nantes, ou reprise en interne par vos équipes après formation.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Carquefou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Carquefou des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, portails B2B, configurateurs produits, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos catalogues, recherche sémantique et agents d'automatisation. Pensé pour le pôle industriel et logistique du nord nantais comme pour le technopôle tertiaire de la Fleuriaye — créé en 1997, plus de 40 000 m² de bureaux et près de 1 500 emplois dans les nouvelles technologies — où PMI, sous-traitants, négociants, logisticiens et éditeurs forment un tissu dense de TPE et PME. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Carquefou, à 15 min de Nantes, puis itérations à distance.",
         whyHere: [
           "Pôle industriel et de sous-traitance autour de la Fleuriaye et de la ZAC du Clouet : pour les PMI et la fabrication de produits métalliques, on greffe sur l'existant un configurateur produit, un espace devis assisté et une base documentaire technique (fiches, plans, normes) interrogeable en langage naturel par vos opérateurs comme par vos clients, mobile-first pour l'atelier.",
           "Négoce et commerce de gros très présents dans le parc d'activités : on construit des portails B2B sur mesure ou en e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec catalogue, tarifs clients différenciés, suivi de commandes, relance et facturation automatisées par agents IA branchés sur votre ERP.",
           "Logistique et transport terrestre à proximité immédiate du périphérique et de l'A11 : nos plateformes optimisent préparation de commandes, planification de tournées et suivi d'expéditions en temps réel, connectées à votre WMS et à vos transporteurs sans tout remplacer, avec recherche sémantique sur les références et tableaux de bord pour les exploitants.",
-          "Technopôle tertiaire de la Fleuriaye et nouvelles technologies : pour les éditeurs et sociétés de services du parc — dans le sillage de CGI France, Explore ou Wiztivi — on conçoit des plateformes SaaS IA-native, des espaces clients et des outils internes, à 10 km de la gare TGV de Nantes et 25 km de Nantes-Atlantique, en hébergement UE conforme RGPD, du widget greffé à la plateforme métier complète selon le budget.",
+          "Technopôle tertiaire de la Fleuriaye et nouvelles technologies : pour les éditeurs et sociétés de services du parc — dans le sillage de CGI France, Explore ou Wiztivi — on conçoit des plateformes en ligne IA-native, des espaces clients et des outils internes, à 10 km de la gare TGV de Nantes et 25 km de Nantes-Atlantique, en hébergement UE conforme RGPD, du widget greffé à la plateforme métier complète selon le budget.",
         ],
         methodology: [
           {
@@ -213,8 +213,8 @@ export const CARQUEFOU_COPY: VilleCopy = {
             a: "Oui. Pour le négoce et le commerce de gros, on automatise devis, facturation et relance via des agents IA, avec un portail B2B catalogue et suivi de commandes. Pour la logistique et le transport à proximité du périphérique et de l'A11, nos plateformes optimisent préparation de commandes, planification de tournées et suivi d'expéditions, branchées sur votre WMS sans tout remplacer.",
           },
           {
-            q: "Concevez-vous des plateformes SaaS pour les éditeurs du technopôle de la Fleuriaye ?",
-            a: "Oui. Le parc tertiaire de la Fleuriaye concentre près de 1 500 emplois dans les nouvelles technologies, autour d'acteurs comme CGI France, Explore ou Wiztivi. Pour les éditeurs et sociétés de services, on conçoit des plateformes SaaS IA-native, des espaces clients, des outils internes, de la recherche sémantique et des agents d'automatisation, en architecture propre et transférable.",
+            q: "Concevez-vous des plateformes en ligne pour les éditeurs du technopôle de la Fleuriaye ?",
+            a: "Oui. Le parc tertiaire de la Fleuriaye concentre près de 1 500 emplois dans les nouvelles technologies, autour d'acteurs comme CGI France, Explore ou Wiztivi. Pour les éditeurs et sociétés de services, on conçoit des plateformes en ligne IA-native, des espaces clients, des outils internes, de la recherche sémantique et des agents d'automatisation, en architecture propre et transférable.",
           },
           {
             q: "Mes données et catalogues restent-ils en Europe, et le devis est-il ferme ?",

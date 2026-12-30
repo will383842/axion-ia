@@ -10,9 +10,9 @@ export const COUERON_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Couëron, commune de 24 100 habitants située à 16 km à l'ouest de Nantes dans Nantes Métropole. Le tissu local mélange industrie métallurgique historique (NGK Berylco, ex-Tréfimétaux, alliages cuivre-béryllium), karting de compétition (Sodikart, leader mondial implanté depuis 1981) et activités tertiaires de proximité. Nous intervenons sur site auprès des dirigeants couëronnais pour cadrer, prototyper et déployer leurs premiers cas d'usage IA en code custom.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Couëron (Loire-Atlantique, 44220) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, conçoit des prototypes et implémente des solutions IA en code custom (pas de no-code). Nos audits Sur place démarrent à {{price:audit-flash|flat}}. Nous couvrons la métallurgie (héritage NGK Berylco/Tréfimétaux), la ZAC des Hauts de Couëron, les PME industrielles type Sodikart, le commerce de proximité et les services aux entreprises de Nantes Métropole.",
+    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Couëron (Loire-Atlantique, 44220) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, conçoit des prototypes et implémente des solutions IA en code custom (pas d'outil à assembler). Nos audits Sur place démarrent à {{price:audit-flash|flat}}. Nous couvrons la métallurgie (héritage NGK Berylco/Tréfimétaux), la ZAC des Hauts de Couëron, les PME industrielles type Sodikart, le commerce de proximité et les services aux entreprises de Nantes Métropole.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Couëron (Loire-Atlantique, 44220) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, conçoit des prototypes et implémente des solutions IA en code custom (pas de no-code). Nos audits Sur place démarrent à {{price:audit-flash|flat}}. Nous couvrons la métallurgie (héritage NGK Berylco/Tréfimétaux), la ZAC des Hauts de Couëron, les PME industrielles type Sodikart, le commerce de proximité et les services aux entreprises de Nantes Métropole.",
+    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Couëron (Loire-Atlantique, 44220) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, conçoit des prototypes et implémente des solutions IA en code custom (pas d'outil à assembler). Nos audits Sur place démarrent à {{price:audit-flash|flat}}. Nous couvrons la métallurgie (héritage NGK Berylco/Tréfimétaux), la ZAC des Hauts de Couëron, les PME industrielles type Sodikart, le commerce de proximité et les services aux entreprises de Nantes Métropole.",
   seoHook: "métallurgie & industrie Nantes Métropole",
   ecosystemFr:
     "Couëron appartient à Nantes Métropole (24 communes). L'économie locale s'appuie sur la métallurgie spécialisée (NGK Berylco, alliages cuivre-béryllium), le karting (Sodikart, leader mondial depuis 1981), la ZAC des Hauts de Couëron, plus un tissu de TPE/PME en commerce, BTP et services. La commune est bordée au sud par la Loire et à l'ouest par le marais Audubon (2 000 hectares).",
@@ -43,14 +43,14 @@ export const COUERON_COPY: VilleCopy = {
       en: "Implémentation IA à Couëron en code custom (Python, TypeScript, APIs OpenAI/Anthropic). Cas d'usage typiques : assistants techniques pour la métallurgie, automatisation devis BTP, outils internes pour PME industrielles.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Couëron pour dirigeants de TPE/PME : monter en compétence sur l'IA générative, choisir les bons outils, éviter les pièges no-code. Format 1h30 à {{price:intervention-dirigeants|flat}}, sur site ou Loire-Atlantique.",
-      en: "Accompagnement un-à-un à Couëron pour dirigeants de TPE/PME : monter en compétence sur l'IA générative, choisir les bons outils, éviter les pièges no-code. Format 1h30 à {{price:intervention-dirigeants|flat}}, sur site ou Loire-Atlantique.",
+      fr: "Accompagnement un-à-un à Couëron pour dirigeants de TPE/PME : monter en compétence sur l'IA générative, choisir les bons outils, éviter les pièges des outils à assembler. Format 1h30 à {{price:intervention-dirigeants|flat}}, sur site ou Loire-Atlantique.",
+      en: "Accompagnement un-à-un à Couëron pour dirigeants de TPE/PME : monter en compétence sur l'IA générative, choisir les bons outils, éviter les pièges des outils à assembler. Format 1h30 à {{price:intervention-dirigeants|flat}}, sur site ou Loire-Atlantique.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Couëron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 24 100 habitants de Nantes Métropole où cohabitent la métallurgie spécialisée (héritage NGK Berylco, ex-Tréfimétaux, alliages cuivre-béryllium), le karting de compétition de Sodikart, leader mondial depuis 1981, les zones d'activité des Hauts de Couëron (plus de 380 entreprises cumulées sur près de 150 hectares — Groseron, Exail Robotics, Charier GC) et un tissu dense de TPE du commerce, du BTP et des services. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Couëron, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Couëron des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 24 100 habitants de Nantes Métropole où cohabitent la métallurgie spécialisée (héritage NGK Berylco, ex-Tréfimétaux, alliages cuivre-béryllium), le karting de compétition de Sodikart, leader mondial depuis 1981, les zones d'activité des Hauts de Couëron (plus de 380 entreprises cumulées sur près de 150 hectares — Groseron, Exail Robotics, Charier GC) et un tissu dense de TPE du commerce, du BTP et des services. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Couëron, itérations à distance.",
         whyHere: [
           "Métallurgie technique et alliages spécialisés (héritage NGK Berylco/Tréfimétaux, cuivre-béryllium) : on construit des portails clients B2B, configurateurs et catalogues techniques en ligne, augmentés d'une recherche sémantique qui interroge vos fiches matières, nuances et tolérances en langage naturel. Les acteurs industriels des Hauts de Couëron gagnent un canal commercial outillé sans alourdir leurs équipes techniques.",
           "Écosystème karting et équipementiers sport autour de Sodikart, leader mondial implanté depuis 1981, et de distributeurs spécialisés type Groseron : on bâtit des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des configurateurs produits, avec un chatbot multilingue calibré pour une clientèle internationale de revendeurs, pilotes et acheteurs pros.",
@@ -99,7 +99,7 @@ export const COUERON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail client ou plateforme métier sur mesure pour les industriels structurants du bassin (métallurgie spécialisée, robotique type Exail, équipementiers karting Sodikart, distribution Groseron), IA intégrée et branchée sur votre SI (CRM, ERP, PIM).",
           },
@@ -129,14 +129,14 @@ export const COUERON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Couëron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, un peu plus pour une plateforme SaaS ou un e-commerce multilingue. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant la première ligne de code.",
+            a: "Oui. Après le cadrage sur site à Couëron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, un peu plus pour une plateforme en ligne ou un e-commerce multilingue. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant la première ligne de code.",
           },
         ],
         guarantees:
           "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité à Couëron. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. L'ensemble est transférable à tout prestataire local de Loire-Atlantique ou de Nantes Métropole, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Couëron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 24 100 habitants de Nantes Métropole où cohabitent la métallurgie spécialisée (héritage NGK Berylco, ex-Tréfimétaux, alliages cuivre-béryllium), le karting de compétition de Sodikart, leader mondial depuis 1981, les zones d'activité des Hauts de Couëron (plus de 380 entreprises cumulées sur près de 150 hectares — Groseron, Exail Robotics, Charier GC) et un tissu dense de TPE du commerce, du BTP et des services. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Couëron, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Couëron des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 24 100 habitants de Nantes Métropole où cohabitent la métallurgie spécialisée (héritage NGK Berylco, ex-Tréfimétaux, alliages cuivre-béryllium), le karting de compétition de Sodikart, leader mondial depuis 1981, les zones d'activité des Hauts de Couëron (plus de 380 entreprises cumulées sur près de 150 hectares — Groseron, Exail Robotics, Charier GC) et un tissu dense de TPE du commerce, du BTP et des services. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Couëron, itérations à distance.",
         whyHere: [
           "Métallurgie technique et alliages spécialisés (héritage NGK Berylco/Tréfimétaux, cuivre-béryllium) : on construit des portails clients B2B, configurateurs et catalogues techniques en ligne, augmentés d'une recherche sémantique qui interroge vos fiches matières, nuances et tolérances en langage naturel. Les acteurs industriels des Hauts de Couëron gagnent un canal commercial outillé sans alourdir leurs équipes techniques.",
           "Écosystème karting et équipementiers sport autour de Sodikart, leader mondial implanté depuis 1981, et de distributeurs spécialisés type Groseron : on bâtit des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des configurateurs produits, avec un chatbot multilingue calibré pour une clientèle internationale de revendeurs, pilotes et acheteurs pros.",
@@ -215,7 +215,7 @@ export const COUERON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Couëron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, un peu plus pour une plateforme SaaS ou un e-commerce multilingue. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant la première ligne de code.",
+            a: "Oui. Après le cadrage sur site à Couëron, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple, un peu plus pour une plateforme en ligne ou un e-commerce multilingue. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant la première ligne de code.",
           },
         ],
         guarantees:
@@ -247,7 +247,7 @@ export const COUERON_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des sessions de coaching 1-to-1 pour dirigeants couëronnais ?",
-      a: "Oui. Sessions un-à-un d'1 h 30 à Couëron, à partir de {{price:intervention-dirigeants|flat}}, sur site ou en visio. Cible : dirigeants de TPE/PME souhaitant cadrer leur feuille de route IA sans dépendance no-code.",
+      a: "Oui. Sessions un-à-un d'1 h 30 à Couëron, à partir de {{price:intervention-dirigeants|flat}}, sur site ou en visio. Cible : dirigeants de TPE/PME souhaitant cadrer leur feuille de route IA sans dépendance à des outils à assembler.",
     },
   ],
 };

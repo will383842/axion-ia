@@ -53,7 +53,7 @@ export const BOBIGNY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Bobigny des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations documentaires. On travaille pour l'écosystème réel de la préfecture de Seine-Saint-Denis — cabinets d'avocats et experts gravitant autour du Tribunal judiciaire de Bobigny, acteurs de santé liés à l'Hôpital Avicenne et au campus Sorbonne Paris Nord, TPE de commerce, transport et BTP, structures issues de la ZAC Écocité Canal de l'Ourcq. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bobigny, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bobigny des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations documentaires. On travaille pour l'écosystème réel de la préfecture de Seine-Saint-Denis — cabinets d'avocats et experts gravitant autour du Tribunal judiciaire de Bobigny, acteurs de santé liés à l'Hôpital Avicenne et au campus Sorbonne Paris Nord, TPE de commerce, transport et BTP, structures issues de la ZAC Écocité Canal de l'Ourcq. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bobigny, itérations à distance.",
         whyHere: [
           "Écosystème judiciaire et administratif : sites et portails métier pour cabinets d'avocats, huissiers, experts et associations d'aide aux justiciables gravitant autour du Tribunal judiciaire de Bobigny et de l'Hôtel du Département.",
           "Santé et formation : applications conformes RGPD pour les acteurs liés à l'Hôpital Avicenne (AP-HP) et au campus Sorbonne Paris Nord — UFR SMBH et IUT de Bobigny au Bâtiment de l'Illustration.",
@@ -102,7 +102,7 @@ export const BOBIGNY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme de gestion de dossiers ou portail usager sur mesure pour les structures liées au Conseil départemental, à Seine-Saint-Denis Habitat ou au GHU Avicenne, branchée sur votre SI (CRM, GED, ERP), hébergement UE strict.",
           },

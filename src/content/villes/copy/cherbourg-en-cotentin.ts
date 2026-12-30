@@ -10,9 +10,9 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Cherbourg-en-Cotentin (Manche, 78 258 habitants en 2023), commune née en 2016 du regroupement de Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville et Tourlaville. Notre cabinet conçoit du code IA sur mesure pour le tissu local : maritime, métallurgie, agroalimentaire, électronique, commerces de centre-ville et services portuaires. Nous nous déplaçons sur site pour comprendre les contraintes opérationnelles d'une cité littorale tournée vers la plus grande rade artificielle d'Europe.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME dans la conception de solutions IA codées sur mesure (pas de no-code). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
+    "Axion-IA.com se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME dans la conception de solutions IA codées sur mesure (pas d'outil à assembler). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME dans la conception de solutions IA codées sur mesure (pas de no-code). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
+    "Axion-IA.com se déplace à Cherbourg-en-Cotentin pour accompagner en priorité les TPE et PME dans la conception de solutions IA codées sur mesure (pas d'outil à assembler). Sous-préfecture de la Manche et siège de préfecture maritime, Cherbourg-en-Cotentin concentre une activité maritime, industrielle et logistique structurée autour du port (liaisons Poole, Portsmouth, Dublin, Rosslare via Brittany Ferries et Irish Ferries) et de la rade artificielle. Nos prestations vont de l'Audit sur place à {{price:audit-flash|flat}} à l'implémentation d'agents IA métiers, sur site dans les cinq communes déléguées.",
   seoHook: "maritime, métallurgie & agroalimentaire normands",
   ecosystemFr:
     "Cherbourg-en-Cotentin structure son économie autour du port de commerce et de la rade (deuxième plus grande au monde), des activités maritimes, de la métallurgie, de l'agroalimentaire et de l'électronique. La sous-préfecture de la Manche regroupe cinq communes déléguées (Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville, Tourlaville) et héberge la préfecture maritime de la Manche et de la mer du Nord. Le tissu TPE/PME se déploie autour des services portuaires, des commerces de centre-ville et des sous-traitants industriels.",
@@ -40,8 +40,8 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
       en: "Interventions ciblées à Cherbourg-en-Cotentin pour les TPE/PME — automatisation de devis, suivi de commandes, traitement documentaire pour les acteurs portuaires, logistiques ou de la métallurgie cherbourgeoise.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA codées sur mesure à Cherbourg-en-Cotentin — déploiement d'agents internes pour les PME industrielles ou les services maritimes, sans recours à des plateformes no-code.",
-      en: "Implémentation de solutions IA codées sur mesure à Cherbourg-en-Cotentin — déploiement d'agents internes pour les PME industrielles ou les services maritimes, sans recours à des plateformes no-code.",
+      fr: "Implémentation de solutions IA codées sur mesure à Cherbourg-en-Cotentin — déploiement d'agents internes pour les PME industrielles ou les services maritimes, sans recours à des plateformes à assembler.",
+      en: "Implémentation de solutions IA codées sur mesure à Cherbourg-en-Cotentin — déploiement d'agents internes pour les PME industrielles ou les services maritimes, sans recours à des plateformes à assembler.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un d'un dirigeant TPE/PME à Cherbourg-en-Cotentin — déplacement sur site (Octeville, Tourlaville, Querqueville…) pour structurer une feuille de route IA progressive.",
@@ -51,10 +51,10 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Cherbourg-en-Cotentin, le numérique se construit autour du triangle industriel le plus stratégique de Normandie : le chantier de sous-marins Barracuda de Naval Group (environ 3 400 salariés), l'usine de retraitement Orano de La Hague, l'EPR EDF de Flamanville et le hub éolien offshore du port (usine LM Wind Power, pales Haliade-X 14 MW). Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les sous-traitants de la ZI Les Fourches, les équipementiers EMR, les services portuaires transmanche et les commerces du centre-ville — code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "À Cherbourg-en-Cotentin, le numérique se construit autour du triangle industriel le plus stratégique de Normandie : le chantier de sous-marins Barracuda de Naval Group (environ 3 400 salariés), l'usine de retraitement Orano de La Hague, l'EPR EDF de Flamanville et le hub éolien offshore du port (usine LM Wind Power, pales Haliade-X 14 MW). Axion-IA.com y conçoit des sites web et des plateformes en ligne augmentés par l'IA pour les sous-traitants de la ZI Les Fourches, les équipementiers EMR, les services portuaires transmanche et les commerces du centre-ville — code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
-          "Le programme « Territoire d'industrie Manche et Nord Cotentin » prévoit 6 000 emplois industriels d'ici 2034 : les sous-traitants de Naval Group, Orano et EDF ont besoin de portails fournisseurs, d'extranets qualité et de SaaS de suivi de commandes — des plateformes métier que nous codons sur mesure, pas des gabarits no-code.",
-          "Le port de Cherbourg est devenu un hub national des énergies marines renouvelables (100 ha dédiés EMR, quai lourd de 320 m, usine LM Wind Power) : nous outillons les acteurs de la filière éolien offshore avec des sites vitrines techniques, des configurateurs et des SaaS de maintenance prédictive assistés par IA.",
+          "Le programme « Territoire d'industrie Manche et Nord Cotentin » prévoit 6 000 emplois industriels d'ici 2034 : les sous-traitants de Naval Group, Orano et EDF ont besoin de portails fournisseurs, d'extranets qualité et de logiciels en ligne de suivi de commandes — des plateformes métier que nous codons sur mesure, pas des gabarits à assembler.",
+          "Le port de Cherbourg est devenu un hub national des énergies marines renouvelables (100 ha dédiés EMR, quai lourd de 320 m, usine LM Wind Power) : nous outillons les acteurs de la filière éolien offshore avec des sites vitrines techniques, des configurateurs et des logiciels en ligne de maintenance prédictive assistés par IA.",
           "Le tissu transmanche et touristique — Brittany Ferries (Poole, Portsmouth), La Cité de la Mer dans la Gare Maritime Transatlantique — exige des sites e-commerce et de réservation multilingues performants : nous couvrons l'UX/UI, le mobile et l'e-commerce multi-CMS (Shopify, WooCommerce, Prestashop, headless).",
           "Nous nous déplaçons sur les cinq communes déléguées (Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville, Tourlaville) et dans la ZI Les Fourches : kick-off sur site pour comprendre les contraintes réelles d'un équipementier naval, d'un commerce de la rade ou d'un acteur logistique portuaire.",
         ],
@@ -67,7 +67,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           {
             step: "Kick-off sur site à Cherbourg-en-Cotentin",
             detail:
-              "Première venue dans vos locaux — centre-ville, ZI Les Fourches, zone portuaire ou l'une des cinq communes déléguées — pour cartographier vos outils existants (ERP, CRM, GMAO), vos parcours utilisateurs et l'architecture cible du site ou du SaaS.",
+              "Première venue dans vos locaux — centre-ville, ZI Les Fourches, zone portuaire ou l'une des cinq communes déléguées — pour cartographier vos outils existants (ERP, CRM, GMAO), vos parcours utilisateurs et l'architecture cible du site ou du logiciel en ligne.",
           },
           {
             step: "Conception UX/UI et maquettage",
@@ -82,7 +82,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation, optimisation des performances et du référencement, formation de vos équipes à l'administration du site ou du SaaS. Vous repartez propriétaire du code et de la documentation, sans verrou Axion-IA.com.",
+              "Tests d'acceptation, optimisation des performances et du référencement, formation de vos équipes à l'administration du site ou du logiciel en ligne. Vous repartez propriétaire du code et de la documentation, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -96,13 +96,13 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Plateforme métier sur mesure",
             detail:
-              "Pour un sous-traitant de la ZI Les Fourches, un équipementier EMR ou une PME de services portuaires : portail client, extranet qualité, SaaS de suivi de commandes ou configurateur, avec intégration ERP/CRM et IA conversationnelle sur votre documentation.",
+              "Pour un sous-traitant de la ZI Les Fourches, un équipementier EMR ou une PME de services portuaires : portail client, extranet qualité, logiciel en ligne de suivi de commandes ou configurateur, avec intégration ERP/CRM et IA conversationnelle sur votre documentation.",
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et intégrations",
+            price: "Logiciel en ligne IA-native et intégrations",
             detail:
-              "Pour les ETI de la chaîne navale, nucléaire et éolien offshore : application SaaS multi-utilisateurs, recherche sémantique sur référentiels techniques, maintenance prédictive assistée IA, intégrations sécurisées et exigences de souveraineté des données.",
+              "Pour les ETI de la chaîne navale, nucléaire et éolien offshore : application en ligne multi-utilisateurs, recherche sémantique sur référentiels techniques, maintenance prédictive assistée IA, intégrations sécurisées et exigences de souveraineté des données.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -113,11 +113,11 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pouvez-vous concevoir un SaaS pour un sous-traitant de Naval Group ou de la filière EMR à Cherbourg ?",
-            a: "Oui. Nous codons sur mesure des plateformes métier — portails fournisseurs, extranets qualité, SaaS de suivi de commandes ou de maintenance — pour les sous-traitants navals et les équipementiers de l'éolien offshore du port. L'architecture intègre vos contraintes de souveraineté des données, particulièrement importantes dans l'écosystème défense et nucléaire du Nord-Cotentin, avec un hébergement en Union européenne.",
+            q: "Pouvez-vous concevoir un logiciel en ligne pour un sous-traitant de Naval Group ou de la filière EMR à Cherbourg ?",
+            a: "Oui. Nous codons sur mesure des plateformes métier — portails fournisseurs, extranets qualité, logiciel en ligne de suivi de commandes ou de maintenance — pour les sous-traitants navals et les équipementiers de l'éolien offshore du port. L'architecture intègre vos contraintes de souveraineté des données, particulièrement importantes dans l'écosystème défense et nucléaire du Nord-Cotentin, avec un hébergement en Union européenne.",
           },
           {
-            q: "Quels délais pour un devis de site web ou SaaS à Cherbourg-en-Cotentin ?",
+            q: "Quels délais pour un devis de site web ou logiciel en ligne à Cherbourg-en-Cotentin ?",
             a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet. Après le kick-off sur site — centre-ville, ZI Les Fourches, zone portuaire ou l'une des cinq communes déléguées — nous cadrons précisément le périmètre, l'architecture et le calendrier.",
           },
           {
@@ -134,12 +134,12 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis selon la complexité. Code sur mesure dont vous êtes intégralement propriétaire à la livraison — front, back, e-commerce multi-CMS, briques IA — avec documentation technique remise. Hébergement en Union européenne par défaut, conforme RGPD, adapté aux exigences de souveraineté des données de l'écosystème industriel et défense du Nord-Cotentin. Aucun verrou éditeur : votre site ou votre SaaS reste évolutif en interne ou avec tout intégrateur normand.",
+          "Devis remis selon la complexité. Code sur mesure dont vous êtes intégralement propriétaire à la livraison — front, back, e-commerce multi-CMS, briques IA — avec documentation technique remise. Hébergement en Union européenne par défaut, conforme RGPD, adapté aux exigences de souveraineté des données de l'écosystème industriel et défense du Nord-Cotentin. Aucun verrou éditeur : votre site ou votre logiciel en ligne reste évolutif en interne ou avec tout intégrateur normand.",
       },
       en: {
         hero: "In Cherbourg-en-Cotentin, digital is built around Normandy's most strategic industrial triangle: Naval Group's Barracuda submarine shipyard (around 3,400 staff), Orano's La Hague reprocessing plant, EDF's Flamanville EPR and the port's offshore wind hub (LM Wind Power factory, Haliade-X 14 MW blades). Axion-IA.com designs AI-augmented websites and SaaS platforms for the subcontractors of the Les Fourches industrial zone, marine-renewable-energy suppliers, cross-Channel port services and town-centre retailers — custom code, GDPR-compliant EU hosting, zero vendor lock-in.",
         whyHere: [
-          'The "Territoire d\'industrie Manche et Nord Cotentin" programme plans 6,000 industrial jobs by 2034: subcontractors of Naval Group, Orano and EDF need supplier portals, quality extranets and order-tracking SaaS — business platforms we code from scratch, not no-code templates.',
+          'The "Territoire d\'industrie Manche et Nord Cotentin" programme plans 6,000 industrial jobs by 2034: subcontractors of Naval Group, Orano and EDF need supplier portals, quality extranets and order-tracking logiciel en ligne — business platforms we code from scratch, not outils à assembler templates.',
           "The port of Cherbourg has become a national marine-renewable-energy hub (100 ha dedicated to MRE, a 320 m heavy-lift quay, the LM Wind Power factory): we equip offshore-wind players with technical showcase sites, configurators and AI-assisted predictive-maintenance SaaS.",
           "The cross-Channel and tourism fabric — Brittany Ferries (Poole, Portsmouth), La Cité de la Mer in the Transatlantic Maritime Station — requires high-performance multilingual e-commerce and booking sites: we cover UX/UI, mobile and multi-CMS e-commerce (Shopify, WooCommerce, Prestashop, headless).",
           "We travel to the five delegated communes (Cherbourg-Octeville, Équeurdreville-Hainneville, La Glacerie, Querqueville, Tourlaville) and the Les Fourches industrial zone: on-site kick-off to grasp the real constraints of a naval equipment supplier, a harbour retailer or a port logistics operator.",
@@ -247,7 +247,7 @@ export const CHERBOURG_EN_COTENTIN_COPY: VilleCopy = {
       a: "Nous travaillons en priorité avec les TPE et PME du maritime et de la logistique portuaire, de la métallurgie et de l'industrie navale, de l'agroalimentaire, de l'électronique, du commerce de détail et de la restauration.",
     },
     {
-      q: "Axion-IA.com propose-t-il du no-code aux entreprises de Cherbourg-en-Cotentin ?",
+      q: "Axion-IA.com propose-t-il des outils à assembler, sans programmation, aux entreprises de Cherbourg-en-Cotentin ?",
       a: "Non. Axion-IA.com conçoit du code IA sur mesure pour les TPE/PME cherbourgeoises (agents, intégrations, traitements). Cette approche garantit la propriété des solutions, leur maintenabilité dans la durée et l'absence de dépendance à une plateforme tierce.",
     },
   ],

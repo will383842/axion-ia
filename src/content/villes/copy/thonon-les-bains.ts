@@ -53,7 +53,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu économique réel de Thonon-les-Bains : les industriels de la ZI de Vongy (Thales en électronique, la fonderie d'alliages légers Rencast/Eurocast, les menuiseries PVC VEKA), la filière eau et thermalisme (Eaux de Thonon, établissements de bien-être), et les acteurs du tourisme lacustre du Port de Rives ouverts sur le Léman et la clientèle frontalière de Genève. Du configurateur produit au portail B2B en passant par la réservation multilingue, nous livrons du code sur mesure, hébergé en Europe (RGPD), sans verrou éditeur — vos équipes chablaisiennes gardent la main.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour le tissu économique réel de Thonon-les-Bains : les industriels de la ZI de Vongy (Thales en électronique, la fonderie d'alliages légers Rencast/Eurocast, les menuiseries PVC VEKA), la filière eau et thermalisme (Eaux de Thonon, établissements de bien-être), et les acteurs du tourisme lacustre du Port de Rives ouverts sur le Léman et la clientèle frontalière de Genève. Du configurateur produit au portail B2B en passant par la réservation multilingue, nous livrons du code sur mesure, hébergé en Europe (RGPD), sans verrou éditeur — vos équipes chablaisiennes gardent la main.",
         whyHere: [
           "Industrie de la ZI de Vongy (68,82 ha, ~223 entreprises) : pour Thales, Rencast/Eurocast (fonderie aluminium) ou VEKA, nous construisons des portails B2B, configurateurs de produits techniques (menuiseries, pièces fondues) et tableaux de bord qualité reliés à vos systèmes de production.",
           "Tourisme lacustre et thermalisme : hôtels, restaurants et acteurs du Port de Rives ont besoin de sites multilingues avec réservation intelligente, calibrés pour la clientèle suisse et internationale qui embarque sur les liaisons CGN vers Lausanne, Yvoire et Évian.",
@@ -69,7 +69,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           {
             step: "Kick-off à Thonon-les-Bains",
             detail:
-              "Première venue sur site dans vos locaux — ZI de Vongy, Marclaz, centre-ville ou Port de Rives — pour observer vos vrais flux, vos catalogues produits et vos données, et définir l'architecture cible (web, SaaS, intégrations).",
+              "Première venue sur site dans vos locaux — ZI de Vongy, Marclaz, centre-ville ou Port de Rives — pour observer vos vrais flux, vos catalogues produits et vos données, et définir l'architecture cible (web, logiciel en ligne, intégrations).",
           },
           {
             step: "Conception UX/UI et maquettes",
@@ -108,9 +108,9 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme SaaS multi-sites",
+            price: "Programme logiciel en ligne multi-sites",
             detail:
-              "Pour les grands employeurs implantés à Thonon (type site Thales) et groupes du bassin lémanique : applications SaaS IA-native, gouvernance données, intégrations avancées, déploiement multi-sites et conformité renforcée.",
+              "Pour les grands employeurs implantés à Thonon (type site Thales) et groupes du bassin lémanique : applications en ligne IA-native, gouvernance données, intégrations avancées, déploiement multi-sites et conformité renforcée.",
           },
         ],
         faq: [
@@ -124,7 +124,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité. Un site vitrine e-commerce pour un commerce du centre-ville se chiffre vite ; un portail B2B industriel ou une plateforme SaaS pour un site de Vongy demande un cadrage plus détaillé avant chiffrage.",
+            a: "À partir de 24 à 48 h selon la complexité. Un site vitrine e-commerce pour un commerce du centre-ville se chiffre vite ; un portail B2B industriel ou une plateforme en ligne pour un site de Vongy demande un cadrage plus détaillé avant chiffrage.",
           },
           {
             q: "Où sont hébergées les données de mon site ou de ma plateforme ?",
@@ -132,14 +132,14 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           },
           {
             q: "Suis-je dépendant d'Axion-IA.com après la livraison ?",
-            a: "Non. Nous livrons du code sur mesure, sans verrou éditeur, sur des socles que vous maîtrisez (e-commerce multi-CMS, headless ou SaaS custom). Vos équipes sont formées pour administrer la plateforme, et la documentation permet à tout intégrateur du Chablais ou d'ailleurs de reprendre la main.",
+            a: "Non. Nous livrons du code sur mesure, sans verrou éditeur, sur des socles que vous maîtrisez (e-commerce multi-CMS, headless ou logiciel en ligne custom). Vos équipes sont formées pour administrer la plateforme, et la documentation permet à tout intégrateur du Chablais ou d'ailleurs de reprendre la main.",
           },
         ],
         guarantees:
-          "Devis selon la complexité, tarifs cadrés et transparents. Code sur mesure sans verrou éditeur : votre site ou plateforme SaaS est portable et reprenable par vos équipes ou tout intégrateur. Hébergement en Europe par défaut, conformité RGPD et vigilance sur les flux transfrontaliers vers la Suisse, essentielle pour les acteurs frontaliers et industriels de Thonon. UX/UI mobile-first, e-commerce multi-CMS et IA (chatbot, search sémantique, automatisation) couverts en interne — du commerce du Port de Rives à l'industriel de la ZI de Vongy.",
+          "Devis selon la complexité, tarifs cadrés et transparents. Code sur mesure sans verrou éditeur : votre site ou plateforme en ligne est portable et reprenable par vos équipes ou tout intégrateur. Hébergement en Europe par défaut, conformité RGPD et vigilance sur les flux transfrontaliers vers la Suisse, essentielle pour les acteurs frontaliers et industriels de Thonon. UX/UI mobile-first, e-commerce multi-CMS et IA (chatbot, search sémantique, automatisation) couverts en interne — du commerce du Port de Rives à l'industriel de la ZI de Vongy.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the real economy of Thonon-les-Bains: the Vongy industrial estate manufacturers (Thales in electronics, the Rencast/Eurocast light-alloy aluminium foundry, VEKA PVC windows), the water and thermal sector (Eaux de Thonon, wellness establishments), and the lakeside tourism players around the Port de Rives, open to Lake Geneva and the cross-border clientele from Geneva. From product configurators to B2B portals and multilingual booking, we deliver custom code, hosted in Europe (GDPR), with no vendor lock-in — your Chablais teams stay in control.",
+        hero: "Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for the real economy of Thonon-les-Bains: the Vongy industrial estate manufacturers (Thales in electronics, the Rencast/Eurocast light-alloy aluminium foundry, VEKA PVC windows), the water and thermal sector (Eaux de Thonon, wellness establishments), and the lakeside tourism players around the Port de Rives, open to Lake Geneva and the cross-border clientele from Geneva. From product configurators to B2B portals and multilingual booking, we deliver custom code, hosted in Europe (GDPR), with no vendor lock-in — your Chablais teams stay in control.",
         whyHere: [
           "Vongy industrial estate (68.82 ha, ~223 companies): for Thales, Rencast/Eurocast (aluminium foundry) or VEKA, we build B2B portals, technical product configurators (windows, cast parts) and quality dashboards connected to your production systems.",
           "Lakeside tourism and thermalism: hotels, restaurants and Port de Rives operators need multilingual sites with intelligent booking, calibrated for the Swiss and international clientele boarding the CGN boat links to Lausanne, Yvoire and Évian.",
@@ -155,7 +155,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           {
             step: "Kick-off in Thonon-les-Bains",
             detail:
-              "First on-site visit at your premises — Vongy estate, Marclaz, town centre or Port de Rives — to observe your real flows, product catalogues and data, and define the target architecture (web, SaaS, integrations).",
+              "First on-site visit at your premises — Vongy estate, Marclaz, town centre or Port de Rives — to observe your real flows, product catalogues and data, and define the target architecture (web, logiciel en ligne, integrations).",
           },
           {
             step: "UX/UI design and mock-ups",
@@ -196,7 +196,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-site SaaS program",
             detail:
-              "For major employers based in Thonon (like the Thales site) and Léman-basin groups: AI-native SaaS applications, data governance, advanced integrations, multi-site deployment and reinforced compliance.",
+              "For major employers based in Thonon (like the Thales site) and Léman-basin groups: AI-native logiciel en ligne applications, data governance, advanced integrations, multi-site deployment and reinforced compliance.",
           },
         ],
         faq: [

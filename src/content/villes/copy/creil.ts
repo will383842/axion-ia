@@ -49,11 +49,11 @@ export const CREIL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Creil, sous-préfecture de l'Oise et ville-centre de l'Agglomération Creil Sud Oise (ACSO), porte un tissu de plus de 6 000 entreprises réparties sur 26 zones d'activités, héritier d'un passé industriel lourd — rotatives d'imprimerie Marinoni puis Goss, sidérurgie ArcelorMittal Montataire, plasturgie et mécanique — aujourd'hui en pleine bascule vers la logistique et le tertiaire. Axion-IA.com conçoit et déploie des sites web et plateformes SaaS augmentés par l'IA pour les industriels, logisticiens et PME du bassin creillois : code sur mesure, e-commerce multi-CMS, agents conversationnels RAG, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "Creil, sous-préfecture de l'Oise et ville-centre de l'Agglomération Creil Sud Oise (ACSO), porte un tissu de plus de 6 000 entreprises réparties sur 26 zones d'activités, héritier d'un passé industriel lourd — rotatives d'imprimerie Marinoni puis Goss, sidérurgie ArcelorMittal Montataire, plasturgie et mécanique — aujourd'hui en pleine bascule vers la logistique et le tertiaire. Axion-IA.com conçoit et déploie des sites web et plateformes en ligne augmentés par l'IA pour les industriels, logisticiens et PME du bassin creillois : code sur mesure, e-commerce multi-CMS, agents conversationnels RAG, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
-          "Le bassin creillois reste industriel avant tout : sidérurgie ArcelorMittal Montataire (~1,4 Mt/an), maintenance des rotatives Manroland Goss Web Systems France, plasturgie, métallurgie et mécanique. Nous construisons des portails techniques, configurateurs produits et SaaS de suivi de production pour ces métiers — pas des vitrines génériques.",
+          "Le bassin creillois reste industriel avant tout : sidérurgie ArcelorMittal Montataire (~1,4 Mt/an), maintenance des rotatives Manroland Goss Web Systems France, plasturgie, métallurgie et mécanique. Nous construisons des portails techniques, configurateurs produits et logiciels en ligne de suivi de production pour ces métiers — pas des vitrines génériques.",
           "La logistique et le commerce de zone pèsent lourd autour de Creil : Parc des Marches de l'Oise (~100 sociétés, ~2 000 salariés), zone commerciale de Saint-Maximin (330+ enseignes, 5 200 emplois), Zone du Renoir trimodale (route/voie d'eau/fer). Nous y livrons des plateformes e-commerce, des back-offices de gestion d'entrepôt et des agents IA service client.",
-          "Le barreau ferroviaire Roissy-Picardie (travaux engagés en 2025, mise en service fin 2028) va connecter directement Creil à Roissy-CDG. Les entreprises qui anticipent cette ouverture ont besoin de sites et SaaS pensés pour une visibilité élargie Hauts-de-France / Île-de-France — nous les outillons dès maintenant.",
+          "Le barreau ferroviaire Roissy-Picardie (travaux engagés en 2025, mise en service fin 2028) va connecter directement Creil à Roissy-CDG. Les entreprises qui anticipent cette ouverture ont besoin de sites et logiciels en ligne pensés pour une visibilité élargie Hauts-de-France / Île-de-France — nous les outillons dès maintenant.",
           "Le projet urbain « Gare, Cœur d'Agglo » (270 ha, campus formation de 5 ha en pied de gare, ~2 700 logements) fait émerger un nouveau quartier tertiaire à Creil. Nous accompagnons les acteurs immobiliers, formation et services qui s'y implantent avec des plateformes web IA-native.",
         ],
         methodology: [
@@ -80,7 +80,7 @@ export const CREIL_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site/SaaS, remise de la documentation et des accès. Vous gardez la main complète : code, contenus et briques IA sont à vous, reprenables en interne ou par tout intégrateur de l'Oise, sans dépendance Axion-IA.com.",
+              "Formation de vos équipes à l'administration du site ou logiciel en ligne, remise de la documentation et des accès. Vous gardez la main complète : code, contenus et briques IA sont à vous, reprenables en interne ou par tout intégrateur de l'Oise, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -98,9 +98,9 @@ export const CREIL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
-              "Pour ETI industrielles et opérateurs logistiques du bassin : application SaaS métier (suivi production, gestion entrepôt, portail fournisseurs) avec RAG sur votre documentation technique et intégrations ERP.",
+              "Pour ETI industrielles et opérateurs logistiques du bassin : application en ligne métier (suivi production, gestion entrepôt, portail fournisseurs) avec RAG sur votre documentation technique et intégrations ERP.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -112,7 +112,7 @@ export const CREIL_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes pour les industriels du bassin de Creil (métallurgie, plasturgie, rotatives) ?",
-            a: "Oui. Le bassin creillois reste très industriel — sidérurgie ArcelorMittal Montataire, maintenance des rotatives Manroland Goss Web Systems France, plasturgie et mécanique. Nous construisons pour ces entreprises des portails techniques, configurateurs produits, SaaS de suivi de production et chatbots RAG branchés sur leur documentation technique, avec hébergement en Union européenne conforme RGPD.",
+            a: "Oui. Le bassin creillois reste très industriel — sidérurgie ArcelorMittal Montataire, maintenance des rotatives Manroland Goss Web Systems France, plasturgie et mécanique. Nous construisons pour ces entreprises des portails techniques, configurateurs produits, logiciel en ligne de suivi de production et chatbots RAG branchés sur leur documentation technique, avec hébergement en Union européenne conforme RGPD.",
           },
           {
             q: "Faites-vous de l'e-commerce pour les commerces et logisticiens des zones d'activités de Creil ?",
@@ -120,7 +120,7 @@ export const CREIL_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous sur tout le bassin creillois et à proximité de Roissy ?",
-            a: "Oui. Nous couvrons Creil et l'ensemble de l'Agglomération Creil Sud Oise (Nogent-sur-Oise, Montataire, Villers-Saint-Paul), ainsi que le sud de l'Oise vers Senlis et Chantilly. La future ligne Roissy-Picardie (mise en service fin 2028) rapprochera encore le bassin de la plateforme de Roissy-CDG ; nous concevons les sites et SaaS en tenant compte de cette dynamique Hauts-de-France / Île-de-France.",
+            a: "Oui. Nous couvrons Creil et l'ensemble de l'Agglomération Creil Sud Oise (Nogent-sur-Oise, Montataire, Villers-Saint-Paul), ainsi que le sud de l'Oise vers Senlis et Chantilly. La future ligne Roissy-Picardie (mise en service fin 2028) rapprochera encore le bassin de la plateforme de Roissy-CDG ; nous concevons les sites et logiciels en ligne en tenant compte de cette dynamique Hauts-de-France / Île-de-France.",
           },
           {
             q: "Sous combien de temps obtient-on un devis ?",

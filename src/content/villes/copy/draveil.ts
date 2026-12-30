@@ -53,7 +53,7 @@ export const DRAVEIL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Draveil (91210), le tissu économique n'est pas celui d'une métropole : ce sont près de 3 968 entreprises, en immense majorité des entrepreneurs individuels et TPE — services aux particuliers, immobilier, artisanat, logistique-transports, professions libérales — auxquels s'ajoutent la zone d'activité de Mainville (Avenue de l'Europe, gérée par l'agglomération Val d'Yerres Val de Seine), l'opérateur de bus Keolis Seine Sénart, le pôle gériatrique AP-HP Joffre-Dupuytren et l'économie de loisirs du Port aux Cerises. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA calibrés pour cette réalité : prise de rendez-vous, devis intelligents, portails clients et automatisations utiles à des structures souvent en sous-effectif administratif — hébergement en Union européenne, conforme RGPD.",
+        hero: "À Draveil (91210), le tissu économique n'est pas celui d'une métropole : ce sont près de 3 968 entreprises, en immense majorité des entrepreneurs individuels et TPE — services aux particuliers, immobilier, artisanat, logistique-transports, professions libérales — auxquels s'ajoutent la zone d'activité de Mainville (Avenue de l'Europe, gérée par l'agglomération Val d'Yerres Val de Seine), l'opérateur de bus Keolis Seine Sénart, le pôle gériatrique AP-HP Joffre-Dupuytren et l'économie de loisirs du Port aux Cerises. Axion-IA.com conçoit ici des sites web et plateformes en ligne augmentés par l'IA calibrés pour cette réalité : prise de rendez-vous, devis intelligents, portails clients et automatisations utiles à des structures souvent en sous-effectif administratif — hébergement en Union européenne, conforme RGPD.",
         whyHere: [
           "Le tissu draveillois est dominé par des entrepreneurs individuels et des TPE à effectif moyen d'environ 1 personne : nos sites et outils IA sont pensés pour des dirigeants seuls ou en petite équipe, qui ne peuvent pas dédier un poste à l'administratif — prise de RDV, devis et relances automatisés en priorité.",
           "Nous couvrons les acteurs de la zone d'activité de Mainville (Avenue de l'Europe) et leurs voisins logistique-transports — l'écosystème dans lequel opèrent Keolis Seine Sénart, La Poste et la centaine de PME gérées par l'agglomération Val d'Yerres Val de Seine — avec des portails et automatisations de back-office sur mesure.",
@@ -79,7 +79,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS avec les briques IA utiles — devis intelligents, agent conversationnel, classification de documents, recherche sémantique — intégrés à vos outils existants. Hébergement en Union européenne, conforme RGPD.",
+              "Développement du site ou de la plateforme en ligne avec les briques IA utiles — devis intelligents, agent conversationnel, classification de documents, recherche sémantique — intégrés à vos outils existants. Hébergement en Union européenne, conforme RGPD.",
           },
           {
             step: "Recette, mise en ligne et passation",
@@ -101,10 +101,10 @@ export const DRAVEIL_COPY: VilleCopy = {
               "Pour les PME et acteurs de la zone d'activité de Mainville (logistique, transport, services aux entreprises) : portail client, automatisations de back-office, e-commerce multi-CMS et agent conversationnel.",
           },
           {
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             sizeLabel: "ETI",
             detail:
-              "Pour les structures plus larges du sud-Essonne — réseaux de services à la personne, opérateurs de mobilité type Keolis Seine Sénart, gestionnaires d'équipements de loisirs : SaaS avec recherche sémantique, RAG documentaire et intégrations métier.",
+              "Pour les structures plus larges du sud-Essonne — réseaux de services à la personne, opérateurs de mobilité type Keolis Seine Sénart, gestionnaires d'équipements de loisirs : logiciel en ligne avec recherche sémantique, RAG documentaire et intégrations métier.",
           },
           {
             price: "Programme web et IA multi-sites",
@@ -120,7 +120,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les entreprises de la zone d'activité de Mainville ?",
-            a: "Oui. La Z.A. de Mainville (Avenue de l'Europe), gérée par l'agglomération Val d'Yerres Val de Seine, regroupe une centaine de PME, dont Keolis Seine Sénart et La Poste. Pour ces acteurs logistique, transport et services, nous développons portails clients, automatisations de back-office et plateformes SaaS intégrées à leurs outils existants.",
+            a: "Oui. La Z.A. de Mainville (Avenue de l'Europe), gérée par l'agglomération Val d'Yerres Val de Seine, regroupe une centaine de PME, dont Keolis Seine Sénart et La Poste. Pour ces acteurs logistique, transport et services, nous développons portails clients, automatisations de back-office et plateformes en ligne intégrées à leurs outils existants.",
           },
           {
             q: "Pouvez-vous créer un site de réservation pour une activité de loisirs ou de tourisme à Draveil ?",
@@ -190,7 +190,7 @@ export const DRAVEIL_COPY: VilleCopy = {
             price: "AI-native SaaS platform",
             sizeLabel: "ETI",
             detail:
-              "For larger south-Essonne organisations — personal-services networks, mobility operators such as Keolis Seine Sénart, leisure-facility managers: SaaS with semantic search, document RAG and business integrations.",
+              "For larger south-Essonne organisations — personal-services networks, mobility operators such as Keolis Seine Sénart, leisure-facility managers: logiciel en ligne with semantic search, document RAG and business integrations.",
           },
           {
             price: "Multi-site web and AI programme",

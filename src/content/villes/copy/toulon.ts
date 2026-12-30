@@ -40,8 +40,8 @@ export const TOULON_COPY: VilleCopy = {
       en: "Individual 1-to-1 AI coaching in Toulon: personalised support for executives and managers who want to build AI skills at their own pace — grounded in your real challenges, Naval Group, Var SMEs, Toulon Var Technologie, UTLN.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises toulonnaises — site vitrine pour sous-traitants défense maritime et acteurs du Pôle Mer Méditerranée, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Toulon SMEs — showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises toulonnaises — site vitrine pour sous-traitants défense maritime et acteurs du Pôle Mer Méditerranée, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Toulon SMEs — showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -808,9 +808,9 @@ export const TOULON_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Toulon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Toulon des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulon, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS toulonnais : défense & naval (Naval Group, Thales Underwater, Marine nationale), Pôle Mer Méditerranée, PME de la défense maritime, tourisme varois.",
+          "Projets web et logiciels en ligne toulonnais : défense & naval (Naval Group, Thales Underwater, Marine nationale), Pôle Mer Méditerranée, PME de la défense maritime, tourisme varois.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Secteur défense : confidentialité contractuelle stricte, hébergement UE souverain, code et données dans votre entreprise — adapté aux exigences du 1er port militaire d'Europe.",
@@ -857,7 +857,7 @@ export const TOULON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, technique ou portail sécurisé sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake), hébergement souverain.",
           },
@@ -871,7 +871,7 @@ export const TOULON_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Toulon — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Toulon — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez les exigences de confidentialité du secteur défense ?",
@@ -896,7 +896,7 @@ export const TOULON_COPY: VilleCopy = {
       en: {
         hero: "In Toulon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Toulon kick-off, remote iterations.",
         whyHere: [
-          "Toulon web & SaaS projects: defence & naval (Naval Group, Thales Underwater, French Navy), Pôle Mer Méditerranée, maritime defence SMEs, Var tourism.",
+          "Toulon web et logiciels en ligne projects: defence & naval (Naval Group, Thales Underwater, French Navy), Pôle Mer Méditerranée, maritime defence SMEs, Var tourism.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Defence sector: strict contractual confidentiality, sovereign EU hosting, code and data with you — fit for the requirements of Europe's leading military port.",

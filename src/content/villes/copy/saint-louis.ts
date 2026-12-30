@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_LOUIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Saint-Louis (Haut-Rhin), commune frontalière de 22 805 habitants située à 3,5 km du centre de Bâle et 4 km de Weil am Rhein. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces transfrontaliers, transporteurs et logisticiens, artisans du BTP et professionnels de santé libéraux du Pays de Saint-Louis. Notre approche développe du code custom — pas de no-code générique — adapté aux spécificités d'une agglomération trinationale France-Suisse-Allemagne.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Louis (Haut-Rhin), commune frontalière de 22 805 habitants située à 3,5 km du centre de Bâle et 4 km de Weil am Rhein. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces transfrontaliers, transporteurs et logisticiens, artisans du BTP et professionnels de santé libéraux du Pays de Saint-Louis. Notre approche développe du code custom — pas d'outil à assembler générique — adapté aux spécificités d'une agglomération trinationale France-Suisse-Allemagne.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Saint-Louis (Haut-Rhin), commune frontalière de 22 805 habitants située à 3,5 km du centre de Bâle et 4 km de Weil am Rhein. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces transfrontaliers, transporteurs et logisticiens, artisans du BTP et professionnels de santé libéraux du Pays de Saint-Louis. Notre approche développe du code custom — pas de no-code générique — adapté aux spécificités d'une agglomération trinationale France-Suisse-Allemagne.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Louis (Haut-Rhin), commune frontalière de 22 805 habitants située à 3,5 km du centre de Bâle et 4 km de Weil am Rhein. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces transfrontaliers, transporteurs et logisticiens, artisans du BTP et professionnels de santé libéraux du Pays de Saint-Louis. Notre approche développe du code custom — pas d'outil à assembler générique — adapté aux spécificités d'une agglomération trinationale France-Suisse-Allemagne.",
   directAnswerFr:
     "Axion-IA.com se déplace à Saint-Louis (Haut-Rhin) pour accompagner les TPE et PME frontalières dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — commerce transfrontalier, transport-logistique liée à l'EuroAirport Bâle-Mulhouse, BTP, santé libérale. Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, sessions un-à-un dirigeant sur devis. Tarifs publics consultables.",
   directAnswerEn:
@@ -35,8 +35,8 @@ export const SAINT_LOUIS_COPY: VilleCopy = {
       en: "Audit sur place sur site à Saint-Louis pour cartographier les tâches automatisables des TPE et PME ludoviciennes : gestion documentaire bilingue, suivi clients transfrontaliers, devis BTP, prise de RDV cabinets santé.",
     },
     interventions: {
-      fr: "Intervention ponctuelle à Saint-Louis pour déployer un outil IA ciblé chez un commerçant transfrontalier, un transporteur de la zone EuroAirport ou un artisan local — sans recours au no-code.",
-      en: "Intervention ponctuelle à Saint-Louis pour déployer un outil IA ciblé chez un commerçant transfrontalier, un transporteur de la zone EuroAirport ou un artisan local — sans recours au no-code.",
+      fr: "Intervention ponctuelle à Saint-Louis pour déployer un outil IA ciblé chez un commerçant transfrontalier, un transporteur de la zone EuroAirport ou un artisan local — sans recours à des outils à assembler.",
+      en: "Intervention ponctuelle à Saint-Louis pour déployer un outil IA ciblé chez un commerçant transfrontalier, un transporteur de la zone EuroAirport ou un artisan local — sans recours à des outils à assembler.",
     },
     implementation: {
       fr: "Implémentation code custom à Saint-Louis pour les TPE et PME frontalières : agents IA métier intégrés aux logiciels existants, conformité RGPD et anticipation des flux de données trinationaux.",
@@ -50,12 +50,12 @@ export const SAINT_LOUIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Saint-Louis (Haut-Rhin) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière de 22 805 habitants soudée à Bâle (3,5 km) et Weil am Rhein (4 km), où le tissu vit du commerce transfrontalier, de la logistique liée à l'EuroAirport, du BTP et de la santé libérale. Du commerce du centre-ville aux acteurs du futur quartier d'affaires Euro3Lys et de la ZAC du Technoport, nous concevons des expériences bilingues FR/DE et des plateformes métier. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Louis, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Louis (Haut-Rhin) des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière de 22 805 habitants soudée à Bâle (3,5 km) et Weil am Rhein (4 km), où le tissu vit du commerce transfrontalier, de la logistique liée à l'EuroAirport, du BTP et de la santé libérale. Du commerce du centre-ville aux acteurs du futur quartier d'affaires Euro3Lys et de la ZAC du Technoport, nous concevons des expériences bilingues FR/DE et des plateformes métier. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Louis, itérations à distance.",
         whyHere: [
           "Commerce transfrontalier capté par une clientèle suisse et allemande de l'autre côté du Rhin : on construit des vitrines e-commerce et des parcours d'achat bilingues FR/DE (Shopify, WooCommerce, PrestaShop) pensés pour des paniers, devises et habitudes différentes d'une rive à l'autre, des commerces du centre-ville aux futures enseignes du pôle commerce et loisirs du Technoport.",
           "Logistique et transport adossés à l'EuroAirport Bâle-Mulhouse-Fribourg (2 km, 7e aéroport français) et à l'A35 : portails de suivi, prise de RDV et agents d'automatisation pour transporteurs et prestataires de la zone aéroportuaire et du futur quartier d'affaires Euro3Lys (144 hectares), branchés sur leurs TMS et outils existants sans refonte du SI.",
           "Tissu d'artisans BTP et de cabinets de santé libéraux du Pays de Saint-Louis (Hégenheim, Hésingue, Blotzheim, Huningue, Village-Neuf) : on greffe l'IA sur l'existant — devis intelligents, prise de rendez-vous, recherche sémantique sur catalogues et dossiers patients — sans refonte coûteuse, pour des structures mobilisées sur le chantier plutôt que sur leur informatique.",
-          "Agglomération trinationale France-Suisse-Allemagne avec flux de données transfrontaliers permanents : toute la chaîne IA (UX/UI, e-commerce, chatbot, agents, plateforme SaaS) est hébergeable en UE, conforme RGPD et AI Act, transferts hors UE vers la Suisse et l'Allemagne documentés — vos données clients et vos modèles restent maîtrisés, sans verrou propriétaire.",
+          "Agglomération trinationale France-Suisse-Allemagne avec flux de données transfrontaliers permanents : toute la chaîne IA (UX/UI, e-commerce, chatbot, agents, plateforme en ligne) est hébergeable en UE, conforme RGPD et AI Act, transferts hors UE vers la Suisse et l'Allemagne documentés — vos données clients et vos modèles restent maîtrisés, sans verrou propriétaire.",
         ],
         methodology: [
           {
@@ -99,7 +99,7 @@ export const SAINT_LOUIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants de la logistique, du transport et des services de la zone EuroAirport et du Technoport, IA intégrée, branchée sur votre SI (CRM, ERP, TMS).",
           },
@@ -136,12 +136,12 @@ export const SAINT_LOUIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison commerciale transfrontalière. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act, transferts hors UE documentés : propriété totale, aucun abonnement imposé, aucun lock-in. Solution transférable à tout prestataire local du Pays de Saint-Louis ou du Haut-Rhin, ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Saint-Louis (Haut-Rhin) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière de 22 805 habitants soudée à Bâle (3,5 km) et Weil am Rhein (4 km), où le tissu vit du commerce transfrontalier, de la logistique liée à l'EuroAirport, du BTP et de la santé libérale. Du commerce du centre-ville aux acteurs du futur quartier d'affaires Euro3Lys et de la ZAC du Technoport, nous concevons des expériences bilingues FR/DE et des plateformes métier. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Louis, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Louis (Haut-Rhin) des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune frontalière de 22 805 habitants soudée à Bâle (3,5 km) et Weil am Rhein (4 km), où le tissu vit du commerce transfrontalier, de la logistique liée à l'EuroAirport, du BTP et de la santé libérale. Du commerce du centre-ville aux acteurs du futur quartier d'affaires Euro3Lys et de la ZAC du Technoport, nous concevons des expériences bilingues FR/DE et des plateformes métier. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Louis, itérations à distance.",
         whyHere: [
           "Commerce transfrontalier capté par une clientèle suisse et allemande de l'autre côté du Rhin : on construit des vitrines e-commerce et des parcours d'achat bilingues FR/DE (Shopify, WooCommerce, PrestaShop) pensés pour des paniers, devises et habitudes différentes d'une rive à l'autre, des commerces du centre-ville aux futures enseignes du pôle commerce et loisirs du Technoport.",
           "Logistique et transport adossés à l'EuroAirport Bâle-Mulhouse-Fribourg (2 km, 7e aéroport français) et à l'A35 : portails de suivi, prise de RDV et agents d'automatisation pour transporteurs et prestataires de la zone aéroportuaire et du futur quartier d'affaires Euro3Lys (144 hectares), branchés sur leurs TMS et outils existants sans refonte du SI.",
           "Tissu d'artisans BTP et de cabinets de santé libéraux du Pays de Saint-Louis (Hégenheim, Hésingue, Blotzheim, Huningue, Village-Neuf) : on greffe l'IA sur l'existant — devis intelligents, prise de rendez-vous, recherche sémantique sur catalogues et dossiers patients — sans refonte coûteuse, pour des structures mobilisées sur le chantier plutôt que sur leur informatique.",
-          "Agglomération trinationale France-Suisse-Allemagne avec flux de données transfrontaliers permanents : toute la chaîne IA (UX/UI, e-commerce, chatbot, agents, plateforme SaaS) est hébergeable en UE, conforme RGPD et AI Act, transferts hors UE vers la Suisse et l'Allemagne documentés — vos données clients et vos modèles restent maîtrisés, sans verrou propriétaire.",
+          "Agglomération trinationale France-Suisse-Allemagne avec flux de données transfrontaliers permanents : toute la chaîne IA (UX/UI, e-commerce, chatbot, agents, plateforme en ligne) est hébergeable en UE, conforme RGPD et AI Act, transferts hors UE vers la Suisse et l'Allemagne documentés — vos données clients et vos modèles restent maîtrisés, sans verrou propriétaire.",
         ],
         methodology: [
           {
@@ -246,8 +246,8 @@ export const SAINT_LOUIS_COPY: VilleCopy = {
       a: "Nos TPE et PME clientes à Saint-Louis se concentrent dans le commerce transfrontalier, le transport-logistique (zone EuroAirport), le BTP et la santé libérale du bassin trinational.",
     },
     {
-      q: "Pourquoi Axion-IA.com fait du code custom et pas du no-code à Saint-Louis ?",
-      a: "Nous développons en code custom pour garantir aux TPE et PME ludoviciennes l'indépendance vis-à-vis des plateformes no-code (coûts récurrents, lock-in, limites techniques) — particulièrement utile pour les acteurs transfrontaliers qui maîtrisent leurs flux de données.",
+      q: "Pourquoi Axion-IA.com fait du code custom et pas d'outil à assembler à Saint-Louis ?",
+      a: "Nous développons en code custom pour garantir aux TPE et PME ludoviciennes l'indépendance vis-à-vis des plateformes à assembler (coûts récurrents, lock-in, limites techniques) — particulièrement utile pour les acteurs transfrontaliers qui maîtrisent leurs flux de données.",
     },
   ],
 };

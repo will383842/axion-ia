@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
   pitchFr:
-    "Le Kremlin-Bicêtre, 24 110 habitants dans le Val-de-Marne, jouxte Paris au sud-est près de la porte d'Italie. La commune accueille l'hôpital Bicêtre (AP-HP) et sa faculté de médecine rattachée à Paris-Saclay, ainsi que les écoles d'ingénieurs EPITA et EPITECH. Desservie par les lignes de métro 7 (Le Kremlin-Bicêtre) et 14 (Hôpital Bicêtre), la ville mêle tissu résidentiel dense et activités tertiaires. Axion-IA.com y intervient pour les TPE et PME locales — cabinets de santé, professions libérales, commerces, agences, ESN — avec du code custom (Python/TypeScript) plutôt que du no-code.",
+    "Le Kremlin-Bicêtre, 24 110 habitants dans le Val-de-Marne, jouxte Paris au sud-est près de la porte d'Italie. La commune accueille l'hôpital Bicêtre (AP-HP) et sa faculté de médecine rattachée à Paris-Saclay, ainsi que les écoles d'ingénieurs EPITA et EPITECH. Desservie par les lignes de métro 7 (Le Kremlin-Bicêtre) et 14 (Hôpital Bicêtre), la ville mêle tissu résidentiel dense et activités tertiaires. Axion-IA.com y intervient pour les TPE et PME locales — cabinets de santé, professions libérales, commerces, agences, ESN — avec du code custom (Python/TypeScript) plutôt que des outils à assembler.",
   pitchEn:
-    "Le Kremlin-Bicêtre, 24 110 habitants dans le Val-de-Marne, jouxte Paris au sud-est près de la porte d'Italie. La commune accueille l'hôpital Bicêtre (AP-HP) et sa faculté de médecine rattachée à Paris-Saclay, ainsi que les écoles d'ingénieurs EPITA et EPITECH. Desservie par les lignes de métro 7 (Le Kremlin-Bicêtre) et 14 (Hôpital Bicêtre), la ville mêle tissu résidentiel dense et activités tertiaires. Axion-IA.com y intervient pour les TPE et PME locales — cabinets de santé, professions libérales, commerces, agences, ESN — avec du code custom (Python/TypeScript) plutôt que du no-code.",
+    "Le Kremlin-Bicêtre, 24 110 habitants dans le Val-de-Marne, jouxte Paris au sud-est près de la porte d'Italie. La commune accueille l'hôpital Bicêtre (AP-HP) et sa faculté de médecine rattachée à Paris-Saclay, ainsi que les écoles d'ingénieurs EPITA et EPITECH. Desservie par les lignes de métro 7 (Le Kremlin-Bicêtre) et 14 (Hôpital Bicêtre), la ville mêle tissu résidentiel dense et activités tertiaires. Axion-IA.com y intervient pour les TPE et PME locales — cabinets de santé, professions libérales, commerces, agences, ESN — avec du code custom (Python/TypeScript) plutôt que des outils à assembler.",
   directAnswerFr:
     "Axion-IA.com intervient au Kremlin-Bicêtre (Val-de-Marne, 24 110 hab.) pour les TPE et PME implantées autour de l'hôpital Bicêtre et des écoles d'ingénieurs EPITA et EPITECH : cabinets médicaux et paramédicaux, prestataires de santé, commerces, agences, jeunes ESN. Nous intervenons partout en France, dans vos locaux. Notre cœur de cible reste les structures de 1 à 50 salariés.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
       en: "Interventions sur site au Kremlin-Bicêtre pour automatiser des cas concrets : génération de devis, relances clients, extraction de documents (PDF, scans), enrichissement CRM, exports comptables. Code Python/TypeScript livré et documenté, à partir de {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation au Kremlin-Bicêtre de briques IA durables : connecteurs entre vos outils (compta, CRM, agenda), agents internes pour le support et la qualification, pipelines de reporting. Architecture pensée pour rester maintenable, sans dépendance no-code propriétaire.",
-      en: "Implémentation au Kremlin-Bicêtre de briques IA durables : connecteurs entre vos outils (compta, CRM, agenda), agents internes pour le support et la qualification, pipelines de reporting. Architecture pensée pour rester maintenable, sans dépendance no-code propriétaire.",
+      fr: "Implémentation au Kremlin-Bicêtre de briques IA durables : connecteurs entre vos outils (compta, CRM, agenda), agents internes pour le support et la qualification, pipelines de reporting. Architecture pensée pour rester maintenable, sans dépendance à des outils à assembler propriétaire.",
+      en: "Implémentation au Kremlin-Bicêtre de briques IA durables : connecteurs entre vos outils (compta, CRM, agenda), agents internes pour le support et la qualification, pipelines de reporting. Architecture pensée pour rester maintenable, sans dépendance à des outils à assembler propriétaire.",
     },
     unAUn: {
       fr: "Sessions un-à-un au Kremlin-Bicêtre pour dirigeants de TPE/PME, chefs de cabinets libéraux et responsables d'agences : un tour complet de votre structure sur vos process réels, puis les usages IA les plus porteurs, avec quick wins identifiés et pièges signalés.",
@@ -51,10 +51,10 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente au Kremlin-Bicêtre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville de 24 110 habitants aux portes de Paris, structurée par l'hôpital Bicêtre (AP-HP), la faculté de médecine Paris-Saclay et les écoles d'ingénieurs EPITA et EPITECH, animée par l'avenue de Fontainebleau et ses commerces de centre-ville, où le tissu est fait de cabinets de santé, de professions libérales et de jeunes ESN. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site au Kremlin-Bicêtre, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Kremlin-Bicêtre des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville de 24 110 habitants aux portes de Paris, structurée par l'hôpital Bicêtre (AP-HP), la faculté de médecine Paris-Saclay et les écoles d'ingénieurs EPITA et EPITECH, animée par l'avenue de Fontainebleau et ses commerces de centre-ville, où le tissu est fait de cabinets de santé, de professions libérales et de jeunes ESN. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site au Kremlin-Bicêtre, itérations à distance.",
         whyHere: [
           "Pôle santé hospitalo-universitaire : autour de l'hôpital Bicêtre (AP-HP), l'un des plus gros employeurs publics de la commune, et de sa faculté de médecine rattachée à Paris-Saclay gravite une nuée de cabinets médicaux et paramédicaux. Terrain idéal pour des portails de prise de rendez-vous, des espaces patients et des chatbots RAG ancrés sur vos protocoles, avec RGPD et secret médical respectés de bout en bout.",
-          "Vivier de développeurs EPITA et EPITECH : ces deux écoles d'ingénieurs implantées au Kremlin-Bicêtre alimentent un écosystème de jeunes ESN et de startups tech qui ont besoin de plateformes SaaS IA-native, d'agents sur mesure et de recherche sémantique. On construit en code custom Python/TypeScript, transférable, sans dépendance no-code propriétaire ni verrou d'éditeur.",
+          "Vivier de développeurs EPITA et EPITECH : ces deux écoles d'ingénieurs implantées au Kremlin-Bicêtre alimentent un écosystème de jeunes ESN et de startups tech qui ont besoin de plateformes en ligne IA-native, d'agents sur mesure et de recherche sémantique. On construit en code custom Python/TypeScript, transférable, sans dépendance à des outils à assembler propriétaire ni verrou d'éditeur.",
           "Tissu de commerces et de professions libérales le long de la RN7 : sur l'avenue de Fontainebleau et au centre-ville, commerces de détail, restaurants, agences de services et cabinets libéraux forment un maillage dense de TPE/PME. On greffe l'IA sur l'existant — widget, plugin WordPress, API — ou on monte une vitrine e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop), sans refonte coûteuse ni interruption d'activité.",
           "Adossement immédiat à Paris à la porte d'Italie : la commune est desservie par les lignes 7 et 14 du métro, et elle est limitrophe de Gentilly, Villejuif, Ivry-sur-Seine et du 13e arrondissement. Toute la chaîne IA est hébergeable en UE — vos données patients, clients et de réservation restent maîtrisées sur le territoire, propriété totale côté client.",
         ],
@@ -100,7 +100,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail patient/client sur mesure pour les acteurs structurants du pôle santé hospitalo-universitaire ou de la filière tech EPITA/EPITECH, IA intégrée, branchée sur votre SI (CRM, ERP, dossiers médicaux), recherche sémantique et agents internes.",
           },
@@ -108,7 +108,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et structures (hôpital Bicêtre / AP-HP, groupes de santé, éditeurs SaaS issus de l'écosystème EPITA/EPITECH) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, hébergement UE.",
+              "Programmes pluriannuels pour les grands employeurs et structures (hôpital Bicêtre / AP-HP, groupes de santé, éditeurs de logiciels en ligne issus de l'écosystème EPITA/EPITECH) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, hébergement UE.",
           },
         ],
         faq: [
@@ -122,7 +122,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous aider les startups et ESN issues d'EPITA/EPITECH ?",
-            a: "Oui. Pour les jeunes ESN et startups nées de l'écosystème EPITA et EPITECH implanté au Kremlin-Bicêtre, on construit des plateformes SaaS IA-native : recherche sémantique, agents, chatbot RAG multilingue, automatisations, le tout en code custom Python/TypeScript versionné. Architecture maintenable, transférable, sans dépendance no-code propriétaire, pensée pour scaler quand votre produit décolle.",
+            a: "Oui. Pour les jeunes ESN et startups nées de l'écosystème EPITA et EPITECH implanté au Kremlin-Bicêtre, on construit des plateformes en ligne IA-native : recherche sémantique, agents, chatbot RAG multilingue, automatisations, le tout en code custom Python/TypeScript versionné. Architecture maintenable, transférable, sans dépendance à des outils à assembler propriétaire, pensée pour scaler quand votre produit décolle.",
           },
           {
             q: "Une boutique en ligne sur l'avenue de Fontainebleau, est-ce dans vos cordes ?",
@@ -137,10 +137,10 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée, le prix annoncé est le prix payé. Mise en ligne sans downtime quand on augmente l'existant — un cabinet de l'hôpital Bicêtre ou un commerce de la RN7 ne coupe jamais son service. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire local du Val-de-Marne ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente au Kremlin-Bicêtre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville de 24 110 habitants aux portes de Paris, structurée par l'hôpital Bicêtre (AP-HP), la faculté de médecine Paris-Saclay et les écoles d'ingénieurs EPITA et EPITECH, animée par l'avenue de Fontainebleau et ses commerces de centre-ville, où le tissu est fait de cabinets de santé, de professions libérales et de jeunes ESN. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site au Kremlin-Bicêtre, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Kremlin-Bicêtre des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville de 24 110 habitants aux portes de Paris, structurée par l'hôpital Bicêtre (AP-HP), la faculté de médecine Paris-Saclay et les écoles d'ingénieurs EPITA et EPITECH, animée par l'avenue de Fontainebleau et ses commerces de centre-ville, où le tissu est fait de cabinets de santé, de professions libérales et de jeunes ESN. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site au Kremlin-Bicêtre, itérations à distance.",
         whyHere: [
           "Pôle santé hospitalo-universitaire : autour de l'hôpital Bicêtre (AP-HP), l'un des plus gros employeurs publics de la commune, et de sa faculté de médecine rattachée à Paris-Saclay gravite une nuée de cabinets médicaux et paramédicaux. Terrain idéal pour des portails de prise de rendez-vous, des espaces patients et des chatbots RAG ancrés sur vos protocoles, avec RGPD et secret médical respectés de bout en bout.",
-          "Vivier de développeurs EPITA et EPITECH : ces deux écoles d'ingénieurs implantées au Kremlin-Bicêtre alimentent un écosystème de jeunes ESN et de startups tech qui ont besoin de plateformes SaaS IA-native, d'agents sur mesure et de recherche sémantique. On construit en code custom Python/TypeScript, transférable, sans dépendance no-code propriétaire ni verrou d'éditeur.",
+          "Vivier de développeurs EPITA et EPITECH : ces deux écoles d'ingénieurs implantées au Kremlin-Bicêtre alimentent un écosystème de jeunes ESN et de startups tech qui ont besoin de plateformes en ligne IA-native, d'agents sur mesure et de recherche sémantique. On construit en code custom Python/TypeScript, transférable, sans dépendance à des outils à assembler propriétaire ni verrou d'éditeur.",
           "Tissu de commerces et de professions libérales le long de la RN7 : sur l'avenue de Fontainebleau et au centre-ville, commerces de détail, restaurants, agences de services et cabinets libéraux forment un maillage dense de TPE/PME. On greffe l'IA sur l'existant — widget, plugin WordPress, API — ou on monte une vitrine e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop), sans refonte coûteuse ni interruption d'activité.",
           "Adossement immédiat à Paris à la porte d'Italie : la commune est desservie par les lignes 7 et 14 du métro, et elle est limitrophe de Gentilly, Villejuif, Ivry-sur-Seine et du 13e arrondissement. Toute la chaîne IA est hébergeable en UE — vos données patients, clients et de réservation restent maîtrisées sur le territoire, propriété totale côté client.",
         ],
@@ -194,7 +194,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et structures (hôpital Bicêtre / AP-HP, groupes de santé, éditeurs SaaS issus de l'écosystème EPITA/EPITECH) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, hébergement UE.",
+              "Programmes pluriannuels pour les grands employeurs et structures (hôpital Bicêtre / AP-HP, groupes de santé, éditeurs de logiciels en ligne issus de l'écosystème EPITA/EPITECH) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, hébergement UE.",
           },
         ],
         faq: [
@@ -208,7 +208,7 @@ export const LE_KREMLIN_BICETRE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous aider les startups et ESN issues d'EPITA/EPITECH ?",
-            a: "Oui. Pour les jeunes ESN et startups nées de l'écosystème EPITA et EPITECH implanté au Kremlin-Bicêtre, on construit des plateformes SaaS IA-native : recherche sémantique, agents, chatbot RAG multilingue, automatisations, le tout en code custom Python/TypeScript versionné. Architecture maintenable, transférable, sans dépendance no-code propriétaire, pensée pour scaler quand votre produit décolle.",
+            a: "Oui. Pour les jeunes ESN et startups nées de l'écosystème EPITA et EPITECH implanté au Kremlin-Bicêtre, on construit des plateformes en ligne IA-native : recherche sémantique, agents, chatbot RAG multilingue, automatisations, le tout en code custom Python/TypeScript versionné. Architecture maintenable, transférable, sans dépendance à des outils à assembler propriétaire, pensée pour scaler quand votre produit décolle.",
           },
           {
             q: "Une boutique en ligne sur l'avenue de Fontainebleau, est-ce dans vos cordes ?",

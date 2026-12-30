@@ -6,7 +6,7 @@ import type { VilleCopy } from "./types";
 
 export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Villiers-sur-Marne, commune de 33 162 habitants (2023) dans le Val-de-Marne, à environ 15 km à l'est de Paris. La ville fait partie de l'établissement public territorial Paris-Est-Marne et Bois au sein de la Métropole du Grand Paris. Le tissu économique combine commerces de détail (zones commerciales avec Ikea, Bricorama), entreprises de construction, services et logistique. Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
+    "Axion-IA.com accompagne les TPE et PME de Villiers-sur-Marne, commune de 33 162 habitants (2023) dans le Val-de-Marne, à environ 15 km à l'est de Paris. La ville fait partie de l'établissement public territorial Paris-Est-Marne et Bois au sein de la Métropole du Grand Paris. Le tissu économique combine commerces de détail (zones commerciales avec Ikea, Bricorama), entreprises de construction, services et logistique. Nos consultants interviennent sur site en code custom, sans plateforme à assembler captive.",
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Villiers-sur-Marne, commune de 33 162 habitants (2023) dans le Val-de-Marne, à environ 15 km à l'est de Paris. La ville fait partie de l'établissement public territorial Paris-Est-Marne et Bois au sein de la Métropole du Grand Paris. Le tissu économique combine commerces de détail (zones commerciales avec Ikea, Bricorama), entreprises de construction, services et logistique. Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
   directAnswerFr:
@@ -51,9 +51,9 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Villiers-sur-Marne (Val-de-Marne, EPT Paris-Est-Marne et Bois). Le tissu local est singulier : un pôle Image et Son de l'Est parisien émerge à cheval avec Bry-sur-Marne (INA, Studios de Bry, École Georges Méliès, soutien France 2030), la ZAC Marne Europe portée par EPAMARNE prépare 80 000 m² de bureaux et 17 000 m² de commerces autour de la future gare Villiers–Champigny–Bry de la ligne 15 du Grand Paris Express, pendant que les zones d'activité historiques (IKEA, Bricorama) et la logistique e-commerce de Marne-la-Vallée structurent l'économie. Nous codons des sites et SaaS sur mesure — chatbot RAG, search sémantique, agents — en code custom, hébergement UE/RGPD, sans plateforme no-code captive.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises de Villiers-sur-Marne (Val-de-Marne, EPT Paris-Est-Marne et Bois). Le tissu local est singulier : un pôle Image et Son de l'Est parisien émerge à cheval avec Bry-sur-Marne (INA, Studios de Bry, École Georges Méliès, soutien France 2030), la ZAC Marne Europe portée par EPAMARNE prépare 80 000 m² de bureaux et 17 000 m² de commerces autour de la future gare Villiers–Champigny–Bry de la ligne 15 du Grand Paris Express, pendant que les zones d'activité historiques (IKEA, Bricorama) et la logistique e-commerce de Marne-la-Vallée structurent l'économie. Nous codons des sites et logiciels en ligne sur mesure — chatbot RAG, search sémantique, agents — en code custom, hébergement UE/RGPD, sans plateforme à assembler captive.",
         whyHere: [
-          "Pôle Image et Son de l'Est parisien (INA, Studios de Bry, École Georges Méliès) à cheval Villiers/Bry : nous concevons des plateformes SaaS pour la gestion d'archives audiovisuelles, le catalogage assisté par IA, les médiathèques et les sites des sociétés de production et prestataires techniques du cluster.",
+          "Pôle Image et Son de l'Est parisien (INA, Studios de Bry, École Georges Méliès) à cheval Villiers/Bry : nous concevons des plateformes en ligne pour la gestion d'archives audiovisuelles, le catalogage assisté par IA, les médiathèques et les sites des sociétés de production et prestataires techniques du cluster.",
           "ZAC Marne Europe (EPAMARNE, 80 000 m² de bureaux, 17 000 m² de commerces, palais des congrès) sur l'ancienne emprise VDO : nous accompagnons les futures implantations tertiaires, l'événementiel et les commerces neufs avec des sites et back-offices IA-native prêts pour l'ouverture de la gare ligne 15.",
           "Zones d'activité grande distribution (IKEA, Bricorama, zones créées de 1977 à 1999) et logistique e-commerce de Marne-la-Vallée au carrefour A4/A104 : nous bâtissons des sites e-commerce multi-CMS et des plateformes de suivi logistique pour le retail, la cosmétique, le dispositif médical et l'événementiel.",
           "Tissu de ~4 388 entreprises majoritairement TPE/PME (commerce de détail, BTP, transport, conseil) : nous livrons des sites vitrines et e-commerce performants (UX/UI, mobile, Web Vitals).",
@@ -62,7 +62,7 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Villiers-sur-Marne",
             detail:
-              "Atelier sur site dans vos locaux — zone d'activité des Hautes-Noues, abords de la ZAC Marne Europe, commerce de centre-ville ou studio du pôle Image. Nous définissons les objectifs du site ou du SaaS, les parcours utilisateurs et les briques IA pertinentes (chatbot RAG, search sémantique, agents métier).",
+              "Atelier sur site dans vos locaux — zone d'activité des Hautes-Noues, abords de la ZAC Marne Europe, commerce de centre-ville ou studio du pôle Image. Nous définissons les objectifs du site ou du logiciel en ligne, les parcours utilisateurs et les briques IA pertinentes (chatbot RAG, search sémantique, agents métier).",
           },
           {
             step: "Architecture et maquettage",
@@ -96,11 +96,11 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Plateforme web sur mesure + briques IA",
             detail:
-              "Pour les PME du commerce des zones d'activité (IKEA, Bricorama), les prestataires du pôle Image et les acteurs logistiques Marne-la-Vallée : site ou SaaS avec chatbot RAG, search sémantique et intégration ERP/catalogue.",
+              "Pour les PME du commerce des zones d'activité (IKEA, Bricorama), les prestataires du pôle Image et les acteurs logistiques Marne-la-Vallée : site ou logiciel en ligne avec chatbot RAG, search sémantique et intégration ERP/catalogue.",
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
               "Pour les structures du pôle audiovisuel (gestion d'archives INA-grade, catalogage média) ou les futures implantations tertiaires de la ZAC Marne Europe : plateforme multi-modules, gouvernance données, agents métier.",
           },
@@ -108,17 +108,17 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les grands comptes et opérateurs implantés sur le territoire Paris-Est-Marne et Bois : programme de portails et SaaS cascadés, gouvernance IA centralisée, intégrations logistiques e-commerce A4/A104.",
+              "Pour les grands comptes et opérateurs implantés sur le territoire Paris-Est-Marne et Bois : programme de portails et logiciels en ligne cascadés, gouvernance IA centralisée, intégrations logistiques e-commerce A4/A104.",
           },
         ],
         faq: [
           {
             q: "Pouvez-vous développer une plateforme de gestion d'archives audiovisuelles pour le pôle Image de Villiers-sur-Marne et Bry ?",
-            a: "Oui. Le pôle Image et Son de l'Est parisien (INA, Studios de Bry, École Georges Méliès) génère des besoins spécifiques : catalogage assisté par IA, search sémantique sur fonds vidéo, médiathèques en ligne, sites de sociétés de production. Nous codons ces SaaS en sur mesure avec hébergement UE et conformité RGPD documentée.",
+            a: "Oui. Le pôle Image et Son de l'Est parisien (INA, Studios de Bry, École Georges Méliès) génère des besoins spécifiques : catalogage assisté par IA, search sémantique sur fonds vidéo, médiathèques en ligne, sites de sociétés de production. Nous codons ces logiciels en ligne en sur mesure avec hébergement UE et conformité RGPD documentée.",
           },
           {
             q: "Accompagnez-vous les futures entreprises de la ZAC Marne Europe ?",
-            a: "Oui. La ZAC Marne Europe (EPAMARNE) prévoit 80 000 m² de bureaux et 17 000 m² de commerces autour de la future gare Villiers–Champigny–Bry de la ligne 15. Nous préparons en amont les sites web, back-offices et plateformes SaaS IA-native des implantations tertiaires, événementielles (palais des congrès) et commerciales du quartier.",
+            a: "Oui. La ZAC Marne Europe (EPAMARNE) prévoit 80 000 m² de bureaux et 17 000 m² de commerces autour de la future gare Villiers–Champigny–Bry de la ligne 15. Nous préparons en amont les sites web, back-offices et plateformes en ligne IA-native des implantations tertiaires, événementielles (palais des congrès) et commerciales du quartier.",
           },
           {
             q: "Faites-vous des sites e-commerce pour le commerce et la logistique de Villiers-sur-Marne ?",
@@ -130,16 +130,16 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le code reste-t-il chez nous ?",
-            a: "Hébergement en Union européenne par défaut, conformité RGPD documentée (registre, base légale, durée de conservation). Le code, les prompts et les intégrations restent votre propriété : la plateforme est reprenable en interne ou par tout intégrateur. Aucune plateforme no-code captive, aucun verrou éditeur.",
+            a: "Hébergement en Union européenne par défaut, conformité RGPD documentée (registre, base légale, durée de conservation). Le code, les prompts et les intégrations restent votre propriété : la plateforme est reprenable en interne ou par tout intégrateur. Aucune plateforme à assembler captive, aucun verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis envoyé selon la complexité, sans forfait caché. Hébergement UE par défaut, conformité RGPD documentée dès la conception, DPO sur demande. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA (chatbot RAG, search sémantique, agents) en code custom. Le site ou le SaaS livré est portable : code, prompts et intégrations restent dans votre entreprise, reprenables en interne ou par tout intégrateur d'Île-de-France, sans dépendance Axion-IA.com ni verrou éditeur.",
+          "Devis envoyé selon la complexité, sans forfait caché. Hébergement UE par défaut, conformité RGPD documentée dès la conception, DPO sur demande. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA (chatbot RAG, search sémantique, agents) en code custom. Le site ou le logiciel en ligne livré est portable : code, prompts et intégrations restent dans votre entreprise, reprenables en interne ou par tout intégrateur d'Île-de-France, sans dépendance Axion-IA.com ni verrou éditeur.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Villiers-sur-Marne (Val-de-Marne, Paris-Est-Marne et Bois territory). The local fabric is distinctive: an Eastern Paris Image and Sound cluster is emerging across the border with Bry-sur-Marne (INA, Studios de Bry, École Georges Méliès, France 2030 backing), the Marne Europe development zone led by EPAMARNE is preparing 80,000 m² of offices and 17,000 m² of retail around the future Villiers–Champigny–Bry station on Line 15 of the Grand Paris Express, while the historic retail zones (IKEA, Bricorama) and Marne-la-Vallée e-commerce logistics shape the economy. We build bespoke sites and SaaS — RAG chatbot, semantic search, agents — in custom code, EU/GDPR hosting, no captive no-code platform.",
+        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for businesses in Villiers-sur-Marne (Val-de-Marne, Paris-Est-Marne et Bois territory). The local fabric is distinctive: an Eastern Paris Image and Sound cluster is emerging across the border with Bry-sur-Marne (INA, Studios de Bry, École Georges Méliès, France 2030 backing), the Marne Europe development zone led by EPAMARNE is preparing 80,000 m² of offices and 17,000 m² of retail around the future Villiers–Champigny–Bry station on Line 15 of the Grand Paris Express, while the historic retail zones (IKEA, Bricorama) and Marne-la-Vallée e-commerce logistics shape the economy. We build bespoke sites and SaaS — RAG chatbot, semantic search, agents — in custom code, EU/GDPR hosting, no captive no-code platform.",
         whyHere: [
-          "Eastern Paris Image and Sound cluster (INA, Studios de Bry, École Georges Méliès) straddling Villiers/Bry: we design SaaS platforms for audiovisual archive management, AI-assisted cataloguing, media libraries and the websites of the cluster's production companies and technical providers.",
+          "Eastern Paris Image and Sound cluster (INA, Studios de Bry, École Georges Méliès) straddling Villiers/Bry: we design logiciel en ligne platforms for audiovisual archive management, AI-assisted cataloguing, media libraries and the websites of the cluster's production companies and technical providers.",
           "Marne Europe development zone (EPAMARNE, 80,000 m² of offices, 17,000 m² of retail, convention centre) on the former VDO right-of-way: we support upcoming tertiary tenants, events venues and new retail with AI-native sites and back-offices ready for the Line 15 station opening.",
           "Big-box retail zones (IKEA, Bricorama, zones created from 1977 to 1999) and Marne-la-Vallée e-commerce logistics at the A4/A104 junction: we build multi-CMS e-commerce sites and logistics-tracking platforms for retail, cosmetics, medical devices and events.",
           "A fabric of ~4,388 mostly micro and small businesses (retail, construction, transport, consulting): we deliver high-performance showcase and e-commerce sites (UX/UI, mobile, Web Vitals). Axion-IA.com works at your premises anywhere in France, including in Villiers-sur-Marne.",
@@ -182,7 +182,7 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "Bespoke web platform + AI building blocks",
             detail:
-              "For retail SMEs in the activity zones (IKEA, Bricorama), Image cluster providers and Marne-la-Vallée logistics players: site or SaaS with RAG chatbot, semantic search and ERP/catalogue integration.",
+              "For retail SMEs in the activity zones (IKEA, Bricorama), Image cluster providers and Marne-la-Vallée logistics players: site or logiciel en ligne with RAG chatbot, semantic search and ERP/catalogue integration.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -194,7 +194,7 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "For large accounts and operators based in the Paris-Est-Marne et Bois territory: program of cascaded portals and SaaS, centralized AI governance, A4/A104 e-commerce logistics integrations.",
+              "For large accounts and operators based in the Paris-Est-Marne et Bois territory: program of cascaded portals and logiciel en ligne, centralized AI governance, A4/A104 e-commerce logistics integrations.",
           },
         ],
         faq: [
@@ -247,7 +247,7 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
       a: "Nos clients à Villiers-sur-Marne et dans le Val-de-Marne sont majoritairement des PME du commerce de détail (zones commerciales du territoire), des entreprises de BTP et de travaux de construction, des acteurs de la logistique et du transport, ainsi que des PME de services aux entreprises.",
     },
     {
-      q: "Travaillez-vous avec des plateformes no-code à Villiers-sur-Marne ?",
+      q: "Travaillez-vous avec des plateformes à assembler à Villiers-sur-Marne ?",
       a: "Non. Nous codons en TypeScript, Python ou Node.js et raccordons les briques IA aux outils existants de nos clients. Cela évite la dépendance à un éditeur tiers et garantit la portabilité des automatismes livrés.",
     },
   ],

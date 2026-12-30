@@ -53,11 +53,11 @@ export const CHATOU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Chatou (78), dans la boucle de Seine. La commune a un tissu rare : sur l'Île des Impressionnistes cohabitent EDF Lab Chatou — site historique de la R&D du groupe EDF depuis 1946, cœur du Laboratoire National d'Hydraulique et Environnement (LNHE) et du laboratoire Saint-Venant — et la Foire nationale à la brocante et aux jambons, plus grande brocante de France (plus de 320 antiquaires SNCAO-GA depuis 1970). S'y ajoutent le siège du laboratoire pharmaceutique familial Mayoly Spindler (avenue de l'Europe), la présence de Thales et plus de 2 000 entreprises. Nous construisons des plateformes IA-native sur mesure pour ces profils : portails de calcul scientifique, marketplaces d'antiquités, sites e-commerce et vitrines multi-CMS — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Chatou (78), dans la boucle de Seine. La commune a un tissu rare : sur l'Île des Impressionnistes cohabitent EDF Lab Chatou — site historique de la R&D du groupe EDF depuis 1946, cœur du Laboratoire National d'Hydraulique et Environnement (LNHE) et du laboratoire Saint-Venant — et la Foire nationale à la brocante et aux jambons, plus grande brocante de France (plus de 320 antiquaires SNCAO-GA depuis 1970). S'y ajoutent le siège du laboratoire pharmaceutique familial Mayoly Spindler (avenue de l'Europe), la présence de Thales et plus de 2 000 entreprises. Nous construisons des plateformes IA-native sur mesure pour ces profils : portails de calcul scientifique, marketplaces d'antiquités, sites e-commerce et vitrines multi-CMS — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "L'écosystème scientifique de Chatou — EDF Lab et son LNHE/laboratoire Saint-Venant sur l'Île des Impressionnistes (~500 chercheurs en hydraulique, calcul et simulation) — appelle des plateformes web techniques : portails de visualisation de données, interfaces de modèles, documentation interactive, et non de simples sites vitrines.",
           "La capitale française des antiquaires : les exposants de la Foire de Chatou et les marchands d'art de la boucle de Seine ont besoin de boutiques en ligne et marketplaces enrichies d'IA — fiches objets générées à partir d'une photo, recherche visuelle, estimation assistée, traduction pour l'acheteur international.",
-          "Le siège de Mayoly Spindler (pharma/dermocosmétique familial fondé en 1899, avenue de l'Europe) et la présence de Thales installent une demande de SaaS B2B exigeants : portails partenaires, espaces réglementaires, applicatifs métier sécurisés, qu'une agence web généraliste ne sait pas livrer.",
+          "Le siège de Mayoly Spindler (pharma/dermocosmétique familial fondé en 1899, avenue de l'Europe) et la présence de Thales installent une demande de logiciels en ligne B2B exigeants : portails partenaires, espaces réglementaires, applicatifs métier sécurisés, qu'une agence web généraliste ne sait pas livrer.",
           "Tissu de plus de 2 000 entreprises avec 553 créations en 2024, dont 181 en activités scientifiques, techniques et de soutien : PME de conseil et d'ingénierie, professions libérales et commerces de l'ouest parisien, tous candidats à un site web qui qualifie et convertit, pas seulement qui présente.",
         ],
         methodology: [
@@ -69,7 +69,7 @@ export const CHATOU_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes",
             detail:
-              "Conception UX/UI et wireframes mobile-first : choix de la stack (CMS headless, SaaS sur mesure, e-commerce multi-CMS) et des points d'IA — génération de fiches, recherche sémantique, agent conversationnel. Maquettes validées avant la moindre ligne de code.",
+              "Conception UX/UI et wireframes mobile-first : choix de la stack (CMS headless, logiciel en ligne sur mesure, e-commerce multi-CMS) et des points d'IA — génération de fiches, recherche sémantique, agent conversationnel. Maquettes validées avant la moindre ligne de code.",
           },
           {
             step: "Développement & IA",
@@ -102,9 +102,9 @@ export const CHATOU_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native & portails",
+            price: "Logiciel en ligne IA-native & portails",
             detail:
-              "Profils type laboratoire familial Mayoly Spindler ou ETI de la boucle de Seine : portail partenaires, espace réglementaire, SaaS B2B avec recherche sémantique et agents, sécurité et conformité dès la conception.",
+              "Profils type laboratoire familial Mayoly Spindler ou ETI de la boucle de Seine : portail partenaires, espace réglementaire, logiciel en ligne B2B avec recherche sémantique et agents, sécurité et conformité dès la conception.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -124,7 +124,7 @@ export const CHATOU_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'e-commerce multi-CMS et du mobile, ou seulement du sur-mesure ?",
-            a: "Les deux. Nous couvrons l'UX/UI, le responsive mobile-first et l'e-commerce sur plusieurs CMS (headless ou classiques) aussi bien que le SaaS développé sur mesure. Le choix dépend de votre besoin réel — boutique d'antiquaire, espace partenaire pharma type Mayoly Spindler ou portail technique — défini au cadrage à Chatou.",
+            a: "Les deux. Nous couvrons l'UX/UI, le responsive mobile-first et l'e-commerce sur plusieurs CMS (headless ou classiques) aussi bien que le logiciel en ligne développé sur mesure. Le choix dépend de votre besoin réel — boutique d'antiquaire, espace partenaire pharma type Mayoly Spindler ou portail technique — défini au cadrage à Chatou.",
           },
           {
             q: "En combien de temps ai-je un devis pour un site à Chatou ?",
@@ -143,7 +143,7 @@ export const CHATOU_COPY: VilleCopy = {
         whyHere: [
           "Chatou's scientific ecosystem — EDF Lab and its LNHE/Saint-Venant laboratory on the Île des Impressionnistes (~500 researchers in hydraulics, computing and simulation) — calls for technical web platforms: data visualization portals, model interfaces, interactive documentation, not mere brochure sites.",
           "France's antiques capital: exhibitors at the Foire de Chatou and the Seine-loop art dealers need AI-enhanced online shops and marketplaces — item listings generated from a photo, visual search, assisted appraisal, translation for the international buyer.",
-          "The Mayoly Spindler headquarters (family pharma/dermocosmetics founded in 1899, avenue de l'Europe) and a Thales presence drive demand for demanding B2B SaaS: partner portals, regulatory spaces, secure business apps that a generalist web agency cannot deliver.",
+          "The Mayoly Spindler headquarters (family pharma/dermocosmetics founded in 1899, avenue de l'Europe) and a Thales presence drive demand for demanding logiciel en ligne B2B: partner portals, regulatory spaces, secure business apps that a generalist web agency cannot deliver.",
           "A fabric of over 2,000 companies with 553 created in 2024, including 181 in scientific, technical and support activities: consulting and engineering SMEs, professionals and retailers of western Paris, all candidates for a website that qualifies and converts, not just presents.",
         ],
         methodology: [

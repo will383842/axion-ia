@@ -39,8 +39,8 @@ export const SARTROUVILLE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Sartrouville : ateliers adaptés aux commerces centre-ville, artisans BTP, PME services et cabinets libéraux. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Sartrouville : code custom pour automatiser devis et facturation BTP, classification documents PME services, agents IA prise de RDV cabinets libéraux, gestion stocks commerce. Pas de no-code, livrables sur mesure.",
-      en: "Implémentation IA à Sartrouville : code custom pour automatiser devis et facturation BTP, classification documents PME services, agents IA prise de RDV cabinets libéraux, gestion stocks commerce. Pas de no-code, livrables sur mesure.",
+      fr: "Implémentation IA à Sartrouville : code custom pour automatiser devis et facturation BTP, classification documents PME services, agents IA prise de RDV cabinets libéraux, gestion stocks commerce. Pas d'outil à assembler, livrables sur mesure.",
+      en: "Implémentation IA à Sartrouville : code custom pour automatiser devis et facturation BTP, classification documents PME services, agents IA prise de RDV cabinets libéraux, gestion stocks commerce. Pas d'outil à assembler, livrables sur mesure.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Sartrouville : sessions sur site (centre-ville, zones Le Prunay/Les Perriers) ou en visio pour dirigeants TPE, gérants PME et professions libérales de la Boucle de Seine.",
@@ -50,12 +50,12 @@ export const SARTROUVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Sartrouville, deuxième commune des Yvelines dans la boucle de Seine, plus de 300 entreprises et près de 3 000 emplois se concentrent sur quatre zones d'activité du nord de la ville — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Sous-traitants de précision pour l'aéronautique et l'automobile, façonniers cosmétiques comme l'Académie Scientifique de Beauté, distributeurs industriels comme Fontana Fasteners, bureaux d'études et commerces de gros y partagent un même besoin : des sites web et plateformes SaaS qui tiennent le rythme d'un B2B technique. Axion-IA.com conçoit pour eux des sites et applications IA-native sur mesure — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+        hero: "À Sartrouville, deuxième commune des Yvelines dans la boucle de Seine, plus de 300 entreprises et près de 3 000 emplois se concentrent sur quatre zones d'activité du nord de la ville — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Sous-traitants de précision pour l'aéronautique et l'automobile, façonniers cosmétiques comme l'Académie Scientifique de Beauté, distributeurs industriels comme Fontana Fasteners, bureaux d'études et commerces de gros y partagent un même besoin : des sites web et plateformes en ligne qui tiennent le rythme d'un B2B technique. Axion-IA.com conçoit pour eux des sites et applications IA-native sur mesure — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le tissu sartrouvillois est dominé par la sous-traitance industrielle de précision du Prunay (électronique, mécanique, métallurgie, plasturgie, prototypes aéronautique/automobile/aérospatial) : ces ateliers ont besoin de configurateurs de devis techniques, de portails de suivi de commandes et de catalogues produits structurés, pas de vitrines décoratives.",
           "Les Perriers concentrent cosmétique, design industriel et commerce de gros — un façonnier comme l'Académie Scientifique de Beauté ou un distributeur de fixations comme Fontana Fasteners ont des besoins e-commerce B2B (tarifs par client, références techniques, fiches sécurité) que nous traitons sur les principaux CMS et en headless.",
-          "Les Sureaux abritent des activités numériques et de services aux entreprises rattachées aux pôles As'tech et NextMove : ces structures attendent des plateformes SaaS et des intégrations IA (search sémantique, agents) au niveau de leur exigence technique.",
-          "La Zone Franche Urbaine et la Pépinière d'entreprises de Sartrouville alimentent un flux régulier de jeunes PME et indépendants : nous livrons des sites évolutifs et des MVP SaaS calibrés pour une structure qui démarre puis monte en charge.",
+          "Les Sureaux abritent des activités numériques et de services aux entreprises rattachées aux pôles As'tech et NextMove : ces structures attendent des plateformes en ligne et des intégrations IA (search sémantique, agents) au niveau de leur exigence technique.",
+          "La Zone Franche Urbaine et la Pépinière d'entreprises de Sartrouville alimentent un flux régulier de jeunes PME et indépendants : nous livrons des sites évolutifs et des MVP de logiciel en ligne calibrés pour une structure qui démarre puis monte en charge.",
         ],
         methodology: [
           {
@@ -76,7 +76,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           {
             step: "Développement IA-native",
             detail:
-              "Code custom : site ou SaaS multi-CMS ou headless, e-commerce B2B, chatbot RAG sur votre documentation technique, search sémantique sur vos références, agents de qualification de demandes entrantes. Hébergement Europe, conformité RGPD intégrée.",
+              "Code custom : site ou logiciel en ligne multi-CMS ou headless, e-commerce B2B, chatbot RAG sur votre documentation technique, search sémantique sur vos références, agents de qualification de demandes entrantes. Hébergement Europe, conformité RGPD intégrée.",
           },
           {
             step: "Recette + passation",
@@ -99,7 +99,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure + intégrations",
+            price: "Logiciel en ligne sur mesure + intégrations",
             detail:
               "Pour les sous-traitants de précision du Prunay (aéronautique, automobile, aérospatial) : portail de suivi de séries, configurateur de devis technique connecté à l'ERP, agents IA sur la documentation qualité, monitoring.",
           },
@@ -128,7 +128,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
             a: "Un devis chiffré est remis à partir de 24 à 48 h selon la complexité du périmètre. Nous calons ensuite le calendrier précis au kick-off sur place, dans vos locaux du Prunay, des Perriers, des Sureaux ou du centre-ville.",
           },
           {
-            q: "Mon site ou mon SaaS reste-t-il ma propriété après la mission ?",
+            q: "Mon site ou mon logiciel en ligne reste-t-il ma propriété après la mission ?",
             a: "Oui, intégralement. Code custom, modèles IA, contenus et accès vous appartiennent. Vous pouvez faire évoluer la plateforme en interne ou avec tout prestataire des Yvelines — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement en Europe, conforme RGPD.",
           },
         ],
@@ -136,7 +136,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           "Devis chiffré selon la complexité, sans engagement. Sites et plateformes développés en code custom, hébergés en Europe et conformes RGPD dès la conception (minimisation des données, DPA contractuel). UX/UI desktop et mobile, e-commerce multi-CMS ou headless et modules IA (chatbot RAG, search sémantique, agents) revendiqués et livrés. Vous conservez la pleine propriété du code, des modèles et des contenus — repris en interne ou confiés à tout intégrateur des Yvelines, sans verrou éditeur ni dépendance Axion-IA.com.",
       },
       en: {
-        hero: "In Sartrouville, the second-largest town in the Yvelines department within the Seine loop, more than 300 companies and nearly 3,000 jobs are concentrated across four business zones in the north of the town — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Precision subcontractors for aeronautics and automotive, cosmetics manufacturers such as Académie Scientifique de Beauté, industrial distributors such as Fontana Fasteners, engineering offices and wholesalers all share one need: websites and SaaS platforms that keep pace with technical B2B. Axion-IA.com builds bespoke AI-native sites and applications for them — custom code, EU GDPR hosting, zero vendor lock-in.",
+        hero: "In Sartrouville, the second-largest town in the Yvelines department within the Seine loop, more than 300 companies and nearly 3,000 jobs are concentrated across four business zones in the north of the town — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Precision subcontractors for aeronautics and automotive, cosmetics manufacturers such as Académie Scientifique de Beauté, industrial distributors such as Fontana Fasteners, engineering offices and wholesalers all share one need: websites and logiciel en ligne platforms that keep pace with technical B2B. Axion-IA.com builds bespoke AI-native sites and applications for them — custom code, EU GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Sartrouville's fabric is dominated by precision industrial subcontracting at Le Prunay (electronics, mechanics, metalworking, plastics, aeronautics/automotive/aerospace prototypes and series): these workshops need technical quote configurators, order-tracking portals and structured product catalogues, not decorative showcases.",
           "Les Perriers concentrate cosmetics, industrial design and wholesale trade — a manufacturer like Académie Scientifique de Beauté or a fastener distributor like Fontana Fasteners has B2B e-commerce needs (per-client pricing, technical references, safety sheets) that we handle on the main CMS platforms and in headless setups.",

@@ -39,8 +39,8 @@ export const HOUILLES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Houilles : ateliers pratiques dans vos locaux, formats adaptés au cabinet libéral, à la TPE de service, au commerce. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent ensuite les outils en autonomie, sans dépendance prestataire.",
     },
     implementation: {
-      fr: "Implémentation IA à Houilles : automatisation devis-relances, classification email, agents conversationnels internes, OCR factures, planning de RDV. Code custom (pas no-code), hébergement Europe, conformité RGPD by design. Dès {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Houilles : automatisation devis-relances, classification email, agents conversationnels internes, OCR factures, planning de RDV. Code custom (pas no-code), hébergement Europe, conformité RGPD by design. Dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Houilles : automatisation devis-relances, classification email, agents conversationnels internes, OCR factures, planning de RDV. Code custom (pas d'outil à assembler), hébergement Europe, conformité RGPD by design. Dès {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Houilles : automatisation devis-relances, classification email, agents conversationnels internes, OCR factures, planning de RDV. Code custom (pas d'outil à assembler), hébergement Europe, conformité RGPD by design. Dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Houilles : sessions dirigeants TPE, professions libérales, gérants commerçants pour intégrer l'IA dans le quotidien opérationnel. Adapté aux indépendants et petites équipes de la boucle de Seine.",
@@ -50,10 +50,10 @@ export const HOUILLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Houilles des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : ici, l'activité tourne autour du commerce de proximité à très forte densité — le marché couvert de l'avenue Carnot (160 commerçants sur 5 000 m², l'un des plus grands d'Île-de-France) et la Braderie de Houilles du premier dimanche d'octobre, deuxième plus grande de France après Lille. Nous construisons des vitrines e-commerce, des programmes de fidélité numériques et des plateformes de réservation pour les commerçants, artisans d'art, professions libérales et TPE de services de la boucle de Seine — code custom, UX/UI soignée, mobile-first, hébergement Union européenne conforme RGPD, zéro dépendance éditeur.",
+        hero: "Axion-IA.com conçoit à Houilles des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique singulier : ici, l'activité tourne autour du commerce de proximité à très forte densité — le marché couvert de l'avenue Carnot (160 commerçants sur 5 000 m², l'un des plus grands d'Île-de-France) et la Braderie de Houilles du premier dimanche d'octobre, deuxième plus grande de France après Lille. Nous construisons des vitrines e-commerce, des programmes de fidélité numériques et des plateformes de réservation pour les commerçants, artisans d'art, professions libérales et TPE de services de la boucle de Seine — code custom, UX/UI soignée, mobile-first, hébergement Union européenne conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Le commerce de proximité est le moteur de Houilles : l'Association des commerçants et artisans de Houilles (ACAH) compte plus de 200 adhérents et le marché du centre-ville réunit 160 commerçants — une base idéale pour des sites e-commerce click-and-collect, des fiches produit générées par IA et des programmes de fidélité numériques dans la lignée de la carte Myloope.",
-          "La Braderie de Houilles (1 500 à 2 000 exposants, 25 000 à 30 000 visiteurs au Parc Charles-de-Gaulle) appelle des plateformes web événementielles concrètes : inscription exposants, plan interactif, billetterie, communication multicanale — autant de cas d'usage SaaS que nous savons livrer.",
+          "La Braderie de Houilles (1 500 à 2 000 exposants, 25 000 à 30 000 visiteurs au Parc Charles-de-Gaulle) appelle des plateformes web événementielles concrètes : inscription exposants, plan interactif, billetterie, communication multicanale — autant de cas d'usage du logiciel en ligne que nous savons livrer.",
           "Une clientèle locale aisée et connectée : le quartier du Réveil-Matin concentre de jeunes cadres (revenu médian ~39 200 € par ménage, 65 % de propriétaires) — un public qui achète en ligne et attend des sites rapides, mobiles et fiables.",
           "Un écosystème d'artisans d'art et de professions libérales (santé, juridique, conseil) qui a besoin de vitrines crédibles : prise de rendez-vous en ligne, portfolios, devis automatisés, agents conversationnels — au-delà du simple design, nous intégrons l'IA dans des outils utiles au quotidien.",
         ],
@@ -66,7 +66,7 @@ export const HOUILLES_COPY: VilleCopy = {
           {
             step: "Architecture et maquettes UX/UI",
             detail:
-              "Conception de l'arborescence, des parcours mobile-first et des maquettes. Choix du socle technique adapté : CMS e-commerce (WooCommerce, Shopify, PrestaShop) pour un commerçant, ou plateforme SaaS sur mesure pour un besoin métier — billetterie Braderie, annuaire ACAH, programme de fidélité type Myloope.",
+              "Conception de l'arborescence, des parcours mobile-first et des maquettes. Choix du socle technique adapté : CMS e-commerce (WooCommerce, Shopify, PrestaShop) pour un commerçant, ou plateforme en ligne sur mesure pour un besoin métier — billetterie Braderie, annuaire ACAH, programme de fidélité type Myloope.",
           },
           {
             step: "Développement et intégration IA",
@@ -99,13 +99,13 @@ export const HOUILLES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure",
+            price: "Logiciel en ligne métier sur mesure",
             detail:
               "Pour les structures et réseaux du bassin CASGBS (Sartrouville, Carrières-sur-Seine, Bezons) : plateforme web sur mesure, espace exposants/billetterie type Braderie, annuaire commerçants, agents IA, gouvernance des données et intégrations aux outils existants.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web et SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour les groupes et grands comptes implantés près de La Défense et dans l'ouest parisien : portails multi-sites, plateformes IA-native, design system, gouvernance RGPD centralisée et accompagnement au long cours.",
           },
@@ -117,15 +117,15 @@ export const HOUILLES_COPY: VilleCopy = {
           },
           {
             q: "Savez-vous gérer une plateforme web pour la Braderie de Houilles ou un événement commerçant ?",
-            a: "Oui. La Braderie de Houilles (1 500 à 2 000 exposants, jusqu'à 30 000 visiteurs au Parc Charles-de-Gaulle) est exactement le type d'événement pour lequel nous développons des plateformes SaaS : inscription des exposants, plan interactif, billetterie, communication automatisée. Nous concevons aussi des annuaires et programmes de fidélité pour des structures comme l'ACAH.",
+            a: "Oui. La Braderie de Houilles (1 500 à 2 000 exposants, jusqu'à 30 000 visiteurs au Parc Charles-de-Gaulle) est exactement le type d'événement pour lequel nous développons des plateformes en ligne : inscription des exposants, plan interactif, billetterie, communication automatisée. Nous concevons aussi des annuaires et programmes de fidélité pour des structures comme l'ACAH.",
           },
           {
             q: "Quels CMS et technologies utilisez-vous pour les sites e-commerce ?",
-            a: "Selon votre besoin : WooCommerce, Shopify ou PrestaShop pour un commerce de proximité standard, ou une plateforme SaaS développée sur mesure pour un besoin métier spécifique. Nous ne faisons pas que du design : nous intégrons search sémantique, chatbot RAG et génération de contenu IA, tout en gardant un site rapide sur mobile et conforme RGPD.",
+            a: "Selon votre besoin : WooCommerce, Shopify ou PrestaShop pour un commerce de proximité standard, ou une plateforme en ligne développée sur mesure pour un besoin métier spécifique. Nous ne faisons pas que du design : nous intégrons search sémantique, chatbot RAG et génération de contenu IA, tout en gardant un site rapide sur mobile et conforme RGPD.",
           },
           {
             q: "Combien de temps pour obtenir un devis à Houilles ?",
-            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange sur votre activité. Pour un site vitrine ou une petite boutique en ligne, le cadrage est rapide ; pour une plateforme SaaS sur mesure ou un espace événementiel, nous calons le périmètre lors d'un rendez-vous sur place.",
+            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange sur votre activité. Pour un site vitrine ou une petite boutique en ligne, le cadrage est rapide ; pour une plateforme logicielle sur mesure ou un espace événementiel, nous calons le périmètre lors d'un rendez-vous sur place.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles protégées ?",
@@ -136,10 +136,10 @@ export const HOUILLES_COPY: VilleCopy = {
           "Engagement Axion-IA.com : devis selon la complexité, périmètre et livrables définis avant signature, sans coût caché. Sites rapides et mobile-first, hébergement Union européenne, conformité RGPD by design. Vous restez pleinement propriétaire de votre site, de votre code et de vos données : aucune dépendance éditeur, aucun verrou Axion-IA.com — votre plateforme est reprenable en interne ou par tout prestataire de la boucle de Seine. Nous formons votre équipe à la gestion quotidienne pour que vous soyez autonome après la mise en ligne.",
       },
       en: {
-        hero: "In Houilles, Axion-IA.com designs AI-augmented websites and SaaS platforms for a distinctive local economy: here, activity revolves around high-density proximity retail — the covered market on avenue Carnot (160 traders across 5,000 m², one of the largest in the Paris region) and the Braderie de Houilles on the first Sunday of October, France's second largest after Lille. We build e-commerce storefronts, digital loyalty programs and booking platforms for the traders, art craftspeople, liberal professions and service micro-businesses of the Seine loop — custom code, careful UX/UI, mobile-first, EU hosting, GDPR-compliant, zero vendor lock-in.",
+        hero: "In Houilles, Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for a distinctive local economy: here, activity revolves around high-density proximity retail — the covered market on avenue Carnot (160 traders across 5,000 m², one of the largest in the Paris region) and the Braderie de Houilles on the first Sunday of October, France's second largest after Lille. We build e-commerce storefronts, digital loyalty programs and booking platforms for the traders, art craftspeople, liberal professions and service micro-businesses of the Seine loop — custom code, careful UX/UI, mobile-first, EU hosting, GDPR-compliant, zero vendor lock-in.",
         whyHere: [
           "Proximity retail drives Houilles: the Association des commerçants et artisans de Houilles (ACAH) has over 200 members and the downtown market gathers 160 traders — an ideal base for click-and-collect e-commerce sites, AI-generated product listings and digital loyalty programs in the spirit of the Myloope card.",
-          "The Braderie de Houilles (1,500 to 2,000 exhibitors, 25,000 to 30,000 visitors at Parc Charles-de-Gaulle) calls for concrete event web platforms: exhibitor registration, interactive map, ticketing, multichannel communication — SaaS use cases we know how to deliver.",
+          "The Braderie de Houilles (1,500 to 2,000 exhibitors, 25,000 to 30,000 visitors at Parc Charles-de-Gaulle) calls for concrete event web platforms: exhibitor registration, interactive map, ticketing, multichannel communication — logiciel en ligne use cases we know how to deliver.",
           "An affluent, connected local clientele: the Réveil-Matin district concentrates young executives (median household income around €39,200, 65% homeowners) — a public that buys online and expects fast, mobile, reliable sites.",
           "An ecosystem of art craftspeople and liberal professions (health, legal, consulting) that needs credible storefronts: online booking, portfolios, automated quotes, conversational agents — beyond mere design, we embed AI into tools that are useful day to day.",
         ],
@@ -203,7 +203,7 @@ export const HOUILLES_COPY: VilleCopy = {
           },
           {
             q: "Can you manage a web platform for the Braderie de Houilles or a retail event?",
-            a: "Yes. The Braderie de Houilles (1,500 to 2,000 exhibitors, up to 30,000 visitors at Parc Charles-de-Gaulle) is exactly the kind of event for which we develop SaaS platforms: exhibitor registration, interactive map, ticketing, automated communication. We also design directories and loyalty programs for organizations like the ACAH.",
+            a: "Yes. The Braderie de Houilles (1,500 to 2,000 exhibitors, up to 30,000 visitors at Parc Charles-de-Gaulle) is exactly the kind of event for which we develop logiciel en ligne platforms: exhibitor registration, interactive map, ticketing, automated communication. We also design directories and loyalty programs for organizations like the ACAH.",
           },
           {
             q: "Which CMS and technologies do you use for e-commerce sites?",

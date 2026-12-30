@@ -53,7 +53,7 @@ export const ANGLET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Anglet présente une signature économique introuvable ailleurs : sur la même commune cohabitent le site aéronautique Dassault Aviation (8 avenue Marcel Dassault, ~900 collaborateurs, fuselages de Falcon et de Rafale, pièces composites) et la capitale européenne de l'industrie de la glisse, fédérée depuis 1999 par le cluster EuroSIMA né à Anglet — Quiksilver, Rip Curl, Billabong et ~200 entreprises de surfwear et de boardsports. Axion-IA.com conçoit à Anglet des sites web et plateformes SaaS augmentés par l'IA pour ce tissu double — sous-traitance aéronautique et composites d'un côté, e-commerce glisse et marques outdoor de l'autre — sans oublier les 872 entreprises de la P.A. Maignon, le Groupe hospitalier de la Côte Basque et les éditeurs logiciels de la technopole Izarbel voisine.",
+        hero: "Anglet présente une signature économique introuvable ailleurs : sur la même commune cohabitent le site aéronautique Dassault Aviation (8 avenue Marcel Dassault, ~900 collaborateurs, fuselages de Falcon et de Rafale, pièces composites) et la capitale européenne de l'industrie de la glisse, fédérée depuis 1999 par le cluster EuroSIMA né à Anglet — Quiksilver, Rip Curl, Billabong et ~200 entreprises de surfwear et de boardsports. Axion-IA.com conçoit à Anglet des sites web et plateformes en ligne augmentés par l'IA pour ce tissu double — sous-traitance aéronautique et composites d'un côté, e-commerce glisse et marques outdoor de l'autre — sans oublier les 872 entreprises de la P.A. Maignon, le Groupe hospitalier de la Côte Basque et les éditeurs logiciels de la technopole Izarbel voisine.",
         whyHere: [
           "Industrie de la glisse mondiale ancrée à Anglet : le cluster EuroSIMA (créé ici en 1999, ~200 entreprises, ~4 000 à 5 000 emplois) et le BAIA Park dédié aux boardsports concentrent des marques surfwear export — Quiksilver, Rip Curl, Billabong. Nous construisons leurs e-shops multilingues, configurateurs de planches, plateformes B2B revendeurs et moteurs de recommandation IA pour catalogues saisonniers.",
           "Sous-traitance aéronautique de précision autour du site Dassault Aviation d'Anglet (fuselages Falcon et Rafale, composites) : nous outillons les PME de la supply chain aéro et composites avec des portails de suivi de production, des recherches sémantiques sur cahiers des charges et plans, et des assistants de qualification d'appels d'offres — code custom, hébergement UE, RGPD.",
@@ -64,7 +64,7 @@ export const ANGLET_COPY: VilleCopy = {
           {
             step: "Cadrage à distance",
             detail:
-              "Un brief en visio pour comprendre votre métier réel — marque de glisse EuroSIMA/BAIA Park, sous-traitant aéro de la galaxie Dassault Anglet, acteur de la P.A. Maignon ou structure touristique — vos contraintes (saisonnalité, export, confidentialité aéronautique) et le périmètre fonctionnel du site ou de la plateforme SaaS.",
+              "Un brief en visio pour comprendre votre métier réel — marque de glisse EuroSIMA/BAIA Park, sous-traitant aéro de la galaxie Dassault Anglet, acteur de la P.A. Maignon ou structure touristique — vos contraintes (saisonnalité, export, confidentialité aéronautique) et le périmètre fonctionnel du site ou de la plateforme en ligne.",
           },
           {
             step: "Kick-off sur site à Anglet",
@@ -102,13 +102,13 @@ export const ANGLET_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native et portails intégrés",
+            price: "Plateforme en ligne IA-native et portails intégrés",
             detail:
               "Pour les ETI surfwear export et les sous-traitants aéronautiques de la supply chain Dassault Anglet : portails de suivi de production, recherche documentaire sémantique sur plans et cahiers des charges, intégrations ERP/PIM avancées.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web et SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour les grands employeurs et donneurs d'ordre du bassin (site Dassault Aviation, Groupe hospitalier de la Côte Basque, têtes de réseau EuroSIMA) : refonte multi-sites, design system, gouvernance IA et déploiement coordonné.",
           },
@@ -124,7 +124,7 @@ export const ANGLET_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis de site web ou de plateforme à Anglet ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Pour un e-shop standard la chiffrage est rapide ; pour une plateforme SaaS IA-native intégrée à un ERP aéro ou à un PIM surfwear, nous prenons le temps d'un cadrage technique avant chiffrage.",
+            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Pour un e-shop standard la chiffrage est rapide ; pour une plateforme en ligne IA-native intégrée à un ERP aéro ou à un PIM surfwear, nous prenons le temps d'un cadrage technique avant chiffrage.",
           },
           {
             q: "Travaillez-vous aussi avec les entreprises de la P.A. Maignon et le secteur touristique ?",

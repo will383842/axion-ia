@@ -8,9 +8,9 @@ import type { VilleCopy } from "./types";
 
 export const CHOLET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
+    "Axion-IA.com accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans outil à assembler — et de mise en production rapide.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
+    "Axion-IA.com accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans outil à assembler — et de mise en production rapide.",
   directAnswerFr:
     "Axion-IA.com intervient à Cholet (Maine-et-Loire, Pays de la Loire) pour les TPE et PME du deuxième bassin d'emploi régional. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour les secteurs historiques du Choletais : industrie de la chaussure, textile-habillement, électronique, équipement automobile, agroalimentaire. Nous intervenons partout en France, dans vos locaux, dans le respect strict du RGPD et avec un code applicatif livré au client.",
   directAnswerEn:
@@ -53,7 +53,7 @@ export const CHOLET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Cholet est la capitale historique de la chaussure française et le berceau du Groupe Éram — dont le siège, à Saint-Pierre-Montlimart, pilote dix marques (Éram, Bocage, Gémo, TBS, Mellow Yellow, Faguo…), plus de 1 100 points de vente et dix sites e-commerce reliés par un OMS omnicanal. Autour, un socle industriel nommé : Michelin (l'un des plus grands sites pneumatiques d'Europe), Thales, Jeanneau, Nicoll, et l'agroalimentaire Brioche Pasquier et Charal. Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA — vitrines, e-commerce omnicanal, portails B2B, configurateurs produit — en code custom, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "Cholet est la capitale historique de la chaussure française et le berceau du Groupe Éram — dont le siège, à Saint-Pierre-Montlimart, pilote dix marques (Éram, Bocage, Gémo, TBS, Mellow Yellow, Faguo…), plus de 1 100 points de vente et dix sites e-commerce reliés par un OMS omnicanal. Autour, un socle industriel nommé : Michelin (l'un des plus grands sites pneumatiques d'Europe), Thales, Jeanneau, Nicoll, et l'agroalimentaire Brioche Pasquier et Charal. Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA — vitrines, e-commerce omnicanal, portails B2B, configurateurs produit — en code custom, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "Cholet vit le commerce omnicanal au quotidien : le Groupe Éram y opère déjà dix sites e-commerce (Éram, Bocage, Gémo, TBS, Mellow Yellow…) et un OMS type OneStock. Nous construisons les briques IA qui prolongent ce niveau d'exigence pour les marques, façonniers et distributeurs choletais : recherche sémantique catalogue, recommandation produit, gestion de fiches multi-marques, support client augmenté.",
           "Héritage chaussure-textile-habillement (mouchoir de Cholet, prêt-à-porter) : nous outillons les fabricants et marques locales avec des PIM IA, des générateurs de fiches produit multilingues et des configurateurs en ligne, pour passer de l'atelier à la vente directe e-commerce sans perdre la maîtrise des données.",
@@ -64,7 +64,7 @@ export const CHOLET_COPY: VilleCopy = {
           {
             step: "Cadrage à Cholet",
             detail:
-              "Kick-off sur site à Cholet (ou en ZAI du Cormier / de l'Écuyère selon votre implantation) : nous auditons l'existant — catalogue, ERP, OMS, flux logistiques, marques — et cadrons le périmètre du site ou de la plateforme SaaS, qu'il s'agisse de e-commerce omnicanal façon Éram/Bocage ou d'un portail B2B industriel.",
+              "Kick-off sur site à Cholet (ou en ZAI du Cormier / de l'Écuyère selon votre implantation) : nous auditons l'existant — catalogue, ERP, OMS, flux logistiques, marques — et cadrons le périmètre du site ou de la plateforme en ligne, qu'il s'agisse de e-commerce omnicanal façon Éram/Bocage ou d'un portail B2B industriel.",
           },
           {
             step: "Architecture et maquettes",
@@ -74,7 +74,7 @@ export const CHOLET_COPY: VilleCopy = {
           {
             step: "Développement et IA",
             detail:
-              "Développement en code custom livré au client : front performant (Web Vitals), back e-commerce ou SaaS, et intégration des modèles IA sur vos vraies données produit — descriptions multi-marques, recherche sémantique, configurateur, agent support — hébergement UE et conformité RGPD.",
+              "Développement en code custom livré au client : front performant (Web Vitals), back e-commerce ou logiciel en ligne, et intégration des modèles IA sur vos vraies données produit — descriptions multi-marques, recherche sémantique, configurateur, agent support — hébergement UE et conformité RGPD.",
           },
           {
             step: "Intégration omnicanale",
@@ -96,7 +96,7 @@ export const CHOLET_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce / SaaS sur mesure",
+            price: "Plateforme e-commerce / logiciel en ligne sur mesure",
             detail:
               "Pour les marques et PME du bassin (habillement, agroalimentaire, équipement) : e-commerce omnicanal, PIM IA, recherche sémantique, intégration ERP/OMS et espace pro B2B, dans l'esprit des dix sites du Groupe Éram à l'échelle PME.",
           },
@@ -120,11 +120,11 @@ export const CHOLET_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les industriels du Choletais comme Michelin, Thales ou Jeanneau ?",
-            a: "Notre offre sites web et SaaS s'adresse aux acteurs industriels du bassin — du grand site Michelin aux entreprises nautiques (Jeanneau) et plastiques bâtiment (Nicoll). Pour ces profils, nous concevons des portails B2B, des espaces revendeurs et SAV, des configurateurs produit et des plateformes de devis augmentées à l'IA, capables de gérer des catalogues techniques et des contraintes de production. Les missions démarrent par un cadrage sur site dans vos locaux ou en zone d'activité.",
+            a: "Notre offre sites web et logiciels en ligne s'adresse aux acteurs industriels du bassin — du grand site Michelin aux entreprises nautiques (Jeanneau) et plastiques bâtiment (Nicoll). Pour ces profils, nous concevons des portails B2B, des espaces revendeurs et SAV, des configurateurs produit et des plateformes de devis augmentées à l'IA, capables de gérer des catalogues techniques et des contraintes de production. Les missions démarrent par un cadrage sur site dans vos locaux ou en zone d'activité.",
           },
           {
             q: "Quels délais et quel devis pour un site ou une plateforme à Cholet ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet (site vitrine, e-commerce omnicanal, portail B2B, plateforme SaaS). Un site vitrine se livre en quelques semaines ; une plateforme e-commerce ou SaaS avec intégration ERP/OMS et briques IA s'étale sur plusieurs semaines à quelques mois, cadrées dans un périmètre signé au démarrage.",
+            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet (site vitrine, e-commerce omnicanal, portail B2B, plateforme en ligne). Un site vitrine se livre en quelques semaines ; une plateforme e-commerce ou logiciel en ligne avec intégration ERP/OMS et briques IA s'étale sur plusieurs semaines à quelques mois, cadrées dans un périmètre signé au démarrage.",
           },
           {
             q: "Intervenez-vous dans les zones d'activité et communes autour de Cholet ?",
@@ -132,11 +132,11 @@ export const CHOLET_COPY: VilleCopy = {
           },
           {
             q: "Mes données produit et clients restent-elles protégées et chez moi ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD stricte, et code applicatif livré au client. Vos données catalogue, vos fiches multi-marques et vos données clients restent votre propriété ; nous n'imposons aucune solution no-code propriétaire ni verrou éditeur. Vos équipes peuvent reprendre la maintenance en interne ou la confier à tout prestataire après notre mission.",
+            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD stricte, et code applicatif livré au client. Vos données catalogue, vos fiches multi-marques et vos données clients restent votre propriété ; nous n'imposons aucune solution à assembler propriétaire ni verrou éditeur. Vos équipes peuvent reprendre la maintenance en interne ou la confier à tout prestataire après notre mission.",
           },
         ],
         guarantees:
-          "Engagement contractuel : périmètre et livrables définis à la signature, code applicatif et documentation remis au client. Sites et plateformes conçus mobile-first, dans le respect des standards de performance web (Web Vitals). Hébergement en Union européenne par défaut, conformité RGPD, DPA signé avant tout traitement de données. Aucun verrou éditeur ni solution no-code propriétaire : vos données catalogue, vos intégrations ERP/OMS et votre stack restent les vôtres, reprenables en interne ou par tout intégrateur de la région. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA dans un même contrat.",
+          "Engagement contractuel : périmètre et livrables définis à la signature, code applicatif et documentation remis au client. Sites et plateformes conçus mobile-first, dans le respect des standards de performance web (Web Vitals). Hébergement en Union européenne par défaut, conformité RGPD, DPA signé avant tout traitement de données. Aucun verrou éditeur ni solution à assembler propriétaire : vos données catalogue, vos intégrations ERP/OMS et votre stack restent les vôtres, reprenables en interne ou par tout intégrateur de la région. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA dans un même contrat.",
       },
       en: {
         hero: "Cholet is the historical capital of French footwear and the cradle of Groupe Éram — whose headquarters in Saint-Pierre-Montlimart runs ten brands (Éram, Bocage, Gémo, TBS, Mellow Yellow, Faguo…), more than 1,100 stores and ten e-commerce sites linked by an omnichannel OMS. Around it, a named industrial base: Michelin (one of Europe's largest tyre plants), Thales, Jeanneau, Nicoll, and food producers Brioche Pasquier and Charal. Axion-IA.com designs websites and AI-augmented SaaS platforms for this fabric — storefronts, omnichannel e-commerce, B2B portals, product configurators — in custom code, EU/GDPR hosting, no vendor lock-in.",
@@ -150,7 +150,7 @@ export const CHOLET_COPY: VilleCopy = {
           {
             step: "Framing in Cholet",
             detail:
-              "On-site kick-off in Cholet (or at ZAI du Cormier / de l'Écuyère depending on your site): we audit the existing setup — catalog, ERP, OMS, logistics flows, brands — and scope the website or SaaS platform, whether omnichannel e-commerce in the Éram/Bocage spirit or an industrial B2B portal.",
+              "On-site kick-off in Cholet (or at ZAI du Cormier / de l'Écuyère depending on your site): we audit the existing setup — catalog, ERP, OMS, logistics flows, brands — and scope the website or logiciel en ligne platform, whether omnichannel e-commerce in the Éram/Bocage spirit or an industrial B2B portal.",
           },
           {
             step: "Architecture and mockups",
@@ -242,7 +242,7 @@ export const CHOLET_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-elle le respect du RGPD lors d'une mission à Cholet ?",
-      a: "Toutes nos interventions appliquent un cadre RGPD strict : DPA signé avant collecte, hébergement UE, minimisation des données, traçabilité des accès. Nous livrons le code applicatif au client et n'utilisons aucune solution no-code propriétaire.",
+      a: "Toutes nos interventions appliquent un cadre RGPD strict : DPA signé avant collecte, hébergement UE, minimisation des données, traçabilité des accès. Nous livrons le code applicatif au client et n'utilisons aucune solution à assembler propriétaire.",
     },
     {
       q: "Quels secteurs choletais sont prioritaires pour Axion-IA.com ?",

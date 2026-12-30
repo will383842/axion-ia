@@ -42,8 +42,8 @@ export const MONTPELLIER_COPY: VilleCopy = {
       en: "Individual AI coaching in Montpellier: 1-to-1 support rooted in your reality — health/biotech, IT, video games or agri-food. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME héraultaises — site vitrine pour acteurs santé-biotech, portail client B2B pour scale-ups French Tech Méditerranée, dashboard métier pour studios jeux vidéo et agritech connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Hérault SMEs — showcase site for health-biotech players (Euromédecine, Sanofi R&D), B2B client portal for French Tech Méditerranée scale-ups (Cap Omega, Cap Alpha), business dashboard for video-game studios and agritech connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME héraultaises — site vitrine pour acteurs santé-biotech, portail client B2B pour scale-ups French Tech Méditerranée, dashboard métier pour studios jeux vidéo et agritech connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Hérault SMEs — showcase site for health-biotech players (Euromédecine, Sanofi R&D), B2B client portal for French Tech Méditerranée scale-ups (Cap Omega, Cap Alpha), business dashboard for video-game studios and agritech connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -818,9 +818,9 @@ export const MONTPELLIER_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Montpellier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montpellier, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montpellier des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montpellier, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS montpelliérains : jeux vidéo (Ubisoft, 2e pôle France), santé-biotech (Euromédecine, CHU), agrotech (Agropolis : CIRAD, INRAE, IRD), tech (Dell), scale-ups French Tech Méditerranée.",
+          "Projets web et logiciels en ligne montpelliérains : jeux vidéo (Ubisoft, 2e pôle France), santé-biotech (Euromédecine, CHU), agrotech (Agropolis : CIRAD, INRAE, IRD), tech (Dell), scale-ups French Tech Méditerranée.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Gaming & expériences interactives, ou data santé/agro RGPD : on adapte la brique IA à votre secteur, hébergement UE strict.",
@@ -867,7 +867,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, santé ou agrotech sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake), hébergement HDS sur demande.",
           },
@@ -881,7 +881,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Montpellier — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Montpellier — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour la santé et l'agrotech ?",
@@ -906,7 +906,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
       en: {
         hero: "In Montpellier, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Montpellier kick-off, remote iterations.",
         whyHere: [
-          "Montpellier web & SaaS projects: video games (Ubisoft, France's 2nd hub), health-biotech (Euromédecine, university hospital), agritech (Agropolis: CIRAD, INRAE, IRD), tech (Dell), French Tech Méditerranée scale-ups.",
+          "Montpellier web et logiciels en ligne projects: video games (Ubisoft, France's 2nd hub), health-biotech (Euromédecine, university hospital), agritech (Agropolis: CIRAD, INRAE, IRD), tech (Dell), French Tech Méditerranée scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Gaming & interactive experiences, or GDPR health/agri data: we adapt the AI brick to your sector, strict EU hosting.",

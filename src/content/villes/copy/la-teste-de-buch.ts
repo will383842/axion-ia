@@ -49,7 +49,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à La Teste-de-Buch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Du sous-traitant aéronautique de la BA 120 de Cazaux à l'ostréiculteur du Petit Port, de l'hôtelier du Pyla à la PME de la Z.A. Caillivole : devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Teste-de-Buch, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Teste-de-Buch des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Du sous-traitant aéronautique de la BA 120 de Cazaux à l'ostréiculteur du Petit Port, de l'hôtelier du Pyla à la PME de la Z.A. Caillivole : devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Teste-de-Buch, itérations à distance.",
         whyHere: [
           "Filière télémétrie, spatial et défense au cœur de la commune : Safran Data Systems (stations sol et antennes de télémétrie, en bordure de l'aérodrome d'Arcachon) et l'écosystème de la Base Aérienne 120 de Cazaux (Dassault Aviation, Airbus Helicopters, MBDA) ont des besoins de portails techniques, search documentaire et plateformes data exigeants en souveraineté.",
           "Filière ostréicole, première de France : nous bâtissons sites e-commerce vente directe (huîtres du bassin), espaces B2B restaurateurs et outils de traçabilité pour les 120+ ostréiculteurs du Petit Port et les criées du bassin d'Arcachon.",
@@ -98,7 +98,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail métier ou plateforme client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, GED) — pour les sous-traitants aéronautique/télémétrie de l'écosystème Cazaux et les groupes touristiques du bassin d'Arcachon.",
           },
@@ -120,7 +120,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à La Teste-de-Buch — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, qu'il s'agisse d'un site d'hôtelier du Pyla ou d'un portail technique.",
+            a: "Oui. On conçoit l'expérience complète à La Teste-de-Buch — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, qu'il s'agisse d'un site d'hôtelier du Pyla ou d'un portail technique.",
           },
           {
             q: "Mes données restent-elles en Europe ?",

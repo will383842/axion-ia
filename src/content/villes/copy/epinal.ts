@@ -52,7 +52,7 @@ export const EPINAL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises d'Épinal et de son agglomération, des TPE du centre-ville aux acteurs industriels de la zone INOVA 3000. Le tissu spinalien est singulier : la filière bois-papier en pleine bascule vers l'écologie industrielle (Norske Skog Golbey, la Green Valley et son Écoparc, Pavatex du groupe Soprema), la mécanique automobile avec l'usine de turbocompresseurs Garrett Motion à Thaon-les-Vosges, le pôle santé du Centre Hospitalier Émile Durkheim, et un commerce héritier de l'Imagerie d'Épinal (1796) qui doit aujourd'hui vendre en ligne. Nous livrons du code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE et conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises d'Épinal et de son agglomération, des TPE du centre-ville aux acteurs industriels de la zone INOVA 3000. Le tissu spinalien est singulier : la filière bois-papier en pleine bascule vers l'écologie industrielle (Norske Skog Golbey, la Green Valley et son Écoparc, Pavatex du groupe Soprema), la mécanique automobile avec l'usine de turbocompresseurs Garrett Motion à Thaon-les-Vosges, le pôle santé du Centre Hospitalier Émile Durkheim, et un commerce héritier de l'Imagerie d'Épinal (1796) qui doit aujourd'hui vendre en ligne. Nous livrons du code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE et conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "La filière bois-papier vosgienne (~159 entreprises bois/meuble, plus de 2 000 emplois) et l'écosystème Green Valley autour de Norske Skog Golbey génèrent des besoins concrets : portails fournisseurs, configurateurs de panneaux et de bois d'œuvre, catalogues techniques interrogeables par IA pour des acteurs comme Pavatex ou la Forestière Docelloise.",
           "L'industrie mécanique de l'INOVA 3000, Garrett Motion en tête, et les sous-traitants de l'agglomération ont besoin d'extranets qualité, de documentation produit multilingue et de portails B2B intégrés à leurs ERP — des plateformes que nous développons en code custom plutôt qu'en thème générique.",
@@ -101,7 +101,7 @@ export const EPINAL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS B2B et portails industriels",
+            price: "Logiciel en ligne B2B et portails industriels",
             detail:
               "Pour ETI industrielles de l'INOVA 3000 et de la Green Valley : portails fournisseurs/qualité, configurateurs produit, documentation technique interrogeable par IA, intégrations ERP et SI, multilingue.",
           },

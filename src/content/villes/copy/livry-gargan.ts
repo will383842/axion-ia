@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const LIVRY_GARGAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de proximité, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas de no-code générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
+    "Axion-IA.com accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de proximité, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas d'outil à assembler générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de proximité, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas de no-code générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
+    "Axion-IA.com accompagne les TPE et PME de Livry-Gargan, commune de 47 228 habitants en Seine-Saint-Denis (93) située à environ 15 km au nord-est de Paris. Cabinet IA francophone basé en France, nous intervenons sur site auprès des commerces de proximité, artisans du BTP, professionnels de santé libéraux et structures de services du nord-est francilien. Notre approche développe du code custom — pas d'outil à assembler générique — pour les Livryens patrons de très petites entreprises, entre canal de l'Ourcq et hauteurs de l'Aulnoye.",
   directAnswerFr:
     "Axion-IA.com se déplace à Livry-Gargan pour accompagner les TPE et PME du nord-est francilien dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — commerces, artisans du BTP, cabinets de santé libéraux, structures de services le long de la RN3. Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, sessions un-à-un dirigeant sur devis. Tarifs publics consultables.",
   directAnswerEn:
@@ -35,12 +35,12 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
       en: "Audit sur place sur site à Livry-Gargan pour cartographier les tâches automatisables des TPE et PME livryennes : gestion devis et factures, prise de RDV cabinets santé, suivi commercial pour artisans du BTP.",
     },
     interventions: {
-      fr: "Intervention ponctuelle à Livry-Gargan pour déployer un outil IA ciblé chez un commerçant de la RN3, un artisan ou un cabinet libéral, avec déplacement direct sur site sans recours au no-code.",
-      en: "Intervention ponctuelle à Livry-Gargan pour déployer un outil IA ciblé chez un commerçant de la RN3, un artisan ou un cabinet libéral, avec déplacement direct sur site sans recours au no-code.",
+      fr: "Intervention ponctuelle à Livry-Gargan pour déployer un outil IA ciblé chez un commerçant de la RN3, un artisan ou un cabinet libéral, avec déplacement direct sur site sans recours à des outils à assembler.",
+      en: "Intervention ponctuelle à Livry-Gargan pour déployer un outil IA ciblé chez un commerçant de la RN3, un artisan ou un cabinet libéral, avec déplacement direct sur site sans recours à des outils à assembler.",
     },
     implementation: {
-      fr: "Implémentation code custom à Livry-Gargan pour les TPE et PME du nord-est francilien : agents IA métier intégrés aux logiciels existants, sans lock-in plateforme no-code.",
-      en: "Implémentation code custom à Livry-Gargan pour les TPE et PME du nord-est francilien : agents IA métier intégrés aux logiciels existants, sans lock-in plateforme no-code.",
+      fr: "Implémentation code custom à Livry-Gargan pour les TPE et PME du nord-est francilien : agents IA métier intégrés aux logiciels existants, sans lock-in plateforme à assembler.",
+      en: "Implémentation code custom à Livry-Gargan pour les TPE et PME du nord-est francilien : agents IA métier intégrés aux logiciels existants, sans lock-in plateforme à assembler.",
     },
     unAUn: {
       fr: "Session un-à-un dirigeant à Livry-Gargan pour TPE et PME — formation pratique aux usages IA adaptés au quotidien d'un patron livryen.",
@@ -50,7 +50,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Livry-Gargan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre terrain : les TPE/PME transport-logistique tirant parti du carrefour ex-RN3 × RN370 vers Roissy, les ~210 entreprises de la zone d'activités Poudrerie, les commerces de proximité de la place de la gare de Gargan et les professionnels de santé du bassin du GHI Le Raincy-Montfermeil. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Livry-Gargan, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Livry-Gargan des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre terrain : les TPE/PME transport-logistique tirant parti du carrefour ex-RN3 × RN370 vers Roissy, les ~210 entreprises de la zone d'activités Poudrerie, les commerces de proximité de la place de la gare de Gargan et les professionnels de santé du bassin du GHI Le Raincy-Montfermeil. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Livry-Gargan, itérations à distance.",
         whyHere: [
           "Tissu transport-logistique dominant : sociétés comme Transport Lanseur, GS Transport ou SA Transport, qui exploitent la proximité de Roissy via la RN370 — nous outillons portails de suivi de tournées, prise de commande en ligne et agents de réponse aux transporteurs.",
           "Zone d'activités Poudrerie en requalification (~14,6 ha, ~210 entreprises, projet 19/57 ha avec Paris & Métropole Aménagement) : artisans BTP/étanchéité et PME de services à qui nous livrons sites vitrines, devis en ligne et automatisations métier sans refonte lourde.",
@@ -99,7 +99,7 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail métier ou plateforme logistique sur mesure (suivi de tournées, gestion transporteurs, intégration au SI), IA intégrée, branchée sur votre CRM/ERP — pour les acteurs transport-logistique de l'axe Roissy.",
           },
@@ -246,8 +246,8 @@ export const LIVRY_GARGAN_COPY: VilleCopy = {
       a: "Nos TPE et PME clientes à Livry-Gargan se concentrent dans le commerce de détail (RN3), le BTP, la santé libérale et les services aux entreprises périurbaines.",
     },
     {
-      q: "Pourquoi Axion-IA.com fait du code custom et pas du no-code à Livry-Gargan ?",
-      a: "Nous développons en code custom pour garantir aux TPE et PME livryennes l'indépendance vis-à-vis des plateformes no-code (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
+      q: "Pourquoi Axion-IA.com fait du code custom et pas d'outil à assembler à Livry-Gargan ?",
+      a: "Nous développons en code custom pour garantir aux TPE et PME livryennes l'indépendance vis-à-vis des plateformes à assembler (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
     },
   ],
 };

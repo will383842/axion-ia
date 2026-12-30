@@ -52,9 +52,9 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Saint-Martin-d'Hères, 2e ville de l'Isère, est un cas singulier pour Axion-IA.com : c'est ici qu'ALMA, éditeur de logiciels CFAO né en 1979 d'un essaimage de mathématiciens universitaires, est devenu leader mondial de la découpe et de la tôlerie ; ici aussi que s'étend la majeure partie du Domaine universitaire (Institut Néel, LNCMI, Polytech) et que cohabitent une industrie de précision (SGL Carbon Technic, échangeurs graphite) et un pôle santé en pointe sur la FIV (Clinique Belledonne). Nous concevons sur place des sites web et plateformes SaaS augmentés par l'IA pour ces éditeurs, laboratoires, industriels et PME des zones d'activité martinéroises.",
+        hero: "Saint-Martin-d'Hères, 2e ville de l'Isère, est un cas singulier pour Axion-IA.com : c'est ici qu'ALMA, éditeur de logiciels CFAO né en 1979 d'un essaimage de mathématiciens universitaires, est devenu leader mondial de la découpe et de la tôlerie ; ici aussi que s'étend la majeure partie du Domaine universitaire (Institut Néel, LNCMI, Polytech) et que cohabitent une industrie de précision (SGL Carbon Technic, échangeurs graphite) et un pôle santé en pointe sur la FIV (Clinique Belledonne). Nous concevons sur place des sites web et plateformes en ligne augmentés par l'IA pour ces éditeurs, laboratoires, industriels et PME des zones d'activité martinéroises.",
         whyHere: [
-          "Berceau d'ALMA et de son SaaS CFAO Almacam, Saint-Martin-d'Hères réunit une culture éditeur-logiciel rare : nous y concevons des plateformes IA-native (chatbot RAG, recherche sémantique, agents) pour les éditeurs et intégrateurs issus de cet écosystème.",
+          "Berceau d'ALMA et de son logiciel en ligne CFAO Almacam, Saint-Martin-d'Hères réunit une culture éditeur-logiciel rare : nous y concevons des plateformes IA-native (chatbot RAG, recherche sémantique, agents) pour les éditeurs et intégrateurs issus de cet écosystème.",
           "Le Domaine universitaire (Institut Néel, LNCMI, Polytech, l'institut d'études politiques (IEP), IUT 1) génère un flux de spin-offs et de labos : portails de valorisation de recherche, applications métier et interfaces data sur mesure, hébergées en UE.",
           "L'industrie de précision locale — SGL Carbon Technic (échangeurs et pompes graphite anticorrosion, av. Marcel-Cachin) et les ~248 entreprises de la Z.I. SUD — appelle des sites catalogues techniques, configurateurs produit et e-commerce B2B multi-CMS.",
           "Les TPE/PME des Z.A. Croix-Rouge et Bourgamon, des commerces de l'avenue Gabriel-Péri et la santé (Clinique Belledonne) ont besoin de sites mobile-first, prise de RDV et UX/UI accessible — sans dépendance éditeur ni lock-in.",
@@ -63,7 +63,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
           {
             step: "Cadrage produit",
             detail:
-              "Échange à distance pour cerner votre modèle — éditeur SaaS CFAO/pharma façon ALMA, portail de labo du Domaine universitaire, catalogue industriel SGL Carbon ou e-commerce de zone d'activité — et définir périmètre, intégrations (CRM, ERP, PIM, LIMS) et budget Web Vitals.",
+              "Échange à distance pour cerner votre modèle — éditeur de logiciels en ligne CFAO/pharma façon ALMA, portail de labo du Domaine universitaire, catalogue industriel SGL Carbon ou e-commerce de zone d'activité — et définir périmètre, intégrations (CRM, ERP, PIM, LIMS) et budget Web Vitals.",
           },
           {
             step: "Kick-off à Saint-Martin-d'Hères",
@@ -101,21 +101,21 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
-              "Pour éditeurs façon ALMA (gammes CFAO/pharma), industriels de précision type SGL Carbon Technic : plateforme SaaS multi-tenant, configurateur produit, RAG sur documentation technique, gouvernance data et i18n.",
+              "Pour éditeurs façon ALMA (gammes CFAO/pharma), industriels de précision type SGL Carbon Technic : plateforme en ligne multi-tenant, configurateur produit, RAG sur documentation technique, gouvernance data et i18n.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour groupes et établissements de recherche du campus (laboratoires CNRS, UGA) ou industriels multi-implantations : refonte multi-sites, portails de valorisation de recherche, design system, intégrations avancées et accessibilité réglementaire.",
           },
         ],
         faq: [
           {
-            q: "Concevez-vous des plateformes SaaS pour les éditeurs de logiciels de Saint-Martin-d'Hères ?",
-            a: "Oui. Saint-Martin-d'Hères a vu naître ALMA, éditeur CFAO (Almacam) devenu leader mondial de la tôlerie/découpe à partir de recherches universitaires en mathématiques. Nous concevons pour les éditeurs et intégrateurs de cet écosystème des plateformes SaaS IA-native : chatbot RAG sur documentation produit, recherche sémantique, agents, architecture multi-tenant, hébergement UE.",
+            q: "Concevez-vous des plateformes en ligne pour les éditeurs de logiciels de Saint-Martin-d'Hères ?",
+            a: "Oui. Saint-Martin-d'Hères a vu naître ALMA, éditeur CFAO (Almacam) devenu leader mondial de la tôlerie/découpe à partir de recherches universitaires en mathématiques. Nous concevons pour les éditeurs et intégrateurs de cet écosystème des plateformes en ligne IA-native : chatbot RAG sur documentation produit, recherche sémantique, agents, architecture multi-tenant, hébergement UE.",
           },
           {
             q: "Travaillez-vous avec les laboratoires et structures du Domaine universitaire ?",
@@ -126,8 +126,8 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
             a: "Oui. Pour l'industrie de précision locale — par exemple les échangeurs et pompes graphite anticorrosion d'un SGL Carbon Technic, ou les ~248 entreprises de la Z.I. SUD — nous développons des sites catalogues techniques, des configurateurs produit, de l'e-commerce B2B multi-CMS et des assistants IA de recherche dans la documentation technique.",
           },
           {
-            q: "Quel délai pour un devis sur un projet de site ou de SaaS à Saint-Martin-d'Hères ?",
-            a: "À partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Un site vitrine TPE se chiffre vite ; une plateforme SaaS multi-modules pour éditeur ou industriel demande un cadrage plus détaillé avant chiffrage.",
+            q: "Quel délai pour un devis sur un projet de site ou de logiciels en ligne à Saint-Martin-d'Hères ?",
+            a: "À partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Un site vitrine TPE se chiffre vite ; une plateforme en ligne multi-modules pour éditeur ou industriel demande un cadrage plus détaillé avant chiffrage.",
           },
           {
             q: "L'hébergement et les données sont-ils conformes au RGPD ?",
@@ -140,7 +140,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
       en: {
         hero: "Saint-Martin-d'Hères, the second-largest town in Isère, is a singular case for Axion-IA.com: this is where ALMA, a CAD/CAM software publisher founded in 1979 by mathematicians spun off from the local university, became a world leader in cutting and sheet-metal software; where most of the university campus stretches (Institut Néel, LNCMI, Polytech); and where precision industry (SGL Carbon Technic, graphite heat exchangers) coexists with leading-edge healthcare (Clinique Belledonne, IVF). We design on site AI-augmented websites and SaaS platforms for these publishers, laboratories, manufacturers and SMEs across the town's business zones.",
         whyHere: [
-          "Birthplace of ALMA and its Almacam CAD/CAM SaaS, Saint-Martin-d'Hères holds a rare software-publisher culture: we build AI-native platforms here (RAG chatbot, semantic search, agents) for the publishers and integrators stemming from that ecosystem.",
+          "Birthplace of ALMA and its Almacam CAD/CAM logiciel en ligne, Saint-Martin-d'Hères holds a rare software-publisher culture: we build AI-native platforms here (RAG chatbot, semantic search, agents) for the publishers and integrators stemming from that ecosystem.",
           "The university campus (Institut Néel, LNCMI, Polytech, the Institute of Political Studies (IEP), IUT 1) generates a flow of spin-offs and labs: research-valorisation portals, bespoke business apps and data interfaces, hosted in the EU.",
           "Local precision industry — SGL Carbon Technic (graphite anti-corrosion heat exchangers and pumps, av. Marcel-Cachin) and the ~248 companies of the Z.I. SUD — calls for technical catalogue sites, product configurators and B2B multi-CMS e-commerce.",
           "SMEs in the Croix-Rouge and Bourgamon business zones, the shops of avenue Gabriel-Péri and healthcare (Clinique Belledonne) need mobile-first sites, booking and accessible UX/UI — with no vendor lock-in.",
@@ -200,7 +200,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Do you build SaaS platforms for Saint-Martin-d'Hères software publishers?",
+            q: "Do you build logiciel en ligne platforms for Saint-Martin-d'Hères software publishers?",
             a: "Yes. Saint-Martin-d'Hères is the birthplace of ALMA, a CAD/CAM publisher (Almacam) that became a world leader in sheet-metal/cutting from university mathematics research. For publishers and integrators in that ecosystem we build AI-native SaaS platforms: RAG chatbot on product documentation, semantic search, agents, multi-tenant architecture, EU hosting.",
           },
           {
@@ -212,7 +212,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
             a: "Yes. For local precision industry — for instance the graphite anti-corrosion heat exchangers and pumps of an SGL Carbon Technic, or the ~248 companies of the Z.I. SUD — we develop technical catalogue sites, product configurators, B2B multi-CMS e-commerce and AI assistants that search technical documentation.",
           },
           {
-            q: "How fast is a quote for a website or SaaS project in Saint-Martin-d'Hères?",
+            q: "How fast is a quote for a website or logiciel en ligne project in Saint-Martin-d'Hères?",
             a: "From 24 to 48 hours depending on complexity, after an initial framing call. A micro-business showcase site is quoted quickly; a multi-module SaaS platform for a publisher or manufacturer needs more detailed framing before pricing.",
           },
           {

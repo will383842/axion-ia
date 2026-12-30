@@ -53,12 +53,12 @@ export const BAYONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Le tissu de Bayonne et du BAB (Bayonne-Anglet-Biarritz) ne ressemble à aucun autre : le port de l'Adour, 9e port français, exporte le maïs des silos Maïsica par train et abrite la sidérurgie de Boucau-Tarnos (Celsa, Laminoir des Landes), les engrais TIMAC AGRO et le terminal bitume CHANE ; la filière aéronautique-composites de Technocité (Pika Composites, Dassault à Anglet, sous-traitance Turbomeca) pèse 10 000 emplois ; la côte basque forme le 3e pôle mondial de la glisse (incubateur Olatu, Eurosima) ; et l'agroalimentaire de terroir vit du Jambon de Bayonne IGP et du chocolat. Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces entreprises — du e-commerce des producteurs basques aux éditeurs logiciels d'Izarbel.",
+        hero: "Le tissu de Bayonne et du BAB (Bayonne-Anglet-Biarritz) ne ressemble à aucun autre : le port de l'Adour, 9e port français, exporte le maïs des silos Maïsica par train et abrite la sidérurgie de Boucau-Tarnos (Celsa, Laminoir des Landes), les engrais TIMAC AGRO et le terminal bitume CHANE ; la filière aéronautique-composites de Technocité (Pika Composites, Dassault à Anglet, sous-traitance Turbomeca) pèse 10 000 emplois ; la côte basque forme le 3e pôle mondial de la glisse (incubateur Olatu, Eurosima) ; et l'agroalimentaire de terroir vit du Jambon de Bayonne IGP et du chocolat. Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour ces entreprises — du e-commerce des producteurs basques aux éditeurs logiciels d'Izarbel.",
         whyHere: [
           "Le e-commerce des produits du terroir est central ici : conserveries, chocolatiers et maisons de salaison vendant du Jambon de Bayonne IGP (à la manière de Pierre Oteiza aux Aldudes) ont besoin de boutiques multilingues FR/ES/EU, de recommandation IA et de gestion de saisonnalité — pas d'un site vitrine générique.",
           "Le négoce et la logistique du port de l'Adour (silos maïs Maïsica, sidérurgie Celsa/Laminoir des Landes, engrais TIMAC AGRO, bitume CHANE) demandent des portails métier : suivi d'expéditions, génération de documents douaniers, agents IA de traitement des e-mails et devis.",
           "La filière glisse et la sous-traitance aéronautique-composites de Technocité (Pika Composites, écosystème Dassault/Turbomeca, Aerospace Valley) attendent des plateformes produit et configurateurs avec search sémantique, catalogues techniques et portails B2B.",
-          "Le pôle numérique d'Izarbel à Bidart (110+ entreprises, ESTIA, French Tech Pays Basque, cluster Pays Basque Digital) et l'hôtellerie-restauration touristique du BAB justifient des SaaS IA-native sur mesure et des sites de réservation augmentés, sans verrou éditeur.",
+          "Le pôle numérique d'Izarbel à Bidart (110+ entreprises, ESTIA, French Tech Pays Basque, cluster Pays Basque Digital) et l'hôtellerie-restauration touristique du BAB justifient des logiciels en ligne IA-native sur mesure et des sites de réservation augmentés, sans verrou éditeur.",
         ],
         methodology: [
           {
@@ -69,7 +69,7 @@ export const BAYONNE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI & architecture",
             detail:
-              "Maquettes mobile-first et architecture du site ou de la plateforme SaaS, calibrées sur votre métier : tunnel e-commerce pour une maison de salaison ou un chocolatier, portail logistique pour le négoce portuaire, configurateur produit pour un sous-traitant composites, espace réservation pour l'hôtellerie.",
+              "Maquettes mobile-first et architecture du site ou de la plateforme en ligne, calibrées sur votre métier : tunnel e-commerce pour une maison de salaison ou un chocolatier, portail logistique pour le négoce portuaire, configurateur produit pour un sous-traitant composites, espace réservation pour l'hôtellerie.",
           },
           {
             step: "Développement & intégration IA",
@@ -102,7 +102,7 @@ export const BAYONNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure & portail intégré",
+            price: "Logiciel en ligne IA-native sur mesure & portail intégré",
             detail:
               "Pour ETI industrielles (sidérurgie Boucau-Tarnos, équipementiers aéronautiques, agroalimentaire) et éditeurs logiciels d'Izarbel : plateforme custom, agents conversationnels, gouvernance données, hébergement UE souverain.",
           },
@@ -123,7 +123,7 @@ export const BAYONNE_COPY: VilleCopy = {
             a: "Oui. Pour le négoce du maïs (silos Maïsica), la sidérurgie (Celsa, Laminoir des Landes), les engrais (TIMAC AGRO) ou le terminal bitume, nous construisons des portails métier : suivi d'expéditions, génération documentaire, agents IA de traitement des e-mails et devis, avec un cadre RGPD strict.",
           },
           {
-            q: "Pouvez-vous développer une plateforme SaaS pour un éditeur logiciel d'Izarbel ou un sous-traitant composites de Technocité ?",
+            q: "Pouvez-vous développer une plateforme en ligne pour un éditeur logiciel d'Izarbel ou un sous-traitant composites de Technocité ?",
             a: "Oui. Pour les éditeurs du cluster Pays Basque Digital (Izarbel, ESTIA) et les industriels de l'aéronautique-composites, nous concevons des plateformes IA-native en code custom : chatbot RAG, search sémantique, configurateur produit, portail B2B — sans verrou éditeur, vous gardez le code.",
           },
           {
@@ -209,7 +209,7 @@ export const BAYONNE_COPY: VilleCopy = {
             a: "Yes. For corn trade (Maïsica silos), steel (Celsa, Laminoir des Landes), fertilizers (TIMAC AGRO) or the bitumen terminal, we build business portals: shipment tracking, document generation, AI agents for email and quote handling, within a strict GDPR framework.",
           },
           {
-            q: "Can you develop a SaaS platform for an Izarbel software publisher or a Technocité composites subcontractor?",
+            q: "Can you develop a logiciel en ligne platform for an Izarbel software publisher or a Technocité composites subcontractor?",
             a: "Yes. For Pays Basque Digital cluster publishers (Izarbel, ESTIA) and aeronautics-composites manufacturers, we build AI-native platforms in custom code: RAG chatbot, semantic search, product configurator, B2B portal — no vendor lock-in, you keep the code.",
           },
           {

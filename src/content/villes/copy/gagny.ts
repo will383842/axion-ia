@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const GAGNY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans no-code, pour les dirigeants gabiniens.",
+    "Axion-IA.com accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans outil à assembler, pour les dirigeants gabiniens.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans no-code, pour les dirigeants gabiniens.",
+    "Axion-IA.com accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans outil à assembler, pour les dirigeants gabiniens.",
   directAnswerFr:
     "Axion-IA.com intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE et PME locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Notre équipe intervient sur site.",
   directAnswerEn:
@@ -52,7 +52,7 @@ export const GAGNY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les TPE, PME et porteurs de projets gabiniens, à Gagny (Seine-Saint-Denis, RER E). Sur un tissu d'environ 5 900 établissements à dominante micro-entreprises — commerce de détail, artisanat du BTP, services de proximité — nous outillons les acteurs qui montent avec la ville : commerçants du Village du Chénay, futures enseignes du Cœur de Ville et de la halle gourmande, ou nouveaux services de l'écoquartier Le Parc de Maison Blanche. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS et IA intégrée (chatbot RAG, recherche sémantique, génération de contenu), hébergement UE conforme RGPD, sans dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les TPE, PME et porteurs de projets gabiniens, à Gagny (Seine-Saint-Denis, RER E). Sur un tissu d'environ 5 900 établissements à dominante micro-entreprises — commerce de détail, artisanat du BTP, services de proximité — nous outillons les acteurs qui montent avec la ville : commerçants du Village du Chénay, futures enseignes du Cœur de Ville et de la halle gourmande, ou nouveaux services de l'écoquartier Le Parc de Maison Blanche. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS et IA intégrée (chatbot RAG, recherche sémantique, génération de contenu), hébergement UE conforme RGPD, sans dépendance éditeur.",
         whyHere: [
           "Gagny entre dans une décennie de transformation urbaine : l'écoquartier Le Parc de Maison Blanche (labellisé ÉcoQuartier 2018, aménagé par C-DU, ~4 200 logements jusqu'en 2031, nouveau pôle commercial du Château d'eau) va faire éclore des commerces et services de proximité qui ont besoin d'une vitrine web et e-commerce dès l'ouverture.",
           "Le projet Cœur de Ville / Îlot Centre-Ville dévoilé en 2022 (halle gourmande, brasserie bistronomie, coiffeur, équipement sport/fitness) crée une vague de nouvelles enseignes gabiniennes : nous bâtissons leurs sites, réservation en ligne et boutiques multi-CMS avant même l'inauguration.",
@@ -68,12 +68,12 @@ export const GAGNY_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettage mobile-first adapté à votre cible locale (riverains de l'écoquartier, clientèle de passage du Cœur de Ville, donneurs d'ordre BTP). Choix du socle : CMS e-commerce, headless ou plateforme SaaS sur mesure selon volumétrie et besoin d'intégration IA.",
+              "Maquettage mobile-first adapté à votre cible locale (riverains de l'écoquartier, clientèle de passage du Cœur de Ville, donneurs d'ordre BTP). Choix du socle : CMS e-commerce, headless ou plateforme en ligne sur mesure selon volumétrie et besoin d'intégration IA.",
           },
           {
             step: "Développement custom + IA",
             detail:
-              "Code propriétaire intégrant les briques IA utiles : chatbot RAG nourri de votre catalogue, recherche sémantique, génération de fiches produits, qualification de demandes de devis. Aucune solution no-code verrouillée, vous gardez le code et les données.",
+              "Code propriétaire intégrant les briques IA utiles : chatbot RAG nourri de votre catalogue, recherche sémantique, génération de fiches produits, qualification de demandes de devis. Aucune solution à assembler verrouillée, vous gardez le code et les données.",
           },
           {
             step: "Intégration et e-commerce multi-CMS",
@@ -101,15 +101,15 @@ export const GAGNY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
-              "Pour structures multi-sites du Grand Paris Est et acteurs du BTP/géotechnique gravitant autour des chantiers Maison Blanche et Carrières de l'Ouest : plateforme SaaS, espace client, automatisation documentaire pilotée par IA.",
+              "Pour structures multi-sites du Grand Paris Est et acteurs du BTP/géotechnique gravitant autour des chantiers Maison Blanche et Carrières de l'Ouest : plateforme en ligne, espace client, automatisation documentaire pilotée par IA.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme produit + gouvernance IA",
             detail:
-              "Pour grands opérateurs présents sur le territoire (type Sodexo, Veolia Eau, SNCF) : conception de produits web/SaaS IA, agents conversationnels, gouvernance des données et accessibilité, en mode régie ou projet.",
+              "Pour grands opérateurs présents sur le territoire (type Sodexo, Veolia Eau, SNCF) : conception de produits web IA, agents conversationnels, gouvernance des données et accessibilité, en mode régie ou projet.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const GAGNY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous restez propriétaire, hébergement Union européenne et conformité RGPD vérifiée (anonymisation, journalisation, contrats de sous-traitance conformes CNIL). Aucun lock-in : votre site ou plateforme SaaS est repris par n'importe quel prestataire ou par vos équipes gabiniennes après livraison. Devis établi selon la complexité, tarifs au scope défini en cadrage, sans dérive cachée. Cadrage et recette en présentiel à Gagny ; formation incluse pour que votre équipe administre seule le site et ses fonctions IA.",
+          "Code custom dont vous restez propriétaire, hébergement Union européenne et conformité RGPD vérifiée (anonymisation, journalisation, contrats de sous-traitance conformes CNIL). Aucun lock-in : votre site ou plateforme en ligne est repris par n'importe quel prestataire ou par vos équipes gabiniennes après livraison. Devis établi selon la complexité, tarifs au scope défini en cadrage, sans dérive cachée. Cadrage et recette en présentiel à Gagny ; formation incluse pour que votre équipe administre seule le site et ses fonctions IA.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for Gagny's micro-businesses, SMEs and project founders (Seine-Saint-Denis, RER E line). On a fabric of around 5,900 establishments dominated by micro-firms — retail, construction trades, local services — we equip the players growing with the city: Village du Chénay merchants, future Cœur de Ville and food-hall tenants, and new services in the Le Parc de Maison Blanche eco-district. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, content generation), EU hosting, GDPR-compliant, no vendor lock-in.",
@@ -189,7 +189,7 @@ export const GAGNY_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Bespoke AI-native SaaS",
             detail:
-              "For multi-site Grand Paris Est structures and BTP/geotechnical players around the Maison Blanche and Carrières de l'Ouest works: SaaS platform, client portal, AI-driven document automation.",
+              "For multi-site Grand Paris Est structures and BTP/geotechnical players around the Maison Blanche and Carrières de l'Ouest works: logiciel en ligne platform, client portal, AI-driven document automation.",
           },
           {
             sizeLabel: "Large enterprise",

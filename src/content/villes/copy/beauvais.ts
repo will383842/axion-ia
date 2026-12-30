@@ -46,17 +46,17 @@ export const BEAUVAIS_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Beauvais : sessions dans votre atelier, commerce, cabinet ou en visio. Dirigeants TPE et PME beauvaisiens : artisans, commerçants, professions libérales, industriels agroalimentaires.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à Beauvais : plateformes sur mesure pour TPE et PME de l'Oise — réservation, devis en ligne, agents conversationnels intégrés, automatisation du suivi client.",
-      en: "Sites web & SaaS IA à Beauvais : plateformes sur mesure pour TPE et PME de l'Oise — réservation, devis en ligne, agents conversationnels intégrés, automatisation du suivi client.",
+      fr: "Sites web et logiciels en ligne IA à Beauvais : plateformes sur mesure pour TPE et PME de l'Oise — réservation, devis en ligne, agents conversationnels intégrés, automatisation du suivi client.",
+      en: "Sites web et logiciels en ligne IA à Beauvais : plateformes sur mesure pour TPE et PME de l'Oise — réservation, devis en ligne, agents conversationnels intégrés, automatisation du suivi client.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Beauvais des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique à dominante agritech et agroéquipement unique en France : la plus grande usine de tracteurs d'Europe (Massey Ferguson / AGCO, Centre d'Excellence de ~54 ha, plus de 2 500 salariés, export vers 70 pays), les transmissions GIMA, l'éditeur de logiciels agricoles Isagri (né en 1983 au sein de l'ISAB, devenu UniLaSalle, ~1 000 personnes au siège beauvaisien), l'école d'ingénieurs UniLaSalle et son laboratoire d'open innovation AgriLab, le tout fédéré par le pôle territorial « Innovation, Agritech et Numérique agricole » du Beauvaisis. Nous servons d'abord les TPE et PME de l'Oise — constructeurs et sous-traitants d'agroéquipement, coopératives et négoces agricoles, PME agroalimentaires (Nestlé Grand Froid / Froneri, Paris Caramels), industrie (Spontex, Biocodex), logistique de l'aéroport Beauvais-Tillé, artisans BTP et commerçants — avec du code sur mesure, hébergé en Europe et conforme RGPD.",
+        hero: "Axion-IA.com conçoit à Beauvais des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique à dominante agritech et agroéquipement unique en France : la plus grande usine de tracteurs d'Europe (Massey Ferguson / AGCO, Centre d'Excellence de ~54 ha, plus de 2 500 salariés, export vers 70 pays), les transmissions GIMA, l'éditeur de logiciels agricoles Isagri (né en 1983 au sein de l'ISAB, devenu UniLaSalle, ~1 000 personnes au siège beauvaisien), l'école d'ingénieurs UniLaSalle et son laboratoire d'open innovation AgriLab, le tout fédéré par le pôle territorial « Innovation, Agritech et Numérique agricole » du Beauvaisis. Nous servons d'abord les TPE et PME de l'Oise — constructeurs et sous-traitants d'agroéquipement, coopératives et négoces agricoles, PME agroalimentaires (Nestlé Grand Froid / Froneri, Paris Caramels), industrie (Spontex, Biocodex), logistique de l'aéroport Beauvais-Tillé, artisans BTP et commerçants — avec du code sur mesure, hébergé en Europe et conforme RGPD.",
         whyHere: [
           "Capitale française du machinisme agricole : nous concevons des plateformes pour les constructeurs et sous-traitants d'agroéquipement de l'écosystème Massey Ferguson / AGCO et GIMA — portails de configuration et de pièces détachées, catalogues techniques multilingues (l'usine de Beauvais exporte vers 70 pays), espaces concessionnaires et SAV augmentés par l'IA.",
-          "Terre d'édition de logiciels agricoles : dans le sillage d'Isagri (fondé à Beauvais en 1983, ~1 000 personnes au siège), nous accompagnons coopératives, négoces et éditeurs agricoles de l'Oise sur des produits SaaS IA-native — recherche sémantique sur la documentation agronomique, agents conversationnels pour exploitants, copilotes de saisie pour conseillers de terrain.",
+          "Terre d'édition de logiciels agricoles : dans le sillage d'Isagri (fondé à Beauvais en 1983, ~1 000 personnes au siège), nous accompagnons coopératives, négoces et éditeurs agricoles de l'Oise sur des produits en ligne IA-native — recherche sémantique sur la documentation agronomique, agents conversationnels pour exploitants, copilotes de saisie pour conseillers de terrain.",
           "Agroalimentaire et industrie de l'Oise : sites et back-offices augmentés pour les PME agroalimentaires (Nestlé Grand Froid / Froneri, Paris Caramels, charcuterie, cidre) et industrielles (Spontex / Hutchinson, Biocodex pharmaceutique) — portails fournisseurs, traçabilité documentaire, devis et fiches produits générés assistés par IA.",
           "Logistique aéroportuaire et services : à 4 km de l'aéroport low-cost Beauvais-Tillé et des zones du Haut-Villé et de l'Éco-Parc de Beauvais-Tillé, nous outillons les acteurs logistiques et de services — réservation en ligne, agents conversationnels multilingues, automatisation administrative pour TPE, commerçants et professions libérales beauvaisiens.",
         ],
@@ -102,9 +102,9 @@ export const BEAUVAIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Portail concessionnaires / SaaS agricole IA-native",
+            price: "Portail concessionnaires / logiciel en ligne agricole IA-native",
             detail:
-              "Pour les ETI de l'écosystème Massey Ferguson / AGCO, GIMA ou Isagri : portails concessionnaires et SAV multilingues, configurateurs, produits SaaS agritech avec chatbot RAG et copilotes terrain, intégrés à l'ERP et au PIM.",
+              "Pour les ETI de l'écosystème Massey Ferguson / AGCO, GIMA ou Isagri : portails concessionnaires et SAV multilingues, configurateurs, produits en ligne agritech avec chatbot RAG et copilotes terrain, intégrés à l'ERP et au PIM.",
           },
           {
             price: "Programme plateforme multi-sites",
@@ -119,8 +119,8 @@ export const BEAUVAIS_COPY: VilleCopy = {
             a: "Oui. Beauvais abrite la plus grande usine de tracteurs d'Europe (Massey Ferguson / AGCO) et les transmissions GIMA, avec un export vers 70 pays. Nous concevons les plateformes adaptées à cette réalité : portails concessionnaires et SAV multilingues, catalogues de pièces détachées, configurateurs produits et recherche sémantique sur documentation technique, augmentés par l'IA et connectés à vos ERP/PIM.",
           },
           {
-            q: "Pouvez-vous développer un produit SaaS agricole comme ceux édités à Beauvais ?",
-            a: "Oui. Beauvais est le berceau d'Isagri, éditeur de logiciels agricoles né en 1983 au sein de l'ISAB (aujourd'hui UniLaSalle), avec environ 1 000 personnes à son siège local. Nous accompagnons coopératives, négoces et éditeurs de l'Oise sur des SaaS IA-native : agents conversationnels pour exploitants, copilotes de saisie pour conseillers de terrain, search sémantique sur la documentation agronomique — code sur mesure, hébergement Europe, zéro lock-in éditeur.",
+            q: "Pouvez-vous développer un produit en ligne agricole comme ceux édités à Beauvais ?",
+            a: "Oui. Beauvais est le berceau d'Isagri, éditeur de logiciels agricoles né en 1983 au sein de l'ISAB (aujourd'hui UniLaSalle), avec environ 1 000 personnes à son siège local. Nous accompagnons coopératives, négoces et éditeurs de l'Oise sur des logiciels en ligne IA-native : agents conversationnels pour exploitants, copilotes de saisie pour conseillers de terrain, search sémantique sur la documentation agronomique — code sur mesure, hébergement Europe, zéro lock-in éditeur.",
           },
           {
             q: "Accompagnez-vous les PME agroalimentaires et industrielles du Beauvaisis ?",
@@ -128,7 +128,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
           },
           {
             q: "Vos sites tiennent-ils sur mobile et sont-ils conformes RGPD ?",
-            a: "Oui. Nous concevons en UX/UI desktop et mobile dès la maquette, avec un budget de performance Web Vitals tenu, et nous hébergeons en Europe avec conformité RGPD par défaut. Que ce soit une boutique e-commerce, un portail concessionnaires ou un SaaS agricole, vos données restent en UE.",
+            a: "Oui. Nous concevons en UX/UI desktop et mobile dès la maquette, avec un budget de performance Web Vitals tenu, et nous hébergeons en Europe avec conformité RGPD par défaut. Que ce soit une boutique e-commerce, un portail concessionnaires ou un logiciel en ligne agricole, vos données restent en UE.",
           },
           {
             q: "Sous quel délai obtient-on un devis et travaillez-vous dans tout l'Oise ?",

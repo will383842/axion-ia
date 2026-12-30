@@ -45,7 +45,7 @@ export const NICE_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Nice and Sophia Antipolis: intensive individual support for a manager or expert to master and deploy AI in their professional practice. On-site or remote sessions at your pace. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises niçoises — site vitrine pour scale-ups Sophia Antipolis et acteurs du tourisme d'affaires Côte d'Azur, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises niçoises — site vitrine pour scale-ups Sophia Antipolis et acteurs du tourisme d'affaires Côte d'Azur, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Nice SMEs — showcase site for Sophia Antipolis scale-ups and Côte d'Azur business tourism players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
@@ -811,9 +811,9 @@ export const NICE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Nice des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nice, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Nice des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nice, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS azuréens : tech & R&D de Sophia Antipolis (Amadeus, IBM, SAP Labs, EURECOM), recherche IA (3IA Côte d'Azur, INRIA), tourisme & hôtellerie, scale-ups French Tech Côte d'Azur.",
+          "Projets web et logiciels en ligne azuréens : tech & R&D de Sophia Antipolis (Amadeus, IBM, SAP Labs, EURECOM), recherche IA (3IA Côte d'Azur, INRIA), tourisme & hôtellerie, scale-ups French Tech Côte d'Azur.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Tourisme & hôtellerie : sites multilingues, moteur de réservation, assistant et personnalisation — un levier clé sur la Côte d'Azur.",
@@ -860,7 +860,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, travel-tech ou portail client sur mesure, IA intégrée, branchée sur votre SI (PMS, CRM, ERP, datalake).",
           },
@@ -874,7 +874,7 @@ export const NICE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Nice — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Nice — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez les sites tourisme & hôtellerie multilingues ?",

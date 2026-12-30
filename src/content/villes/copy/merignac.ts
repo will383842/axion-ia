@@ -53,12 +53,12 @@ export const MERIGNAC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Mérignac, capitale régionale de l'aéronautique-spatial-défense, le tissu économique est dominé par les donneurs d'ordres — Dassault Aviation (assemblage du Rafale et des Falcon depuis 1950), le campus Thales ouvert en 2016 (radars du Rafale), ArianeGroup (lanceurs Ariane 5 et Ariane 6), Sabena Technics (MRO, siège rue Marcel Issartier) et Roxel (propulsion de missiles) — et la nuée de sous-traitants Tier-1/Tier-2 qui gravitent autour, plus les commerces et services de la zone Mérignac Soleil en pleine mutation. Axion-IA.com conçoit pour ces acteurs des sites web et des plateformes SaaS augmentés par l'IA : portails fournisseurs, configurateurs techniques, chatbots RAG sur documentation, espaces clients — code sur mesure, UX/UI et mobile soignés, e-commerce multi-CMS, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "À Mérignac, capitale régionale de l'aéronautique-spatial-défense, le tissu économique est dominé par les donneurs d'ordres — Dassault Aviation (assemblage du Rafale et des Falcon depuis 1950), le campus Thales ouvert en 2016 (radars du Rafale), ArianeGroup (lanceurs Ariane 5 et Ariane 6), Sabena Technics (MRO, siège rue Marcel Issartier) et Roxel (propulsion de missiles) — et la nuée de sous-traitants Tier-1/Tier-2 qui gravitent autour, plus les commerces et services de la zone Mérignac Soleil en pleine mutation. Axion-IA.com conçoit pour ces acteurs des sites web et des plateformes en ligne augmentés par l'IA : portails fournisseurs, configurateurs techniques, chatbots RAG sur documentation, espaces clients — code sur mesure, UX/UI et mobile soignés, e-commerce multi-CMS, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "La filière aéronautique-défense de Mérignac (Dassault Aviation, Thales, ArianeGroup, Roxel) impose à ses sous-traitants des portails fournisseurs, des espaces de partage documentaire tracés et des configurateurs de pièces : nous bâtissons ces plateformes web avec recherche sémantique et IA, en respectant les exigences de confidentialité et de souveraineté propres aux donneurs d'ordres de défense.",
           "Sabena Technics et les MRO de la zone aéroportuaire de Bordeaux-Mérignac génèrent un besoin de portails de suivi d'intervention, de gestion de la documentation technique et de pièces détachées : nous concevons des espaces clients et des moteurs de recherche augmentés par l'IA branchés sur vos ERP et vos référentiels.",
           "La transformation de la ZAC Mérignac Soleil (phase 2 lancée en 2025, nouveaux commerces et bureaux soutenus par France 2030) crée une vague de commerçants et d'enseignes à digitaliser : nous livrons des sites vitrines et des boutiques e-commerce multi-CMS (Shopify, WooCommerce, headless) avec recommandations et assistants d'achat IA.",
-          "Les ESN et PME numériques implantées à Mérignac (agence ASI Bordeaux, ENTEIS) et l'écosystème French Tech Bordeaux cherchent à intégrer du LLM dans leurs propres produits : nous développons des SaaS IA-native (chatbot RAG, agents conversationnels, copilotes métier) en marque blanche, code custom livré, zéro dépendance Axion-IA.com.",
+          "Les ESN et PME numériques implantées à Mérignac (agence ASI Bordeaux, ENTEIS) et l'écosystème French Tech Bordeaux cherchent à intégrer du LLM dans leurs propres produits : nous développons des logiciels en ligne IA-native (chatbot RAG, agents conversationnels, copilotes métier) en marque blanche, code custom livré, zéro dépendance Axion-IA.com.",
         ],
         methodology: [
           {
@@ -69,7 +69,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first et design système, choix de l'architecture (site vitrine, e-commerce multi-CMS ou SaaS sur mesure), spécification des modules IA (recherche sémantique, chatbot RAG sur votre documentation technique, configurateur de pièces) et du modèle d'hébergement UE/RGPD.",
+              "Maquettes mobile-first et design système, choix de l'architecture (site vitrine, e-commerce multi-CMS ou logiciel en ligne sur mesure), spécification des modules IA (recherche sémantique, chatbot RAG sur votre documentation technique, configurateur de pièces) et du modèle d'hébergement UE/RGPD.",
           },
           {
             step: "Développement et intégration IA",
@@ -102,15 +102,15 @@ export const MERIGNAC_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
-              "Pour les ETI industrielles et MRO girondines (type Sabena Technics) : plateforme SaaS dédiée — configurateur technique, gestion documentaire augmentée, chatbot RAG multi-référentiels, intégrations ERP et portails donneurs d'ordres avec exigences de souveraineté.",
+              "Pour les ETI industrielles et MRO girondines (type Sabena Technics) : plateforme en ligne dédiée — configurateur technique, gestion documentaire augmentée, chatbot RAG multi-référentiels, intégrations ERP et portails donneurs d'ordres avec exigences de souveraineté.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les grands donneurs d'ordres et leurs filiales implantés à Mérignac (Dassault Aviation, Thales, ArianeGroup, Roxel) : conception de plateformes web et SaaS à l'échelle, agents conversationnels internes, gouvernance et hébergement souverain UE.",
+              "Pour les grands donneurs d'ordres et leurs filiales implantés à Mérignac (Dassault Aviation, Thales, ArianeGroup, Roxel) : conception de plateformes web et logiciels en ligne à l'échelle, agents conversationnels internes, gouvernance et hébergement souverain UE.",
           },
         ],
         faq: [
@@ -128,11 +128,11 @@ export const MERIGNAC_COPY: VilleCopy = {
           },
           {
             q: "Quels CMS et technologies utilisez-vous ?",
-            a: "Selon le besoin : Shopify ou WooCommerce pour l'e-commerce rapide, des stacks headless (Next.js, CMS découplé) pour les vitrines performantes, et du code sur mesure pour les SaaS et portails métier. L'IA est intégrée via chatbot RAG, recherche sémantique ou agents. Hébergement en Union européenne et conformité RGPD par défaut, sans verrou éditeur.",
+            a: "Selon le besoin : Shopify ou WooCommerce pour l'e-commerce rapide, des stacks headless (Next.js, CMS découplé) pour les vitrines performantes, et du code sur mesure pour les logiciels en ligne et portails métier. L'IA est intégrée via chatbot RAG, recherche sémantique ou agents. Hébergement en Union européenne et conformité RGPD par défaut, sans verrou éditeur.",
           },
           {
             q: "Combien de temps pour recevoir un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité. Après un premier échange sur votre périmètre — site vitrine, e-commerce, portail fournisseurs ou SaaS — nous vous transmettons un devis chiffré. Nos consultants interviennent à Mérignac et dans toute la métropole bordelaise pour le cadrage.",
+            a: "À partir de 24 à 48 h selon la complexité. Après un premier échange sur votre périmètre — site vitrine, e-commerce, portail fournisseurs ou logiciel en ligne — nous vous transmettons un devis chiffré. Nos consultants interviennent à Mérignac et dans toute la métropole bordelaise pour le cadrage.",
           },
         ],
         guarantees:
@@ -144,7 +144,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           "Mérignac's aerospace-defence sector (Dassault Aviation, Thales, ArianeGroup, Roxel) requires its subcontractors to run supplier portals, traced document-sharing spaces and parts configurators: we build these web platforms with semantic search and AI, respecting the confidentiality and sovereignty constraints specific to defence prime contractors.",
           "Sabena Technics and the MRO operators around Bordeaux-Mérignac airport need intervention-tracking portals, technical documentation management and spare-parts search: we design client areas and AI-augmented search engines wired into your ERPs and reference systems.",
           "The transformation of the Mérignac Soleil district (phase 2 launched in 2025, new retail and offices backed by France 2030) brings a wave of merchants and brands to digitalise: we deliver showcase sites and multi-CMS e-commerce stores (Shopify, WooCommerce, headless) with AI recommendations and shopping assistants.",
-          "The IT services firms and digital SMEs based in Mérignac (ASI Bordeaux agency, ENTEIS) and the French Tech Bordeaux ecosystem want to embed LLMs in their own products: we develop AI-native SaaS (RAG chatbot, conversational agents, business copilots) in white-label, with custom code delivered and zero Axion-IA.com dependency.",
+          "The IT services firms and digital SMEs based in Mérignac (ASI Bordeaux agency, ENTEIS) and the French Tech Bordeaux ecosystem want to embed LLMs in their own products: we develop AI-native logiciel en ligne (RAG chatbot, conversational agents, business copilots) in white-label, with custom code delivered and zero Axion-IA.com dependency.",
         ],
         methodology: [
           {
@@ -196,7 +196,7 @@ export const MERIGNAC_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform programme",
             detail:
-              "For the large prime contractors and their subsidiaries based in Mérignac (Dassault Aviation, Thales, ArianeGroup, Roxel): web and SaaS platform design at scale, internal conversational agents, governance and sovereign EU hosting.",
+              "For the large prime contractors and their subsidiaries based in Mérignac (Dassault Aviation, Thales, ArianeGroup, Roxel): web and logiciel en ligne platform design at scale, internal conversational agents, governance and sovereign EU hosting.",
           },
         ],
         faq: [

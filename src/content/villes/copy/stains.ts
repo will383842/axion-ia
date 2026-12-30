@@ -49,9 +49,9 @@ export const STAINS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Stains des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous adressons aussi bien les structures de l'économie sociale et solidaire du pôle Thorez (Clos Saint-Lazare) que les PME des zones d'activité de la Cerisaie, des Tartres et Gambetta. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Stains, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Stains des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous adressons aussi bien les structures de l'économie sociale et solidaire du pôle Thorez (Clos Saint-Lazare) que les PME des zones d'activité de la Cerisaie, des Tartres et Gambetta. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Stains, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS stanois : structures ESS du pôle Thorez (associations, entreprises d'insertion), acteurs de l'agriculture urbaine type Novaedia (Ferme des Possibles) ou Les Alchimistes, et PME des Z.A. de la Cerisaie, Tartres Nord et Gambetta.",
+          "Projets web et logiciels en ligne stanois : structures ESS du pôle Thorez (associations, entreprises d'insertion), acteurs de l'agriculture urbaine type Novaedia (Ferme des Possibles) ou Les Alchimistes, et PME des Z.A. de la Cerisaie, Tartres Nord et Gambetta.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA ; budgets calibrés pour des TPE/PME et des structures à but non lucratif.",
           "Augmentation de l'existant (widget, API, plugin sur un site WordPress ou WooCommerce) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois pour une organisation du bassin Plaine Commune.",
           "Données sociales et bénéficiaires sensibles (insertion, accompagnement) : hébergement UE strict, chaîne IA souveraine RGPD — un point clé pour les acteurs de l'ESS stanoise.",
@@ -98,7 +98,7 @@ export const STAINS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail sur mesure pour un acteur structurant de Plaine Commune (logistique, services aux entreprises, ESS d'envergure), IA intégrée, branchée sur votre SI (CRM, ERP).",
           },
@@ -116,7 +116,7 @@ export const STAINS_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Stains — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, pas un sous-produit du développement.",
+            a: "Oui. On conçoit l'expérience complète à Stains — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, pas un sous-produit du développement.",
           },
           {
             q: "Pouvez-vous intervenir auprès des PME des zones d'activité de Stains ?",
@@ -137,7 +137,7 @@ export const STAINS_COPY: VilleCopy = {
       en: {
         hero: "In Stains, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We serve both the social and solidarity economy organisations of the Thorez hub (Clos Saint-Lazare) and the SMEs of the Cerisaie, Tartres and Gambetta business zones. Quote depending on project complexity, EU hosting, code and data yours. On-site Stains kick-off, remote iterations.",
         whyHere: [
-          "Stains web & SaaS projects: social-economy organisations of the Thorez hub (nonprofits, work-integration enterprises), urban-farming players such as Novaedia (Ferme des Possibles) or Les Alchimistes, and SMEs of the Cerisaie, Tartres Nord and Gambetta business zones.",
+          "Stains web et logiciels en ligne projects: social-economy organisations of the Thorez hub (nonprofits, work-integration enterprises), urban-farming players such as Novaedia (Ferme des Possibles) or Les Alchimistes, and SMEs of the Cerisaie, Tartres Nord and Gambetta business zones.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick; budgets calibrated for very small businesses and nonprofit structures.",
           "Augment the existing site (widget, API, plugin on a WordPress or WooCommerce site) or a bespoke AI-native platform, whichever pays off best at 18 months for a Plaine Commune organisation.",
           "Sensitive social and beneficiary data (work integration, support services): strict EU hosting, GDPR-sovereign AI chain — a key point for Stains social-economy players.",
@@ -234,7 +234,7 @@ export const STAINS_COPY: VilleCopy = {
     },
     {
       q: "Quels services Axion-IA.com propose-t-il à Stains ?",
-      a: "5 services à Stains : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
+      a: "5 services à Stains : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et développement de plateformes web IA sur mesure.",
     },
     {
       q: "Les structures de l'ESS peuvent-elles bénéficier de vos services ?",

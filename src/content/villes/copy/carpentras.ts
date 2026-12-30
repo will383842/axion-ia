@@ -5,7 +5,7 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA.com accompagne les TPE et PME de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Notre équipe intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun no-code propriétaire, pas de SaaS verrouillant : du code documenté, livré et maintenable.";
+  "Axion-IA.com accompagne les TPE et PME de Carpentras, sous-préfecture du Vaucluse de 31 619 habitants au cœur du Comtat Venaissin. Notre équipe intervient sur site auprès des artisans, commerçants, exploitations viticoles et entreprises agroalimentaires locales pour automatiser, en code custom, leurs tâches administratives, devis et relances clients. Aucun outil à assembler propriétaire, pas de logiciels en ligne verrouillant : du code documenté, livré et maintenable.";
 
 const DIRECT_ANSWER_FR =
   "Axion-IA.com intervient à Carpentras pour les TPE et PME du Vaucluse : viticulteurs des AOC Ventoux et Côtes-du-Rhône, commerçants du marché provençal du vendredi (classé Site remarquable du goût), artisans BTP, professions libérales et restaurateurs. La ville est desservie par le réseau Avignon-TGV (30 km, 38 min de train). Nous intervenons partout en France, dans vos locaux, pour cadrer le besoin, livrer du code custom Python ou TypeScript, et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, accompagnement 1-à-1 {{price:intervention-dirigeants|flat}} — tarifs publics, pas de licence cachée.";
@@ -54,7 +54,7 @@ const VILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Carpentras et du Comtat Venaissin, ancrés dans leur réalité : vente en ligne pour les domaines AOC Ventoux et Côtes-du-Rhône-Villages, catalogues B2B pour les acteurs agroalimentaires de la zone Bellecour / Carpensud (épicerie, fruits et légumes, transformation végétale), boutiques e-commerce pour les confiseurs du berlingot et les forains du marché du vendredi. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, headless) et briques IA (chatbot RAG, recherche sémantique, génération de fiches produit) — hébergement UE conforme RGPD, zéro verrou éditeur. Le kick-off se fait sur place à Carpentras, y compris au tiers-lieu La Gare Numérique.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes logicielles augmentés par l'IA pour les entreprises de Carpentras et du Comtat Venaissin, ancrés dans leur réalité : vente en ligne pour les domaines AOC Ventoux et Côtes-du-Rhône-Villages, catalogues B2B pour les acteurs agroalimentaires de la zone Bellecour / Carpensud (épicerie, fruits et légumes, transformation végétale), boutiques e-commerce pour les confiseurs du berlingot et les forains du marché du vendredi. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, headless) et briques IA (chatbot RAG, recherche sémantique, génération de fiches produit) — hébergement UE conforme RGPD, zéro verrou éditeur. Le kick-off se fait sur place à Carpentras, y compris au tiers-lieu La Gare Numérique.",
         whyHere: [
           "Filière agroalimentaire et végétale structurante : la zone Bellecour / Carpensud (~133 ha, label ECO PARC VAUCLUSE) et le Marché Gare et ses incubateurs concentrent négoce, transformation et logistique — des activités qui ont besoin de catalogues B2B, de portails commande-fournisseur et d'automatisation des fiches produit plutôt que de vitrines génériques.",
           "Viticulture AOC à fort potentiel e-commerce : les domaines Ventoux et Côtes-du-Rhône-Villages (près d'un quart de la surface communale en vignes) vendent en direct, en caveau et à l'export — nous construisons des boutiques de vente en ligne avec gestion millésimes, allotements et conformité affichage, doublées d'un assistant IA de recommandation.",
@@ -70,12 +70,12 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Architecture et choix CMS",
             detail:
-              "Nous arbitrons la stack selon votre métier : headless e-commerce pour un négoce agroalimentaire à fort catalogue, Shopify/WooCommerce pour un domaine AOC Ventoux ou un confiseur, plateforme SaaS custom pour un éditeur. Maquettes UX/UI mobile-first validées avant toute ligne de code.",
+              "Nous arbitrons la stack selon votre métier : headless e-commerce pour un négoce agroalimentaire à fort catalogue, Shopify/WooCommerce pour un domaine AOC Ventoux ou un confiseur, plateforme en ligne custom pour un éditeur. Maquettes UX/UI mobile-first validées avant toute ligne de code.",
           },
           {
             step: "Développement et briques IA",
             detail:
-              "Intégration du site/SaaS et des modules IA utiles à votre cas : chatbot RAG sur votre catalogue, recherche sémantique produits, génération assistée de fiches techniques et descriptions millésimes, OCR factures fournisseurs. Code documenté, hébergé en UE.",
+              "Intégration du site ou logiciel en ligne et des modules IA utiles à votre cas : chatbot RAG sur votre catalogue, recherche sémantique produits, génération assistée de fiches techniques et descriptions millésimes, OCR factures fournisseurs. Code documenté, hébergé en UE.",
           },
           {
             step: "Recette et formation sur site",
@@ -103,7 +103,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
               "Pour les acteurs agro-industriels et de la distribution du bassin carpentrassien : portails B2B commande-fournisseur, plateformes catalogue multi-sites, agents IA intégrés à l'ERP, recherche sémantique sur référentiels produits.",
           },
@@ -129,15 +129,15 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour obtenir un devis ?",
-            a: "Un devis est établi à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine ou un e-commerce simple, le périmètre se chiffre rapidement ; pour une plateforme SaaS ou un portail B2B, le cadrage est plus détaillé.",
+            a: "Un devis est établi à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine ou un e-commerce simple, le périmètre se chiffre rapidement ; pour une plateforme en ligne ou un portail B2B, le cadrage est plus détaillé.",
           },
           {
             q: "Revendiquez-vous l'UX/UI, le mobile et le multi-CMS, ou seulement l'IA ?",
-            a: "Les trois. Nous faisons le design UX/UI sur mesure, le développement mobile-first, l'e-commerce sur plusieurs CMS (Shopify, WooCommerce, headless, ou SaaS custom) ET l'intégration IA. Pas de sous-traitance opaque : un site Carpentras est conçu, codé et augmenté par IA de bout en bout, code livré et maintenable.",
+            a: "Les trois. Nous faisons le design UX/UI sur mesure, le développement mobile-first, l'e-commerce sur plusieurs CMS (Shopify, WooCommerce, headless, ou logiciel en ligne custom) ET l'intégration IA. Pas de sous-traitance opaque : un site Carpentras est conçu, codé et augmenté par IA de bout en bout, code livré et maintenable.",
           },
         ],
         guarantees:
-          "Code custom documenté, livré et maintenable : vous êtes propriétaire de la plateforme et de tous les accès, sans verrou éditeur ni licence SaaS récurrente imposée. Hébergement en Union européenne par défaut, conformité RGPD (DPA, registre des traitements, pas d'entraînement de modèle externe sur vos données clients viticoles ou commerciales). Maquettes UX/UI validées avant développement, performances Web mesurées à la livraison, formation de votre équipe à Carpentras incluse. Devis établi selon la complexité ; maintenance reprenable en interne ou par tout prestataire local.",
+          "Code custom documenté, livré et maintenable : vous êtes propriétaire de la plateforme et de tous les accès, sans verrou éditeur ni licence de logiciel en ligne récurrente imposée. Hébergement en Union européenne par défaut, conformité RGPD (DPA, registre des traitements, pas d'entraînement de modèle externe sur vos données clients viticoles ou commerciales). Maquettes UX/UI validées avant développement, performances Web mesurées à la livraison, formation de votre équipe à Carpentras incluse. Devis établi selon la complexité ; maintenance reprenable en interne ou par tout prestataire local.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Carpentras and the Comtat Venaissin, grounded in their real activity: online sales for AOC Ventoux and Côtes-du-Rhône-Villages wine estates, B2B catalogues for the agrifood players of the Bellecour / Carpensud zone (grocery, fruit and vegetables, plant-based processing), e-commerce stores for berlingot confectioners and the Friday-market traders. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce (Shopify, WooCommerce, headless) and AI building blocks (RAG chatbot, semantic search, product-sheet generation) — EU hosting, GDPR-compliant, zero vendor lock-in. The kick-off happens on site in Carpentras, including at the La Gare Numérique third-place.",
@@ -231,7 +231,7 @@ const VILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels tarifs Axion-IA.com pratique-t-il à Carpentras ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics consultables, pas de licence SaaS récurrente : vous êtes propriétaire du code livré.",
+      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics consultables, pas de licence de logiciel en ligne récurrente : vous êtes propriétaire du code livré.",
     },
     {
       q: "Comment se déroule une mission à Carpentras ?",

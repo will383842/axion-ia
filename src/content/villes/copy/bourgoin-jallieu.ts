@@ -53,9 +53,9 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Bourgoin-Jallieu des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et fiches techniques, recherche sémantique, suivi d'expédition et automatisations. Pensé pour la réalité du Nord-Isère — logisticiens de la CAPI sur l'A43, textile technique et composites dans la lignée de Porcher Industries, négoce de gros et enseignes du Parc de la Maladière. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Bourgoin-Jallieu, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bourgoin-Jallieu des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos catalogues et fiches techniques, recherche sémantique, suivi d'expédition et automatisations. Pensé pour la réalité du Nord-Isère — logisticiens de la CAPI sur l'A43, textile technique et composites dans la lignée de Porcher Industries, négoce de gros et enseignes du Parc de la Maladière. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Bourgoin-Jallieu, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS calés sur le tissu berjallien : logistique et entreposage de la CAPI (~10 000 emplois sur l'axe A43), textile technique et composites façon Porcher Industries, négoce de gros et industrie (Vicat, Thermador, Minimax, Radiall, Nemera).",
+          "Projets web et logiciels en ligne calés sur le tissu berjallien : logistique et entreposage de la CAPI (~10 000 emplois sur l'axe A43), textile technique et composites façon Porcher Industries, négoce de gros et industrie (Vicat, Thermador, Minimax, Radiall, Nemera).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : configurateurs produit textile/composites, portails de suivi de commande, fiches techniques structurées.",
           "Augmentation de l'existant (widget, API, plugin sur votre CMS) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois pour des activités à marges serrées et flux tendus.",
           "E-commerce et drive multi-CMS pour les enseignes du Parc de la Maladière, portails B2B pour le négoce du Nord-Isère, le tout hébergeable en UE et conforme RGPD.",
@@ -102,7 +102,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'industrie et la logistique (suivi d'expédition, configurateur produit, fiches techniques), branchée sur votre SI (ERP, CRM, WMS) — pour des acteurs du calibre de Porcher Industries ou Vicat.",
           },
@@ -124,7 +124,7 @@ export const BOURGOIN_JALLIEU_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Bourgoin-Jallieu — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce, une app mobile ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Bourgoin-Jallieu — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce, une app mobile ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Mes données et mon code restent-ils en Europe et chez moi ?",

@@ -49,12 +49,12 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Saint-Laurent-du-Var des sites web, applications et plateformes SaaS avec l'IA intégrée, pour un tissu local très spécifique : enseignes et commerces de CAP3000 (le plus grand centre commercial bord de mer de la Côte d'Azur), acteurs du port de plaisance en pleine recomposition, entreprises du parc d'activités P.A. Saint-Laurent et PME tournées vers le flux touristique de l'aéroport Nice-Côte d'Azur. UX/UI sur mesure, e-commerce omnicanal multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Saint-Laurent-du-Var, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Laurent-du-Var des sites web, applications et plateformes en ligne avec l'IA intégrée, pour un tissu local très spécifique : enseignes et commerces de CAP3000 (le plus grand centre commercial bord de mer de la Côte d'Azur), acteurs du port de plaisance en pleine recomposition, entreprises du parc d'activités P.A. Saint-Laurent et PME tournées vers le flux touristique de l'aéroport Nice-Côte d'Azur. UX/UI sur mesure, e-commerce omnicanal multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Saint-Laurent-du-Var, itérations à distance.",
         whyHere: [
           "Retail et e-commerce à fort volume : enseignes et commerces de l'écosystème CAP3000 (près de 300 boutiques, une cinquantaine de restaurants, ~10 millions de visiteurs/an) — un terrain idéal pour des sites omnicanaux, click & collect, catalogues et tunnels d'achat augmentés par l'IA.",
           "Nautisme et port de plaisance : avec plus de 1 000 anneaux et un programme de 34 M€ de travaux (nouvelle concession 20 ans dès 2026), les commerces du port, capitaineries, loueurs et services plaisanciers ont besoin de réservation en ligne, gestion d'anneaux et relation client digitalisée.",
           "Trafic touristique multilingue : hôtels, restauration et agences premium exigent des chatbots et parcours FR/EN/IT/DE ancrés sur leurs propres contenus — pas un widget générique.",
-          "Tissu B2B du parc P.A. Saint-Laurent (44 ha, ~794 entreprises : ADREXO, BARBERO TRANSPORTS, FRANCE BETON PROJECT, animé par le club APAL) et de l'Éco-Vallée voisine (Virbac, Arkopharma, Schneider Electric, Malongo) : portails clients, devis automatisés et SaaS métier pour la logistique, le transport, le BTP et le négoce.",
+          "Tissu B2B du parc P.A. Saint-Laurent (44 ha, ~794 entreprises : ADREXO, BARBERO TRANSPORTS, FRANCE BETON PROJECT, animé par le club APAL) et de l'Éco-Vallée voisine (Virbac, Arkopharma, Schneider Electric, Malongo) : portails clients, devis automatisés et logiciels métier en ligne pour la logistique, le transport, le BTP et le négoce.",
         ],
         methodology: [
           {
@@ -98,7 +98,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les entreprises du parc P.A. Saint-Laurent et de l'Éco-Vallée (logistique, transport, BTP, négoce, santé animale), IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -120,7 +120,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et l'e-commerce, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Saint-Laurent-du-Var — research, wireframes, design system, maquettes Figma, prototype, mobile-first — pour un site vitrine, une boutique e-commerce multi-CMS ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Saint-Laurent-du-Var — research, wireframes, design system, maquettes Figma, prototype, mobile-first — pour un site vitrine, une boutique e-commerce multi-CMS ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Gérez-vous le multilingue pour la clientèle touristique de l'aéroport ?",
@@ -140,7 +140,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           "High-volume retail and e-commerce: brands and shops of the CAP3000 ecosystem (nearly 300 stores, around 50 restaurants, ~10 million visitors a year) — an ideal ground for omnichannel sites, click & collect, catalogues and AI-augmented checkout funnels.",
           "Marina and nautical sector: with over 1,000 berths and a 34 M€ works programme (new 20-year concession from 2026), the port's shops, harbour offices, charter firms and boater services need online booking, berth management and digitised customer relations.",
           "Multilingual tourist flow: with an international visitor base, hotels, restaurants and premium agencies require FR/EN/IT/DE chatbots and journeys grounded in their own content — not a generic widget.",
-          "B2B fabric of the P.A. Saint-Laurent park (44 ha, ~794 firms: ADREXO, BARBERO TRANSPORTS, FRANCE BETON PROJECT, animated by the APAL club) and the neighbouring Éco-Vallée (Virbac, Arkopharma, Schneider Electric, Malongo): client portals, automated quotes and business SaaS for logistics, transport, construction and wholesale.",
+          "B2B fabric of the P.A. Saint-Laurent park (44 ha, ~794 firms: ADREXO, BARBERO TRANSPORTS, FRANCE BETON PROJECT, animated by the APAL club) and the neighbouring Éco-Vallée (Virbac, Arkopharma, Schneider Electric, Malongo): client portals, automated quotes and business logiciel en ligne for logistics, transport, construction and wholesale.",
         ],
         methodology: [
           {
@@ -238,7 +238,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
     },
     {
       q: "Quels formats d'intervention proposez-vous à Saint-Laurent ?",
-      a: "À Saint-Laurent-du-Var, nous proposons les 5 formats Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes terrain et back-office), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
+      a: "À Saint-Laurent-du-Var, nous proposons les 5 formats Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes terrain et back-office), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web IA sur mesure.",
     },
     {
       q: "Comment se passe une intervention sur la Côte d'Azur ?",

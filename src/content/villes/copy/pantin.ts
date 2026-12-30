@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const PANTIN_COPY: VilleCopy = {
   pitchFr:
-    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA.com y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
+    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA.com y intervient en priorité auprès des petites structures, en code custom, sans outil à assembler.",
   pitchEn:
-    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA.com y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
+    "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA.com y intervient en priorité auprès des petites structures, en code custom, sans outil à assembler.",
   directAnswerFr:
     "Axion-IA.com se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const PANTIN_COPY: VilleCopy = {
       en: "Intervention sur site à Pantin pour TPE et PME : automatisation devis, factures, e-mails, suivi commandes ateliers — Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Pantin : code custom intégré à vos outils existants (sans no-code), adapté aux TPE-PME du canal de l'Ourcq — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Pantin : code custom intégré à vos outils existants (sans no-code), adapté aux TPE-PME du canal de l'Ourcq — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Pantin : code custom intégré à vos outils existants (sans outil à assembler), adapté aux TPE-PME du canal de l'Ourcq — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Pantin : code custom intégré à vos outils existants (sans outil à assembler), adapté aux TPE-PME du canal de l'Ourcq — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement 1-to-1 à Pantin : sessions individuelles pour dirigeants de TPE et PME souhaitant cadrer leur stratégie IA — dès {{price:intervention-dirigeants|flat}}.",
@@ -51,7 +51,7 @@ export const PANTIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Pantin, le long du canal de l'Ourcq. La ville est devenue un pôle mode et métiers d'art reconnu — ateliers de maroquinerie Hermès (plus de 1 500 salariés sur ~40 000 m²), laboratoires et ateliers Chanel, école ESMOD installée dans l'ancien siège de la Banque de France, Laboratoires Boiron — adossé à un cluster d'industries créatives (agences de communication aux Magasins généraux) et à un socle de services financiers aux Grands Moulins de Pantin (BNP Paribas Securities Services). Notre cœur de cible : les TPE, PME, ateliers d'art et studios créatifs du canal — sous-traitants des grandes maisons, e-commerçants, agences — qui ont besoin d'un site ou d'une application sur mesure, en code custom, hébergé en UE et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour les entreprises de Pantin, le long du canal de l'Ourcq. La ville est devenue un pôle mode et métiers d'art reconnu — ateliers de maroquinerie Hermès (plus de 1 500 salariés sur ~40 000 m²), laboratoires et ateliers Chanel, école ESMOD installée dans l'ancien siège de la Banque de France, Laboratoires Boiron — adossé à un cluster d'industries créatives (agences de communication aux Magasins généraux) et à un socle de services financiers aux Grands Moulins de Pantin (BNP Paribas Securities Services). Notre cœur de cible : les TPE, PME, ateliers d'art et studios créatifs du canal — sous-traitants des grandes maisons, e-commerçants, agences — qui ont besoin d'un site ou d'une application sur mesure, en code custom, hébergé en UE et conforme RGPD.",
         whyHere: [
           "Capitale de la mode en formation : autour d'Hermès, Chanel, ESMOD et des ateliers de maroquinerie, nous construisons des sites vitrines et catalogues e-commerce pour les fournisseurs, façonniers et créateurs gravitant autour des grandes maisons — portfolios produits à haute exigence visuelle, fiches matières, prise de commande B2B.",
           "Cluster industries créatives et numériques : dans le sillage de BETC aux Magasins généraux et des studios installés en bord de canal de l'Ourcq, nous livrons des plateformes pour agences, studios de production et acteurs de la création numérique — sites éditoriaux rapides, espaces clients, outils de gestion de projets créatifs avec recherche sémantique IA.",
@@ -72,7 +72,7 @@ export const PANTIN_COPY: VilleCopy = {
           {
             step: "Développement en code custom",
             detail:
-              "Site ou SaaS développé en code custom, sans no-code propriétaire : e-commerce multi-CMS (Shopify, WooCommerce, Prestashop ou headless), back-office sur mesure, intégrations à vos outils (CRM, gestion d'atelier, comptabilité). Hébergement UE, conformité RGPD by design.",
+              "Site ou logiciel en ligne développé en code custom, sans outil à assembler propriétaire : e-commerce multi-CMS (Shopify, WooCommerce, Prestashop ou headless), back-office sur mesure, intégrations à vos outils (CRM, gestion d'atelier, comptabilité). Hébergement UE, conformité RGPD by design.",
           },
           {
             step: "Couche IA intégrée",
@@ -100,9 +100,9 @@ export const PANTIN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure multi-modules",
+            price: "Logiciel en ligne sur mesure multi-modules",
             detail:
-              "Pour les ETI des industries créatives, de la mode et des services tertiaires pantinois : application SaaS sur mesure multi-modules, intégrations CRM/ERP, agents conversationnels et recherche sémantique sur vos référentiels internes.",
+              "Pour les ETI des industries créatives, de la mode et des services tertiaires pantinois : application en ligne sur mesure multi-modules, intégrations CRM/ERP, agents conversationnels et recherche sémantique sur vos référentiels internes.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -122,7 +122,7 @@ export const PANTIN_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et un site à Pantin ?",
-            a: "Devis à partir de 24-48 h selon la complexité. Le kick-off se tient sur site à Pantin — Magasins généraux, abords des Grands Moulins, ZAC du Port ou votre atelier du canal de l'Ourcq. Le calendrier de réalisation est fixé ensemble au cadrage selon le périmètre (vitrine, e-commerce ou SaaS sur mesure).",
+            a: "Devis à partir de 24-48 h selon la complexité. Le kick-off se tient sur site à Pantin — Magasins généraux, abords des Grands Moulins, ZAC du Port ou votre atelier du canal de l'Ourcq. Le calendrier de réalisation est fixé ensemble au cadrage selon le périmètre (vitrine, e-commerce ou logiciel en ligne sur mesure).",
           },
           {
             q: "Faites-vous du design UX/UI et du mobile, ou seulement du développement ?",
@@ -130,7 +130,7 @@ export const PANTIN_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et suis-je dépendant d'Axion-IA.com ensuite ?",
-            a: "Hébergement en Union européenne, conformité RGPD dès la conception (privacy by design). Tout est livré en code custom, sans no-code propriétaire : code, données et accès restent dans votre entreprise. Vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+            a: "Hébergement en Union européenne, conformité RGPD dès la conception (privacy by design). Tout est livré en code custom, sans outil à assembler propriétaire : code, données et accès restent dans votre entreprise. Vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
           },
         ],
         guarantees:

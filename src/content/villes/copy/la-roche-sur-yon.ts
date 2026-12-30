@@ -41,8 +41,8 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
       en: "Formation collective à La Roche-sur-Yon dès {{price:intervention-4h|flat}} — automatisation d'un processus métier (devis, relances, gestion stock) pour TPE et PME vendéennes.",
     },
     implementation: {
-      fr: "Implémentation IA sur site à La Roche-sur-Yon dès {{price:impl-poc|entry}} — intégration code custom à votre ERP/CRM existant, sans dépendance no-code.",
-      en: "Implémentation IA sur site à La Roche-sur-Yon dès {{price:impl-poc|entry}} — intégration code custom à votre ERP/CRM existant, sans dépendance no-code.",
+      fr: "Implémentation IA sur site à La Roche-sur-Yon dès {{price:impl-poc|entry}} — intégration code custom à votre ERP/CRM existant, sans dépendance à des outils à assembler.",
+      en: "Implémentation IA sur site à La Roche-sur-Yon dès {{price:impl-poc|entry}} — intégration code custom à votre ERP/CRM existant, sans dépendance à des outils à assembler.",
     },
     unAUn: {
       fr: "Sessions 1-to-1 dirigeant à La Roche-sur-Yon dès {{price:intervention-dirigeants|flat}} — accompagnement stratégique IA pour patrons de TPE et PME du bassin yonnais.",
@@ -52,11 +52,11 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à La Roche-sur-Yon des sites web, applications, e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. La préfecture vendéenne abrite un vrai pôle numérique — l'éditeur SaaS public CIRIL Group (gamme CIVIL, hébergeur Cloud) — autant qu'un socle industriel (Atlantic Industrie / Groupe SEB ex-Calor, agroalimentaire vendéen). Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Roche-sur-Yon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Roche-sur-Yon des sites web, applications, e-commerce et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. La préfecture vendéenne abrite un vrai pôle numérique — l'éditeur de logiciels en ligne public CIRIL Group (gamme CIVIL, hébergeur Cloud) — autant qu'un socle industriel (Atlantic Industrie / Groupe SEB ex-Calor, agroalimentaire vendéen). Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Roche-sur-Yon, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS yonnais : éditeurs et hébergeurs Cloud locaux (dans la lignée de CIRIL Group, gamme CIVIL pour collectivités), industriels de l'électroménager (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), agroalimentaire vendéen (Fleury Michon, Sodebo) et services aux entreprises (CER France / AGC Vendée).",
+          "Projets web et logiciels en ligne yonnais : éditeurs et hébergeurs Cloud locaux (dans la lignée de CIRIL Group, gamme CIVIL pour collectivités), industriels de l'électroménager (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), agroalimentaire vendéen (Fleury Michon, Sodebo) et services aux entreprises (CER France / AGC Vendée).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour vitrines, portails clients ou applications métier.",
-          "Augmentation de l'existant (widget, API, plugin) ou plateforme SaaS IA-native sur mesure, selon le meilleur ROI à 18 mois — pertinent pour les PME des parcs de Beaupuy, Acti'Sud et Acti'Est Les Ajoncs.",
+          "Augmentation de l'existant (widget, API, plugin) ou plateforme en ligne IA-native sur mesure, selon le meilleur ROI à 18 mois — pertinent pour les PME des parcs de Beaupuy, Acti'Sud et Acti'Est Les Ajoncs.",
           "Données du secteur public et industriel sensibles : hébergement UE strict, chaîne IA souveraine RGPD — un atout pour un territoire où l'édition logicielle collectivités et la French Tech Vendée (#CleanTech #Mobility) sont structurantes.",
         ],
         methodology: [
@@ -73,7 +73,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : chatbot RAG, recherche sémantique, agents, e-commerce, plateforme SaaS. Démos hebdomadaires.",
+              "Greffe IA sur l'existant ou build IA-native : chatbot RAG, recherche sémantique, agents, e-commerce, plateforme en ligne. Démos hebdomadaires.",
           },
           {
             step: "Recette + mise en ligne",
@@ -101,9 +101,9 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
-              "Plateforme métier ou portail client sur mesure pour l'industrie électroménagère/agroalimentaire et le secteur public, IA intégrée, branchée sur votre SI (CRM, ERP, datalake) — dans un territoire familier de l'édition SaaS façon CIRIL Group.",
+              "Plateforme métier ou portail client sur mesure pour l'industrie électroménagère/agroalimentaire et le secteur public, IA intégrée, branchée sur votre SI (CRM, ERP, datalake) — dans un territoire familier de l'édition de logiciels en ligne façon CIRIL Group.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -115,11 +115,11 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à La Roche-sur-Yon — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce, une application ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à La Roche-sur-Yon — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce, une application ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
-            q: "Travaillez-vous avec des éditeurs SaaS et des acteurs du secteur public comme on en trouve à La Roche-sur-Yon ?",
-            a: "Oui. La Roche-sur-Yon abrite un pôle d'édition logicielle pour les collectivités (gamme CIVIL de CIRIL Group, hébergeur Cloud). On construit des plateformes SaaS IA-native et des portails métier branchés sur votre SI, avec une chaîne IA hébergeable en UE adaptée aux données du secteur public et des collectivités.",
+            q: "Travaillez-vous avec des éditeurs de logiciels en ligne et des acteurs du secteur public comme on en trouve à La Roche-sur-Yon ?",
+            a: "Oui. La Roche-sur-Yon abrite un pôle d'édition logicielle pour les collectivités (gamme CIVIL de CIRIL Group, hébergeur Cloud). On construit des plateformes en ligne IA-native et des portails métier branchés sur votre SI, avec une chaîne IA hébergeable en UE adaptée aux données du secteur public et des collectivités.",
           },
           {
             q: "Pouvez-vous augmenter le site d'une PME industrielle ou agroalimentaire vendéenne sans tout refondre ?",
@@ -127,7 +127,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à La Roche-sur-Yon, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme SaaS métier étendue. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage à La Roche-sur-Yon, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme en ligne métier étendue. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Avec quelles technologies travaillez-vous ?",
@@ -138,9 +138,9 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la Vendée — de La Roche-sur-Yon à l'écosystème French Tech Vendée — ou repris en interne.",
       },
       en: {
-        hero: "In La Roche-sur-Yon, Axion-IA.com designs and augments websites, applications, e-commerce and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Vendée prefecture hosts a genuine digital hub — public-sector SaaS publisher CIRIL Group (CIVIL suite, Cloud hosting) — alongside an industrial base (Atlantic Industrie / Groupe SEB ex-Calor, Vendée food processing). Quote depending on complexity, EU hosting, code and data yours. On-site La Roche-sur-Yon kick-off, remote iterations.",
+        hero: "In La Roche-sur-Yon, Axion-IA.com designs and augments websites, applications, e-commerce and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Vendée prefecture hosts a genuine digital hub — public-sector logiciel en ligne publisher CIRIL Group (CIVIL suite, Cloud hosting) — alongside an industrial base (Atlantic Industrie / Groupe SEB ex-Calor, Vendée food processing). Quote depending on complexity, EU hosting, code and data yours. On-site La Roche-sur-Yon kick-off, remote iterations.",
         whyHere: [
-          "La Roche-sur-Yon web & SaaS projects: local software publishers and Cloud hosts (in the vein of CIRIL Group, CIVIL suite for local authorities), household-appliance industry (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), Vendée food processing (Fleury Michon, Sodebo) and business services (CER France / AGC Vendée).",
+          "La Roche-sur-Yon web et logiciels en ligne projects: local software publishers and Cloud hosts (in the vein of CIRIL Group, CIVIL suite for local authorities), household-appliance industry (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), Vendée food processing (Fleury Michon, Sodebo) and business services (CER France / AGC Vendée).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick, for storefronts, client portals or business applications.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native SaaS platform, whichever pays off best at 18 months — relevant for the SMEs of the Beaupuy, Acti'Sud and Acti'Est Les Ajoncs parks.",
           "Sensitive public-sector and industrial data: strict EU hosting, GDPR-sovereign AI chain — an asset for a territory where local-authority software publishing and French Tech Vendée (#CleanTech #Mobility) are structuring forces.",
@@ -189,7 +189,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Plateforme SaaS IA-native",
             detail:
-              "Bespoke business platform or client portal for the appliance/food-processing industry and the public sector, built-in AI, wired into your IS (CRM, ERP, data lake) — in a territory familiar with SaaS publishing à la CIRIL Group.",
+              "Bespoke business platform or client portal for the appliance/food-processing industry and the public sector, built-in AI, wired into your IS (CRM, ERP, data lake) — in a territory familiar with logiciel en ligne publishing à la CIRIL Group.",
           },
           {
             sizeLabel: "Grande entreprise",

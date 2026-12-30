@@ -53,11 +53,11 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Levallois-Perret est l'une des communes les plus denses d'Europe et une place forte du tertiaire premium des Hauts-de-Seine : sièges et grands sites comme Devoteam (ESN/conseil IT, rue Anatole France), L'Oréal (rue d'Alsace), Alstom (avenue André Malraux) ou Saft y côtoient un tissu serré de cabinets de conseil, d'agences de communication et de studios créatifs — héritage d'une ville qui abrita les Ateliers Eiffel (pièces de la Tour Eiffel, ossature de la Statue de la Liberté), l'usine Citroën et la parfumerie Coty. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour cette clientèle B2B exigeante, des TPE créatives aux directions des grands sièges.",
+        hero: "Levallois-Perret est l'une des communes les plus denses d'Europe et une place forte du tertiaire premium des Hauts-de-Seine : sièges et grands sites comme Devoteam (ESN/conseil IT, rue Anatole France), L'Oréal (rue d'Alsace), Alstom (avenue André Malraux) ou Saft y côtoient un tissu serré de cabinets de conseil, d'agences de communication et de studios créatifs — héritage d'une ville qui abrita les Ateliers Eiffel (pièces de la Tour Eiffel, ossature de la Statue de la Liberté), l'usine Citroën et la parfumerie Coty. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA pour cette clientèle B2B exigeante, des TPE créatives aux directions des grands sièges.",
         whyHere: [
-          "Tissu de services premium ultra-dense : conseil de gestion, agences de communication, activités des sièges sociaux et programmation informatique dominent — exactement les métiers où un site web et une plateforme SaaS qui qualifient, briefent et convertissent en continu font la différence face à une clientèle parisienne exigeante.",
+          "Tissu de services premium ultra-dense : conseil de gestion, agences de communication, activités des sièges sociaux et programmation informatique dominent — exactement les métiers où un site web et une plateforme en ligne qui qualifient, briefent et convertissent en continu font la différence face à une clientèle parisienne exigeante.",
           "Voisinage de grands donneurs d'ordre (Devoteam et ses entités groupe rue Anatole France, L'Oréal rue d'Alsace, Alstom avenue André Malraux, Saft) qui irriguent un écosystème de sous-traitants, agences et freelances — autant de TPE/PME pour qui un portail client, un espace devis ou un configurateur IA-native devient un argument commercial.",
-          "Densité de création d'entreprises (plus de 2 000 nouveaux établissements en 2024, dont des centaines en activités scientifiques/techniques et en information-communication) : des structures jeunes qui ont besoin d'un site vitrine ou e-commerce crédible et d'outils SaaS dès le lancement.",
+          "Densité de création d'entreprises (plus de 2 000 nouveaux établissements en 2024, dont des centaines en activités scientifiques/techniques et en information-communication) : des structures jeunes qui ont besoin d'un site vitrine ou e-commerce crédible et d'outils en ligne dès le lancement.",
           "Ville sans logistique lourde, au cœur du bassin d'emploi de La Défense : nos ateliers de cadrage UX/UI se tiennent sur site, dans vos locaux du quartier Eiffel ou du front de Seine.",
         ],
         methodology: [
@@ -74,7 +74,7 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
           {
             step: "Développement et briques IA",
             detail:
-              "Intégration sur le CMS ou la stack adaptés à votre métier (vitrine, e-commerce multi-CMS, ou SaaS sur mesure) avec les briques IA utiles : qualification de leads, chatbot RAG sur vos offres, recherche sémantique, génération assistée de propositions — sans dépendance technique imposée.",
+              "Intégration sur le CMS ou la stack adaptés à votre métier (vitrine, e-commerce multi-CMS, ou logiciel en ligne sur mesure) avec les briques IA utiles : qualification de leads, chatbot RAG sur vos offres, recherche sémantique, génération assistée de propositions — sans dépendance technique imposée.",
           },
           {
             step: "Recette et mise en conformité",
@@ -96,9 +96,9 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Site e-commerce ou plateforme SaaS",
+            price: "Site e-commerce ou plateforme en ligne",
             detail:
-              "Pour les agences de communication, conseils spécialisés et éditeurs locaux : e-commerce multi-CMS, espace client ou SaaS métier avec chatbot RAG sur vos offres et génération assistée de documents.",
+              "Pour les agences de communication, conseils spécialisés et éditeurs locaux : e-commerce multi-CMS, espace client ou logiciel métier en ligne avec chatbot RAG sur vos offres et génération assistée de documents.",
           },
           {
             sizeLabel: "ETI",
@@ -108,15 +108,15 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-équipes",
+            price: "Programme web et logiciels en ligne multi-équipes",
             detail:
               "Pour les directions des grands sites implantés à Levallois-Perret : portails et applicatifs IA cascadés multi-équipes, gouvernance des contenus et des modèles, hébergement souverain UE.",
           },
         ],
         faq: [
           {
-            q: "Pourquoi confier mon site web ou SaaS à une agence qui connaît le tissu de Levallois-Perret ?",
-            a: "Parce que la ville concentre un tissu de services premium très particulier — conseil de gestion, agences de communication, sièges sociaux comme Devoteam, programmation informatique — où le site web et la plateforme SaaS sont des outils commerciaux, pas une simple vitrine. Nous concevons des interfaces calibrées pour qualifier et convertir une clientèle B2B exigeante, du quartier Eiffel au front de Seine.",
+            q: "Pourquoi confier mon site web ou logiciel en ligne à une agence qui connaît le tissu de Levallois-Perret ?",
+            a: "Parce que la ville concentre un tissu de services premium très particulier — conseil de gestion, agences de communication, sièges sociaux comme Devoteam, programmation informatique — où le site web et la plateforme en ligne sont des outils commerciaux, pas une simple vitrine. Nous concevons des interfaces calibrées pour qualifier et convertir une clientèle B2B exigeante, du quartier Eiffel au front de Seine.",
           },
           {
             q: "Travaillez-vous avec les sous-traitants et agences gravitant autour des grands sièges levalloisiens ?",
@@ -124,7 +124,7 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
           },
           {
             q: "Quels types de sites et plateformes construisez-vous ?",
-            a: "Du site vitrine mobile-first au e-commerce multi-CMS, jusqu'aux plateformes SaaS IA-native sur mesure. Nous revendiquons l'UX/UI, le mobile, l'e-commerce sur plusieurs CMS et les briques IA (qualification de leads, chatbot RAG, recherche sémantique, génération de contenus assistée) — sans verrou éditeur ni dépendance technique imposée.",
+            a: "Du site vitrine mobile-first au e-commerce multi-CMS, jusqu'aux plateformes en ligne IA-native sur mesure. Nous revendiquons l'UX/UI, le mobile, l'e-commerce sur plusieurs CMS et les briques IA (qualification de leads, chatbot RAG, recherche sémantique, génération de contenus assistée) — sans verrou éditeur ni dépendance technique imposée.",
           },
           {
             q: "Intervenez-vous sur site à Levallois-Perret pour la conception ?",

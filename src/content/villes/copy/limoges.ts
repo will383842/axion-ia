@@ -44,7 +44,7 @@ export const LIMOGES_COPY: VilleCopy = {
       en: "Individual AI coaching in Limoges: bespoke 1-to-1 for executives, managers and experts (manufacturers, electrical industry, technical ceramics, consulting). Progress at your pace, on your real challenges.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME de la Haute-Vienne — site vitrine pour manufactures de porcelaine IGP et négoce, espace client B2B pour fournisseurs industrie électrique (Legrand) et céramique technique, dashboard métier connecté à votre CRM/ERP/MES. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME de la Haute-Vienne — site vitrine pour manufactures de porcelaine IGP et négoce, espace client B2B pour fournisseurs industrie électrique (Legrand) et céramique technique, dashboard métier connecté à votre CRM/ERP/MES. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Haute-Vienne SMEs — showcase site for GI porcelain manufacturers (Bernardaud, Haviland, Royal Limoges) and traders, B2B client portal for electrical industry (Legrand) and technical ceramics suppliers, business dashboard connected to your CRM/ERP/MES. Axion-IA.com design system, European hosting.",
     },
   },
@@ -842,9 +842,9 @@ export const LIMOGES_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Limoges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Limoges, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Limoges des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Limoges, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS limougeauds : industrie électrique (siège mondial Legrand), porcelaine & arts de la table (Bernardaud, Haviland — IGP), ESTER Technopole, PME du Limousin.",
+          "Projets web et logiciels en ligne limougeauds : industrie électrique (siège mondial Legrand), porcelaine & arts de la table (Bernardaud, Haviland — IGP), ESTER Technopole, PME du Limousin.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Porcelaine & arts de la table : e-commerce multilingue, configurateur, storytelling de marque — un levier fort pour les maisons limougeaudes à l'export.",
@@ -891,7 +891,7 @@ export const LIMOGES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / e-commerce IA-native",
+            price: "Plateforme en ligne / e-commerce IA-native",
             detail:
               "Plateforme e-commerce, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
           },
@@ -905,7 +905,7 @@ export const LIMOGES_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Limoges — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les arts de la table.",
+            a: "Oui. On conçoit l'expérience complète à Limoges — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les arts de la table.",
           },
           {
             q: "Vous gérez l'e-commerce et l'export multilingue ?",

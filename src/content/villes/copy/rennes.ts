@@ -50,7 +50,7 @@ export const RENNES_COPY: VilleCopy = {
       en: "Individual AI coaching in Rennes: 1-to-1 support rooted in your reality — digital, agri-food, industry or telecoms. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME rennaises — site vitrine pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME rennaises — site vitrine pour scale-ups French Tech Atalante, espace client interactif numérique/agroalimentaire, dashboard métier connecté à votre CRM/ERP ou MES industriel. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Rennes SMEs — showcase site for French Tech Atalante scale-ups, interactive customer space for digital/agri-food, business dashboard connected to your CRM/ERP or industrial MES (La Janais, Valorial). Axion-IA.com design system, European hosting.",
     },
   },
@@ -825,9 +825,9 @@ export const RENNES_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Rennes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Rennes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rennes des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Rennes, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS rennais : 1er pôle public IA hors Île-de-France (IRISA, Inria), héritage numérique & telecom (Orange Innovation), agroalimentaire (Valorial), industrie, scale-ups French Tech Rennes Saint-Malo.",
+          "Projets web et logiciels en ligne rennais : 1er pôle public IA hors Île-de-France (IRISA, Inria), héritage numérique & telecom (Orange Innovation), agroalimentaire (Valorial), industrie, scale-ups French Tech Rennes Saint-Malo.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Écosystème IA dense (IRISA, Inria, Rennes Atalante) : plateformes IA-native, RAG, agents — on parle le langage technique de la recherche rennaise, hébergement UE souverain.",
@@ -874,7 +874,7 @@ export const RENNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, deeptech ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -888,7 +888,7 @@ export const RENNES_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Rennes — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Rennes — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez avec l'écosystème deeptech/IA rennais ?",

@@ -49,8 +49,8 @@ export const NANTES_COPY: VilleCopy = {
       en: "Individual AI coaching in Nantes: 1-to-1 support rooted in your reality — aeronautics, agri-food, digital or biotech. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME du Grand Ouest — site vitrine pour acteurs aéronautiques et agroalimentaires, portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Greater West SMEs — showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME du Grand Ouest — site vitrine pour acteurs aéronautiques et agroalimentaires, portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Greater West SMEs — showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -476,7 +476,7 @@ export const NANTES_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Recette finale toujours en présentiel à Nantes : passation de pouvoir, formation des ambassadeurs internes installés sur leur poste, documentation runbook remise.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Intégrations maîtrisées dans l'écosystème nantais : outils industriels (PLM, GPAO), ERP agroalimentaires, stacks SaaS des scale-ups French Tech.",
+          "Intégrations maîtrisées dans l'écosystème nantais : outils industriels (PLM, GPAO), ERP agroalimentaires, stacks en ligne des scale-ups French Tech.",
         ],
         methodology: [
           {
@@ -832,9 +832,9 @@ export const NANTES_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Nantes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nantes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Nantes des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nantes, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS nantais : industrie & manufacturing avancé (Airbus, IRT Jules Verne), industries créatives & numériques (Île de Nantes, ~500 entreprises), agroalimentaire, santé (Atlanpole Biotherapies), scale-ups French Tech.",
+          "Projets web et logiciels en ligne nantais : industrie & manufacturing avancé (Airbus, IRT Jules Verne), industries créatives & numériques (Île de Nantes, ~500 entreprises), agroalimentaire, santé (Atlanpole Biotherapies), scale-ups French Tech.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Industries créatives & culturelles : sites, plateformes éditoriales et e-commerce sur mesure — l'ADN du quartier de la création nantais.",
@@ -881,7 +881,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou portail client sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -895,7 +895,7 @@ export const NANTES_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Nantes — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pertinent pour le quartier de la création.",
+            a: "Oui. On conçoit l'expérience complète à Nantes — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pertinent pour le quartier de la création.",
           },
           {
             q: "Vous travaillez pour l'industrie et le manufacturing ?",
@@ -920,7 +920,7 @@ export const NANTES_COPY: VilleCopy = {
       en: {
         hero: "In Nantes, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Nantes kick-off, remote iterations.",
         whyHere: [
-          "Nantes web & SaaS projects: industry & advanced manufacturing (Airbus, IRT Jules Verne), creative & digital industries (Île de Nantes, ~500 companies), agri-food, health (Atlanpole Biotherapies), French Tech scale-ups.",
+          "Nantes web et logiciels en ligne projects: industry & advanced manufacturing (Airbus, IRT Jules Verne), creative & digital industries (Île de Nantes, ~500 companies), agri-food, health (Atlanpole Biotherapies), French Tech scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Creative & cultural industries: bespoke sites, editorial platforms and e-commerce — the DNA of the Nantes creative district.",

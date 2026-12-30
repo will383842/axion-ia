@@ -46,17 +46,17 @@ export const DOLE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Dole : sessions dans votre atelier, bureau, commerce ou en visio. Pour gérants de TPE, artisans et dirigeants de PME du bassin dolois.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Dole : plateformes et outils SaaS IA sur mesure — vente directe agroalimentaire, portails clients, prise de RDV et devis en ligne connectés à vos process.",
-      en: "Sites web augmentés à Dole : plateformes et outils SaaS IA sur mesure — vente directe agroalimentaire, portails clients, prise de RDV et devis en ligne connectés à vos process.",
+      fr: "Sites web augmentés à Dole : plateformes et outils en ligne IA sur mesure — vente directe agroalimentaire, portails clients, prise de RDV et devis en ligne connectés à vos process.",
+      en: "Sites web augmentés à Dole : plateformes et outils en ligne IA sur mesure — vente directe agroalimentaire, portails clients, prise de RDV et devis en ligne connectés à vos process.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Dole des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Dole des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
         whyHere: [
           "Pôle agroalimentaire jurassien structurant, fédéré par le Grand Dole autour de ses producteurs et transformateurs : ces acteurs ont besoin de vente directe en ligne, de portails B2B revendeurs et de traçabilité amont-aval. On construit la boutique e-commerce (WooCommerce, Shopify ou PrestaShop) ou on greffe une recherche sémantique sur vos fiches produits et appellations.",
-          "Écosystème industriel d'avant-garde sur le parc Innovia — 70 hectares dédiés aux éco-activités, à la biotech et aux nouvelles énergies, avec Ynsect et sa filière de protéines d'insectes pour l'alimentation animale : pour ces acteurs technologiques, on développe des plateformes SaaS IA-native branchées sur le SI (ERP, MES, qualité, R&D).",
+          "Écosystème industriel d'avant-garde sur le parc Innovia — 70 hectares dédiés aux éco-activités, à la biotech et aux nouvelles énergies, avec Ynsect et sa filière de protéines d'insectes pour l'alimentation animale : pour ces acteurs technologiques, on développe des plateformes en ligne IA-native branchées sur le SI (ERP, MES, qualité, R&D).",
           "Chimie et métallurgie autour de Tavaux, où INOVYN (~630 salariés) ancre une plateforme chimique majeure, et travail des métaux et plasturgie dans le bassin dolois : on greffe l'IA sur l'existant — portail client, configurateur de devis, agents d'automatisation administrative et documentaire — sans imposer de refonte lourde aux PME industrielles.",
           "Tissu très majoritairement composé de TPE artisanales, de commerces du centre historique et de professions libérales, dans une ville natale de Louis Pasteur attachée à la rigueur : vitrines mobile-first, prise de RDV et devis en ligne, chatbot ancré sur vos contenus et fiche Google — le tout hébergeable en UE et conforme RGPD.",
         ],
@@ -102,7 +102,7 @@ export const DOLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants du parc Innovia, de la chimie de Tavaux et de l'industrie locale, IA intégrée, branchée sur votre SI (CRM, ERP, MES, qualité).",
           },
@@ -124,7 +124,7 @@ export const DOLE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les industriels du parc Innovia et de la chimie de Tavaux ?",
-            a: "Oui. Pour les acteurs des éco-activités, de la biotech (filière protéines d'insectes type Ynsect) ou de la chimie autour d'INOVYN à Tavaux, on développe des plateformes SaaS IA-native et des portails clients branchés sur le SI — ERP, MES, qualité, R&D. Recherche documentaire intelligente, agents d'automatisation et tableaux de bord temps réel inclus selon le besoin.",
+            a: "Oui. Pour les acteurs des éco-activités, de la biotech (filière protéines d'insectes type Ynsect) ou de la chimie autour d'INOVYN à Tavaux, on développe des plateformes en ligne IA-native et des portails clients branchés sur le SI — ERP, MES, qualité, R&D. Recherche documentaire intelligente, agents d'automatisation et tableaux de bord temps réel inclus selon le besoin.",
           },
           {
             q: "Mes données restent-elles hébergées en Europe ?",
@@ -139,10 +139,10 @@ export const DOLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de production agroalimentaire ou d'activité du centre dolois. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution transférable à tout prestataire de Bourgogne-Franche-Comté ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Dole des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Dole des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le premier pôle économique du Jura — agroalimentaire jurassien, métallurgie et plasturgie autour du parc Innovia (70 hectares d'éco-activités) et du complexe chimique de Tavaux où INOVYN emploie environ 630 personnes, sans oublier le tissu dense de TPE artisanales et de commerces du centre historique, ville natale de Louis Pasteur. Adossés au canal du Rhône au Rhin et à l'échangeur autoroutier, vos flux logistiques méritent des outils en ligne à la hauteur. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Dole, itérations à distance.",
         whyHere: [
           "Pôle agroalimentaire jurassien structurant, fédéré par le Grand Dole autour de ses producteurs et transformateurs : ces acteurs ont besoin de vente directe en ligne, de portails B2B revendeurs et de traçabilité amont-aval. On construit la boutique e-commerce (WooCommerce, Shopify ou PrestaShop) ou on greffe une recherche sémantique sur vos fiches produits et appellations.",
-          "Écosystème industriel d'avant-garde sur le parc Innovia — 70 hectares dédiés aux éco-activités, à la biotech et aux nouvelles énergies, avec Ynsect et sa filière de protéines d'insectes pour l'alimentation animale : pour ces acteurs technologiques, on développe des plateformes SaaS IA-native branchées sur le SI (ERP, MES, qualité, R&D).",
+          "Écosystème industriel d'avant-garde sur le parc Innovia — 70 hectares dédiés aux éco-activités, à la biotech et aux nouvelles énergies, avec Ynsect et sa filière de protéines d'insectes pour l'alimentation animale : pour ces acteurs technologiques, on développe des plateformes en ligne IA-native branchées sur le SI (ERP, MES, qualité, R&D).",
           "Chimie et métallurgie autour de Tavaux, où INOVYN (~630 salariés) ancre une plateforme chimique majeure, et travail des métaux et plasturgie dans le bassin dolois : on greffe l'IA sur l'existant — portail client, configurateur de devis, agents d'automatisation administrative et documentaire — sans imposer de refonte lourde aux PME industrielles.",
           "Tissu très majoritairement composé de TPE artisanales, de commerces du centre historique et de professions libérales, dans une ville natale de Louis Pasteur attachée à la rigueur : vitrines mobile-first, prise de RDV et devis en ligne, chatbot ancré sur vos contenus et fiche Google — le tout hébergeable en UE et conforme RGPD.",
         ],
@@ -210,7 +210,7 @@ export const DOLE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les industriels du parc Innovia et de la chimie de Tavaux ?",
-            a: "Oui. Pour les acteurs des éco-activités, de la biotech (filière protéines d'insectes type Ynsect) ou de la chimie autour d'INOVYN à Tavaux, on développe des plateformes SaaS IA-native et des portails clients branchés sur le SI — ERP, MES, qualité, R&D. Recherche documentaire intelligente, agents d'automatisation et tableaux de bord temps réel inclus selon le besoin.",
+            a: "Oui. Pour les acteurs des éco-activités, de la biotech (filière protéines d'insectes type Ynsect) ou de la chimie autour d'INOVYN à Tavaux, on développe des plateformes en ligne IA-native et des portails clients branchés sur le SI — ERP, MES, qualité, R&D. Recherche documentaire intelligente, agents d'automatisation et tableaux de bord temps réel inclus selon le besoin.",
           },
           {
             q: "Mes données restent-elles hébergées en Europe ?",

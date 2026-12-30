@@ -40,8 +40,8 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
       en: "Intervention sur site à Charenton-le-Pont dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, relances, factures et reportings des TPE/PME locales.",
     },
     implementation: {
-      fr: "Implémentation IA chez les PME de Charenton-le-Pont : connecteurs sur mesure entre vos ERP, CRM et outils métiers, sans recours au no-code.",
-      en: "Implémentation IA chez les PME de Charenton-le-Pont : connecteurs sur mesure entre vos ERP, CRM et outils métiers, sans recours au no-code.",
+      fr: "Implémentation IA chez les PME de Charenton-le-Pont : connecteurs sur mesure entre vos ERP, CRM et outils métiers, sans recours à des outils à assembler.",
+      en: "Implémentation IA chez les PME de Charenton-le-Pont : connecteurs sur mesure entre vos ERP, CRM et outils métiers, sans recours à des outils à assembler.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME de Charenton-le-Pont : sessions de cadrage IA en face-à-face dans vos bureaux.",
@@ -51,12 +51,12 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Charenton-le-Pont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons au plus près du tissu local — siège mondial d'EssilorLuxottica rue de Paris, siège de La Martiniquaise (Label 5, Poliakov) rue de l'Entrepôt, pôle bancaire Natixis/BPCE de l'avenue de la Liberté, parc d'affaires Coupole Liberté et commerces de Bercy 2. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Charenton-le-Pont, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Charenton-le-Pont des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons au plus près du tissu local — siège mondial d'EssilorLuxottica rue de Paris, siège de La Martiniquaise (Label 5, Poliakov) rue de l'Entrepôt, pôle bancaire Natixis/BPCE de l'avenue de la Liberté, parc d'affaires Coupole Liberté et commerces de Bercy 2. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Charenton-le-Pont, itérations à distance.",
         whyHere: [
           "Tissu B2B haut de gamme à deux pas de Paris-Bercy : siège mondial d'EssilorLuxottica (147 rue de Paris), filiales et fournisseurs de l'optique, prestataires et sous-traitants gravitant autour du leader de la lunetterie.",
           "Négoce et industrie des vins & spiritueux avec le siège de La Martiniquaise (marques Label 5, Poliakov) rue de l'Entrepôt : nous concevons portails B2B, configurateurs de gammes, catalogues e-commerce multi-CMS et plateformes data pour ce secteur.",
           "Pôle bancaire et fintech BPCE concentré sur l'avenue de la Liberté et la Place de la Coupole (Natixis, BPCE Lease, Caisse d'Épargne Île-de-France) : applications métier sécurisées, recherche documentaire, agents conformes RGPD.",
-          "Mutation tertiaire en cours avec le projet Charenton-Bercy (180 000 m² de bureaux, tour signal de 200 m, ~15 000 emplois à terme) et le parc d'affaires Coupole Liberté : nous outillons les PME et scale-ups qui s'y implantent en sites et SaaS IA-native.",
+          "Mutation tertiaire en cours avec le projet Charenton-Bercy (180 000 m² de bureaux, tour signal de 200 m, ~15 000 emplois à terme) et le parc d'affaires Coupole Liberté : nous outillons les PME et scale-ups qui s'y implantent en sites et logiciels en ligne IA-native.",
         ],
         methodology: [
           {
@@ -100,7 +100,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs de l'optique, des spiritueux ou des services financiers locaux, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -126,7 +126,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA, et en responsive mobile. C'est un métier à part entière chez nous, pas une option.",
+            a: "Oui. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA, et en responsive mobile. C'est un métier à part entière chez nous, pas une option.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -142,7 +142,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           "High-end B2B fabric next to Paris-Bercy: EssilorLuxottica's world headquarters (147 rue de Paris), optical subsidiaries and suppliers, plus the service providers and subcontractors orbiting the eyewear leader.",
           "Wines & spirits trade and industry with La Martiniquaise's head office (Label 5, Poliakov brands) on rue de l'Entrepôt: we build B2B portals, range configurators, multi-CMS e-commerce catalogues and data platforms for this sector.",
           "BPCE banking and fintech hub concentrated on avenue de la Liberté and Place de la Coupole (Natixis, BPCE Lease, Caisse d'Épargne Île-de-France): secure business apps, document search, GDPR-compliant agents.",
-          "Ongoing tertiary shift with the Charenton-Bercy project (180,000 m² of offices, a 200 m signal tower, ~15,000 future jobs) and the Coupole Liberté business park: we equip the SMEs and scale-ups settling there with AI-native sites and SaaS.",
+          "Ongoing tertiary shift with the Charenton-Bercy project (180,000 m² of offices, a 200 m signal tower, ~15,000 future jobs) and the Coupole Liberté business park: we equip the SMEs and scale-ups settling there with AI-native sites and logiciel en ligne.",
         ],
         methodology: [
           {
@@ -247,7 +247,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
       a: "Principalement les TPE et PME du commerce de détail, du négoce de vins et spiritueux (héritage Nicolas), des services aux entreprises et de la logistique urbaine présentes autour de Bercy 2 et de la porte de Charenton.",
     },
     {
-      q: "Faites-vous du no-code pour les entreprises de Charenton-le-Pont ?",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, pour les entreprises de Charenton-le-Pont ?",
       a: "Non. Axion-IA.com développe exclusivement en code custom (Python, TypeScript, SQL) pour garantir la maintenabilité, la performance et la portabilité de vos automatisations à long terme.",
     },
   ],

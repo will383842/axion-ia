@@ -8,7 +8,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
     "Rosny-sous-Bois (93110, Seine-Saint-Denis), 47 180 habitants sur 5,91 km², est une commune dense de l'Est parisien membre de l'Établissement public territorial Grand Paris-Grand Est et de la Métropole du Grand Paris. Connue pour Westfield Rosny 2 (premier centre commercial de l'Est parisien) et le centre commercial Domus, elle accueille aussi le siège de l'IGN et un centre technique de la gendarmerie. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE du commerce de détail, du BTP et des services, puis les PME tertiaires implantées autour du pôle RER E / métro 11.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas d'outil à assembler, conformité RGPD et AI Act garantie.",
   seoHook: "commerce détail Westfield & PME tertiaires Est parisien",
   ecosystemFr:
     "Rosny-sous-Bois concentre 14 559 emplois (2017) sur 5,91 km², avec une densité de 7 983 habitants/km². L'économie locale est dominée par le commerce de détail (Westfield Rosny 2, premier centre commercial de l'Est parisien — Carrefour, enseignes mode), l'ameublement (centre commercial Domus, Leroy Merlin), la construction et la programmation informatique. La ville héberge le siège de l'IGN (Institut national de l'information géographique et forestière) et un centre technique de la gendarmerie nationale, qui structurent un écosystème de PME tertiaires et numériques. Communes voisines : Bondy, Fontenay-sous-Bois, Montreuil, Neuilly-Plaisance, Noisy-le-Sec, Villemomble.",
@@ -32,8 +32,8 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Rosny-sous-Bois : ateliers pour TPE commerçantes (Westfield Rosny 2, Domus), PME BTP et services informatiques. Équipes autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Rosny-sous-Bois : prévision de demande pour commerces Westfield, chatbot SAV centres commerciaux, automatisation devis BTP, classification documentaire pour PME tertiaires, agents IA cartographie pour écosystème IGN. Code custom, pas de no-code.",
-      en: "Implémentation IA à Rosny-sous-Bois : prévision de demande pour commerces Westfield, chatbot SAV centres commerciaux, automatisation devis BTP, classification documentaire pour PME tertiaires, agents IA cartographie pour écosystème IGN. Code custom, pas de no-code.",
+      fr: "Implémentation IA à Rosny-sous-Bois : prévision de demande pour commerces Westfield, chatbot SAV centres commerciaux, automatisation devis BTP, classification documentaire pour PME tertiaires, agents IA cartographie pour écosystème IGN. Code custom, pas d'outil à assembler.",
+      en: "Implémentation IA à Rosny-sous-Bois : prévision de demande pour commerces Westfield, chatbot SAV centres commerciaux, automatisation devis BTP, classification documentaire pour PME tertiaires, agents IA cartographie pour écosystème IGN. Code custom, pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Rosny-sous-Bois : sessions sur site ou en visio pour dirigeants TPE commerce de détail, gérants PME BTP, responsables sociétés de services numériques et fournisseurs de l'IGN.",
@@ -43,7 +43,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Rosny-sous-Bois (93110), Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS pour un tissu marqué par le commerce à grande échelle : enseignes de Westfield Rosny 2 et du centre Domus, distributeurs de l'ameublement et du bricolage (Leroy Merlin), et PME des zones d'activité de Rosny et Nanteuil (Frisquet, Fraikin, Verisure). UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos catalogues, recherche sémantique de produits et pièces, agents SAV et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off sur site à Rosny-sous-Bois, itérations à distance.",
+        hero: "À Rosny-sous-Bois (93110), Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes en ligne pour un tissu marqué par le commerce à grande échelle : enseignes de Westfield Rosny 2 et du centre Domus, distributeurs de l'ameublement et du bricolage (Leroy Merlin), et PME des zones d'activité de Rosny et Nanteuil (Frisquet, Fraikin, Verisure). UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos catalogues, recherche sémantique de produits et pièces, agents SAV et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off sur site à Rosny-sous-Bois, itérations à distance.",
         whyHere: [
           "Profil retail dominant : commerçants et franchises de Westfield Rosny 2 (180 boutiques, 111 600 m²) et de Domus — fiches produits, recherche sémantique, recommandation et chatbot SAV intégrés à votre site ou marketplace.",
           "Distribution et négoce technique : catalogues volumineux de pièces et SAV pour acteurs type Frisquet (chaudières, chauffage) ou Fraikin (flotte de véhicules) — search produit/référence, configurateur et assistant de devis IA.",
@@ -92,7 +92,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail client, configurateur de pièces ou plateforme métier sur mesure pour acteurs du négoce et de la distribution technique (type Frisquet, Fraikin), branchée sur votre SI (ERP, PIM, CRM).",
           },
@@ -106,7 +106,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous l'e-commerce et l'UX/UI complets, pas seulement l'IA ?",
-            a: "Oui. À Rosny-sous-Bois, on conçoit l'expérience d'achat complète — research, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site marchand, une marketplace ou une plateforme SaaS, avec ou sans brique IA. On travaille sur WooCommerce, PrestaShop, Shopify, Magento ou stack sur mesure.",
+            a: "Oui. À Rosny-sous-Bois, on conçoit l'expérience d'achat complète — research, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site marchand, une marketplace ou une plateforme en ligne, avec ou sans brique IA. On travaille sur WooCommerce, PrestaShop, Shopify, Magento ou stack sur mesure.",
           },
           {
             q: "Pouvez-vous gérer un catalogue volumineux de produits ou de pièces ?",
@@ -247,7 +247,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
   pitchEn:
     "Rosny-sous-Bois (93110, Seine-Saint-Denis), 47 180 habitants sur 5,91 km², est une commune dense de l'Est parisien membre de l'Établissement public territorial Grand Paris-Grand Est et de la Métropole du Grand Paris. Connue pour Westfield Rosny 2 (premier centre commercial de l'Est parisien) et le centre commercial Domus, elle accueille aussi le siège de l'IGN et un centre technique de la gendarmerie. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE du commerce de détail, du BTP et des services, puis les PME tertiaires implantées autour du pôle RER E / métro 11.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas d'outil à assembler, conformité RGPD et AI Act garantie.",
   ecosystemEn:
     "Rosny-sous-Bois concentre 14 559 emplois (2017) sur 5,91 km², avec une densité de 7 983 habitants/km². L'économie locale est dominée par le commerce de détail (Westfield Rosny 2, premier centre commercial de l'Est parisien — Carrefour, enseignes mode), l'ameublement (centre commercial Domus, Leroy Merlin), la construction et la programmation informatique. La ville héberge le siège de l'IGN (Institut national de l'information géographique et forestière) et un centre technique de la gendarmerie nationale, qui structurent un écosystème de PME tertiaires et numériques. Communes voisines : Bondy, Fontenay-sous-Bois, Montreuil, Neuilly-Plaisance, Noisy-le-Sec, Villemomble.",
   distancesEn:

@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const GENNEVILLIERS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
+    "Axion-IA.com accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
+    "Axion-IA.com accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
   directAnswerFr:
     "Axion-IA.com se déplace à Gennevilliers (92230) pour auditer et automatiser les flux des TPE et PME locales : transport, négoce, BTP, industrie. La commune concentre 8 000 emplois directs autour du port fluvial (51 ha de voies d'eau, 220 ha de zone industrielle, 272 ha de zone portuaire) et bénéficie d'une desserte exceptionnelle : RER C, métro 13 (Gabriel Péri, Les Agnettes, Les Courtilles), tramway T1, autoroutes A15 et A86. Audit sur place dès {{price:audit-flash|flat}}, interventions dès {{price:intervention-4h|flat}}.",
   directAnswerEn:
@@ -39,8 +39,8 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
       en: "Interventions à Gennevilliers pour automatiser bons de livraison, suivi de flotte et facturation des PME logistiques et BTP — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA codées sur mesure à Gennevilliers (pas de no-code) pour les PME mécaniques, métallurgiques et de négoce — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA codées sur mesure à Gennevilliers (pas de no-code) pour les PME mécaniques, métallurgiques et de négoce — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA codées sur mesure à Gennevilliers (pas d'outil à assembler) pour les PME mécaniques, métallurgiques et de négoce — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation de solutions IA codées sur mesure à Gennevilliers (pas d'outil à assembler) pour les PME mécaniques, métallurgiques et de négoce — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Sessions 1-to-1 à Gennevilliers pour dirigeants de TPE/PME : roadmap IA, priorités opérationnelles, conformité RGPD — dès {{price:intervention-dirigeants|flat}}.",
@@ -50,7 +50,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Gennevilliers, première plateforme multimodale d'Île-de-France avec ses 401 hectares de port, ses ~250 entreprises et ses 8 000 emplois directs. Notre angle : outiller les transporteurs, négociants en matériaux, logisticiens e-commerce et industriels du tissu local — de l'écosystème Thales SIX GTS France (siège avenue des Louvresses) aux PME mécaniques héritières de Carbone Lorraine/Mersen et de l'ancienne usine Chausson. Code sur mesure (UX/UI, mobile, e-commerce multi-CMS, IA générative), hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour les entreprises de Gennevilliers, première plateforme multimodale d'Île-de-France avec ses 401 hectares de port, ses ~250 entreprises et ses 8 000 emplois directs. Notre angle : outiller les transporteurs, négociants en matériaux, logisticiens e-commerce et industriels du tissu local — de l'écosystème Thales SIX GTS France (siège avenue des Louvresses) aux PME mécaniques héritières de Carbone Lorraine/Mersen et de l'ancienne usine Chausson. Code sur mesure (UX/UI, mobile, e-commerce multi-CMS, IA générative), hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Le port de Gennevilliers concentre des flux logistiques massifs (conteneurs, BTP, métallurgie, produits valorisables) opérés par Amazon, DHL Supply Chain, Calberson, DB Schenker, DSV ou Lafarge : nous construisons des portails clients, des espaces de suivi d'expédition et des plateformes de devis qui parlent à ce métier multimodal.",
           "Plus de 2 500 établissements de la zone industrielle — négoce de matériaux, transport fluvial/routier, sous-traitance industrielle — ont besoin de sites web qui convertissent en B2B : configurateurs produits, catalogues techniques, prise de RDV transporteur. Nous codons ces fonctions, pas du template.",
@@ -99,7 +99,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
               "Pour les ETI industrielles et logistiques héritières du tissu mécanique/métallurgique (filière Mersen, sous-traitance) : application métier dédiée, agents conversationnels sur documentation technique, automatisation des devis et bons de livraison.",
           },
@@ -112,7 +112,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pourquoi choisir Axion-IA.com pour un site web ou un SaaS à Gennevilliers ?",
+            q: "Pourquoi choisir Axion-IA.com pour un site web ou un logiciel en ligne à Gennevilliers ?",
             a: "Parce que nous connaissons le métier dominant de la ville : la logistique multimodale du port de Gennevilliers (première plateforme d'Île-de-France) et son tissu de 2 500+ établissements. Nous construisons des portails de suivi d'expédition, des catalogues de négoce et des e-commerces qui répondent aux besoins des chargeurs, transporteurs et industriels locaux — pas des sites génériques.",
           },
           {
@@ -121,7 +121,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'e-commerce et du mobile, ou seulement de l'IA ?",
-            a: "Nous faisons les deux. UX/UI, sites mobiles, boutiques e-commerce multi-CMS et applications SaaS sur mesure, avec des briques IA quand elles apportent un ROI réel : chatbot RAG sur votre catalogue, recherche sémantique sur fiches techniques, génération de devis assistée pour le négoce et le transport.",
+            a: "Nous faisons les deux. UX/UI, sites mobiles, boutiques e-commerce multi-CMS et applications en ligne sur mesure, avec des briques IA quand elles apportent un ROI réel : chatbot RAG sur votre catalogue, recherche sémantique sur fiches techniques, génération de devis assistée pour le négoce et le transport.",
           },
           {
             q: "Où sont hébergées les données et comment garantissez-vous le RGPD ?",
@@ -246,8 +246,8 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
       a: "Principalement les TPE/PME du transport, de la logistique fluviale, du négoce de matériaux et du BTP — les coeurs de métier autour du port. Les artisans et commerçants de proximité sont accompagnés en parallèle.",
     },
     {
-      q: "Faites-vous du no-code ou du code sur mesure à Gennevilliers ?",
-      a: "Nous codons toutes nos solutions IA sur mesure (Python, TypeScript, APIs métier). Pas de no-code : c'est notre garantie de pérennité, de réversibilité et d'indépendance vis-à-vis des éditeurs.",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, ou du code sur mesure à Gennevilliers ?",
+      a: "Nous codons toutes nos solutions IA sur mesure (Python, TypeScript, APIs métier). Pas d'outil à assembler : c'est notre garantie de pérennité, de réversibilité et d'indépendance vis-à-vis des éditeurs.",
     },
   ],
 };

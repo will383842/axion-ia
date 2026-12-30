@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_BRIEUC_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution à assembler propriétaire.",
   pitchEn:
-    "Axion-IA.com intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Brieuc, préfecture des Côtes-d'Armor (44 364 habitants, agglomération 154 167 habitants), pour accompagner en priorité les TPE et PME bretonnes. La ville s'appuie sur deux technopôles structurants — le Zoopôle (biotechnologies, santé animale) et le Véhipôle (filière automobile) — ainsi que sur le port du Légué. Connectée à Paris par TGV (environ 2h37) et à 12 km de l'aéroport Saint-Brieuc Armor (Trémuson), la ville bénéficie de la RN 12 (E50) et d'une rocade de contournement. Nous codons en propre, sans solution à assembler propriétaire.",
   directAnswerFr:
     "Axion-IA.com se déplace à Saint-Brieuc (Côtes-d'Armor, 44 364 habitants) pour accompagner en priorité les TPE puis les PME locales. La ville héberge deux technopôles — Zoopôle (santé animale, biotechnologies) et Véhipôle (automobile) — et le port commercial du Légué. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom, hébergement UE, conformité RGPD documentée.",
   directAnswerEn:
@@ -50,12 +50,12 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Saint-Brieuc des sites web, applications métier et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, nos projets épousent la signature briochine — la filière santé animale et sécurité sanitaire des aliments du Zoopôle de Ploufragan (ANSES, LABOCEA, ISPAIA), la filière automobile du Véhipôle, l'industrie (Le Joint Français) et l'agroalimentaire breton. Devis selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Saint-Brieuc, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Brieuc des sites web, applications métier et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, nos projets épousent la signature briochine — la filière santé animale et sécurité sanitaire des aliments du Zoopôle de Ploufragan (ANSES, LABOCEA, ISPAIA), la filière automobile du Véhipôle, l'industrie (Le Joint Français) et l'agroalimentaire breton. Devis selon la complexité du projet, hébergement UE conforme RGPD, code et données à vous. Kick-off en présentiel à Saint-Brieuc, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS calibrés pour le tissu briochin : sous-traitants et entreprises du Zoopôle (santé animale, biotech, sécurité alimentaire — autour de l'ANSES Ploufragan, LABOCEA, ISPAIA), équipementiers du Véhipôle, industrie type Le Joint Français, agroalimentaire et acteurs du port du Légué.",
+          "Projets web et logiciels en ligne calibrés pour le tissu briochin : sous-traitants et entreprises du Zoopôle (santé animale, biotech, sécurité alimentaire — autour de l'ANSES Ploufragan, LABOCEA, ISPAIA), équipementiers du Véhipôle, industrie type Le Joint Français, agroalimentaire et acteurs du port du Légué.",
           "Données sensibles d'épidémiosurveillance, de traçabilité sanitaire et de biosécurité (filières avicole et porcine) : hébergement strictement UE, chaîne IA souveraine RGPD, registre des traitements documenté — un vrai atout pour les acteurs gravitant autour des laboratoires de référence de Ploufragan.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : portails clients, plateformes de saisie terrain pour élevages, outils de reporting qualité, sites e-commerce agroalimentaires.",
-          "Cible assumée TPE puis PME : le tissu briochin compte environ 1 360 TPE et 176 PME pour seulement 15 grandes entreprises — nous codons en propre, sans solution no-code propriétaire, pour des structures qui veulent rester maîtres de leur outil.",
+          "Cible assumée TPE puis PME : le tissu briochin compte environ 1 360 TPE et 176 PME pour seulement 15 grandes entreprises — nous codons en propre, sans solution à assembler propriétaire, pour des structures qui veulent rester maîtres de leur outil.",
         ],
         methodology: [
           {
@@ -99,7 +99,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, LIMS) — pensée pour les contraintes de traçabilité et de biosécurité des filières avicole, porcine et agroalimentaire du bassin briochin.",
           },
@@ -113,7 +113,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Saint-Brieuc — research, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme SaaS, avec ou sans brique IA. On couvre aussi le mobile et l'e-commerce multi-CMS. C'est un métier à part entière chez nous, pas une option.",
+            a: "Oui. On conçoit l'expérience complète à Saint-Brieuc — research, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme en ligne, avec ou sans brique IA. On couvre aussi le mobile et l'e-commerce multi-CMS. C'est un métier à part entière chez nous, pas une option.",
           },
           {
             q: "Mes données sanitaires ou de traçabilité (filière santé animale, agroalimentaire) restent-elles en Europe ?",
@@ -133,12 +133,12 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Hébergement UE conforme RGPD, particulièrement adapté aux données sensibles des filières santé animale et agroalimentaire du Zoopôle. Code source, bases et modèles livrés dans votre infrastructure : propriété totale, aucun abonnement imposé, transférable à tout prestataire breton ou repris en interne. Nous codons en propre, sans solution no-code propriétaire.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Hébergement UE conforme RGPD, particulièrement adapté aux données sensibles des filières santé animale et agroalimentaire du Zoopôle. Code source, bases et modèles livrés dans votre infrastructure : propriété totale, aucun abonnement imposé, transférable à tout prestataire breton ou repris en interne. Nous codons en propre, sans solution à assembler propriétaire.",
       },
       en: {
         hero: "In Saint-Brieuc, Axion-IA.com designs and augments websites, business applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here our projects match the local signature — the animal-health and food-safety cluster of the Ploufragan Zoopôle (ANSES, LABOCEA, ISPAIA), the Véhipôle automotive supply chain, industry (Le Joint Français) and Breton agri-food. Quote depending on project complexity, EU hosting, GDPR-compliant, code and data yours. On-site Saint-Brieuc kick-off, remote iterations.",
         whyHere: [
-          "Web & SaaS projects calibrated for the Saint-Brieuc fabric: suppliers and companies of the Zoopôle (animal health, biotech, food safety — around ANSES Ploufragan, LABOCEA, ISPAIA), Véhipôle automotive suppliers, industry such as Le Joint Français, agri-food and the players of the Légué port.",
+          "Web & logiciel en ligne projects calibrated for the Saint-Brieuc fabric: suppliers and companies of the Zoopôle (animal health, biotech, food safety — around ANSES Ploufragan, LABOCEA, ISPAIA), Véhipôle automotive suppliers, industry such as Le Joint Français, agri-food and the players of the Légué port.",
           "Sensitive epidemiological surveillance, sanitary traceability and biosecurity data (poultry and pig sectors): strictly EU hosting, GDPR-sovereign AI chain, documented processing register — a real asset for the players orbiting the Ploufragan reference laboratories.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: client portals, field-entry platforms for farms, quality-reporting tools, agri-food e-commerce sites.",
           "Deliberate TPE-then-SME focus: the Saint-Brieuc fabric counts roughly 1,360 micro-businesses and 176 SMEs for only 15 large companies — we write our own code, no proprietary no-code, for organisations that want to stay in control of their tool.",
@@ -243,7 +243,7 @@ export const SAINT_BRIEUC_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Brieuc ?",
-      a: "Code propre développé sur-mesure (pas de plateforme no-code propriétaire), hébergement France ou UE, registre des traitements documenté. Particulièrement utile pour les acteurs du Zoopôle manipulant des données sensibles.",
+      a: "Code propre développé sur-mesure (pas de plateforme à assembler propriétaire), hébergement France ou UE, registre des traitements documenté. Particulièrement utile pour les acteurs du Zoopôle manipulant des données sensibles.",
     },
     {
       q: "Pourquoi un cabinet IA pour les TPE/PME briochines ?",

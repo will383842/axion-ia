@@ -53,7 +53,7 @@ export const HYERES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Hyères-les-Palmiers concentre une économie saisonnière unique en France : 1re commune agricole du pays par le nombre d'exploitants, ~70 % de la production nationale de fleurs coupées écoulée via la SICA Marché aux Fleurs (~400 producteurs, ~30 M€ de CA), un tourisme insulaire régulé vers Porquerolles, Port-Cros et Le Levant, et l'aéroport Toulon-Hyères (Le Palyvestre). Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ce tissu : horticulteurs et pépiniéristes du bassin, hôtels et campings, domaines des Côtes de Provence et opérateurs maritimes des îles d'Or.",
+        hero: "Hyères-les-Palmiers concentre une économie saisonnière unique en France : 1re commune agricole du pays par le nombre d'exploitants, ~70 % de la production nationale de fleurs coupées écoulée via la SICA Marché aux Fleurs (~400 producteurs, ~30 M€ de CA), un tourisme insulaire régulé vers Porquerolles, Port-Cros et Le Levant, et l'aéroport Toulon-Hyères (Le Palyvestre). Axion-IA.com conçoit sur place des sites web et plateformes en ligne augmentés par l'IA pour ce tissu : horticulteurs et pépiniéristes du bassin, hôtels et campings, domaines des Côtes de Provence et opérateurs maritimes des îles d'Or.",
         whyHere: [
           "Filière fleur coupée surreprésentée : ~350 horticulteurs du bassin hyérois et la SICA Marché aux Fleurs (1er marché de France, 4e européen) ont besoin de portails de commande, de catalogues variétaux (roses, œillets, gerberas, strélitzias) et de tableaux de bord de production sous serre — pas d'un site vitrine générique.",
           "Tourisme insulaire à forte jauge : la fréquentation de Porquerolles est plafonnée (~6 000 visiteurs/jour) et les traversées TLV-TVM limitées (~4 000 passagers/jour). Nous construisons des moteurs de réservation qui gèrent ces quotas, le multilingue et les pics de saison, hébergement de plein air compris.",
@@ -79,7 +79,7 @@ export const HYERES_COPY: VilleCopy = {
           {
             step: "Développement et intégration",
             detail:
-              "Développement du site/SaaS, branchement de l'IA (recherche sémantique, chatbot RAG, prévision de production ou de remplissage), connexion à vos outils existants (caisse, PMS hôtelier, channel manager, flux SICA), hébergement UE conforme RGPD.",
+              "Développement du site ou logiciel en ligne, branchement de l'IA (recherche sémantique, chatbot RAG, prévision de production ou de remplissage), connexion à vos outils existants (caisse, PMS hôtelier, channel manager, flux SICA), hébergement UE conforme RGPD.",
           },
           {
             step: "Recette, formation et autonomie",
@@ -102,7 +102,7 @@ export const HYERES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure et intégrations avancées",
+            price: "Logiciel en ligne sur mesure et intégrations avancées",
             detail:
               "Pour opérateurs maritimes TLV-TVM, structures hôtelières multi-sites ou coopératives type SICA Marché aux Fleurs : portail de commande, gestion des lots/quotas, datalake, agents IA — rares sur ce bassin mais traités au cas par cas.",
           },
@@ -127,7 +127,7 @@ export const HYERES_COPY: VilleCopy = {
             a: "Oui. Nous intervenons dans vos locaux à Hyères — exploitations sous serre, hôtels, campings, caves des Côtes de Provence, ZAE du Chibasson — et dans les communes voisines : Toulon, La Garde, Carqueiranne, La Crau.",
           },
           {
-            q: "Faut-il être une grande entreprise pour un site ou un SaaS avec Axion-IA.com ?",
+            q: "Faut-il être une grande entreprise pour un site ou un logiciel en ligne avec Axion-IA.com ?",
             a: "Non. Notre cœur de cible à Hyères, ce sont les ~2 035 TPE et ~95 PME du tourisme et de l'horticulture. Un site e-commerce de pépinière en vente directe ou un moteur de réservation d'un camping de plein air sont des projets typiques pour nous.",
           },
           {
@@ -136,10 +136,10 @@ export const HYERES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transparent envoyé selon la complexité, sans montant caché. Sites web et plateformes SaaS hébergés en UE, conformes RGPD dès la conception. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et couche IA. Vous restez propriétaire du code, des contenus et des intégrations (caisse, PMS, channel manager, flux SICA) — aucune dépendance Axion-IA.com, reprise possible en interne ou par tout intégrateur de la Métropole Toulon Provence Méditerranée.",
+          "Devis transparent envoyé selon la complexité, sans montant caché. Sites web et plateformes en ligne hébergés en UE, conformes RGPD dès la conception. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et couche IA. Vous restez propriétaire du code, des contenus et des intégrations (caisse, PMS, channel manager, flux SICA) — aucune dépendance Axion-IA.com, reprise possible en interne ou par tout intégrateur de la Métropole Toulon Provence Méditerranée.",
       },
       en: {
-        hero: "Hyères-les-Palmiers concentrates an economy found nowhere else in France: the country's leading farming commune by number of growers, ~70% of national cut-flower output sold through the SICA Marché aux Fleurs (~400 growers, ~30M€ turnover), regulated island tourism to Porquerolles, Port-Cros and Le Levant, and Toulon-Hyères airport (Le Palyvestre). Axion-IA.com designs AI-augmented websites and SaaS platforms on site for this fabric: bassin horticulturists and nurseries, hotels and campsites, Côtes de Provence estates and Golden Islands ferry operators.",
+        hero: "Hyères-les-Palmiers concentrates an economy found nowhere else in France: the country's leading farming commune by number of growers, ~70% of national cut-flower output sold through the SICA Marché aux Fleurs (~400 growers, ~30M€ turnover), regulated island tourism to Porquerolles, Port-Cros and Le Levant, and Toulon-Hyères airport (Le Palyvestre). Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms on site for this fabric: bassin horticulturists and nurseries, hotels and campsites, Côtes de Provence estates and Golden Islands ferry operators.",
         whyHere: [
           "Cut-flower sector over-represented: the ~350 Hyères-area horticulturists and the SICA Marché aux Fleurs (France's leading flower market, 4th in Europe) need ordering portals, variety catalogues (roses, carnations, gerberas, birds of paradise) and greenhouse production dashboards — not a generic showcase site.",
           "High-cap island tourism: Porquerolles visitor numbers are capped (~6,000/day) and TLV-TVM crossings limited (~4,000 passengers/day). We build booking engines that handle these quotas, multilingual traffic and seasonal peaks, open-air accommodation included.",

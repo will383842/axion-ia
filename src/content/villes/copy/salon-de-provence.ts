@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const SALON_DE_PROVENCE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Notre cœur de cible reste les structures de moins de 250 salariés.",
+    "Axion-IA.com accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas d'outil à assembler) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Notre cœur de cible reste les structures de moins de 250 salariés.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas de no-code) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Notre cœur de cible reste les structures de moins de 250 salariés.",
+    "Axion-IA.com accompagne les TPE et PME de Salon-de-Provence, ville carrefour des Bouches-du-Rhône située à 52 km de Marseille, 35 km d'Aix-en-Provence et 40 km d'Arles. Notre cabinet conçoit du code IA custom (pas d'outil à assembler) pour les commerces du centre-ville, l'artisanat du bâtiment, les exploitations oléicoles et maraîchères de la Crau, les sociétés de services et les TPE/PME des quatre parcs d'activités salonais. Notre cœur de cible reste les structures de moins de 250 salariés.",
   directAnswerFr:
     "Axion-IA.com se déplace à Salon-de-Provence (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales. Salon-de-Provence est desservie par l'A7 et l'A54, qui se croisent à proximité, et par la gare TER. L'économie salonaise est tertiaire à 88 % d'après les recensements communaux, ce qui correspond exactement à notre cible : commerce, services, artisanat. Tarifs publics à partir de {{price:audit-flash|flat}} pour un audit sur place.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
       en: "Nous intervenons sur site à Salon-de-Provence et dans les communes voisines (Pélissanne, Grans, Lançon-Provence, Eyguières) pour automatiser devis, facturation et reporting des PME locales.",
     },
     implementation: {
-      fr: "Nos implémentations IA sur mesure à Salon-de-Provence s'adressent aux TPE/PME des quatre parcs d'activités et de l'oléiculture-maraîchage de la Crau : code custom, pas de no-code.",
-      en: "Nos implémentations IA sur mesure à Salon-de-Provence s'adressent aux TPE/PME des quatre parcs d'activités et de l'oléiculture-maraîchage de la Crau : code custom, pas de no-code.",
+      fr: "Nos implémentations IA sur mesure à Salon-de-Provence s'adressent aux TPE/PME des quatre parcs d'activités et de l'oléiculture-maraîchage de la Crau : code custom, pas d'outil à assembler.",
+      en: "Nos implémentations IA sur mesure à Salon-de-Provence s'adressent aux TPE/PME des quatre parcs d'activités et de l'oléiculture-maraîchage de la Crau : code custom, pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Nos formations un-à-un à Salon-de-Provence accompagnent les dirigeants de TPE et PME provençales dans la maîtrise pratique de l'IA générative.",
@@ -51,10 +51,10 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Salon-de-Provence, à l'intersection de l'A7 et de l'A54. Trois réalités locales structurent notre offre ici : les marques savonnières et oléicoles qui vendent en ligne le savon de Marseille — Salon est le 2e producteur français après Marseille, avec les savonneries Marius Fabre (depuis 1900) et Rampal Latour (lignée depuis 1828) ; les acteurs logistiques et e-commerce de la plateforme Clésud (Grans-Miramas, 720 000 m² d'entrepôts raccordés au triage de Miramas, 2e de France) où opèrent ID Logistics, Maisons du Monde, Gifi, Alinéa ou Rexel ; et les ~519 TPE/PME du parc d'activités de la Gandonne. Chatbot RAG, moteur de recherche sémantique catalogue, agents conversationnels, copilotes métier — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises de Salon-de-Provence, à l'intersection de l'A7 et de l'A54. Trois réalités locales structurent notre offre ici : les marques savonnières et oléicoles qui vendent en ligne le savon de Marseille — Salon est le 2e producteur français après Marseille, avec les savonneries Marius Fabre (depuis 1900) et Rampal Latour (lignée depuis 1828) ; les acteurs logistiques et e-commerce de la plateforme Clésud (Grans-Miramas, 720 000 m² d'entrepôts raccordés au triage de Miramas, 2e de France) où opèrent ID Logistics, Maisons du Monde, Gifi, Alinéa ou Rexel ; et les ~519 TPE/PME du parc d'activités de la Gandonne. Chatbot RAG, moteur de recherche sémantique catalogue, agents conversationnels, copilotes métier — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
-          "Boutiques de savon de Marseille et d'huile d'olive : Salon est la 2e cité savonnière de France, et les marques patrimoniales (Marius Fabre, Rampal Latour et leurs consœurs oléicoles) vendent en direct via e-commerce. Nous construisons des sites marchands IA-native — recherche sémantique catalogue, fiches produit auto-générées multilingues, recommandation, support client RAG — sans dépendance à un éditeur SaaS propriétaire.",
-          "Logistique et e-commerce Clésud : la plateforme rail-route Grans-Miramas (entrepôts, transport combiné, locataires ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) génère un besoin de portails et SaaS internes — suivi de commandes, tableaux de bord WMS, agents de classification documentaire, prévision de flux. Nous développons ces interfaces en code maintenable.",
+          "Boutiques de savon de Marseille et d'huile d'olive : Salon est la 2e cité savonnière de France, et les marques patrimoniales (Marius Fabre, Rampal Latour et leurs consœurs oléicoles) vendent en direct via e-commerce. Nous construisons des sites marchands IA-native — recherche sémantique catalogue, fiches produit auto-générées multilingues, recommandation, support client RAG — sans dépendance à un éditeur de logiciels en ligne propriétaire.",
+          "Logistique et e-commerce Clésud : la plateforme rail-route Grans-Miramas (entrepôts, transport combiné, locataires ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) génère un besoin de portails et logiciels en ligne internes — suivi de commandes, tableaux de bord WMS, agents de classification documentaire, prévision de flux. Nous développons ces interfaces en code maintenable.",
           "TPE/PME des parcs d'activités salonais : ~519 entreprises sont installées sur le seul P.A. de la Gandonne (44 ha), auxquelles s'ajoutent les Roquassiers, la ZI de la Crau et la zone des Gabins — artisanat du bâtiment, services aux entreprises, commerce. Nous y déployons sites vitrines performants, espaces clients et automatisations devis/facturation.",
           "Écosystème tertiaire et tourisme patrimonial : le tissu salonais est tertiaire à ~88 %, et la cité de Nostradamus (Château de l'Empéri, musées, oléotourisme de la Crau) attire des flux à canaliser — sites de réservation, billetterie, parcours visiteurs et chatbots multilingues sont des cas d'usage récurrents pour les acteurs locaux du tourisme et des services.",
         ],
@@ -77,7 +77,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
           {
             step: "Développement et intégration",
             detail:
-              "Code custom maintenable (pas de no-code propriétaire), intégration multi-CMS si nécessaire (e-commerce headless, vitrine, portail), tests sur vos volumes réels — fiches produit savon, flux de commandes Clésud, demandes clients — et recette UX sur poste réel.",
+              "Code custom maintenable (pas d'outil à assembler propriétaire), intégration multi-CMS si nécessaire (e-commerce headless, vitrine, portail), tests sur vos volumes réels — fiches produit savon, flux de commandes Clésud, demandes clients — et recette UX sur poste réel.",
           },
           {
             step: "Mise en production et autonomie",
@@ -94,13 +94,13 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce ou SaaS métier",
+            price: "Plateforme e-commerce ou logiciel métier en ligne",
             detail:
               "Pour les savonneries et maisons d'huile d'olive vendant en ligne, les PME logistiques de Clésud et les sociétés de services : e-commerce IA-native, espace client, recherche sémantique catalogue, agents support RAG, automatisations devis/commandes.",
           },
           {
             sizeLabel: "ETI",
-            price: "Portail et SaaS multi-modules",
+            price: "Portail et logiciel en ligne multi-modules",
             detail:
               "Pour les ETI industrielles et logistiques du bassin Grans-Miramas (type opérateurs Clésud, ID Logistics, distributeurs) : portails clients, tableaux de bord WMS, copilotes documentaires, intégrations ERP/transporteurs avancées.",
           },
@@ -117,16 +117,16 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
             a: "Oui. Salon est la 2e cité savonnière de France et ses marques (savon de Marseille, huiles d'olive) vendent en direct. Nous concevons des boutiques IA-native — recherche sémantique du catalogue, fiches produit générées et traduites automatiquement, recommandation, support client par chatbot RAG — en code custom, sur hébergement UE/RGPD, sans verrou éditeur propriétaire.",
           },
           {
-            q: "Pouvez-vous développer des portails ou SaaS pour les acteurs logistiques de la plateforme Clésud ?",
+            q: "Pouvez-vous développer des portails ou logiciels en ligne pour les acteurs logistiques de la plateforme Clésud ?",
             a: "Oui. La plateforme Clésud (Grans-Miramas, 720 000 m² d'entrepôts raccordés au triage de Miramas, avec des opérateurs comme ID Logistics, Maisons du Monde, Gifi ou Rexel) a des besoins typiques : suivi de commandes, tableaux de bord WMS, agents de classification documentaire, prévision de flux. Nous développons ces interfaces en code maintenable, intégrées à vos systèmes existants.",
           },
           {
             q: "Sous quel délai recevez-vous un devis pour un projet à Salon-de-Provence ?",
-            a: "Nous transmettons un devis à partir de 24-48 h selon la complexité du projet — une vitrine de PME de la Gandonne est cadrée plus vite qu'une plateforme SaaS multi-modules pour un opérateur logistique de Clésud. Le devis détaille le périmètre et les livrables avant toute signature.",
+            a: "Nous transmettons un devis à partir de 24-48 h selon la complexité du projet — une vitrine de PME de la Gandonne est cadrée plus vite qu'une plateforme en ligne multi-modules pour un opérateur logistique de Clésud. Le devis détaille le périmètre et les livrables avant toute signature.",
           },
           {
             q: "Travaillez-vous avec n'importe quel CMS ou imposez-vous une plateforme ?",
-            a: "Nous travaillons en multi-CMS et en headless selon votre existant : vitrine, e-commerce, portail métier. Notre approche par défaut reste le code custom maintenable plutôt que les plateformes no-code propriétaires, pour que votre site savonnier, votre boutique ou votre SaaS logistique reste portable et sans dépendance technique cachée.",
+            a: "Nous travaillons en multi-CMS et en headless selon votre existant : vitrine, e-commerce, portail métier. Notre approche par défaut reste le code custom maintenable plutôt que les plateformes à assembler propriétaires, pour que votre site savonnier, votre boutique ou votre logiciel en ligne logistique reste portable et sans dépendance technique cachée.",
           },
           {
             q: "Vos sites et plateformes sont-ils conformes au RGPD ?",
@@ -140,7 +140,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Salon-de-Provence, at the crossroads of the A7 and A54 motorways. Three local realities shape our offer here: the soap and olive-oil brands selling Marseille soap online — Salon is France's 2nd-largest producer after Marseille, home to the Marius Fabre (since 1900) and Rampal Latour (a soapmaker lineage since 1828) factories; the logistics and e-commerce operators of the Clésud platform (Grans-Miramas, 720,000 sqm of warehouses connected to the Miramas marshalling yard, France's 2nd-largest), where ID Logistics, Maisons du Monde, Gifi, Alinéa and Rexel operate; and the ~519 micro-businesses and SMEs of the Gandonne business park. RAG chatbots, semantic catalog search, conversational agents, business copilots — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Marseille-soap and olive-oil shops: Salon is France's 2nd soapmaking city, and its heritage brands (Marius Fabre, Rampal Latour and their olive-oil peers) sell directly via e-commerce. We build AI-native storefronts — semantic catalog search, auto-generated multilingual product pages, recommendation, RAG customer support — with no dependency on a proprietary SaaS vendor.",
-          "Clésud logistics and e-commerce: the Grans-Miramas rail-road platform (warehouses, combined transport, tenants ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) drives demand for portals and internal SaaS — order tracking, WMS dashboards, document classification agents, flow forecasting. We develop these interfaces in maintainable code.",
+          "Clésud logistics and e-commerce: the Grans-Miramas rail-road platform (warehouses, combined transport, tenants ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) drives demand for portals and internal logiciel en ligne — order tracking, WMS dashboards, document classification agents, flow forecasting. We develop these interfaces in maintainable code.",
           "Micro-businesses and SMEs of the Salon business parks: ~519 companies sit on the Gandonne park alone (44 ha), alongside Roquassiers, the Crau industrial zone and the Gabins retail zone — building trades, business services, retail. We deploy fast showcase sites, customer portals and quote/invoicing automations there.",
           "Tertiary ecosystem and heritage tourism: the Salon fabric is ~88% tertiary, and the city of Nostradamus (Château de l'Empéri, museums, Crau olive tourism) draws visitor flows to channel — booking sites, ticketing, visitor journeys and multilingual chatbots are recurring use cases for local tourism and service players.",
         ],
@@ -163,7 +163,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
           {
             step: "Development and integration",
             detail:
-              "Maintainable custom code (no proprietary no-code), multi-CMS integration where needed (headless e-commerce, showcase, portal), testing on your real volumes — soap product pages, Clésud order flows, customer requests — and UX acceptance on real workstations.",
+              "Maintainable custom code (no proprietary outils à assembler), multi-CMS integration where needed (headless e-commerce, showcase, portal), testing on your real volumes — soap product pages, Clésud order flows, customer requests — and UX acceptance on real workstations.",
           },
           {
             step: "Go-live and autonomy",
@@ -203,12 +203,12 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
             a: "Yes. Salon is France's 2nd soapmaking city and its brands (Marseille soap, olive oils) sell directly. We design AI-native shops — semantic catalog search, auto-generated and translated product pages, recommendation, RAG chatbot customer support — in custom code, on EU/GDPR hosting, with no proprietary vendor lock-in.",
           },
           {
-            q: "Can you develop portals or SaaS for the logistics operators of the Clésud platform?",
+            q: "Can you develop portals or logiciel en ligne for the logistics operators of the Clésud platform?",
             a: "Yes. The Clésud platform (Grans-Miramas, 720,000 sqm of warehouses connected to the Miramas marshalling yard, with operators such as ID Logistics, Maisons du Monde, Gifi or Rexel) has typical needs: order tracking, WMS dashboards, document classification agents, flow forecasting. We develop these interfaces in maintainable code, integrated with your existing systems.",
           },
           {
             q: "How quickly do you provide a quote for a project in Salon-de-Provence?",
-            a: "We provide a quote from 24-48 h depending on project complexity — a Gandonne SME showcase is framed faster than a multi-module SaaS platform for a Clésud logistics operator. The quote details scope and deliverables before any signature.",
+            a: "We provide a quote from 24-48 h depending on project complexity — a Gandonne SME showcase is framed faster than a multi-module logiciel en ligne platform for a Clésud logistics operator. The quote details scope and deliverables before any signature.",
           },
           {
             q: "Do you work with any CMS or do you impose a platform?",
@@ -247,8 +247,8 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
       a: "Oui, toutes nos prestations à Salon-de-Provence sont conformes au RGPD : hébergement UE, registre de traitement fourni et clauses de sous-traitance signées avant tout démarrage.",
     },
     {
-      q: "Axion-IA.com utilise-t-il des outils no-code pour les TPE salonaises ?",
-      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes no-code propriétaires qui créent une dépendance technique chez nos clients TPE/PME.",
+      q: "Axion-IA.com utilise-t-il des outils à assembler pour les TPE salonaises ?",
+      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes à assembler propriétaires qui créent une dépendance technique chez nos clients TPE/PME.",
     },
   ],
 };

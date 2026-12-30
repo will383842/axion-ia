@@ -53,7 +53,7 @@ export const DIEPPE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Dieppe combine trois économies que rien ne destinait à se croiser : la Manufacture Alpine Dieppe Jean Rédélé, où s'assemble la sportive A110 (et bientôt sa version électrique annoncée pour 2027) ; le Parc Régional d'Activités Eurochannel (78 ha à Martin-Église et Neuville-lès-Dieppe, ~70 entreprises et ~1 300 emplois) ; et la toute nouvelle filière éolienne offshore, dont la base de maintenance du parc Dieppe-Le Tréport a été inaugurée près du port le 6 mai 2026. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA : portails sous-traitance automobile, applications O&M offshore, réservation hôtelière saisonnière de la côte d'Albâtre et e-commerce des produits de la pêche. UX/UI, mobile, e-commerce multi-CMS et IA réunis, code maîtrisé, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Dieppe combine trois économies que rien ne destinait à se croiser : la Manufacture Alpine Dieppe Jean Rédélé, où s'assemble la sportive A110 (et bientôt sa version électrique annoncée pour 2027) ; le Parc Régional d'Activités Eurochannel (78 ha à Martin-Église et Neuville-lès-Dieppe, ~70 entreprises et ~1 300 emplois) ; et la toute nouvelle filière éolienne offshore, dont la base de maintenance du parc Dieppe-Le Tréport a été inaugurée près du port le 6 mai 2026. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes en ligne augmentés par l'IA : portails sous-traitance automobile, applications O&M offshore, réservation hôtelière saisonnière de la côte d'Albâtre et e-commerce des produits de la pêche. UX/UI, mobile, e-commerce multi-CMS et IA réunis, code maîtrisé, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Sous-traitance automobile dense autour de la Manufacture Alpine et du Parc Eurochannel (Renault Sport Racing Parts, Ponticelli, Plug Industry, Seim) : nous bâtissons des portails fournisseurs, des configurateurs de pièces et des plateformes B2B reliées aux ERP industriels, avec recherche sémantique sur catalogues techniques.",
           "Filière éolienne offshore émergente (parc Dieppe-Le Tréport, 62 éoliennes Siemens Gamesa, base de maintenance au port) : nous développons des applications O&M, planification d'interventions et tableaux de bord d'exploitation, où la fiabilité et la traçabilité priment sur l'esthétique.",
@@ -74,7 +74,7 @@ export const DIEPPE_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou du SaaS avec les briques IA utiles à votre métier : assistant de qualification des demandes, recherche sémantique sur catalogues techniques, génération de devis, automatisation des relances. Intégration à vos outils existants (ERP, CRM, logiciel de caisse ou de gîte).",
+              "Développement du site ou du logiciel en ligne avec les briques IA utiles à votre métier : assistant de qualification des demandes, recherche sémantique sur catalogues techniques, génération de devis, automatisation des relances. Intégration à vos outils existants (ERP, CRM, logiciel de caisse ou de gîte).",
           },
           {
             step: "Recette et mise en production",
@@ -102,7 +102,7 @@ export const DIEPPE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
               "Pour les acteurs structurants de la filière offshore et de la logistique transmanche : applications O&M, planification d'interventions, tableaux de bord d'exploitation, plateformes connectées aux systèmes industriels.",
           },
@@ -136,7 +136,7 @@ export const DIEPPE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis établi selon la complexité. Hébergement en Union européenne et conformité RGPD par défaut, du site vitrine au SaaS multi-modules. Nous réunissons UX/UI, mobile, e-commerce multi-CMS et IA dans une même prestation, avec un kick-off sur site à Dieppe. Le code, les données et les accès restent intégralement à votre nom : la plateforme est reprenable par vos équipes dieppoises ou par tout prestataire normand, sans verrou éditeur ni contrat de maintenance obligatoire.",
+          "Devis établi selon la complexité. Hébergement en Union européenne et conformité RGPD par défaut, du site vitrine au logiciel en ligne multi-modules. Nous réunissons UX/UI, mobile, e-commerce multi-CMS et IA dans une même prestation, avec un kick-off sur site à Dieppe. Le code, les données et les accès restent intégralement à votre nom : la plateforme est reprenable par vos équipes dieppoises ou par tout prestataire normand, sans verrou éditeur ni contrat de maintenance obligatoire.",
       },
       en: {
         hero: "Dieppe brings together three economies nothing predestined to meet: the Manufacture Alpine Dieppe Jean Rédélé, where the A110 sports car is assembled (with an electric version announced for 2027); the Eurochannel Regional Business Park (78 ha across Martin-Église and Neuville-lès-Dieppe, ~70 companies and ~1,300 jobs); and the brand-new offshore wind sector, whose Dieppe-Le Tréport maintenance base was inaugurated near the port on 6 May 2026. Axion-IA.com builds AI-augmented websites and SaaS platforms for these companies: automotive subcontracting portals, offshore O&M applications, seasonal Côte d'Albâtre hotel booking and seafood e-commerce. UX/UI, mobile, multi-CMS e-commerce and AI in one engagement, owned code, EU/GDPR hosting, zero vendor lock-in.",

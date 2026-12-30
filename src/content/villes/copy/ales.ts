@@ -53,10 +53,10 @@ export const ALES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises d'Alès, ancien bassin houiller cévenol devenu pôle de catalyse industrielle (Axens à Salindres, Plateforme chimique), de sous-traitance mécanique et de sports mécaniques (Pôle Mécanique Alès-Cévennes). Portails B2B, configurateurs de devis, espaces clients et moteurs de recherche documentaire pour fabricants, sous-traitants et acteurs du tourisme vert cévenol — code sur mesure, chatbot RAG sur vos données, hébergement en Union européenne conforme RGPD, sans verrou éditeur. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA de bout en bout.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises d'Alès, ancien bassin houiller cévenol devenu pôle de catalyse industrielle (Axens à Salindres, Plateforme chimique), de sous-traitance mécanique et de sports mécaniques (Pôle Mécanique Alès-Cévennes). Portails B2B, configurateurs de devis, espaces clients et moteurs de recherche documentaire pour fabricants, sous-traitants et acteurs du tourisme vert cévenol — code sur mesure, chatbot RAG sur vos données, hébergement en Union européenne conforme RGPD, sans verrou éditeur. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA de bout en bout.",
         whyHere: [
           "Le tissu alésien est dominé par l'industrie de procédé et la sous-traitance : Axens à Salindres (seul site français du groupe, catalyseurs et adsorbants), la Plateforme chimique de Salindres et des PME mécaniques comme SNR Cévennes à Saint-Privat-des-Vieux ont besoin de portails B2B, catalogues techniques filtrables et configurateurs reliés à l'ERP.",
-          "IMT Mines Alès et son incubateur (créé en 1984, ~230 startups, centres CERIS / SyCoIA sur l'IA et l'industrie du futur) alimentent un vivier de jeunes pousses : nous construisons leurs SaaS IA-native (search sémantique, agents conversationnels) en code maîtrisé, sans dette technique.",
+          "IMT Mines Alès et son incubateur (créé en 1984, ~230 startups, centres CERIS / SyCoIA sur l'IA et l'industrie du futur) alimentent un vivier de jeunes pousses : nous construisons leurs logiciels en ligne IA-native (search sémantique, agents conversationnels) en code maîtrisé, sans dette technique.",
           "Le Pôle Mécanique Alès-Cévennes (95 ha, circuit réversible unique en Europe, ~60 PME des sports mécaniques) et les ZI PIST, Synerpôle et Lacoste-Lavabreille concentrent des entreprises industrielles à équiper de sites vitrines techniques, espaces revendeurs et réservation d'essais en ligne.",
           "Le tourisme vert cévenol — Train à Vapeur des Cévennes, Bambouseraie de Prafrance, Grotte de Trabuc, hébergeurs et producteurs locaux — réclame des sites e-commerce et de billetterie multilingues, rapides sur mobile et optimisés pour la saisonnalité.",
         ],
@@ -102,9 +102,9 @@ export const ALES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
-              "Pour les ETI de la catalyse et de la chimie (écosystème Axens / Plateforme chimique de Salindres) et les éditeurs issus de l'incubateur IMT Mines Alès : SaaS multi-tenant, agents conversationnels, RAG sur bases documentaires réglementaires et industrielles.",
+              "Pour les ETI de la catalyse et de la chimie (écosystème Axens / Plateforme chimique de Salindres) et les éditeurs issus de l'incubateur IMT Mines Alès : logiciel en ligne multi-tenant, agents conversationnels, RAG sur bases documentaires réglementaires et industrielles.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -120,7 +120,7 @@ export const ALES_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les startups issues de l'incubateur IMT Mines Alès ?",
-            a: "Oui. L'incubateur de l'IMT Mines Alès (créé en 1984, environ 230 startups) et les travaux des centres CERIS / SyCoIA sur l'IA produisent un vivier de jeunes pousses. Nous construisons leur SaaS IA-native — search sémantique, chatbot RAG, agents conversationnels — en code maîtrisé et hébergé en UE, pour éviter la dette technique et le verrou éditeur dès le MVP.",
+            a: "Oui. L'incubateur de l'IMT Mines Alès (créé en 1984, environ 230 startups) et les travaux des centres CERIS / SyCoIA sur l'IA produisent un vivier de jeunes pousses. Nous construisons leur logiciel en ligne IA-native — search sémantique, chatbot RAG, agents conversationnels — en code maîtrisé et hébergé en UE, pour éviter la dette technique et le verrou éditeur dès le MVP.",
           },
           {
             q: "Faites-vous de l'e-commerce et de la billetterie pour le tourisme cévenol ?",
@@ -139,10 +139,10 @@ export const ALES_COPY: VilleCopy = {
           "Devis remis selon la complexité, sur scope écrit et tarifs clairs. Hébergement en Union européenne conforme RGPD par défaut, sauvegardes incluses. À la livraison, le code source, les accès et la documentation runbook vous appartiennent : vos équipes alésiennes administrent le site et les outils IA en autonomie, sans dépendance contractuelle ni verrou éditeur. Les performances (Web Vitals, mobile) et l'accessibilité sont contractualisées à la recette. Pour les contenus IA sensibles — fiches techniques de procédé, documentation réglementaire — une couche de validation humaine est intégrée.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Alès, a former Cévennes coal-mining basin reconverted into a hub for industrial catalysis (Axens at Salindres, the Salindres chemical platform), mechanical subcontracting and motorsport (Pôle Mécanique Alès-Cévennes). B2B portals, quote configurators, customer areas and document search engines for manufacturers, subcontractors and Cévennes green-tourism operators — custom code, RAG chatbot on your data, European Union hosting compliant with GDPR, no vendor lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and end-to-end AI integration.",
+        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for businesses in Alès, a former Cévennes coal-mining basin reconverted into a hub for industrial catalysis (Axens at Salindres, the Salindres chemical platform), mechanical subcontracting and motorsport (Pôle Mécanique Alès-Cévennes). B2B portals, quote configurators, customer areas and document search engines for manufacturers, subcontractors and Cévennes green-tourism operators — custom code, RAG chatbot on your data, European Union hosting compliant with GDPR, no vendor lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and end-to-end AI integration.",
         whyHere: [
           "The Alès fabric is dominated by process industry and subcontracting: Axens at Salindres (the group's only French site, catalysts and adsorbents), the Salindres chemical platform and mechanical SMEs such as SNR Cévennes in Saint-Privat-des-Vieux need B2B portals, filterable technical catalogues and ERP-connected configurators.",
-          "IMT Mines Alès and its incubator (created in 1984, ~230 startups, CERIS / SyCoIA centres focused on AI and the industry of the future) feed a startup pipeline: we build their AI-native SaaS (semantic search, conversational agents) in controlled code, with no technical debt.",
+          "IMT Mines Alès and its incubator (created in 1984, ~230 startups, CERIS / SyCoIA centres focused on AI and the industry of the future) feed a startup pipeline: we build their AI-native logiciel en ligne (semantic search, conversational agents) in controlled code, with no technical debt.",
           "The Pôle Mécanique Alès-Cévennes (95 ha, a reversible speed track unique in Europe, ~60 motorsport SMEs) and the PIST, Synerpôle and Lacoste-Lavabreille industrial zones concentrate firms needing technical showcase sites, reseller areas and online test booking.",
           "Cévennes green tourism — the Train à Vapeur des Cévennes, the Bambouseraie de Prafrance, the Grotte de Trabuc, lodgings and local producers — calls for multilingual e-commerce and ticketing sites that are fast on mobile and optimised for seasonality.",
         ],
@@ -190,7 +190,7 @@ export const ALES_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Custom AI-native SaaS platform",
             detail:
-              "For mid-caps in catalysis and chemistry (Axens / Salindres chemical-platform ecosystem) and publishers from the IMT Mines Alès incubator: multi-tenant SaaS, conversational agents, RAG over regulatory and industrial document bases.",
+              "For mid-caps in catalysis and chemistry (Axens / Salindres chemical-platform ecosystem) and publishers from the IMT Mines Alès incubator: multi-tenant logiciel en ligne, conversational agents, RAG over regulatory and industrial document bases.",
           },
           {
             sizeLabel: "Grande entreprise",

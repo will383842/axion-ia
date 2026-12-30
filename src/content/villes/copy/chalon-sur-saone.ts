@@ -11,9 +11,9 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
   pitchEn:
     "Chalon-sur-Saône (71), sous-préfecture de Saône-et-Loire (45 102 habitants), est un pôle industriel et logistique de Bourgogne-Franche-Comté entre Dijon et Lyon. Tissu historique métallurgie, mécanique et verrerie (Saint-Gobain, Framatome, Pinette Emidecau). Axion-IA.com accompagne en priorité les TPE et PME chalonnaises — commerce, artisanat, sous-traitance industrielle, services.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas d'outil à assembler.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chalon-sur-Saône (71) et dans son agglomération (Champforgeuil, Saint-Marcel, Châtenoy-le-Royal, Crissey, Fragnes-La Loyère). Nous accompagnons en priorité les TPE et PME chalonnaises de la sous-traitance mécanique, du commerce, de l'artisanat et des services. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas d'outil à assembler.",
   seoHook: "sous-traitance mécanique, commerce & services",
   ecosystemFr:
     "Chalon-sur-Saône est structurée autour de deux zones industrielles historiques : Zone Nord (post-1950) et Zone Sud (1974). Le tissu économique mélange mécanique et métallurgie (héritage Kodak Pathé, présence Saint-Gobain, Framatome, Pinette Emidecau Industries), commerce de centre-ville, artisanat et services. Le canal du Centre relie la Saône et l'agglo bénéficie de l'axe A6 Paris-Lyon. Les TPE-PME locales dominent largement le nombre d'établissements.",
@@ -51,7 +51,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Chalon-sur-Saône des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos documents, recherche sémantique, agents et automatisations. Notre terrain : l'industrie de SaôneOr et du Grand Chalon — sous-traitance des donneurs d'ordre comme Framatome (composants nucléaires lourds, Chalon et Saint-Marcel), agroalimentaire (Vicky Foods), thermique (usine Atlantic de Virey-le-Grand), plasturgie (SGT), commerce et services. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chalon-sur-Saône, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chalon-sur-Saône des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos documents, recherche sémantique, agents et automatisations. Notre terrain : l'industrie de SaôneOr et du Grand Chalon — sous-traitance des donneurs d'ordre comme Framatome (composants nucléaires lourds, Chalon et Saint-Marcel), agroalimentaire (Vicky Foods), thermique (usine Atlantic de Virey-le-Grand), plasturgie (SGT), commerce et services. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chalon-sur-Saône, itérations à distance.",
         whyHere: [
           "Tissu chalonnais à dominante industrielle : sous-traitants et fournisseurs de Framatome (cuves, générateurs de vapeur, projets EPR / Hinkley Point C / Sizewell C), de Saint-Gobain SEVA (superalliages) et des usines de SaôneOr — des portails fournisseurs et catalogues techniques où l'IA fait gagner un temps réel.",
           "Vague d'implantations récentes sur SaôneOr (label France 2030 « clé en main ») : Vicky Foods, Atlantic (pompes à chaleur, Virey-le-Grand), SGT — ces sites neufs ont besoin de sites vitrine, portails RH/recrutement et applications métier dès l'ouverture.",
@@ -100,7 +100,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail fournisseurs, configurateur technique ou plateforme métier branchée sur votre ERP/PLM, pensée pour les exigences de traçabilité des donneurs d'ordre type Framatome ou agroalimentaire (Vicky Foods).",
           },
@@ -122,7 +122,7 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous l'UX/UI, le e-commerce et le mobile, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Chalon-sur-Saône — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop), une application mobile ou une plateforme SaaS, avec ou sans brique IA.",
+            a: "Oui. On conçoit l'expérience complète à Chalon-sur-Saône — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop), une application mobile ou une plateforme en ligne, avec ou sans brique IA.",
           },
           {
             q: "Peut-on augmenter un site existant sans tout refondre ?",
@@ -247,8 +247,8 @@ export const CHALON_SUR_SAONE_COPY: VilleCopy = {
       a: "À Chalon-sur-Saône : la sous-traitance mécanique (devis, qualité, maintenance prédictive), le commerce de centre-ville (chatbot, gestion stocks), l'artisanat BTP (devis, planning) et les services aux entreprises (traitement documents, agents IA). TPE et PME prioritaires.",
     },
     {
-      q: "Faites-vous du no-code ou du code sur mesure ?",
-      a: "Code sur mesure exclusivement (Python, TypeScript, intégrations API). Pas de no-code générique : nous livrons des briques propres à votre métier, maintenables et indépendantes des plateformes tierces. Approche cabinet d'architectes seniors en intelligence artificielle.",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, ou du code sur mesure ?",
+      a: "Code sur mesure exclusivement (Python, TypeScript, intégrations API). Pas d'outil à assembler générique : nous livrons des briques propres à votre métier, maintenables et indépendantes des plateformes tierces. Approche cabinet d'architectes seniors en intelligence artificielle.",
     },
   ],
 };

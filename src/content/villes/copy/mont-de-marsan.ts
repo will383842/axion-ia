@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const MONT_DE_MARSAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans no-code, pour les dirigeants montois.",
+    "Axion-IA.com accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans outil à assembler, pour les dirigeants montois.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans no-code, pour les dirigeants montois.",
+    "Axion-IA.com accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans outil à assembler, pour les dirigeants montois.",
   directAnswerFr:
     "Axion-IA.com se déplace à Mont-de-Marsan (Landes, Nouvelle-Aquitaine) pour accompagner les TPE et PME locales dans leurs projets d'intelligence artificielle. Située à 130 km au sud de Bordeaux, 50 km de Dax et 80 km de Pau, la ville est structurée autour de la préfecture des Landes, de la base aérienne 118, du commerce de détail, de l'agriculture (filière bois, pin maritime) et de l'agroalimentaire. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerEn:
@@ -52,10 +52,10 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Mont-de-Marsan est un cas singulier : préfecture des Landes, elle abrite sur la base aérienne 118 « Colonel Rozanoff » l'ESIOC (cyberdéfense de l'armée de l'Air et de l'Espace) et le centre expert cyberprotection du CEAM, tandis que Mont-de-Marsan Agglo anime un écosystème cyber civil (Centre de ressources en Cybersécurité, challenge Mars@Hack, École Supérieure du Numérique des Landes, IUT Réseaux & Télécoms de l'UPPA). En parallèle, le territoire est un pôle agroalimentaire de premier plan avec la coopérative Maïsadour et Delpeyrat (canard gras, jambon de Bayonne, saumon fumé). Axion-IA.com conçoit à Mont-de-Marsan des sites web et plateformes SaaS augmentés par l'IA pour ce tissu mêlant sécurité numérique, agroalimentaire saisonnier, commerce et administration : code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Mont-de-Marsan est un cas singulier : préfecture des Landes, elle abrite sur la base aérienne 118 « Colonel Rozanoff » l'ESIOC (cyberdéfense de l'armée de l'Air et de l'Espace) et le centre expert cyberprotection du CEAM, tandis que Mont-de-Marsan Agglo anime un écosystème cyber civil (Centre de ressources en Cybersécurité, challenge Mars@Hack, École Supérieure du Numérique des Landes, IUT Réseaux & Télécoms de l'UPPA). En parallèle, le territoire est un pôle agroalimentaire de premier plan avec la coopérative Maïsadour et Delpeyrat (canard gras, jambon de Bayonne, saumon fumé). Axion-IA.com conçoit à Mont-de-Marsan des sites web et plateformes en ligne augmentés par l'IA pour ce tissu mêlant sécurité numérique, agroalimentaire saisonnier, commerce et administration : code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Un territoire à culture cyber unique en France : ESIOC et centre cyberprotection du CEAM sur la BA 118, Centre de ressources en Cybersécurité de l'Agglo, Mars@Hack, École Supérieure du Numérique des Landes et IUT Réseaux & Télécoms. Nos plateformes IA y sont conçues avec un niveau d'exigence sécurité/souveraineté des données aligné sur cette sensibilité locale.",
-          "Un pôle agroalimentaire canard gras et coopératif (Maïsadour et ses 160+ sites Sud-Ouest, Delpeyrat dont les effectifs quasi doublent en fin d'année) qui appelle des SaaS taillés pour la saisonnalité, la traçabilité produit et la vente directe — du back-office au e-commerce de terroir.",
+          "Un pôle agroalimentaire canard gras et coopératif (Maïsadour et ses 160+ sites Sud-Ouest, Delpeyrat dont les effectifs quasi doublent en fin d'année) qui appelle des logiciels en ligne taillés pour la saisonnalité, la traçabilité produit et la vente directe — du back-office au e-commerce de terroir.",
           "Un tissu dense de TPE/PME de commerce, transport, hébergement-restauration et services (510 créations d'entreprises en 2025, ~27 247 emplois sur l'Agglo hors défense) implantées à Atlantisud (Saint-Pierre-du-Mont) ou à la Z.A. du Conte, qui ont besoin de sites vitrine et e-commerce performants, pas de maquettes génériques.",
           "Une saisonnalité événementielle massive avec les Fêtes de la Madeleine (650 000 à 750 000 visiteurs en juillet, arènes du Plumaçon) : commerçants, hébergeurs et acteurs touristiques montois ont besoin de plateformes capables d'absorber les pics de trafic et de réservation, là où un site standard sature.",
         ],
@@ -63,7 +63,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
           {
             step: "Cadrage du projet",
             detail:
-              "Atelier de cadrage à distance puis sur site pour comprendre votre métier montois — sécurité numérique, agroalimentaire (Maïsadour/Delpeyrat et leur écosystème de sous-traitants), commerce, tourisme — et définir périmètre, contraintes RGPD et objectifs (vitrine, e-commerce, SaaS, chatbot IA).",
+              "Atelier de cadrage à distance puis sur site pour comprendre votre métier montois — sécurité numérique, agroalimentaire (Maïsadour/Delpeyrat et leur écosystème de sous-traitants), commerce, tourisme — et définir périmètre, contraintes RGPD et objectifs (vitrine, e-commerce, logiciel en ligne, chatbot IA).",
           },
           {
             step: "Kick-off à Mont-de-Marsan",
@@ -73,7 +73,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
           {
             step: "Conception UX/UI & maquettes",
             detail:
-              "Design des parcours mobile-first et des maquettes validées avec vous : tunnel e-commerce pour la vente directe de terroir, espace réservation pour l'événementiel Madeleine, ou interface SaaS métier. Identité visuelle ancrée, pas de template recyclé.",
+              "Design des parcours mobile-first et des maquettes validées avec vous : tunnel e-commerce pour la vente directe de terroir, espace réservation pour l'événementiel Madeleine, ou interface en ligne métier. Identité visuelle ancrée, pas de template recyclé.",
           },
           {
             step: "Développement & IA",
@@ -101,9 +101,9 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native & intégrations métier",
+            price: "Logiciel en ligne IA-native & intégrations métier",
             detail:
-              "Pour ETI agroalimentaires et industrielles du bassin montois : plateforme SaaS IA-native, agents conversationnels, intégrations ERP/traçabilité, exigences de sécurité et souveraineté des données adaptées à un territoire à forte culture cyber.",
+              "Pour ETI agroalimentaires et industrielles du bassin montois : plateforme en ligne IA-native, agents conversationnels, intégrations ERP/traçabilité, exigences de sécurité et souveraineté des données adaptées à un territoire à forte culture cyber.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -115,15 +115,15 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous intégrer des exigences de cybersécurité élevées sur nos plateformes à Mont-de-Marsan ?",
-            a: "Oui, c'est un point structurant ici. Mont-de-Marsan est un territoire à forte culture cyber (ESIOC et CEAM sur la BA 118, Centre de ressources en Cybersécurité de l'Agglo, Mars@Hack, École Supérieure du Numérique des Landes). Nous concevons nos sites et SaaS avec sécurité et souveraineté des données by design : hébergement UE, chiffrement, journalisation et bonnes pratiques alignées sur cette sensibilité locale.",
+            a: "Oui, c'est un point structurant ici. Mont-de-Marsan est un territoire à forte culture cyber (ESIOC et CEAM sur la BA 118, Centre de ressources en Cybersécurité de l'Agglo, Mars@Hack, École Supérieure du Numérique des Landes). Nous concevons nos sites et logiciels en ligne avec sécurité et souveraineté des données by design : hébergement UE, chiffrement, journalisation et bonnes pratiques alignées sur cette sensibilité locale.",
           },
           {
             q: "Gérez-vous la saisonnalité agroalimentaire et la vente directe de terroir ?",
-            a: "Oui. Le bassin montois vit au rythme du canard gras et des coopératives (Maïsadour, Delpeyrat, Sarrade, Roger Junca), avec des pics d'activité de fin d'année où les effectifs quasi doublent. Nous construisons des e-commerce et SaaS qui absorbent ces pics : gestion de stock saisonnier, précommandes, vente directe producteur, fiches produits générées par IA et traçabilité.",
+            a: "Oui. Le bassin montois vit au rythme du canard gras et des coopératives (Maïsadour, Delpeyrat, Sarrade, Roger Junca), avec des pics d'activité de fin d'année où les effectifs quasi doublent. Nous construisons des e-commerce et logiciel en ligne qui absorbent ces pics : gestion de stock saisonnier, précommandes, vente directe producteur, fiches produits générées par IA et traçabilité.",
           },
           {
             q: "Quels CMS et technologies proposez-vous ?",
-            a: "Nous travaillons en e-commerce multi-CMS (WordPress/WooCommerce, Shopify, PrestaShop) ou en développement sur mesure quand le besoin le justifie (plateforme SaaS, application métier). Le choix est guidé par votre cas réel à Mont-de-Marsan, jamais imposé, et toujours sans verrou éditeur.",
+            a: "Nous travaillons en e-commerce multi-CMS (WordPress/WooCommerce, Shopify, PrestaShop) ou en développement sur mesure quand le besoin le justifie (plateforme en ligne, application métier). Le choix est guidé par votre cas réel à Mont-de-Marsan, jamais imposé, et toujours sans verrou éditeur.",
           },
           {
             q: "Pouvez-vous absorber les pics de trafic des Fêtes de la Madeleine ?",

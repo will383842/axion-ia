@@ -239,11 +239,11 @@ export const POITIERS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "À Poitiers, le web augmenté par l'IA a un terrain naturel : le Technopôle du Futuroscope concentre la première filière française de relation client externalisée (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) sur les bâtiments @ du Téléport, aux côtés d'Eurofins Cerep en bioanalyse, de l'éditeur de jeux Libellud, de Novamex/L'Arbre Vert et d'un CHU de près de 7 500 personnes. Axion-IA.com conçoit pour ces acteurs des sites et plateformes SaaS IA-native — chatbots RAG branchés sur vos bases de connaissance, déflexion de tickets, search sémantique, portails de réservation et d'edtech — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "À Poitiers, le web augmenté par l'IA a un terrain naturel : le Technopôle du Futuroscope concentre la première filière française de relation client externalisée (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) sur les bâtiments @ du Téléport, aux côtés d'Eurofins Cerep en bioanalyse, de l'éditeur de jeux Libellud, de Novamex/L'Arbre Vert et d'un CHU de près de 7 500 personnes. Axion-IA.com conçoit pour ces acteurs des sites et plateformes en ligne IA-native — chatbots RAG branchés sur vos bases de connaissance, déflexion de tickets, search sémantique, portails de réservation et d'edtech — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
-          "Poitiers est la capitale française des centres de contact : sur le Futuroscope, Armatis, Arvato, CCA International, Carglass, Chronopost et Groupama gèrent des millions d'interactions par an. Nous augmentons ces parcours web et SaaS par l'IA — chatbots RAG, suggestion de réponse agent, qualification automatique, FAQ dynamiques — pour déflechir les volumes simples sans casser la qualité de service.",
+          "Poitiers est la capitale française des centres de contact : sur le Futuroscope, Armatis, Arvato, CCA International, Carglass, Chronopost et Groupama gèrent des millions d'interactions par an. Nous augmentons ces parcours web et logiciels en ligne par l'IA — chatbots RAG, suggestion de réponse agent, qualification automatique, FAQ dynamiques — pour déflechir les volumes simples sans casser la qualité de service.",
           "L'économie locale est tournée vers le tourisme et l'edtech : dans le sillage du parc du Futuroscope et de l'écosystème EdTech de la Technopole Grand Poitiers (projet Dem'UP, Université de Poitiers, CHU), nous bâtissons des plateformes de réservation, de billetterie et d'apprentissage en ligne où l'IA personnalise les recommandations et la recherche.",
-          "Le tissu scientifique et industriel — Eurofins Cerep (bioanalyse, drug screening), ISAE-ENSMA et le campus aéronautique mutualisé Université/CNRS, Mecafi et SEFI en sous-traitance — réclame des portails SaaS et des espaces clients sur mesure : extranets de résultats d'analyses, documentation technique consultable par IA, gestion documentaire aéronautique.",
+          "Le tissu scientifique et industriel — Eurofins Cerep (bioanalyse, drug screening), ISAE-ENSMA et le campus aéronautique mutualisé Université/CNRS, Mecafi et SEFI en sous-traitance — réclame des portails en ligne et des espaces clients sur mesure : extranets de résultats d'analyses, documentation technique consultable par IA, gestion documentaire aéronautique.",
           "De la TPE du centre roman de Poitiers à l'industrie créative comme Libellud (Dixit) ou l'écoproduit Novamex/L'Arbre Vert (Saint-Benoît), nous couvrons toute la chaîne : UX/UI, mobile, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) et brique IA, en nous déplaçant dans toute la Vienne.",
         ],
         methodology: [
@@ -260,7 +260,7 @@ export const POITIERS_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS, branchement de la brique IA sur vos sources (base de connaissance support, catalogue produit, base documentaire bioanalyse ou aéronautique), connexion CRM/ERP/outils métier existants. Code custom, pas de dépendance à un éditeur unique.",
+              "Développement du site ou de la plateforme en ligne, branchement de la brique IA sur vos sources (base de connaissance support, catalogue produit, base documentaire bioanalyse ou aéronautique), connexion CRM/ERP/outils métier existants. Code custom, pas de dépendance à un éditeur unique.",
           },
           {
             step: "Recette sur vos vraies données",
@@ -282,19 +282,19 @@ export const POITIERS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme web ou SaaS métier",
+            price: "Plateforme web ou logiciel métier en ligne",
             detail:
               "Pour les PME du tourisme, de l'edtech ou des services poitevins : portail de réservation, plateforme d'apprentissage ou espace client avec RAG sur votre base de connaissance — typiquement les acteurs gravitant autour du Futuroscope et de la Technopole Grand Poitiers.",
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native multi-flux",
+            price: "Plateforme en ligne IA-native multi-flux",
             detail:
               "Pour les ETI de la relation client (opérateurs du Futuroscope type Armatis/Arvato/CCA International), de la bioanalyse (Eurofins Cerep) ou de la sous-traitance aéronautique : portails clients, extranets de résultats et déflexion de tickets à fort volume.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS sur mesure",
+            price: "Programme web sur mesure",
             detail:
               "Pour les grands employeurs et donneurs d'ordre de l'aire poitevine (CHU de Poitiers, groupes de centres de contact, partenaires aéronautiques Safran/Thales) : architecture IA-native, gouvernance des données et intégration aux systèmes existants.",
           },
@@ -306,7 +306,7 @@ export const POITIERS_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'e-commerce, ou seulement de l'IA ?",
-            a: "Nous faisons les deux, et tout le reste : UX/UI, sites mobiles, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) et plateformes SaaS. Par exemple une boutique pour un éco-fabricant comme Novamex/L'Arbre Vert ou une industrie créative comme Libellud, enrichie d'une recherche produit et d'un assistant d'achat IA.",
+            a: "Nous faisons les deux, et tout le reste : UX/UI, sites mobiles, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) et plateformes en ligne. Par exemple une boutique pour un éco-fabricant comme Novamex/L'Arbre Vert ou une industrie créative comme Libellud, enrichie d'une recherche produit et d'un assistant d'achat IA.",
           },
           {
             q: "Construisez-vous des plateformes de réservation ou d'edtech à Poitiers ?",
@@ -322,7 +322,7 @@ export const POITIERS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Axion-IA.com livre des sites et plateformes SaaS dont vous gardez la pleine maîtrise : code custom, prompts et architecture IA vous appartiennent, repris en interne ou par tout intégrateur de Nouvelle-Aquitaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis selon la complexité, tarifs publics sans frais cachés ni dépendance à un éditeur unique. Nous nous déplaçons sur site à Poitiers, au Futuroscope et dans toute la Vienne.",
+          "Axion-IA.com livre des sites et plateformes en ligne dont vous gardez la pleine maîtrise : code custom, prompts et architecture IA vous appartiennent, repris en interne ou par tout intégrateur de Nouvelle-Aquitaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis selon la complexité, tarifs publics sans frais cachés ni dépendance à un éditeur unique. Nous nous déplaçons sur site à Poitiers, au Futuroscope et dans toute la Vienne.",
       },
       en: {
         hero: "In Poitiers, AI-augmented web has a natural home: the Futuroscope Technopole concentrates France's leading outsourced customer-relations industry (Armatis, Arvato Services, CCA International, Carglass, Chronopost, Groupama, LaSer Contact) in the Téléport's \"@\" buildings, alongside Eurofins Cerep in bioanalysis, board-game publisher Libellud, Novamex/L'Arbre Vert and a university hospital of nearly 7,500 staff. Axion-IA.com builds AI-native sites and SaaS platforms for these players — RAG chatbots wired to your knowledge bases, ticket deflection, semantic search, booking and edtech portals — with code you control, EU/GDPR hosting, no vendor lock-in.",

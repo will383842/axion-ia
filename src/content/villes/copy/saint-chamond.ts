@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CHAMOND_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les entreprises locales avec du code custom (Python/TypeScript), sans no-code.",
+    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les entreprises locales avec du code custom (Python/TypeScript), sans outil à assembler.",
   pitchEn:
-    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les entreprises locales avec du code custom (Python/TypeScript), sans no-code.",
+    "Saint-Chamond, 35 646 habitants dans la Loire (Auvergne-Rhône-Alpes), est la troisième commune du département, au cœur de la vallée du Gier entre Saint-Étienne (12 km) et Lyon (49 km). Capitale historique du lacet (jusqu'à 75 % de la production nationale dans les années 1920) puis bassin métallurgique (Forges et aciéries de la Marine, plus tard Creusot-Loire jusqu'en 1985), la ville garde aujourd'hui un tissu de PME industrielles, de sous-traitants mécaniques et de commerces. Axion-IA.com y accompagne les entreprises locales avec du code custom (Python/TypeScript), sans outil à assembler.",
   directAnswerFr:
-    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les entreprises de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, dans vos locaux, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les entreprises de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, dans vos locaux, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance à des outils à assembler propriétaire.",
   directAnswerEn:
-    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les entreprises de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, dans vos locaux, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance no-code propriétaire.",
+    "Axion-IA.com intervient à Saint-Chamond (Loire, 35 646 hab.) pour les entreprises de la vallée du Gier : ateliers mécaniques, sous-traitants industriels héritiers du bassin métallurgique, commerces du centre-ville, transporteurs, cabinets libéraux. Nous intervenons partout en France, dans vos locaux, pour des audits, interventions et implémentations, à partir de {{price:intervention-4h|flat}} pour une intervention. Le code est livré en Python/TypeScript, versionné et documenté, sans dépendance à des outils à assembler propriétaire.",
   seoHook: "PME industrielles & sous-traitance mécanique",
   ecosystemFr:
     "Saint-Chamond a hérité d'une longue tradition industrielle : capitale du lacet au tournant du XXe siècle, puis bassin métallurgique structuré par les Forges et aciéries de la Marine (devenues Creusot-Loire, fermées en 1985). Le tissu actuel est dominé par les PME de mécanique, de fonderie, de plasturgie, de transport et logistique, complété par les commerces du centre-ville et les services aux entreprises. La vallée du Gier concentre une sous-traitance industrielle dense, irriguée par l'A47 et la ligne TER Saint-Étienne–Lyon. C'est ce maillage d'entreprises qui constitue le cœur de cible d'Axion-IA.com.",
@@ -44,14 +44,14 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
       en: "Implémentation à Saint-Chamond de briques IA durables : connecteurs entre vos outils (ERP, GMAO, compta), agents internes pour la qualification et le support, pipelines de reporting hebdomadaire. Architecture pensée pour rester maintenable par votre équipe ou un prestataire local.",
     },
     unAUn: {
-      fr: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : nous passons en revue vos process réels, de l'atelier à la caisse, avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges no-code identifiés.",
-      en: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : nous passons en revue vos process réels, de l'atelier à la caisse, avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges no-code identifiés.",
+      fr: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : nous passons en revue vos process réels, de l'atelier à la caisse, avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges des outils à assembler identifiés.",
+      en: "Sessions un-à-un à Saint-Chamond pour dirigeants de PME industrielles, responsables d'ateliers et chefs d'entreprise du commerce : nous passons en revue vos process réels, de l'atelier à la caisse, avant de retenir les usages IA au meilleur potentiel, avec quick wins et pièges des outils à assembler identifiés.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu économique de Saint-Chamond, dans la vallée du Gier. Ici, l'industrie n'a rien d'abstrait : NBC-Sys (groupe KNDS, ex-GIAT) y fabrique les masques NRBC ARFA des armées, Loire Industrie y produit tubes et brides en acier sur la ZI du Clos Marquet, Agripolyane y double sa capacité plasturgie, et la friche Creusot-Loire renaît en écoquartier Novaciéries où Novasoie relance la soie technique. Pour ces sous-traitants industriels, fabricants de tressage métallique héritiers du lacet stéphanois, commerces de Novaciéries et PME de service, nous livrons des plateformes IA-native — chatbot RAG sur catalogues techniques, configurateurs produits, recherche sémantique de pièces — en code custom, hébergées en UE, RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour le tissu économique de Saint-Chamond, dans la vallée du Gier. Ici, l'industrie n'a rien d'abstrait : NBC-Sys (groupe KNDS, ex-GIAT) y fabrique les masques NRBC ARFA des armées, Loire Industrie y produit tubes et brides en acier sur la ZI du Clos Marquet, Agripolyane y double sa capacité plasturgie, et la friche Creusot-Loire renaît en écoquartier Novaciéries où Novasoie relance la soie technique. Pour ces sous-traitants industriels, fabricants de tressage métallique héritiers du lacet stéphanois, commerces de Novaciéries et PME de service, nous livrons des plateformes IA-native — chatbot RAG sur catalogues techniques, configurateurs produits, recherche sémantique de pièces — en code custom, hébergées en UE, RGPD, sans verrou éditeur.",
         whyHere: [
           "Cœur de cible : les sous-traitants industriels et fabricants de la vallée du Gier (mécanique, acier façon Loire Industrie ZI du Clos Marquet, tressage métallique pour gaines et câbles héritier du lacet, plasturgie type Agripolyane), pour qui un site doit exposer un catalogue technique vivant plutôt qu'une plaquette figée.",
           "Saint-Chamond conjugue une filière de défense exigeante (NBC-Sys / KNDS, équipements NRBC souverains) et une sous-traitance acier de précision : nous construisons des espaces clients et configurateurs où la confidentialité des données et l'hébergement UE sont des prérequis non négociables, pas des options.",
@@ -67,7 +67,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes",
             detail:
-              "Conception UX/UI mobile-first et arborescence : pages produits techniques, espace revendeurs/donneurs d'ordre, formulaires de demande de devis qualifiés. Choix du socle (CMS headless ou framework custom) selon que vous visez une vitrine industrielle, un e-commerce ou un portail SaaS.",
+              "Conception UX/UI mobile-first et arborescence : pages produits techniques, espace revendeurs/donneurs d'ordre, formulaires de demande de devis qualifiés. Choix du socle (CMS headless ou framework custom) selon que vous visez une vitrine industrielle, un e-commerce ou un portail en ligne.",
           },
           {
             step: "Briques IA sur vos données",
@@ -77,7 +77,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           {
             step: "Développement & intégrations",
             detail:
-              "Code custom Python/TypeScript versionné et documenté, connecté à vos outils existants (ERP, GMAO, messagerie, compta). Hébergement UE, RGPD, performance mobile soignée pour une consultation atelier ou chantier. Aucune dépendance no-code propriétaire.",
+              "Code custom Python/TypeScript versionné et documenté, connecté à vos outils existants (ERP, GMAO, messagerie, compta). Hébergement UE, RGPD, performance mobile soignée pour une consultation atelier ou chantier. Aucune dépendance à des outils à assembler propriétaire.",
           },
           {
             step: "Recette, mise en ligne & autonomie",
@@ -100,7 +100,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / portail métier",
+            price: "Plateforme en ligne / portail métier",
             detail:
               "Pour les ETI industrielles et plasturgistes (façon Agripolyane) : portail revendeurs, configurateur produit, recherche sémantique de références, intégrations ERP/GMAO, gouvernance des accès et confidentialité des données.",
           },
@@ -134,7 +134,7 @@ export const SAINT_CHAMOND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis selon la complexité. Code custom Python/TypeScript versionné et documenté, livré sans dépendance no-code propriétaire et sans verrou éditeur. Hébergement en Union européenne par défaut, conformité RGPD (minimisation des données, registre des traitements, clauses de confidentialité dans chaque devis), avec option de déploiement souverain ou on-premise pour les briques IA sensibles — adapté aux acteurs industriels et de défense de Saint-Chamond. Le code et les données restent votre propriété, auditables par un tiers et reprenables en interne ou par un intégrateur de la vallée du Gier.",
+          "Devis remis selon la complexité. Code custom Python/TypeScript versionné et documenté, livré sans dépendance à des outils à assembler propriétaire et sans verrou éditeur. Hébergement en Union européenne par défaut, conformité RGPD (minimisation des données, registre des traitements, clauses de confidentialité dans chaque devis), avec option de déploiement souverain ou on-premise pour les briques IA sensibles — adapté aux acteurs industriels et de défense de Saint-Chamond. Le code et les données restent votre propriété, auditables par un tiers et reprenables en interne ou par un intégrateur de la vallée du Gier.",
       },
       en: {
         hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the businesses of Saint-Chamond, in the Gier valley. Here industry is anything but abstract: NBC-Sys (KNDS group, formerly GIAT) manufactures the armed forces' ARFA NRBC masks, Loire Industrie produces steel tubes and flanges on the Clos Marquet industrial estate, Agripolyane is doubling its plastics capacity, and the former Creusot-Loire wasteland is being reborn as the Novaciéries eco-district where Novasoie is relaunching technical silk. For these industrial subcontractors, metal-braiding makers heir to the Saint-Étienne lace trade, Novaciéries retailers and service SMEs, we deliver AI-native platforms — RAG chatbots over technical catalogues, product configurators, semantic part search — in custom code, EU-hosted, GDPR-compliant, with no vendor lock-in.",

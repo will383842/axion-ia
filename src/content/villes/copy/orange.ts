@@ -46,14 +46,14 @@ export const ORANGE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Orange : sessions individuelles pour dirigeants de TPE et PME du tourisme, du commerce et de la logistique, sur site ou en visio, pour piloter l'IA en autonomie.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Orange : plateformes et SaaS IA sur mesure pour acteurs du tourisme et commerces — réservations, billetterie, agents IA d'accueil multilingues autour du théâtre antique et des Chorégies.",
-      en: "Sites web augmentés à Orange : plateformes et SaaS IA sur mesure pour acteurs du tourisme et commerces — réservations, billetterie, agents IA d'accueil multilingues autour du théâtre antique et des Chorégies.",
+      fr: "Sites web augmentés à Orange : plateformes et logiciels en ligne IA sur mesure pour acteurs du tourisme et commerces — réservations, billetterie, agents IA d'accueil multilingues autour du théâtre antique et des Chorégies.",
+      en: "Sites web augmentés à Orange : plateformes et logiciels en ligne IA sur mesure pour acteurs du tourisme et commerces — réservations, billetterie, agents IA d'accueil multilingues autour du théâtre antique et des Chorégies.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Orange (84100, Vaucluse) appuie son économie sur un socle rare : la Base aérienne 115 Orange-Caritat « Capitaine de Seynes », qui aligne plus de 3 000 emplois directs et l'escadron de chasse 1/5 Vendée sur Rafale, pèse à elle seule près de 10 % de l'emploi local et fait vivre tout un réseau de PME de maintenance et de sous-traitance. À côté, l'héritage industriel Saint-Gobain Isover, les zones d'activité du Coudoulet (43 hectares, près de 90 entreprises) et des Crémades, le carrefour logistique A7-A9, le tourisme patrimonial du Théâtre antique UNESCO et des Chorégies, et le vignoble AOC Côtes du Rhône (Concours des Vins d'Orange depuis 1952) composent un tissu de TPE et PME que nous outillons en sites web et plateformes SaaS augmentés par l'IA, hébergés en Union européenne.",
+        hero: "Orange (84100, Vaucluse) appuie son économie sur un socle rare : la Base aérienne 115 Orange-Caritat « Capitaine de Seynes », qui aligne plus de 3 000 emplois directs et l'escadron de chasse 1/5 Vendée sur Rafale, pèse à elle seule près de 10 % de l'emploi local et fait vivre tout un réseau de PME de maintenance et de sous-traitance. À côté, l'héritage industriel Saint-Gobain Isover, les zones d'activité du Coudoulet (43 hectares, près de 90 entreprises) et des Crémades, le carrefour logistique A7-A9, le tourisme patrimonial du Théâtre antique UNESCO et des Chorégies, et le vignoble AOC Côtes du Rhône (Concours des Vins d'Orange depuis 1952) composent un tissu de TPE et PME que nous outillons en sites web et plateformes en ligne augmentés par l'IA, hébergés en Union européenne.",
         whyHere: [
           "L'écosystème de la Base aérienne 115 Orange-Caritat (Rafale, escadron 1/5 Vendée, plus de 3 000 emplois) irrigue un réseau de PME prestataires — MCO aéronautique, sous-traitance défense, sécurité, BTP, services — pour qui nous construisons portails fournisseurs, extranets et agents IA documentaires conformes aux contraintes de confidentialité.",
           "Les zones d'activité du Coudoulet (43,38 ha, ~89 entreprises dont Channel Fret International, Orange Pièces Autos, Lidl) et des Crémades, adossées au carrefour A7-A9, concentrent commerce, négoce et logistique : nous y déployons sites e-commerce multi-CMS, catalogues pièces et suivi de tournées augmentés par l'IA.",
@@ -79,7 +79,7 @@ export const ORANGE_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Réalisation du site ou de la plateforme SaaS — e-commerce, réservation/billetterie, portail fournisseurs, espace œnotouristique — connecté à vos systèmes (stocks, devis, billetterie Chorégies, agenda) et doté d'agents IA configurés pour votre métier.",
+              "Réalisation du site ou de la plateforme en ligne — e-commerce, réservation/billetterie, portail fournisseurs, espace œnotouristique — connecté à vos systèmes (stocks, devis, billetterie Chorégies, agenda) et doté d'agents IA configurés pour votre métier.",
           },
           {
             step: "Recette, mise en ligne et transfert",
@@ -102,7 +102,7 @@ export const ORANGE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure",
+            price: "Logiciel en ligne métier sur mesure",
             detail:
               "Pour structures du Haut-Vaucluse et prestataires de la BA 115 : extranet/portail fournisseurs, espace client, agents IA documentaires avec contraintes de confidentialité et hébergement UE maîtrisé.",
           },
@@ -139,7 +139,7 @@ export const ORANGE_COPY: VilleCopy = {
           "Devis remis selon la complexité, sans montant opaque. Hébergement en Union européenne et conformité RGPD par défaut : minimisation des données, et pour les prestataires de la BA 115, contraintes de confidentialité prises en compte dès la conception. Aucun verrou éditeur — le code, les modèles IA et les accès du site ou de la plateforme restent intégralement à votre nom, repris en interne ou par tout prestataire du Vaucluse après notre mission. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA.",
       },
       en: {
-        hero: 'Orange (84100, Vaucluse) rests on a rare foundation: the Orange-Caritat Air Base 115 "Capitaine de Seynes", home to over 3,000 direct jobs and the 1/5 Vendée fighter squadron flying Rafale jets, which alone accounts for nearly 10% of local employment and sustains a whole network of maintenance and subcontracting SMEs. Alongside it, the Saint-Gobain Isover industrial heritage, the Coudoulet (43 hectares, nearly 90 companies) and Crémades activity zones, the A7-A9 logistics crossroads, heritage tourism around the UNESCO-listed Roman Theatre and the Chorégies festival, and the AOC Côtes du Rhône vineyard (Orange Wine Competition since 1952) form a fabric of micro-businesses and SMEs we equip with AI-augmented websites and SaaS platforms hosted in the European Union.',
+        hero: 'Orange (84100, Vaucluse) rests on a rare foundation: the Orange-Caritat Air Base 115 "Capitaine de Seynes", home to over 3,000 direct jobs and the 1/5 Vendée fighter squadron flying Rafale jets, which alone accounts for nearly 10% of local employment and sustains a whole network of maintenance and subcontracting SMEs. Alongside it, the Saint-Gobain Isover industrial heritage, the Coudoulet (43 hectares, nearly 90 companies) and Crémades activity zones, the A7-A9 logistics crossroads, heritage tourism around the UNESCO-listed Roman Theatre and the Chorégies festival, and the AOC Côtes du Rhône vineyard (Orange Wine Competition since 1952) form a fabric of micro-businesses and SMEs we equip with AI-augmented websites and logiciel en ligne platforms hosted in the European Union.',
         whyHere: [
           "The ecosystem of Air Base 115 Orange-Caritat (Rafale jets, 1/5 Vendée squadron, over 3,000 jobs) feeds a network of supplier SMEs — aeronautical MRO, defence subcontracting, security, construction, services — for which we build supplier portals, extranets and AI document agents compliant with confidentiality constraints.",
           "The Coudoulet activity zone (43.38 ha, ~89 companies including Channel Fret International, Orange Pièces Autos, Lidl) and Crémades, backed by the A7-A9 crossroads, concentrate retail, trade and logistics: we deploy multi-CMS e-commerce sites, parts catalogues and AI-augmented route tracking there.",
@@ -165,7 +165,7 @@ export const ORANGE_COPY: VilleCopy = {
           {
             step: "Development and AI integration",
             detail:
-              "Building the site or SaaS platform — e-commerce, booking/ticketing, supplier portal, wine-tourism space — connected to your systems (stock, quotes, Chorégies ticketing, calendar) and equipped with AI agents configured for your trade.",
+              "Building the site or logiciel en ligne platform — e-commerce, booking/ticketing, supplier portal, wine-tourism space — connected to your systems (stock, quotes, Chorégies ticketing, calendar) and equipped with AI agents configured for your trade.",
           },
           {
             step: "Acceptance, go-live and handover",

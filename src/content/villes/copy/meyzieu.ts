@@ -53,7 +53,7 @@ export const MEYZIEU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Meyzieu, dans l'est lyonnais, Axion-IA.com conçoit et augmente avec l'IA des sites web, catalogues et plateformes SaaS pour le tissu réel de la zone Meyzieu-Jonage / Mi-Plaine : PME industrielles, négoce B2B et transporteurs-logisticiens. UX/UI sur mesure, chatbot RAG ancré sur vos fiches techniques et vos contenus, recherche sémantique de pièces et références, portail client et demandes de devis enrichies. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Meyzieu, itérations à distance.",
+        hero: "À Meyzieu, dans l'est lyonnais, Axion-IA.com conçoit et augmente avec l'IA des sites web, catalogues et plateformes en ligne pour le tissu réel de la zone Meyzieu-Jonage / Mi-Plaine : PME industrielles, négoce B2B et transporteurs-logisticiens. UX/UI sur mesure, chatbot RAG ancré sur vos fiches techniques et vos contenus, recherche sémantique de pièces et références, portail client et demandes de devis enrichies. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Meyzieu, itérations à distance.",
         whyHere: [
           "Cœur de cible local : les PME industrielles et le négoce de la zone Meyzieu-Jonage / Mi-Plaine (plus de 1 300 entreprises sur ~940 ha) ont besoin de catalogues techniques en ligne, de recherche de références et de portails de devis B2B, pas de vitrines génériques.",
           "Transport & logistique sur-représenté autour du Parc des Gaulnes (terminus T3, Rhônexpress, A46) : nous augmentons portails transporteurs, suivi de tournées, traçabilité d'expéditions et échanges EDI pour des acteurs du type Chronopost, UPS ou prestataires de la sous-traitance.",
@@ -102,7 +102,7 @@ export const MEYZIEU_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail métier ou plateforme transporteur/logistique sur mesure (suivi de tournées, EDI, traçabilité), IA intégrée, branchée sur votre SI (ERP, WMS, CRM) pour les acteurs du Parc des Gaulnes.",
           },

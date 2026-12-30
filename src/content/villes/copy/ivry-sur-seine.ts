@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const IVRY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
+    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans outil à assembler, vise des automatisations concrètes et durables.",
   pitchEn:
-    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans no-code, vise des automatisations concrètes et durables.",
+    "Ivry-sur-Seine (65 064 habitants en 2023, Val-de-Marne) est une commune historiquement industrielle de la rive gauche de la Seine, située à environ 5 km du centre de Paris. Axion-IA.com y accompagne en priorité les TPE et PME du tissu local — commerces, ateliers, agences, prestataires de services — souvent installées dans la ZAC Ivry Confluences (145 hectares, projet lancé en 2008). Notre approche code custom, sans outil à assembler, vise des automatisations concrètes et durables.",
   directAnswerFr:
     "Axion-IA.com se déplace à Ivry-sur-Seine (Val-de-Marne, 65 064 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption de l'IA opérationnelle. La ville, marquée par sa désindustrialisation progressive depuis les années 1960, se reconvertit autour du projet d'aménagement Ivry Confluences. Notre cœur de cible : petits commerces, agences, artisans, cabinets et PME présentes dans le bassin d'Ivry. Nos interventions sont planifiées après validation.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
       en: "Intervention sur site à Ivry-sur-Seine pour les TPE et PME : devis, facturation, e-mails, reporting, suivi client — Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Ivry-sur-Seine : intégration code custom dans vos outils, sans no-code, pour TPE et PME du tertiaire ou de l'artisanat — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Ivry-sur-Seine : intégration code custom dans vos outils, sans no-code, pour TPE et PME du tertiaire ou de l'artisanat — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Ivry-sur-Seine : intégration code custom dans vos outils, sans outil à assembler, pour TPE et PME du tertiaire ou de l'artisanat — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Ivry-sur-Seine : intégration code custom dans vos outils, sans outil à assembler, pour TPE et PME du tertiaire ou de l'artisanat — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement 1-to-1 à Ivry-sur-Seine : cadrage stratégique IA pour dirigeants de TPE et PME — dès {{price:intervention-dirigeants|flat}}.",
@@ -51,10 +51,10 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Ivry-sur-Seine (Val-de-Marne, plus de 4 000 entreprises, ~33 000 emplois) des sites web et plateformes SaaS augmentés par l'IA pour un tissu en pleine mutation : siège omnicanal de Fnac Darty au Port d'Ivry, village audiovisuel Ivrywood / Studio Kremlin né dans les anciennes usines Stockvis, ZAC Ivry Confluences (145 ha, 340 000 m² tertiaires et productifs aménagés par Sadev 94), pôle silver-économie de l'hôpital Charles-Foix (AP-HP) et acteurs numériques de la Z.A.E. Cap de Seine (DocaPoste, Essilor, Softeam). Nous construisons en code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Ivry-sur-Seine (Val-de-Marne, plus de 4 000 entreprises, ~33 000 emplois) des sites web et plateformes en ligne augmentés par l'IA pour un tissu en pleine mutation : siège omnicanal de Fnac Darty au Port d'Ivry, village audiovisuel Ivrywood / Studio Kremlin né dans les anciennes usines Stockvis, ZAC Ivry Confluences (145 ha, 340 000 m² tertiaires et productifs aménagés par Sadev 94), pôle silver-économie de l'hôpital Charles-Foix (AP-HP) et acteurs numériques de la Z.A.E. Cap de Seine (DocaPoste, Essilor, Softeam). Nous construisons en code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Le Port d'Ivry abrite le siège du groupe Fnac Darty (distribution omnicanale, 13 pays) : nous concevons des plateformes e-commerce et des moteurs de recherche produit IA pour les TPE/PME du retail et de la distribution culturelle qui gravitent dans son sillage.",
-          "Ivrywood / Studio Kremlin (4 plateaux de tournage, post-production, incubateur audiovisuel d'Alios Développement) fait d'Ivry un pôle production de contenus : nous outillons les studios, agences et indépendants de l'audiovisuel avec des sites portfolio, des SaaS de gestion de tournage et des assistants IA de dérushage/sous-titrage.",
+          "Ivrywood / Studio Kremlin (4 plateaux de tournage, post-production, incubateur audiovisuel d'Alios Développement) fait d'Ivry un pôle production de contenus : nous outillons les studios, agences et indépendants de l'audiovisuel avec des sites portfolio, des logiciels en ligne de gestion de tournage et des assistants IA de dérushage/sous-titrage.",
           "La ZAC Ivry Confluences (340 000 m² tertiaires, numériques et productifs, ~18 000 emplois attendus, arrivée de la Caisse des Dépôts) draine des PME de services et d'industrie légère : nous y déployons des intranets IA, des portails clients et de l'automatisation devis/facturation en code sur mesure.",
           "L'hôpital Charles-Foix (CHU gériatrique AP-HP, Institut de la longévité, grappe Soliage) et la Z.A.E. Cap de Seine (DocaPoste, Essilor, Nobel Biocare) ancrent une filière silver-économie, optique et confiance numérique : nous bâtissons des plateformes santé/services accessibles, conformes RGPD et hébergées en UE.",
         ],
@@ -62,7 +62,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Cadrage à distance",
             detail:
-              "Brief confidentiel pour comprendre votre activité ivryenne — retail au Port d'Ivry, studio audiovisuel d'Ivrywood, PME de la ZAC Confluences, service lié au pôle silver-économie Charles-Foix — et cartographier le périmètre fonctionnel du site ou du SaaS.",
+              "Brief confidentiel pour comprendre votre activité ivryenne — retail au Port d'Ivry, studio audiovisuel d'Ivrywood, PME de la ZAC Confluences, service lié au pôle silver-économie Charles-Foix — et cartographier le périmètre fonctionnel du site ou du logiciel en ligne.",
           },
           {
             step: "Kick-off sur site à Ivry-sur-Seine",
@@ -72,12 +72,12 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Design et architecture IA",
             detail:
-              "Maquettes UX/UI, design system, choix de la stack (e-commerce multi-CMS, headless, ou SaaS sur mesure) et conception de la couche IA : chatbot RAG sur vos contenus, recherche sémantique, génération assistée — modèles sélectionnés selon souveraineté et coût.",
+              "Maquettes UX/UI, design system, choix de la stack (e-commerce multi-CMS, headless, ou logiciel en ligne sur mesure) et conception de la couche IA : chatbot RAG sur vos contenus, recherche sémantique, génération assistée — modèles sélectionnés selon souveraineté et coût.",
           },
           {
             step: "Développement en code custom",
             detail:
-              "Intégration responsive sans no-code, e-commerce et tunnels de paiement, connexion à vos outils (CRM, ERP, outils de production audiovisuelle, agendas santé), tests sur vos vraies données, hébergement UE et budget Web Vitals strict.",
+              "Intégration responsive sans outil à assembler, e-commerce et tunnels de paiement, connexion à vos outils (CRM, ERP, outils de production audiovisuelle, agendas santé), tests sur vos vraies données, hébergement UE et budget Web Vitals strict.",
           },
           {
             step: "Recette, formation et passation",
@@ -100,9 +100,9 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-module",
+            price: "Logiciel en ligne IA-native multi-module",
             detail:
-              "Pour ETI du retail (sillage Fnac Darty), de la santé/silver-économie (pôle Charles-Foix, Soliage) ou de la confiance numérique (acteurs type DocaPoste, Essilor à Cap de Seine) : SaaS métier, agents conversationnels, conformité RGPD by design.",
+              "Pour ETI du retail (sillage Fnac Darty), de la santé/silver-économie (pôle Charles-Foix, Soliage) ou de la confiance numérique (acteurs type DocaPoste, Essilor à Cap de Seine) : logiciel métier en ligne, agents conversationnels, conformité RGPD by design.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -118,7 +118,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller les studios et prestataires audiovisuels d'Ivrywood / Studio Kremlin ?",
-            a: "Oui. Ivrywood et le Studio Kremlin (anciennes usines Stockvis, 4 plateaux de tournage, post-production, incubateur audiovisuel) font d'Ivry un pôle de production de contenus. Nous développons sites portfolio, SaaS de gestion de tournage et de planning, et assistants IA de dérushage, transcription et sous-titrage adaptés à ces métiers.",
+            a: "Oui. Ivrywood et le Studio Kremlin (anciennes usines Stockvis, 4 plateaux de tournage, post-production, incubateur audiovisuel) font d'Ivry un pôle de production de contenus. Nous développons sites portfolio, logiciel en ligne de gestion de tournage et de planning, et assistants IA de dérushage, transcription et sous-titrage adaptés à ces métiers.",
           },
           {
             q: "Travaillez-vous avec les PME qui s'implantent dans la ZAC Ivry Confluences ?",
@@ -129,18 +129,18 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
             a: "Oui, conformité RGPD by design et hébergement UE par défaut. Ivry accueille l'hôpital Charles-Foix (CHU gériatrique AP-HP, Institut de la longévité, grappe Soliage) : pour les acteurs de la silver-économie et des services à la personne, nous appliquons minimisation des données, traçabilité des accès et accessibilité dès la conception.",
           },
           {
-            q: "Quels délais pour un devis sur un projet de site ou SaaS à Ivry-sur-Seine ?",
+            q: "Quels délais pour un devis sur un projet de site ou logiciel en ligne à Ivry-sur-Seine ?",
             a: "Nous transmettons un devis à partir de 24-48 h selon la complexité du projet.",
           },
         ],
         guarantees:
-          "Devis selon la complexité. Développement en code custom, sans no-code : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement dans votre entreprise, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
+          "Devis selon la complexité. Développement en code custom, sans outil à assembler : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement dans votre entreprise, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
       },
       en: {
-        hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA.com builds AI-augmented websites and SaaS platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
+        hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Port d'Ivry hosts the Fnac Darty group head office (omnichannel distribution, 13 countries): we build e-commerce platforms and AI product-search engines for the retail and cultural-distribution SMEs in its orbit.",
-          "Ivrywood / Studio Kremlin (4 soundstages, post-production, Alios Développement's audiovisual incubator) makes Ivry a content-production hub: we equip studios, agencies and freelancers with portfolio sites, shoot-management SaaS and AI assistants for rushes sorting and subtitling.",
+          "Ivrywood / Studio Kremlin (4 soundstages, post-production, Alios Développement's audiovisual incubator) makes Ivry a content-production hub: we equip studios, agencies and freelancers with portfolio sites, shoot-management logiciel en ligne and AI assistants for rushes sorting and subtitling.",
           "The Ivry Confluences project (340,000 sqm of tertiary, digital and productive space, ~18,000 expected jobs, the arriving Caisse des Dépôts) draws service and light-industry SMEs: we deploy AI intranets, client portals and quote/invoice automation in custom code.",
           "Charles-Foix hospital (AP-HP geriatric teaching hospital, Institut de la longévité, Soliage cluster) and the Cap de Seine park (DocaPoste, Essilor, Nobel Biocare) anchor a silver-economy, optics and digital-trust sector: we build accessible health and service platforms, GDPR-compliant and EU-hosted.",
         ],
@@ -188,7 +188,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native multi-module SaaS",
             detail:
-              "For retail mid-caps (Fnac Darty orbit), health/silver-economy (Charles-Foix hub, Soliage) or digital-trust players (DocaPoste, Essilor type at Cap de Seine): business SaaS, conversational agents, GDPR compliance by design.",
+              "For retail mid-caps (Fnac Darty orbit), health/silver-economy (Charles-Foix hub, Soliage) or digital-trust players (DocaPoste, Essilor type at Cap de Seine): business logiciel en ligne, conversational agents, GDPR compliance by design.",
           },
           {
             sizeLabel: "Large enterprise",

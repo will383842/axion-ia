@@ -53,7 +53,7 @@ export const FRANCONVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Franconville, l'économie est d'abord commerciale : la ville concentre un pôle régional structuré autour d'IKEA, d'E.Leclerc et du centre de déstockage Quai des Marques (outlet exploité par Marques Avenue Groupe, près de 95 boutiques pour environ 1,4 million de visiteurs par an), trois zones d'activité gérées par Val Parisis — Porte du Parisis (environ 2 000 emplois), Ermitage et Montfrais — et quatre pôles de proximité du centre-ville à la gare. Axion-IA.com conçoit pour ces commerçants, enseignes, artisans et sociétés de services des sites web et plateformes SaaS augmentés par l'IA, déployés sur place, dans le Val-d'Oise.",
+        hero: "À Franconville, l'économie est d'abord commerciale : la ville concentre un pôle régional structuré autour d'IKEA, d'E.Leclerc et du centre de déstockage Quai des Marques (outlet exploité par Marques Avenue Groupe, près de 95 boutiques pour environ 1,4 million de visiteurs par an), trois zones d'activité gérées par Val Parisis — Porte du Parisis (environ 2 000 emplois), Ermitage et Montfrais — et quatre pôles de proximité du centre-ville à la gare. Axion-IA.com conçoit pour ces commerçants, enseignes, artisans et sociétés de services des sites web et plateformes en ligne augmentés par l'IA, déployés sur place, dans le Val-d'Oise.",
         whyHere: [
           "Le retail domine le tissu local : pôle régional IKEA / E.Leclerc / Quai des Marques et quatre pôles de proximité (centre-ville autour de la place Charles de Gaulle, pôle Gare le long de la Chaussée Jules César, Cadet de Vaux côté Bel Air, Épine-Guyon–Montédour). Nous concevons des sites e-commerce, du click & collect et des programmes de fidélité pensés pour cette concurrence commerciale dense.",
           "Les artisans et PME des ZAE de l'Ermitage (Bealas Energie Services, Gourmalliance, Imprimerie du Centaure et la vingtaine d'autres entreprises) et de la Porte du Parisis ont besoin de sites vitrines et de portails de devis automatisés, pas de plateformes surdimensionnées : nous calibrons le scope à une TPE/PME francilienne.",
@@ -101,7 +101,7 @@ export const FRANCONVILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure IA-native",
+            price: "Plateforme en ligne sur mesure IA-native",
             detail:
               "Cas plus rare à Franconville : pour une ETI de distribution ou de services multi-sites souhaitant une plateforme propriétaire (portail commandes, search sémantique, agents conversationnels), code custom et hébergement Europe.",
           },

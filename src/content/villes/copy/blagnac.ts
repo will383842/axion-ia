@@ -53,7 +53,7 @@ export const BLAGNAC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Blagnac concentre, sur un même territoire, le siège mondial d'Airbus, ATR (co-entreprise Airbus/Leonardo) et la zone AéroConstellation de 272 hectares qui a accueilli la chaîne d'assemblage final de l'A380 — le plus grand site aéronautique d'Europe. Autour de ces donneurs d'ordres gravite une supply chain dense de bureaux d'études, ateliers d'usinage de précision, équipementiers et ESN (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : qualification des appels d'offres aéronautiques, portails fournisseurs traçables, recherche documentaire technique — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
+        hero: "Blagnac concentre, sur un même territoire, le siège mondial d'Airbus, ATR (co-entreprise Airbus/Leonardo) et la zone AéroConstellation de 272 hectares qui a accueilli la chaîne d'assemblage final de l'A380 — le plus grand site aéronautique d'Europe. Autour de ces donneurs d'ordres gravite une supply chain dense de bureaux d'études, ateliers d'usinage de précision, équipementiers et ESN (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA : qualification des appels d'offres aéronautiques, portails fournisseurs traçables, recherche documentaire technique — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
         whyHere: [
           "La supply chain Airbus/ATR de Blagnac impose une exigence de traçabilité et de conformité qualité (référentiels donneurs d'ordres) que nos plateformes intègrent nativement : espaces fournisseurs auditables, historisation des échanges techniques, recherche sémantique sur cahiers des charges et normes.",
           "Sur le boulevard Henri Ziegler dans la ZAC Andromède, les ESN et bureaux d'études (Capgemini Technology Services, Sogeti High Tech) et les sous-traitants d'AéroConstellation ont besoin de sites vitrines crédibles côté ingénierie : nous y déployons portails projet, espaces client sécurisés et chatbots RAG branchés sur la documentation technique.",
@@ -74,7 +74,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS, branchement des modèles IA (Claude, Mistral, GPT) sur vos vraies données techniques, connexions CRM/ERP et aux outils qualité utilisés par les sous-traitants aéronautiques.",
+              "Développement du site ou de la plateforme en ligne, branchement des modèles IA (Claude, Mistral, GPT) sur vos vraies données techniques, connexions CRM/ERP et aux outils qualité utilisés par les sous-traitants aéronautiques.",
           },
           {
             step: "Recette et conformité",
@@ -102,9 +102,9 @@ export const BLAGNAC_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure multi-sites",
+            price: "Logiciel en ligne sur mesure multi-sites",
             detail:
-              "Pour les ETI de la supply chain et ESN de la ZAC Andromède (type Capgemini, Sogeti, Derichebourg Aeronautics) : application SaaS IA-native, recherche sémantique, gouvernance des accès et traçabilité auditable.",
+              "Pour les ETI de la supply chain et ESN de la ZAC Andromède (type Capgemini, Sogeti, Derichebourg Aeronautics) : application en ligne IA-native, recherche sémantique, gouvernance des accès et traçabilité auditable.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -190,7 +190,7 @@ export const BLAGNAC_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom multi-site SaaS",
             detail:
-              "For supply-chain mid-caps and ZAC Andromède IT firms (such as Capgemini, Sogeti, Derichebourg Aeronautics): AI-native SaaS app, semantic search, access governance and auditable traceability.",
+              "For supply-chain mid-caps and ZAC Andromède IT firms (such as Capgemini, Sogeti, Derichebourg Aeronautics): AI-native logiciel en ligne app, semantic search, access governance and auditable traceability.",
           },
           {
             sizeLabel: "Large enterprise",

@@ -24,7 +24,7 @@ export const VALBONNE_COPY: VilleCopy = {
   topSectorsNaf: [
     "Tech & startups IA (Sophia Antipolis)",
     "R&D & biotech",
-    "Éditeurs logiciels & SaaS",
+    "Éditeurs logiciels & logiciels en ligne",
     "Télécoms & IoT",
     "Services numériques & conseil",
   ],
@@ -60,8 +60,8 @@ export const VALBONNE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME R&D et biotech de Sophia Antipolis sur leurs enjeux IA spécifiques : analyse données expérimentales, automatisation protocoles, classification documents brevets, agents IA veille scientifique. ROI chiffré contractuel.",
     },
     {
-      q: "Quels services pour les éditeurs logiciels et SaaS ?",
-      a: "Pour les éditeurs logiciels et SaaS de Valbonne, nous proposons : intégration IA produit (embeddings, LLM, RAG), automatisation support client, pipelines données, tests IA. Implémentation complète sur votre stack technique existante.",
+      q: "Quels services pour les éditeurs logiciels et logiciels en ligne ?",
+      a: "Pour les éditeurs logiciels et logiciels en ligne de Valbonne, nous proposons : intégration IA produit (embeddings, LLM, RAG), automatisation support client, pipelines données, tests IA. Implémentation complète sur votre stack technique existante.",
     },
     {
       q: "Comment se déroule une mission à Sophia Antipolis ?",

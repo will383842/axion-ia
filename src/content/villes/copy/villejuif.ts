@@ -53,9 +53,9 @@ export const VILLEJUIF_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Villejuif (94), Axion-IA.com conçoit et augmente sites web, applications et plateformes SaaS avec l'IA intégrée pour l'écosystème santé-biotech du Campus Grand Parc et le tissu de PME et TPE des zones d'activité (Épi d'Or, Petites-Bruyères, Pasteur). UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villejuif, près de l'Institut Gustave Roussy, itérations à distance.",
+        hero: "À Villejuif (94), Axion-IA.com conçoit et augmente sites web, applications et plateformes en ligne avec l'IA intégrée pour l'écosystème santé-biotech du Campus Grand Parc et le tissu de PME et TPE des zones d'activité (Épi d'Or, Petites-Bruyères, Pasteur). UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villejuif, près de l'Institut Gustave Roussy, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS villejuifois : start-ups et biotechs du Paris-Saclay Cancer Cluster et de The HIVE (Kadans, rue Édouard Vaillant), prestataires gravitant autour de l'Institut Gustave Roussy, PME des zones Épi d'Or et Pasteur, professions libérales médicales et commerces du Campus Grand Parc.",
+          "Projets web et logiciels en ligne villejuifois : start-ups et biotechs du Paris-Saclay Cancer Cluster et de The HIVE (Kadans, rue Édouard Vaillant), prestataires gravitant autour de l'Institut Gustave Roussy, PME des zones Épi d'Or et Pasteur, professions libérales médicales et commerces du Campus Grand Parc.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : portails patients, sites de levée de fonds biotech, plateformes de recherche clinique.",
           "Augmentation d'un site existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois — pertinent pour une start-up incubée à Villejuif Bio Park comme pour une PME établie de l'Épi d'Or.",
           "Données de santé sensibles : hébergement UE strict, chaîne IA souveraine RGPD, sans entraînement sur vos données — un vrai atout pour l'écosystème oncologie de Gustave Roussy et du PSCC.",
@@ -102,7 +102,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail sur mesure pour la biotech et la recherche clinique du Paris-Saclay Cancer Cluster, IA intégrée, branchée sur votre SI (CRM, ERP, datalake), hébergement UE.",
           },
@@ -116,7 +116,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les biotechs et start-ups du Campus Grand Parc et de The HIVE ?",
-            a: "Oui. Nous concevons sites, applications et plateformes SaaS pour les structures de l'écosystème Paris-Saclay Cancer Cluster, qu'elles soient installées à The HIVE (Kadans, rue Édouard Vaillant), incubées à Villejuif Bio Park ou en lien avec l'Institut Gustave Roussy : portails de recherche, sites de levée de fonds, plateformes de données cliniques.",
+            a: "Oui. Nous concevons sites, applications et plateformes en ligne pour les structures de l'écosystème Paris-Saclay Cancer Cluster, qu'elles soient installées à The HIVE (Kadans, rue Édouard Vaillant), incubées à Villejuif Bio Park ou en lien avec l'Institut Gustave Roussy : portails de recherche, sites de levée de fonds, plateformes de données cliniques.",
           },
           {
             q: "Mes données de santé restent-elles en Europe et conformes RGPD ?",
@@ -124,7 +124,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Villejuif — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, du portail patient à la vitrine e-commerce d'un commerce du Campus Grand Parc.",
+            a: "Oui. On conçoit l'expérience complète à Villejuif — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, du portail patient à la vitrine e-commerce d'un commerce du Campus Grand Parc.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -139,7 +139,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Hébergement UE et conformité RGPD adaptés aux données de santé de l'écosystème Gustave Roussy. Code source, bases et modèles livrés dans votre infrastructure : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Val-de-Marne ou repris en interne.",
       },
       en: {
-        hero: "In Villejuif (94), Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI for the Campus Grand Parc health-biotech ecosystem and the SME and micro-business fabric of the activity zones (Épi d'Or, Petites-Bruyères, Pasteur). Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site kick-off in Villejuif, near Institut Gustave Roussy, remote iterations.",
+        hero: "In Villejuif (94), Axion-IA.com designs and augments websites, applications and logiciel en ligne platforms with built-in AI for the Campus Grand Parc health-biotech ecosystem and the SME and micro-business fabric of the activity zones (Épi d'Or, Petites-Bruyères, Pasteur). Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site kick-off in Villejuif, near Institut Gustave Roussy, remote iterations.",
         whyHere: [
           "Villejuif web & SaaS projects: start-ups and biotechs of the Paris-Saclay Cancer Cluster and The HIVE (Kadans, rue Édouard Vaillant), providers around Institut Gustave Roussy, SMEs of the Épi d'Or and Pasteur zones, medical professionals and shops of Campus Grand Parc.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: patient portals, biotech fundraising sites, clinical research platforms.",

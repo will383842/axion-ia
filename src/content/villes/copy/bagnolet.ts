@@ -53,10 +53,10 @@ export const BAGNOLET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Bagnolet (93170) tient la porte est de Paris : terminus de la ligne 3 à Gallieni, échangeur du périphérique et nouveau quartier d'affaires en formation le long de l'avenue Gallieni, autour de la Tour Gallièni (77 m, près de 2 000 postes) et du coworking Morning Gallieni. La ville mêle une filière image, son et spectacle structurée par le Campus Fonderie de l'Image et le CFPTS/CFA SVA, un pôle commercial et hôtelier (Bel Est, Auchan, premier pôle hôtelier de l'est parisien) et un tissu dense de TPE et PME. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA, pensés pour ces métiers créatifs, tertiaires et commerçants — code sur mesure, hébergement UE conforme au RGPD, zéro dépendance à un éditeur.",
+        hero: "Bagnolet (93170) tient la porte est de Paris : terminus de la ligne 3 à Gallieni, échangeur du périphérique et nouveau quartier d'affaires en formation le long de l'avenue Gallieni, autour de la Tour Gallièni (77 m, près de 2 000 postes) et du coworking Morning Gallieni. La ville mêle une filière image, son et spectacle structurée par le Campus Fonderie de l'Image et le CFPTS/CFA SVA, un pôle commercial et hôtelier (Bel Est, Auchan, premier pôle hôtelier de l'est parisien) et un tissu dense de TPE et PME. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA, pensés pour ces métiers créatifs, tertiaires et commerçants — code sur mesure, hébergement UE conforme au RGPD, zéro dépendance à un éditeur.",
         whyHere: [
           "Filière image, son et spectacle : studios de post-production, agences de communication visuelle et acteurs de l'audiovisuel formés au Campus Fonderie de l'Image et au CFPTS/CFA SVA ont besoin de portfolios performants, de plateformes de diffusion vidéo et d'outils IA de tri, de transcription et de génération de visuels — c'est notre cœur de cible bagnoletais.",
-          "Pôle Gallieni en pleine recomposition tertiaire : avec la Tour Gallièni, les projets de bureaux de l'avenue Gallieni (immeuble ~50 000 m² au 108, projet Novaxia 27 000 m², projet LIVE) et le coworking Morning Gallieni, les jeunes structures et scale-ups qui s'y installent réclament des sites corporate rapides et des SaaS métiers IA-native.",
+          "Pôle Gallieni en pleine recomposition tertiaire : avec la Tour Gallièni, les projets de bureaux de l'avenue Gallieni (immeuble ~50 000 m² au 108, projet Novaxia 27 000 m², projet LIVE) et le coworking Morning Gallieni, les jeunes structures et scale-ups qui s'y installent réclament des sites corporate rapides et des logiciels en ligne métiers IA-native.",
           "Commerce et hôtellerie : autour du centre commercial Bel Est, de l'hypermarché Auchan et du premier pôle hôtelier de l'est parisien, commerçants et hôteliers ont besoin de vitrines e-commerce multi-CMS, de réservation en ligne et de chatbots de support clients multilingues.",
           "Bagnolet est desservie par Gallieni et la porte de Bagnolet. Nous intervenons partout en France, dans vos locaux, y compris à Montreuil, Pantin, Les Lilas et Romainville, sur le bassin d'emploi Bagnolet/Montreuil qui concentre une part importante de l'emploi de la Seine-Saint-Denis.",
         ],
@@ -102,9 +102,9 @@ export const BAGNOLET_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et intégrations",
+            price: "Logiciel en ligne IA-native et intégrations",
             detail:
-              "Pour structures établies de l'avenue Gallieni et du bassin Bagnolet/Montreuil : plateforme SaaS sur mesure, agents conversationnels, intégrations CRM/ERP/outils de production audiovisuelle, gouvernance des données.",
+              "Pour structures établies de l'avenue Gallieni et du bassin Bagnolet/Montreuil : plateforme en ligne sur mesure, agents conversationnels, intégrations CRM/ERP/outils de production audiovisuelle, gouvernance des données.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -142,7 +142,7 @@ export const BAGNOLET_COPY: VilleCopy = {
         hero: "Bagnolet (93170) holds the eastern gate of Paris: terminus of Line 3 at Gallieni, a ring-road interchange and an emerging business district forming along avenue Gallieni, around the Tour Gallièni (77 m, capacity for nearly 2,000 staff) and the Morning Gallieni coworking space. The town blends an image, sound and performing-arts cluster structured by the Campus Fonderie de l'Image and the CFPTS/CFA SVA, a retail and hospitality hub (Bel Est, Auchan, eastern Paris's leading hotel cluster) and a dense fabric of micro-businesses and SMEs. Axion-IA.com designs AI-augmented websites and SaaS platforms for these creative, tertiary and retail trades — custom code, EU hosting, GDPR compliant, no vendor lock-in.",
         whyHere: [
           "Image, sound and performing-arts cluster: post-production studios, visual-communication agencies and audiovisual players trained at the Campus Fonderie de l'Image and the CFPTS/CFA SVA need fast portfolios, video-streaming platforms and AI tools for sorting, transcription and visual generation — our core Bagnolet target.",
-          "Gallieni hub in tertiary recomposition: with the Tour Gallièni, the office projects on avenue Gallieni (~50,000 m² building at no. 108, Novaxia's 27,000 m² project, the LIVE project) and the Morning Gallieni coworking space, young firms and scale-ups moving in need fast corporate sites and AI-native business SaaS.",
+          "Gallieni hub in tertiary recomposition: with the Tour Gallièni, the office projects on avenue Gallieni (~50,000 m² building at no. 108, Novaxia's 27,000 m² project, the LIVE project) and the Morning Gallieni coworking space, young firms and scale-ups moving in need fast corporate sites and AI-native business logiciel en ligne.",
           "Retail and hospitality: around the Bel Est shopping centre, the Auchan hypermarket and eastern Paris's leading hotel cluster, retailers and hoteliers need multi-CMS e-commerce storefronts, online booking and multilingual customer-support chatbots.",
           "Immediate proximity: from Gallieni and the porte de Bagnolet, we work on site within minutes in Montreuil, Pantin, Les Lilas and Romainville, across the Bagnolet/Montreuil employment basin that concentrates a large share of Seine-Saint-Denis jobs.",
         ],

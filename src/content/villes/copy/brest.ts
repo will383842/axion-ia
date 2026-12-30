@@ -48,7 +48,7 @@ export const BREST_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Brest: bespoke sessions for executives and managers in marine technologies, Technopôle Brest-Iroise and Finistère SMEs. Grounded in the Naval Group, IFREMER and Brest maritime economy ecosystem.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME bretonnes — site vitrine pour défense maritime, sciences de la mer et énergies marines, espace client interactif Technopôle Brest-Iroise, dashboard métier connecté à votre CRM/ERP ou systèmes embarqués. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME bretonnes — site vitrine pour défense maritime, sciences de la mer et énergies marines, espace client interactif Technopôle Brest-Iroise, dashboard métier connecté à votre CRM/ERP ou systèmes embarqués. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Brittany SMEs — showcase site for maritime defence, marine sciences and marine renewables (Naval Group, IFREMER, Pôle Mer), interactive customer space at Technopôle Brest-Iroise, business dashboard connected to your CRM/ERP or embedded systems. Axion-IA.com design system, European hosting.",
     },
   },
@@ -821,9 +821,9 @@ export const BREST_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Brest des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Brest, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Brest des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Brest, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS brestois : défense & économie marine (Naval Group, Thales Underwater, IFREMER), ingénierie numérique (IMT Atlantique, ENIB, Lab-STICC), Marine nationale, PME de la Bretagne Ouest.",
+          "Projets web et logiciels en ligne brestois : défense & économie marine (Naval Group, Thales Underwater, IFREMER), ingénierie numérique (IMT Atlantique, ENIB, Lab-STICC), Marine nationale, PME de la Bretagne Ouest.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Secteur défense & marine : confidentialité contractuelle stricte, hébergement UE souverain, plateformes data et RAG — adapté à l'écosystème naval et scientifique brestois.",
@@ -870,7 +870,7 @@ export const BREST_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, technique ou portail sécurisé sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake), hébergement souverain.",
           },
@@ -884,7 +884,7 @@ export const BREST_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Brest — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Brest — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez les exigences de confidentialité du secteur défense & marine ?",

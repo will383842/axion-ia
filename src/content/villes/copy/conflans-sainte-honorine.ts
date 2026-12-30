@@ -53,11 +53,11 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Conflans-Sainte-Honorine n'est pas qu'une ville-dortoir du nord des Yvelines : c'est la capitale historique de la batellerie à la confluence Seine-Oise, et un pôle d'activité en pleine recomposition autour du parc Urban Valley des Boutries — l'ancienne friche Thalès réhabilitée par Atland, qui accueille des enseignes comme Aubade, Ratheau, PPG/Seigneurie ou Howdens, avec un objectif de 700 à 800 emplois. À cela s'ajoutent une société d'ingénierie de benchmarking automobile comme A2MAC1 rue de l'Hautil et le futur port multimodal PSMO d'HAROPA dédié aux matériaux du Grand Paris. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces commerces, négoces de matériaux, artisans du BTP et acteurs du fluvial — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Conflans-Sainte-Honorine n'est pas qu'une ville-dortoir du nord des Yvelines : c'est la capitale historique de la batellerie à la confluence Seine-Oise, et un pôle d'activité en pleine recomposition autour du parc Urban Valley des Boutries — l'ancienne friche Thalès réhabilitée par Atland, qui accueille des enseignes comme Aubade, Ratheau, PPG/Seigneurie ou Howdens, avec un objectif de 700 à 800 emplois. À cela s'ajoutent une société d'ingénierie de benchmarking automobile comme A2MAC1 rue de l'Hautil et le futur port multimodal PSMO d'HAROPA dédié aux matériaux du Grand Paris. Axion-IA.com conçoit ici des sites web et plateformes en ligne augmentés par l'IA pour ces commerces, négoces de matériaux, artisans du BTP et acteurs du fluvial — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le parc Urban Valley / ZA des Boutries concentre du négoce de matériaux et d'équipement (Aubade et son show-room sanitaire de ~800 m², Howdens Cuisines, PPG/Seigneurie, Tygroo Pneus) : autant de commerces B2B/B2C pour qui un site e-commerce multi-CMS avec configurateur, catalogue produit et prise de rendez-vous show-room change directement le chiffre d'affaires.",
           "Le tissu BTP et artisanal local (location de matériel TP, maçonnerie, rénovation, menuiserie, réparation auto) a besoin de vitrines mobile-first avec devis en ligne et relance automatisée — pas de plaquette statique, mais un site qui qualifie et convertit les demandes du bassin Conflans-Cergy-Poissy.",
-          "La présence d'ingénierie data comme A2MAC1 (benchmarking automobile par désassemblage, rue de l'Hautil) montre qu'à Conflans la donnée technique structurée est un actif : nous construisons des plateformes SaaS internes — recherche sémantique de documents, comparateurs, dashboards — exploitant ces corpus avec de l'IA.",
+          "La présence d'ingénierie data comme A2MAC1 (benchmarking automobile par désassemblage, rue de l'Hautil) montre qu'à Conflans la donnée technique structurée est un actif : nous construisons des plateformes en ligne internes — recherche sémantique de documents, comparateurs, dashboards — exploitant ces corpus avec de l'IA.",
           "Le fleuve reste structurant : capitale de la batellerie, confluence Seine-Oise, et bientôt le port multimodal PSMO d'HAROPA (matériaux de construction du Grand Paris, 2025-2040). Pour les acteurs du fluvial et de la logistique matériaux, nous développons portails de suivi de fret, prise de commande et documents de transport assistés par IA.",
         ],
         methodology: [
@@ -69,7 +69,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first (le trafic local passe d'abord par smartphone), arborescence orientée conversion, choix du socle technique : CMS e-commerce pour un négoce type Boutries, site sur mesure pour un artisan, ou SaaS custom pour un besoin data type A2MAC1. CLS nul, performance Web Vitals tenue dès le design.",
+              "Maquettes mobile-first (le trafic local passe d'abord par smartphone), arborescence orientée conversion, choix du socle technique : CMS e-commerce pour un négoce type Boutries, site sur mesure pour un artisan, ou logiciel en ligne custom pour un besoin data type A2MAC1. CLS nul, performance Web Vitals tenue dès le design.",
           },
           {
             step: "Développement et intégration IA",
@@ -102,13 +102,13 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA sur mesure",
+            price: "Plateforme en ligne IA sur mesure",
             detail:
-              "Pour les structures d'ingénierie et data du bassin (profil A2MAC1) ou les opérateurs logistique/fluvial : application SaaS custom avec recherche sémantique, comparateurs, dashboards et agents IA sur vos corpus techniques.",
+              "Pour les structures d'ingénierie et data du bassin (profil A2MAC1) ou les opérateurs logistique/fluvial : application en ligne custom avec recherche sémantique, comparateurs, dashboards et agents IA sur vos corpus techniques.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour les groupes implantés sur le territoire (négoce national, opérateurs du futur port PSMO/HAROPA, réseaux d'enseignes) : portails multi-établissements, intégrations ERP/logistique et gouvernance IA centralisée.",
           },
@@ -123,8 +123,8 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
             a: "Oui. Le tissu BTP et artisanal du nord des Yvelines (maçonnerie, rénovation, location de matériel TP, menuiserie) représente une grande part de nos vitrines. Nous livrons des sites mobile-first avec devis en ligne, prise de contact qualifiée et relances automatisées par IA, optimisés pour le SEO local Conflans-Cergy-Poissy.",
           },
           {
-            q: "Un acteur de l'ingénierie ou de la donnée à Conflans peut-il vous confier une plateforme SaaS ?",
-            a: "Oui. La présence à Conflans d'ingénierie data — comme A2MAC1 (benchmarking automobile par désassemblage, rue de l'Hautil) — illustre le besoin de plateformes SaaS exploitant des corpus techniques structurés. Nous développons en code sur mesure des applications avec recherche sémantique, comparateurs, dashboards et agents IA, hébergées en UE.",
+            q: "Un acteur de l'ingénierie ou de la donnée à Conflans peut-il vous confier une plateforme en ligne ?",
+            a: "Oui. La présence à Conflans d'ingénierie data — comme A2MAC1 (benchmarking automobile par désassemblage, rue de l'Hautil) — illustre le besoin de plateformes en ligne exploitant des corpus techniques structurés. Nous développons en code sur mesure des applications avec recherche sémantique, comparateurs, dashboards et agents IA, hébergées en UE.",
           },
           {
             q: "Et pour les acteurs du fluvial et de la logistique des matériaux ?",
@@ -143,7 +143,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
         whyHere: [
           "The Urban Valley park / Boutries zone concentrates building-materials and equipment trade (Aubade with its ~800 m² bathroom show-room, Howdens kitchens, PPG/Seigneurie, Tygroo tyres): all B2B/B2C retailers for whom a multi-CMS e-commerce site with configurator, product catalogue and show-room booking directly moves revenue.",
           "The local construction and craft fabric (civil-works equipment hire, masonry, renovation, joinery, auto repair) needs mobile-first sites with online quotes and automated follow-up — not a static brochure, but a site that qualifies and converts leads across the Conflans-Cergy-Poissy area.",
-          "The presence of data engineering such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) shows that structured technical data is an asset in Conflans: we build internal SaaS platforms — semantic document search, comparators, dashboards — leveraging these corpora with AI.",
+          "The presence of data engineering such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) shows that structured technical data is an asset in Conflans: we build internal logiciel en ligne platforms — semantic document search, comparators, dashboards — leveraging these corpora with AI.",
           "The river remains structural: capital of batellerie, Seine-Oise confluence, and soon HAROPA's multimodal PSMO port (Grand Paris construction materials, 2025-2040). For river and materials-logistics players we develop freight-tracking portals, order intake and AI-assisted transport documentation.",
         ],
         methodology: [
@@ -210,7 +210,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
           },
           {
             q: "Can an engineering or data player in Conflans entrust you with a SaaS platform?",
-            a: "Yes. The presence in Conflans of data engineering — such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) — illustrates the need for SaaS platforms leveraging structured technical corpora. We build custom-code apps with semantic search, comparators, dashboards and AI agents, hosted in the EU.",
+            a: "Yes. The presence in Conflans of data engineering — such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) — illustrates the need for logiciel en ligne platforms leveraging structured technical corpora. We build custom-code apps with semantic search, comparators, dashboards and AI agents, hosted in the EU.",
           },
           {
             q: "What about river and materials-logistics players?",

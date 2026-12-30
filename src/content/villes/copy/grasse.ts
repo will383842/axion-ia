@@ -10,9 +10,9 @@ export const GRASSE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}.",
+    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}.",
+    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}.",
   seoHook: "parfumerie, chimie fine & tourisme",
   ecosystemFr:
     "Grasse s'organise autour de la filière parfum (maisons indépendantes comme Molinard ou Charabot), du tourisme patrimonial (label Ville d'Art et d'Histoire, trois fleurs au concours des villes fleuries) et du commerce de proximité. La ville est classée pôle urbain intermédiaire par l'INSEE (2025) et s'intègre à l'aire métropolitaine Cannes-Antibes, ce qui ouvre des débouchés B2B aux PME locales.",
@@ -39,8 +39,8 @@ export const GRASSE_COPY: VilleCopy = {
       en: "Interventions Axion-IA.com à Grasse pour automatiser le suivi commercial, la facturation et le reporting des PME de la filière fragrance.",
     },
     implementation: {
-      fr: "Implémentation de code IA sur mesure à Grasse pour les artisans parfumeurs et PME chimie fine — pas de no-code.",
-      en: "Implémentation de code IA sur mesure à Grasse pour les artisans parfumeurs et PME chimie fine — pas de no-code.",
+      fr: "Implémentation de code IA sur mesure à Grasse pour les artisans parfumeurs et PME chimie fine — pas d'outil à assembler.",
+      en: "Implémentation de code IA sur mesure à Grasse pour les artisans parfumeurs et PME chimie fine — pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE/PME à Grasse pour structurer leur feuille de route IA.",
@@ -50,10 +50,10 @@ export const GRASSE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs de la filière parfum, arômes et cosmétique de Grasse, capitale mondiale du parfum. Nous travaillons aux côtés des maisons de matières premières naturelles (Robertet à Plan-de-Grasse, Mane au Bar-sur-Loup, Charabot, Expressions Parfumées à Mouans-Sartoux), des maisons patrimoniales ouvertes au public (Fragonard, Molinard) et des PME membres du pôle de compétitivité PASS (Parfums, Arômes, Senteurs, Saveurs), dont la délégation est avenue Riou Blanquet. Code sur mesure, hébergement Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour les acteurs de la filière parfum, arômes et cosmétique de Grasse, capitale mondiale du parfum. Nous travaillons aux côtés des maisons de matières premières naturelles (Robertet à Plan-de-Grasse, Mane au Bar-sur-Loup, Charabot, Expressions Parfumées à Mouans-Sartoux), des maisons patrimoniales ouvertes au public (Fragonard, Molinard) et des PME membres du pôle de compétitivité PASS (Parfums, Arômes, Senteurs, Saveurs), dont la délégation est avenue Riou Blanquet. Code sur mesure, hébergement Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "La mono-filière parfum–arômes–cosmétique structure tout le tissu B2B grassois : nos plateformes intègrent des cas propres au secteur — traçabilité des matières premières naturelles, fiches techniques IFRA/REACH, gestion des essais de formulation — que ne connaissent pas les agences web généralistes.",
-          "L'investissement de Givaudan dans le « Campus 52 » (R&D et production d'ingrédients naturels, House of Naturals, regroupement des sites de Mouans-Sartoux et Vallauris) confirme que la R&D parfum se réindustrialise à Grasse : les PME sous-traitantes et fournisseurs ont besoin de portails de commande et de SaaS de suivi connectés à ces donneurs d'ordre.",
+          "L'investissement de Givaudan dans le « Campus 52 » (R&D et production d'ingrédients naturels, House of Naturals, regroupement des sites de Mouans-Sartoux et Vallauris) confirme que la R&D parfum se réindustrialise à Grasse : les PME sous-traitantes et fournisseurs ont besoin de portails de commande et de logiciels en ligne de suivi connectés à ces donneurs d'ordre.",
           "Les maisons patrimoniales comme Fragonard et Molinard combinent visite d'usine, boutique et vente en ligne : nous construisons leurs sites e-commerce multi-CMS et leurs moteurs de recommandation olfactive, et nous outillons la billetterie des parcours touristiques « Les Chemins Parfumés ».",
           "L'inscription des savoir-faire du Pays de Grasse au patrimoine culturel immatériel de l'UNESCO (2018) génère une audience internationale : nos sites sont pensés pour le référencement multilingue et la mise en valeur du label, au service des artisans parfumeurs et des producteurs de fleurs à parfum.",
         ],
@@ -71,7 +71,7 @@ export const GRASSE_COPY: VilleCopy = {
           {
             step: "Développement & intégration IA",
             detail:
-              "Code sur mesure (pas de no-code bridé) : e-commerce multi-CMS, portail client SaaS, recherche sémantique sur vos fiches matières, chatbot RAG entraîné sur votre documentation produit, recommandation olfactive. Intégration à vos ERP, PIM et outils de formulation existants.",
+              "Code sur mesure (pas d'outil à assembler bridé) : e-commerce multi-CMS, portail client en ligne, recherche sémantique sur vos fiches matières, chatbot RAG entraîné sur votre documentation produit, recommandation olfactive. Intégration à vos ERP, PIM et outils de formulation existants.",
           },
           {
             step: "Recette sur vos données",
@@ -99,9 +99,9 @@ export const GRASSE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure",
+            price: "Logiciel en ligne métier sur mesure",
             detail:
-              "Pour les ETI du commerce de gros et de la chimie fine grassoise (profil Robertet, Charabot, Mane) : SaaS de traçabilité des matières naturelles, gestion documentaire réglementaire IFRA/REACH, agents IA connectés à l'ERP et au PIM.",
+              "Pour les ETI du commerce de gros et de la chimie fine grassoise (profil Robertet, Charabot, Mane) : logiciel en ligne de traçabilité des matières naturelles, gestion documentaire réglementaire IFRA/REACH, agents IA connectés à l'ERP et au PIM.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -113,7 +113,7 @@ export const GRASSE_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous construire un portail de traçabilité des matières premières naturelles pour une maison grassoise ?",
-            a: "Oui. C'est un cas récurrent dans le pays de Grasse, où des acteurs comme Robertet ou Charabot (Plan-de-Grasse) gèrent des milliers de références naturelles. Nous développons des SaaS de traçabilité connectés à votre ERP et à votre PIM, avec gestion des allergènes réglementés, des fiches de sécurité et de la documentation IFRA/REACH/Cosmétique, le tout hébergé en Union européenne.",
+            a: "Oui. C'est un cas récurrent dans le pays de Grasse, où des acteurs comme Robertet ou Charabot (Plan-de-Grasse) gèrent des milliers de références naturelles. Nous développons des logiciels en ligne de traçabilité connectés à votre ERP et à votre PIM, avec gestion des allergènes réglementés, des fiches de sécurité et de la documentation IFRA/REACH/Cosmétique, le tout hébergé en Union européenne.",
           },
           {
             q: "Faites-vous des sites e-commerce pour les maisons de parfum ouvertes au public ?",

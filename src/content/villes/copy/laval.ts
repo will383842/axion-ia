@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LAVAL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme à assembler.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Laval (49 400 habitants, 53000), préfecture de la Mayenne en Pays de la Loire. À 1h10 de Paris en TGV Atlantique (huit liaisons quotidiennes via la LGV Bretagne-Pays de la Loire) et 65 km de Rennes, Le Mans et Angers, Laval s'appuie sur un bassin de vie de 144 000 personnes. Notre équipe se déplace pour automatiser les processus métiers des entreprises locales — agroalimentaire, plasturgie, automobile — avec du code custom maintenable, pas de plateforme à assembler.",
   directAnswerFr:
-    "Axion-IA.com intervient à Laval (Mayenne, 53000) pour les TPE et PME de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans no-code et conformité RGPD documentée.",
+    "Axion-IA.com intervient à Laval (Mayenne, 53000) pour les TPE et PME de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans outil à assembler et conformité RGPD documentée.",
   directAnswerEn:
-    "Axion-IA.com intervient à Laval (Mayenne, 53000) pour les TPE et PME de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans no-code et conformité RGPD documentée.",
+    "Axion-IA.com intervient à Laval (Mayenne, 53000) pour les TPE et PME de la préfecture mayennaise — sous-traitants agroalimentaires liés à l'écosystème laitier, ateliers de plasturgie, fournisseurs automobile, commerces et services. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}, en code custom sans outil à assembler et conformité RGPD documentée.",
   seoHook: "TPE & PME Laval · agroalimentaire, plasturgie, automobile",
   ecosystemFr:
     "Laval, préfecture de la Mayenne, dispose d'une aire d'attraction de 144 373 habitants sur 66 communes. Le tissu économique, historiquement textile (lin), s'est restructuré autour de l'agroalimentaire (production laitière), de la plasturgie et de la sous-traitance automobile. La ville accueille aussi des activités de services, des commerces et un écosystème universitaire et numérique structuré autour de la technopole locale, avec une forte densité de TPE et PME.",
@@ -45,17 +45,17 @@ export const LAVAL_COPY: VilleCopy = {
       en: "Implémenter à Laval des modules IA opérationnels (extraction documents fournisseurs, classification SAV, prévision stock) — déploiement sur site dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un à Laval un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste sans dépendance no-code — à partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagner en un-à-un à Laval un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste sans dépendance no-code — à partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagner en un-à-un à Laval un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste sans dépendance à des outils à assembler — à partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagner en un-à-un à Laval un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste sans dépendance à des outils à assembler — à partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Laval des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Un terrain singulier : Laval est la capitale européenne de la réalité virtuelle (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) greffée sur un socle industriel agroalimentaire et automobile — Lactalis, Séché Environnement, Gruau. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Laval, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Laval des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Un terrain singulier : Laval est la capitale européenne de la réalité virtuelle (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) greffée sur un socle industriel agroalimentaire et automobile — Lactalis, Séché Environnement, Gruau. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Laval, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS mayennais : sous-traitants et sites de l'écosystème laitier Lactalis (usine LNUF, ~3 M yaourts/jour), industriels comme Séché Environnement (siège à Changé) ou le carrossier Gruau (siège à Saint-Berthevin, leader européen du véhicule pro), distributeurs comme Gemy Automobiles.",
-          "Un atout rare : l'écosystème XR de Laval (Laval Virtual, centre d'expertise Clarté, ESIEA et son unité de recherche VR) — nous savons interfacer un portail web/SaaS avec des briques 3D, configurateurs et expériences immersives, pas seulement du site vitrine.",
+          "Projets web et logiciels en ligne mayennais : sous-traitants et sites de l'écosystème laitier Lactalis (usine LNUF, ~3 M yaourts/jour), industriels comme Séché Environnement (siège à Changé) ou le carrossier Gruau (siège à Saint-Berthevin, leader européen du véhicule pro), distributeurs comme Gemy Automobiles.",
+          "Un atout rare : l'écosystème XR de Laval (Laval Virtual, centre d'expertise Clarté, ESIEA et son unité de recherche VR) — nous savons interfacer un portail web avec des briques 3D, configurateurs et expériences immersives, pas seulement du site vitrine.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — ou simple greffe IA (widget, API, plugin) sur l'existant, selon le meilleur ROI à 18 mois, pour TPE, PME et startups Laval French Tech.",
           "Données industrielles sensibles (recettes agroalimentaires, nomenclatures carrossier, flux déchets) : hébergement UE strict et chaîne IA souveraine RGPD — un vrai argument pour les sites de l'écosystème Lactalis, Séché et Gruau.",
         ],
@@ -101,7 +101,7 @@ export const LAVAL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail client ou plateforme métier sur mesure pour des acteurs de la taille de Gruau, Séché Environnement ou de l'écosystème Lactalis : IA intégrée, branchée sur votre SI (CRM, ERP, datalake), modules 3D/XR possibles.",
           },
@@ -115,7 +115,7 @@ export const LAVAL_COPY: VilleCopy = {
         faq: [
           {
             q: "Savez-vous intégrer des briques 3D ou immersives, vu l'écosystème Laval Virtual ?",
-            a: "Oui. Laval étant la capitale européenne de la VR/AR (Laval Virtual, Clarté, ESIEA), nous interfaçons régulièrement un site ou une plateforme SaaS avec des configurateurs 3D, des visionneuses produit ou des expériences immersives, en plus des briques IA classiques (chatbot RAG, recherche sémantique). On reste maître du web/SaaS et on branche le moteur immersif fourni ou choisi avec vous.",
+            a: "Oui. Laval étant la capitale européenne de la VR/AR (Laval Virtual, Clarté, ESIEA), nous interfaçons régulièrement un site ou une plateforme en ligne avec des configurateurs 3D, des visionneuses produit ou des expériences immersives, en plus des briques IA classiques (chatbot RAG, recherche sémantique). On reste maître du web et on branche le moteur immersif fourni ou choisi avec vous.",
           },
           {
             q: "Travaillez-vous avec les industriels mayennais comme Lactalis, Séché ou Gruau ?",
@@ -123,7 +123,7 @@ export const LAVAL_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Laval — research, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, mobile et e-commerce inclus.",
+            a: "Oui. On conçoit l'expérience complète à Laval — research, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, mobile et e-commerce inclus.",
           },
           {
             q: "Mes données industrielles restent-elles en Europe ?",
@@ -140,8 +140,8 @@ export const LAVAL_COPY: VilleCopy = {
       en: {
         hero: "In Laval, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A singular setting: Laval is Europe's capital of virtual reality (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) grafted onto an agri-food and automotive industrial base — Lactalis, Séché Environnement, Gruau. Quote depending on project complexity, EU hosting, code and data yours. On-site Laval kick-off, remote iterations.",
         whyHere: [
-          "Mayenne web & SaaS projects: subcontractors and sites of the Lactalis dairy ecosystem (LNUF plant, ~3M yogurts/day), industrial players like Séché Environnement (HQ in Changé) or vehicle-body maker Gruau (HQ in Saint-Berthevin, European leader in professional vehicles), distributors like Gemy Automobiles.",
-          "A rare asset: Laval's XR ecosystem (Laval Virtual, Clarté expertise center, ESIEA and its VR research unit) — we can interface a web/SaaS portal with 3D bricks, configurators and immersive experiences, not just a showcase site.",
+          "Mayenne web et logiciels en ligne projects: subcontractors and sites of the Lactalis dairy ecosystem (LNUF plant, ~3M yogurts/day), industrial players like Séché Environnement (HQ in Changé) or vehicle-body maker Gruau (HQ in Saint-Berthevin, European leader in professional vehicles), distributors like Gemy Automobiles.",
+          "A rare asset: Laval's XR ecosystem (Laval Virtual, Clarté expertise center, ESIEA and its VR research unit) — we can interface a web portal with 3D bricks, configurators and immersive experiences, not just a showcase site.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — or a simple AI graft (widget, API, plugin) onto the existing site, whichever pays off best at 18 months, for SMEs and Laval French Tech startups.",
           "Sensitive industrial data (agri-food recipes, vehicle-body parts lists, waste flows): strict EU hosting and a GDPR-sovereign AI chain — a real argument for sites in the Lactalis, Séché and Gruau ecosystem.",
         ],
@@ -201,7 +201,7 @@ export const LAVAL_COPY: VilleCopy = {
         faq: [
           {
             q: "Can you integrate 3D or immersive bricks, given the Laval Virtual ecosystem?",
-            a: "Yes. As Laval is Europe's VR/AR capital (Laval Virtual, Clarté, ESIEA), we regularly interface a website or SaaS platform with 3D configurators, product viewers or immersive experiences, on top of the usual AI bricks (RAG chatbot, semantic search). We stay in control of the web/SaaS layer and plug in the immersive engine you provide or that we choose with you.",
+            a: "Yes. As Laval is Europe's VR/AR capital (Laval Virtual, Clarté, ESIEA), we regularly interface a website or logiciel en ligne platform with 3D configurators, product viewers or immersive experiences, on top of the usual AI bricks (RAG chatbot, semantic search). We stay in control of the web/SaaS layer and plug in the immersive engine you provide or that we choose with you.",
           },
           {
             q: "Do you work with Mayenne industrials like Lactalis, Séché or Gruau?",
@@ -248,8 +248,8 @@ export const LAVAL_COPY: VilleCopy = {
       a: "TPE et PME de l'agroalimentaire (sous-traitance laitière), plasturgie, sous-traitance automobile, commerces, professions libérales et services aux entreprises — l'IA est calibrée à la taille et au métier, pas un produit standardisé.",
     },
     {
-      q: "Faites-vous du no-code à Laval ?",
-      a: "Non. Axion-IA.com livre uniquement du code custom (Python, TypeScript, intégrations API), maintenable et auditable. Pas de plateforme no-code propriétaire qui crée une dépendance long terme.",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, à Laval ?",
+      a: "Non. Axion-IA.com livre uniquement du code custom (Python, TypeScript, intégrations API), maintenable et auditable. Pas de plateforme à assembler propriétaire qui crée une dépendance long terme.",
     },
   ],
 };

@@ -53,7 +53,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Charleville-Mézières, le tissu numérique vit dans l'ombre d'une réalité industrielle : la fonderie Stellantis des Ayvelles — première fonderie automobile d'Europe, environ 2 200 salariés, en plein virage aluminium pour les pièces de la e-208, de l'Opel Corsa-e et de la DS3 — irrigue une dense sous-traitance mécanique ardennaise (usinage, fonderie, traitement de surface façon Wheelabrator). Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces sous-traitants, mais aussi pour l'écosystème singulier de la cité : la maroquinerie et la fonte d'art (Maroquinerie des Ardennes à Bogny-sur-Meuse, poêles Invicta à Vivier-au-Court), l'agro-industrie (Mondelez), et l'unique capitale mondiale de la marionnette (Festival Mondial biennal, ESNAM, Institut International, Pôle Jacques Félix). Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
+        hero: "À Charleville-Mézières, le tissu numérique vit dans l'ombre d'une réalité industrielle : la fonderie Stellantis des Ayvelles — première fonderie automobile d'Europe, environ 2 200 salariés, en plein virage aluminium pour les pièces de la e-208, de l'Opel Corsa-e et de la DS3 — irrigue une dense sous-traitance mécanique ardennaise (usinage, fonderie, traitement de surface façon Wheelabrator). Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour ces sous-traitants, mais aussi pour l'écosystème singulier de la cité : la maroquinerie et la fonte d'art (Maroquinerie des Ardennes à Bogny-sur-Meuse, poêles Invicta à Vivier-au-Court), l'agro-industrie (Mondelez), et l'unique capitale mondiale de la marionnette (Festival Mondial biennal, ESNAM, Institut International, Pôle Jacques Félix). Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
         whyHere: [
           "La sous-traitance de la fonderie Stellantis des Ayvelles impose des portails métier exigeants : cotation de pièces fonte/aluminium, configurateurs de devis usinage, suivi qualité fournisseur et traçabilité — nous bâtissons ces plateformes avec recherche sémantique sur catalogues techniques et génération de devis assistée par IA.",
           "L'écosystème mondial de la marionnette (Festival biennal, ~155 000 visiteurs, ESNAM, Pôle Jacques Félix) a des besoins web spécifiques que nous adressons : billetterie, programmation multilingue, archives de spectacles consultables par IA, gestion de résidences et boutiques en ligne d'éditeurs spécialisés.",
@@ -74,7 +74,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS en code sur mesure (ou CMS adapté : WordPress, Shopify, headless), avec briques IA — chatbot RAG sur vos catalogues techniques, génération de devis, recherche sémantique, recommandation produit — branchées sur vos outils (ERP, CRM, billetterie).",
+              "Développement du site ou de la plateforme en ligne en code sur mesure (ou CMS adapté : WordPress, Shopify, headless), avec briques IA — chatbot RAG sur vos catalogues techniques, génération de devis, recherche sémantique, recommandation produit — branchées sur vos outils (ERP, CRM, billetterie).",
           },
           {
             step: "E-commerce, mobile et SEO local",
@@ -102,13 +102,13 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
               "Pour sous-traitants industriels structurés de la filière fonderie/métallurgie : plateforme de gestion devis-commandes, traçabilité qualité fournisseur, RAG sur documentation technique, intégration ERP.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour grands acteurs et institutions du bassin (site Stellantis des Ayvelles, écosystème marionnette — Festival, ESNAM, Institut International) : plateformes multilingues, billetterie/archives augmentées IA, portails fournisseurs à fort volume.",
           },
@@ -128,7 +128,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           },
           {
             q: "Quelles technologies utilisez-vous : code sur mesure ou CMS ?",
-            a: "Les deux, selon le besoin. Site vitrine ou e-commerce : WordPress, Shopify ou headless. Portail métier ou SaaS IA-native pour la sous-traitance industrielle : code sur mesure. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et intégration IA (chatbot RAG, génération de devis, search sémantique), avec hébergement en Union européenne conforme RGPD.",
+            a: "Les deux, selon le besoin. Site vitrine ou e-commerce : WordPress, Shopify ou headless. Portail métier ou logiciel en ligne IA-native pour la sous-traitance industrielle : code sur mesure. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et intégration IA (chatbot RAG, génération de devis, search sémantique), avec hébergement en Union européenne conforme RGPD.",
           },
           {
             q: "Quels sont vos délais et où intervenez-vous ?",
@@ -139,7 +139,7 @@ export const CHARLEVILLE_MEZIERES_COPY: VilleCopy = {
           "Vous restez propriétaire du code, des contenus et de tous les accès : aucun verrou éditeur, aucune dépendance contractuelle durable à Axion-IA.com. Hébergement en Union européenne, conformité RGPD par défaut. Sites optimisés pour la performance (Core Web Vitals) et le mobile, indispensables aux catalogues volumineux de pièces industrielles ou de produits e-commerce. Devis établi selon la complexité ; vos équipes sont formées pour gérer contenus et automatisations en autonomie après la livraison.",
       },
       en: {
-        hero: "In Charleville-Mézières, the digital fabric lives in the shadow of an industrial reality: the Stellantis foundry at Les Ayvelles — Europe's largest automotive foundry, around 2,200 employees, in the middle of an aluminium shift to make parts for the e-208, Opel Corsa-e and DS3 — feeds a dense Ardennes mechanical subcontracting base (machining, casting, surface treatment in the Wheelabrator vein). Axion-IA.com designs AI-augmented websites and SaaS platforms for these subcontractors, but also for the city's singular ecosystem: leather goods and cast-iron craft (Maroquinerie des Ardennes in Bogny-sur-Meuse, Invicta stoves in Vivier-au-Court), agri-industry (Mondelez), and the world's only capital of puppet arts (biennial World Festival, ESNAM, International Institute, Pôle Jacques Félix). Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.",
+        hero: "In Charleville-Mézières, the digital fabric lives in the shadow of an industrial reality: the Stellantis foundry at Les Ayvelles — Europe's largest automotive foundry, around 2,200 employees, in the middle of an aluminium shift to make parts for the e-208, Opel Corsa-e and DS3 — feeds a dense Ardennes mechanical subcontracting base (machining, casting, surface treatment in the Wheelabrator vein). Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for these subcontractors, but also for the city's singular ecosystem: leather goods and cast-iron craft (Maroquinerie des Ardennes in Bogny-sur-Meuse, Invicta stoves in Vivier-au-Court), agri-industry (Mondelez), and the world's only capital of puppet arts (biennial World Festival, ESNAM, International Institute, Pôle Jacques Félix). Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.",
         whyHere: [
           "Subcontracting for the Stellantis foundry at Les Ayvelles demands serious business portals: casting/aluminium part quoting, machining quote configurators, supplier quality tracking and traceability — we build these platforms with semantic search over technical catalogues and AI-assisted quote generation.",
           "The world puppet ecosystem (biennial Festival, ~155,000 visitors, ESNAM, Pôle Jacques Félix) has specific web needs we address: ticketing, multilingual programming, AI-searchable show archives, residency management and online stores for specialist publishers.",

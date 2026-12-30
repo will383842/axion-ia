@@ -53,7 +53,7 @@ export const MACON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Mâcon des sites web et plateformes SaaS augmentés par l'IA pour le tissu réel du bassin : l'export vinicole du Mâconnais (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages, caves coopératives comme la Cave de Lugny), l'agroalimentaire de poids — Eckes-Granini/Joker et son usine de jus, Régilait à Saint-Martin-Belle-Roche — et la logistique de flux installée au carrefour A6/A40/A406. UX/UI, mobile, e-commerce multi-CMS et IA (chatbot RAG, recherche sémantique, génération de fiches produits multilingues) sont conçus sur mesure, hébergés dans l'Union européenne et conformes RGPD, sans verrou éditeur. Devis selon la complexité.",
+        hero: "Axion-IA.com conçoit à Mâcon des sites web et plateformes en ligne augmentés par l'IA pour le tissu réel du bassin : l'export vinicole du Mâconnais (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages, caves coopératives comme la Cave de Lugny), l'agroalimentaire de poids — Eckes-Granini/Joker et son usine de jus, Régilait à Saint-Martin-Belle-Roche — et la logistique de flux installée au carrefour A6/A40/A406. UX/UI, mobile, e-commerce multi-CMS et IA (chatbot RAG, recherche sémantique, génération de fiches produits multilingues) sont conçus sur mesure, hébergés dans l'Union européenne et conformes RGPD, sans verrou éditeur. Devis selon la complexité.",
         whyHere: [
           "Le vignoble du Mâconnais structure une demande e-commerce et export précise : boutiques en ligne multilingues pour la vente bouteille et le négoce au vrac, à l'image du modèle 60 % bouteille / 40 % vrac de la Cave de Lugny — fiches cuvées AOP, gestion des millésimes et des stocks saisonniers, IA de traduction des descriptifs pour les marchés export.",
           "L'agroalimentaire local pèse lourd : l'usine Eckes-Granini (marque Joker) à Mâcon et Régilait à Saint-Martin-Belle-Roche tirent un besoin de portails B2B, de catalogues techniques et d'espaces clients/distributeurs où l'IA fiabilise la recherche documentaire et la qualification des demandes.",
@@ -102,13 +102,13 @@ export const MACON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / extranet métier IA-native",
+            price: "Plateforme en ligne / extranet métier IA-native",
             detail:
               "Pour une ETI agroalimentaire (profil Eckes-Granini, Régilait) ou industrielle (Tournus Équipement) : portail clients/fournisseurs, configurateur produit, agents conversationnels internes et intégrations ERP/TMS, gouvernance des données maîtrisée.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites sur mesure",
+            price: "Programme web multi-sites sur mesure",
             detail:
               "Pour un groupe disposant de sites majeurs dans le bassin mâconnais et tournugeois : écosystème multi-marques et multilingue, briques IA mutualisées, déploiement coordonné sur plusieurs entités et sites logistiques du carrefour A6/A40.",
           },
@@ -139,7 +139,7 @@ export const MACON_COPY: VilleCopy = {
           "Sites et plateformes hébergés dans l'Union européenne, conformes RGPD, sans verrou éditeur ni frais cachés : code, contenus et briques IA restent votre propriété et restent portables vers tout prestataire ou repris en interne. Devis clair selon la complexité, kick-off en présentiel à Mâcon ou dans le bassin, et formation de vos équipes à l'autonomie complète avant notre départ. UX/UI, mobile, e-commerce multi-CMS et IA sont réalisés en interne, sans sous-traitance opaque.",
       },
       en: {
-        hero: "In Mâcon, Axion-IA.com builds AI-augmented websites and SaaS platforms for the area's real economy: the Mâconnais wine export trade (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages appellations and cooperatives such as Cave de Lugny), the heavyweight food industry — Eckes-Granini/Joker and its juice plant, Régilait in Saint-Martin-Belle-Roche — and the freight logistics clustered at the A6/A40/A406 crossroads. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, semantic search, multilingual product-sheet generation) are built bespoke, hosted in the European Union and GDPR-compliant, with no vendor lock-in. Quotes depending on complexity.",
+        hero: "In Mâcon, Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for the area's real economy: the Mâconnais wine export trade (Pouilly-Fuissé, Saint-Véran, Viré-Clessé, Mâcon-Villages appellations and cooperatives such as Cave de Lugny), the heavyweight food industry — Eckes-Granini/Joker and its juice plant, Régilait in Saint-Martin-Belle-Roche — and the freight logistics clustered at the A6/A40/A406 crossroads. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, semantic search, multilingual product-sheet generation) are built bespoke, hosted in the European Union and GDPR-compliant, with no vendor lock-in. Quotes depending on complexity.",
         whyHere: [
           "The Mâconnais vineyard drives precise e-commerce and export needs: multilingual online stores for bottle sales and bulk merchant trade, mirroring Cave de Lugny's 60% bottle / 40% bulk model — AOP cuvée sheets, vintage and seasonal stock management, AI translation of descriptions for export markets.",
           "Local food industry carries real weight: the Eckes-Granini plant (Joker brand) in Mâcon and Régilait in Saint-Martin-Belle-Roche drive demand for B2B portals, technical catalogues and client/distributor areas where AI strengthens document search and request qualification.",

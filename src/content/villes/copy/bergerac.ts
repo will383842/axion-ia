@@ -49,7 +49,7 @@ export const BERGERAC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Bergerac des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Une plateforme de vente directe pour un domaine des AOC Bergerac, Monbazillac ou Pécharmant n'a rien à voir avec un portail fournisseur sécurisé pour un sous-traitant de l'industrie de défense (Eurenco) ou un site multilingue pour l'œnotourisme et les hébergeurs alimentés par l'aéroport Roumanière. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Bergerac, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bergerac des sites web, boutiques en ligne et plateformes logicielles avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Une plateforme de vente directe pour un domaine des AOC Bergerac, Monbazillac ou Pécharmant n'a rien à voir avec un portail fournisseur sécurisé pour un sous-traitant de l'industrie de défense (Eurenco) ou un site multilingue pour l'œnotourisme et les hébergeurs alimentés par l'aéroport Roumanière. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Bergerac, itérations à distance.",
         whyHere: [
           "Vignoble Bergerac & Duras : ~1 200 vignerons, 13 AOC (Monbazillac liquoreux, Pécharmant, Côtes de Bergerac, Saussignac, Montravel). Nous construisons des boutiques e-commerce vente directe producteur, des espaces club/allocation et des agents conversationnels d'œnotourisme reliés à l'écosystème CIVRB / Maison des Vins au Cloître des Récollets et au pôle Quai Cyrano.",
           "Réindustrialisation de défense Eurenco (ex-poudrerie SNPE, site depuis 1915) : effectif passé d'environ 200 à 500 salariés, nouvelle poudrerie d'obus d'artillerie. Pour ce tissu industriel sensible et ses sous-traitants, nous concevons des portails et applications métier avec hébergement UE souverain, contrôle d'accès strict et données qui ne sortent jamais de votre infrastructure.",
@@ -98,7 +98,7 @@ export const BERGERAC_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client/fournisseur sur mesure pour les acteurs industriels et leurs sous-traitants (filière Eurenco, agroalimentaire structuré), IA intégrée, branchée sur votre SI (CRM, ERP), hébergement UE souverain et contrôle d'accès renforcé.",
           },

@@ -40,7 +40,7 @@ export const AMIENS_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Amiens: bespoke sessions for executives and managers in manufacturing, agri-food and services businesses across the Somme and Hauts-de-France. Tailored to manufacturing SMEs and logistics in the basin.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises du bassin amiénois — site vitrine pour industrie manufacturière, agroalimentaire et bioéconomie, portail fournisseurs et qualité, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises du bassin amiénois — site vitrine pour industrie manufacturière, agroalimentaire et bioéconomie, portail fournisseurs et qualité, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for SMEs in the Amiens basin — showcase site for manufacturing, agri-food and bioeconomy, suppliers and quality portal, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
     },
   },
@@ -810,9 +810,9 @@ export const AMIENS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Amiens des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Amiens, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Amiens des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Amiens, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS amiénois : industrie (Procter & Gamble, Valeo Embrayages — centre mondial des transmissions hybrides), tourisme (2 sites UNESCO), PME picardes.",
+          "Projets web et logiciels en ligne amiénois : industrie (Procter & Gamble, Valeo Embrayages — centre mondial des transmissions hybrides), tourisme (2 sites UNESCO), PME picardes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Industrie & FMCG : plateformes métier, RAG, traçabilité et agents — ou tourisme & culture. On adapte la brique IA à votre secteur, hébergement UE, RGPD strict.",
@@ -859,7 +859,7 @@ export const AMIENS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou portail technique sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -873,7 +873,7 @@ export const AMIENS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Amiens — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Amiens — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour l'industrie et le FMCG ?",

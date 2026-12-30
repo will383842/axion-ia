@@ -823,7 +823,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail: "Une application en ligne propre à votre métier, reliée à vos logiciels.",
           },
           {

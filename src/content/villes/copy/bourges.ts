@@ -53,9 +53,9 @@ export const BOURGES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Bourges, Axion-IA.com conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre contexte local est singulier — un pôle défense/munitions (MBDA, KNDS/Nexter, DGA Techniques terrestres) qui impose confidentialité et hébergement souverain, doublé d'un tourisme patrimonial appelé à exploser avec Bourges Capitale européenne de la culture 2028. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourges, itérations à distance.",
+        hero: "À Bourges, Axion-IA.com conçoit et augmente des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre contexte local est singulier — un pôle défense/munitions (MBDA, KNDS/Nexter, DGA Techniques terrestres) qui impose confidentialité et hébergement souverain, doublé d'un tourisme patrimonial appelé à exploser avec Bourges Capitale européenne de la culture 2028. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourges, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS berruyers : sous-traitants de la mécanique de précision et de la métallurgie gravitant autour de MBDA, KNDS/Nexter et de la DGA Techniques terrestres, où le portail et la documentation technique exigent une chaîne maîtrisée.",
+          "Projets web et logiciels en ligne berruyers : sous-traitants de la mécanique de précision et de la métallurgie gravitant autour de MBDA, KNDS/Nexter et de la DGA Techniques terrestres, où le portail et la documentation technique exigent une chaîne maîtrisée.",
           "Tourisme et culture : avec la cathédrale Saint-Étienne (UNESCO), le palais Jacques Cœur, le Printemps de Bourges et le label Capitale européenne de la culture 2028, billetterie, réservation, contenus multilingues et parcours visiteurs deviennent stratégiques.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : un site vitrine PME ou un portail e-commerce multi-CMS, mobile-first.",
           "Filière défense exigeante : hébergement UE strict, chaîne IA souveraine RGPD, séparation des données sensibles — un prérequis pour les PME du cluster d'innovation terrestre Lahitolle et leurs donneurs d'ordre.",
@@ -102,7 +102,7 @@ export const BOURGES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, portail client ou de réservation sur mesure pour l'industrie, la défense ou l'événementiel (type Printemps de Bourges / 2028), IA intégrée, branchée sur votre SI (CRM, ERP, GED), avec cloisonnement des données sensibles.",
           },
@@ -124,7 +124,7 @@ export const BOURGES_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Bourges — research, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site vitrine, une boutique e-commerce ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Bourges — research, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site vitrine, une boutique e-commerce ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Mes données sensibles restent-elles en Europe ?",

@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const NIORT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Nous intervenons partout en France pour livrer du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
+    "Axion-IA.com accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Nous intervenons partout en France pour livrer du code Python/TypeScript sur mesure — pas d'outil à assembler loué à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Nous intervenons partout en France pour livrer du code Python/TypeScript sur mesure — pas du no-code à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
+    "Axion-IA.com accompagne les TPE et PME de Niort, préfecture des Deux-Sèvres (59 854 habitants en 2023) et quatrième place financière française en termes d'échanges de flux. La ville concentre les sièges des principales mutuelles d'assurance (MAIF, MACIF, MAAF, IMA), ce qui irrigue un écosystème dense de sous-traitants : courtiers, agences de communication, prestataires IT, expertise comptable, formation, traitement documentaire. Nous intervenons partout en France pour livrer du code Python/TypeScript sur mesure — pas d'outil à assembler loué à l'année — adapté aux contraintes ACPR, Solvabilité II et RGPD du secteur assurantiel niortais.",
   directAnswerFr:
     "Axion-IA.com est un cabinet IA français qui sert les TPE et PME de Niort et du bassin niortais. Notre équipe intervient sur site en Deux-Sèvres pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables, y compris workflows liés aux donneurs d'ordre mutualistes), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow : traitement de sinistres documentaires, relances courtiers, reporting réglementaire) et Implémentation longue (intégration aux ERP/CRM/GED existants). Tous les tarifs sont publics. Contrat DPA, hébergement UE.",
   directAnswerEn:
@@ -39,8 +39,8 @@ export const NIORT_COPY: VilleCopy = {
       en: "Les formations collectives à Niort ciblent le traitement de documents sinistres, la qualification de leads B2B, la production de reportings réglementaires (ACPR, Solvabilité II) et la pré-rédaction de courriers gestion — code Python/TypeScript versionné.",
     },
     implementation: {
-      fr: "L'implémentation à Niort raccorde les briques IA aux ERP/CRM/GED existants (Salesforce, MS Dynamics, Mega, Documentum, GED maison) avec respect strict des règles ACPR et RGPD. Aucune dépendance no-code.",
-      en: "L'implémentation à Niort raccorde les briques IA aux ERP/CRM/GED existants (Salesforce, MS Dynamics, Mega, Documentum, GED maison) avec respect strict des règles ACPR et RGPD. Aucune dépendance no-code.",
+      fr: "L'implémentation à Niort raccorde les briques IA aux ERP/CRM/GED existants (Salesforce, MS Dynamics, Mega, Documentum, GED maison) avec respect strict des règles ACPR et RGPD. Aucune dépendance à des outils à assembler.",
+      en: "L'implémentation à Niort raccorde les briques IA aux ERP/CRM/GED existants (Salesforce, MS Dynamics, Mega, Documentum, GED maison) avec respect strict des règles ACPR et RGPD. Aucune dépendance à des outils à assembler.",
     },
     unAUn: {
       fr: "L'accompagnement un-à-un à Niort s'adresse aux dirigeants TPE/PME du bassin niortais qui veulent objectiver le ROI IA avant d'engager un budget — focus assurance, mutualité et sous-traitance B2B.",
@@ -50,10 +50,10 @@ export const NIORT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Niort n'est pas une ville web comme les autres : 4e place financière de France et capitale de l'assurance mutualiste, elle abrite les sièges nationaux MACIF, MAIF, MAAF et SMACL, plus IMA (Inter Mutuelles Assistance) et le siège régional Groupama CRAMA Centre Atlantique. Axion-IA.com conçoit pour le bassin niortais des sites web et plateformes SaaS augmentés par l'IA pensés pour cet écosystème : espaces assurés et parcours AssurTech conformes ACPR/Solvabilité II, e-commerce « made in France » dans l'héritage CAMIF, et front-offices pour les quelque 120 PME numériques qui gravitent autour des mutualistes. Code TypeScript/Python sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Niort n'est pas une ville web comme les autres : 4e place financière de France et capitale de l'assurance mutualiste, elle abrite les sièges nationaux MACIF, MAIF, MAAF et SMACL, plus IMA (Inter Mutuelles Assistance) et le siège régional Groupama CRAMA Centre Atlantique. Axion-IA.com conçoit pour le bassin niortais des sites web et plateformes en ligne augmentés par l'IA pensés pour cet écosystème : espaces assurés et parcours AssurTech conformes ACPR/Solvabilité II, e-commerce « made in France » dans l'héritage CAMIF, et front-offices pour les quelque 120 PME numériques qui gravitent autour des mutualistes. Code TypeScript/Python sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "L'écosystème mutualiste niortais (MACIF, MAIF, MAAF, SMACL, IMA, Groupama CRAMA) génère un besoin permanent de plateformes web orientées assurance : espaces assurés, déclaration et suivi de sinistres, portails courtiers, comparateurs — autant de projets qui exigent une UX rigoureuse et une conformité ACPR / Solvabilité II / DORA dès la conception.",
-          "Niort Tech et l'accélérateur French Assurtech (lancé en 2018 par Groupama, IMA, MAAF, MACIF, MAIF et la Communauté d'Agglomération du Niortais) ont fait émerger un vivier d'AssurTech locales : ces start-up ont besoin de SaaS IA-native robustes (RAG sur documents contractuels, scoring, agents conversationnels) plutôt que de maquettes no-code.",
+          "Niort Tech et l'accélérateur French Assurtech (lancé en 2018 par Groupama, IMA, MAAF, MACIF, MAIF et la Communauté d'Agglomération du Niortais) ont fait émerger un vivier d'AssurTech locales : ces start-up ont besoin de logiciels en ligne IA-native robustes (RAG sur documents contractuels, scoring, agents conversationnels) plutôt que de maquettes à assembler.",
           "Niort porte un héritage e-commerce unique en France avec CAMIF, pionnière de la vente à distance dont le siège est à Niort depuis 2010 et qui incarne le commerce en ligne « made in France » : nous concevons des boutiques multi-CMS (Shopify, WooCommerce, headless) avec recommandation IA et search sémantique dans cet esprit.",
           "La filière numérique du Niortais (~120 sociétés, plus de 2 000 emplois IT selon Niort Agglo) et la zone Espace Mendès France à Chauray concentrent un tissu de PME sous-traitantes B2B qui ont besoin de sites vitrines et d'applicatifs métier connectés aux SI des donneurs d'ordre mutualistes.",
         ],
@@ -66,7 +66,7 @@ export const NIORT_COPY: VilleCopy = {
           {
             step: "Architecture & maquettage IA",
             detail:
-              "Conception UX/UI mobile-first et architecture technique : choix du socle (Next.js headless, multi-CMS e-commerce, SaaS sur mesure), modélisation des briques IA utiles (RAG sur documents contractuels, search sémantique, agent de qualification, recommandation produit dans l'esprit CAMIF).",
+              "Conception UX/UI mobile-first et architecture technique : choix du socle (Next.js headless, multi-CMS e-commerce, logiciel en ligne sur mesure), modélisation des briques IA utiles (RAG sur documents contractuels, search sémantique, agent de qualification, recommandation produit dans l'esprit CAMIF).",
           },
           {
             step: "Développement sur mesure",
@@ -99,9 +99,9 @@ export const NIORT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS AssurTech IA-native",
+            price: "Logiciel en ligne AssurTech IA-native",
             detail:
-              "Pour ETI et acteurs AssurTech issus de Niort Tech / French Assurtech : SaaS multi-tenant, RAG sur documents contractuels, espaces assurés et portails courtiers, conformité ACPR / Solvabilité II / DORA, hébergement UE souverain.",
+              "Pour ETI et acteurs AssurTech issus de Niort Tech / French Assurtech : logiciel en ligne multi-tenant, RAG sur documents contractuels, espaces assurés et portails courtiers, conformité ACPR / Solvabilité II / DORA, hébergement UE souverain.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -113,7 +113,7 @@ export const NIORT_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous concevoir une plateforme AssurTech conforme aux exigences du secteur assurantiel niortais ?",
-            a: "Oui. Niort étant la capitale française de l'assurance mutualiste (MACIF, MAIF, MAAF, SMACL, IMA, Groupama CRAMA), nous concevons des SaaS et espaces assurés en intégrant dès l'architecture les contraintes ACPR, Solvabilité II et DORA : hébergement UE, journalisation, minimisation RGPD et chaîne de validation humaine sur les traitements sensibles.",
+            a: "Oui. Niort étant la capitale française de l'assurance mutualiste (MACIF, MAIF, MAAF, SMACL, IMA, Groupama CRAMA), nous concevons des logiciels en ligne et espaces assurés en intégrant dès l'architecture les contraintes ACPR, Solvabilité II et DORA : hébergement UE, journalisation, minimisation RGPD et chaîne de validation humaine sur les traitements sensibles.",
           },
           {
             q: "Faites-vous de l'e-commerce « made in France » comme dans l'héritage CAMIF de Niort ?",
@@ -121,10 +121,10 @@ export const NIORT_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les start-up issues de Niort Tech et French Assurtech ?",
-            a: "Oui. L'accélérateur French Assurtech, lancé en 2018 par Groupama, IMA, MAAF, MACIF, MAIF et la Communauté d'Agglomération du Niortais, a fait émerger un vivier d'AssurTech. Nous livrons à ces jeunes pousses des SaaS IA-native robustes (RAG, scoring, agents) en code custom — pas des maquettes no-code coûteuses à l'année.",
+            a: "Oui. L'accélérateur French Assurtech, lancé en 2018 par Groupama, IMA, MAAF, MACIF, MAIF et la Communauté d'Agglomération du Niortais, a fait émerger un vivier d'AssurTech. Nous livrons à ces jeunes pousses des logiciels en ligne IA-native robustes (RAG, scoring, agents) en code custom — pas des maquettes à assembler coûteuses à l'année.",
           },
           {
-            q: "Quels délais pour un devis sur un projet web ou SaaS à Niort ?",
+            q: "Quels délais pour un devis sur un projet web ou logiciel en ligne à Niort ?",
             a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet. Le kick-off se fait sur site à Niort ou dans la zone Espace Mendès France à Chauray ; les développements sont menés à distance avec démos hebdomadaires et recette sur place.",
           },
           {

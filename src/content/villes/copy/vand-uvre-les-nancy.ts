@@ -53,9 +53,9 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Vandœuvre-lès-Nancy concentre deux mondes sur une même commune du Grand Nancy : le Technopôle de Nancy-Brabois — 576 hectares, près de 300 entreprises, ~16 000 emplois, 7 000 étudiants, dont 55 % d'activités informatique/électronique/télécoms et 20 % de santé-biotech autour des Hôpitaux de Brabois (CHRU de Nancy), de l'Institut de Cancérologie de Lorraine et de l'Université de Lorraine (ENSAIA, ENSEM, ENSG) — et un tissu de ~2 150 PME/TPE de commerce et services, dont la Zone Franche Urbaine du quartier des Nations et les zones d'activité du Vélodrome et de Roberval. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA, sur site à Vandœuvre, hébergés dans l'UE.",
+        hero: "Vandœuvre-lès-Nancy concentre deux mondes sur une même commune du Grand Nancy : le Technopôle de Nancy-Brabois — 576 hectares, près de 300 entreprises, ~16 000 emplois, 7 000 étudiants, dont 55 % d'activités informatique/électronique/télécoms et 20 % de santé-biotech autour des Hôpitaux de Brabois (CHRU de Nancy), de l'Institut de Cancérologie de Lorraine et de l'Université de Lorraine (ENSAIA, ENSEM, ENSG) — et un tissu de ~2 150 PME/TPE de commerce et services, dont la Zone Franche Urbaine du quartier des Nations et les zones d'activité du Vélodrome et de Roberval. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA, sur site à Vandœuvre, hébergés dans l'UE.",
         whyHere: [
-          "Côté Technopôle Nancy-Brabois (55 % informatique/électronique/télécoms, fédéré par l'association NBTECH depuis 2004) : plateformes SaaS sur mesure, espaces clients, portails de données et chatbots RAG pour éditeurs logiciels, télécoms et bureaux d'études — code custom, zéro lock-in éditeur.",
+          "Côté Technopôle Nancy-Brabois (55 % informatique/électronique/télécoms, fédéré par l'association NBTECH depuis 2004) : plateformes en ligne sur mesure, espaces clients, portails de données et chatbots RAG pour éditeurs logiciels, télécoms et bureaux d'études — code custom, zéro lock-in éditeur.",
           "Côté santé-recherche (Hôpitaux de Brabois du CHRU de Nancy, Institut de Cancérologie de Lorraine, laboratoires CNRS/INSERM/INRAE, ENSAIA) : sites de prise de rendez-vous, portails patients/chercheurs et formulaires intelligents avec vigilance renforcée sur les données de santé et hébergement maîtrisé.",
           "Côté PME/commerce en ZFU-TE des Nations et sur les zones du Vélodrome, Roberval, Bizet ou Centre Commercial des Nations : sites vitrines et boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) avec UX/UI soignée, version mobile et qualification de contacts assistée par l'IA.",
           "Côté étudiants et jeunes pousses gravitant autour de l'Université de Lorraine et du CESI : MVP web, landing pages et copilotes produit livrés vite, conçus pour évoluer sans dette technique imposée.",
@@ -69,7 +69,7 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
           {
             step: "Architecture et maquettes",
             detail:
-              "Conception de l'arborescence, des maquettes UX/UI et du design system mobile-first. Pour un éditeur SaaS du Technopôle, on cadre l'authentification, les rôles et le modèle de données ; pour un commerce des Nations, le tunnel d'achat et les fiches produit.",
+              "Conception de l'arborescence, des maquettes UX/UI et du design system mobile-first. Pour un éditeur de logiciels en ligne du Technopôle, on cadre l'authentification, les rôles et le modèle de données ; pour un commerce des Nations, le tunnel d'achat et les fiches produit.",
           },
           {
             step: "Développement et briques IA",
@@ -102,21 +102,21 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
-              "Pour éditeurs logiciels, télécoms et acteurs santé du Technopôle Nancy-Brabois (type Orange, MGEN Technologie, Laboratoires Boiron, Institut de Cancérologie de Lorraine) : plateforme SaaS sur mesure, espace client, RAG sur documentation, intégrations métier.",
+              "Pour éditeurs logiciels, télécoms et acteurs santé du Technopôle Nancy-Brabois (type Orange, MGEN Technologie, Laboratoires Boiron, Institut de Cancérologie de Lorraine) : plateforme en ligne sur mesure, espace client, RAG sur documentation, intégrations métier.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour grands établissements du plateau de Brabois (CHRU de Nancy/Hôpitaux de Brabois, Université de Lorraine, organismes CNRS/INSERM/INRAE) : portails, plateformes de données et agents conversationnels avec gouvernance, accessibilité et souveraineté des données.",
           },
         ],
         faq: [
           {
-            q: "Concevez-vous des plateformes SaaS pour les éditeurs et télécoms du Technopôle Nancy-Brabois ?",
-            a: "Oui. Le Technopôle, dominé à 55 % par l'informatique, l'électronique et les télécoms et animé par l'association NBTECH, regroupe éditeurs logiciels, télécoms (Orange y est implanté) et bureaux d'études. Nous y construisons des plateformes SaaS IA-native sur mesure : espaces clients, chatbot RAG sur votre documentation, recherche sémantique et intégrations métier, en code custom sans lock-in éditeur.",
+            q: "Concevez-vous des plateformes en ligne pour les éditeurs et télécoms du Technopôle Nancy-Brabois ?",
+            a: "Oui. Le Technopôle, dominé à 55 % par l'informatique, l'électronique et les télécoms et animé par l'association NBTECH, regroupe éditeurs logiciels, télécoms (Orange y est implanté) et bureaux d'études. Nous y construisons des plateformes en ligne IA-native sur mesure : espaces clients, chatbot RAG sur votre documentation, recherche sémantique et intégrations métier, en code custom sans lock-in éditeur.",
           },
           {
             q: "Pouvez-vous gérer des sites manipulant des données de santé à Brabois ?",
@@ -128,7 +128,7 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai puis-je avoir un devis à Vandœuvre-lès-Nancy ?",
-            a: "À partir de 24 à 48 h selon la complexité. Après un premier échange sur votre projet — site vitrine de commerce, plateforme SaaS du Technopôle ou portail santé de Brabois — nous vous transmettons une proposition chiffrée et un périmètre clair, sans engagement de poursuivre avec nous.",
+            a: "À partir de 24 à 48 h selon la complexité. Après un premier échange sur votre projet — site vitrine de commerce, plateforme en ligne du Technopôle ou portail santé de Brabois — nous vous transmettons une proposition chiffrée et un périmètre clair, sans engagement de poursuivre avec nous.",
           },
           {
             q: "Le site ou la plateforme reste-t-il ma propriété ?",

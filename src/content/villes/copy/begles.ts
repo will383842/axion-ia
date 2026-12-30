@@ -34,7 +34,7 @@ export const BEGLES_COPY: VilleCopy = {
       en: "Audit IA à Bègles : diagnostic pour TPE artisans BTP, studios créatifs des Terres Neuves, commerçants et restaurateurs de l'agglo bordelaise. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Bègles : ateliers et déploiement outils IA dans vos locaux du parc Terres Neuves, sur chantiers BTP ou en boutique. Code custom, pas no-code.",
+      fr: "Interventions IA sur site à Bègles : ateliers et déploiement outils IA dans vos locaux du parc Terres Neuves, sur chantiers BTP ou en boutique. Code custom, pas d'outil à assembler.",
       en: "Interventions IA sur site à Bègles : ateliers et déploiement outils IA dans vos locaux du parc Terres Neuves, sur chantiers BTP ou en boutique. Code custom, pas no-code.",
     },
     implementation: {
@@ -49,7 +49,7 @@ export const BEGLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Bègles, au cœur de l'OIN Bordeaux Euratlantique, Axion-IA.com conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. À deux pas de la Cité Numérique (ex-centre de tri postal reconverti, Microsoft, OnePoint) et de son incubateur e-commerce & Retailtech, nous travaillons aussi bien le e-commerce que l'audiovisuel des Terres Neuves ou la cleantech du parc Eunice Newton. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bègles, itérations à distance.",
+        hero: "À Bègles, au cœur de l'OIN Bordeaux Euratlantique, Axion-IA.com conçoit et augmente des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. À deux pas de la Cité Numérique (ex-centre de tri postal reconverti, Microsoft, OnePoint) et de son incubateur e-commerce & Retailtech, nous travaillons aussi bien le e-commerce que l'audiovisuel des Terres Neuves ou la cleantech du parc Eunice Newton. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bègles, itérations à distance.",
         whyHere: [
           "Écosystème numérique de la Cité Numérique de Bègles : startups e-commerce et Retailtech de l'incubateur 2022 (Cali Intelligence, Fari Analytics, Locadeo, CibleR…), éditeurs, pure players et grands comptes type Microsoft ou OnePoint.",
           "Économie créative du parc des Terres Neuves (audiovisuel, musique, cinéma, Image Hub, studios virtuels HDR) : sites vitrines, portfolios riches médias et plateformes de diffusion qui tiennent la charge.",
@@ -98,7 +98,7 @@ export const BEGLES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour la cleantech du parc Eunice Newton (énergie, data environnementale type Valorem) ou les éditeurs de la Cité Numérique, branché sur votre SI (CRM, ERP, datalake).",
           },
@@ -116,11 +116,11 @@ export const BEGLES_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le e-commerce, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Bègles — research, wireframes, design system, maquettes Figma, prototype, mobile-first — pour un site, une boutique e-commerce multi-CMS ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, pertinent pour les acteurs e-commerce et Retailtech de la Cité Numérique.",
+            a: "Oui. On conçoit l'expérience complète à Bègles — research, wireframes, design system, maquettes Figma, prototype, mobile-first — pour un site, une boutique e-commerce multi-CMS ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, pertinent pour les acteurs e-commerce et Retailtech de la Cité Numérique.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE (Hetzner Frankfurt), conforme RGPD, sans transit hors UE sans DPA — un point clé pour la cleantech du parc Eunice Newton (Valorem, IFF Water) et les éditeurs SaaS de la Cité Numérique qui manipulent des données sensibles. Vous gardez la propriété complète de vos données et modèles.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE (Hetzner Frankfurt), conforme RGPD, sans transit hors UE sans DPA — un point clé pour la cleantech du parc Eunice Newton (Valorem, IFF Water) et les éditeurs de logiciels en ligne de la Cité Numérique qui manipulent des données sensibles. Vous gardez la propriété complète de vos données et modèles.",
           },
           {
             q: "Peut-on augmenter une boutique e-commerce existante sans la refondre ?",
@@ -135,7 +135,7 @@ export const BEGLES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Bordeaux Métropole — de la Cité Numérique de Bègles aux Terres Neuves — ou repris en interne.",
       },
       en: {
-        hero: "In Bègles, at the heart of the Bordeaux Euratlantique national-interest project, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Steps from the Cité Numérique (a converted former postal sorting centre, home to Microsoft and OnePoint) and its e-commerce & Retailtech incubator, we serve e-commerce, the Terres Neuves audiovisual cluster and the cleantech of the Eunice Newton park alike. Quote depending on complexity, EU hosting, code and data yours. On-site Bègles kick-off, remote iterations.",
+        hero: "In Bègles, at the heart of the Bordeaux Euratlantique national-interest project, Axion-IA.com designs and augments websites, applications and logiciel en ligne platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Steps from the Cité Numérique (a converted former postal sorting centre, home to Microsoft and OnePoint) and its e-commerce & Retailtech incubator, we serve e-commerce, the Terres Neuves audiovisual cluster and the cleantech of the Eunice Newton park alike. Quote depending on complexity, EU hosting, code and data yours. On-site Bègles kick-off, remote iterations.",
         whyHere: [
           "Digital ecosystem of the Cité Numérique de Bègles: e-commerce and Retailtech startups from the 2022 incubator (Cali Intelligence, Fari Analytics, Locadeo, CibleR…), software vendors, pure players and large groups such as Microsoft and OnePoint.",
           "Creative economy of the Terres Neuves park (audiovisual, music, film, Image Hub, HDR virtual studios): showcase sites, media-rich portfolios and streaming platforms built to handle the load.",
@@ -202,11 +202,11 @@ export const BEGLES_COPY: VilleCopy = {
           },
           {
             q: "Do you really do UX/UI and e-commerce, not just AI?",
-            a: "Yes. We design the full experience in Bègles — research, wireframes, design system, Figma mockups, prototype, mobile-first — for a site, a multi-CMS e-commerce store or a SaaS platform, with or without an AI brick. It is a discipline in its own right here, relevant to the e-commerce and Retailtech players of the Cité Numérique.",
+            a: "Yes. We design the full experience in Bègles — research, wireframes, design system, Figma mockups, prototype, mobile-first — for a site, a multi-CMS e-commerce store or a logiciel en ligne platform, with or without an AI brick. It is a discipline in its own right here, relevant to the e-commerce and Retailtech players of the Cité Numérique.",
           },
           {
             q: "Does my data stay in Europe?",
-            a: "Yes. The whole AI chain can be hosted in the EU (Hetzner Frankfurt), GDPR-compliant, with no transit outside the EU without a DPA — a key point for the cleantech of the Eunice Newton park (Valorem, IFF Water) and the SaaS vendors of the Cité Numérique handling sensitive data. You keep full ownership of your data and models.",
+            a: "Yes. The whole AI chain can be hosted in the EU (Hetzner Frankfurt), GDPR-compliant, with no transit outside the EU without a DPA — a key point for the cleantech of the Eunice Newton park (Valorem, IFF Water) and the logiciel en ligne vendors of the Cité Numérique handling sensitive data. You keep full ownership of your data and models.",
           },
           {
             q: "Can you augment an existing e-commerce store without rebuilding it?",

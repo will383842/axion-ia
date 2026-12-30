@@ -53,7 +53,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Pontault-Combault, l'économie ne tourne pas autour des bureaux mais des rayons et des entrepôts : la commune accueille le 2e entrepôt français de Costco (ouvert fin 2021 dans la ZAC des 4 Chênes), un Carrefour hypermarché, un Castorama et le déstockeur Stokomani, à côté d'un cluster de négoces de carrelage importé (showrooms Grespania France, Ceramica Fusaro, Giacomini dans la ZAC du Pontillault) et du pôle logistique des Arpents. Axion-IA.com conçoit pour ces commerces, négoces et logisticiens des sites web et plateformes SaaS augmentés par l'IA : e-commerce multi-CMS, configurateurs et catalogues produits, click-and-collect, chatbots de devis et recherche sémantique — code sur mesure, UX/UI et mobile soignés, hébergement UE conforme RGPD.",
+        hero: "À Pontault-Combault, l'économie ne tourne pas autour des bureaux mais des rayons et des entrepôts : la commune accueille le 2e entrepôt français de Costco (ouvert fin 2021 dans la ZAC des 4 Chênes), un Carrefour hypermarché, un Castorama et le déstockeur Stokomani, à côté d'un cluster de négoces de carrelage importé (showrooms Grespania France, Ceramica Fusaro, Giacomini dans la ZAC du Pontillault) et du pôle logistique des Arpents. Axion-IA.com conçoit pour ces commerces, négoces et logisticiens des sites web et plateformes en ligne augmentés par l'IA : e-commerce multi-CMS, configurateurs et catalogues produits, click-and-collect, chatbots de devis et recherche sémantique — code sur mesure, UX/UI et mobile soignés, hébergement UE conforme RGPD.",
         whyHere: [
           "Pôle retail de l'est francilien : avec Costco (2e entrepôt France, ~10 000 m², ZAC des 4 Chênes), Carrefour Hypermarché, Castorama et Stokomani, Pontault-Combault concentre une demande forte de sites e-commerce, drive, click-and-collect et fidélisation que nous outillons par l'IA.",
           "Cluster négoce de carrelage importé unique : les showrooms de la ZAC du Pontillault (Grespania France et ses 650 m², Ceramica Fusaro, A. Giacomini) vendent du grès cérame venu d'Espagne — un cas d'usage e-commerce B2B précis (catalogues, nuanciers, configurateurs de pose, devis) sur lequel nous avons un vrai apport.",
@@ -102,7 +102,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS commerce sur mesure",
+            price: "Plateforme en ligne commerce sur mesure",
             detail:
               "Pour enseignes multi-points de vente et logisticiens des Arpents : portail client B2B, intégrations ERP/WMS, click-and-collect multi-sites et agents IA sur catalogue et logistique.",
           },

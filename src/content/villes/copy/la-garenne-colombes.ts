@@ -46,19 +46,19 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à La Garenne-Colombes : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un prestataire.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à La Garenne-Colombes : sites vitrines et plateformes sur mesure pour cabinets et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés.",
-      en: "Sites web & SaaS IA à La Garenne-Colombes : sites vitrines et plateformes sur mesure pour cabinets et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés.",
+      fr: "Sites web et logiciels en ligne IA à La Garenne-Colombes : sites vitrines et plateformes sur mesure pour cabinets et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés.",
+      en: "Sites web et logiciels en ligne IA à La Garenne-Colombes : sites vitrines et plateformes sur mesure pour cabinets et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À La Garenne-Colombes (Hauts-de-Seine), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour deux mondes que la commune juxtapose sur moins de deux kilomètres carrés : d'un côté les filiales de grands comptes installées à l'ouest, dans l'orbite de Paris La Défense — Sage à l'Atrium Défense (Place de Belgique), Hyundai Motor France à la Tour Nova (boulevard National), Bayer sur le même axe — qui ont besoin de portails métier, d'espaces clients et d'agents conversationnels reliés à leurs systèmes ; de l'autre les TPE, commerces de la rue de l'Aigle, cabinets et professions libérales du centre-ville qui veulent un site vitrine ou e-commerce qui prend les rendez-vous et répond aux demandes tout seul. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
+        hero: "À La Garenne-Colombes (Hauts-de-Seine), Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour deux mondes que la commune juxtapose sur moins de deux kilomètres carrés : d'un côté les filiales de grands comptes installées à l'ouest, dans l'orbite de Paris La Défense — Sage à l'Atrium Défense (Place de Belgique), Hyundai Motor France à la Tour Nova (boulevard National), Bayer sur le même axe — qui ont besoin de portails métier, d'espaces clients et d'agents conversationnels reliés à leurs systèmes ; de l'autre les TPE, commerces de la rue de l'Aigle, cabinets et professions libérales du centre-ville qui veulent un site vitrine ou e-commerce qui prend les rendez-vous et répond aux demandes tout seul. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
         whyHere: [
           "Le quartier des Champs-Philippe / Charlebourg, intégré à l'aménagement Défense Seine Arche, concentre des filiales de grands groupes — Sage, Hyundai Motor France, Bayer — dont les équipes marketing et digitales commandent des portails clients, des configurateurs et des assistants reliés à leur CRM/ERP.",
-          "L'Atrium Défense (10 Place de Belgique, immeuble Foster + Partners) et la Tour Nova (71 boulevard National) hébergent des directions France qui pilotent leur présence web depuis La Garenne-Colombes : nous y intervenons sur des plateformes SaaS internes, des espaces partenaires et des chatbots RAG branchés sur leur documentation produit.",
+          "L'Atrium Défense (10 Place de Belgique, immeuble Foster + Partners) et la Tour Nova (71 boulevard National) hébergent des directions France qui pilotent leur présence web depuis La Garenne-Colombes : nous y intervenons sur des plateformes en ligne internes, des espaces partenaires et des chatbots RAG branchés sur leur documentation produit.",
           "À 800 mètres de ces tours, le centre-ville et la rue de l'Aigle forment un tissu dense de commerces de proximité, restaurants, artisans et professions libérales : pour eux, nous construisons des sites vitrines et e-commerce multi-CMS (Shopify, WordPress/WooCommerce, Wix, sur-mesure) avec prise de rendez-vous automatisée et assistant de réponse.",
-          "La double identité de la ville — sièges France à l'ouest, commerce indépendant au centre — impose deux savoir-faire que nous couvrons sans sous-traiter : UX/UI et responsive mobile pour les vitrines garennoises, plateformes SaaS IA-native et intégrations data pour les filiales du périmètre Défense.",
+          "La double identité de la ville — sièges France à l'ouest, commerce indépendant au centre — impose deux savoir-faire que nous couvrons sans sous-traiter : UX/UI et responsive mobile pour les vitrines garennoises, plateformes en ligne IA-native et intégrations data pour les filiales du périmètre Défense.",
         ],
         methodology: [
           {
@@ -69,7 +69,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes",
             detail:
-              "Choix de la stack adaptée au scope : CMS e-commerce (Shopify, WooCommerce) pour un commerce de la rue de l'Aigle, ou plateforme SaaS sur mesure pour une direction France du quartier Champs-Philippe. Maquettes UX/UI mobile-first validées avant toute ligne de code.",
+              "Choix de la stack adaptée au scope : CMS e-commerce (Shopify, WooCommerce) pour un commerce de la rue de l'Aigle, ou plateforme en ligne sur mesure pour une direction France du quartier Champs-Philippe. Maquettes UX/UI mobile-first validées avant toute ligne de code.",
           },
           {
             step: "Développement & couche IA",
@@ -102,9 +102,9 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Portail métier & SaaS IA-native",
+            price: "Portail métier & logiciel en ligne IA-native",
             detail:
-              "Pour les directions et filiales France implantées dans le périmètre Défense (type Atrium Défense, Tour Nova) : portail client ou partenaire, espace SaaS, agents conversationnels reliés au CRM/ERP/PIM, gouvernance des données et conformité RGPD.",
+              "Pour les directions et filiales France implantées dans le périmètre Défense (type Atrium Défense, Tour Nova) : portail client ou partenaire, espace en ligne, agents conversationnels reliés au CRM/ERP/PIM, gouvernance des données et conformité RGPD.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -116,7 +116,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les filiales installées à l'Atrium Défense ou à la Tour Nova ?",
-            a: "Oui. Les directions France implantées dans le quartier Champs-Philippe — autour de la Place de Belgique (Atrium Défense, où sont notamment installés Sage et Bayer) et de la Tour Nova boulevard National (Hyundai Motor France) — sont exactement notre cible pour les portails clients, espaces partenaires et plateformes SaaS augmentées par l'IA. Nous nous déplaçons sur site et branchons les agents sur vos systèmes existants.",
+            a: "Oui. Les directions France implantées dans le quartier Champs-Philippe — autour de la Place de Belgique (Atrium Défense, où sont notamment installés Sage et Bayer) et de la Tour Nova boulevard National (Hyundai Motor France) — sont exactement notre cible pour les portails clients, espaces partenaires et plateformes en ligne augmentées par l'IA. Nous nous déplaçons sur site et branchons les agents sur vos systèmes existants.",
           },
           {
             q: "Faites-vous des sites pour les commerces du centre-ville de La Garenne-Colombes ?",
@@ -124,7 +124,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Sur quels CMS et stacks travaillez-vous ?",
-            a: "Nous sommes multi-CMS et multi-stack : Shopify et WooCommerce pour l'e-commerce, WordPress et Wix pour les vitrines rapides, et développement sur mesure (Next.js et back-ends dédiés) pour les plateformes SaaS des filiales du périmètre Défense. Le choix dépend de votre scope et de vos systèmes existants, jamais d'un parti pris commercial.",
+            a: "Nous sommes multi-CMS et multi-stack : Shopify et WooCommerce pour l'e-commerce, WordPress et Wix pour les vitrines rapides, et développement sur mesure (Next.js et back-ends dédiés) pour les plateformes en ligne des filiales du périmètre Défense. Le choix dépend de votre scope et de vos systèmes existants, jamais d'un parti pris commercial.",
           },
           {
             q: "Quel délai pour recevoir un devis ?",
@@ -139,12 +139,12 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           "Devis remis selon la complexité. Hébergement en Europe par défaut et conformité RGPD : vous restez propriétaire de vos données, de votre code et de vos contenus. Le site et ses agents IA sont portables — repris en interne ou par tout prestataire de votre choix, sans verrou éditeur ni contrat de maintenance imposé. Nous couvrons l'ensemble de la chaîne sans sous-traiter : UX/UI, responsive mobile, e-commerce multi-CMS (Shopify, WooCommerce, Wix, sur-mesure) et couche IA (chatbot RAG, search sémantique, agents), des commerces de la rue de l'Aigle aux filiales France du quartier Champs-Philippe.",
       },
       en: {
-        hero: "In La Garenne-Colombes (Hauts-de-Seine), Axion-IA.com builds AI-augmented websites and SaaS platforms for the two worlds the town packs into under two square kilometres: on one side, the large-group subsidiaries installed to the west, in the orbit of Paris La Défense — Sage at Atrium Défense (Place de Belgique), Hyundai Motor France at Tour Nova (boulevard National), Bayer on the same axis — which need business portals, customer areas and conversational agents wired into their systems; on the other, the small businesses, the shops on rue de l'Aigle, the firms and independent professionals of the town centre who want a showcase or e-commerce site that books appointments and answers enquiries on its own. Custom code, EU hosting under GDPR, zero vendor lock-in.",
+        hero: "In La Garenne-Colombes (Hauts-de-Seine), Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for the two worlds the town packs into under two square kilometres: on one side, the large-group subsidiaries installed to the west, in the orbit of Paris La Défense — Sage at Atrium Défense (Place de Belgique), Hyundai Motor France at Tour Nova (boulevard National), Bayer on the same axis — which need business portals, customer areas and conversational agents wired into their systems; on the other, the small businesses, the shops on rue de l'Aigle, the firms and independent professionals of the town centre who want a showcase or e-commerce site that books appointments and answers enquiries on its own. Custom code, EU hosting under GDPR, zero vendor lock-in.",
         whyHere: [
           "The Champs-Philippe / Charlebourg district, folded into the Défense Seine Arche development, concentrates subsidiaries of major groups — Sage, Hyundai Motor France, Bayer — whose marketing and digital teams commission customer portals, configurators and assistants connected to their CRM/ERP.",
-          "Atrium Défense (10 Place de Belgique, a Foster + Partners building) and Tour Nova (71 boulevard National) house France head offices that steer their web presence from La Garenne-Colombes: there we deliver internal SaaS platforms, partner areas and RAG chatbots plugged into their product documentation.",
+          "Atrium Défense (10 Place de Belgique, a Foster + Partners building) and Tour Nova (71 boulevard National) house France head offices that steer their web presence from La Garenne-Colombes: there we deliver internal logiciel en ligne platforms, partner areas and RAG chatbots plugged into their product documentation.",
           "800 metres from those towers, the town centre and rue de l'Aigle form a dense fabric of local shops, restaurants, craftspeople and independent professionals: for them we build showcase and e-commerce sites across CMS platforms (Shopify, WordPress/WooCommerce, Wix, custom) with automated appointment booking and a response assistant.",
-          "The town's dual identity — France head offices to the west, independent retail in the centre — demands two skill sets we cover without subcontracting: UX/UI and mobile responsive for the local showcases, AI-native SaaS platforms and data integrations for the subsidiaries of the La Défense perimeter.",
+          "The town's dual identity — France head offices to the west, independent retail in the centre — demands two skill sets we cover without subcontracting: UX/UI and mobile responsive for the local showcases, AI-native logiciel en ligne platforms and data integrations for the subsidiaries of the La Défense perimeter.",
         ],
         methodology: [
           {
@@ -155,7 +155,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           {
             step: "Architecture & mockups",
             detail:
-              "Choosing the stack suited to scope: e-commerce CMS (Shopify, WooCommerce) for a rue de l'Aigle shop, or a custom SaaS platform for a France head office in the Champs-Philippe district. Mobile-first UX/UI mockups validated before a single line of code.",
+              "Choosing the stack suited to scope: e-commerce CMS (Shopify, WooCommerce) for a rue de l'Aigle shop, or a custom logiciel en ligne platform for a France head office in the Champs-Philippe district. Mobile-first UX/UI mockups validated before a single line of code.",
           },
           {
             step: "Development & AI layer",
@@ -190,7 +190,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Business portal & AI-native SaaS",
             detail:
-              "For France head offices and subsidiaries in the La Défense perimeter (such as Atrium Défense, Tour Nova): customer or partner portal, SaaS area, conversational agents wired into CRM/ERP/PIM, data governance and GDPR compliance.",
+              "For France head offices and subsidiaries in the La Défense perimeter (such as Atrium Défense, Tour Nova): customer or partner portal, logiciel en ligne area, conversational agents wired into CRM/ERP/PIM, data governance and GDPR compliance.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -202,7 +202,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with subsidiaries based at Atrium Défense or Tour Nova?",
-            a: "Yes. The France head offices in the Champs-Philippe district — around Place de Belgique (Atrium Défense, home to Sage and Bayer among others) and Tour Nova on boulevard National (Hyundai Motor France) — are exactly our target for customer portals, partner areas and AI-augmented SaaS platforms. We come on site and wire the agents into your existing systems.",
+            a: "Yes. The France head offices in the Champs-Philippe district — around Place de Belgique (Atrium Défense, home to Sage and Bayer among others) and Tour Nova on boulevard National (Hyundai Motor France) — are exactly our target for customer portals, partner areas and AI-augmented logiciel en ligne platforms. We come on site and wire the agents into your existing systems.",
           },
           {
             q: "Do you build sites for shops in central La Garenne-Colombes?",
@@ -210,7 +210,7 @@ export const LA_GARENNE_COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Which CMS and stacks do you work with?",
-            a: "We are multi-CMS and multi-stack: Shopify and WooCommerce for e-commerce, WordPress and Wix for fast showcases, and custom development (Next.js and dedicated back-ends) for the SaaS platforms of the La Défense-perimeter subsidiaries. The choice depends on your scope and your existing systems, never on a commercial bias.",
+            a: "We are multi-CMS and multi-stack: Shopify and WooCommerce for e-commerce, WordPress and Wix for fast showcases, and custom development (Next.js and dedicated back-ends) for the logiciel en ligne platforms of the La Défense-perimeter subsidiaries. The choice depends on your scope and your existing systems, never on a commercial bias.",
           },
           {
             q: "How quickly do you provide a quote?",

@@ -53,7 +53,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native, sans verrou propriétaire ni abonnement imposé. Devis selon la complexité, hébergement UE conforme RGPD et AI Act, code et données à vous. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA.com conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes logicielles avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native, sans verrou propriétaire ni abonnement imposé. Devis selon la complexité, hébergement UE conforme RGPD et AI Act, code et données à vous. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Filière ostréicole structurée autour des sept ports (Larros, La Hume, Le Canal, Meyran, Gujan, La Mole, Le Rocher) et de la Maison de l'Huître au port de Larros : on construit des boutiques de vente directe en WooCommerce ou Shopify avec calendrier de retrait au port, expédition de bourriches, traçabilité des lots affichée au client et recherche sémantique sur les calibres et les crus du bassin.",
           "Économie touristique saisonnière et balnéaire au bord du bassin d'Arcachon, avec des sites d'attraction comme Aqualand et le parc des expositions de la Côte d'Argent : nos chatbots RAG et agents conversationnels sont multilingues par défaut, calibrés pour les hébergeurs, les loueurs de cabanes tchanquées et la restauration de produits de la mer qui doivent absorber le pic estival sans étoffer leur back-office.",
@@ -102,7 +102,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants de la filière conchylicole, du tourisme régional ou des entreprises de la ZAE de Nay et du parc Actipole, IA intégrée, branchée sur votre SI (CRM, ERP, gestion de stock et de traçabilité).",
           },
@@ -128,7 +128,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           },
           {
             q: "Et les entreprises de la ZAE de Nay ou du parc Actipole ?",
-            a: "Oui. Pour les artisans, industriels et prestataires installés sur la zone de Nay (créée en 1995, une vingtaine d'hectares) ou le parc d'activités Actipole, on construit des sites B2B, des portails clients, des plateformes SaaS IA-native et des automatisations branchées sur votre CRM, ERP ou gestion de stock, sans bouleverser vos outils existants.",
+            a: "Oui. Pour les artisans, industriels et prestataires installés sur la zone de Nay (créée en 1995, une vingtaine d'hectares) ou le parc d'activités Actipole, on construit des sites B2B, des portails clients, des plateformes en ligne IA-native et des automatisations branchées sur votre CRM, ERP ou gestion de stock, sans bouleverser vos outils existants.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
@@ -139,7 +139,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique au bord du bassin d'Arcachon ou en pic de ventes d'huîtres de fin d'année. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Le projet reste transférable à tout moment à un prestataire local en Gironde ou en Nouvelle-Aquitaine, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native, sans verrou propriétaire ni abonnement imposé. Devis selon la complexité, hébergement UE conforme RGPD et AI Act, code et données à vous. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA.com conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes logicielles avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native, sans verrou propriétaire ni abonnement imposé. Devis selon la complexité, hébergement UE conforme RGPD et AI Act, code et données à vous. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Filière ostréicole structurée autour des sept ports (Larros, La Hume, Le Canal, Meyran, Gujan, La Mole, Le Rocher) et de la Maison de l'Huître au port de Larros : on construit des boutiques de vente directe en WooCommerce ou Shopify avec calendrier de retrait au port, expédition de bourriches, traçabilité des lots affichée au client et recherche sémantique sur les calibres et les crus du bassin.",
           "Économie touristique saisonnière et balnéaire au bord du bassin d'Arcachon, avec des sites d'attraction comme Aqualand et le parc des expositions de la Côte d'Argent : nos chatbots RAG et agents conversationnels sont multilingues par défaut, calibrés pour les hébergeurs, les loueurs de cabanes tchanquées et la restauration de produits de la mer qui doivent absorber le pic estival sans étoffer leur back-office.",
@@ -214,7 +214,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           },
           {
             q: "Et les entreprises de la ZAE de Nay ou du parc Actipole ?",
-            a: "Oui. Pour les artisans, industriels et prestataires installés sur la zone de Nay (créée en 1995, une vingtaine d'hectares) ou le parc d'activités Actipole, on construit des sites B2B, des portails clients, des plateformes SaaS IA-native et des automatisations branchées sur votre CRM, ERP ou gestion de stock, sans bouleverser vos outils existants.",
+            a: "Oui. Pour les artisans, industriels et prestataires installés sur la zone de Nay (créée en 1995, une vingtaine d'hectares) ou le parc d'activités Actipole, on construit des sites B2B, des portails clients, des plateformes en ligne IA-native et des automatisations branchées sur votre CRM, ERP ou gestion de stock, sans bouleverser vos outils existants.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",

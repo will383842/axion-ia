@@ -9,9 +9,9 @@ export const TALENCE_COPY: VilleCopy = {
   pitchEn:
     "Talence (33), 46 338 habitants, commune limitrophe sud de Bordeaux dans le premier anneau métropolitain. Densité élevée (5 549 hab/km²), tissu tertiaire dominant à plus de 90 %, peu d'industrie. Pôle universitaire majeur : Université de Bordeaux, KEDGE Business School, ENSEIRB-MATMECA, Arts et Métiers ParisTech. Desservie par le tramway B et la gare de Talence-Médoquine (rouverte septembre 2025). Axion-IA.com accompagne TPE, PME de services, professions libérales et structures de l'écosystème enseignement-recherche.",
   directAnswerFr:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Code custom, pas d'outil à assembler, conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Talence (Gironde, Bordeaux Métropole) auprès des TPE, PME de services tertiaires, professions libérales, artisans et structures liées au pôle universitaire. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Code custom, pas d'outil à assembler, conformité RGPD intégrée.",
   seoHook: "tertiaire universitaire & professions libérales",
   ecosystemFr:
     "Talence est intégrée à Bordeaux Métropole et constitue un pôle universitaire majeur de Nouvelle-Aquitaine. Le tissu économique est tertiaire à plus de 90 % de la population active : services aux entreprises, professions libérales (santé, juridique, conseil), commerces de proximité, restauration étudiante. Présence forte de l'enseignement supérieur (Université de Bordeaux campus sciences, KEDGE, ENSEIRB-MATMECA, Arts et Métiers ParisTech) qui structure un écosystème R&D, ingénierie et services. Industrie marginale, agriculture quasi-inexistante.",
@@ -50,10 +50,10 @@ export const TALENCE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentées par l'IA à Talence (33), première couronne sud de Bordeaux et campus scientifique majeur de Nouvelle-Aquitaine. Nous intervenons auprès des start-up issues de la recherche du domaine du Haut-Carré, des spin-offs accompagnées par la Talence Pépinière et TISD, des laboratoires du campus Peixotto (LaBRI, IMS, ISM) et des professions libérales du quartier Médoquine. Plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels —, sites vitrines et boutiques e-commerce multi-CMS, le tout en code custom, hébergé en Union européenne et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentées par l'IA à Talence (33), première couronne sud de Bordeaux et campus scientifique majeur de Nouvelle-Aquitaine. Nous intervenons auprès des start-up issues de la recherche du domaine du Haut-Carré, des spin-offs accompagnées par la Talence Pépinière et TISD, des laboratoires du campus Peixotto (LaBRI, IMS, ISM) et des professions libérales du quartier Médoquine. Plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels —, sites vitrines et boutiques e-commerce multi-CMS, le tout en code custom, hébergé en Union européenne et conforme RGPD.",
         whyHere: [
           "Talence n'est pas une ville de sièges tertiaires : c'est un campus scientifique (Université de Bordeaux Peixotto/Bordes, Bordeaux INP/ENSEIRB-MATMECA, ENSC, Arts et Métiers, Bordeaux Sciences Agro, KEDGE). Notre cœur de cible local = les spin-offs deeptech qui ont besoin d'un produit web crédible pour lever et vendre.",
-          "Le domaine du Haut-Carré héberge des start-up issues de la recherche, et SATT Aquitaine (Aquitaine Science Transfert) valorise les brevets du site : ces porteurs de projet ont des briques IA à transformer en SaaS exploitable, pas en démo de labo.",
+          "Le domaine du Haut-Carré héberge des start-up issues de la recherche, et SATT Aquitaine (Aquitaine Science Transfert) valorise les brevets du site : ces porteurs de projet ont des briques IA à transformer en logiciel en ligne exploitable, pas en démo de labo.",
           "TISD (Talence Innovation Sud Développement) et la Talence Pépinière accompagnent jusqu'à 18 jeunes entreprises sur le Sud-Bordeaux (Talence, Gradignan, Villenave-d'Ornon), souvent en NTIC, biotech et optique-laser. Nous construisons leur vitrine et leur plateforme produit pendant l'incubation.",
           "Tissu de proximité dense côté Médoquine et Forum : professions libérales de santé, cabinets juridiques et conseil, commerces. Pour eux nous livrons sites e-commerce, prise de RDV et assistants IA simples, hébergés en UE.",
         ],
@@ -61,7 +61,7 @@ export const TALENCE_COPY: VilleCopy = {
           {
             step: "Cadrage à Talence",
             detail:
-              "Kick-off sur site à Talence — dans vos locaux du campus, à la Talence Pépinière, à l'espace coworking 27 ou dans votre cabinet Médoquine. On clarifie le cas d'usage (vitrine, e-commerce, SaaS IA), les données, les contraintes de souveraineté pour les projets issus de labo, et le budget.",
+              "Kick-off sur site à Talence — dans vos locaux du campus, à la Talence Pépinière, à l'espace coworking 27 ou dans votre cabinet Médoquine. On clarifie le cas d'usage (vitrine, e-commerce, logiciel en ligne IA), les données, les contraintes de souveraineté pour les projets issus de labo, et le budget.",
           },
           {
             step: "Architecture & maquettes UX/UI",
@@ -71,7 +71,7 @@ export const TALENCE_COPY: VilleCopy = {
           {
             step: "Développement code custom",
             detail:
-              "Développement en code custom (pas de no-code verrouillant) : site headless, boutique multi-CMS si e-commerce, et couche IA — chatbot RAG sur votre documentation, recherche sémantique, agents. Intégration possible aux outils issus du transfert de techno SATT Aquitaine.",
+              "Développement en code custom (pas d'outil à assembler verrouillant) : site headless, boutique multi-CMS si e-commerce, et couche IA — chatbot RAG sur votre documentation, recherche sémantique, agents. Intégration possible aux outils issus du transfert de techno SATT Aquitaine.",
           },
           {
             step: "Recette & mise en production",
@@ -99,9 +99,9 @@ export const TALENCE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
-              "Pour les spin-offs deeptech scalées du Haut-Carré et éditeurs : plateforme SaaS IA-native complète (agents, RAG, espace client), architecture robuste, souveraineté des données de recherche.",
+              "Pour les spin-offs deeptech scalées du Haut-Carré et éditeurs : plateforme en ligne IA-native complète (agents, RAG, espace client), architecture robuste, souveraineté des données de recherche.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -113,7 +113,7 @@ export const TALENCE_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les start-up issues de la recherche du campus de Talence ?",
-            a: "Oui, c'est notre cible locale prioritaire. Nous accompagnons les spin-offs du domaine du Haut-Carré, les projets valorisés par SATT Aquitaine et les jeunes pousses de la Talence Pépinière / TISD pour transformer une techno de laboratoire (cognitique, IA, traitement de données) en SaaS et site produit exploitables commercialement.",
+            a: "Oui, c'est notre cible locale prioritaire. Nous accompagnons les spin-offs du domaine du Haut-Carré, les projets valorisés par SATT Aquitaine et les jeunes pousses de la Talence Pépinière / TISD pour transformer une techno de laboratoire (cognitique, IA, traitement de données) en logiciel en ligne et site produit exploitables commercialement.",
           },
           {
             q: "Faites-vous de l'e-commerce et du multi-CMS, ou seulement du sur-mesure IA ?",
@@ -124,8 +124,8 @@ export const TALENCE_COPY: VilleCopy = {
             a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception, DPA fourni. Pour les projets issus des laboratoires du campus (LaBRI, IMS, ENSC) sensibles à la souveraineté, nous appliquons les contraintes de confidentialité dès le choix des modèles et de l'infrastructure.",
           },
           {
-            q: "Sous quel délai avez-vous un devis pour mon projet de site ou SaaS ?",
-            a: "À partir de 24 à 48 h selon la complexité, après un échange de cadrage. Un site vitrine pour un cabinet Médoquine se chiffre vite ; une plateforme SaaS IA-native pour une spin-off deeptech demande un cadrage plus poussé des données et des intégrations.",
+            q: "Sous quel délai avez-vous un devis pour mon projet de site ou logiciel en ligne ?",
+            a: "À partir de 24 à 48 h selon la complexité, après un échange de cadrage. Un site vitrine pour un cabinet Médoquine se chiffre vite ; une plateforme en ligne IA-native pour une spin-off deeptech demande un cadrage plus poussé des données et des intégrations.",
           },
           {
             q: "Intervenez-vous au-delà de Talence, sur le Sud-Bordeaux ?",
@@ -139,7 +139,7 @@ export const TALENCE_COPY: VilleCopy = {
         hero: "Axion-IA.com designs websites and AI-augmented SaaS platforms in Talence (33), the southern inner ring of Bordeaux and a major scientific campus of Nouvelle-Aquitaine. We work with research spin-offs from the Haut-Carré domain, start-ups supported by the Talence Pépinière incubator and TISD, the laboratories of the Peixotto campus (LaBRI, IMS, ISM) and the healthcare professionals of the Médoquine district. AI-native platforms — RAG chatbots, semantic search, conversational agents —, showcase sites and multi-CMS e-commerce stores, all in custom code, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           "Talence is not a city of corporate HQs: it is a scientific campus (Université de Bordeaux Peixotto/Bordes, Bordeaux INP/ENSEIRB-MATMECA, ENSC, Arts et Métiers, Bordeaux Sciences Agro, KEDGE). Our core local target = deeptech spin-offs that need a credible web product to raise funds and sell.",
-          "The Haut-Carré domain hosts research-born start-ups, and SATT Aquitaine (Aquitaine Science Transfert) commercialises the site's patents: these founders have AI building blocks to turn into usable SaaS, not lab demos.",
+          "The Haut-Carré domain hosts research-born start-ups, and SATT Aquitaine (Aquitaine Science Transfert) commercialises the site's patents: these founders have AI building blocks to turn into usable logiciel en ligne, not lab demos.",
           "TISD (Talence Innovation Sud Développement) and the Talence Pépinière support up to 18 young companies across South Bordeaux (Talence, Gradignan, Villenave-d'Ornon), often in ICT, biotech and optics-laser. We build their showcase and product platform during incubation.",
           "Dense local fabric around Médoquine and the Forum: healthcare professionals, legal and consulting practices, retailers. For them we deliver e-commerce sites, online booking and simple AI assistants, hosted in the EU.",
         ],
@@ -187,7 +187,7 @@ export const TALENCE_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom AI-native SaaS",
             detail:
-              "For scaled Haut-Carré deeptech spin-offs and software publishers: full AI-native SaaS platform (agents, RAG, client portal), robust architecture, research data sovereignty.",
+              "For scaled Haut-Carré deeptech spin-offs and software publishers: full AI-native logiciel en ligne platform (agents, RAG, client portal), robust architecture, research data sovereignty.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -199,7 +199,7 @@ export const TALENCE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with research-born start-ups from the Talence campus?",
-            a: "Yes, that is our priority local target. We support Haut-Carré domain spin-offs, projects commercialised by SATT Aquitaine and young companies from the Talence Pépinière / TISD to turn a laboratory technology (cognitics, AI, data processing) into commercially usable SaaS and product sites.",
+            a: "Yes, that is our priority local target. We support Haut-Carré domain spin-offs, projects commercialised by SATT Aquitaine and young companies from the Talence Pépinière / TISD to turn a laboratory technology (cognitics, AI, data processing) into commercially usable logiciel en ligne and product sites.",
           },
           {
             q: "Do you do e-commerce and multi-CMS, or only custom AI?",
@@ -211,7 +211,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
           {
             q: "How fast do you provide a quote for my site or SaaS project?",
-            a: "From 24 to 48 hours depending on complexity, after a framing exchange. A showcase site for a Médoquine practice is quick to cost; an AI-native SaaS platform for a deeptech spin-off requires deeper framing of data and integrations.",
+            a: "From 24 to 48 hours depending on complexity, after a framing exchange. A showcase site for a Médoquine practice is quick to cost; an AI-native logiciel en ligne platform for a deeptech spin-off requires deeper framing of data and integrations.",
           },
           {
             q: "Do you work beyond Talence, across South Bordeaux?",
@@ -243,7 +243,7 @@ export const TALENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Talence ?",
-      a: "Conformité RGPD intégrée dès la conception : hébergement UE, anonymisation, registre des traitements, DPA fourni. Code custom auditable, pas de dépendance SaaS US opaque. Conforme AI Act EU 2026.",
+      a: "Conformité RGPD intégrée dès la conception : hébergement UE, anonymisation, registre des traitements, DPA fourni. Code custom auditable, pas de dépendance à un logiciel en ligne américain opaque. Conforme AI Act EU 2026.",
     },
     {
       q: "Accompagnez-vous les startups et structures liées au pôle universitaire bordelais ?",

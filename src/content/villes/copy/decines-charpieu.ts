@@ -53,7 +53,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Décines-Charpieu, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu unique dans l'est lyonnais : d'un côté l'écosystème événementiel et spectacle d'OL Vallée — siège d'OL Groupe avenue Simone Veil, Groupama Stadium et LDLC Arena (80 à 120 événements par an, plus grande salle hors Paris) — de l'autre les 3 500 entreprises de la commune, dont les PME industrielles et logistiques de la ZI La Rize et du Parc des Pivolles. Nous couvrons UX/UI, web mobile, e-commerce multi-CMS et IA (chatbot RAG, recherche sémantique, agents de qualification), avec code sur mesure et hébergement européen conforme RGPD.",
+        hero: "À Décines-Charpieu, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu unique dans l'est lyonnais : d'un côté l'écosystème événementiel et spectacle d'OL Vallée — siège d'OL Groupe avenue Simone Veil, Groupama Stadium et LDLC Arena (80 à 120 événements par an, plus grande salle hors Paris) — de l'autre les 3 500 entreprises de la commune, dont les PME industrielles et logistiques de la ZI La Rize et du Parc des Pivolles. Nous couvrons UX/UI, web mobile, e-commerce multi-CMS et IA (chatbot RAG, recherche sémantique, agents de qualification), avec code sur mesure et hébergement européen conforme RGPD.",
         whyHere: [
           "Pôle événementiel hors norme : autour du Groupama Stadium et de la LDLC Arena (12 000 à 16 000 places, ASVEL EuroLeague, concerts, esport), les prestataires matchday — traiteurs, hospitalité, sécurité, logistique d'événements — ont besoin de sites de réservation, de devis en ligne et de calendriers d'affluence que peu d'agences savent outiller.",
           "Cœur logistique et industriel : la ZI La Rize, située entièrement sur Décines, et le Parc des Pivolles (textile/habillement, distribution pharmaceutique, usinage plastique, blanchisserie industrielle) regroupent des PME aux flux complexes qui gagnent à digitaliser devis, suivi de commandes et portails clients.",
@@ -69,7 +69,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettage des parcours (réservation d'événements, devis logistique, catalogue e-commerce, portail client) et choix de la stack : CMS du marché ou plateforme SaaS sur mesure selon votre volumétrie et vos pics d'affluence type soir de match ou de concert.",
+              "Maquettage des parcours (réservation d'événements, devis logistique, catalogue e-commerce, portail client) et choix de la stack : CMS du marché ou plateforme en ligne sur mesure selon votre volumétrie et vos pics d'affluence type soir de match ou de concert.",
           },
           {
             step: "Développement et intégration IA",
@@ -102,7 +102,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour les structures à forte volumétrie — gestion d'événements et d'affluence type OL Vallée, distribution multi-sites, réseaux logistiques. Recherche sémantique, agents conversationnels et intégrations ERP/CRM avancées.",
           },
@@ -124,7 +124,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'e-commerce et de l'UX/UI, ou seulement de l'IA ?",
-            a: "Nous faisons les deux et au-delà : UX/UI, web mobile, e-commerce sur les principaux CMS du marché comme sur plateforme SaaS sur mesure, le tout augmenté par l'IA. À Décines, cela va de la vitrine d'un commerce du Carré de Soie à la boutique multi-CMS d'une PME de la ZI La Rize.",
+            a: "Nous faisons les deux et au-delà : UX/UI, web mobile, e-commerce sur les principaux CMS du marché comme sur plateforme en ligne sur mesure, le tout augmenté par l'IA. À Décines, cela va de la vitrine d'un commerce du Carré de Soie à la boutique multi-CMS d'une PME de la ZI La Rize.",
           },
           {
             q: "Sous quel délai obtient-on un devis ?",
@@ -139,7 +139,7 @@ export const DECINES_CHARPIEU_COPY: VilleCopy = {
           "Devis selon la complexité, sans montant générique affiché. Code sur mesure, sans verrou éditeur : votre site ou plateforme reste maintenable en interne ou par tout prestataire de l'est lyonnais après notre mission. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, des vitrines de commerce du Carré de Soie aux plateformes événementielles d'OL Vallée et aux portails des PME de la ZI La Rize. Nous couvrons UX/UI, web mobile, e-commerce multi-CMS et IA, avec une ambition technique calibrée sur la taille réelle de votre structure.",
       },
       en: {
-        hero: "In Décines-Charpieu, Axion-IA.com designs AI-augmented websites and SaaS platforms for a business fabric unlike any other in eastern Lyon: on one side the events and live-entertainment ecosystem of OL Vallée — OL Groupe's headquarters on avenue Simone Veil, the Groupama Stadium and the LDLC Arena (80 to 120 events per year, the largest venue outside Paris) — on the other the town's 3,500 companies, including the industrial and logistics SMEs of the ZI La Rize and the Pivolles activity park. We cover UX/UI, mobile web, multi-CMS e-commerce and AI (RAG chatbot, semantic search, qualification agents), with bespoke code and GDPR-compliant European hosting.",
+        hero: "In Décines-Charpieu, Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for a business fabric unlike any other in eastern Lyon: on one side the events and live-entertainment ecosystem of OL Vallée — OL Groupe's headquarters on avenue Simone Veil, the Groupama Stadium and the LDLC Arena (80 to 120 events per year, the largest venue outside Paris) — on the other the town's 3,500 companies, including the industrial and logistics SMEs of the ZI La Rize and the Pivolles activity park. We cover UX/UI, mobile web, multi-CMS e-commerce and AI (RAG chatbot, semantic search, qualification agents), with bespoke code and GDPR-compliant European hosting.",
         whyHere: [
           "An exceptional events hub: around the Groupama Stadium and the LDLC Arena (12,000 to 16,000 seats, ASVEL EuroLeague, concerts, esport), matchday providers — caterers, hospitality, security, event logistics — need booking sites, online quoting and crowd-flow calendars that few agencies know how to build.",
           "A logistics and industrial core: the ZI La Rize, located entirely within Décines, and the Pivolles activity park (textile/clothing, pharmaceutical distribution, plastics machining, industrial laundry) host SMEs with complex flows that benefit from digitised quotes, order tracking and client portals.",

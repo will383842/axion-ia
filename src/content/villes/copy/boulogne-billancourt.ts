@@ -42,8 +42,8 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
       en: "Individual 1-to-1 coaching in Boulogne-Billancourt: executives, managers, consultants — on-site or video sessions to embed AI into your personal practice. Custom format built around your real use cases.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME altoséquanaises — site vitrine pour groupes médias et audiovisuel du Quai du Point-du-Jour, espace client interactif pour cabinets conseil et PME numériques du Trapèze, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Hauts-de-Seine SMEs — showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME altoséquanaises — site vitrine pour groupes médias et audiovisuel du Quai du Point-du-Jour, espace client interactif pour cabinets conseil et PME numériques du Trapèze, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Hauts-de-Seine SMEs — showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -812,9 +812,9 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Boulogne-Billancourt des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Boulogne-Billancourt, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Boulogne-Billancourt des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Boulogne-Billancourt, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS boulonnais : sièges d'entreprises (Renault, TF1, Boursorama), district médias & finance, quartier d'affaires du Trapèze (1re ZAC tertiaire d'Île-de-France hors La Défense), PME de la proche couronne.",
+          "Projets web et logiciels en ligne boulonnais : sièges d'entreprises (Renault, TF1, Boursorama), district médias & finance, quartier d'affaires du Trapèze (1re ZAC tertiaire d'Île-de-France hors La Défense), PME de la proche couronne.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Médias & finance : plateformes éditoriales, portails, data et agents — pour les PME et scale-ups boulonnaises. Hébergement UE, RGPD strict.",
@@ -861,7 +861,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, éditoriale ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -875,7 +875,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Boulogne-Billancourt — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Boulogne-Billancourt — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour les médias et la finance ?",
@@ -900,7 +900,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
       en: {
         hero: "In Boulogne-Billancourt, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Boulogne-Billancourt kick-off, remote iterations.",
         whyHere: [
-          "Boulogne-Billancourt web & SaaS projects: company HQs (Renault, TF1, Boursorama), media & finance district, Trapèze business district (greater Paris's leading tertiary development outside La Défense), inner-suburb SMEs.",
+          "Boulogne-Billancourt web et logiciels en ligne projects: company HQs (Renault, TF1, Boursorama), media & finance district, Trapèze business district (greater Paris's leading tertiary development outside La Défense), inner-suburb SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Media & finance: editorial platforms, portals, data and agents — for SMEs and Boulogne scale-ups. EU hosting, strict GDPR.",

@@ -46,14 +46,14 @@ export const GAP_COPY: VilleCopy = {
       en: "À Gap, le coaching un-à-un Axion-IA.com accompagne les dirigeants TPE/PME du tourisme montagne, du BTP rénovation et de l'agroalimentaire AOC qui veulent monter en compétence sur l'IA sans dépendre d'un prestataire externe permanent.",
     },
     sitesWeb: {
-      fr: "À Gap, Axion-IA.com conçoit des sites web et plateformes SaaS IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
-      en: "À Gap, Axion-IA.com conçoit des sites web et plateformes SaaS IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
+      fr: "À Gap, Axion-IA.com conçoit des sites web et plateformes logicielles IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
+      en: "À Gap, Axion-IA.com conçoit des sites web et plateformes logicielles IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Gap, préfecture des Hautes-Alpes et ville la plus haute de France (735 m), Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les ateliers de la filière aéronautique du pôle Excell'air et de l'aérocampus Polyaéro à Tallard, les hôteliers-loueurs porte des stations et de Serre-Ponçon, les distributeurs comme l'écosystème Andréty et le tissu de Micropolis. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Gap, itérations à distance.",
+        hero: "À Gap, préfecture des Hautes-Alpes et ville la plus haute de France (735 m), Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes en ligne : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les ateliers de la filière aéronautique du pôle Excell'air et de l'aérocampus Polyaéro à Tallard, les hôteliers-loueurs porte des stations et de Serre-Ponçon, les distributeurs comme l'écosystème Andréty et le tissu de Micropolis. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Gap, itérations à distance.",
         whyHere: [
           "Filière aéronautique Gap-Tallard : ateliers de maintenance, centres de loisir aérien (CERPS Tallard, >30 000 sauts/an) et entreprises du pôle Excell'air ont besoin de portails de réservation, de planning chantier maintenance et de catalogues techniques en ligne — pas de site générique.",
           "Tourisme 4 saisons : moteurs de réservation directe et yield management pour les hôtels, gîtes et loueurs porte des stations (Orcières, Réallon, Champsaur, Dévoluy) et du lac de Serre-Ponçon, avec communication bilingue FR/IT-EN pour la clientèle transalpine.",
@@ -102,7 +102,7 @@ export const GAP_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour la maintenance aéronautique du pôle Excell'air, la distribution multi-agences type Andréty ou la santé, branchée sur votre SI (CRM, ERP, GMAO).",
           },
@@ -124,7 +124,7 @@ export const GAP_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Gap — research, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme SaaS, avec ou sans IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Gap — research, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme en ligne, avec ou sans IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Mes données patients ou techniques restent-elles en Europe ?",

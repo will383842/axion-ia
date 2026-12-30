@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_HERBLAIN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Saint-Herblain, troisième commune la plus peuplée de Loire-Atlantique et deuxième de Nantes Métropole (50 973 habitants en 2023, 7 km à l'ouest de Nantes). La commune concentre le centre commercial et culturel Atlantis (créé en 1988), le Zénith de Nantes Métropole (2006), la zone industrielle de la Loire (ZILO) et le développement tertiaire le long du périphérique. Nous outillons les dirigeants herblinois avec du code Python et TypeScript hébergé en France — sans no-code ni boîte noire SaaS — pour automatiser devis, factures, relation client, reporting et flux logistiques. Tarifs publics fixes : Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site {{price:intervention-4h|flat}}, implémentation {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Les TPE et PME du tissu commercial, tertiaire et industriel local sont notre cœur de cible.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Herblain, troisième commune la plus peuplée de Loire-Atlantique et deuxième de Nantes Métropole (50 973 habitants en 2023, 7 km à l'ouest de Nantes). La commune concentre le centre commercial et culturel Atlantis (créé en 1988), le Zénith de Nantes Métropole (2006), la zone industrielle de la Loire (ZILO) et le développement tertiaire le long du périphérique. Nous outillons les dirigeants herblinois avec du code Python et TypeScript hébergé en France — sans outil à assembler ni boîte noire en ligne — pour automatiser devis, factures, relation client, reporting et flux logistiques. Tarifs publics fixes : Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site {{price:intervention-4h|flat}}, implémentation {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Les TPE et PME du tissu commercial, tertiaire et industriel local sont notre cœur de cible.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Saint-Herblain, troisième commune la plus peuplée de Loire-Atlantique et deuxième de Nantes Métropole (50 973 habitants en 2023, 7 km à l'ouest de Nantes). La commune concentre le centre commercial et culturel Atlantis (créé en 1988), le Zénith de Nantes Métropole (2006), la zone industrielle de la Loire (ZILO) et le développement tertiaire le long du périphérique. Nous outillons les dirigeants herblinois avec du code Python et TypeScript hébergé en France — sans no-code ni boîte noire SaaS — pour automatiser devis, factures, relation client, reporting et flux logistiques. Tarifs publics fixes : Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site {{price:intervention-4h|flat}}, implémentation {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Les TPE et PME du tissu commercial, tertiaire et industriel local sont notre cœur de cible.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Herblain, troisième commune la plus peuplée de Loire-Atlantique et deuxième de Nantes Métropole (50 973 habitants en 2023, 7 km à l'ouest de Nantes). La commune concentre le centre commercial et culturel Atlantis (créé en 1988), le Zénith de Nantes Métropole (2006), la zone industrielle de la Loire (ZILO) et le développement tertiaire le long du périphérique. Nous outillons les dirigeants herblinois avec du code Python et TypeScript hébergé en France — sans outil à assembler ni boîte noire en ligne — pour automatiser devis, factures, relation client, reporting et flux logistiques. Tarifs publics fixes : Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site {{price:intervention-4h|flat}}, implémentation {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Les TPE et PME du tissu commercial, tertiaire et industriel local sont notre cœur de cible.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Saint-Herblain (Loire-Atlantique, Pays de la Loire) pour auditer et automatiser les processus des TPE et PME de Nantes Métropole. L'Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches chronophages (saisie commerciale, devis, factures, relances, reporting d'activité) puis nous livrons des automatisations en code custom Python ou TypeScript, hébergées en France et auditables ligne par ligne. Pas de no-code, pas d'abonnement opaque. Intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement individuel 1-to-1 des dirigeants à {{price:intervention-dirigeants|flat}}. Le pôle tertiaire du périphérique et les commerces d'Atlantis bénéficient de gains rapides sur les flux administratifs.",
+    "Axion-IA.com se déplace à Saint-Herblain (Loire-Atlantique, Pays de la Loire) pour auditer et automatiser les processus des TPE et PME de Nantes Métropole. L'Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches chronophages (saisie commerciale, devis, factures, relances, reporting d'activité) puis nous livrons des automatisations en code custom Python ou TypeScript, hébergées en France et auditables ligne par ligne. Pas d'outil à assembler, pas d'abonnement opaque. Intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement individuel 1-to-1 des dirigeants à {{price:intervention-dirigeants|flat}}. Le pôle tertiaire du périphérique et les commerces d'Atlantis bénéficient de gains rapides sur les flux administratifs.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Saint-Herblain (Loire-Atlantique, Pays de la Loire) pour auditer et automatiser les processus des TPE et PME de Nantes Métropole. L'Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches chronophages (saisie commerciale, devis, factures, relances, reporting d'activité) puis nous livrons des automatisations en code custom Python ou TypeScript, hébergées en France et auditables ligne par ligne. Pas de no-code, pas d'abonnement opaque. Intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement individuel 1-to-1 des dirigeants à {{price:intervention-dirigeants|flat}}. Le pôle tertiaire du périphérique et les commerces d'Atlantis bénéficient de gains rapides sur les flux administratifs.",
+    "Axion-IA.com se déplace à Saint-Herblain (Loire-Atlantique, Pays de la Loire) pour auditer et automatiser les processus des TPE et PME de Nantes Métropole. L'Audit sur place de 4 heures à {{price:audit-flash|flat}} cartographie les tâches chronophages (saisie commerciale, devis, factures, relances, reporting d'activité) puis nous livrons des automatisations en code custom Python ou TypeScript, hébergées en France et auditables ligne par ligne. Pas d'outil à assembler, pas d'abonnement opaque. Intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement individuel 1-to-1 des dirigeants à {{price:intervention-dirigeants|flat}}. Le pôle tertiaire du périphérique et les commerces d'Atlantis bénéficient de gains rapides sur les flux administratifs.",
   seoHook: "tertiaire périphérique & commerce Atlantis",
   ecosystemFr:
     "Saint-Herblain concentre plusieurs polarités : le centre commercial et culturel Atlantis (1988) au sud, la zone industrielle de la Loire (ZILO) bordant le fleuve, le Zénith de Nantes Métropole (2006), le cours Hermeland (150 hectares d'espaces verts) et un développement tertiaire massif le long du périphérique nantais. La commune est limitrophe de Nantes, Indre, Couëron, Sautron, Orvault et Bouguenais, formant le cœur économique ouest de Nantes Métropole. Le tertiaire de services, le commerce et la logistique fluviale dominent le tissu local.",
@@ -44,17 +44,17 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
       en: "Implémentation IA code custom à Saint-Herblain à partir de {{price:impl-poc|entry}} pour TPE et PME tertiaires, commerciales ou logistiques de Nantes Métropole.",
     },
     unAUn: {
-      fr: "Accompagnement 1-to-1 des dirigeants herblinois à {{price:intervention-dirigeants|flat}} pour adopter l'IA en code auditable, hébergé en France, sans no-code.",
-      en: "Accompagnement 1-to-1 des dirigeants herblinois à {{price:intervention-dirigeants|flat}} pour adopter l'IA en code auditable, hébergé en France, sans no-code.",
+      fr: "Accompagnement 1-to-1 des dirigeants herblinois à {{price:intervention-dirigeants|flat}} pour adopter l'IA en code auditable, hébergé en France, sans outil à assembler.",
+      en: "Accompagnement 1-to-1 des dirigeants herblinois à {{price:intervention-dirigeants|flat}} pour adopter l'IA en code auditable, hébergé en France, sans outil à assembler.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA à Saint-Herblain, deuxième pôle tertiaire de Nantes Métropole. Le terrain local n'a rien d'abstrait : le Parc Ar Mor / Ar Mor Zénith (~53 ha, ~100 000 m² de bureaux, ~5 000 emplois autour du Zénith) concentre des éditeurs de logiciels et des ESN — RCA (SaaS pour la profession comptable, près d'un million d'utilisateurs), Sopra Steria (services numériques, plus de 1 500 collaborateurs dans l'aire nantaise), Alten, Extia, In Extenso. À côté, la ZILO (GRTgaz, Brenntag, Paprec Grand-Ouest) et la zone commerciale Atlantis structurent l'industrie fluviale et le commerce de détail. Nous y livrons des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, portails e-commerce multi-CMS — en code custom, avec UX/UI et mobile soignés, hébergement en Union européenne conforme RGPD, sans verrou éditeur. Devis selon la complexité.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA à Saint-Herblain, deuxième pôle tertiaire de Nantes Métropole. Le terrain local n'a rien d'abstrait : le Parc Ar Mor / Ar Mor Zénith (~53 ha, ~100 000 m² de bureaux, ~5 000 emplois autour du Zénith) concentre des éditeurs de logiciels et des ESN — RCA (logiciel en ligne pour la profession comptable, près d'un million d'utilisateurs), Sopra Steria (services numériques, plus de 1 500 collaborateurs dans l'aire nantaise), Alten, Extia, In Extenso. À côté, la ZILO (GRTgaz, Brenntag, Paprec Grand-Ouest) et la zone commerciale Atlantis structurent l'industrie fluviale et le commerce de détail. Nous y livrons des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, portails e-commerce multi-CMS — en code custom, avec UX/UI et mobile soignés, hébergement en Union européenne conforme RGPD, sans verrou éditeur. Devis selon la complexité.",
         whyHere: [
-          "Édition logicielle et SaaS B2B sont surreprésentés au Parc Ar Mor : un éditeur comme RCA y opère un SaaS comptable utilisé par près d'un million de personnes depuis 2007. Greffer un copilote IA, un search sémantique ou un agent de support sur une plateforme SaaS existante est exactement notre cœur de métier.",
-          "Le tissu ESN/numérique herblinois (Sopra Steria, Alten, Extia, In Extenso) signifie que vos équipes parlent déjà API, intégration et conformité — nous livrons du code custom auditable, pas une boîte noire no-code, et la passation se fait sans friction avec vos développeurs.",
+          "Édition logicielle et logiciel en ligne B2B sont surreprésentés au Parc Ar Mor : un éditeur comme RCA y opère un logiciel en ligne comptable utilisé par près d'un million de personnes depuis 2007. Greffer un copilote IA, un search sémantique ou un agent de support sur une plateforme en ligne existante est exactement notre cœur de métier.",
+          "Le tissu ESN/numérique herblinois (Sopra Steria, Alten, Extia, In Extenso) signifie que vos équipes parlent déjà API, intégration et conformité — nous livrons du code custom auditable, pas une boîte noire à assembler, et la passation se fait sans friction avec vos développeurs.",
           "Le commerce de détail de la zone Atlantis et les acteurs de la ZILO (logistique, industrie fluviale, gestion des déchets type Paprec) ont des besoins web/e-commerce concrets : catalogues, portails clients, prise de commande, suivi logistique — que nous traitons en e-commerce multi-CMS augmenté par l'IA.",
           "Les ateliers de conception se tiennent sur site au Parc Ar Mor, à Atlantis ou en ZILO, autour du Zénith et du périphérique nantais (tramway TAN lignes 1 et 3, gare La Basse-Indre–Saint-Herblain) — kick-off et recettes toujours en présentiel.",
         ],
@@ -62,12 +62,12 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
           {
             step: "Cadrage produit à Saint-Herblain",
             detail:
-              "Atelier sur site au Parc Ar Mor, à Atlantis ou en ZILO : on cartographie vos parcours utilisateurs, votre stack existante (SaaS maison, CRM, ERP, CMS e-commerce) et les cas d'usage IA à plus fort ROI, en tenant compte de votre secteur — édition logicielle, services numériques, commerce ou logistique.",
+              "Atelier sur site au Parc Ar Mor, à Atlantis ou en ZILO : on cartographie vos parcours utilisateurs, votre stack existante (logiciel en ligne maison, CRM, ERP, CMS e-commerce) et les cas d'usage IA à plus fort ROI, en tenant compte de votre secteur — édition logicielle, services numériques, commerce ou logistique.",
           },
           {
             step: "Design UX/UI et maquettage",
             detail:
-              "Conception d'interfaces web et mobiles sobres et accessibles, prototypées puis validées avec vos équipes herblinoises. Pour un éditeur SaaS du Parc Ar Mor comme pour un commerçant d'Atlantis, l'UX prime : zéro CLS, chargement rapide, parcours pensé pour la conversion.",
+              "Conception d'interfaces web et mobiles sobres et accessibles, prototypées puis validées avec vos équipes herblinoises. Pour un éditeur de logiciels en ligne du Parc Ar Mor comme pour un commerçant d'Atlantis, l'UX prime : zéro CLS, chargement rapide, parcours pensé pour la conversion.",
           },
           {
             step: "Développement IA-native en code custom",
@@ -94,13 +94,13 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme web/SaaS augmentée",
+            price: "Plateforme web augmentée",
             detail:
               "Pour PME numériques et commerces du Parc Ar Mor / ZILO : portail client ou boutique e-commerce multi-CMS, chatbot RAG sur votre documentation, recherche sémantique, automatisation devis/factures. Intégration à votre CRM/ERP existant.",
           },
           {
             sizeLabel: "ETI",
-            price: "Produit SaaS IA-native sur mesure",
+            price: "Produit en ligne IA-native sur mesure",
             detail:
               "Pour éditeurs logiciels et ESN type Parc Ar Mor (à l'image de RCA, Sopra Steria, Alten) : copilote IA embarqué dans le produit, agents support, search sémantique à grande échelle, gouvernance des données et intégrations avancées.",
           },
@@ -108,13 +108,13 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-équipes",
             detail:
-              "Pour groupes implantés à Saint-Herblain et dans Nantes Métropole : refonte ou extension de plateformes web/SaaS multi-sites, gouvernance IA centralisée, conformité RGPD renforcée, équipe Axion-IA.com dédiée en mode régie.",
+              "Pour groupes implantés à Saint-Herblain et dans Nantes Métropole : refonte ou extension de plateformes web multi-sites, gouvernance IA centralisée, conformité RGPD renforcée, équipe Axion-IA.com dédiée en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Pouvez-vous greffer de l'IA sur un SaaS existant au Parc Ar Mor sans tout réécrire ?",
-            a: "Oui. C'est le cas le plus fréquent à Saint-Herblain, où des éditeurs comme RCA exploitent un SaaS comptable à très large base d'utilisateurs. Nous branchons un copilote IA, une recherche sémantique ou un agent de support via vos API, en code custom auditable, sans imposer de réécriture du cœur de votre plateforme ni de plateforme no-code propriétaire.",
+            q: "Pouvez-vous greffer de l'IA sur un logiciel en ligne existant au Parc Ar Mor sans tout réécrire ?",
+            a: "Oui. C'est le cas le plus fréquent à Saint-Herblain, où des éditeurs comme RCA exploitent un logiciel en ligne comptable à très large base d'utilisateurs. Nous branchons un copilote IA, une recherche sémantique ou un agent de support via vos API, en code custom auditable, sans imposer de réécriture du cœur de votre plateforme ni de plateforme à assembler propriétaire.",
           },
           {
             q: "Faites-vous l'e-commerce pour les commerces d'Atlantis et les acteurs de la ZILO ?",
@@ -126,7 +126,7 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour obtenir un devis à Saint-Herblain ?",
-            a: "Devis à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour un projet simple (site vitrine, landing) le devis est rapide ; pour une plateforme SaaS IA-native ou un e-commerce multi-CMS, nous prenons le temps de cadrer le périmètre sur site, généralement au Parc Ar Mor.",
+            a: "Devis à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour un projet simple (site vitrine, landing) le devis est rapide ; pour une plateforme en ligne IA-native ou un e-commerce multi-CMS, nous prenons le temps de cadrer le périmètre sur site, généralement au Parc Ar Mor.",
           },
           {
             q: "Mes équipes gardent-elles la main après la livraison ?",
@@ -134,10 +134,10 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur un périmètre et un calendrier fixés à la signature. Hébergement en Union européenne conforme RGPD par défaut, avec registre des traitements et droits d'accès et d'effacement implémentés. Code TypeScript/Python auditable ligne par ligne, sans verrou éditeur ni boîte noire no-code : modèles, code et documentation restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur de Nantes Métropole. Kick-off et recettes en présentiel à Saint-Herblain, vos développeurs ou ambassadeurs internes formés pour rester autonomes après la mise en production. Devis selon la complexité.",
+          "Engagement contractuel sur un périmètre et un calendrier fixés à la signature. Hébergement en Union européenne conforme RGPD par défaut, avec registre des traitements et droits d'accès et d'effacement implémentés. Code TypeScript/Python auditable ligne par ligne, sans verrou éditeur ni boîte noire à assembler : modèles, code et documentation restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur de Nantes Métropole. Kick-off et recettes en présentiel à Saint-Herblain, vos développeurs ou ambassadeurs internes formés pour rester autonomes après la mise en production. Devis selon la complexité.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Saint-Herblain, the second-largest tertiary hub of Nantes Métropole. The local ground is concrete: the Parc Ar Mor / Ar Mor Zénith business district (~53 ha, ~100,000 sqm of offices, ~5,000 jobs around the Zénith) concentrates software publishers and IT services firms — RCA (SaaS for the accounting profession, nearly one million users), Sopra Steria (digital services, over 1,500 staff in the Nantes area), Alten, Extia, In Extenso. Nearby, the ZILO riverside industrial zone (GRTgaz, Brenntag, Paprec Grand-Ouest) and the Atlantis retail zone structure river-industry and retail. We deliver AI-native platforms — RAG chatbot, semantic search, conversational agents, multi-CMS e-commerce portals — in custom code, with polished UX/UI and mobile, EU GDPR-compliant hosting, no vendor lock-in. Quote depending on complexity.",
+        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms in Saint-Herblain, the second-largest tertiary hub of Nantes Métropole. The local ground is concrete: the Parc Ar Mor / Ar Mor Zénith business district (~53 ha, ~100,000 sqm of offices, ~5,000 jobs around the Zénith) concentrates software publishers and IT services firms — RCA (logiciel en ligne for the accounting profession, nearly one million users), Sopra Steria (digital services, over 1,500 staff in the Nantes area), Alten, Extia, In Extenso. Nearby, the ZILO riverside industrial zone (GRTgaz, Brenntag, Paprec Grand-Ouest) and the Atlantis retail zone structure river-industry and retail. We deliver AI-native platforms — RAG chatbot, semantic search, conversational agents, multi-CMS e-commerce portals — in custom code, with polished UX/UI and mobile, EU GDPR-compliant hosting, no vendor lock-in. Quote depending on complexity.",
         whyHere: [
           "Software publishing and B2B SaaS are over-represented at Parc Ar Mor: a publisher like RCA runs an accounting SaaS used by nearly a million people since 2007. Grafting an AI copilot, semantic search or support agent onto an existing SaaS platform is precisely our core business.",
           "The local IT services / digital fabric (Sopra Steria, Alten, Extia, In Extenso) means your teams already speak API, integration and compliance — we deliver auditable custom code, not a no-code black box, and handover is frictionless with your developers.",
@@ -194,7 +194,7 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-team platform program",
             detail:
-              "For groups based in Saint-Herblain and across Nantes Métropole: rebuild or extension of multi-site web/SaaS platforms, centralized AI governance, reinforced GDPR compliance, dedicated Axion-IA.com team in retainer mode.",
+              "For groups based in Saint-Herblain and across Nantes Métropole: rebuild or extension of multi-site web platforms, centralized AI governance, reinforced GDPR compliance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
@@ -220,7 +220,7 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on a scope and schedule fixed at signature. EU GDPR-compliant hosting by default, with processing register and access and erasure rights implemented. Auditable TypeScript/Python code, no vendor lock-in or no-code black box: models, code and documentation stay entirely with you, taken over in-house or by any Nantes Métropole integrator. Kick-off and acceptance in person in Saint-Herblain, your developers or internal ambassadors trained to stay autonomous after go-live. Quote depending on complexity.",
+          "Contractual commitment on a scope and schedule fixed at signature. EU GDPR-compliant hosting by default, with processing register and access and erasure rights implemented. Auditable TypeScript/Python code, no vendor lock-in or outils à assembler black box: models, code and documentation stay entirely with you, taken over in-house or by any Nantes Métropole integrator. Kick-off and acceptance in person in Saint-Herblain, your developers or internal ambassadors trained to stay autonomous after go-live. Quote depending on complexity.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA.com pour une intervention à Saint-Herblain ?",
-      a: "Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Tarifs publics fixes, sans abonnement no-code additionnel.",
+      a: "Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Tarifs publics fixes, sans abonnement à des outils à assembler additionnel.",
     },
     {
       q: "Quels délais pour intervenir à Saint-Herblain ?",

@@ -44,7 +44,7 @@ export const CAEN_COPY: VilleCopy = {
       en: "Individual AI coaching in Caen: 1-to-1 support for executives, managers and experts who want to build AI skills at their own pace — on-site or remote sessions, use cases grounded in your Caen sector reality.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME caennaises — site vitrine pour électronique embarquée, semi-conducteurs et automobile, espace client interactif R&D EffiScience ou filière équine Hippolia, dashboard métier connecté à votre CRM/ERP ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME caennaises — site vitrine pour électronique embarquée, semi-conducteurs et automobile, espace client interactif R&D EffiScience ou filière équine Hippolia, dashboard métier connecté à votre CRM/ERP ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Caen SMEs — showcase site for embedded electronics, semiconductors and automotive (NXP, Bosch, Renault Trucks), interactive customer space for EffiScience R&D or Hippolia equine cluster, business dashboard connected to your CRM/ERP or industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
@@ -842,9 +842,9 @@ export const CAEN_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Caen des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Caen, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Caen des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Caen, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS caennais : électronique & automobile (NXP Semiconductors, Bosch, Renault Trucks), recherche IA & cybersécurité (GREYC, ENSICAEN), filière équine (pôle Hippolia), PME de Caen la Mer.",
+          "Projets web et logiciels en ligne caennais : électronique & automobile (NXP Semiconductors, Bosch, Renault Trucks), recherche IA & cybersécurité (GREYC, ENSICAEN), filière équine (pôle Hippolia), PME de Caen la Mer.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Recherche IA & cybersécurité : plateformes data, RAG et agents avec sécurité renforcée — un écho à l'écosystème GREYC/ENSICAEN. Hébergement UE souverain, RGPD strict.",
@@ -891,7 +891,7 @@ export const CAEN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou portail sécurisé sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -905,7 +905,7 @@ export const CAEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Caen — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Caen — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez la sécurité et l'électronique embarquée ?",

@@ -53,10 +53,10 @@ export const MARIGNANE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Marignane n'est pas une ville comme les autres pour qui construit du logiciel : elle abrite le siège mondial d'Airbus Helicopters (~12 500 salariés, premier employeur privé de PACA), une chaîne de ~250 sous-traitants régionaux en mécanique de précision, le Technoparc des Florides du cluster Henri Fabre, et l'aéroport Marseille-Provence dont la plateforme regroupe 139 entreprises et 4 680 emplois directs. Axion-IA.com conçoit pour ce tissu des sites web et des plateformes SaaS augmentés par l'IA : portails fournisseurs pour donneurs d'ordres aéronautiques, espaces de suivi de commandes pour ateliers d'usinage, outils de tracking fret pour transitaires de la zone cargo. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "Marignane n'est pas une ville comme les autres pour qui construit du logiciel : elle abrite le siège mondial d'Airbus Helicopters (~12 500 salariés, premier employeur privé de PACA), une chaîne de ~250 sous-traitants régionaux en mécanique de précision, le Technoparc des Florides du cluster Henri Fabre, et l'aéroport Marseille-Provence dont la plateforme regroupe 139 entreprises et 4 680 emplois directs. Axion-IA.com conçoit pour ce tissu des sites web et des plateformes en ligne augmentés par l'IA : portails fournisseurs pour donneurs d'ordres aéronautiques, espaces de suivi de commandes pour ateliers d'usinage, outils de tracking fret pour transitaires de la zone cargo. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Le siège mondial d'Airbus Helicopters et ses ~250 sous-traitants régionaux structurent toute l'économie locale : nous bâtissons des portails fournisseurs, des espaces de qualification d'appels d'offres et des extranets de suivi de pièces qui parlent le langage des donneurs d'ordres aéronautiques.",
-          "Le Technoparc des Florides et le cluster Henri Fabre (site Eurocopter-Daher, ~850 emplois, pôle Pégase) concentrent ateliers d'usinage et mécanique de précision : pour eux, sites vitrines techniques, configurateurs de devis et SaaS de gestion de production avec assistance IA.",
+          "Le Technoparc des Florides et le cluster Henri Fabre (site Eurocopter-Daher, ~850 emplois, pôle Pégase) concentrent ateliers d'usinage et mécanique de précision : pour eux, sites vitrines techniques, configurateurs de devis et logiciel en ligne de gestion de production avec assistance IA.",
           "La plateforme de l'aéroport Marseille-Provence (139 entreprises, 4 680 emplois directs, record de 62 195 tonnes de fret en 2025, ligne cargo Shanghai) génère un besoin de portails de tracking, de pré-déclaration douanière et de prise de rendez-vous quai pour transitaires et messagers.",
           "Nous revendiquons l'UX/UI, le responsive mobile et l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, headless) autant que l'IA : les commerces et services de Marignane et du bassin est de l'étang de Berre obtiennent un site qui convertit, pas une démo technique.",
         ],
@@ -64,7 +64,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           {
             step: "Cadrage à Marignane",
             detail:
-              "Kick-off sur site à Marignane ou au Technoparc des Florides : on cartographie vos parcours réels (commande sous-traitant aéronautique, suivi fret aéroport, devis usinage) et on fixe le périmètre du site ou du SaaS avant toute ligne de code.",
+              "Kick-off sur site à Marignane ou au Technoparc des Florides : on cartographie vos parcours réels (commande sous-traitant aéronautique, suivi fret aéroport, devis usinage) et on fixe le périmètre du site ou du logiciel en ligne avant toute ligne de code.",
           },
           {
             step: "Architecture & maquettes",
@@ -102,9 +102,9 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
-              "Pour les acteurs structurants du bassin (logistique cargo, mécanique de précision, services de la plateforme aéroportuaire) : SaaS IA-native, extranet multi-comptes, intégrations ERP/transit, gouvernance des accès et tableaux de bord.",
+              "Pour les acteurs structurants du bassin (logistique cargo, mécanique de précision, services de la plateforme aéroportuaire) : logiciel en ligne IA-native, extranet multi-comptes, intégrations ERP/transit, gouvernance des accès et tableaux de bord.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -119,7 +119,7 @@ export const MARIGNANE_COPY: VilleCopy = {
             a: "Oui. La filière autour du siège mondial d'Airbus Helicopters et de ses ~250 sous-traitants régionaux est notre cœur de cible à Marignane. Nous construisons des portails fournisseurs, des extranets de suivi de pièces et des configurateurs de devis avec IA intégrée, conçus pour s'interfacer avec les exigences documentaires des donneurs d'ordres aéronautiques.",
           },
           {
-            q: "Pouvez-vous créer un site ou un SaaS pour un transitaire de l'aéroport Marseille-Provence ?",
+            q: "Pouvez-vous créer un site ou un logiciel en ligne pour un transitaire de l'aéroport Marseille-Provence ?",
             a: "Oui. La plateforme aéroportuaire (139 entreprises, 4 680 emplois directs, record de 62 195 tonnes de fret en 2025) concentre transitaires, messagers et exploitants cargo. Nous développons des portails de tracking, des outils de pré-déclaration et des prises de rendez-vous quai, avec recherche sémantique et automatisation des notifications, hébergés en UE et conformes RGPD.",
           },
           {
@@ -136,13 +136,13 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis selon la complexité, périmètre et prix fixés avant développement. Sites et plateformes hébergés dans l'Union européenne, conformes RGPD par défaut, DPO sur demande. Le code source, les accès et la documentation vous appartiennent : votre site ou votre SaaS est repris par n'importe quel prestataire de la filière aéronautique régionale ou maintenu en interne, sans verrou éditeur ni dépendance Axion-IA.com. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA livrés au même niveau d'exigence.",
+          "Devis selon la complexité, périmètre et prix fixés avant développement. Sites et plateformes hébergés dans l'Union européenne, conformes RGPD par défaut, DPO sur demande. Le code source, les accès et la documentation vous appartiennent : votre site ou votre logiciel en ligne est repris par n'importe quel prestataire de la filière aéronautique régionale ou maintenu en interne, sans verrou éditeur ni dépendance Axion-IA.com. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA livrés au même niveau d'exigence.",
       },
       en: {
         hero: "Marignane is no ordinary city for anyone building software: it is home to the global headquarters of Airbus Helicopters (~12,500 staff, PACA's largest private employer), a chain of ~250 regional precision-machining subcontractors, the Technoparc des Florides within the Henri Fabre cluster, and Marseille-Provence Airport, whose platform brings together 139 companies and 4,680 direct jobs. Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: supplier portals for aerospace prime contractors, order-tracking spaces for machining workshops, freight-tracking tools for forwarders in the cargo zone. Custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
         whyHere: [
           "The global headquarters of Airbus Helicopters and its ~250 regional subcontractors shape the entire local economy: we build supplier portals, tender-qualification spaces and parts-tracking extranets that speak the language of aerospace prime contractors.",
-          "The Technoparc des Florides and the Henri Fabre cluster (Eurocopter-Daher site, ~850 jobs, Pégase cluster) concentrate machining workshops and precision mechanics: for them, technical showcase sites, quote configurators and production-management SaaS with AI assistance.",
+          "The Technoparc des Florides and the Henri Fabre cluster (Eurocopter-Daher site, ~850 jobs, Pégase cluster) concentrate machining workshops and precision mechanics: for them, technical showcase sites, quote configurators and production-management logiciel en ligne with AI assistance.",
           "The Marseille-Provence Airport platform (139 companies, 4,680 direct jobs, a record 62,195 tonnes of freight in 2025, Shanghai cargo line) drives demand for tracking portals, customs pre-declaration and dock-slot booking for forwarders and couriers.",
           "We claim UX/UI, mobile responsive and multi-CMS e-commerce (WooCommerce, Shopify, PrestaShop, headless) as much as AI: shops and services in Marignane and the eastern Étang de Berre basin get a site that converts, not a technical demo.",
         ],
@@ -150,7 +150,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           {
             step: "Framing in Marignane",
             detail:
-              "Kick-off on site in Marignane or at the Technoparc des Florides: we map your real journeys (aerospace subcontractor ordering, airport freight tracking, machining quotes) and set the scope of the site or SaaS before any line of code.",
+              "Kick-off on site in Marignane or at the Technoparc des Florides: we map your real journeys (aerospace subcontractor ordering, airport freight tracking, machining quotes) and set the scope of the site or logiciel en ligne before any line of code.",
           },
           {
             step: "Architecture & mockups",

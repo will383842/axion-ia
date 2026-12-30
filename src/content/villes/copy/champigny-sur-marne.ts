@@ -53,9 +53,9 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Champigny-sur-Marne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, demande de devis qualifiée, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les PME du BTP du Parc du Marché Rollay, les distributeurs et industriels de la ZAC des Nations (Zone Franche Urbaine) et les commerces des bords de Marne, à l'aube de la gare Champigny Centre du Grand Paris Express (lignes 15 Sud et Est, début 2027). Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Champigny-sur-Marne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Champigny-sur-Marne des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, demande de devis qualifiée, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les PME du BTP du Parc du Marché Rollay, les distributeurs et industriels de la ZAC des Nations (Zone Franche Urbaine) et les commerces des bords de Marne, à l'aube de la gare Champigny Centre du Grand Paris Express (lignes 15 Sud et Est, début 2027). Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Champigny-sur-Marne, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS campinois ancrés sur le tissu réel : PME du BTP et de la construction du Parc du Marché Rollay, négoce et distribution B2B (SONEPAR France Distribution), instrumentation et services (AQUALABO Services), prestataires de santé à domicile (ELIVIE, OXYVIE).",
+          "Projets web et logiciels en ligne campinois ancrés sur le tissu réel : PME du BTP et de la construction du Parc du Marché Rollay, négoce et distribution B2B (SONEPAR France Distribution), instrumentation et services (AQUALABO Services), prestataires de santé à domicile (ELIVIE, OXYVIE).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : un vrai site vitrine ou e-commerce pour les ~700 commerces et les artisans héritiers de la métallurgie campinoise.",
           "Augmentation de l'existant (widget, API, plugin sur le CMS en place) ou plateforme métier IA-native sur mesure pour les ~400 entreprises de la Zone Industrielle du Plateau, selon le meilleur ROI à 18 mois.",
           "Conformité dès le départ : hébergement UE strict et chaîne IA souveraine RGPD, condition non négociable pour les acteurs du BTP et de la santé à domicile de la ZAC des Nations qui manipulent données clients, chantiers et fournisseurs.",
@@ -102,7 +102,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour un distributeur ou un industriel du Plateau, IA intégrée, branchée sur votre SI (CRM, ERP, gestion de chantier et de planning).",
           },
@@ -116,10 +116,10 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Champigny-sur-Marne — research, wireframes, design system, maquettes Figma, prototype — pour un site vitrine, un e-commerce, une application ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, qu'il s'agisse d'un artisan des bords de Marne ou d'un distributeur de la ZAC des Nations.",
+            a: "Oui. On conçoit l'expérience complète à Champigny-sur-Marne — research, wireframes, design system, maquettes Figma, prototype — pour un site vitrine, un e-commerce, une application ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, qu'il s'agisse d'un artisan des bords de Marne ou d'un distributeur de la ZAC des Nations.",
           },
           {
-            q: "Quel type d'entreprises campinoises accompagnez-vous pour le web et le SaaS ?",
+            q: "Quel type d'entreprises campinoises accompagnez-vous pour le web et le logiciel en ligne ?",
             a: "Le tissu local : les PME du BTP et de la construction du Parc du Marché Rollay, les négociants et distributeurs B2B et industriels de la ZAC des Nations (Zone Franche Urbaine) comme SONEPAR France Distribution ou AQUALABO Services, les prestataires de santé à domicile (ELIVIE, OXYVIE), ainsi que les ~700 commerces et artisans hérités du passé métallurgique. Pour chacun, le bon outil web augmenté par l'IA, pas un gabarit générique.",
           },
           {
@@ -141,7 +141,7 @@ export const CHAMPIGNY_SUR_MARNE_COPY: VilleCopy = {
       en: {
         hero: "In Champigny-sur-Marne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, qualified quote requests, RAG chatbot grounded in your content, semantic search, agents and automations. For the construction SMEs of the Marché Rollay business park, the B2B distributors and industrials of the ZAC des Nations (Urban Free Zone) and the shops along the banks of the Marne, on the eve of the Champigny Centre Grand Paris Express station (lines 15 South and East, early 2027). Quote depending on complexity, EU hosting, code and data yours. On-site Champigny-sur-Marne kick-off, remote iterations.",
         whyHere: [
-          "Champigny web & SaaS projects rooted in the real fabric: construction and building SMEs of the Marché Rollay park, B2B trade and distribution (SONEPAR France Distribution), instrumentation and services (AQUALABO Services), home-healthcare providers (ELIVIE, OXYVIE).",
+          "Champigny web et logiciels en ligne projects rooted in the real fabric: construction and building SMEs of the Marché Rollay park, B2B trade and distribution (SONEPAR France Distribution), instrumentation and services (AQUALABO Services), home-healthcare providers (ELIVIE, OXYVIE).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: a genuine showcase or e-commerce site for the ~700 shops and the craftspeople heir to Champigny's metalworking past.",
           "Augment the existing site (widget, API, plugin on your current CMS) or a bespoke AI-native business platform for the ~400 companies of the Zone Industrielle du Plateau, whichever pays off best at 18 months.",
           "Compliance from the start: strict EU hosting and a GDPR-sovereign AI chain, a non-negotiable requirement for the construction and home-healthcare players of the ZAC des Nations handling client, jobsite and supplier data.",

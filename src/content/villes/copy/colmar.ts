@@ -53,7 +53,7 @@ export const COLMAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Colmar conjugue un pôle industriel concentré autour du siège France de Liebherr — trois entités sur place : Liebherr-France SAS (pelles hydrauliques sur chenilles, pelles électriques, de tunnel, de démolition), Liebherr-Mining Equipment Colmar SAS (pelles minières) et Liebherr-Components Colmar SAS (moteurs diesel haute puissance) — avec d'autres industriels comme Ricoh Industrie France et Timken Europe, la logistique Scapalsace (E. Leclerc Nord-Est), et un pôle scientifique vitivinicole unique en France, le Biopôle Adrien Zeller (INRAE Grand Est-Colmar, IFV, CIVA, RITTMO, UHA). Axion-IA.com conçoit sites web et plateformes SaaS augmentés par l'IA pour ce tissu, des domaines de la route des vins aux bureaux d'études industriels.",
+        hero: "Colmar conjugue un pôle industriel concentré autour du siège France de Liebherr — trois entités sur place : Liebherr-France SAS (pelles hydrauliques sur chenilles, pelles électriques, de tunnel, de démolition), Liebherr-Mining Equipment Colmar SAS (pelles minières) et Liebherr-Components Colmar SAS (moteurs diesel haute puissance) — avec d'autres industriels comme Ricoh Industrie France et Timken Europe, la logistique Scapalsace (E. Leclerc Nord-Est), et un pôle scientifique vitivinicole unique en France, le Biopôle Adrien Zeller (INRAE Grand Est-Colmar, IFV, CIVA, RITTMO, UHA). Axion-IA.com conçoit sites web et plateformes en ligne augmentés par l'IA pour ce tissu, des domaines de la route des vins aux bureaux d'études industriels.",
         whyHere: [
           "Industrie d'équipement lourde : autour du siège France de Liebherr et de ses sous-traitants (usinage, chaudronnerie, mécanique de précision), nous construisons des portails clients, configurateurs de pièces et plateformes de documentation technique multilingues, intégrés aux ERP et catalogues de production.",
           "Filière vigne & vin : pour les domaines et négociants de la route des vins d'Alsace et les organismes du Biopôle Adrien Zeller (IFV, CIVA, RITTMO, INRAE Grand Est-Colmar), nous développons des sites de vente directe, des portails B2B caviste/CHR et des outils IA de gestion d'avis et de relances millésime.",
@@ -102,7 +102,7 @@ export const COLMAR_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Industriel d'équipement, groupe vitivinicole ou logistique type Scapalsace : plateforme multi-sites, documentation technique multilingue, agents conversationnels internes, intégrations ERP/PIM avancées et gouvernance des données.",
           },

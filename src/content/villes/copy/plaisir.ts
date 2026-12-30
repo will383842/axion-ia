@@ -53,18 +53,18 @@ export const PLAISIR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Plaisir, l'économie se joue sur trois fronts : le pôle commercial Grand Plaisir (Auchan, Decathlon, IKEA), l'un des plus vastes des Yvelines ; la ZI des Gâtines (46,7 ha) où cohabitent l'aéronautique Zodiac, l'École Lenôtre et le transporteur Hesnault implanté dès 1961 ; et l'adossement au Pôle SQY High-tech, 300 hectares et environ 17 000 emplois qualifiés en aéronautique, défense et sécurité (Airbus, Thales, Safran). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : vitrines et e-commerce pour les enseignes du Grand Plaisir, portails de suivi pour la logistique des Gâtines, applicatifs métier pour les sous-traitants high-tech de SQY. Code sur mesure, hébergement UE conforme RGPD, zéro verrou éditeur.",
+        hero: "À Plaisir, l'économie se joue sur trois fronts : le pôle commercial Grand Plaisir (Auchan, Decathlon, IKEA), l'un des plus vastes des Yvelines ; la ZI des Gâtines (46,7 ha) où cohabitent l'aéronautique Zodiac, l'École Lenôtre et le transporteur Hesnault implanté dès 1961 ; et l'adossement au Pôle SQY High-tech, 300 hectares et environ 17 000 emplois qualifiés en aéronautique, défense et sécurité (Airbus, Thales, Safran). Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA : vitrines et e-commerce pour les enseignes du Grand Plaisir, portails de suivi pour la logistique des Gâtines, applicatifs métier pour les sous-traitants high-tech de SQY. Code sur mesure, hébergement UE conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "Le pôle commercial Grand Plaisir et la zone des 8 hectares entre les gares Plaisir-Grignon et Plaisir-Les Clayes (environ 150 TPE-PME) ont besoin de vitrines rapides et d'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Sylius) capables de capter la recherche locale et de tenir la charge des pics retail.",
           "La ZI des Gâtines mêle logistique et transport international (Hesnault), aéronautique (Zodiac) et gastronomie de référence (École Lenôtre) : autant de sites métier qui gagnent à un portail de suivi commandes/expéditions, un espace client ou un catalogue produit piloté par l'IA.",
-          "Le Pôle SQY High-tech (Plaisir, Élancourt, Trappes, Les Clayes-sous-Bois) concentre des sous-traitants aéronautique, défense et sécurité gravitant autour d'Airbus, Thales, Safran et Segula : leurs plateformes SaaS exigent rigueur documentaire, traçabilité et hébergement souverain — notre terrain.",
+          "Le Pôle SQY High-tech (Plaisir, Élancourt, Trappes, Les Clayes-sous-Bois) concentre des sous-traitants aéronautique, défense et sécurité gravitant autour d'Airbus, Thales, Safran et Segula : leurs plateformes en ligne exigent rigueur documentaire, traçabilité et hébergement souverain — notre terrain.",
           "Le tissu plaisirois est majoritairement composé de TPE (environ 6 salariés en moyenne) sans service informatique dédié : nous livrons des plateformes que vos équipes pilotent seules après la mise en ligne, sans dépendance contractuelle ni licence Axion-IA.com imposée.",
         ],
         methodology: [
           {
             step: "Cadrage à Plaisir",
             detail:
-              "Réunion de lancement dans vos locaux à Plaisir — commerce du Grand Plaisir, atelier ou entrepôt des Gâtines, bureau du périmètre SQY High-tech. On observe vos outils réels (caisse, ERP, gestion d'expéditions, CRM) et on cible le périmètre du site ou du SaaS : vitrine, e-commerce, portail client ou applicatif métier.",
+              "Réunion de lancement dans vos locaux à Plaisir — commerce du Grand Plaisir, atelier ou entrepôt des Gâtines, bureau du périmètre SQY High-tech. On observe vos outils réels (caisse, ERP, gestion d'expéditions, CRM) et on cible le périmètre du site ou du logiciel en ligne : vitrine, e-commerce, portail client ou applicatif métier.",
           },
           {
             step: "Architecture et maquettes",
@@ -102,7 +102,7 @@ export const PLAISIR_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure et applicatifs métier",
+            price: "Logiciel en ligne sur mesure et applicatifs métier",
             detail:
               "Pour les sous-traitants aéronautique/défense du Pôle SQY High-tech : applications métier sur mesure, recherche documentaire IA, traçabilité, intégrations ERP — avec exigences de conformité et hébergement souverain.",
           },
@@ -124,11 +124,11 @@ export const PLAISIR_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les sous-traitants high-tech du Pôle SQY ?",
-            a: "Oui. Le Pôle SQY High-tech, à cheval sur Plaisir, Élancourt, Trappes et Les Clayes-sous-Bois, réunit environ 600 entreprises et 17 000 emplois en aéronautique, défense et sécurité autour d'Airbus, Thales, Safran et Segula. Pour ces sous-traitants, nous construisons des SaaS et applicatifs métier exigeant traçabilité, rigueur documentaire et hébergement souverain.",
+            a: "Oui. Le Pôle SQY High-tech, à cheval sur Plaisir, Élancourt, Trappes et Les Clayes-sous-Bois, réunit environ 600 entreprises et 17 000 emplois en aéronautique, défense et sécurité autour d'Airbus, Thales, Safran et Segula. Pour ces sous-traitants, nous construisons des logiciels en ligne et applicatifs métier exigeant traçabilité, rigueur documentaire et hébergement souverain.",
           },
           {
             q: "Combien de temps pour recevoir un devis à Plaisir ?",
-            a: "À partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Un site vitrine pour un commerçant du Grand Plaisir se chiffre vite ; une plateforme SaaS pour un sous-traitant aéronautique de SQY demande un cadrage plus poussé, donc un délai un peu plus long.",
+            a: "À partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Un site vitrine pour un commerçant du Grand Plaisir se chiffre vite ; une plateforme en ligne pour un sous-traitant aéronautique de SQY demande un cadrage plus poussé, donc un délai un peu plus long.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",

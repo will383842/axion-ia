@@ -53,10 +53,10 @@ export const TARBES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Tarbes, préfecture des Hautes-Pyrénées, l'économie repose sur trois piliers nommés et vérifiables : le site Alstom de Tarbes-Séméac, près de 800 salariés et centre mondial d'excellence pour les systèmes de traction ferroviaire (chaînes de traction des rames du Grand Paris Express) ; le Pyrène Aéro-Pôle à proximité de l'aéroport Tarbes-Lourdes-Pyrénées, 3 400 emplois et 46 entreprises de maintenance, retrofit et recyclage d'avions, dont Tarmac Aerosave (leader mondial du recyclage d'aéronefs) et Daher ; et une filière agroalimentaire pyrénéenne autour du haricot tarbais (Label Rouge et IGP). Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour ce tissu : sous-traitants ferroviaires, prestataires aéronautiques de Pyrène Aéro-Pôle, producteurs agroalimentaires et acteurs de l'hôtellerie-tourisme du bassin Tarbes-Lourdes. UX/UI, mobile, e-commerce multi-CMS et IA, hébergement UE conforme RGPD, code dont vous gardez la maîtrise.",
+        hero: "À Tarbes, préfecture des Hautes-Pyrénées, l'économie repose sur trois piliers nommés et vérifiables : le site Alstom de Tarbes-Séméac, près de 800 salariés et centre mondial d'excellence pour les systèmes de traction ferroviaire (chaînes de traction des rames du Grand Paris Express) ; le Pyrène Aéro-Pôle à proximité de l'aéroport Tarbes-Lourdes-Pyrénées, 3 400 emplois et 46 entreprises de maintenance, retrofit et recyclage d'avions, dont Tarmac Aerosave (leader mondial du recyclage d'aéronefs) et Daher ; et une filière agroalimentaire pyrénéenne autour du haricot tarbais (Label Rouge et IGP). Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour ce tissu : sous-traitants ferroviaires, prestataires aéronautiques de Pyrène Aéro-Pôle, producteurs agroalimentaires et acteurs de l'hôtellerie-tourisme du bassin Tarbes-Lourdes. UX/UI, mobile, e-commerce multi-CMS et IA, hébergement UE conforme RGPD, code dont vous gardez la maîtrise.",
         whyHere: [
           "Les sous-traitants mécaniques et électroniques gravitant autour des grands donneurs d'ordre ferroviaires Tarbes-Séméac (centre mondial traction, modules de puissance, appareillages) ont des catalogues techniques et des portails fournisseurs qu'un site IA-native peut transformer : recherche sémantique sur références, devis assistés, documentation technique interrogeable.",
-          "Le Pyrène Aéro-Pôle (3 400 emplois, 46 entreprises, dont Tarmac Aerosave et Daher) concentre des PME de maintenance, retrofit et recyclage d'avions qui ont besoin de portails clients, de suivi d'ordres de travail et de bases documentaires aéronautiques structurées — terrain idéal pour des plateformes SaaS sur mesure.",
+          "Le Pyrène Aéro-Pôle (3 400 emplois, 46 entreprises, dont Tarmac Aerosave et Daher) concentre des PME de maintenance, retrofit et recyclage d'avions qui ont besoin de portails clients, de suivi d'ordres de travail et de bases documentaires aéronautiques structurées — terrain idéal pour des plateformes en ligne sur mesure.",
           "La filière agroalimentaire locale — haricot tarbais Label Rouge et IGP, maïs, élevage (porc noir gascon, fromage de brebis) — appelle des sites e-commerce de producteurs avec traçabilité affichée, vente directe et formulaires intelligents : un créneau où le multi-CMS et l'IA générative font la différence.",
           "La proximité de Lourdes, 2e ville hôtelière de France et sanctuaire de pèlerinage, irrigue tout le bassin Tarbes-Lourdes-Pyrénées en hôtellerie, restauration et tourisme : sites multilingues, réservation augmentée et agents conversationnels y trouvent un usage immédiat.",
         ],
@@ -102,15 +102,15 @@ export const TARBES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
-              "Pour les structures aéronautiques et industrielles du bassin Tarbes-Lourdes ayant plusieurs métiers : plateforme SaaS avec recherche sémantique, agents conversationnels, intégrations ERP et gouvernance des accès.",
+              "Pour les structures aéronautiques et industrielles du bassin Tarbes-Lourdes ayant plusieurs métiers : plateforme en ligne avec recherche sémantique, agents conversationnels, intégrations ERP et gouvernance des accès.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
-              "Pour les groupes dont un site majeur est implanté à Tarbes (type centre d'excellence Alstom) : refonte web/SaaS multi-environnements, intégrations aux systèmes internes et accompagnement de vos directions techniques.",
+              "Pour les groupes dont un site majeur est implanté à Tarbes (type centre d'excellence Alstom) : refonte web multi-environnements, intégrations aux systèmes internes et accompagnement de vos directions techniques.",
           },
         ],
         faq: [
@@ -120,7 +120,7 @@ export const TARBES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous créer un site ou une plateforme pour une entreprise du Pyrène Aéro-Pôle ?",
-            a: "Oui. Le Pyrène Aéro-Pôle, autour de l'aéroport Tarbes-Lourdes-Pyrénées, regroupe 46 entreprises et environ 3 400 emplois en maintenance, retrofit et recyclage d'avions (dont Tarmac Aerosave et Daher). Nous développons des portails clients, du suivi d'ordres de travail et des bases documentaires aéronautiques interrogeables par IA, en code custom ou SaaS.",
+            a: "Oui. Le Pyrène Aéro-Pôle, autour de l'aéroport Tarbes-Lourdes-Pyrénées, regroupe 46 entreprises et environ 3 400 emplois en maintenance, retrofit et recyclage d'avions (dont Tarmac Aerosave et Daher). Nous développons des portails clients, du suivi d'ordres de travail et des bases documentaires aéronautiques interrogeables par IA, en code custom ou logiciel en ligne.",
           },
           {
             q: "Aidez-vous les producteurs de haricot tarbais et l'agroalimentaire local à vendre en ligne ?",
@@ -139,10 +139,10 @@ export const TARBES_COPY: VilleCopy = {
           "Devis remis selon la complexité, périmètre et livrables définis avant signature. Hébergement dans l'Union européenne et conformité RGPD par défaut. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA (recherche sémantique, chatbot RAG, devis automatisés). Vous gardez la maîtrise pleine du code et des contenus, transférables à tout prestataire d'Occitanie ou repris en interne, sans dépendance imposée à Axion-IA.com.",
       },
       en: {
-        hero: "In Tarbes, prefecture of the Hautes-Pyrénées, the economy rests on three named, verifiable pillars: the Alstom Tarbes-Séméac plant, with nearly 800 staff, a world centre of excellence for rail traction systems (it supplies the traction chains for Grand Paris Express metro trainsets); the Pyrène Aéro-Pôle next to Tarbes-Lourdes-Pyrénées airport, with 3,400 jobs and 46 companies in aircraft maintenance, retrofit and recycling — including Tarmac Aerosave (world leader in aircraft recycling) and Daher; and a Pyrenean agri-food sector built around the Tarbais bean (Label Rouge and IGP). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: rail subcontractors, Pyrène Aéro-Pôle aerospace suppliers, agri-food producers and Tarbes-Lourdes hospitality and tourism operators. UX/UI, mobile, multi-CMS e-commerce and AI, EU GDPR-compliant hosting, code you keep control of.",
+        hero: "In Tarbes, prefecture of the Hautes-Pyrénées, the economy rests on three named, verifiable pillars: the Alstom Tarbes-Séméac plant, with nearly 800 staff, a world centre of excellence for rail traction systems (it supplies the traction chains for Grand Paris Express metro trainsets); the Pyrène Aéro-Pôle next to Tarbes-Lourdes-Pyrénées airport, with 3,400 jobs and 46 companies in aircraft maintenance, retrofit and recycling — including Tarmac Aerosave (world leader in aircraft recycling) and Daher; and a Pyrenean agri-food sector built around the Tarbais bean (Label Rouge and IGP). Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for this fabric: rail subcontractors, Pyrène Aéro-Pôle aerospace suppliers, agri-food producers and Tarbes-Lourdes hospitality and tourism operators. UX/UI, mobile, multi-CMS e-commerce and AI, EU GDPR-compliant hosting, code you keep control of.",
         whyHere: [
           "The mechanical and electronics subcontractors orbiting Alstom Tarbes-Séméac (world traction centre, power modules, switchgear) hold technical catalogues and supplier portals that an AI-native site can transform: semantic search over part references, assisted quoting, queryable technical documentation.",
-          "The Pyrène Aéro-Pôle (3,400 jobs, 46 companies including Tarmac Aerosave and Daher) concentrates SMEs in aircraft maintenance, retrofit and recycling that need client portals, work-order tracking and structured aerospace documentation bases — ideal ground for bespoke SaaS platforms.",
+          "The Pyrène Aéro-Pôle (3,400 jobs, 46 companies including Tarmac Aerosave and Daher) concentrates SMEs in aircraft maintenance, retrofit and recycling that need client portals, work-order tracking and structured aerospace documentation bases — ideal ground for bespoke logiciel en ligne platforms.",
           "The local agri-food sector — Tarbais bean (Label Rouge and IGP), maize, livestock (Gascon black pork, sheep cheese) — calls for producer e-commerce sites with displayed traceability, direct sales and smart forms: a niche where multi-CMS and generative AI make the difference.",
           "The proximity of Lourdes, France's second-largest hotel city and a pilgrimage sanctuary, feeds the whole Tarbes-Lourdes-Pyrénées basin with hospitality, restaurants and tourism: multilingual sites, augmented booking and conversational agents find immediate use here.",
         ],

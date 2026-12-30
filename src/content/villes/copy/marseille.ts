@@ -41,8 +41,8 @@ export const MARSEILLE_COPY: VilleCopy = {
       en: "Individual AI coaching in Marseille: 1-to-1 sessions on site at your offices (Euroméditerranée, Joliette, Château-Gombert) or by video. Executives, managers and entrepreneurs at Marseille SMEs — maritime, logistics, health, services — who want to build AI competence at their own pace on their own business cases.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes en ligne IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes en ligne IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
@@ -810,9 +810,9 @@ export const MARSEILLE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Marseille des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Marseille, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Marseille des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Marseille, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS marseillais : opérateurs maritimes & logistiques du Grand Port (filiales CMA CGM), deeptech Château-Gombert (photonique, défense), biotech Luminy, services Euroméditerranée.",
+          "Projets web et logiciels en ligne marseillais : opérateurs maritimes & logistiques du Grand Port (filiales CMA CGM), deeptech Château-Gombert (photonique, défense), biotech Luminy, services Euroméditerranée.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Plateformes logistiques & portuaires : tracking, automatisations métier et agents branchés sur vos outils — hébergement UE, RGPD strict.",
@@ -859,7 +859,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour la logistique, le maritime et l'industrie, IA intégrée, branchée sur votre SI (TMS, ERP, datalake).",
           },
@@ -873,7 +873,7 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Marseille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Marseille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez les plateformes logistiques et portuaires ?",
@@ -898,7 +898,7 @@ export const MARSEILLE_COPY: VilleCopy = {
       en: {
         hero: "In Marseille, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Marseille kick-off, remote iterations.",
         whyHere: [
-          "Marseille web & SaaS projects: maritime & logistics operators of the Grand Port (CMA CGM subsidiaries), Château-Gombert deeptech (photonics, defence), Luminy biotech, Euroméditerranée services.",
+          "Marseille web et logiciels en ligne projects: maritime & logistics operators of the Grand Port (CMA CGM subsidiaries), Château-Gombert deeptech (photonics, defence), Luminy biotech, Euroméditerranée services.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Logistics & port platforms: tracking, business automations and agents wired to your tools — EU hosting, strict GDPR.",

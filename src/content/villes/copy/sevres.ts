@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const SEVRES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Sèvres (22 303 habitants, Hauts-de-Seine), commune située à 12 km à l'ouest de Paris, au coeur du sud-ouest francilien. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, commerçants, professions libérales et PME tertiaires installés entre la Manufacture nationale de Sèvres, Strate École de Design et le pôle Boulogne-Billancourt – Issy-les-Moulineaux.",
+    "Axion-IA.com accompagne les TPE et PME de Sèvres (22 303 habitants, Hauts-de-Seine), commune située à 12 km à l'ouest de Paris, au coeur du sud-ouest francilien. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) pour les artisans, commerçants, professions libérales et PME tertiaires installés entre la Manufacture nationale de Sèvres, Strate École de Design et le pôle Boulogne-Billancourt – Issy-les-Moulineaux.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Sèvres (22 303 habitants, Hauts-de-Seine), commune située à 12 km à l'ouest de Paris, au coeur du sud-ouest francilien. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, commerçants, professions libérales et PME tertiaires installés entre la Manufacture nationale de Sèvres, Strate École de Design et le pôle Boulogne-Billancourt – Issy-les-Moulineaux.",
+    "Axion-IA.com accompagne les TPE et PME de Sèvres (22 303 habitants, Hauts-de-Seine), commune située à 12 km à l'ouest de Paris, au coeur du sud-ouest francilien. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) pour les artisans, commerçants, professions libérales et PME tertiaires installés entre la Manufacture nationale de Sèvres, Strate École de Design et le pôle Boulogne-Billancourt – Issy-les-Moulineaux.",
   directAnswerFr:
     "Axion-IA.com se déplace à Sèvres (92310) pour auditer et automatiser les processus des TPE et PME locales : devis, facturation, relances, suivi de projet. La commune (3,91 km²) bénéficie d'une desserte multimodale exceptionnelle (Transilien Montparnasse et Saint-Lazare, tramway T2, ligne 9 du métro à Pont de Sèvres, RD 910 et N 118) qui irrigue un tissu dense d'artisans d'art, de cabinets de design et de PME tertiaires. Audit sur place dès {{price:audit-flash|flat}}, interventions dès {{price:intervention-4h|flat}}.",
   directAnswerEn:
@@ -39,8 +39,8 @@ export const SEVRES_COPY: VilleCopy = {
       en: "Interventions à Sèvres pour automatiser devis, factures et relances des PME tertiaires et des artisans locaux — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA codées sur mesure à Sèvres (pas de no-code) pour les PME de design, d'ingénierie et de conseil — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA codées sur mesure à Sèvres (pas de no-code) pour les PME de design, d'ingénierie et de conseil — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA codées sur mesure à Sèvres (pas d'outil à assembler) pour les PME de design, d'ingénierie et de conseil — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation de solutions IA codées sur mesure à Sèvres (pas d'outil à assembler) pour les PME de design, d'ingénierie et de conseil — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Sessions 1-to-1 à Sèvres pour dirigeants de TPE/PME : roadmap IA, priorisation des cas d'usage, conformité RGPD — dès {{price:intervention-dirigeants|flat}}.",
@@ -50,7 +50,7 @@ export const SEVRES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Sèvres des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Une ville de 22 303 habitants à 12 km à l'ouest de Paris, où la Manufacture nationale et le Musée national de la Céramique côtoient Strate École de Design, l'ESFF et un tissu dense d'artisans d'art, de cabinets de design et de PME tertiaires, à deux pas du pôle Boulogne-Billancourt – Issy-les-Moulineaux et de la Vallée de la culture des Hauts-de-Seine. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Sèvres, itérations à distance via le Transilien Sèvres-Rive-Gauche et la ligne 9 à Pont de Sèvres.",
+        hero: "Axion-IA.com conçoit et augmente à Sèvres des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Une ville de 22 303 habitants à 12 km à l'ouest de Paris, où la Manufacture nationale et le Musée national de la Céramique côtoient Strate École de Design, l'ESFF et un tissu dense d'artisans d'art, de cabinets de design et de PME tertiaires, à deux pas du pôle Boulogne-Billancourt – Issy-les-Moulineaux et de la Vallée de la culture des Hauts-de-Seine. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Sèvres, itérations à distance via le Transilien Sèvres-Rive-Gauche et la ligne 9 à Pont de Sèvres.",
         whyHere: [
           "Capitale de la porcelaine depuis 1756 : pour les céramistes et artisans d'art installés autour de la Manufacture nationale de Sèvres et du Musée national de la Céramique, on construit des boutiques e-commerce (Shopify, WooCommerce ou PrestaShop) qui rendent justice aux pièces premium, avec fiches produit riches et recherche sémantique par motif, époque, émail ou collection — pensées pour une clientèle de collectionneurs internationale.",
           "Écosystème de design produit avec Strate École de Design et l'ESFF (École supérieure de fonderie et forge) : aux studios de design industriel, bureaux d'ingénierie et jeunes diplômés-fondateurs, on livre des portfolios augmentés mobile-first, des configurateurs visuels et des plateformes de présentation client, avec recherche sémantique et agents qui qualifient les demandes entrantes.",
@@ -99,7 +99,7 @@ export const SEVRES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, portail client ou configurateur sur mesure pour les acteurs structurants du sud-ouest francilien (ingénierie, fonderie/forge dans la sphère ESFF, services), IA intégrée et recherche sémantique, branchée sur votre SI (CRM, ERP).",
           },
@@ -136,7 +136,7 @@ export const SEVRES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de ventes ou d'expositions. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire local des Hauts-de-Seine ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Sèvres des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Une ville de 22 303 habitants à 12 km à l'ouest de Paris, où la Manufacture nationale et le Musée national de la Céramique côtoient Strate École de Design, l'ESFF et un tissu dense d'artisans d'art, de cabinets de design et de PME tertiaires, à deux pas du pôle Boulogne-Billancourt – Issy-les-Moulineaux et de la Vallée de la culture des Hauts-de-Seine. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Sèvres, itérations à distance via le Transilien Sèvres-Rive-Gauche et la ligne 9 à Pont de Sèvres.",
+        hero: "Axion-IA.com conçoit et augmente à Sèvres des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Une ville de 22 303 habitants à 12 km à l'ouest de Paris, où la Manufacture nationale et le Musée national de la Céramique côtoient Strate École de Design, l'ESFF et un tissu dense d'artisans d'art, de cabinets de design et de PME tertiaires, à deux pas du pôle Boulogne-Billancourt – Issy-les-Moulineaux et de la Vallée de la culture des Hauts-de-Seine. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Sèvres, itérations à distance via le Transilien Sèvres-Rive-Gauche et la ligne 9 à Pont de Sèvres.",
         whyHere: [
           "Capitale de la porcelaine depuis 1756 : pour les céramistes et artisans d'art installés autour de la Manufacture nationale de Sèvres et du Musée national de la Céramique, on construit des boutiques e-commerce (Shopify, WooCommerce ou PrestaShop) qui rendent justice aux pièces premium, avec fiches produit riches et recherche sémantique par motif, époque, émail ou collection — pensées pour une clientèle de collectionneurs internationale.",
           "Écosystème de design produit avec Strate École de Design et l'ESFF (École supérieure de fonderie et forge) : aux studios de design industriel, bureaux d'ingénierie et jeunes diplômés-fondateurs, on livre des portfolios augmentés mobile-first, des configurateurs visuels et des plateformes de présentation client, avec recherche sémantique et agents qui qualifient les demandes entrantes.",
@@ -246,8 +246,8 @@ export const SEVRES_COPY: VilleCopy = {
       a: "Principalement les TPE/PME d'artisanat d'art (céramique, métiers du patrimoine), les cabinets de design (sphère Strate École), les professions libérales et les PME tertiaires du commerce spécialisé.",
     },
     {
-      q: "Faites-vous du no-code ou du code sur mesure à Sèvres ?",
-      a: "Nous codons toutes nos solutions IA sur mesure (Python, TypeScript, APIs métier). Pas de no-code : c'est notre garantie de pérennité, de réversibilité et d'indépendance vis-à-vis des éditeurs.",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, ou du code sur mesure à Sèvres ?",
+      a: "Nous codons toutes nos solutions IA sur mesure (Python, TypeScript, APIs métier). Pas d'outil à assembler : c'est notre garantie de pérennité, de réversibilité et d'indépendance vis-à-vis des éditeurs.",
     },
   ],
 };

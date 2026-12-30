@@ -53,9 +53,9 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Oullins-Pierre-Bénite (69), porte sud de la Métropole de Lyon et entrée de la Vallée de la chimie, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu à deux visages : d'un côté les TPE et commerces de la Grande Rue et du centre-ville d'Oullins (boulangeries, pharmacies, artisans, restauration, prestataires de santé gravitant autour de l'Hôpital Lyon Sud) ; de l'autre les PME et sous-traitants industriels de la plateforme chimique de Pierre-Bénite, dans l'orbite d'Arkema, Daikin, Kem One et de la filière hydrogène Symbio. Vitrines, portails de services, e-commerce multi-CMS, espaces clients SaaS — UX/UI, mobile et IA réunis, avec chatbot RAG, prise de rendez-vous, qualification de leads et recherche documentaire. Code maîtrisé, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "À Oullins-Pierre-Bénite (69), porte sud de la Métropole de Lyon et entrée de la Vallée de la chimie, Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour un tissu à deux visages : d'un côté les TPE et commerces de la Grande Rue et du centre-ville d'Oullins (boulangeries, pharmacies, artisans, restauration, prestataires de santé gravitant autour de l'Hôpital Lyon Sud) ; de l'autre les PME et sous-traitants industriels de la plateforme chimique de Pierre-Bénite, dans l'orbite d'Arkema, Daikin, Kem One et de la filière hydrogène Symbio. Vitrines, portails de services, e-commerce multi-CMS, espaces clients en ligne — UX/UI, mobile et IA réunis, avec chatbot RAG, prise de rendez-vous, qualification de leads et recherche documentaire. Code maîtrisé, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
-          "Bassin industriel de la chimie du fluor : la plateforme Arkema de Pierre-Bénite (site de production + Centre de recherche Rhône-Alpes et CETIA, près de 1 000 salariés sur le bassin), Daikin et Kem One nourrissent un réseau dense de PME sous-traitantes — maintenance, métrologie, logistique, ingénierie — pour qui un portail technique ou un espace client SaaS bien construit raccourcit les cycles de devis et de support.",
+          "Bassin industriel de la chimie du fluor : la plateforme Arkema de Pierre-Bénite (site de production + Centre de recherche Rhône-Alpes et CETIA, près de 1 000 salariés sur le bassin), Daikin et Kem One nourrissent un réseau dense de PME sous-traitantes — maintenance, métrologie, logistique, ingénierie — pour qui un portail technique ou un espace client en ligne bien construit raccourcit les cycles de devis et de support.",
           "Conformité et traçabilité au cœur du territoire : le dossier PFAS qui vise Arkema et Daikin à Pierre-Bénite (assignation de la Métropole de Lyon, signalement ONU 2026) rend la gestion documentaire réglementaire critique ; nos plateformes intègrent recherche sémantique sur fiches de données de sécurité, rapports et dossiers de conformité, avec hébergement UE et journal d'accès.",
           "Pôle de santé sud lyonnais : l'Hôpital Lyon Sud (HCL), à cheval sur Oullins, Pierre-Bénite et Saint-Genis-Laval (hématologie, oncologie, radiothérapie, urgences 24h/24, maternité 2B), structure un écosystème de cabinets, laboratoires et prestataires pour qui prise de rendez-vous en ligne, pré-qualification patient et FAQ médicale augmentée par IA sont des leviers immédiats.",
           "Centralité retrouvée depuis octobre 2023 : le prolongement du métro B (stations Oullins-Centre sous la place Anatole-France et terminus Saint-Genis-Laval Hôpital Lyon Sud, 15 min de Part-Dieu) place la commune sur un nœud multimodal — flux de patients, salariés et chalands que les commerces et services de la Grande Rue captent mieux avec un site mobile-first, click-and-collect et e-commerce de proximité.",
@@ -64,12 +64,12 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           {
             step: "Cadrage à Oullins-Pierre-Bénite",
             detail:
-              "Kick-off sur site — au centre-ville d'Oullins, sur la plateforme de Pierre-Bénite ou aux abords de l'Hôpital Lyon Sud — pour cartographier vos parcours réels : devis sous-traitance chimie, prise de rendez-vous santé, vitrine commerce de la Grande Rue, ou espace client SaaS. On repart avec les cas d'usage IA prioritaires et le périmètre du site.",
+              "Kick-off sur site — au centre-ville d'Oullins, sur la plateforme de Pierre-Bénite ou aux abords de l'Hôpital Lyon Sud — pour cartographier vos parcours réels : devis sous-traitance chimie, prise de rendez-vous santé, vitrine commerce de la Grande Rue, ou espace client en ligne. On repart avec les cas d'usage IA prioritaires et le périmètre du site.",
           },
           {
             step: "Architecture et choix techniques",
             detail:
-              "Sélection du socle selon votre profil : CMS e-commerce (WooCommerce, Shopify, PrestaShop) pour les commerces, headless ou framework sur mesure pour un portail PME industrielle ou une plateforme SaaS. Définition des intégrations (CRM, ERP, prise de RDV, paiement) et de la couche IA — chatbot RAG, recherche sémantique, qualification de leads.",
+              "Sélection du socle selon votre profil : CMS e-commerce (WooCommerce, Shopify, PrestaShop) pour les commerces, headless ou framework sur mesure pour un portail PME industrielle ou une plateforme en ligne. Définition des intégrations (CRM, ERP, prise de RDV, paiement) et de la couche IA — chatbot RAG, recherche sémantique, qualification de leads.",
           },
           {
             step: "Design UX/UI mobile-first",
@@ -96,7 +96,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Portail métier ou plateforme SaaS",
+            price: "Portail métier ou plateforme en ligne",
             detail:
               "Pour les PME sous-traitantes de la plateforme chimique de Pierre-Bénite et les cabinets/laboratoires de l'écosystème Hôpital Lyon Sud : espace client, qualification de leads, recherche sémantique sur fiches techniques et documents, intégration CRM/ERP, chatbot RAG sur vos contenus.",
           },
@@ -108,7 +108,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour les groupes implantés sur la plateforme de Pierre-Bénite ou pilotant des sites dans la Vallée de la chimie : déploiement coordonné de plusieurs portails ou applications, design system commun, couche IA mutualisée, conformité et hébergement UE à l'échelle du groupe.",
           },
@@ -120,15 +120,15 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous gérer la documentation réglementaire d'une PME de la Vallée de la chimie ?",
-            a: "Oui. Pour les sous-traitants et PME industrielles de la plateforme de Pierre-Bénite (orbite Arkema, Daikin, Kem One), nous construisons des portails et plateformes SaaS avec recherche sémantique sur vos fiches de données de sécurité, rapports et dossiers de conformité — un enjeu d'autant plus sensible localement avec le dossier PFAS qui vise les industriels du site. Hébergement en Union européenne, RGPD et journal d'accès intégrés.",
+            a: "Oui. Pour les sous-traitants et PME industrielles de la plateforme de Pierre-Bénite (orbite Arkema, Daikin, Kem One), nous construisons des portails et plateformes en ligne avec recherche sémantique sur vos fiches de données de sécurité, rapports et dossiers de conformité — un enjeu d'autant plus sensible localement avec le dossier PFAS qui vise les industriels du site. Hébergement en Union européenne, RGPD et journal d'accès intégrés.",
           },
           {
             q: "Travaillez-vous avec l'écosystème santé de l'Hôpital Lyon Sud ?",
             a: "Oui. L'Hôpital Lyon Sud (HCL), implanté sur Oullins, Pierre-Bénite et Saint-Genis-Laval, structure un réseau de cabinets, laboratoires et prestataires. Pour eux nous développons des sites avec prise de rendez-vous en ligne, pré-qualification des demandes patients et FAQ médicale augmentée par IA, dans le respect des contraintes de confidentialité et d'hébergement de données de santé.",
           },
           {
-            q: "Faites-vous l'e-commerce et le SaaS, ou seulement des vitrines ?",
-            a: "Les deux, et au-delà. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop ou headless) et le développement de plateformes SaaS sur mesure, avec une couche IA — chatbot RAG, recherche sémantique, agents conversationnels, qualification de leads. D'une vitrine de commerce d'Oullins à une plateforme industrielle connectée à votre ERP, c'est le même atelier.",
+            q: "Faites-vous l'e-commerce et le logiciel en ligne, ou seulement des vitrines ?",
+            a: "Les deux, et au-delà. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop ou headless) et le développement de plateformes en ligne sur mesure, avec une couche IA — chatbot RAG, recherche sémantique, agents conversationnels, qualification de leads. D'une vitrine de commerce d'Oullins à une plateforme industrielle connectée à votre ERP, c'est le même atelier.",
           },
           {
             q: "Sous quel délai puis-je obtenir un devis ?",
@@ -139,9 +139,9 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           "Vous restez propriétaire de tout : code source, accès, comptes et documentation vous sont transférés à la livraison, sans verrou éditeur ni dépendance contractuelle imposée à Axion-IA.com. Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception — un prérequis non négociable pour les données de santé de l'écosystème Hôpital Lyon Sud comme pour les documents réglementaires des industriels de la Vallée de la chimie. Tarifs publics, scope défini avant signature, devis selon la complexité. Vos équipes sont formées pour faire évoluer le site en autonomie après la mise en ligne.",
       },
       en: {
-        hero: "In Oullins-Pierre-Bénite (69), the southern gateway to the Lyon Métropole and the entrance to the Vallée de la chimie, Axion-IA.com builds AI-augmented websites and SaaS platforms for a two-sided fabric: on one side the micro-businesses and shops of Oullins' Grande Rue and town centre (bakeries, pharmacies, tradespeople, restaurants, healthcare providers around Hôpital Lyon Sud); on the other the SMEs and industrial subcontractors of the Pierre-Bénite chemical platform, in the orbit of Arkema, Daikin, Kem One and the Symbio hydrogen sector. Showcase sites, service portals, multi-CMS e-commerce, SaaS client areas — UX/UI, mobile and AI combined, with RAG chatbot, online booking, lead qualification and document search. Owned code, EU hosting compliant with GDPR, zero vendor lock-in.",
+        hero: "In Oullins-Pierre-Bénite (69), the southern gateway to the Lyon Métropole and the entrance to the Vallée de la chimie, Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for a two-sided fabric: on one side the micro-businesses and shops of Oullins' Grande Rue and town centre (bakeries, pharmacies, tradespeople, restaurants, healthcare providers around Hôpital Lyon Sud); on the other the SMEs and industrial subcontractors of the Pierre-Bénite chemical platform, in the orbit of Arkema, Daikin, Kem One and the Symbio hydrogen sector. Showcase sites, service portals, multi-CMS e-commerce, SaaS client areas — UX/UI, mobile and AI combined, with RAG chatbot, online booking, lead qualification and document search. Owned code, EU hosting compliant with GDPR, zero vendor lock-in.",
         whyHere: [
-          "Fluorine-chemistry industrial basin: the Arkema platform in Pierre-Bénite (production site + Rhône-Alpes research centre and CETIA, nearly 1,000 staff across the basin), Daikin and Kem One feed a dense network of subcontracting SMEs — maintenance, metrology, logistics, engineering — for whom a well-built technical portal or SaaS client area shortens quoting and support cycles.",
+          "Fluorine-chemistry industrial basin: the Arkema platform in Pierre-Bénite (production site + Rhône-Alpes research centre and CETIA, nearly 1,000 staff across the basin), Daikin and Kem One feed a dense network of subcontracting SMEs — maintenance, metrology, logistics, engineering — for whom a well-built technical portal or logiciel en ligne client area shortens quoting and support cycles.",
           "Compliance and traceability at the heart of the territory: the PFAS case targeting Arkema and Daikin in Pierre-Bénite (lawsuit by the Lyon Métropole, 2026 UN flagging) makes regulatory document management critical; our platforms add semantic search over safety data sheets, reports and compliance files, with EU hosting and access logging.",
           "Southern Lyon health hub: Hôpital Lyon Sud (HCL), spanning Oullins, Pierre-Bénite and Saint-Genis-Laval (haematology, oncology, radiotherapy, 24/7 emergencies, level 2B maternity), anchors an ecosystem of practices, labs and providers for whom online booking, patient pre-qualification and AI-augmented medical FAQ are immediate levers.",
           "Restored centrality since October 2023: the Metro B extension (Oullins-Centre station under Place Anatole-France and the Saint-Genis-Laval Hôpital Lyon Sud terminus, 15 min from Part-Dieu) places the town on a multimodal hub — flows of patients, workers and shoppers that Grande Rue shops and services capture better with a mobile-first site, click-and-collect and local e-commerce.",
@@ -150,7 +150,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           {
             step: "Framing in Oullins-Pierre-Bénite",
             detail:
-              "On-site kick-off — in Oullins town centre (Metro B Oullins-Centre), on the Pierre-Bénite platform or near Hôpital Lyon Sud — to map your real journeys: chemical subcontracting quotes, healthcare booking, Grande Rue shop showcase, or SaaS client area. We leave with the priority AI use cases and the site scope.",
+              "On-site kick-off — in Oullins town centre (Metro B Oullins-Centre), on the Pierre-Bénite platform or near Hôpital Lyon Sud — to map your real journeys: chemical subcontracting quotes, healthcare booking, Grande Rue shop showcase, or logiciel en ligne client area. We leave with the priority AI use cases and the site scope.",
           },
           {
             step: "Architecture and tech choices",
@@ -206,7 +206,7 @@ export const OULLINS_PIERRE_BENITE_COPY: VilleCopy = {
           },
           {
             q: "Can you handle regulatory documentation for a Vallée de la chimie SME?",
-            a: "Yes. For subcontractors and industrial SMEs of the Pierre-Bénite platform (orbit of Arkema, Daikin, Kem One), we build portals and SaaS platforms with semantic search over your safety data sheets, reports and compliance files — all the more sensitive locally given the PFAS case targeting the site's industrials. EU hosting, GDPR and access logging built in.",
+            a: "Yes. For subcontractors and industrial SMEs of the Pierre-Bénite platform (orbit of Arkema, Daikin, Kem One), we build portals and logiciel en ligne platforms with semantic search over your safety data sheets, reports and compliance files — all the more sensitive locally given the PFAS case targeting the site's industrials. EU hosting, GDPR and access logging built in.",
           },
           {
             q: "Do you work with the Hôpital Lyon Sud health ecosystem?",

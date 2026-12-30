@@ -45,8 +45,8 @@ export const TOURS_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Tours: individual coaching for executives and managers at industrial companies (STMicro, SKF, Michelin, Hutchinson), S2E2 pole SMEs and the Mame ecosystem. On-site sessions across Tours Métropole or remote. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME tourangelles — site vitrine pour acteurs viticulture et œnotourisme Val de Loire (Vouvray AOC), portail client B2B pour fournisseurs PME industrielles et pôle S2E2, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Tours SMEs — showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial companies (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME tourangelles — site vitrine pour acteurs viticulture et œnotourisme Val de Loire (Vouvray AOC), portail client B2B pour fournisseurs PME industrielles et pôle S2E2, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Tours SMEs — showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial companies (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -813,9 +813,9 @@ export const TOURS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Tours des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Tours, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Tours des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Tours, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS tourangeaux : industrie (STMicroelectronics, SKF, Michelin), smart energy (pôle S2E2), enseignement & recherche (30 000 étudiants), PME de Tours Métropole.",
+          "Projets web et logiciels en ligne tourangeaux : industrie (STMicroelectronics, SKF, Michelin), smart energy (pôle S2E2), enseignement & recherche (30 000 étudiants), PME de Tours Métropole.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Industrie & énergie : portails techniques, RAG, plateformes data et agents — un terrain naturel avec l'écosystème industriel tourangeau. Hébergement UE, RGPD strict.",
@@ -862,7 +862,7 @@ export const TOURS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou portail technique sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -876,7 +876,7 @@ export const TOURS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Tours — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Tours — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour l'industrie et l'énergie ?",
@@ -901,7 +901,7 @@ export const TOURS_COPY: VilleCopy = {
       en: {
         hero: "In Tours, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Tours kick-off, remote iterations.",
         whyHere: [
-          "Tours web & SaaS projects: industry (STMicroelectronics, SKF, Michelin), smart energy (S2E2 cluster), education & research (30,000 students), Tours Métropole SMEs.",
+          "Tours web et logiciels en ligne projects: industry (STMicroelectronics, SKF, Michelin), smart energy (S2E2 cluster), education & research (30,000 students), Tours Métropole SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Industry & energy: technical portals, RAG, data platforms and agents — a natural fit with the Tours industrial ecosystem. EU hosting, strict GDPR.",

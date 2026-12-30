@@ -46,17 +46,17 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Villefranche-sur-Saône : sessions individuelles pour vignerons, négociants et dirigeants de TPE et PME, au domaine, en entrepôt ou en visio, pour piloter l'IA en autonomie.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Villefranche-sur-Saône : plateformes et SaaS IA sur mesure pour domaines et négociants — boutiques en ligne, oenotourisme, portails B2B de commande connectés à votre gestion.",
-      en: "Sites web augmentés à Villefranche-sur-Saône : plateformes et SaaS IA sur mesure pour domaines et négociants — boutiques en ligne, oenotourisme, portails B2B de commande connectés à votre gestion.",
+      fr: "Sites web augmentés à Villefranche-sur-Saône : plateformes et logiciels en ligne IA sur mesure pour domaines et négociants — boutiques en ligne, oenotourisme, portails B2B de commande connectés à votre gestion.",
+      en: "Sites web augmentés à Villefranche-sur-Saône : plateformes et logiciels en ligne IA sur mesure pour domaines et négociants — boutiques en ligne, oenotourisme, portails B2B de commande connectés à votre gestion.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Villefranche-sur-Saône (69), capitale du Beaujolais. Ici, le besoin web est très concret : portails B2B de commande pour le négoce du vin et le commerce de gros, boutiques en ligne pour les domaines et les marques agroalimentaires, plateformes logistiques pour les acteurs de la Z.I. Nord-Est et du port fluvial sur la Saône. La ville a même créé l'incubateur e-cité, dédié aux start-up de la vente en ligne — preuve que le e-commerce caladois est un vrai métier. Nous y déployons UX/UI, développement mobile, e-commerce multi-CMS et IA (chatbot, recherche sémantique, recommandation) sur du code maîtrisé, hébergé dans l'Union européenne et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises de Villefranche-sur-Saône (69), capitale du Beaujolais. Ici, le besoin web est très concret : portails B2B de commande pour le négoce du vin et le commerce de gros, boutiques en ligne pour les domaines et les marques agroalimentaires, plateformes logistiques pour les acteurs de la Z.I. Nord-Est et du port fluvial sur la Saône. La ville a même créé l'incubateur e-cité, dédié aux start-up de la vente en ligne — preuve que le e-commerce caladois est un vrai métier. Nous y déployons UX/UI, développement mobile, e-commerce multi-CMS et IA (chatbot, recherche sémantique, recommandation) sur du code maîtrisé, hébergé dans l'Union européenne et conforme RGPD.",
         whyHere: [
           "Le négoce et le commerce de gros structurent le bassin caladois : maisons comme Mommessin (Blacé) ou Bouchard Aîné, cave coopérative Oedoria, distributeurs et grossistes des 25 ZAE de l'agglomération. Ces acteurs ont besoin de portails B2B de commande, de catalogues connectés à leur gestion et de tarifs clients dynamiques — pas d'une vitrine décorative.",
-          "Villefranche a lancé e-cité, un incubateur entièrement dédié aux start-up du e-commerce. Nous parlons le même langage que ces porteurs de projet : tunnel d'achat, marketplace, SaaS de vente en ligne, intégration paiement et logistique — et nous y greffons l'IA (moteur de recommandation, recherche sémantique produit, support client automatisé).",
+          "Villefranche a lancé e-cité, un incubateur entièrement dédié aux start-up du e-commerce. Nous parlons le même langage que ces porteurs de projet : tunnel d'achat, marketplace, logiciel en ligne de vente en ligne, intégration paiement et logistique — et nous y greffons l'IA (moteur de recommandation, recherche sémantique produit, support client automatisé).",
           "Le tissu industriel et logistique (Ensto Novexia en matériel électrique MT-BT, Kuehne+Nagel, Novelis en menuiserie alu/PVC, acteurs du port sur la Saône) réclame des plateformes métier : configurateurs produit, espaces revendeurs, suivi de commande et de livraison, portails fournisseurs reliés à l'ERP.",
           "La filière vin et l'oenotourisme du Beaujolais (domaines, crus, sillage du Hameau du Vin Duboeuf) ouvrent un terrain spécifique : sites de vente directe, réservation de visites et dégustations, fiches parcellaires, contenu multilingue pour l'export — des cas où l'IA aide à produire fiches et traductions sans diluer la signature du domaine.",
         ],
@@ -74,7 +74,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Construction du site ou du SaaS avec connexion à votre gestion (commandes, stock, facturation), tunnel e-commerce, et briques IA : chatbot RAG sur votre catalogue, moteur de recommandation, génération assistée de fiches produit et traductions export. Code lisible, sans verrou éditeur.",
+              "Construction du site ou du logiciel en ligne avec connexion à votre gestion (commandes, stock, facturation), tunnel e-commerce, et briques IA : chatbot RAG sur votre catalogue, moteur de recommandation, génération assistée de fiches produit et traductions export. Code lisible, sans verrou éditeur.",
           },
           {
             step: "Recette et passation",
@@ -102,7 +102,7 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure",
+            price: "Logiciel en ligne métier sur mesure",
             detail:
               "Pour un industriel (matériel électrique, menuiserie, agroalimentaire) ou un logisticien du port/Z.I. Nord-Est : configurateur produit, espace revendeurs, suivi commande-livraison, agents IA intégrés à l'ERP.",
           },
@@ -120,11 +120,11 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les start-up e-commerce de l'incubateur e-cité ?",
-            a: "Oui. e-cité étant dédié aux start-up de la vente en ligne, nous y intervenons sur des SaaS et boutiques sur mesure : tunnel d'achat, marketplace, intégration paiement et logistique, et briques IA (recommandation, recherche sémantique, support client automatisé). Devis à partir de 24-48 h selon la complexité du projet.",
+            a: "Oui. e-cité étant dédié aux start-up de la vente en ligne, nous y intervenons sur des logiciels en ligne et boutiques sur mesure : tunnel d'achat, marketplace, intégration paiement et logistique, et briques IA (recommandation, recherche sémantique, support client automatisé). Devis à partir de 24-48 h selon la complexité du projet.",
           },
           {
             q: "Quel CMS ou techno utilisez-vous pour un e-commerce caladois ?",
-            a: "Cela dépend de votre métier. Pour un domaine ou un commerce : un CMS e-commerce éprouvé (WooCommerce, Shopify, PrestaShop) suffit souvent. Pour un négociant, un industriel de la Z.I. Nord-Est ou un projet e-cité avec logique métier forte, nous développons un SaaS sur mesure. Multi-CMS et code custom : nous choisissons selon votre besoin, sans vous enfermer chez un éditeur.",
+            a: "Cela dépend de votre métier. Pour un domaine ou un commerce : un CMS e-commerce éprouvé (WooCommerce, Shopify, PrestaShop) suffit souvent. Pour un négociant, un industriel de la Z.I. Nord-Est ou un projet e-cité avec logique métier forte, nous développons un logiciel en ligne sur mesure. Multi-CMS et code custom : nous choisissons selon votre besoin, sans vous enfermer chez un éditeur.",
           },
           {
             q: "Comment l'IA s'intègre-t-elle concrètement à mon site ?",
@@ -206,11 +206,11 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the e-commerce start-ups at the e-cité incubator?",
-            a: "Yes. As e-cité is dedicated to online-sales start-ups, we work there on custom SaaS and stores: checkout funnel, marketplace, payment and logistics integration, and AI blocks (recommendation, semantic search, automated customer support). Quote within 24-48 h depending on project complexity.",
+            a: "Yes. As e-cité is dedicated to online-sales start-ups, we work there on custom logiciel en ligne and stores: checkout funnel, marketplace, payment and logistics integration, and AI blocks (recommendation, semantic search, automated customer support). Quote within 24-48 h depending on project complexity.",
           },
           {
             q: "Which CMS or technology do you use for a Caladois e-commerce site?",
-            a: "It depends on your trade. For an estate or a shop: a proven e-commerce CMS (WooCommerce, Shopify, PrestaShop) is often enough. For a merchant, a Z.I. Nord-Est manufacturer or an e-cité project with strong business logic, we build custom SaaS. Multi-CMS and custom code: we choose to fit your need, without locking you to a vendor.",
+            a: "It depends on your trade. For an estate or a shop: a proven e-commerce CMS (WooCommerce, Shopify, PrestaShop) is often enough. For a merchant, a Z.I. Nord-Est manufacturer or an e-cité project with strong business logic, we build custom logiciel en ligne. Multi-CMS and custom code: we choose to fit your need, without locking you to a vendor.",
           },
           {
             q: "How does AI concretely integrate into my site?",

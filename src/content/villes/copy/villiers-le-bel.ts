@@ -50,10 +50,10 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Villiers-le-Bel (95400, 30 053 habitants, Roissy Pays de France) concentre un tissu de très petites entreprises — commerce de gros, transport et logistique en prise directe avec Roissy-CDG, artisans et services de proximité — réparti entre le Parc d'activités Technopolitain Val de France (20,26 ha, ~254 entreprises, en Zone Franche Urbaine) et la ZAC des Tissonvilliers III aménagée par Grand Paris Aménagement. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces structures, du e-commerce d'un grossiste du Technopolitain au portail logistique d'un transporteur de l'Avenue des Entrepreneurs.",
+        hero: "Villiers-le-Bel (95400, 30 053 habitants, Roissy Pays de France) concentre un tissu de très petites entreprises — commerce de gros, transport et logistique en prise directe avec Roissy-CDG, artisans et services de proximité — réparti entre le Parc d'activités Technopolitain Val de France (20,26 ha, ~254 entreprises, en Zone Franche Urbaine) et la ZAC des Tissonvilliers III aménagée par Grand Paris Aménagement. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA pour ces structures, du e-commerce d'un grossiste du Technopolitain au portail logistique d'un transporteur de l'Avenue des Entrepreneurs.",
         whyHere: [
           "Le Parc d'activités Technopolitain Val de France réunit ~254 entreprises sous label « Site Technopolitain » et statut ZFU : grossistes (M.B. Bazar, Sodibel), distributeurs (ANNERIC, boissons), ascensoristes (KYO), imprimeurs (R. RAS) — autant d'acteurs qui ont besoin d'un site vitrine ou catalogue B2B indexable, pas d'un dépliant papier.",
-          "Villiers-le-Bel compte ~401 établissements en transport et entreposage, tirés par la proximité de Roissy-CDG et des pôles logistiques de Gonesse et Goussainville : pour eux nous construisons des portails de suivi, espaces clients et SaaS d'affrètement, avec assistants IA de qualification de demandes et de génération de devis.",
+          "Villiers-le-Bel compte ~401 établissements en transport et entreposage, tirés par la proximité de Roissy-CDG et des pôles logistiques de Gonesse et Goussainville : pour eux nous construisons des portails de suivi, espaces clients et logiciels en ligne d'affrètement, avec assistants IA de qualification de demandes et de génération de devis.",
           "Le tissu local est massivement TPE (~1 473 entreprises recensées, dont une majorité de moins de 10 salariés) : nos formats sites web sont calibrés pour des commerçants, artisans BTP et restaurateurs villierbellois qui veulent un site rapide, mobile et trouvable en local, sans budget d'agence parisienne.",
           "L'écosystème d'insertion et d'économie sociale est réel ici — L'ADAPT (entreprise adaptée depuis 1978, conditionnement pharmaceutique/médical et logistique) et le programme de rénovation urbaine NPNRU Puits-la-Marlière / Derrière-les-Murs (51 ha, ~200 M€ ANRU) : nous accompagnons aussi ces structures avec des outils accessibles et conformes.",
         ],
@@ -66,7 +66,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           {
             step: "Architecture et maquettes",
             detail:
-              "Conception de l'arborescence, du design UX/UI et des maquettes mobile-first. Nous tranchons le socle technique selon votre cas : CMS e-commerce pour un catalogue B2B de grossiste, SaaS sur mesure pour un portail logistique, site vitrine léger pour un artisan ou restaurateur de proximité.",
+              "Conception de l'arborescence, du design UX/UI et des maquettes mobile-first. Nous tranchons le socle technique selon votre cas : CMS e-commerce pour un catalogue B2B de grossiste, logiciel en ligne sur mesure pour un portail logistique, site vitrine léger pour un artisan ou restaurateur de proximité.",
           },
           {
             step: "Développement et IA embarquée",
@@ -99,9 +99,9 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure et intégrations",
+            price: "Logiciel en ligne sur mesure et intégrations",
             detail:
-              "Pour les structures multi-sites de transport-logistique de la ZAC Tissonvilliers III : SaaS d'affrètement ou de suivi, intégrations ERP/TMS, agents IA de qualification et d'automatisation back-office.",
+              "Pour les structures multi-sites de transport-logistique de la ZAC Tissonvilliers III : logiciel en ligne d'affrètement ou de suivi, intégrations ERP/TMS, agents IA de qualification et d'automatisation back-office.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -117,11 +117,11 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous créer un portail logistique ou de suivi pour un transporteur de Villiers-le-Bel ?",
-            a: "Oui. Villiers-le-Bel compte ~401 établissements en transport et entreposage, en lien avec Roissy-CDG et la ZAC des Tissonvilliers III. Nous développons des SaaS sur mesure : suivi d'expéditions, espace client, qualification automatique des demandes d'affrètement par IA, intégration à votre TMS ou ERP existant. Pas de lock-in éditeur.",
+            a: "Oui. Villiers-le-Bel compte ~401 établissements en transport et entreposage, en lien avec Roissy-CDG et la ZAC des Tissonvilliers III. Nous développons des logiciels en ligne sur mesure : suivi d'expéditions, espace client, qualification automatique des demandes d'affrètement par IA, intégration à votre TMS ou ERP existant. Pas de lock-in éditeur.",
           },
           {
             q: "Quel délai pour obtenir un devis pour mon site ou ma plateforme ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un premier échange. Pour un site vitrine de commerçant villierbellois le chiffrage est rapide ; pour un SaaS logistique multi-intégrations nous prenons le temps d'un cadrage technique avant d'engager un montant.",
+            a: "Devis à partir de 24-48 h selon la complexité, après un premier échange. Pour un site vitrine de commerçant villierbellois le chiffrage est rapide ; pour un logiciel en ligne logistique multi-intégrations nous prenons le temps d'un cadrage technique avant d'engager un montant.",
           },
           {
             q: "Travaillez-vous avec les TPE, artisans et entreprises adaptées de Villiers-le-Bel ?",
@@ -133,10 +133,10 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous concevons des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile-first, e-commerce multi-CMS — pour les entreprises de Villiers-le-Bel et de Roissy Pays de France. Devis selon la complexité. Hébergement en Union européenne, conformité RGPD et AI Act, DPA contractuel. Code, contenus et accès vous appartiennent : aucun verrou éditeur, reprise possible en interne ou par tout prestataire.",
+          "Nous concevons des sites web et plateformes en ligne augmentés par l'IA — UX/UI, mobile-first, e-commerce multi-CMS — pour les entreprises de Villiers-le-Bel et de Roissy Pays de France. Devis selon la complexité. Hébergement en Union européenne, conformité RGPD et AI Act, DPA contractuel. Code, contenus et accès vous appartiennent : aucun verrou éditeur, reprise possible en interne ou par tout prestataire.",
       },
       en: {
-        hero: "Villiers-le-Bel (95400, 30,053 residents, Roissy Pays de France) concentrates a fabric of very small businesses — wholesale trade, transport and logistics directly tied to Roissy-CDG, plus local trades and services — spread between the Technopolitain Val de France business park (20.26 ha, ~254 companies, in an Urban Free Zone) and the ZAC des Tissonvilliers III developed by Grand Paris Aménagement. Axion-IA.com designs AI-augmented websites and SaaS platforms for them, from a Technopolitain wholesaler's e-commerce to a carrier's logistics portal on Avenue des Entrepreneurs.",
+        hero: "Villiers-le-Bel (95400, 30,053 residents, Roissy Pays de France) concentrates a fabric of very small businesses — wholesale trade, transport and logistics directly tied to Roissy-CDG, plus local trades and services — spread between the Technopolitain Val de France business park (20.26 ha, ~254 companies, in an Urban Free Zone) and the ZAC des Tissonvilliers III developed by Grand Paris Aménagement. Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for them, from a Technopolitain wholesaler's e-commerce to a carrier's logistics portal on Avenue des Entrepreneurs.",
         whyHere: [
           'The Technopolitain Val de France business park gathers ~254 companies under the "Site Technopolitain" label and Urban Free Zone status: wholesalers (M.B. Bazar, Sodibel), distributors (ANNERIC, beverages), elevator firms (KYO), printers (R. RAS) — businesses that need an indexable showcase or B2B catalogue site, not a paper flyer.',
           "Villiers-le-Bel has ~401 transport and warehousing establishments, driven by proximity to Roissy-CDG and the Gonesse and Goussainville logistics hubs: for them we build tracking portals, client areas and freight SaaS, with AI assistants for request qualification and quote generation.",
@@ -219,7 +219,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We design AI-augmented websites and SaaS platforms — UX/UI, mobile-first, multi-CMS e-commerce — for businesses in Villiers-le-Bel and Roissy Pays de France. Quote depending on complexity. European Union hosting, GDPR and AI Act compliance, contractual DPA. Code, content and access belong to you: no vendor lock-in, takeover possible in-house or by any provider.",
+          "We design AI-augmented websites and logiciel en ligne platforms — UX/UI, mobile-first, multi-CMS e-commerce — for businesses in Villiers-le-Bel and Roissy Pays de France. Quote depending on complexity. European Union hosting, GDPR and AI Act compliance, contractual DPA. Code, content and access belong to you: no vendor lock-in, takeover possible in-house or by any provider.",
       },
     },
   },
@@ -247,7 +247,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les artisans BTP et commerçants indépendants ?",
-      a: "Oui, formats TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Code custom intégré à vos outils existants — pas de solution no-code générique.",
+      a: "Oui, formats TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Code custom intégré à vos outils existants — pas de solution à assembler générique.",
     },
   ],
 };

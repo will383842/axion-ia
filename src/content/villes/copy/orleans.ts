@@ -41,8 +41,8 @@ export const ORLEANS_COPY: VilleCopy = {
       en: "AI implementation in Orléans: we deploy AI into your existing tools (CRM, ERP, LIMS, industrial systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME orléanaises et du Loiret — site vitrine pour acteurs Cosmetic Valley (R&D Ormes) et pharma CDMO, espace client pour BRGM, INRAE et incubés Le LAB'O, dashboard métier connecté à votre LIMS, CRM ou ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Orléans and Loiret SMEs — showcase site for Cosmetic Valley players (R&D Ormes) and pharma CDMOs (Saint-Jean-de-Braye, Gidy), customer space for BRGM, INRAE and Le LAB'O incubatees, business dashboard connected to your LIMS, CRM or ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME orléanaises et du Loiret — site vitrine pour acteurs Cosmetic Valley (R&D Ormes) et pharma CDMO, espace client pour BRGM, INRAE et incubés Le LAB'O, dashboard métier connecté à votre LIMS, CRM ou ERP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Orléans and Loiret SMEs — showcase site for Cosmetic Valley players (R&D Ormes) and pharma CDMOs (Saint-Jean-de-Braye, Gidy), customer space for BRGM, INRAE and Le LAB'O incubatees, business dashboard connected to your LIMS, CRM or ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -812,9 +812,9 @@ export const ORLEANS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Orléans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Orléans, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Orléans des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Orléans, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS orléanais : cosmétique (Cosmetic Valley, 1er pôle mondial, Shiseido R&D), pharmaceutique (Servier, Famar), machinisme agricole (John Deere France), géosciences (BRGM), PME du Loiret.",
+          "Projets web et logiciels en ligne orléanais : cosmétique (Cosmetic Valley, 1er pôle mondial, Shiseido R&D), pharmaceutique (Servier, Famar), machinisme agricole (John Deere France), géosciences (BRGM), PME du Loiret.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Cosmétique & pharma : e-commerce, recommandation, fiches conformes, data RGPD/santé — un terrain naturel à Orléans avec la Cosmetic Valley. Hébergement UE strict.",
@@ -861,7 +861,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / e-commerce IA-native",
+            price: "Plateforme en ligne / e-commerce IA-native",
             detail:
               "Plateforme e-commerce, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
           },
@@ -875,7 +875,7 @@ export const ORLEANS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Orléans — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Orléans — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez l'e-commerce cosmétique et pharma ?",
@@ -898,9 +898,9 @@ export const ORLEANS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région orléanaise ou repris en interne.",
       },
       en: {
-        hero: "In Orléans, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Orléans kick-off, remote iterations.",
+        hero: "In Orléans, Axion-IA.com designs and augments websites, applications and logiciel en ligne platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Orléans kick-off, remote iterations.",
         whyHere: [
-          "Orléans web & SaaS projects: cosmetics (Cosmetic Valley, world's leading cluster, Shiseido R&D), pharma (Servier, Famar), agri-machinery (John Deere France), geosciences (BRGM), Loiret SMEs.",
+          "Orléans web et logiciels en ligne projects: cosmetics (Cosmetic Valley, world's leading cluster, Shiseido R&D), pharma (Servier, Famar), agri-machinery (John Deere France), geosciences (BRGM), Loiret SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Cosmetics & pharma: e-commerce, recommendation, compliant sheets, GDPR/health data — a natural fit in Orléans with Cosmetic Valley. Strict EU hosting.",
@@ -961,7 +961,7 @@ export const ORLEANS_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Orléans — research, wireframes, design system, Figma mockups, prototype — for a website, app or SaaS platform, with or without an AI brick. It's a discipline in its own right for us.",
+            a: "Yes. We design the full experience in Orléans — research, wireframes, design system, Figma mockups, prototype — for a website, app or logiciel en ligne platform, with or without an AI brick. It's a discipline in its own right for us.",
           },
           {
             q: "Do you handle cosmetics and pharma e-commerce?",

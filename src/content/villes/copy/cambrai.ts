@@ -11,9 +11,9 @@ export const CAMBRAI_COPY: VilleCopy = {
   pitchEn:
     "Cambrai (59, Nord) est une sous-préfecture du Cambrésis d'environ 31 000 habitants, située au carrefour des autoroutes A2 et A26. Son tissu économique mêle agroalimentaire (sucrerie Tereos à Escaudœuvres), logistique avec la zone e-Valley en plein développement, commerce de centre-ville et BTP. Axion-IA.com accompagne TPE artisans, commerçants et PME industrielles ou logistiques du Cambrésis.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cambrai (59) auprès des TPE et PME du Cambrésis : artisans, commerçants du centre-ville, PME agroalimentaires, acteurs de la logistique e-Valley, BTP et professions libérales. Nous intervenons partout en France, dans vos locaux. Audit sur place {{price:audit-flash|flat}}, code custom (pas no-code), conformité RGPD intégrée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cambrai (59) auprès des TPE et PME du Cambrésis : artisans, commerçants du centre-ville, PME agroalimentaires, acteurs de la logistique e-Valley, BTP et professions libérales. Nous intervenons partout en France, dans vos locaux. Audit sur place {{price:audit-flash|flat}}, code custom (pas d'outil à assembler), conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cambrai (59) auprès des TPE et PME du Cambrésis : artisans, commerçants du centre-ville, PME agroalimentaires, acteurs de la logistique e-Valley, BTP et professions libérales. Nous intervenons partout en France, dans vos locaux. Audit sur place {{price:audit-flash|flat}}, code custom (pas no-code), conformité RGPD intégrée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cambrai (59) auprès des TPE et PME du Cambrésis : artisans, commerçants du centre-ville, PME agroalimentaires, acteurs de la logistique e-Valley, BTP et professions libérales. Nous intervenons partout en France, dans vos locaux. Audit sur place {{price:audit-flash|flat}}, code custom (pas d'outil à assembler), conformité RGPD intégrée.",
   seoHook: "TPE & PME Cambrésis",
   ecosystemFr:
     "Cambrai se trouve au carrefour des autoroutes A2 (Paris-Bruxelles) et A26 (Calais-Reims), à 24 km de Douai et 52 km de Lille. Le tissu local est porté par la sucrerie Tereos d'Escaudœuvres, la zone logistique e-Valley, la construction résidentielle et les commerces du centre patrimonial (cathédrale, beffroi). Le projet Canal Seine-Nord Europe renforce le pôle logistique. TPE artisanat, commerces, professions libérales et PME industrielles dominent.",
@@ -51,7 +51,7 @@ export const CAMBRAI_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA à Cambrai (59) et dans tout le Cambrésis. Notre terrain n'est pas un centre tertiaire abstrait : c'est e-Valley, le plus grand parc e-logistique d'Europe installé sur l'ancienne base aérienne 103 de Cambrai-Épinoy, où des acteurs comme Haddad Brands (licences Converse, Levi's, Nike), Sun City ou le grossiste Bils Deroo opèrent des flux e-commerce massifs ; c'est aussi la dentelle de luxe de Caudry (Sophie Hallette, Solstiss, Jean Bracq), l'agroalimentaire en pleine reconversion à Escaudœuvres (site Tereos repris par Agristo) et les confiseurs comme Afchain en Z.I. de Cantimpré. Pour ces entreprises, nous construisons des sites vitrines, des boutiques e-commerce multi-CMS et des plateformes métier avec IA intégrée (recherche sémantique, chatbot RAG, génération de fiches produit, agents conversationnels) — code custom, hébergement Union européenne conforme RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA à Cambrai (59) et dans tout le Cambrésis. Notre terrain n'est pas un centre tertiaire abstrait : c'est e-Valley, le plus grand parc e-logistique d'Europe installé sur l'ancienne base aérienne 103 de Cambrai-Épinoy, où des acteurs comme Haddad Brands (licences Converse, Levi's, Nike), Sun City ou le grossiste Bils Deroo opèrent des flux e-commerce massifs ; c'est aussi la dentelle de luxe de Caudry (Sophie Hallette, Solstiss, Jean Bracq), l'agroalimentaire en pleine reconversion à Escaudœuvres (site Tereos repris par Agristo) et les confiseurs comme Afchain en Z.I. de Cantimpré. Pour ces entreprises, nous construisons des sites vitrines, des boutiques e-commerce multi-CMS et des plateformes métier avec IA intégrée (recherche sémantique, chatbot RAG, génération de fiches produit, agents conversationnels) — code custom, hébergement Union européenne conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "e-Valley fait de Cambrai un point névralgique du e-commerce européen : nous outillons les marques et 3PL du parc avec des boutiques performantes, des moteurs de recherche sémantique et des automatisations de catalogue (génération de descriptions produit, traduction, classification) adaptées à des volumes logistiques élevés.",
           "Caudry, capitale mondiale de la dentelle Leavers, concentre une filière haute couture et prêt-à-porter de luxe (Sophie Hallette, Solstiss, Jean Bracq, Dentelles Méry…) : nous bâtissons des vitrines patrimoniales haut de gamme, des configurateurs et des recherches visuelles de motifs pour valoriser ce savoir-faire « Dentelle de Calais-Caudry » à l'international.",
@@ -100,7 +100,7 @@ export const CAMBRAI_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour les acteurs e-commerce et logistiques d'e-Valley (marques sous licence, 3PL) et les ETI industrielles en reconversion (type filière agroalimentaire Escaudœuvres) : plateformes haute cadence, agents IA, intégrations WMS/ERP/PIM, search vectoriel.",
           },
@@ -126,18 +126,18 @@ export const CAMBRAI_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour obtenir un devis et conformité RGPD ?",
-            a: "Devis à partir de 24 à 48 h selon la complexité du projet. Tous nos sites et plateformes sont hébergés dans l'Union européenne et conçus conformes RGPD : minimisation des données, registre des traitements, droit à l'effacement. Code custom auditable, pas de no-code opaque ni de lock-in éditeur.",
+            a: "Devis à partir de 24 à 48 h selon la complexité du projet. Tous nos sites et plateformes sont hébergés dans l'Union européenne et conçus conformes RGPD : minimisation des données, registre des traitements, droit à l'effacement. Code custom auditable, pas d'outil à assembler opaque ni de lock-in éditeur.",
           },
           {
             q: "Faites-vous vraiment l'UX/UI, le mobile, le e-commerce et l'IA, ou seulement une partie ?",
-            a: "Tout, de bout en bout. UX/UI et design d'interface, sites responsive mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop ou sur mesure) et briques IA intégrées (recherche sémantique, chatbot RAG, génération de contenu, agents conversationnels). Un commerçant cambrésien repart avec une boutique simple et autonome ; une marque d'e-Valley repart avec une plateforme SaaS IA-native.",
+            a: "Tout, de bout en bout. UX/UI et design d'interface, sites responsive mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop ou sur mesure) et briques IA intégrées (recherche sémantique, chatbot RAG, génération de contenu, agents conversationnels). Un commerçant cambrésien repart avec une boutique simple et autonome ; une marque d'e-Valley repart avec une plateforme en ligne IA-native.",
           },
         ],
         guarantees:
           "Devis selon la complexité. Hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre, droit à l'effacement, DPO sur demande). Code custom auditable, zéro lock-in éditeur : votre site, vos contenus et vos accès restent intégralement dans votre entreprise, transférables à tout prestataire des Hauts-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et IA couverts de bout en bout. Performances Web Vitals optimisées à la mise en ligne, et formation de vos équipes pour une autonomie réelle après la passation.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Cambrai (59) and across the Cambrésis. Our ground is not an abstract business district: it is e-Valley, Europe's largest e-logistics park built on the former Cambrai-Épinoy Air Base 103, where players such as Haddad Brands (Converse, Levi's, Nike licences), Sun City and wholesaler Bils Deroo run massive e-commerce flows; it is also the luxury lace of Caudry (Sophie Hallette, Solstiss, Jean Bracq), the agri-food sector in full reconversion at Escaudœuvres (Tereos site taken over by Agristo) and confectioners like Afchain in the Cantimpré industrial zone. For these companies we build showcase sites, multi-CMS e-commerce stores and business platforms with embedded AI (semantic search, RAG chatbot, product-sheet generation, conversational agents) — custom code, European Union hosting, GDPR-compliant, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms in Cambrai (59) and across the Cambrésis. Our ground is not an abstract business district: it is e-Valley, Europe's largest e-logistics park built on the former Cambrai-Épinoy Air Base 103, where players such as Haddad Brands (Converse, Levi's, Nike licences), Sun City and wholesaler Bils Deroo run massive e-commerce flows; it is also the luxury lace of Caudry (Sophie Hallette, Solstiss, Jean Bracq), the agri-food sector in full reconversion at Escaudœuvres (Tereos site taken over by Agristo) and confectioners like Afchain in the Cantimpré industrial zone. For these companies we build showcase sites, multi-CMS e-commerce stores and business platforms with embedded AI (semantic search, RAG chatbot, product-sheet generation, conversational agents) — custom code, European Union hosting, GDPR-compliant, zero vendor lock-in.",
         whyHere: [
           "e-Valley makes Cambrai a nerve centre of European e-commerce: we equip the park's brands and 3PLs with high-performance stores, semantic search engines and catalogue automation (product description generation, translation, classification) tailored to high logistics volumes.",
           "Caudry, world capital of Leavers lace, concentrates a haute couture and luxury ready-to-wear industry (Sophie Hallette, Solstiss, Jean Bracq, Dentelles Méry…): we build premium heritage showcases, configurators and visual motif search to promote this Dentelle de Calais-Caudry know-how internationally.",
@@ -240,7 +240,7 @@ export const CAMBRAI_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com gère-t-il la conformité RGPD à Cambrai ?",
-      a: "Tous nos déploiements à Cambrai intègrent les exigences RGPD : minimisation des données, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas de no-code opaque.",
+      a: "Tous nos déploiements à Cambrai intègrent les exigences RGPD : minimisation des données, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas d'outil à assembler opaque.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Cambrai ?",

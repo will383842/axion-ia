@@ -14,9 +14,9 @@ export const MEAUX_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Meaux (56 905 habitants, sous-préfecture de Seine-et-Marne) dans l'adoption concrète de l'IA. Ancienne capitale de la Brie, la ville reste liée au terroir fromager du brie de Meaux et concentre commerces, industries, services aux entreprises et activités agroalimentaires à 41 km à l'est de Paris. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi production et reporting.",
   directAnswerFr:
-    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas d'outil à assembler — et respectent strictement le RGPD.",
   directAnswerEn:
-    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas d'outil à assembler — et respectent strictement le RGPD.",
   seoHook: "agroalimentaire briard & commerce de proximité",
   ecosystemFr:
     "Sous-préfecture de Seine-et-Marne, Meaux structure le bassin économique briard avec une économie diversifiée mêlant filière agroalimentaire (brie de Meaux AOP, moutarde), commerce, industrie légère, construction et services aux entreprises. La ligne P du Transilien relie Meaux à Paris-Est en 25 minutes et l'autoroute A4 dessert la zone via la bretelle A140, ouvrant le territoire vers Marne-la-Vallée et la métropole parisienne. Le port fluvial sur la Marne complète l'offre logistique.",
@@ -40,8 +40,8 @@ export const MEAUX_COPY: VilleCopy = {
       en: "Audit sur place 4 h à Meaux dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté agroalimentaire, commerce ou services.",
     },
     interventions: {
-      fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Meaux pour automatiser devis, relances clients et suivi production — code custom, pas de no-code.",
-      en: "Formation 4 h dès {{price:intervention-4h|flat}} à Meaux pour automatiser devis, relances clients et suivi production — code custom, pas de no-code.",
+      fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Meaux pour automatiser devis, relances clients et suivi production — code custom, pas d'outil à assembler.",
+      en: "Formation 4 h dès {{price:intervention-4h|flat}} à Meaux pour automatiser devis, relances clients et suivi production — code custom, pas d'outil à assembler.",
     },
     implementation: {
       fr: "Implémentation IA sur site à Meaux à partir de {{price:impl-poc|entry}} : intégration aux outils existants (CRM, ERP, comptabilité) avec passation à l'équipe.",
@@ -55,10 +55,10 @@ export const MEAUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Meaux, sous-préfecture de Seine-et-Marne au cœur du bassin briard. Notre terrain : la filière agroalimentaire AOP (Société Fromagère de Meaux Saint-Faron en ZI Nord, Moutarderie Pommery), le pôle santé du Grand Hôpital de l'Est Francilien (GHEF) et ses sous-traitants, la logistique du Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, centre commercial Les Saisons de Meaux) et les artisans-commerçants de l'agglomération. Nous livrons en code custom, hébergement Europe RGPD, avec chatbot RAG, recherche sémantique et automatisation métier — sans no-code ni verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Meaux, sous-préfecture de Seine-et-Marne au cœur du bassin briard. Notre terrain : la filière agroalimentaire AOP (Société Fromagère de Meaux Saint-Faron en ZI Nord, Moutarderie Pommery), le pôle santé du Grand Hôpital de l'Est Francilien (GHEF) et ses sous-traitants, la logistique du Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, centre commercial Les Saisons de Meaux) et les artisans-commerçants de l'agglomération. Nous livrons en code custom, hébergement Europe RGPD, avec chatbot RAG, recherche sémantique et automatisation métier — sans outil à assembler ni verrou éditeur.",
         whyHere: [
           "Filière agroalimentaire briarde AOP : pour des producteurs comme la Société Fromagère de Meaux Saint-Faron (Brie de Meaux et Brie de Melun AOP) ou la Moutarderie Pommery, nous bâtissons des sites vitrine et e-commerce avec traçabilité lot/affinage, fiches produit enrichies IA et tunnel de vente conforme aux mentions AOP — multi-CMS (WooCommerce, Shopify, Prestashop) ou plateforme custom.",
-          "Pôle santé GHEF : autour du Grand Hôpital de l'Est Francilien (siège rue Saint-Fiacre, plusieurs milliers de salariés), nous outillons prestataires médicaux, cliniques et sous-traitants avec des portails et SaaS à recherche sémantique et chatbot RAG, en respectant l'hébergement de données de santé et le RGPD.",
+          "Pôle santé GHEF : autour du Grand Hôpital de l'Est Francilien (siège rue Saint-Fiacre, plusieurs milliers de salariés), nous outillons prestataires médicaux, cliniques et sous-traitants avec des portails et logiciels en ligne à recherche sémantique et chatbot RAG, en respectant l'hébergement de données de santé et le RGPD.",
           "Logistique et e-commerce du Parc d'Activités du Pays de Meaux : pour les acteurs de la RN3/A140 (Gaches Chimie, plateformes C&A et Prologis, enseignes des Saisons de Meaux), nous développons portails B2B, suivi de commandes, devis automatisés et intégrations ERP/WMS pilotées par l'IA.",
           "Artisans, commerçants et TPE/PME du bassin meldois : pour les entreprises de la ZAE La Hayette à Mareuil-lès-Meaux et du centre-ville, nous créons des sites mobiles-first rapides (UX/UI soignée, CLS nul) avec prise de rendez-vous, devis et relances clients automatisés.",
         ],
@@ -104,7 +104,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
               "Pour ETI logistiques et industrielles du PAPM (intersection RN3/A140) : portail commandes/suivi, agents IA, intégrations WMS/ERP avancées, gouvernance des données et tableaux de bord.",
           },
@@ -122,14 +122,14 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous développer une plateforme conforme pour les acteurs santé liés au GHEF à Meaux ?",
-            a: "Oui. Autour du Grand Hôpital de l'Est Francilien (siège rue Saint-Fiacre), nous outillons prestataires, cliniques et sous-traitants médicaux avec des portails et SaaS à chatbot RAG et recherche sémantique. Nous appliquons l'hébergement de données de santé requis, la minimisation RGPD et un registre de traitement dès la conception.",
+            a: "Oui. Autour du Grand Hôpital de l'Est Francilien (siège rue Saint-Fiacre), nous outillons prestataires, cliniques et sous-traitants médicaux avec des portails et logiciels en ligne à chatbot RAG et recherche sémantique. Nous appliquons l'hébergement de données de santé requis, la minimisation RGPD et un registre de traitement dès la conception.",
           },
           {
             q: "Intervenez-vous pour les entreprises du Parc d'Activités du Pays de Meaux et de la ZAE La Hayette ?",
             a: "Oui, Axion IA intervient partout en France, dans vos locaux, notamment sur le PAPM (voisinage de Gaches Chimie, C&A, Prologis, Les Saisons de Meaux) et sur la ZAE La Hayette à Mareuil-lès-Meaux. Nous y déployons portails B2B, suivi de commandes, devis automatisés et intégrations ERP/WMS pilotées par l'IA.",
           },
           {
-            q: "Sous quel délai obtient-on un devis pour un site ou un SaaS à Meaux ?",
+            q: "Sous quel délai obtient-on un devis pour un site ou un logiciel en ligne à Meaux ?",
             a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. Après un échange de cadrage sur site à Meaux ou en visio, nous chiffrons le périmètre (UX/UI, e-commerce, cas IA, intégrations) sans engagement.",
           },
           {
@@ -144,7 +144,7 @@ export const MEAUX_COPY: VilleCopy = {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Meaux, sub-prefecture of Seine-et-Marne at the heart of the Brie region. Our ground: the AOP food sector (Société Fromagère de Meaux Saint-Faron in the North industrial zone, Moutarderie Pommery), the healthcare hub around the Grand Hôpital de l'Est Francilien (GHEF) and its subcontractors, the logistics of the Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, Les Saisons de Meaux shopping center) and the agglomeration's craftspeople and retailers. We deliver in custom code, EU/GDPR hosting, with RAG chatbot, semantic search and business automation — no no-code, no vendor lock-in.",
         whyHere: [
           "Brie AOP food sector: for producers like the Société Fromagère de Meaux Saint-Faron (Brie de Meaux and Brie de Melun AOP) or Moutarderie Pommery, we build showcase and e-commerce sites with batch/ripening traceability, AI-enriched product sheets and a checkout compliant with AOP labelling — multi-CMS (WooCommerce, Shopify, Prestashop) or custom platform.",
-          "GHEF healthcare hub: around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre, several thousand staff), we equip medical providers, clinics and subcontractors with portals and SaaS featuring semantic search and RAG chatbots, while respecting health-data hosting and GDPR.",
+          "GHEF healthcare hub: around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre, several thousand staff), we equip medical providers, clinics and subcontractors with portals and logiciel en ligne featuring semantic search and RAG chatbots, while respecting health-data hosting and GDPR.",
           "Logistics and e-commerce of the Parc d'Activités du Pays de Meaux: for the players along the RN3/A140 (Gaches Chimie, C&A and Prologis platforms, Les Saisons de Meaux retailers), we develop B2B portals, order tracking, automated quotes and AI-driven ERP/WMS integrations.",
           "Craftspeople, retailers and SMEs of the Meaux basin: for businesses in the La Hayette business zone in Mareuil-lès-Meaux and the town center, we create fast mobile-first sites (polished UX/UI, zero CLS) with booking, automated quotes and customer follow-ups.",
         ],
@@ -208,7 +208,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Can you develop a compliant platform for healthcare players linked to the GHEF in Meaux?",
-            a: "Yes. Around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre), we equip providers, clinics and medical subcontractors with portals and SaaS featuring RAG chatbots and semantic search. We apply the required health-data hosting, GDPR minimisation and a processing register from design stage.",
+            a: "Yes. Around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre), we equip providers, clinics and medical subcontractors with portals and logiciel en ligne featuring RAG chatbots and semantic search. We apply the required health-data hosting, GDPR minimisation and a processing register from design stage.",
           },
           {
             q: "Do you work with companies in the Parc d'Activités du Pays de Meaux and the La Hayette business zone?",

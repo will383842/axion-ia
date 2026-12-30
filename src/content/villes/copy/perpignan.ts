@@ -45,7 +45,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
       en: "Individual AI coaching in Perpignan: 1-to-1 programme for executives and independents — from Roussillon wine estate owners to France-Spain cross-border entrepreneurs. On-site or remote sessions, at your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Catalan SMEs — bilingual FR/ES showcase site for Saint-Charles International traders and Roussillon wine estates, B2B client portal for Tecnosud-DERBI renewables players, business dashboard connected to your CRM/ERP/TMS. Axion-IA.com design system, European hosting.",
     },
   },
@@ -843,9 +843,9 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Perpignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Perpignan, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Perpignan des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Perpignan, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS perpignanais : logistique agroalimentaire (Saint-Charles International, 1er centre européen fruits & légumes), agro (Cémoi), énergies renouvelables (Tecnosud-DERBI), viticulture catalane, PME méditerranéennes.",
+          "Projets web et logiciels en ligne perpignanais : logistique agroalimentaire (Saint-Charles International, 1er centre européen fruits & légumes), agro (Cémoi), énergies renouvelables (Tecnosud-DERBI), viticulture catalane, PME méditerranéennes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Logistique agro & énergie : plateformes métier, tracking, traçabilité et agents — un terrain naturel avec Saint-Charles International. Hébergement UE, RGPD strict.",
@@ -892,7 +892,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, logistique agro ou portail client sur mesure, IA intégrée, branchée sur votre SI (TMS, ERP, datalake).",
           },
@@ -906,7 +906,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Perpignan — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Perpignan — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez la logistique agroalimentaire à grande échelle ?",
@@ -931,7 +931,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
       en: {
         hero: "In Perpignan, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Perpignan kick-off, remote iterations.",
         whyHere: [
-          "Perpignan web & SaaS projects: agri-food logistics (Saint-Charles International, Europe's leading fruit & vegetable hub), agri-food (Cémoi), renewable energy (Tecnosud-DERBI), Catalan winegrowing, Mediterranean SMEs.",
+          "Perpignan web et logiciels en ligne projects: agri-food logistics (Saint-Charles International, Europe's leading fruit & vegetable hub), agri-food (Cémoi), renewable energy (Tecnosud-DERBI), Catalan winegrowing, Mediterranean SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Agri logistics & energy: business platforms, tracking, traceability and agents — a natural fit with Saint-Charles International. EU hosting, strict GDPR.",

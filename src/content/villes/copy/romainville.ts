@@ -49,7 +49,7 @@ export const ROMAINVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Romainville (93230) n'est pas une banlieue générique : c'est une ancienne friche pharmaceutique Roussel-Uclaf devenue un croisement rare entre sciences de la vie et art contemporain. Le parc Biocitech (102 avenue Gaston Roussel), seul parc technologique ICPE certifié d'Île-de-France, héberge biotechs et chimie fine à quelques mètres de Komunuma, l'un des plus grands quartiers d'art d'Europe (Fondation Fiminco, FRAC Île-de-France, galeries Air de Paris, In Situ et Vincent Sator). Avec l'arrivée du métro 11 (station Romainville-Carnot, juin 2024), le retail neuf de l'outlet Paddock Paris et un tissu de ~1 400 entreprises porté par les services, la construction et le commerce, Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA, sur site, pour des structures qui ont des besoins métier très différents d'un commerce de centre-ville classique.",
+        hero: "Romainville (93230) n'est pas une banlieue générique : c'est une ancienne friche pharmaceutique Roussel-Uclaf devenue un croisement rare entre sciences de la vie et art contemporain. Le parc Biocitech (102 avenue Gaston Roussel), seul parc technologique ICPE certifié d'Île-de-France, héberge biotechs et chimie fine à quelques mètres de Komunuma, l'un des plus grands quartiers d'art d'Europe (Fondation Fiminco, FRAC Île-de-France, galeries Air de Paris, In Situ et Vincent Sator). Avec l'arrivée du métro 11 (station Romainville-Carnot, juin 2024), le retail neuf de l'outlet Paddock Paris et un tissu de ~1 400 entreprises porté par les services, la construction et le commerce, Axion-IA.com conçoit ici des sites web et plateformes en ligne augmentés par l'IA, sur site, pour des structures qui ont des besoins métier très différents d'un commerce de centre-ville classique.",
         whyHere: [
           "Le pôle Biocitech (av. Gaston Roussel) concentre des TPE/PME biotech, biopharma et chimie fine soumises à des exigences documentaires lourdes (dossiers réglementaires, fiches de sécurité ICPE, traçabilité lots) : nous bâtissons des plateformes IA-native — recherche sémantique sur corpus scientifique, chatbot RAG sur procédures qualité, extraction structurée de PDF réglementaires.",
           "L'écosystème Komunuma / Fondation Fiminco et ses galeries (Air de Paris, In Situ-Fabienne Leclerc, Imane Farès, Vincent Sator, Jocelyn Wolff) plus la résidence d'artistes internationale ont des besoins web très spécifiques : catalogues d'œuvres, viewing rooms, billetterie d'expositions, e-commerce d'éditions limitées — des sites sur-mesure que les CMS génériques gèrent mal.",
@@ -60,12 +60,12 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Romainville",
             detail:
-              "Kick-off sur site à Romainville — sur le parc Biocitech, dans une galerie de Komunuma, dans une enseigne de Paddock Paris ou dans votre entreprise du quartier Bas-Pays — pour cartographier vos données réelles et le périmètre fonctionnel du site ou de la plateforme SaaS.",
+              "Kick-off sur site à Romainville — sur le parc Biocitech, dans une galerie de Komunuma, dans une enseigne de Paddock Paris ou dans votre entreprise du quartier Bas-Pays — pour cartographier vos données réelles et le périmètre fonctionnel du site ou de la plateforme en ligne.",
           },
           {
             step: "Conception UX/UI et architecture IA",
             detail:
-              "Maquettage UX/UI mobile-first et choix d'architecture : site éditorial, e-commerce multi-CMS, ou plateforme SaaS IA-native. Pour un labo Biocitech ou une galerie Komunuma, on définit où l'IA crée de la valeur (recherche sémantique, RAG sur catalogue ou corpus, génération de fiches) plutôt que de l'ajouter en gadget.",
+              "Maquettage UX/UI mobile-first et choix d'architecture : site éditorial, e-commerce multi-CMS, ou plateforme en ligne IA-native. Pour un labo Biocitech ou une galerie Komunuma, on définit où l'IA crée de la valeur (recherche sémantique, RAG sur catalogue ou corpus, génération de fiches) plutôt que de l'ajouter en gadget.",
           },
           {
             step: "Développement sur mesure",
@@ -98,15 +98,15 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
-              "Pour une ETI sciences de la vie ou un opérateur immobilier/retail du Grand Paris : plateforme SaaS complète, agents conversationnels, gouvernance des données, montée en charge et sécurité.",
+              "Pour une ETI sciences de la vie ou un opérateur immobilier/retail du Grand Paris : plateforme en ligne complète, agents conversationnels, gouvernance des données, montée en charge et sécurité.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme produit multi-plateformes",
             detail:
-              "Pour un groupe pharma/santé, une foncière ou un acteur culturel d'envergure implanté à Romainville : portefeuille de sites et SaaS, design system, intégrations système d'information, gouvernance IA centralisée.",
+              "Pour un groupe pharma/santé, une foncière ou un acteur culturel d'envergure implanté à Romainville : portefeuille de sites et logiciels en ligne, design system, intégrations système d'information, gouvernance IA centralisée.",
           },
         ],
         faq: [
@@ -128,14 +128,14 @@ export const ROMAINVILLE_COPY: VilleCopy = {
           },
           {
             q: "Êtes-vous indépendants d'un CMS, et que devient le code après la mission ?",
-            a: "Nous revendiquons UX/UI, mobile et e-commerce multi-CMS comme l'IA : nous choisissons la stack selon votre besoin réel (CMS du marché ou plateforme SaaS IA-native en code custom), jamais l'inverse. Hébergement en Union européenne, conformité RGPD, et zéro verrou éditeur : à la fin de la mission, le code, les données et l'hébergement sont à vous, transférables à vos équipes ou à tout intégrateur d'Est Ensemble.",
+            a: "Nous revendiquons UX/UI, mobile et e-commerce multi-CMS comme l'IA : nous choisissons la stack selon votre besoin réel (CMS du marché ou plateforme en ligne IA-native en code custom), jamais l'inverse. Hébergement en Union européenne, conformité RGPD, et zéro verrou éditeur : à la fin de la mission, le code, les données et l'hébergement sont à vous, transférables à vos équipes ou à tout intégrateur d'Est Ensemble.",
           },
         ],
         guarantees:
           "Devis selon la complexité. Hébergement en Union européenne conforme RGPD par défaut, avec contraintes de souveraineté renforcées pour les données sensibles des labos Biocitech. Aucun verrou éditeur : code, données et hébergement vous appartiennent et sont réversibles vers vos équipes ou tout intégrateur local. Kick-off et recette toujours en présentiel à Romainville.",
       },
       en: {
-        hero: "Romainville (93230) is no generic suburb: it is a former Roussel-Uclaf pharmaceutical brownfield turned into a rare crossover between life sciences and contemporary art. The Biocitech park (102 avenue Gaston Roussel), the only ICPE-certified technology park in the Paris region, hosts biotech and fine-chemistry firms steps away from Komunuma, one of Europe's largest art districts (Fondation Fiminco, FRAC Île-de-France, galleries Air de Paris, In Situ and Vincent Sator). With the arrival of Métro line 11 (Romainville-Carnot station, June 2024), the brand-new Paddock Paris outlet retail and a fabric of ~1,400 businesses driven by services, construction and retail, Axion-IA.com designs AI-augmented websites and SaaS platforms here, on site, for organisations whose business needs are very different from a classic high-street shop.",
+        hero: "Romainville (93230) is no generic suburb: it is a former Roussel-Uclaf pharmaceutical brownfield turned into a rare crossover between life sciences and contemporary art. The Biocitech park (102 avenue Gaston Roussel), the only ICPE-certified technology park in the Paris region, hosts biotech and fine-chemistry firms steps away from Komunuma, one of Europe's largest art districts (Fondation Fiminco, FRAC Île-de-France, galleries Air de Paris, In Situ and Vincent Sator). With the arrival of Métro line 11 (Romainville-Carnot station, June 2024), the brand-new Paddock Paris outlet retail and a fabric of ~1,400 businesses driven by services, construction and retail, Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms here, on site, for organisations whose business needs are very different from a classic high-street shop.",
         whyHere: [
           "The Biocitech hub (avenue Gaston Roussel) concentrates biotech, biopharma and fine-chemistry micro-businesses and SMEs facing heavy documentary requirements (regulatory dossiers, ICPE safety sheets, batch traceability): we build AI-native platforms — semantic search over scientific corpora, RAG chatbots on quality procedures, structured extraction from regulatory PDFs.",
           "The Komunuma / Fondation Fiminco ecosystem and its galleries (Air de Paris, In Situ-Fabienne Leclerc, Imane Farès, Vincent Sator, Jocelyn Wolff) plus the international artist residency have very specific web needs: artwork catalogues, viewing rooms, exhibition ticketing, limited-edition e-commerce — bespoke sites that generic CMSs handle poorly.",

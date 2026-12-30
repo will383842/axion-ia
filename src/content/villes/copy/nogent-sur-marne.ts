@@ -53,9 +53,9 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Nogent-sur-Marne (94) concentre son tissu économique le long du pôle gare RER A, où la Cité d'Affaires Nogent Baltard livrée par Eiffage Immobilier en 2019 aligne 7 400 m² de bureaux tertiaires posés sur une structure-pont au-dessus des voies du RER A, à côté du Pavillon Baltard. Entre l'Hôpital Privé Armand Brillard et sa nouvelle Maison médicale, le siège de Bourrelier Group rue Jean Monnet, les professions libérales et le commerce premium des bords de Marne, Axion-IA.com conçoit sur site des sites web et plateformes SaaS augmentés par l'IA : prise de rendez-vous patient, portails métier immobilier, billetterie et réservation d'événements, vitrines de cabinets. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
+        hero: "Nogent-sur-Marne (94) concentre son tissu économique le long du pôle gare RER A, où la Cité d'Affaires Nogent Baltard livrée par Eiffage Immobilier en 2019 aligne 7 400 m² de bureaux tertiaires posés sur une structure-pont au-dessus des voies du RER A, à côté du Pavillon Baltard. Entre l'Hôpital Privé Armand Brillard et sa nouvelle Maison médicale, le siège de Bourrelier Group rue Jean Monnet, les professions libérales et le commerce premium des bords de Marne, Axion-IA.com conçoit sur site des sites web et plateformes en ligne augmentés par l'IA : prise de rendez-vous patient, portails métier immobilier, billetterie et réservation d'événements, vitrines de cabinets. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
         whyHere: [
-          "Le pôle tertiaire de la Cité d'Affaires Nogent Baltard (bureaux Eiffage au-dessus du RER A) et le siège de Bourrelier Group génèrent une demande de portails métier et d'applicatifs SaaS internes que nous concevons IA-native (recherche sémantique sur documents, agents conversationnels, automatisation de back-office).",
+          "Le pôle tertiaire de la Cité d'Affaires Nogent Baltard (bureaux Eiffage au-dessus du RER A) et le siège de Bourrelier Group génèrent une demande de portails métier et d'applicatifs en ligne internes que nous concevons IA-native (recherche sémantique sur documents, agents conversationnels, automatisation de back-office).",
           "La filière santé locale — Hôpital Privé Armand Brillard (Ramsay, av. Watteau), nouvelle Maison médicale Nogent Baltard, nombreux cabinets libéraux — a besoin de sites de prise de rendez-vous, de pré-qualification patient et de portails conformes RGPD avec hébergement maîtrisé des données de santé.",
           "Le Pavillon Baltard (2 700 m², jusqu'à 2 200 personnes, salons et congrès) et l'écosystème événementiel/guinguettes des bords de Marne appellent des sites de billetterie, de réservation et de planification d'événements dopés à l'IA (assistant programme, réponses automatiques, suivi exposants).",
           "L'économie résidentielle haut de gamme — agences immobilières, gestion de patrimoine, restauration et commerce premium du Cœur de Nogent — valorise des vitrines soignées en UX/UI mobile-first avec e-commerce multi-CMS et réponses client automatisées.",
@@ -69,7 +69,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Kick-off à Nogent-sur-Marne",
             detail:
-              "Première venue dans vos locaux — Cité d'Affaires Nogent Baltard, av. Watteau côté hôpital, centre-ville ou bords de Marne — pour cartographier les parcours réels (prise de rendez-vous, demande de devis, réservation) et définir l'architecture du site ou de la plateforme SaaS.",
+              "Première venue dans vos locaux — Cité d'Affaires Nogent Baltard, av. Watteau côté hôpital, centre-ville ou bords de Marne — pour cartographier les parcours réels (prise de rendez-vous, demande de devis, réservation) et définir l'architecture du site ou de la plateforme en ligne.",
           },
           {
             step: "Conception UX/UI et maquettes",
@@ -102,7 +102,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour structures du pôle tertiaire Cité d'Affaires Nogent Baltard et sièges comme Bourrelier Group : applicatif interne ou portail clients avec recherche sémantique, agents conversationnels et automatisation de back-office sur vos données.",
           },
@@ -124,7 +124,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les bureaux de la Cité d'Affaires Nogent Baltard et les sièges nogentais ?",
-            a: "Oui. Pour les entreprises tertiaires de la Cité d'Affaires Nogent Baltard au-dessus de la gare RER A et les sièges comme Bourrelier Group, nous concevons des portails métier et plateformes SaaS IA-native : recherche sémantique sur vos documents, agents conversationnels internes et automatisation de tâches répétitives.",
+            a: "Oui. Pour les entreprises tertiaires de la Cité d'Affaires Nogent Baltard au-dessus de la gare RER A et les sièges comme Bourrelier Group, nous concevons des portails métier et plateformes en ligne IA-native : recherche sémantique sur vos documents, agents conversationnels internes et automatisation de tâches répétitives.",
           },
           {
             q: "Le site sera-t-il rapide et bien référencé sur mobile ?",
@@ -139,9 +139,9 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           "Devis établi selon la complexité. Hébergement en Europe et conformité RGPD par défaut, point central pour les données de santé des cabinets et de l'Hôpital Privé Armand Brillard comme pour les données clients des agences immobilières nogentaises. Vous restez propriétaire du code, des contenus et des accès : le site ou la plateforme est maintenable par votre équipe, par nous ou par tout prestataire, sans dépendance contractuelle ni verrou éditeur. UX/UI mobile-first, e-commerce multi-CMS et modules IA inclus selon le périmètre validé.",
       },
       en: {
-        hero: "Nogent-sur-Marne (94) concentrates its economy along the RER A station hub, where the Cité d'Affaires Nogent Baltard delivered by Eiffage Immobilier in 2019 lines up 7,400 sqm of tertiary offices set on a bridge structure above the RER A tracks, next to the Pavillon Baltard. Between the Hôpital Privé Armand Brillard and its new medical centre, the Bourrelier Group head office on rue Jean Monnet, the liberal professions and the premium retail of the Marne riverbanks, Axion-IA.com designs on site AI-augmented websites and SaaS platforms: patient booking, real-estate portals, event ticketing and booking, practice showcases. Custom code, EU GDPR hosting, no vendor lock-in.",
+        hero: "Nogent-sur-Marne (94) concentrates its economy along the RER A station hub, where the Cité d'Affaires Nogent Baltard delivered by Eiffage Immobilier in 2019 lines up 7,400 sqm of tertiary offices set on a bridge structure above the RER A tracks, next to the Pavillon Baltard. Between the Hôpital Privé Armand Brillard and its new medical centre, the Bourrelier Group head office on rue Jean Monnet, the liberal professions and the premium retail of the Marne riverbanks, Axion-IA.com designs on site AI-augmented websites and logiciel en ligne platforms: patient booking, real-estate portals, event ticketing and booking, practice showcases. Custom code, EU GDPR hosting, no vendor lock-in.",
         whyHere: [
-          "The tertiary hub of the Cité d'Affaires Nogent Baltard (Eiffage offices above the RER A) and the Bourrelier Group head office drive demand for business portals and internal SaaS apps that we build AI-native (semantic document search, conversational agents, back-office automation).",
+          "The tertiary hub of the Cité d'Affaires Nogent Baltard (Eiffage offices above the RER A) and the Bourrelier Group head office drive demand for business portals and internal logiciel en ligne apps that we build AI-native (semantic document search, conversational agents, back-office automation).",
           "The local healthcare sector — Hôpital Privé Armand Brillard (Ramsay, av. Watteau), the new Maison médicale Nogent Baltard, many liberal practices — needs booking websites, patient pre-qualification and GDPR-compliant portals with controlled hosting of health data.",
           "The Pavillon Baltard (2,700 sqm, up to 2,200 people, fairs and congresses) and the events/guinguette ecosystem on the Marne riverbanks call for AI-augmented ticketing, booking and event-planning sites (programme assistant, automatic replies, exhibitor tracking).",
           "The upmarket residential economy — estate agencies, wealth management, premium retail and restaurants of the Cœur de Nogent — values polished mobile-first UX/UI with multi-CMS e-commerce and automated client replies. Axion-IA.com works at your premises anywhere in France, including in Nogent-sur-Marne.",
@@ -210,7 +210,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the Cité d'Affaires Nogent Baltard offices and Nogent head offices?",
-            a: "Yes. For tertiary firms in the Cité d'Affaires Nogent Baltard above the RER A station and head offices such as Bourrelier Group, we design business portals and AI-native SaaS platforms: semantic search across your documents, internal conversational agents and automation of repetitive tasks.",
+            a: "Yes. For tertiary firms in the Cité d'Affaires Nogent Baltard above the RER A station and head offices such as Bourrelier Group, we design business portals and AI-native logiciel en ligne platforms: semantic search across your documents, internal conversational agents and automation of repetitive tasks.",
           },
           {
             q: "Will the site be fast and well-ranked on mobile?",

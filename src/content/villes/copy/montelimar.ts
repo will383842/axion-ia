@@ -49,7 +49,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Montélimar (26), porte de la Provence, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les acteurs réels du sud-drômois : les maisons nougatières IGP (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) dont la dénomination « Nougat de Montélimar » est enregistrée en IGP européenne depuis le 26 novembre 2024, le cartonnage de luxe d'Autajon, les opérateurs logistiques de la vallée du Rhône (Groupe Charles André à la ZI de Gournier, STIM) et les entreprises des onze parcs d'activités de l'agglomération. Boutiques e-commerce, portails B2B, espaces clients : code sur mesure, multi-CMS, UX/UI mobile-first et IA embarquée, hébergés en Union européenne et conformes RGPD.",
+        hero: "À Montélimar (26), porte de la Provence, Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour les acteurs réels du sud-drômois : les maisons nougatières IGP (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) dont la dénomination « Nougat de Montélimar » est enregistrée en IGP européenne depuis le 26 novembre 2024, le cartonnage de luxe d'Autajon, les opérateurs logistiques de la vallée du Rhône (Groupe Charles André à la ZI de Gournier, STIM) et les entreprises des onze parcs d'activités de l'agglomération. Boutiques e-commerce, portails B2B, espaces clients : code sur mesure, multi-CMS, UX/UI mobile-first et IA embarquée, hébergés en Union européenne et conformes RGPD.",
         whyHere: [
           "Filière nougat IGP : depuis l'enregistrement de l'IGP « Nougat de Montélimar » (26 novembre 2024), les maisons confiseuses comme Arnaud Soubeyran (1837) ou Chabert & Guillot (1848) ont besoin de boutiques e-commerce qui valorisent la mention IGP, gèrent les saisons (Noël, été A7) et tracent le cahier des charges (≥30 % d'amandes, miel, blanc d'œuf) — nous construisons ces vitrines marchandes.",
           "Cartonnage de luxe : Autajon, site phare du groupe pour le luxe à Montélimar (~350 salariés, parfum, cosmétique, spiritueux, maroquinerie), illustre un besoin local de plateformes B2B — configurateurs d'emballages, portails devis, espaces clients donneurs d'ordres — que nous savons développer avec recherche sémantique et agents IA.",
@@ -70,7 +70,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           {
             step: "Développement multi-CMS + IA",
             detail:
-              "Intégration sur le socle adapté (CMS e-commerce headless, framework sur mesure ou plateforme SaaS) avec briques IA embarquées : chatbot RAG sur votre catalogue, recherche sémantique, génération de fiches produit, agents de qualification — code propriétaire, sans verrou éditeur.",
+              "Intégration sur le socle adapté (CMS e-commerce headless, framework sur mesure ou plateforme en ligne) avec briques IA embarquées : chatbot RAG sur votre catalogue, recherche sémantique, génération de fiches produit, agents de qualification — code propriétaire, sans verrou éditeur.",
           },
           {
             step: "Recette + conformité RGPD",
@@ -98,7 +98,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure IA-native",
+            price: "Logiciel en ligne métier sur mesure IA-native",
             detail:
               "Pour les acteurs structurants comme le cartonnage de luxe (configurateur emballages, portail devis donneurs d'ordres) ou la logistique vallée du Rhône (portail EDI, agents IA de saisie fret).",
           },
@@ -116,7 +116,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
           {
             q: "Développez-vous des plateformes B2B pour le cartonnage de luxe à Montélimar ?",
-            a: "Oui. Le tissu local autour d'Autajon (site phare luxe, parfum, cosmétique, spiritueux, maroquinerie) illustre le besoin de configurateurs d'emballages, de portails de devis et d'espaces clients donneurs d'ordres. Nous développons ces plateformes SaaS sur mesure avec recherche sémantique et agents IA, en code propriétaire sans verrou éditeur.",
+            a: "Oui. Le tissu local autour d'Autajon (site phare luxe, parfum, cosmétique, spiritueux, maroquinerie) illustre le besoin de configurateurs d'emballages, de portails de devis et d'espaces clients donneurs d'ordres. Nous développons ces plateformes en ligne sur mesure avec recherche sémantique et agents IA, en code propriétaire sans verrou éditeur.",
           },
           {
             q: "Proposez-vous des portails pour les transporteurs et logisticiens de la ZI de Gournier ?",
@@ -124,7 +124,7 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
           {
             q: "Le site est-il optimisé pour le mobile et conforme RGPD ?",
-            a: "Oui. Tous nos sites sont conçus mobile-first et testés sur smartphone. Les données sont hébergées en Union européenne, le traitement est minimisé et documenté, avec clauses adaptées aux entreprises drômoises. Nous couvrons aussi bien le e-commerce multi-CMS que les plateformes SaaS sur mesure.",
+            a: "Oui. Tous nos sites sont conçus mobile-first et testés sur smartphone. Les données sont hébergées en Union européenne, le traitement est minimisé et documenté, avec clauses adaptées aux entreprises drômoises. Nous couvrons aussi bien le e-commerce multi-CMS que les plateformes en ligne sur mesure.",
           },
           {
             q: "Quel délai pour un devis et restons-nous propriétaires de la plateforme ?",
@@ -132,10 +132,10 @@ export const MONTELIMAR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini au lancement à Montélimar. Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données et DPO sur demande. Code, données et briques IA restent votre propriété pleine et entière : la plateforme est reprenable par vos équipes ou par tout prestataire de la Drôme, sans verrou éditeur. UX/UI mobile-first, e-commerce multi-CMS et SaaS sur mesure sont couverts par la même équipe. Devis établi selon la complexité.",
+          "Engagement contractuel sur le périmètre défini au lancement à Montélimar. Hébergement en Union européenne par défaut, conformité RGPD, minimisation des données et DPO sur demande. Code, données et briques IA restent votre propriété pleine et entière : la plateforme est reprenable par vos équipes ou par tout prestataire de la Drôme, sans verrou éditeur. UX/UI mobile-first, e-commerce multi-CMS et logiciel en ligne sur mesure sont couverts par la même équipe. Devis établi selon la complexité.",
       },
       en: {
-        hero: "In Montélimar (26), the gateway to Provence, Axion-IA.com builds AI-augmented websites and SaaS platforms for the real businesses of southern Drôme: the IGP nougat houses (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) whose \"Nougat de Montélimar\" name has held an EU Protected Geographical Indication since 26 November 2024, Autajon's luxury folding-carton site, the Rhône valley logistics operators (Groupe Charles André at the ZI de Gournier, STIM) and the SMEs of the agglomeration's eleven business parks. E-commerce stores, B2B portals, customer areas: custom code, multi-CMS, mobile-first UX/UI and embedded AI, hosted in the European Union and GDPR-compliant.",
+        hero: "In Montélimar (26), the gateway to Provence, Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for the real businesses of southern Drôme: the IGP nougat houses (Arnaud Soubeyran, Chabert & Guillot, Diane de Poytiers) whose \"Nougat de Montélimar\" name has held an EU Protected Geographical Indication since 26 November 2024, Autajon's luxury folding-carton site, the Rhône valley logistics operators (Groupe Charles André at the ZI de Gournier, STIM) and the SMEs of the agglomeration's eleven business parks. E-commerce stores, B2B portals, customer areas: custom code, multi-CMS, mobile-first UX/UI and embedded AI, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           'IGP nougat sector: since the "Nougat de Montélimar" IGP was registered (26 November 2024), confectionery houses such as Arnaud Soubeyran (1837) and Chabert & Guillot (1848) need e-commerce stores that showcase the IGP label, handle seasonality (Christmas, summer A7 traffic) and trace the specification (≥30% almonds, honey, egg white) — we build these retail storefronts.',
           "Luxury folding cartons: Autajon, the group's flagship luxury site in Montélimar (~350 staff; perfume, cosmetics, spirits, leather goods), embodies a local need for B2B platforms — packaging configurators, quote portals, brand-owner customer areas — which we develop with semantic search and AI agents.",

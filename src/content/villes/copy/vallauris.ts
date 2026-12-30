@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const VALLAURIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Notre équipe intervient sur site pour automatiser vos processus en code custom — pas de no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Notre équipe intervient sur site pour automatiser vos processus en code custom — pas d'outil à assembler.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Notre équipe intervient sur site pour automatiser vos processus en code custom — pas de no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Vallauris (06220, Alpes-Maritimes, 29 259 habitants en 2023), commune réputée pour sa céramique d'art revitalisée par Pablo Picasso et abritant le Musée national Picasso. À 13,04 km² et 2 244 habitants au km², Vallauris combine ateliers de poterie, commerces touristiques, hôtellerie-restauration et services tertiaires, à proximité immédiate du pôle technologique de Sophia Antipolis. Notre équipe intervient sur site pour automatiser vos processus en code custom — pas d'outil à assembler.",
   directAnswerFr:
     "À Vallauris (Alpes-Maritimes, 06220), Axion-IA.com conçoit des automatisations IA sur mesure en code custom pour les TPE et PME locales — ateliers de céramique d'art, commerces touristiques, hôtels et restaurants, agences immobilières, services tertiaires et acteurs proches du pôle Sophia Antipolis. Notre équipe intervient sur place pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
@@ -52,7 +52,7 @@ export const VALLAURIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vallauris Golfe-Juan, Axion-IA.com conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée, calibrés pour les trois pôles de la commune : les ateliers et galeries de céramique d'art du centre (héritage Madoura, AOC poterie, Biennale internationale), l'économie de la grande plaisance et du refit superyacht de Golfe-Juan (Port Camille Rayon, chantier MB92) et les prestataires de la zone d'activités rattachée à Sophia Antipolis. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, e-commerce multi-CMS et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Vallauris, itérations à distance.",
+        hero: "À Vallauris Golfe-Juan, Axion-IA.com conçoit et augmente des sites web, applications et plateformes en ligne avec l'IA intégrée, calibrés pour les trois pôles de la commune : les ateliers et galeries de céramique d'art du centre (héritage Madoura, AOC poterie, Biennale internationale), l'économie de la grande plaisance et du refit superyacht de Golfe-Juan (Port Camille Rayon, chantier MB92) et les prestataires de la zone d'activités rattachée à Sophia Antipolis. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, e-commerce multi-CMS et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Vallauris, itérations à distance.",
         whyHere: [
           "Céramique d'art et métiers d'art (label Ville et Métiers d'Art, AOC poterie depuis 1920, sillage Atelier Madoura/Picasso, Biennale internationale) : boutiques en ligne de pièces uniques, catalogue multilingue FR/EN/IT, fiches produits enrichies par IA et diffusion marketplaces pour les ~520 entreprises du centre.",
           "Grande plaisance et refit superyacht à Golfe-Juan : sites et portails pour les ~40 acteurs nautiques autour de Port Camille Rayon (838 anneaux, 11 ha, concession D-Marin) et du chantier MB92 — réservation d'anneaux, devis de chantier, suivi de flotte, espaces clients.",
@@ -101,7 +101,7 @@ export const VALLAURIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure — gestion d'anneaux et de refit pour les opérateurs portuaires (Port Camille Rayon, chantier MB92) ou prestataires de la zone Sophia — IA intégrée, branchée sur votre SI (CRM, ERP, GMAO).",
           },
@@ -123,7 +123,7 @@ export const VALLAURIS_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Vallauris — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. Que ce soit une galerie de céramiste ou un site hôtelier de Golfe-Juan, le design est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Vallauris — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. Que ce soit une galerie de céramiste ou un site hôtelier de Golfe-Juan, le design est un métier à part entière chez nous.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -248,7 +248,7 @@ export const VALLAURIS_COPY: VilleCopy = {
       a: "Toutes nos solutions sont développées en code custom avec hébergement Europe et chiffrement. La conformité RGPD est intégrée dès l'audit : registre des traitements, minimisation, droit à l'effacement.",
     },
     {
-      q: "Faites-vous du no-code pour les TPE de Vallauris ?",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, pour les TPE de Vallauris ?",
       a: "Non. Axion-IA.com développe exclusivement en code custom (TypeScript, Python, API natives). Cette approche évite les dépendances plateforme et garantit la pérennité et la conformité RGPD des automatisations, particulièrement importantes pour les commerces touristiques saisonniers.",
     },
   ],

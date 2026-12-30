@@ -47,7 +47,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
       en: "Individual AI coaching in Le Havre — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Le Havre or ZIP premises: logistics executive, industrial technical director or port SME manager who wants to progress alone, on their own data and business constraints.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME havraises — site vitrine pour logistique portuaire, pétrochimie et aéronautique, espace client interactif supply chain, dashboard métier connecté à votre TMS/ERP industriel ou CRM. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME havraises — site vitrine pour logistique portuaire, pétrochimie et aéronautique, espace client interactif supply chain, dashboard métier connecté à votre TMS/ERP industriel ou CRM. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Le Havre SMEs — showcase site for port logistics, petrochemicals and aeronautics (HAROPA, Safran Nacelles, Sidel), interactive customer space for supply chain, business dashboard connected to your TMS/industrial ERP or CRM. Axion-IA.com design system, European hosting.",
     },
   },
@@ -811,9 +811,9 @@ export const LE_HAVRE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente au Havre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Havre, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Havre des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Havre, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS havrais : logistique & portuaire (HAROPA Port, 1er port français à conteneurs), industrie (pétrochimie, aéronautique, automobile), PME de la ZIP.",
+          "Projets web et logiciels en ligne havrais : logistique & portuaire (HAROPA Port, 1er port français à conteneurs), industrie (pétrochimie, aéronautique, automobile), PME de la ZIP.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Plateformes logistiques & portuaires : tracking, automatisations métier et agents branchés sur vos outils (TMS, ERP, douane) — un terrain naturel avec HAROPA. Hébergement UE, RGPD strict.",
@@ -860,7 +860,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, logistique ou portail client sur mesure, IA intégrée, branchée sur votre SI (TMS, ERP, datalake).",
           },
@@ -874,7 +874,7 @@ export const LE_HAVRE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète au Havre — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète au Havre — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez les plateformes logistiques et portuaires ?",

@@ -38,8 +38,8 @@ export const COURNONTERRAL_COPY: VilleCopy = {
       en: "Interventions IA sur site à Cournonterral : ateliers adaptés au commerce de proximité, à l'artisan BTP, au cabinet libéral, au domaine viticole ou à la cave coopérative. Équipes formées et autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas de no-code.",
-      en: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas de no-code.",
+      fr: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas d'outil à assembler.",
+      en: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Cournonterral : sessions individuelles sur site ou en visio pour gérants TPE, artisans, professions libérales, viticulteurs et dirigeants PME.",

@@ -49,11 +49,11 @@ export const ORVAULT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Orvault (44), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu local très particulier : les enseignes de distribution et d'équipement de la maison de la Z.A. Le Forum (Castorama, Jardiplay, La Parqueterie-Nantes, Motorland), les transporteurs et acteurs logistiques de la Z.A. de Pentecôte (Atlantique Camion), les sièges et sites industriels comme Bodet, et les PME numériques qui débordent du parc tertiaire d'Ar Mor voisin (Sopra Steria, Conserto, dynaMIPS). Vitrines e-commerce multi-CMS, portails de devis/commande B2B, chatbots RAG, recherche sémantique de catalogue : code sur mesure, hébergement Union européenne conforme RGPD, zéro verrou éditeur — vos équipes orvaltaises gardent la main sur la stack après la mission.",
+        hero: "À Orvault (44), Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu local très particulier : les enseignes de distribution et d'équipement de la maison de la Z.A. Le Forum (Castorama, Jardiplay, La Parqueterie-Nantes, Motorland), les transporteurs et acteurs logistiques de la Z.A. de Pentecôte (Atlantique Camion), les sièges et sites industriels comme Bodet, et les PME numériques qui débordent du parc tertiaire d'Ar Mor voisin (Sopra Steria, Conserto, dynaMIPS). Vitrines e-commerce multi-CMS, portails de devis/commande B2B, chatbots RAG, recherche sémantique de catalogue : code sur mesure, hébergement Union européenne conforme RGPD, zéro verrou éditeur — vos équipes orvaltaises gardent la main sur la stack après la mission.",
         whyHere: [
           "Orvault est une ville de commerce et de distribution avant tout : la Z.A. Le Forum (~52 entreprises) concentre l'équipement de la maison et le retail autour de Castorama, Jardiplay, La Parqueterie-Nantes, Atlantic BBQ et Motorland — des activités où une vitrine e-commerce, un configurateur produit et une recherche catalogue IA changent directement le chiffre d'affaires.",
           "La Z.A. de Pentecôte (52,88 ha, ~285 entreprises) en fait un pôle logistique majeur du nord nantais : pour des transporteurs comme Atlantique Camion, nous construisons des portails de suivi de tournées, de devis automatisés et d'extraction de documents de transport pilotés par IA.",
-          "Le débordement du parc tertiaire d'Ar Mor (Sopra Steria, Altran, Conserto, dynaMIPS) à deux pas de la commune nous met en contact direct avec des PME et éditeurs numériques qui ont besoin de plateformes SaaS IA-native — chatbot RAG, agents conversationnels, copilotes — au-delà du simple site vitrine.",
+          "Le débordement du parc tertiaire d'Ar Mor (Sopra Steria, Altran, Conserto, dynaMIPS) à deux pas de la commune nous met en contact direct avec des PME et éditeurs numériques qui ont besoin de plateformes en ligne IA-native — chatbot RAG, agents conversationnels, copilotes — au-delà du simple site vitrine.",
           "Le mix résidentiel/tertiaire d'Orvault (ZAC Vallon des Garettes en cœur de bourg, Parc Tertiaire Grand Val) génère une demande de TPE artisanales, commerces de proximité et cabinets professionnels pour des sites mobiles-first avec prise de RDV et devis IA, là où un site générique ne convertit pas.",
         ],
         methodology: [
@@ -65,7 +65,7 @@ export const ORVAULT_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes UX/UI",
             detail:
-              "Conception de l'arborescence, des maquettes mobile-first et du design system. Choix du socle : CMS e-commerce pour les enseignes de la Z.A. Le Forum, plateforme SaaS sur mesure pour les éditeurs proches d'Ar Mor, portail B2B pour les transporteurs de Pentecôte.",
+              "Conception de l'arborescence, des maquettes mobile-first et du design system. Choix du socle : CMS e-commerce pour les enseignes de la Z.A. Le Forum, plateforme en ligne sur mesure pour les éditeurs proches d'Ar Mor, portail B2B pour les transporteurs de Pentecôte.",
           },
           {
             step: "Développement & briques IA",
@@ -98,7 +98,7 @@ export const ORVAULT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour sites industriels et groupes type Bodet : application métier sur mesure (portail client, configurateur, RAG documentaire) intégrée à l'ERP, avec gouvernance des données et hébergement souverain.",
           },
@@ -120,11 +120,11 @@ export const ORVAULT_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME numériques proches du parc d'Ar Mor ?",
-            a: "Oui. Le parc tertiaire d'Ar Mor, en limite d'Orvault à Saint-Herblain, concentre des entreprises numériques (Sopra Steria, Altran, Conserto, dynaMIPS). Pour ces PME et éditeurs, nous concevons des plateformes SaaS IA-native : chatbot RAG, agents conversationnels, recherche sémantique, copilotes développeurs — en code custom, sans verrou éditeur.",
+            a: "Oui. Le parc tertiaire d'Ar Mor, en limite d'Orvault à Saint-Herblain, concentre des entreprises numériques (Sopra Steria, Altran, Conserto, dynaMIPS). Pour ces PME et éditeurs, nous concevons des plateformes en ligne IA-native : chatbot RAG, agents conversationnels, recherche sémantique, copilotes développeurs — en code custom, sans verrou éditeur.",
           },
           {
             q: "Quels CMS et technologies utilisez-vous ?",
-            a: "Selon votre cas : CMS e-commerce établis pour les enseignes de la Z.A. Le Forum, frameworks sur mesure (React/Next, API headless) pour les plateformes SaaS de l'axe Ar Mor, et briques IA (RAG, recherche sémantique, extraction documentaire) branchées sur Claude, Mistral ou GPT. Nous revendiquons UX/UI, mobile-first, e-commerce multi-CMS et IA — pas une seule de ces dimensions n'est sous-traitée à l'aveugle.",
+            a: "Selon votre cas : CMS e-commerce établis pour les enseignes de la Z.A. Le Forum, frameworks sur mesure (React/Next, API headless) pour les plateformes en ligne de l'axe Ar Mor, et briques IA (RAG, recherche sémantique, extraction documentaire) branchées sur Claude, Mistral ou GPT. Nous revendiquons UX/UI, mobile-first, e-commerce multi-CMS et IA — pas une seule de ces dimensions n'est sous-traitée à l'aveugle.",
           },
           {
             q: "Où sont hébergées les données de mon site ou de ma plateforme ?",
@@ -234,7 +234,7 @@ export const ORVAULT_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME des zones d'activités Ar Mor et Atlantis ?",
-      a: "Pour les PME tertiaires des parcs d'activités d'Orvault, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires des parcs d'activités d'Orvault, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure.",
     },
     {
       q: "Travaillez-vous avec les cabinets professionnels ?",

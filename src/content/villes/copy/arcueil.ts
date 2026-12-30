@@ -46,16 +46,16 @@ export const ARCUEIL_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Arcueil pour dirigeants de TPE et PME tertiaires : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Arcueil : plateformes SaaS, portails clients et outils IA sur mesure pour les éditeurs logiciels, agences et services aux entreprises du Grand Paris sud.",
-      en: "Sites web augmentés à Arcueil : plateformes SaaS, portails clients et outils IA sur mesure pour les éditeurs logiciels, agences et services aux entreprises du Grand Paris sud.",
+      fr: "Sites web augmentés à Arcueil : plateformes en ligne, portails clients et outils IA sur mesure pour les éditeurs logiciels, agences et services aux entreprises du Grand Paris sud.",
+      en: "Sites web augmentés à Arcueil : plateformes en ligne, portails clients et outils IA sur mesure pour les éditeurs logiciels, agences et services aux entreprises du Grand Paris sud.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Arcueil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails clients, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire dense du sud parisien, intégrée à la Métropole du Grand Paris, où cohabitent sièges sociaux, éditeurs de logiciels, agences et services aux entreprises le long de l'axe Laplace, autour de La Vache Noire et dans le centre d'affaires de la ZAC Les Portes d'Arcueil. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Arcueil, à deux pas de l'aqueduc, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Arcueil des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails clients, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire dense du sud parisien, intégrée à la Métropole du Grand Paris, où cohabitent sièges sociaux, éditeurs de logiciels, agences et services aux entreprises le long de l'axe Laplace, autour de La Vache Noire et dans le centre d'affaires de la ZAC Les Portes d'Arcueil. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Arcueil, à deux pas de l'aqueduc, puis itérations à distance.",
         whyHere: [
-          "Pôle d'édition logicielle et de services informatiques aux portes sud de Paris, concentré dans le centre d'affaires de la ZAC Les Portes d'Arcueil et le long de l'axe Laplace : pour ces éditeurs et SSII, on construit des plateformes SaaS IA-native, des portails clients et des espaces produit sur mesure, branchés sur votre stack existante (CRM, ERP, facturation) avec recherche sémantique intégrée.",
+          "Pôle d'édition logicielle et de services informatiques aux portes sud de Paris, concentré dans le centre d'affaires de la ZAC Les Portes d'Arcueil et le long de l'axe Laplace : pour ces éditeurs et SSII, on construit des plateformes en ligne IA-native, des portails clients et des espaces produit sur mesure, branchés sur votre stack existante (CRM, ERP, facturation) avec recherche sémantique intégrée.",
           "Densité de sièges sociaux et de grands comptes — le centre d'affaires des Portes d'Arcueil héberge des enseignes comme Orange ou Monoprix Exploitation : sites corporate exigeants, intranets, design systems à votre marque et outils internes augmentés à l'IA, avec des Web Vitals tenus et une accessibilité contrôlée sur desktop comme mobile.",
           "Tissu de TPE, commerces de proximité et artisans du BTP autour de La Vache Noire et de la zone d'activité ZAC Ricardo : on greffe une brique IA (chatbot multilingue, recherche, prise de contact) sur l'existant ou on livre une vitrine e-commerce clé en main (WordPress, Shopify, WooCommerce, PrestaShop) sans refonte lourde ni budget démesuré.",
           "Économie de services traitant des données sensibles d'entreprises clientes — conseil, agences, éditeurs du Val-de-Marne sud : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, avec recherche sémantique et agents documentaires. Vos données et celles de vos clients restent maîtrisées, sans transit hors UE non encadré.",
@@ -79,7 +79,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           {
             step: "Recette + mise en ligne",
             detail:
-              "Tests d'acceptation, Web Vitals, accessibilité et SEO/AEO validés, mise en production sans downtime — y compris pour un SaaS déjà exploité par les clients d'un éditeur de la ZAC Les Portes d'Arcueil. Recette pilotée depuis vos locaux ou en visio.",
+              "Tests d'acceptation, Web Vitals, accessibilité et SEO/AEO validés, mise en production sans downtime — y compris pour un logiciel en ligne déjà exploité par les clients d'un éditeur de la ZAC Les Portes d'Arcueil. Recette pilotée depuis vos locaux ou en visio.",
           },
           {
             step: "Livraison + autonomie",
@@ -102,7 +102,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les éditeurs logiciels et sièges du centre d'affaires des Portes d'Arcueil : IA intégrée, recherche sémantique, agents, branchée sur votre SI (CRM, ERP, facturation).",
           },
@@ -119,8 +119,8 @@ export const ARCUEIL_COPY: VilleCopy = {
             a: "Oui. On conçoit l'expérience complète — recherche utilisateur, wireframes, design system, maquettes Figma, prototype cliquable — pour un site vitrine, une boutique e-commerce ou un portail, avec ou sans brique IA. On déploie en multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou en code sur mesure, mobile-first, avec Web Vitals tenus à la livraison.",
           },
           {
-            q: "Pouvez-vous construire un SaaS pour un éditeur logiciel des Portes d'Arcueil ?",
-            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme SaaS IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés dans votre entreprise, sans verrou.",
+            q: "Pouvez-vous construire un logiciel en ligne pour un éditeur logiciel des Portes d'Arcueil ?",
+            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme en ligne IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés dans votre entreprise, sans verrou.",
           },
           {
             q: "Travaillez-vous avec les commerces de La Vache Noire et les artisans de la zone Ricardo ?",
@@ -136,12 +136,12 @@ export const ARCUEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente un site ou un SaaS déjà exploité par les clients d'un éditeur arcueillais. Web Vitals et accessibilité contrôlés à la livraison, sur desktop comme sur mobile. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente un site ou un logiciel en ligne déjà exploité par les clients d'un éditeur arcueillais. Web Vitals et accessibilité contrôlés à la livraison, sur desktop comme sur mobile. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Arcueil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails clients, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire dense du sud parisien, intégrée à la Métropole du Grand Paris, où cohabitent sièges sociaux, éditeurs de logiciels, agences et services aux entreprises le long de l'axe Laplace, autour de La Vache Noire et dans le centre d'affaires de la ZAC Les Portes d'Arcueil. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Arcueil, à deux pas de l'aqueduc, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Arcueil des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, portails clients, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire dense du sud parisien, intégrée à la Métropole du Grand Paris, où cohabitent sièges sociaux, éditeurs de logiciels, agences et services aux entreprises le long de l'axe Laplace, autour de La Vache Noire et dans le centre d'affaires de la ZAC Les Portes d'Arcueil. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Arcueil, à deux pas de l'aqueduc, puis itérations à distance.",
         whyHere: [
-          "Pôle d'édition logicielle et de services informatiques aux portes sud de Paris, concentré dans le centre d'affaires de la ZAC Les Portes d'Arcueil et le long de l'axe Laplace : pour ces éditeurs et SSII, on construit des plateformes SaaS IA-native, des portails clients et des espaces produit sur mesure, branchés sur votre stack existante (CRM, ERP, facturation) avec recherche sémantique intégrée.",
+          "Pôle d'édition logicielle et de services informatiques aux portes sud de Paris, concentré dans le centre d'affaires de la ZAC Les Portes d'Arcueil et le long de l'axe Laplace : pour ces éditeurs et SSII, on construit des plateformes en ligne IA-native, des portails clients et des espaces produit sur mesure, branchés sur votre stack existante (CRM, ERP, facturation) avec recherche sémantique intégrée.",
           "Densité de sièges sociaux et de grands comptes — le centre d'affaires des Portes d'Arcueil héberge des enseignes comme Orange ou Monoprix Exploitation : sites corporate exigeants, intranets, design systems à votre marque et outils internes augmentés à l'IA, avec des Web Vitals tenus et une accessibilité contrôlée sur desktop comme mobile.",
           "Tissu de TPE, commerces de proximité et artisans du BTP autour de La Vache Noire et de la zone d'activité ZAC Ricardo : on greffe une brique IA (chatbot multilingue, recherche, prise de contact) sur l'existant ou on livre une vitrine e-commerce clé en main (WordPress, Shopify, WooCommerce, PrestaShop) sans refonte lourde ni budget démesuré.",
           "Économie de services traitant des données sensibles d'entreprises clientes — conseil, agences, éditeurs du Val-de-Marne sud : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, avec recherche sémantique et agents documentaires. Vos données et celles de vos clients restent maîtrisées, sans transit hors UE non encadré.",
@@ -165,7 +165,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           {
             step: "Recette + mise en ligne",
             detail:
-              "Tests d'acceptation, Web Vitals, accessibilité et SEO/AEO validés, mise en production sans downtime — y compris pour un SaaS déjà exploité par les clients d'un éditeur de la ZAC Les Portes d'Arcueil. Recette pilotée depuis vos locaux ou en visio.",
+              "Tests d'acceptation, Web Vitals, accessibilité et SEO/AEO validés, mise en production sans downtime — y compris pour un logiciel en ligne déjà exploité par les clients d'un éditeur de la ZAC Les Portes d'Arcueil. Recette pilotée depuis vos locaux ou en visio.",
           },
           {
             step: "Livraison + autonomie",
@@ -205,8 +205,8 @@ export const ARCUEIL_COPY: VilleCopy = {
             a: "Oui. On conçoit l'expérience complète — recherche utilisateur, wireframes, design system, maquettes Figma, prototype cliquable — pour un site vitrine, une boutique e-commerce ou un portail, avec ou sans brique IA. On déploie en multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou en code sur mesure, mobile-first, avec Web Vitals tenus à la livraison.",
           },
           {
-            q: "Pouvez-vous construire un SaaS pour un éditeur logiciel des Portes d'Arcueil ?",
-            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme SaaS IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés dans votre entreprise, sans verrou.",
+            q: "Pouvez-vous construire un logiciel en ligne pour un éditeur logiciel des Portes d'Arcueil ?",
+            a: "Oui. C'est notre cœur de métier pour le tissu d'éditeurs et de SSII du centre d'affaires des Portes d'Arcueil et de l'axe Laplace : plateforme en ligne IA-native, portail client, espace produit, branchés sur votre CRM ou ERP, avec recherche sémantique et agents intégrés. Le code et les données sont livrés dans votre entreprise, sans verrou.",
           },
           {
             q: "Travaillez-vous avec les commerces de La Vache Noire et les artisans de la zone Ricardo ?",
@@ -222,7 +222,7 @@ export const ARCUEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente un site ou un SaaS déjà exploité par les clients d'un éditeur arcueillais. Web Vitals et accessibilité contrôlés à la livraison, sur desktop comme sur mobile. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente un site ou un logiciel en ligne déjà exploité par les clients d'un éditeur arcueillais. Web Vitals et accessibilité contrôlés à la livraison, sur desktop comme sur mobile. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
       },
     },
   },

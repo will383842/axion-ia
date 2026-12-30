@@ -50,7 +50,7 @@ export const STRASBOURG_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Strasbourg: individual coaching for executives and managers from European institutions, PII biotech firms and Eurométropole industrial SMEs. Confidential sessions on-site (Wacken, Presqu'île, Illkirch) or remote. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour institutions européennes, biotech Alsace BioValley et PME industrielles strasbourgeoises — site multilingue FR/DE/EN, portail métier biotech, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour institutions européennes, biotech Alsace BioValley et PME industrielles strasbourgeoises — site multilingue FR/DE/EN, portail métier biotech, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for European institutions, Alsace BioValley biotech firms and Strasbourg industrial SMEs — FR/DE/EN multilingual site, biotech business portal, dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
@@ -822,9 +822,9 @@ export const STRASBOURG_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Strasbourg des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Strasbourg, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Strasbourg des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Strasbourg, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS strasbourgeois : institutions & services B2B (Wacken-Europe), biotech-recherche (Alsace BioValley, IGBMC, PII Illkirch), industrie & agroalimentaire transfrontalière, scale-ups deeptech French Tech Alsace.",
+          "Projets web et logiciels en ligne strasbourgeois : institutions & services B2B (Wacken-Europe), biotech-recherche (Alsace BioValley, IGBMC, PII Illkirch), industrie & agroalimentaire transfrontalière, scale-ups deeptech French Tech Alsace.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Marché transfrontalier France-Allemagne-Suisse : sites et plateformes multilingues (FR/DE/EN), hreflang propre, traduction IA — un atout unique à Strasbourg.",
@@ -871,7 +871,7 @@ export const STRASBOURG_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, portail B2B ou data biotech sur mesure, multilingue, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -885,7 +885,7 @@ export const STRASBOURG_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Strasbourg — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Strasbourg — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez le multilingue FR/DE/EN pour le marché transfrontalier ?",

@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com intervient à La Valette-du-Var, commune de 23 719 habitants du département du Var (région Provence-Alpes-Côte d'Azur), située à 8 km de Toulon dans son agglomération immédiate. Densément peuplée (1 530 hab/km²), elle abrite la ZAC Valgora, parc tertiaire majeur du département rassemblant une centaine d'entreprises de services, ainsi que plus de 200 commerces et structures de services de proximité. Notre cabinet IA accompagne les TPE et PME locales — commerces, services, professions libérales, artisans — avec du code custom et des audits sur place, sans no-code, en déplaçant ses consultants sur site.",
+    "Axion-IA.com intervient à La Valette-du-Var, commune de 23 719 habitants du département du Var (région Provence-Alpes-Côte d'Azur), située à 8 km de Toulon dans son agglomération immédiate. Densément peuplée (1 530 hab/km²), elle abrite la ZAC Valgora, parc tertiaire majeur du département rassemblant une centaine d'entreprises de services, ainsi que plus de 200 commerces et structures de services de proximité. Notre cabinet IA accompagne les TPE et PME locales — commerces, services, professions libérales, artisans — avec du code custom et des audits sur place, sans outil à assembler, en déplaçant ses consultants sur site.",
   pitchEn:
-    "Axion-IA.com intervient à La Valette-du-Var, commune de 23 719 habitants du département du Var (région Provence-Alpes-Côte d'Azur), située à 8 km de Toulon dans son agglomération immédiate. Densément peuplée (1 530 hab/km²), elle abrite la ZAC Valgora, parc tertiaire majeur du département rassemblant une centaine d'entreprises de services, ainsi que plus de 200 commerces et structures de services de proximité. Notre cabinet IA accompagne les TPE et PME locales — commerces, services, professions libérales, artisans — avec du code custom et des audits sur place, sans no-code, en déplaçant ses consultants sur site.",
+    "Axion-IA.com intervient à La Valette-du-Var, commune de 23 719 habitants du département du Var (région Provence-Alpes-Côte d'Azur), située à 8 km de Toulon dans son agglomération immédiate. Densément peuplée (1 530 hab/km²), elle abrite la ZAC Valgora, parc tertiaire majeur du département rassemblant une centaine d'entreprises de services, ainsi que plus de 200 commerces et structures de services de proximité. Notre cabinet IA accompagne les TPE et PME locales — commerces, services, professions libérales, artisans — avec du code custom et des audits sur place, sans outil à assembler, en déplaçant ses consultants sur site.",
   directAnswerFr:
     "À La Valette-du-Var, Axion-IA.com propose aux TPE et PME des audits IA dès {{price:audit-flash|flat}}, des interventions terrain dès {{price:intervention-4h|flat}} et des implémentations code custom dès {{price:impl-poc|entry}}. Nous nous déplaçons sur la ZAC Valgora (~100 entreprises tertiaires) et les zones commerciales autour de l'Avenue de l'Université, et accompagnons aussi les structures de Toulon, La Garde, La Farlède et Le Revest-les-Eaux. Spécialisés sur les flux administratifs, devis, facturation et SAV des commerces et services locaux.",
   directAnswerEn:
@@ -51,9 +51,9 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à La Valette-du-Var des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire de l'aire toulonnaise (23 719 habitants, 8 km de Toulon), où la ZAC Valgora — premier parc de services du Var — voisine le centre commercial Grand Var et ses 135+ enseignes, l'un des plus grands pôles marchands du département. Tissu fait de TPE et de PME du commerce, des services aux entreprises et des professions libérales, prolongé par l'éco-quartier Entrevert et le futur projet urbain mixte de l'Avenue de l'Université. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à La Valette-du-Var, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Valette-du-Var des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire de l'aire toulonnaise (23 719 habitants, 8 km de Toulon), où la ZAC Valgora — premier parc de services du Var — voisine le centre commercial Grand Var et ses 135+ enseignes, l'un des plus grands pôles marchands du département. Tissu fait de TPE et de PME du commerce, des services aux entreprises et des professions libérales, prolongé par l'éco-quartier Entrevert et le futur projet urbain mixte de l'Avenue de l'Université. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à La Valette-du-Var, itérations à distance.",
         whyHere: [
-          "Pôle tertiaire dense : la ZAC Valgora rassemble une centaine d'entreprises de services au cœur du Var, sous gestion de la métropole Toulon-Provence-Méditerranée. Terrain idéal pour des portails clients, des espaces SaaS métier et des CRM augmentés à l'IA branchés sur l'existant — devis, facturation et reporting automatisés pour les sociétés de services et bureaux d'études installés à Valgora.",
+          "Pôle tertiaire dense : la ZAC Valgora rassemble une centaine d'entreprises de services au cœur du Var, sous gestion de la métropole Toulon-Provence-Méditerranée. Terrain idéal pour des portails clients, des espaces en ligne métier et des CRM augmentés à l'IA branchés sur l'existant — devis, facturation et reporting automatisés pour les sociétés de services et bureaux d'études installés à Valgora.",
           "Pôle marchand majeur : le centre commercial Grand Var et ses 135+ enseignes, complété par plus de 200 commerces et services de proximité autour de l'Avenue de l'Université, forment l'un des premiers bassins de chalandise varois. On y construit des vitrines e-commerce sur mesure (WooCommerce, Shopify, PrestaShop, Magento) avec click-and-collect, programmes de fidélité et gestion de stocks assistée par l'IA.",
           "Carrefour métropolitain à 8 km de Toulon, sur l'A57 et au sein de Toulon-Provence-Méditerranée, à ~20 km de l'aéroport Toulon-Hyères : nos sites et applications captent une clientèle de bassin large jusqu'à La Garde, La Farlède et Le Revest-les-Eaux. Relances, prise de rendez-vous et SAV automatisés pour artisans, professions libérales et services tertiaires de l'agglomération.",
           "Dynamique urbaine et saisonnière : l'éco-quartier Entrevert (300+ logements) et le futur projet urbain mixte de l'Avenue de l'Université amènent de nouveaux habitants, tandis que la restauration et le tourisme de l'arrière-pays varois rythment l'année. Nos chatbots et agents conversationnels sont multilingues par défaut, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act.",
@@ -72,7 +72,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS, espace client SaaS, chatbot RAG multilingue, recherche sémantique, agents de relance et de devis. Démos hebdomadaires en visio depuis l'aire toulonnaise, code versionné et livré au fil de l'eau.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS, espace client en ligne, chatbot RAG multilingue, recherche sémantique, agents de relance et de devis. Démos hebdomadaires en visio depuis l'aire toulonnaise, code versionné et livré au fil de l'eau.",
           },
           {
             step: "Recette + mise en ligne",
@@ -100,7 +100,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs tertiaires structurants de la ZAC Valgora (services aux entreprises, bureaux d'études, logistique), IA intégrée, branchée sur votre SI (CRM, ERP, facturation).",
           },
@@ -114,7 +114,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous l'UX/UI et l'e-commerce, pas seulement l'IA ?",
-            a: "Oui, on fait tout. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype, intégration mobile-first — pour un site vitrine, une boutique e-commerce ou une plateforme SaaS, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure pour les commerces et services valettois, du Grand Var à l'Avenue de l'Université.",
+            a: "Oui, on fait tout. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype, intégration mobile-first — pour un site vitrine, une boutique e-commerce ou une plateforme en ligne, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure pour les commerces et services valettois, du Grand Var à l'Avenue de l'Université.",
           },
           {
             q: "Pouvez-vous outiller les enseignes du centre commercial Grand Var ?",
@@ -122,7 +122,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller les entreprises tertiaires de la ZAC Valgora ?",
-            a: "Oui. Pour les sociétés de services, bureaux d'études et structures logistiques de Valgora — sous gestion de la métropole Toulon-Provence-Méditerranée — on construit des portails clients, des espaces SaaS et des CRM augmentés à l'IA : devis et facturation automatisés, recherche sémantique sur vos documents, agents de relance, le tout branché sur vos outils existants.",
+            a: "Oui. Pour les sociétés de services, bureaux d'études et structures logistiques de Valgora — sous gestion de la métropole Toulon-Provence-Méditerranée — on construit des portails clients, des espaces en ligne et des CRM augmentés à l'IA : devis et facturation automatisés, recherche sémantique sur vos documents, agents de relance, le tout branché sur vos outils existants.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
@@ -137,9 +137,9 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : périmètre et prix écrits, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour une enseigne du Grand Var en pleine saison. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire varois de l'aire toulonnaise ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à La Valette-du-Var des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire de l'aire toulonnaise (23 719 habitants, 8 km de Toulon), où la ZAC Valgora — premier parc de services du Var — voisine le centre commercial Grand Var et ses 135+ enseignes, l'un des plus grands pôles marchands du département. Tissu fait de TPE et de PME du commerce, des services aux entreprises et des professions libérales, prolongé par l'éco-quartier Entrevert et le futur projet urbain mixte de l'Avenue de l'Université. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à La Valette-du-Var, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Valette-du-Var des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune tertiaire de l'aire toulonnaise (23 719 habitants, 8 km de Toulon), où la ZAC Valgora — premier parc de services du Var — voisine le centre commercial Grand Var et ses 135+ enseignes, l'un des plus grands pôles marchands du département. Tissu fait de TPE et de PME du commerce, des services aux entreprises et des professions libérales, prolongé par l'éco-quartier Entrevert et le futur projet urbain mixte de l'Avenue de l'Université. Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à La Valette-du-Var, itérations à distance.",
         whyHere: [
-          "Pôle tertiaire dense : la ZAC Valgora rassemble une centaine d'entreprises de services au cœur du Var, sous gestion de la métropole Toulon-Provence-Méditerranée. Terrain idéal pour des portails clients, des espaces SaaS métier et des CRM augmentés à l'IA branchés sur l'existant — devis, facturation et reporting automatisés pour les sociétés de services et bureaux d'études installés à Valgora.",
+          "Pôle tertiaire dense : la ZAC Valgora rassemble une centaine d'entreprises de services au cœur du Var, sous gestion de la métropole Toulon-Provence-Méditerranée. Terrain idéal pour des portails clients, des espaces en ligne métier et des CRM augmentés à l'IA branchés sur l'existant — devis, facturation et reporting automatisés pour les sociétés de services et bureaux d'études installés à Valgora.",
           "Pôle marchand majeur : le centre commercial Grand Var et ses 135+ enseignes, complété par plus de 200 commerces et services de proximité autour de l'Avenue de l'Université, forment l'un des premiers bassins de chalandise varois. On y construit des vitrines e-commerce sur mesure (WooCommerce, Shopify, PrestaShop, Magento) avec click-and-collect, programmes de fidélité et gestion de stocks assistée par l'IA.",
           "Carrefour métropolitain à 8 km de Toulon, sur l'A57 et au sein de Toulon-Provence-Méditerranée, à ~20 km de l'aéroport Toulon-Hyères : nos sites et applications captent une clientèle de bassin large jusqu'à La Garde, La Farlède et Le Revest-les-Eaux. Relances, prise de rendez-vous et SAV automatisés pour artisans, professions libérales et services tertiaires de l'agglomération.",
           "Dynamique urbaine et saisonnière : l'éco-quartier Entrevert (300+ logements) et le futur projet urbain mixte de l'Avenue de l'Université amènent de nouveaux habitants, tandis que la restauration et le tourisme de l'arrière-pays varois rythment l'année. Nos chatbots et agents conversationnels sont multilingues par défaut, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act.",
@@ -158,7 +158,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS, espace client SaaS, chatbot RAG multilingue, recherche sémantique, agents de relance et de devis. Démos hebdomadaires en visio depuis l'aire toulonnaise, code versionné et livré au fil de l'eau.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS, espace client en ligne, chatbot RAG multilingue, recherche sémantique, agents de relance et de devis. Démos hebdomadaires en visio depuis l'aire toulonnaise, code versionné et livré au fil de l'eau.",
           },
           {
             step: "Recette + mise en ligne",
@@ -200,7 +200,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous l'UX/UI et l'e-commerce, pas seulement l'IA ?",
-            a: "Oui, on fait tout. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype, intégration mobile-first — pour un site vitrine, une boutique e-commerce ou une plateforme SaaS, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure pour les commerces et services valettois, du Grand Var à l'Avenue de l'Université.",
+            a: "Oui, on fait tout. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype, intégration mobile-first — pour un site vitrine, une boutique e-commerce ou une plateforme en ligne, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure pour les commerces et services valettois, du Grand Var à l'Avenue de l'Université.",
           },
           {
             q: "Pouvez-vous outiller les enseignes du centre commercial Grand Var ?",
@@ -208,7 +208,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller les entreprises tertiaires de la ZAC Valgora ?",
-            a: "Oui. Pour les sociétés de services, bureaux d'études et structures logistiques de Valgora — sous gestion de la métropole Toulon-Provence-Méditerranée — on construit des portails clients, des espaces SaaS et des CRM augmentés à l'IA : devis et facturation automatisés, recherche sémantique sur vos documents, agents de relance, le tout branché sur vos outils existants.",
+            a: "Oui. Pour les sociétés de services, bureaux d'études et structures logistiques de Valgora — sous gestion de la métropole Toulon-Provence-Méditerranée — on construit des portails clients, des espaces en ligne et des CRM augmentés à l'IA : devis et facturation automatisés, recherche sémantique sur vos documents, agents de relance, le tout branché sur vos outils existants.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
@@ -240,7 +240,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des solutions conformes au RGPD à La Valette-du-Var ?",
-      a: "Toutes nos implémentations sont conformes RGPD et AI Act 2026 : code custom hébergé en France/UE, pas de no-code envoyant les données à des API étrangères, DPA signé, registre des traitements fourni.",
+      a: "Toutes nos implémentations sont conformes RGPD et AI Act 2026 : code custom hébergé en France/UE, pas d'outil à assembler envoyant les données à des API étrangères, DPA signé, registre des traitements fourni.",
     },
     {
       q: "Quels secteurs varois bénéficient le plus de l'IA à La Valette-du-Var ?",

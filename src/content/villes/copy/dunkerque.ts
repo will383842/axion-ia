@@ -230,11 +230,11 @@ export const DUNKERQUE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS IA-native à Dunkerque, 3e port maritime français et premier bassin de la réindustrialisation bas-carbone de l'Hexagone. Nous outillons les sous-traitants et prestataires de services du Grand Port Maritime, les PME de maintenance et de logistique gravitant autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque et de la centrale de Gravelines, ainsi que les nouveaux acteurs de la filière batteries (gigafactory Verkor à Bourbourg) et hydrogène (Dunkirk Hydrogen Valley, H2V, Air Liquide). Chatbot RAG sur documentation technique, portails de suivi de commandes et d'EVP, search sémantique sur référentiels qualité, agents conversationnels métier : code custom livré au client, hébergement Union européenne conforme RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne IA-native à Dunkerque, 3e port maritime français et premier bassin de la réindustrialisation bas-carbone de l'Hexagone. Nous outillons les sous-traitants et prestataires de services du Grand Port Maritime, les PME de maintenance et de logistique gravitant autour d'ArcelorMittal Dunkerque, d'Aluminium Dunkerque et de la centrale de Gravelines, ainsi que les nouveaux acteurs de la filière batteries (gigafactory Verkor à Bourbourg) et hydrogène (Dunkirk Hydrogen Valley, H2V, Air Liquide). Chatbot RAG sur documentation technique, portails de suivi de commandes et d'EVP, search sémantique sur référentiels qualité, agents conversationnels métier : code custom livré au client, hébergement Union européenne conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Tissu de sous-traitance portuaire et industrielle dense : autour du Grand Port Maritime (~53 Mt/an, ~450 000 EVP, 1er pôle français de fret ferroviaire) gravitent des centaines de PME de maintenance, logistique et services qui ont besoin de portails clients, de suivi de commandes et de devis augmentés par l'IA.",
           "Donneurs d'ordre industriels nommés — ArcelorMittal Dunkerque (premier site sidérurgique de France), Aluminium Dunkerque (plus grande usine d'aluminium primaire d'Europe), Dillinger, Polimeri Europe, BASF, AstraZeneca — dont l'écosystème fournisseurs exige des plateformes web robustes et des intégrations ERP métier.",
-          "Nouvelle économie batteries et hydrogène : la gigafactory Verkor à Bourbourg (16 GWh, 1 200 emplois directs), les projets H2V et Air Liquide de la Dunkirk Hydrogen Valley et la 1re ZIBAC de France amènent des scale-ups et bureaux d'études qui démarrent souvent avec un SaaS IA-native à construire.",
+          "Nouvelle économie batteries et hydrogène : la gigafactory Verkor à Bourbourg (16 GWh, 1 200 emplois directs), les projets H2V et Air Liquide de la Dunkirk Hydrogen Valley et la 1re ZIBAC de France amènent des scale-ups et bureaux d'études qui démarrent souvent avec un logiciel en ligne IA-native à construire.",
           "Écosystème numérique local structuré : La Turbine Numérique (Communauté Urbaine de Dunkerque), la labellisation Communauté French Tech Littoral, l'ULCO (14 laboratoires) et le Digital Lab ArcelorMittal / campus 5G industriel forment un vivier de PME tech et de porteurs de projets avec qui nous travaillons en présentiel.",
         ],
         methodology: [
@@ -279,9 +279,9 @@ export const DUNKERQUE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
-              "Pour les ETI industrielles du bassin et les fournisseurs des donneurs d'ordre (sidérurgie, aluminium, pétrochimie) : plateforme SaaS IA-native, search sémantique sur référentiels qualité, agents conversationnels, architecture multi-utilisateurs sécurisée.",
+              "Pour les ETI industrielles du bassin et les fournisseurs des donneurs d'ordre (sidérurgie, aluminium, pétrochimie) : plateforme en ligne IA-native, search sémantique sur référentiels qualité, agents conversationnels, architecture multi-utilisateurs sécurisée.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -297,15 +297,15 @@ export const DUNKERQUE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous accompagner les nouveaux acteurs de la filière batteries et hydrogène dunkerquoise ?",
-            a: "Oui. L'arrivée de la gigafactory Verkor à Bourbourg, des projets H2V et Air Liquide de la Dunkirk Hydrogen Valley et le statut de 1re ZIBAC de France attirent des scale-ups, bureaux d'études et fournisseurs qui démarrent souvent avec une plateforme SaaS IA-native à construire. Nous concevons leurs portails, leurs outils de gestion documentaire intelligente et leurs interfaces de suivi de projet, en code livré et hébergement UE.",
+            a: "Oui. L'arrivée de la gigafactory Verkor à Bourbourg, des projets H2V et Air Liquide de la Dunkirk Hydrogen Valley et le statut de 1re ZIBAC de France attirent des scale-ups, bureaux d'études et fournisseurs qui démarrent souvent avec une plateforme en ligne IA-native à construire. Nous concevons leurs portails, leurs outils de gestion documentaire intelligente et leurs interfaces de suivi de projet, en code livré et hébergement UE.",
           },
           {
-            q: "Combien de temps faut-il pour obtenir un devis pour un site ou un SaaS à Dunkerque ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un SaaS IA-native impliquant des intégrations ERP ou des données industrielles, le chiffrage demande un atelier de cadrage plus poussé que pour un site vitrine.",
+            q: "Combien de temps faut-il pour obtenir un devis pour un site ou un logiciel en ligne à Dunkerque ?",
+            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un logiciel en ligne IA-native impliquant des intégrations ERP ou des données industrielles, le chiffrage demande un atelier de cadrage plus poussé que pour un site vitrine.",
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement la partie IA ?",
-            a: "Nous prenons en charge l'ensemble : UX/UI, design responsive et mobile, e-commerce multi-CMS et briques IA. À Dunkerque, nous concevons aussi bien le site vitrine d'un artisan que la plateforme métier d'une PME logistique ou le SaaS IA-native d'un acteur de la décarbonation industrielle.",
+            a: "Nous prenons en charge l'ensemble : UX/UI, design responsive et mobile, e-commerce multi-CMS et briques IA. À Dunkerque, nous concevons aussi bien le site vitrine d'un artisan que la plateforme métier d'une PME logistique ou le logiciel en ligne IA-native d'un acteur de la décarbonation industrielle.",
           },
           {
             q: "Où sont hébergées les données et le code nous appartiennent-ils ?",

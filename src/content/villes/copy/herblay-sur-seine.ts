@@ -49,12 +49,12 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Herblay-sur-Seine, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique d'abord façonné par le commerce de détail à grande surface : la Patte d'Oie d'Herblay est présentée par Val Parisis comme le premier axe commercial de France en chiffre d'affaires, avec IKEA, Leroy Merlin, Conforama, Decathlon, deux hypermarchés Carrefour et un E.Leclerc sur 65 hectares, auxquels s'ajoute la ZAE Les Copistes (Celio France, Fournier Retail, Ludendo, Herblay Auto Plus). Nous bâtissons pour ces enseignes, leurs franchisés et leurs prestataires des plateformes phygitales (drive-to-store, click-and-collect, catalogue produit, configurateurs cuisine type MLR Cuisines), avec recherche sémantique, agents conversationnels et hébergement Europe conforme RGPD — code custom, multi-CMS, zéro verrou éditeur.",
+        hero: "À Herblay-sur-Seine, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique d'abord façonné par le commerce de détail à grande surface : la Patte d'Oie d'Herblay est présentée par Val Parisis comme le premier axe commercial de France en chiffre d'affaires, avec IKEA, Leroy Merlin, Conforama, Decathlon, deux hypermarchés Carrefour et un E.Leclerc sur 65 hectares, auxquels s'ajoute la ZAE Les Copistes (Celio France, Fournier Retail, Ludendo, Herblay Auto Plus). Nous bâtissons pour ces enseignes, leurs franchisés et leurs prestataires des plateformes phygitales (drive-to-store, click-and-collect, catalogue produit, configurateurs cuisine type MLR Cuisines), avec recherche sémantique, agents conversationnels et hébergement Europe conforme RGPD — code custom, multi-CMS, zéro verrou éditeur.",
         whyHere: [
           "Herblay concentre une densité d'enseignes de grande distribution rare en France sur la ZI de la Patte d'Oie - Branly Langevin (65 ha, ~379 entreprises) : IKEA 21 500 m², Leroy Merlin 16 500 m², Conforama, Decathlon 11 500 m², deux Carrefour, E.Leclerc — un terrain idéal pour des plateformes e-commerce et drive-to-store pilotées par l'IA.",
           "La ZAE Les Copistes (13,91 ha, 44 entreprises : Celio France, Fournier Retail, Ludendo Commerce France, Decathlon France) et son centre commercial Les Copistes représentent un vivier de sites marchands, catalogues produit et tunnels click-and-collect à moderniser avec search sémantique et recommandation IA.",
           "Le projet « Air » (6 800 m² de shopping, loisirs, restauration et services sur trois niveaux, près de la gare d'Herblay, travaux engagés en 2025) annonce une nouvelle vague de commerces et services qui auront besoin de sites vitrines, de réservation en ligne et d'agents conversationnels dès leur ouverture.",
-          "Au-delà du retail, Herblay accueille de l'industrie (AKEBONO EUROPE, systèmes de freinage automobile ; XL Industries) et un tissu de TPE/PME artisanales et de services Val Parisis, pour qui nous concevons portails B2B, configurateurs et SaaS métier sur mesure.",
+          "Au-delà du retail, Herblay accueille de l'industrie (AKEBONO EUROPE, systèmes de freinage automobile ; XL Industries) et un tissu de TPE/PME artisanales et de services Val Parisis, pour qui nous concevons portails B2B, configurateurs et logiciels métier en ligne sur mesure.",
         ],
         methodology: [
           {
@@ -70,7 +70,7 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Développement & intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS avec recherche sémantique, recommandation produit, agent conversationnel RAG et automatisations (devis, SAV, relances panier). Intégration à vos outils (CMS multi-plateformes, PIM, stocks, paiement) plutôt que remplacement.",
+              "Développement du site ou de la plateforme en ligne avec recherche sémantique, recommandation produit, agent conversationnel RAG et automatisations (devis, SAV, relances panier). Intégration à vos outils (CMS multi-plateformes, PIM, stocks, paiement) plutôt que remplacement.",
           },
           {
             step: "Recette sur vos données",
@@ -98,9 +98,9 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier & portail B2B sur mesure",
+            price: "Logiciel en ligne métier & portail B2B sur mesure",
             detail:
-              "Pour les enseignes et distributeurs structurés (Fournier Retail, Ludendo, acteurs industriels comme AKEBONO EUROPE) : portail B2B, PIM, SaaS interne, agents IA intégrés à l'ERP, avec gouvernance des données et conformité RGPD.",
+              "Pour les enseignes et distributeurs structurés (Fournier Retail, Ludendo, acteurs industriels comme AKEBONO EUROPE) : portail B2B, PIM, logiciel en ligne interne, agents IA intégrés à l'ERP, avec gouvernance des données et conformité RGPD.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -128,7 +128,7 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "En combien de temps recevons-nous un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité. Après un échange de cadrage — sur site à Herblay ou en visio — nous chiffrons le scope précis (vitrine, e-commerce, SaaS, portail B2B), avec hébergement Europe conforme RGPD et un périmètre clair, sans coût caché.",
+            a: "À partir de 24 à 48 h selon la complexité. Après un échange de cadrage — sur site à Herblay ou en visio — nous chiffrons le scope précis (vitrine, e-commerce, logiciel en ligne, portail B2B), avec hébergement Europe conforme RGPD et un périmètre clair, sans coût caché.",
           },
         ],
         guarantees:
@@ -234,7 +234,7 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME herblaysiennes ?",
-      a: "Pour les PME tertiaires d'Herblay, nous proposons les 5 services Axion-IA.com : audit IA (Sur place {{price:audit-flash|compact}} à Stratégique selon taille), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires d'Herblay, nous proposons les 5 services Axion-IA.com : audit IA (Sur place {{price:audit-flash|compact}} à Stratégique selon taille), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure.",
     },
     {
       q: "Comment se passe une intervention pour un cabinet professionnel ?",

@@ -46,18 +46,18 @@ export const RODEZ_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Rodez : sessions individuelles pour dirigeants de TPE et PME aveyronnaises, en entreprise ou en visio, pour piloter l'IA sans dépendre d'un prestataire extérieur.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Rodez : plateformes et SaaS IA sur mesure pour commerces, producteurs et sites touristiques — boutiques en ligne, réservations, agents IA d'accueil autour du musée Soulages.",
-      en: "Sites web augmentés à Rodez : plateformes et SaaS IA sur mesure pour commerces, producteurs et sites touristiques — boutiques en ligne, réservations, agents IA d'accueil autour du musée Soulages.",
+      fr: "Sites web augmentés à Rodez : plateformes et logiciels en ligne IA sur mesure pour commerces, producteurs et sites touristiques — boutiques en ligne, réservations, agents IA d'accueil autour du musée Soulages.",
+      en: "Sites web augmentés à Rodez : plateformes et logiciels en ligne IA sur mesure pour commerces, producteurs et sites touristiques — boutiques en ligne, réservations, agents IA d'accueil autour du musée Soulages.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rodez des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
         whyHere: [
           "Filière semencière et agroalimentaire structurante : RAGT et son écosystème de coopératives, la coopérative Unicor (dont le siège est sur l'agglomération), Lactalis-Valmont et Sodiaal forment un terrain idéal pour des plateformes de traçabilité, des portails producteurs et de la gestion documentaire augmentée à l'IA, branchés sur vos ERP et votre SI existants.",
           "Tourisme culturel autour du musée Soulages, dédié à Pierre Soulages né à Rodez, et de la cathédrale de grès rose : hôtels, restaurants et lieux d'accueil ruthénois gagnent à un chatbot RAG multilingue, à la réservation directe et à la gestion d'avis, calibrés pour une clientèle française et internationale en pleine saison.",
-          "Pôle industriel et artisanal des zones de Cantaranne et Bel-Air à Onet-le-Château (équipementier automobile Bosch, plus de 6 800 emplois cumulés sur l'agglo) : on greffe l'IA sur l'existant (widget, plugin, API) ou on construit une vitrine e-commerce et un SaaS métier sur mesure, sans imposer de refonte lourde aux TPE du plateau aveyronnais.",
+          "Pôle industriel et artisanal des zones de Cantaranne et Bel-Air à Onet-le-Château (équipementier automobile Bosch, plus de 6 800 emplois cumulés sur l'agglo) : on greffe l'IA sur l'existant (widget, plugin, API) ou on construit une vitrine e-commerce et un logiciel en ligne métier sur mesure, sans imposer de refonte lourde aux TPE du plateau aveyronnais.",
           "Préfecture éloignée des grands centres (Toulouse à 150 km par la RN88, aéroport de Rodez-Aveyron à 10 km) : un site rapide, bien référencé en local et autonome compte double. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, et vos commerces du centre-ville comme vos producteurs ruraux pilotent leur outil sans dépendre d'un prestataire lointain.",
         ],
         methodology: [
@@ -102,7 +102,7 @@ export const RODEZ_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants de l'agroalimentaire et des semences (RAGT, Unicor, Lactalis-Valmont, Sodiaal) ou de l'industrie de Cantaranne : traçabilité, gestion documentaire, IA branchée sur votre SI (CRM, ERP).",
           },
@@ -124,7 +124,7 @@ export const RODEZ_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec l'industrie des zones de Cantaranne et Bel-Air ?",
-            a: "Oui. Les entreprises industrielles et artisanales des parcs de Cantaranne et Bel-Air à Onet-le-Château, comme l'équipementier automobile Bosch, peuvent déployer des portails clients, des SaaS métier, de la recherche sémantique sur leur documentation technique et des automatisations sur mesure, branchés sur leur SI sans refonte lourde.",
+            a: "Oui. Les entreprises industrielles et artisanales des parcs de Cantaranne et Bel-Air à Onet-le-Château, comme l'équipementier automobile Bosch, peuvent déployer des portails clients, des logiciels en ligne métier, de la recherche sémantique sur leur documentation technique et des automatisations sur mesure, branchés sur leur SI sans refonte lourde.",
           },
           {
             q: "Aidez-vous les structures touristiques autour du musée Soulages ?",
@@ -143,11 +143,11 @@ export const RODEZ_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou en période de commandes agricoles. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble est transférable à tout prestataire de l'Aveyron ou de l'Occitanie, ou repris par vos équipes en interne.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rodez des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
         whyHere: [
           "Filière semencière et agroalimentaire structurante : RAGT et son écosystème de coopératives, la coopérative Unicor (dont le siège est sur l'agglomération), Lactalis-Valmont et Sodiaal forment un terrain idéal pour des plateformes de traçabilité, des portails producteurs et de la gestion documentaire augmentée à l'IA, branchés sur vos ERP et votre SI existants.",
           "Tourisme culturel autour du musée Soulages, dédié à Pierre Soulages né à Rodez, et de la cathédrale de grès rose : hôtels, restaurants et lieux d'accueil ruthénois gagnent à un chatbot RAG multilingue, à la réservation directe et à la gestion d'avis, calibrés pour une clientèle française et internationale en pleine saison.",
-          "Pôle industriel et artisanal des zones de Cantaranne et Bel-Air à Onet-le-Château (équipementier automobile Bosch, plus de 6 800 emplois cumulés sur l'agglo) : on greffe l'IA sur l'existant (widget, plugin, API) ou on construit une vitrine e-commerce et un SaaS métier sur mesure, sans imposer de refonte lourde aux TPE du plateau aveyronnais.",
+          "Pôle industriel et artisanal des zones de Cantaranne et Bel-Air à Onet-le-Château (équipementier automobile Bosch, plus de 6 800 emplois cumulés sur l'agglo) : on greffe l'IA sur l'existant (widget, plugin, API) ou on construit une vitrine e-commerce et un logiciel en ligne métier sur mesure, sans imposer de refonte lourde aux TPE du plateau aveyronnais.",
           "Préfecture éloignée des grands centres (Toulouse à 150 km par la RN88, aéroport de Rodez-Aveyron à 10 km) : un site rapide, bien référencé en local et autonome compte double. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, et vos commerces du centre-ville comme vos producteurs ruraux pilotent leur outil sans dépendre d'un prestataire lointain.",
         ],
         methodology: [
@@ -214,7 +214,7 @@ export const RODEZ_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec l'industrie des zones de Cantaranne et Bel-Air ?",
-            a: "Oui. Les entreprises industrielles et artisanales des parcs de Cantaranne et Bel-Air à Onet-le-Château, comme l'équipementier automobile Bosch, peuvent déployer des portails clients, des SaaS métier, de la recherche sémantique sur leur documentation technique et des automatisations sur mesure, branchés sur leur SI sans refonte lourde.",
+            a: "Oui. Les entreprises industrielles et artisanales des parcs de Cantaranne et Bel-Air à Onet-le-Château, comme l'équipementier automobile Bosch, peuvent déployer des portails clients, des logiciels en ligne métier, de la recherche sémantique sur leur documentation technique et des automatisations sur mesure, branchés sur leur SI sans refonte lourde.",
           },
           {
             q: "Aidez-vous les structures touristiques autour du musée Soulages ?",

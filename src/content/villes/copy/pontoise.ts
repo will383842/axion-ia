@@ -49,7 +49,7 @@ export const PONTOISE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Pontoise cumule une fonction administrative et judiciaire rare pour une ville de sa taille — préfecture du Val-d'Oise, Tribunal administratif de Cergy-Pontoise, Tribunal de commerce rue Victor Hugo — un Centre Hospitalier de référence (René-Dubos), un pôle académique IA réel (CY Cergy Paris Université, ENSEA, laboratoire ETIS UMR CNRS 8051) et, en rive gauche de l'Oise, les parcs d'activités du Vert-Galant et des Béthunes. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour les cabinets juridiques et comptables, les structures de santé, les services publics et les PME industrielles du bassin Cergy-Pontoise. Code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "Pontoise cumule une fonction administrative et judiciaire rare pour une ville de sa taille — préfecture du Val-d'Oise, Tribunal administratif de Cergy-Pontoise, Tribunal de commerce rue Victor Hugo — un Centre Hospitalier de référence (René-Dubos), un pôle académique IA réel (CY Cergy Paris Université, ENSEA, laboratoire ETIS UMR CNRS 8051) et, en rive gauche de l'Oise, les parcs d'activités du Vert-Galant et des Béthunes. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA pour les cabinets juridiques et comptables, les structures de santé, les services publics et les PME industrielles du bassin Cergy-Pontoise. Code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Tissu de professions juridiques et comptables dense autour des juridictions pontoisiennes (Tribunal administratif de Cergy-Pontoise, Tribunal de commerce rue Victor Hugo) : nous construisons des sites et portails clients avec espace documentaire sécurisé, prise de rendez-vous et assistant IA de pré-qualification, sous confidentialité RGPD stricte.",
           "Pôle santé structurant autour du Centre Hospitalier René-Dubos et de son écosystème de praticiens libéraux : sites de prise de contact patients, portails de pré-admission, chatbots d'orientation et FAQ médicale encadrée — sans aucune donnée de santé exposée à des modèles non maîtrisés.",
@@ -70,7 +70,7 @@ export const PONTOISE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et maquettes",
             detail:
-              "Wireframes puis maquettes haute-fidélité responsive, validées avec vous. UX/UI, accessibilité et performance mobile traitées dès cette phase ; choix du socle technique (CMS headless, e-commerce multi-CMS ou plateforme SaaS sur mesure) justifié selon votre cas.",
+              "Wireframes puis maquettes haute-fidélité responsive, validées avec vous. UX/UI, accessibilité et performance mobile traitées dès cette phase ; choix du socle technique (CMS headless, e-commerce multi-CMS ou plateforme en ligne sur mesure) justifié selon votre cas.",
           },
           {
             step: "Développement et intégration IA",
@@ -98,9 +98,9 @@ export const PONTOISE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
-              "Pour ETI industrielles ou logistiques du bassin Cergy-Pontoise (acteurs type Sisley, Yamaha France, Geodis) : plateforme SaaS sur mesure, search sémantique, agents conversationnels, intégrations CRM/ERP, gouvernance et hébergement souverain.",
+              "Pour ETI industrielles ou logistiques du bassin Cergy-Pontoise (acteurs type Sisley, Yamaha France, Geodis) : plateforme en ligne sur mesure, search sémantique, agents conversationnels, intégrations CRM/ERP, gouvernance et hébergement souverain.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -120,7 +120,7 @@ export const PONTOISE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour recevoir un devis ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE, le périmètre se chiffre vite ; pour une plateforme SaaS PME ou un portail hospitalier, nous prenons le temps d'un atelier préalable à Pontoise.",
+            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE, le périmètre se chiffre vite ; pour une plateforme en ligne PME ou un portail hospitalier, nous prenons le temps d'un atelier préalable à Pontoise.",
           },
           {
             q: "Faites-vous de l'e-commerce et du mobile, ou seulement de l'IA ?",
@@ -238,7 +238,7 @@ export const PONTOISE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME tertiaires de Cergy-Pontoise ?",
-      a: "Pour les PME tertiaires de Cergy-Pontoise, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires de Cergy-Pontoise, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure.",
     },
     {
       q: "Quels formats pour les services publics et hôpitaux ?",

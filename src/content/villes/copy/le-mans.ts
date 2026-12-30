@@ -49,8 +49,8 @@ export const LE_MANS_COPY: VilleCopy = {
       en: "Individual AI coaching in Le Mans — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Le Mans premises: claims manager, automotive production lead, Sarthe SME executive or Novaxis manager who wants to progress alone, on their own data and business constraints.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME sarthoises — site vitrine pour assurance mutualiste, mobilité et automobile, espace client interactif Novaxis ou pôle iD4CAR, dashboard métier connecté à votre CRM/ERP ou systèmes assurance. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Sarthe SMEs — showcase site for mutual insurance, mobility and automotive (Covéa/MMA, ACO, Renault ACI), interactive customer space for Novaxis or iD4CAR cluster, business dashboard connected to your CRM/ERP or insurance systems. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME sarthoises — site vitrine pour assurance mutualiste, mobilité et automobile, espace client interactif Novaxis ou pôle iD4CAR, dashboard métier connecté à votre CRM/ERP ou systèmes assurance. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Sarthe SMEs — showcase site for mutual insurance, mobility and automotive (Covéa/MMA, ACO, Renault ACI), interactive customer space for Novaxis or iD4CAR cluster, business dashboard connected to your CRM/ERP or insurance systems. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -808,9 +808,9 @@ export const LE_MANS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente au Mans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Mans, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Mans des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel au Mans, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS manceaux : assurance (sièges MMA/Covéa), mobilité & automobile (Renault ACI), recherche acoustique, PME sarthoises.",
+          "Projets web et logiciels en ligne manceaux : assurance (sièges MMA/Covéa), mobilité & automobile (Renault ACI), recherche acoustique, PME sarthoises.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Assurance & gestion : portails client, automatisation contrats/sinistres, agents et RAG sur vos documents — un terrain naturel au Mans avec Covéa. Hébergement UE, RGPD strict.",
@@ -857,7 +857,7 @@ export const LE_MANS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, assurance ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, GED, datalake).",
           },
@@ -871,7 +871,7 @@ export const LE_MANS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète au Mans — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète au Mans — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour l'assurance et la gestion documentaire ?",
@@ -896,7 +896,7 @@ export const LE_MANS_COPY: VilleCopy = {
       en: {
         hero: "In Le Mans, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Le Mans kick-off, remote iterations.",
         whyHere: [
-          "Le Mans web & SaaS projects: insurance (MMA/Covéa HQs), mobility & automotive (Renault ACI), acoustics research, Sarthe SMEs.",
+          "Le Mans web et logiciels en ligne projects: insurance (MMA/Covéa HQs), mobility & automotive (Renault ACI), acoustics research, Sarthe SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Insurance & administration: customer portals, contract/claims automation, agents and RAG on your documents — a natural fit in Le Mans with Covéa. EU hosting, strict GDPR.",

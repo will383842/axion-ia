@@ -53,7 +53,7 @@ export const CASTRES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Castres (81, Tarn) abrite le siège mondial du groupe Pierre Fabre — premier employeur privé du Tarn, environ 10 200 collaborateurs, 3,2 Md€ de chiffre d'affaires dont 71 % à l'international — dont le nouveau Campus Chartreuse de 10 000 m² ancre durablement la filière pharma et dermo-cosmétique sur le territoire. Autour gravite un écosystème numérique structuré par le Castres-Mazamet Technopole (e-santé, chimie fine, services IT) et un tissu dense de TPE et PME réparties sur les zones de Mélou et de la Chartreuse. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, UX/UI, mobile, e-commerce multi-CMS — hébergés en Union européenne et conformes au RGPD.",
+        hero: "Castres (81, Tarn) abrite le siège mondial du groupe Pierre Fabre — premier employeur privé du Tarn, environ 10 200 collaborateurs, 3,2 Md€ de chiffre d'affaires dont 71 % à l'international — dont le nouveau Campus Chartreuse de 10 000 m² ancre durablement la filière pharma et dermo-cosmétique sur le territoire. Autour gravite un écosystème numérique structuré par le Castres-Mazamet Technopole (e-santé, chimie fine, services IT) et un tissu dense de TPE et PME réparties sur les zones de Mélou et de la Chartreuse. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA — code sur mesure, UX/UI, mobile, e-commerce multi-CMS — hébergés en Union européenne et conformes au RGPD.",
         whyHere: [
           "La filière dermo-cosmétique et pharmaceutique de l'écosystème Pierre Fabre (marques Avène, Klorane, Ducray) génère un besoin de portails B2B, d'espaces revendeurs et de catalogues produits e-commerce que nous bâtissons avec recherche sémantique et assistants IA, dans le respect des exigences réglementaires du secteur santé.",
           "Le Castres-Mazamet Technopole concentre environ 500 emplois numériques (infogérance, cloud, hébergement, conception web) et des acteurs comme Albiant IT, Thales ou Consort NT : nous outillons leurs équipes avec des chatbots RAG, des copilotes et des intégrations IA sur leurs propres plateformes.",
@@ -102,9 +102,9 @@ export const CASTRES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
-              "Pour les ETI industrielles et acteurs numériques du Castres-Mazamet Technopole (services IT, chimie fine, e-santé) : application SaaS sur mesure, chatbot RAG, agents conversationnels et intégrations avancées avec vos systèmes internes.",
+              "Pour les ETI industrielles et acteurs numériques du Castres-Mazamet Technopole (services IT, chimie fine, e-santé) : application en ligne sur mesure, chatbot RAG, agents conversationnels et intégrations avancées avec vos systèmes internes.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -128,7 +128,7 @@ export const CASTRES_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'e-commerce et du mobile, ou seulement des sites vitrines ?",
-            a: "Nous couvrons tout le spectre : UX/UI, sites mobile-first, e-commerce multi-CMS et plateformes SaaS sur mesure. Pour les PME des zones de Mélou et de la Chartreuse — agroalimentaire, chimie, commerce — nous construisons des boutiques en ligne complètes avec automatisation des devis, des relances et de la relation client.",
+            a: "Nous couvrons tout le spectre : UX/UI, sites mobile-first, e-commerce multi-CMS et plateformes en ligne sur mesure. Pour les PME des zones de Mélou et de la Chartreuse — agroalimentaire, chimie, commerce — nous construisons des boutiques en ligne complètes avec automatisation des devis, des relances et de la relation client.",
           },
           {
             q: "Combien de temps pour obtenir un devis et où nous rencontrez-vous ?",

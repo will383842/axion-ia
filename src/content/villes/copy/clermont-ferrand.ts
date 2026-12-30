@@ -48,8 +48,8 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
       en: "Individual AI coaching in Clermont-Ferrand — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Technopôle La Pardieu or industrial basin premises: executive, manager or technical expert who wants to progress alone, at their pace, on their real business context.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME clermontoises et auvergnates — site vitrine pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Clermont-Ferrand and Auvergne SMEs — showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME clermontoises et auvergnates — site vitrine pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Clermont-Ferrand and Auvergne SMEs — showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -814,9 +814,9 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Clermont-Ferrand des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Clermont-Ferrand, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Clermont-Ferrand des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Clermont-Ferrand, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS clermontois : industrie (siège mondial Michelin), agroalimentaire & semences (Limagrain, 4e semencier mondial), aéronautique, sous-traitance, PME auvergnates.",
+          "Projets web et logiciels en ligne clermontois : industrie (siège mondial Michelin), agroalimentaire & semences (Limagrain, 4e semencier mondial), aéronautique, sous-traitance, PME auvergnates.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Industrie & agro à l'échelle : plateformes métier, RAG sur documentation, traçabilité et agents — un terrain naturel avec Michelin et Limagrain. Hébergement UE, RGPD strict.",
@@ -863,7 +863,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou agritech sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -877,7 +877,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Clermont-Ferrand — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Clermont-Ferrand — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour l'industrie et l'agro à grande échelle ?",

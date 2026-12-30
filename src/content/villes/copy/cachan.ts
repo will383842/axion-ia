@@ -11,9 +11,9 @@ export const CACHAN_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Cachan (94230, Val-de-Marne, 31 103 habitants), commune de la proche banlieue sud de Paris située à 7,4 km au sud de Notre-Dame, dans le déploiement d'automatisations IA sur mesure en code custom. Desservie par la gare Arcueil-Cachan du RER B et bientôt par la ligne 15 du Grand Paris Express, la ville accueille un tissu de services lié à la présence de l'École normale supérieure Paris-Saclay et de l'ESTP, avec un mix de commerces de proximité, sociétés d'ingénierie et professions libérales.",
   directAnswerFr:
-    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Notre équipe intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas de no-code : chaque solution est développée sur mesure, RGPD by design.",
+    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Notre équipe intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas d'outil à assembler : chaque solution est développée sur mesure, RGPD by design.",
   directAnswerEn:
-    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Notre équipe intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas de no-code : chaque solution est développée sur mesure, RGPD by design.",
+    "À Cachan (Val-de-Marne, 94230), Axion-IA.com conçoit et déploie des automatisations IA en code custom pour les TPE et PME locales — cabinets d'ingénierie, professions libérales, commerces et structures liées à l'ENS Paris-Saclay et l'ESTP. Notre équipe intervient sur site à Cachan pour un Audit sur place à {{price:audit-flash|flat}}, une Formation 4 h à {{price:intervention-4h|flat}} ou un accompagnement un-à-un à {{price:intervention-dirigeants|flat}}. Nous ne faisons pas d'outil à assembler : chaque solution est développée sur mesure, RGPD by design.",
   seoHook: "ingénierie & services universitaires",
   ecosystemFr:
     "Cachan, 31 103 habitants en 2023 dans l'arrondissement de L'Haÿ-les-Roses, s'appuie sur un tissu économique tertiaire structuré autour de l'École normale supérieure Paris-Saclay, de l'ESTP et de plusieurs instituts d'ingénierie. Le maillage de TPE et PME locales (services, ingénierie, professions libérales, commerces de proximité, restauration) bénéficie de la proximité immédiate d'Arcueil, Bagneux, Villejuif, Bourg-la-Reine et L'Haÿ-les-Roses, et de l'accès direct au cœur de Paris via le RER B.",
@@ -52,11 +52,11 @@ export const CACHAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Cachan vit une bascule économique singulière : le départ de l'École normale supérieure Paris-Saclay vers le campus Renzo Piano de Gif-sur-Yvette a libéré du foncier au cœur de la ville, tandis que l'ESTP (génie civil et construction) y maintient son campus et que l'ouverture de la gare ligne 15 Sud à Arcueil-Cachan (T1 2027) prépare une vague d'implantations. Sur ce terrain — bureaux d'études, jeunes pousses de La Fabrique et du coworking Start Way, commerces des pôles RD920, centre-ville et La Plaine — Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA, en code custom, hébergement UE et conformité RGPD.",
+        hero: "Cachan vit une bascule économique singulière : le départ de l'École normale supérieure Paris-Saclay vers le campus Renzo Piano de Gif-sur-Yvette a libéré du foncier au cœur de la ville, tandis que l'ESTP (génie civil et construction) y maintient son campus et que l'ouverture de la gare ligne 15 Sud à Arcueil-Cachan (T1 2027) prépare une vague d'implantations. Sur ce terrain — bureaux d'études, jeunes pousses de La Fabrique et du coworking Start Way, commerces des pôles RD920, centre-ville et La Plaine — Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA, en code custom, hébergement UE et conformité RGPD.",
         whyHere: [
-          "Profil d'entreprises cachanais à forte teneur technique : en 2024, les activités scientifiques, techniques et de soutien administratif dominent les créations (214), devant le commerce-restauration (154) et l'information-communication (76) — exactement les structures qui ont besoin de sites web rapides et d'outils SaaS métier sur mesure plutôt que de templates génériques.",
+          "Profil d'entreprises cachanais à forte teneur technique : en 2024, les activités scientifiques, techniques et de soutien administratif dominent les créations (214), devant le commerce-restauration (154) et l'information-communication (76) — exactement les structures qui ont besoin de sites web rapides et d'outils en ligne métier sur mesure plutôt que de templates génériques.",
           "Écosystème d'ingénierie ancré autour de l'ESTP (construction, BTP, génie civil) et de l'héritage ENS Paris-Saclay : nous construisons pour les bureaux d'études et cabinets techniques des plateformes IA-native (recherche sémantique sur normes et CCTP, chatbot RAG sur documentation projet, génération de pièces marché).",
-          "Tissu d'indépendants et de jeunes structures incubées à La Fabrique (avenue de la Division-Leclerc) et au coworking Start Way : sites vitrines performants, boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Sylius) et MVP SaaS livrés vite, sans dépendance à une plateforme propriétaire.",
+          "Tissu d'indépendants et de jeunes structures incubées à La Fabrique (avenue de la Division-Leclerc) et au coworking Start Way : sites vitrines performants, boutiques e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Sylius) et MVP de logiciel en ligne livrés vite, sans dépendance à une plateforme propriétaire.",
           "Commerce et services des pôles Gare Arcueil-Cachan / RD920, centre-ville et La Plaine : nous outillons leur visibilité locale (sites mobiles, réservation, fiches produits, automatisations e-commerce) avant la densification annoncée du quartier de gare.",
         ],
         methodology: [
@@ -73,7 +73,7 @@ export const CACHAN_COPY: VilleCopy = {
           {
             step: "Développement en code custom",
             detail:
-              "Site ou SaaS développé sur mesure (TypeScript/React côté front, API natives côté back), e-commerce multi-CMS au besoin. Briques IA intégrées là où elles servent : chatbot RAG sur votre documentation, recherche sémantique, génération de contenu produit, qualification de demandes entrantes.",
+              "Site ou logiciel en ligne développé sur mesure (TypeScript/React côté front, API natives côté back), e-commerce multi-CMS au besoin. Briques IA intégrées là où elles servent : chatbot RAG sur votre documentation, recherche sémantique, génération de contenu produit, qualification de demandes entrantes.",
           },
           {
             step: "Intégration IA & données",
@@ -97,28 +97,28 @@ export const CACHAN_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Plateforme métier sur mesure",
             detail:
-              "Pour PME de services, agences et bureaux d'études cachanais : application web métier ou SaaS, espace client, automatisations (devis, relances, reporting) et intégration IA sur vos documents techniques ou votre catalogue.",
+              "Pour PME de services, agences et bureaux d'études cachanais : application web métier ou logiciel en ligne, espace client, automatisations (devis, relances, reporting) et intégration IA sur vos documents techniques ou votre catalogue.",
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
-              "Pour ETI de l'ingénierie, de la construction (écosystème ESTP) ou des services : plateforme SaaS multi-modules, search sémantique sur normes et CCTP, agents conversationnels, gouvernance des données et intégrations ERP/CRM.",
+              "Pour ETI de l'ingénierie, de la construction (écosystème ESTP) ou des services : plateforme en ligne multi-modules, search sémantique sur normes et CCTP, agents conversationnels, gouvernance des données et intégrations ERP/CRM.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme produit IA dédié",
             detail:
-              "Pour grands comptes et directions implantées sur le Val-de-Bièvre et l'axe Paris–Orly-Rungis : conception et industrialisation d'un produit web/SaaS IA-native, design system, accessibilité, sécurité et équipe Axion-IA.com en mode régie.",
+              "Pour grands comptes et directions implantées sur le Val-de-Bièvre et l'axe Paris–Orly-Rungis : conception et industrialisation d'un produit web IA-native, design system, accessibilité, sécurité et équipe Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
-            a: "Les trois et plus. Axion-IA.com conçoit le design UX/UI, le développement mobile-first, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Sylius) et l'intégration IA. Pour un commerce du pôle RD920 comme pour un bureau d'études proche de l'ESTP, nous livrons un site ou un SaaS complet en code custom, pas seulement une brique d'IA posée sur l'existant.",
+            a: "Les trois et plus. Axion-IA.com conçoit le design UX/UI, le développement mobile-first, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Sylius) et l'intégration IA. Pour un commerce du pôle RD920 comme pour un bureau d'études proche de l'ESTP, nous livrons un site ou un logiciel en ligne complet en code custom, pas seulement une brique d'IA posée sur l'existant.",
           },
           {
-            q: "Pouvez-vous bâtir un outil SaaS pour un bureau d'études ou un cabinet technique à Cachan ?",
+            q: "Pouvez-vous bâtir un outil en ligne pour un bureau d'études ou un cabinet technique à Cachan ?",
             a: "Oui. C'est l'un de nos terrains naturels à Cachan, ville d'ingénierie (ESTP, héritage ENS Paris-Saclay). Nous développons des plateformes IA-native : recherche sémantique sur vos normes, CCTP et documentation projet, chatbot RAG interne, génération assistée de pièces de marché — le tout en code custom, hébergé en UE et conforme RGPD.",
           },
           {
@@ -135,14 +135,14 @@ export const CACHAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Site et SaaS développés en code custom, hébergement Union européenne et conformité RGPD by design. UX/UI, mobile-first et e-commerce multi-CMS inclus, intégration IA là où elle crée de la valeur — sans dépendance à une plateforme propriétaire. Vous gardez la propriété pleine du code, des données et des accès : reprise possible en interne ou par tout prestataire francilien, zéro lock-in Axion-IA.com. Devis selon la complexité, tarifs transparents.",
+          "Site et logiciels en ligne développés en code custom, hébergement Union européenne et conformité RGPD by design. UX/UI, mobile-first et e-commerce multi-CMS inclus, intégration IA là où elle crée de la valeur — sans dépendance à une plateforme propriétaire. Vous gardez la propriété pleine du code, des données et des accès : reprise possible en interne ou par tout prestataire francilien, zéro lock-in Axion-IA.com. Devis selon la complexité, tarifs transparents.",
       },
       en: {
         hero: "Cachan is going through a singular economic shift: the departure of École normale supérieure Paris-Saclay to the Renzo Piano campus in Gif-sur-Yvette has freed up land in the heart of town, while ESTP (civil engineering and construction) keeps its campus there and the opening of the Line 15 South station at Arcueil-Cachan (Q1 2027) sets up a wave of new arrivals. On this ground — engineering firms, La Fabrique and Start Way coworking startups, retailers of the RD920, town-centre and La Plaine hubs — Axion-IA.com builds AI-augmented websites and SaaS platforms, in custom code, EU hosting and GDPR compliance.",
         whyHere: [
           "Cachan's business profile is heavily technical: in 2024, scientific, technical and administrative-support activities led new registrations (214), ahead of retail and hospitality (154) and information and communication (76) — exactly the firms that need fast websites and tailored business SaaS tools rather than generic templates.",
           "Engineering ecosystem anchored around ESTP (construction, public works, civil engineering) and the ENS Paris-Saclay legacy: for design and technical offices we build AI-native platforms (semantic search across standards and technical specifications, RAG chatbot over project documentation, tender-document generation).",
-          "A fabric of freelancers and young ventures incubated at La Fabrique (avenue de la Division-Leclerc) and Start Way coworking: high-performance showcase sites, multi-CMS e-commerce stores (WooCommerce, Shopify, PrestaShop, Sylius) and SaaS MVPs delivered fast, with no dependency on a proprietary platform.",
+          "A fabric of freelancers and young ventures incubated at La Fabrique (avenue de la Division-Leclerc) and Start Way coworking: high-performance showcase sites, multi-CMS e-commerce stores (WooCommerce, Shopify, PrestaShop, Sylius) and logiciel en ligne MVPs delivered fast, with no dependency on a proprietary platform.",
           "Retail and services across the Gare Arcueil-Cachan / RD920, town-centre and La Plaine hubs: we equip their local visibility (mobile sites, booking, product pages, e-commerce automations). Axion-IA.com works at your premises anywhere in France, including in Cachan.",
         ],
         methodology: [
@@ -195,7 +195,7 @@ export const CACHAN_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Dedicated AI product programme",
             detail:
-              "For large accounts and divisions located across Val-de-Bièvre and the Paris–Orly-Rungis axis: design and industrialisation of an AI-native web/SaaS product, design system, accessibility, security and an Axion-IA.com team in retainer mode.",
+              "For large accounts and divisions located across Val-de-Bièvre and the Paris–Orly-Rungis axis: design and industrialisation of an AI-native web product, design system, accessibility, security and an Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
@@ -248,7 +248,7 @@ export const CACHAN_COPY: VilleCopy = {
       a: "À Cachan, nous accompagnons en priorité les TPE et PME de l'ingénierie, des professions libérales (cabinets juridiques, comptables, médicaux), du commerce de proximité, de la restauration et les structures liées à l'écosystème ENS Paris-Saclay et ESTP.",
     },
     {
-      q: "Faites-vous du no-code à Cachan ?",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, à Cachan ?",
       a: "Non. Axion-IA.com développe exclusivement en code custom (TypeScript, Python, intégrations API natives). Cette approche garantit la pérennité, la performance et la conformité RGPD de vos automatisations, sans dépendance à une plateforme tierce.",
     },
   ],

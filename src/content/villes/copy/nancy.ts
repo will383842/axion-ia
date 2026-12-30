@@ -45,7 +45,7 @@ export const NANCY_COPY: VilleCopy = {
       en: "Individual AI coaching in Nancy: bespoke coaching for executives, managers and researchers in the Nancy basin. Intensive 1-to-1 format grounded in your real cases (Brabois Technopole, Artem campus, industry). No lock-in, your learnings stay yours.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME et organisations nancéiennes — site vitrine pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME et organisations nancéiennes — site vitrine pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Nancy SMEs and organisations — showcase site for industry, health and research, business portal for Brabois Technopole and Artem campus, dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
@@ -814,9 +814,9 @@ export const NANCY_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Nancy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nancy, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Nancy des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nancy, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS nancéiens : santé & robotique chirurgicale (Technopôle Brabois, CHRU), recherche & université (~52 000 étudiants, IA), industrie (Saint-Gobain PAM), PME lorraines.",
+          "Projets web et logiciels en ligne nancéiens : santé & robotique chirurgicale (Technopôle Brabois, CHRU), recherche & université (~52 000 étudiants, IA), industrie (Saint-Gobain PAM), PME lorraines.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Santé & data sensible : plateformes santé, RAG, agents — hébergement UE strict, HDS sur demande, conforme RGPD. Un atout pour l'écosystème Brabois.",
@@ -863,7 +863,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, santé ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake), hébergement HDS sur demande.",
           },
@@ -877,7 +877,7 @@ export const NANCY_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Nancy — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Nancy — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez les données santé sensibles ?",

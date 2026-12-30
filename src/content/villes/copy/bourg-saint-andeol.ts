@@ -11,9 +11,9 @@ export const BOURG_SAINT_ANDEOL_COPY: VilleCopy = {
   pitchEn:
     "Bourg-Saint-Andéol (07, Ardèche) compte 7 661 habitants (recensement 2023) sur la rive droite du Rhône, face à Pierrelatte. La commune appartient à la Communauté de communes Du Rhône aux Gorges de l'Ardèche. Son tissu économique repose sur la viticulture (côtes-du-rhône), la production d'huile d'olive, le tourisme patrimonial (église romane Saint-Andéol, sarcophage paléochrétien, réplique grotte Chauvet à proximité) et un réseau dense de TPE artisans BTP, commerçants et services aux entreprises. Axion-IA.com accompagne les dirigeants bourguésans dans le déploiement d'IA opérationnelle pragmatique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans no-code — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans outil à assembler — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans no-code — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans outil à assembler — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
   seoHook: "viticulture, oléiculture & tourisme roman sud-ardèche",
   ecosystemFr:
     "Bourg-Saint-Andéol s'inscrit dans la vallée du Rhône sud-Ardèche, à 43,74 km² et 2 600 h/an d'ensoleillement. L'économie locale combine viticulture côtes-du-rhône, oléiculture méditerranéenne, tourisme patrimonial (église romane XIIe, La Cascade pôle national arts du cirque) et un réseau de TPE artisanat BTP, commerces de proximité et services. Les communes limitrophes Pierrelatte, Saint-Marcel-d'Ardèche, Donzère, Gras, Bidon et Saint-Montan forment un bassin d'environ 30 000 habitants où Axion-IA.com peut intervenir.",
@@ -62,7 +62,7 @@ export const BOURG_SAINT_ANDEOL_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Bourg-Saint-Andéol ?",
-      a: "Toutes nos implémentations IA respectent le RGPD : hébergement UE, traçabilité des traitements, minimisation des données, registre des traitements fourni. Nous évitons les outils no-code SaaS hors-UE non maîtrisables.",
+      a: "Toutes nos implémentations IA respectent le RGPD : hébergement UE, traçabilité des traitements, minimisation des données, registre des traitements fourni. Nous évitons les logiciels en ligne à assembler hors UE non maîtrisables.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs et oléiculteurs du sud-Ardèche ?",

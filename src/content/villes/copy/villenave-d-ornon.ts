@@ -5,7 +5,7 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA.com accompagne les TPE et PME de Villenave-d'Ornon, commune de 42 545 habitants au sud de Bordeaux Métropole, sur la rive gauche de la Garonne. Notre équipe intervient sur site auprès des artisans, commerçants, viticulteurs et entreprises de la zone d'activités locale pour livrer du code custom — Python ou TypeScript — propriétaire, documenté, sans dépendance no-code.";
+  "Axion-IA.com accompagne les TPE et PME de Villenave-d'Ornon, commune de 42 545 habitants au sud de Bordeaux Métropole, sur la rive gauche de la Garonne. Notre équipe intervient sur site auprès des artisans, commerçants, viticulteurs et entreprises de la zone d'activités locale pour livrer du code custom — Python ou TypeScript — propriétaire, documenté, sans dépendance à des outils à assembler.";
 
 const DIRECT_ANSWER_FR =
   "Axion-IA.com intervient à Villenave-d'Ornon pour les TPE et PME girondines : viticulteurs des Graves et Pessac-Léognan, artisans BTP et sous-traitants de Bordeaux Métropole, commerçants de la zone d'activités (9,8 % du territoire communal), professions libérales et acteurs de la filière vigne-vin gravitant autour de l'ISVV. Notre équipe intervient sur place pour cadrer le besoin, livrer du code custom et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, 1-à-1 {{price:intervention-dirigeants|flat}}.";
@@ -54,11 +54,11 @@ const VILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA à Villenave-d'Ornon, 6e commune de Gironde et porte sud de Bordeaux Métropole. La commune concentre un tissu très spécifique : le pôle services à l'environnement, eau et déchets du Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, Dégremont France), le pôle recherche vigne-vin de l'ISVV sur le site INRAE (UMR EGFV, cluster Inno'Vin, CIVB) et la future filière santé-innovation du site Robert-Picqué. Nous y livrons du code custom — UX/UI, sites vitrines, e-commerce multi-CMS, plateformes IA-native (chatbot RAG, search sémantique, agents) — hébergé en UE, RGPD par défaut, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA à Villenave-d'Ornon, 6e commune de Gironde et porte sud de Bordeaux Métropole. La commune concentre un tissu très spécifique : le pôle services à l'environnement, eau et déchets du Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, Dégremont France), le pôle recherche vigne-vin de l'ISVV sur le site INRAE (UMR EGFV, cluster Inno'Vin, CIVB) et la future filière santé-innovation du site Robert-Picqué. Nous y livrons du code custom — UX/UI, sites vitrines, e-commerce multi-CMS, plateformes IA-native (chatbot RAG, search sémantique, agents) — hébergé en UE, RGPD par défaut, sans verrou éditeur.",
         whyHere: [
           "Filière environnement / eau-déchets dominante : les acteurs du Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, SUEZ RV Énergie, Dégremont France) et leurs sous-traitants ont des besoins de portails clients, suivi de collecte, dashboards de traçabilité déchets et e-commerce de pièces/services que nous traitons en code propriétaire.",
           "Pôle recherche vigne-vin de l'ISVV sur le site INRAE de Villenave-d'Ornon (UMR EGFV, UE 1442, 600+ étudiants) et cluster Inno'Vin (170+ acteurs) : nous concevons des plateformes data, search sémantique sur corpus œnologiques et sites pour propriétés AOC Graves et Pessac-Léognan et start-ups wine-tech.",
-          "Reconversion santé-innovation du site Robert-Picqué / Henri-Laborit (5 400 m², AMI La Fab, horizon 2027) : pour les futures entreprises de santé numérique, biotech et dispositifs médicaux, nous bâtissons des plateformes SaaS conformes RGPD/santé, hébergées en UE.",
+          "Reconversion santé-innovation du site Robert-Picqué / Henri-Laborit (5 400 m², AMI La Fab, horizon 2027) : pour les futures entreprises de santé numérique, biotech et dispositifs médicaux, nous bâtissons des plateformes en ligne conformes RGPD/santé, hébergées en UE.",
           "Maillage de zones d'activités nommées — ZAC Madère, SIM d'Hourcade, secteur Pont-de-la-Maye, Courréjan — et 785 nouveaux établissements créés en 2024 : commerçants, artisans BTP (800+ entreprises) et PME en croissance qui ont besoin d'un site vitrine ou e-commerce rapide à mettre en ligne.",
         ],
         methodology: [
@@ -70,7 +70,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes UX/UI",
             detail:
-              "Maquettes UX/UI mobile-first et choix de stack : CMS (WordPress, Shopify, Prestashop) pour un site vitrine ou e-commerce, ou plateforme IA-native sur mesure (Next.js, Python) pour un SaaS. On valide ergonomie et accessibilité avant d'écrire la première ligne de code.",
+              "Maquettes UX/UI mobile-first et choix de stack : CMS (WordPress, Shopify, Prestashop) pour un site vitrine ou e-commerce, ou plateforme IA-native sur mesure (Next.js, Python) pour un logiciel en ligne. On valide ergonomie et accessibilité avant d'écrire la première ligne de code.",
           },
           {
             step: "Développement & intégration IA",
@@ -85,7 +85,7 @@ const VILLE_COPY: VilleCopy = {
           {
             step: "Formation & transfert",
             detail:
-              "Passation à votre équipe à Villenave-d'Ornon : prise en main du back-office, documentation, autonomie sur le contenu et les agents IA. Vous êtes propriétaire du code livré, sans licence SaaS récurrente ni dépendance Axion-IA.com.",
+              "Passation à votre équipe à Villenave-d'Ornon : prise en main du back-office, documentation, autonomie sur le contenu et les agents IA. Vous êtes propriétaire du code livré, sans licence de logiciel en ligne récurrente ni dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -103,7 +103,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour les ETI environnement/eau-déchets (écosystème SUEZ/Dégremont) et acteurs structurés de la filière vigne-vin : plateforme métier, portail client, dashboards de traçabilité, agents IA, intégrations avancées.",
           },
@@ -125,7 +125,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             q: "Quel CMS choisissez-vous pour un site ou une boutique à Villenave-d'Ornon ?",
-            a: "Selon le besoin : WordPress pour un site vitrine évolutif, Shopify ou Prestashop pour de l'e-commerce, ou une plateforme sur mesure (Next.js, Python) pour un SaaS IA-native. On revendique le multi-CMS : on choisit l'outil adapté à votre métier, pas l'inverse. Vous restez propriétaire du code et des accès.",
+            a: "Selon le besoin : WordPress pour un site vitrine évolutif, Shopify ou Prestashop pour de l'e-commerce, ou une plateforme sur mesure (Next.js, Python) pour un logiciel en ligne IA-native. On revendique le multi-CMS : on choisit l'outil adapté à votre métier, pas l'inverse. Vous restez propriétaire du code et des accès.",
           },
           {
             q: "Quel délai pour un devis et intervenez-vous sur site ?",
@@ -137,14 +137,14 @@ const VILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom propriétaire et documenté : vous êtes propriétaire de votre site ou plateforme, sans licence SaaS récurrente ni verrou éditeur. Hébergement sur cloud UE (OVHcloud, Scaleway), conformité RGPD par défaut, registre des traitements et DPA fournis. Stack portable, reprenable par tout intégrateur de Bordeaux Métropole ou par vos équipes. Devis détaillé selon la complexité.",
+          "Code custom propriétaire et documenté : vous êtes propriétaire de votre site ou plateforme, sans licence de logiciel en ligne récurrente ni verrou éditeur. Hébergement sur cloud UE (OVHcloud, Scaleway), conformité RGPD par défaut, registre des traitements et DPA fournis. Stack portable, reprenable par tout intégrateur de Bordeaux Métropole ou par vos équipes. Devis détaillé selon la complexité.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Villenave-d'Ornon, Gironde's 6th-largest town and the southern gateway of Bordeaux Métropole. The town concentrates a very specific fabric: the environmental, water and waste services hub of the Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, Dégremont France), the vine-and-wine research hub of the ISVV on the INRAE site (EGFV unit, Inno'Vin cluster, CIVB) and the emerging health-innovation cluster on the Robert-Picqué site. We deliver custom code — UX/UI, showcase sites, multi-CMS e-commerce, AI-native platforms (RAG chatbot, semantic search, agents) — hosted in the EU, GDPR by default, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms in Villenave-d'Ornon, Gironde's 6th-largest town and the southern gateway of Bordeaux Métropole. The town concentrates a very specific fabric: the environmental, water and waste services hub of the Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, Dégremont France), the vine-and-wine research hub of the ISVV on the INRAE site (EGFV unit, Inno'Vin cluster, CIVB) and the emerging health-innovation cluster on the Robert-Picqué site. We deliver custom code — UX/UI, showcase sites, multi-CMS e-commerce, AI-native platforms (RAG chatbot, semantic search, agents) — hosted in the EU, GDPR by default, with no vendor lock-in.",
         whyHere: [
           "Dominant environment / water-waste sector: the players of the Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, SUEZ RV Énergie, Dégremont France) and their subcontractors need client portals, collection tracking, waste-traceability dashboards and parts/services e-commerce that we build in proprietary code.",
           "ISVV vine-and-wine research hub on the INRAE site in Villenave-d'Ornon (EGFV unit, UE 1442, 600+ students) and the Inno'Vin cluster (170+ members): we build data platforms, semantic search over oenological corpora, and sites for AOC Graves and Pessac-Léognan estates and wine-tech start-ups.",
-          "Health-innovation redevelopment of the Robert-Picqué / Henri-Laborit site (5,400 sqm, La Fab call for interest, 2027 horizon): for future digital-health, biotech and medical-device companies, we build GDPR/health-compliant SaaS platforms hosted in the EU.",
+          "Health-innovation redevelopment of the Robert-Picqué / Henri-Laborit site (5,400 sqm, La Fab call for interest, 2027 horizon): for future digital-health, biotech and medical-device companies, we build GDPR/health-compliant logiciel en ligne platforms hosted in the EU.",
           "A web of named activity zones — ZAC Madère, SIM d'Hourcade, the Pont-de-la-Maye area, Courréjan — and 785 new establishments created in 2024: retailers, construction trades (800+ firms) and growing SMEs that need a showcase or e-commerce site live quickly.",
         ],
         methodology: [
@@ -231,7 +231,7 @@ const VILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels tarifs Axion-IA.com pratique-t-il à Villenave-d'Ornon ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics consultables, pas de licence SaaS récurrente — vous êtes propriétaire du code livré.",
+      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics consultables, pas de licence de logiciel en ligne récurrente — vous êtes propriétaire du code livré.",
     },
     {
       q: "Comment se déroule une mission à Villenave-d'Ornon ?",

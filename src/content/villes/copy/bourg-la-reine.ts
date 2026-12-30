@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOURG_LA_REINE_COPY: VilleCopy = {
   pitchFr:
-    "Bourg-la-Reine (92), commune de 21 019 habitants au sud de Paris, traversée par l'ex-RN20 (D920). Desservie par le RER B, limitrophe d'Antony, Sceaux, Bagneux, Cachan et L'Haÿ-les-Roses. Tissu résidentiel et commercial dense, professions libérales, services et TPE-PME des Hauts-de-Seine sud. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et professions libérales avec des solutions IA codées sur mesure, sans no-code.",
+    "Bourg-la-Reine (92), commune de 21 019 habitants au sud de Paris, traversée par l'ex-RN20 (D920). Desservie par le RER B, limitrophe d'Antony, Sceaux, Bagneux, Cachan et L'Haÿ-les-Roses. Tissu résidentiel et commercial dense, professions libérales, services et TPE-PME des Hauts-de-Seine sud. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et professions libérales avec des solutions IA codées sur mesure, sans outil à assembler.",
   pitchEn:
-    "Bourg-la-Reine (92), commune de 21 019 habitants au sud de Paris, traversée par l'ex-RN20 (D920). Desservie par le RER B, limitrophe d'Antony, Sceaux, Bagneux, Cachan et L'Haÿ-les-Roses. Tissu résidentiel et commercial dense, professions libérales, services et TPE-PME des Hauts-de-Seine sud. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et professions libérales avec des solutions IA codées sur mesure, sans no-code.",
+    "Bourg-la-Reine (92), commune de 21 019 habitants au sud de Paris, traversée par l'ex-RN20 (D920). Desservie par le RER B, limitrophe d'Antony, Sceaux, Bagneux, Cachan et L'Haÿ-les-Roses. Tissu résidentiel et commercial dense, professions libérales, services et TPE-PME des Hauts-de-Seine sud. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et professions libérales avec des solutions IA codées sur mesure, sans outil à assembler.",
   directAnswerFr:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bourg-la-Reine (92) pour accompagner les TPE, PME et professions libérales du sud des Hauts-de-Seine. Présence directe à Bourg-la-Reine, Sceaux et Antony : nous intervenons sur site chez les commerçants, cabinets libéraux, agences de services et PME du tissu local. Nos prestations incluent Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}} et coaching 1-to-1 dirigeants. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bourg-la-Reine (92) pour accompagner les TPE, PME et professions libérales du sud des Hauts-de-Seine. Présence directe à Bourg-la-Reine, Sceaux et Antony : nous intervenons sur site chez les commerçants, cabinets libéraux, agences de services et PME du tissu local. Nos prestations incluent Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}} et coaching 1-to-1 dirigeants. Code IA sur mesure, pas d'outil à assembler.",
   directAnswerEn:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bourg-la-Reine (92) pour accompagner les TPE, PME et professions libérales du sud des Hauts-de-Seine. Présence directe à Bourg-la-Reine, Sceaux et Antony : nous intervenons sur site chez les commerçants, cabinets libéraux, agences de services et PME du tissu local. Nos prestations incluent Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}} et coaching 1-to-1 dirigeants. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bourg-la-Reine (92) pour accompagner les TPE, PME et professions libérales du sud des Hauts-de-Seine. Présence directe à Bourg-la-Reine, Sceaux et Antony : nous intervenons sur site chez les commerçants, cabinets libéraux, agences de services et PME du tissu local. Nos prestations incluent Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}} et coaching 1-to-1 dirigeants. Code IA sur mesure, pas d'outil à assembler.",
   seoHook: "professions libérales, commerce & PME services",
   ecosystemFr:
     "Bourg-la-Reine est une commune de 21 019 habitants des Hauts-de-Seine, limitrophe d'Antony, Sceaux, Bagneux, Cachan et L'Haÿ-les-Roses. Desservie par la ligne B du RER et la D920 (ex-RN20 reliant Paris à Orléans), elle s'inscrit dans la métropole du Grand Paris depuis 2016. Tissu économique mixte : commerces de proximité le long de l'avenue du Général-Leclerc, professions libérales (santé, droit, conseil), TPE de services et PME résidentielles. Héritage historique de la faïencerie (XVIIIᵉ-XIXᵉ). Proximité du lycée Lakanal à Sceaux.",
@@ -38,8 +38,8 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Bourg-la-Reine. Ateliers ciblés pour TPE commerce, professions libérales et PME : automatisation gestion clients, classification documents, IA métier sur mesure. Formation 4 h à {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas de no-code, pas de SaaS verrouillé. À partir de {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas de no-code, pas de SaaS verrouillé. À partir de {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillé. À partir de {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillé. À partir de {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Bourg-la-Reine : sessions sur site ou en visio pour dirigeants TPE, gérants PME et professions libérales. Adoption IA progressive, transfert de compétences, autonomie équipes. À partir de {{price:intervention-dirigeants|flat}}.",
@@ -49,11 +49,11 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Bourg-la-Reine (92) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle dense des Hauts-de-Seine sud, où coexistent professions libérales (santé, droit, conseil), commerces de l'avenue du Général-Leclerc, PME tertiaires desservies par le RER B et quelques sièges connus comme Faber-Castell et Atlantic. Le futur écoquartier de la Faïencerie, à environ 700 m de la gare, redessine d'ailleurs le centre. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourg-la-Reine, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bourg-la-Reine (92) des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle dense des Hauts-de-Seine sud, où coexistent professions libérales (santé, droit, conseil), commerces de l'avenue du Général-Leclerc, PME tertiaires desservies par le RER B et quelques sièges connus comme Faber-Castell et Atlantic. Le futur écoquartier de la Faïencerie, à environ 700 m de la gare, redessine d'ailleurs le centre. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourg-la-Reine, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales — médecins, avocats, experts-comptables, notaires installés autour de la gare RER B et de l'avenue du Général-Leclerc : nous bâtissons des sites de prise de rendez-vous, des portails patients-clients sécurisés et des chatbots de pré-qualification, conçus pour la confidentialité des données sensibles soumises au secret professionnel.",
           "Commerce de proximité concentré le long de l'avenue du Général-Leclerc et de l'ex-RN20 (D920), à deux pas du nouvel écoquartier de la Faïencerie : vitrines e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop), click-and-collect et recherche sémantique pour des TPE qui veulent vendre au-delà de leur rue, vers Antony, Sceaux et Cachan.",
-          "Présence de sièges et marques connus — Faber-Castell, le fabricant de chauffage Atlantic, le voyagiste Belambra — et de PME tertiaires branchées sur le coworking Stop&Work à trois minutes de la gare : terrain idéal pour des plateformes SaaS, portails métier et agents IA intégrés aux SI (CRM, ERP) de l'axe Sceaux-Antony-Massy.",
+          "Présence de sièges et marques connus — Faber-Castell, le fabricant de chauffage Atlantic, le voyagiste Belambra — et de PME tertiaires branchées sur le coworking Stop&Work à trois minutes de la gare : terrain idéal pour des plateformes en ligne, portails métier et agents IA intégrés aux SI (CRM, ERP) de l'axe Sceaux-Antony-Massy.",
           "Accès direct RER B vers Paris-Denfert en 15 min, Massy-Palaiseau TGV en 12 min et le pôle scientifique de Saclay : les structures de conseil et d'ingénierie réservent l'hébergement UE strict — toute la chaîne IA est conforme RGPD et AI Act, vos données de clients, patients ou dossiers restent maîtrisées, sans transit hors UE.",
         ],
         methodology: [
@@ -98,7 +98,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants de l'axe RER B Sceaux-Antony-Massy, IA intégrée, branchée sur votre SI (CRM, ERP, outils de gestion de cabinet ou de production).",
           },
@@ -124,7 +124,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME tertiaires et sièges de l'axe RER B ?",
-            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes SaaS, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré dans votre entreprise, sans verrou éditeur.",
+            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes en ligne, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré dans votre entreprise, sans verrou éditeur.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -135,11 +135,11 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, bascule planifiée hors heures d'affluence. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou éditeur imposé, transférable à tout prestataire local du Grand Paris sud ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Bourg-la-Reine (92) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle dense des Hauts-de-Seine sud, où coexistent professions libérales (santé, droit, conseil), commerces de l'avenue du Général-Leclerc, PME tertiaires desservies par le RER B et quelques sièges connus comme Faber-Castell et Atlantic. Le futur écoquartier de la Faïencerie, à environ 700 m de la gare, redessine d'ailleurs le centre. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourg-la-Reine, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bourg-la-Reine (92) des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle dense des Hauts-de-Seine sud, où coexistent professions libérales (santé, droit, conseil), commerces de l'avenue du Général-Leclerc, PME tertiaires desservies par le RER B et quelques sièges connus comme Faber-Castell et Atlantic. Le futur écoquartier de la Faïencerie, à environ 700 m de la gare, redessine d'ailleurs le centre. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourg-la-Reine, itérations à distance.",
         whyHere: [
           "Forte densité de professions libérales — médecins, avocats, experts-comptables, notaires installés autour de la gare RER B et de l'avenue du Général-Leclerc : nous bâtissons des sites de prise de rendez-vous, des portails patients-clients sécurisés et des chatbots de pré-qualification, conçus pour la confidentialité des données sensibles soumises au secret professionnel.",
           "Commerce de proximité concentré le long de l'avenue du Général-Leclerc et de l'ex-RN20 (D920), à deux pas du nouvel écoquartier de la Faïencerie : vitrines e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop), click-and-collect et recherche sémantique pour des TPE qui veulent vendre au-delà de leur rue, vers Antony, Sceaux et Cachan.",
-          "Présence de sièges et marques connus — Faber-Castell, le fabricant de chauffage Atlantic, le voyagiste Belambra — et de PME tertiaires branchées sur le coworking Stop&Work à trois minutes de la gare : terrain idéal pour des plateformes SaaS, portails métier et agents IA intégrés aux SI (CRM, ERP) de l'axe Sceaux-Antony-Massy.",
+          "Présence de sièges et marques connus — Faber-Castell, le fabricant de chauffage Atlantic, le voyagiste Belambra — et de PME tertiaires branchées sur le coworking Stop&Work à trois minutes de la gare : terrain idéal pour des plateformes en ligne, portails métier et agents IA intégrés aux SI (CRM, ERP) de l'axe Sceaux-Antony-Massy.",
           "Accès direct RER B vers Paris-Denfert en 15 min, Massy-Palaiseau TGV en 12 min et le pôle scientifique de Saclay : les structures de conseil et d'ingénierie réservent l'hébergement UE strict — toute la chaîne IA est conforme RGPD et AI Act, vos données de clients, patients ou dossiers restent maîtrisées, sans transit hors UE.",
         ],
         methodology: [
@@ -210,7 +210,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME tertiaires et sièges de l'axe RER B ?",
-            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes SaaS, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré dans votre entreprise, sans verrou éditeur.",
+            a: "Oui. Bourg-la-Reine accueille des marques connues comme Faber-Castell, Atlantic ou Belambra et de nombreuses PME de services proches du coworking Stop&Work. Pour elles, on construit des plateformes en ligne, portails clients et agents IA branchés sur le SI (CRM, ERP), avec démos hebdomadaires et code livré dans votre entreprise, sans verrou éditeur.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -238,7 +238,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com respecte-t-il le RGPD à Bourg-la-Reine ?",
-      a: "Oui. Toutes nos interventions à Bourg-la-Reine sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel, et IA codée en propriétaire client (pas de SaaS tiers qui exfiltre vos données). Particulièrement adapté aux cabinets médicaux, juridiques et comptables.",
+      a: "Oui. Toutes nos interventions à Bourg-la-Reine sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel, et IA codée en propriétaire client (pas de logiciels en ligne tiers qui exfiltre vos données). Particulièrement adapté aux cabinets médicaux, juridiques et comptables.",
     },
     {
       q: "Quels secteurs Axion-IA.com accompagne à Bourg-la-Reine ?",

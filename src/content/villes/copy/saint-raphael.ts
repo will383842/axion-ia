@@ -53,10 +53,10 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Saint-Raphaël (Var) cumule deux économies que peu de villes réunissent : un littoral touristique et nautique intense — Port Santa Lucia (1 636 anneaux, 3e port de plaisance de la Côte d'Azur), le Vieux Port certifié Ports Propres, le Golf de Valescure (1895) et son hôtellerie Najeti — et une couche B2B technologique réelle, les Technoparcs Epsilon I et II (38 ha) où cohabitent cosmétique, pharmaceutique, biologie moléculaire, mécanique de précision et informatique industrielle. Axion-IA.com conçoit à Saint-Raphaël des sites web et plateformes SaaS augmentés par l'IA pour ces deux mondes : moteurs de réservation et e-commerce pour l'hôtellerie-restauration et le nautisme du front de mer, portails métier et applicatifs SaaS pour les PME des technoparcs d'Epsilon et du bassin Fréjus-Saint-Raphaël.",
+        hero: "Saint-Raphaël (Var) cumule deux économies que peu de villes réunissent : un littoral touristique et nautique intense — Port Santa Lucia (1 636 anneaux, 3e port de plaisance de la Côte d'Azur), le Vieux Port certifié Ports Propres, le Golf de Valescure (1895) et son hôtellerie Najeti — et une couche B2B technologique réelle, les Technoparcs Epsilon I et II (38 ha) où cohabitent cosmétique, pharmaceutique, biologie moléculaire, mécanique de précision et informatique industrielle. Axion-IA.com conçoit à Saint-Raphaël des sites web et plateformes en ligne augmentés par l'IA pour ces deux mondes : moteurs de réservation et e-commerce pour l'hôtellerie-restauration et le nautisme du front de mer, portails métier et applicatifs en ligne pour les PME des technoparcs d'Epsilon et du bassin Fréjus-Saint-Raphaël.",
         whyHere: [
           "Hôtellerie, restauration et loueurs nautiques du front de mer et de Port Santa Lucia : nous déployons des sites avec moteur de réservation en ligne, paiement, et gestion des pics saisonniers estivaux — du Vieux Port au quartier Valescure et à la calanque d'Agay.",
-          "PME high-tech des Technoparcs Epsilon I (rue Isaac Newton, ISO 14001) et Epsilon II — cosmétique, pharma, biologie moléculaire, mécanique de précision, ingénierie : nous construisons des plateformes SaaS métier, catalogues B2B et portails clients sur mesure, pas de simples vitrines.",
+          "PME high-tech des Technoparcs Epsilon I (rue Isaac Newton, ISO 14001) et Epsilon II — cosmétique, pharma, biologie moléculaire, mécanique de précision, ingénierie : nous construisons des plateformes en ligne métier, catalogues B2B et portails clients sur mesure, pas de simples vitrines.",
           "Acteurs du tourisme et de l'événementiel adossés à la Base Nature François Léotard (Roc d'Azur, T100, Festival de l'Air) et au Palais des Congrès : sites multilingues rapides, billetterie, et contenu optimisé pour la recherche locale et les assistants IA.",
           "Tissu de TPE et de commerces du bassin Fréjus-Saint-Raphaël, desservi par la gare TGV de Saint-Raphaël-Valescure et l'A8 : e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et refontes mobile-first, avec un interlocuteur qui se déplace sur site.",
         ],
@@ -69,7 +69,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes UX/UI mobile-first et architecture technique : un hôtel-restaurant du front de mer n'a pas les mêmes besoins qu'un éditeur SaaS ou une PME pharma d'Epsilon. Choix du socle (CMS e-commerce ou framework SaaS sur mesure) justifié, sans lock-in.",
+              "Maquettes UX/UI mobile-first et architecture technique : un hôtel-restaurant du front de mer n'a pas les mêmes besoins qu'un éditeur de logiciels en ligne ou une PME pharma d'Epsilon. Choix du socle (CMS e-commerce ou framework en ligne sur mesure) justifié, sans lock-in.",
           },
           {
             step: "Développement et briques IA",
@@ -102,9 +102,9 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
-              "Pour les ETI du bassin Fréjus-Saint-Raphaël et les éditeurs/industriels d'Epsilon (cosmétique, pharma, mécanique de précision) : application SaaS IA-native, espace client, intégrations ERP/CRM, recherche sémantique et agents.",
+              "Pour les ETI du bassin Fréjus-Saint-Raphaël et les éditeurs/industriels d'Epsilon (cosmétique, pharma, mécanique de précision) : application en ligne IA-native, espace client, intégrations ERP/CRM, recherche sémantique et agents.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -120,11 +120,11 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME high-tech des Technoparcs Epsilon I et II ?",
-            a: "Oui. Les Technoparcs Epsilon I (rue Isaac Newton, certifié ISO 14001) et Epsilon II accueillent des entreprises de cosmétique, pharmaceutique, biologie moléculaire, mécanique de précision, ingénierie et informatique industrielle. Pour elles, nous concevons des plateformes SaaS métier, catalogues B2B, portails clients et espaces documentaires augmentés par l'IA — pas de simple vitrine, mais des applicatifs connectés à leurs ERP et flux de production.",
+            a: "Oui. Les Technoparcs Epsilon I (rue Isaac Newton, certifié ISO 14001) et Epsilon II accueillent des entreprises de cosmétique, pharmaceutique, biologie moléculaire, mécanique de précision, ingénierie et informatique industrielle. Pour elles, nous concevons des plateformes en ligne métier, catalogues B2B, portails clients et espaces documentaires augmentés par l'IA — pas de simple vitrine, mais des applicatifs connectés à leurs ERP et flux de production.",
           },
           {
             q: "Quels CMS et technologies e-commerce utilisez-vous ?",
-            a: "Nous travaillons en multi-CMS selon votre besoin : Shopify, WooCommerce ou PrestaShop pour l'e-commerce, ou un développement SaaS sur mesure (framework moderne) pour les plateformes métier des technoparcs.",
+            a: "Nous travaillons en multi-CMS selon votre besoin : Shopify, WooCommerce ou PrestaShop pour l'e-commerce, ou un développement de logiciel en ligne sur mesure (framework moderne) pour les plateformes métier des technoparcs.",
           },
           {
             q: "Vos sites sont-ils optimisés pour la recherche locale et les assistants IA ?",
@@ -136,10 +136,10 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception, données clients cartographiées et minimisées. Devis selon la complexité. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA appliquée — du site de réservation pour le nautisme de Port Santa Lucia à la plateforme SaaS métier pour les PME des Technoparcs Epsilon. Aucun lock-in : code, contenus et accès restent à votre nom, reprenables par vos équipes ou tout prestataire du bassin Fréjus-Saint-Raphaël.",
+          "Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception, données clients cartographiées et minimisées. Devis selon la complexité. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA appliquée — du site de réservation pour le nautisme de Port Santa Lucia à la plateforme en ligne métier pour les PME des Technoparcs Epsilon. Aucun lock-in : code, contenus et accès restent à votre nom, reprenables par vos équipes ou tout prestataire du bassin Fréjus-Saint-Raphaël.",
       },
       en: {
-        hero: "Saint-Raphaël (Var) combines two economies few towns hold together: an intense coastal tourism and boating hub — Port Santa Lucia (1,636 berths, the 3rd-largest marina on the Côte d'Azur), the Clean Port-certified Old Port, the Valescure Golf course (1895) and its Najeti hotel offering — and a genuine B2B technology layer, the Epsilon I and II technology parks (38 ha) home to cosmetics, pharmaceuticals, molecular biology, precision mechanics and industrial computing firms. In Saint-Raphaël, Axion-IA.com designs AI-augmented websites and SaaS platforms for both worlds: booking engines and e-commerce for seafront hospitality and boating, and business portals and SaaS apps for the SMEs of the Epsilon parks and the Fréjus-Saint-Raphaël basin.",
+        hero: "Saint-Raphaël (Var) combines two economies few towns hold together: an intense coastal tourism and boating hub — Port Santa Lucia (1,636 berths, the 3rd-largest marina on the Côte d'Azur), the Clean Port-certified Old Port, the Valescure Golf course (1895) and its Najeti hotel offering — and a genuine B2B technology layer, the Epsilon I and II technology parks (38 ha) home to cosmetics, pharmaceuticals, molecular biology, precision mechanics and industrial computing firms. In Saint-Raphaël, Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for both worlds: booking engines and e-commerce for seafront hospitality and boating, and business portals and logiciel en ligne apps for the SMEs of the Epsilon parks and the Fréjus-Saint-Raphaël basin.",
         whyHere: [
           "Hotels, restaurants and boat rentals on the seafront and at Port Santa Lucia: we deploy sites with online booking, payment and summer peak-season handling — from the Old Port to the Valescure district and the Agay calanque.",
           "High-tech SMEs of the Epsilon I (Isaac Newton street, ISO 14001) and Epsilon II technology parks — cosmetics, pharma, molecular biology, precision mechanics, engineering: we build custom business SaaS platforms, B2B catalogues and client portals, not mere brochure sites.",
@@ -190,7 +190,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom SaaS platform",
             detail:
-              "For Fréjus-Saint-Raphaël basin mid-caps and Epsilon publishers/industrials (cosmetics, pharma, precision mechanics): AI-native SaaS app, client area, ERP/CRM integrations, semantic search and agents.",
+              "For Fréjus-Saint-Raphaël basin mid-caps and Epsilon publishers/industrials (cosmetics, pharma, precision mechanics): AI-native logiciel en ligne app, client area, ERP/CRM integrations, semantic search and agents.",
           },
           {
             sizeLabel: "Large enterprise",

@@ -11,9 +11,9 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
   pitchEn:
     "Sainte-Geneviève-des-Bois (35 438 habitants, Essonne) est siège de Cœur d'Essonne Agglomération et abrite le parc commercial La Croix-Blanche, premier parc commercial d'Île-de-France. La ville a marqué l'histoire de la grande distribution française : c'est ici qu'a ouvert en 1963 le premier supermarché Carrefour de France. Axion-IA.com accompagne les TPE et PME locales (commerce de détail, services, BTP) avec des interventions code custom sur site.",
   directAnswerFr:
-    "Axion-IA.com intervient à Sainte-Geneviève-des-Bois pour les TPE et PME de l'Essonne : commerces du parc La Croix-Blanche (premier parc commercial d'Île-de-France), artisans BTP, services aux entreprises et indépendants. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). La ville est siège de Cœur d'Essonne Agglomération.",
+    "Axion-IA.com intervient à Sainte-Geneviève-des-Bois pour les TPE et PME de l'Essonne : commerces du parc La Croix-Blanche (premier parc commercial d'Île-de-France), artisans BTP, services aux entreprises et indépendants. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas d'outil à assembler). La ville est siège de Cœur d'Essonne Agglomération.",
   directAnswerEn:
-    "Axion-IA.com intervient à Sainte-Geneviève-des-Bois pour les TPE et PME de l'Essonne : commerces du parc La Croix-Blanche (premier parc commercial d'Île-de-France), artisans BTP, services aux entreprises et indépendants. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). La ville est siège de Cœur d'Essonne Agglomération.",
+    "Axion-IA.com intervient à Sainte-Geneviève-des-Bois pour les TPE et PME de l'Essonne : commerces du parc La Croix-Blanche (premier parc commercial d'Île-de-France), artisans BTP, services aux entreprises et indépendants. Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas d'outil à assembler). La ville est siège de Cœur d'Essonne Agglomération.",
   seoHook: "commerce de détail La Croix-Blanche & artisanat Essonne",
   ecosystemFr:
     "Sainte-Geneviève-des-Bois est siège de Cœur d'Essonne Agglomération. Le tissu économique est structuré autour du parc commercial La Croix-Blanche (premier parc commercial d'Île-de-France) où a ouvert le premier Carrefour de France en 1963. Les communes limitrophes incluent Villiers-sur-Orge, Épinay-sur-Orge, Morsang-sur-Orge, Fleury-Mérogis, Brétigny-sur-Orge, Saint-Michel-sur-Orge et Longpont-sur-Orge. Le territoire est urbanisé à 74,9 %, avec 10,9 % d'espace rural.",
@@ -36,8 +36,8 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
       en: "Réaliser un audit IA à Sainte-Geneviève-des-Bois pour les TPE et PME du parc commercial La Croix-Blanche et du centre — identifier les automatisations prioritaires (caisse, stock, CRM, devis).",
     },
     interventions: {
-      fr: "Intervenir à Sainte-Geneviève-des-Bois (24 km au sud de Paris, RER C ou RN104) pour automatiser les processus métier des commerçants et artisans locaux — code custom, pas de no-code.",
-      en: "Intervenir à Sainte-Geneviève-des-Bois (24 km au sud de Paris, RER C ou RN104) pour automatiser les processus métier des commerçants et artisans locaux — code custom, pas de no-code.",
+      fr: "Intervenir à Sainte-Geneviève-des-Bois (24 km au sud de Paris, RER C ou RN104) pour automatiser les processus métier des commerçants et artisans locaux — code custom, pas d'outil à assembler.",
+      en: "Intervenir à Sainte-Geneviève-des-Bois (24 km au sud de Paris, RER C ou RN104) pour automatiser les processus métier des commerçants et artisans locaux — code custom, pas d'outil à assembler.",
     },
     implementation: {
       fr: "Implémenter des solutions IA sur mesure à Sainte-Geneviève-des-Bois pour les TPE et PME du commerce et des services.",
@@ -51,12 +51,12 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Sainte-Geneviève-des-Bois, ville-berceau de la grande distribution française où Carrefour a ouvert son premier hypermarché en 1963 et où s'étend La Croix-Blanche, premier parc commercial d'Île-de-France (700 000 m², 250+ enseignes, ~4 164 emplois). Nous outillons les commerçants et enseignes du parc (Leroy Merlin, Decathlon, Boulanger, Fnac, Darty, Maisons du Monde, Kiabi), les artisans BTP, les services aux entreprises et les acteurs publics du siège Cœur d'Essonne Agglomération avec du code custom — UX/UI, mobile, e-commerce multi-CMS et IA — hébergé en Europe, sans no-code ni verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Sainte-Geneviève-des-Bois, ville-berceau de la grande distribution française où Carrefour a ouvert son premier hypermarché en 1963 et où s'étend La Croix-Blanche, premier parc commercial d'Île-de-France (700 000 m², 250+ enseignes, ~4 164 emplois). Nous outillons les commerçants et enseignes du parc (Leroy Merlin, Decathlon, Boulanger, Fnac, Darty, Maisons du Monde, Kiabi), les artisans BTP, les services aux entreprises et les acteurs publics du siège Cœur d'Essonne Agglomération avec du code custom — UX/UI, mobile, e-commerce multi-CMS et IA — hébergé en Europe, sans outil à assembler ni verrou éditeur.",
         whyHere: [
           "La Croix-Blanche concentre 250+ magasins d'enseignes nationales (Leroy Merlin, Decathlon, Boulanger, Darty, Fnac, Kiabi) sur 700 000 m² : la priorité locale, c'est l'e-commerce omnicanal — vitrines transactionnelles, click & collect, recherche produit sémantique IA et synchronisation stock entre magasin physique et boutique en ligne.",
-          "Berceau du premier Carrefour de France (1963), la ville reste un terrain de grande distribution et de retail : nous bâtissons des plateformes SaaS de gestion catalogue, de fiches produit générées par IA et de chatbots de support client pour TPE et PME du commerce de détail génovéfain.",
+          "Berceau du premier Carrefour de France (1963), la ville reste un terrain de grande distribution et de retail : nous bâtissons des plateformes en ligne de gestion catalogue, de fiches produit générées par IA et de chatbots de support client pour TPE et PME du commerce de détail génovéfain.",
           "Tissu B2B local diversifié au-delà du commerce : EPS Barthélemy Durand (1er employeur, santé psychiatrique), Transdev Cœur Essonne (transport routier), artisans BTP et services aux entreprises — chacun avec ses besoins propres de portails, espaces clients et applications métier.",
-          "610 établissements créés en 2025 (dont 210 en commerce/transport/restauration) et le projet ZAC Val Vert-Croix Blanche (aménageur Sorgem) alimentent une demande continue de sites de lancement, landing pages et MVP SaaS pour jeunes structures de l'Essonne.",
+          "610 établissements créés en 2025 (dont 210 en commerce/transport/restauration) et le projet ZAC Val Vert-Croix Blanche (aménageur Sorgem) alimentent une demande continue de sites de lancement, landing pages et MVP de logiciel en ligne pour jeunes structures de l'Essonne.",
         ],
         methodology: [
           {
@@ -67,12 +67,12 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes UX/UI mobile-first et architecture technique : choix du socle (e-commerce multi-CMS type WooCommerce/PrestaShop/Shopify ou SaaS sur mesure), modélisation catalogue produit, et points d'intégration IA (recherche sémantique, recommandations, génération de fiches produit).",
+              "Maquettes UX/UI mobile-first et architecture technique : choix du socle (e-commerce multi-CMS type WooCommerce/PrestaShop/Shopify ou logiciel en ligne sur mesure), modélisation catalogue produit, et points d'intégration IA (recherche sémantique, recommandations, génération de fiches produit).",
           },
           {
             step: "Développement code custom",
             detail:
-              "Développement en code propriétaire — pas de no-code opaque. Intégration des briques IA (chatbot RAG sur votre catalogue, search produit, assistant support), connexion aux outils existants (caisse, ERP, CRM, gestion de stock) et hébergement UE conforme RGPD.",
+              "Développement en code propriétaire — pas d'outil à assembler opaque. Intégration des briques IA (chatbot RAG sur votre catalogue, search produit, assistant support), connexion aux outils existants (caisse, ERP, CRM, gestion de stock) et hébergement UE conforme RGPD.",
           },
           {
             step: "Recette et mise en ligne",
@@ -94,15 +94,15 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce ou SaaS métier",
+            price: "Plateforme e-commerce ou logiciel métier en ligne",
             detail:
               "Pour les commerces et enseignes du parc La Croix-Blanche et les PME de services : e-commerce multi-CMS avec click & collect, espace client, recherche produit sémantique et chatbot support sur catalogue.",
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
-              "Pour les structures multi-sites (réseaux de magasins, transport type Transdev Cœur Essonne, services aux entreprises) : SaaS sur mesure, portails, API d'intégration ERP/stock et agents IA métier.",
+              "Pour les structures multi-sites (réseaux de magasins, transport type Transdev Cœur Essonne, services aux entreprises) : logiciel en ligne sur mesure, portails, API d'intégration ERP/stock et agents IA métier.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -114,7 +114,7 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous créer un site e-commerce pour un commerce du parc La Croix-Blanche ?",
-            a: "Oui. La Croix-Blanche (700 000 m², 250+ enseignes comme Leroy Merlin, Decathlon ou Boulanger) est un terrain idéal pour l'omnicanal. Nous construisons des boutiques en ligne avec click & collect, synchronisation du stock entre magasin et site, recherche produit sémantique IA et chatbot de support — en e-commerce multi-CMS (WooCommerce, PrestaShop, Shopify) ou en SaaS sur mesure selon votre volume.",
+            a: "Oui. La Croix-Blanche (700 000 m², 250+ enseignes comme Leroy Merlin, Decathlon ou Boulanger) est un terrain idéal pour l'omnicanal. Nous construisons des boutiques en ligne avec click & collect, synchronisation du stock entre magasin et site, recherche produit sémantique IA et chatbot de support — en e-commerce multi-CMS (WooCommerce, PrestaShop, Shopify) ou en logiciel en ligne sur mesure selon votre volume.",
           },
           {
             q: "Travaillez-vous avec d'autres secteurs que la grande distribution à Sainte-Geneviève-des-Bois ?",
@@ -126,7 +126,7 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et est-ce conforme au RGPD ?",
-            a: "Tout est développé en code propriétaire et hébergé en Europe, conforme RGPD. Pas de no-code opaque ni d'outil boîte noire : les données de vos clients du parc de La Croix-Blanche ou de votre activité de l'Essonne restent souveraines, et le code vous appartient.",
+            a: "Tout est développé en code propriétaire et hébergé en Europe, conforme RGPD. Pas d'outil à assembler opaque ni d'outil boîte noire : les données de vos clients du parc de La Croix-Blanche ou de votre activité de l'Essonne restent souveraines, et le code vous appartient.",
           },
           {
             q: "Intervenez-vous dans les communes autour de Sainte-Geneviève-des-Bois ?",
@@ -134,13 +134,13 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis selon la complexité. Code custom propriétaire, hébergement UE conforme RGPD, zéro no-code et zéro verrou éditeur : le site ou la plateforme vous appartient intégralement, repris en interne ou par tout prestataire de l'Essonne. UX/UI, mobile, e-commerce multi-CMS et IA couverts de bout en bout, des commerces de La Croix-Blanche aux PME de services génovéfaines, sans dépendance Axion-IA.com imposée.",
+          "Devis selon la complexité. Code custom propriétaire, hébergement UE conforme RGPD, zéro outil à assembler et zéro verrou éditeur : le site ou la plateforme vous appartient intégralement, repris en interne ou par tout prestataire de l'Essonne. UX/UI, mobile, e-commerce multi-CMS et IA couverts de bout en bout, des commerces de La Croix-Blanche aux PME de services génovéfaines, sans dépendance Axion-IA.com imposée.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Sainte-Geneviève-des-Bois, the birthplace of French mass retail where Carrefour opened France's first hypermarket in 1963 and where La Croix-Blanche, the largest commercial park in Île-de-France, spans 700,000 m² with 250+ stores and ~4,164 jobs. We equip the park's retailers (Leroy Merlin, Decathlon, Boulanger, Fnac, Darty, Maisons du Monde, Kiabi), BTP craftspeople, business services and the public bodies of the Cœur d'Essonne Agglomération seat with custom code — UX/UI, mobile, multi-CMS e-commerce and AI — hosted in Europe, no no-code and no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms in Sainte-Geneviève-des-Bois, the birthplace of French mass retail where Carrefour opened France's first hypermarket in 1963 and where La Croix-Blanche, the largest commercial park in Île-de-France, spans 700,000 m² with 250+ stores and ~4,164 jobs. We equip the park's retailers (Leroy Merlin, Decathlon, Boulanger, Fnac, Darty, Maisons du Monde, Kiabi), BTP craftspeople, business services and the public bodies of the Cœur d'Essonne Agglomération seat with custom code — UX/UI, mobile, multi-CMS e-commerce and AI — hosted in Europe, no outils à assembler and no vendor lock-in.",
         whyHere: [
           "La Croix-Blanche concentrates 250+ national-brand stores (Leroy Merlin, Decathlon, Boulanger, Darty, Fnac, Kiabi) across 700,000 m²: the local priority is omnichannel e-commerce — transactional storefronts, click & collect, AI semantic product search and stock sync between physical store and online shop.",
-          "Birthplace of France's first Carrefour (1963), the town remains a mass-retail and commerce ground: we build SaaS platforms for catalog management, AI-generated product sheets and customer-support chatbots for Sainte-Geneviève-des-Bois retail SMEs.",
+          "Birthplace of France's first Carrefour (1963), the town remains a mass-retail and commerce ground: we build logiciel en ligne platforms for catalog management, AI-generated product sheets and customer-support chatbots for Sainte-Geneviève-des-Bois retail SMEs.",
           "Local B2B fabric diversified beyond retail: EPS Barthélemy Durand (top employer, psychiatric healthcare), Transdev Cœur Essonne (road transport), BTP craftspeople and business services — each with its own needs for portals, client areas and line-of-business apps.",
           "610 establishments created in 2025 (including 210 in retail/transport/hospitality) and the ZAC Val Vert-Croix Blanche redevelopment (developer Sorgem) drive ongoing demand for launch sites, landing pages and SaaS MVPs for young Essonne ventures.",
         ],
@@ -236,7 +236,7 @@ export const SAINTE_GENEVIEVE_DES_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com propose-t-il des solutions conformes au RGPD à Sainte-Geneviève-des-Bois ?",
-      a: "Oui. Axion-IA.com développe du code custom hébergé en Europe, sans no-code ni outils opaques. Les données des TPE et PME de Sainte-Geneviève-des-Bois restent souveraines et conformes au RGPD.",
+      a: "Oui. Axion-IA.com développe du code custom hébergé en Europe, sans outils à assembler ni outils opaques. Les données des TPE et PME de Sainte-Geneviève-des-Bois restent souveraines et conformes au RGPD.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Sainte-Geneviève-des-Bois ?",

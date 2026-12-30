@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const ROANNE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
+    "Axion-IA.com accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans outil à assembler, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
+    "Axion-IA.com accompagne les TPE et PME de Roanne (Loire, 35 409 habitants en 2023), troisième ville du département après Saint-Étienne et Saint-Chamond et sous-préfecture aux côtés de Montbrison. Ville centre de Roannais Agglomération (81 364 habitants sur 15 communes), Roanne s'appuie sur un tissu industriel mécanique et textile, une activité commerciale de centre-ville et un écosystème PME dense. Notre cabinet conçoit du code IA sur mesure, sans outil à assembler, adapté aux contraintes d'une ville à l'heure de Lyon, Saint-Étienne et Clermont-Ferrand.",
   directAnswerFr:
     "Axion-IA.com se déplace à Roanne pour accompagner en priorité les TPE et PME dans la conception de solutions IA codées sur mesure. Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération, héberge un tissu industriel (mécanique, textile), commercial (centre-ville et zones périphériques) et tertiaire structuré autour des PME. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions, implémentation, sessions un-à-un) sont calibrées pour les acteurs locaux installés à Roanne ou dans les communes voisines de Mably, Riorges, Le Coteau, Villerest ou Commelle-Vernay.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const ROANNE_COPY: VilleCopy = {
       en: "Interventions ciblées à Roanne pour TPE/PME — automatisation des devis, suivi de production, relances commerciales pour les industriels mécaniques, textiles ou les commerces ligériens.",
     },
     implementation: {
-      fr: "Implémentation IA sur mesure à Roanne — déploiement d'agents codés en propre pour les PME industrielles et tertiaires de Roannais Agglomération, sans dépendance à une plateforme no-code.",
-      en: "Implémentation IA sur mesure à Roanne — déploiement d'agents codés en propre pour les PME industrielles et tertiaires de Roannais Agglomération, sans dépendance à une plateforme no-code.",
+      fr: "Implémentation IA sur mesure à Roanne — déploiement d'agents codés en propre pour les PME industrielles et tertiaires de Roannais Agglomération, sans dépendance à une plateforme à assembler.",
+      en: "Implémentation IA sur mesure à Roanne — déploiement d'agents codés en propre pour les PME industrielles et tertiaires de Roannais Agglomération, sans dépendance à une plateforme à assembler.",
     },
     unAUn: {
       fr: "Sessions un-à-un à Roanne pour dirigeants TPE/PME — déplacement sur site (Roanne, Mably, Riorges, Le Coteau, Villerest) pour structurer une trajectoire IA progressive.",
@@ -51,10 +51,10 @@ export const ROANNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération (~81 000 habitants, 15 communes), concentre une économie de production rare : l'usine d'armement KNDS France (ex-Nexter, véhicules blindés de combat), l'usine Michelin de pneumatiques premium pour l'automobile de luxe, le 2e bassin français de la maille et du tricotage (Garnier Thiebaut, Carré Blanc, Griffon), une triade gastronomique mondiale (Troisgros, Pralus, Révillon) et une filière agroalimentaire dense (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ces acteurs — du site e-commerce d'une marque de maille au portail B2B d'un sous-traitant mécanique de l'ECOPARC Bonvert — en code propriétaire, hébergé en UE et conforme RGPD.",
+        hero: "Roanne, sous-préfecture de la Loire et ville centre de Roannais Agglomération (~81 000 habitants, 15 communes), concentre une économie de production rare : l'usine d'armement KNDS France (ex-Nexter, véhicules blindés de combat), l'usine Michelin de pneumatiques premium pour l'automobile de luxe, le 2e bassin français de la maille et du tricotage (Garnier Thiebaut, Carré Blanc, Griffon), une triade gastronomique mondiale (Troisgros, Pralus, Révillon) et une filière agroalimentaire dense (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA.com conçoit sur place des sites web et plateformes en ligne augmentés par l'IA pour ces acteurs — du site e-commerce d'une marque de maille au portail B2B d'un sous-traitant mécanique de l'ECOPARC Bonvert — en code propriétaire, hébergé en UE et conforme RGPD.",
         whyHere: [
           "Le bassin roannais est un territoire de marques produit : les maisons de maille et de linge (Garnier Thiebaut, Carré Blanc, Griffon) et la gastronomie de réputation mondiale (Maison Troisgros, Pralus, Révillon) ont besoin de vitrines e-commerce multilingues, de catalogues riches et de réservation en ligne — terrains naturels pour des sites IA-native (recherche sémantique, recommandation, génération de fiches produit).",
-          "L'industrie lourde locale — KNDS France (blindés), l'usine Michelin (pneus premium), les sous-traitants de haute mécanique de l'ECOPARC Bonvert à Mably (Flex, MGA Technologies, Teleflow) — appelle des portails B2B, des configurateurs et des SaaS internes de suivi de production et de qualification d'appels d'offres, codés sur mesure et maîtrisés en interne.",
+          "L'industrie lourde locale — KNDS France (blindés), l'usine Michelin (pneus premium), les sous-traitants de haute mécanique de l'ECOPARC Bonvert à Mably (Flex, MGA Technologies, Teleflow) — appelle des portails B2B, des configurateurs et des logiciels en ligne internes de suivi de production et de qualification d'appels d'offres, codés sur mesure et maîtrisés en interne.",
           "La filière agroalimentaire du bassin (SICAREV, Mademoiselle Desserts, Refresco, Brocéliande-ALH, Laiterie Collet) implique traçabilité, gestion documentaire réglementaire et catalogues B2B : autant de cas où un chatbot RAG ou un moteur de recherche interne sur vos données apporte un gain mesurable.",
           "Roanne dispose d'un socle numérique réel — la pépinière NumériParc (rue Langénieux), le cluster Digital League et l'école Simplon — avec ~140 entreprises et ~1 500 emplois du numérique : nous nous y déplaçons et travaillons en complément de cet écosystème, sans le concurrencer.",
         ],
@@ -62,7 +62,7 @@ export const ROANNE_COPY: VilleCopy = {
           {
             step: "Cadrage à distance",
             detail:
-              "Un brief confidentiel pour comprendre votre filière roannaise (maille/linge, mécanique-défense, agroalimentaire, gastronomie) et vos enjeux web : refonte e-commerce, portail B2B sous-traitance, réservation en ligne, SaaS interne. On cible les pages et parcours à fort impact.",
+              "Un brief confidentiel pour comprendre votre filière roannaise (maille/linge, mécanique-défense, agroalimentaire, gastronomie) et vos enjeux web : refonte e-commerce, portail B2B sous-traitance, réservation en ligne, logiciel en ligne interne. On cible les pages et parcours à fort impact.",
           },
           {
             step: "Kick-off sur site à Roanne",
@@ -77,7 +77,7 @@ export const ROANNE_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement en code propriétaire (sans no-code, sans lock-in éditeur) : front e-commerce ou SaaS, recherche sémantique, chatbot RAG entraîné sur vos données, génération assistée de contenus produit. Hébergement UE, conformité RGPD intégrée dès la conception.",
+              "Développement en code propriétaire (sans outil à assembler, sans lock-in éditeur) : front e-commerce ou logiciel en ligne, recherche sémantique, chatbot RAG entraîné sur vos données, génération assistée de contenus produit. Hébergement UE, conformité RGPD intégrée dès la conception.",
           },
           {
             step: "Recette, mise en ligne et passation",
@@ -94,9 +94,9 @@ export const ROANNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce ou SaaS métier",
+            price: "Plateforme e-commerce ou logiciel métier en ligne",
             detail:
-              "Pour une marque de linge/prêt-à-porter (type Garnier Thiebaut, Carré Blanc, Griffon), un sous-traitant mécanique de l'ECOPARC Bonvert ou un industriel agroalimentaire : e-commerce avancé, portail B2B ou SaaS interne avec chatbot RAG et intégrations CRM/ERP.",
+              "Pour une marque de linge/prêt-à-porter (type Garnier Thiebaut, Carré Blanc, Griffon), un sous-traitant mécanique de l'ECOPARC Bonvert ou un industriel agroalimentaire : e-commerce avancé, portail B2B ou logiciel en ligne interne avec chatbot RAG et intégrations CRM/ERP.",
           },
           {
             sizeLabel: "ETI",
@@ -106,19 +106,19 @@ export const ROANNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-équipes",
+            price: "Programme web multi-équipes",
             detail:
-              "Pour un grand établissement implanté à Roanne (industrie de défense, pneumatique, santé) : programme structurant — portails clients/fournisseurs, copilotes internes, SaaS métier déployés par équipe, avec exigences de souveraineté et de sécurité.",
+              "Pour un grand établissement implanté à Roanne (industrie de défense, pneumatique, santé) : programme structurant — portails clients/fournisseurs, copilotes internes, logiciel métier en ligne déployés par équipe, avec exigences de souveraineté et de sécurité.",
           },
         ],
         faq: [
           {
             q: "Concevez-vous des sites e-commerce pour les marques de maille et de linge roannaises ?",
-            a: "Oui. Roanne étant le 2e pôle français de la maille et du tricotage, c'est un cas central pour nous : boutiques en ligne multilingues, catalogues riches, recherche sémantique et recommandation, génération assistée de fiches produit. Nous codons sur mesure (sans no-code), avec hébergement UE et conformité RGPD, que la marque s'inspire du modèle Garnier Thiebaut, Carré Blanc ou Griffon.",
+            a: "Oui. Roanne étant le 2e pôle français de la maille et du tricotage, c'est un cas central pour nous : boutiques en ligne multilingues, catalogues riches, recherche sémantique et recommandation, génération assistée de fiches produit. Nous codons sur mesure (sans outil à assembler), avec hébergement UE et conformité RGPD, que la marque s'inspire du modèle Garnier Thiebaut, Carré Blanc ou Griffon.",
           },
           {
             q: "Pouvez-vous intervenir pour les industriels et sous-traitants de l'ECOPARC Bonvert ?",
-            a: "Oui. Pour les acteurs de la haute mécanique et de la sous-traitance gravitant autour de KNDS France, de l'usine Michelin et des entreprises de l'ECOPARC Bonvert à Mably (Flex, MGA Technologies, Teleflow), nous développons des portails B2B, des configurateurs de pièces et des SaaS internes de suivi de production ou de qualification d'appels d'offres, en code propriétaire maîtrisé en interne.",
+            a: "Oui. Pour les acteurs de la haute mécanique et de la sous-traitance gravitant autour de KNDS France, de l'usine Michelin et des entreprises de l'ECOPARC Bonvert à Mably (Flex, MGA Technologies, Teleflow), nous développons des portails B2B, des configurateurs de pièces et des logiciels en ligne internes de suivi de production ou de qualification d'appels d'offres, en code propriétaire maîtrisé en interne.",
           },
           {
             q: "Travaillez-vous avec les acteurs de la gastronomie et de l'agroalimentaire du bassin ?",
@@ -130,11 +130,11 @@ export const ROANNE_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
-            a: "Nous faisons l'ensemble : UX/UI, conception mobile-first, e-commerce multi-CMS et intégration IA. Un projet roannais typique combine un front e-commerce ou un SaaS métier soigné et des briques IA (recherche sémantique, chatbot RAG, génération de contenus). Code propriétaire, hébergement UE, RGPD, zéro lock-in éditeur.",
+            a: "Nous faisons l'ensemble : UX/UI, conception mobile-first, e-commerce multi-CMS et intégration IA. Un projet roannais typique combine un front e-commerce ou un logiciel en ligne métier soigné et des briques IA (recherche sémantique, chatbot RAG, génération de contenus). Code propriétaire, hébergement UE, RGPD, zéro lock-in éditeur.",
           },
         ],
         guarantees:
-          "Devis selon la complexité, kick-off sur site à Roanne. Nous concevons en code propriétaire (UX/UI, mobile, e-commerce multi-CMS et IA), sans no-code ni dépendance à une plateforme tierce : vous gardez la pleine propriété du code, des données et des modèles, maintenables en interne ou par tout prestataire du bassin roannais. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception (minimisation, traçabilité, clauses conformes au droit européen).",
+          "Devis selon la complexité, kick-off sur site à Roanne. Nous concevons en code propriétaire (UX/UI, mobile, e-commerce multi-CMS et IA), sans outil à assembler ni dépendance à une plateforme tierce : vous gardez la pleine propriété du code, des données et des modèles, maintenables en interne ou par tout prestataire du bassin roannais. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception (minimisation, traçabilité, clauses conformes au droit européen).",
       },
       en: {
         hero: "Roanne, sub-prefecture of the Loire and central town of Roannais Agglomération (~81,000 inhabitants, 15 communes), concentrates a rare production economy: the KNDS France defence plant (ex-Nexter, armoured combat vehicles), the Michelin factory producing premium tyres for luxury cars, France's 2nd knitting and knitwear basin (Garnier Thiebaut, Carré Blanc, Griffon), a world-class gastronomic trio (Troisgros, Pralus, Révillon) and a dense agri-food sector (SICAREV, Mademoiselle Desserts, Refresco). Axion-IA.com designs AI-augmented websites and SaaS platforms on site for these players — from a knitwear brand's e-commerce store to the B2B portal of a mechanical subcontractor at ECOPARC Bonvert — in proprietary code, EU-hosted and GDPR-compliant.",
@@ -182,7 +182,7 @@ export const ROANNE_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "E-commerce platform or business SaaS",
             detail:
-              "For a linen/ready-to-wear brand (like Garnier Thiebaut, Carré Blanc, Griffon), an ECOPARC Bonvert mechanical subcontractor or an agri-food manufacturer: advanced e-commerce, B2B portal or internal SaaS with RAG chatbot and CRM/ERP integrations.",
+              "For a linen/ready-to-wear brand (like Garnier Thiebaut, Carré Blanc, Griffon), an ECOPARC Bonvert mechanical subcontractor or an agri-food manufacturer: advanced e-commerce, B2B portal or internal logiciel en ligne with RAG chatbot and CRM/ERP integrations.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -200,7 +200,7 @@ export const ROANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you build e-commerce sites for Roanne's knitwear and linen brands?",
-            a: "Yes. As Roanne is France's 2nd knitting and knitwear hub, this is a core case for us: multilingual online stores, rich catalogues, semantic search and recommendation, assisted product-sheet generation. We code custom (no no-code), with EU hosting and GDPR compliance, whether the brand draws on the Garnier Thiebaut, Carré Blanc or Griffon model.",
+            a: "Yes. As Roanne is France's 2nd knitting and knitwear hub, this is a core case for us: multilingual online stores, rich catalogues, semantic search and recommendation, assisted product-sheet generation. We code custom (no outils à assembler), with EU hosting and GDPR compliance, whether the brand draws on the Garnier Thiebaut, Carré Blanc or Griffon model.",
           },
           {
             q: "Can you serve the manufacturers and subcontractors at ECOPARC Bonvert?",
@@ -247,7 +247,7 @@ export const ROANNE_COPY: VilleCopy = {
       a: "Nous accompagnons en priorité les TPE et PME de l'industrie mécanique, du textile, du commerce de détail et de gros, des services aux entreprises et du transport terrestre.",
     },
     {
-      q: "Axion-IA.com propose-t-elle du no-code aux entreprises de Roanne ?",
+      q: "Axion-IA.com propose-t-elle des outils à assembler aux entreprises de Roanne ?",
       a: "Non. Nous concevons du code IA sur mesure pour les TPE/PME roannaises. Cette approche garantit la propriété des solutions, leur maintenabilité dans le temps et l'absence d'enfermement dans une plateforme tierce.",
     },
   ],

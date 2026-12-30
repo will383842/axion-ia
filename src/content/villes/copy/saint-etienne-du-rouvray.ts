@@ -53,9 +53,9 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Saint-Étienne-du-Rouvray, l'économie se joue sur deux fronts : le technopôle Rouen Madrillet Innovation (200 hectares, ~2 500 emplois, ~80 entreprises et start-ups gravitant autour de l'ESIGELEC, l'ESITech, l'INSA Rouen, le CESI et des laboratoires CORIA, GPM, LITIS) et la Z.I. du Bord de Seine (~73 hectares de logistique et d'impression, avec Amazon France Transport, Dachser ou Kiloutou). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : vitrines techniques de spin-off deep-tech, portails de prise de rendez-vous et de suivi pour prestataires logistiques, espaces clients avec recherche sémantique. UX/UI, mobile, e-commerce multi-CMS et IA générative — code et hébergement maîtrisés, en UE, conformes RGPD.",
+        hero: "À Saint-Étienne-du-Rouvray, l'économie se joue sur deux fronts : le technopôle Rouen Madrillet Innovation (200 hectares, ~2 500 emplois, ~80 entreprises et start-ups gravitant autour de l'ESIGELEC, l'ESITech, l'INSA Rouen, le CESI et des laboratoires CORIA, GPM, LITIS) et la Z.I. du Bord de Seine (~73 hectares de logistique et d'impression, avec Amazon France Transport, Dachser ou Kiloutou). Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA : vitrines techniques de spin-off deep-tech, portails de prise de rendez-vous et de suivi pour prestataires logistiques, espaces clients avec recherche sémantique. UX/UI, mobile, e-commerce multi-CMS et IA générative — code et hébergement maîtrisés, en UE, conformes RGPD.",
         whyHere: [
-          "L'essaimage du Madrillet (spin-off des labos CORIA, GPM, LITIS, jeunes pousses issues de l'ESIGELEC, l'ESITech, l'INSA et du CESI) a besoin de sites vitrines et de SaaS techniques crédibles : nous traduisons un sujet de R&D — combustion, matériaux, calcul intensif sur MYRIA du CRIANN — en pages claires et en démos interactives.",
+          "L'essaimage du Madrillet (spin-off des labos CORIA, GPM, LITIS, jeunes pousses issues de l'ESIGELEC, l'ESITech, l'INSA et du CESI) a besoin de sites vitrines et de logiciels en ligne techniques crédibles : nous traduisons un sujet de R&D — combustion, matériaux, calcul intensif sur MYRIA du CRIANN — en pages claires et en démos interactives.",
           "Les prestataires de la Z.I. du Bord de Seine (logistique type Amazon France Transport ou Dachser, location d'équipements Kiloutou, imprimeurs) ont besoin de portails de devis, de suivi d'expédition et d'espaces clients : nous montons des plateformes rapides avec chatbot et formulaires qualifiés, pensées pour le mobile en entrepôt et sur le terrain.",
           "Les structures rattachées aux pôles NextMove (mobilité) et Nov@log (logistique), ainsi que les centres d'essais CEVAA et CERTAM, gèrent des contenus techniques denses : nous construisons des sites multilingues à recherche sémantique et bases documentaires indexées par l'IA, hébergés en UE.",
           "Beaucoup de TPE et PME de l'agglomération rouennaise — artisans, négoces, services B2B autour du plateau du Madrillet — n'ont pas de service web interne : nous livrons des sites e-commerce ou catalogues multi-CMS (WordPress/WooCommerce, Shopify, ou headless sur mesure) sans dépendance ni verrou éditeur.",
@@ -102,13 +102,13 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA sur mesure",
+            price: "Plateforme en ligne IA sur mesure",
             detail:
               "Pour structures liées à NextMove, Nov@log ou aux centres d'essais CEVAA/CERTAM : plateforme multilingue, base documentaire technique indexée par l'IA, intégrations ERP/CRM, recherche sémantique avancée et gouvernance des accès.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour grands comptes et établissements majeurs de la Métropole Rouen Normandie : refonte multi-sites, design system partagé, agents IA conversationnels, intégrations aux systèmes existants et conformité RGPD/AI Act pilotée de bout en bout.",
           },
@@ -116,7 +116,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les start-ups et spin-off du technopôle du Madrillet ?",
-            a: "Oui. L'essaimage deep-tech issu des laboratoires CORIA, GPM ou LITIS et des écoles ESIGELEC, ESITech, INSA et CESI est une cible prioritaire. Nous transformons un sujet de R&D — combustion, matériaux, calcul intensif sur le supercalculateur MYRIA du CRIANN — en site vitrine clair ou en plateforme SaaS avec démos interactives, sans jargon inutile pour vos prospects et investisseurs.",
+            a: "Oui. L'essaimage deep-tech issu des laboratoires CORIA, GPM ou LITIS et des écoles ESIGELEC, ESITech, INSA et CESI est une cible prioritaire. Nous transformons un sujet de R&D — combustion, matériaux, calcul intensif sur le supercalculateur MYRIA du CRIANN — en site vitrine clair ou en plateforme en ligne avec démos interactives, sans jargon inutile pour vos prospects et investisseurs.",
           },
           {
             q: "Pouvez-vous équiper un prestataire de la Z.I. du Bord de Seine ?",
@@ -124,10 +124,10 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
           },
           {
             q: "Quels CMS et technologies proposez-vous ?",
-            a: "Le choix dépend de votre besoin : WordPress/WooCommerce ou Shopify pour un e-commerce standard, ou une architecture headless sur mesure (front rapide + back découplé) pour les portails métier et les plateformes SaaS du Madrillet. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA. Le code et les accès restent à vous : aucun verrou éditeur.",
+            a: "Le choix dépend de votre besoin : WordPress/WooCommerce ou Shopify pour un e-commerce standard, ou une architecture headless sur mesure (front rapide + back découplé) pour les portails métier et les plateformes en ligne du Madrillet. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA. Le code et les accès restent à vous : aucun verrou éditeur.",
           },
           {
-            q: "Comment intégrez-vous l'IA dans un site ou un SaaS ?",
+            q: "Comment intégrez-vous l'IA dans un site ou un logiciel en ligne ?",
             a: "Par briques utiles et mesurables : chatbot RAG branché sur votre documentation technique, recherche sémantique dans un catalogue ou une base d'essais, génération assistée de fiches produit ou de devis, qualification automatique des formulaires. Chaque brique est choisie pour un gain concret, jamais comme effet d'annonce, et l'hébergement reste en UE.",
           },
           {

@@ -46,7 +46,7 @@ export const BORDEAUX_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Bordeaux: bespoke sessions for executives and managers in aerospace/space, wine, French Tech Bordeaux and Gironde SMEs. Grounded in the realities of Bordeaux's aerospace (Aerospace Valley), viticulture and digital sectors.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME girondines — site vitrine pour viticulture et négoce export, espace client B2B pour sous-traitants Aerospace Valley, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME girondines — site vitrine pour viticulture et négoce export, espace client B2B pour sous-traitants Aerospace Valley, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Gironde SMEs — showcase site for wine estates and export trading, B2B client portal for Aerospace Valley sub-contractors, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
@@ -814,9 +814,9 @@ export const BORDEAUX_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Bordeaux des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Bordeaux, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bordeaux des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Bordeaux, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS bordelais : aéronautique-défense (Aerospace Valley, Dassault, ArianeGroup), filière vin & œnotourisme (8 AOC, Cité du Vin), hub numérique French Tech (OVH, Cdiscount, H7 Bassins à Flot), tertiaire Euratlantique.",
+          "Projets web et logiciels en ligne bordelais : aéronautique-défense (Aerospace Valley, Dassault, ArianeGroup), filière vin & œnotourisme (8 AOC, Cité du Vin), hub numérique French Tech (OVH, Cdiscount, H7 Bassins à Flot), tertiaire Euratlantique.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "E-commerce vin & œnotourisme : recommandation, fiches générées, assistant d'achat multilingue — un levier fort pour la filière bordelaise à l'export.",
@@ -863,7 +863,7 @@ export const BORDEAUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour la défense, le négoce ou l'e-commerce, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -877,7 +877,7 @@ export const BORDEAUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Bordeaux — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Bordeaux — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez l'e-commerce vin et l'export multilingue ?",
@@ -902,7 +902,7 @@ export const BORDEAUX_COPY: VilleCopy = {
       en: {
         hero: "In Bordeaux, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Bordeaux kick-off, remote iterations.",
         whyHere: [
-          "Bordeaux web & SaaS projects: aeronautics-defence (Aerospace Valley, Dassault, ArianeGroup), wine & wine-tourism (8 AOC, Cité du Vin), French Tech digital hub (OVH, Cdiscount, H7 Bassins à Flot), Euratlantique business district.",
+          "Bordeaux web et logiciels en ligne projects: aeronautics-defence (Aerospace Valley, Dassault, ArianeGroup), wine & wine-tourism (8 AOC, Cité du Vin), French Tech digital hub (OVH, Cdiscount, H7 Bassins à Flot), Euratlantique business district.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Wine e-commerce & wine-tourism: recommendation, generated sheets, multilingual shopping assistant — a strong lever for Bordeaux's export wine sector.",

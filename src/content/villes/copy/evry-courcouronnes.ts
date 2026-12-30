@@ -51,10 +51,10 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Évry-Courcouronnes, préfecture de l'Essonne et premier biocluster de France avec Genopole — plus de 100 000 m² réunissant une centaine de sociétés de biotechnologie autour de trois axes : thérapies innovantes, biotechnologies industrielles et génomique numérique. Nous construisons des plateformes IA-native pour les startups du campus (Emerit Science, bYoRNA, Echoliv, Fungu'it), les laboratoires reliés au CNRGH, les acteurs aérospatiaux gravitant autour d'Arianespace et les commerces de l'hyper-lieu Le Spot (ex-Évry 2). Chatbot RAG, recherche sémantique, agents conversationnels et portails métiers : code custom, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Évry-Courcouronnes, préfecture de l'Essonne et premier biocluster de France avec Genopole — plus de 100 000 m² réunissant une centaine de sociétés de biotechnologie autour de trois axes : thérapies innovantes, biotechnologies industrielles et génomique numérique. Nous construisons des plateformes IA-native pour les startups du campus (Emerit Science, bYoRNA, Echoliv, Fungu'it), les laboratoires reliés au CNRGH, les acteurs aérospatiaux gravitant autour d'Arianespace et les commerces de l'hyper-lieu Le Spot (ex-Évry 2). Chatbot RAG, recherche sémantique, agents conversationnels et portails métiers : code custom, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
-          "Genopole place la « génomique numérique » au cœur de sa stratégie 2030 : nous y construisons des plateformes SaaS biotech à fort enjeu réglementaire — portails essais cliniques, traçabilité d'échantillons, gestion documentaire qualité reliée au séquençage du CNRGH — là où un site vitrine générique ne suffit pas.",
-          "Le tissu de startups du campus (Emerit Science et son assistant IA « Charlie », bYoRNA, CGenetix, endogene.bio, Echoliv, Alt Biotech) a besoin de produits web scalables : nous livrons des interfaces SaaS IA-native, design UX/UI compris, prêtes à présenter à un investisseur ou à un partenaire pharma.",
+          "Genopole place la « génomique numérique » au cœur de sa stratégie 2030 : nous y construisons des plateformes en ligne biotech à fort enjeu réglementaire — portails essais cliniques, traçabilité d'échantillons, gestion documentaire qualité reliée au séquençage du CNRGH — là où un site vitrine générique ne suffit pas.",
+          "Le tissu de startups du campus (Emerit Science et son assistant IA « Charlie », bYoRNA, CGenetix, endogene.bio, Echoliv, Alt Biotech) a besoin de produits web scalables : nous livrons des interfaces en ligne IA-native, design UX/UI compris, prêtes à présenter à un investisseur ou à un partenaire pharma.",
           "Le commerce local est structuré par Le Spot (ex-Évry 2), 225 boutiques et environ 2 500 emplois en pleine extension : nous outillons les enseignes et TPE du retail essonnien en e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) augmenté d'IA — recommandation produit, recherche conversationnelle, support automatisé.",
           "Le vivier d'ingénieurs ENSIIE, Télécom SudParis et IMT-BS, à deux pas de l'Université d'Évry Paris-Saclay, irrigue un écosystème numérique exigeant : nous parlons le même langage technique que vos équipes et leur laissons une stack maîtrisable en interne, sans dépendance Axion-IA.com.",
         ],
@@ -62,7 +62,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
           {
             step: "Cadrage produit",
             detail:
-              "Échange à distance pour cerner votre besoin réel — vitrine, portail SaaS, e-commerce, plateforme data biotech — votre secteur (génomique Genopole, aérospatial Arianespace, retail Le Spot, services) et vos contraintes RGPD ou réglementaires dès le départ.",
+              "Échange à distance pour cerner votre besoin réel — vitrine, portail en ligne, e-commerce, plateforme data biotech — votre secteur (génomique Genopole, aérospatial Arianespace, retail Le Spot, services) et vos contraintes RGPD ou réglementaires dès le départ.",
           },
           {
             step: "Kick-off sur site à Évry-Courcouronnes",
@@ -94,7 +94,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme SaaS ou e-commerce augmenté",
+            price: "Plateforme en ligne ou e-commerce augmenté",
             detail:
               "Pour PME numériques essonniennes, éditeurs issus de l'écosystème ENSIIE / Télécom SudParis et enseignes retail : application web sur mesure, agent conversationnel, intégration CRM/catalogue, design UX/UI complet.",
           },
@@ -113,7 +113,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Construisez-vous des plateformes SaaS pour les startups biotech de Genopole à Évry-Courcouronnes ?",
+            q: "Construisez-vous des plateformes en ligne pour les startups biotech de Genopole à Évry-Courcouronnes ?",
             a: "Oui. La génomique numérique étant l'un des trois axes stratégiques de Genopole, c'est un terrain prioritaire : nous développons des portails essais cliniques, des interfaces de traçabilité d'échantillons, des outils de recherche sémantique sur publications et de la gestion documentaire qualité, en intégrant dès la conception les contraintes RGPD et réglementaires propres aux biotechnologies. Code custom, hébergement en Union européenne, données qui restent sous votre contrôle.",
           },
           {

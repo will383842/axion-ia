@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CLOUD_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas de no-code), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas d'outil à assembler), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
   pitchEn:
-    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas de no-code), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas d'outil à assembler), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerFr:
-    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code SaaS) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
+    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de logiciel en ligne à assembler) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code SaaS) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
+    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de logiciel en ligne à assembler) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
   seoHook: "TPE/PME tertiaires Hauts-de-Seine ouest",
   ecosystemFr:
     "Saint-Cloud appartient à l'EPT Paris Ouest La Défense et à la Métropole du Grand Paris, dans un environnement résidentiel et tertiaire haut de gamme aux portes de La Défense. Le tissu économique mêle un complexe de bureaux significatif (Les Collines), la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces commerciales importantes), des professions libérales, des agences de communication, des cabinets de conseil et des commerces de centre-ville. Communes limitrophes : Suresnes, Rueil-Malmaison, Garches, Marnes-la-Coquette, Sèvres, Ville-d'Avray et Boulogne-Billancourt.",
@@ -41,8 +41,8 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
       en: "Intervention sur site à Saint-Cloud pour automatiser devis, relances, reporting et outils internes des TPE/PME — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre CRM, ERP ou outils SaaS à Saint-Cloud — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre CRM, ERP ou outils SaaS à Saint-Cloud — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre CRM, ERP ou outils en ligne à Saint-Cloud — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre CRM, ERP ou outils en ligne à Saint-Cloud — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement 1-to-1 d'un dirigeant TPE/PME à Saint-Cloud pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
@@ -52,10 +52,10 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense) est la seule commune française à réunir le siège social de Dassault Aviation, sur le quai Marcel-Dassault le long de la Seine, et des bureaux de Dassault Systèmes (3DS) dans l'ensemble tertiaire « Les Bureaux de la Colline ». Autour de ces deux pôles gravitent un tissu dense de sièges et de services — Quotatis et la Compagnie Française des Loueurs de Skis aux Bureaux de la Colline, Universal Medica (pharma/biotech/medtech), cabinets de conseil et professions libérales — auxquels s'ajoutent l'économie patrimoniale et événementielle du Domaine national (jardins Le Nôtre) et de l'Hippodrome de Saint-Cloud. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA, sur site à Saint-Cloud puis en mode hybride : code custom, hébergement UE/RGPD, UX/UI, mobile et e-commerce multi-CMS, sans verrou éditeur.",
+        hero: "Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense) est la seule commune française à réunir le siège social de Dassault Aviation, sur le quai Marcel-Dassault le long de la Seine, et des bureaux de Dassault Systèmes (3DS) dans l'ensemble tertiaire « Les Bureaux de la Colline ». Autour de ces deux pôles gravitent un tissu dense de sièges et de services — Quotatis et la Compagnie Française des Loueurs de Skis aux Bureaux de la Colline, Universal Medica (pharma/biotech/medtech), cabinets de conseil et professions libérales — auxquels s'ajoutent l'économie patrimoniale et événementielle du Domaine national (jardins Le Nôtre) et de l'Hippodrome de Saint-Cloud. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA, sur site à Saint-Cloud puis en mode hybride : code custom, hébergement UE/RGPD, UX/UI, mobile et e-commerce multi-CMS, sans verrou éditeur.",
         whyHere: [
-          "Saint-Cloud concentre des donneurs d'ordre industriels et logiciels exigeants — siège de Dassault Aviation (quai Marcel-Dassault), bureaux Dassault Systèmes aux Bureaux de la Colline — dont les sous-traitants et prestataires ont besoin de portails fournisseurs, d'espaces clients et de SaaS métier robustes et souverains.",
-          "Le parc « Les Bureaux de la Colline » (tours des années 1960) héberge des sièges d'entreprises de services — Quotatis, CFLS, conseil, Universal Medica côté pharma/biotech/medtech — pour lesquels nous bâtissons sites institutionnels, configurateurs de devis et plateformes SaaS avec recherche sémantique et chatbot RAG.",
+          "Saint-Cloud concentre des donneurs d'ordre industriels et logiciels exigeants — siège de Dassault Aviation (quai Marcel-Dassault), bureaux Dassault Systèmes aux Bureaux de la Colline — dont les sous-traitants et prestataires ont besoin de portails fournisseurs, d'espaces clients et de logiciels en ligne métier robustes et souverains.",
+          "Le parc « Les Bureaux de la Colline » (tours des années 1960) héberge des sièges d'entreprises de services — Quotatis, CFLS, conseil, Universal Medica côté pharma/biotech/medtech — pour lesquels nous bâtissons sites institutionnels, configurateurs de devis et plateformes en ligne avec recherche sémantique et chatbot RAG.",
           "La ZAC Bords de Seine, qui renforce l'offre tertiaire au pied du terminus du tramway T2 vers La Défense, attire agences, commerces et professions libérales : nous y déployons sites mobile-first, e-commerce multi-CMS (Shopify, WooCommerce, headless) et prises de rendez-vous augmentées par l'IA.",
           "L'économie patrimoniale et événementielle locale — Domaine national de Saint-Cloud (jardins Le Nôtre, géré par le Département) et Hippodrome de Saint-Cloud (France Galop, 75 ha, site classé) — génère des besoins de billetterie, de réservation d'espaces et de sites événementiels que nous concevons avec moteurs de recherche et recommandation IA.",
         ],
@@ -68,17 +68,17 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettage UX/UI mobile-first et choix d'architecture (site éditorial, e-commerce multi-CMS ou SaaS IA-native), calibrés selon votre profil : siège tertiaire haut de gamme aux portes de La Défense, PME de services des Bureaux de la Colline ou structure événementielle du Domaine/Hippodrome.",
+              "Maquettage UX/UI mobile-first et choix d'architecture (site éditorial, e-commerce multi-CMS ou logiciel en ligne IA-native), calibrés selon votre profil : siège tertiaire haut de gamme aux portes de La Défense, PME de services des Bureaux de la Colline ou structure événementielle du Domaine/Hippodrome.",
           },
           {
             step: "Développement custom + IA",
             detail:
-              "Développement en code custom (pas de no-code), intégration des briques IA utiles à votre cas : chatbot RAG sur vos documents, recherche sémantique, configurateur de devis, génération de contenu, recommandation. Hébergement UE/RGPD, code livré sans verrou éditeur.",
+              "Développement en code custom (pas d'outil à assembler), intégration des briques IA utiles à votre cas : chatbot RAG sur vos documents, recherche sémantique, configurateur de devis, génération de contenu, recommandation. Hébergement UE/RGPD, code livré sans verrou éditeur.",
           },
           {
-            step: "Recette sur site + e-commerce/SaaS",
+            step: "Recette sur site + e-commerce/logiciel en ligne",
             detail:
-              "Tests d'acceptation à Saint-Cloud, mise en place des tunnels e-commerce (Shopify, WooCommerce, headless) ou des espaces SaaS clients/fournisseurs, vérification mobile, accessibilité et performances (Web Vitals) avant mise en production.",
+              "Tests d'acceptation à Saint-Cloud, mise en place des tunnels e-commerce (Shopify, WooCommerce, headless) ou des espaces en ligne clients/fournisseurs, vérification mobile, accessibilité et performances (Web Vitals) avant mise en production.",
           },
           {
             step: "Mise en ligne + transfert",
@@ -95,13 +95,13 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Site + e-commerce ou SaaS métier",
+            price: "Site + e-commerce ou logiciel métier en ligne",
             detail:
-              "Pour les PME de services des Bureaux de la Colline et de la ZAC Bords de Seine (type Quotatis, CFLS, agences, Universal Medica) : e-commerce multi-CMS ou plateforme SaaS avec recherche sémantique et configurateur de devis.",
+              "Pour les PME de services des Bureaux de la Colline et de la ZAC Bords de Seine (type Quotatis, CFLS, agences, Universal Medica) : e-commerce multi-CMS ou plateforme en ligne avec recherche sémantique et configurateur de devis.",
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour les ETI et sous-traitants de l'écosystème Dassault (aéronautique, logiciel 3D, pharma/medtech) : portail client/fournisseur, chatbot RAG sur documentation technique, intégrations ERP, conformité et souveraineté renforcées.",
           },
@@ -109,13 +109,13 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme multi-plateformes",
             detail:
-              "Pour les sièges implantés à Saint-Cloud (Dassault Aviation, Dassault Systèmes) et structures patrimoniales (Domaine national, Hippodrome / France Galop) : sites événementiels, billetterie, espaces SaaS multi-sites et gouvernance IA centralisée.",
+              "Pour les sièges implantés à Saint-Cloud (Dassault Aviation, Dassault Systèmes) et structures patrimoniales (Domaine national, Hippodrome / France Galop) : sites événementiels, billetterie, espaces en ligne multi-sites et gouvernance IA centralisée.",
           },
         ],
         faq: [
           {
             q: "Travaillez-vous avec les sous-traitants et prestataires de Dassault Aviation et Dassault Systèmes à Saint-Cloud ?",
-            a: "Oui. Le siège de Dassault Aviation (quai Marcel-Dassault) et les bureaux de Dassault Systèmes (Bureaux de la Colline) structurent un écosystème de sous-traitants et de services pour lesquels nous concevons portails fournisseurs, espaces clients et plateformes SaaS. Code custom, hébergement UE/RGPD et exigences de souveraineté traitées dès le cadrage.",
+            a: "Oui. Le siège de Dassault Aviation (quai Marcel-Dassault) et les bureaux de Dassault Systèmes (Bureaux de la Colline) structurent un écosystème de sous-traitants et de services pour lesquels nous concevons portails fournisseurs, espaces clients et plateformes en ligne. Code custom, hébergement UE/RGPD et exigences de souveraineté traitées dès le cadrage.",
           },
           {
             q: "Pouvez-vous créer un e-commerce ou une boutique en ligne pour un commerce de Saint-Cloud ?",
@@ -131,7 +131,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et gardons-nous la maîtrise du code ?",
-            a: "Hébergement en Union européenne, conforme RGPD, avec DPA contractuel. Le code est custom (pas de no-code SaaS propriétaire) : vous gardez la maîtrise complète du code source, des modèles IA et de l'infrastructure, reprenable par tout intégrateur de l'Ouest parisien ou en interne, sans verrou éditeur.",
+            a: "Hébergement en Union européenne, conforme RGPD, avec DPA contractuel. Le code est custom (pas de logiciel en ligne à assembler propriétaire) : vous gardez la maîtrise complète du code source, des modèles IA et de l'infrastructure, reprenable par tout intégrateur de l'Ouest parisien ou en interne, sans verrou éditeur.",
           },
         ],
         guarantees:
@@ -140,8 +140,8 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
       en: {
         hero: "Saint-Cloud (92210, Hauts-de-Seine, Paris Ouest La Défense territory) is the only French town that hosts both the registered headquarters of Dassault Aviation, on Quai Marcel-Dassault along the Seine, and offices of Dassault Systèmes (3DS) in the « Les Bureaux de la Colline » business complex. Around these two poles revolves a dense fabric of head offices and services — Quotatis and the Compagnie Française des Loueurs de Skis at Les Bureaux de la Colline, Universal Medica (pharma/biotech/medtech), consulting firms and independent professionals — alongside the heritage and events economy of the Domaine national (Le Nôtre gardens) and the Saint-Cloud Racecourse. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players, on site in Saint-Cloud then hybrid: custom code, EU/GDPR hosting, UX/UI, mobile and multi-CMS e-commerce, no vendor lock-in.",
         whyHere: [
-          "Saint-Cloud concentrates demanding industrial and software buyers — Dassault Aviation headquarters (Quai Marcel-Dassault), Dassault Systèmes offices at Les Bureaux de la Colline — whose subcontractors and suppliers need robust, sovereign supplier portals, client areas and business SaaS.",
-          "The « Les Bureaux de la Colline » park (1960s towers) hosts SME and mid-cap service head offices — Quotatis, CFLS, consulting, Universal Medica on the pharma/biotech/medtech side — for which we build corporate sites, quote configurators and SaaS platforms with semantic search and RAG chatbot.",
+          "Saint-Cloud concentrates demanding industrial and software buyers — Dassault Aviation headquarters (Quai Marcel-Dassault), Dassault Systèmes offices at Les Bureaux de la Colline — whose subcontractors and suppliers need robust, sovereign supplier portals, client areas and business logiciel en ligne.",
+          "The « Les Bureaux de la Colline » park (1960s towers) hosts SME and mid-cap service head offices — Quotatis, CFLS, consulting, Universal Medica on the pharma/biotech/medtech side — for which we build corporate sites, quote configurators and logiciel en ligne platforms with semantic search and RAG chatbot.",
           "The ZAC Bords de Seine, which strengthens the tertiary offer at the foot of the T2 tram terminus to La Défense, attracts agencies, shops and professionals: we deploy mobile-first sites, multi-CMS e-commerce (Shopify, WooCommerce, headless) and AI-augmented booking there.",
           "The local heritage and events economy — Domaine national de Saint-Cloud (Le Nôtre gardens, managed by the Department) and the Saint-Cloud Racecourse (France Galop, 75 ha, listed site) — generates ticketing, venue-booking and event-site needs that we design with AI search and recommendation engines.",
         ],
@@ -154,7 +154,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "UX/UI design and architecture",
             detail:
-              "Mobile-first UX/UI mockups and architecture choice (editorial site, multi-CMS e-commerce or AI-native SaaS), calibrated to your profile: premium tertiary head office near La Défense, service SME at Les Bureaux de la Colline or events organisation around the Domaine/Racecourse.",
+              "Mobile-first UX/UI mockups and architecture choice (editorial site, multi-CMS e-commerce or AI-native logiciel en ligne), calibrated to your profile: premium tertiary head office near La Défense, service SME at Les Bureaux de la Colline or events organisation around the Domaine/Racecourse.",
           },
           {
             step: "Custom development + AI",
@@ -183,7 +183,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Site + e-commerce or business SaaS",
             detail:
-              "For service SMEs at Les Bureaux de la Colline and the ZAC Bords de Seine (such as Quotatis, CFLS, agencies, Universal Medica): multi-CMS e-commerce or SaaS platform with semantic search and quote configurator.",
+              "For service SMEs at Les Bureaux de la Colline and the ZAC Bords de Seine (such as Quotatis, CFLS, agencies, Universal Medica): multi-CMS e-commerce or logiciel en ligne platform with semantic search and quote configurator.",
           },
           {
             sizeLabel: "ETI",
@@ -195,13 +195,13 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-platform program",
             detail:
-              "For head offices based in Saint-Cloud (Dassault Aviation, Dassault Systèmes) and heritage organisations (Domaine national, Racecourse / France Galop): event sites, ticketing, multi-site SaaS areas and centralised AI governance.",
+              "For head offices based in Saint-Cloud (Dassault Aviation, Dassault Systèmes) and heritage organisations (Domaine national, Racecourse / France Galop): event sites, ticketing, multi-site en ligne areas and centralised AI governance.",
           },
         ],
         faq: [
           {
             q: "Do you work with the subcontractors and suppliers of Dassault Aviation and Dassault Systèmes in Saint-Cloud?",
-            a: "Yes. The Dassault Aviation headquarters (Quai Marcel-Dassault) and the Dassault Systèmes offices (Les Bureaux de la Colline) structure an ecosystem of subcontractors and services for which we design supplier portals, client areas and SaaS platforms. Custom code, EU/GDPR hosting, and sovereignty requirements addressed from framing.",
+            a: "Yes. The Dassault Aviation headquarters (Quai Marcel-Dassault) and the Dassault Systèmes offices (Les Bureaux de la Colline) structure an ecosystem of subcontractors and services for which we design supplier portals, client areas and logiciel en ligne platforms. Custom code, EU/GDPR hosting, and sovereignty requirements addressed from framing.",
           },
           {
             q: "Can you build an e-commerce store for a Saint-Cloud retailer?",
@@ -241,7 +241,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Saint-Cloud ?",
-      a: "Hébergement des données en France, DPA contractuel, minimisation des données collectées, documentation des traitements. Le code étant custom (pas de SaaS no-code US), vous gardez la maîtrise complète de l'infrastructure et des flux.",
+      a: "Hébergement des données en France, DPA contractuel, minimisation des données collectées, documentation des traitements. Le code étant custom (pas de logiciel en ligne à assembler américain), vous gardez la maîtrise complète de l'infrastructure et des flux.",
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Saint-Cloud ?",

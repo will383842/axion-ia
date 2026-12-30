@@ -48,8 +48,8 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: "Individual AI coaching in Villeurbanne: 1-to-1 sessions for executives, tech founders and researcher-entrepreneurs from campus Doua and Carré de Soie. Programme tailored to your role, your sector and your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME tech villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Villeurbanne tech SMEs — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME tech villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and logiciel en ligne AI for Villeurbanne tech SMEs — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -851,9 +851,9 @@ export const VILLEURBANNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Villeurbanne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villeurbanne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Villeurbanne des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villeurbanne, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS villeurbannais : campus LyonTech-La Doua (INSA, CPE, UCBL, CNRS, Inria), intégrateurs IT & PME tech, industrie (FORVIA MATERI'ACT), startups du Carré de Soie — distinctement de Lyon.",
+          "Projets web et logiciels en ligne villeurbannais : campus LyonTech-La Doua (INSA, CPE, UCBL, CNRS, Inria), intégrateurs IT & PME tech, industrie (FORVIA MATERI'ACT), startups du Carré de Soie — distinctement de Lyon.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Écosystème tech & recherche : plateformes IA-native, RAG, agents — on parle le langage technique de La Doua. Hébergement UE souverain, RGPD strict.",
@@ -900,7 +900,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, deeptech ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -914,7 +914,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Villeurbanne — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Villeurbanne — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez avec l'écosystème tech & recherche de La Doua ?",
@@ -939,7 +939,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: {
         hero: "In Villeurbanne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Villeurbanne kick-off, remote iterations.",
         whyHere: [
-          "Villeurbanne web & SaaS projects: LyonTech-La Doua campus (INSA, CPE, UCBL, CNRS, Inria), IT integrators & tech SMEs, industry (FORVIA MATERI'ACT), Carré de Soie startups — distinctly from Lyon.",
+          "Villeurbanne web et logiciels en ligne projects: LyonTech-La Doua campus (INSA, CPE, UCBL, CNRS, Inria), IT integrators & tech SMEs, industry (FORVIA MATERI'ACT), Carré de Soie startups — distinctly from Lyon.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Tech & research ecosystem: AI-native platforms, RAG, agents — we speak the technical language of La Doua. Sovereign EU hosting, strict GDPR.",

@@ -49,7 +49,7 @@ export const LILLE_COPY: VilleCopy = {
       en: "Individual AI coaching in Lille — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Lille or metropolitan premises: retail director, supply chain manager, EuraTechnologies founder or large-group HQ manager who wants to progress alone, on their own data and challenges.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises lilloises — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises lilloises — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Lille SMEs — showcase site for retail, e-commerce and logistics, interactive customer space, business dashboard connected to your CRM/ERP/WMS. Axion-IA.com design system, European hosting.",
     },
   },
@@ -88,7 +88,7 @@ export const LILLE_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. L'audit fait l'objet d'un devis, pour les TPE du Vieux-Lille, les PME du commerce, de la logistique et du numérique, les associations et les collectivités. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
         whyHere: [
           "Lille est une place prioritaire pour Axion-IA.com : tissu retail/e-commerce le plus dense de France hors Île-de-France, sièges de groupes internationaux (Decathlon, Auchan, La Redoute) et 466 startups issues d'EuraTechnologies.",
-          "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT/SaaS EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
+          "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT ou logiciel en ligne EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
           "Nos consultants se déplacent sur l'ensemble de la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul et communes limitrophes.",
           "Restitutions toujours en présentiel : atelier d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
@@ -814,9 +814,9 @@ export const LILLE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Lille des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lille, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lille des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lille, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS lillois : retail & e-commerce à grande échelle (sièges Decathlon, Auchan, La Redoute), cloud souverain (OVHcloud), scale-ups EuraTechnologies, cluster retail Picom, tertiaire Euralille.",
+          "Projets web et logiciels en ligne lillois : retail & e-commerce à grande échelle (sièges Decathlon, Auchan, La Redoute), cloud souverain (OVHcloud), scale-ups EuraTechnologies, cluster retail Picom, tertiaire Euralille.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "E-commerce à grande échelle : recommandation, fiches générées, search produit, personnalisation — la spécialité du retail nordiste. Hébergement UE, souverain possible (OVHcloud).",
@@ -863,7 +863,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / e-commerce IA-native",
+            price: "Plateforme en ligne / e-commerce IA-native",
             detail:
               "Plateforme e-commerce, retail ou portail client à grande échelle, IA intégrée, branchée sur votre SI (PIM, OMS, ERP, datalake).",
           },
@@ -877,7 +877,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Lille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Lille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez l'e-commerce et le retail à grande échelle ?",

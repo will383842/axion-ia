@@ -49,10 +49,10 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Saint-Sébastien-sur-Loire (44), 3e ville de Nantes Métropole au sud de la Loire. Le tissu local est avant tout fait de TPE et de petites PME : commerces de la Zone Commerciale La Jaunaie (autour de l'hypermarché Auchan, avec Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), services tertiaires de la Z.A. des Gripôts (intérim, ressources humaines, comptabilité, études acoustiques, immobilier, informatique) et acteurs numériques comme l'éditeur Code Lutin avenue Jules Verne. Nous y livrons des sites vitrines rapides, des boutiques e-commerce multi-CMS et des applications métier sur mesure, avec recherche sémantique, chatbot RAG et agents conversationnels — code propre, UX/UI et mobile soignés, hébergement en Union européenne, conformité RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises de Saint-Sébastien-sur-Loire (44), 3e ville de Nantes Métropole au sud de la Loire. Le tissu local est avant tout fait de TPE et de petites PME : commerces de la Zone Commerciale La Jaunaie (autour de l'hypermarché Auchan, avec Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), services tertiaires de la Z.A. des Gripôts (intérim, ressources humaines, comptabilité, études acoustiques, immobilier, informatique) et acteurs numériques comme l'éditeur Code Lutin avenue Jules Verne. Nous y livrons des sites vitrines rapides, des boutiques e-commerce multi-CMS et des applications métier sur mesure, avec recherche sémantique, chatbot RAG et agents conversationnels — code propre, UX/UI et mobile soignés, hébergement en Union européenne, conformité RGPD, sans verrou éditeur.",
         whyHere: [
           "Le commerce de détail domine localement : la Zone Commerciale La Jaunaie (17 ha, environ 89 enseignes autour de l'hypermarché Auchan de la rue Pierre-Mendès-France) et les 5 pôles commerciaux de proximité ont besoin de sites e-commerce et de click-and-collect connectés à leur stock — nous travaillons sur Shopify, WooCommerce, PrestaShop ou en headless selon l'enseigne.",
-          "Les services tertiaires de la Z.A. des Gripôts (agences d'intérim, cabinets RH et comptables, immobilier, études acoustiques, prestataires informatiques) sont des candidats directs aux portails clients, à l'automatisation devis/dossiers et aux agents conversationnels — exactement le type de plateformes SaaS que nous concevons.",
+          "Les services tertiaires de la Z.A. des Gripôts (agences d'intérim, cabinets RH et comptables, immobilier, études acoustiques, prestataires informatiques) sont des candidats directs aux portails clients, à l'automatisation devis/dossiers et aux agents conversationnels — exactement le type de plateformes en ligne que nous concevons.",
           "Le tissu sébastiennais est très majoritairement composé de TPE de 1 à 9 salariés : nous calibrons des sites légers et autonomes, faciles à mettre à jour sans agence captive, là où une usine à gabarits générique ne tiendrait pas la charge éditoriale d'une petite équipe.",
           "Saint-Sébastien dispose déjà de compétences numériques de proximité (éditeur logiciel Code Lutin avenue Jules Verne, prestataires informatiques type VFLIT) : nous nous y intégrons sans réinventer la roue, en complément IA plutôt qu'en remplacement, avec passation de code à vos équipes ou à votre prestataire local.",
         ],
@@ -98,7 +98,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
               "Pour les structures multi-sites ou réseaux d'enseignes du bassin sud-Nantes : application métier sur mesure avec agents conversationnels, RAG sur vos référentiels et intégrations ERP/CRM, hébergée en UE.",
           },
@@ -120,7 +120,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
           },
           {
             q: "Sous combien de temps obtient-on un devis ?",
-            a: "Le devis est établi à partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour un commerce sébastiennais se chiffre vite ; une plateforme SaaS sur mesure avec intégrations stock, caisse ou comptabilité demande un cadrage plus précis avant chiffrage.",
+            a: "Le devis est établi à partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour un commerce sébastiennais se chiffre vite ; une plateforme en ligne sur mesure avec intégrations stock, caisse ou comptabilité demande un cadrage plus précis avant chiffrage.",
           },
           {
             q: "Nous avons déjà un prestataire informatique local : pouvez-vous travailler avec lui ?",
@@ -135,10 +135,10 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
           "Devis établi selon la complexité, sur scope précis et sans facturation horaire cachée. Sites et plateformes en UE, conformité RGPD, sauvegardes et plan de reprise documentés. UX/UI et mobile soignés, performances et référencement local Saint-Sébastien / Nantes Métropole vérifiés à la recette. Code, contenus et documentation vous appartiennent et sont transférables à vos équipes ou à votre prestataire informatique local : aucun verrou éditeur, maintenance optionnelle.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Saint-Sébastien-sur-Loire (44), the third-largest town in Nantes Métropole on the south bank of the Loire. The local fabric is mostly micro-businesses and small SMEs: retailers in the La Jaunaie commercial zone (built around the Auchan hypermarket, with Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), tertiary services in the Z.A. des Gripôts business park (staffing agencies, HR, accounting, acoustic studies, real estate, IT) and digital players such as the software house Code Lutin on avenue Jules Verne. We deliver fast showcase sites, multi-CMS e-commerce stores and bespoke business apps, with semantic search, RAG chatbots and conversational agents — clean code, careful UX/UI and mobile, EU hosting, GDPR compliance, no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for businesses in Saint-Sébastien-sur-Loire (44), the third-largest town in Nantes Métropole on the south bank of the Loire. The local fabric is mostly micro-businesses and small SMEs: retailers in the La Jaunaie commercial zone (built around the Auchan hypermarket, with Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), tertiary services in the Z.A. des Gripôts business park (staffing agencies, HR, accounting, acoustic studies, real estate, IT) and digital players such as the software house Code Lutin on avenue Jules Verne. We deliver fast showcase sites, multi-CMS e-commerce stores and bespoke business apps, with semantic search, RAG chatbots and conversational agents — clean code, careful UX/UI and mobile, EU hosting, GDPR compliance, no vendor lock-in.",
         whyHere: [
           "Retail dominates locally: the La Jaunaie commercial zone (17 ha, around 89 brands centred on the Auchan hypermarket on rue Pierre-Mendès-France) and the 5 neighbourhood retail hubs need e-commerce and click-and-collect connected to their stock — we work on Shopify, WooCommerce, PrestaShop or headless depending on the retailer.",
-          "The tertiary services of the Z.A. des Gripôts (staffing agencies, HR and accounting firms, real estate, acoustic studies, IT providers) are direct candidates for client portals, quote/case automation and conversational agents — exactly the kind of SaaS platforms we build.",
+          "The tertiary services of the Z.A. des Gripôts (staffing agencies, HR and accounting firms, real estate, acoustic studies, IT providers) are direct candidates for client portals, quote/case automation and conversational agents — exactly the kind of logiciel en ligne platforms we build.",
           "The Saint-Sébastien fabric is overwhelmingly made of micro-businesses of 1 to 9 employees: we build lightweight, autonomous sites that are easy to update without a captive agency, where a generic template factory would not fit a small team's editorial capacity.",
           "Saint-Sébastien already has local digital skills (the software publisher Code Lutin on avenue Jules Verne, IT providers such as VFLIT): we integrate with them rather than reinvent the wheel, adding AN AI layer instead of replacing them, handing the code over to your team or your local provider.",
         ],
@@ -206,7 +206,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we get a quote?",
-            a: "The quote is issued depending on project complexity. A showcase site for a Saint-Sébastien retailer is quick to price; a bespoke SaaS platform with stock, POS or accounting integrations needs more precise scoping before pricing.",
+            a: "The quote is issued depending on project complexity. A showcase site for a Saint-Sébastien retailer is quick to price; a bespoke logiciel en ligne platform with stock, POS or accounting integrations needs more precise scoping before pricing.",
           },
           {
             q: "We already have a local IT provider: can you work with them?",
@@ -234,7 +234,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME nantaises ?",
-      a: "Pour les PME tertiaires de Nantes Métropole, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics, pas de devis opaque.",
+      a: "Pour les PME tertiaires de Nantes Métropole, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure. Tarifs publics, pas de devis opaque.",
     },
     {
       q: "Comment se déroule une mission à Saint-Sébastien-sur-Loire ?",

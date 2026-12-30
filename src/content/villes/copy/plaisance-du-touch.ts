@@ -40,8 +40,8 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
       en: "Intervention sur site à Plaisance-du-Touch dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, plannings, relances et facturation des TPE/PME locales.",
     },
     implementation: {
-      fr: "Implémentation IA à Plaisance-du-Touch : connecteurs code custom entre votre caisse, votre CRM, votre logiciel de gestion et vos outils RH, sans no-code.",
-      en: "Implémentation IA à Plaisance-du-Touch : connecteurs code custom entre votre caisse, votre CRM, votre logiciel de gestion et vos outils RH, sans no-code.",
+      fr: "Implémentation IA à Plaisance-du-Touch : connecteurs code custom entre votre caisse, votre CRM, votre logiciel de gestion et vos outils RH, sans outil à assembler.",
+      en: "Implémentation IA à Plaisance-du-Touch : connecteurs code custom entre votre caisse, votre CRM, votre logiciel de gestion et vos outils RH, sans outil à assembler.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME de Plaisance-du-Touch : sessions de cadrage IA en face-à-face dans vos bureaux ou au siège du Grand Ouest Toulousain.",
@@ -51,12 +51,12 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis selon la complexité, hébergement UE, code et données à vous.",
+        hero: "Axion-IA.com conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis selon la complexité, hébergement UE, code et données à vous.",
         whyHere: [
           "Commerce de détail dominant autour de l'hypermarché Corail et des zones commerçantes du centre : c'est le terrain idéal pour une vitrine e-commerce multi-CMS, du click-and-collect et un chatbot produit qui répond en continu aux clients du Grand Ouest Toulousain, depuis Tournefeuille jusqu'à Colomiers, sans saturer le personnel de caisse en heures de pointe.",
           "Restauration et services de proximité très présents le long de la commune et de la desserte Linéo 3 : nos modules de réservation directe, de prise de commande en ligne et d'agents conversationnels multilingues allègent l'accueil téléphonique des TPE plaisançoises sans toucher à leur logiciel de caisse ni à leur abonnement de livraison existant.",
           "Construction et artisanat structurants sur la commune, portés par la croissance résidentielle de la Haute-Garonne : on greffe l'IA sur l'existant — chiffrage de devis, suivi de chantier, relances de paiement, recherche sémantique dans les pièces techniques — via widget, API ou plugin, sans imposer de refonte coûteuse aux petites structures de Cugnaux ou Fonsorbes.",
-          "Proximité immédiate de l'aéroport Toulouse-Blagnac (10 km) et de la métropole toulousaine : on construit des portails clients et des plateformes SaaS IA-native pour les sous-traitants aéronautiques et PME tech qui gravitent autour de ce pôle, avec recherche sémantique documentaire et agents d'automatisation, hébergeables en UE et conformes RGPD et AI Act.",
+          "Proximité immédiate de l'aéroport Toulouse-Blagnac (10 km) et de la métropole toulousaine : on construit des portails clients et des plateformes en ligne IA-native pour les sous-traitants aéronautiques et PME tech qui gravitent autour de ce pôle, avec recherche sémantique documentaire et agents d'automatisation, hébergeables en UE et conformes RGPD et AI Act.",
         ],
         methodology: [
           {
@@ -100,7 +100,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les structures établies du bassin toulousain — distribution, santé et action sociale, sous-traitance aéronautique de Blagnac — IA intégrée, branchée sur votre SI (caisse, CRM, ERP, logiciel de gestion).",
           },
@@ -122,7 +122,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les sous-traitants aéronautiques proches de Blagnac ?",
-            a: "Oui. À 10 km de l'aéroport Toulouse-Blagnac, beaucoup de PME tech et de sous-traitants gravitent autour du pôle aéronautique. On leur construit des portails clients et des plateformes SaaS IA-native : recherche sémantique dans les pièces techniques, agents d'automatisation des relances et du reporting, le tout hébergeable en UE et conforme RGPD et AI Act, sans dépendance à un éditeur unique.",
+            a: "Oui. À 10 km de l'aéroport Toulouse-Blagnac, beaucoup de PME tech et de sous-traitants gravitent autour du pôle aéronautique. On leur construit des portails clients et des plateformes en ligne IA-native : recherche sémantique dans les pièces techniques, agents d'automatisation des relances et du reporting, le tout hébergeable en UE et conforme RGPD et AI Act, sans dépendance à un éditeur unique.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
@@ -137,12 +137,12 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison commerciale autour du secteur Corail. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire toulousain ou repris en interne par vos équipes plaisançoises.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis selon la complexité, hébergement UE, code et données à vous.",
+        hero: "Axion-IA.com conçoit et augmente à Plaisance-du-Touch des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville de 21 079 habitants, siège du Grand Ouest Toulousain Agglomération à 13 km à l'ouest de Toulouse, où les 4 497 emplois reposent sur un tissu de TPE et PME du commerce, de la restauration, de la construction et des services autour de l'hypermarché Corail. Reliés à Toulouse par la ligne Linéo 3 jusqu'aux Arènes, nous tenons le kick-off en présentiel à Plaisance-du-Touch puis itérons à distance. Devis selon la complexité, hébergement UE, code et données à vous.",
         whyHere: [
           "Commerce de détail dominant autour de l'hypermarché Corail et des zones commerçantes du centre : c'est le terrain idéal pour une vitrine e-commerce multi-CMS, du click-and-collect et un chatbot produit qui répond en continu aux clients du Grand Ouest Toulousain, depuis Tournefeuille jusqu'à Colomiers, sans saturer le personnel de caisse en heures de pointe.",
           "Restauration et services de proximité très présents le long de la commune et de la desserte Linéo 3 : nos modules de réservation directe, de prise de commande en ligne et d'agents conversationnels multilingues allègent l'accueil téléphonique des TPE plaisançoises sans toucher à leur logiciel de caisse ni à leur abonnement de livraison existant.",
           "Construction et artisanat structurants sur la commune, portés par la croissance résidentielle de la Haute-Garonne : on greffe l'IA sur l'existant — chiffrage de devis, suivi de chantier, relances de paiement, recherche sémantique dans les pièces techniques — via widget, API ou plugin, sans imposer de refonte coûteuse aux petites structures de Cugnaux ou Fonsorbes.",
-          "Proximité immédiate de l'aéroport Toulouse-Blagnac (10 km) et de la métropole toulousaine : on construit des portails clients et des plateformes SaaS IA-native pour les sous-traitants aéronautiques et PME tech qui gravitent autour de ce pôle, avec recherche sémantique documentaire et agents d'automatisation, hébergeables en UE et conformes RGPD et AI Act.",
+          "Proximité immédiate de l'aéroport Toulouse-Blagnac (10 km) et de la métropole toulousaine : on construit des portails clients et des plateformes en ligne IA-native pour les sous-traitants aéronautiques et PME tech qui gravitent autour de ce pôle, avec recherche sémantique documentaire et agents d'automatisation, hébergeables en UE et conformes RGPD et AI Act.",
         ],
         methodology: [
           {
@@ -208,7 +208,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les sous-traitants aéronautiques proches de Blagnac ?",
-            a: "Oui. À 10 km de l'aéroport Toulouse-Blagnac, beaucoup de PME tech et de sous-traitants gravitent autour du pôle aéronautique. On leur construit des portails clients et des plateformes SaaS IA-native : recherche sémantique dans les pièces techniques, agents d'automatisation des relances et du reporting, le tout hébergeable en UE et conforme RGPD et AI Act, sans dépendance à un éditeur unique.",
+            a: "Oui. À 10 km de l'aéroport Toulouse-Blagnac, beaucoup de PME tech et de sous-traitants gravitent autour du pôle aéronautique. On leur construit des portails clients et des plateformes en ligne IA-native : recherche sémantique dans les pièces techniques, agents d'automatisation des relances et du reporting, le tout hébergeable en UE et conforme RGPD et AI Act, sans dépendance à un éditeur unique.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
@@ -247,7 +247,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
       a: "Toutes nos solutions code custom intègrent le RGPD par conception : hébergement UE, minimisation des données, registre des traitements et clauses DPA fournies au démarrage du projet.",
     },
     {
-      q: "Faites-vous du no-code pour les entreprises de Plaisance-du-Touch ?",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, pour les entreprises de Plaisance-du-Touch ?",
       a: "Non. Axion-IA.com développe exclusivement en code custom (Python, TypeScript, SQL) pour garantir la maintenabilité, la performance et la portabilité de vos automatisations à long terme.",
     },
   ],

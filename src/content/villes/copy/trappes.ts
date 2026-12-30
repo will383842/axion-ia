@@ -49,7 +49,7 @@ export const TRAPPES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Trappes des sites web, applications et plateformes SaaS avec l'IA intégrée, pour l'écosystème très particulier de la ZI de Trappes-Élancourt : industriels et équipementiers (KONE, Comau, Volvo Construction Equipment, Suzuki, FEV, ERAMET Ideas), opérateurs logistiques (entrepôt HQE Auchan, GXO, Geodis, Iron Mountain) et laboratoires d'essais (LNE). UX/UI sur mesure, chatbot RAG ancré sur vos référentiels qualité, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Trappes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Trappes des sites web, applications et plateformes en ligne avec l'IA intégrée, pour l'écosystème très particulier de la ZI de Trappes-Élancourt : industriels et équipementiers (KONE, Comau, Volvo Construction Equipment, Suzuki, FEV, ERAMET Ideas), opérateurs logistiques (entrepôt HQE Auchan, GXO, Geodis, Iron Mountain) et laboratoires d'essais (LNE). UX/UI sur mesure, chatbot RAG ancré sur vos référentiels qualité, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Trappes, itérations à distance.",
         whyHere: [
           "Bassin double — industrie et logistique : nous adressons à la fois les équipementiers et robotique de la ZI de Trappes-Élancourt (KONE, Comau, Volvo CE, Suzuki, FEV, ERAMET Ideas) et les opérateurs d'entrepôts (Auchan Retail Logistique HQE, GXO, Geodis, Iron Mountain) — portails clients, suivi de flux, search documentaire.",
           "Culture de la mesure et de l'essai : avec le LNE (métrologie et essais, av. Roger Hennequin) et les centres d'ingénierie comme FEV, Trappes manipule des données d'essais et des rapports techniques que l'IA RAG sait indexer, comparer et restituer sans réinventer vos référentiels.",
@@ -98,7 +98,7 @@ export const TRAPPES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'industrie (KONE, Volvo CE, Comau, FEV), la logistique (Auchan, GXO, Geodis) ou les essais (LNE), branchée sur votre SI (ERP, WMS, datalake, outils de mesure).",
           },
@@ -234,7 +234,7 @@ export const TRAPPES_COPY: VilleCopy = {
     },
     {
       q: "Quels formats d'intervention proposez-vous à Trappes ?",
-      a: "À Trappes, nous proposons les 5 formats Axion-IA.com : audit IA, interventions sur site (atelier production ou bureaux tertiaires), implémentation IA, coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Formats demi-journée à plusieurs semaines selon les besoins.",
+      a: "À Trappes, nous proposons les 5 formats Axion-IA.com : audit IA, interventions sur site (atelier production ou bureaux tertiaires), implémentation IA, coaching 1-to-1 dirigeants, et plateformes web IA sur mesure. Formats demi-journée à plusieurs semaines selon les besoins.",
     },
     {
       q: "Accompagnez-vous les sous-traitants défense ?",

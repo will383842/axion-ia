@@ -40,8 +40,8 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
       en: "Intervention sur site à Villeneuve-Saint-Georges : automatisation devis, factures, planning, suivi flotte ou stocks — Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Villeneuve-Saint-Georges : code custom intégré à vos outils existants (sans no-code), pour TPE et PME du transport, de la logistique ou du commerce — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Villeneuve-Saint-Georges : code custom intégré à vos outils existants (sans no-code), pour TPE et PME du transport, de la logistique ou du commerce — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Villeneuve-Saint-Georges : code custom intégré à vos outils existants (sans outil à assembler), pour TPE et PME du transport, de la logistique ou du commerce — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Villeneuve-Saint-Georges : code custom intégré à vos outils existants (sans outil à assembler), pour TPE et PME du transport, de la logistique ou du commerce — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement 1-to-1 à Villeneuve-Saint-Georges : sessions individuelles pour dirigeants de TPE et PME souhaitant cadrer leur feuille de route IA — dès {{price:intervention-dirigeants|flat}}.",
@@ -51,7 +51,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Villeneuve-Saint-Georges des sites web et des plateformes SaaS augmentés par l'IA pour un tissu très majoritairement composé de TPE et PME : sous-traitants ferroviaires gravitant autour du Technicentre de Maintenance de Villeneuve (TMV) SNCF, artisans et industriels des zones d'activités des Flandres, des Graviers, du Plateau et de Triage (BTP, chaudronnerie, chimie, transport, agroalimentaire), commerces du pôle Val Pompadour et prestataires de santé liés au Centre Hospitalier Intercommunal Lucie & Raymond Aubrac. UX/UI sur mesure, mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, automatisation devis et documents) — code propriétaire, hébergement Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Villeneuve-Saint-Georges des sites web et des plateformes en ligne augmentés par l'IA pour un tissu très majoritairement composé de TPE et PME : sous-traitants ferroviaires gravitant autour du Technicentre de Maintenance de Villeneuve (TMV) SNCF, artisans et industriels des zones d'activités des Flandres, des Graviers, du Plateau et de Triage (BTP, chaudronnerie, chimie, transport, agroalimentaire), commerces du pôle Val Pompadour et prestataires de santé liés au Centre Hospitalier Intercommunal Lucie & Raymond Aubrac. UX/UI sur mesure, mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, automatisation devis et documents) — code propriétaire, hébergement Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Autour du Technicentre SNCF (TMV, env. 850 salariés, ouvert 24h/24, ligne R et RER D) gravite un écosystème dense de sous-traitants ferroviaires, métallurgie et maintenance : nous leur construisons des portails fournisseurs, des catalogues techniques et des espaces de suivi d'intervention plutôt que des sites vitrine génériques.",
           "Le chantier « Villeneuve Demain » (~685 M€, Eiffage et l'agence d'architecture LA/BA, première pierre en juin 2024, pour les Regio 2N et RER NG) attire BTP, ingénierie et logistique : nous outillons ces PME avec des plateformes de gestion d'appels d'offres et de pièces assistées par l'IA.",
@@ -77,7 +77,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           {
             step: "Développement, e-commerce et recette",
             detail:
-              "Développement du site ou de la plateforme SaaS, du tunnel e-commerce (B2B sous-traitance industrielle ou B2C commerce Val Pompadour) et des intégrations (CRM, ERP, facturation, paiement). Recette fonctionnelle et tests de performance sur Web Vitals avant mise en ligne.",
+              "Développement du site ou de la plateforme en ligne, du tunnel e-commerce (B2B sous-traitance industrielle ou B2C commerce Val Pompadour) et des intégrations (CRM, ERP, facturation, paiement). Recette fonctionnelle et tests de performance sur Web Vitals avant mise en ligne.",
           },
           {
             step: "Mise en ligne, formation et autonomie",
@@ -100,7 +100,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure multi-sites",
+            price: "Logiciel en ligne IA-native sur mesure multi-sites",
             detail:
               "Pour les structures de taille intermédiaire de la logistique, de l'ingénierie ou de la santé (réseau type Hôpitaux Confluence) : plateforme propriétaire, gouvernance des données, intégrations ERP/CRM et agents IA déployés sur plusieurs sites.",
           },
@@ -129,8 +129,8 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
             a: "Sur des infrastructures situées en Union européenne, conformes RGPD, avec minimisation et traçabilité des données. La conformité est intégrée dès la conception (privacy by design). Pour les acteurs de la santé du territoire (CHIV, Polyclinique) et les sous-traitants industriels, nous appliquons les contraintes de confidentialité dès la sélection des modèles IA.",
           },
           {
-            q: "Quels sont les délais pour un devis de site web ou SaaS à Villeneuve-Saint-Georges ?",
-            a: "Nous remettons un devis à partir de 24-48 h selon la complexité du projet. Après cadrage sur site à Villeneuve-Saint-Georges, nous calons un calendrier précis : un site vitrine TPE va plus vite qu'une plateforme SaaS IA-native multi-sites pour une PME logistique ou de santé.",
+            q: "Quels sont les délais pour un devis de site web ou logiciel en ligne à Villeneuve-Saint-Georges ?",
+            a: "Nous remettons un devis à partir de 24-48 h selon la complexité du projet. Après cadrage sur site à Villeneuve-Saint-Georges, nous calons un calendrier précis : un site vitrine TPE va plus vite qu'une plateforme en ligne IA-native multi-sites pour une PME logistique ou de santé.",
           },
         ],
         guarantees:

@@ -51,7 +51,7 @@ export const REZE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Rezé des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous teniez une enseigne d'Atout-Sud, un négoce de gros au MIN Nantes-Agropolia (ZAC de la Brosse) ou un commerce de Trentemoult, on part de votre réalité rive sud de la Loire. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Rezé, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rezé des sites web, boutiques en ligne et plateformes logicielles avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous teniez une enseigne d'Atout-Sud, un négoce de gros au MIN Nantes-Agropolia (ZAC de la Brosse) ou un commerce de Trentemoult, on part de votre réalité rive sud de la Loire. Devis selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Rezé, itérations à distance.",
         whyHere: [
           "Distribution multicanal d'Atout-Sud : pour les enseignes type E.Leclerc Atout-Sud, Leroy Merlin, Boulanger ou But, on relie site, drive, click & collect et stock magasin, avec recherche produit et recommandation IA.",
           "Grossistes du MIN Nantes-Agropolia (ZAC de la Brosse, ~100 négoces alimentaires) : portails B2B de commande, catalogues à prix variables, suivi de lots et traçabilité — 2e marché de gros de France après Rungis.",
@@ -100,7 +100,7 @@ export const REZE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail B2B ou plateforme métier sur mesure pour les grossistes du MIN Nantes-Agropolia : commande, catalogue à prix variables, traçabilité des lots, branché sur votre ERP/SI.",
           },
@@ -114,7 +114,7 @@ export const REZE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Rezé — research, wireframes, design system, maquettes Figma, prototype — pour un site, une boutique ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Rezé — research, wireframes, design system, maquettes Figma, prototype — pour un site, une boutique ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Gérez-vous l'e-commerce multicanal pour une enseigne d'Atout-Sud ?",
@@ -137,7 +137,7 @@ export const REZE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act 2026 : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Nantes Métropole ou repris en interne.",
       },
       en: {
-        hero: "In Rezé, Axion-IA.com designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you run a store in the Atout-Sud retail zone, a wholesale business at the MIN Nantes-Agropolia market (ZAC de la Brosse) or a shop in Trentemoult, we start from your reality on the south bank of the Loire. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Rezé kick-off, remote iterations.",
+        hero: "In Rezé, Axion-IA.com designs and augments websites, online stores and logiciel en ligne platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you run a store in the Atout-Sud retail zone, a wholesale business at the MIN Nantes-Agropolia market (ZAC de la Brosse) or a shop in Trentemoult, we start from your reality on the south bank of the Loire. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Rezé kick-off, remote iterations.",
         whyHere: [
           "Atout-Sud multichannel retail: for stores like E.Leclerc Atout-Sud, Leroy Merlin, Boulanger or But, we connect website, drive, click & collect and in-store stock, with AI product search and recommendation.",
           "MIN Nantes-Agropolia wholesalers (ZAC de la Brosse, ~100 food traders): B2B ordering portals, variable-price catalogues, lot tracking and traceability — France's 2nd wholesale market after Rungis.",
@@ -200,7 +200,7 @@ export const REZE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Rezé — research, wireframes, design system, Figma mockups, prototype — for a site, a store or a SaaS platform, with or without an AI brick. It's a discipline in its own right for us.",
+            a: "Yes. We design the full experience in Rezé — research, wireframes, design system, Figma mockups, prototype — for a site, a store or a logiciel en ligne platform, with or without an AI brick. It's a discipline in its own right for us.",
           },
           {
             q: "Do you handle multichannel e-commerce for an Atout-Sud store?",
@@ -240,7 +240,7 @@ export const REZE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Rezé ?",
-      a: "Nous livrons exclusivement du code custom hébergé en France/UE, pas de no-code envoyant les données à des API étrangères. DPA signé, registre des traitements fourni, conformité RGPD et AI Act 2026.",
+      a: "Nous livrons exclusivement du code custom hébergé en France/UE, pas d'outil à assembler envoyant les données à des API étrangères. DPA signé, registre des traitements fourni, conformité RGPD et AI Act 2026.",
     },
     {
       q: "Quels secteurs rezéens bénéficient le plus de l'IA ?",

@@ -44,7 +44,7 @@ export const REIMS_COPY: VilleCopy = {
       en: "Individual AI coaching in Reims: 1-to-1 support rooted in your reality — Champagne, bioeconomy, agri-food or academic tertiary. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour maisons de Champagne, PME de la bioéconomie et PME rémoises — site vitrine pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour maisons de Champagne, PME de la bioéconomie et PME rémoises — site vitrine pour Champagne et agroalimentaire, espace distributeur international, dashboard connecté à votre CRM/ERP et systèmes viti-vini. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Champagne houses, bioeconomy and Reims SMEs — showcase site for Champagne and agri-food, international distributor portal, dashboard connected to your CRM/ERP and winery systems. Axion-IA.com design system, European hosting.",
     },
   },
@@ -813,9 +813,9 @@ export const REIMS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Reims des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Reims, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Reims des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Reims, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS rémois : maisons de Champagne & luxe (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export, écoles (NEOMA, Sciences Po), à 45 min de Paris en TGV.",
+          "Projets web et logiciels en ligne rémois : maisons de Champagne & luxe (Veuve Clicquot, Taittinger, Ruinart, Pommery, Mumm), e-commerce & export, écoles (NEOMA, Sciences Po), à 45 min de Paris en TGV.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "E-commerce & export Champagne : sites multilingues, recommandation, assistant d'achat, storytelling de marque — l'ADN du bassin rémois à l'international.",
@@ -862,7 +862,7 @@ export const REIMS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / e-commerce IA-native",
+            price: "Plateforme en ligne / e-commerce IA-native",
             detail:
               "Plateforme e-commerce, métier ou portail client à l'export, IA intégrée, branchée sur votre SI (CRM, ERP, PIM, datalake).",
           },
@@ -876,7 +876,7 @@ export const REIMS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Reims — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques.",
+            a: "Oui. On conçoit l'expérience complète à Reims — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les marques.",
           },
           {
             q: "Vous gérez l'e-commerce et l'export multilingue ?",

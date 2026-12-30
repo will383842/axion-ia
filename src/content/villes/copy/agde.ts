@@ -53,12 +53,12 @@ export const AGDE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Agde des sites web, e-commerce et plateformes SaaS avec l'IA intégrée, pour un tissu où la saisonnalité est extrême : moteurs de réservation multilingues pour l'hôtellerie de plein air du Cap d'Agde et ses 3100 anneaux de port, boutiques en ligne pour les caves AOC Picpoul-de-Pinet, portails de traçabilité pour les conchyliculteurs de l'étang de Thau, et applications métier pour les jeunes pousses de l'incubateur GIGAMED au parc Héliopôle de Bessan. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Agde, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Agde des sites web, e-commerce et plateformes logicielles avec l'IA intégrée, pour un tissu où la saisonnalité est extrême : moteurs de réservation multilingues pour l'hôtellerie de plein air du Cap d'Agde et ses 3100 anneaux de port, boutiques en ligne pour les caves AOC Picpoul-de-Pinet, portails de traçabilité pour les conchyliculteurs de l'étang de Thau, et applications métier pour les jeunes pousses de l'incubateur GIGAMED au parc Héliopôle de Bessan. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Agde, itérations à distance.",
         whyHere: [
           "Saisonnalité balnéaire extrême : les hôtels, campings et résidences du Cap d'Agde (premier village naturiste d'Europe, 70 ha, et 3100 anneaux de plaisance) ont besoin de sites de réservation rapides, multilingues (FR/EN/DE/NL) et de yield management — pas d'une vitrine statique — avec données et paiements hébergés en UE/RGPD.",
           "E-commerce viticole AOC : les caves et négoces Picpoul-de-Pinet (1400 ha au bord de l'étang de Thau, ~45 000 hl/an) et Côtes-de-Thau attendent des boutiques en ligne avec recommandation produit, fiches multilingues pour l'export et tunnel de conversion mesuré.",
           "Filière mer et conchyliculture : pour les ostréiculteurs de Thau (Bouzigues, Mèze, Marseillan), nous construisons des portails de traçabilité sanitaire, de prise de commande et de suivi de tournées connectés à vos outils existants.",
-          "Écosystème numérique local réel : le parc Héliopôle de Bessan (34 ha, fibre 1 Gb/s, incubateur GIGAMED, 65 M€ et 400 emplois annoncés en 2025) concentre des start-up et PME qui ont besoin de plateformes SaaS IA-native, pas seulement d'une brique greffée.",
+          "Écosystème numérique local réel : le parc Héliopôle de Bessan (34 ha, fibre 1 Gb/s, incubateur GIGAMED, 65 M€ et 400 emplois annoncés en 2025) concentre des start-up et PME qui ont besoin de plateformes en ligne IA-native, pas seulement d'une brique greffée.",
         ],
         methodology: [
           {
@@ -102,7 +102,7 @@ export const AGDE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour un groupe hôtelier de plein air, un négoce viticole exportateur ou une coopérative conchylicole de Thau, branchée sur votre SI (PMS, ERP, traçabilité).",
           },
@@ -124,11 +124,11 @@ export const AGDE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les start-up de l'incubateur GIGAMED au parc Héliopôle de Bessan ?",
-            a: "Oui. Le parc Héliopôle (34 ha, fibre 1 Gb/s, incubateur GIGAMED) accueille des jeunes pousses et PME numériques pour qui nous développons des plateformes SaaS IA-native sur mesure — chatbot RAG, search sémantique, agents, automatisations — plutôt qu'une simple vitrine. Kick-off sur place, itérations à distance.",
+            a: "Oui. Le parc Héliopôle (34 ha, fibre 1 Gb/s, incubateur GIGAMED) accueille des jeunes pousses et PME numériques pour qui nous développons des plateformes en ligne IA-native sur mesure — chatbot RAG, search sémantique, agents, automatisations — plutôt qu'une simple vitrine. Kick-off sur place, itérations à distance.",
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Agde — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce ou une plateforme SaaS, avec ou sans brique IA. Pour un site touristique saisonnier, l'optimisation mobile et la vitesse de réservation sont décisives ; c'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Agde — research, wireframes, design system, maquettes Figma, prototype — pour un site, un e-commerce ou une plateforme en ligne, avec ou sans brique IA. Pour un site touristique saisonnier, l'optimisation mobile et la vitesse de réservation sont décisives ; c'est un métier à part entière chez nous.",
           },
           {
             q: "Le devis est-il ferme et les données hébergées en Europe ?",
@@ -139,12 +139,12 @@ export const AGDE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, planifiée hors pic de saison pour les hôteliers et restaurateurs du Cap d'Agde. Web Vitals, accessibilité et SEO/AEO local (Cap d'Agde, Picpoul-de-Pinet, étang de Thau) contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible) : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'Agglo Hérault Méditerranée ou repris en interne.",
       },
       en: {
-        hero: "In Agde, Axion-IA.com designs and augments websites, e-commerce stores and SaaS platforms with built-in AI for a fabric where seasonality is extreme: multilingual booking engines for the Cap d'Agde open-air hospitality sector and its 3,100-berth marina, online stores for Picpoul-de-Pinet AOC wineries, traceability portals for the Étang de Thau shellfish farmers, and business apps for the start-ups of the GIGAMED incubator at the Héliopôle park in Bessan. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Agde kick-off, remote iterations.",
+        hero: "In Agde, Axion-IA.com designs and augments websites, e-commerce stores and logiciel en ligne platforms with built-in AI for a fabric where seasonality is extreme: multilingual booking engines for the Cap d'Agde open-air hospitality sector and its 3,100-berth marina, online stores for Picpoul-de-Pinet AOC wineries, traceability portals for the Étang de Thau shellfish farmers, and business apps for the start-ups of the GIGAMED incubator at the Héliopôle park in Bessan. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Agde kick-off, remote iterations.",
         whyHere: [
           "Extreme seaside seasonality: hotels, campsites and resorts of the Cap d'Agde (Europe's largest naturist village, 70 ha, and a 3,100-berth marina) need fast, multilingual booking sites (FR/EN/DE/NL) with yield management — not a static showcase — with data and payments hosted in the EU/GDPR.",
           "AOC wine e-commerce: Picpoul-de-Pinet wineries and traders (1,400 ha along the Étang de Thau, ~45,000 hl/year) and Côtes-de-Thau cellars expect online stores with product recommendation, multilingual export sheets and a measured conversion funnel.",
           "Sea and shellfish industry: for the Thau oyster farmers (Bouzigues, Mèze, Marseillan), we build health-traceability, ordering and route-tracking portals connected to your existing tools.",
-          "A real local digital ecosystem: the Héliopôle park in Bessan (34 ha, 1 Gb/s fibre, GIGAMED incubator, €65M and 400 jobs announced in 2025) hosts start-ups and SMEs that need AI-native SaaS platforms, not just a grafted brick.",
+          "A real local digital ecosystem: the Héliopôle park in Bessan (34 ha, 1 Gb/s fibre, GIGAMED incubator, €65M and 400 jobs announced in 2025) hosts start-ups and SMEs that need AI-native logiciel en ligne platforms, not just a grafted brick.",
         ],
         methodology: [
           {
@@ -210,7 +210,7 @@ export const AGDE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the start-ups of the GIGAMED incubator at the Héliopôle park in Bessan?",
-            a: "Yes. The Héliopôle park (34 ha, 1 Gb/s fibre, GIGAMED incubator) hosts start-ups and digital SMEs for whom we develop bespoke AI-native SaaS platforms — RAG chatbot, semantic search, agents, automations — rather than a mere showcase. On-site kick-off, remote iterations.",
+            a: "Yes. The Héliopôle park (34 ha, 1 Gb/s fibre, GIGAMED incubator) hosts start-ups and digital SMEs for whom we develop bespoke AI-native logiciel en ligne platforms — RAG chatbot, semantic search, agents, automations — rather than a mere showcase. On-site kick-off, remote iterations.",
           },
           {
             q: "Do you really do the UX/UI and design, not just the AI?",

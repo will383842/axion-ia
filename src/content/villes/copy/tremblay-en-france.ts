@@ -11,9 +11,9 @@ export const TREMBLAY_EN_FRANCE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Tremblay-en-France, commune de 38 348 habitants en Seine-Saint-Denis qui héberge plus de 1 600 entreprises et environ 55 000 emplois. Notre cabinet conçoit du code IA sur mesure pour les PME logistiques, sous-traitants aéroportuaires, prestataires de services et commerces implantés autour de Paris-Nord 2, Roissypôle, Aéroville et de la zone Tremblay-CDG.",
   directAnswerFr:
-    "Axion-IA.com intervient à Tremblay-en-France pour automatiser les processus métier des TPE et PME locales : suivi de flotte, gestion des bordereaux, facturation, reporting opérationnel. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux PME de logistique, transport, entreposage et services présentes sur Paris-Nord 2 (577 entreprises sur 200 hectares), Roissypôle et la zone Tremblay-CDG (110 entreprises). Audit sur place 4h à {{price:audit-flash|flat}}.",
+    "Axion-IA.com intervient à Tremblay-en-France pour automatiser les processus métier des TPE et PME locales : suivi de flotte, gestion des bordereaux, facturation, reporting opérationnel. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) adaptées aux PME de logistique, transport, entreposage et services présentes sur Paris-Nord 2 (577 entreprises sur 200 hectares), Roissypôle et la zone Tremblay-CDG (110 entreprises). Audit sur place 4h à {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA.com intervient à Tremblay-en-France pour automatiser les processus métier des TPE et PME locales : suivi de flotte, gestion des bordereaux, facturation, reporting opérationnel. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux PME de logistique, transport, entreposage et services présentes sur Paris-Nord 2 (577 entreprises sur 200 hectares), Roissypôle et la zone Tremblay-CDG (110 entreprises). Audit sur place 4h à {{price:audit-flash|flat}}.",
+    "Axion-IA.com intervient à Tremblay-en-France pour automatiser les processus métier des TPE et PME locales : suivi de flotte, gestion des bordereaux, facturation, reporting opérationnel. Notre cabinet code des solutions IA sur mesure (pas d'outil à assembler) adaptées aux PME de logistique, transport, entreposage et services présentes sur Paris-Nord 2 (577 entreprises sur 200 hectares), Roissypôle et la zone Tremblay-CDG (110 entreprises). Audit sur place 4h à {{price:audit-flash|flat}}.",
   seoHook: "logistique aéroportuaire & entreposage",
   ecosystemFr:
     "Tremblay-en-France structure son activité autour de trois zones majeures : Roissypôle (557 des 719 entreprises aéroportuaires, incluant le siège d'Air France), Paris-Nord 2 (577 entreprises sur 200 hectares, services et logistique) et la zone Tremblay-CDG (110 entreprises en logistique, construction et industrie). Le centre commercial Aéroville, ouvert en octobre 2013, ajoute environ 3 000 emplois dans le commerce et la restauration.",
@@ -40,8 +40,8 @@ export const TREMBLAY_EN_FRANCE_COPY: VilleCopy = {
       en: "Interventions Axion-IA.com à Tremblay-en-France pour automatiser suivi de flotte, bordereaux, facturation et reporting des PME logistiques.",
     },
     implementation: {
-      fr: "Implémentation de code IA sur mesure à Tremblay-en-France pour PME du transport et de l'entreposage — pas de no-code.",
-      en: "Implémentation de code IA sur mesure à Tremblay-en-France pour PME du transport et de l'entreposage — pas de no-code.",
+      fr: "Implémentation de code IA sur mesure à Tremblay-en-France pour PME du transport et de l'entreposage — pas d'outil à assembler.",
+      en: "Implémentation de code IA sur mesure à Tremblay-en-France pour PME du transport et de l'entreposage — pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE/PME à Tremblay-en-France pour cadrer leur feuille de route IA.",
@@ -51,10 +51,10 @@ export const TREMBLAY_EN_FRANCE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Tremblay-en-France est l'une des rares communes dont le territoire englobe une partie de l'aéroport Paris-Charles-de-Gaulle et qui héberge le siège d'Air France (Roissypôle, près du Terminal 3). Axion-IA.com y conçoit des sites web et plateformes SaaS sur mesure augmentés par l'IA pour l'écosystème fret et logistique du nord francilien : transporteurs et commissionnaires d'Aérolians Paris (FedEx Express, Daher, Mondial Relay), prestataires de Paris-Nord 2, entrepôts e-commerce de Garonor et sous-traitants aéroportuaires de la zone Tremblay-CDG. Code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Tremblay-en-France est l'une des rares communes dont le territoire englobe une partie de l'aéroport Paris-Charles-de-Gaulle et qui héberge le siège d'Air France (Roissypôle, près du Terminal 3). Axion-IA.com y conçoit des sites web et plateformes en ligne sur mesure augmentés par l'IA pour l'écosystème fret et logistique du nord francilien : transporteurs et commissionnaires d'Aérolians Paris (FedEx Express, Daher, Mondial Relay), prestataires de Paris-Nord 2, entrepôts e-commerce de Garonor et sous-traitants aéroportuaires de la zone Tremblay-CDG. Code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Tremblay-en-France est un pôle fret/logistique unique en France : siège Air France à Roissypôle, parc Aérolians Paris (198 ha, ~250-317 entreprises dont FedEx Express, Airbus Helicopters, Daher Aerospace et Mondial Relay) et 577 entreprises sur Paris-Nord 2. Nos plateformes IA sont calibrées pour ces métiers de l'express et de l'entreposage.",
-          "Nous bâtissons des portails clients et SaaS de tracking pour les commissionnaires de transport et entrepôts e-commerce : suivi colis temps réel, génération de bordereaux et d'AWB, recherche sémantique dans la documentation douanière, agents conversationnels multilingues pour les flux internationaux CDG.",
+          "Nous bâtissons des portails clients et logiciels en ligne de tracking pour les commissionnaires de transport et entrepôts e-commerce : suivi colis temps réel, génération de bordereaux et d'AWB, recherche sémantique dans la documentation douanière, agents conversationnels multilingues pour les flux internationaux CDG.",
           "Le commerce local (centre commercial Aéroville, ~3 000 emplois depuis 2013) et les futurs occupants du Parc des Expositions Paris-Nord Villepinte (extension Aérolians, ligne 17 du Grand Paris Express) ont besoin de vitrines e-commerce multi-CMS, de prise de rendez-vous et de catalogues performants en mobile.",
           "Nous intervenons sur site dans les quatre zones — Roissypôle, Aérolians Paris, Paris-Nord 2, Garonor et Tremblay-CDG.",
         ],
@@ -77,7 +77,7 @@ export const TREMBLAY_EN_FRANCE_COPY: VilleCopy = {
           {
             step: "Développement et intégrations",
             detail:
-              "Code sur mesure (pas de no-code) connecté à vos outils existants : TMS/WMS, ERP, EDI, API transporteurs express. Itérations à distance avec démos d'avancement sur vos vraies données de flux.",
+              "Code sur mesure (pas d'outil à assembler) connecté à vos outils existants : TMS/WMS, ERP, EDI, API transporteurs express. Itérations à distance avec démos d'avancement sur vos vraies données de flux.",
           },
           {
             step: "Recette + mise en production",
@@ -100,9 +100,9 @@ export const TREMBLAY_EN_FRANCE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
-              "Pour les ETI du fret et de l'entreposage de la zone Tremblay-CDG : SaaS de suivi de flotte et de flux, recherche sémantique documentaire douane/qualité, intégrations TMS/WMS/EDI avancées.",
+              "Pour les ETI du fret et de l'entreposage de la zone Tremblay-CDG : logiciel en ligne de suivi de flotte et de flux, recherche sémantique documentaire douane/qualité, intégrations TMS/WMS/EDI avancées.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -137,7 +137,7 @@ export const TREMBLAY_EN_FRANCE_COPY: VilleCopy = {
           "Devis établi selon la complexité, périmètre et intégrations (TMS, WMS, EDI, API transporteurs) fixés avant signature. Code sur mesure livré dans les délais convenus, hébergement en Union européenne par défaut et conformité RGPD. La plateforme reste votre propriété pleine et entière, reprenable par vos équipes ou tout intégrateur du bassin de Roissy — aucun lock-in éditeur, aucune dépendance Axion-IA.com imposée.",
       },
       en: {
-        hero: "Tremblay-en-France is one of the rare municipalities whose territory includes part of Paris-Charles-de-Gaulle airport and which hosts Air France's head office (Roissypôle, near Terminal 3). Axion-IA.com designs custom AI-augmented websites and SaaS platforms for the freight and logistics ecosystem of northern Île-de-France: carriers and freight forwarders at Aérolians Paris (FedEx Express, Daher, Mondial Relay), service providers at Paris-Nord 2, e-commerce warehouses at Garonor and airport subcontractors in the Tremblay-CDG zone. Custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Tremblay-en-France is one of the rare municipalities whose territory includes part of Paris-Charles-de-Gaulle airport and which hosts Air France's head office (Roissypôle, near Terminal 3). Axion-IA.com designs custom AI-augmented websites and logiciel en ligne platforms for the freight and logistics ecosystem of northern Île-de-France: carriers and freight forwarders at Aérolians Paris (FedEx Express, Daher, Mondial Relay), service providers at Paris-Nord 2, e-commerce warehouses at Garonor and airport subcontractors in the Tremblay-CDG zone. Custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Tremblay-en-France is a freight/logistics hub unique in France: Air France HQ at Roissypôle, the Aérolians Paris park (198 ha, ~250-317 companies including FedEx Express, Airbus Helicopters, Daher Aerospace and Mondial Relay) and 577 companies at Paris-Nord 2. Our AI platforms are calibrated for these express and warehousing trades.",
           "We build customer portals and tracking SaaS for freight forwarders and e-commerce warehouses: real-time parcel tracking, waybill and AWB generation, semantic search across customs documentation, multilingual conversational agents for CDG international flows.",

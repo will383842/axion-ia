@@ -53,7 +53,7 @@ export const MENTON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les TPE et PME de Menton, à la frontière italienne. Le tissu local est singulier : hôtellerie de prestige adossée aux palaces de Monaco (Menton fournit 15,5 % des salariés de l'hébergement-restauration monégasque), services aux 40 % d'actifs frontaliers, écosystème étudiant international de Sciences Po campus Méditerranée Moyen-Orient (~400 étudiants, 40 pays), filière Citron de Menton IGP et commerces du Port de Garavan. Nous bâtissons des sites multilingues FR/IT/EN, des moteurs de réservation, des vitrines e-commerce et des plateformes métier — UX/UI, mobile, multi-CMS et IA — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les TPE et PME de Menton, à la frontière italienne. Le tissu local est singulier : hôtellerie de prestige adossée aux palaces de Monaco (Menton fournit 15,5 % des salariés de l'hébergement-restauration monégasque), services aux 40 % d'actifs frontaliers, écosystème étudiant international de Sciences Po campus Méditerranée Moyen-Orient (~400 étudiants, 40 pays), filière Citron de Menton IGP et commerces du Port de Garavan. Nous bâtissons des sites multilingues FR/IT/EN, des moteurs de réservation, des vitrines e-commerce et des plateformes métier — UX/UI, mobile, multi-CMS et IA — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "Hôtellerie et clientèle frontalière Monaco : nous outillons les hôtels et résidences de prestige mentonnais et les services aux frontaliers (paie, fiscalité bi-nationale, conciergerie) avec des moteurs de réservation et assistants IA multilingues FR/IT/EN/RU, adaptés à une clientèle internationale et à la proximité des palaces de la Société des Bains de Mer.",
           "Saisonnalité Fête du Citron et commerce de centre : la Fête du Citron (jardins Biovès, ~140 tonnes d'agrumes, du 14 février au 3 mars en 2026) et les 8 marchés de la ville, dont le Marché des Halles du Quai de Monléon, génèrent des pics de fréquentation hivernaux que nous absorbons via billetterie en ligne, e-commerce saisonnier et chatbots multilingues.",
@@ -79,7 +79,7 @@ export const MENTON_COPY: VilleCopy = {
           {
             step: "Développement et briques IA",
             detail:
-              "Développement du site ou de la plateforme SaaS : moteur de réservation, vitrine e-commerce multi-CMS, espace frontaliers, et briques IA (chatbot RAG multilingue, search sémantique, génération de fiches produit pour les agrumes IGP). Code custom, hébergement UE/RGPD.",
+              "Développement du site ou de la plateforme en ligne : moteur de réservation, vitrine e-commerce multi-CMS, espace frontaliers, et briques IA (chatbot RAG multilingue, search sémantique, génération de fiches produit pour les agrumes IGP). Code custom, hébergement UE/RGPD.",
           },
           {
             step: "Recette, mise en ligne et autonomie",
@@ -102,9 +102,9 @@ export const MENTON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure et intégrations",
+            price: "Logiciel en ligne sur mesure et intégrations",
             detail:
-              "Pour les ETI des Alpes-Maritimes opérant sur l'axe Menton-Monaco-Nice : plateforme SaaS IA-native, search sémantique, espaces clients multilingues, intégrations ERP/datalake et gouvernance des données en cadre RGPD strict.",
+              "Pour les ETI des Alpes-Maritimes opérant sur l'axe Menton-Monaco-Nice : plateforme en ligne IA-native, search sémantique, espaces clients multilingues, intégrations ERP/datalake et gouvernance des données en cadre RGPD strict.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -128,7 +128,7 @@ export const MENTON_COPY: VilleCopy = {
           },
           {
             q: "Gérez-vous le multilingue pour l'écosystème étudiant international de Sciences Po Menton ?",
-            a: "Oui. Le campus Méditerranée Moyen-Orient de Sciences Po (~400 étudiants, 55 % internationaux, une quarantaine de pays) alimente une demande de plateformes — logement étudiant, services, événementiel — où le multilingue et le RGPD sont déterminants. Nous développons des sites et SaaS gérant nativement plusieurs langues et un chatbot d'orientation multilingue.",
+            a: "Oui. Le campus Méditerranée Moyen-Orient de Sciences Po (~400 étudiants, 55 % internationaux, une quarantaine de pays) alimente une demande de plateformes — logement étudiant, services, événementiel — où le multilingue et le RGPD sont déterminants. Nous développons des sites et logiciels en ligne gérant nativement plusieurs langues et un chatbot d'orientation multilingue.",
           },
           {
             q: "Sous combien de temps recevons-nous un devis et où sont hébergées les données ?",

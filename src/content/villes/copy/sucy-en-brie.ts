@@ -53,7 +53,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sucy-en-Brie (94370) combine deux réalités économiques rarement réunies : un site de fabrication de luxe nommé — la Manufacture Cartier Lunettes (Kering Eyewear, ~250 salariés, rue Benjamin Franklin à l'Écoparc) — et le plus grand parc d'activités d'Île-de-France, le SEGRO Parc des Petits Carreaux (70 ha, ~150 entreprises, ~3 000 emplois, géré par Sofibus), partagé avec Bonneuil-sur-Marne. Autour, six parcs d'activités (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) abritent un tissu B2B d'industrie légère, logistique et services. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro enfermement éditeur.",
+        hero: "Sucy-en-Brie (94370) combine deux réalités économiques rarement réunies : un site de fabrication de luxe nommé — la Manufacture Cartier Lunettes (Kering Eyewear, ~250 salariés, rue Benjamin Franklin à l'Écoparc) — et le plus grand parc d'activités d'Île-de-France, le SEGRO Parc des Petits Carreaux (70 ha, ~150 entreprises, ~3 000 emplois, géré par Sofibus), partagé avec Bonneuil-sur-Marne. Autour, six parcs d'activités (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) abritent un tissu B2B d'industrie légère, logistique et services. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes en ligne augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro enfermement éditeur.",
         whyHere: [
           "Industrie de précision et luxe : la Manufacture Cartier Lunettes (Kering Eyewear) fabrique à l'Écoparc montures optiques, solaires et acétate. Pour ce type de site, nous construisons des portails B2B de catalogue produit, des configurateurs et des outils de documentation technique enrichis par l'IA, intégrés aux systèmes internes sans dépendance à un éditeur.",
           "Logistique et industrie légère au SEGRO Parc des Petits Carreaux : avec Air Liquide Santé, Kärcher ou Ducros parmi les ~150 entreprises du parc, les besoins web tournent autour de portails fournisseurs, suivi de commandes et recherche documentaire — des plateformes que nous rendons IA-native (search sémantique, chatbot RAG sur vos référentiels).",
@@ -102,13 +102,13 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour les sites industriels et logistiques du SEGRO Parc des Petits Carreaux (Air Liquide Santé, Kärcher, Ducros) : portails fournisseurs/commandes, search sémantique sur documentation technique, agents conversationnels intégrés à vos ERP/PIM.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-déploiement",
+            price: "Programme web multi-déploiement",
             detail:
               "Pour les sites de groupes implantés à Sucy-en-Brie comme la Manufacture Cartier Lunettes (Kering Eyewear, Écoparc) : configurateurs produit, portails B2B catalogue, documentation technique augmentée par l'IA, gouvernance et hébergement souverain UE.",
           },

@@ -44,7 +44,7 @@ export const MONTREUIL_COPY: VilleCopy = {
       en: "Individual 1-to-1 AI coaching in Montreuil: executive or manager support on your real use cases — gaming, finance, digital, consulting. On-site or remote sessions, pace adjusted to your schedule.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME montreuilloises — site vitrine pour studios jeu vidéo et acteurs ESS du Bas-Montreuil, espace client interactif pour banque et finance, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME montreuilloises — site vitrine pour studios jeu vidéo et acteurs ESS du Bas-Montreuil, espace client interactif pour banque et finance, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Montreuil SMEs — showcase site for Bas-Montreuil gaming studios and social-economy players, interactive customer space for banking and finance (AFD, BNP PF), business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
@@ -833,9 +833,9 @@ export const MONTREUIL_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Montreuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montreuil, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montreuil des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montreuil, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS montreuillois : jeux vidéo (siège Ubisoft), finance & développement (AFD, BNP Paribas Personal Finance), numérique (Capgemini, Bas-Montreuil), TPE créatives — 4e ville d'Île-de-France.",
+          "Projets web et logiciels en ligne montreuillois : jeux vidéo (siège Ubisoft), finance & développement (AFD, BNP Paribas Personal Finance), numérique (Capgemini, Bas-Montreuil), TPE créatives — 4e ville d'Île-de-France.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Gaming, créatif & finance : plateformes interactives, portails, data et agents — on adapte la brique IA à votre secteur, du studio à la grande direction numérique. Hébergement UE, RGPD strict.",
@@ -882,7 +882,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, interactive ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -896,7 +896,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Montreuil — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les studios créatifs.",
+            a: "Oui. On conçoit l'expérience complète à Montreuil — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, particulièrement pour les studios créatifs.",
           },
           {
             q: "Vous travaillez pour le gaming, le créatif et la finance ?",

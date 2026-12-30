@@ -53,10 +53,10 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Rueil-Malmaison des sites web et plateformes SaaS augmentés par l'IA pour l'écosystème qui gravite autour du quartier d'affaires Rueil-sur-Seine — là où se concentrent plus de 70 % des emplois de la commune et près de 187 entreprises, à quelques mètres du Mobipôle RER A. Entre le siège mondial de Schneider Electric (rue Joseph Monier), le plus grand siège de Danone au monde (immeuble Convergence, rue des Deux Gares) et le siège du groupe PSA/Stellantis, prospère un dense tissu de cabinets de conseil, bureaux d'études, sociétés d'ingénierie, acteurs de l'immobilier tertiaire et prestataires de services. Nous construisons pour eux des vitrines, portails clients et applications métier IA-native — chatbot RAG, search sémantique, prise de rendez-vous et qualification de leads — en code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Rueil-Malmaison des sites web et plateformes en ligne augmentés par l'IA pour l'écosystème qui gravite autour du quartier d'affaires Rueil-sur-Seine — là où se concentrent plus de 70 % des emplois de la commune et près de 187 entreprises, à quelques mètres du Mobipôle RER A. Entre le siège mondial de Schneider Electric (rue Joseph Monier), le plus grand siège de Danone au monde (immeuble Convergence, rue des Deux Gares) et le siège du groupe PSA/Stellantis, prospère un dense tissu de cabinets de conseil, bureaux d'études, sociétés d'ingénierie, acteurs de l'immobilier tertiaire et prestataires de services. Nous construisons pour eux des vitrines, portails clients et applications métier IA-native — chatbot RAG, search sémantique, prise de rendez-vous et qualification de leads — en code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Rueil-Malmaison est un terrain B2B atypique : trois sièges d'envergure mondiale ou nationale (Schneider Electric, plus grand siège mondial de Danone, PSA/Stellantis) concentrés autour de la gare RER A, et tout un écosystème de fournisseurs, sous-traitants et cabinets qui ont besoin d'un site et d'outils web à la hauteur de ces donneurs d'ordre.",
-          "Le quartier Rueil-sur-Seine concentre plus de 70 % des emplois de la ville : nos sites web et SaaS y ciblent en priorité les bureaux d'études, sociétés d'ingénierie et cabinets de conseil qui travaillent pour l'énergie (mouvance Schneider Electric, VINCI Energies), l'agroalimentaire (mouvance Danone) et la mobilité (mouvance Stellantis).",
+          "Le quartier Rueil-sur-Seine concentre plus de 70 % des emplois de la ville : nos sites web et logiciels en ligne y ciblent en priorité les bureaux d'études, sociétés d'ingénierie et cabinets de conseil qui travaillent pour l'énergie (mouvance Schneider Electric, VINCI Energies), l'agroalimentaire (mouvance Danone) et la mobilité (mouvance Stellantis).",
           "Nous revendiquons l'ensemble de la chaîne — UX/UI, responsive mobile, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et briques IA — pour ne pas renvoyer un cabinet rueillois vers trois prestataires différents : un seul interlocuteur du design au déploiement.",
           "Axion IA intervient partout en France, dans vos locaux, y compris à Rueil-Malmaison et dans l'Ouest parisien (Nanterre, Suresnes, Puteaux, Chatou, Croissy) pour les ateliers de cadrage.",
         ],
@@ -64,7 +64,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
           {
             step: "Cadrage à Rueil-Malmaison",
             detail:
-              "Atelier de lancement dans vos locaux du quartier Rueil-sur-Seine (ou à proximité du Mobipôle RER A) : on cartographie vos parcours utilisateurs réels, vos contraintes de marque vis-à-vis des grands donneurs d'ordre (Schneider Electric, Danone, Stellantis) et les cas d'usage IA prioritaires de votre site ou SaaS.",
+              "Atelier de lancement dans vos locaux du quartier Rueil-sur-Seine (ou à proximité du Mobipôle RER A) : on cartographie vos parcours utilisateurs réels, vos contraintes de marque vis-à-vis des grands donneurs d'ordre (Schneider Electric, Danone, Stellantis) et les cas d'usage IA prioritaires de votre site ou logiciel en ligne.",
           },
           {
             step: "Architecture & maquettes UX/UI",
@@ -102,25 +102,25 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour les ETI et sous-traitants de rang 1 de l'écosystème Schneider Electric / Danone / Stellantis : application métier sur mesure, search sémantique sur vos référentiels, agents conversationnels intégrés à votre SI.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour les directions des grands sièges rueillois et leurs filiales : refonte multi-sites, design system, briques IA gouvernées et intégrations avancées, en mode programme.",
           },
         ],
         faq: [
           {
-            q: "Pourquoi faire appel à Axion-IA.com pour un site web ou SaaS à Rueil-Malmaison ?",
+            q: "Pourquoi faire appel à Axion-IA.com pour un site web ou logiciel en ligne à Rueil-Malmaison ?",
             a: "Parce que nous connaissons l'écosystème B2B très particulier de Rueil : l'essentiel de la valeur se joue autour du quartier Rueil-sur-Seine et des sièges de Schneider Electric, Danone (son plus grand siège mondial) et PSA/Stellantis. Nous construisons des sites et plateformes à la hauteur des standards attendus par ces donneurs d'ordre, pour les cabinets, bureaux d'études et prestataires qui travaillent avec eux.",
           },
           {
             q: "Faites-vous du e-commerce, ou seulement des sites vitrines ?",
-            a: "Les deux, plus des applications SaaS. Nous concevons des vitrines sur mesure, des portails clients et des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop), avec UX/UI et responsive mobile inclus. Un seul interlocuteur du design au déploiement, sans renvoyer un cabinet rueillois vers plusieurs prestataires.",
+            a: "Les deux, plus des applications en ligne. Nous concevons des vitrines sur mesure, des portails clients et des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop), avec UX/UI et responsive mobile inclus. Un seul interlocuteur du design au déploiement, sans renvoyer un cabinet rueillois vers plusieurs prestataires.",
           },
           {
             q: "Quelles briques IA pouvez-vous intégrer à mon site ?",

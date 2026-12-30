@@ -61,7 +61,7 @@ export const SAINT_GERMAIN_LES_ARPAJON_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME du Hurepoix essonnien ?",
-      a: "Audit IA (Sur place {{price:audit-flash|flat}} à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations métier), coaching 1-to-1 dirigeants, plateformes web/SaaS IA sur mesure.",
+      a: "Audit IA (Sur place {{price:audit-flash|flat}} à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations métier), coaching 1-to-1 dirigeants, plateformes web IA sur mesure.",
     },
     {
       q: "Comment se déroule une mission à Saint-Germain-lès-Arpajon ?",

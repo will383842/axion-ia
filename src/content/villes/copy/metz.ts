@@ -45,7 +45,7 @@ export const METZ_COPY: VilleCopy = {
       en: "Individual AI coaching in Metz: 1-to-1 coaching for Eurométropole executives and managers looking to integrate AI into their daily practice and lead their organisation's transformation.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises messines — site vitrine pour industrie automobile, banque et numérique, espace client transfrontalier FR/DE/LU, dashboard métier connecté à votre CRM/ERP et systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises messines — site vitrine pour industrie automobile, banque et numérique, espace client transfrontalier FR/DE/LU, dashboard métier connecté à votre CRM/ERP et systèmes industriels. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Metz SMEs — showcase site for automotive industry, banking and digital, cross-border FR/DE/LU customer space, business dashboard connected to your CRM/ERP and industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
@@ -815,9 +815,9 @@ export const METZ_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Metz, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Metz des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Metz, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS messins : marché transfrontalier Luxembourg (~110 000 frontaliers lorrains), recherche IA (LORIA/Inria, Georgia Tech Lorraine), industrie auto (Stellantis Trémery), banque, PME mosellanes.",
+          "Projets web et logiciels en ligne messins : marché transfrontalier Luxembourg (~110 000 frontaliers lorrains), recherche IA (LORIA/Inria, Georgia Tech Lorraine), industrie auto (Stellantis Trémery), banque, PME mosellanes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Marché transfrontalier Luxembourg : sites & plateformes multilingues (FR/DE/EN), hreflang propre, traduction IA — un atout fort à Metz pour capter les frontaliers et le marché luxembourgeois.",
@@ -864,7 +864,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou portail client sur mesure, multilingue, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -878,7 +878,7 @@ export const METZ_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Metz — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Metz — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez le multilingue pour le marché transfrontalier luxembourgeois ?",
@@ -903,7 +903,7 @@ export const METZ_COPY: VilleCopy = {
       en: {
         hero: "In Metz, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Metz kick-off, remote iterations.",
         whyHere: [
-          "Metz web & SaaS projects: Luxembourg cross-border market (~110,000 commuters), AI research (LORIA/Inria, Georgia Tech Lorraine), automotive industry (Stellantis Trémery), banking, Moselle SMEs.",
+          "Metz web et logiciels en ligne projects: Luxembourg cross-border market (~110,000 commuters), AI research (LORIA/Inria, Georgia Tech Lorraine), automotive industry (Stellantis Trémery), banking, Moselle SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Luxembourg cross-border market: multilingual sites and platforms (FR/DE/EN), clean hreflang, AI translation — a strong asset in Metz to reach commuters and the Luxembourg market.",

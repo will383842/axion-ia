@@ -53,7 +53,7 @@ export const ARLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Arles, plus vaste commune de France métropolitaine, l'économie tient sur deux jambes que peu de villes réunissent : une filière créative de rang mondial — LUMA Arles et son Atelier LUMA sur le Parc des Ateliers, la maison d'édition Actes Sud, les Rencontres de la photographie depuis 1970 et l'ENSP, seule école nationale dédiée à la photographie — et un socle productif réel, du port fluvial du Rhône à la Z.I. Nord et à la filière riz de Camargue IGP. Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces deux mondes : portfolios et catalogues photo indexés, plateformes de billetterie et de réservation multilingues, outils de traçabilité agricole et de gestion portuaire. Code sur mesure, hébergement en Union européenne conforme RGPD, aucun verrou éditeur.",
+        hero: "À Arles, plus vaste commune de France métropolitaine, l'économie tient sur deux jambes que peu de villes réunissent : une filière créative de rang mondial — LUMA Arles et son Atelier LUMA sur le Parc des Ateliers, la maison d'édition Actes Sud, les Rencontres de la photographie depuis 1970 et l'ENSP, seule école nationale dédiée à la photographie — et un socle productif réel, du port fluvial du Rhône à la Z.I. Nord et à la filière riz de Camargue IGP. Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour ces deux mondes : portfolios et catalogues photo indexés, plateformes de billetterie et de réservation multilingues, outils de traçabilité agricole et de gestion portuaire. Code sur mesure, hébergement en Union européenne conforme RGPD, aucun verrou éditeur.",
         whyHere: [
           "Capitale mondiale de la photographie : Rencontres d'Arles (145 000 visiteurs en 2019), ENSP, Festival Impulse avec le laboratoire Picto et les galeries Actes Sud. Nous construisons des sites-portfolios et des catalogues d'images indexés par l'IA — recherche sémantique, légendage et tri automatiques, gestion fine des droits et crédits photo.",
           "LUMA Arles et l'Atelier LUMA mènent une recherche sur les bio-matériaux et le design régénératif : pour ces acteurs culturels et de R&D, nous développons des plateformes de médiation, d'archives et de bases de connaissances avec agents conversationnels multilingues pour un public international.",
@@ -79,7 +79,7 @@ export const ARLES_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Réalisation du site ou du SaaS — e-commerce multi-CMS, plateforme de réservation, portail métier — avec briques IA : recherche sémantique sur catalogues photo, agent conversationnel multilingue, légendage et classification d'images, automatisation administrative. Hébergement en UE conforme RGPD.",
+              "Réalisation du site ou du logiciel en ligne — e-commerce multi-CMS, plateforme de réservation, portail métier — avec briques IA : recherche sémantique sur catalogues photo, agent conversationnel multilingue, légendage et classification d'images, automatisation administrative. Hébergement en UE conforme RGPD.",
           },
           {
             step: "Recette, mise en ligne et autonomie",
@@ -102,9 +102,9 @@ export const ARLES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier IA-native",
+            price: "Logiciel en ligne métier IA-native",
             detail:
-              "Pour les acteurs structurants — éditeur, institution culturelle type LUMA/Actes Sud, entreprises du port fluvial et de la Z.I. Nord : plateforme SaaS sur mesure (gestion documentaire, traçabilité, portail client) avec agents IA et intégrations ERP/logistique.",
+              "Pour les acteurs structurants — éditeur, institution culturelle type LUMA/Actes Sud, entreprises du port fluvial et de la Z.I. Nord : plateforme en ligne sur mesure (gestion documentaire, traçabilité, portail client) avec agents IA et intégrations ERP/logistique.",
           },
           {
             sizeLabel: "Grande entreprise",

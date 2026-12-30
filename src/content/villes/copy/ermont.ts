@@ -53,7 +53,7 @@ export const ERMONT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Ermont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille pour le commerce de proximité et la galerie marchande du Cora (avenue Georges Pompidou), les professions de santé gravitant autour de l'Hôpital Simone Veil, l'artisanat du bâtiment et la restauration de flux du quartier de la gare d'Ermont-Eaubonne. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Ermont, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Ermont des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille pour le commerce de proximité et la galerie marchande du Cora (avenue Georges Pompidou), les professions de santé gravitant autour de l'Hôpital Simone Veil, l'artisanat du bâtiment et la restauration de flux du quartier de la gare d'Ermont-Eaubonne. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Ermont, itérations à distance.",
         whyHere: [
           "Commerce & galerie marchande : sites e-commerce et click-and-collect pour les boutiques de proximité et celles de la galerie du Cora Ermont (avenue Georges Pompidou), avec prise de commande en ligne et drive.",
           "Santé & professions libérales : prise de rendez-vous en ligne, rappels et pré-qualification pour les praticiens du bassin de l'Hôpital Simone Veil (Groupement Hospitalier Eaubonne-Montmorency) accessible depuis la gare.",
@@ -102,7 +102,7 @@ export const ERMONT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure, IA intégrée, branchée sur votre SI (caisse, CRM, ERP, agenda). Cas plus rare à Ermont, davantage côté pôles d'activités du Val-d'Oise.",
           },

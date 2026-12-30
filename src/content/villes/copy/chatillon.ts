@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATILLON_COPY: VilleCopy = {
   pitchFr:
-    "Châtillon (92320, 36 705 habitants en 2023) est une commune des Hauts-de-Seine en petite couronne parisienne. Axion-IA.com accompagne les TPE et PME implantées sur le territoire — commerces, cabinets de services, artisans et structures intermédiaires installées à proximité du Campus Orange Gardens, des dépôts SNCF/RATP ou du siège d'Orano — pour automatiser devis, relances, reporting et flux administratifs. Notre équipe intervient sur site à Châtillon, Clamart, Malakoff, Montrouge, Bagneux ou Fontenay-aux-Roses pour des interventions concrètes en code custom Python/Node, sans no-code propriétaire ni dépendance plateforme.",
+    "Châtillon (92320, 36 705 habitants en 2023) est une commune des Hauts-de-Seine en petite couronne parisienne. Axion-IA.com accompagne les TPE et PME implantées sur le territoire — commerces, cabinets de services, artisans et structures intermédiaires installées à proximité du Campus Orange Gardens, des dépôts SNCF/RATP ou du siège d'Orano — pour automatiser devis, relances, reporting et flux administratifs. Notre équipe intervient sur site à Châtillon, Clamart, Malakoff, Montrouge, Bagneux ou Fontenay-aux-Roses pour des interventions concrètes en code custom Python/Node, sans outil à assembler propriétaire ni dépendance plateforme.",
   pitchEn:
-    "Châtillon (92320, 36 705 habitants en 2023) est une commune des Hauts-de-Seine en petite couronne parisienne. Axion-IA.com accompagne les TPE et PME implantées sur le territoire — commerces, cabinets de services, artisans et structures intermédiaires installées à proximité du Campus Orange Gardens, des dépôts SNCF/RATP ou du siège d'Orano — pour automatiser devis, relances, reporting et flux administratifs. Notre équipe intervient sur site à Châtillon, Clamart, Malakoff, Montrouge, Bagneux ou Fontenay-aux-Roses pour des interventions concrètes en code custom Python/Node, sans no-code propriétaire ni dépendance plateforme.",
+    "Châtillon (92320, 36 705 habitants en 2023) est une commune des Hauts-de-Seine en petite couronne parisienne. Axion-IA.com accompagne les TPE et PME implantées sur le territoire — commerces, cabinets de services, artisans et structures intermédiaires installées à proximité du Campus Orange Gardens, des dépôts SNCF/RATP ou du siège d'Orano — pour automatiser devis, relances, reporting et flux administratifs. Notre équipe intervient sur site à Châtillon, Clamart, Malakoff, Montrouge, Bagneux ou Fontenay-aux-Roses pour des interventions concrètes en code custom Python/Node, sans outil à assembler propriétaire ni dépendance plateforme.",
   directAnswerFr:
-    "Axion-IA.com intervient à Châtillon (Hauts-de-Seine, 92320) auprès des TPE et PME de la petite couronne sud parisienne. Notre équipe intervient dans vos locaux à Châtillon, comme partout en France. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser une tâche répétitive (devis, factures, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Aucune dépendance no-code : code custom Python/Node, conforme RGPD et AI Act.",
+    "Axion-IA.com intervient à Châtillon (Hauts-de-Seine, 92320) auprès des TPE et PME de la petite couronne sud parisienne. Notre équipe intervient dans vos locaux à Châtillon, comme partout en France. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser une tâche répétitive (devis, factures, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Aucune dépendance à des outils à assembler : code custom Python/Node, conforme RGPD et AI Act.",
   directAnswerEn:
-    "Axion-IA.com intervient à Châtillon (Hauts-de-Seine, 92320) auprès des TPE et PME de la petite couronne sud parisienne. Notre équipe intervient dans vos locaux à Châtillon, comme partout en France. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser une tâche répétitive (devis, factures, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Aucune dépendance no-code : code custom Python/Node, conforme RGPD et AI Act.",
+    "Axion-IA.com intervient à Châtillon (Hauts-de-Seine, 92320) auprès des TPE et PME de la petite couronne sud parisienne. Notre équipe intervient dans vos locaux à Châtillon, comme partout en France. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser une tâche répétitive (devis, factures, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Aucune dépendance à des outils à assembler : code custom Python/Node, conforme RGPD et AI Act.",
   seoHook: "TPE & PME 92 · IA opérationnelle sur site",
   ecosystemFr:
     "Châtillon accueille le Campus Orange Gardens (Technocentre Orange), le siège d'AXA Assistance et celui d'Orano relocalisé en 2019, ainsi que des dépôts de maintenance SNCF et RATP. Autour de ces grands donneurs d'ordre gravite un tissu dense de TPE et PME : sous-traitants tech, cabinets de conseil, prestataires de services aux entreprises, commerces et artisans répartis entre Clamart, Malakoff, Montrouge, Bagneux et Fontenay-aux-Roses. La proximité immédiate de Paris via la ligne 13 et l'A86 facilite les déplacements et l'accès aux clients franciliens.",
@@ -41,8 +41,8 @@ export const CHATILLON_COPY: VilleCopy = {
       en: "Group training à Châtillon dès {{price:intervention-4h|flat}} — automatisation d'un processus métier (devis, relances, reporting) pour TPE et PME des Hauts-de-Seine sud.",
     },
     implementation: {
-      fr: "Implémentation IA sur site à Châtillon dès {{price:impl-poc|entry}} — intégration code custom Python/Node à votre stack existante, sans dépendance no-code.",
-      en: "Implémentation IA sur site à Châtillon dès {{price:impl-poc|entry}} — intégration code custom Python/Node à votre stack existante, sans dépendance no-code.",
+      fr: "Implémentation IA sur site à Châtillon dès {{price:impl-poc|entry}} — intégration code custom Python/Node à votre stack existante, sans dépendance à des outils à assembler.",
+      en: "Implémentation IA sur site à Châtillon dès {{price:impl-poc|entry}} — intégration code custom Python/Node à votre stack existante, sans dépendance à des outils à assembler.",
     },
     unAUn: {
       fr: "Sessions 1-to-1 dirigeant à Châtillon dès {{price:intervention-dirigeants|flat}} — accompagnement stratégique IA pour patrons de TPE et PME du 92 sud.",
@@ -52,9 +52,9 @@ export const CHATILLON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sites web et plateformes SaaS augmentés par l'IA à Châtillon (92320) : Axion-IA.com conçoit pour les TPE et PME de la petite couronne sud des sites performants et des applications métier sur mesure, ancrés dans le tissu réel de la commune — sous-traitants et éditeurs gravitant autour du Campus Orange Gardens (Technocentre Orange, 5G Lab, Data Studio, av. de la République), prestataires de l'écosystème assurance et assistance dans le sillage du siège AXA Assistance (rue André Gide), commerces et artisans du quartier de la future gare ligne 15 Sud Châtillon-Montrouge. Code custom Python/Node, UX/UI, mobile et e-commerce multi-CMS, hébergement UE/RGPD, zéro dépendance no-code propriétaire.",
+        hero: "Sites web et plateformes en ligne augmentés par l'IA à Châtillon (92320) : Axion-IA.com conçoit pour les TPE et PME de la petite couronne sud des sites performants et des applications métier sur mesure, ancrés dans le tissu réel de la commune — sous-traitants et éditeurs gravitant autour du Campus Orange Gardens (Technocentre Orange, 5G Lab, Data Studio, av. de la République), prestataires de l'écosystème assurance et assistance dans le sillage du siège AXA Assistance (rue André Gide), commerces et artisans du quartier de la future gare ligne 15 Sud Châtillon-Montrouge. Code custom Python/Node, UX/UI, mobile et e-commerce multi-CMS, hébergement UE/RGPD, zéro dépendance à des outils à assembler propriétaire.",
         whyHere: [
-          "Châtillon concentre une densité numérique rare en proche banlieue sud grâce au Campus Orange Gardens (~72 000 m², ~3 500 personnes, Orange 5G Lab et Data Studio) : nous construisons sites vitrines et plateformes SaaS pour les sous-traitants tech, éditeurs et freelances data/dev qui gravitent autour de ce technocentre.",
+          "Châtillon concentre une densité numérique rare en proche banlieue sud grâce au Campus Orange Gardens (~72 000 m², ~3 500 personnes, Orange 5G Lab et Data Studio) : nous construisons sites vitrines et plateformes en ligne pour les sous-traitants tech, éditeurs et freelances data/dev qui gravitent autour de ce technocentre.",
           "Le siège AXA Assistance France (6 rue André Gide) structure un micro-écosystème assurance/assistance/services : nous outillons les cabinets, courtiers et prestataires B2B de ce secteur avec des portails clients, espaces sécurisés et automatisations de devis et de relances.",
           "L'arrivée de la gare Grand Paris Express ligne 15 Sud Châtillon-Montrouge (ouverture visée 2027, ~95 000 voyageurs/jour attendus) densifie le quartier en commerces et services : nous préparons les TPE locales avec sites e-commerce multi-CMS, prise de rendez-vous et visibilité mobile avant l'ouverture.",
           "Nous intervenons sur tout le sud des Hauts-de-Seine — Châtillon, Clamart, Montrouge, Malakoff, Bagneux, Fontenay-aux-Roses — pour cadrer le projet sur site, sans visioconférence imposée.",
@@ -83,7 +83,7 @@ export const CHATILLON_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Recette sur vos vraies données, mise en production, formation de vos équipes à Châtillon et remise du code. Vous restez propriétaire, sans lock-in éditeur ni abonnement no-code captif.",
+              "Recette sur vos vraies données, mise en production, formation de vos équipes à Châtillon et remise du code. Vous restez propriétaire, sans lock-in éditeur ni abonnement captif à un outil à assembler.",
           },
         ],
         pricing: [
@@ -101,7 +101,7 @@ export const CHATILLON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et intégrations",
+            price: "Logiciel en ligne IA-native et intégrations",
             detail:
               "Pour les structures intermédiaires du sud-92 souhaitant une application data/IA connectée à leur ERP et CRM — search sémantique, agents conversationnels, traitement documentaire automatisé.",
           },
@@ -115,7 +115,7 @@ export const CHATILLON_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les entreprises de l'écosystème Orange Gardens à Châtillon ?",
-            a: "Oui. Beaucoup de nos clients à Châtillon sont des sous-traitants tech, éditeurs, freelances data/dev ou prestataires qui gravitent autour du Campus Orange Gardens (Technocentre, 5G Lab, Data Studio). Nous leur construisons sites de prospection B2B et plateformes SaaS en code custom, branchés sur leurs outils existants.",
+            a: "Oui. Beaucoup de nos clients à Châtillon sont des sous-traitants tech, éditeurs, freelances data/dev ou prestataires qui gravitent autour du Campus Orange Gardens (Technocentre, 5G Lab, Data Studio). Nous leur construisons sites de prospection B2B et plateformes en ligne en code custom, branchés sur leurs outils existants.",
           },
           {
             q: "Pouvez-vous préparer mon commerce à l'ouverture de la gare ligne 15 Sud Châtillon-Montrouge ?",
@@ -131,14 +131,14 @@ export const CHATILLON_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui possède le code ?",
-            a: "Hébergement en Union européenne, conformité RGPD et AI Act dès la conception. Le code est en Python/Node sur mesure, sans no-code propriétaire : à la livraison, vous êtes propriétaire de la plateforme et pouvez la faire évoluer en interne ou avec un autre prestataire.",
+            a: "Hébergement en Union européenne, conformité RGPD et AI Act dès la conception. Le code est en Python/Node sur mesure, sans outil à assembler propriétaire : à la livraison, vous êtes propriétaire de la plateforme et pouvez la faire évoluer en interne ou avec un autre prestataire.",
           },
         ],
         guarantees:
-          "Devis remis selon la complexité. Sites et plateformes en code custom Python/Node, hébergés en Union européenne, conformes RGPD et AI Act, avec respect d'un budget de performance Web Vitals strict. Aucune dépendance no-code ni lock-in éditeur : vous êtes propriétaire du code et restez libre de faire évoluer la solution en interne ou avec tout intégrateur. Notre équipe intervient dans vos locaux à Châtillon et dans le sud des Hauts-de-Seine (Clamart, Montrouge, Malakoff, Bagneux, Fontenay-aux-Roses) pour le cadrage et le transfert.",
+          "Devis remis selon la complexité. Sites et plateformes en code custom Python/Node, hébergés en Union européenne, conformes RGPD et AI Act, avec respect d'un budget de performance Web Vitals strict. Aucune dépendance à des outils à assembler ni lock-in éditeur : vous êtes propriétaire du code et restez libre de faire évoluer la solution en interne ou avec tout intégrateur. Notre équipe intervient dans vos locaux à Châtillon et dans le sud des Hauts-de-Seine (Clamart, Montrouge, Malakoff, Bagneux, Fontenay-aux-Roses) pour le cadrage et le transfert.",
       },
       en: {
-        hero: "AI-augmented websites and SaaS platforms in Châtillon (92320): Axion-IA.com builds high-performance sites and custom business applications for micro-businesses and SMEs across the southern inner suburbs of Paris, anchored in the town's real fabric — subcontractors and software vendors orbiting the Orange Gardens campus (Orange Technocentre, 5G Lab, Data Studio, av. de la République), insurance and assistance providers in the wake of the AXA Assistance headquarters (rue André Gide), and shops and tradespeople around the future Line 15 South Châtillon-Montrouge station. Custom Python/Node code, UX/UI, mobile and multi-CMS e-commerce, EU/GDPR hosting, zero proprietary no-code dependency.",
+        hero: "AI-augmented websites and logiciel en ligne platforms in Châtillon (92320): Axion-IA.com builds high-performance sites and custom business applications for micro-businesses and SMEs across the southern inner suburbs of Paris, anchored in the town's real fabric — subcontractors and software vendors orbiting the Orange Gardens campus (Orange Technocentre, 5G Lab, Data Studio, av. de la République), insurance and assistance providers in the wake of the AXA Assistance headquarters (rue André Gide), and shops and tradespeople around the future Line 15 South Châtillon-Montrouge station. Custom Python/Node code, UX/UI, mobile and multi-CMS e-commerce, EU/GDPR hosting, zero proprietary no-code dependency.",
         whyHere: [
           "Châtillon concentrates a rare digital density for the southern suburbs thanks to the Orange Gardens campus (~72,000 m², ~3,500 people, Orange 5G Lab and Data Studio): we build showcase sites and SaaS platforms for the tech subcontractors, software vendors and data/dev freelancers orbiting this technocentre.",
           "The AXA Assistance France headquarters (6 rue André Gide) structures an insurance/assistance/services micro-ecosystem: we equip the B2B firms, brokers and providers in this sector with client portals, secure areas and quote and follow-up automation.",

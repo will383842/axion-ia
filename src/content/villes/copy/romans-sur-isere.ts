@@ -8,9 +8,9 @@ import type { VilleCopy } from "./types";
 
 export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les entreprises de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans no-code — adapté aux PME industrielles drômoises.",
+    "Axion-IA.com accompagne les entreprises de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans outil à assembler — adapté aux PME industrielles drômoises.",
   pitchEn:
-    "Axion-IA.com accompagne les entreprises de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans no-code — adapté aux PME industrielles drômoises.",
+    "Axion-IA.com accompagne les entreprises de Romans-sur-Isère dans l'automatisation de leurs opérations. Sous-préfecture de la Drôme (33 464 habitants en 2023, environ 58 000 avec Bourg-de-Péage en unité urbaine), Romans est historiquement associée à la chaussure (Charles Jourdan, Stéphane Kélian, Robert Clergerie) et au cuir, complétés par l'agroalimentaire (ravioles), la métallurgie et le commerce. Nous livrons du code custom — sans outil à assembler — adapté aux PME industrielles drômoises.",
   directAnswerFr:
     "Axion-IA.com intervient à Romans-sur-Isère (Drôme, Auvergne-Rhône-Alpes) pour les entreprises de l'unité urbaine Romans–Bourg-de-Péage. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour la chaussure et le cuir, l'agroalimentaire (ravioles, salaisons), la métallurgie et le commerce. Nous intervenons dans vos locaux, dans le respect strict du RGPD, avec remise du code applicatif au client.",
   directAnswerEn:
@@ -53,7 +53,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Romans-sur-Isère des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique de produits, agents et automatisations. Romans est une capitale française de la vente directe Made in France (1083, Saint-Jean, les marques du village Marques Avenue) et du cuir de luxe (Tanneries Roux, LVMH) : ce tissu de marques DTC et d'ateliers chaussure-cuir-agroalimentaire a des besoins web concrets — fiches produits, configurateurs, traçabilité, fidélité. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Romans-sur-Isère, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Romans-sur-Isère des sites web, boutiques en ligne et plateformes logicielles avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique de produits, agents et automatisations. Romans est une capitale française de la vente directe Made in France (1083, Saint-Jean, les marques du village Marques Avenue) et du cuir de luxe (Tanneries Roux, LVMH) : ce tissu de marques DTC et d'ateliers chaussure-cuir-agroalimentaire a des besoins web concrets — fiches produits, configurateurs, traçabilité, fidélité. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Romans-sur-Isère, itérations à distance.",
         whyHere: [
           "Marques DTC et Made in France romanaises : 1083 (jeans et chaussures vendus en ligne + 130 détaillants, atelier dans l'ancienne usine Charles Jourdan), Saint-Jean (ravioles, boutique d'usine et extension de site), nouvelles marques chaussure Millémil et Made in Romans — autant de catalogues e-commerce à concevoir, augmenter et automatiser.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma, fiches produits et tunnel d'achat — pas seulement la brique IA : indispensable pour des marques chaussure et agroalimentaire qui vendent en direct.",
@@ -102,7 +102,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail B2B sur mesure pour le cuir, la chaussure et l'agroalimentaire : traçabilité matière, configurateur, fiches techniques, branché sur votre SI (ERP, PIM, CRM).",
           },
@@ -120,7 +120,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Romans-sur-Isère — research, wireframes, design system, maquettes Figma, fiches produits, tunnel d'achat, prototype — pour un site vitrine, une boutique e-commerce ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Romans-sur-Isère — research, wireframes, design system, maquettes Figma, fiches produits, tunnel d'achat, prototype — pour un site vitrine, une boutique e-commerce ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Mes données cuir, chaussure ou agroalimentaire restent-elles en Europe ?",
@@ -139,7 +139,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente une boutique existante. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Romans-sur-Isère, de Valence Romans Agglo ou repris en interne. On revendique l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA — sur le terrain réel des marques romanaises en vente directe.",
       },
       en: {
-        hero: "In Romans-sur-Isère, Axion-IA.com designs and augments websites, online stores and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic product search, agents and automations. Romans is a French capital of direct-to-consumer Made in France (1083, Saint-Jean, the brands of the Marques Avenue outlet) and luxury leather (Tanneries Roux, LVMH): this fabric of DTC brands and footwear-leather-food workshops has concrete web needs — product pages, configurators, traceability, loyalty. Quote depending on complexity, EU hosting, code and data yours. On-site kick-off in Romans-sur-Isère, remote iterations.",
+        hero: "In Romans-sur-Isère, Axion-IA.com designs and augments websites, online stores and logiciel en ligne platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic product search, agents and automations. Romans is a French capital of direct-to-consumer Made in France (1083, Saint-Jean, the brands of the Marques Avenue outlet) and luxury leather (Tanneries Roux, LVMH): this fabric of DTC brands and footwear-leather-food workshops has concrete web needs — product pages, configurators, traceability, loyalty. Quote depending on complexity, EU hosting, code and data yours. On-site kick-off in Romans-sur-Isère, remote iterations.",
         whyHere: [
           "Romans DTC and Made in France brands: 1083 (jeans and shoes sold online + 130 retailers, workshop in the former Charles Jourdan factory), Saint-Jean (ravioles, factory store and site expansion), emerging footwear brands Millémil and Made in Romans — catalogs to design, augment and automate.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype, product pages and checkout funnel — not just the AI brick: essential for footwear and food brands selling direct.",
@@ -206,7 +206,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
           },
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Romans-sur-Isère — research, wireframes, design system, Figma mockups, product pages, checkout funnel, prototype — for a showcase site, an e-commerce store or a SaaS platform, with or without an AI brick. It's a discipline in its own right for us.",
+            a: "Yes. We design the full experience in Romans-sur-Isère — research, wireframes, design system, Figma mockups, product pages, checkout funnel, prototype — for a showcase site, an e-commerce store or a logiciel en ligne platform, with or without an AI brick. It's a discipline in its own right for us.",
           },
           {
             q: "Does my leather, footwear or food data stay in Europe?",
@@ -242,7 +242,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-elle le respect du RGPD lors d'une mission à Romans-sur-Isère ?",
-      a: "Toutes nos interventions appliquent un cadre RGPD strict : DPA signé avant collecte, hébergement UE, minimisation des données, traçabilité des accès. Nous livrons le code applicatif au client et n'utilisons aucune solution no-code propriétaire.",
+      a: "Toutes nos interventions appliquent un cadre RGPD strict : DPA signé avant collecte, hébergement UE, minimisation des données, traçabilité des accès. Nous livrons le code applicatif au client et n'utilisons aucune solution à assembler propriétaire.",
     },
     {
       q: "Quels secteurs romanais sont prioritaires pour Axion-IA.com ?",

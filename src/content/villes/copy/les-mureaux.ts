@@ -46,14 +46,14 @@ export const LES_MUREAUX_COPY: VilleCopy = {
       en: "Coaching 1-to-1 aux Mureaux : sessions dans votre atelier, bureau d'études ou en visio. Pour dirigeants de TPE/PME industrielles, artisans et prestataires techniques souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA aux Mureaux : portails B2B industriels avec devis automatisés et catalogues techniques, sites vitrines pour artisans et commerces, dotés d'assistants intelligents et de contenus optimisés.",
-      en: "Sites web & SaaS IA aux Mureaux : portails B2B industriels avec devis automatisés et catalogues techniques, sites vitrines pour artisans et commerces, dotés d'assistants intelligents et de contenus optimisés.",
+      fr: "Sites web et logiciels en ligne IA aux Mureaux : portails B2B industriels avec devis automatisés et catalogues techniques, sites vitrines pour artisans et commerces, dotés d'assistants intelligents et de contenus optimisés.",
+      en: "Sites web et logiciels en ligne IA aux Mureaux : portails B2B industriels avec devis automatisés et catalogues techniques, sites vitrines pour artisans et commerces, dotés d'assistants intelligents et de contenus optimisés.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente aux Mureaux (78) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, portails de devis et catalogues techniques, agents et automatisations. Le tissu muriautin est dominé par la sous-traitance aéronautique-spatiale gravitant autour d'ArianeGroup (siège et assemblage des étages d'Ariane 6, en bord de Seine) et par la logistique industrielle de la Z.I. des Garennes (Carl Zeiss Vision, Phoenix Pharma, Eiffage Énergie). Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel aux Mureaux, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente aux Mureaux (78) des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, portails de devis et catalogues techniques, agents et automatisations. Le tissu muriautin est dominé par la sous-traitance aéronautique-spatiale gravitant autour d'ArianeGroup (siège et assemblage des étages d'Ariane 6, en bord de Seine) et par la logistique industrielle de la Z.I. des Garennes (Carl Zeiss Vision, Phoenix Pharma, Eiffage Énergie). Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel aux Mureaux, itérations à distance.",
         whyHere: [
           "Sous-traitants ArianeGroup (usineurs, mécanique de précision, fournisseurs de produits métalliques) : portails B2B avec devis automatisés, catalogues de pièces techniques et traçabilité documentaire, là où le contrôle qualité et la documentation pèsent lourd.",
           "Logistique et industrie de la Z.I. des Garennes (32 hectares, ~248 entreprises) : Phoenix Pharma (répartition pharmaceutique), Carl Zeiss Vision (verres et lunettes), Eiffage Énergie Systèmes, Loxam, Rexel — e-commerce B2B, portails commande et suivi, catalogues.",
@@ -102,7 +102,7 @@ export const LES_MUREAUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'industrie et la logistique (répartition pharmaceutique type Phoenix Pharma, optique type Carl Zeiss), IA intégrée, branchée sur votre SI (ERP, CRM, GED technique).",
           },

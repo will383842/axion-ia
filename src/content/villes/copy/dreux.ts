@@ -53,7 +53,7 @@ export const DREUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA à Dreux, l'une des capitales industrielles du cluster Polepharma où la pharmacie concentre près de 30 % des emplois industriels — Norgine Pharma, Beaufour Ipsen Industrie, Ethypharm, Sophartex, Léo Pharma. Nous bâtissons aussi des vitrines e-commerce pour les acteurs grand public du territoire, à l'image de la maison de thé Dammann Frères et de son magasin d'usine des Livraindières, et des portails de relation client pour les structures de service comme celles de la Z.A. des Châtelets. Code sur mesure, hébergement UE conforme RGPD, UX/UI, mobile et e-commerce multi-CMS intégrés, zéro verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA à Dreux, l'une des capitales industrielles du cluster Polepharma où la pharmacie concentre près de 30 % des emplois industriels — Norgine Pharma, Beaufour Ipsen Industrie, Ethypharm, Sophartex, Léo Pharma. Nous bâtissons aussi des vitrines e-commerce pour les acteurs grand public du territoire, à l'image de la maison de thé Dammann Frères et de son magasin d'usine des Livraindières, et des portails de relation client pour les structures de service comme celles de la Z.A. des Châtelets. Code sur mesure, hébergement UE conforme RGPD, UX/UI, mobile et e-commerce multi-CMS intégrés, zéro verrou éditeur.",
         whyHere: [
           "Le bassin drouais est l'un des cœurs du cluster Polepharma : plus de 120 établissements pharmaceutiques (Norgine, Ipsen, Ethypharm, Sophartex, Léo Pharma, Delpharm, Novo Nordisk). Nous concevons pour ces façonniers des portails fournisseurs, des espaces de documentation réglementaire (dossiers de lot, BPF, sérialisation) et des interfaces d'appels d'offres avec recherche sémantique IA.",
           "Dreux héberge des marques grand public à forte composante e-commerce — Dammann Frères (thé depuis 1692) et sa boutique des Livraindières, ses ~120 millions de sachets par an et son magasin d'usine. Nous livrons des vitrines marchandes multi-CMS (Shopify, WooCommerce, headless) avec recommandation produit, recherche assistée et catalogue enrichi par l'IA.",
@@ -102,7 +102,7 @@ export const DREUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier IA-native sur mesure",
+            price: "Logiciel en ligne métier IA-native sur mesure",
             detail:
               "Application sur mesure pour les acteurs structurés du bassin (Norgine, Ipsen, Ethypharm, Sophartex, prestataires de relation client type Intelcia) : extranet réglementaire, search sémantique sur dossiers de lot, agent conversationnel connecté à l'ERP/MES.",
           },
@@ -128,7 +128,7 @@ export const DREUX_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité. Un site vitrine pour un commerce de la Z.A. des Châtelets se chiffre vite ; un SaaS réglementaire pour un industriel pharma demande un cadrage technique plus poussé. Dans tous les cas, le devis est clair, détaillé et sans engagement.",
+            a: "À partir de 24 à 48 h selon la complexité. Un site vitrine pour un commerce de la Z.A. des Châtelets se chiffre vite ; un logiciel en ligne réglementaire pour un industriel pharma demande un cadrage technique plus poussé. Dans tous les cas, le devis est clair, détaillé et sans engagement.",
           },
           {
             q: "Nos données et notre code restent-ils chez nous ?",
@@ -139,7 +139,7 @@ export const DREUX_COPY: VilleCopy = {
           "Hébergement en Union européenne par défaut et conformité RGPD intégrée dès le cadrage — un prérequis non négociable pour les façonniers pharmaceutiques et les acteurs de relation client de Dreux. Devis selon la complexité, scope écrit et tarifs transparents. Aucun verrou éditeur : code source, documentation et accès vous appartiennent, la plateforme est reprenable en interne ou par tout prestataire. UX/UI, mobile et e-commerce multi-CMS livrés par une équipe senior unique, sans sous-traitance opaque.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Dreux, one of the industrial capitals of the Polepharma cluster where pharmaceutical manufacturing accounts for nearly 30% of industrial jobs — Norgine Pharma, Beaufour Ipsen Industrie, Ethypharm, Sophartex, Léo Pharma. We also build e-commerce storefronts for the area's consumer brands, such as the Dammann Frères tea house and its Livraindières factory store, and customer-relations portals for service firms like those on the Châtelets business park. Custom code, GDPR-compliant EU hosting, integrated UX/UI, mobile and multi-CMS e-commerce, zero vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms in Dreux, one of the industrial capitals of the Polepharma cluster where pharmaceutical manufacturing accounts for nearly 30% of industrial jobs — Norgine Pharma, Beaufour Ipsen Industrie, Ethypharm, Sophartex, Léo Pharma. We also build e-commerce storefronts for the area's consumer brands, such as the Dammann Frères tea house and its Livraindières factory store, and customer-relations portals for service firms like those on the Châtelets business park. Custom code, GDPR-compliant EU hosting, integrated UX/UI, mobile and multi-CMS e-commerce, zero vendor lock-in.",
         whyHere: [
           "The Dreux basin is one of the cores of the Polepharma cluster: over 120 pharmaceutical establishments (Norgine, Ipsen, Ethypharm, Sophartex, Léo Pharma, Delpharm, Novo Nordisk). For these contract manufacturers we build supplier portals, regulatory documentation spaces (batch records, GMP, serialization) and tender interfaces with AI semantic search.",
           "Dreux hosts consumer brands with a strong e-commerce component — Dammann Frères (tea house since 1692), its Livraindières boutique, its ~120 million sachets a year and its factory store. We deliver multi-CMS merchant storefronts (Shopify, WooCommerce, headless) with product recommendation, assisted search and AI-enriched catalogs.",

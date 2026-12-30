@@ -49,9 +49,9 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Montigny-le-Bretonneux, commune centrale de Saint-Quentin-en-Yvelines (2e bassin d'emploi francilien après La Défense), des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous soyez un siège implanté au Pas du Lac, une scale-up de la « Cyber Valley » SQY ou une PME de services aux entreprises, le devis tient compte de la complexité du projet, l'hébergement reste en UE et le code comme les données vous appartiennent. Kick-off en présentiel à Montigny-le-Bretonneux, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montigny-le-Bretonneux, commune centrale de Saint-Quentin-en-Yvelines (2e bassin d'emploi francilien après La Défense), des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous soyez un siège implanté au Pas du Lac, une scale-up de la « Cyber Valley » SQY ou une PME de services aux entreprises, le devis tient compte de la complexité du projet, l'hébergement reste en UE et le code comme les données vous appartiennent. Kick-off en présentiel à Montigny-le-Bretonneux, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS du bassin SQY : sièges automobiles et mobilité (Nissan West Europe rue Jean-Pierre Timbaud, voisinage du Technocentre Renault et de la Software République à Guyancourt), services type Bouygues Energies & Services et Hertz France, PME tertiaires du Pas du Lac.",
+          "Projets web et logiciels en ligne du bassin SQY : sièges automobiles et mobilité (Nissan West Europe rue Jean-Pierre Timbaud, voisinage du Technocentre Renault et de la Software République à Guyancourt), services type Bouygues Energies & Services et Hertz France, PME tertiaires du Pas du Lac.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour les portails clients et applications métier des sièges montignaciens.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois — adapté aussi bien aux scale-ups cyber/mobilité qu'aux laboratoires et services de l'UVSQ.",
           "Place forte cybersécurité de SQY : hébergement UE strict, chaîne IA souveraine RGPD, exigences de sécurité applicative tenues dès la conception — un vrai atout face aux directions sécurité des entreprises du territoire.",
@@ -98,7 +98,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure branché sur votre SI (CRM, ERP, datalake), pour les ETI de services, mobilité et ingénierie du bassin SQY.",
           },
@@ -111,12 +111,12 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA.com crée-t-il des sites web et plateformes SaaS à Montigny-le-Bretonneux ?",
-            a: "Oui. Nous concevons et augmentons sites web, applications et plateformes SaaS avec IA intégrée à Montigny-le-Bretonneux et dans tout Saint-Quentin-en-Yvelines (Guyancourt, Voisins-le-Bretonneux, Trappes, Élancourt, Vélizy). Kick-off en présentiel à Montigny, par exemple dans vos locaux du Pas du Lac, puis itérations à distance.",
+            q: "Axion-IA.com crée-t-il des sites web et plateformes en ligne à Montigny-le-Bretonneux ?",
+            a: "Oui. Nous concevons et augmentons sites web, applications et plateformes en ligne avec IA intégrée à Montigny-le-Bretonneux et dans tout Saint-Quentin-en-Yvelines (Guyancourt, Voisins-le-Bretonneux, Trappes, Élancourt, Vélizy). Kick-off en présentiel à Montigny, par exemple dans vos locaux du Pas du Lac, puis itérations à distance.",
           },
           {
             q: "Travaillez-vous avec les sièges et entreprises implantés à Montigny et dans le bassin SQY ?",
-            a: "Oui. Le territoire concentre des sièges et centres majeurs — Nissan West Europe et Bouygues Energies & Services à Montigny, Hertz France, l'écosystème du Technocentre Renault et de la Software République à Guyancourt. Nous livrons pour ces profils des portails clients, applications métier et plateformes SaaS IA-native branchées sur leur SI, avec design system d'entreprise.",
+            a: "Oui. Le territoire concentre des sièges et centres majeurs — Nissan West Europe et Bouygues Energies & Services à Montigny, Hertz France, l'écosystème du Technocentre Renault et de la Software République à Guyancourt. Nous livrons pour ces profils des portails clients, applications métier et plateformes en ligne IA-native branchées sur leur SI, avec design system d'entreprise.",
           },
           {
             q: "Comment gérez-vous la sécurité, sachant que SQY est une place forte de la cybersécurité ?",
@@ -135,9 +135,9 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
           "Engagement contractuel : périmètre et jalons fixés au devis, livrés dans les délais convenus. Hébergement des données en UE par défaut, conformité RGPD, DPO sur demande — un point d'autant plus suivi dans un territoire « Cyber Valley » comme Saint-Quentin-en-Yvelines. Code, bases et modèles livrés dans votre entreprise : votre site ou plateforme reste exploitable et maintenable par vos équipes ou tout prestataire de l'agglomération SQY, sans abonnement imposé ni lock-in Axion-IA.com.",
       },
       en: {
-        hero: 'In Montigny-le-Bretonneux, the central commune of Saint-Quentin-en-Yvelines (the Paris region\'s second-largest employment basin after La Défense), Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, a RAG chatbot grounded in your content, semantic search, agents and automations. Whether you are a headquarters based in the Pas du Lac district, a scale-up in the SQY "Cyber Valley" or a B2B services SME, quotes start depending on project complexity, hosting stays in the EU, and the code and data are yours. Kick-off on site in Montigny-le-Bretonneux, iterations remotely.',
+        hero: 'In Montigny-le-Bretonneux, the central commune of Saint-Quentin-en-Yvelines (the Paris region\'s second-largest employment basin after La Défense), Axion-IA.com designs and augments websites, applications and logiciel en ligne platforms with built-in AI: bespoke UX/UI, a RAG chatbot grounded in your content, semantic search, agents and automations. Whether you are a headquarters based in the Pas du Lac district, a scale-up in the SQY "Cyber Valley" or a B2B services SME, quotes start depending on project complexity, hosting stays in the EU, and the code and data are yours. Kick-off on site in Montigny-le-Bretonneux, iterations remotely.',
         whyHere: [
-          "Web & SaaS projects across the SQY basin: automotive and mobility headquarters (Nissan West Europe on rue Jean-Pierre Timbaud, next to the Renault Technocentre and the Software République in Guyancourt), services firms such as Bouygues Energies & Services and Hertz France, and B2B SMEs in the Pas du Lac.",
+          "Web & logiciel en ligne projects across the SQY basin: automotive and mobility headquarters (Nissan West Europe on rue Jean-Pierre Timbaud, next to the Renault Technocentre and the Software République in Guyancourt), services firms such as Bouygues Energies & Services and Hertz France, and B2B SMEs in the Pas du Lac.",
           "Full UX/UI design when needed — research, wireframes, design system, Figma prototype — not just the AI layer, for the client portals and line-of-business apps of Montigny headquarters.",
           "Augmenting your existing site (widget, API, plugin) or a bespoke AI-native platform, whichever yields the best ROI at 18 months — suited to cyber/mobility scale-ups as well as UVSQ labs and services.",
           "SQY is a cybersecurity stronghold: strict EU hosting, a GDPR-compliant sovereign AI chain, and application-security requirements met from the design stage — a real asset when facing the security teams of the territory's major accounts.",
@@ -198,7 +198,7 @@ export const MONTIGNY_LE_BRETONNEUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com build websites and SaaS platforms in Montigny-le-Bretonneux?",
-            a: "Yes. We design and augment websites, applications and SaaS platforms with built-in AI in Montigny-le-Bretonneux and across Saint-Quentin-en-Yvelines (Guyancourt, Voisins-le-Bretonneux, Trappes, Élancourt, Vélizy). Kick-off on site in Montigny — for example in your Pas du Lac offices — then iterations remotely.",
+            a: "Yes. We design and augment websites, applications and logiciel en ligne platforms with built-in AI in Montigny-le-Bretonneux and across Saint-Quentin-en-Yvelines (Guyancourt, Voisins-le-Bretonneux, Trappes, Élancourt, Vélizy). Kick-off on site in Montigny — for example in your Pas du Lac offices — then iterations remotely.",
           },
           {
             q: "Do you work with the headquarters and major accounts based in Montigny and the SQY basin?",

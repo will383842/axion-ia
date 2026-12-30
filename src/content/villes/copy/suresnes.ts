@@ -11,9 +11,9 @@ export const SURESNES_COPY: VilleCopy = {
   pitchEn:
     "Suresnes (92, Hauts-de-Seine) compte 48 956 habitants (recensement 2023), à 12 km à l'ouest de Notre-Dame de Paris, en bordure du Bois de Boulogne. La commune fait partie de l'Établissement public territorial Paris Ouest La Défense (11 communes, environ 563 000 habitants) et de la Métropole du Grand Paris. Économie tirée par les sièges sociaux, les services aux entreprises, la programmation informatique, les activités financières et un commerce de proximité dense. Patrimoine : Mont-Valérien (mémorial national). Axion-IA.com accompagne TPE et PME suresnoises en code custom.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les TPE et PME locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les TPE et PME locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans outil à assembler — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les TPE et PME locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Suresnes (92) et dans tout l'ouest parisien (Paris Ouest La Défense). Nous accompagnons en priorité les TPE et PME locales (éditeurs logiciels, agences conseil, cabinets RH/financiers, commerces de proximité, artisans BTP) avec du code custom — sans outil à assembler — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique. Accès direct via Tramway T2 et Transilien L/U.",
   seoHook: "sièges sociaux, programmation & services paris ouest",
   ecosystemFr:
     "Suresnes s'inscrit dans l'EPT Paris Ouest La Défense (Puteaux, Nanterre, Courbevoie, Levallois, Neuilly...) qui regroupe environ 563 000 habitants et concentre une part majeure des sièges et fonctions tertiaires d'Île-de-France. La commune est limitrophe de Puteaux, Nanterre (nord), Saint-Cloud (sud), Rueil-Malmaison (ouest) et Paris-Bois de Boulogne (est). Économie tirée par la programmation informatique, les sièges sociaux, les services financiers, la R&D, les activités juridiques et un commerce de centre-ville actif. La proximité immédiate de La Défense (1er quartier d'affaires européen) structure le bassin.",
@@ -52,18 +52,18 @@ export const SURESNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Suresnes n'est pas une ville-dortoir de l'ouest parisien : c'est le siège mondial de deux groupes — Servier (pharmaceutique, 50 rue Carnot) et le Groupe Bel (La Vache qui rit, Babybel, installé allée de Longchamp sur l'ancienne usine de parfums Coty) — et le territoire d'un hôpital déjà reconnu comme cas d'école de l'IA en santé, l'hôpital Foch. Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentés par l'IA, en code custom, pour un tissu où près des deux tiers des entreprises comptent moins de dix salariés : éditeurs et agences digitales, cabinets santé et medtech autour de Foch, acteurs agroalimentaires (MRS Groupe, Griffith Foods, Eat Sentive) et le pôle communication-marketing-data très présent à Suresnes.",
+        hero: "Suresnes n'est pas une ville-dortoir de l'ouest parisien : c'est le siège mondial de deux groupes — Servier (pharmaceutique, 50 rue Carnot) et le Groupe Bel (La Vache qui rit, Babybel, installé allée de Longchamp sur l'ancienne usine de parfums Coty) — et le territoire d'un hôpital déjà reconnu comme cas d'école de l'IA en santé, l'hôpital Foch. Axion-IA.com y conçoit des sites web et des plateformes en ligne augmentés par l'IA, en code custom, pour un tissu où près des deux tiers des entreprises comptent moins de dix salariés : éditeurs et agences digitales, cabinets santé et medtech autour de Foch, acteurs agroalimentaires (MRS Groupe, Griffith Foods, Eat Sentive) et le pôle communication-marketing-data très présent à Suresnes.",
         whyHere: [
           "Pôle santé / pharma surpondéré : avec le siège mondial de Servier et l'hôpital Foch — qui déploie déjà DAX Copilot avec Microsoft, des solutions d'imagerie INCEPTO et des patients synthétiques avec BOTdesign — le bassin suresnois concentre une demande réelle de plateformes médicales conformes (portails patients, prise de RDV, outils de recherche clinique).",
           "Tissu agroalimentaire de marque : le Groupe Bel (allée de Longchamp), MRS Groupe, Griffith Foods et Eat Sentive structurent une demande de sites e-commerce, portails B2B distributeurs et configurateurs produit où la donnée marque et la qualité priment.",
-          "Économie de la communication, du marketing et de la data : Suresnes héberge un pôle communication-marketing-data dense et des acteurs IA / digital workplace ; nous y construisons des SaaS internes, des outils de génération de contenu et des dashboards data pour agences et annonceurs.",
+          "Économie de la communication, du marketing et de la data : Suresnes héberge un pôle communication-marketing-data dense et des acteurs IA / digital workplace ; nous y construisons des logiciels en ligne internes, des outils de génération de contenu et des dashboards data pour agences et annonceurs.",
           "Tissu ultra-atomisé : 44,1 % des entreprises suresnoises ont 1 à 2 salariés et près des deux tiers moins de dix — nous calibrons des sites vitrines et e-commerce IA légers et autonomes pour ces TPE, sans dépendance à un éditeur ni à Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Cadrage à distance",
             detail:
-              "Brief de cadrage confidentiel pour comprendre votre métier suresnois — cabinet santé gravitant autour de Foch, marque agroalimentaire, agence communication-data, éditeur — vos contraintes réglementaires (RGPD santé, HDS le cas échéant) et le périmètre du site ou du SaaS.",
+              "Brief de cadrage confidentiel pour comprendre votre métier suresnois — cabinet santé gravitant autour de Foch, marque agroalimentaire, agence communication-data, éditeur — vos contraintes réglementaires (RGPD santé, HDS le cas échéant) et le périmètre du site ou du logiciel en ligne.",
           },
           {
             step: "Kick-off à Suresnes",
@@ -83,7 +83,7 @@ export const SURESNES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et autonomie",
             detail:
-              "Recette à Suresnes, formation de vos équipes, remise de la documentation et du code. Votre site ou SaaS reste 100 % entre vos mains, repris par n'importe quel intégrateur de l'ouest parisien ou en interne, sans verrou.",
+              "Recette à Suresnes, formation de vos équipes, remise de la documentation et du code. Votre site ou logiciel en ligne reste 100 % entre vos mains, repris par n'importe quel intégrateur de l'ouest parisien ou en interne, sans verrou.",
           },
         ],
         pricing: [
@@ -95,7 +95,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme web ou SaaS sur mesure",
+            price: "Plateforme web ou logiciel en ligne sur mesure",
             detail:
               "Pour les agences communication-marketing-data, éditeurs et PME santé/medtech de Suresnes : plateforme IA-native (chatbot RAG, search sémantique, génération de contenu, portail client) intégrée à votre CRM/ERP.",
           },
@@ -107,7 +107,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS IA multi-sites",
+            price: "Programme web IA multi-sites",
             detail:
               "Pour les sièges implantés à Suresnes (type Servier, Groupe Bel) ou structures hospitalières (Foch) : programmes pluriannuels, plateformes internes, agents IA métier et intégrations à grande échelle, en mode équipe dédiée.",
           },
@@ -122,7 +122,7 @@ export const SURESNES_COPY: VilleCopy = {
             a: "Oui. Suresnes abrite le siège du Groupe Bel (allée de Longchamp) ainsi que MRS Groupe, Griffith Foods et Eat Sentive. Pour ces marques et leurs partenaires, nous développons sites e-commerce, portails B2B distributeurs, configurateurs produit et outils data marketing augmentés par l'IA, en code custom.",
           },
           {
-            q: "Quels délais pour un devis sur un site ou un SaaS à Suresnes ?",
+            q: "Quels délais pour un devis sur un site ou un logiciel en ligne à Suresnes ?",
             a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Une visio de cadrage est possible rapidement, et le kick-off se tient ensuite dans vos locaux à Suresnes (quartier Carnot/Longchamp, abords de Foch ou centre-ville).",
           },
           {
@@ -131,11 +131,11 @@ export const SURESNES_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
-            a: "Nous faisons les deux. UX/UI, design mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, search sémantique, génération de contenu) forment une seule prestation. Pour les TPE suresnoises — qui représentent près des deux tiers du tissu local avec moins de dix salariés — nous livrons des sites légers et autonomes ; pour les agences et PME, des plateformes SaaS sur mesure.",
+            a: "Nous faisons les deux. UX/UI, design mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, search sémantique, génération de contenu) forment une seule prestation. Pour les TPE suresnoises — qui représentent près des deux tiers du tissu local avec moins de dix salariés — nous livrons des sites légers et autonomes ; pour les agences et PME, des plateformes en ligne sur mesure.",
           },
         ],
         guarantees:
-          "Devis remis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD systématique (et HDS pour les données de santé de l'écosystème Foch/Servier). Code custom sans no-code : votre site ou votre SaaS, son code et sa documentation restent intégralement entre vos mains, repris par tout intégrateur de l'ouest parisien (Paris Ouest La Défense) ou par vos équipes en interne — aucun verrou, aucune dépendance contractuelle à Axion-IA.com.",
+          "Devis remis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD systématique (et HDS pour les données de santé de l'écosystème Foch/Servier). Code custom sans outil à assembler : votre site ou votre logiciel en ligne, son code et sa documentation restent intégralement entre vos mains, repris par tout intégrateur de l'ouest parisien (Paris Ouest La Défense) ou par vos équipes en interne — aucun verrou, aucune dépendance contractuelle à Axion-IA.com.",
       },
       en: {
         hero: "Suresnes is no dormitory town of western Paris: it is the global headquarters of two groups — Servier (pharmaceuticals, 50 rue Carnot) and Groupe Bel (The Laughing Cow, Babybel, located on allée de Longchamp on the former Coty perfume factory site) — and home to a hospital already recognised as a French benchmark for AI in healthcare, Hôpital Foch. Axion-IA.com designs AI-augmented websites and SaaS platforms here, in custom code, for a fabric where nearly two thirds of companies have fewer than ten employees: software publishers and digital agencies, health and medtech practices around Foch, food players (MRS Groupe, Griffith Foods, Eat Sentive) and the strong communication-marketing-data cluster present in Suresnes.",
@@ -221,7 +221,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. Hosting in the European Union by default, systematic GDPR compliance (and HDS for health data in the Foch/Servier ecosystem). Custom code, no no-code: your site or SaaS, its code and its documentation stay entirely in your hands, taken over by any western-Paris integrator (Paris Ouest La Défense) or by your in-house teams — no lock-in, no contractual dependency on Axion-IA.com.",
+          "Quote delivered from 24 to 48 hours depending on complexity. Hosting in the European Union by default, systematic GDPR compliance (and HDS for health data in the Foch/Servier ecosystem). Custom code, no outils à assembler: your site or logiciel en ligne, its code and its documentation stay entirely in your hands, taken over by any western-Paris integrator (Paris Ouest La Défense) or by your in-house teams — no lock-in, no contractual dependency on Axion-IA.com.",
       },
     },
   },

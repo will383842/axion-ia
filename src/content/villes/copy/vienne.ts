@@ -53,12 +53,12 @@ export const VIENNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vienne (38), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu où cohabitent l'agroalimentaire de masse (site laitier Candia / Sodiaal / Yoplait / Logoplaste, ~600 salariés, 1 à 1,5 million de litres traités par jour), le tertiaire d'ingénierie de l'Espace Saint-Germain (~25 000 m² de bureaux, Ingerop, Saint-Gobain), la logistique fluviale du Rhône (port Vienne Sud de Salaise-Sablons, ~860 000 tonnes/an) et un tourisme patrimonial intense porté par le théâtre antique romain et le festival Jazz à Vienne. Nous construisons en code maîtrisé : vitrines, e-commerce multi-CMS, portails de réservation et applications métier avec IA intégrée (recherche sémantique, agents conversationnels, recommandation), hébergés en UE et conformes RGPD, sans dépendance technique imposée aux dirigeants viennois.",
+        hero: "À Vienne (38), Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu où cohabitent l'agroalimentaire de masse (site laitier Candia / Sodiaal / Yoplait / Logoplaste, ~600 salariés, 1 à 1,5 million de litres traités par jour), le tertiaire d'ingénierie de l'Espace Saint-Germain (~25 000 m² de bureaux, Ingerop, Saint-Gobain), la logistique fluviale du Rhône (port Vienne Sud de Salaise-Sablons, ~860 000 tonnes/an) et un tourisme patrimonial intense porté par le théâtre antique romain et le festival Jazz à Vienne. Nous construisons en code maîtrisé : vitrines, e-commerce multi-CMS, portails de réservation et applications métier avec IA intégrée (recherche sémantique, agents conversationnels, recommandation), hébergés en UE et conformes RGPD, sans dépendance technique imposée aux dirigeants viennois.",
         whyHere: [
           "Pour les acteurs du tourisme et du patrimoine — billetterie du théâtre antique, hôtels et restaurants saturés pendant Jazz à Vienne, sites du Musée de l'Industrie Textile — nous déployons des portails de réservation multilingues avec agent conversationnel et recommandation d'itinéraires, calibrés sur les pics de fréquentation estivale.",
           "Pour l'agroalimentaire et l'artisanat (filière laitière autour du site Candia, 3 200 artisans rattachés à la Maison de l'Artisanat de l'Espace Saint-Germain), nous construisons des e-commerce multi-CMS et catalogues produits enrichis par l'IA : fiches générées, recherche par usage, gestion des stocks et des commandes B2B.",
           "Pour les ~500 commerces du centre-ville (quais Jean Jaurès, rues Marchande, Clémentine, Boson, Ponsard), nous livrons des vitrines rapides et des mini-boutiques en ligne avec click-and-collect, chatbots de disponibilité et fidélisation, pensées pour des TPE sans service informatique.",
-          "Pour le tertiaire d'ingénierie et de services de l'Espace Saint-Germain et les acteurs logistiques de la plateforme Salaise-Sablons, nous développons des plateformes SaaS métier sur mesure (suivi de flux, qualification de dossiers, portails clients) avec IA documentaire et search interne, intégrées à vos outils existants.",
+          "Pour le tertiaire d'ingénierie et de services de l'Espace Saint-Germain et les acteurs logistiques de la plateforme Salaise-Sablons, nous développons des plateformes en ligne métier sur mesure (suivi de flux, qualification de dossiers, portails clients) avec IA documentaire et search interne, intégrées à vos outils existants.",
         ],
         methodology: [
           {
@@ -69,7 +69,7 @@ export const VIENNE_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes",
             detail:
-              "Conception de l'arborescence, du design UX/UI mobile-first et des parcours clés (réservation, achat, demande de devis). Choix du socle technique : CMS e-commerce, framework sur mesure ou plateforme SaaS, selon la complexité et votre autonomie cible.",
+              "Conception de l'arborescence, du design UX/UI mobile-first et des parcours clés (réservation, achat, demande de devis). Choix du socle technique : CMS e-commerce, framework sur mesure ou plateforme en ligne, selon la complexité et votre autonomie cible.",
           },
           {
             step: "Développement & intégration IA",
@@ -102,7 +102,7 @@ export const VIENNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS métier sur mesure",
+            price: "Plateforme en ligne métier sur mesure",
             detail:
               "Pour une ETI tertiaire de l'Espace Saint-Germain (ingénierie, services) ou un opérateur logistique de la plateforme Salaise-Sablons : application web métier sur mesure avec IA documentaire, search interne et intégrations à vos outils existants (CRM, ERP).",
           },
@@ -124,7 +124,7 @@ export const VIENNE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis à Vienne ?",
-            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet. Une vitrine pour un commerce du centre-ville est cadrée plus vite qu'une plateforme SaaS métier pour une PME de l'Espace Saint-Germain ou un opérateur logistique de Salaise-Sablons.",
+            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet. Une vitrine pour un commerce du centre-ville est cadrée plus vite qu'une plateforme en ligne métier pour une PME de l'Espace Saint-Germain ou un opérateur logistique de Salaise-Sablons.",
           },
           {
             q: "Mes données et mon site restent-ils sous mon contrôle ?",
@@ -132,14 +132,14 @@ export const VIENNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les PME tertiaires et logistiques de l'agglomération ?",
-            a: "Oui. Pour les sociétés d'ingénierie et de services de l'Espace Saint-Germain (Ingerop, Saint-Gobain et la centaine d'entreprises du pôle) comme pour les acteurs du port fluvial Vienne Sud de Salaise-Sablons (~860 000 t/an), nous développons des plateformes SaaS métier : suivi de flux, qualification de dossiers, portails clients avec IA documentaire.",
+            a: "Oui. Pour les sociétés d'ingénierie et de services de l'Espace Saint-Germain (Ingerop, Saint-Gobain et la centaine d'entreprises du pôle) comme pour les acteurs du port fluvial Vienne Sud de Salaise-Sablons (~860 000 t/an), nous développons des plateformes en ligne métier : suivi de flux, qualification de dossiers, portails clients avec IA documentaire.",
           },
         ],
         guarantees:
           "Devis selon la complexité. Sites et plateformes développés en code maîtrisé, hébergés en Union européenne par défaut et conformes RGPD. Vous restez propriétaire du code et des données, sans verrou éditeur ni dépendance à Axion-IA.com : votre projet est repris ou maintenu par tout prestataire de la région ou par vos équipes. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA intégrée, avec une exigence de performance (Web Vitals) et de référencement local pour Vienne et la vallée du Rhône.",
       },
       en: {
-        hero: "In Vienne (38), Axion-IA.com designs AI-augmented websites and SaaS platforms for an economy where mass food processing (the Candia / Sodiaal / Yoplait / Logoplaste dairy site, ~600 staff, 1 to 1.5 million litres processed daily), engineering and service firms at the Espace Saint-Germain business park (~25,000 m² of offices, Ingerop, Saint-Gobain), Rhône river logistics (the Vienne Sud port at Salaise-Sablons, ~860,000 tonnes/year) and intense heritage tourism around the Roman antique theatre and the Jazz à Vienne festival all coexist. We build in controlled code: showcase sites, multi-CMS e-commerce, booking portals and business applications with integrated AI (semantic search, conversational agents, recommendation), hosted in the EU and GDPR-compliant, with no technical dependency imposed on Vienne business owners.",
+        hero: "In Vienne (38), Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for an economy where mass food processing (the Candia / Sodiaal / Yoplait / Logoplaste dairy site, ~600 staff, 1 to 1.5 million litres processed daily), engineering and service firms at the Espace Saint-Germain business park (~25,000 m² of offices, Ingerop, Saint-Gobain), Rhône river logistics (the Vienne Sud port at Salaise-Sablons, ~860,000 tonnes/year) and intense heritage tourism around the Roman antique theatre and the Jazz à Vienne festival all coexist. We build in controlled code: showcase sites, multi-CMS e-commerce, booking portals and business applications with integrated AI (semantic search, conversational agents, recommendation), hosted in the EU and GDPR-compliant, with no technical dependency imposed on Vienne business owners.",
         whyHere: [
           "For tourism and heritage players — antique theatre ticketing, hotels and restaurants saturated during Jazz à Vienne, the Textile Industry Museum — we deploy multilingual booking portals with conversational agent and itinerary recommendation, calibrated for summer attendance peaks.",
           "For food processing and crafts (the dairy sector around the Candia site, 3,200 artisans tied to the Espace Saint-Germain Crafts House), we build multi-CMS e-commerce and AI-enriched product catalogues: generated listings, use-based search, stock and B2B order management.",

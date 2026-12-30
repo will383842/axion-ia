@@ -53,9 +53,9 @@ export const CLAMART_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Clamart (92) ne se résume pas à une banlieue résidentielle du sud des Hauts-de-Seine : son tissu économique se concentre sur le parc d'affaires Noveos (à cheval sur Clamart et Antony), où le Club des entreprises réunit depuis 2013 MBDA, Renault, Coca-Cola Entreprise, Optic 2000 et MicroPort CRM, aux côtés de Schlumberger, Mondelez et Lafarge. À cela s'ajoute un pôle santé de premier plan avec l'Hôpital Antoine-Béclère (AP-HP, 411 lits) et un dense tissu de TPE-PME de services (~3 500 entreprises, dont 95 % de moins de 10 salariés). Axion-IA.com conçoit à Clamart des sites web et plateformes SaaS augmentés par l'IA — défense et industrie de Noveos, dispositifs médicaux (MicroPort CRM, Audioptic), santé hospitalière, agroalimentaire et services du sud parisien.",
+        hero: "Clamart (92) ne se résume pas à une banlieue résidentielle du sud des Hauts-de-Seine : son tissu économique se concentre sur le parc d'affaires Noveos (à cheval sur Clamart et Antony), où le Club des entreprises réunit depuis 2013 MBDA, Renault, Coca-Cola Entreprise, Optic 2000 et MicroPort CRM, aux côtés de Schlumberger, Mondelez et Lafarge. À cela s'ajoute un pôle santé de premier plan avec l'Hôpital Antoine-Béclère (AP-HP, 411 lits) et un dense tissu de TPE-PME de services (~3 500 entreprises, dont 95 % de moins de 10 salariés). Axion-IA.com conçoit à Clamart des sites web et plateformes en ligne augmentés par l'IA — défense et industrie de Noveos, dispositifs médicaux (MicroPort CRM, Audioptic), santé hospitalière, agroalimentaire et services du sud parisien.",
         whyHere: [
-          "Le parc Noveos est notre point d'ancrage clamartois : nous concevons des plateformes web et SaaS IA-native pour les entreprises de son Club d'entreprises (MBDA, Renault, Coca-Cola Entreprise, Optic 2000, MicroPort CRM) comme pour leurs PME sous-traitantes et prestataires.",
+          "Le parc Noveos est notre point d'ancrage clamartois : nous concevons des plateformes web et logiciels en ligne IA-native pour les entreprises de son Club d'entreprises (MBDA, Renault, Coca-Cola Entreprise, Optic 2000, MicroPort CRM) comme pour leurs PME sous-traitantes et prestataires.",
           "Forte composante dispositifs médicaux et optique réglementés (MicroPort CRM en rythmologie cardiaque, Optic 2000, Audioptic) : nous bâtissons des sites et back-offices intégrant traçabilité documentaire, hébergement UE conforme RGPD et données de santé manipulées avec prudence.",
           "Pôle santé hospitalier autour de l'Hôpital Antoine-Béclère (AP-HP) et des cabinets médicaux et paramédicaux clamartois : portails patients, prise de rendez-vous automatisée et recherche documentaire, dans le respect strict du secret médical.",
           "Tissu dense de TPE de services, commerces et artisanat (821 entreprises artisanales, ~1 436 emplois) très bien relié par le tramway T6 et la future gare Grand Paris Express Ligne 15 à Fort d'Issy-Vanves-Clamart : sites vitrines et e-commerce multi-CMS avec SEO local et automatisations sur mesure.",
@@ -74,7 +74,7 @@ export const CLAMART_COPY: VilleCopy = {
           {
             step: "Développement et IA",
             detail:
-              "Développement du site ou de la plateforme SaaS avec les briques IA intégrées : agents conversationnels, automatisation des demandes entrantes, classification documentaire. Hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
+              "Développement du site ou de la plateforme en ligne avec les briques IA intégrées : agents conversationnels, automatisation des demandes entrantes, classification documentaire. Hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
           },
           {
             step: "Recette et SEO local",
@@ -102,21 +102,21 @@ export const CLAMART_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
-              "Pour les ETI industrielles et medtech du sud des Hauts-de-Seine (profil MicroPort CRM, Audioptic) : plateforme SaaS IA-native, recherche sémantique, intégrations ERP/CRM, traçabilité documentaire réglementaire et hébergement souverain.",
+              "Pour les ETI industrielles et medtech du sud des Hauts-de-Seine (profil MicroPort CRM, Audioptic) : plateforme en ligne IA-native, recherche sémantique, intégrations ERP/CRM, traçabilité documentaire réglementaire et hébergement souverain.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme et gouvernance IA",
             detail:
-              "Pour les grands comptes implantés à Clamart et sur Noveos (profil MBDA, Renault, Coca-Cola Entreprise, Schlumberger, Mondelez, Lafarge) : conception de portails et SaaS internes IA, gouvernance des données et déploiement multi-sites.",
+              "Pour les grands comptes implantés à Clamart et sur Noveos (profil MBDA, Renault, Coca-Cola Entreprise, Schlumberger, Mondelez, Lafarge) : conception de portails et logiciels en ligne internes IA, gouvernance des données et déploiement multi-sites.",
           },
         ],
         faq: [
           {
             q: "Axion-IA.com conçoit-il des sites pour les entreprises du parc Noveos à Clamart ?",
-            a: "Oui. Le parc d'affaires Noveos, qui regroupe via son Club d'entreprises MBDA, Renault, Coca-Cola Entreprise, Optic 2000 et MicroPort CRM, est notre principal point d'ancrage à Clamart. Nous concevons des sites web et plateformes SaaS augmentés par l'IA pour ces entreprises comme pour leurs PME prestataires et sous-traitantes.",
+            a: "Oui. Le parc d'affaires Noveos, qui regroupe via son Club d'entreprises MBDA, Renault, Coca-Cola Entreprise, Optic 2000 et MicroPort CRM, est notre principal point d'ancrage à Clamart. Nous concevons des sites web et plateformes en ligne augmentés par l'IA pour ces entreprises comme pour leurs PME prestataires et sous-traitantes.",
           },
           {
             q: "Travaillez-vous avec les acteurs de la santé et des dispositifs médicaux clamartois ?",

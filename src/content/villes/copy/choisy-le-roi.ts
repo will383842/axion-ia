@@ -10,9 +10,9 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Choisy-le-Roi (45 946 habitants, Val-de-Marne) dans l'automatisation de leurs processus métiers. La commune, traversée par la Seine, concentre un tissu de petites entreprises de commerce, transport et construction. Axion IA intervient partout en France, dans vos locaux, pour structurer devis, relances, reporting et traitement de documents avec du code IA sur mesure.",
   directAnswerFr:
-    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas de no-code générique : du code propriétaire, conforme RGPD, livré clé en main.",
+    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas d'outil à assembler générique : du code propriétaire, conforme RGPD, livré clé en main.",
   directAnswerEn:
-    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas de no-code générique : du code propriétaire, conforme RGPD, livré clé en main.",
+    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas d'outil à assembler générique : du code propriétaire, conforme RGPD, livré clé en main.",
   seoHook: "transports terrestres & commerce gros",
   ecosystemFr:
     "Choisy-le-Roi (Val-de-Marne, 5,43 km², 8 462 habitants/km²) est limitrophe d'Alfortville, Créteil, Orly, Thiais, Valenton, Villeneuve-Saint-Georges et Vitry-sur-Seine. Le tissu économique mélange commerces de détail, transport routier, construction et services aux entreprises. La ville accueille le siège de la Fédération française de volley-ball et conserve une mémoire industrielle (faïencerie Boulenger, tuileries). La proximité immédiate du MIN de Rungis et de l'aéroport de Paris-Orly structure une partie de l'activité logistique locale.",
@@ -39,8 +39,8 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
       en: "Intervention ciblée à Choisy-le-Roi (RER C ou ligne 9 du tramway) pour automatiser un workflow critique : génération de devis, relances clients, extraction de bons de commande. Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas de no-code, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas de no-code, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas d'outil à assembler, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
+      en: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas d'outil à assembler, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME à Choisy-le-Roi — stratégie IA, cadrage roadmap, formation aux outils. Sessions sur site dès {{price:intervention-dirigeants|flat}}.",
@@ -50,7 +50,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Choisy-le-Roi des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ville à cheval sur la Seine dans l'EPT Grand-Orly Seine Bièvre, tournée vers la logistique fluviale, le génie technique et les services à l'environnement — de l'usine d'eau potable du SEDIF aux entreprises du Parc d'Activités Val de Seine. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Choisy-le-Roi, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Choisy-le-Roi des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ville à cheval sur la Seine dans l'EPT Grand-Orly Seine Bièvre, tournée vers la logistique fluviale, le génie technique et les services à l'environnement — de l'usine d'eau potable du SEDIF aux entreprises du Parc d'Activités Val de Seine. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Choisy-le-Roi, itérations à distance.",
         whyHere: [
           "Tissu local Choisy : industriels et fournisseurs techniques du Parc d'Activités Val de Seine (Fedrigoni France pour les papiers spéciaux, Cegelec pour le génie électrique et CVC), TPE/PME du transport terrestre, du commerce de gros et du BTP — portails clients, catalogues et e-commerce B2B augmentés par l'IA.",
           "Services à l'eau et à l'environnement structurants : avec l'usine d'eau potable Edmond-Pépin du SEDIF exploitée par Veolia (La Franciliane) et les obligations de reporting réglementaire (rejets en Seine), nous construisons des plateformes de suivi de données, d'extraction de documents techniques et de génération de rapports de conformité.",
@@ -99,7 +99,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'industrie (type Fedrigoni), le génie technique (type Cegelec) ou les services à l'eau et à l'environnement, IA intégrée, branchée sur votre SI (CRM, ERP, datalake, GED réglementaire).",
           },
@@ -113,7 +113,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Choisy-le-Roi — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app, un catalogue technique ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, utile aussi bien à un transporteur qu'à un industriel du Parc d'Activités Val de Seine.",
+            a: "Oui. On conçoit l'expérience complète à Choisy-le-Roi — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app, un catalogue technique ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, utile aussi bien à un transporteur qu'à un industriel du Parc d'Activités Val de Seine.",
           },
           {
             q: "Pouvez-vous gérer des données réglementaires (eau, environnement, conformité) ?",

@@ -49,7 +49,7 @@ export const ANGERS_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Angers: bespoke sessions for executives and managers in the plant industry, industrial SMEs and service businesses across Maine-et-Loire. Focused on Vegepolys Valley, Quartz technopole and Anjou SMEs.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME angevines — site vitrine pour filière végétale, industrie et HPC, espace client interactif French Tech Angers, dashboard métier connecté à votre ERP/CRM, PLM ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME angevines — site vitrine pour filière végétale, industrie et HPC, espace client interactif French Tech Angers, dashboard métier connecté à votre ERP/CRM, PLM ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Angers SMEs — showcase site for plant industry, manufacturing and HPC (Vegepolys Valley, Scania, Eviden/Atos, Thales), interactive customer space for French Tech Angers, business dashboard connected to your ERP/CRM, PLM or industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
@@ -821,9 +821,9 @@ export const ANGERS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Angers des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Angers, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Angers des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Angers, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS angevins : végétal & agritech (Vegepolys Valley, 1er pôle végétal mondial), tech & numérique (Eviden/Atos), industrie (Scania), scale-ups French Tech Angers.",
+          "Projets web et logiciels en ligne angevins : végétal & agritech (Vegepolys Valley, 1er pôle végétal mondial), tech & numérique (Eviden/Atos), industrie (Scania), scale-ups French Tech Angers.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Végétal & agritech : plateformes data, recommandation, traçabilité et agents — un terrain naturel avec Vegepolys Valley. Hébergement UE, RGPD strict.",
@@ -870,7 +870,7 @@ export const ANGERS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, agritech ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -884,7 +884,7 @@ export const ANGERS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Angers — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Angers — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour le végétal et l'agritech ?",

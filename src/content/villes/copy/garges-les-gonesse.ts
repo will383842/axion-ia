@@ -11,9 +11,9 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Garges-lès-Gonesse (41 791 habitants, Val-d'Oise), quatrième ville française de plus de 20 000 habitants pour la jeunesse de sa population. Située à 15 km au nord de Paris, membre de la communauté d'agglomération Roissy Pays de France depuis 2016, la commune est desservie par la gare Garges-Sarcelles (RER D et terminus du tramway T5). Notre cabinet national y intervient pour mener audits IA et automatisations en code custom, adaptés aux dirigeants locaux.",
   directAnswerFr:
-    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais d'outil à assembler) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Garges-lès-Gonesse (95140, Val-d'Oise, 41 791 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais d'outil à assembler) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "RER D, tramway T5 & aéroport Paris-Le Bourget",
   ecosystemFr:
     "Garges-lès-Gonesse appartient à l'agglomération Roissy Pays de France, à proximité immédiate de l'aéroport Paris-Le Bourget et de la zone aéroportuaire de Roissy-Charles-de-Gaulle. Le tissu économique local mêle commerce de détail (hypermarché Cora historique de 1969), services logistiques et artisanat. La commune borde Sarcelles, Arnouville, Bonneuil-en-France ainsi que Dugny et Stains en Seine-Saint-Denis — autant de TPE et PME éligibles à nos accompagnements IA.",
@@ -51,7 +51,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Garges-lès-Gonesse (Val-d'Oise) est une ville logistique et commerciale de la grande couronne nord, structurée par la ZA de la Muette (36,42 ha, plus d'un millier d'établissements) et la ZA des Doucettes, où se concentrent transporteurs et prestataires logistiques — GIST France, Herport, IDF Logistique, SMTP, Aigle Transport & Logistique — autour de l'hypermarché Cora du boulevard de la Muette. Axion-IA.com conçoit et déploie pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA : suivi d'expéditions, devis et e-commerce, portails clients, le tout en code custom, hébergé en Union européenne et conforme RGPD.",
+        hero: "Garges-lès-Gonesse (Val-d'Oise) est une ville logistique et commerciale de la grande couronne nord, structurée par la ZA de la Muette (36,42 ha, plus d'un millier d'établissements) et la ZA des Doucettes, où se concentrent transporteurs et prestataires logistiques — GIST France, Herport, IDF Logistique, SMTP, Aigle Transport & Logistique — autour de l'hypermarché Cora du boulevard de la Muette. Axion-IA.com conçoit et déploie pour ces entreprises des sites web et plateformes en ligne augmentés par l'IA : suivi d'expéditions, devis et e-commerce, portails clients, le tout en code custom, hébergé en Union européenne et conforme RGPD.",
         whyHere: [
           "Tissu dominé par le commerce de détail et le transport/logistique péri-aéroportuaire (Le Bourget, Roissy) : nous outillons les acteurs de la ZA de la Muette et des Doucettes avec des portails de suivi d'expéditions, des espaces clients et des back-offices reliés à leur TMS, plutôt que des vitrines génériques.",
           "Commune en Zone Franche Urbaine – Territoires Entrepreneurs, avec un volume important de TPE de services et d'artisanat : nous livrons des sites e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et des prises de rendez-vous en ligne calibrés pour des structures de quelques personnes.",
@@ -67,7 +67,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first et parcours utilisateurs adaptés à votre clientèle (donneurs d'ordre logistiques, acheteurs de détail, particuliers). Choix d'architecture : CMS e-commerce (WooCommerce, Shopify, PrestaShop) ou application SaaS sur mesure selon vos besoins d'intégration.",
+              "Maquettes mobile-first et parcours utilisateurs adaptés à votre clientèle (donneurs d'ordre logistiques, acheteurs de détail, particuliers). Choix d'architecture : CMS e-commerce (WooCommerce, Shopify, PrestaShop) ou application en ligne sur mesure selon vos besoins d'intégration.",
           },
           {
             step: "Développement en code custom",
@@ -100,13 +100,13 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure et intégrations avancées",
+            price: "Logiciel en ligne sur mesure et intégrations avancées",
             detail:
-              "Pour les ETI logistiques et de distribution adossées à Le Bourget et Roissy : application SaaS IA-native multi-utilisateurs, agents de suivi et de support, intégrations TMS/WMS/ERP, tableaux de bord, hébergement UE et conformité RGPD/AI Act.",
+              "Pour les ETI logistiques et de distribution adossées à Le Bourget et Roissy : application en ligne IA-native multi-utilisateurs, agents de suivi et de support, intégrations TMS/WMS/ERP, tableaux de bord, hébergement UE et conformité RGPD/AI Act.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour les enseignes de distribution et opérateurs logistiques d'envergure présents sur le secteur (commerce de détail type Cora, plateformes péri-aéroportuaires) : portails multi-sites, refonte e-commerce à fort trafic, gouvernance et déploiements cadencés.",
           },
@@ -134,7 +134,7 @@ export const GARGES_LES_GONESSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis selon la complexité. Sites et plateformes en code custom, hébergés en Union européenne par défaut, conformes RGPD et AI Act ; registre des traitements et DPA sur demande. Vous restez propriétaire du code et des données, sans verrou éditeur : la solution est reprenable en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, conception mobile, e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et briques IA — sans recourir à des plateformes no-code propriétaires.",
+          "Devis remis selon la complexité. Sites et plateformes en code custom, hébergés en Union européenne par défaut, conformes RGPD et AI Act ; registre des traitements et DPA sur demande. Vous restez propriétaire du code et des données, sans verrou éditeur : la solution est reprenable en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, conception mobile, e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et briques IA — sans recourir à des plateformes à assembler propriétaires.",
       },
       en: {
         hero: "Garges-lès-Gonesse (Val-d'Oise) is a logistics and retail town in the northern outer ring of Paris, structured by the Muette business zone (36.42 ha, over a thousand establishments) and the Doucettes zone, where carriers and logistics providers cluster — GIST France, Herport, IDF Logistique, SMTP, Aigle Transport & Logistique — around the Cora hypermarket on Boulevard de la Muette. Axion-IA.com designs and ships AI-augmented websites and SaaS platforms for these companies: shipment tracking, quotes and e-commerce, customer portals — all in custom code, hosted in the European Union and GDPR-compliant.",

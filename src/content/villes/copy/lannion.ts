@@ -40,8 +40,8 @@ export const LANNION_COPY: VilleCopy = {
       en: "Intervention sur site à Lannion dès {{price:intervention-4h|flat}} : automatisation des tâches administratives, devis, relances et reportings pour les TPE/PME télécoms, photonique et agroalimentaire.",
     },
     implementation: {
-      fr: "Implémentation code custom à Lannion : connecteurs sur mesure avec vos systèmes télécoms, ERP industriels et outils R&D, sans no-code.",
-      en: "Implémentation code custom à Lannion : connecteurs sur mesure avec vos systèmes télécoms, ERP industriels et outils R&D, sans no-code.",
+      fr: "Implémentation code custom à Lannion : connecteurs sur mesure avec vos systèmes télécoms, ERP industriels et outils R&D, sans outil à assembler.",
+      en: "Implémentation code custom à Lannion : connecteurs sur mesure avec vos systèmes télécoms, ERP industriels et outils R&D, sans outil à assembler.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME lannionnaises : sessions de cadrage IA en face-à-face dans vos bureaux, technopole Anticipa ou centre-ville.",
@@ -51,10 +51,10 @@ export const LANNION_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Lannion des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lannion des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
         whyHere: [
           "Pôle télécoms et photonique de rang national : autour d'Orange Labs, de Nokia, d'Ekinops (transport optique, coté en Bourse) et de Lumibird (lasers, ~200 salariés), les PME R&D ont besoin de portails techniques, de documentations interactives et d'agents IA branchés sur leurs outils métiers et leurs bases de mesure — c'est exactement ce qu'on développe en code custom (Python, TypeScript, SQL).",
-          "Technopole Anticipa et son vivier de près de 360 entreprises sur le Pôle Pégase et le Photonics Park : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on construit une plateforme SaaS IA-native pour des acteurs comme IDIL Fibres Optiques et les jeunes pousses de l'optique, des images et des réseaux.",
+          "Technopole Anticipa et son vivier de près de 360 entreprises sur le Pôle Pégase et le Photonics Park : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on construit une plateforme en ligne IA-native pour des acteurs comme IDIL Fibres Optiques et les jeunes pousses de l'optique, des images et des réseaux.",
           "Tissu trégorois de TPE du commerce (zone Bel Air), de l'agroalimentaire et de la logistique (espace Beg Ar C'hra) et du tourisme côtier (Côte de Granit rose toute proche) : sites vitrines, boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et chatbots multilingues calibrés pour une clientèle française et estivale.",
           "Point d'atterrage des câbles sous-marins APOLLO et WASACE Nord et culture data forte (filière photonique à ~420 M€ de chiffre d'affaires, 55 % à l'export) : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données clients, R&D et propriété intellectuelle restent maîtrisées, sans transit hors Europe.",
         ],
@@ -100,7 +100,7 @@ export const LANNION_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants des télécoms, de l'optique-photonique et de la R&D — type Ekinops, Lumibird ou IDIL Fibres Optiques — IA intégrée, branchée sur votre SI (CRM, ERP, outils de mesure et bancs optiques).",
           },
@@ -137,10 +137,10 @@ export const LANNION_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre et le prix avant de démarrer. Mise en ligne sans downtime quand on augmente un site déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, zéro lock-in. L'ensemble est transférable à tout prestataire de Lannion-Trégor Communauté ou repris en interne par vos équipes, sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Lannion des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lannion des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
         whyHere: [
           "Pôle télécoms et photonique de rang national : autour d'Orange Labs, de Nokia, d'Ekinops (transport optique, coté en Bourse) et de Lumibird (lasers, ~200 salariés), les PME R&D ont besoin de portails techniques, de documentations interactives et d'agents IA branchés sur leurs outils métiers et leurs bases de mesure — c'est exactement ce qu'on développe en code custom (Python, TypeScript, SQL).",
-          "Technopole Anticipa et son vivier de près de 360 entreprises sur le Pôle Pégase et le Photonics Park : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on construit une plateforme SaaS IA-native pour des acteurs comme IDIL Fibres Optiques et les jeunes pousses de l'optique, des images et des réseaux.",
+          "Technopole Anticipa et son vivier de près de 360 entreprises sur le Pôle Pégase et le Photonics Park : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on construit une plateforme en ligne IA-native pour des acteurs comme IDIL Fibres Optiques et les jeunes pousses de l'optique, des images et des réseaux.",
           "Tissu trégorois de TPE du commerce (zone Bel Air), de l'agroalimentaire et de la logistique (espace Beg Ar C'hra) et du tourisme côtier (Côte de Granit rose toute proche) : sites vitrines, boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et chatbots multilingues calibrés pour une clientèle française et estivale.",
           "Point d'atterrage des câbles sous-marins APOLLO et WASACE Nord et culture data forte (filière photonique à ~420 M€ de chiffre d'affaires, 55 % à l'export) : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données clients, R&D et propriété intellectuelle restent maîtrisées, sans transit hors Europe.",
         ],
@@ -247,7 +247,7 @@ export const LANNION_COPY: VilleCopy = {
       a: "Principalement les TPE et PME des télécoms (autour d'Orange et Nokia), de l'optique-photonique (cluster Photonics Bretagne), de la recherche-développement, de l'agroalimentaire trégorois et des industries marines.",
     },
     {
-      q: "Faites-vous du no-code pour les entreprises lannionnaises ?",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, pour les entreprises lannionnaises ?",
       a: "Non. Axion-IA.com développe exclusivement en code custom (Python, TypeScript, SQL) pour garantir la maintenabilité et l'intégration fine avec vos environnements télécoms et R&D existants.",
     },
   ],

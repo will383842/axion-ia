@@ -53,10 +53,10 @@ export const BAGNEUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Bagneux change d'échelle : la mise en service de la ligne 15 Sud du Grand Paris Express à la gare Bagneux–Lucie Aubrac — l'une des plus profondes du réseau — et le prolongement de la ligne 4 depuis 2022 font émerger 119 000 m² de bureaux neufs dans les ZAC dont l'éco-quartier Victor-Hugo. Axion-IA.com conçoit à Bagneux des sites web et plateformes SaaS augmentés par l'IA pour ce tissu réel : TPE de mécanique industrielle et d'usinage, éditeurs de logiciels professionnels, entreprises de travaux électriques industriels et de BTP, commerces et acteurs tertiaires, aux côtés d'employeurs nommés comme le site d'administration centrale de la DGA (rue des Mathurins) et l'implantation Orange de l'avenue Henri Ravera.",
+        hero: "Bagneux change d'échelle : la mise en service de la ligne 15 Sud du Grand Paris Express à la gare Bagneux–Lucie Aubrac — l'une des plus profondes du réseau — et le prolongement de la ligne 4 depuis 2022 font émerger 119 000 m² de bureaux neufs dans les ZAC dont l'éco-quartier Victor-Hugo. Axion-IA.com conçoit à Bagneux des sites web et plateformes en ligne augmentés par l'IA pour ce tissu réel : TPE de mécanique industrielle et d'usinage, éditeurs de logiciels professionnels, entreprises de travaux électriques industriels et de BTP, commerces et acteurs tertiaires, aux côtés d'employeurs nommés comme le site d'administration centrale de la DGA (rue des Mathurins) et l'implantation Orange de l'avenue Henri Ravera.",
         whyHere: [
           "Le tissu balnéolais est dominé par la TPE technique : mécanique industrielle, usinage, fabrication d'outillages et d'articles métalliques, travaux électriques industriels — des activités où un site vitrine sérieux, un configurateur de devis et un portail client IA pèsent davantage qu'une plaquette générique.",
-          "Bagneux compte une vraie poche d'édition de logiciels professionnels et d'activités informatiques : pour ces éditeurs, nous concevons des plateformes SaaS IA-native (chatbot RAG sur la doc produit, recherche sémantique, agents support) en code maîtrisé, sans lock-in éditeur.",
+          "Bagneux compte une vraie poche d'édition de logiciels professionnels et d'activités informatiques : pour ces éditeurs, nous concevons des plateformes en ligne IA-native (chatbot RAG sur la doc produit, recherche sémantique, agents support) en code maîtrisé, sans lock-in éditeur.",
           "L'arrivée de bureaux neufs autour de la gare Bagneux–Lucie Aubrac (ZAC Victor-Hugo, SADEV 94, promotion bois Woodeum) attire des PME tertiaires qui ont besoin de sites performants et d'outils IA dès leur installation, pas après deux ans.",
           "Des employeurs structurants sont nommés et identifiables localement — site d'administration centrale de la DGA rue des Mathurins, implantation Orange avenue Henri Ravera — ce qui ancre une demande de prestataires rigoureux sur la donnée, la confidentialité et la conformité RGPD.",
         ],
@@ -102,13 +102,13 @@ export const BAGNEUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
-              "Pour éditeurs logiciels en croissance et ETI implantées dans le Grand Paris sud : SaaS IA-native (agents, RAG, automatisations), intégrations SI, gouvernance des données, scalabilité et conformité.",
+              "Pour éditeurs logiciels en croissance et ETI implantées dans le Grand Paris sud : logiciel en ligne IA-native (agents, RAG, automatisations), intégrations SI, gouvernance des données, scalabilité et conformité.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour grands employeurs et établissements implantés à Bagneux (type administration centrale DGA, Orange Henri Ravera) : portails, applicatifs internes et outils IA avec exigences de confidentialité, sécurité et souveraineté renforcées.",
           },
@@ -119,12 +119,12 @@ export const BAGNEUX_COPY: VilleCopy = {
             a: "Oui. C'est l'un des cœurs du tissu balnéolais : mécanique industrielle, usinage, fabrication d'outillages et d'articles métalliques. Nous livrons des sites vitrines avec configurateur de devis, mise en avant des capacités machine et assistant IA pour qualifier les demandes entrantes, le tout hébergé en UE et conforme RGPD.",
           },
           {
-            q: "Pouvez-vous construire une plateforme SaaS IA pour un éditeur de logiciels de Bagneux ?",
-            a: "Oui. Bagneux compte plusieurs éditeurs de logiciels professionnels et activités informatiques. Nous concevons des plateformes SaaS IA-native — chatbot RAG sur votre documentation produit, recherche sémantique, agents de support et copilotes — en code custom, hébergement Europe, zéro lock-in éditeur. Vos équipes gardent la main.",
+            q: "Pouvez-vous construire une plateforme en ligne IA pour un éditeur de logiciels de Bagneux ?",
+            a: "Oui. Bagneux compte plusieurs éditeurs de logiciels professionnels et activités informatiques. Nous concevons des plateformes en ligne IA-native — chatbot RAG sur votre documentation produit, recherche sémantique, agents de support et copilotes — en code custom, hébergement Europe, zéro lock-in éditeur. Vos équipes gardent la main.",
           },
           {
             q: "Quel délai pour un devis de site ou de plateforme à Bagneux ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité, après un premier échange sur votre métier et votre objectif. Un site vitrine avec portail de devis se cadre vite ; une plateforme SaaS IA-native demande un cadrage technique plus poussé.",
+            a: "Le devis est remis à partir de 24-48 h selon la complexité, après un premier échange sur votre métier et votre objectif. Un site vitrine avec portail de devis se cadre vite ; une plateforme en ligne IA-native demande un cadrage technique plus poussé.",
           },
           {
             q: "Travaillez-vous avec les PME qui s'installent dans les bureaux neufs autour de la gare Lucie Aubrac ?",
@@ -139,7 +139,7 @@ export const BAGNEUX_COPY: VilleCopy = {
           "Devis remis selon la complexité, tarifs publics et scope écrit avant signature. Sites et plateformes hébergés en UE par défaut, conformes RGPD et AI Act ; vos données et votre contenu restent maîtrisés et exportables. Code custom et documentation remis : aucun verrou éditeur, votre solution est reprenable en interne ou par tout prestataire du Grand Paris sud. Budgets de performance Web Vitals (LCP, INP, CLS) et compatibilité mobile vérifiés avant mise en ligne. Vos équipes balnéolaises sont formées pour rester autonomes sur le site et les outils IA après la livraison.",
       },
       en: {
-        hero: "Bagneux is scaling up: the launch of the Grand Paris Express Line 15 South at Bagneux–Lucie Aubrac station — one of the deepest in the network — together with the Line 4 extension since 2022, is bringing 119,000 sqm of new offices online across redevelopment zones including the Victor-Hugo eco-district. In Bagneux, Axion-IA.com designs AI-augmented websites and SaaS platforms for the real local fabric: micro-businesses in industrial machining and tooling, professional software publishers, industrial electrical and construction firms, retailers and tertiary players, alongside named employers such as the DGA central administration site (rue des Mathurins) and the Orange location on avenue Henri Ravera.",
+        hero: "Bagneux is scaling up: the launch of the Grand Paris Express Line 15 South at Bagneux–Lucie Aubrac station — one of the deepest in the network — together with the Line 4 extension since 2022, is bringing 119,000 sqm of new offices online across redevelopment zones including the Victor-Hugo eco-district. In Bagneux, Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for the real local fabric: micro-businesses in industrial machining and tooling, professional software publishers, industrial electrical and construction firms, retailers and tertiary players, alongside named employers such as the DGA central administration site (rue des Mathurins) and the Orange location on avenue Henri Ravera.",
         whyHere: [
           "Bagneux's fabric is dominated by technical micro-businesses: industrial machining, tooling and metal-parts manufacturing, industrial electrical work — activities where a credible website, a quote configurator and an AI client portal matter far more than a generic brochure.",
           "Bagneux has a genuine pocket of professional software publishers and IT activities: for them we build AI-native SaaS platforms (RAG chatbot on product docs, semantic search, support agents) in controlled code, with no vendor lock-in.",

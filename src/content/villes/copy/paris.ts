@@ -46,8 +46,8 @@ export const PARIS_COPY: VilleCopy = {
       en: "Individual AI coaching in Paris: 1-to-1 sessions on site at your Paris office or by video. Executives, managers and entrepreneurs across all 20 arrondissements and La Défense who want to build AI competence at their own pace, on their own business cases.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes en ligne IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes en ligne IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
@@ -460,7 +460,7 @@ export const PARIS_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Recette finale toujours en présentiel à Paris : passation de pouvoir, formation des équipes installées sur leur poste, documentation runbook remise.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques parisiens : cabinets d'expertise (lecture de factures), conseil 8e/9e (qualification de leads), scale-ups SaaS Sentier (agents support), maisons de mode Marais (génération de copy produit).",
+          "Cas typiques parisiens : cabinets d'expertise (lecture de factures), conseil 8e/9e (qualification de leads), scale-ups du logiciel en ligne Sentier (agents support), maisons de mode Marais (génération de copy produit).",
         ],
         methodology: [
           {
@@ -701,7 +701,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Dans quels secteurs intervenez-vous en 1-to-1 à Paris ?",
-            a: "Tous les secteurs B2B parisiens : finance (asset management, banque, conseil), tech (SaaS, édition logicielle), mode et luxe, retail, services aux entreprises, juridique, communication. Le 1-to-1 s'adapte à n'importe quel métier car on part de vos propres documents et processus.",
+            a: "Tous les secteurs B2B parisiens : finance (asset management, banque, conseil), tech (logiciel en ligne, édition logicielle), mode et luxe, retail, services aux entreprises, juridique, communication. Le 1-to-1 s'adapte à n'importe quel métier car on part de vos propres documents et processus.",
           },
           {
             q: "Comment la confidentialité est-elle garantie ?",
@@ -805,9 +805,9 @@ export const PARIS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Paris des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Paris, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Paris des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Paris, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS parisiens : éditeurs de logiciel, scale-ups du Sentier, conseil 8e/9e, e-commerce et mode du Marais.",
+          "Projets web et logiciels en ligne parisiens : éditeurs de logiciel, scale-ups du Sentier, conseil 8e/9e, e-commerce et mode du Marais.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "De la TPE qui greffe un chatbot à la PME qui refond sa plateforme métier : on s'adapte à votre échelle.",
@@ -854,7 +854,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure, IA intégrée dès la conception, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -868,7 +868,7 @@ export const PARIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous l'UX/UI et le design, ou seulement l'IA ?",
-            a: "Les deux. On conçoit l'expérience complète à Paris — recherche utilisateur, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Les deux. On conçoit l'expérience complète à Paris — recherche utilisateur, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Peut-on augmenter un site parisien existant sans le refondre ?",
@@ -990,7 +990,7 @@ export const PARIS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs sont prioritaires à Paris ?",
-      a: "Nos déploiements parisiens couvrent en priorité la finance (cabinets d'expertise, family offices, asset managers), le conseil (cabinets stratégie, audit, juridique), la tech (scale-ups B2B SaaS, éditeurs logiciels), et le luxe (maisons de mode, cosmétique). Tout secteur B2B est éligible à un audit.",
+      a: "Nos déploiements parisiens couvrent en priorité la finance (cabinets d'expertise, family offices, asset managers), le conseil (cabinets stratégie, audit, juridique), la tech (scale-ups du logiciel en ligne B2B, éditeurs logiciels), et le luxe (maisons de mode, cosmétique). Tout secteur B2B est éligible à un audit.",
     },
     {
       q: "Pouvez-vous intervenir sur site dans nos bureaux parisiens ?",

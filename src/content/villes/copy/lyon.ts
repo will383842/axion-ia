@@ -45,8 +45,8 @@ export const LYON_COPY: VilleCopy = {
       en: "Individual AI coaching in Lyon: 1-to-1 coaching for executives and managers who want to integrate AI into their daily leadership practice. Confidential sessions at your Lyon offices (Part-Dieu, Confluence, Gerland, Écully) or remote.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Lyon : conception de plateformes IA-native pour PME industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Lyon : conception de plateformes IA-native pour PME industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes en ligne IA sur mesure à Lyon : conception de plateformes IA-native pour PME industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes en ligne IA sur mesure à Lyon : conception de plateformes IA-native pour PME industrielles de la vallée du Rhône, scale-ups de Part-Dieu/Confluence, deep-tech Gerland (santé, biotech, microélectronique). Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
@@ -814,9 +814,9 @@ export const LYON_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lyon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lyon des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lyon, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS lyonnais : PME industrielles de la vallée de la Chimie, biotech/santé Gerland (Lyonbiopôle), scale-ups de Part-Dieu et Confluence (H7), banque/assurance.",
+          "Projets web et logiciels en ligne lyonnais : PME industrielles de la vallée de la Chimie, biotech/santé Gerland (Lyonbiopôle), scale-ups de Part-Dieu et Confluence (H7), banque/assurance.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Données sensibles santé/biotech : hébergement UE strict, chaîne IA souveraine RGPD — un vrai atout pour Gerland et la French Tech One.",
@@ -863,7 +863,7 @@ export const LYON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'industrie et la santé, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -877,7 +877,7 @@ export const LYON_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Lyon — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Lyon — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Mes données santé/biotech restent-elles en Europe ?",
@@ -902,7 +902,7 @@ export const LYON_COPY: VilleCopy = {
       en: {
         hero: "In Lyon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Lyon kick-off, remote iterations.",
         whyHere: [
-          "Lyon web & SaaS projects: industrial SMEs of the Vallée de la Chimie, Gerland health/biotech (Lyonbiopôle), Part-Dieu and Confluence scale-ups (H7), banking/insurance.",
+          "Lyon web et logiciels en ligne projects: industrial SMEs of the Vallée de la Chimie, Gerland health/biotech (Lyonbiopôle), Part-Dieu and Confluence scale-ups (H7), banking/insurance.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Sensitive health/biotech data: strict EU hosting, GDPR-sovereign AI chain — a real asset for Gerland and French Tech One.",
