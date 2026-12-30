@@ -48,7 +48,7 @@ export const ETAPES = [
   },
   {
     titre: "Nous tournons dans vos locaux",
-    appui: "Avec le matériel, dans vos locaux.",
+    appui: "Avec notre matériel.",
     icone: "personnes",
   },
 ] as const;

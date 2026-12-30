@@ -285,7 +285,7 @@ export async function CorpsAccueil2027() {
           <div className="tete">
             <p className="surtitre clair">La Journée IA · dans vos locaux</p>
             <h2 className="h2 large" id="t-journee">
-              Une journée dans vos locaux, du matin au <em className="acc">soir</em>
+              Une journée avec vous, du matin au <em className="acc">soir</em>
             </h2>
           </div>
           <div className="frise">

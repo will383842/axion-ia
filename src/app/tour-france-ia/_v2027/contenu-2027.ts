@@ -25,7 +25,7 @@ export const H1 = {
 } as const;
 export const HERO = {
   court: "Un audit, puis votre équipe formée à l’IA.",
-  long: "Un audit de votre activité, puis votre équipe formée à l’IA, dans vos locaux.",
+  long: "Un audit de votre activité, puis votre équipe formée à l’IA.",
   enBref:
     "Le Tour France IA s’arrête dans votre ville : une journée sur place, un audit de votre activité puis la formation de votre équipe à l’IA, animée par un spécialiste de l’équipe Axion-IA.com. Dans chaque ville, le Tour s’arrête chez cinq entreprises, après une visio.",
   micro: "Un échange en visio, sans engagement",
@@ -45,7 +45,7 @@ export const ETAPES = [
   },
   {
     titre: "L’audit sur place",
-    court: "Sur place.",
+    court: "Votre activité.",
     long: "Un audit de votre activité, dans vos locaux.",
   },
   {
