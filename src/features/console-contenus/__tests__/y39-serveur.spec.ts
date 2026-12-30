@@ -3,22 +3,37 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const faux = vi.hoisted(() => ({ existante: vi.fn() }));
+const faux = vi.hoisted(() => ({
+  existante: vi.fn(),
+  ecrire: vi.fn(),
+  prise: vi.fn(),
+}));
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: "admin" } }) }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => null }));
 vi.mock("@/lib/indexnow", () => ({ pingIndexNow: vi.fn() }));
 vi.mock("@/lib/prisma", () => {
-  const traductions = { upsert: vi.fn(), findUnique: faux.existante };
+  const traductions = { upsert: faux.ecrire, findUnique: faux.existante };
+  const lecture = { findFirst: faux.prise };
   const tx = {
     helpArticle: { create: async () => ({ id: "a1" }), update: async () => ({ id: "a1" }) },
     helpArticleTranslation: traductions,
     caseStudy: { create: async () => ({ id: "c1" }), update: async () => ({ id: "c1" }) },
     caseStudyTranslation: traductions,
+    article: { create: async () => ({ id: "b1" }) },
+    articleTranslation: traductions,
+    articleTagOnArticle: { deleteMany: vi.fn(), createMany: vi.fn() },
     activityLog: { create: async () => ({}) },
   };
-  return { prisma: { $transaction: async (f: (t: typeof tx) => unknown) => f(tx) } };
+  return {
+    prisma: {
+      $transaction: async (f: (t: typeof tx) => unknown) => f(tx),
+      helpArticleTranslation: lecture,
+      caseStudyTranslation: lecture,
+      articleTranslation: lecture,
+    },
+  };
 });
 
 import { upsertArticleAction } from "@/features/admin-blog/actions";
@@ -44,7 +59,11 @@ const CAS = {
   fr_solution_html: "<p>Une solution mise en place.</p>",
 };
 
-beforeEach(() => faux.existante.mockReset());
+beforeEach(() => {
+  faux.existante.mockReset();
+  faux.ecrire.mockReset();
+  faux.prise.mockReset();
+});
 
 describe("champ désigné", () => {
   it("FAQ", async () => {
@@ -119,5 +138,42 @@ describe("blog : refus en français", () => {
   ])("%o", async (saisie, error, champ, onglet) => {
     const r = await upsertArticleAction(init, forme({ ...fr, ...saisie }));
     expect(r).toEqual({ ok: false, error, champ, onglet });
+  });
+});
+
+const BLOG = { fr_title: "Titre", fr_slug: "titre-court", fr_body_html: "<p>Un texte long.</p>" };
+const EN_BLOG = { en_title: "Title", en_slug: "short-title", en_body_html: "<p>A long text.</p>" };
+const EN_CAS = {
+  en_title: "Title",
+  en_slug: "short-title",
+  en_problem_html: "<p>A starting point.</p>",
+  en_solution_html: "<p>A solution in place.</p>",
+};
+
+describe.each([
+  ["aide", upsertHelpArticleAction, { ...AIDE, ...EN_BLOG }],
+  ["cas concret", upsertCaseStudyAction, { ...CAS, ...EN_CAS }],
+  ["blog", upsertArticleAction, { ...BLOG, ...EN_BLOG }],
+])("%s : adresse courte déjà prise", (_nom, action, saisie) => {
+  it.each(["fr", "en"] as const)("désigne le champ de la langue %s", async (langue) => {
+    faux.ecrire.mockRejectedValue(new Error("Unique constraint failed on the fields"));
+    faux.prise.mockImplementation(async ({ where }: { where: { locale: string } }) =>
+      where.locale === langue ? { locale: langue } : null,
+    );
+    expect(await action(init, forme(saisie))).toEqual({
+      ok: false,
+      error: "Slug déjà utilisé pour cette langue.",
+      champ: `${langue}_slug`,
+      onglet: langue,
+    });
+  });
+
+  it("ne désigne aucun champ si l'adresse n'est prise nulle part", async () => {
+    faux.ecrire.mockRejectedValue(new Error("Unique constraint failed on the fields"));
+    faux.prise.mockResolvedValue(null);
+    expect(await action(init, forme(saisie))).toEqual({
+      ok: false,
+      error: "Slug déjà utilisé pour cette langue.",
+    });
   });
 });

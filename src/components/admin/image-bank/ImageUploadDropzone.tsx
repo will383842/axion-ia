@@ -121,13 +121,11 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
           onChange={onFileChange}
         />
       </label>
-      {(["file", "source_folder", "licenseType"] as const).map((champ) =>
-        erreurs[champ] ? (
-          <p key={champ} id={`image-bank-${champ}-erreur`} className="text-error text-sm">
-            {erreurs[champ][0]}
-          </p>
-        ) : null,
-      )}
+      {erreurs.file ? (
+        <p id="image-bank-file-erreur" className="text-error text-sm">
+          {erreurs.file[0]}
+        </p>
+      ) : null}
 
       {/* Metadata fields */}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -159,6 +157,11 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
               </option>
             ))}
           </select>
+          {erreurs.source_folder && (
+            <p id="image-bank-source_folder-erreur" className="text-error mt-1 text-sm">
+              {erreurs.source_folder[0]}
+            </p>
+          )}
         </div>
 
         {/* Ville cible — obligatoire si dossier = Villes */}
@@ -190,6 +193,11 @@ export function ImageUploadDropzone({ labels }: ImageUploadDropzoneProps) {
             <option value="cc-by-4.0">CC BY 4.0 (par défaut)</option>
             <option value="all-rights-reserved">Tous droits réservés</option>
           </select>
+          {erreurs.licenseType && (
+            <p id="image-bank-licenseType-erreur" className="text-error mt-1 text-sm">
+              {erreurs.licenseType[0]}
+            </p>
+          )}
         </div>
         <Field
           name="photographerName"

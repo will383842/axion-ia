@@ -15,8 +15,27 @@ function cibleDe(form: HTMLFormElement, nom: string): HTMLElement | null {
 }
 
 /**
+ * Copie visible du message, sous le champ. Sans rôle et cachée à la lecture linéaire : l'alerte du
+ * formulaire reste la seule annonce, et `aria-describedby` la lit quand le champ a le curseur.
+ */
+function repeterSous(el: HTMLElement | undefined, message: HTMLElement | null) {
+  if (!el || !message) return null;
+  const bloc = el.closest(".admin-field") ?? el.closest("label")?.parentElement ?? el.parentElement;
+  if (!bloc) return null;
+  const copie = document.createElement("p");
+  copie.id = `${message.id}-champ`;
+  copie.className = "admin-error";
+  copie.style.marginTop = "6px";
+  copie.setAttribute("aria-hidden", "true");
+  copie.textContent = message.textContent;
+  bloc.appendChild(copie);
+  return copie;
+}
+
+/**
  * `champs` : noms refusés, séparés par une espace. `idMessage` : id du message ; `{champ}` y est
- * remplacé par le nom. Le premier champ refusé de l'écran reçoit le curseur.
+ * remplacé par le nom. Le premier champ refusé de l'écran reçoit le curseur. Un message commun
+ * (sans `{champ}`) est repris sous ce champ, sinon il reste hors de l'écran au téléphone.
  */
 export function useRefusSurChamp(
   ref: RefObject<HTMLFormElement | null>,
@@ -35,6 +54,13 @@ export function useRefusSurChamp(
     cibles.sort((a, b) =>
       a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
+    const sous = idMessage.includes("{champ}")
+      ? null
+      : repeterSous(cibles[0]?.el, document.getElementById(idMessage));
+    if (sous) {
+      retraits.push(() => sous.remove());
+      for (const cible of cibles) cible.id = sous.id;
+    }
     for (const { el, id } of cibles) {
       // On n'ajoute que ce qui manque, et on ne retire que ce qu'on a ajouté.
       if (!el.hasAttribute("aria-invalid")) {
@@ -62,6 +88,7 @@ export function useRefusSurChamp(
       )
         bloc.open = true;
       premier.focus();
+      sous?.scrollIntoView?.({ block: "nearest" });
     }
     return () => retraits.forEach((retirer) => retirer());
     // `etat` : une nouvelle réponse replace le curseur, même sur le même champ.

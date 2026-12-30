@@ -47,8 +47,18 @@ async function envoyer(container: HTMLElement) {
 async function verifierLien(cible: HTMLElement, message: HTMLElement) {
   await waitFor(() => expect(document.activeElement).toBe(cible));
   expect(cible.getAttribute("aria-invalid")).toBe("true");
-  expect(message.id).not.toBe("");
-  expect(cible.getAttribute("aria-describedby")).toContain(message.id);
+  // Le message est repris sous le champ : c'est lui qui le décrit, pas celui du bas.
+  const sous = document.getElementById(`${message.id}-champ`)!;
+  expect(sous.textContent).toBe(message.textContent);
+  expect((cible.closest(".admin-field") ?? cible.parentElement)!.contains(sous)).toBe(true);
+  const decrit = cible.getAttribute("aria-describedby")!.split(" ");
+  expect(decrit).toContain(sous.id);
+  expect(decrit).not.toContain(message.id);
+  // Jamais annoncé deux fois : caché à la lecture linéaire, sans région vivante.
+  expect(sous.getAttribute("aria-hidden")).toBe("true");
+  expect(sous.getAttribute("role")).toBeNull();
+  expect(sous.hasAttribute("aria-live")).toBe(false);
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
 }
 
 beforeEach(() => {
@@ -79,6 +89,9 @@ it("un refus suivant sans champ retire la marque", async () => {
   fireEvent.submit(container.querySelector("form")!);
   await screen.findByText("Refus 2.");
   expect(par("#questionFr")().hasAttribute("aria-invalid")).toBe(false);
+  expect(par("#questionFr")().hasAttribute("aria-describedby")).toBe(false);
+  // Sans champ désigné, plus rien sous le champ : un seul « Refus 2. » à l'écran.
+  expect(screen.getAllByText(/Refus [12]\./)).toHaveLength(1);
 });
 
 describe.each([

@@ -28,6 +28,7 @@ import { depuisSaisieParis } from "./date-paris";
 import { decidePhotoCouverture } from "./photo-couverture";
 import { champEnManquant, classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
 import { champDuRefus, messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
+import { langueDuSlugPris } from "@/lib/formulaire/slug-pris";
 import { memeTexte, texteFrInchange } from "./texte-inchange";
 import type { Locale, PublishStatus } from "../../../prisma/generated/client";
 
@@ -652,7 +653,19 @@ export async function upsertArticleAction(
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Slug déjà utilisé pour cette langue." };
+      const designe = await langueDuSlugPris(
+        [parsed.data.fr, ...(enEcrite ? [enEcrite] : [])],
+        ({ locale, slug }) =>
+          prisma.articleTranslation.findFirst({
+            where: {
+              locale,
+              slug,
+              ...(parsed.data.id ? { articleId: { not: parsed.data.id } } : {}),
+            },
+            select: { locale: true },
+          }),
+      );
+      return { ok: false, error: "Slug déjà utilisé pour cette langue.", ...designe };
     }
     return { ok: false, error: "Erreur interne." };
   }

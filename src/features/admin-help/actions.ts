@@ -11,6 +11,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { champDuRefus, messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
+import { langueDuSlugPris } from "@/lib/formulaire/slug-pris";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
@@ -333,7 +334,19 @@ export async function upsertHelpArticleAction(
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Slug déjà utilisé pour cette langue." };
+      const designe = await langueDuSlugPris(
+        [parsed.data.fr, ...(parsed.data.en ? [parsed.data.en] : [])],
+        ({ locale, slug }) =>
+          prisma.helpArticleTranslation.findFirst({
+            where: {
+              locale,
+              slug,
+              ...(parsed.data.id ? { helpArticleId: { not: parsed.data.id } } : {}),
+            },
+            select: { locale: true },
+          }),
+      );
+      return { ok: false, error: "Slug déjà utilisé pour cette langue.", ...designe };
     }
     return { ok: false, error: "Erreur interne." };
   }
