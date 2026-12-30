@@ -17,6 +17,9 @@ const AIGUILLAGE = new Set([
     "aide",
     // Lot 2-H4c : l'écran « Challenge » du nouvel espace, derrière `espaceV10Pour`.
     "challenge",
+    // 2026-12-30 : un lien bon ouvert avant la signature dit « bientôt », nouvel espace seulement.
+    "challenge/reglements",
+    "challenge/reglement/[challengeId]",
     "commissions",
     "demandes",
     "documents",
@@ -105,8 +108,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 28 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(28);
+  it("la liste compte 30 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(30);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 
