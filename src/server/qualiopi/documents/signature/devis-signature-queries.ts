@@ -19,7 +19,7 @@ import {
   lirePhotoDevis,
   totauxDepuisPhoto,
 } from "@/server/qualiopi/documents/signature/photo-devis";
-import { mentionTva } from "@/server/qualiopi/legal/tva";
+import { htLigneCents, mentionTva } from "@/server/qualiopi/legal/tva";
 
 export interface LigneDevisAffichee {
   designation: string;
@@ -147,7 +147,7 @@ export async function lireDevisASigner(documentGenereId: string): Promise<DevisA
       designation: l.designation,
       quantite: l.quantite,
       prixUnitaireHtLisible: eur(l.prixUnitaireHtCents),
-      totalHtLisible: eur(Math.round(l.quantite * l.prixUnitaireHtCents)),
+      totalHtLisible: eur(htLigneCents(l)),
     }));
     totalHtLisible = eur(totaux.totalHtCents);
     totalTtcLisible = eur(totaux.totalTtcCents);

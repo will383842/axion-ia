@@ -115,7 +115,10 @@ const EMPREINTES: Readonly<
     // « Organisme de formation » ; v6 archivée (`archives/devis.v6.tsx`, sha 7177c2a2…).
     // v8 — 30/12/2026 : nouveau dessin (charte v2), « l'organisme » remplacé par la raison sociale ;
     // v7 archivée (`archives/devis.v7.tsx`).
-    sha: "45c644b23ec081cf5e351f0460bdf706e6d5795317f2fd4ea9dd5a7cf3744477",
+    // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
+    // `htLigneCents`, comme les totaux. La v8 n'est pas encore en service (branche non
+    // fusionnée) : aucune pièce signée ou émise ne la porte.
+    sha: "08e953a569e2b2665db94f49b750428e376152eb43fe2e113d86a7ae28deac7d",
     version: 8,
   },
   convention: {
@@ -191,7 +194,10 @@ const EMPREINTES: Readonly<
     // montants et mentions inchangés ; facture ET avoir) ; v1 archivée (`archives/facture.v1.tsx`).
     // v3 — 29/12/2026 : même formule de tête, facture ET avoir ; v2 archivée.
     // v4 — 30/12/2026 : nouveau dessin (charte v2), facture ET avoir ; v3 archivée.
-    sha: "91714bbaeaa845fc0e9d34753cd849fe64f002045f08979356f5ade099c75849",
+    // Empreinte relevée sans changer la version (REFONTE-467) : le total de ligne passe par
+    // `htLigneCents`, comme les totaux. La v4 n'est pas encore en service (branche non
+    // fusionnée) : aucune pièce signée ou émise ne la porte.
+    sha: "00809df170524415c06e550087fe5a10cbf7372b3256f7218289570e88561a1c",
     version: 4,
   },
 };
