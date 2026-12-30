@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GABARITS_2027 } from "@/app/[locale]/blog/_v2027/gabarits";
@@ -72,6 +74,26 @@ describe("gabarit comparatif v2027", () => {
     const r = rendu(preparerComparatif2027(entree(t)).blocs);
     expect(r).toContain("Ma légende");
     expect(r).not.toContain("Comparaison :");
+  });
+
+  it("légende dont la balise a disparu : remise en <caption>, jamais deux légendes", () => {
+    const t = TABLEAU.replace("<table>", "<table>Ma légende nue");
+    const r = rendu(preparerComparatif2027(entree(t)).blocs);
+    expect(r).toContain("<caption>Ma légende nue</caption>");
+    expect(r.match(/<caption/g)).toHaveLength(1);
+    expect(r).not.toContain("Comparaison :");
+  });
+
+  it("feuille commune : 3 colonnes au plus tiennent au téléphone, ombre au-delà", () => {
+    const css = readFileSync(
+      resolve(__dirname, "../../../public/refonte/pages/blog-gabarits-commun.css"),
+      "utf8",
+    );
+    const tel = css.slice(css.indexOf("@media (max-width: 767px)"));
+    expect(tel).toMatch(
+      /table:not\(:has\(tr > :nth-child\(4\)\)\) \{\s*min-width: 0;\s*table-layout: fixed;/,
+    );
+    expect(tel).toMatch(/:has\(tr > :nth-child\(4\)\) \{\s*background:/);
   });
 
   it("ItemList de deux éléments", () => {

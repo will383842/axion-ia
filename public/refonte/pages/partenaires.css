@@ -40,8 +40,10 @@
 .pa-fin>.pa-mini{color:var(--color-ink)}
 .pa-cachet{position:absolute;right:14px;top:-40px;width:104px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:#b0174a;color:#fff;font:800 .8125rem/1.1 var(--f);border:3px solid var(--color-bg);rotate:12deg}
 .pa-cachet b{display:block;font-size:1.4rem;letter-spacing:-.03em}
-/* Téléphone : la pastille monte au-dessus de la mention « Publicité », qui se lit en entier. */
+/* La pastille monte au-dessus de « Publicité », lisible. */
 @media(max-width:619px){.pa-fin{margin-top:calc(var(--s-8) + 16px)}.pa-cachet{top:-78px;width:96px}}
+/* vs blog.css */
+@media(max-width:767px){.p27 .bgp .pa-t{font-size:1.375rem!important}.p27 .bgp .pa-fin .pa-t{font-size:clamp(1.75rem,1.2rem + 2vw,2.5rem)!important}.p27 .bgp .sy-t{font-size:clamp(1.5rem,1.1rem + 1.4vw,2rem)!important}}
 /* Barre fine sous 1000 px : place réservée par le HTML (CLS 0), un seul bouton, fermeture par case à cocher, sans JavaScript. */
 .pa-cc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .pa-barre{display:none}

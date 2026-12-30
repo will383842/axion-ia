@@ -3,6 +3,7 @@ import {
   extraireDuel,
   habillerTableaux,
   marquerCellules,
+  remettreLegende,
   remonterPremierTableau,
 } from "@/lib/blog/comparatif";
 import { listeVisible } from "@/lib/seo/gabarits-articles-jsonld";
@@ -73,7 +74,8 @@ function titreOrphelin(
 }
 
 /** Un `<caption>` est obligatoire : celui de l'article est gardé, sinon il vient du titre. */
-function avecLegende(tableau: string, titre: string): string {
+function avecLegende(brut: string, titre: string): string {
+  const tableau = remettreLegende(brut);
   if (/<caption[\s>]/i.test(tableau)) return tableau;
   return tableau.replace(
     /^(<table\b[^>]*>)/i,

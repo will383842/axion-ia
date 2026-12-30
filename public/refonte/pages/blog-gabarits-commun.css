@@ -146,4 +146,34 @@
   .p27 .bgp .bl-prose .a-flux {
     padding: 0;
   }
+  /* 3 colonnes au plus : le tableau tient entier à l'écran. */
+  .p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) table:not(:has(tr > :nth-child(4))) {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .p27 .bgp .bl-prose :is(.cmp-tab, .g-tab) table:not(:has(tr > :nth-child(4))) :is(th, td) {
+    min-width: 0;
+    padding: 10px;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  /* Au-delà : défilement, avec une ombre au bord droit tant qu'il reste une suite. */
+  .p27 .bgp .bl-prose :is(.cmp-tab, .g-tab):has(tr > :nth-child(4)) {
+    background:
+      linear-gradient(to left, var(--color-paper) 40%, transparent) right / 48px 100% no-repeat
+        local,
+      linear-gradient(
+          to left,
+          color-mix(in srgb, var(--color-mocha) 28%, transparent),
+          transparent
+        )
+        right / 20px 100% no-repeat scroll,
+      var(--color-paper);
+  }
+}
+@media (min-width: 768px) {
+  /* 6 colonnes tiennent dans la colonne de 720 px, bordure droite comprise. */
+  .p27 .bgp .bl-prose .a-txt :is(th, td) {
+    min-width: 7rem;
+  }
 }

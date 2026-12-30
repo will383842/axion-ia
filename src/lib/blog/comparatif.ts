@@ -73,6 +73,22 @@ export function remonterPremierTableau(html: string): { tableau: string; reste: 
   return { tableau, reste: avant + apres };
 }
 
+/**
+ * Texte nu (ou à peine mis en forme) collé juste après `<table>`, devant la première ligne : la
+ * légende d'un article enregistré quand l'assainisseur retirait la balise `<caption>`.
+ */
+const LEGENDE_NUE =
+  /(<table\b[^>]*>)((?:[^<]|<\/?(?:a|abbr|b|br|code|em|i|mark|span|strong|u)\b[^>]*>)+)(?=<(?:colgroup|thead|tbody|tfoot|tr)\b)/gi;
+
+/** Remet ce texte, inchangé, dans une `<caption>`. */
+export function remettreLegende(tableau: string): string {
+  return tableau.replace(LEGENDE_NUE, (tout, ouvrante: string, texte: string) =>
+    texte.replace(/<[^>]*>|&nbsp;/g, "").trim() === ""
+      ? tout
+      : `${ouvrante}<caption>${texte}</caption>`,
+  );
+}
+
 const VALEURS = { oui: "oui", non: "non", partiel: "partiel" } as const;
 const CELLULE = /<td((?:\s[^>]*)?)>([^<]*)<\/td>/gi;
 
@@ -82,7 +98,7 @@ const CELLULE = /<td((?:\s[^>]*)?)>([^<]*)<\/td>/gi;
  * visuelle est de la CSS, jamais la seule information.
  */
 export function marquerCellules(tableau: string): string {
-  return tableau.replace(CELLULE, (tout, attrs: string, texte: string) => {
+  return remettreLegende(tableau).replace(CELLULE, (tout, attrs: string, texte: string) => {
     const mot = texte
       .trim()
       .replace(/[.!\s]+$/u, "")
