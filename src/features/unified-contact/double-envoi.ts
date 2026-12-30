@@ -45,27 +45,31 @@ export function empreinteDemande(champs: unknown): string | null {
   }
 }
 
-const enCours = new Map<string, { depuis: number; reponse: Promise<unknown> }>();
+let enCours: { cle: string; depuis: number; reponse: Promise<unknown> }[] = [];
 
 /** Même serveur : un envoi identique déjà en cours rend SA réponse, sans rien refaire. */
 export function partagerEnvoi<T>(cle: string | null, envoyer: () => Promise<T>): Promise<T> {
   if (!cle) return envoyer();
-  const deja = enCours.get(cle);
+  const deja = enCours.find((envoi) => envoi.cle === cle);
   if (deja && Date.now() - deja.depuis < ATTENTE_MAX_MS) return deja.reponse as Promise<T>;
   const reponse = envoyer().finally(() => {
-    if (enCours.get(cle)?.reponse === reponse) enCours.delete(cle);
+    enCours = enCours.filter((envoi) => envoi.reponse !== reponse);
   });
-  enCours.set(cle, { depuis: Date.now(), reponse });
+  enCours = [...enCours.filter((envoi) => envoi.cle !== cle), { cle, depuis: Date.now(), reponse }];
   return reponse;
 }
 
 /** Crée la demande, ou retrouve la même si elle vient d'être enregistrée (`reprise`). */
 export async function creerOuRetrouver(
   empreinte: string | null,
-  donnees: Prisma.SubmissionCreateInput,
+  donnees: Prisma.SubmissionCreateInput & { contactEmailHash: string | null },
 ): Promise<{ submission: Submission; reprise: boolean }> {
+  // Clé de personne écrite en toutes lettres à chaque création : sans elle, la ligne est introuvable
+  // par son adresse, donc ni exportable ni effaçable.
+  const { contactEmailHash } = donnees;
   if (!empreinte) {
-    return { submission: await prisma.submission.create({ data: donnees }), reprise: false };
+    const submission = await prisma.submission.create({ data: { ...donnees, contactEmailHash } });
+    return { submission, reprise: false };
   }
   const prefixe = `contact:${empreinte}:`;
   const data = { ...donnees, idempotencyKey: `${prefixe}${randomBytes(4).toString("hex")}` };
@@ -83,7 +87,8 @@ export async function creerOuRetrouver(
       });
       if (existante) return { submission: existante, reprise: true };
       creationTentee = true;
-      return { submission: await tx.submission.create({ data }), reprise: false };
+      const submission = await tx.submission.create({ data: { ...data, contactEmailHash } });
+      return { submission, reprise: false };
     });
   } catch (err) {
     // Une création tentée a pu aboutir : la refaire risquerait un doublon. La personne est prévenue.
@@ -92,6 +97,7 @@ export async function creerOuRetrouver(
     console.warn(
       `[unified-contact] anti-doublon indisponible (${typeof code === "string" ? code.slice(0, 16) : "sans-code"}) : demande créée sans lui`,
     );
-    return { submission: await prisma.submission.create({ data }), reprise: false };
+    const submission = await prisma.submission.create({ data: { ...data, contactEmailHash } });
+    return { submission, reprise: false };
   }
 }
