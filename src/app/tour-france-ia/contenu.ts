@@ -145,11 +145,11 @@ export const HEROS = {
   /** La puce au-dessus du titre (Manrope : jamais d'Inconsolata au-dessus du pli). */
   surtitre: "Le Tour France IA arrive dans votre ville",
   /**
-   * Le H1, accroche validée (inchangée), en trois morceaux : seul « Nous, si. » prend
-   * l'accent. Le lecteur se reconnaît, puis Axion-IA.com répond.
+   * Le H1, en trois morceaux : seul « avec vous. » prend l'accent. La phrase de
+   * positionnement d'Axion-IA.com (REFONTE-464), la même que celle des e-mails.
    */
-  titreAvant: "Vous entendez parler d’IA partout et ne savez plus par où commencer ? ",
-  titreAccent: "Nous, si.",
+  titreAvant: "Nous repérons où votre entreprise peut gagner plus, puis nous le mettons en place ",
+  titreAccent: "avec vous.",
   titreApres: "",
   promesse: PROMESSE,
   /** La frise du premier écran : trois disques dessinés. Le vendredi soir n'y est JAMAIS. */

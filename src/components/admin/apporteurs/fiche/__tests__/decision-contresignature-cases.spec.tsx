@@ -31,7 +31,9 @@ describe("contresignature : les cases à cocher", () => {
     const lecteur = within(apercu).getByTitle(/Aperçu : Votre contrat/);
     // L'encadré précède le lecteur dans le document.
     expect(alerte.compareDocumentPosition(lecteur) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const envoyer = screen.getByRole("button", { name: "Contresigner et envoyer le contrat" });
+    const envoyer = await screen.findByRole("button", {
+      name: "Contresigner et envoyer le contrat",
+    });
     expect(envoyer).toBeDisabled();
     expect(screen.getByText("Cochez la case ci-dessus.")).toBeInTheDocument();
     await u.click(screen.getByRole("checkbox"));

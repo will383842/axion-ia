@@ -10,6 +10,9 @@ import { CorpsArticle2027 } from "@/app/[locale]/blog/_v2027/CorpsArticle";
 import { auteurArticle2027, photoArticle2027 } from "@/app/[locale]/blog/_v2027/rendu-commun";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
 import { GabaritActualite } from "@/components/article-v2/gabarits/GabaritActualite";
+import { itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
+import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
+import type { Releve } from "@/server/content-gen/blog/charger-releve";
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
 import type { TocItem } from "@/components/seo/ArticleTOC";
@@ -27,6 +30,8 @@ export interface ApercuSiteProps {
   readonly chapo: string | null;
   readonly tldr: string | null;
   readonly gabarit: GabaritArticle;
+  /** Ville et relevé du gabarit (`donneesGabarit2027`), chargés par la fiche comme par la page publique. */
+  readonly donnees?: { readonly villeNom: string | null; readonly releve: Releve | null };
   /** Chemin public de l'article, pour le bouton « Voir sur le site » (sans domaine). */
   readonly lienSite?: string | undefined;
 }
@@ -61,10 +66,12 @@ function decouperTitre(titre: string): { lead: string; em?: string } {
  */
 function ArticleComme2027({ p }: { p: ApercuSiteProps }) {
   const { view } = p;
+  // Même règle que la page publique : une question déjà dans le corps n'est pas répétée.
+  const { restantes } = faqPageUnique(view.faqItems ?? [], p.html);
   return (
     <div className="cc-fiche-apercu">
       <CorpsArticle2027
-        {...(p.gabarit ? { gabarit: p.gabarit } : {})}
+        {...(p.gabarit ? { gabarit: p.gabarit, ...p.donnees } : {})}
         slug={view.slug}
         titre={view.title}
         chapo={p.chapo ?? ""}
@@ -77,7 +84,7 @@ function ArticleComme2027({ p }: { p: ApercuSiteProps }) {
         html={p.html ?? ""}
         sommaire={p.tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
         essentiel={p.tldr}
-        faqItems={view.faqItems}
+        faqItems={itemsPourJsonLd(restantes)}
         faqSansJsonLd
         photo={photoArticle2027(view, "fr")}
         jsonLd={[]}

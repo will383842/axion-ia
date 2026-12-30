@@ -256,7 +256,7 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
           type="button"
           disabled={enCours}
           onClick={() => setEffacer(true)}
-          className="admin-button-refuse"
+          className="admin-button admin-button-refuse"
         >
           Supprimer définitivement…
         </button>

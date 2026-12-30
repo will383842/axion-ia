@@ -21,6 +21,7 @@ function codeSansCommentaires(chemin: string): string {
 const FICHIERS_RENDU_ARTICLE = [
   "src/app/[locale]/blog/[slug]/page.tsx",
   "src/app/[locale]/blog/apercu-gabarit/[gabarit]/exemple-article.ts",
+  "src/app/[locale]/blog/_v2027/CorpsArticle.tsx",
   "src/app/[locale]/actualites/[slug]/page.tsx",
   "src/app/[locale]/guides/[slug]/page.tsx",
   "src/app/[locale]/blog/feed.xml/route.ts",

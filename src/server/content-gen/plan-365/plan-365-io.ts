@@ -49,6 +49,7 @@ import { suffixePage } from "../quality/garde-doublon-sujet";
 import { lireJoursDeplacesBase } from "./jours-deplaces-io";
 import type { SujetPlan365 } from "./types";
 import { ErreurSujetIsole } from "./erreur-sujet";
+import { secteurDuSujet } from "./rubrique";
 import { leverBudget, signalerBudget } from "../alertes-budget";
 
 export async function prendreVerrouJourPlan365(
@@ -369,6 +370,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
             errorMessage:
               `plan365_${refus.code}: ${refus.detail}`.slice(0, 500 - repere.length) + repere,
             createdBy: "plan-365",
+            ...secteurDuSujet(s),
           },
         });
       } catch (e) {
@@ -393,6 +395,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
             primaryProvider: "openai",
             fallbackProvider: "anthropic",
             createdBy: "plan-365",
+            ...secteurDuSujet(s),
           },
           select: { id: true },
         });

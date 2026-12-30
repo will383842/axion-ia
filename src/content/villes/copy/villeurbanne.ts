@@ -118,7 +118,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         whyHere: [
           "Villeurbanne concentre un écosystème IT et ingénierie unique en France : campus LyonTech-La Doua (INSA Lyon, CPE Lyon, UCBL, ENSSIB, IUT Lyon 1, CNRS, Inria) — 25 000 étudiants et chercheurs — génère une demande d'audits IA à haute valeur technique.",
           "Tissu B2B villeurbannais sectorisé : IT et numérique (993 établissements section J), activités spécialisées et scientifiques (4 172 établissements sections M+N), industrie matériaux (FORVIA MATERI'ACT), conseil et intégration ERP (TVH Consulting).",
-          "Nos consultants se déplacent dans tous les quartiers de Villeurbanne : Gratte-Ciel, campus Doua, Carré de Soie (ZAC Vaulx-en-Velin / Villeurbanne), Bonnevay, Charpennes, Cusset. Aucun rabattement sur Lyon — on vient chez vous.",
+          "Nos consultants se déplacent dans tous les quartiers de Villeurbanne : Gratte-Ciel, campus Doua, Carré de Soie (ZAC Vaulx-en-Velin / Villeurbanne), Bonnevay, Charpennes, Cusset. Aucun rabattement sur Lyon — on vient dans votre entreprise.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux villeurbannais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",

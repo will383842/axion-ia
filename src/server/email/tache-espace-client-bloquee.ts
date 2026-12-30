@@ -14,6 +14,10 @@ import { prisma } from "@/lib/prisma";
 export const MOTIF_TACHE_BLOQUEE =
   "Envoi interrompu deux fois par un arrêt du worker : l'e-mail n'est peut-être pas parti. La personne peut redemander un lien.";
 
+/** Gabarit d'accès à l'espace client : sa tâche bloquée se clôt ici, pas par la trace d'envoi. */
+export const estGabaritDAccesEspace = (gabarit: string): boolean =>
+  NOMS_ESPACE_CLIENT.includes(gabarit);
+
 export async function cloreTacheEspaceClientBloquee(tache: {
   readonly id: string | undefined;
   readonly gabarit: string;

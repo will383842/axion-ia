@@ -19,10 +19,14 @@ describe("trancherApprouveAncien — la table du balayage (OUT-1)", () => {
       expect(trancher("presente", journal, 20)).toBe("parti");
     }
   });
-  it("tâche échouée, quel que soit le journal : rien parti", () => {
-    for (const journal of [null, j("pending"), j("failed"), j("sent")]) {
+  it("tâche échouée sans envoi au journal : rien parti", () => {
+    for (const journal of [null, j("pending"), j("failed")]) {
       expect(trancher("echouee", journal)).toBe("rien_parti");
     }
+  });
+  it("tâche échouée mais journal `sent` / `bounced` : parti, jamais « à valider »", () => {
+    expect(trancher("echouee", j("sent"))).toBe("parti");
+    expect(trancher("echouee", j("bounced"))).toBe("parti");
   });
   it("tâche absente + `sent` ou `bounced` : parti (tâche purgée)", () => {
     expect(trancher("absente", j("sent"))).toBe("parti");
