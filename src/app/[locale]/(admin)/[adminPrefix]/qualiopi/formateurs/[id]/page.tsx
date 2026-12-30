@@ -3,6 +3,10 @@
  * Édition identité + habilitations par formation + vérification sous-traitant + activation.
  */
 
+import {
+  FichiersAControler,
+  lireFichiersMarques,
+} from "@/components/admin/securite/FichiersAControler";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -11,6 +15,7 @@ import {
 } from "@/server/qualiopi/formateurs-independants/interrupteurs";
 import { notFound } from "next/navigation";
 
+import { formatDateFrShort } from "@/lib/format-date-fr";
 import { prisma } from "@/lib/prisma";
 import { APPROCHE_VIGILANCE_CENTS, SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
@@ -214,6 +219,15 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
     // surface qui couvre les lettres-cadre sans session (coaching/audit).
     lireLettresMissionConsoleDuFormateur(trainer.id, role),
   ]);
+  const marquees = await lireFichiersMarques(
+    "TrainerDocument",
+    documents
+      .filter((d) => d.aContenu)
+      .map((d) => ({
+        id: d.id,
+        libelle: `${d.type.replace(/_/g, " ")}, reçue le ${d.createdAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`,
+      })),
+  );
   // Un seul instant pour toute la page — conformité, missions et activité —,
   // sinon deux compteurs voisins peuvent se contredire d'une milliseconde.
   const now = new Date();
@@ -592,6 +606,8 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
         </Link>
       </div>
 
+      <FichiersAControler fichiers={marquees} />
+
       {bandeau ? (
         <div
           className={`admin-alert mb-[var(--space-admin-5)] flex flex-wrap items-center justify-between gap-[var(--space-admin-3)] ${
@@ -619,8 +635,8 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
       {ndaRecuLe ? (
         <p className="admin-alert admin-alert-warning mb-[var(--space-admin-5)]" role="status">
           Numéro de déclaration d&apos;activité reçu de l&apos;espace formateur le{" "}
-          {ndaRecuLe.toLocaleDateString("fr-FR")}, à vérifier : aucune mission tant que le contrôle
-          du registre n&apos;a pas été refait.
+          {formatDateFrShort(ndaRecuLe)}, à vérifier : aucune mission tant que le contrôle du
+          registre n&apos;a pas été refait.
         </p>
       ) : null}
 
@@ -820,7 +836,9 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
               : {
                   documentId: contratTravail.id,
                   numero: contratTravail.numero,
-                  emisLe: contratTravail.createdAt.toLocaleDateString("fr-FR"),
+                  emisLe: contratTravail.createdAt.toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
+                  }),
                 }
           }
           contratDesynchronise={contratDesynchronise}
@@ -839,7 +857,9 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
             contratNotifie === null || contratNotifie.sentAt === null
               ? null
               : {
-                  leLisible: contratNotifie.sentAt.toLocaleDateString("fr-FR"),
+                  leLisible: contratNotifie.sentAt.toLocaleDateString("fr-FR", {
+                    timeZone: "Europe/Paris",
+                  }),
                   rebond: contratNotifie.status === "bounced",
                 }
           }

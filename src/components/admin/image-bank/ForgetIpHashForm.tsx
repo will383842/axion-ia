@@ -55,7 +55,11 @@ const LIBELLE_ACTION: Record<string, string> = {
 function dateFr(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
   if (Number.isNaN(date.getTime())) return String(d);
-  return date.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  return date.toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 }
 
 export function ForgetIpHashForm({ initialIp, usageLogs, downloadLogs }: Props) {

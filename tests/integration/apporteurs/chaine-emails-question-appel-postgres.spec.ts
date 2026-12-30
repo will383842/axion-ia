@@ -24,6 +24,11 @@ import {
 } from "./outillage-chaine-emails";
 import { creerSemence, type Semence } from "./semence-chaine-emails";
 
+vi.mock("@/lib/redis", async (importOriginal) =>
+  (await import("./outillage-chaine-emails")).redisSimule(
+    await importOriginal<typeof import("@/lib/redis")>(),
+  ),
+);
 vi.mock("bullmq", async () => (await import("./outillage-chaine-emails")).bullmqSimule());
 vi.mock("@/server/queue/connection", async () =>
   (await import("./outillage-chaine-emails")).connexionSimulee(),

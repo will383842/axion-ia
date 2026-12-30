@@ -11,6 +11,7 @@ import {
   lireMessagesSansReponse,
 } from "@/features/apporteurs-reseau/messages-recus";
 import { etatEcheances } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { effacementConsoleActif } from "@/features/apporteurs-reseau/interrupteur-effacement-console";
 import { completerActif } from "@/features/apporteurs-reseau/interrupteur-completer";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { validationPermiseA } from "@/features/apporteurs-reseau/changement-iban-regles";
@@ -553,6 +554,21 @@ async function filesOubliees(
       ],
       lire: async () =>
         sans(await prisma.releveMensuelApporteur.count({ where: { statut: "prepare" } })),
+    },
+    {
+      actif: effacementConsoleActif(),
+      args: [
+        "numeros-anciens",
+        "Système",
+        "Numéros vérifiés depuis plus de cinq ans",
+        "Retrait proposé : rien n'est retiré sans votre décision.",
+        "/apporteurs/numeros-anciens",
+      ],
+      lire: async () => {
+        const { limiteDesNumeros, lireNumerosAnciens } =
+          await import("@/features/apporteurs-reseau/numeros-anciens");
+        return sans((await lireNumerosAnciens(limiteDesNumeros(maintenant))).nombre);
+      },
     },
     {
       actif: origines && challengesConsoleActifs() && challengesPaliersActifs(),

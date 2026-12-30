@@ -28,7 +28,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const dateFmt = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
+const dateFmt = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  dateStyle: "long",
+  timeStyle: "short",
+});
 
 export default async function Page({
   params,

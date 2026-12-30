@@ -45,11 +45,12 @@ describe("observation de la porte qualité", () => {
     expect(PAGE.match(/<form/g)?.length ?? 0).toBeGreaterThanOrEqual(1);
     expect(PAGE).not.toMatch(/import[^;]*interdits-publication|MOTIFS_INTERDITS/);
     expect(ACTION.match(/writeContentGenConfig\(/g)).toHaveLength(1);
-    // Les trois boutons de Q13 sont bien branchés sur leurs actions gardées.
+    // Les boutons de Q13 et le plafond de départ sont branchés sur leurs actions gardées (4).
+    expect(ACTION).toMatch(/choisirPlafondDepartAction/);
     expect(ACTION).toMatch(/releverPlafondSecuriteAction/);
     expect(ACTION).toMatch(/rearmerCoupeCircuitAction/);
     expect(ACTION).toMatch(/enregistrerActionManuelleAction/);
-    expect(ACTION.match(/requireSuperAdminWriteRateLimited\(/g)?.length ?? 0).toBe(3);
+    expect(ACTION.match(/requireSuperAdminWriteRateLimited\(/g)?.length ?? 0).toBe(4);
     expect(ACTION).not.toMatch(/import[^;]*interdits-publication|MOTIFS_INTERDITS/);
     // La seule écriture de l'accès base est la ligne de verdict.
     expect(IO.match(/\.(create|update|upsert|delete|deleteMany|updateMany)\(/g)).toEqual([

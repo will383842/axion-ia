@@ -422,6 +422,7 @@ function EnrollmentRow({
           <p className="mt-1 text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
             Sortie le{" "}
             {new Date(enrollment.sortieAt).toLocaleDateString("fr-FR", {
+              timeZone: "Europe/Paris",
               day: "2-digit",
               month: "2-digit",
               year: "numeric",
@@ -567,6 +568,7 @@ function EnrollmentRow({
               <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
                 Accès actif — expire le{" "}
                 {new Date(enrollment.portailAcces.expiresAt).toLocaleDateString("fr-FR", {
+                  timeZone: "Europe/Paris",
                   day: "2-digit",
                   month: "long",
                   year: "numeric",

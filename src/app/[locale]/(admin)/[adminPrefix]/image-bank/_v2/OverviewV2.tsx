@@ -50,7 +50,7 @@ export function OverviewV2({
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Banque d'images — Vue d'ensemble"
-        description={`Tableau de bord production · ${new Date().toLocaleDateString(locale)}`}
+        description={`Tableau de bord production · ${new Date().toLocaleDateString(locale, { timeZone: "Europe/Paris" })}`}
         // « Import en masse CSV » retiré le 2026-09-19 avec l'écran vide qu'il
         // ouvrait : un bouton vers « cet écran n'existe pas encore » est une
         // promesse, pas une action.

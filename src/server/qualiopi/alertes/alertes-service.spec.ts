@@ -17,6 +17,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     alerteSysteme: {
       findFirst: vi.fn(),
+      findUnique: vi.fn(),
       create: vi.fn(),
       createMany: vi.fn(),
       update: vi.fn(),
@@ -104,6 +105,7 @@ import {
 const mp = prisma as unknown as {
   alerteSysteme: {
     findFirst: ReturnType<typeof vi.fn>;
+    findUnique: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
     createMany: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
@@ -395,15 +397,35 @@ describe("creerOuDedup", () => {
 describe("resoudreAlerte", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mp.alerteSysteme.findUnique.mockResolvedValue({ resolue: false, metadata: { garde: 1 } });
     mp.alerteSysteme.update.mockResolvedValue(makeAlerte({ resolue: true, resolueAt: new Date() }));
   });
 
-  it("appelle prisma.update avec resolue=true et resolueAt", async () => {
+  it("ferme, date et écrit « Fermée à la main » sans écraser les métadonnées", async () => {
     await resoudreAlerte(VALID_UUID);
     expect(mp.alerteSysteme.update).toHaveBeenCalledWith({
       where: { id: VALID_UUID },
-      data: expect.objectContaining({ resolue: true, resolueAt: expect.any(Date) }),
+      data: {
+        resolue: true,
+        resolueAt: expect.any(Date),
+        metadata: { garde: 1, motifResolution: "Fermée à la main." },
+      },
     });
+  });
+
+  it("ne réécrit ni la date ni le motif d'une alerte déjà fermée", async () => {
+    mp.alerteSysteme.findUnique.mockResolvedValue({ resolue: true, metadata: {} });
+    await resoudreAlerte(VALID_UUID);
+    expect(mp.alerteSysteme.update).toHaveBeenCalledWith({
+      where: { id: VALID_UUID },
+      data: { resolue: true },
+    });
+  });
+
+  it("alerte inconnue : rien n'est écrit", async () => {
+    mp.alerteSysteme.findUnique.mockResolvedValue(null);
+    expect(await resoudreAlerte(VALID_UUID)).toBeNull();
+    expect(mp.alerteSysteme.update).not.toHaveBeenCalled();
   });
 });
 

@@ -104,7 +104,6 @@ const entree = (over: Record<string, unknown> = {}) => ({
   reponse: reponse(),
   attestation: true,
   photo: null,
-  turnstile: "ok",
   ip: "203.0.113.9",
   userAgent: "test",
   ...over,
@@ -541,10 +540,18 @@ describe("soumettreQuestionnaire", () => {
     );
     expect(b.ok).toBe(false);
   });
-  it("Turnstile refusé : rien d'écrit", async () => {
+  it("aucune vérification anti-robot : l'invitation personnelle suffit", async () => {
     m.turnstile.mockResolvedValue(false);
-    expect(await soumettreQuestionnaire(entree())).toMatchObject({ ok: false, motif: "turnstile" });
-    expect(m.tm.create).not.toHaveBeenCalled();
+    expect(await soumettreQuestionnaire(entree())).toMatchObject({ ok: true });
+    expect(m.turnstile).not.toHaveBeenCalled();
+  });
+  it("une saisie à corriger ne consomme aucun envoi", async () => {
+    const r = await soumettreQuestionnaire(entree({ attestation: false }));
+    expect(r).toMatchObject({ ok: false, motif: "invalide" });
+    const cles = m.rate.mock.calls.map((c) => c[0] as string);
+    expect(cles).toHaveLength(1);
+    expect(cles[0]).toMatch(/^equipe-questionnaire:essai:/);
+    expect(m.rate.mock.calls[0]![1]).toEqual({ limit: 30, windowSec: 3600 });
   });
   it("limite de débit dépassée : rien d'écrit", async () => {
     m.rate.mockResolvedValue({ allowed: false, count: 6, remaining: 0, resetAt: 0, panne: false });

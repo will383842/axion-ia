@@ -104,6 +104,14 @@ describe("liste", () => {
       orderBy: [{ recuLe: "asc" }, { id: "asc" }],
     });
   });
+  it("Spam à vérifier : le plus récent en tête ; « À traiter » garde le plus ancien", async () => {
+    await lireEmailsNonRanges({ ...demande, onglet: "spam" }, "admin");
+    await lireEmailsNonRanges({ ...demande, onglet: "a-traiter" }, "admin");
+    expect(m.findMany.mock.calls.map(([a]) => a.orderBy)).toEqual([
+      [{ recuLe: "desc" }, { id: "asc" }],
+      [{ recuLe: "asc" }, { id: "asc" }],
+    ]);
+  });
   it("table absente : indisponible ; autre panne : remonte", async () => {
     m.count.mockRejectedValue(absente);
     expect(await lireEmailsNonRanges(demande, "admin")).toEqual({ etat: "indisponible" });

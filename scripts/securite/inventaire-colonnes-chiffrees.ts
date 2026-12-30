@@ -17,20 +17,23 @@
  * Ne lit ni n'affiche JAMAIS une valeur : seulement des noms de tables, de colonnes et des comptes. Une seule
  * instruction `SELECT count(*)` par colonne, aucune écriture.
  *
- * ⚠️ Limite connue : pour une colonne JSON déjà au registre, on ne vérifie pas le CHEMIN du chiffré (une colonne
- * connue qui porterait aussi un chiffré ailleurs dans son JSON ne serait pas signalée). TODO PR-3 si besoin.
+ * Pour une colonne JSON de `COLONNES_JSON`, le CHEMIN n'est pas vérifié ici : la rotation parcourt tout le document
+ * et compte « hors chemin » ce qui n'est pas déclaré.
  */
 import {
   CAS_SPECIAUX,
   COLONNES_CHIFFREES,
+  COLONNES_JSON,
   type ColonneChiffree,
 } from "@/lib/pii-colonnes-chiffrees";
+import { ident } from "@/lib/sql-ident";
 
 type EntreeConnue = Partial<ColonneChiffree> & Pick<ColonneChiffree, "modele" | "champ">;
 
-/** Registre + colonnes des cas spéciaux : connues, donc pas « absentes » (elles restent non couvertes). */
+/** Registre + JSON + colonnes des cas spéciaux : connues, donc pas « absentes ». */
 const CONNUES: ReadonlyArray<{ modele: string; champ: string }> = [
   ...COLONNES_CHIFFREES,
+  ...COLONNES_JSON,
   ...CAS_SPECIAUX.filter((c) => c.genre !== "r2").map((c) => {
     const [modele = "", champ = ""] = c.nom.split(".");
     return { modele, champ };
@@ -82,10 +85,8 @@ export interface RapportInventaire {
 const PREFIXE_V1 = "enc:v1:";
 const PREFIXE_V2 = "enc:v2:";
 
-/** Entre guillemets doubles (les noms viennent d'`information_schema`, mais on échappe quand même). */
-export function ident(nom: string): string {
-  return `"${nom.replace(/"/g, '""')}"`;
-}
+// Les noms viennent d'`information_schema`, mais on échappe quand même.
+export { ident };
 
 export function typeDe(dataType: string, udtName: string): TypeColonne | null {
   if (dataType === "bytea") return "octets";

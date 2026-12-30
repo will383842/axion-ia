@@ -41,6 +41,7 @@ import { empreinteIban, ibanNormalise } from "@/lib/iban-empreinte";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { journaliser } from "@/server/journal/journaliser";
+import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 
 import { deposerPieceFormateur } from "./depot";
 import { envoyer } from "./envois";
@@ -458,6 +459,7 @@ export type ResultatTraitement =
         | "trop_tot"
         | "non_avisee"
         | "rib_absent"
+        | "rib_a_controler"
         | "fiche_close"
         | "deja_traitee"
         | "motif"
@@ -528,9 +530,13 @@ export async function validerDemandeChangement(p: {
           statutValidation: { not: "rejete" },
           createdAt: { gte: new Date(d.createdAt.getTime() - FENETRE_RIB_AVANT_DEMANDE_MS) },
         },
+        orderBy: { createdAt: "desc" },
         select: { id: true },
       });
       if (rib === null) return { ok: false, raison: "rib_absent" };
+      // ARGENT : le RIB le plus récent doit avoir un verdict « sain » de l'antivirus.
+      const controleRib = await verifierFichier("TrainerDocument", rib.id);
+      if (controleRib !== "ok") return { ok: false, raison: "rib_a_controler" };
     }
     if (!d.trainer.actif || d.trainer.finCollaborationAt !== null) {
       return { ok: false, raison: "fiche_close" };

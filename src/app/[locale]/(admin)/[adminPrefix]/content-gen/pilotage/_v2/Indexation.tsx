@@ -13,6 +13,7 @@ import type {
 } from "@/server/seo-pilotage/ecran/indexation";
 import { LIBELLES_CAUSE } from "@/server/seo-pilotage/diagnostic";
 import type { GscSitemap } from "@/server/content-gen/seo/gsc-client";
+import { formatJourIsoParis } from "@/lib/format-date-fr";
 
 const COUVERTURES: Readonly<Record<CleCouverture, string>> = {
   indexe: "Présentes dans Google",
@@ -212,7 +213,7 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
 
 function dateLue(v: string | null): string {
   const t = v ? Date.parse(v) : NaN;
-  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : "indisponible";
+  return Number.isFinite(t) ? formatJourIsoParis(new Date(t)) : "indisponible";
 }
 
 export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | null }) {

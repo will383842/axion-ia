@@ -92,11 +92,17 @@ describe("envoyerReponsesBarometre", () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  it("Turnstile refusé : aucun create", async () => {
+  it("vérification refusée, absente ou en panne : réponse enregistrée et marquée", async () => {
+    const campagne = () => createMock.mock.calls.at(-1)![0].data.campagne as string;
     tsMock.mockResolvedValue(false);
-    const r = await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent });
-    expect(r.ok).toBe(false);
-    expect(createMock).not.toHaveBeenCalled();
+    expect(await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent })).toEqual({ ok: true });
+    expect(campagne()).toBe("barometre-2027-nv");
+    const { turnstileToken: _omis, ...sansJeton } = UTILISATEUR as Record<string, unknown>;
+    expect(await envoyerReponsesBarometre({ ...sansJeton, ...lent })).toEqual({ ok: true });
+    expect(campagne()).toBe("barometre-2027-nv");
+    tsMock.mockRejectedValue(new Error("panne"));
+    expect(await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent })).toEqual({ ok: true });
+    expect(campagne()).toBe("barometre-2027-nv");
   });
 
   it("limite de débit dépassée : aucun create, clé sans IP en clair", async () => {
@@ -109,6 +115,30 @@ describe("envoyerReponsesBarometre", () => {
     expect(cle).not.toContain(IP);
   });
 
+  const compteurs = () =>
+    rlMock.mock.calls.map((c) => [c[0] as string, (c[1] as { limit: number }).limit] as const);
+
+  it("envois comptés après vérification : 12 si vérifié, 5 sinon, seaux séparés", async () => {
+    await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent });
+    const [essai, verifie] = compteurs();
+    expect(essai![0]).toMatch(/^barometre-q:essai:/);
+    expect(essai![1]).toBe(30);
+    expect(verifie![1]).toBe(12);
+    rlMock.mockClear();
+    tsMock.mockResolvedValue(false);
+    await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent });
+    const [, nonVerifie] = compteurs();
+    expect(nonVerifie![0]).toMatch(/^barometre-q:non-verifie:/);
+    expect(nonVerifie![0]).not.toBe(verifie![0]);
+    expect(nonVerifie![1]).toBe(5);
+  });
+
+  it("essais épuisés : la vérification n'est pas appelée", async () => {
+    rlMock.mockResolvedValue({ allowed: false });
+    await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent });
+    expect(tsMock).not.toHaveBeenCalled();
+  });
+
   it("startedAt absent : refusé, aucun create (le délai minimal n'est plus contournable)", async () => {
     const { startedAt: _omis, ...sansDebut } = UTILISATEUR as Record<string, unknown>;
     const r = await envoyerReponsesBarometre(sansDebut);
@@ -116,15 +146,13 @@ describe("envoyerReponsesBarometre", () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  it("sans IP : seau « inconnu » à limite plus large (60), avec IP : 5", async () => {
+  it("sans IP : seau « inconnu » à limite plus large (60)", async () => {
     ipMock.mockResolvedValue(null);
     await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent });
-    expect(rlMock.mock.calls[0]![0]).toBe("barometre-q:inconnu");
-    expect(rlMock.mock.calls[0]![1]).toMatchObject({ limit: 60 });
-    rlMock.mockClear();
-    ipMock.mockResolvedValue(IP);
-    await envoyerReponsesBarometre({ ...UTILISATEUR, ...lent });
-    expect(rlMock.mock.calls[0]![1]).toMatchObject({ limit: 5 });
+    expect(compteurs()).toEqual([
+      ["barometre-q:essai:inconnu", 120],
+      ["barometre-q:inconnu", 60],
+    ]);
   });
 
   it("filtre rejoué côté serveur : q5 envoyé avec q4 « non » refusé", async () => {

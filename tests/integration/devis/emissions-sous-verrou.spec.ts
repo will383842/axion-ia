@@ -14,6 +14,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PrismaClient, type Prisma } from "../../../prisma/generated/client";
+import { lignesDEssai, retirerLignesDEssai } from "./menage-essai";
 
 const h = vi.hoisted(() => ({
   pendantLeRendu: null as null | ((nouvelId: string) => Promise<void>),
@@ -106,6 +107,8 @@ const JOUR = 86_400_000;
 const HASH = "c".repeat(64);
 const suffixe = () => randomUUID().slice(0, 10).toUpperCase();
 let formationId = "";
+/** Identifiants créés par ce fichier : le ménage part d'eux. */
+const crees = lignesDEssai();
 
 beforeAll(async () => {
   if (!process.env["DATABASE_URL"]) throw new Error("DATABASE_URL (base d'essai) est obligatoire.");
@@ -124,6 +127,7 @@ beforeAll(async () => {
       anglePedagogiqueFr: "Angle",
     },
   });
+  crees.offreIds.push(offre.id);
   const formation = await db.formation.create({
     data: {
       numero: `T477-${s}`,
@@ -134,6 +138,7 @@ beforeAll(async () => {
     },
   });
   formationId = formation.id;
+  crees.formationIds.push(formation.id);
 });
 
 beforeEach(() => {
@@ -142,6 +147,7 @@ beforeEach(() => {
 });
 
 afterAll(async () => {
+  await retirerLignesDEssai(db, crees);
   await db.$disconnect();
 });
 
@@ -149,7 +155,7 @@ afterAll(async () => {
 
 async function formateur() {
   const s = suffixe();
-  return db.trainer.create({
+  const cree = await db.trainer.create({
     data: {
       nom: "Essai",
       prenom: "Alex",
@@ -158,6 +164,8 @@ async function formateur() {
       siret: "12345678900011",
     },
   });
+  crees.formateurIds.push(cree.id);
+  return cree;
 }
 
 async function session(trainerId: string) {

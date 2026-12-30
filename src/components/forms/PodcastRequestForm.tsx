@@ -40,9 +40,9 @@ export function PodcastRequestForm() {
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState(false);
   const {
-    token: turnstileToken,
     widget: turnstileWidget,
     reset: resetTurnstile,
+    attendreJeton,
   } = useTurnstileToken("podcast");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -60,7 +60,9 @@ export function PodcastRequestForm() {
       fd.set("consent", "true");
       const src = readSourceParam();
       if (src) fd.set("source", src);
-      if (turnstileToken) fd.set("cf-turnstile-response", turnstileToken);
+      // Sans jeton après l'attente, l'envoi part quand même : le serveur le marque.
+      const jeton = await attendreJeton();
+      if (jeton) fd.set("cf-turnstile-response", jeton);
       const result = await submitPodcastRequestAction({ ok: false, error: "" }, fd);
       if (!result.ok) {
         resetTurnstile();

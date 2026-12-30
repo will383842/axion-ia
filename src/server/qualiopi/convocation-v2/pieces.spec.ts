@@ -28,6 +28,7 @@ vi.mock("@/server/qualiopi/documents/production/producteurs", () => produire);
 
 import {
   MARQUE_TEXTE_V2,
+  MOTIF_MENTION_ESPACE_CLIENT,
   MOTIF_RECTIFICATION_V2,
   assurerPiecesConvocation,
   estTexteV2,
@@ -35,7 +36,9 @@ import {
   nomFichierPiece,
 } from "./pieces";
 
-const CREE = new Date("2026-11-03T09:00:00Z");
+const CREE = new Date("2027-01-05T09:00:00Z");
+/** Avant que le gabarit porte la phrase sur l'espace client. */
+const SANS_LA_PHRASE = new Date("2026-12-27T09:00:00Z");
 const IN = { enrollmentId: "e1", sessionId: "s1", traineeId: "t1" };
 
 function doc(type: string, numero: string, over: Record<string, unknown> = {}) {
@@ -112,7 +115,7 @@ describe("assurerPiecesConvocation", () => {
         "AXI-DOC-3",
         "AXI-DOC-4",
       ]);
-      expect(r.pieces[0]!.r2Key).toBe("documents/2026/convocation/AXI-DOC-1.pdf");
+      expect(r.pieces[0]!.r2Key).toBe("documents/2027/convocation/AXI-DOC-1.pdf");
       expect(r.pieces[0]!.nomFichier).toBe("AXI-DOC-1 - Convocation.pdf");
     }
   });
@@ -134,6 +137,65 @@ describe("assurerPiecesConvocation", () => {
       rectificationMotif: MOTIF_RECTIFICATION_V2,
     });
     expect(produire.produireLivretAccueil).not.toHaveBeenCalled();
+  });
+
+  const v2Ancienne = (type: string, numero: string, plus: Record<string, unknown> = {}) =>
+    doc(type, numero, {
+      createdAt: SANS_LA_PHRASE,
+      metadata: { convocationV2: true },
+      envoyeAt: null,
+      ...plus,
+    });
+
+  it("v2 produite sans la phrase, jamais envoyée : RECTIFIÉE avant de partir", async () => {
+    registre({
+      convocation: [v2Ancienne("convocation", "AXI-DOC-1")],
+      programme: [doc("programme", "AXI-DOC-2")],
+      reglement_interieur: [doc("reglement_interieur", "AXI-DOC-3")],
+      livret_accueil: [v2Ancienne("livret_accueil", "AXI-DOC-4")],
+    });
+    findUnique.mockResolvedValue(doc("convocation", "AXI-DOC-NEUF"));
+
+    const r = await assurerPiecesConvocation(IN);
+
+    const attendu = {
+      versionTexte: 2,
+      metadata: { convocationV2: true },
+      rectificationMotif: MOTIF_MENTION_ESPACE_CLIENT,
+    };
+    expect(produire.produireConvocation).toHaveBeenCalledWith("e1", attendu);
+    expect(produire.produireLivretAccueil).toHaveBeenCalledWith("s1", attendu);
+    expect(r.ok && r.pieces.map((p) => p.numero)).not.toContain("AXI-DOC-1");
+  });
+
+  it("déjà envoyée : ni refaite ni annulée", async () => {
+    registre({
+      convocation: [v2Ancienne("convocation", "AXI-DOC-1", { envoyeAt: SANS_LA_PHRASE })],
+      programme: [doc("programme", "AXI-DOC-2")],
+      reglement_interieur: [doc("reglement_interieur", "AXI-DOC-3")],
+      livret_accueil: [v2Ancienne("livret_accueil", "AXI-DOC-4", { envoyeAt: SANS_LA_PHRASE })],
+    });
+
+    const r = await assurerPiecesConvocation(IN);
+
+    expect(r.ok).toBe(true);
+    for (const p of Object.values(produire)) expect(p).not.toHaveBeenCalled();
+  });
+
+  it("une pièce portant la phrase passe devant une ancienne déjà envoyée", async () => {
+    registre({
+      convocation: [
+        doc("convocation", "AXI-DOC-9", { metadata: { convocationV2: true }, envoyeAt: null }),
+        v2Ancienne("convocation", "AXI-DOC-1", { envoyeAt: SANS_LA_PHRASE }),
+      ],
+      programme: [doc("programme", "AXI-DOC-2")],
+      reglement_interieur: [doc("reglement_interieur", "AXI-DOC-3")],
+      livret_accueil: [doc("livret_accueil", "AXI-DOC-4", { metadata: { convocationV2: true } })],
+    });
+
+    const r = await assurerPiecesConvocation(IN);
+
+    expect(r.ok && r.pieces[0]!.numero).toBe("AXI-DOC-9");
   });
 
   it("la convocation est cherchée PAR stagiaire, les autres par session ; ni annulée ni copie", async () => {

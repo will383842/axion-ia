@@ -24,6 +24,6 @@ export async function constaterDoubleEmploi(
   const autres = conflits.length > 1 ? ` (et ${conflits.length - 1} autre(s))` : "";
   return (
     `ce formateur est déjà mobilisé sur « ${premier?.titre ?? "une autre prestation"} »` +
-    ` du ${premier?.debut.toLocaleDateString("fr-FR")} au ${(premier?.fin ?? premier?.debut)?.toLocaleDateString("fr-FR")}${autres}.`
+    ` du ${premier?.debut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} au ${(premier?.fin ?? premier?.debut)?.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}${autres}.`
   );
 }

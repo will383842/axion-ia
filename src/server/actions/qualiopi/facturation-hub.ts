@@ -462,10 +462,10 @@ export async function genererFactureDepuisDevisAction(
         const encaissableLe = dateEncaissablePartir(engagement.date);
         const origine =
           engagement.source === "signature_contrat"
-            ? `Le contrat de formation a été signé le ${engagement.date.toLocaleDateString("fr-FR")}`
-            : `Aucun contrat de formation signé n'est rattaché à ce devis : le délai court, à titre de repli, depuis l'acceptation du devis le ${engagement.date.toLocaleDateString("fr-FR")}`;
+            ? `Le contrat de formation a été signé le ${engagement.date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
+            : `Aucun contrat de formation signé n'est rattaché à ce devis : le délai court, à titre de repli, depuis l'acceptation du devis le ${engagement.date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
         return {
-          error: `${prefixe} ${origine} — facturation possible à partir du ${encaissableLe.toLocaleDateString("fr-FR")}.`,
+          error: `${prefixe} ${origine} — facturation possible à partir du ${encaissableLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.`,
         };
       }
       return {

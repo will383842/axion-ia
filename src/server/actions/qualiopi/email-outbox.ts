@@ -21,6 +21,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { enqueueEmail, sonderEnvoiOutboxAvecLien } from "@/server/queue/queues";
+import { tracerConvocationApprouvee } from "@/server/qualiopi/notifications/notifications-service";
 import { cleTacheOutbox, MiseEnFileIncertaine } from "@/server/email/outbox-en-cours";
 import type { MotifRetenue } from "@/server/email/suppression";
 import type { EmailJobName } from "@/server/queue/types";
@@ -340,6 +341,20 @@ export async function approuverEmailAction(
         ...(masque.modifie ? { payload: masque.payload as Prisma.InputJsonValue } : {}),
       },
     });
+    // La convocation d'un stagiaire (pas la copie à l'entreprise, au même gabarit).
+    if (
+      email.template === "qualiopi-convocation" &&
+      email.entityType === "Enrollment" &&
+      email.entityId &&
+      payload["copieEntreprise"] !== true
+    ) {
+      await tracerConvocationApprouvee({
+        enrollmentId: email.entityId,
+        numeroSession: payload["numeroSession"],
+        r2Keys: (attachments ?? []).map((a) => a.r2Key),
+        instant: new Date(),
+      });
+    }
     if (marque.count === 0) {
       // OUT-1 : la ligne n'est plus « approuvé » (le balayage l'a déjà tranchée) : rien à écraser.
       Sentry.captureMessage("Envoi approuvé : la ligne n'était plus « approuvé » à l'écriture", {

@@ -288,7 +288,7 @@ export function BlocFiabilite({
             <Carte key={i.id} ton="warning">
               <AdminBadge tone="warning" plein>
                 <TriangleAlert size={16} aria-hidden="true" className={ICONE} />{" "}
-                {i.dateIncident.toLocaleDateString("fr-FR")}
+                {i.dateIncident.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
               </AdminBadge>
               <div className="flex flex-col gap-[var(--space-admin-1)]">
                 <span className="text-[length:var(--text-admin-base)] font-semibold text-[color:var(--color-admin-fg)]">
@@ -381,7 +381,9 @@ export function BlocMissions({
             <Carte key={`${r.session.numero}-${i}`} ton="destructive">
               <AdminBadge tone="destructive" plein>
                 <UserX size={16} aria-hidden="true" className={ICONE} /> Refusée
-                {r.reponduAt !== null ? ` le ${r.reponduAt.toLocaleDateString("fr-FR")}` : ""}
+                {r.reponduAt !== null
+                  ? ` le ${r.reponduAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
+                  : ""}
               </AdminBadge>
               <div className="flex flex-col gap-[var(--space-admin-2)]">
                 <span className="text-[length:var(--text-admin-base)] font-semibold text-[color:var(--color-admin-fg)]">

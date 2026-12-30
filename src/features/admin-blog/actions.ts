@@ -20,7 +20,10 @@ import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
 import { enqueueIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
 import { controlerMiseAJourPorte } from "@/server/content-gen/porte-qualite-mise-a-jour-io";
-import { purgerArticleRetire } from "@/server/actions/content-gen/article-purge";
+import {
+  purgerArticleRetire,
+  rafraichirFaqDeLArticle,
+} from "@/server/actions/content-gen/article-purge";
 import { depuisSaisieParis } from "./date-paris";
 import { decidePhotoCouverture } from "./photo-couverture";
 import { classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
@@ -547,6 +550,11 @@ export async function upsertArticleAction(
     revalidatePath(`/fr/blog/${parsed.data.fr.slug}`);
     if (enEcrite) revalidatePath(`/en/blog/${enEcrite.slug}`);
 
+    // Les questions de FAQ tirées de l'article suivent son retrait et sa remise en ligne.
+    if (parsed.data.id && etaitPublie !== (parsed.data.status === "published")) {
+      await rafraichirFaqDeLArticle(article.id, "admin-blog-statut");
+    }
+
     // GSC-14 — purge du CDN dans deux cas seulement : article publié qui cesse de
     // l'être, ou article publié qui change d'adresse.
     if (etaitPublie && oldSlugs.fr) {
@@ -663,6 +671,8 @@ export async function archiveArticleAction(
       await purgerSansEchec(t.slug, t.article.isNews, "admin-blog-archive");
     }
   }
+
+  await rafraichirFaqDeLArticle(id, "admin-blog-archive");
 
   // Audit indexation 2026-05-15 P0-8 — ping IndexNow + Google `URL_DELETED`
   // pour chaque URL devenue archivée. Sans ce ping, Bing/Yandex continuaient à
