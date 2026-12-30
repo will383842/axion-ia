@@ -148,6 +148,31 @@ describe("exportSubmissionsCsvAction — N lignes pour N soumissions", () => {
     expect(changes["lignes"]).toBe(50_000);
   }, 120_000);
 
+  it("une coordonnée non déchiffrée est annoncée dans le fichier et au journal", async () => {
+    submissionFindMany.mockResolvedValueOnce([
+      ligne(1, { contactName: "enc:v1:abime", contactPhone: "enc:v1:abime" }),
+      ligne(2),
+    ]);
+    const { csv } = await exportSubmissionsCsvAction({});
+    expect(csv).toContain("### 2 coordonnée(s)");
+    const { changes } = activityLogCreate.mock.calls[0]![0].data;
+    expect(changes).toMatchObject({ illisibles: 2, lignes: 2 });
+  });
+
+  it("avec une recherche, une demande illisible écartée est annoncée, pas oubliée", async () => {
+    servir([
+      ligne(1, { contactName: "enc:v1:abime" }),
+      ligne(2, { contactName: "Camille Test" }),
+      ligne(3),
+    ]);
+    const { csv } = await exportSubmissionsCsvAction({ search: "camille" });
+    expect(csv).toContain("Camille Test");
+    expect(csv).not.toContain("sub-000001");
+    expect(csv).toContain("### Recherche INCOMPLÈTE : 1 demande(s)");
+    const { changes } = activityLogCreate.mock.calls[0]![0].data;
+    expect(changes).toMatchObject({ lignes: 1, ecarteesSansLecture: 1 });
+  });
+
   it("une base vide rend l'en-tête seul, pas un fichier vide", async () => {
     servir([]);
     const { csv } = await exportSubmissionsCsvAction({});
