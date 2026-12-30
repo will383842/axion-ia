@@ -454,6 +454,39 @@ describe("documents de session remis hors de l'espace", () => {
   });
 });
 
+describe("la phrase « remis autrement » ne nomme que les pièces du rôle", () => {
+  it.each([
+    ["responsable", "comme la convention, la facture ou les certificats,"],
+    ["facturation", "comme la convention ou la facture,"],
+    ["formation_rh", "comme la convention ou les certificats,"],
+  ])("%s", async (role, attendu) => {
+    d.session.mockResolvedValue(membre(role));
+    mesPieces([facture], false, true);
+    maPrestation({ remisAutrement: true });
+    for (const page of [Documents, Prestation]) {
+      expect(texte(await html(page as Page))).toContain(
+        `Certains documents de session, ${attendu}`,
+      );
+    }
+  });
+
+  it("filtre « Conventions » vide, pièce fermée : la phrase, une seule fois, à la place de « Aucune »", async () => {
+    const PHRASE = "vous sont remis par votre interlocuteur habituel.";
+    mesPieces([facture], false, true);
+    const t = texte(await html(Documents as Page, { famille: "conventions" }));
+    expect(t).not.toContain("Aucune convention");
+    expect(t.split(PHRASE)).toHaveLength(2);
+    mesPieces([facture]);
+    expect(texte(await html(Documents as Page, { famille: "conventions" }))).toContain(
+      "Aucune convention pour l’instant.",
+    );
+    mesPieces([piece()], false, true);
+    expect(texte(await html(Documents as Page, { famille: "factures" }))).toContain(
+      "Aucune facture pour l’instant.",
+    );
+  });
+});
+
 describe("documents", () => {
   it("lien simple vers la route des pièces ; sans fichier, la ligne reste sans bouton", async () => {
     mesPieces([piece(), { ...facture, servable: false }]);

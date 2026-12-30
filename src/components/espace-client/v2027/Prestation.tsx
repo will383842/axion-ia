@@ -5,7 +5,7 @@ import { EtiquetteStatut, pictoDuType, TEINTE_TYPE } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
 import { EtiquetteDocument, MentionRemplacement, TitreDocument } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
-import { PHRASE_REMIS_AUTREMENT, phraseVide } from "./Documents";
+import { phraseRemisAutrement, phraseVide } from "./Documents";
 import { Picto } from "./Pictos";
 import { Restitution, type RestitutionSession } from "./Restitution";
 import type { CadreEspace, DocumentClient, Lien, StatutPrestation, TypePrestation } from "./types";
@@ -258,7 +258,7 @@ export function Prestation({
                 {tronque && (documents.length > 0 || documentsFinaux.length > 0) ? (
                   <p className="m">Des documents plus anciens peuvent manquer.</p>
                 ) : null}
-                {remisAutrement ? <p className="m">{PHRASE_REMIS_AUTREMENT}</p> : null}
+                {remisAutrement ? <p className="m">{phraseRemisAutrement(cadre.role)}</p> : null}
                 <p className="tous">
                   <a className="lnk" href={cadre.liens.documents}>
                     Voir tous les documents

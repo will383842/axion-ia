@@ -12,7 +12,7 @@ import { LIBELLE_ROLE, MAX_AFFICHES, ROLES, type CadreEspace, type RoleEspace } 
 
 /**
  * Ce que chaque rôle voit en V1 (`pieces-visibles.ts`) et peut faire. « De l’espace » : certaines pièces de session
- * sont remises autrement (`PHRASE_REMIS_AUTREMENT`), un rôle ne les promet donc pas toutes.
+ * sont remises autrement (`phraseRemisAutrement`), un rôle ne les promet donc pas toutes.
  */
 const DROITS: Readonly<Record<RoleEspace, string>> = {
   responsable: "voit les prestations et tous les documents de l’espace, invite et retire.",
