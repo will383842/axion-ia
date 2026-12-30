@@ -31,8 +31,8 @@
 //   Jamais écartées ni seulement comptées, quel que soit l'expéditeur. Une copie cachée ne se voit que dans les
 //   en-têtes : ils sont donc lus AVANT toute exclusion, réception et Spam, sur le même plafond.
 //   Une copie cachée d'un message déjà inscrit fait passer sa ligne en réservée, sans texte.
-//   Personne effacée : inscrit, sans texte ni nom ; sans adresse non plus si le message est d'AVANT
-//   l'effacement. La demande reste à traiter : elle se lit dans Zoho.
+//   Personne effacée : inscrit, sans texte, nom ni adresse, quelle que soit la date du message. La demande
+//   reste à traiter : elle se lit dans Zoho.
 //
 // ── Effacement ─────────────────────────────────────────────────────────────
 //   Deux preuves, lues avant et après chaque écriture : la marque de `email_oppositions`, et la trace non levée
@@ -249,7 +249,14 @@ async function enregistrer(
         // Une demande réservée masquée puis traitée n'a plus son identifiant : l'expéditeur et la date suffisent.
         OR: [{ internetMessageId }, { internetMessageId: null, categorie: CATEGORIE_SANS_TEXTE }],
       },
-      select: { id: true, dossier: true, categorie: true, rangeMotif: true },
+      select: {
+        id: true,
+        dossier: true,
+        categorie: true,
+        traiteLe: true,
+        rangeLe: true,
+        rangeMotif: true,
+      },
     });
     if (jumeau) {
       if (!essai && reserve && jumeau.categorie !== CATEGORIE_SANS_TEXTE) {
@@ -349,6 +356,8 @@ function masque(): { nomChiffre: null; adresseChiffree: string } {
 async function passerEnReservee(
   ligne: {
     readonly id: string;
+    readonly traiteLe: Date | null;
+    readonly rangeLe: Date | null;
     readonly rangeMotif: string | null;
   },
   destinataire: string,
@@ -358,6 +367,9 @@ async function passerEnReservee(
     (await effacements([fromEmailHash])).has(fromEmailHash);
   const effaceAvant = await efface();
   const parFiche = ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement);
+  // Personne effacée, demande ouverte : visible dès CETTE écriture. Si la base coupe avant la suivante, la ligne
+  // est déjà réservée et ne repasse plus ici : écartée, la demande resterait cachée.
+  const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || parFiche);
   await prisma.emailNonRange.update({
     where: { id: ligne.id },
     data: {
@@ -367,6 +379,7 @@ async function passerEnReservee(
       extraitChiffre: null,
       ...(parFiche ? { rangeLe: null, rangeMotif: null } : {}),
       ...(effaceAvant ? masque() : {}),
+      ...(aRouvrir ? { ecarteLe: null } : {}),
     },
   });
   // Relu APRÈS l'écriture : un effacement au même instant a pu écarter la ligne encore ordinaire.

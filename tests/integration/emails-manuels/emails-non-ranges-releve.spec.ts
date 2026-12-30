@@ -707,6 +707,47 @@ describe("demande réservée ouverte et effacement", () => {
     expect(decryptPii(l!.adresseChiffree)).toBe(ADRESSE_EFFACEE);
   });
 
+  it("base coupée entre les deux écritures du passage en réservée : la demande reste visible", async () => {
+    const entetes = { "message-id": [`<${P}-coupure@exemple-fictif.fr>`] };
+    const qui = "coupure";
+    const receivedAt = plus(T0, -60);
+    const premier = msg(qui, { entetes, receivedAt, sender: "Personne Fictive" });
+    await passer(boite([premier]).client);
+    await effacerCible(qui, T0);
+    const copie = msg(qui, {
+      receivedAt,
+      toAddress: "",
+      entetes: { ...entetes, "delivered-to": ["dpo@axion-ia.com"] },
+    });
+    // La seconde écriture est la seule qui trouve la ligne déjà réservée : elle échoue.
+    await db.$executeRawUnsafe(
+      "CREATE FUNCTION enr_course() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'base coupée'; END $$ LANGUAGE plpgsql",
+    );
+    try {
+      await db.$executeRawUnsafe(
+        "CREATE TRIGGER enr_course BEFORE UPDATE ON emails_non_ranges FOR EACH ROW WHEN (OLD.categorie = 'dpo-handicap') EXECUTE FUNCTION enr_course()",
+      );
+      await passer(boite([premier, copie]).client, plus(T0, 15));
+    } finally {
+      await db.$executeRawUnsafe("DROP FUNCTION enr_course() CASCADE");
+    }
+    await passer(boite([premier, copie]).client, plus(T0, 30));
+    const [l, ...reste] = await visibles();
+    expect(reste).toEqual([]);
+    expect(l).toMatchObject({ categorie: "dpo-handicap", nomChiffre: null, objetChiffre: null });
+    expect(decryptPii(l!.adresseChiffree)).toBe(ADRESSE_EFFACEE);
+  });
+
+  it("rejeu : une ligne masquée reçue après la demande n'est pas comptée comme laissée visible", async () => {
+    const qui = "masquee-apres-demande";
+    const avant = (await rejouerEffacements()).emailsNonRangesAVerifier;
+    // Demande du 10/12, message du 20/12 : inscrit masqué.
+    await marquer(qui, new Date("2026-12-10T10:00:00Z"));
+    await passer(boite([msg(qui, DPO)]).client);
+    expect(decryptPii((await lignes())[0]!.adresseChiffree)).toBe(ADRESSE_EFFACEE);
+    expect((await rejouerEffacements()).emailsNonRangesAVerifier).toBe(avant);
+  });
+
   it("effacement arrivé après le dernier contrôle : la ligne réservée reste, masquée", async () => {
     const qui = "course-reservee";
     effacees.push(hash(adresse(qui)));
@@ -797,7 +838,7 @@ describe("aucune donnée effacée ne réapparaît", () => {
   it("ligne masquée traitée, identifiant vidé : le message déplacé n'est pas réinscrit", async () => {
     const entetes = { "message-id": [`<${P}-deplace@exemple-fictif.fr>`] };
     const qui = "deplace";
-    const recu = { ...DPO, entetes, receivedAt: plus(T0, -30) };
+    const recu = { ...DPO, entetes, receivedAt: plus(T0, -60) };
     await passer(boite([msg(qui, recu)]).client);
     await ecarterEmailsNonRangesPour(adresse(qui));
     await marquer(qui, T0);

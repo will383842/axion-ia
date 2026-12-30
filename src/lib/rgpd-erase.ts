@@ -813,10 +813,9 @@ function adresseNonRangeMasquee(chiffre: string): boolean {
 async function trierEmailsNonRangesDuRejeu(
   db: Pick<Prisma.TransactionClient, "emailNonRange">,
   demandes: ReadonlyMap<string, Date>,
-): Promise<{ readonly ecarter: string[]; readonly masquer: string[]; readonly masques: number }> {
+): Promise<{ readonly ecarter: string[]; readonly masquer: string[] }> {
   const ecarter: string[] = [];
   const masquer: string[] = [];
-  let masques = 0;
   for (const where of emailsNonRangesARejouer(demandes)) {
     const lignes = await db.emailNonRange.findMany({
       where,
@@ -824,18 +823,18 @@ async function trierEmailsNonRangesDuRejeu(
     });
     for (const l of lignes) {
       const reservee = l.categorie === CATEGORIE_NON_RANGE_RESERVEE;
-      if (reservee && adresseNonRangeMasquee(l.adresseChiffree)) masques += 1;
-      else if (reservee && !l.traiteLe && !l.rangeLe) masquer.push(l.id);
+      if (reservee && adresseNonRangeMasquee(l.adresseChiffree)) continue;
+      if (reservee && !l.traiteLe && !l.rangeLe) masquer.push(l.id);
       else ecarter.push(l.id);
     }
   }
-  return { ecarter, masquer, masques };
+  return { ecarter, masquer };
 }
 
 /**
  * Rejeu : lignes `emails_non_ranges` à remettre à l'écart ou à masquer, et lignes de ces mêmes empreintes
  * laissées VISIBLES (reçues après la demande, ou trace dont l'origine ne prouve pas que ces e-mails avaient
- * été écartés). Une demande réservée déjà masquée n'est ni l'une ni l'autre.
+ * été écartés). Une demande réservée déjà masquée, avant ou après la demande, n'est ni l'une ni l'autre.
  */
 async function compterEmailsNonRangesDuRejeu(
   db: Pick<Prisma.TransactionClient, "emailNonRange" | "$queryRaw">,
@@ -846,10 +845,15 @@ async function compterEmailsNonRangesDuRejeu(
   }
   const tri = await trierEmailsNonRangesDuRejeu(db, empreintes.demandes);
   const aEcarter = tri.ecarter.length + tri.masquer.length;
-  const presents = await db.emailNonRange.count({
-    where: { fromEmailHash: { in: [...empreintes.toutes] }, ecarteLe: null },
+  const visibles = { fromEmailHash: { in: [...empreintes.toutes] }, ecarteLe: null };
+  const presents = await db.emailNonRange.count({ where: visibles });
+  // Toutes dates : une réservée reçue APRÈS la demande est inscrite déjà masquée.
+  const reservees = await db.emailNonRange.findMany({
+    where: { ...visibles, categorie: CATEGORIE_NON_RANGE_RESERVEE },
+    select: { adresseChiffree: true },
   });
-  return { aEcarter, aVerifier: presents - aEcarter - tri.masques };
+  const masques = reservees.filter((l) => adresseNonRangeMasquee(l.adresseChiffree)).length;
+  return { aEcarter, aVerifier: presents - aEcarter - masques };
 }
 
 /** Rejeu : l'écriture, sur les mêmes conditions que le compte. Jamais de suppression. */
