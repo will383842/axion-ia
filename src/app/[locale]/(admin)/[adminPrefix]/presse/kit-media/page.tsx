@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · liste des assets du kit média.
+ * Admin — Espace presse · liste des assets du kit média.
  *
  * Liste tous les assets (brouillons inclus) avec leur type, statut et fichier.
  * Lecture directe via prisma. Suppression par ligne via le server action
@@ -27,7 +27,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Kit média | Axion-IA Admin",
+  title: "Espace presse — Kit média | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 

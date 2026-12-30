@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · édition d'un asset du kit média.
+ * Admin — Espace presse · édition d'un asset du kit média.
  *
  * 🔴 Cet écran manquait. Le kit média n'offrait qu'upload + suppression : un
  * titre mal saisi, un mauvais type ou un asset resté en brouillon ne pouvaient
@@ -36,7 +36,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Éditer un média | Axion-IA Admin",
+  title: "Espace presse — Éditer un média | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
