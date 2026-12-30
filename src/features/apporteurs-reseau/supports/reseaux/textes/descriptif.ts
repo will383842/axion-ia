@@ -9,6 +9,7 @@
 import { APPEL_DIAGNOSTIC } from "../../fiches/commun";
 import { mentionApporteur } from "../../mention";
 import type { DescriptifPersonne, PersonneKit } from "../types";
+import { SOUS_MON_STATUT } from "../../../textes-communs/statut";
 
 /** Une société, un réseau national : jamais « nos services » (c'est Axion-IA.com qui réalise). */
 export const PHRASE_SERVICES = "Une entreprise française, des collaborateurs dans toute la France.";
@@ -18,7 +19,7 @@ export const PHRASE_ROLE =
   "Axion-IA.com forme les équipes à l'IA et la branche sur les outils qu'elles utilisent déjà : devis, relances, factures, comptes rendus, plannings. L'outil prépare, la personne valide.";
 export const PHRASE_REALISE =
   "Axion-IA.com établit le devis et réalise la mission ; son équipe suit le dossier jusqu'à la fin.";
-export const PHRASE_STATUT_JE = "J'exerce sous mon propre statut professionnel.";
+export const PHRASE_STATUT_JE = `J'exerce ${SOUS_MON_STATUT}.`;
 export const PHRASE_DIAGNOSTIC = `${APPEL_DIAGNOSTIC.titre}${APPEL_DIAGNOSTIC.accent}, ${APPEL_DIAGNOSTIC.texte.charAt(0).toLowerCase()}${APPEL_DIAGNOSTIC.texte.slice(1)}`;
 
 /** Kit « sans page » : la mention de la personne, sans accord (aucune page, donc aucun « collaborateur / collaboratrice » choisi) : « Avec Axion-IA.com à Nantes ». */
