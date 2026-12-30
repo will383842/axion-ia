@@ -71,6 +71,7 @@ vi.mock("@/server/notifications", () => ({ notify: etat.notify }));
 
 import { computeBanners, getBackupAlerts, getBackupOverview } from "../queries";
 import { surveillerSauvegardes } from "../surveillance";
+import { libelleTache } from "../format";
 import { CADENCES, evaluerTache, TACHES_PLANIFIEES, type CadenceTache } from "../taches";
 
 const H = 3_600_000;
@@ -202,6 +203,80 @@ describe("la console montre l'arrêt", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("un dernier passage en échec se voit, même à l'heure", () => {
+  it.each([
+    ["weekly", "Hebdomadaire"],
+    ["monthly", "Mensuelle"],
+  ])("copie %s en échec, quotidienne réussie ensuite : carte rouge", async (kind, nom) => {
+    passage("postgres", kind, T0, { status: "failed", remotePath: null, failReason: "export" });
+    passage("postgres", "daily", apres(12 * H));
+    const o = (await getBackupOverview(apres(13 * H))).find((x) => x.component === "postgres")!;
+    expect(o).toMatchObject({ tone: "destructive", arretee: false, enEchec: true });
+    const echec = o.taches.find((t) => t.cadence === kind)!;
+    expect(libelleTache(echec)).toBe(`${nom} : dernier passage en échec`);
+    expect(computeBanners([o])).toMatchObject({
+      missedBackup: true,
+      details: [`PostgreSQL (dump) : ${nom} : dernier passage en échec`],
+    });
+    vi.useFakeTimers({ now: apres(13 * H), toFake: ["Date"] });
+    try {
+      const a = (await getBackupAlerts("x")).filter((x) => x.title === `Sauvegarde ${o.label}`);
+      expect(a).toEqual([
+        expect.objectContaining({
+          severity: "critical",
+          detail: `${nom} : dernier passage en échec`,
+        }),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("en échec puis plus rien : à l'arrêt l'emporte", () => {
+    const dernier = { startedAt: T0, status: "failed" as const };
+    expect(evaluerTache("postgres", "daily", dernier, apres(H)).situation).toBe("en_echec");
+    expect(evaluerTache("postgres", "daily", dernier, apres(2 * J)).situation).toBe("arretee");
+  });
+});
+
+describe("mémoire impossible à écrire : pas un message par heure", () => {
+  /** Comme le vrai hub : une clé déjà partie n'est pas renvoyée. */
+  let partis: Array<{ category: string; dedupTtlSec?: number }>;
+  beforeEach(() => {
+    const cles = new Set<string>();
+    partis = [];
+    etat.notify.mockImplementation(async (m) => {
+      if (m.dedupKey && cles.has(m.dedupKey)) return { ok: true, deduped: true, channels: {} };
+      if (m.dedupKey) cles.add(m.dedupKey);
+      partis.push(m);
+      return { ok: true, channels: { telegram: "sent" } };
+    });
+  });
+  const passer = async (de: number, a: number) => {
+    for (let h = de; h < a; h++) await surveillerSauvegardes(apres(h * H)).catch(() => {});
+  };
+
+  it("arrêt : un seul message, gardé 24 h ; un arrêt différent parle à son tour", async () => {
+    passage("secrets", "daily", T0);
+    etat.ecritureEnPanne = true;
+    await passer(28, 33);
+    expect(partis).toHaveLength(1);
+    expect(partis[0]!.dedupTtlSec).toBe(86_400);
+    passage("docuseal", "daily", apres(5 * H));
+    await passer(40, 43);
+    expect(partis).toHaveLength(2);
+  });
+
+  it("retour : un seul message", async () => {
+    passage("secrets", "daily", T0);
+    await passer(28, 29);
+    passage("secrets", "daily", apres(29 * H));
+    etat.ecritureEnPanne = true;
+    await passer(30, 35);
+    expect(partis.map((m) => m.category)).toEqual(["BACKUP_FAILED", "BACKUP_SUCCESS"]);
   });
 });
 

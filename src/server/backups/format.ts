@@ -45,6 +45,8 @@ export function libelleTache(t: EtatTache): string {
   switch (t.situation) {
     case "a_l_heure":
       return `${nom} : à l'heure`;
+    case "en_echec":
+      return `${nom} : dernier passage en échec`;
     case "arretee":
       return `${nom} : à l'arrêt, ${dureeCourte(t.retardMin)} de retard (${attendu} attendu)`;
     case "suspendue":
@@ -54,10 +56,13 @@ export function libelleTache(t: EtatTache): string {
   }
 }
 
-/** Les seules tâches à l'arrêt d'un composant, en une phrase. */
-export function resumeArrets(taches: readonly EtatTache[]): string {
+/** Les seules tâches d'un composant dans cette situation, en une phrase. */
+export function resumeTaches(
+  taches: readonly EtatTache[],
+  situation: "arretee" | "en_echec",
+): string {
   return taches
-    .filter((t) => t.situation === "arretee")
+    .filter((t) => t.situation === situation)
     .map(libelleTache)
     .join(" ; ");
 }

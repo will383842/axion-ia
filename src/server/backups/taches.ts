@@ -48,7 +48,7 @@ export const TACHES_PLANIFIEES: Partial<Record<BackupComponentValue, readonly Ca
   plausible_clickhouse: ["daily"],
 };
 
-export type SituationTache = "a_l_heure" | "arretee" | "jamais_vue" | "suspendue";
+export type SituationTache = "a_l_heure" | "en_echec" | "arretee" | "jamais_vue" | "suspendue";
 
 export interface DernierPassage {
   startedAt: Date;
@@ -76,5 +76,7 @@ export function evaluerTache(
   const { periodeMin, margeMin } = CADENCES[cadence];
   const ecoule = Math.floor((now.getTime() - dernier.startedAt.getTime()) / 60_000);
   const retardMin = Math.max(0, ecoule - periodeMin - margeMin);
-  return { ...base, retardMin, situation: retardMin > 0 ? "arretee" : "a_l_heure" };
+  if (retardMin > 0) return { ...base, retardMin, situation: "arretee" };
+  // Un échec reste dit sur SA tâche : la copie d'une autre cadence, réussie depuis, ne l'efface pas.
+  return { ...base, situation: dernier.status === "failed" ? "en_echec" : "a_l_heure" };
 }
