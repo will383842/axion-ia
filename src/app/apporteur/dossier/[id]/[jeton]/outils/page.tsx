@@ -93,12 +93,14 @@ export default async function OutilsCommunicationPage({ params, searchParams }: 
 
   return (
     <EspaceCadre
-      actif="documents"
+      actif={espaceV10Pour(dossier.id) ? "supports" : "documents"}
       base={base}
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
       titre="Mes outils de communication"
+      titreDansLaVue={unifie}
+      bandeau={{}}
     >
       {unifie ? (
         <VueOutilsUnifiesV10

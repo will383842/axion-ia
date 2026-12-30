@@ -6,7 +6,7 @@ import { revalidateTag } from "next/cache";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { ETIQUETTE_COMPTEURS } from "./compteurs-donnees";
 
-export { lireCalendrier } from "./calendrier-io";
+export { lireCalendrier, lireSansDate } from "./calendrier-io";
 export { compterARelire, compterMenu } from "./compteurs";
 export { Cadre } from "./Cadre";
 

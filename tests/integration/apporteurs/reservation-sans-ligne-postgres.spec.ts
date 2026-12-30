@@ -462,14 +462,19 @@ describe.skipIf(!jetable)("réservation d'une entreprise sans ligne, sur Postgre
     expect(tardifs(a.presentation)).toHaveLength(1);
   });
 
-  it("sans avenant, la fin du contrat termine l'entreprise en attente sans date de confirmation", async () => {
+  // Silence à J+5. Le rendez-vous proposé ne compte pas sans avenant : seule la date du silence décide (art. 3.2).
+  it.each([
+    ["avant le silence : terminée sans date de confirmation", "601000173", 3, false],
+    ["après le silence : le droit reste, coupé à la fin", "601000314", 12, true],
+  ])("sans avenant, fin du contrat %s", async (_cas, siren, jours, acquise) => {
     const { executerResiliation } = await import("@/features/apporteurs-reseau/resiliation");
-    const a = await dossier("601000173", false, { grandPublic: true });
+    const a = await dossier(siren, false, { grandPublic: true });
     const ligne = () =>
       prisma.presentationEntreprise.findUniqueOrThrow({
         where: { id: a.presentation },
         select: {
           apporteurId: true,
+          recueAt: true,
           statut: true,
           confirmeeAt: true,
           confirmationTacite: true,
@@ -487,7 +492,7 @@ describe.skipIf(!jetable)("réservation d'une entreprise sans ligne, sur Postgre
         rendezVousAt: dans(20),
       },
     });
-    const fin = dans(12);
+    const fin = dans(jours);
     await prisma.apporteurResiliation.create({
       data: {
         apporteurId: avant.apporteurId,
@@ -499,7 +504,18 @@ describe.skipIf(!jetable)("réservation d'une entreprise sans ligne, sur Postgre
       },
     });
     expect(await executerResiliation(avant.apporteurId, fin, fin)).toMatchObject({ ok: true });
-    expect(await ligne()).toEqual({ ...avant, statut: "terminee" });
+    expect(await ligne()).toEqual({
+      ...avant,
+      statut: "terminee",
+      ...(acquise
+        ? {
+            confirmeeAt: regles.ajouterJours(avant.recueAt, 31), // contactée le lendemain, puis trente jours
+            confirmationTacite: true,
+            protegeeJusquAt: fin,
+          }
+        : {}),
+    });
+    expect(alertes.filter((x) => x.cibleId === a.presentation)).toEqual([]);
     await prisma.apporteurResiliation.deleteMany({ where: { apporteurId: avant.apporteurId } });
   });
 

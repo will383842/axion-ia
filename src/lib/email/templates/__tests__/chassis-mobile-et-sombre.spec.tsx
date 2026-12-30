@@ -24,7 +24,9 @@ describe("châssis — mobile", () => {
   it("resserre la carte et le titre sur un téléphone", async () => {
     const h = await html("contact-confirmed");
     expect(h).toMatch(/@media screen and \(max-width: ?420px\)/);
-    expect(h).toMatch(/\.ax-card\s*\{[^}]*padding: ?24px 16px !important/);
+    expect(h).toMatch(
+      /\.ax-card, \.ax-marge\s*\{[^}]*padding-left: ?20px !important; padding-right: ?20px !important/,
+    );
     expect(h).toContain(`.ax-title { font-size:${TAILLES.titreMobile}px !important; }`);
     expect(TAILLES.titreMobile).toBeLessThan(TAILLES.titre);
     expect(h).toMatch(/<h1 class="ax-title"/);
