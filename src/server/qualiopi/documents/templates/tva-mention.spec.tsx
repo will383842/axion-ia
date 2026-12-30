@@ -169,6 +169,18 @@ describe("Mention TVA — garde-fou au niveau des sources", () => {
       "archives",
       "contrat-cadre.v3.tsx",
     ),
+    // Refonte 2027 (lot P3b) : copies du contrat-cadre (v4 émise) et de sa v3 arrêtée en charte v2, non
+    // émises. Même article 14.1, même texte mot pour mot (vérifié par le test de texte identique).
+    path.join("src", "server", "qualiopi", "documents", "templates", "v2027", "contrat-cadre.tsx"),
+    path.join(
+      "src",
+      "server",
+      "qualiopi",
+      "documents",
+      "templates",
+      "v2027",
+      "contrat-cadre-arretee-v3.tsx",
+    ),
   ];
 
   function fichiersDeRendu(): string[] {
