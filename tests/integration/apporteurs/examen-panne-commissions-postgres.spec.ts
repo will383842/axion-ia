@@ -254,6 +254,11 @@ describe.skipIf(!jetable)("panne de lecture de l'examen : l'étape des commissio
   }
 
   beforeAll(async () => {
+    // Registre public « indisponible » : le passage n'écrit alors rien. Le vrai registre dit fermé le SIREN
+    // d'exemple, et le passage suivant retient (à raison) la commission de cet apporteur.
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("registre public coupé pendant l'essai");
+    });
     process.env["PII_ENCRYPTION_KEY"] ??= "a".repeat(64);
     process.env["APPORTEURS_VALIDATION_RDV"] = "true";
     ({ prisma } = await import("@/lib/prisma"));
@@ -268,6 +273,7 @@ describe.skipIf(!jetable)("panne de lecture de l'examen : l'étape des commissio
   });
 
   afterAll(async () => {
+    vi.unstubAllGlobals();
     delete process.env["APPORTEURS_VALIDATION_RDV"];
     if (!prisma) return;
     const f = { factureId: { in: crees.factures } };
