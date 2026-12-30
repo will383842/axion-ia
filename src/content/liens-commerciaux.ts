@@ -32,7 +32,7 @@ const ARTICLE: ReadonlyArray<TournureLiens> = [
     liaisons: [", ", " ou ", "."],
   },
   {
-    intro: "Envie d'appliquer cela chez vous ? Voyez ",
+    intro: "Envie d'appliquer cela dans votre entreprise ? Voyez ",
     journee: { ancre: "comment se déroule La Journée IA" },
     offre: { ancre: "le détail de l'audit IA", chemin: ROUTES.audit },
     rdv: { ancre: "réservez un rendez-vous" },
@@ -56,7 +56,8 @@ const VILLE: ReadonlyArray<TournureLiens> = [
     liaisons: [", ", " ou ", "."],
   },
   {
-    intro: "Pas besoin de vous déplacer : nous venons chez vous, partout en France. Découvrez ",
+    intro:
+      "Pas besoin de vous déplacer : nous venons dans vos locaux, partout en France. Découvrez ",
     journee: { ancre: "La Journée IA, audit et formation en une journée" },
     offre: { ancre: "l'audit IA pour entreprises", chemin: ROUTES.audit },
     rdv: { ancre: "fixez un rendez-vous" },

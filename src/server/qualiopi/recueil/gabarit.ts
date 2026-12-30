@@ -81,7 +81,7 @@ const BRUTES: ReadonlyArray<Brut> = [
   {
     rubrique: "contraintes",
     texte:
-      "Où et comment la formation aurait-elle lieu ? (En présentiel chez vous, En présentiel ailleurs, En distanciel, Les deux)",
+      "Où et comment la formation aurait-elle lieu ? (En présentiel dans vos locaux, En présentiel ailleurs, En distanciel, Les deux)",
     typeVise: "modalite_souhaitee",
   },
   {

@@ -1,6 +1,11 @@
 // Les textes de l'onglet « Supports » (carte de visite). Français simple, aucune formule de pression,
 // aucun « ! », aucune somme, aucun lieu. « Axion-IA.com » s'écrit en entier.
 
+import {
+  MENTION_COLLABORATEUR,
+  MENTION_COLLABORATRICE,
+} from "@/features/apporteurs-reseau/textes-communs/statut";
+
 /** L'écran « Réservé » : un message par cause. Seul « non-signe » parle du contrat. */
 export const SUPPORTS_RESERVE = {
   eteinte: {
@@ -50,8 +55,8 @@ export const SUPPORTS_TEXTES = {
     "Touchez votre choix : la carte prend ses couleurs (prune et or, ou vert et anis) et sa mention. Tant que vous n'avez pas choisi, elle reste neutre.",
   choixF: "Collaboratrice",
   choixM: "Collaborateur",
-  accordM: "Collaborateur Axion-IA.com",
-  accordF: "Collaboratrice Axion-IA.com",
+  accordM: MENTION_COLLABORATEUR,
+  accordF: MENTION_COLLABORATRICE,
   accordVerrouille: "Votre mention suit celle de votre page.",
   majApercu: "Mettre l'aperçu à jour",
   telechargerTitre: "Télécharger",

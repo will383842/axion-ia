@@ -38,7 +38,7 @@
     },
     {
       "intertitre": "Aller voir vos meilleurs comptes",
-      "texte": "Les clients les plus importants ne sont pas forcément les plus bruyants. Établissez leur liste à partir des ventes et de la marge. Pour chacun, écrivez la date du dernier vrai échange et la prochaine date de contact.\n\nAu téléphone ou sur place, posez des questions ouvertes. Qu'est-ce qui a changé chez eux ? Qu'attendent-ils qu'ils ne trouvent pas chez vous ?\n\nÉcoutez avant de proposer une remise.",
+      "texte": "Les clients les plus importants ne sont pas forcément les plus bruyants. Établissez leur liste à partir des ventes et de la marge. Pour chacun, écrivez la date du dernier vrai échange et la prochaine date de contact.\n\nAu téléphone ou sur place, posez des questions ouvertes. Qu'est-ce qui a changé chez eux ? Qu'attendent-ils qu'ils ne trouvent pas auprès de vous ?\n\nÉcoutez avant de proposer une remise.",
       "cas": [
         {
           "id": "CV-36",

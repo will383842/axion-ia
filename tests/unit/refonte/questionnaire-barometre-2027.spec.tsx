@@ -53,7 +53,7 @@ describe("Questionnaire du Baromètre v2027 (reprise de qualité)", () => {
     const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
     expect(h1.match(/class="qb-ligne"/g)).toHaveLength(3);
     expect(h1.match(/class="p27-acc"/g)).toHaveLength(1);
-    expect(texteDe(h1).trim()).toBe("Cinq minutes pour dire où en est l’IA chez vous");
+    expect(texteDe(h1).trim()).toBe("Cinq minutes pour situer l’IA dans votre entreprise");
     const mots = texteDe(h1).trim().split(" ").length;
     expect(mots).toBeGreaterThanOrEqual(8);
     expect(mots).toBeLessThanOrEqual(10);
