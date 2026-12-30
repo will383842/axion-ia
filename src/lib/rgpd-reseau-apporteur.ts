@@ -8,6 +8,7 @@ import {
 } from "@/lib/commercial-application/reponse-entrante";
 import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { isCrmSyncReseauEtapesEnabled, isCrmSyncReseauNomsEnabled } from "@/server/crm-sync/config";
 import { porteUneEmpreinte } from "@/server/crm-sync/instantane-etape";
 import { lireLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
@@ -73,8 +74,22 @@ const DONNEES_TRANSMISES_AU_CRM: readonly string[] = [
 const DONNEES_DES_ETAPES: readonly string[] = [
   "étape du parcours et sa date",
   "empreinte codée de l'adresse e-mail",
-  "prénom et nom, s'ils ont été activés",
 ];
+
+/** Le prénom et le nom ne partent qu'avec leur propre réglage : la copie dit lequel des deux cas. */
+function ligneDesNoms(): string {
+  return isCrmSyncReseauNomsEnabled()
+    ? "prénom et nom : transmis"
+    : "prénom et nom : non transmis à ce jour, ou transmis avant l'arrêt de ce réglage";
+}
+
+function donneesDesEtapes(tente: boolean): string[] {
+  const lignes = [...DONNEES_DES_ETAPES, ligneDesNoms()];
+  // Aucune réponse favorable : le CRM a pu recevoir quand même.
+  return tente && isCrmSyncReseauEtapesEnabled()
+    ? lignes.map((l) => `a pu recevoir : ${l}`)
+    : lignes;
+}
 
 export interface ExportReseauApporteur {
   /** Sa fiche de suivi « candidat » dans le CRM (avant tout contrat) ; absente sans envoi tenté. */
@@ -620,22 +635,23 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
     throw e;
   });
   if (!ligne) return null;
+  // « 200_ignore » : le CRM a répondu qu'il gardait sa fiche, sans appliquer cet envoi.
+  const etat = ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente";
   return {
-    // « 200_ignore » : le CRM a répondu qu'il gardait sa fiche, sans appliquer cet envoi.
-    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
+    etat,
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
     donnees: porteUneEmpreinte(ligne.empreinte)
-      ? [...DONNEES_TRANSMISES_AU_CRM, ...DONNEES_DES_ETAPES]
+      ? [...DONNEES_TRANSMISES_AU_CRM, ...donneesDesEtapes(etat === "envoi_tente")]
       : DONNEES_TRANSMISES_AU_CRM,
   };
 }
 
-const DONNEES_DU_CANDIDAT: readonly string[] = [
+const donneesDuCandidat = (): readonly string[] => [
   "référence",
   "étape du parcours et sa date",
   "empreinte codée de l'adresse e-mail",
-  "prénom et nom, s'ils ont été activés",
+  ligneDesNoms(),
   "date d'émission de l'envoi",
 ];
 
@@ -655,7 +671,7 @@ async function ficheCandidatDe(empreinte: string): Promise<FicheCrmProExport | n
     etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
-    donnees: DONNEES_DU_CANDIDAT,
+    donnees: donneesDuCandidat(),
   };
 }
 
