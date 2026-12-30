@@ -7,7 +7,7 @@
   "h1Accent": "votre magasin",
   "accroche": "Votre meilleur client dirige peut-être une entreprise. Parlez-lui.",
   "reponse": "Oui, un commerçant immatriculé peut devenir apporteur d'affaires avec le SIREN actif de son magasin. Il présente à Axion-IA.com un client ou un fournisseur qui dirige une entreprise et qui l'accepte.",
-  "chapo": "Libraire, caviste, fleuriste ou opticien : votre commerce est un lieu où l'on se parle. Voici comment une conversation de magasin devient une présentation, sans changer votre métier.",
+  "chapo": "Libraire, caviste, fleuriste ou opticien : votre commerce est un lieu où l'on se parle. Une présentation peut devenir une recette de plus, à côté des ventes, sans rayon à remplir ni horaire à changer.",
   "fil": "Commerçant apporteur d'affaires",
   "illustration": {
     "nom": "magasin",
@@ -244,7 +244,7 @@
   "questions": [
     {
       "question": "Faut-il créer une autre entreprise à côté de mon commerce ?",
-      "reponse": "Non, le SIREN actif de votre commerce suffit pour signer avec Axion-IA.com. Voyez avec votre comptable si l'activité déclarée doit être complétée pour l'apport d'affaires.",
+      "reponse": "Non, vous pouvez garder la même entreprise, avec son SIREN actif. Avant de signer, voyez avec votre comptable si l'activité déclarée, ou les statuts d'une société, doivent être complétés.",
       "sources": [
         {
           "type": "site",
@@ -325,6 +325,21 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
           "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    },
+    {
+      "question": "L'apport d'affaires peut-il compléter les ventes de mon magasin ?",
+      "reponse": "Oui, comme une recette distincte, à noter à part de votre caisse. Elle dépend des achats réglés par les entreprises que vous présentez, selon votre contrat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }

@@ -60,7 +60,7 @@
     }
   },
   "agent-commercial-ou-apporteur-d-affaires": {
-    "accroche": "Vous ouvrez la porte. Nous menons toute la suite.",
+    "accroche": "Ici, nous cherchons des apporteurs d'affaires, pas des agents commerciaux.",
     "ambiance": {
       "intertitre": "Deux casquettes, un seul vous ?",
       "accent": "casquettes",

@@ -227,9 +227,9 @@
         ],
         "sites": [
           {
-            "nom": "Entreprendre, fiche officielle",
+            "nom": "Un métier voisin, à ne pas confondre",
             "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
-            "texte": "La fiche publique qui explique ce que fait un apporteur d'affaires."
+            "texte": "Cette fiche publique décrit un professionnel qui négocie pour une entreprise, et dit ce qui le distingue d'un apporteur d'affaires."
           },
           {
             "nom": "Entreprendre, service public",

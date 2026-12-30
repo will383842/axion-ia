@@ -270,12 +270,12 @@
           }
         ],
         "points": [
-          "L'apport d'affaires doit figurer dans l'activité que vous avez déclarée. S'il manque, le guichet public des formalités est l'endroit où se fait la déclaration.",
-          "En société, relisez l'objet inscrit dans vos statuts avec votre comptable.",
-          "Le régime de la micro-entreprise a un plafond de chiffre d'affaires, dont la fiche officielle donne le montant. Demandez comment y compter deux activités.",
-          "Relisez votre bail si vous pensez recevoir des dirigeants dans votre local pour cette activité.",
-          "En franchise ou en galerie marchande, relisez aussi votre contrat : une clause d'exclusivité peut vous concerner.",
-          "Une fiche officielle aide à savoir si une activité est réglementée. Taxi, coiffure, soins : regardez les règles de votre métier."
+          "L'apport d'affaires doit figurer dans l'activité que vous avez déclarée. S'il manque, l'ajout se déclare sur le guichet public des formalités, au plus tard un mois après le changement.",
+          "En société, relisez l'objet inscrit dans vos statuts. S'il ne couvre pas cette activité, il faut d'abord les modifier. Votre comptable connaît la marche à suivre.",
+          "En micro-entreprise, vos deux activités restent dans la même entreprise. Elles partagent un plafond, avec une limite propre aux services. La TVA a aussi ses propres seuils, plus bas.",
+          "L'activité exercée dans votre local doit correspondre à celle prévue au bail. Relisez-le si vous pensez y recevoir des dirigeants pour cette activité.",
+          "En franchise ou en galerie marchande, regardez les activités que votre contrat autorise, et ce qu'il dit de l'exclusivité.",
+          "Coiffure, soins, taxi : votre métier a ses propres conditions, comme un diplôme ou une carte professionnelle. Vérifiez-les auprès de votre chambre de métiers ou, pour la carte de taxi, de votre préfecture."
         ]
       }
     },
@@ -296,22 +296,17 @@
           {
             "nom": "Guichet des formalités des entreprises",
             "adresse": "https://formalites.entreprises.gouv.fr",
-            "texte": "Pour ce que vous avez déclaré, et ce qui manque."
+            "texte": "Pour déclarer une nouvelle activité ou une modification."
           },
           {
-            "nom": "Micro-entreprise",
-            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
-            "texte": "Le plafond et l'impôt, expliqués par l'administration."
+            "nom": "Plusieurs activités en micro-entreprise",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F33339",
+            "texte": "Comment compter deux activités, avec les plafonds et les seuils à jour."
           },
           {
-            "nom": "Activités réglementées",
-            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
-            "texte": "Pour savoir si la vôtre en fait partie."
-          },
-          {
-            "nom": "Contrat d'apport d'affaires",
-            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
-            "texte": "Ce que fait un apporteur, et ce qu'il ne fait pas."
+            "nom": "Taxi : les règles du métier",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F21907",
+            "texte": "Carte professionnelle et autorisation de stationnement, expliquées par l'administration."
           }
         ]
       }
@@ -540,22 +535,46 @@
   },
   "droit": [
     {
-      "phrase": "S'il manque, le guichet public des formalités est l'endroit où se fait la déclaration.",
-      "adresseOfficielle": "https://formalites.entreprises.gouv.fr",
-      "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "phrase": "S'il manque, l'ajout se déclare sur le guichet public des formalités, au plus tard un mois après le changement.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36227",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Opus de la source"]
     },
     {
-      "phrase": "Le régime de la micro-entreprise a un plafond de chiffre d'affaires, dont la fiche officielle donne le montant.",
-      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
-      "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "phrase": "S'il ne couvre pas cette activité, il faut d'abord les modifier.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36227",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Opus de la source"]
     },
     {
-      "phrase": "Une fiche officielle aide à savoir si une activité est réglementée.",
-      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
-      "luLe": "2026-12-27",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "phrase": "En micro-entreprise, vos deux activités restent dans la même entreprise.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33339",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Opus de la source"]
+    },
+    {
+      "phrase": "Elles partagent un plafond, avec une limite propre aux services.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33339",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Opus de la source"]
+    },
+    {
+      "phrase": "L'activité exercée dans votre local doit correspondre à celle prévue au bail.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F31227",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Opus de la source"]
+    },
+    {
+      "phrase": "S'il manque, l'ajout se déclare sur le guichet public des formalités, au plus tard un mois après le changement.",
+      "adresseOfficielle": "https://www.inpi.fr/realiser-demarches/formalites-dentreprises/modifier-sa-micro-entreprise",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Opus de la source"]
+    },
+    {
+      "phrase": "La TVA a aussi ses propres seuils, plus bas.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33339",
+      "luLe": "2026-12-30",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Opus de la source"]
     }
   ]
 }

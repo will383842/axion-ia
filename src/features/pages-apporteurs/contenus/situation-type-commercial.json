@@ -6,9 +6,9 @@
   "h1Accent": "présente-t-il",
   "accroche": "Une visite chez un client, et la conversation prend un tour neuf.",
   "reponse": "Un commercial indépendant présente un client en demandant l'accord du dirigeant, puis en déclarant l'entreprise dans son lien personnel. Axion-IA.com mène ensuite le rendez-vous et le devis, sans qu'il ait rien à chiffrer.",
-  "chapo": "Ceci est un exemple type, ce n'est pas un témoignage : il montre un enchaînement possible, rien de plus.",
+  "chapo": "Ceci est un exemple type, ce n'est pas un témoignage. Ce commercial garde son propre métier : il n'est pas employé par Axion-IA.com, il lui présente un client.",
   "fil": "Un commercial présente un client",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "situation",
     "mots": ["Une visite de suivi", "Un besoin entendu", "Une fiche remplie"],

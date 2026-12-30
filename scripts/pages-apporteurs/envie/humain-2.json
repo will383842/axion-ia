@@ -1,6 +1,6 @@
 {
   "commercial-independant-apporteur-d-affaires": {
-    "accroche": "Vous êtes déjà sur la route. Emportez une idée de plus.",
+    "accroche": "Gardez votre métier. Devenez aussi apporteur d'affaires.",
     "ambiance": {
       "intertitre": "Un équipier de plus sur la route ?",
       "accent": "équipier",
@@ -20,7 +20,7 @@
     }
   },
   "commercial-salarie-ou-apporteur-d-affaires": {
-    "accroche": "Deux chemins, deux façons de vivre. Choisissez le vôtre.",
+    "accroche": "Ici, une activité d'indépendant, pas un poste de commercial.",
     "ambiance": {
       "intertitre": "Et si on en causait tranquillement ?",
       "accent": "tranquillement",

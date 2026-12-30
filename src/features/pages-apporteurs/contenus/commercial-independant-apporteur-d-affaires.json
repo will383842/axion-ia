@@ -6,9 +6,9 @@
   "description": "Freelance commercial ou business developer, partout en France : ajoutez l'apport d'affaires à vos missions, sans devis à faire ni mandat à signer.",
   "h1": "Commercial indépendant : devenir aussi apporteur d'affaires ?",
   "h1Accent": "apporteur d'affaires",
-  "accroche": "Vous êtes déjà sur la route. Emportez une idée de plus.",
+  "accroche": "Gardez votre métier. Devenez aussi apporteur d'affaires.",
   "reponse": "Oui, un commercial indépendant peut devenir apporteur d'affaires en plus de ses missions, si ses mandats le permettent. Il signale une entreprise à Axion-IA.com, sans vendre ni négocier l'offre.",
-  "chapo": "Votre statut est prêt et vos tournées existent : la différence tient à ce que vous n'avez pas à faire.",
+  "chapo": "Ce n'est pas un poste de commercial. Vous gardez votre statut, vos clients et vos tournées. Vous présentez une entreprise, et Axion-IA.com s'occupe de la vente.",
   "fil": "Commercial indépendant apporteur d'affaires",
   "illustration": {
     "nom": "carnet",
@@ -217,7 +217,7 @@
     },
     {
       "id": "montant",
-      "intertitre": "Quelle commission pour un commercial, et à quelles conditions ?",
+      "intertitre": "Quelle commission pour un commercial devenu apporteur ?",
       "accent": "commission",
       "fond": "sable",
       "bloc": {

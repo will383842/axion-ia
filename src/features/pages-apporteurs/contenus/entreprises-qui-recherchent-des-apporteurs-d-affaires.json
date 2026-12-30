@@ -281,7 +281,7 @@
     "connaissances": "Le propriétaire de la librairie où vous commandez vos romans s'emmêle dans ses stocks : au prochain retrait, glissez un flyer sur la pile.",
     "visites": "Pour juger une offre, essayez de l'expliquer debout, à l'accueil d'une entreprise. Un bon flyer doit suffire à lancer l'échange."
   },
-  "questionsIntertitre": "Entreprises et apporteurs : que demandent les candidats ?",
+  "questionsIntertitre": "Entreprises et apporteurs : quelles questions se poser ?",
   "questions": [
     {
       "question": "Comment trouver une entreprise qui cherche des apporteurs d'affaires ?",
@@ -299,7 +299,7 @@
       ]
     },
     {
-      "question": "Une société d'IA recrute-t-elle des apporteurs sans expérience commerciale ?",
+      "question": "Une société d'IA accepte-t-elle des apporteurs sans expérience de la vente ?",
       "reponse": "Axion-IA.com, oui : vous présentez une entreprise que vous connaissez, sans vendre. Il faut un SIREN actif pour signer le contrat.",
       "sources": [
         {
@@ -326,7 +326,7 @@
       ]
     },
     {
-      "question": "Une entreprise qui recrute des apporteurs peut-elle imposer l'exclusivité ?",
+      "question": "Une entreprise qui cherche des apporteurs peut-elle imposer l'exclusivité ?",
       "reponse": "Certaines le prévoient au contrat : lisez la clause avant de signer. Axion-IA.com n'en demande aucune, ni sur un territoire ni sur vos autres activités.",
       "sources": [
         {
