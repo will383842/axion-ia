@@ -535,6 +535,20 @@ export function Coche({
   );
 }
 
+/**
+ * Le jeton réel (64 caractères hexadécimaux, `makeQrToken`) n'offre aucune coupure : on le découpe
+ * nous-mêmes, une ligne = un `Text`. Aucun trait d'union, aucun caractère changé. 30 caractères à
+ * 8 pt tiennent dans le bloc le plus étroit même au pire cas (que des « 0 »).
+ */
+export const CARACTERES_PAR_LIGNE = 30;
+
+export function couperEnLignes(texte: string): string[] {
+  const lignes: string[] = [];
+  for (let i = 0; i < texte.length; i += CARACTERES_PAR_LIGNE)
+    lignes.push(texte.slice(i, i + CARACTERES_PAR_LIGNE));
+  return lignes;
+}
+
 /** QR (si fourni), jeton, adresse et phrase d'explication. */
 export function Verification({
   qrDataUrl,
@@ -550,6 +564,8 @@ export function Verification({
   largeur: number;
 }): React.ReactElement {
   const petit = { fontSize: 8, lineHeight: 1.35, color: C.doux };
+  // Interligne des lignes coupées, resserré pour que le bloc ne gagne pas de hauteur inutile.
+  const coupee = { ...petit, lineHeight: 1.15 };
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-end", width: mm(largeur) }} wrap={false}>
       {qrDataUrl ? (
@@ -560,8 +576,20 @@ export function Verification({
         <Text style={{ fontSize: 9, fontWeight: 800, lineHeight: 1.3, color: C.texte }}>
           Vérification d&apos;authenticité
         </Text>
-        <Text style={petit}>{`Token : ${qrToken}`}</Text>
-        <Text style={[petit, { color: C.briqueProfonde }]}>{url}</Text>
+        {couperEnLignes(`Token : ${qrToken}`).map((ligne, i) => (
+          <Text key={`jeton-${i}`} hyphenationCallback={sansCesure} style={coupee}>
+            {ligne}
+          </Text>
+        ))}
+        {couperEnLignes(url).map((ligne, i) => (
+          <Text
+            key={`url-${i}`}
+            hyphenationCallback={sansCesure}
+            style={[coupee, { color: C.briqueProfonde }]}
+          >
+            {ligne}
+          </Text>
+        ))}
         <Text style={petit}>{explication}</Text>
       </View>
     </View>

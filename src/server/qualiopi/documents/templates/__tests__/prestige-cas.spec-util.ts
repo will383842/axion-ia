@@ -5,7 +5,8 @@ import type { CertificatRealisationData } from "../certificat-realisation";
 import type { OrganismeIdentite } from "../../organisme";
 import { IDENTITE } from "./fixtures-documents-formation";
 
-const JETON = "jeton-qr-de-test-attestation";
+/** 64 caractères hexadécimaux, comme `makeQrToken`, manifestement factices. */
+export const JETON = "0123456789abcdef".repeat(4);
 const COMPETENCES = [
   "Rédiger une demande claire à l'IA",
   "Contrôler et corriger une réponse",
@@ -175,6 +176,32 @@ export const CAS_PRESTIGE: readonly CasPrestige[] = [
     data: { ...certificatLong, estSpecimen: true },
   },
   { piece: "certificat", nom: "copie", data: certificat({ estCopie: true }) },
+  // REFONTE-501 — bandeau ESSAI sur les trois pièces, et certificat courant d'un organisme certifié.
+  {
+    piece: "attestation",
+    nom: "essai",
+    data: attestation(3, { numero: "AXI-ATT-ESSAI-2026-3F9A0C" }),
+  },
+  {
+    piece: "partielle",
+    nom: "essai",
+    data: { ...partielle(9), numero: "AXI-ATT-ESSAI-2026-4B1D2E" },
+  },
+  {
+    piece: "certificat",
+    nom: "essai",
+    data: certificat({ numero: "AXI-CERT-ESSAI-2026-5C2E3F" }),
+  },
+  {
+    piece: "certificat",
+    nom: "essai-tout-long",
+    data: { ...certificatLong, numero: "AXI-CERT-ESSAI-2026-6D3F4A" },
+  },
+  {
+    piece: "certificat",
+    nom: "courant-qualiopi",
+    data: certificat({ identite: { ...IDENTITE, qualiopi: "QUA-2026-000123" } }),
+  },
   // REFONTE-495 — champs facultatifs absents, sans évaluation, compétences en phrase.
   {
     piece: "attestation",

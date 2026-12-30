@@ -32,7 +32,9 @@ import {
   CertificatRealisationPdf,
   type CertificatRealisationData,
 } from "../certificat-realisation";
-import { CAS_PRESTIGE, type CasPrestige } from "./prestige-cas.spec-util";
+import { couperEnLignes } from "../../charte/v3/prestige";
+import { mm } from "../../charte/v3/typo";
+import { CAS_PRESTIGE, JETON, type CasPrestige } from "./prestige-cas.spec-util";
 
 beforeAll(() => {
   registerPdfTestFontsFallback();
@@ -98,6 +100,16 @@ function ecartsVoulus(cas: CasPrestige): { ajouts: string[]; retraits: string[] 
       "SPÉCIMEN",
     );
   }
+  // REFONTE-501 : le jeton et l'adresse sont imprimés en lignes coupées par le gabarit.
+  if (d.qrToken && d.identite.site) {
+    for (const entier of [
+      `Token : ${d.qrToken}`,
+      `${d.identite.site}/fr/verifier-attestation/${d.qrToken}`,
+    ]) {
+      retraits.push(entier);
+      ajouts.push(...couperEnLignes(entier));
+    }
+  }
   if (cas.piece === "certificat") {
     // Le dessin du certificat ne répète pas le titre de la zone de signature.
     retraits.push("Signature et cachet");
@@ -134,6 +146,7 @@ function ecartsVoulus(cas: CasPrestige): { ajouts: string[]; retraits: string[] 
   }
   if (d.estSpecimen === true) ajouts.push("SPÉCIMEN"); // filigrane de la page 2
   if (d.estCopie === true) ajouts.push("COPIE"); // filigrane de la page 2
+  if (d.numero.includes("-ESSAI-")) ajouts.push("ESSAI"); // filigrane de la page 2
   return { ajouts, retraits };
 }
 
@@ -208,6 +221,36 @@ function recouvrements(pages: Morceau[][]): string[] {
   return fautes;
 }
 
+/** Morceaux qui sortent de la feuille (A4 : 595 × 842 points, paysage pour les attestations). */
+function horsPage(pages: Morceau[][], paysage: boolean): string[] {
+  const [largeur, hauteur] = paysage ? [mm(297), mm(210)] : [mm(210), mm(297)];
+  return pages.flatMap((items, p) =>
+    items
+      .filter(
+        (m) =>
+          m.x < 0 ||
+          m.x + m.largeur > largeur + 0.5 ||
+          m.y - 0.18 * m.taille < 0 ||
+          m.y + 0.7 * m.taille > hauteur,
+      )
+      .map((m) => `p. ${p + 1} : « ${m.str} »`),
+  );
+}
+
+/** Textes qui touchent le cachet (centre 211 × 152 mm depuis le haut, rayon 27), hors les siens. */
+function surLeCachet(page: Morceau[], data: AttestationData): string[] {
+  const cx = mm(211);
+  const cy = mm(210 - 152);
+  const siens = (m: Morceau) => Math.hypot(m.x + m.largeur / 2 - cx, m.y - cy) < mm(27) * 0.6;
+  return page
+    .filter((m) => {
+      const dx = Math.max(m.x - cx, 0, cx - (m.x + m.largeur));
+      const dy = Math.max(m.y - 0.18 * m.taille - cy, 0, cy - (m.y + 0.7 * m.taille));
+      return data.resultats.heuresSuivies > 0 && Math.hypot(dx, dy) < mm(27) && !siens(m);
+    })
+    .map((m) => m.str);
+}
+
 const sansEspaces = (s: string) => s.replace(/[\s-]/g, "");
 const texte = (pages: Morceau[][]) =>
   sansEspaces(
@@ -278,7 +321,7 @@ describe("v3 : mise en page", () => {
   let qrDataUrl = "";
   beforeAll(async () => {
     qrDataUrl = await QRCode.toDataURL(
-      "https://www.axion-ia.com/fr/verifier-attestation/jeton-qr-de-test-attestation",
+      `https://www.axion-ia.com/fr/verifier-attestation/${JETON}`,
       { margin: 0 },
     );
   });
@@ -289,6 +332,33 @@ describe("v3 : mise en page", () => {
       const pages = await pagesDe(element(COURANTS[cas.piece], { ...cas.data, qrDataUrl }));
       expect(pages.length).toBe(attendu);
       expect(recouvrements(pages)).toEqual([]);
+      expect(horsPage(pages, cas.piece !== "certificat")).toEqual([]);
+      if (cas.piece !== "certificat")
+        expect(surLeCachet(pages[0]!, cas.data as AttestationData)).toEqual([]);
+      // Jeton et adresse relus dans le PDF : lignes recollées, au caractère près (tirets compris).
+      const d = cas.data as AttestationData;
+      if (d.qrToken) {
+        const colle = pages
+          .flat()
+          .map((m) => m.str)
+          .join("")
+          .replace(/\s/g, "");
+        expect(colle).toContain(`Token:${JETON}`);
+        expect(colle).toContain(`${d.identite.site}/fr/verifier-attestation/${JETON}`);
+      }
+    }, 60_000);
+  }
+
+  // Cas de production (aucune image QR transmise au certificat) et cas avec QR.
+  for (const avecQr of [false, true]) {
+    it(`certificat courant avec numéro Qualiopi, ${avecQr ? "avec" : "sans"} QR : 1 page`, async () => {
+      const data = courant("courant-qualiopi", "certificat");
+      const pages = await pagesDe(
+        element(CertificatRealisationPdf, avecQr ? { ...data, qrDataUrl } : data),
+      );
+      expect(pages.length).toBe(1);
+      expect(recouvrements(pages)).toEqual([]);
+      expect(horsPage(pages, false)).toEqual([]);
     }, 60_000);
   }
 

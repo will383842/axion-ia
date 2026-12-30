@@ -182,10 +182,19 @@ export function CertificatRealisationPdf({
     prenomNom.length +
     (data.entreprise.adresse?.length ?? 0) +
     identite.adresseSiege.length;
-  const serre = volume > 210 || data.estSpecimen === true || data.numero.includes("-ESSAI-");
+  // La ligne « Certification Qualiopi » et le bloc de vérification (jeton et adresse sur plusieurs
+  // lignes, REFONTE-501) prennent eux aussi de la hauteur : ils comptent.
+  const serre =
+    volume > 210 ||
+    data.estSpecimen === true ||
+    data.numero.includes("-ESSAI-") ||
+    Boolean(identite.qualiopi) ||
+    verifyUrl !== null;
   const corps = 10.5;
   const interligne = serre ? 1.25 : 1.4;
-  const bandeau = serre ? 44 : 58;
+  // Sous un bandeau SPÉCIMEN ou ESSAI, 2 mm de décor en moins gardent la signature en page 1.
+  const avecBandeauEtat = data.estSpecimen === true || data.numero.includes("-ESSAI-");
+  const bandeau = avecBandeauEtat ? 42 : serre ? 44 : 58;
   const mention = serre ? 8 : 8.5;
   const espace = mm(serre ? 1.6 : 4);
   const phrase = { fontSize: corps, lineHeight: interligne, color: C.doux };
