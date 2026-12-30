@@ -402,7 +402,7 @@
     },
     {
       "question": "L'apport d'affaires est-il de la vente multiniveau ?",
-      "reponse": "Notre contrat paie des ventes encaissées, jamais une inscription. Si vous amenez un autre apporteur, une part liée à ses propres ventes payées vous revient, sur un seul niveau : les personnes qu'il amène ensuite n'ouvrent aucun droit.",
+      "reponse": "Notre contrat paie des ventes encaissées, jamais une inscription. Si vous présentez un apporteur, une part liée à ses commandes payées vous revient, si elles sont signées dans les six mois de son contrat. Un seul niveau.",
       "sources": [
         {
           "type": "site",
@@ -413,6 +413,11 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**un seul niveau**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "6 mois de la signature de son contrat"
         }
       ]
     }

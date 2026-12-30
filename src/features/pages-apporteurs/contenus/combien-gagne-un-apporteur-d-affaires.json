@@ -285,7 +285,7 @@
   "questions": [
     {
       "question": "Combien touche un apporteur d'affaires pour une Journée IA recommandée ?",
-      "reponse": "Pour une Journée IA vendue au prix public, sa part atteint {{commission}} HT et {{taux}} du montant HT des frais de mise en service payés s'y ajoutent, à titre indicatif, selon le contrat signé, sans revenu promis.",
+      "reponse": "Pour une Journée IA vendue au prix public et payée, {{commission}} HT. Si une mise en service suit, {{taux}} du montant HT de ces frais, une fois payés. À titre indicatif, selon le contrat, sans revenu promis.",
       "sources": [
         {
           "type": "plan12A",

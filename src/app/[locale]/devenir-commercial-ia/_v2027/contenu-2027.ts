@@ -219,8 +219,8 @@ export const QUESTION_RECHERCHE = "Axion-IA.com cherche-t-elle des apporteurs d�
 export const QUESTION_COMBIEN = "Combien puis-je gagner ?";
 /** Réponse sans le taux de mise en service : celle que garde la page « Rejoindre l'équipe ». */
 export const REPONSE_COMBIEN_SANS_TAUX = COMMISSION_VISIBLE
-  ? `À titre indicatif, ${COMMISSION} HT sur chaque Journée IA payée, selon le contrat, plus les primes et les challenges du mois. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
-  : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat, plus les primes et les challenges du mois. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.";
+  ? `À titre indicatif, ${COMMISSION} HT sur chaque Journée IA payée, selon le contrat. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
+  : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.";
 
 /** Les quatre questions de la maquette, puis celles de l'ancienne page (aucune perte de FAQ). */
 export const FAQ: ReadonlyArray<QuestionApporteur> = [
@@ -251,8 +251,8 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: QUESTION_COMBIEN,
     r: COMMISSION_VISIBLE
-      ? `À titre indicatif, selon le contrat : ${COMMISSION} HT sur chaque Journée IA payée${PART_MISE_EN_SERVICE}. Les primes et les challenges du mois s’ajoutent sur les Journées IA. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
-      : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat, plus les primes et les challenges du mois. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.",
+      ? `À titre indicatif, selon le contrat : ${COMMISSION} HT sur chaque Journée IA payée${PART_MISE_EN_SERVICE}. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
+      : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.",
   },
   {
     q: "Y a-t-il des frais, un quota, une exclusivité ?",
@@ -309,7 +309,7 @@ export const APPEL_FINAL = {
 /** Identité de la société, lue dans la source légale unique. Page principale seulement. */
 export const QUI_EST = {
   titre: "Qui est Axion-IA.com\u00a0?",
-  texte: `La marque appartient à ${IDENTITE_LEGALE.legalName}, SIREN ${IDENTITE_LEGALE.siren.replace(/(\d{3})(?=\d)/g, "$1\u00a0")}. Avant toute signature, vous lisez le contrat qui nomme cette société et l’adresse de son siège.`,
+  texte: `La marque appartient à ${IDENTITE_LEGALE.legalName}, SIREN ${IDENTITE_LEGALE.siren.replace(/(\d{3})(?=\d)/g, "$1\u00a0")}. Avant toute signature, vous lisez le contrat, qui nomme cette société et donne l’adresse de son siège.`,
   lien: { href: "/fr/mentions-legales", libelle: "Lire les mentions légales" },
 };
 export const STATUT_PIED =
