@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · liste des communiqués.
+ * Admin — Espace presse · liste des communiqués.
  *
  * Liste filtrable (statut · catégorie · recherche titre), triable (ordre manuel
  * ↑/↓, plus récents, titre, statut) et avec import groupé multi-PDF. Lecture
@@ -30,7 +30,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Communiqués | Axion-IA Admin",
+  title: "Espace presse — Communiqués | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
