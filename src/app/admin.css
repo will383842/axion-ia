@@ -3647,6 +3647,14 @@ a.admin-card-inline {
   }
 }
 
+/* Les libellés « sr-only » des tableaux sont en position absolue : sans ce repère ils
+   échappent au défilement du tableau et élargissent toute la page sur téléphone. */
+@layer components {
+  .admin-table-wrapper {
+    position: relative;
+  }
+}
+
 /* =============================================================
  * PEAU APPORTEURS V10 (lot DS-19) — console des apporteurs, interrupteur
  * APPORTEUR_CONSOLE_V10_ENABLED. Posée avec `admin-ton-dossier admin-ton-apporteurs` par
@@ -3701,13 +3709,5 @@ a.admin-card-inline {
   }
   .admin-ton-apporteurs-v10 > section:nth-of-type(3n) {
     background-color: var(--fond-section-blanc);
-  }
-}
-
-/* Les libellés « sr-only » des tableaux sont en position absolue : sans ce repère ils
-   échappent au défilement du tableau et élargissent toute la page sur téléphone. */
-@layer components {
-  .admin-table-wrapper {
-    position: relative;
   }
 }
