@@ -159,7 +159,14 @@ export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
     const p = page.premierClient;
     z.push({
       nom: "premier-client",
-      textes: [p.intertitre, p.connaissances, p.visites, ...ETAPES_DU_FLYER, NOTE_DES_FLYERS],
+      textes: [
+        p.intertitre,
+        p.connaissances,
+        p.visites,
+        ...(page.flyersMetier ? [page.flyersMetier.accroche] : []),
+        ...ETAPES_DU_FLYER,
+        NOTE_DES_FLYERS,
+      ],
     });
   }
   if (page.faitMetier) z.push({ nom: "fait-metier", textes: [page.faitMetier.texte] });

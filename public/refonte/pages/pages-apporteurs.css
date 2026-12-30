@@ -992,6 +992,25 @@
 .p27 .aa .aa-flyers-l li:nth-child(even) img {
   transform: rotate(2deg);
 }
+/* Les flyers du métier : sous les communs, centrés, à la même taille. */
+.p27 .aa .aa-flyers-m {
+  text-align: center;
+}
+.p27 .aa .aa-flyers-m p {
+  margin: 0 0 18px;
+}
+.p27 .aa .aa-flyers-m .aa-flyers-l {
+  display: flex;
+  justify-content: center;
+}
+.p27 .aa .aa-flyers-m .aa-flyers-l li {
+  flex: 0 1 260px;
+  min-width: 0;
+}
+.p27 .aa .aa-flyers-m .aa-flyers-l li:only-child {
+  flex-basis: 50%;
+  max-width: 260px;
+}
 .p27 .aa .aa-flyers-p {
   display: grid;
   gap: 18px;

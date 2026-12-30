@@ -272,6 +272,10 @@
     "connaissances": "La dirigeante de PME dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer.",
     "visites": "Dans un parc d'entreprises, vous savez lire une activité d'un coup d'œil. Présentez-vous au dirigeant et laissez le flyer de La Journée IA."
   },
+  "flyersMetier": {
+    "choix": ["dirigeants"],
+    "accroche": "Un dirigeant dont vous avez suivi les projets a ses propres sujets : ce flyer lui propose d'en parler avec un expert IA."
+  },
   "questionsIntertitre": "Que vérifie un ancien banquier avant de signer ?",
   "questions": [
     {

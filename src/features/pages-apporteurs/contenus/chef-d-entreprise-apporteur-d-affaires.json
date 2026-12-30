@@ -234,6 +234,10 @@
     "connaissances": "Votre fournisseur d'emballages passe au dépôt et peste contre ses devis. Gardez-le pour un sandwich, donnez-lui un flyer et dites votre intérêt.",
     "visites": "Commencez par les entreprises de votre zone d'activités. Vous êtes leur voisin : un café, un flyer, et la discussion démarre facilement."
   },
+  "flyersMetier": {
+    "choix": ["dirigeants"],
+    "accroche": "D'un dirigeant à l'autre, ajoutez ce flyer : il parle de questions, de chiffres et de dossiers de direction."
+  },
   "questionsIntertitre": "Et si votre situation est particulière ?",
   "questions": [
     {

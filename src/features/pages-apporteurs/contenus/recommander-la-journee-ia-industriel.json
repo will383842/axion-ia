@@ -243,6 +243,10 @@
     "connaissances": "En covoiturage, votre ancienne collègue d'atelier raconte le défaut qui revient sur la ligne. Confiez-lui un flyer pour son directeur, sans forcer.",
     "visites": "À l'accueil du site, laissez une enveloppe au nom du dirigeant avec le flyer et votre carte. Repassez la semaine suivante."
   },
+  "flyersMetier": {
+    "choix": ["audit"],
+    "accroche": "De la production aux stocks, ce flyer montre à un industriel ce que l'audit IA approfondi passe à la loupe."
+  },
   "questionsIntertitre": "Présenter une usine : que faut-il savoir ?",
   "questions": [
     {

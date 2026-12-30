@@ -212,6 +212,10 @@
     "connaissances": "La responsable qui vous accueille chaque automne avec des viennoiseries : en rangeant la salle ensemble, montrez-lui le flyer et demandez ce qu'elle en pense.",
     "visites": "Présentez-vous aux entreprises voisines de vos lieux de formation. Vous savez parler à un groupe : parler à un dirigeant sera naturel."
   },
+  "flyersMetier": {
+    "choix": ["loi-ia"],
+    "accroche": "Si une responsable de formation vous interroge sur la loi européenne, laissez-lui ce flyer et ses quatre bons réflexes."
+  },
   "questionsIntertitre": "Formateur indépendant : que se demande-t-on avant de signer ?",
   "questions": [
     {

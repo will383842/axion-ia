@@ -245,6 +245,10 @@
     "connaissances": "Entre deux candidatures, un directeur vous confie que son équipe croule sous la paperasse. Tendez-lui le flyer et laissez-le réagir.",
     "visites": "Les offres d'emploi en ligne vous indiquent quelles entreprises grandissent. Rendez-leur visite avec un flyer et une question sur l'organisation."
   },
+  "flyersMetier": {
+    "choix": ["loi-ia"],
+    "accroche": "Quand un responsable des ressources humaines s'interroge sur les règles de l'IA, remettez-lui ce repère sur la loi européenne."
+  },
   "questionsIntertitre": "Que se demande un recruteur avant de signer ?",
   "questions": [
     {

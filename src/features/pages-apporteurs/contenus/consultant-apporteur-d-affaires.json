@@ -297,6 +297,10 @@
     "connaissances": "Cette directrice d'association que vous croisez au cercle d'entrepreneurs, et qui jongle avec tout : glissez-lui un flyer en reprenant vos manteaux.",
     "visites": "Allez voir les entreprises rencontrées en salon ou en avant-vente. Une mission perdue peut devenir une présentation, avec le bon flyer."
   },
+  "flyersMetier": {
+    "choix": ["audit"],
+    "accroche": "Quand un client veut savoir par où commencer, ce flyer lui présente l'audit IA approfondi, service par service."
+  },
   "questionsIntertitre": "Que se demande un consultant avant de signer ?",
   "questions": [
     {
