@@ -118,9 +118,9 @@ export function plafondGenerationEffectif(
 }
 
 /**
- * Plafond des actualités RSS du jour. Les actualités comptent dans le budget global de
- * l'orchestrateur : sous relecture obligatoire elles laissent au moins 1 place aux articles de
- * campagne (`ARTICLES_MAX_JOUR_DEFAUT - 1`). 0 = pause RSS, jamais relevé. Retour arrière :
+ * Plafond des actualités RSS du jour. Les actualités neuves ne comptent plus dans le budget global de
+ * l'orchestrateur (`countConsumedToday`) ; sous relecture obligatoire elles restent bornées à
+ * `ARTICLES_MAX_JOUR_DEFAUT - 1` pour ne pas saturer la file de relecture. 0 = pause RSS, jamais relevé. Retour arrière :
  * plafond d'avant.
  */
 export function plafondActualitesEffectif(
