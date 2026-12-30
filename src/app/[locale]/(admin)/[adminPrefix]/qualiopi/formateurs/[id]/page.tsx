@@ -11,6 +11,7 @@ import {
 } from "@/server/qualiopi/formateurs-independants/interrupteurs";
 import { notFound } from "next/navigation";
 
+import { formatDateFrShort } from "@/lib/format-date-fr";
 import { prisma } from "@/lib/prisma";
 import { APPROCHE_VIGILANCE_CENTS, SEUIL_VIGILANCE_CENTS } from "@/lib/vigilance";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
@@ -619,8 +620,8 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
       {ndaRecuLe ? (
         <p className="admin-alert admin-alert-warning mb-[var(--space-admin-5)]" role="status">
           Numéro de déclaration d&apos;activité reçu de l&apos;espace formateur le{" "}
-          {ndaRecuLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}, à vérifier : aucune
-          mission tant que le contrôle du registre n&apos;a pas été refait.
+          {formatDateFrShort(ndaRecuLe)}, à vérifier : aucune mission tant que le contrôle du
+          registre n&apos;a pas été refait.
         </p>
       ) : null}
 
