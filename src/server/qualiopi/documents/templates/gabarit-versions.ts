@@ -97,6 +97,8 @@ export type TypeGabaritSignable =
  * | `facture` | 2 | 18/11 — refonte au style de la charte 2027 (`charte/v1`) : tuiles, cartes, totaux mis en avant, taux de TVA écrits à la française (« 5,5 % »). Intitulés, montants et mentions inchangés. Facture ET avoir (même gabarit). **v1 archivée** |
  * | `devis` | 7 | 29/12 — formule de tête du bandeau : le slogan d'Axion-IA.com (`SLOGAN_AXION_COURT`) au lieu de « Organisme de formation » (un devis n'est pas toujours une formation). Aucun autre texte changé ; numéro de déclaration d'activité et mentions du pied gardés. **v6 archivée** |
  * | `facture` | 3 | 29/12 — même formule de tête, facture ET avoir. **v2 archivée** |
+ * | `devis` | 8 | 30/12 — nouveau dessin (charte v2) ; « l'organisme » remplacé par la raison sociale dans les zones de signature. Montants, TVA, conditions et mentions inchangés. **v7 archivée** |
+ * | `facture` | 4 | 30/12 — même nouveau dessin, facture ET avoir ; libellés « SIRET d'AXION IA SAS » et catégorie de l'opération. **v3 archivée** |
  * | `convention` | 6 | 16/10 — L15 : même mention, section non numérotée « Accessibilité et situation de handicap » avant les signatures. **v5 archivée** |
  * | `convention_tripartite` | 6 | 16/10 — L15 : même mention, mot pour mot. **v5 archivée** |
  * | `convention` | 7 | 18/11 — refonte au style de la charte 2027 (`charte/v1`) : sections en cartes, lignes libellé / valeur, signatures en cadre. Aucun texte changé (mentions, clauses, intitulés, montants) ; taux écrits à la française. **v6 archivée** |
@@ -151,7 +153,8 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
   /* v5 — 17/11/2026, bloc « Conditions particulières » (devis classique) ; v4 archivée. */
   /* v6 — 18/11/2026, refonte au style de la charte 2027 (libellés simplifiés, même sens) ; v5 archivée. */
   /* v7 — 29/12/2026, formule de tête le slogan d'Axion-IA.com (`SLOGAN_AXION_COURT`) ; v6 archivée. */
-  devis: 7,
+  /* v8 — 30/12/2026, nouveau dessin (charte v2) ; v7 archivée. */
+  devis: 8,
   /*
     v5 — 04/10/2026, INT-T65-A : clause de condition suspensive OPCO.
 
@@ -255,7 +258,8 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     montants, TVA, intitulés et mentions légales identiques (prouvé par test contre l'archive).
   */
   /* v3 — 29/12/2026, même formule de tête (facture et avoir) ; v2 archivée. */
-  facture: 3,
+  /* v4 — 30/12/2026, nouveau dessin (charte v2), facture et avoir ; v3 archivée. */
+  facture: 4,
 };
 
 /**

@@ -7,7 +7,9 @@ vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "ADMIN", role: "admi
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, p: string) => p }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { apporteurVerification: { findMany: async () => [] } },
+}));
 vi.mock("../prise-en-charge-societe", async () => {
   const { ConflitSerialisationError } = await import("../serialisation");
   return {

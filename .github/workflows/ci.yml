@@ -650,8 +650,11 @@ jobs:
         # 2026-12-08 — même panne à 8 Go (« heap out of memory » au bout de ~3 min,
         # sur la plupart des PR de toutes les sessions, relances comprises) : le dépôt a
         # de nouveau atteint la limite. 12 Go, toujours sous les 16 Go du runner.
+        # 2026-12-30 — même panne à 12 Go (run 52753512857, deux fois sur le même commit :
+        # 12 263 Mo, code 134, aucune erreur de type). 14 Go est le DERNIER cran possible sur ce
+        # runner : la suite est de réduire ce que `tsc` garde en mémoire, pas de relever encore.
         env:
-          NODE_OPTIONS: --max-old-space-size=12288
+          NODE_OPTIONS: --max-old-space-size=14336
       - name: ESLint
         run: pnpm lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/
       - name: Prettier

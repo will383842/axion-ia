@@ -170,6 +170,33 @@ describe("journal indisponible : l'écriture déjà faite n'est jamais annoncée
   });
 });
 
+describe("réserve de 30 jours après une vérification (art. 3.5)", () => {
+  const verification = {
+    apporteurId: "ap-1",
+    siret: "12345678200017",
+    verifieeAt: D("2026-11-20T09:00:00Z"),
+  };
+  const prendre = async (le: string, verifications = [verification]) => {
+    const { etat, db } = creerFauxPrisesEnCharge({ verifications });
+    h.faux = db;
+    vi.setSystemTime(D(le));
+    const r = await prendreEnChargeAction(INIT, fd({ siren: "123456782" }));
+    return { r, prises: etat.prises.length };
+  };
+
+  it("pendant : refusée, avec la date de fin et sans dire de qui", async () => {
+    const { r, prises } = await prendre("2026-12-20T10:00:00Z");
+    expect(r.etat).toBe("erreur");
+    expect(r).toHaveProperty("message", expect.stringContaining("20/12/2026 inclus"));
+    expect(JSON.stringify(r)).not.toContain("ap-1");
+    expect(prises).toBe(0);
+  });
+  it("après, ou sans vérification : acceptée", async () => {
+    expect((await prendre("2026-12-21T10:00:00Z")).prises).toBe(1);
+    expect((await prendre("2026-12-20T10:00:00Z", [])).prises).toBe(1);
+  });
+});
+
 describe("SIRET et SIREN", () => {
   it("un SIRET d'un autre SIREN est refusé, rien n'est enregistré", async () => {
     const { etat, db } = creerFauxPrisesEnCharge();
