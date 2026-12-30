@@ -21,6 +21,10 @@ vi.mock("@/features/admin-case-studies/actions", () => ({ upsertCaseStudyAction:
 vi.mock("@/features/admin-job-offers/actions", () => ({ upsertJobOfferAction: () => refus() }));
 vi.mock("@/components/admin/TiptapEditor", () => ({ TiptapEditor: () => null }));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useParams: () => ({}),
+}));
 
 const champ = (id: string) => document.getElementById(id) as HTMLInputElement;
 
