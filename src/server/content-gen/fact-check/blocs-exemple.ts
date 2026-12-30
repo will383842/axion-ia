@@ -85,6 +85,50 @@ const HORS_CALCUL =
 /** Mot à majuscule ailleurs qu'en tête de phrase : un nom propre possible. */
 const NOM_PROPRE = /[^.!?…\s]\s+\p{Lu}\p{Ll}/u;
 
+/*
+ * Bornes du commentaire : chaque phrase chiffrée parle d'un CAS du tableau. Motifs volontairement
+ * larges : un commentaire refusé à tort reste contrôlé comme tout paragraphe.
+ */
+/** Généralité : un constat sur les autres, pas la lecture du tableau. */
+const GENERALITE =
+  /(?<![\p{L}])(?:la plupart|beaucoup|souvent|g[ée]n[ée]ralement|en g[ée]n[ée]ral|habituellement|en moyenne|ateliers|entreprises|pme|tpe|dirigeants|artisans|usineurs|industriels)(?![\p{L}])/iu;
+const VERBE_DE_GAIN =
+  /(?<![\p{L}])(?:[ée]conomis\p{L}*|rapport(?:e|ent|era|eront)|gagn\p{L}*|gains?|permet\p{L}*|rentabilis\p{L}*|augment\p{L}*|am[ée]lior\p{L}*|multipli\p{L}*|r[ée]dui\p{L}*|[ée]vit\p{L}*)(?![\p{L}])/iu;
+const SUJET_OUTIL =
+  /(?<![\p{L}])(?:IA|intelligence artificielle|logiciels?|automatis\p{L}*|algorithmes?|robots?|ERP|GPAO|solutions?)(?![\p{L}])/iu;
+const NOM_D_OFFRE =
+  /(?<![\p{L}])(?:audits?|formations?|coachings?|accompagnements?|mises?[ -]en[ -]place|interventions?|prestations?|abonnements?|journ[ée]es?[ -]ia|diagnostics?)(?![\p{L}])/iu;
+const PERIODICITE =
+  /(?<![\p{L}])(?:(?:par|chaque) (?:mois|an|année|semaine|jour|trimestre)|mensuel\p{L}*|annuel\p{L}*|hebdomadaires?|quotidien\p{L}*)(?![\p{L}])/giu;
+/** La phrase nomme un cas : une série, un lot, une quantité. */
+const CAS = /(?<![\p{L}])(?:séries?|lots?|quantités?)(?![\p{L}])/iu;
+
+/** Quantités des cellules du tableau : des nombres nus (« 50 », « 200 pièces »). */
+const quantitesDuTableau = (html: string): number[] =>
+  [...html.matchAll(/<td(?:\s[^>]*)?>([\s\S]*?)<\/td>/gi)]
+    .map((m) => texteDe(m[1] ?? "").normalize("NFKC"))
+    .map((t) => /^(\d[\d ]*?)(?: pièces?)?$/u.exec(t)?.[1])
+    .filter((n): n is string => n !== undefined)
+    .map((n) => Number(n.replace(/ /g, "")));
+
+/** Toutes les phrases chiffrées de `texte` parlent-elles d'un cas du tableau, et de rien d'autre ? */
+function parleDesCas(texte: string, exemple: string, quantites: ReadonlyArray<number>): boolean {
+  const lu = exemple.toLowerCase();
+  return texte
+    .split(/(?<=[.!?…])\s+/u)
+    .filter((phrase) => nombresComptes(phrase).some((n) => n.notable))
+    .every(
+      (phrase) =>
+        !GENERALITE.test(phrase) &&
+        !VERBE_DE_GAIN.test(phrase) &&
+        !SUJET_OUTIL.test(phrase) &&
+        !NOM_D_OFFRE.test(phrase) &&
+        (phrase.match(PERIODICITE) ?? []).every((p) => lu.includes(p.toLowerCase())) &&
+        (CAS.test(phrase) ||
+          nombresComptes(phrase).some((n) => n.unite === "" && quantites.includes(n.nombre))),
+    );
+}
+
 type Compte = ReturnType<typeof nombresComptes>[number];
 
 const pareil = (a: number, b: number) => Math.abs(a - b) < 1e-9;
@@ -148,6 +192,9 @@ function commenteLeTableau(
     .map((s) => texteDe(s).normalize("NFKC"));
   const exemple = sources.flatMap((s) => nombresComptes(s));
   const ecrit = sources.join(" ");
+  if (!parleDesCas(texte, ecrit, quantitesDuTableau(segments.slice(debut, k).join("")))) {
+    return false;
+  }
   const nombres = nombresComptes(texte).filter((n) => n.notable);
   return (
     nombres.length > 0 &&

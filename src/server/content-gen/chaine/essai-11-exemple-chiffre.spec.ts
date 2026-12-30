@@ -213,3 +213,119 @@ describe("essai 11 : consignes du rédacteur", () => {
     expect(PROMPT_REDACTEUR_SYSTEME).toContain("ni ne redit une autre question");
   });
 });
+
+const juger = (corpsHtml: string) =>
+  evaluerB03({
+    contentType: "blog_article",
+    titre: "Rentabilité des petites séries",
+    metaDescription: null,
+    corpsHtml,
+    directAnswer: null,
+    keyTakeaway: null,
+    champsSupplementaires: {},
+    auteur: null,
+    datePublished: null,
+    dateModified: null,
+  } as ContenuPorte);
+
+describe("relecture 1 : B03, un bloc d'hypothèses suit les bornes d'un exemple étiqueté", () => {
+  const bloc =
+    "<p>Hypothèses de calcul : forfait 970 € HT.</p><table><tbody><tr><td>Forfait</td><td>970 € HT</td></tr></tbody></table>";
+
+  it("sans contexte d'offre, le bloc passe", () => {
+    expect(juger(`<h2>Comment calculer une marge ?</h2>${bloc}`).statut).toBe("ok");
+  });
+
+  it.each([
+    [
+      "sous un titre qui vend une formation",
+      `<h2>Combien coûte une formation à l'IA ?</h2>${bloc}`,
+    ],
+    ["après un audit facturé", `<p>Un audit de vos processus se facture au forfait.</p>${bloc}`],
+    ["avant « notre formation »", `${bloc}<p>C'est le prix de notre formation.</p>`],
+    [
+      "avant « notre formation », hors de son marqueur d'apport",
+      `<!--apport:A-->${bloc}<!--/apport--><p>C'est le prix de notre formation.</p>`,
+    ],
+  ])("refusé %s", (_nom, corps) => {
+    const r = juger(corps);
+    expect(r.statut).toBe("echec");
+    expect(r.preuves).toContain("970 €");
+  });
+});
+
+describe("relecture 2 : le commentaire du tableau parle d'un cas du tableau", () => {
+  it.each([
+    "La plupart des ateliers perdent 320 € par série.",
+    "L'IA fait économiser 400 € par série.",
+    "Les ateliers équipés économisent 1 520 € par série.",
+    "Le logiciel rapporte 4 000 € par mois.",
+    "Un audit coûte 480 €.",
+    "La série à 50 pièces dégage 400 € par mois.",
+    "La marge atteint 400 €.",
+  ])("refusé : %s", (phrase) => {
+    expect(chiffres(avec(exemple(`<p>${phrase}</p>`)))).not.toEqual([]);
+  });
+
+  it("une bonne phrase ne couvre pas la mauvaise qui la suit", () => {
+    const p = `${PHRASE_50} Un audit coûte 480 €.`;
+    expect(chiffres(avec(exemple(`<p>${p}</p>`)))).not.toEqual([]);
+  });
+
+  it.each([COMMENTAIRE, "À 200 pièces, la marge atteint 1 200 €."])("admis : %s", (p) => {
+    expect(chiffres(avec(exemple(`<p>${p}</p>`)))).toEqual([]);
+  });
+});
+
+describe("relecture 3 : B03, repères imbriqués", () => {
+  it("la phrase après le bloc intérieur reste dans l'exemple type", () => {
+    const corps = `<!--apport:A--><p>Exemple type, non tiré d'un client réel.</p>${HYPOTHESES}${TABLEAU}<h3>Au devis</h3><p>Au devis, vous ajoutez 85 € HT par série.</p><!--/apport-->`;
+    expect(juger(corps)).toMatchObject({ statut: "ok" });
+  });
+});
+
+describe("relecture 4 : reprises à la réparation", () => {
+  const reparerCorps = (paragraphes: string) => {
+    const a = avec(paragraphes);
+    return reparerDefautsDeFond(ENTREE, a, analyserArticle(ENTREE, a));
+  };
+  const retraits = (paragraphes: string) => {
+    const rep = reparerCorps(paragraphes);
+    if (!rep.ok) throw new Error(rep.raison);
+    return rep.retraits.map((r) => r.texte);
+  };
+  const FAUTE = "Ailleurs, la pièce coûte 412 €.";
+
+  it.each([
+    "Cette semaine, relevez vos temps de réglage.",
+    "Cette année, relevez vos temps de réglage.",
+    "Cette fois, relevez vos temps de réglage.",
+    "Ce mois, relevez vos temps de réglage.",
+    "Ce jour, relevez vos temps de réglage.",
+  ])("garde « %s »", (suite) => {
+    expect(retraits(`<p>Comparez vos lots. ${FAUTE} ${suite}</p>`)).toEqual([FAUTE]);
+  });
+
+  it.each(["La première dépend du réglage.", "Le premier dépend du réglage."])(
+    "retire aussi « %s »",
+    (suite) => {
+      expect(retraits(`<p>Comparez vos lots. ${FAUTE} ${suite}</p>`)).toEqual([FAUTE, suite]);
+    },
+  );
+
+  it("une seule phrase de reprise, sans effet en chaîne", () => {
+    const corps = `<p>Comparez vos lots. ${FAUTE} Cette marge dépend du réglage. Cela se relève.</p>`;
+    expect(retraits(corps)).toEqual([FAUTE, "Cette marge dépend du réglage."]);
+  });
+
+  it("« Cette marge » en fin de paragraphe : réparé sans renoncer", () => {
+    expect(retraits(`<p>Comparez vos lots. ${FAUTE} Cette marge dépend du réglage.</p>`)).toContain(
+      FAUTE,
+    );
+  });
+
+  it("la reprise annonce une liste : seule la phrase fautive part", () => {
+    const corps = `<p>Comparez vos lots. ${FAUTE} Ces postes pèsent le plus :</p><ul><li>Le réglage.</li><li>La matière.</li></ul>`;
+    expect(retraits(corps)).toEqual([FAUTE]);
+  });
+});

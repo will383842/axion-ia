@@ -5,7 +5,8 @@
  * `chiffre_sans_source`), ou la balise d'un lien signalé (`lien_non_autorise`), texte gardé seulement si
  * la phrase ne porte ni chiffre, ni attribution, ni renvoi (sinon la phrase part). Après une phrase
  * retirée, la suivante du même bloc part aussi si elle la reprend (« Ce chiffre », « Cela »…) ou en
- * dépend (« Condition : »), de proche en proche. Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
+ * dépend (« Condition : »), une seule, sans effet en chaîne ; si ce second retrait fait renoncer,
+ * seule la phrase fautive part. Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
  * bloquent toujours.
  *
  * Elle travaille DÉFAUT PAR DÉFAUT (C44 assoupli) : un retrait impossible (phrase introuvable, ambiguë,
@@ -111,7 +112,7 @@ const RENVOI =
   /(?<![\p{L}\p{N}])(?:voir|voyez|consultez|consulter|lisez|lire|découvrez|cliquez|retrouvez|rendez-vous\s+sur|ici|ci-dessous|ci-dessus|ci-contre|ce\s+lien|cette\s+page|ce\s+guide|cet\s+article|cette\s+étude|ce\s+rapport|notre\s+page|notre\s+guide|notre\s+article|en\s+savoir\s+plus)(?![\p{L}\p{N}])/iu;
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
-  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce|cet|cette|ces|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
+  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|(?:ce|cet|cette)(?!\s+(?:semaine|année|fois|mois|jour)(?![\p{L}]))|ces|la\s+première|le\s+premier|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
 /** « Condition : … » : ne vaut que pour la phrase qui la précède. */
 const CONDITION = /^[«"“(\s]*conditions?(?:\s|&nbsp;|&#160;)*:/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
@@ -143,6 +144,8 @@ interface Contexte {
   readonly retraits: Retrait[];
   /** Phrases (clés) dont le retrait est tenté ; absent avec `candidats` : passe de recensement. */
   readonly accepte: ReadonlySet<string>;
+  /** Phrases (clés) retirées SEULES : retirer aussi leur reprise ferait renoncer. */
+  readonly sansReprise?: ReadonlySet<string>;
   /** Passe de recensement : chaque phrase à retirer est notée ici, et GARDÉE. */
   readonly candidats?: Candidat[];
 }
@@ -185,7 +188,7 @@ function nettoyer(
     const chiffres = x.chiffres(texte, html, contexte, admis);
     const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
     const vise = x.viser?.(texte, section) ?? null;
-    const reprise = precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte));
+    const reprise: boolean = precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte));
     precedenteRetiree = false;
     if (vise === null && chiffres.length === 0 && mauvais.length === 0 && !reprise) {
       gardees.push(phrase);
@@ -258,7 +261,10 @@ function nettoyer(
     // Le marqueur d'un apport reste en place : la fin (ou le début) du bloc ne devient pas orpheline.
     const marqueurs = x.viser ? (phrase.match(MARQUEURS_APPORT) ?? []) : [];
     if (marqueurs.length > 0) gardees.push(marqueurs.join(""));
-    precedenteRetiree = true;
+    // Une reprise qui n'est pas elle-même fautive n'entraîne pas la suivante.
+    precedenteRetiree =
+      (!reprise || vise !== null || chiffres.length > 0 || mauvais.length > 0) &&
+      !x.sansReprise?.has(cleDe(section, texte));
   }
   return change ? gardees.join(" ").trim() : contenu;
 }
@@ -372,7 +378,7 @@ function retirerPhrases(x: Contexte, article: ArticleRedige): ArticleRedige {
   return { ...article, directAnswer, bodyHtml, faq: nettoyerFaq(x, article) };
 }
 
-type ContexteDeBase = Omit<Contexte, "retraits" | "accepte" | "candidats">;
+type ContexteDeBase = Omit<Contexte, "retraits" | "accepte" | "candidats" | "sansReprise">;
 
 /**
  * Retraits candidat par candidat : chacun n'est gardé que s'il tient les garde-fous AVEC ceux déjà
@@ -400,8 +406,9 @@ function appliquer(
     return comptes;
   };
   const gravesAvant = graves(article);
+  const sansReprise = new Set<string>();
   const tenter = (accepte: ReadonlySet<string>) => {
-    const x: Contexte = { ...base, retraits: [], accepte };
+    const x: Contexte = { ...base, retraits: [], accepte, sansReprise };
     const repare = retirerPhrases(x, article);
     const motsRetires = (cumul?.motsRetires ?? 0) + total - mots(repare);
     if (motsReference === 0 || motsRetires / motsReference > PART_MAX_MOTS_RETIRES) {
@@ -424,13 +431,23 @@ function appliquer(
   const retenues = new Set<string>();
   for (const c of candidats) {
     if (retenues.has(c.cle)) continue;
-    try {
-      tenter(new Set([...retenues, c.cle]));
-      retenues.add(c.cle);
-    } catch (err) {
-      if (!(err instanceof Renoncer)) throw err;
-      gardes.push({ section: c.section, probleme: c.motif, phrase: c.texte, motif: err.message });
+    const essai = new Set([...retenues, c.cle]);
+    const echec = (): string | null => {
+      try {
+        tenter(essai);
+        return null;
+      } catch (err) {
+        if (!(err instanceof Renoncer)) throw err;
+        return err.message;
+      }
+    };
+    let motif = echec();
+    if (motif !== null) {
+      sansReprise.add(c.cle);
+      motif = echec();
     }
+    if (motif === null) retenues.add(c.cle);
+    else gardes.push({ section: c.section, probleme: c.motif, phrase: c.texte, motif });
   }
   let resultat: { repare: ArticleRedige; retraits: Retrait[]; motsRetires: number } = {
     repare: article,
