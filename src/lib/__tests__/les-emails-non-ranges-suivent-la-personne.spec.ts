@@ -18,7 +18,8 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { encryptPii } from "../pii-crypto";
+import { ADRESSE_EFFACEE } from "../../features/emails-non-ranges/valeurs";
+import { decryptPii, encryptPii } from "../pii-crypto";
 import { exporterEmailsNonRanges, type EmailNonRangeLu } from "../rgpd-echanges";
 import { ecarterEmailsNonRangesParEmpreintes, ecarterEmailsNonRangesPour } from "../rgpd-erase";
 import { hashEmailForLookup } from "../security/email-hash";
@@ -34,18 +35,27 @@ interface Ligne {
   fromEmailHash: string;
   objetChiffre: string;
   ecarteLe: Date | null;
+  categorie?: string;
+  nomChiffre?: string | null;
+  adresseChiffree?: string;
 }
 let lignes: Ligne[];
 const interdit = vi.fn(() => {
   throw new Error("INTERDIT : on ne supprime jamais");
 });
+/** Ligne réservée OUVERTE (aucune ligne d'ici n'est traitée ni rangée). */
+const reservee = (l: Ligne): boolean => l.categorie === "dpo-handicap";
 const updateMany = vi.fn(
   async (a: {
-    where: { fromEmailHash: { in: string[] }; ecarteLe: null };
-    data: { ecarteLe: Date };
+    where: { fromEmailHash: { in: string[] }; ecarteLe: null; categorie?: string };
+    data: Partial<Ligne>;
   }) => {
+    const masquage = a.where.categorie !== undefined;
     const cibles = lignes.filter(
-      (l) => a.where.fromEmailHash.in.includes(l.fromEmailHash) && l.ecarteLe === a.where.ecarteLe,
+      (l) =>
+        a.where.fromEmailHash.in.includes(l.fromEmailHash) &&
+        l.ecarteLe === a.where.ecarteLe &&
+        reservee(l) === masquage,
     );
     for (const l of cibles) Object.assign(l, a.data);
     return { count: cibles.length };
@@ -93,6 +103,15 @@ describe("effacement : mise à l'écart, jamais de suppression", () => {
     const r = await ecarterEmailsNonRangesParEmpreintes([h(ALICE), h(ALICE_PERSO), ""]);
     expect(r).toEqual({ ecartes: 2 });
     expect(lignes[1]!.ecarteLe).toBeNull();
+  });
+
+  it("ligne réservée ouverte : gardée visible, sans nom ni adresse, rien de supprimé", async () => {
+    lignes[0]!.categorie = "dpo-handicap";
+    lignes[0]!.nomChiffre = "enc:v1:nom";
+    expect(await ecarterEmailsNonRangesPour(ALICE)).toEqual({ ecartes: 0 });
+    expect(lignes[0]).toMatchObject({ ecarteLe: null, nomChiffre: null, objetChiffre: "enc:v1:a" });
+    expect(decryptPii(lignes[0]!.adresseChiffree!)).toBe(ADRESSE_EFFACEE);
+    expect(interdit).not.toHaveBeenCalled();
   });
 
   it("table absente, adresse vide ou liste vide : aucune écriture, sans lever", async () => {

@@ -77,6 +77,10 @@ import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import { decryptPii, encryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { deleteFromR2 } from "@/lib/r2-storage";
 import { prefixesStockageEmail } from "@/lib/email-manuel/pieces-jointes";
+import {
+  ADRESSE_EFFACEE,
+  CATEGORIE_SANS_TEXTE as CATEGORIE_NON_RANGE_RESERVEE,
+} from "@/features/emails-non-ranges/valeurs";
 import { CONSENT_FORM_REFS } from "@/lib/consents";
 import { CONSERVATION_VISIO } from "@/content/visio-annonce-textes";
 import {
@@ -647,10 +651,25 @@ async function tableEmailsNonRangesPresente(
   return r[0]?.ok === true;
 }
 
+/** Demande réservée (dpo, handicap, accessibilite) que personne n'a encore traitée ni rangée. */
+const NON_RANGE_RESERVEE_OUVERTE = {
+  categorie: CATEGORIE_NON_RANGE_RESERVEE,
+  traiteLe: null,
+  rangeLe: null,
+} as const;
+
+/** Ce qui reste d'une demande réservée ouverte : sa date, sa boîte, son lien Zoho. Ni nom ni adresse. */
+function masqueNonRange(): { nomChiffre: null; adresseChiffree: string } {
+  return { nomChiffre: null, adresseChiffree: encryptPii(ADRESSE_EFFACEE) };
+}
+
 /**
  * E-mails reçus « non rangés » (`emails_non_ranges`, 2026-12-28) : MIS À L'ÉCART par l'empreinte de
- * l'expéditeur, JAMAIS supprimés ni vidés. La ligne quitte les écrans et les compteurs ; ses textes restent
+ * l'expéditeur, JAMAIS supprimés. La ligne quitte les écrans et les compteurs ; ses textes restent
  * chiffrés. `ecarteLe: null` : la date du premier écart est gardée (idempotent). Table absente : rien.
+ *
+ * EXCEPTION : une demande réservée ouverte reste visible et à traiter, son nom et son adresse masqués
+ * (`masqueNonRange` ; ces boîtes n'ont jamais de texte). L'écarter la ferait disparaître sans réponse.
  */
 export async function ecarterEmailsNonRangesParEmpreintes(
   empreintes: readonly string[],
@@ -660,8 +679,20 @@ export async function ecarterEmailsNonRangesParEmpreintes(
   const liste = [...new Set(empreintes.filter((h) => h !== ""))];
   if (liste.length === 0 || !(await tableEmailsNonRangesPresente(tx))) return { ecartes: 0 };
   const r = await tx.emailNonRange.updateMany({
-    where: { fromEmailHash: { in: liste }, ecarteLe: null },
+    where: {
+      fromEmailHash: { in: liste },
+      ecarteLe: null,
+      OR: [
+        { categorie: { not: CATEGORIE_NON_RANGE_RESERVEE } },
+        { traiteLe: { not: null } },
+        { rangeLe: { not: null } },
+      ],
+    },
     data: { ecarteLe: maintenant },
+  });
+  await tx.emailNonRange.updateMany({
+    where: { fromEmailHash: { in: liste }, ecarteLe: null, ...NON_RANGE_RESERVEE_OUVERTE },
+    data: masqueNonRange(),
   });
   return { ecartes: r.count };
 }
@@ -752,9 +783,42 @@ function emailsNonRangesARejouer(
   return lots;
 }
 
+/** Déjà masquée : illisible ou autre adresse, non. */
+function adresseNonRangeMasquee(chiffre: string): boolean {
+  try {
+    return decryptPii(chiffre) === ADRESSE_EFFACEE;
+  } catch {
+    return false;
+  }
+}
+
+/** Rejeu : ce qui est à écarter, à masquer (demande réservée ouverte), ou déjà masqué. */
+async function trierEmailsNonRangesDuRejeu(
+  db: Pick<Prisma.TransactionClient, "emailNonRange">,
+  demandes: ReadonlyMap<string, Date>,
+): Promise<{ readonly ecarter: string[]; readonly masquer: string[]; readonly masques: number }> {
+  const ecarter: string[] = [];
+  const masquer: string[] = [];
+  let masques = 0;
+  for (const where of emailsNonRangesARejouer(demandes)) {
+    const lignes = await db.emailNonRange.findMany({
+      where,
+      select: { id: true, categorie: true, traiteLe: true, rangeLe: true, adresseChiffree: true },
+    });
+    for (const l of lignes) {
+      const reservee = l.categorie === CATEGORIE_NON_RANGE_RESERVEE;
+      if (reservee && adresseNonRangeMasquee(l.adresseChiffree)) masques += 1;
+      else if (reservee && !l.traiteLe && !l.rangeLe) masquer.push(l.id);
+      else ecarter.push(l.id);
+    }
+  }
+  return { ecarter, masquer, masques };
+}
+
 /**
- * Rejeu : lignes `emails_non_ranges` à remettre à l'écart, et lignes de ces mêmes empreintes laissées VISIBLES
- * (reçues après la demande, ou trace dont l'origine ne prouve pas que ces e-mails avaient été écartés).
+ * Rejeu : lignes `emails_non_ranges` à remettre à l'écart ou à masquer, et lignes de ces mêmes empreintes
+ * laissées VISIBLES (reçues après la demande, ou trace dont l'origine ne prouve pas que ces e-mails avaient
+ * été écartés). Une demande réservée déjà masquée n'est ni l'une ni l'autre.
  */
 async function compterEmailsNonRangesDuRejeu(
   db: Pick<Prisma.TransactionClient, "emailNonRange" | "$queryRaw">,
@@ -763,14 +827,12 @@ async function compterEmailsNonRangesDuRejeu(
   if (empreintes.toutes.length === 0 || !(await tableEmailsNonRangesPresente(db))) {
     return { aEcarter: 0, aVerifier: 0 };
   }
-  let aEcarter = 0;
-  for (const where of emailsNonRangesARejouer(empreintes.demandes)) {
-    aEcarter += await db.emailNonRange.count({ where });
-  }
+  const tri = await trierEmailsNonRangesDuRejeu(db, empreintes.demandes);
+  const aEcarter = tri.ecarter.length + tri.masquer.length;
   const presents = await db.emailNonRange.count({
     where: { fromEmailHash: { in: [...empreintes.toutes] }, ecarteLe: null },
   });
-  return { aEcarter, aVerifier: presents - aEcarter };
+  return { aEcarter, aVerifier: presents - aEcarter - tri.masques };
 }
 
 /** Rejeu : l'écriture, sur les mêmes conditions que le compte. Jamais de suppression. */
@@ -779,9 +841,18 @@ async function rejouerEcartEmailsNonRanges(
   demandes: ReadonlyMap<string, Date>,
 ): Promise<void> {
   if (demandes.size === 0 || !(await tableEmailsNonRangesPresente(tx))) return;
-  const ecarteLe = new Date();
-  for (const where of emailsNonRangesARejouer(demandes)) {
-    await tx.emailNonRange.updateMany({ where, data: { ecarteLe } });
+  const { ecarter, masquer } = await trierEmailsNonRangesDuRejeu(tx, demandes);
+  if (ecarter.length > 0) {
+    await tx.emailNonRange.updateMany({
+      where: { id: { in: ecarter }, ecarteLe: null },
+      data: { ecarteLe: new Date() },
+    });
+  }
+  if (masquer.length > 0) {
+    await tx.emailNonRange.updateMany({
+      where: { id: { in: masquer } },
+      data: masqueNonRange(),
+    });
   }
 }
 
