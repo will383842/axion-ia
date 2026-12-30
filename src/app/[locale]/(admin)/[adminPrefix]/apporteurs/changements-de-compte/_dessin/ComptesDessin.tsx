@@ -1,6 +1,6 @@
 /**
  * Lot 6-H9 — « Comptes bancaires » au nouveau dessin. Même lecture que la page actuelle ; les
- * demandes à décider passent en tête. Aucun nom ni montant : la lecture n'en porte pas.
+ * demandes à décider passent en tête. Le nom n'arrive que pour les rôles qui ouvrent les dossiers ; aucun montant.
  */
 import { Landmark, Lock, ShieldAlert } from "lucide-react";
 
@@ -23,10 +23,12 @@ function Demandes({
   base,
   nom,
   lignes,
+  noms,
 }: {
   base: string;
   nom: string;
   lignes: ReadonlyArray<DemandeConsole>;
+  noms: ReadonlyMap<string, string>;
 }): React.ReactElement {
   return (
     <section className="flex flex-col gap-2">
@@ -37,7 +39,9 @@ function Demandes({
             key={d.id}
             href={`${base}/${d.id}`}
             titre={`Demande du ${dateLisible(d.demandeeAt)}`}
-            sous={`compte se terminant par ${d.fin4}`}
+            sous={[noms.get(d.apporteurId), `compte se terminant par ${d.fin4}`]
+              .filter(Boolean)
+              .join(" · ")}
             bout={
               <span className="flex flex-wrap justify-end gap-2">
                 <AdminBadge plein tone={TON[d.statut] ?? "neutral"}>
@@ -53,7 +57,15 @@ function Demandes({
 }
 
 /** Une demande qui attend une décision : ses étapes et le geste, comme sur la maquette. */
-function ADecider({ base, d }: { base: string; d: DemandeConsole }): React.ReactElement {
+function ADecider({
+  base,
+  d,
+  qui,
+}: {
+  base: string;
+  d: DemandeConsole;
+  qui: string | undefined;
+}): React.ReactElement {
   const pas = etapes(d);
   return (
     <Carte comme="li" lisere="brique" className="flex flex-col gap-5">
@@ -66,6 +78,7 @@ function ADecider({ base, d }: { base: string; d: DemandeConsole }): React.React
         </span>
         <h3 className="flex-1 basis-[180px] text-[18px] leading-tight font-bold">
           Demande du {dateLisible(d.demandeeAt)}
+          {qui ? <span className="block [overflow-wrap:anywhere]">{qui}</span> : null}
           <span className="block text-[16px] font-normal text-[color:var(--cd-doux)]">
             {d.ancienFin4 ? `…${d.ancienFin4} → …${d.fin4}` : `compte se terminant par ${d.fin4}`}
           </span>
@@ -93,7 +106,9 @@ export function ComptesDessin({
   adminPrefix,
   lignes,
   etat,
+  noms = new Map(),
 }: {
+  noms?: ReadonlyMap<string, string>;
   adminPrefix: string;
   lignes: ReadonlyArray<DemandeConsole>;
   etat: EtatConsole;
@@ -139,13 +154,18 @@ export function ComptesDessin({
               <h2>À décider</h2>
               <ul className="flex flex-col gap-4">
                 {aDecider.map((d) => (
-                  <ADecider key={d.id} base={base} d={d} />
+                  <ADecider key={d.id} base={base} d={d} qui={noms.get(d.apporteurId)} />
                 ))}
               </ul>
             </section>
           ) : null}
           {autres.length > 0 ? (
-            <Demandes base={base} nom="Demandes de changement de compte" lignes={autres} />
+            <Demandes
+              base={base}
+              nom="Demandes de changement de compte"
+              lignes={autres}
+              noms={noms}
+            />
           ) : null}
         </>
       )}

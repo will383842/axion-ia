@@ -463,6 +463,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   annonceDecision: string | null;
   annonceDecideeAt: Date | null;
   annonceTermineeAt: Date | null;
+  /** Publication programmée d'un brouillon : absente sinon. */
+  publicationProgrammeeLe?: Date;
   /** Suspendu : absent sinon. */
   suspendu?: true;
 }
@@ -489,6 +491,7 @@ type Ligne = {
   annonceDecision?: string | null;
   annonceDecideeAt?: Date | null;
   annonceTermineeAt?: Date | null;
+  publicationProgrammeeLe?: Date | null;
 };
 
 function versConsole(c: Ligne): ChallengeConsole {
@@ -511,6 +514,7 @@ function versConsole(c: Ligne): ChallengeConsole {
     version: c.majAt.toISOString(),
     archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
     ...(c.suspenduLe ? { suspendu: true as const } : {}),
+    ...(c.publicationProgrammeeLe ? { publicationProgrammeeLe: c.publicationProgrammeeLe } : {}),
     annonceDecision: c.annonceDecision ?? null,
     annonceDecideeAt: c.annonceDecideeAt ?? null,
     annonceTermineeAt: c.annonceTermineeAt ?? null,

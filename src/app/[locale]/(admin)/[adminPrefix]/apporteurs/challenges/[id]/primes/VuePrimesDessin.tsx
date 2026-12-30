@@ -25,6 +25,8 @@ export interface CartePrime {
   etat: React.ReactNode;
   enLot: React.ReactNode;
   gestes: React.ReactNode;
+  /** Ce qui partirait aujourd'hui, quand c'est moins que le montant affiché. */
+  verifiable?: string | null;
   ouvert: boolean;
 }
 
@@ -62,6 +64,7 @@ function UneCarte({ c }: { c: CartePrime }) {
           {c.niveau === null ? "" : `Niveau ${c.niveau}. `}Seuil atteint le {c.atteintLe}
           {c.corrige ? ". Montant corrigé à la main" : ""}.
         </p>
+        {c.verifiable ? <p className="font-semibold">{c.verifiable}</p> : null}
         {c.complementCents === null ? null : (
           <p className="font-semibold">
             Complément à valider : {montantEnLettres(c.complementCents)} HT
