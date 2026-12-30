@@ -27,6 +27,7 @@ import type { PrimeExpliquee } from "./lecture-challenges";
 import { Signe } from "./Repli";
 import { TiroirPourquoi } from "./TiroirPourquoi";
 import { TEXTES_VERSEMENTS_V10 as V } from "../textes-v10/versements";
+import { TEXTES_DECLARATION } from "../../textes-declaration";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -35,10 +36,11 @@ type EntrepriseLigne = Pick<
   EntrepriseVue,
   "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe" | "rendezVousPris"
 > &
-  Partial<Pick<EntrepriseVue, "joursRestants">>;
+  Partial<Pick<EntrepriseVue, "joursRestants" | "droitGarde">>;
 
 /** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (jours restants compris, V-04). */
 export function texteDeLEntreprise(e: Omit<EntrepriseLigne, "denomination">): string {
+  if (e.droitGarde) return TEXTES_DECLARATION.droitGarde;
   const phrase =
     e.etat === "reservee" && e.rendezVousPris
       ? texteEtatAvecReste(e.etat, e.jusquAu, null, dateLongue, true)

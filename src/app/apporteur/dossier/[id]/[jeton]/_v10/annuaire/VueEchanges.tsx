@@ -123,6 +123,7 @@ export async function VueEchanges({
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={T.titre}
       sousTitre={T.sousTitre}
       bandeau={{ decor: <Bulles className="sb-decor sb-decor-bandeau" /> }}

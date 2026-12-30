@@ -82,6 +82,7 @@ vi.mock("@/server/newsletter/rebonds", () => ({ noterRebondSurAbonne: vi.fn() })
 vi.mock("@/server/email/webhook-battement", () => ({
   noterAppelRecu: vi.fn(),
   noterAppelWebhook: vi.fn(),
+  noterRefusSignature: vi.fn(),
 }));
 
 import { POST } from "./route";

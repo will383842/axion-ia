@@ -79,6 +79,7 @@ export default async function CorrigerMaPage({
         id={dossier.id}
         jeton={jeton}
         prenom={dossier.prenom}
+        signeLe={dossier.signeParSocieteAt}
         titre={T.corriger}
       >
         <div className="sb-plancher mt-5 max-w-[760px]">{formulaire}</div>

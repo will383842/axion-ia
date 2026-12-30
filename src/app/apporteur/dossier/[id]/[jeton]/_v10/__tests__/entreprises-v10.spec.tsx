@@ -404,11 +404,13 @@ describe("pages : aiguillage, accès, isolation", () => {
     await expect(DemandesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
-  it("mode restreint et dossier non signé : 404 en V10 aussi", async () => {
+  it("mode restreint : 404 en V10 ; dossier non signé : « bientôt », sans rien du dossier", async () => {
     h.dossier = { ...dossier, restreint: true };
     await expect(EntreprisesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
     h.dossier = { ...dossier, statut: "dossier_en_cours" };
-    await expect(EntreprisesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
+    const html = renderToStaticMarkup(await EntreprisesPage(params()));
+    expect(html).toContain("Cette page s&#x27;ouvre quand votre contrat est signé");
+    expect(html).not.toContain(dossier.prenom);
   });
 });
 

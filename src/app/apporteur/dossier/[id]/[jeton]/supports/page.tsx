@@ -117,6 +117,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={titre}
     >
       {pageFaite ? null : <BandeauPageWeb base={base} />}

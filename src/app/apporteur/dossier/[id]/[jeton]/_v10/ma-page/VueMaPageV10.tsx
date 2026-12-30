@@ -162,7 +162,14 @@ export function VueMaPageV10({
       <input type="hidden" name="jeton" value={jeton} />
     </>
   );
-  const commun = { base, id: dossier.id, jeton, prenom: dossier.prenom, titre: T1.titre };
+  const commun = {
+    base,
+    id: dossier.id,
+    jeton,
+    prenom: dossier.prenom,
+    signeLe: dossier.signeParSocieteAt,
+    titre: T1.titre,
+  };
   const lienAvenant = avenantPage ? (
     <div className="sb-plancher">
       <LienAvenantPage base={base} />

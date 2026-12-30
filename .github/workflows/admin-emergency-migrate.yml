@@ -54,13 +54,18 @@ jobs:
       - name: Setup SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          # Essai sans tuyau : `| head` plus bas masquerait un refus.
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
           echo "Connectivity probe..."
-          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK; uname -a; uptime' 2>&1 | head -5
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK; uname -a; uptime' 2>&1 | head -5
 
       - name: Find axion-ia web container
         id: find_container
@@ -73,7 +78,7 @@ jobs:
             exit 1
           fi
           # Coolify nomme les containers <APP_UUID>-<random_id>. On match par préfixe.
-          CONTAINERS=$(ssh -o BatchMode=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Image}}|{{.Status}}"' 2>&1)
+          CONTAINERS=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Image}}|{{.Status}}"' 2>&1)
           echo "── All containers ──"
           echo "$CONTAINERS"
           echo "──────"
@@ -90,11 +95,11 @@ jobs:
           CONTAINER: ${{ steps.find_container.outputs.name }}
         run: |
           echo "──── Container $CONTAINER recent logs (300 lines) ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker logs --tail 300 '$CONTAINER' 2>&1" 2>&1 | tail -300
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker logs --tail 300 '$CONTAINER' 2>&1" 2>&1 | tail -300
           echo "──── End logs ────"
           echo ""
           echo "──── Filtered errors (case-insensitive Error/Prisma/Sentry/PrismaClient/FATAL/RangeError) ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker logs --tail 500 '$CONTAINER' 2>&1 | grep -iE '(error|prisma|sentry|fatal|exception|unhandled|warn|throw|stack)' || echo '(no error lines found)'" 2>&1 | tail -80
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker logs --tail 500 '$CONTAINER' 2>&1 | grep -iE '(error|prisma|sentry|fatal|exception|unhandled|warn|throw|stack)' || echo '(no error lines found)'" 2>&1 | tail -80
           echo "──── End filtered ────"
 
       # Le binaire local @app/node_modules/.bin/prisma a des symlinks pnpm
@@ -106,7 +111,7 @@ jobs:
           CONTAINER: ${{ steps.find_container.outputs.name }}
         run: |
           echo "──── Fresh prisma install in /tmp/prisma-fresh ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c 'mkdir -p /tmp/prisma-fresh && cd /tmp/prisma-fresh && rm -rf node_modules package*.json && npm init -y >/dev/null 2>&1 && npm install --no-save --no-audit --no-fund --prefer-offline prisma@5.22.0 @prisma/engines@5.22.0 2>&1 | tail -10 && ls node_modules/.bin/prisma && node_modules/.bin/prisma --version 2>&1'" 2>&1 | tail -30
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c 'mkdir -p /tmp/prisma-fresh && cd /tmp/prisma-fresh && rm -rf node_modules package*.json && npm init -y >/dev/null 2>&1 && npm install --no-save --no-audit --no-fund --prefer-offline prisma@5.22.0 @prisma/engines@5.22.0 2>&1 | tail -10 && ls node_modules/.bin/prisma && node_modules/.bin/prisma --version 2>&1'" 2>&1 | tail -30
           echo "──── End fresh install ────"
 
       - name: Dump Prisma migrate status (before)
@@ -114,7 +119,7 @@ jobs:
           CONTAINER: ${{ steps.find_container.outputs.name }}
         run: |
           echo "──── Prisma migrate status BEFORE (fresh binary) ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c '/tmp/prisma-fresh/node_modules/.bin/prisma migrate status --schema=/app/prisma/schema.prisma 2>&1'" 2>&1 | tail -60
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c '/tmp/prisma-fresh/node_modules/.bin/prisma migrate status --schema=/app/prisma/schema.prisma 2>&1'" 2>&1 | tail -60
           echo "──── End status ────"
 
       - name: Run prisma migrate deploy
@@ -123,7 +128,7 @@ jobs:
           CONTAINER: ${{ steps.find_container.outputs.name }}
         run: |
           echo "──── Prisma migrate deploy (fresh binary) ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c '/tmp/prisma-fresh/node_modules/.bin/prisma migrate deploy --schema=/app/prisma/schema.prisma 2>&1'" 2>&1 | tail -100
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c '/tmp/prisma-fresh/node_modules/.bin/prisma migrate deploy --schema=/app/prisma/schema.prisma 2>&1'" 2>&1 | tail -100
           echo "──── End migrate ────"
 
       - name: Dump Prisma migrate status (after)
@@ -132,7 +137,7 @@ jobs:
           CONTAINER: ${{ steps.find_container.outputs.name }}
         run: |
           echo "──── Prisma migrate status AFTER (fresh binary) ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c '/tmp/prisma-fresh/node_modules/.bin/prisma migrate status --schema=/app/prisma/schema.prisma 2>&1'" 2>&1 | tail -60
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker exec '$CONTAINER' sh -c '/tmp/prisma-fresh/node_modules/.bin/prisma migrate status --schema=/app/prisma/schema.prisma 2>&1'" 2>&1 | tail -60
           echo "──── End status ────"
 
       - name: Restart container + smoke
@@ -141,7 +146,7 @@ jobs:
           CONTAINER: ${{ steps.find_container.outputs.name }}
         run: |
           echo "──── Restart container ────"
-          ssh -o BatchMode=yes root@178.105.55.15 "docker restart '$CONTAINER'" 2>&1
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "docker restart '$CONTAINER'" 2>&1
           echo "Waiting 45s for healthcheck warmup..."
           sleep 45
           echo "──── Smoke /api/healthz ────"
