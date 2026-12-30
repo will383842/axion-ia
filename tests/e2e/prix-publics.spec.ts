@@ -156,6 +156,17 @@ const PHRASE_MISE_EN_PLACE = new RegExp(
   "g",
 );
 
+/**
+ * EXCEPTION ÉTROITE (REFONTE-468) — la même condition de déduction, dans la réponse de référence « Une automatisation IA
+ * pour une PME » (`src/content/questions-reference.ts`), reprise par les fichiers machine. Seuil de condition, pas un
+ * tarif : phrase exacte, et seulement dans `/llms.txt` et `/llms-full.txt`.
+ */
+const URLS_REPONSE_AUTOMATISATION = new Set(["/llms.txt", "/llms-full.txt"]);
+const PHRASE_REPONSE_AUTOMATISATION = new RegExp(
+  `devis d${APOS}automatisation ou de mise en place d${APOS}au moins 5 000 € HT, pour une solution recommand(?:é|\\\\+u00e9|&eacute;)e dans votre rapport`,
+  "g",
+);
+
 function retirerPhrasesJourneeIa(t: string): string {
   let out = t;
   for (const r of PHRASES_JOURNEE_IA) out = out.replace(r, "");
@@ -166,6 +177,9 @@ function montantsInterdits(corps: string, url?: string): string[] {
   let t = normaliser(corps);
   if (url === URL_JOURNEE_IA) t = retirerPhrasesJourneeIa(t);
   if (url === URL_MISE_EN_PLACE) t = t.replace(PHRASE_MISE_EN_PLACE, "");
+  if (url && URLS_REPONSE_AUTOMATISATION.has(url)) {
+    t = t.replace(PHRASE_REPONSE_AUTOMATISATION, "");
+  }
   t = t.replace(JOURNEE, "");
   for (const r of HORS_SUJET) t = t.replace(r, "");
   t = retirerConditionsNonTarifaires(t);
@@ -226,6 +240,17 @@ test.describe("R7 — les exemptions de la Journée IA sont ancrées sur leur ph
     expect(montantsInterdits(P5, URL_MISE_EN_PLACE)).toEqual([]);
     expect(montantsInterdits(P5, "/fr/audit").length).toBeGreaterThan(0);
     expect(montantsInterdits(`${P5} puis 790 € HT`, URL_MISE_EN_PLACE).length).toBeGreaterThan(0);
+  });
+
+  test("la condition de déduction de la réponse « automatisation » est tolérée dans les llms seulement", () => {
+    const P7 =
+      "déduits d’un devis d’automatisation ou de mise en place d’au moins 5 000 € HT, pour une solution recommandée dans votre rapport";
+    for (const url of URLS_REPONSE_AUTOMATISATION) {
+      expect(montantsInterdits(P7, url), url).toEqual([]);
+      expect(montantsInterdits(`${P7} puis 790 € HT`, url).length, url).toBeGreaterThan(0);
+      expect(montantsInterdits("Un devis d’au moins 5 000 € HT.", url).length).toBeGreaterThan(0);
+    }
+    expect(montantsInterdits(P7, "/fr/tarifs").length).toBeGreaterThan(0);
   });
 
   test("les mêmes phrases restent interdites sur toute autre page", () => {
