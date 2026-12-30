@@ -30,7 +30,9 @@
 // ── Boîtes réservées (dpo, handicap, accessibilite) ────────────────────────
 //   Jamais écartées ni seulement comptées, quel que soit l'expéditeur. Une copie cachée ne se voit que dans les
 //   en-têtes : ils sont donc lus AVANT toute exclusion, réception et Spam, sur le même plafond.
-//   Personne effacée : inscrit, sans texte ni nom, si le message est POSTÉRIEUR à l'effacement.
+//   Une copie cachée d'un message déjà inscrit fait passer sa ligne en réservée, sans texte.
+//   Personne effacée : inscrit, sans texte, nom ni adresse, quelle que soit la date du message. La demande
+//   reste à traiter : elle se lit dans Zoho.
 //
 // ── Effacement ─────────────────────────────────────────────────────────────
 //   Deux preuves, lues avant et après chaque écriture : la marque de `email_oppositions`, et la trace non levée
@@ -79,7 +81,7 @@ import {
 import { CLE_COMPTE_RENDU, chargerCompteRendu } from "./compte-rendu-lecture";
 import { estRangeAilleurs, identifiantsRanges } from "./rapprochement";
 import { retirerLignesRangees } from "./retrait";
-import { CATEGORIE_SANS_TEXTE } from "./valeurs";
+import { ADRESSE_EFFACEE, CATEGORIE_SANS_TEXTE } from "./valeurs";
 
 export const INTERRUPTEUR = "EMAILS_NON_RANGES_ENABLED";
 export type ModeReleve = "actif" | "essai" | "eteint";
@@ -236,14 +238,30 @@ async function enregistrer(
   situation: Situation,
   essai: boolean,
 ): Promise<Issue> {
+  const reserve = g.categorie === CATEGORIE_SANS_TEXTE;
   if (internetMessageId) {
     // Le même message sous un autre identifiant Zoho : il a changé de dossier. La date d'arrivée compte : un
     // expéditeur peut réutiliser un `Message-ID` pour un autre message, qui doit rester visible.
     const jumeau = await prisma.emailNonRange.findFirst({
-      where: { internetMessageId, fromEmailHash, recuLe: m.receivedAt },
-      select: { id: true, dossier: true },
+      where: {
+        fromEmailHash,
+        recuLe: m.receivedAt,
+        // Une demande réservée masquée puis traitée n'a plus son identifiant : l'expéditeur et la date suffisent.
+        OR: [{ internetMessageId }, { internetMessageId: null, categorie: CATEGORIE_SANS_TEXTE }],
+      },
+      select: {
+        id: true,
+        dossier: true,
+        categorie: true,
+        traiteLe: true,
+        rangeLe: true,
+        rangeMotif: true,
+      },
     });
     if (jumeau) {
+      if (!essai && reserve && jumeau.categorie !== CATEGORIE_SANS_TEXTE) {
+        await passerEnReservee(jumeau, g.destinataire, fromEmailHash);
+      }
       if (!essai && dossier === "reception" && jumeau.dossier === "spam") {
         await sortirDuSpam(jumeau.id, m);
       }
@@ -254,9 +272,8 @@ async function enregistrer(
     }
   }
   // Relu juste avant d'écrire : une demande d'effacement a pu arriver pendant le passage.
-  const reserve = g.categorie === CATEGORIE_SANS_TEXTE;
   const effaceLe = (await effacements([fromEmailHash])).get(fromEmailHash);
-  if (ecarteParEffacement(m, effaceLe, reserve)) return "mise-a-l-ecart";
+  if (effaceLe && !reserve) return "mise-a-l-ecart";
   const data = {
     zohoMessageId: m.messageId,
     zohoFolderId: m.folderId || null,
@@ -265,13 +282,14 @@ async function enregistrer(
     recuLe: m.receivedAt,
     fromEmailHash,
     adresseChiffree: chiffrer(g.adresse)!, // jamais vide : lue par `adresseDe`
-    nomChiffre: effaceLe ? null : chiffrer(g.nom),
+    nomChiffre: chiffrer(g.nom),
     objetChiffre: chiffrer(g.objet),
     extraitChiffre: chiffrer(g.extrait),
     categorie: g.categorie,
     destinataire: g.destinataire,
     situation,
     aPieceJointe: m.aPieceJointe === true,
+    ...(effaceLe ? masque() : {}),
   };
   if (essai) return "enregistre";
   let id: string;
@@ -284,7 +302,11 @@ async function enregistrer(
   // Un effacement pose sa preuve PUIS écarte les lignes : s'il est passé entre le contrôle et l'écriture, sa
   // preuve est là et cette ligne lui a échappé.
   const depuis = (await effacements([fromEmailHash])).get(fromEmailHash);
-  if (!ecarteParEffacement(m, depuis, reserve)) return "enregistre";
+  if (!depuis) return "enregistre";
+  if (reserve) {
+    await prisma.emailNonRange.update({ where: { id }, data: masque() });
+    return "enregistre";
+  }
   await prisma.emailNonRange.update({ where: { id }, data: { ecarteLe: new Date() } });
   return "mise-a-l-ecart";
 }
@@ -319,13 +341,58 @@ async function effacements(empreintes: readonly string[]): Promise<Map<string, D
   return dates;
 }
 
-/** Une personne effacée n'est plus inscrite, sauf un message POSTÉRIEUR adressé à une boîte réservée. */
-function ecarteParEffacement(
-  m: MessageZoho,
-  effaceLe: Date | undefined,
-  reserve: boolean,
-): boolean {
-  return effaceLe !== undefined && (!reserve || m.receivedAt <= effaceLe);
+/**
+ * Demande réservée d'une personne effacée : ni nom ni adresse, quelle que soit la date du message. La marque
+ * garde la date du PREMIER effacement : un message reçu après elle peut précéder une nouvelle demande.
+ */
+function masque(): { nomChiffre: null; adresseChiffree: string } {
+  return { nomChiffre: null, adresseChiffree: chiffrer(ADRESSE_EFFACEE)! };
+}
+
+/**
+ * La copie réservée d'un message déjà inscrit : la ligne perd son texte et suit les règles des boîtes
+ * réservées. Retirée pour une fiche créée, ou écartée par un effacement sans avoir été traitée : elle revient.
+ */
+async function passerEnReservee(
+  ligne: {
+    readonly id: string;
+    readonly traiteLe: Date | null;
+    readonly rangeLe: Date | null;
+    readonly rangeMotif: string | null;
+  },
+  destinataire: string,
+  fromEmailHash: string,
+): Promise<void> {
+  const efface = async (): Promise<boolean> =>
+    (await effacements([fromEmailHash])).has(fromEmailHash);
+  const effaceAvant = await efface();
+  const parFiche = ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement);
+  // Personne effacée, demande ouverte : visible dès CETTE écriture. Si la base coupe avant la suivante, la ligne
+  // est déjà réservée et ne repasse plus ici : écartée, la demande resterait cachée.
+  const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || parFiche);
+  await prisma.emailNonRange.update({
+    where: { id: ligne.id },
+    data: {
+      categorie: CATEGORIE_SANS_TEXTE,
+      destinataire,
+      objetChiffre: null,
+      extraitChiffre: null,
+      ...(parFiche ? { rangeLe: null, rangeMotif: null } : {}),
+      ...(effaceAvant ? masque() : {}),
+      ...(aRouvrir ? { ecarteLe: null } : {}),
+    },
+  });
+  // Relu APRÈS l'écriture : un effacement au même instant a pu écarter la ligne encore ordinaire.
+  if (!(await efface())) return;
+  const apres = await prisma.emailNonRange.findUniqueOrThrow({
+    where: { id: ligne.id },
+    select: { traiteLe: true, rangeLe: true, ecarteLe: true },
+  });
+  const ouverte = !apres.traiteLe && !apres.rangeLe;
+  await prisma.emailNonRange.update({
+    where: { id: ligne.id },
+    data: { ...masque(), ...(ouverte && apres.ecarteLe ? { ecarteLe: null } : {}) },
+  });
 }
 
 async function sortirDuSpam(id: string, m: MessageZoho): Promise<void> {
@@ -537,10 +604,6 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       continue;
     }
     const effaceLe = effaces.get(empreinte);
-    if (ecarteParEffacement(m, effaceLe, true)) {
-      exclure(m, "mise-a-l-ecart"); // d'avant l'effacement : ses en-têtes ne sont même pas lus
-      continue;
-    }
     // Exclu, sauf si ses en-têtes montrent une boîte réservée (`inscrire`).
     const raison =
       exclusionSansReseau(m) ??
@@ -580,7 +643,8 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
       illisibles += 1;
       if (!retrouve) enSuspens ??= m.receivedAt;
       dire(`un message n'a pas pu être lu ou inscrit (${nomErreurNeutre(e)}) : il sera repris.`);
-      if (++echecsDeSuite >= ECHECS_DE_SUITE_MAX) break;
+      // Un message déjà en échec ne dit rien de l'état de Zoho : il n'arrête pas le passage.
+      if (!avant && ++echecsDeSuite >= ECHECS_DE_SUITE_MAX) break;
     }
   }
 
