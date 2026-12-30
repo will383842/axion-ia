@@ -28,7 +28,7 @@ export function avecAccent(texte: string, accent: string): TexteAccent {
   });
 }
 
-/** Premier écran : le texte à gauche ; à droite, une seule illustration (sur grand écran seulement). */
+/** Premier écran : le texte à gauche ; à droite, une seule illustration (sous 900 px, sous le titre). */
 export function HerosLocal({
   fil,
   children,
@@ -70,9 +70,18 @@ export function PlaqueDepartements({ codes }: { codes: ReadonlyArray<string> }) 
   );
 }
 
+/** Écrans 3x : on demande une image 2x (les deux tiers de la largeur), sinon la photo dépasse 60 Ko (jusqu'à 89 Ko). */
+const TAILLES_PHOTO = [
+  "(max-width: 599px) and (min-resolution: 2.5dppx) calc((100vw - 32px) * 2 / 3)",
+  "(max-width: 599px) calc(100vw - 32px)",
+  "(max-width: 899px) calc(100vw - 64px)",
+  "560px",
+].join(", ");
 /**
- * Image de la ville, la même que sur l'ancienne page (grand écran seulement). Chargée à l'affichage : masquée au
- * téléphone, elle n'y est pas téléchargée.
+ * Image de la ville, la même que sur l'ancienne page. Au téléphone elle est affichée sous le titre (REFONTE-476) :
+ * taille réelle demandée (largeur de l'écran moins les marges), et chargement immédiat puisqu'elle est dans le premier
+ * écran. Pas de `priority` : la priorité de chargement reste celle d'une image, elle ne passe pas devant la feuille de
+ * style ni les polices du titre.
  */
 export function PhotoVille({ slug, nom }: { slug: string; nom: string }) {
   return (
@@ -82,8 +91,8 @@ export function PhotoVille({ slug, nom }: { slug: string; nom: string }) {
       alt={`Vue de ${nom}`}
       width={1200}
       height={1200}
-      sizes="(max-width: 899px) 1px, 560px"
-      loading="lazy"
+      sizes={TAILLES_PHOTO}
+      loading="eager"
     />
   );
 }
