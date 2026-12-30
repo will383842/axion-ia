@@ -97,7 +97,7 @@ describe("dossier compressé du kit", () => {
       .sort();
     const attendus = [
       "1-carte-de-visite",
-      "2-toutes-nos-offres",
+      "2-depliant",
       "3-journee-ia",
       "4-formations",
       "5-automatisations",

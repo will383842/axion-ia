@@ -110,7 +110,7 @@ describe("adresse du CRM et pièges", () => {
     "CRM_RESEAU_LIEN_BASE_URL",
     "APPORTEUR_PAIEMENT_TELEGRAM_ADMINS",
     "TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS",
-  ])("%s se lit en « présent » seulement, et ne se pose pas par ce formulaire", (cle) => {
+  ])("%s se lit en « présent » seulement", (cle) => {
     expect(lisibles).toContain(cle);
     expect(masquees).toContain(cle);
     expect(acceptees).not.toContain(cle);

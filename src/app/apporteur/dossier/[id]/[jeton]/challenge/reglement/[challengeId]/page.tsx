@@ -169,6 +169,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
       jeton={jeton}
       prenom={dossier.prenom}
       titre={vue.titre}
+      bandeau={{}}
     >
       <CorpsB v10={espaceV10Pour(dossier.id)}>{contenu}</CorpsB>
     </EspaceCadre>

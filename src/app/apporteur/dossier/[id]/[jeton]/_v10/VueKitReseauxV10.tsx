@@ -115,7 +115,7 @@ export function VueKitReseauxV10({
                 <a
                   href={`${base}?${new URLSearchParams({ ...(choisi ? { reseau: choisi.cle } : {}), couleurs: c.cle })}`}
                   aria-current={couleurs === c.cle ? "true" : undefined}
-                  className={`${TUILE} ${couleurs === c.cle ? "!bg-terracotta-deep !text-paper" : ""}`}
+                  className={`${TUILE} ${couleurs === c.cle ? "!bg-mocha !text-mocha-fg" : ""}`}
                 >
                   {c.nom}
                 </a>

@@ -49,7 +49,10 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
   return (
     <>
       <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
-        <form action={actionApprouver} className="flex items-center gap-[var(--space-admin-2)]">
+        <form
+          action={actionApprouver}
+          className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+        >
           <label htmlFor="bulkMin" className="admin-meta">
             Score min
           </label>
@@ -84,7 +87,10 @@ export function ActionsGroupees({ approuver, rejeter, limite }: Props): React.Re
               : `Approuver ${limite} fiches au plus (score ≥ min)`}
           </button>
         </form>
-        <form action={actionRejeter} className="flex items-center gap-[var(--space-admin-2)]">
+        <form
+          action={actionRejeter}
+          className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+        >
           <label htmlFor="bulkMax" className="admin-meta">
             Score max
           </label>
