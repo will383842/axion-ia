@@ -14,7 +14,8 @@ const lire = (f: string) => readFileSync(resolve(SRC, f), "utf8");
 describe("ancres accueil ↔ Journée IA", () => {
   it("l'accueil renvoie les conditions de remboursement vers #conditions, qui existe", () => {
     const accueil = lire("_v2027/Corps.tsx");
-    expect(accueil).toContain('href="/fr/journee-ia#conditions"');
+    // `<a>` et non `Link` : la navigation interne de Next n'ouvre pas le bloc replié qui contient l'ancre.
+    expect(accueil).toMatch(/<a className="ast" href="\/fr\/journee-ia#conditions">/);
     expect(accueil).not.toContain("/fr/journee-ia#prix");
     expect(lire("journee-ia/_v2027/Corps.tsx")).toContain('id="conditions"');
   });
