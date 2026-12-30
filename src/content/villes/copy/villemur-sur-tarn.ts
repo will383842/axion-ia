@@ -35,8 +35,8 @@ export const VILLEMUR_SUR_TARN_COPY: VilleCopy = {
       en: "Audit IA à Villemur-sur-Tarn : diagnostic 4 heures adapté à l'industrie locale, aux TPE artisans, PME agroalimentaires, commerces et exploitants agricoles du nord Haute-Garonne. Audit sur place dès {{price:audit-flash|flat}}, livrable écrit avec 3 cas d'usage prioritaires.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Villemur-sur-Tarn : ateliers pratiques chez vous, format adapté à l'atelier industriel, à la PME agroalimentaire, au commerce, à l'artisan ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs gèrent ensuite les outils en autonomie.",
-      en: "Interventions IA sur site à Villemur-sur-Tarn : ateliers pratiques chez vous, format adapté à l'atelier industriel, à la PME agroalimentaire, au commerce, à l'artisan ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs gèrent ensuite les outils en autonomie.",
+      fr: "Interventions IA sur site à Villemur-sur-Tarn : ateliers pratiques dans votre entreprise, format adapté à l'atelier industriel, à la PME agroalimentaire, au commerce, à l'artisan ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs gèrent ensuite les outils en autonomie.",
+      en: "Interventions IA sur site à Villemur-sur-Tarn : ateliers pratiques dans votre entreprise, format adapté à l'atelier industriel, à la PME agroalimentaire, au commerce, à l'artisan ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs gèrent ensuite les outils en autonomie.",
     },
     implementation: {
       fr: "Implémentation IA à Villemur-sur-Tarn : automatisation contrôle qualité, gestion stocks, OCR factures fournisseurs, classification documents techniques, agents conversationnels SAV, prédiction de pannes pour PME industrielles. Code custom (pas de no-code), hébergement Europe, RGPD by design. Dès {{price:impl-poc|entry}}.",

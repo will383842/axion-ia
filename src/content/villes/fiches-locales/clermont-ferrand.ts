@@ -131,7 +131,7 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
     tissu:
       "Selon l’Urssaf, 72 007 salariés travaillent à la fin de 2025 dans les 5 027 établissements du privé clermontois. Le podium se joue à un établissement près : pôle scientifique et technique (1 030), commerce (1 024), ensuite l’hébergement-restauration (642) et les autres services (607). Un autre poids lourd se cache dans le tableau : le groupe santé, enseignement et action sociale du privé ne compte que 511 établissements, mais 11 661 salariés, bien plus que le commerce (9 478). L’agroalimentaire garde 64 établissements.",
     ecosysteme:
-      "Côté formation, l’Université Clermont Auvergne se dit actrice du développement territorial et revendique le statut d’université de plein exercice. Clermont Auvergne INP fédère trois grandes écoles d’ingénieurs et dix spécialités, en lien avec le monde industriel d’après sa présentation. Pour les voyageurs, l’aéroport de Clermont-Ferrand est décrit sur le site de VINCI Airports. Rien ne nous lie à ces trois acteurs ; leurs pages officielles, à la date de consultation, servent seulement de repères au territoire.",
+      "Repères du territoire clermontois : l’Université Clermont Auvergne se dit actrice du développement territorial et revendique le statut d’université de plein exercice. Clermont Auvergne INP fédère trois grandes écoles d’ingénieurs et dix spécialités, en lien avec le monde industriel d’après sa présentation. Pour les voyageurs, l’aéroport de Clermont-Ferrand est décrit sur le site de VINCI Airports.",
     zone: "Clermont Auvergne Métropole réunit 295 488 habitants dans 21 communes : Aubière, Blanzat, Chamalières, Cournon-d’Auvergne, Le Cendre, Orcines, Romagnat et leurs voisines. La Journée IA se déroule dans vos locaux, qu’ils soient installés au cœur de Clermont-Ferrand ou dans une commune voisine. Nous n’entretenons aucune antenne en Auvergne : c’est l’équipe qui fait le chemin, après un premier échange gratuit qui fixe l’adresse et le jour.",
   },
   faqLocale: [
@@ -145,7 +145,7 @@ export const FICHE_CLERMONT_FERRAND: FicheLocale = {
     },
     {
       q: "Quelles institutions publiques repérer autour de Clermont-Ferrand ?",
-      a: "L’Université Clermont Auvergne, Clermont Auvergne INP, qui fédère trois grandes écoles d’ingénieurs, et l’aéroport de Clermont-Ferrand, décrit par VINCI Airports. Chaque description vient de leur site officiel et n’engage que lui. Nous ne recevons rien de ces acteurs ; leurs liens, en bas de page, vous laissent explorer leur offre.",
+      a: "Parmi les repères : l’Université Clermont Auvergne, Clermont Auvergne INP, qui fédère trois grandes écoles d’ingénieurs, et l’aéroport de Clermont-Ferrand, décrit par VINCI Airports. Pour leurs offres, adressez-vous directement à eux. La Journée IA part de vos propres tâches, quel que soit votre métier.",
     },
   ],
   identite: {

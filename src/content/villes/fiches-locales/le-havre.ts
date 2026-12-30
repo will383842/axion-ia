@@ -170,7 +170,7 @@ export const FICHE_LE_HAVRE: FicheLocale = {
     tissu:
       "Au Havre, l’Urssaf comptait fin 2025 52 586 salariés employés dans 4 094 établissements du privé. Le commerce arrive premier par le nombre de structures (801), juste avant le pôle scientifique et technique (736). Le tableau réserve pourtant une surprise : 319 établissements de transports y emploient 11 327 salariés, un effectif supérieur à celui de tout autre poste. L’agroalimentaire (94 établissements) et l’information-communication (67) restent plus discrets.",
     ecosysteme:
-      "Trois repères publics situent la ville. L’Université Le Havre Normandie est un établissement public d’enseignement supérieur et de recherche. HAROPA PORT se présente comme le premier port de France et dessert la vallée de la Seine, du Havre à Rouen jusqu’au Grand Paris. L’École nationale supérieure maritime compte un site au Havre. Ces informations viennent de leurs sites officiels ; aucun partenariat ne nous lie à eux.",
+      "Trois repères publics situent la ville. L’Université Le Havre Normandie est un établissement public d’enseignement supérieur et de recherche. HAROPA PORT se présente comme le premier port de France et dessert la vallée de la Seine, du Havre à Rouen jusqu’au Grand Paris. L’École nationale supérieure maritime compte un site au Havre.",
     zone: "Le Havre Seine Métropole regroupe, pour 267 308 habitants, 54 communes, de Sainte-Adresse à Rogerville, en passant par Gonneville-la-Mallet et Criquetot-l’Esneval. La Journée IA se déroule dans vos propres murs, que vous soyez installé près du port ou dans une commune rurale de l’agglomération. Nous n’avons aucun bureau havrais : une entreprise du centre-ville et une autre de la périphérie suivent le même programme.",
   },
   faqLocale: [
@@ -183,8 +183,8 @@ export const FICHE_LE_HAVRE: FicheLocale = {
       a: "Oui : 54 communes composent la communauté urbaine, de Sainte-Adresse à Rogerville, et aucune n’est écartée. Il n’existe pas d’adresse havraise de notre côté : c’est l’équipe qui franchit votre porte. Lieu et date se règlent au cours du premier échange gratuit, sans engagement. Le déroulé reste celui proposé partout en France.",
     },
     {
-      q: "Quels établissements publics sont cités pour Le Havre ?",
-      a: "L’Université Le Havre Normandie, HAROPA PORT et l’École nationale supérieure maritime, dont l’un des sites se trouve au Havre. Chaque mention provient de leur site officiel et n’engage ni accord ni recommandation de notre part. Les liens datés sont en bas de page : ouvrez-les pour vérifier ce que chacun propose réellement.",
+      q: "Quels repères publics trouve-t-on au Havre ?",
+      a: "Parmi eux : l’Université Le Havre Normandie, HAROPA PORT et l’École nationale supérieure maritime, dont l’un des sites se trouve au Havre. Université, port et école maritime donnent trois vues différentes de la ville ; pour ce que chacun propose, le mieux est de consulter directement son site.",
     },
   ],
   identite: {
