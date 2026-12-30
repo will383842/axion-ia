@@ -18,6 +18,8 @@ import { recapTransactionnel } from "./transactionnel-recap";
 export const HABILLAGE_TRANSACTIONNEL: Habillage = {
   avantCorps: (c): ReactNode => {
     const recap = recapTransactionnel(c.nom, c.payload, c.locale);
-    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+    return recap === null ? null : (
+      <Recapitulatif titre={recap.titre} lignes={recap.lignes} locale={c.locale} />
+    );
   },
 };
