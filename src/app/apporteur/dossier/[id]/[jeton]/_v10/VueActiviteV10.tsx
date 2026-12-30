@@ -13,6 +13,7 @@ import {
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { CadreV10 } from "./CadreV10";
 import { Bloc } from "./blocs/Bloc";
+import { Chevron } from "./blocs/Chevron";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { Montant } from "./blocs/Montant";
 import { Case, Mosaique } from "./blocs/Mosaique";
@@ -304,9 +305,7 @@ export function VueActiviteV10({
           <details data-aide="" className="group">
             <summary className={RESUME}>
               {T.aide}
-              <span aria-hidden="true" className="text-terracotta group-open:rotate-45">
-                +
-              </span>
+              <Chevron className="text-terracotta-deep" />
             </summary>
             <Bloc fond="blanc" className="mt-2">
               <dl className="grid gap-2">
