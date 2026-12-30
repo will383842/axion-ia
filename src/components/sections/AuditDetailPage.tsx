@@ -602,7 +602,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
         tone="sand"
         eyebrow={isFr ? "Partout en France" : "Across France"}
         title={isFr ? "Cet audit," : "This audit,"}
-        titleEm={isFr ? "près de chez vous" : "near you"}
+        titleEm={isFr ? "près de votre entreprise" : "near you"}
         description={
           isFr
             ? "Nous intervenons en présentiel ou à distance, dans toute la France."

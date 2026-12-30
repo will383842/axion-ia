@@ -376,7 +376,7 @@ export async function CorpsBlog2027() {
             depuis="blog"
             titre={{
               avant: "Du temps rendu à vos équipes, ",
-              accent: "chez vous",
+              accent: "dans votre entreprise",
               apres: " ? Parlons-en.",
             }}
           />

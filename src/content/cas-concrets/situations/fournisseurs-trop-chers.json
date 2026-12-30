@@ -110,7 +110,7 @@
     },
     {
       "intertitre": "Juger vos fournisseurs et vos envois à l'extérieur",
-      "texte": "Un prix bas peut coûter cher s'il entraîne des retards et des corrections. Notez des faits datés plutôt que des impressions.\n\nFaites le même examen pour la sous-traitance : ce qui part dehors alors qu'une machine attend chez vous mérite une question.",
+      "texte": "Un prix bas peut coûter cher s'il entraîne des retards et des corrections. Notez des faits datés plutôt que des impressions.\n\nFaites le même examen pour la sous-traitance : ce qui part dehors alors qu'une machine attend dans votre atelier mérite une question.",
       "cas": [
         {
           "id": "PI-45",

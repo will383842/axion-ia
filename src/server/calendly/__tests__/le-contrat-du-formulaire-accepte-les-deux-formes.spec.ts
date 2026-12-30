@@ -11,9 +11,11 @@ import {
   CHAMPS,
   ENTREPRISE_MAX,
   PORTES,
+  SITE_WEB_MAX,
   UN_MOT_MAX,
   validerFormulaire,
 } from "../formulaire-reservation";
+import { estQuestionNomEntreprise, estQuestionSiteWeb } from "../questions";
 
 const MAINTENANT = new Date("2026-09-01T12:00:00.000Z");
 const CRENEAU = new Date("2026-09-10T09:30:00.000Z").toISOString();
@@ -216,5 +218,95 @@ describe("rien ne part chez Calendly (contrat transitoire)", () => {
     expect(corps).not.toContain("EntrepriseTémoin");
     expect(corps).not.toContain("MotTémoin");
     expect(corps).not.toContain("demande-diagnostic");
+  });
+});
+
+describe("nom de l'entreprise et site web transmis à Calendly", () => {
+  const question = (libelle: string, position: number, requise: boolean) => ({
+    libelle,
+    type: "string" as const,
+    position,
+    requise,
+    choix: [],
+    autreAutorise: false,
+    champ: `q${position}`,
+  });
+  const valider = (questions: ReturnType<typeof question>[], over: Record<string, string> = {}) =>
+    validerFormulaire(saisie(over), { ...OPTIONS, questions });
+
+  it("le nom du champ fixe part dans les réponses, au libellé et à la position de la question", () => {
+    for (const requise of [true, false]) {
+      const r = valider([question("Nom de l'entreprise", 2, requise)], {
+        [CHAMPS.entreprise]: "Atelier Fictif",
+      });
+      expect(r.ok).toBe(true);
+      if (!r.ok) continue;
+      expect(r.demande.reponses).toEqual([
+        { question: "Nom de l'entreprise", reponse: "Atelier Fictif", position: 2 },
+      ]);
+      expect(r.demande.entreprise).toBe("Atelier Fictif");
+    }
+  });
+
+  it("une réponse saisie à la question elle-même n'est pas écrasée", () => {
+    const r = valider([question("Nom de l'entreprise", 0, true)], {
+      q0: "Saisie Directe",
+      [CHAMPS.entreprise]: "Atelier Fictif",
+    });
+    expect(r.ok && r.demande.reponses?.map((x) => x.reponse)).toEqual(["Saisie Directe"]);
+  });
+
+  it("question obligatoire non posée et champ fixe vide : l'erreur est sur le champ entreprise", () => {
+    const r = valider([question("Nom de l'entreprise", 0, true)]);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erreurs).toEqual({ [CHAMPS.entreprise]: "Cette réponse est nécessaire." });
+  });
+
+  it("question posée (parcours privé) et laissée vide : l'erreur reste sur la question", () => {
+    const r = valider([question("Nom de l'entreprise", 0, true)], { q0: "" });
+    expect(!r.ok && r.erreurs).toEqual({ q0: "Cette réponse est nécessaire." });
+  });
+
+  it("site web vide : aucune réponse, aucun blocage", () => {
+    const r = valider([question("Votre site web", 3, false)], { q3: "" });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.demande).not.toHaveProperty("reponses");
+  });
+
+  it("site web : accepté sans contrôle de format jusqu'à 300 caractères, refusé au-delà", () => {
+    const q = [question("Votre site web", 3, false)];
+    expect(valider(q, { q3: "monsite.fr" }).ok).toBe(true);
+    expect(valider(q, { q3: "a".repeat(SITE_WEB_MAX) }).ok).toBe(true);
+    const r = valider(q, { q3: "a".repeat(SITE_WEB_MAX + 1) });
+    expect(!r.ok && r.erreurs["q3"]).toContain("300 caractères");
+  });
+});
+
+describe("reconnaissance des libellés", () => {
+  const libelles = [
+    "Nom de l'entreprise",
+    "Nom de l’entreprise",
+    "Nom de votre organisation",
+    "Société",
+    "Ville de votre entreprise",
+    "Ville de l'entreprise",
+    "Taille de l'entreprise",
+    "Utilisez-vous déjà l'IA dans votre entreprise ?",
+    "Votre site web",
+    "Site internet de votre entreprise",
+    "Secteur d'activité",
+    "Si une personne vous a recommandé Axion-IA, indiquez son nom",
+  ];
+
+  it("nom de l'entreprise", () => {
+    expect(libelles.filter(estQuestionNomEntreprise)).toEqual(libelles.slice(0, 4));
+  });
+
+  it("site web", () => {
+    expect(libelles.filter(estQuestionSiteWeb)).toEqual([
+      "Votre site web",
+      "Site internet de votre entreprise",
+    ]);
   });
 });

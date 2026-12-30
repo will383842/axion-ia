@@ -78,7 +78,7 @@ describe("contenu /prix-audit-ia", () => {
   it("formation et automatisation : sur devis écrit, sans chiffre de prix", () => {
     expect(TEXTES.surDevis.formation.texte).toMatch(/sur devis écrit/i);
     expect(TEXTES.surDevis.formation.texte).toMatch(/2 à 15 personnes/);
-    expect(TEXTES.surDevis.automatisation.texte).toMatch(/forfait est fixé avant de commencer/);
+    expect(TEXTES.surDevis.automatisation.texte).toMatch(/sur devis écrit, après un échange/i);
   });
 
   it("le bouton principal dit « Réserver un échange » (jamais « Diagnostic IA » en public)", () => {

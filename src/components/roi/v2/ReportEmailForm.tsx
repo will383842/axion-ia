@@ -361,8 +361,8 @@ function CallbackAsk({ submissionId }: { submissionId: string }) {
         Vous voulez qu&apos;on le passe en revue avec vous ?
       </p>
       <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--sim-fg-soft)]">
-        Un appel sur votre plan : par quoi commencer chez vous, ce qui ne vaut pas le coup, ce que
-        ça demande. Laissez un numéro si vous le souhaitez —{" "}
+        Un appel sur votre plan : par quoi commencer dans votre entreprise, ce qui ne vaut pas le
+        coup, ce que ça demande. Laissez un numéro si vous le souhaitez —{" "}
         <strong className="font-semibold text-[var(--sim-fg)]">
           un seul appel, jamais de relance automatique
         </strong>

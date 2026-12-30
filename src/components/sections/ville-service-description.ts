@@ -16,7 +16,8 @@ export const LONGUEUR_MAX_DESCRIPTION = 157;
 export const LONGUEUR_MAX_DESCRIPTION_FR = 155;
 
 const PHRASE_DE_REPLI: Record<VilleServiceKey, string> = {
-  audit: "nous repérons les tâches que l’IA peut prendre chez vous. Sur devis, après un échange.",
+  audit:
+    "nous repérons les tâches que l’IA peut prendre dans votre entreprise. Sur devis, après un échange.",
   interventions: "nous formons vos équipes à l’IA sur leurs vrais dossiers. Sur devis.",
   implementation: "nous mettons l’IA en place dans vos outils. Sur devis, après un échange.",
   "un-a-un": "le dirigeant apprend l’IA sur ses propres dossiers. Sur devis, après un échange.",
