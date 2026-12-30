@@ -204,6 +204,21 @@ describe("dépôt public : aucune mesure en clair", () => {
     expect(yml).toContain("> resultats/k6.txt 2>&1");
   });
 
+  it("ni la durée, ni l'échec, ni la taille du rapport ne disent le palier rompu", () => {
+    const etape = yml.slice(
+      yml.indexOf("name: Jouer les paliers"),
+      yml.indexOf("name: Rapport chiffré"),
+    );
+    const attente = etape.indexOf('sleep "${reste}"');
+    expect(etape).toContain("fin=$(( SECONDS + duree_plan + 60 ))");
+    expect(attente).toBeGreaterThan(etape.indexOf("|| code=$?"));
+    expect(etape.indexOf("exit 1", attente)).toBeGreaterThan(attente);
+    expect(yml).not.toMatch(/tail [^\n]*k6\.txt(?! > rapport-complet\.md)/);
+    expect(etape).not.toMatch(/echo[^\n]*\$\{code\}/);
+    expect(yml.match(/truncate -s 262144 rapport-complet\.md/g)).toHaveLength(2);
+    expect(yml.match(/openssl cms -encrypt/g)).toHaveLength(2);
+  });
+
   it("le certificat du dépôt ne contient aucune clé privée", () => {
     const pem = lire("scripts/ci/test-de-charge-certificat.crt");
     expect(pem).toContain("BEGIN CERTIFICATE");

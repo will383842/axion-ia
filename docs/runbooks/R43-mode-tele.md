@@ -122,7 +122,7 @@ redéploie et **fait perdre les formulaires** envoyés pendant la coupure.
 4. Lever le gel. ⚠️ Une seule migration par mise en ligne : fusionner les lots en attente un par un
    (voir `AGENTS.md`).
 5. Si le serveur a été agrandi : revenir au type précédent, à une heure creuse (nouvel arrêt du serveur).
-6. Noter ici ce qui a été observé : pic de visites, processeur, erreurs, ce qui a manqué.
+6. Noter ce qui a été observé dans la documentation **privée**, ⛔ jamais ici (dépôt public).
 
 ## Vérification
 

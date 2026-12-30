@@ -146,6 +146,14 @@ jobs:
           DUREE_S: ${{ inputs.duree }}
         run: |
           set -euo pipefail
+          duree_plan="$(node --input-type=module -e '
+            import { construirePlan, lireDuree, lirePaliers, PAUSE_S } from "./scripts/load-test-pic-tele-plan.js";
+            const paliers = lirePaliers(process.env.PALIERS);
+            const dureeS = lireDuree(process.env.DUREE_S);
+            construirePlan({ mode: process.env.MODE, paliers, dureeS });
+            console.log(paliers.length * (dureeS + PAUSE_S));
+          ')"
+          [[ "${duree_plan}" =~ ^[0-9]+$ ]] || { echo "::error::Durée du plan illisible."; exit 1; }
           mkdir -p resultats && chmod 777 resultats
           : > resultats/releves.txt
           (
@@ -156,6 +164,9 @@ jobs:
             done
           ) &
           releveur=$!
+          # Horaires publics : k6 s'arrête au palier rompu, la durée de l'étape dirait donc lequel.
+          # Elle est rendue constante : toujours la durée du plan entier, même après un échec.
+          fin=$(( SECONDS + duree_plan + 60 ))
           code=0
           docker run --rm --name charge-k6 --network container:charge-site \
             -e K6_NO_USAGE_REPORT=true \
@@ -165,10 +176,17 @@ jobs:
             -v "${PWD}/scripts:/scripts:ro" \
             -v "${PWD}/resultats:/resultats" \
             "${K6_IMAGE}" run --quiet /scripts/load-test-pic-tele.js > resultats/k6.txt 2>&1 || code=$?
-          kill "${releveur}"
+          kill "${releveur}" || true
+          reste=$(( fin - SECONDS ))
+          if [ "${reste}" -gt 0 ]; then sleep "${reste}"; fi
           # 99 = un seuil a été franchi : c'est le résultat cherché, pas une panne.
           if [ "${code}" != 0 ] && [ "${code}" != 99 ]; then
-            echo "::error::k6 a échoué (code ${code})."; tail -20 resultats/k6.txt; exit 1
+            # La fin du journal de k6 nomme les paliers : elle ne sort que chiffrée.
+            tail -c 60000 resultats/k6.txt > rapport-complet.md
+            truncate -s 262144 rapport-complet.md
+            openssl cms -encrypt -binary -aes256 -outform PEM -in rapport-complet.md \
+              -out rapport-charge.cms scripts/ci/test-de-charge-certificat.crt
+            echo "::error::k6 a échoué : aucune mesure. Détail dans le rapport chiffré."; exit 1
           fi
 
       # Dépôt public : le journal, le résumé et les artefacts se lisent sans accès. Les mesures ne sortent
@@ -182,13 +200,16 @@ jobs:
             printf '\n## Fin du journal du site\n\n'
             docker logs --tail 60 charge-site 2>&1 || true
           } > rapport-complet.md
+          # Taille fixe : la longueur du fichier chiffré ne dit rien des paliers joués.
+          truncate -s 262144 rapport-complet.md
           openssl cms -encrypt -binary -aes256 -outform PEM -in rapport-complet.md \
             -out rapport-charge.cms scripts/ci/test-de-charge-certificat.crt
           echo "Rapport chiffré joint au run (lecture : docs/runbooks/R43-mode-tele.md)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publier le rapport chiffré
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: test-de-charge-${{ matrix.mode }}
           path: rapport-charge.cms
-          if-no-files-found: error
+          if-no-files-found: warn
