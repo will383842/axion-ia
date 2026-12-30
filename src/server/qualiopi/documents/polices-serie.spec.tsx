@@ -2,9 +2,10 @@
 /**
  * Rendus PDF EN SÉRIE : aucune lettre ne doit se perdre d'une pièce à la suivante (REFONTE-437).
  *
- * Le moteur PDF réunit deux fichiers de police qui portent le même nom interne (PostScript).
- * Quand « italique » et droit partageaient ce nom, une lettre vue d'abord en italique perdait son
- * caractère dans les PDF suivants du même processus. Un rendu isolé ne le voit pas : il en faut deux.
+ * Le lecteur de polices garde chaque dessin avec les caractères de sa première demande, pour toute la
+ * vie du processus : `faireSuivreLesCaracteres` (`fonts.ts`) le recrée quand la demande change. Un
+ * rendu isolé ne voit pas le défaut : il en faut deux. « Italique » et droit partagent le même
+ * fichier : c'est le cas qui perdait le plus de lettres.
  */
 import React from "react";
 import { describe, it, expect, beforeAll } from "vitest";
@@ -89,24 +90,5 @@ describe("un même fichier de police, d'une demande à l'autre", () => {
     expect(police.getGlyph(219, [DROITE]).codePoints).toEqual([DROITE]);
     expect(police.getGlyph(219).codePoints).toEqual([DROITE]);
     expect(police.getGlyph(219, [APOSTROPHE]).codePoints).toEqual([APOSTROPHE]);
-  });
-});
-
-describe("garde : dans chaque famille, un fichier et un nom interne par style chargé", () => {
-  it.each(Object.values(QUALIOPI_BRAND_FONTS))("%s", async (famille) => {
-    const sources = Font.getRegisteredFonts()[famille]?.sources ?? [];
-    expect(sources.length).toBeGreaterThanOrEqual(3);
-
-    const fichiers: string[] = [];
-    const noms: string[] = [];
-    for (const { src, fontStyle, fontWeight } of sources) {
-      const descripteur = { fontFamily: famille, fontStyle, fontWeight };
-      await Font.load(descripteur);
-      fichiers.push(src);
-      noms.push(Font.getFont(descripteur)?.data?.postscriptName ?? "");
-    }
-    expect(noms).not.toContain("");
-    expect(new Set(fichiers).size).toBe(fichiers.length);
-    expect(new Set(noms).size).toBe(noms.length);
   });
 });

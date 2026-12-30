@@ -5,10 +5,8 @@
  */
 import React from "react";
 import { describe, it, expect, beforeAll } from "vitest";
-import { Font, renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
-import { extractText, getDocumentProxy } from "unpdf";
+import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { registerQualiopiPdfFonts } from "./fonts";
-import { QUALIOPI_BRAND_FONTS } from "@/server/qualiopi/brand/brand-tokens";
 import { AttestationPdf } from "./templates/attestation";
 import { ConventionPdf } from "./templates/convention";
 import { DevisPdf } from "./templates/devis";
@@ -19,6 +17,7 @@ import { ReglementInterieurPdf } from "./templates/reglement-interieur";
 import { SatisfactionPdf } from "./templates/satisfaction";
 import { CAS_DOCUMENTS, IDENTITE } from "./templates/__tests__/fixtures-documents-formation";
 import { CAS_FACTURE } from "./templates/__tests__/facture-cas.spec-util";
+import { policesNeuves, texteDuPdf } from "./templates/__tests__/moteur-polices.spec-util";
 
 type Piece = React.ReactElement<DocumentProps>;
 
@@ -122,24 +121,10 @@ const PIECES: ReadonlyArray<readonly [string, Piece]> = [
 ];
 
 async function texteDe(piece: Piece): Promise<string> {
-  const pdf = await getDocumentProxy(new Uint8Array(await renderToBuffer(piece)));
-  const { text } = await extractText(pdf, { mergePages: true });
-  return text.replace(/\s+/g, " ").trim();
+  return texteDuPdf(await renderToBuffer(piece));
 }
 
 beforeAll(() => registerQualiopiPdfFonts());
-
-/** Polices rechargées à neuf. `Font.reset()` seul garde la promesse de chargement : rien ne recharge. */
-function policesNeuves() {
-  const familles = Font.getRegisteredFonts();
-  // Les familles de marque seulement : la police de secours du moteur ne se recharge pas.
-  for (const nom of Object.values(QUALIOPI_BRAND_FONTS)) {
-    for (const source of familles[nom]!.sources as unknown as Array<Record<string, unknown>>) {
-      source.data = null;
-      source.loadResultPromise = null;
-    }
-  }
-}
 
 describe("huit pièces en série, aller puis retour", () => {
   it("chaque pièce se relit comme à son rendu seul", async () => {

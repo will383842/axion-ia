@@ -91,12 +91,17 @@ interface SourcePolice {
 }
 
 /**
- * Deux autres pertes de lettres en série, dans un même fichier de police : le lecteur de polices
- * garde un dessin avec les caractères de sa PREMIÈRE demande, pour toute la vie du processus.
- *  - une lettre demandée d'abord comme morceau d'une lettre accentuée (E dans É) est gardée SANS
- *    caractère, et manque ensuite à la couche texte ;
+ * Empêche les PDF rendus à la suite, dans un même processus, de perdre des lettres.
+ *
+ * Le lecteur de polices (fontkit) garde chaque dessin avec les caractères de sa PREMIÈRE demande,
+ * pour toute la vie du processus. Deux pertes en découlent dans les PDF suivants :
+ *  - une lettre demandée d'abord sans son caractère (E comme morceau de É, ou la variante italique,
+ *    qui est le même fichier que le droit) manque ensuite à la couche texte, parfois à l'image ;
  *  - un dessin atteint par deux caractères (' remplacé par le dessin de ’) garde le premier.
  * Ici, un dessin redemandé pour d'autres caractères est recréé avec ceux-ci.
+ *
+ * S'appuie sur des champs internes (`_load` de @react-pdf/font, `_glyphs` de fontkit) : si une montée
+ * de version les change, `polices-serie.spec.tsx` et `polices-serie-pieces.spec.tsx` rougissent.
  */
 export function faireSuivreLesCaracteres(famille: string): void {
   const sources = (Font.getRegisteredFonts?.()[famille]?.sources ??
@@ -144,11 +149,6 @@ export function registerQualiopiPdfFonts(): void {
   const inconsolata = resolveFont("Inconsolata-Regular.ttf");
   const inconsolataBold = resolveFont("Inconsolata-Bold.ttf");
 
-  // Les variantes « italiques » sont des copies des fichiers droits (mêmes dessins) avec un AUTRE
-  // nom interne (PostScript) : le moteur PDF réunit deux fichiers de même nom interne, et des
-  // lettres disparaissent alors des PDF suivants du même processus. Copie absente : on retombe
-  // sur le fichier droit, sans jamais jeter.
-
   try {
     if (fraunces) {
       Font.register({
@@ -160,7 +160,7 @@ export function registerQualiopiPdfFonts(): void {
           ...(frauncesBold ? [{ src: frauncesBold, fontWeight: "bold" as const }] : []),
           // bold-italic synthétique pour couvrir toutes les combinaisons.
           {
-            src: resolveFont("Fraunces-BdIt.ttf") ?? frauncesBold ?? fraunces,
+            src: frauncesBold ?? fraunces,
             fontWeight: "bold" as const,
             fontStyle: "italic" as const,
           },
@@ -210,12 +210,9 @@ export function registerQualiopiPdfFonts(): void {
           // upright). Les templates appliquent fontStyle:"italic" sur la famille
           // sans par défaut (legalNote, signatureLu, notes…) : sans ces variantes
           // @react-pdf throw "Could not resolve font for Manrope … italic".
+          { src: manrope, fontStyle: "italic" as const },
           {
-            src: resolveFont("Manrope-Oblique.ttf") ?? manrope,
-            fontStyle: "italic" as const,
-          },
-          {
-            src: resolveFont("Manrope-BdIt.ttf") ?? manropeBold ?? manrope,
+            src: manropeBold ?? manrope,
             fontWeight: "bold" as const,
             fontStyle: "italic" as const,
           },
@@ -260,12 +257,9 @@ export function registerQualiopiPdfFonts(): void {
           { src: inconsolata, fontWeight: "normal" },
           ...(inconsolataBold ? [{ src: inconsolataBold, fontWeight: "bold" as const }] : []),
           // Inconsolata sans italique dédié → italique synthétique (upright).
+          { src: inconsolata, fontStyle: "italic" as const },
           {
-            src: resolveFont("Inconsolata-Oblique.ttf") ?? inconsolata,
-            fontStyle: "italic" as const,
-          },
-          {
-            src: resolveFont("Inconsolata-BdIt.ttf") ?? inconsolataBold ?? inconsolata,
+            src: inconsolataBold ?? inconsolata,
             fontWeight: "bold" as const,
             fontStyle: "italic" as const,
           },
