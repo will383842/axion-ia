@@ -83,8 +83,10 @@ async function handleCostCapHit(provider: ProviderKey, spent: number, cap: numbe
     });
     if (existing?.enabled !== false) {
       const extra = (existing?.extraConfig as Record<string, unknown> | null) ?? {};
-      await prisma.providerConfig.update({
-        where: { provider },
+      // Écriture conditionnée : une coupure posée à la main entre la lecture et ici reste
+      // manuelle (sans marqueur), donc le réarmement ne la lève jamais.
+      await prisma.providerConfig.updateMany({
+        where: { provider, enabled: true },
         data: {
           enabled: false,
           extraConfig: {
