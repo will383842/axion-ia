@@ -90,7 +90,7 @@ const local = StyleSheet.create({
   },
   ligne: {
     flexDirection: "row",
-    paddingVertical: 2,
+    paddingVertical: 1,
     paddingHorizontal: 4,
     borderBottomWidth: 0.6,
     borderBottomColor: C.sableProfond,
@@ -264,7 +264,8 @@ export function DocSection({
       </View>
     ) : (
       <>
-        <GardeTitre hauteur={100} />
+        {/* Jamais une ligne seule sous le titre : l'annexe garde au moins quelques lignes avec lui. */}
+        <GardeTitre hauteur={220} />
         <Titre niveau={2}>{title}</Titre>
         {resserre}
       </>

@@ -556,7 +556,8 @@ export function ContratCadrePdf({
             n&apos;ouvre pas droit au forfait.
           </P>
         </DocSection>
-
+      </Feuillet>
+      <Feuillet suite data={data} identite={identite}>
         <DocSection title="Article 11 — Annulation et report">
           <P>
             <B>11.1 Annulation par Axion à moins de 72 heures.</B> Si Axion annule une mission
@@ -585,8 +586,6 @@ export function ContratCadrePdf({
             code civil, aucune indemnité n&apos;est due de part et d&apos;autre.
           </P>
         </DocSection>
-      </Feuillet>
-      <Feuillet suite data={data} identite={identite}>
         <DocSection title="Article 12 — Feuilles de présence et service fait">
           <P>
             <B>12.1</B> Les présences sont attestées par demi-journée. Vous faites signer la feuille
@@ -1271,10 +1270,10 @@ export function ContratCadrePdf({
         <DocSection title="Annexe 2 — Pièces à fournir et durée de validité (version 2)">
           <DataTable
             columns={[
-              { key: "piece", header: "Pièce", flex: 3 },
-              { key: "quand", header: "Quand", flex: 2 },
+              { key: "piece", header: "Pièce", flex: 3.5 },
+              { key: "quand", header: "Quand", flex: 3.4 },
               { key: "validite", header: "Validité", flex: 2 },
-              { key: "manque", header: "Si elle manque ou n'est plus à jour", flex: 3 },
+              { key: "manque", header: "Si elle manque ou n'est plus à jour", flex: 3.5 },
             ]}
             rows={[
               {
