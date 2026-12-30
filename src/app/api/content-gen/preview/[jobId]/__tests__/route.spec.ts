@@ -1,31 +1,48 @@
-import { describe, expect, it, vi } from "vitest";
+// Vrai jeton (aucun simulacre de `preview-token`) : absent, faux, périmé ou d'un autre job = refusé.
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { findUnique } = vi.hoisted(() => ({ findUnique: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { findUnique } } }));
-vi.mock("@/server/content-gen/shared/preview-token", () => ({
-  verifyPreviewToken: () => ({ jobId: "j1" }),
-}));
 
+import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import { GET } from "../route";
 
-describe("aperçu d'un job", () => {
-  it("résout les jetons de prix (corps, titre, description) sans perdre l'échappement", async () => {
-    findUnique.mockResolvedValue({
-      contentType: "blog",
-      anchorVilleSlug: null,
-      outputJsonRaw: {
-        title: "Dès {{price:journee-ia|flat}} <b>",
-        metaDescription: "À partir de {{price:journee-ia|flat}}",
-        bodyHtml: "<p>Tarif : {{price:journee-ia|flat}}</p><script>alert(1)</script>",
-      },
-    });
-    const res = await GET(new Request("http://x/api/content-gen/preview/j1?t=t") as never, {
-      params: Promise.resolve({ jobId: "j1" }),
-    });
-    const html = await res.text();
-    expect(html).not.toContain("{{price:");
-    expect(html).toMatch(/€/);
-    expect(html).toContain("&lt;b&gt;");
-    expect(html).not.toContain("<script>");
+const appeler = (requete: string, jobId = "j1") =>
+  GET(new Request(`http://x/api/content-gen/preview/${jobId}${requete}`) as never, {
+    params: Promise.resolve({ jobId }),
+  });
+
+describe("route d'aperçu d'un job", () => {
+  beforeEach(() => {
+    findUnique.mockReset();
+    findUnique.mockResolvedValue({ outputJsonRaw: { title: "T" } });
+  });
+
+  it("refuse le jeton absent, faux, périmé ou d'un autre job, sans lire la base", async () => {
+    for (const requete of [
+      "",
+      "?t=faux",
+      `?t=${createPreviewToken("j1", -10)}`,
+      `?t=${createPreviewToken("j2")}`,
+      `?t=${createPreviewToken("j1").slice(0, -2)}00`,
+    ]) {
+      expect((await appeler(requete)).status, requete).toBe(401);
+    }
+    expect(findUnique).not.toHaveBeenCalled();
+  });
+
+  it("jeton valide : renvoie vers la page d'aperçu, même jeton, sans cache ni indexation", async () => {
+    const t = createPreviewToken("j1");
+    const res = await appeler(`?t=${t}`);
+    expect(res.status).toBe(307);
+    expect(res.headers.get("Location")).toBe(`/fr/apercu-contenu/j1?t=${encodeURIComponent(t)}`);
+    expect(res.headers.get("X-Frame-Options")).toBe("SAMEORIGIN");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+
+  it("job sans sortie : 404", async () => {
+    findUnique.mockResolvedValue(null);
+    expect((await appeler(`?t=${createPreviewToken("j1")}`)).status).toBe(404);
   });
 });

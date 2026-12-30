@@ -188,6 +188,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/app\/\[locale\]\/centre-aide\/\[slug\]\/page\.tsx$/,
   /^src\/app\/\[locale\]\/guides\/\[slug\]\/page\.tsx$/,
   /^src\/components\/content-gen\/Tombstone\.tsx$/,
+  // Aperçu de relecture (iframe de la console) : page sous `[locale]` pour avoir la mise en page
+  // publique. Elle lit le job par son jeton signé ; le rendu vit dans `components/admin/content-gen/`.
+  /^src\/app\/\[locale\]\/apercu-contenu\/\[jobId\]\/page\.tsx$/,
   // ArticleFaq — composant de rendu public (FAQPage) qui importe
   // `sanitizeFaqAnswer` depuis src/server/content-gen/shared : le marqueur
   // "content-gen" vient du seul chemin d'import, pas d'un couplage métier.
