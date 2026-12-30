@@ -14,13 +14,14 @@ import {
   tauxMiseEnService,
 } from "@/components/recrutement/landings/chiffres";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 
 export const CLE_PAGE = "landing-apporteurs" as const;
 export const CHEMIN = "/devenir-commercial-ia";
 export const RESERVATION = "/fr/appel/apporteur";
 export const LIBELLE_BOUTON = "Devenir collaborateur Axion-IA.com";
-export const DATE_MAJ_ISO = "2026-12-28";
-export const DATE_MAJ_LISIBLE = "28 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-30";
+export const DATE_MAJ_LISIBLE = "30 décembre 2026";
 
 const c = chiffresApporteurs();
 /** Vrai tant que la commission de la Journée IA peut s'afficher chiffrée (interrupteur R7). */
@@ -66,6 +67,11 @@ const MENTION_CARTE = COMMISSION_VISIBLE
 
 /** Taux des frais de mise en service ; `null` : éteint, ou absent de `pricing.ts`. */
 export const TAUX_MISE_EN_SERVICE = COMMISSION_VISIBLE ? tauxMiseEnService() : null;
+
+/** Suite de la phrase « combien » ; vide si le taux ne s'affiche pas. */
+const PART_MISE_EN_SERVICE = TAUX_MISE_EN_SERVICE
+  ? ` et ${TAUX_MISE_EN_SERVICE} du montant HT des frais de mise en service payés par le client`
+  : "";
 
 export const UN_OU_DIX = {
   titre: { avant: "Et autour de ", accent: "vous", apres: "\u00a0?" } as TexteAccent,
@@ -209,6 +215,13 @@ export interface QuestionApporteur {
   r: string;
 }
 
+export const QUESTION_RECHERCHE = "Axion-IA.com cherche-t-elle des apporteurs d’affaires ?";
+export const QUESTION_COMBIEN = "Combien puis-je gagner ?";
+/** Réponse sans le taux de mise en service : celle que garde la page « Rejoindre l'équipe ». */
+export const REPONSE_COMBIEN_SANS_TAUX = COMMISSION_VISIBLE
+  ? `À titre indicatif, ${COMMISSION} HT sur chaque Journée IA payée, selon le contrat. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
+  : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.";
+
 /** Les quatre questions de la maquette, puis celles de l'ancienne page (aucune perte de FAQ). */
 export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
@@ -232,10 +245,14 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
     r: "Non. Vous présentez ; nous nous occupons des explications, de la démonstration et de la journée elle-même.",
   },
   {
-    q: "Combien puis-je gagner ?",
+    q: QUESTION_RECHERCHE,
+    r: "Oui. Axion-IA.com cherche des apporteurs d’affaires partout en France, parmi les commerçants, les chefs d’entreprise et les professionnels qui connaissent des dirigeants. Vous intervenez comme indépendant, avec un SIREN actif et un contrat d’apport d’affaires. Cette page résume les conditions ; le contrat, à lire avant de signer, les fixe.",
+  },
+  {
+    q: QUESTION_COMBIEN,
     r: COMMISSION_VISIBLE
-      ? `À titre indicatif, ${COMMISSION} HT sur chaque Journée IA payée, selon le contrat, plus les primes et les challenges du mois. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
-      : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat, plus les primes et les challenges du mois. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.",
+      ? `À titre indicatif, selon le contrat : ${COMMISSION} HT sur chaque Journée IA payée${PART_MISE_EN_SERVICE}. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
+      : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat. Des primes et des challenges peuvent s’y ajouter, selon leur règlement. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.",
   },
   {
     q: "Y a-t-il des frais, un quota, une exclusivité ?",
@@ -288,6 +305,12 @@ export const FAQ_FACEBOOK: ReadonlyArray<QuestionApporteur> = [
 
 export const APPEL_FINAL = {
   titre: { avant: "Prêt à ", accent: "présenter", apres: "\u00a0?" } as TexteAccent,
+};
+/** Identité de la société, lue dans la source légale unique. Page principale seulement. */
+export const QUI_EST = {
+  titre: "Qui est Axion-IA.com\u00a0?",
+  texte: `Le site Axion-IA.com est édité par ${IDENTITE_LEGALE.legalName}, SIREN ${IDENTITE_LEGALE.siren.replace(/(\d{3})(?=\d)/g, "$1\u00a0")}. Avant toute signature, vous lisez le contrat, qui nomme cette société et donne l’adresse de son siège.`,
+  lien: { href: "/fr/mentions-legales", libelle: "Lire les mentions légales" },
 };
 export const STATUT_PIED =
   "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.";

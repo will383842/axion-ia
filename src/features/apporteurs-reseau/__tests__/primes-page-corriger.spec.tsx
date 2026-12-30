@@ -75,6 +75,13 @@ const prime = (id: string, statut: string, o: Record<string, unknown> = {}) => (
   ...o,
 });
 
+/** Niveau du challenge, personnes lues et prime de présentation : variés par les essais. */
+const h = vi.hoisted(() => ({
+  niveau: null as string | null,
+  presente: null as string | null,
+  noms: [] as Array<{ id: string; prenom: string; nom: string }>,
+}));
+
 /** Compléments refusés par une personne. */
 const refuses = vi.hoisted(() => [] as Array<{ id: string; primeId: string }>);
 
@@ -82,12 +89,18 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     // Aucun accord demandé par le règlement d'essai.
     challengeApporteur: {
-      findUnique: async () => ({ id: CH, acceptationRequise: false, version: null, reglement: "" }),
+      findUnique: async () => ({
+        id: CH,
+        acceptationRequise: false,
+        version: null,
+        reglement: "",
+        niveau: h.niveau,
+      }),
     },
     challengeMandatFacture: { findMany: async () => [] },
     challengePrime: {
       findMany: async () => [
-        prime("p1", "a_valider", { montantCorrigeHtCents: 15_000 }),
+        prime("p1", "a_valider", { montantCorrigeHtCents: 15_000, presenteId: h.presente }),
         prime("p2", "validee"),
         prime("p3", "refusee"),
         ...(refuses.length ? [prime("p4", "validee", { montantCorrigeHtCents: 20_000 })] : []),
@@ -99,7 +112,7 @@ vi.mock("@/lib/prisma", () => ({
           ? [{ id: "v9", primeId: "p2", montantHtCents: 44_400 }]
           : refuses,
     },
-    apporteurReseau: { findMany: async () => [] },
+    apporteurReseau: { findMany: async () => h.noms },
     commissionApporteur: { findMany: async () => [] },
   },
 }));
@@ -141,6 +154,24 @@ describe("primes de la console : avant le versement", () => {
     refuses.length = 0;
     expect(html).toContain('name="versement" value="v2"');
     expect(html).not.toContain('name="versement" value="v4"');
+  });
+
+  it("« Prime enregistrée » avant validation : seulement pour un challenge à niveaux", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
+    expect(await rendre()).not.toContain("Prime enregistrée »");
+    h.niveau = "mensuel";
+    expect(await rendre()).toContain("Prime enregistrée »");
+    h.niveau = null;
+  });
+
+  it("prime de présentation : la page dit qui a été présenté", async () => {
+    h.presente = "P-1";
+    h.noms = [{ id: "P-1", prenom: "Dominique", nom: "Essai" }];
+    const html = await rendre();
+    h.presente = null;
+    h.noms = [];
+    expect(html).toContain("a présenté Dominique Essai");
   });
 
   it("paliers éteints : rien de tout cela", async () => {

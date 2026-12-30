@@ -148,8 +148,9 @@ describe("l'argent", () => {
     const html = await rendu();
     const t = texteDe(html);
     expect(t).not.toMatch(/\b700\b|12 mois|\b250\b|30 ?%/);
-    // Seul pourcentage de la page : celui des frais de mise en service, dans sa carte.
-    expect(t.match(/\d+ ?%/g)).toEqual([`${getCommissionById("com-integration").percent} %`]);
+    // Seul taux de la page : celui des frais de mise en service, deux fois (sa carte, puis la question « combien »).
+    const taux = `${getCommissionById("com-integration").percent} %`;
+    expect(t.match(/\d+ ?%/g)).toEqual([taux, taux]);
     // Seuls montants : la commission d'une Journée IA, et celle de dix.
     const unite = COMMISSION_FORMATION_PAR_JOURNEE_EUR;
     const permis = [unite, 10 * unite].map((n) => texteDe(`${n.toLocaleString("fr-FR")} €`));

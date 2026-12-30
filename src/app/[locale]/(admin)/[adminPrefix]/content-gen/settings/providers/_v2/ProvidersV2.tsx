@@ -11,6 +11,7 @@ import {
   updateProvider,
 } from "@/server/actions/content-gen/providers";
 import { ProviderFormClient } from "@/components/admin/content-gen/ProviderFormClient";
+import { refusDeSaisie } from "@/server/actions/content-gen/_refus-saisie";
 
 interface ProviderRow {
   id: string;
@@ -34,19 +35,30 @@ interface Props {
   rows: ReadonlyArray<ProviderRow>;
 }
 
+const CHAMPS_FOURNISSEUR: Record<string, string> = {
+  model: "Le nom du modèle doit faire entre 2 et 200 caractères.",
+  monthlyCapUsd: "Le plafond mensuel doit être compris entre 0 et 100 000 $.",
+  rateLimitRpm: "La limite par minute doit être un nombre entier positif.",
+};
+
 export function ProvidersV2({ rows }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
     const rateLimitRpm = formData.get("rateLimitRpm")
       ? Number(formData.get("rateLimitRpm"))
       : undefined;
-    return updateProvider({
-      id: String(formData.get("id")),
-      enabled: formData.get("enabled") === "on",
-      model: String(formData.get("model")),
-      monthlyCapUsd: Number(formData.get("monthlyCapUsd") ?? 0),
-      ...(rateLimitRpm !== undefined ? { rateLimitRpm } : {}),
-    });
+    try {
+      return await updateProvider({
+        id: String(formData.get("id")),
+        enabled: formData.get("enabled") === "on",
+        model: String(formData.get("model")),
+        monthlyCapUsd: Number(formData.get("monthlyCapUsd") ?? 0),
+        ...(rateLimitRpm !== undefined ? { rateLimitRpm } : {}),
+      });
+    } catch (e) {
+      // Saisie refusée par le serveur : une phrase, jamais le JSON anglais de la validation.
+      return { ok: false as const, message: refusDeSaisie(e, CHAMPS_FOURNISSEUR) };
+    }
   }
 
   async function saveBlog(formData: FormData) {

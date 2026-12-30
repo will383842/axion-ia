@@ -88,6 +88,8 @@ import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
 // `process.env.COMPANY_*` dont le repli était la chaîne vide (donc un e-mail
 // sans adresse ni SIREN, en silence). Voir l'en-tête de `legal-footer.ts`.
 import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "../legal-footer";
+// Module PUR (jetons du châssis 2027) : aucun cycle.
+import { POLICE_TEXTE } from "../v2027/jetons";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { SLOGAN_AXION_COURT, SLOGAN_AXION_COURT_EN } from "@/lib/marque/slogan";
 
@@ -856,9 +858,9 @@ const TXT = {
     referralCta: "Partager sur LinkedIn",
     signatureRole: EMAIL_SIGNATURE.roleFr,
     signatureEquipe: "L'équipe Axion-IA.com",
-    /** Positionnement (Will, 2026-09-23) — même phrase que les signatures Zoho. */
+    /** Positionnement (REFONTE-456) : remplace l'ancienne accroche, désormais interdite. */
     signaturePositionnement:
-      "Vous entendez parler d’IA partout et ne savez plus par où commencer ? On fait le tri, et on s’en occupe pour vous, de bout en bout.",
+      "Nous repérons où votre entreprise peut gagner plus, puis nous le mettons en place avec vous.",
     signatureServices:
       "Audit IA · Implémentation de systèmes automatisés · Formation · Coaching 1-to-1",
     signatureRdv: "Prendre rendez-vous",
@@ -896,7 +898,7 @@ const TXT = {
     signatureRole: EMAIL_SIGNATURE.roleEn,
     signatureEquipe: "The Axion-IA.com team",
     signaturePositionnement:
-      "Hearing about AI everywhere and no longer sure where to start? We cut through the noise, and handle it for you, end to end.",
+      "We find where your company can gain more, then we put it in place with you.",
     signatureServices: "AI audit · Automated systems implementation · Training · 1-to-1 coaching",
     signatureRdv: "Book a call",
     signatureLinkedin: "LinkedIn",
@@ -1345,7 +1347,8 @@ function EmailLayoutActuel({
 
 export const emailStyles = {
   paragraphStyle,
-  headingStyle,
+  /** Intertitre écrit dans le corps d'un gabarit : police des titres du châssis 2027 (REFONTE-450). */
+  headingStyle: { ...headingStyle, fontFamily: POLICE_TEXTE },
   ctaStyle,
   signatureStyle,
   COLORS: {
@@ -1355,6 +1358,7 @@ export const emailStyles = {
     terracotta: C.orange,
     border: C.border,
   },
-  SERIF,
+  /** Police des titres, montants et signatures du châssis 2027 (REFONTE-450). */
+  POLICE_TEXTE,
   SANS,
 };

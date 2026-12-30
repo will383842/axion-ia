@@ -1,12 +1,13 @@
 /**
  * Récapitulatif de la famille « informatif » (lot E8) : seul `roi-report` porte un bloc, l'estimation chiffrée
- * du simulateur de gains (valeur annuelle, fourchette, heures, équivalent temps plein).
+ * du simulateur de gains (fourchette, heures, équivalent temps plein). La valeur annuelle
+ * n'y figure pas : le corps du gabarit la montre déjà en grand, elle ne s'écrit qu'une fois (REFONTE-450).
  *
  * Module PUR. Il LIT les nombres que l'outil a calculés et posés dans la charge ; il ne calcule, n'arrondit,
  * ne réordonne ni ne complète RIEN. Il ne fait que les METTRE EN FORME avec la même fonction d'affichage que le
  * corps du gabarit (`Intl.NumberFormat`, euros sans décimales, `fr-FR` / `en-GB`), pour que le bloc et le corps
  * disent exactement la même chose. Un nombre absent, non fini ou négatif ne produit aucune ligne : « NaN »,
- * « undefined » ou « 0 € » inventé ne peuvent pas atteindre le destinataire. Sans la valeur annuelle, aucun bloc.
+ * « undefined » ou « 0 € » inventé ne peuvent pas atteindre le destinataire. Sans la valeur annuelle (ou sans aucune ligne), aucun bloc.
  */
 
 export interface LigneRecapInformatif {
@@ -24,7 +25,6 @@ type Payload = Readonly<Record<string, unknown>>;
 const L = {
   fr: {
     titre: "Votre estimation",
-    valeur: "Valeur annuelle du temps récupérable",
     fourchette: "Fourchette réaliste",
     de: (bas: string, haut: string) => `de ${bas} à ${haut}`,
     heures: "Heures par an",
@@ -32,7 +32,6 @@ const L = {
   },
   en: {
     titre: "Your estimate",
-    valeur: "Annual value of the time you can recover",
     fourchette: "Realistic range",
     de: (bas: string, haut: string) => `${bas} to ${haut}`,
     heures: "Hours a year",
@@ -65,9 +64,8 @@ export function recapInformatif(
 ): RecapInformatif | null {
   if (nom !== "roi-report") return null;
   const t = L[locale];
-  const annuel = nombre(payload["savedEurPerYear"]);
-  if (annuel === null) return null;
-  const lignes: LigneRecapInformatif[] = [{ cle: t.valeur, valeur: euros(annuel, locale) }];
+  if (nombre(payload["savedEurPerYear"]) === null) return null;
+  const lignes: LigneRecapInformatif[] = [];
   const bas = nombre(payload["savedEurLow"]);
   const haut = nombre(payload["savedEurHigh"]);
   if (bas !== null && haut !== null) {
@@ -77,5 +75,5 @@ export function recapInformatif(
   if (heures !== null) lignes.push({ cle: t.heures, valeur: nombreAffiche(heures, locale) });
   const fte = nombre(payload["fteRecovered"]);
   if (fte !== null) lignes.push({ cle: t.fte, valeur: nombreAffiche(fte, locale) });
-  return { titre: t.titre, lignes };
+  return lignes.length === 0 ? null : { titre: t.titre, lignes };
 }

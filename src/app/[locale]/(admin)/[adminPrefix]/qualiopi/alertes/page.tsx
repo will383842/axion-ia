@@ -12,7 +12,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { lienCible } from "@/server/qualiopi/alertes/lien-cible";
+import { lienCible, lienPagePublique } from "@/server/qualiopi/alertes/lien-cible";
 import { motifFermeture } from "@/lib/alertes/motif-fermeture";
 import { segmentsAvecTelephone } from "@/server/qualiopi/alertes/telephone-message";
 import { libellesDesCibles, texteCible } from "@/server/qualiopi/alertes/libelle-cible";
@@ -495,6 +495,17 @@ export default async function QualiopiAlertesPage({ params, searchParams }: Page
                             </p>
                           );
                         })()}
+
+                      {(() => {
+                        const href = lienPagePublique(alerte.metadata, baseAdmin);
+                        return href === null ? null : (
+                          <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-xs)]">
+                            <Link href={href} className="underline">
+                              Retirer la page publique
+                            </Link>
+                          </p>
+                        );
+                      })()}
 
                       {/* Actions */}
                       <AlerteActions

@@ -1,13 +1,13 @@
 {
   "avantages": [],
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "slug": "code-ape-apporteur-d-affaires",
-  "titre": "Apporteur d'affaires : quel code APE ?",
-  "description": "Le code APE décrit l'activité principale : ce qu'il montre, pourquoi il change avec la NAF 2025, et ce que le contrat d'apporteur demande vraiment.",
+  "titre": "Quel code APE pour un apporteur d'affaires ? (NAF 2025)",
+  "description": "Aucun code APE n'est imposé pour signer : ce que ce code décrit, ce que change la NAF 2025 et ce que demande le contrat d'apporteur d'affaires.",
   "h1": "Quel code APE pour une activité d'apporteur d'affaires ?",
   "h1Accent": "APE",
   "accroche": "Une formalité de réglée, et la place est aux rencontres.",
-  "reponse": "Aucun code n'est à viser pour apporter des affaires chez Axion-IA.com : le contrat demande un SIREN actif. Le code qui vous est attribué décrit votre activité principale.",
+  "reponse": "Axion-IA.com ne demande aucun code APE précis : il faut un SIREN actif et une activité déclarée qui couvre l'apport d'affaires. L'Insee attribue le code d'après l'activité principale, selon une nouvelle liste en 2027.",
   "chapo": "Beaucoup cherchent un numéro à recopier. Mieux vaut comprendre ce qu'il dit et décrire clairement ce que vous faites.",
   "fil": "Code APE",
   "illustration": {
@@ -63,8 +63,8 @@
         "points": [
           "Décrivez votre activité réelle, avec des mots de tous les jours.",
           "Distinguez la présentation d'entreprises de la vente : vous ne négociez aucun contrat.",
-          "Avec deux métiers, le principal est celui au plus fort chiffre d'affaires.",
-          "Relisez votre description avant de l'envoyer : elle accompagne votre dossier d'enregistrement.",
+          "Avec deux métiers de commerce ou de services, le principal est celui au plus fort chiffre d'affaires.",
+          "Relisez la description de votre activité avant d'envoyer votre déclaration.",
           "Conservez l'avis reçu, avec le code, dans vos papiers d'activité."
         ]
       }
@@ -186,8 +186,8 @@
             "texte": "Ce qu'est ce code et à quoi il renvoie."
           },
           {
-            "nom": "INSEE : la nomenclature d'activités",
-            "adresse": "https://www.insee.fr/fr/information/2406147",
+            "nom": "INSEE : la NAF 2025",
+            "adresse": "https://www.insee.fr/fr/information/8181066",
             "texte": "La présentation de la nouvelle liste des activités."
           }
         ]
@@ -221,8 +221,8 @@
       ]
     },
     {
-      "question": "Dois-je changer de code avant de présenter une entreprise ?",
-      "reponse": "Rien de tel n'est prévu par le contrat : le code peut rester le vôtre. En revanche, votre numéro SIREN doit être actif au moment de signer.",
+      "question": "Un indépendant doit-il changer de code APE pour devenir apporteur d'affaires ?",
+      "reponse": "Le contrat d'Axion-IA.com ne prévoit rien de tel : le code peut rester le vôtre. En revanche, votre SIREN doit être actif et l'apport d'affaires déclaré au moment de signer.",
       "sources": [
         {
           "type": "site",
@@ -248,7 +248,7 @@
     },
     {
       "question": "Où trouver mon code APE quand j'ai déjà un numéro SIREN ?",
-      "reponse": "Sur votre avis de situation au répertoire, qui l'affiche à côté du numéro. Vérifiez la version la plus récente, notamment avec le passage à la NAF 2025.",
+      "reponse": "Sur votre avis de situation Sirene, délivré par l'Insee avec votre numéro SIREN, ou dans votre espace du guichet des formalités. Regardez la version la plus récente, notamment avec le passage à la NAF 2025.",
       "sources": [
         {
           "type": "plan12A",
@@ -273,7 +273,7 @@
       ]
     },
     {
-      "question": "Faut-il connaître son code APE avant de prendre un premier rendez-vous ?",
+      "question": "Faut-il connaître son code APE avant un premier rendez-vous avec Axion-IA.com ?",
       "reponse": "Non, ce rendez-vous sert à découvrir l'activité et le contrat. Le numéro SIREN actif est demandé au moment de signer, le code se lit sur vos papiers.",
       "sources": [
         {
@@ -296,6 +296,10 @@
     {
       "type": "page",
       "slug": "glossaire-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "impot-sur-les-commissions-d-apporteur-d-affaires"
     }
   ],
   "appel": {

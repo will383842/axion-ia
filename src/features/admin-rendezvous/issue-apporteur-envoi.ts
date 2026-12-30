@@ -22,6 +22,7 @@
 //
 // Ce module n'est PAS `"use server"` : de la logique appelée par des actions.
 
+import { departPropose } from "@/features/apporteurs-reseau/depart-six-mois";
 import * as Sentry from "@sentry/nextjs";
 
 import { prisma } from "@/lib/prisma";
@@ -406,6 +407,10 @@ export async function preparerIssueApporteur(input: {
     ...(dossierUrl ? { dossierUrl } : {}),
     // Dossier déjà signé : la Bienvenue ne dit plus « Première étape : complétez… ».
     ...(dossierSigne ? { dossierSigne: true } : {}),
+    // Sans contrat signé : la règle du contrat qu'on ferait signer. Déjà signé : « selon votre contrat ».
+    ...(gabarit === "apporteur-issue-retenu"
+      ? { departSixMois: dossierSigne ? "contrat" : departPropose() }
+      : {}),
     ...(calendlyUrl ? { calendlyUrl } : {}),
     ...(gabarit === "apporteur-issue-absent" && evt.startTime
       ? { dateEchange: dateLongueParis(evt.startTime) }

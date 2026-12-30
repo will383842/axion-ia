@@ -44,8 +44,8 @@ export const COLOMBES_COPY: VilleCopy = {
       en: "Implémentation à Colombes de briques IA durables : connecteurs entre vos outils existants (compta, CRM, messagerie), agents internes pour le support et la qualification, pipelines de reporting hebdo. Architecture pensée pour rester maintenable par votre équipe ou un prestataire tiers.",
     },
     unAUn: {
-      fr: "Sessions un-à-un à Colombes pour dirigeants d'entreprises et responsables d'agences : passer en revue 3 à 5 cas d'usage IA concrets sur vos process réels, identifier les quick wins et les pièges, sans jargon ni démo générique.",
-      en: "Sessions un-à-un à Colombes pour dirigeants d'entreprises et responsables d'agences : passer en revue 3 à 5 cas d'usage IA concrets sur vos process réels, identifier les quick wins et les pièges, sans jargon ni démo générique.",
+      fr: "Sessions un-à-un à Colombes pour dirigeants d'entreprises et responsables d'agences : balayer votre activité de bout en bout sur vos process réels, puis creuser les usages IA qui pèsent le plus, leurs quick wins et leurs pièges, sans jargon ni démo générique.",
+      en: "Sessions un-à-un à Colombes pour dirigeants d'entreprises et responsables d'agences : balayer votre activité de bout en bout sur vos process réels, puis creuser les usages IA qui pèsent le plus, leurs quick wins et leurs pièges, sans jargon ni démo générique.",
     },
   },
   services: {

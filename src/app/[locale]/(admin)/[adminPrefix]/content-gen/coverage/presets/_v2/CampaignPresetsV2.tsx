@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
+import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
 
 import {
   FALLBACK_PRESETS,
@@ -59,7 +60,7 @@ export async function CampaignPresetsV2({
     <AdminPageShell>
       <AdminPageHeader
         title="Préréglages de campagnes"
-        description={`${presets.length} préréglages disponibles. Sélectionnez un preset pour pré-remplir le wizard.`}
+        description={`${presets.length} préréglages disponibles. Choisissez-en un pour pré-remplir l'assistant.`}
         actions={
           peutLancer ? (
             <Link href={`${base}/campaigns/new`} className="admin-button">
@@ -73,7 +74,7 @@ export async function CampaignPresetsV2({
         {presets.map((p) => {
           const cfg = p.config ?? {};
           const verticals = (cfg.verticals ?? []).map((v) => SECTOR_SHORT[v] ?? v);
-          const types = (cfg.types ?? []).map((t) => TYPE_SHORT[t] ?? t);
+          const types = (cfg.types ?? []).map((t) => TYPE_SHORT[t] ?? contentTypeLabelFr(t));
           return (
             <AdminCard key={p.slug}>
               <h2 className="admin-h2 mb-[var(--space-admin-2)]">{p.name}</h2>
@@ -104,12 +105,14 @@ export async function CampaignPresetsV2({
                   )}
                 </ul>
               )}
-              <Link
-                href={`${base}/campaigns/new?preset=${p.slug}`}
-                className="admin-button-cta"
-              >
-                Utiliser ce préréglage
-              </Link>
+              {peutLancer ? (
+                <Link
+                  href={`${base}/campaigns/new?preset=${p.slug}`}
+                  className="admin-button-cta"
+                >
+                  Utiliser ce préréglage
+                </Link>
+              ) : null}
             </AdminCard>
           );
         })}

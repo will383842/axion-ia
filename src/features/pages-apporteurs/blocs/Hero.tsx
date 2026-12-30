@@ -2,7 +2,7 @@
  * Haut de page, le même pour tous les gabarits : la promesse et le bouton à gauche, la grande scène et la réponse
  * directe à droite. Au téléphone, la scène passe devant par la feuille de style ; les liens gardent leur ordre.
  */
-import { etiquettes, LIGNE_LIEU, SOUS_BOUTON } from "../apercus/mots";
+import { etiquettes, LIGNE_LIEU, POUR_QUI, SOUS_BOUTON } from "../apercus/mots";
 import { mentionReperes } from "../formules";
 import { SceneHumaine } from "../illustrations/SceneHumaine";
 import { AUTEUR, filAriane } from "../seo";
@@ -51,6 +51,9 @@ export function Hero({
       <div className="p27-in aa-hero-g">
         <div className="aa-hero-t">
           <Fil niveaux={filAriane(page)} />
+          <p className="aa-pour">
+            {insecable(POUR_QUI.question)} <b>{POUR_QUI.invitation}</b>
+          </p>
           <Titre niveau={1} texte={page.h1} accent={page.h1Accent} />
           {page.accroche ? <p className="aa-accroche">{insecable(page.accroche)}</p> : null}
           <ul className="aa-past">

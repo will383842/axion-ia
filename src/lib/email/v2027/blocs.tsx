@@ -131,15 +131,11 @@ export function Recapitulatif({
                     <>
                       <span className="rk ax-muted">
                         {l.cle}
-                        {/* L'espace avant les deux-points est français : en anglais, il ne vit que dans le texte brut. */}
-                        {locale === "en" ? (
-                          <>
-                            <TexteSeul> </TexteSeul>
-                            {": "}
-                          </>
-                        ) : (
-                          " : "
-                        )}
+                        {/* L'espace avant les deux-points est français : à l'écran, il est INSÉCABLE (le « : » ne
+                            part jamais seul à la ligne) ; l'espace ordinaire ne vit que dans le texte brut. */}
+                        {locale === "en" ? null : <span data-skip-in-text="true">{"\u00a0"}</span>}
+                        <TexteSeul> </TexteSeul>
+                        {": "}
                       </span>
                       <span className="rv" style={{ fontWeight: 600, color: COULEURS.texte }}>
                         {l.valeur}

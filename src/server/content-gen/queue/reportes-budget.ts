@@ -6,6 +6,7 @@
  * rempliraient le plafond pour toujours.
  */
 import { prisma } from "@/lib/prisma";
+import { TYPE_ACTUALITE } from "../rss/type-actualite";
 import { PREFIXE_REPORT_BUDGET } from "./reports-et-reservation";
 import type { ContentType } from "../../../../prisma/generated/client";
 
@@ -76,6 +77,8 @@ export async function lireReportesBudget(debutJour: Date): Promise<ReportesBudge
       where: {
         createdAt: { lt: debutJour },
         status: { not: "cancelled" },
+        // Les actualités sont à part : elles ne prennent aucune place aux articles.
+        contentType: { not: TYPE_ACTUALITE },
         OR: [
           // Commencé aujourd'hui : la place est prise, même marqueur effacé par la chaîne
           // d'article ou campagne mise en pause depuis.
