@@ -73,6 +73,11 @@ COPY --from=builder --chown=worker:nodejs /app/prisma ./prisma
 COPY --from=builder --chown=worker:nodejs /app/package.json ./
 COPY --from=builder --chown=worker:nodejs /app/tsconfig.json ./
 
+# Rotation de la clé PII (runbook R30) : ces SEULS scripts de `scripts/`. Ils n'importent qu'eux-mêmes, `src/`, le
+# client Prisma généré et Node ; ils se lancent à la main (`docker exec`), jamais par le worker.
+COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-pii.ts ./scripts/securite/rotation-cle-pii.ts
+COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-json.ts ./scripts/securite/rotation-cle-json.ts
+
 # 🔴 POLICES DE MARQUE — le worker GÉNÈRE DES PDF, il lui faut les .ttf.
 #
 # Constaté en production le 04/08/2026. `registerQualiopiPdfFonts()` résout les

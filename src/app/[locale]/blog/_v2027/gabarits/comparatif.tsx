@@ -1,5 +1,11 @@
 import { compterMots } from "@/lib/blog/analyse";
-import { extraireDuel, marquerCellules, remonterPremierTableau } from "@/lib/blog/comparatif";
+import {
+  extraireDuel,
+  habillerTableaux,
+  marquerCellules,
+  remettreLegende,
+  remonterPremierTableau,
+} from "@/lib/blog/comparatif";
 import { listeVisible } from "@/lib/seo/gabarits-articles-jsonld";
 import { abaisserH1 } from "@/server/content-gen/blog/transformations";
 import type { BlocCorps2027, PreparerGabarit2027 } from "./types";
@@ -23,7 +29,7 @@ function ancreLibre(html: string): string {
   const prise = (a: string) => html.includes(`id="${a}"`) || html.includes(`id='${a}'`);
   let n = 1;
   let ancre = ANCRE_DE_BASE;
-  while (prise(ancre) || prise(`${ancre}-titre`)) {
+  while (prise(ancre)) {
     n += 1;
     ancre = `${ANCRE_DE_BASE}-${String(n)}`;
   }
@@ -41,8 +47,35 @@ function marquerEnBref(html: string): string {
   return `${html.slice(0, debut)}<p data-en-bref${m[1] ?? ""}>${m[2] ?? ""}</p>${html.slice(debut + m[0].length)}`;
 }
 
+/** Titre qui annonce une comparaison, même sans « A ou B ». */
+const RE_COMPARAISON = /compar|versus|\bvs\b|diff[ée]rence|\bface à\b/i;
+const RE_DERNIER_H2 = /<h2\b([^>]*)>((?:(?!<\/h2>)[\s\S])*)<\/h2>\s*$/i;
+
+/**
+ * Le tableau remonté laisse parfois derrière lui son titre, seul (« Le tableau » sans rien dessous).
+ * Ce titre part alors avec le tableau : ni section vide, ni second titre inventé.
+ */
+function titreOrphelin(
+  corps: string,
+  reste: string,
+): { reste: string; id: string | null; titre: string } | null {
+  let commun = 0;
+  while (commun < reste.length && corps[commun] === reste[commun]) commun += 1;
+  // Dernier titre refermé avant le tableau.
+  const fin = reste.lastIndexOf("</h2>", commun - 5);
+  const debut = reste.lastIndexOf("<h2", fin);
+  if (commun < 5 || fin < 0 || debut < 0) return null;
+  const apres = reste.slice(fin + 5);
+  if (apres.trim() !== "" && !/^\s*<h2\b/i.test(apres)) return null;
+  const m = RE_DERNIER_H2.exec(reste.slice(debut, fin + 5));
+  if (!m) return null;
+  const id = /\bid\s*=\s*["']([^"']+)["']/i.exec(m[1] ?? "")?.[1] ?? null;
+  return { reste: reste.slice(0, debut) + apres, id, titre: m[2] ?? "" };
+}
+
 /** Un `<caption>` est obligatoire : celui de l'article est gardé, sinon il vient du titre. */
-function avecLegende(tableau: string, titre: string): string {
+function avecLegende(brut: string, titre: string): string {
+  const tableau = remettreLegende(brut);
   if (/<caption[\s>]/i.test(tableau)) return tableau;
   return tableau.replace(
     /^(<table\b[^>]*>)/i,
@@ -63,13 +96,17 @@ function trouverH2(html: string, regle: RegExp): { debut: number; fin: number } 
  * Gabarit « Comparatif » : le texte du générateur n'est jamais réécrit. Le face-à-face A / ou / B
  * vient du titre, le premier tableau du corps est remonté sous l'introduction (avec sa légende,
  * les coches Oui / Non / Partiel restant du texte), l'encart du milieu suit « Quand choisir ».
- * Aucun gagnant, aucune note : rien n'est inventé.
+ * Aucune phrase de méthode ajoutée : seul le paragraphe de neutralité du corps s'affiche, tel quel.
  */
 export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageUrl }) => {
   const corps = abaisserH1(html);
-  const duel = extraireDuel(titre);
-  const extrait = remonterPremierTableau(corps);
-  const reste = extrait ? extrait.reste : corps;
+  const duel = extraireDuel(titre, corps);
+  const compare = duel !== null || RE_COMPARAISON.test(titre);
+  // Gabarit deviné d'après un simple tableau : l'article ne compare rien. Le tableau reste alors à sa
+  // place, avec le texte qui l'annonce.
+  const extrait = compare ? remonterPremierTableau(corps) : null;
+  const orphelin = extrait ? titreOrphelin(corps, extrait.reste) : null;
+  const reste = orphelin?.reste ?? extrait?.reste ?? habillerTableaux(corps, "cmp-tab");
 
   // Introduction (avant le premier H2) puis sections.
   const premierH2 = reste.search(/<h2\b/i);
@@ -79,18 +116,6 @@ export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageU
   const blocs: BlocCorps2027[] = [];
   if (intro.trim() !== "") blocs.push({ type: "html", html: intro });
 
-  if (duel || extrait) {
-    blocs.push({
-      type: "noeud",
-      cle: "neutralite",
-      noeud: (
-        <p className="cmp-neutre" data-aeo="neutrality">
-          <strong>Notre méthode.</strong> Mêmes critères pour les deux, aucun gagnant désigné,
-          aucune note, aucun prix.
-        </p>
-      ),
-    });
-  }
   if (duel) {
     blocs.push({
       type: "noeud",
@@ -113,19 +138,22 @@ export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageU
     });
   }
   if (extrait) {
-    const ancre = ancreLibre(corps);
+    const ancre = orphelin?.id ?? ancreLibre(corps);
     const tableau = marquerCellules(avecLegende(extrait.tableau, titre));
     blocs.push({
       type: "noeud",
       cle: "tableau",
       noeud: (
-        <section id={ancre} aria-labelledby={`${ancre}-titre`}>
-          <h2 id={`${ancre}-titre`}>Tableau récapitulatif</h2>
+        <section className="cmp-synthese" aria-labelledby={ancre}>
+          <h2
+            id={ancre}
+            dangerouslySetInnerHTML={{ __html: orphelin?.titre ?? "Tableau récapitulatif" }}
+          />
           <div
             className="cmp-tab"
             role="region"
             tabIndex={0}
-            aria-labelledby={`${ancre}-titre`}
+            aria-labelledby={ancre}
             dangerouslySetInnerHTML={{ __html: tableau }}
           />
         </section>
@@ -163,6 +191,7 @@ export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageU
     jsonLdEnPlus: liste ? [liste] : [],
     feuille: FEUILLE_COMPARATIF_2027,
     systemeInterdit: true,
+    sansPastille: !compare,
     ...(pointEncart === undefined ? {} : { pointEncart }),
   };
 };

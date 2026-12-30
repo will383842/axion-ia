@@ -19,6 +19,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireHabilitation } from "@/server/actions/qualiopi/_guards";
 import { journaliser } from "@/server/journal/journaliser";
+import { messageControle, type IssueControle } from "@/server/securite/fichiers-a-controler";
+import { verifierFichier } from "@/server/securite/reprise-fichiers-a-controler";
 import {
   ACTIONS_CREATION_PIECE,
   MESSAGES_REFUS_VIGILANCE,
@@ -112,6 +114,19 @@ export async function validerAttestationVigilance(
   );
   if (refus !== null || piece === null) {
     return { error: MESSAGES_REFUS_VIGILANCE[refus ?? "introuvable"] };
+  }
+
+  // Fichier reçu pendant une panne d'antivirus : jamais déclaré authentique sans verdict sain.
+  if (v.resultat === "valide") {
+    let controle: IssueControle;
+    try {
+      controle = await verifierFichier("TrainerDocument", piece.id);
+    } catch {
+      return { error: "La pièce n'a pas pu être lue : réessayez." };
+    }
+    if (controle !== "ok") {
+      return { error: messageControle(controle) };
+    }
   }
 
   const emission = piece.dateEmission!;

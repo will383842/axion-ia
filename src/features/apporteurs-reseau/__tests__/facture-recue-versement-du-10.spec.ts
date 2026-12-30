@@ -33,6 +33,9 @@ vi.mock("@/lib/prisma", () => {
 vi.mock("../avenant/depot", () => ({ lireAvenantsEnregistres: base.avenants }));
 vi.mock("../tva-pieces", () => ({ figerPiece: vi.fn(), regimeApplicableAu: vi.fn() }));
 
+// Antivirus des pièces « à contrôler » : « ok » par défaut (fichier jamais marqué).
+const verifier = vi.hoisted(() => vi.fn(async () => "ok" as "ok" | "infecte" | "muet"));
+vi.mock("@/server/securite/reprise-fichiers-a-controler", () => ({ verifierFichier: verifier }));
 import { declarerConforme } from "../facture-recue";
 import { CASES_CONTROLE, echeanceFactureRecue, texteDetail } from "../facture-recue-regles";
 
@@ -170,5 +173,20 @@ describe("le détail envoyé à la personne", () => {
     expect(detail()).toContain("Nous la payons dans les 30 jours qui suivent sa réception.");
     expect(detail("trente_jours")).toBe(detail());
     expect(detail()).toContain("« Paiement à 30 jours.");
+  });
+});
+
+describe("facture « à contrôler » : jamais déclarée conforme sans verdict sain", () => {
+  it("antivirus muet : refus, aucune commission touchée", async () => {
+    vi.clearAllMocks();
+    base.facture.mockResolvedValue({ id: "f1", statut: "a_controler", cleR2: "cle" });
+    verifier.mockResolvedValueOnce("muet");
+    const r = await declarerConforme({
+      id: "f1",
+      cases: Object.keys(CASES_CONTROLE),
+      adminId: "y",
+    });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("à contrôler") });
+    expect(base.maj).not.toHaveBeenCalled();
   });
 });

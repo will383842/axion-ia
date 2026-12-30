@@ -12,6 +12,9 @@ const h = vi.hoisted(() => {
     fiche: null as null | Record<string, unknown>,
     apresLecture: null as null | (() => void),
     depenseMois: 0,
+    /** Plan 365 : conditions avant porte réunies, et réglages de la console (verdict réel du juge). */
+    plan365: false,
+    politiques: {} as Record<string, unknown>,
   };
   const correspond = (w: Record<string, unknown>) => {
     const l = etat.ligne!;
@@ -128,6 +131,7 @@ vi.mock("@/server/actions/content-gen/_settings", () => ({
     if (cle === "quality_loop_month_spent" && h.etat.depenseMois > 0) {
       return { usd: h.etat.depenseMois, month: (def as { month: string }).month };
     }
+    if (cle === "policies") return h.etat.politiques;
     return def;
   },
 }));
@@ -148,15 +152,22 @@ vi.mock("@/server/content-gen/queue/job-options", () => ({ CONTENT_GEN_JOB_OPTIO
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn(async () => undefined) }));
 vi.mock("./../lib-pause-coupe-circuit", () => ({ reporterPourCoupeCircuit: vi.fn() }));
-vi.mock("@/server/content-gen/quality/judge-outcome", () => ({
-  resolveJudgeOutcome: ({ verdict }: { verdict: string }) =>
-    verdict === "publish" ? "approved" : "quality_improving",
-}));
+vi.mock("@/server/content-gen/quality/judge-outcome", async (original) => {
+  const reel = await original<typeof import("@/server/content-gen/quality/judge-outcome")>();
+  return {
+    resolveJudgeOutcome: (e: Parameters<typeof reel.resolveJudgeOutcome>[0]) =>
+      h.etat.plan365
+        ? reel.resolveJudgeOutcome(e)
+        : e.verdict === "publish"
+          ? "approved"
+          : "quality_improving",
+  };
+});
 vi.mock("@/server/content-gen/quality/relecture-journee-ia", () => ({
   statutApresJugeJourneeIA: (issue: string) => issue,
 }));
 vi.mock("@/server/content-gen/plan-365/publication-auto", () => ({
-  verifierConditionsAvantPorte: () => ({ autorise: false }),
+  verifierConditionsAvantPorte: () => ({ autorise: h.etat.plan365 }),
 }));
 
 import { startQualityImproverWorker } from "../content-quality-improver-worker";
@@ -179,6 +190,8 @@ beforeEach(() => {
   h.etat.fiche = null;
   h.etat.apresLecture = null;
   h.etat.depenseMois = 0;
+  h.etat.plan365 = false;
+  h.etat.politiques = {};
   h.etat.ligne = {
     id: "job-1",
     status: "quality_improving",
@@ -278,6 +291,23 @@ describe("garde humaine : verdict « publish »", () => {
     };
     await lancer();
     expect(h.etat.fiche!["status"]).toBe("approved");
+  });
+});
+
+describe("titre du plan 365 : la relecture obligatoire de la console l'emporte sur le juge", () => {
+  it("relecture obligatoire (réglage absent) : needs_review, aucune publication", async () => {
+    h.etat.plan365 = true;
+    await lancer();
+    expect(h.etat.ligne!["status"]).toBe("needs_review");
+    expect(h.enqueuePublish).not.toHaveBeenCalled();
+  });
+
+  it("relecture levée : approuvé comme avant", async () => {
+    h.etat.plan365 = true;
+    h.etat.politiques = { publicationSansRelectureAutorisee: true };
+    await lancer();
+    expect(h.etat.ligne!["status"]).toBe("approved");
+    expect(h.enqueuePublish).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -4,6 +4,7 @@
 import { useState, useTransition } from "react";
 import { AdminBadge } from "@/components/admin/ui";
 import {
+  fixDuplicateHeroes,
   replaceDuplicateHero,
   reportDuplicateImages,
 } from "@/server/actions/content-gen/hero-backfill";
@@ -13,6 +14,30 @@ export function ImageDuplicatesReport() {
   const [pending, startTransition] = useTransition();
   const [rows, setRows] = useState<DuplicateArticle[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [lot, setLot] = useState<string[]>([]);
+
+  function fix(ecrire: boolean) {
+    setMessage(null);
+    startTransition(async () => {
+      const res = await fixDuplicateHeroes({ ecrire });
+      if ("error" in res) {
+        setMessage(`Erreur : ${res.error}`);
+        return;
+      }
+      setLot(
+        res.items.map((i) =>
+          i.action === "skip"
+            ? `${i.slug} : inchangé (${i.reason ?? "aucune photo"})`
+            : `${i.slug} : ${ecrire ? "nouvelle photo" : "photo proposée"} de ${i.photographer ?? "?"}`,
+        ),
+      );
+      setMessage(
+        ecrire
+          ? `Lot traité. Articles encore à changer : ${res.remaining}.`
+          : `Aperçu, rien n'est écrit. Articles à changer : ${res.remaining}.`,
+      );
+    });
+  }
 
   function scan() {
     setMessage(null);
@@ -50,17 +75,36 @@ export function ImageDuplicatesReport() {
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Photos en doublon</h2>
       <p className="admin-meta">
-        Analyse en lecture seule. Le remplacement se fait article par article, jamais en masse.
+        L’analyse et l’aperçu ne modifient rien. Le remplacement se fait article par article, ou par
+        lot de 10 : la photo reste alors sur l’article le plus ancien.
       </p>
-      <div>
+      <div className="flex flex-wrap gap-3">
         <button type="button" className="admin-button" onClick={scan} disabled={pending}>
           {pending ? "…" : "Analyser les doublons"}
+        </button>
+        <button
+          type="button"
+          className="admin-button"
+          onClick={() => fix(false)}
+          disabled={pending}
+        >
+          Aperçu d’un lot
+        </button>
+        <button type="button" className="admin-button" onClick={() => fix(true)} disabled={pending}>
+          Remplacer un lot (10)
         </button>
       </div>
       {message ? (
         <p className="admin-meta" role="status">
           {message}
         </p>
+      ) : null}
+      {lot.length > 0 ? (
+        <ul className="flex flex-col gap-1 text-sm">
+          {lot.map((ligne) => (
+            <li key={ligne}>{ligne}</li>
+          ))}
+        </ul>
       ) : null}
       {rows && rows.length > 0 ? (
         <ul className="flex flex-col gap-2 text-sm">

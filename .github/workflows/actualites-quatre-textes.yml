@@ -47,6 +47,7 @@ jobs:
       - name: Setup SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
             echo "::error::Secret HETZNER_SSH_KEY manquant."
@@ -55,8 +56,10 @@ jobs:
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
-          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Find axion-ia WORKER container
         id: worker
@@ -68,7 +71,7 @@ jobs:
             echo "::error::Secret COOLIFY_WORKER_APP_UUID manquant — le script exige le container worker (src/+tsx)."
             exit 1
           fi
-          ROWS=$(ssh -o BatchMode=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
+          ROWS=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
           NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_WORKER_APP_UUID" '$1 ~ "^"uuid {print $1; exit}')
           if [ -z "$NAME" ]; then
             echo "::error::Container worker $COOLIFY_WORKER_APP_UUID introuvable."
@@ -82,9 +85,9 @@ jobs:
           WORKER: ${{ steps.worker.outputs.name }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 'rm -rf /tmp/actualites-quatre-textes && mkdir -p /tmp/actualites-quatre-textes'
-          scp -o BatchMode=yes scripts/corriger-quatre-actualites.ts scripts/corriger-quatre-actualites-regles.ts root@178.105.55.15:/tmp/actualites-quatre-textes/
-          ssh -o BatchMode=yes root@178.105.55.15 "
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'rm -rf /tmp/actualites-quatre-textes && mkdir -p /tmp/actualites-quatre-textes'
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes scripts/corriger-quatre-actualites.ts scripts/corriger-quatre-actualites-regles.ts root@178.105.55.15:/tmp/actualites-quatre-textes/
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "
             set -e
             docker exec -u 0 '$WORKER' mkdir -p /app/scripts
             docker cp /tmp/actualites-quatre-textes/corriger-quatre-actualites.ts '$WORKER':/app/scripts/corriger-quatre-actualites.ts
@@ -100,7 +103,7 @@ jobs:
         timeout-minutes: 8
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/corriger-quatre-actualites.ts --dry-run'" 2>&1
 
       - name: Écrire les remplacements (container worker)
@@ -110,5 +113,5 @@ jobs:
         timeout-minutes: 8
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/corriger-quatre-actualites.ts --ecrire'" 2>&1

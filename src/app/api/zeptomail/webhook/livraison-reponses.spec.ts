@@ -56,6 +56,7 @@ vi.mock("@/server/newsletter/rebonds", () => ({ noterRebondSurAbonne: vi.fn(asyn
 vi.mock("@/server/email/webhook-battement", () => ({
   noterAppelRecu: vi.fn(),
   noterAppelWebhook: vi.fn(),
+  noterRefusSignature: vi.fn(),
 }));
 vi.mock("@/server/email/opposition", () => ({
   enregistrerOppositionPourAdresse: (...a: unknown[]) => p.opposition(...a),

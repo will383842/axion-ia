@@ -41,6 +41,9 @@ export interface PresentationLue {
   statut: string;
   contactEnvoyeAt: Date | null;
   protegeeJusquAt: Date | null;
+  /** M10 : avec la fin du contrat, dit si le droit a été gardé. Absents : rien ne change. */
+  confirmeeAt?: Date | null;
+  apporteur?: { resilieAt: Date | null } | null;
 }
 
 export interface ReservationLue {
@@ -132,6 +135,8 @@ export interface EntrepriseVue {
   /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
   joursRestants: number | null;
   rendezVousPris?: true;
+  /** Contrat terminé : le droit acquis avant la fin est gardé, il n'a pas « expiré ». */
+  droitGarde?: true;
   valideeLe: Date | null;
   commissions: CommissionVue[];
 }
@@ -701,6 +706,15 @@ export function assemblerEspaceCommissions(e: {
         ? etatAvantReponse(etat.etat, p.contactEnvoyeAt, pris)
         : etat.etat;
     const jusquAu = pris && suspendue ? null : etat.jusquAu;
+    // La résiliation coupe la protection d'une entreprise confirmée à la date d'effet : son droit reste.
+    const finContrat = p.apporteur?.resilieAt ?? null;
+    const droitGarde =
+      !r &&
+      p.statut === "terminee" &&
+      !!p.confirmeeAt &&
+      !!finContrat &&
+      !!p.protegeeJusquAt &&
+      p.protegeeJusquAt.getTime() >= finContrat.getTime();
     entreprises.push({
       cle: `e${i}`,
       denomination: p.denomination,
@@ -713,6 +727,7 @@ export function assemblerEspaceCommissions(e: {
       // Même calcul que « Vos déclarations » (jours de Paris, côté serveur).
       joursRestants: r && !pris ? (etat.joursRestants ?? null) : null,
       ...(pris ? { rendezVousPris: true as const } : {}),
+      ...(droitGarde ? { droitGarde: true as const } : {}),
       valideeLe: r?.valideeAt ?? null,
       commissions: parPresentation.get(p.id) ?? [],
     });

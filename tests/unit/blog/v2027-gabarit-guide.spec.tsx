@@ -130,4 +130,17 @@ describe("gabarit v2027 Guide", () => {
       /<section class="g-ver"[^>]*><div class="num-section">[\s\S]*?<h2 id="verif"/,
     );
   });
+
+  it("« À vérifier » après une autre section : l'encadré ne prend que sa propre section", () => {
+    const html =
+      etape(1, "un") +
+      etape(2, "deux") +
+      h2("donnees", "Les données") +
+      h2("verif", "À vérifier avant d’envoyer");
+    const encadre = /<section class="g-ver"[\s\S]*?<\/section>/.exec(
+      tout(preparerGuide2027(entree(html))),
+    )?.[0];
+    expect(encadre).toContain("À vérifier");
+    expect(encadre).not.toContain("Les données");
+  });
 });

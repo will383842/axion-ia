@@ -72,12 +72,17 @@ jobs:
       - name: Accès SSH au serveur
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
           printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          # Une clé refusée doit échouer ici, pas plus loin.
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Trouver le mot de passe que Redis ACCEPTE, et le prouver
         id: lire
@@ -98,9 +103,9 @@ jobs:
           serveur=root@178.105.55.15
           lire_source() {
             case "$1" in
-              cmd) ssh -o BatchMode=yes -o ConnectTimeout=20 "$serveur" \
+              cmd) ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "$serveur" \
                      "docker inspect ${REDIS_UUID} --format '{{json .Config.Cmd}}' | tr ',' '\n' | grep -A1 requirepass | tail -1 | tr -cd 'A-Za-z0-9'" ;;
-              app) ssh -o BatchMode=yes -o ConnectTimeout=20 "$serveur" \
+              app) ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "$serveur" \
                      "c=\$(docker ps --format '{{.Names}}' | grep '^${COOLIFY_APP_UUID}' | head -1); docker exec \$c printenv REDIS_URL" \
                      | sed -E 's#^redis://[^:]*:([^@]*)@.*#\1#' ;;
             esac
@@ -113,7 +118,7 @@ jobs:
               echo "source $source : illisible (${#cand} caractères)"
               continue
             fi
-            pong=$(ssh -o BatchMode=yes -o ConnectTimeout=20 "$serveur" \
+            pong=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 "$serveur" \
               "docker exec ${REDIS_UUID} redis-cli --no-auth-warning -a '$cand' ping" 2>&1 | tr -d '\r' | tail -1)
             if [ "$pong" = "PONG" ]; then
               echo "source $source : PONG — c'est celle-là."

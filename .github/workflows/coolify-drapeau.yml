@@ -480,8 +480,9 @@ on:
           - "SUJETS_CIBLES_ENABLED"
           # Surveillance des liens sortants des articles (requêtes vers des sites tiers). Cible : worker.
           - "EXTERNAL_LINKS_MONITOR_ENABLED"
-          # Contrôle d'un fichier reçu (CV, photo) à son ouverture en console : lu par le SITE seulement.
-          # Cible : site. Valeurs : true | false. ÉTEINT par défaut (docs/guides-reseau-interrupteurs.md).
+          # Contrôle antivirus d'un fichier : lu par le site (ouverture et publication en console) et par le
+          # worker (import ZIP des kits). Cible : site, ou les-deux. Valeurs : true | false. ÉTEINT par défaut
+          # (docs/guides-reseau-interrupteurs.md).
           - "CV_ANTIVIRUS_OUVERTURE"
           # Messages internes de sécurité : lu par le site ET le worker. Cible : les-deux. Valeurs : true | false.
           # ALLUMÉ par défaut : seul « false » les met en pause (docs/guides-reseau-interrupteurs.md).
@@ -812,8 +813,8 @@ jobs:
           if [ "$CLE" = "EXTERNAL_LINKS_MONITOR_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
-          if [ "$CLE" = "CV_ANTIVIRUS_OUVERTURE" ] && [ "$CIBLE" != "site" ]; then
-            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          if [ "$CLE" = "CV_ANTIVIRUS_OUVERTURE" ] && [ "$CIBLE" = "worker" ]; then
+            echo "::error::$CLE se pose sur « site » ou « les-deux »"; exit 1
           fi
           if [ "$CLE" = "SECURITE_ALERTES_ENABLED" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1

@@ -41,6 +41,7 @@ import {
   reprendrePrimePourFraudeAction,
   retablirPrimeAction,
   retirerCorrectionAction,
+  validerPrime,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
 import { precisionDeCooptation } from "@/features/apporteurs-reseau/precision-cooptation";
@@ -769,6 +770,29 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         )
       : new Set<string>();
 
+  // Ce qu'un clic verserait aujourd'hui, lu par la validation elle-même, sans rien écrire.
+  const verifiables = new Map<string, number>();
+  if (peutDecider && paliers) {
+    for (const l of lignes) {
+      if (l.statut !== "a_valider" || l.niveau === null || l.montantCents === null) continue;
+      // Une lecture en échec ne dit rien : la page et ses boutons restent, le clic revérifie tout.
+      try {
+        const r = await validerPrime(l.id, true, "", undefined, undefined, true);
+        if (r.ok && r.verifiableHtCents !== undefined && r.verifiableHtCents < l.montantCents)
+          verifiables.set(l.id, r.verifiableHtCents);
+      } catch {
+        // Rien à afficher pour cette ligne.
+      }
+    }
+  }
+  const phraseVerifiable = (id: string): string | null => {
+    const v = verifiables.get(id);
+    if (v === undefined) return null;
+    return v === 0
+      ? "Rien n'est vérifiable aujourd'hui (rapport, délai ou contrôle en attente)."
+      : `${montantEnLettres(v)} HT vérifiables aujourd'hui : un clic ne verse que cette somme.`;
+  };
+
   // Les gestes d'une prime : les mêmes formulaires dans les deux dessins.
   const gestesDe = (l: LignePrime) => {
     const decisions =
@@ -809,6 +833,11 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             {l.ferme || l.contratIllisible ? (
               <p id={`ferme-${l.id}`} className="text-left text-[length:var(--text-admin-sm)]">
                 {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
+              </p>
+            ) : null}
+            {!consoleDessinActif() && phraseVerifiable(l.id) ? (
+              <p className="text-left text-[length:var(--text-admin-sm)] font-semibold">
+                {phraseVerifiable(l.id)}
               </p>
             ) : null}
             <BoutonEnvoi
@@ -1082,6 +1111,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
             />
           ) : null,
           gestes: peutDecider ? gestesDe(l) : null,
+          verifiable: phraseVerifiable(l.id),
           ouvert: sp.prime === l.id,
         }))}
       />

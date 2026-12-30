@@ -70,6 +70,34 @@ async function vecteurDuBrouillon(
 }
 
 /**
+ * Le vecteur d'un article est écrit juste APRÈS sa mise en ligne. Quand plusieurs articles partent
+ * ensemble (réouverture de 8 h), un voisin tout juste publié n'a pas encore le sien : on l'attend
+ * quelques secondes au lieu de retenir un article sain. Un article plus ancien sans vecteur, ou une
+ * attente dépassée, lève comme avant.
+ */
+const ATTENTE_VECTEUR_MS = 1_000;
+const ATTENTES_VECTEUR_MAX = 15;
+const PUBLICATION_RECENTE_MS = 2 * 60_000;
+
+async function attendreCorpusComplet(colonne: string): Promise<void> {
+  for (let essai = 0; ; essai++) {
+    // `colonne` vient d'une table de constantes (jamais d'une entrée externe).
+    const lu = (await prisma.$queryRawUnsafe(
+      `SELECT count(*)::int AS n, count(*) FILTER (WHERE published_at >= $1::timestamptz AT TIME ZONE 'UTC')::int AS recents
+         FROM articles WHERE status = 'published' AND "${colonne}" IS NULL`,
+      new Date(Date.now() - PUBLICATION_RECENTE_MS),
+    )) as Array<{ n: number; recents?: number }>;
+    const n = lu[0]?.n;
+    if (n === 0) return;
+    const tousRecents = n !== undefined && lu[0]?.recents === n;
+    if (!tousRecents || essai >= ATTENTES_VECTEUR_MAX) {
+      throw new Error(`${n ?? "?"} article(s) publié(s) sans vecteur : corpus incomplet`);
+    }
+    await new Promise((r) => setTimeout(r, ATTENTE_VECTEUR_MS));
+  }
+}
+
+/**
  * Voisins = articles PUBLIÉS les plus proches du brouillon. Si un seul article publié n'a pas
  * encore son vecteur (rattrapage en cours), la comparaison serait incomplète : on lève, la
  * source devient « indisponible » (jamais un « aucun voisin » trompeur).
@@ -80,15 +108,7 @@ async function voisinsReels(
 ): Promise<ReadonlyArray<VoisinSemantique>> {
   const { vecteur, colonne } = await vecteurDuBrouillon(contenu);
   const litteral = `[${vecteur.join(",")}]`;
-  // `colonne` vient d'une table de constantes (jamais d'une entrée externe).
-  const manquants = (await prisma.$queryRawUnsafe(
-    `SELECT count(*)::int AS n FROM articles WHERE status = 'published' AND "${colonne}" IS NULL`,
-  )) as Array<{ n: number }>;
-  if ((manquants[0]?.n ?? 1) > 0) {
-    throw new Error(
-      `${manquants[0]?.n ?? "?"} article(s) publié(s) sans vecteur : corpus incomplet`,
-    );
-  }
+  await attendreCorpusComplet(colonne);
   const lignes = (await prisma.$queryRawUnsafe(
     `SELECT id::text AS id, (1 - ("${colonne}" <=> $1::vector))::float8 AS similarity
        FROM articles

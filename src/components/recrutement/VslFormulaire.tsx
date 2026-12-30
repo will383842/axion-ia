@@ -30,6 +30,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ROUTES } from "@/lib/routes";
 import { trackFunnel } from "@/lib/tracking";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
+import { useApresLeClic } from "@/lib/forms/apres-le-clic";
 import {
   lireCookieFbp,
   trackMetaLead,
@@ -118,6 +119,7 @@ export function VslFormulaire({ capturer, completer }: VslFormulaireProps) {
   const [envoi, setEnvoi] = React.useState(false);
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
 
+  const apresLeClic = useApresLeClic();
   const formRef = React.useRef<HTMLFormElement>(null);
   const titreRef = React.useRef<HTMLHeadingElement>(null);
   const affichageDeLaPage = React.useRef(0);
@@ -309,7 +311,7 @@ export function VslFormulaire({ capturer, completer }: VslFormulaireProps) {
 
   const validerAuBlur1 = (cle: "prenom" | "email") => {
     const e = validerEtape1(etat);
-    setErreurs1((anc) => avecErreur(anc, cle, e[cle]));
+    apresLeClic(() => setErreurs1((anc) => avecErreur(anc, cle, e[cle])));
   };
 
   return (
@@ -438,7 +440,9 @@ export function VslFormulaire({ capturer, completer }: VslFormulaireProps) {
               setErreurs2((anc) => avecErreur(anc, "telephone", undefined));
           }}
           onTelephoneBlur={() =>
-            setErreurs2((anc) => avecErreur(anc, "telephone", validerEtape2(etat).telephone))
+            apresLeClic(() =>
+              setErreurs2((anc) => avecErreur(anc, "telephone", validerEtape2(etat).telephone)),
+            )
           }
           onReponse={(v) => {
             majEtatVsl({ reponse: v });
