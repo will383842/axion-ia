@@ -298,3 +298,13 @@ Cette section précise les précédentes. Aucune migration.
 3. **Personnes non nommées.** Une convention ou une facture de session ne s'affiche pas si un inscrit est effacé, financé par son CPF (inscription, puis session) ou facturé à lui-même. Une facture de place ne s'affiche pas si son stagiaire est effacé. La pièce reste au dossier.
 4. **Rôle Lecteur.** Il ne voit plus les documents de projet. Déclarer un compte rendu « envoyé au client » demande de cocher « Aucun salarié n'est nommé ni jugé dans ce document ».
 5. **Invitation par un Responsable.** Une adresse qui ne finit pas comme celles de la fiche est signalée après l'envoi, sans refus.
+
+## Corrections des règles d'affichage (REFONTE-472, 30/12/2026)
+
+Aucune migration.
+
+1. **Session reportée ou sans inscrit.** Ses conventions et factures de session ne sont pas servies.
+2. **Envoi arrivé.** Un stagiaire est informé si sa convocation est partie ET si le journal des e-mails porte un envoi « envoyé » sans rebond, postérieur à la pièce. Une convocation approuvée en corbeille est tracée comme l'envoi automatique.
+3. **Pièces remises autrement.** La phrase s'affiche aussi quand une facture, un avoir ou un certificat de l'entreprise n'est pas servi (dont les sessions inter), et ne nomme que les pièces du rôle.
+4. **Rectification.** Elle vise l'original, jamais une copie.
+5. **Autre domaine.** Seules comptent les adresses de source sûre et celles des membres actifs déjà entrés ; le renvoi d'une invitation redit l'avertissement.
