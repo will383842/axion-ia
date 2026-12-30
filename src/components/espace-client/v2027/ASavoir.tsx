@@ -15,7 +15,7 @@ export function ASavoir({ cadre }: { cadre: CadreEspace }) {
     "Cet espace sert à consulter et à télécharger vos documents. On n’y signe rien et on n’y envoie pas de message. Pour nous écrire : contact@axion-ia.com.",
     `Votre accès est personnel. Ne transférez pas votre lien. Si une personne quitte l’entreprise, ${fermeture(cadre.role === "responsable")}.`,
     "Certains documents peuvent manquer ici. Si un document affiché diffère de celui que vous avez reçu ou signé, dites-le-nous : celui que vous avez reçu ou signé fait foi.",
-    "Le rapport de La Journée IA vous est envoyé par e-mail. Cet espace n’en garde qu’une copie.",
+    "Le rapport de La Journée IA est envoyé par e-mail à votre entreprise. S’il figure ici, c’est une copie.",
     "Vos contrats et les conditions générales acceptées avec votre commande restent inchangés.",
   ];
   return (

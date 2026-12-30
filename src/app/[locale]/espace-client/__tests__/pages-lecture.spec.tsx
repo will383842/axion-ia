@@ -786,7 +786,9 @@ describe("« À savoir »", () => {
     expect(t).toContain(`Si une personne quitte l’entreprise, ${suite}`);
     expect(t).toContain("On n’y signe rien et on n’y envoie pas de message.");
     expect(t).toContain("celui que vous avez reçu ou signé fait foi.");
-    expect(t).toContain("Cet espace n’en garde qu’une copie.");
+    expect(t).toContain(
+      "Le rapport de La Journée IA est envoyé par e-mail à votre entreprise. S’il figure ici, c’est une copie.",
+    );
     expect(t).toContain("restent inchangés.");
   });
 

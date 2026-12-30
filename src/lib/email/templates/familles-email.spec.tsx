@@ -265,8 +265,8 @@ function liensDistincts(html: string): Set<string> {
  * `espace-client-invitation` (famille A) : la personne invitée n'a rien demandé ; l'e-mail lui dit ce qui est
  * gardé et renvoie à ses droits, avec un vrai lien vers la politique de confidentialité (REFONTE-461).
  */
-const LIENS_D_INFORMATION_HORS_BUDGET: Record<string, RegExp> = {
-  "espace-client-invitation": /^https?:\/\/[^/]+\/fr\/politique-confidentialite$/,
+const LIENS_D_INFORMATION_HORS_BUDGET: Record<string, string> = {
+  "espace-client-invitation": `${SITE_URL}/fr/politique-confidentialite`,
 };
 
 /**
@@ -415,7 +415,7 @@ describe("Référentiel e-mail — régime de famille (§2.5, §5.1, §5.4)", ()
       const liens = liensDistincts(html);
       const information = LIENS_D_INFORMATION_HORS_BUDGET[name];
       if (information) {
-        const trouves = [...liens].filter((l) => information.test(l));
+        const trouves = [...liens].filter((l) => l === information);
         // Contre-témoin : une exception qui ne sert plus rougit.
         expect(trouves, `${name} : lien d'information déclaré mais absent`).toHaveLength(1);
         liens.delete(trouves[0]!);

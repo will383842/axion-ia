@@ -112,6 +112,7 @@ export const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/espace-client",
   "/espace-client/acces/entrer",
   "/espace-client/acces-invalide",
+  "/espace-client/a-savoir",
   "/espace-client/compte",
   "/espace-client/demander-acces",
   "/espace-client/documents",
