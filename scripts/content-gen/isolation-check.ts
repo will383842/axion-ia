@@ -876,7 +876,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/lib/knowledge/titre-affichable.test.ts",
   "tests/unit/blog/dates-lisibles.spec.tsx",
   "tests/unit/blog/faq-page-unique.spec.tsx",
-  "tests/unit/blog/gabarits-gardiens-structure.spec.tsx",
   "tests/unit/blog/gabarits-v2-faq-et-alt.spec.tsx",
   "tests/unit/blog/v2027-encarts-partenaires.spec.tsx",
   "tests/unit/blog/v2027-gabarit-analyse.spec.tsx",

@@ -85,9 +85,7 @@ describe("signature visible", () => {
       "src/app/[locale]/blog/[slug]/page.tsx",
       "src/app/[locale]/blog/categorie/[slug]/page.tsx",
       "src/app/[locale]/blog/feed.xml/route.ts",
-      "src/components/article-v2/gabarits/GabaritChiffres.tsx",
-      "src/components/article-v2/gabarits/GabaritFaq.tsx",
-      "src/components/article-v2/gabarits/GabaritAnalyse.tsx",
+      "src/app/[locale]/blog/_v2027/CorpsArticle.tsx",
     ];
     for (const f of fichiers) {
       const src = lire(f);

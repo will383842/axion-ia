@@ -55,8 +55,6 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticlePeopleAlsoAsk } from "@/components/content-gen/ArticlePeopleAlsoAsk";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { gabaritPourJob } from "@/server/content-gen/blog/gabarits";
-import { ArticleGabarit } from "@/components/article-v2/ArticleGabarit";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
 import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
@@ -102,9 +100,9 @@ import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
 import { FOUNDER, founderUrl } from "@/lib/brand";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
-import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { avecEditeurEtAuteur } from "../editeur-article";
+import { htmlDesBlocs, parseBody } from "../corps-fichier";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { dateLisible } from "@/lib/date-lisible";
 
@@ -269,63 +267,6 @@ function splitTitleEm(title: string): { lead: string; em: string } {
     lead: words.slice(0, words.length - emCount).join(" "),
     em: words.slice(words.length - emCount).join(" "),
   };
-}
-
-type Block = { kind: "p"; text: string } | { kind: "ol"; items: ReadonlyArray<string> };
-
-// Découpe un body BlogPost (string monolithique) en blocs lisibles.
-// Heuristique :
-// - Si le body contient une énumération « 1) … 2) … 3) … » : split en
-//   intro paragraphe + <ol> d'items + outro paragraphe optionnel.
-// - Sinon split par phrase (lookbehind `.` + espace + capital) : 1 phrase
-//   = 1 paragraphe. Donne un rythme de lecture éditorial.
-//
-// Cible : passer du single `<p>` d'origine (audit V14 D4 densité 1/3) à un
-// rendu multi-paragraphe avec respiration verticale (D4 → 3/3).
-function parseBody(body: string): Block[] {
-  const trimmed = body.trim();
-  const enumPattern = /\s\d+\)\s+/g;
-  const matches = [...trimmed.matchAll(enumPattern)];
-
-  if (matches.length >= 2) {
-    const blocks: Block[] = [];
-    const firstIdx = matches[0]!.index ?? 0;
-    const intro = trimmed
-      .slice(0, firstIdx)
-      .trim()
-      .replace(/\s*:\s*$/, "")
-      .trim();
-    if (intro) blocks.push({ kind: "p", text: intro + (intro.endsWith(".") ? "" : ".") });
-
-    const items: string[] = [];
-    let outro = "";
-    for (let i = 0; i < matches.length; i++) {
-      const m = matches[i]!;
-      const start = (m.index ?? 0) + m[0].length;
-      const end =
-        i + 1 < matches.length ? (matches[i + 1]!.index ?? trimmed.length) : trimmed.length;
-      let itemText = trimmed.slice(start, end).trim();
-      itemText = itemText.replace(/[,]$/, "");
-
-      if (i === matches.length - 1) {
-        // Dernier item : tenter d'extraire l'outro (« X. ¶Capital… »)
-        const outroMatch = itemText.match(/^(.*?[.)])\s+([A-ZÀÉÈÔÎ].*)$/s);
-        if (outroMatch) {
-          itemText = outroMatch[1]!;
-          outro = outroMatch[2]!.trim();
-        }
-      }
-      items.push(itemText.replace(/\.$/, "").trim());
-    }
-    blocks.push({ kind: "ol", items });
-    if (outro) blocks.push({ kind: "p", text: outro });
-    return blocks;
-  }
-
-  // Pas d'énumération — split phrase par phrase.
-  const sentences = trimmed.split(/(?<=\.)\s+(?=[A-ZÀÉÈÔÎ])/);
-  if (sentences.length <= 1) return [{ kind: "p", text: trimmed }];
-  return sentences.map((s) => ({ kind: "p", text: s.trim() }));
 }
 
 export default async function BlogArticle({ params }: Props) {
@@ -637,9 +578,11 @@ export default async function BlogArticle({ params }: Props) {
   );
   const faqJsonLdParLaPage = faqCorpsJsonLd !== null;
 
-  // Refonte 2027 : nouvelle présentation des articles de la base (corps HTML du générateur, jamais modifié).
-  // Les articles de fichier gardent l'ancien rendu. Mêmes données, mêmes JSON-LD que le rendu d'avant.
-  if (dbBodyHtml !== null && (await pageNouvelle("blog-article", locale))) {
+  // Refonte 2027 : présentation de TOUS les articles en français, de la base (corps HTML du générateur,
+  // jamais modifié) comme de fichier (prose brute, rangée en paragraphes et en listes, texte inchangé).
+  // Le rendu plus bas ne sert plus que l'anglais. Mêmes données, mêmes JSON-LD que le rendu d'avant.
+  if (await pageNouvelle("blog-article", locale)) {
+    const corpsHtml = dbBodyHtml ?? htmlDesBlocs(blocks ?? []);
     const { CorpsArticle2027 } = await import("../_v2027/CorpsArticle");
     const { lienVilleComplement } = await import("../_v2027/href-ville");
     const {
@@ -652,7 +595,7 @@ export default async function BlogArticle({ params }: Props) {
     // et rendu identique à avant.
     let propsGabarit2027 = {};
     if (gabaritsV2Actifs()) {
-      const gabarit = choisirGabarit2027(await chargerJobGabarit(view), dbBodyHtml, view.title);
+      const gabarit = choisirGabarit2027(await chargerJobGabarit(view), corpsHtml, view.title);
       propsGabarit2027 = { gabarit, ...(await donneesGabarit2027(gabarit, view)) };
     }
     return (
@@ -666,8 +609,9 @@ export default async function BlogArticle({ params }: Props) {
         majLe={view.updatedAt}
         lecture={view.readingTime}
         auteur={auteurArticle2027(loc)}
-        html={dbBodyHtml}
-        sommaire={tocItems.map((t) => ({ anchor: t.anchor, title: t.title }))}
+        html={corpsHtml}
+        // Un article de fichier n'a pas de titres dans son corps : aucune ancre à promettre.
+        sommaire={isDbHtml ? tocItems.map((t) => ({ anchor: t.anchor, title: t.title })) : []}
         essentiel={tldrText}
         slug={slug}
         faqItems={itemsPourJsonLd(faqItemsAffiches)}
@@ -731,63 +675,6 @@ export default async function BlogArticle({ params }: Props) {
             <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
           </>
         }
-      />
-    );
-  }
-
-  // Gabarits d'articles (PR S1) — interrupteur BLOG_GABARITS_V2 : éteint, ce bloc
-  // n'est jamais exécuté (aucune requête ; les modules V2, sans effet de bord, restent importés) et le JSX
-  // ci-dessous reste celui d'avant, à l'octet près.
-  if (gabaritsV2Actifs()) {
-    const jobGabarit = await chargerJobGabarit(view);
-    return (
-      <ArticleGabarit
-        gabarit={gabaritPourJob(jobGabarit, dbBodyHtml ?? view.body, view.title)}
-        view={{
-          ...view,
-          faqItems: faqItemsAffiches,
-          // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
-          ...(view.featuredImage
-            ? { featuredImageAlt: altImageArticle(view.featuredImageAlt, view.title, loc) }
-            : {
-                featuredImage: urlIllustrationArticle(view.categorySlug),
-                featuredImageAlt: altIllustrationParCategorie(view.categorySlug),
-              }),
-        }}
-        locale={loc}
-        html={dbBodyHtml}
-        blocs={blocks}
-        tocItems={tocItems}
-        pageUrl={pageUrl}
-        faqJsonLdParLaPage={faqJsonLdParLaPage}
-        chapo={chapo || null}
-        titre={{ lead: titleParts.lead, em: titleParts.em }}
-        tldr={tldrText}
-        filAriane={breadcrumbItems}
-        auteurHref={authorHref}
-        bylineAuteur={bylineAuteurArticle(loc)}
-        emettreJsonLdAuteur={!isDbHtml}
-        sourcesVerifiees={sourcesVerifiees}
-        villeAncree={
-          anchorVilleHref && anchorVille ? { href: anchorVilleHref, nom: anchorVille.nameFr } : null
-        }
-        precedentSuivant={{ prev: adjacent.prev, next: adjacent.next }}
-        questionsAssociees={peopleAlsoAsk}
-        suggestions={related.map((r) => ({
-          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
-          title: r.title,
-          excerpt: r.excerpt,
-          publishedAt: r.publishedAt,
-          readingTime: r.readingTime,
-          ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
-          ...(r.imageAlt ? { imageAlt: r.imageAlt } : {}),
-          ...(r.photographerName ? { photographerName: r.photographerName } : {}),
-          ...(r.photographerUrl ? { photographerUrl: r.photographerUrl } : {}),
-          ...(r.categorySlug ? { categorySlug: r.categorySlug } : {}),
-        }))}
-        themeEncart={themeEncart}
-        infographies={<InfographiesDeLaPage chemin={`/fr/blog/${slug}`} locale={loc} />}
-        jsonLd={[articleJsonLd, ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : [])]}
       />
     );
   }
