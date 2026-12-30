@@ -3,7 +3,8 @@
  * entreprise) sur 24 h, puis la
  * réponse dans l'adresse (`?verification=`) et un cookie d'une minute qui rappelle le numéro. Aucun
  * SIRET dans l'adresse ni dans les journaux, aucun historique : les seuls compteurs sont ceux des plafonds (Redis, 24 h ;
- * l'entreprise n'y figure que par une empreinte). Aucune écriture en base.
+ * l'entreprise n'y figure que par une empreinte). Chaque réponse est enregistrée AVANT d'être donnée
+ * (contrat, article 3.5) ; écriture en échec : « indisponible ».
  *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
  */
@@ -30,6 +31,7 @@ import {
   DUREE_REPONSE_MS,
   verifierDisponibilite,
 } from "@/features/apporteurs-reseau/verifier-disponibilite";
+import { enregistrerVerification } from "@/features/apporteurs-reseau/verifications-enregistrees";
 import { siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { secretEmpreinte } from "@/lib/security/empreinte-secret";
@@ -76,7 +78,10 @@ export async function verifierEntrepriseAction(fd: FormData): Promise<void> {
           PLAFOND_PAR_ENTREPRISE_PAR_JOUR,
         ));
       if (refus) return refus;
-      return (await verifierDisponibilite(dossier.id, siret)) ?? "indisponible";
+      const trouvee = await verifierDisponibilite(dossier.id, siret);
+      if (!trouvee) return "indisponible";
+      await enregistrerVerification(dossier.id, siret, trouvee);
+      return trouvee;
     } catch (e) {
       const nom = e instanceof Error ? e.name : "inconnue";
       Sentry.captureException(new Error(`apporteur-verifier : échec (${nom})`), {
