@@ -32,7 +32,7 @@ import { cleDeComptage } from "@/lib/client-ip-core";
 import { ORIGINE_RAPPEL } from "@/lib/contact/accuse-attendu";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, consulterRateLimit, enregistrerTentative } from "@/lib/rate-limit";
 import { parseLocale } from "@/lib/schemas/locale";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { hashIp } from "@/lib/security/ip-hash";
@@ -41,13 +41,33 @@ import { notifyApresReponse } from "@/server/notifications/apres-reponse";
 
 /**
  * Quotas LARGES par connexion : un opérateur mobile ou un bureau partage une seule adresse entre beaucoup de
- * visiteurs, et ce formulaire existe pour les jours d'affluence. Le quota serré porte sur le NUMÉRO, et n'est
- * consommé que par une saisie valide.
+ * visiteurs, et ce formulaire existe pour les jours d'affluence. Le quota serré porte sur le NUMÉRO.
+ *
+ * Hors anti-inondation, les quotas ne comptent que les demandes ENREGISTRÉES : consultés avant l'écriture, décomptés
+ * après. Une panne ou un double envoi ne ferme donc le formulaire à personne.
  */
 const ANTI_INONDATION = { limit: 60, windowSec: 600 } as const;
+/** Demandes enregistrées par connexion : quelques connexions ne doivent pas remplir le plafond de tous. */
+const QUOTA_CONNEXION = { limit: 30, windowSec: 3_600 } as const;
 const QUOTA_NUMERO = { limit: 3, windowSec: 86_400 } as const;
 /** Toutes connexions confondues : borne un envoi en masse depuis beaucoup d'adresses. */
 const PLAFOND_GLOBAL = { limit: 500, windowSec: 3_600 } as const;
+
+const CLE_TOTAL = "rappel-total";
+
+/** Le plafond général ferme le formulaire à tout le monde : l'équipe doit le savoir, sans une alerte par refus. */
+const SIGNALEMENT_PLAFOND_MS = 600_000;
+let dernierSignalementPlafond = Number.NEGATIVE_INFINITY;
+
+function signalerPlafond(): void {
+  const maintenant = Date.now();
+  if (maintenant - dernierSignalementPlafond < SIGNALEMENT_PLAFOND_MS) return;
+  dernierSignalementPlafond = maintenant;
+  Sentry.captureMessage("appel-rappel : plafond général atteint, demandes refusées", {
+    level: "error",
+    tags: { action: "demanderUnRappel" },
+  });
+}
 
 /** Un double envoi dans la même tranche ne crée qu'une demande. */
 const TRANCHE_DOUBLON_MS = 600_000;
@@ -166,18 +186,33 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
   if (!lecture.ok) return refuser(locale, lecture.erreurs, fd);
   const { demande } = lecture;
 
-  const cle = empreinte(demande.telephone);
-  if (cle && !(await checkRateLimit(`rappel-numero:${cle}`, QUOTA_NUMERO)).allowed) {
+  const empreinteNumero = empreinte(demande.telephone);
+  const cleNumero = empreinteNumero ? `rappel-numero:${empreinteNumero}` : null;
+  if (cleNumero && !(await consulterRateLimit(cleNumero, QUOTA_NUMERO)).allowed) {
     await refuser(
       locale,
       {
-        [CHAMPS_RAPPEL.telephone]: "Plusieurs demandes ont déjà été envoyées avec ce numéro.",
+        [CHAMPS_RAPPEL.telephone]:
+          "Plusieurs demandes sont déjà enregistrées avec ce numéro. Pour un autre sujet, choisissez un créneau ou écrivez-nous par la page Contact.",
       },
       fd,
     );
   }
 
-  if (!(await checkRateLimit("rappel-total", PLAFOND_GLOBAL)).allowed) {
+  const cleConnexion = `rappel-connexion:${cleDeComptage(ip)}`;
+  if (!(await consulterRateLimit(cleConnexion, QUOTA_CONNEXION)).allowed) {
+    await refuser(
+      locale,
+      {
+        [GENERAL_RAPPEL]:
+          "Beaucoup de demandes ont été envoyées depuis cette connexion. Choisissez un créneau, ou écrivez-nous par la page Contact.",
+      },
+      fd,
+    );
+  }
+
+  if (!(await consulterRateLimit(CLE_TOTAL, PLAFOND_GLOBAL)).allowed) {
+    signalerPlafond();
     await refuser(
       locale,
       {
@@ -200,8 +235,13 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
     );
   }
 
-  // Doublon : la première demande a déjà alerté.
+  // Doublon : la première demande a déjà alerté, et déjà été comptée.
   if (resultat !== "doublon") {
+    await Promise.all([
+      ...(cleNumero ? [enregistrerTentative(cleNumero, QUOTA_NUMERO)] : []),
+      enregistrerTentative(cleConnexion, QUOTA_CONNEXION),
+      enregistrerTentative(CLE_TOTAL, PLAFOND_GLOBAL),
+    ]);
     notifyApresReponse(
       {
         category: "CONTACT_FORM_SUBMITTED",

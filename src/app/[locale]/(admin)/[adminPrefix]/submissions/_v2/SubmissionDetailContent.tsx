@@ -31,6 +31,7 @@ import { ReplyHistory } from "@/components/admin/contacts/ReplyHistory";
 import { BlocAccuse } from "@/components/admin/accuse/AccuseReceptionAuto";
 import { lireAccuseMessage } from "@/features/admin-submissions/accuse-reception";
 import { resolveSubmissionLabel } from "@/features/admin-submissions/type-labels";
+import { VALEUR_ILLISIBLE } from "@/features/admin-submissions/pii-tolerante";
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import { CandidatureCommercialeDetail } from "./CandidatureCommercialeDetail";
 import { CadreCandidatureSalariee, CvCandidatDetail } from "./CvCandidatDetail";
@@ -78,6 +79,9 @@ export async function SubmissionDetailContent({
   const submission = await getSubmissionDetailAction(id);
   if (!submission) notFound();
 
+  // Une adresse non déchiffrée s'affiche comme telle, mais n'est jamais utilisée (envoi, recherche, lien).
+  const courriel = submission.contactEmail === VALEUR_ILLISIBLE ? "" : submission.contactEmail;
+
   // ── LIEN VERS LA FICHE PERSONNE (2026-09-04) ─────────────────────────────
   // Cette page montre UNE trace. La fiche personne les montre TOUTES, par
   // l'empreinte de l'adresse — premier contact, dossier, candidature emploi,
@@ -86,7 +90,7 @@ export async function SubmissionDetailContent({
   // 🔑 On compte les AUTRES traces ici plutôt que d'afficher un lien nu : un
   // lien qui ne mène qu'à la ligne qu'on regarde déjà se clique une fois, puis
   // plus jamais. Le nombre dit s'il y a quelque chose à y voir.
-  const empreintePersonne = hashEmailForLookup(submission.contactEmail);
+  const empreintePersonne = hashEmailForLookup(courriel);
   const autresTraces = empreintePersonne
     ? (
         await lireFichePersonne(
@@ -132,8 +136,8 @@ export async function SubmissionDetailContent({
     const liee = submission.ficheClientId ? await findClientById(submission.ficheClientId) : null;
     if (liee) {
       etatFiche = { type: "fiche", ...liee };
-    } else if (submission.contactEmail) {
-      const fiches = await fichesDeLAdresse(submission.contactEmail);
+    } else if (courriel) {
+      const fiches = await fichesDeLAdresse(courriel);
       if (fiches.length === 1 && fiches[0]) etatFiche = { type: "fiche", ...fiches[0] };
       else if (fiches.length > 1) etatFiche = { type: "a-trancher", nombre: fiches.length };
     }
@@ -186,7 +190,7 @@ export async function SubmissionDetailContent({
   try {
     accuse = await lireAccuseMessage({
       id: submission.id,
-      contactEmail: submission.contactEmail,
+      contactEmail: courriel,
       submittedAt: submission.submittedAt,
       origine,
     });
@@ -232,7 +236,10 @@ export async function SubmissionDetailContent({
   // la fiche s'affiche quand même — elle ne tombe jamais pour lui.
   const voitEmails = peutVoirEmailsDesFiches(role);
   // Le numéro n'est donné au fil (lien « Appeler ») qu'au rôle qui voit les coordonnées des fiches.
-  const numeroAppel = voitEmails ? (submission.contactPhone ?? null) : null;
+  const numeroAppel =
+    voitEmails && submission.contactPhone !== VALEUR_ILLISIBLE
+      ? (submission.contactPhone ?? null)
+      : null;
   // Faits de la fiche rangés dans la chronologie des e-mails : le clic du bouton de l'e-mail « après
   // l'échange » (jamais un e-mail lui-même, donc absent du journal des envois).
   const contratDemandeLe = contratDemandeLeDe(details);
@@ -250,7 +257,7 @@ export async function SubmissionDetailContent({
   let emailsIllisibles = false;
   if (voitEmails) {
     try {
-      adressesEmails = await adressesConnuesDeLaCandidature(submission.id, submission.contactEmail);
+      adressesEmails = await adressesConnuesDeLaCandidature(submission.id, courriel);
       const lus = await lireEmailsAdressesA(adressesEmails);
       emailsEnvoyes = lus.emails;
       emailsTronques = lus.tronque;
@@ -318,11 +325,11 @@ export async function SubmissionDetailContent({
               </a>
             ) : null}
             {/* Demande « À rappeler » : aucune adresse, donc aucune réponse par e-mail à proposer. */}
-            {submission.contactEmail ? (
+            {courriel ? (
               <ReplyComposer
                 submissionId={submission.id}
                 contactName={submission.contactName}
-                contactEmail={submission.contactEmail}
+                contactEmail={courriel}
                 defaultSubject={
                   estContactApporteur ? "Re: votre candidature" : `Re: votre demande ${typeLabel}`
                 }
@@ -336,7 +343,7 @@ export async function SubmissionDetailContent({
           <EtatCommercialFiche
             etat={etatFiche}
             adminPrefix={adminPrefix}
-            {...(submission.deletedAt || submission.archivedAt || !submission.contactEmail
+            {...(submission.deletedAt || submission.archivedAt || !courriel
               ? {}
               : { submissionId: submission.id })}
           />
@@ -456,21 +463,25 @@ export async function SubmissionDetailContent({
             <DD>{submission.contactName}</DD>
             <DT>Email</DT>
             <DD>
-              {submission.contactEmail ? (
-                <a href={`mailto:${submission.contactEmail}`} className="admin-link">
-                  {submission.contactEmail}
+              {courriel ? (
+                <a href={`mailto:${courriel}`} className="admin-link">
+                  {courriel}
                 </a>
               ) : (
-                "Non laissé"
+                submission.contactEmail || "Non laissé"
               )}
             </DD>
             {submission.contactPhone && (
               <>
                 <DT>Téléphone</DT>
                 <DD>
-                  <a href={`tel:${submission.contactPhone}`} className="admin-link">
-                    {submission.contactPhone}
-                  </a>
+                  {submission.contactPhone === VALEUR_ILLISIBLE ? (
+                    submission.contactPhone
+                  ) : (
+                    <a href={`tel:${submission.contactPhone}`} className="admin-link">
+                      {submission.contactPhone}
+                    </a>
+                  )}
                 </DD>
               </>
             )}
@@ -514,9 +525,9 @@ export async function SubmissionDetailContent({
                 Liens : e-mails envoyés, trame d&apos;échange
               </summary>
               <div className="flex flex-wrap gap-[var(--space-admin-4)]">
-                {submission.contactEmail ? (
+                {courriel ? (
                   <a
-                    href={`/fr/${adminPrefix}/emails-envoyes?fenetre=0&destinataire=${encodeURIComponent(submission.contactEmail)}`}
+                    href={`/fr/${adminPrefix}/emails-envoyes?fenetre=0&destinataire=${encodeURIComponent(courriel)}`}
                     className="admin-link"
                   >
                     E-mails envoyés à cette personne ›

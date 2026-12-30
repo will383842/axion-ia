@@ -103,6 +103,26 @@ async function main(): Promise<void> {
     }
   }
 
+  // Téléphone : seules les demandes du site sont fouillées, et rien d'autre n'est annoncé.
+  if (numero) {
+    console.log(`\nBalayé : ${soumissions.length} soumissions.\n`);
+    for (const t of trouvailles) {
+      console.log(`  ${t.table.padEnd(20)} ${t.cree}  ${t.id}  ${t.apercu}`);
+    }
+    console.log(
+      trouvailles.length === 0
+        ? "Aucune donnée trouvée pour ce numéro dans les demandes du site."
+        : `\n${trouvailles.length} enregistrement(s).`,
+    );
+    console.log(
+      "⚠️ Candidatures, podcasts, stagiaires et apporteurs n'ont PAS été cherchés :\n" +
+        "   relancer avec l'adresse e-mail si elle est connue. Avant tout effacement,\n" +
+        "   vérifier les obligations légales de conservation (factures, pièces Qualiopi).",
+    );
+    await prisma.$disconnect();
+    return;
+  }
+
   // ── Candidatures ──────────────────────────────────────────────────────────
   const candidatures = await prisma.jobApplication.findMany({
     select: { id: true, email: true, firstName: true, lastName: true, submittedAt: true },

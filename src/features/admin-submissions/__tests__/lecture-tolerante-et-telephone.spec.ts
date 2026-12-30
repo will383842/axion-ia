@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ message: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: m.message }));
 vi.mock("@/lib/pii-crypto", () => ({
+  PII_DECRYPT_PLACEHOLDER: "[clé absente]",
   decryptPii: (v: string | null) => {
+    if (v === "enc:sans-cle") return "[clé absente]";
     if (v?.startsWith("enc:")) throw new Error("format");
     return v;
   },
@@ -29,6 +31,26 @@ describe("lirePii", () => {
     expect(lirePii("enc:v1:abime", "liste")).toBe(VALEUR_ILLISIBLE);
     expect(m.message).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(m.message.mock.calls)).not.toContain("abime");
+  });
+
+  it("clé de chiffrement perdue : un signalement par étape et par minute, pas un par ligne", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2027-01-01T10:00:00Z"));
+      for (let i = 0; i < 50; i += 1) lirePii("enc:v1:abime", "export");
+      lirePii("enc:v1:abime", "recherche");
+      expect(m.message).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(60_000);
+      expect(lirePii("enc:v1:abime", "export")).toBe(VALEUR_ILLISIBLE);
+      expect(m.message).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("clé absente : même mention, jamais le libellé technique", () => {
+    expect(lirePii("enc:sans-cle", "sans-cle")).toBe(VALEUR_ILLISIBLE);
+    expect(m.message).toHaveBeenCalledTimes(1);
   });
 
   it("Sentry en panne : la lecture tient quand même", () => {

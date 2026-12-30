@@ -652,7 +652,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
           // Formulaire « On vous rappelle » de la page /appel (src/lib/appel/rappel.ts).
           title: "Demande de rappel téléphonique",
           anchor: "demande-de-rappel",
-          body: "Lorsque vous demandez à être rappelé depuis la page de rendez-vous, nous collectons votre nom, votre entreprise, votre numéro de téléphone et le moment de la journée qui vous convient. Aucune adresse e-mail n'est demandée. Ces informations servent uniquement à vous rappeler et à suivre votre demande. Elles arrivent dans notre console interne, et une alerte contenant votre nom et votre numéro est envoyée à notre équipe par sa messagerie interne (Telegram). Vous pouvez demander l'accès à ces données, leur rectification ou leur effacement par la page /contact.",
+          body: "Lorsque vous demandez à être rappelé depuis la page de rendez-vous, nous collectons votre nom, votre entreprise, votre numéro de téléphone et le moment de la journée qui vous convient. Aucune adresse e-mail n'est demandée. Ces informations servent uniquement à vous rappeler et à suivre votre demande. Elles arrivent dans notre console interne, et une alerte contenant votre nom, votre entreprise, votre numéro, le moment souhaité et la page d'origine est envoyée à notre équipe par sa messagerie interne (Telegram). Avec votre demande sont aussi conservés votre adresse IP et une empreinte de celle-ci, le type de navigateur utilisé et, s'il est connu, le lien ou la campagne qui vous a amené sur le site. Vous pouvez demander l'accès à ces données, leur rectification ou leur effacement par la page /contact.",
         },
         {
           // Fiche SITE-CONF (2026-11-11) — la demande du guide par commentaire
