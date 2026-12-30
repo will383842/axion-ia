@@ -61,6 +61,7 @@ const SLUGS = [
   "argenteuil",
   "mulhouse",
   "nancy",
+  "grenoble",
 ] as const;
 
 /** Les dix plus grandes villes du lot : quatre usages au lieu de trois. */
@@ -183,7 +184,7 @@ const ouverture = (t: string): string => normaliser(t).slice(0, 4).join(" ");
 const usageParId = new Map(CATALOGUE_USAGES_IA.map((u) => [u.id, u] as const));
 
 describe("exemples d'usage de l'IA par ville", () => {
-  it("couvre les 39 slugs du lot pilote", () => {
+  it("couvre les 40 slugs du lot", () => {
     expect(Object.keys(EXEMPLES_IA_VILLES).sort()).toEqual([...SLUGS].sort());
   });
 

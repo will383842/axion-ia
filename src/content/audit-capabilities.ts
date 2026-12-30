@@ -145,8 +145,8 @@ export const AUDIT_CAPABILITIES: ReadonlyArray<CapabilityDomain> = [
     title: "RH & recrutement",
     intro: "Recruter plus vite, mieux onboarder, former en continu.",
     items: [
-      "Tri, présélection et matching de CV",
-      "Réponses automatiques et suivi des candidats",
+      "Résumé des CV selon votre grille",
+      "Réponses préparées et suivi des candidats",
       "Onboarding et offboarding automatisés",
       "Gestion des plannings, congés et paie",
       "Assistant RH interne (questions, procédures)",

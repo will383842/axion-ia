@@ -78,7 +78,7 @@ describe.skipIf(!jetable)("démentis vers le CRM sur Postgres réel", () => {
         contratSigneCle: "essai/contrat.pdf",
       },
     });
-    await prisma.crmReseauSynchro.create({ data: { apporteurId, acquitteLe: T0 } });
+    await prisma.crmReseauSynchro.create({ data: { apporteurId, emisLe: T0, acquitteLe: T0 } });
     for (const [id, confirmeLe, declaree] of [
       [attendue, T0, true],
       [nonConfirmee, null, true],
@@ -162,7 +162,13 @@ describe.skipIf(!jetable)("démentis vers le CRM sur Postgres réel", () => {
         },
       });
       await prisma.crmReseauSynchro.create({
-        data: { apporteurId: c.apporteur, acquitteLe: T0, refuseLe: T0, dernierCode: c.code },
+        data: {
+          apporteurId: c.apporteur,
+          emisLe: T0,
+          acquitteLe: T0,
+          refuseLe: T0,
+          dernierCode: c.code,
+        },
       });
       await prisma.presentationEntreprise.create({
         data: {

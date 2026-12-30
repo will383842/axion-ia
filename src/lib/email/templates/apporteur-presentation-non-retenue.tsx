@@ -44,6 +44,9 @@ export const COPY_NON_RETENUE = {
     // Sans le verbe « confirmer » : vrai aussi pour une présentation « Confirmée » puis démentie.
     "non-confirmee": "Cette mise en relation n'a finalement pas pu aboutir.",
   },
+  // Démenti (contrat, art. 3.7) : la réservation s'éteint, la raison se donne sur demande, la personne peut contester.
+  dementi:
+    "L'entreprise ne vous est donc plus réservée (article 3.7 de votre contrat). Vous voulez savoir pourquoi, ou vous pensez qu'il y a une erreur ? Dites-le-nous : nous regarderons ensemble et nous vous répondrons dans les 30 jours. Cela ne change rien à vos autres entreprises.",
   fin: "Cette information ne demande aucune démarche de votre part.",
   // Appel déclaré que l'équipe ne retient pas : les faits, le droit de contester, le délai de réponse.
   appel: {
@@ -110,7 +113,9 @@ export function ApporteurPresentationNonRetenueEmail({ locale, payload }: Props)
         {salutation({ prenom }, locale)} {COPY_NON_RETENUE.corps(e)}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{COPY_NON_RETENUE.motif[lireMotif(p.motif)]}</Text>
-      <Text style={emailStyles.paragraphStyle}>{COPY_NON_RETENUE.fin}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {lireMotif(p.motif) === "non-confirmee" ? COPY_NON_RETENUE.dementi : COPY_NON_RETENUE.fin}
+      </Text>
     </EmailLayout>
   );
 }

@@ -64,7 +64,7 @@ export const SEUILS_QUALITE = {
  * Villes DÉJÀ indexées au 27/11/2026 sans fiche locale. CLIQUET : la liste ne peut que
  * diminuer (retirer un slug quand sa fiche est livrée), jamais grandir. Aucune n'est désindexée
  * automatiquement : c'est une décision humaine, après mesure (S6-10).
- * La ville du siège est suivie à part, via `VILLES_HORS_MAILLAGE` (règle de communication).
+ * `VILLES_HORS_MAILLAGE` (vide depuis le 28/12/2026) resterait suivie à part.
  */
 export const VILLES_INDEXEES_SANS_FICHE: ReadonlyArray<string> = [];
 
@@ -87,7 +87,7 @@ export const CRITERES_DELEGUES: Readonly<Record<string, string>> = {
     "src/content/villes/__tests__/journee-ia-locale.spec.ts",
 };
 
-/** Dispensée de la porte, à titre transitoire : listes du cliquet ou ville du siège. */
+/** Dispensée de la porte, à titre transitoire : listes du cliquet ou ville hors maillage. */
 export function estDispenseeDeFiche(slug: string): boolean {
   return (
     VILLES_INDEXEES_SANS_FICHE.includes(slug) ||

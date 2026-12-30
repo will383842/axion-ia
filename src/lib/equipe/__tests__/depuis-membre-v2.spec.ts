@@ -138,10 +138,10 @@ describe("ficheDepuisMembre : contenu v2", () => {
     expect(JSON.stringify(ficheDepuisMembre(m).contenu.v2)).not.toMatch(/SECRET-/);
   });
 
-  it("fiche v1 : contenu.v2 absent, accord inchangé", () => {
+  it("fiche v1 : contenu.v2 absent, accord choisi appliqué", () => {
     const c = ficheDepuisMembre(membre(CAMILLE_V2, { questionnaireVersion: "v1" }));
     expect(c.contenu.v2).toBeUndefined();
-    expect(c.fiche.accord).toBe("n");
+    expect(c.fiche.accord).toBe("f");
   });
 
   it("autre catégorie : contenu.v2 absent", () => {

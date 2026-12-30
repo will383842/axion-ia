@@ -55,7 +55,21 @@ describe("titres", () => {
       renderToStaticMarkup(
         <Titre niveau={1} texte="Comment présente-t-il un client ?" accent="présente-t-il" />,
       ),
-    ).toContain('<em class="aa-acc"><span class="aa-insecable">présente-t-il</span></em>');
+    ).toContain('<span class="aa-insecable">présente-t-il</span>');
+  });
+  it("le trait de feutre passe sous un seul mot, dans le H1 seulement", () => {
+    const rendu = (niveau: 1 | 2) =>
+      renderToStaticMarkup(
+        <Titre
+          niveau={niveau}
+          texte="Un organisme de formation recommande"
+          accent="organisme de formation"
+        />,
+      );
+    expect(rendu(1)).toContain(
+      '<em class="aa-acc">organisme de <span class="aa-trait">formation</span></em>',
+    );
+    expect(rendu(2)).not.toContain("aa-trait");
   });
 });
 

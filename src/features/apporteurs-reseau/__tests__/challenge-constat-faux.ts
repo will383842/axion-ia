@@ -333,6 +333,7 @@ export function creerPrisma(e: Etat) {
         return { count: l.length };
       },
     },
+    challengeMandatFacture: { findMany: async () => [] },
     challengeAcceptation: {
       findFirst: async (a: { where: Record<string, unknown> }) =>
         (e.acceptations ?? []).find(

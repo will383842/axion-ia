@@ -49,6 +49,7 @@ vi.mock("@/server/actions/equipe/gestes-equipe", () => ({
 }));
 vi.mock("@/server/actions/equipe/appel-equipe", () => ({
   enregistrerAppelEquipe: vi.fn(),
+  corrigerAppel: vi.fn(),
   reessayerOppositionAppel: vi.fn(),
 }));
 vi.mock("@/server/actions/equipe/examen-appel", () => ({

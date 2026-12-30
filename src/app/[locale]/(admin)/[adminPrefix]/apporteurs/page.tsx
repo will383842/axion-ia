@@ -1,6 +1,7 @@
 // Réseau d'apporteurs (démarrage manuel, 2026-10-05) — la liste des apporteurs :
 // à vérifier, dossiers en cours, signés. Chaque ligne ouvre la fiche.
 
+import { messageScelle } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -38,6 +39,8 @@ import {
 import { ListeContratsSansPreuve } from "@/components/admin/apporteurs/v10/ListeContratsSansPreuve";
 import { FILE_CONTRATS_SANS_PREUVE } from "@/server/admin/apporteurs-contrats-sans-preuve";
 import { lireLignesSansPreuve } from "./_listes/contrats-sans-preuve";
+import { lireLignesAvenantsAEnregistrer } from "./_listes/avenants-a-enregistrer";
+import { FILE_AVENANTS_A_ENREGISTRER } from "@/server/admin/apporteurs-files-oubliees";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
@@ -50,6 +53,8 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { ListeApporteursDessin } from "@/components/admin/apporteurs/v10/ListeApporteursDessin";
 import { lireCriteres } from "@/components/admin/apporteurs/v10/criteres-liste";
 import { enregistrerVueListe, retirerVueListe } from "./_listes/actions";
 import { executerActionGroupee } from "./_listes/actions-masse";
@@ -112,10 +117,21 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
+  // Le message d'un retrait n'est affiché que s'il porte le sceau de l'action.
+  const retrait = messageScelle("retrait", sp.retrait, sp.sceau);
   const base = `/fr/${adminPrefix}/apporteurs`;
   // Filtre de la file « À traiter » : administrateurs seulement (sinon le paramètre est ignoré).
   if (sp.file === FILE_CONTRATS_SANS_PREUVE && peutAgirSurLesApporteurs(acces.role))
     return <ListeContratsSansPreuve base={base} lignes={await lireLignesSansPreuve()} />;
+  if (sp.file === FILE_AVENANTS_A_ENREGISTRER)
+    return (
+      <ListeContratsSansPreuve
+        base={base}
+        lignes={await lireLignesAvenantsAEnregistrer()}
+        titre="Avenants à enregistrer"
+        description="Acceptés par l'apporteur, sans effet tant que vous ne les avez pas enregistrés."
+      />
+    );
   const { parStatut, commissionsDuesCents, retires } = await compterApporteurs();
   const compteStatuts = (statuts: readonly string[]) =>
     statuts.reduce((s, st) => s + (parStatut[st as keyof typeof parStatut] ?? 0), 0);
@@ -174,9 +190,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
     onglet.cle === "actifs" && (await interrupteurEquipeActif(CLES_EQUIPE.invitationGroupee));
 
   const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
+  // Nouveau dessin (lot 6-H4) : mêmes données et mêmes gestes, autre mise en page.
+  const Liste = consoleDessinActif() ? ListeApporteursDessin : ListeApporteursV10;
   if (criteres)
     return (
-      <ListeApporteursV10
+      <Liste
         {...{
           base,
           adminPrefix,
@@ -202,7 +220,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         }}
         masse={peutEngager(acces.role, "facturer") ? executerActionGroupee : undefined}
         peutCreer={peutEngager(acces.role, "contresigner")}
-        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message, refus: sp.refus }}
+        retour={{ retrait, groupe: sp.groupe, message: sp.message, refus: sp.refus }}
       />
     );
   return (
@@ -216,9 +234,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
       />
       <div className="flex flex-col gap-[var(--space-admin-5)]">
         {/* Retour d'une suppression définitive (2026-10-07) : la fiche n'existe plus. */}
-        {sp.retrait ? (
+        {retrait ? (
           <p role="status" className="admin-alert admin-alert-success">
-            {sp.retrait.slice(0, 400)}
+            {retrait.slice(0, 400)}
           </p>
         ) : null}
         {sp.groupe && sp.message ? (

@@ -27,7 +27,8 @@
  * FILES LAISSÉES DE CÔTÉ (aucune définition claire dans le code, rien d'inventé) :
  *   · « SIRET à identifier » ; · « retours à vérifier ».
  *
- * Tolère le build stub (`stub.invalid`) : tout vaut 0. Fail-soft : une file en erreur retombe à 0.
+ * Tolère le build stub (`stub.invalid`) : tout vaut 0. Une file en erreur vaut `null` (« Nombre
+ * indisponible »), jamais 0 ; les autres files restent lues.
  * Pas de `server-only` (comme `apporteurs-nav-counts.ts`).
  */
 
@@ -35,7 +36,7 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { enRetard, lireDernierPassage } from "@/features/apporteurs-reseau/surveillance-passages";
 import { prisma } from "@/lib/prisma";
-import { compterPastilleDemandes } from "@/server/equipe/demandes/console";
+import { compterDemandesNav } from "@/server/admin/demandes-nav-counts";
 
 export const CLES_FILES_A_TRAITER = [
   "a-qualifier",
@@ -50,7 +51,8 @@ export type CleFileATraiter = (typeof CLES_FILES_A_TRAITER)[number];
 
 export interface CompteurATraiter {
   cle: CleFileATraiter;
-  compte: number;
+  /** `null` : la lecture a échoué. */
+  compte: number | null;
   /** Filtre d'adresse à ajouter à la liste concernée : `?file=<clé>`. */
   filtre: string;
 }
@@ -108,7 +110,7 @@ export function hrefDeFile(base: string, cle: CleFileATraiter): string {
 
 /** Le total posé sur la pastille du rail : la somme des files, jamais un autre calcul. */
 export function totalATraiter(c: CompteursATraiter): number {
-  return CLES_FILES_A_TRAITER.reduce((n, cle) => n + c[cle].compte, 0);
+  return CLES_FILES_A_TRAITER.reduce((n, cle) => n + (c[cle].compte ?? 0), 0);
 }
 
 /**
@@ -166,7 +168,7 @@ function vide(): CompteursATraiter {
   });
 }
 
-function construire(comptes: Record<CleFileATraiter, number>): CompteursATraiter {
+function construire(comptes: Record<CleFileATraiter, number | null>): CompteursATraiter {
   const sortie = {} as Record<CleFileATraiter, CompteurATraiter>;
   for (const cle of CLES_FILES_A_TRAITER) {
     sortie[cle] = { cle, compte: comptes[cle], filtre: filtreDeFile(cle) };
@@ -182,13 +184,17 @@ async function passageEnErreur(maintenant: Date): Promise<number> {
 
 export async function compteursATraiter(maintenant: Date = new Date()): Promise<CompteursATraiter> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return vide();
+  const panne = () => null;
   const [aQualifier, aVerser, demandes, pages, photos, passage] = await Promise.all([
-    prisma.commissionApporteur.count({ where: WHERE_COMMISSIONS_A_QUALIFIER }).catch(() => 0),
-    prisma.commissionApporteur.count({ where: WHERE_COMMISSIONS_A_VERSER }).catch(() => 0),
-    compterPastilleDemandes(maintenant).catch(() => 0),
-    prisma.teamMember.count({ where: WHERE_PAGES_WEB_A_VALIDER }).catch(() => 0),
-    prisma.teamMember.count({ where: WHERE_PHOTOS_A_VALIDER }).catch(() => 0),
-    passageEnErreur(maintenant).catch(() => 0),
+    prisma.commissionApporteur.count({ where: WHERE_COMMISSIONS_A_QUALIFIER }).catch(panne),
+    prisma.commissionApporteur.count({ where: WHERE_COMMISSIONS_A_VERSER }).catch(panne),
+    // Le même nombre que le menu « Demandes reçues » et que la file de l'écran ouvert.
+    compterDemandesNav(maintenant, prisma, { propagerPanne: true })
+      .then((c) => c.maintenant)
+      .catch(panne),
+    prisma.teamMember.count({ where: WHERE_PAGES_WEB_A_VALIDER }).catch(panne),
+    prisma.teamMember.count({ where: WHERE_PHOTOS_A_VALIDER }).catch(panne),
+    passageEnErreur(maintenant).catch(panne),
   ]);
   return construire({
     "a-qualifier": aQualifier,

@@ -51,7 +51,7 @@ import CasConcrets from "@/app/[locale]/cas-concrets/page";
 import Certification from "@/app/[locale]/certification-qualiopi/page";
 import Fiche from "@/app/[locale]/equipe/[slug]/page";
 import GuideIa from "@/app/[locale]/guide-ia/page";
-import Presse from "@/app/[locale]/presse/page";
+import PresseKit from "@/app/[locale]/presse/kit-media/page";
 import Secteurs from "@/app/[locale]/secteurs/page";
 import { getPageImages, PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { SITE_URL } from "@/lib/seo";
@@ -64,7 +64,7 @@ const PAGES: ReadonlyArray<readonly [string, Page, Record<string, string>]> = [
   ["/cas-concrets", CasConcrets as unknown as Page, {}],
   ["/secteurs", Secteurs as unknown as Page, {}],
   ["/certification-qualiopi", Certification as unknown as Page, {}],
-  ["/presse", Presse as unknown as Page, {}],
+  ["/presse/kit-media", PresseKit as unknown as Page, {}],
   ["/guide-ia", GuideIa as unknown as Page, {}],
 ];
 

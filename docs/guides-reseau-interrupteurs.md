@@ -514,4 +514,4 @@ Pose : `gh workflow run coolify-drapeau.yml -f cle=CV_ANTIVIRUS_OUVERTURE -f val
 
 Lu par le **site et le worker** (cible `les-deux` dans `coolify-drapeau.yml`, scope RUN), **allumé par défaut**, même absent : seule la valeur exacte `false` met les messages en pause. Le journal, lui, continue dans tous les cas.
 
-Pose : `gh workflow run coolify-drapeau.yml -f cle=SECURITE_ALERTES_ENABLED -f valeur=true -f cible=les-deux -f redeploy=true`.
+Pose : `gh workflow run coolify-drapeau.yml -f cle=SECURITE_ALERTES_ENABLED -f valeur=true -f cible=les-deux -f redeploy=true`. Poser `false` exige en plus `-f confirmer_extinction=true`.

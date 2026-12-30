@@ -54,7 +54,7 @@ beforeEach(() => {
 
 describe("la publication décide de l'annonce", () => {
   it("interrupteurs allumés + case : publié avec annoncer = true, et la décision est tracée", async () => {
-    await lancer(publierChallengeAction(fd({ case5: "oui" })));
+    await lancer(publierChallengeAction(fd({ case6: "oui" })));
     expect(h.publier.mock.calls[0]![3]).toMatchObject({ annoncer: true });
     const actions = h.journal.mock.calls.map(
       (c) => (c[0] as { data: { action: string } }).data.action,
@@ -73,7 +73,7 @@ describe("la publication décide de l'annonce", () => {
     "interrupteur « %s » éteint : publié, décision vide, la case n'est pas exigée",
     async (_n, cle) => {
       delete process.env[cle];
-      await lancer(publierChallengeAction(fd({ case5: "oui" })));
+      await lancer(publierChallengeAction(fd({ case6: "oui" })));
       expect(h.publier.mock.calls[0]![3]).toMatchObject({ annoncer: false });
       const actions = h.journal.mock.calls.map(
         (c) => (c[0] as { data: { action: string } }).data.action,
@@ -91,7 +91,7 @@ describe("la publication décide de l'annonce", () => {
 describe("un admin ne décide pas de l'annonce", () => {
   it("admin : publication refusée « role », aucune écriture, aucune trace", async () => {
     h.role = "admin";
-    expect(await lancer(publierChallengeAction(fd({ case5: "oui" })))).toContain("erreur=role");
+    expect(await lancer(publierChallengeAction(fd({ case6: "oui" })))).toContain("erreur=role");
     expect(h.publier).not.toHaveBeenCalled();
     expect(h.journal).not.toHaveBeenCalled();
   });

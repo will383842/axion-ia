@@ -49,7 +49,7 @@ export function OngletActiviteV10({
       </section>
       <dl className="grid grid-cols-2 gap-[var(--space-admin-3)] lg:grid-cols-5">
         <Tuile libelle="Entreprises présentées" valeur={String(fiche.entreprises.length)} />
-        <Tuile libelle="Protégées" valeur={String(protegees)} />
+        <Tuile libelle="Confirmées" valeur={String(protegees)} />
         <Tuile libelle="Terminées" valeur={String(terminees)} />
         <Tuile libelle="Versé (HT)" valeur={euros(fiche.commissionsVerseesCents)} />
         <Tuile libelle="À verser (dues et suspendues)" valeur={euros(fiche.commissionsDuesCents)} />

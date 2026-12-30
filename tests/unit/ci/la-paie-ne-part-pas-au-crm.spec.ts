@@ -29,6 +29,13 @@ const h = vi.hoisted(() => {
                 ...piege,
                 id: APPORTEUR,
                 emailHash: "e",
+                // Lus par le filtre des dossiers d'essai : une fiche ordinaire.
+                siren: null,
+                // « Connu actif » (ADR 0051 § m) : émis après la contresignature.
+                signeParSocieteAt: new Date("2026-03-02T10:00:00Z"),
+                noteInterne: null,
+                nom: "SENTINELLE_NOM",
+                email: "sentinelle@exemple.invalid",
                 adresse: "12 SENTINELLE_ADRESSE, 38000 Grenoble",
               },
             ],
@@ -65,8 +72,16 @@ const h = vi.hoisted(() => {
       ),
     },
     devis: { findMany: lignes<unknown>([]) },
+    empreinteInterdite: { findMany: lignes([]) },
     crmReseauSynchro: {
-      findMany: lignes([{ ...piege, apporteurId: APPORTEUR, empreinteIndicateurs: null }]),
+      findMany: lignes([
+        {
+          ...piege,
+          apporteurId: APPORTEUR,
+          empreinteIndicateurs: null,
+          emisLe: new Date("2026-04-01T00:00:00Z"),
+        },
+      ]),
       updateMany: vi.fn(async () => ({ count: 1 })),
     },
   };

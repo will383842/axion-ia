@@ -115,6 +115,8 @@ function horsExceptionDeclarations(texte: string): string[] {
  * `ApporteurReseau` par deux `findMany` figés (identifiant et adresse, dont seul le département
  * sort ; parrain des filleuls), et par le client Prisma aucune table hors les quatre nommées.
  */
+// SITE D : le comptage « Apporteurs au CRM » de la console. Lecture seule, rien n'en part.
+const FICHIER_DU_BILAN = "src/server/crm-sync/bilan-etapes.ts";
 const FICHIER_DES_VENTES = "src/server/crm-sync/ventes-reseau.ts";
 const APPELS_ATTENDUS = [
   "prisma.apporteurReseau.findMany({where:{id:{in:ids}},select:SELECT_IDENTITE_VENTES,})",
@@ -342,6 +344,153 @@ function horsExceptionHistorique(texte: string): string[] {
 }
 
 /**
+ * DIXIÈME EXCEPTION (ADR 0051 § m) : « connu actif ». Une lecture, deux colonnes : l'identifiant
+ * et la date de contresignature. Rien n'en sort vers le CRM.
+ */
+const FICHIER_DES_ACTIFS = "src/server/crm-sync/apporteurs-actifs-connus.ts";
+const LECTURES_DES_ACTIFS = [
+  `.apporteurReseau.findMany({
+    where: { id: { in: lignes.map((l) => l.apporteurId) } },
+    select: { id: true, signeParSocieteAt: true },
+  })`,
+];
+
+/**
+ * ONZIÈME EXCEPTION (ADR 0051 § m, décision du propriétaire du 28/12/2026 : le CRM reçoit tous les
+ * apporteurs avec leur étape, leur prénom et leur nom ; éteint par défaut). UN fichier, les lectures
+ * de la fiche sous leur forme ENTIÈRE : ni téléphone, ni IBAN, ni SIREN, ni adresse postale, ni
+ * note. L'adresse e-mail ne sert qu'à calculer l'empreinte envoyée.
+ */
+const FICHIER_DES_ETAPES = "src/server/crm-sync/reseau-avant-contrat.ts";
+const LECTURES_DES_ETAPES = [
+  `.apporteurReseau.findMany({
+    where: { signeParSocieteAt: null, ...(apres ? { id: { gt: apres } } : {}) },
+    select: { id: true },
+    orderBy: { id: "asc" },
+    take: taille,
+  })`,
+  `.apporteurReseau.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true,
+      statut: true,
+      signeParSocieteAt: true,
+      signeParApporteurAt: true,
+      resilieAt: true,
+      effaceLe: true,
+      statutJuridique: true,
+      emailHash: true,
+      email: true,
+      prenom: true,
+      nom: true,
+    },
+  })`,
+  `.apporteurChangementEmail.findMany({
+    where: { apporteurId: { in: ids }, statut: "confirmee" },
+    select: { id: true, apporteurId: true, ancienEmail: true, ancienEmailHash: true },
+  })`,
+  `.empreinteInterdite.findMany({
+    where: { empreinte: { in: [...tousHashs, ...empreintesFiche.values()] }, leveeLe: null },
+    select: { empreinte: true, nature: true },
+  })`,
+  `.apporteurResiliation.findMany({
+    where: { apporteurId: { in: ids } },
+    select: { apporteurId: true, fondement: true, effetLe: true, executeeAt: true },
+  })`,
+  `.apporteurReseauRetrait.findMany({
+    where: { remisLe: null, apporteurId: { in: ids } },
+    select: { apporteurId: true, retireAt: true },
+  })`,
+];
+
+/**
+ * DOUZIÈME EXCEPTION (ADR 0051 § m, prospects et rendez-vous, éteint par défaut) : les personnes pas
+ * encore sous contrat. Deux fichiers, chaque lecture sous sa forme ENTIÈRE, colonnes épinglées : ni
+ * téléphone, ni IBAN, ni SIREN, ni adresse postale, ni note.
+ */
+const FICHIER_DES_PROSPECTS = "src/server/crm-sync/reseau-candidat.ts";
+const COLONNES_DES_PROSPECTS = [
+  `const SELECT_DOSSIER = {
+    id: true,
+    emailHash: true,
+    email: true,
+    prenom: true,
+    nom: true,
+    submissionId: true,
+    statut: true,
+    signeParApporteurAt: true,
+    signeParSocieteAt: true,
+    statutJuridique: true,
+    effaceLe: true,
+    refuseAt: true,
+  } as const;`,
+  `const SELECT_LIGNE = {
+    id: true,
+    clePersonne: true,
+    submissionId: true,
+    empreinte: true,
+    emisLe: true,
+    acquitteLe: true,
+    empreinteRefusee: true,
+    refuseLe: true,
+    dernierCode: true,
+    dernierEssaiLe: true,
+    remplaceLe: true,
+  } as const;`,
+];
+const LECTURES_DES_PROSPECTS = [
+  `.apporteurReseau.findMany({ where, select: SELECT_DOSSIER })`,
+  `.crmReseauCandidatSynchro.findMany({ where, select: SELECT_LIGNE })`,
+  `.apporteurChangementEmail.findMany({
+    where: { apporteurId: { in: lot }, statut: "confirmee" },
+    select: { apporteurId: true, ancienEmailHash: true },
+  })`,
+  `.empreinteInterdite.findMany({
+    where: { empreinte: { in: lot }, leveeLe: null },
+    select: { empreinte: true, nature: true },
+  })`,
+  `.apporteurChangementEmail.findMany({
+    where: { ancienEmailHash: { in: [...anciens] }, statut: "confirmee" },
+    select: { id: true, ancienEmail: true },
+  })`,
+  `.crmReseauCandidatSynchro.findFirst({ select: { id: true } })`,
+];
+const FICHIER_DU_REMPLACEMENT = "src/server/crm-sync/reseau-remplacement.ts";
+const LECTURES_DU_REMPLACEMENT = [
+  `.apporteurReseau.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, emailHash: true, submissionId: true },
+  })`,
+  `.apporteurChangementEmail.findMany({
+    where: { apporteurId: { in: ids }, statut: "confirmee" },
+    select: { apporteurId: true, ancienEmailHash: true },
+  })`,
+  `.crmReseauCandidatSynchro.findMany({
+    where: {
+      remplaceLe: null,
+      OR: [{ clePersonne: { in: hashs } }, { submissionId: { in: demandes } }],
+    },
+    select: {
+      id: true,
+      clePersonne: true,
+      submissionId: true,
+      acquitteLe: true,
+      dernierEssaiLe: true,
+      remplacementTenteLe: true,
+    },
+  })`,
+];
+
+/** Les lectures hors des formes admises, une fois chacune (vide = conforme). */
+function horsFormes(texte: string, formes: readonly string[]): string[] {
+  const source = formes.reduce((s, forme) => s.replace(compacter(forme), ";"), compacter(texte));
+  return [
+    ...[...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]),
+    ...(/include:|prisma\[|\$(?:queryRaw|executeRaw)/.test(source) ? ["interdit"] : []),
+  ];
+}
+
+/**
  * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
  * remplacée sur place par une liste plus large du même nom.
  */
@@ -354,7 +503,8 @@ function listeFermeeImportee(source: string): boolean {
 
 /** Formes entières : une colonne, un filtre ou un appel de plus, et la lecture est refusée. */
 const LECTURES_DES_EMPREINTES = [
-  /\.apporteurReseau\.findMany\(\{\s*where: \{ id: \{ in: ids \} \},\s*select: \{ id: true, emailHash: true \},\s*\}\)/,
+  /\.apporteurReseau\.findMany\(\{\s*where: \{ id: \{ in: ids \} \},\s*select: \{ id: true, emailHash: true, effaceLe: true \},\s*\}\)/,
+  /\.empreinteInterdite\.findMany\(\{\s*where: \{\s*empreinte: \{ in: \[\.\.\.adresses, \.\.\.parFiche\]\.map\(\(\[e\]\) => e\) \},\s*nature: "effacement",\s*leveeLe: null,\s*\},\s*select: \{ empreinte: true \},\s*\}\)/,
   /\.apporteurChangementEmail\.findMany\(\{\s*where: \{ apporteurId: \{ in: ids \}, statut: "confirmee" \},\s*select: \{ apporteurId: true, ancienEmailHash: true \},\s*\}\)/,
 ];
 
@@ -540,6 +690,18 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
   });
 
+  it("le comptage de la console ne lit du dossier que identifiants, statut et contresignature", () => {
+    const code = sansCommentaires(lire(FICHIER_DU_BILAN));
+    const lectures = [...code.matchAll(new RegExp(lectureDuDossier().source, "g"))];
+    expect(lectures.map((m) => m[0])).toEqual([
+      ".apporteurReseau.findMany",
+      ".apporteurReseau.findMany",
+    ]);
+    const colonnes = [...code.matchAll(/select: \{([^{}]*)\}/g)].map((m) => m[1]!.trim());
+    expect(colonnes).toEqual(["id: true, signeParSocieteAt: true", "id: true"]);
+    expect(code).not.toMatch(COLONNES_DE_CONTENU);
+  });
+
   it("aucun module de la synchro CRM ne lit le dossier client", () => {
     const fichiers = sourcesSous(["src/server/crm-sync"]);
     expect(fichiers).toContain("src/server/crm-sync/enqueue.ts");
@@ -556,10 +718,43 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DES_DEMENTIS &&
           f !== FICHIER_DES_ABSTENTIONS &&
           f !== FICHIER_DE_L_HISTORIQUE &&
-          f !== FICHIER_DES_COMPLEMENTS,
+          f !== FICHIER_DES_COMPLEMENTS &&
+          f !== FICHIER_DES_ACTIFS &&
+          f !== FICHIER_DES_ETAPES &&
+          f !== FICHIER_DU_BILAN &&
+          f !== FICHIER_DES_PROSPECTS &&
+          f !== FICHIER_DU_REMPLACEMENT,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
+  });
+
+  it.each([
+    [FICHIER_DES_ACTIFS, LECTURES_DES_ACTIFS],
+    [FICHIER_DES_ETAPES, LECTURES_DES_ETAPES],
+  ])("l'exception des étapes (%s) : lectures fermées", (fichier, formes) => {
+    const source = sansCommentaires(lire(fichier));
+    expect(horsFormes(source, formes)).toEqual([]);
+    // Contre-témoins : une colonne de plus, une lecture de plus.
+    for (const faute of [
+      source.replace("id: true,", "id: true, iban: true,"),
+      `${source}\nawait prisma.apporteurReseau.findMany({});`,
+    ])
+      expect(horsFormes(faute, formes), faute.slice(-200)).not.toEqual([]);
+  });
+
+  it.each([
+    [FICHIER_DES_PROSPECTS, LECTURES_DES_PROSPECTS, COLONNES_DES_PROSPECTS],
+    [FICHIER_DU_REMPLACEMENT, LECTURES_DU_REMPLACEMENT, []],
+  ])("l'exception des prospects (%s) : lectures fermées", (fichier, formes, colonnes) => {
+    const source = sansCommentaires(lire(fichier));
+    expect(horsFormes(source, formes)).toEqual([]);
+    for (const c of colonnes) expect(compacter(source)).toContain(compacter(c));
+    for (const faute of [
+      source.replace("id: true, emailHash: true", "id: true, iban: true, emailHash: true"),
+      `${source}\nawait prisma.apporteurReseau.findMany({});`,
+    ])
+      if (faute !== source) expect(horsFormes(faute, formes), faute.slice(-200)).not.toEqual([]);
   });
 
   it("l'exception du réseau apporteurs : la fiche seule, par la liste fermée", () => {
@@ -590,7 +785,7 @@ describe("le dossier client ne part pas au CRM", () => {
 
   it("l'exception du réseau apporteurs : l'empreinte d'adresse, sous deux formes exactes", () => {
     const fiche =
-      "prisma.apporteurReseau.findMany({ where: { id: { in: ids } }, select: { id: true, emailHash: true }, })";
+      "prisma.apporteurReseau.findMany({ where: { id: { in: ids } }, select: { id: true, emailHash: true, effaceLe: true }, })";
     const changement =
       'prisma.apporteurChangementEmail.findMany({ where: { apporteurId: { in: ids }, statut: "confirmee" }, select: { apporteurId: true, ancienEmailHash: true }, })';
     expect(horsExceptionReseau(`${fiche};${changement}`)).toEqual([]);
@@ -598,7 +793,7 @@ describe("le dossier client ne part pas au CRM", () => {
     for (const faute of [
       `${fiche};${fiche}`,
       `${changement};${changement}`,
-      fiche.replace("emailHash: true", "emailHash: true, iban: true"),
+      fiche.replace("effaceLe: true", "effaceLe: true, iban: true"),
       fiche.replace("findMany", "findFirst"),
       changement.replace("ancienEmailHash: true", "ancienEmailHash: true, ancienEmail: true"),
       changement.replace(', statut: "confirmee"', ""),

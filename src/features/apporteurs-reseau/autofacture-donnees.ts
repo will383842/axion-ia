@@ -27,6 +27,12 @@ import type { TvaRegimeHonoraires } from "@/server/qualiopi/remuneration/calcul"
 /** Délai de contestation de l'annexe 2 (art. 2.4) du contrat v2. */
 export const DELAI_CONTESTATION_APPORTEUR_JOURS = 30;
 
+/** Mandat donné par l'accord d'une prime (et non par l'annexe 2 du contrat) : mention de la pièce. */
+export const referenceMandatAccord = (donneLe: string, titre: string): string =>
+  `Mandat de facturation donné par l'apporteur à la Société le ${donneLe}, pour la prime du challenge « ${titre} », article 289, I, 2 du code général des impôts.`;
+export const FIN_MANDAT_ACCORD =
+  "L'accord peut être retiré à tout moment par écrit, sans effet sur les factures déjà émises.";
+
 export const REFERENCE_MANDAT_APPORTEUR =
   "Mandat de facturation donné par l'apporteur à la Société : annexe 2 du contrat d'apporteur, article 289, I, 2 du code général des impôts.";
 
@@ -585,6 +591,8 @@ export function construireDonneesAutofacture(e: {
   paiementIntegral?: Date | null;
   /** Échéance fixée par le contrat (2.13) : elle remplace le calcul à 30 jours. */
   echeanceContrat?: Date | null;
+  /** Pièce établie sous l'accord d'une prime : la mention cite l'accord, pas l'annexe 2. */
+  accord?: { donneLe: Date; titre: string };
   /** Échéance à inscrire telle quelle (facture retardée par une information manquante). */
   echeanceFigee?: Date | null;
   numero: string;
@@ -651,10 +659,13 @@ export function construireDonneesAutofacture(e: {
       regimeHonoraires: regime,
       delaiContestationJours: DELAI_CONTESTATION_APPORTEUR_JOURS,
       libelleIdentifiantFournisseur: e.apporteur.siret ? "SIRET" : "SIREN",
-      mandatReference: REFERENCE_MANDAT_APPORTEUR,
+      mandatReference: e.accord
+        ? referenceMandatAccord(dateFr(e.accord.donneLe), e.accord.titre)
+        : REFERENCE_MANDAT_APPORTEUR,
       // Annexe 2.5 du contrat (analyse du 09/10) : dénonciation avec un préavis de trente jours.
-      mandatFin:
-        "Le mandat de facturation peut être dénoncé par écrit avec un préavis de trente jours (annexe 2 du contrat), sans effet rétroactif sur les factures déjà émises.",
+      mandatFin: e.accord
+        ? FIN_MANDAT_ACCORD
+        : "Le mandat de facturation peut être dénoncé par écrit avec un préavis de trente jours (annexe 2 du contrat), sans effet rétroactif sur les factures déjà émises.",
       ...(e.avoir ? { avoir: e.avoir } : {}),
     },
   };

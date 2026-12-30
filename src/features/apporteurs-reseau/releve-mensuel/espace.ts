@@ -17,6 +17,8 @@ export interface ReleveDeLEspace {
   periode: string;
   rang: number;
   envoyeAt: Date | null;
+  /** Total viré dans le mois, toutes taxes comprises, figé sur le relevé. */
+  viresTtcCents?: number;
 }
 
 function tableAbsente(err: unknown): boolean {
@@ -29,7 +31,7 @@ export async function relevesDeLEspace(apporteurId: string): Promise<ReleveDeLEs
       where: { apporteurId, statut: "envoye", pdfR2Key: { not: null } },
       orderBy: [{ periode: "desc" }, { rang: "desc" }],
       take: 36,
-      select: { numero: true, periode: true, rang: true, envoyeAt: true },
+      select: { numero: true, periode: true, rang: true, envoyeAt: true, viresTtcCents: true },
     });
   } catch (err) {
     if (tableAbsente(err)) return [];

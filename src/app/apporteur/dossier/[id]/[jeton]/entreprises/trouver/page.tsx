@@ -31,17 +31,19 @@ export default async function TrouverPage({
   searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
-  searchParams?: Promise<{ vue?: string }>;
+  searchParams?: Promise<{ vue?: string; refus?: string }>;
 }) {
   const { id, jeton } = await params;
   if (!annuaireActif()) notFound();
   const dossier = accesAnnuaire(await lireDossierOuAccueil(id, jeton));
   const bocal = await cookies();
-  const fiche = (await searchParams)?.vue === "fiche";
+  const lu = await searchParams;
+  const fiche = lu?.vue === "fiche";
   const avecCarnet = jeton !== JETON_EMPRUNT && (await carnetOuvertPour(dossier.id));
   return await VueTrouver({
     dossier,
     jeton,
+    refusEmprunt: lu?.refus === "emprunt",
     contexte: {
       mode: "apporteur",
       id: dossier.id,

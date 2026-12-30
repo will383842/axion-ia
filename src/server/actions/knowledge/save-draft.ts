@@ -4,7 +4,8 @@
  * Met à jour le body d'une translation existante (1 par entry × locale).
  * Si la translation n'existe pas encore (premier draft EN par ex.), elle est créée.
  *
- * Event audit : `kb.draft.saved`. Ne change PAS le status entry (reste 'draft').
+ * Event audit : `kb.draft.saved`. Ne change PAS le status entry. Si la fiche est en ligne
+ * (`published`), ses pages publiques sont vidées du cache.
  */
 
 "use server";
@@ -15,7 +16,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { ficheDestineeAuPublic, verifierDoctrineTraduction } from "@/lib/knowledge/banned-words";
 import { requireAdminWrite } from "./_guards";
 import { logKbActivity } from "./_audit";
-import { revalidateAdminKbRoutes } from "./_revalidate";
+import { revalidateAdminKbRoutes, revalidatePublicKbRoutes } from "./_revalidate";
 import { saveDraftInputSchema, type SaveDraftInput } from "./_zod-schemas";
 
 export interface SaveDraftResult {
@@ -46,6 +47,8 @@ export async function saveDraftAction(input: SaveDraftInput): Promise<SaveDraftR
       status: true,
       audience: true,
       confidentiality: true,
+      type: true,
+      translations: { select: { locale: true, slug: true } },
     },
   });
   if (!entry || entry.deletedAt) {
@@ -123,7 +126,7 @@ export async function saveDraftAction(input: SaveDraftInput): Promise<SaveDraftR
           ? { bodyJson: data.bodyJson as object }
           : {}),
       },
-      select: { id: true, updatedAt: true },
+      select: { id: true, slug: true, updatedAt: true },
     });
 
     // Marque l'entry comme modifiée
@@ -141,8 +144,20 @@ export async function saveDraftAction(input: SaveDraftInput): Promise<SaveDraftR
       changes: { locale: data.locale, translationId: translation.id },
     });
 
-    // Pas de revalidation publique (draft = pas visible publique).
-    await revalidateAdminKbRoutes(data.entryId);
+    // Vider le cache est au mieux : le texte est déjà enregistré.
+    try {
+      await revalidateAdminKbRoutes(data.entryId);
+      // Un brouillon ne vide rien de public.
+      if (entry.status === "published") {
+        await revalidatePublicKbRoutes(entry.type, [
+          ...entry.translations,
+          // Traduction créée à l'instant : son adresse n'était pas dans la lecture.
+          { locale: data.locale, slug: translation.slug },
+        ]);
+      }
+    } catch (err) {
+      console.error("[kb.saveDraft] cache non vidé", err);
+    }
 
     return {
       ok: true,

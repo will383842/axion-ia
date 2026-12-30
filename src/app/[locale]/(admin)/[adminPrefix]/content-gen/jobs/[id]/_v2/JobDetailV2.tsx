@@ -13,11 +13,19 @@ import {
   AdminEtatBooleen,
 } from "@/components/admin/ui";
 import { MESSAGE_DEJA_LANCEE } from "@/server/content-gen/queue/lancement-manuel-messages";
+import { estReportAffiche, motifAffichable } from "@/server/content-gen/queue/motif-affichable";
 import { PanneauEquipe } from "./PanneauEquipe";
 import { PanneauVerificationWeb } from "./PanneauVerificationWeb";
 import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
 import { JobsLiveStream } from "@/components/admin/content-gen/JobsLiveStream";
 import { cancelJob, retryJob } from "@/server/actions/content-gen/jobs";
+import { accorderRallongeBudget } from "@/server/actions/content-gen/jobs-rallonge";
+import {
+  estAttenteBudget,
+  peutContinuerArticle,
+  relanceAbandonnee,
+  totalAutoriseUsd,
+} from "@/server/content-gen/queue/budget-article";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
@@ -80,6 +88,7 @@ interface JobData {
   /** Sortie persistée : `equipe` (journal de l'équipe) et `verificationWeb` sont lus ici. */
   outputJsonRaw?: unknown;
   createdAt: Date;
+  updatedAt?: Date | null;
   logs: ReadonlyArray<JobLog>;
   // Liens contextuels SP-04 P1
   templateId?: string | null;
@@ -93,6 +102,8 @@ interface Props {
   adminPrefix?: string;
   /** Arrivé par `?deja=1` : le clic a retrouvé un job déjà lancé, rien de neuf n'est parti. */
   dejaLancee?: boolean;
+  /** Dépense de l'article lue au registre ; absente = illisible, seul le total est annoncé. */
+  depenseUsd?: number | undefined;
 }
 
 /** « 6 h 02 min », « 21 s » — pour l'écart création → fin d'un job. */
@@ -124,7 +135,35 @@ function phraseSansRejeu(job: JobData): string {
   return "Ce brouillon d'essai ne se relance jamais : il pourrait être publié par erreur.";
 }
 
-export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): React.ReactElement {
+/** Libellé et confirmation du bouton de rallonge : toujours le vrai maximum. */
+function textesRallonge(job: JobData, depenseUsd: number | undefined) {
+  const reprise = relanceAbandonnee(job);
+  const total = totalAutoriseUsd(job.inputPayload, reprise);
+  const verbe = reprise ? "Reprendre la relance" : "Continuer cet article";
+  const question = reprise
+    ? "Reprendre la relance de cet article, sans rallonge de plus ?"
+    : "Continuer cet article ?";
+  const autorise = `Total autorisé pour cet article : ${montantUsd(total)}`;
+  if (depenseUsd === undefined) {
+    return {
+      libelle: `${verbe} (total autorisé : ${montantUsd(total)})`,
+      confirmation: `${question} ${autorise}, dépense déjà faite comprise.`,
+    };
+  }
+  const reste = montantUsd(Math.max(0, total - depenseUsd));
+  return {
+    libelle: `${verbe} (jusqu'à ${reste} de plus)`,
+    confirmation: `${question} ${autorise}, dont ${montantUsd(depenseUsd)} déjà dépensés. Jusqu'à ${reste} de plus pourront être dépensés.`,
+  };
+}
+
+export function JobDetailV2({
+  job,
+  adminPrefix,
+  dejaLancee = false,
+  depenseUsd,
+}: Props): React.ReactElement {
+  const motif = motifAffichable(job.errorMessage, job.status);
   async function retry(_etat: ResultatAction | null): Promise<ResultatAction> {
     "use server";
     return retryJob(job.id);
@@ -135,6 +174,15 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
     return cancelJob(job.id);
   }
 
+  async function continuer(_etat: ResultatAction | null): Promise<ResultatAction> {
+    "use server";
+    return accorderRallongeBudget(job.id);
+  }
+
+  const enAttenteBudget =
+    job.status === "needs_review" && (estAttenteBudget(job.errorMessage) || relanceAbandonnee(job));
+  const rallonge = peutContinuerArticle(job) ? textesRallonge(job, depenseUsd) : null;
+
   const isRunning =
     job.status === "running" ||
     job.status === "queued" ||
@@ -142,7 +190,7 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
     job.status === "generating_image" ||
     job.status === "quality_improving";
   // Même règle que `cancelJob` : tout sauf publié ou annulé ; un échec relançable se laisse arrêter.
-  const peutAnnuler = isRunning || job.status === "failed";
+  const peutAnnuler = isRunning || job.status === "failed" || enAttenteBudget;
 
   // Fix 2026-08-15 (audit e2e, E8) — les jobs en quarantaine n'avaient AUCUNE
   // issue : le bouton « Rejouer » n'apparaissait que pour failed/cancelled, la
@@ -173,7 +221,17 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
         title={`Job ${job.id.slice(0, 12)}…`}
         description={`${contentTypeLabelFr(job.contentType)} · ${jobStatusLabelFr(job.status)} · créé ${formatDateFr(job.createdAt)}`}
         actions={
-          <div className="flex gap-[var(--space-admin-3)]">
+          <div className="flex flex-wrap gap-[var(--space-admin-3)]">
+            {rallonge ? (
+              <FormulaireAvecRefus action={continuer}>
+                <ConfirmSubmitButton
+                  className="admin-button admin-bouton-multiligne"
+                  confirmMessage={rallonge.confirmation}
+                >
+                  {rallonge.libelle}
+                </ConfirmSubmitButton>
+              </FormulaireAvecRefus>
+            ) : null}
             {isRetryable ? (
               <FormulaireAvecRefus action={retry}>
                 <ConfirmSubmitButton
@@ -333,12 +391,16 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
         </AdminCard>
       ) : null}
 
-      {job.errorMessage ? (
+      {motif ? (
         <AdminCard className="mb-[var(--space-admin-5)] border-l-4 border-l-[color:var(--color-admin-destructive)]">
-          <h2 className="admin-h2">Erreur</h2>
-          <pre className="text-[length:var(--text-admin-sm)] whitespace-pre-wrap">
-            {job.errorMessage}
-          </pre>
+          <h2 className="admin-h2">
+            {enAttenteBudget
+              ? "En attente de budget"
+              : estReportAffiche(job.errorMessage)
+                ? "En attente"
+                : "Erreur"}
+          </h2>
+          <pre className="text-[length:var(--text-admin-sm)] whitespace-pre-wrap">{motif}</pre>
         </AdminCard>
       ) : null}
 

@@ -19,7 +19,11 @@ interface Payload {
   prenom?: string;
   /** Le lien personnel de l'espace (`urlDossier`). */
   lien?: string;
-  /** `"console"` : envoyé par un administrateur, sans demande de l'apporteur. */
+  /**
+   * `"console"` : envoyé par un administrateur, sans demande de l'apporteur. `"securite"` : l'ancien lien vient
+   * d'être coupé (compte bancaire ou adresse changés, demande bloquée) ; jamais « comme vous l'avez demandé »
+   * ni « ignorez cet e-mail ». Absent : la personne a tapé son adresse sur « Retrouver mon espace ».
+   */
   origine?: string;
 }
 
@@ -30,6 +34,8 @@ export const COPY_LIEN_ESPACE = {
   bonjour: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
   texte: "Voici le lien de votre espace d'apporteur Axion-IA.com, comme vous l'avez demandé.",
   texteConsole: "Voici le lien de votre espace d'apporteur Axion-IA.com.",
+  texteSecurite:
+    "Voici le nouveau lien de votre espace d'apporteur Axion-IA.com. Par sécurité, l'ancien ne fonctionne plus.",
   favoris:
     "Ajoutez la page à vos favoris, ou à l'écran d'accueil de votre téléphone, pour la retrouver en un geste.",
   // « Ce lien vous est personnel : ne le transférez pas. » est posé sous le bouton par le châssis.
@@ -49,7 +55,8 @@ export function ApporteurLienEspaceEmail({
   const p = payload as Payload;
   const prenom = typeof p.prenom === "string" ? p.prenom.trim() : "";
   const lien = typeof p.lien === "string" && p.lien ? p.lien : null;
-  const depuisConsole = p.origine === "console";
+  const securite = p.origine === "securite";
+  const sansDemande = securite || p.origine === "console";
   return (
     <EmailLayout
       famille="A"
@@ -62,10 +69,14 @@ export function ApporteurLienEspaceEmail({
     >
       <Text style={emailStyles.paragraphStyle}>{COPY_LIEN_ESPACE.bonjour(prenom)}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        {depuisConsole ? COPY_LIEN_ESPACE.texteConsole : COPY_LIEN_ESPACE.texte}
+        {securite
+          ? COPY_LIEN_ESPACE.texteSecurite
+          : sansDemande
+            ? COPY_LIEN_ESPACE.texteConsole
+            : COPY_LIEN_ESPACE.texte}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{COPY_LIEN_ESPACE.favoris}</Text>
-      {depuisConsole ? null : (
+      {sansDemande ? null : (
         <Text
           style={{
             ...emailStyles.paragraphStyle,

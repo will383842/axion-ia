@@ -284,7 +284,7 @@ describe("validés que le CRM n'a pas rangés", () => {
         apporteur: { emailHash: "h2" },
       },
     ]);
-    h.etablissements.mockResolvedValue([{ presentationId: "p1" }]);
+    h.etablissements.mockResolvedValue([{ presentationId: "p1", siret: "illisible" }]);
     const lues = await lireComplementsNonTransmis();
     expect(lues.map((l) => [l.id, l.motif, l.abandon])).toEqual([
       ["garde", "etablissement", false],
@@ -307,7 +307,7 @@ describe("validés que le CRM n'a pas rangés", () => {
         apporteur: { emailHash: "h2" },
       },
     ]);
-    h.etablissements.mockResolvedValue([{ presentationId: "p1" }]);
+    h.etablissements.mockResolvedValue([{ presentationId: "p1", siret: "illisible" }]);
     const lues = await lireComplementsNonTransmis();
     expect(lues.map((l) => l.id)).toEqual(["essai", "refusee"]);
   });

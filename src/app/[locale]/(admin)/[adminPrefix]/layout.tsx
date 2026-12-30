@@ -20,6 +20,8 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { LIBELLE_ROLE } from "@/server/auth/garde-page";
 import type { RoleAdmin } from "@/server/auth/habilitations";
 import { compterMenu } from "@/features/console-contenus/compteurs";
@@ -42,7 +44,9 @@ import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import localFont from "next/font/local";
 import { redirect, notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { auth, signOut } from "@/auth";
+import { auth, authActivation, signOut } from "@/auth";
+import { headers } from "next/headers";
+import { destinationSansSession } from "@/lib/garde-console-sans-session";
 import type { Locale } from "@/i18n/routing";
 import {
   AdminSessionExpiryWarning,
@@ -142,6 +146,7 @@ import {
 
 import {
   peutAgirSurLesApporteurs,
+  peutEngager,
   peutConsulter,
   peutOuvrirRubriqueApporteurs,
 } from "@/server/auth/habilitations";
@@ -351,6 +356,21 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     );
   }
 
+  // Sans session utilisable : le proxy ne relit pas le compte, on tranche ici.
+  if (!session?.user) {
+    let chemin: string | null = null;
+    try {
+      chemin = (await headers()).get("x-pathname");
+    } catch {
+      chemin = null; // hors d'une requête
+    }
+    if (chemin !== null) {
+      const restreinte = Boolean((await authActivation())?.user);
+      const destination = destinationSansSession(chemin, `/fr/${expectedPrefix}`, restreinte);
+      if (destination) redirect(destination);
+    }
+  }
+
   const showSidebar = Boolean(session?.user);
   // Lot L0h — groupe « Formateurs freelance », interrupteur `formateurs.menu_freelance`.
   // Lot L8 — entrée « Dossiers et contrats », interrupteur `formateurs.dossiers_contrats`.
@@ -458,6 +478,12 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         ? APPORTEURS_NAV_VIDES
         : compterApporteursNav(new Date(), {
             contrats: peutAgirSurLesApporteurs(roleSession),
+            ...(challengesPrimesActifs() && peutEngager(roleSession, "valider_prime")
+              ? { primes: true }
+              : {}),
+            ...(challengesPaliersActifs() && peutEngager(roleSession, "valider_prime")
+              ? { origines: true }
+              : {}),
           }).catch(() => APPORTEURS_NAV_VIDES),
       formateursFreelance
         ? compterFormateursNav({

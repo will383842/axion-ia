@@ -2,6 +2,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { lireDeclarationsDe } from "@/features/apporteurs-reseau/declaration-entreprise";
+
 import type { ContexteEspace } from "../contexte";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -319,5 +321,61 @@ describe.each([
     const html = await accueil();
     expect(html).not.toContain("Prochain virement");
     expect(html).not.toContain("Aucun virement");
+  });
+});
+
+describe.each([
+  ["accueil simplifié", true],
+  ["accueil complet", false],
+])("entreprise de nouveau disponible, %s", (_nom, fiches) => {
+  const declaration = (n: number, extra: Record<string, unknown> = {}) => ({
+    id: `d${n}`,
+    denomination: `Entreprise Inventée ${n}`,
+    etat: "reservee" as const,
+    recueAt: new Date("2026-11-02T12:00:00Z"),
+    jusquAu: new Date("2027-02-02T12:00:00Z"),
+    prestation: null,
+    horsGrille: false,
+    joursRestants: null as number | null,
+    ...extra,
+  });
+  const libre = (n: number) =>
+    declaration(n, {
+      etat: "en_attente",
+      jusquAu: null,
+      redeclarableJusquAu: new Date("2027-01-20T22:59:59Z"),
+    });
+
+  beforeEach(() => {
+    h.fiches = fiches;
+  });
+
+  it("ancienne, derrière 3 déclarations plus récentes : elle reste à l'accueil, en tête", async () => {
+    vi.mocked(lireDeclarationsDe).mockResolvedValueOnce([
+      declaration(1),
+      declaration(2),
+      declaration(3),
+      libre(4),
+    ]);
+    const html = await accueil();
+    expect(html).toContain("Entreprise Inventée 4");
+    expect(html.indexOf("Entreprise Inventée 4")).toBeLessThan(
+      html.indexOf("Entreprise Inventée 1"),
+    );
+    // Toujours trois cartes : la plus ancienne des autres cède sa place.
+    expect(html).not.toContain("Entreprise Inventée 3");
+  });
+
+  it("plus de trois de nouveau disponibles : toutes affichées", async () => {
+    vi.mocked(lireDeclarationsDe).mockResolvedValueOnce([
+      declaration(1),
+      libre(2),
+      libre(3),
+      libre(4),
+      libre(5),
+    ]);
+    const html = await accueil();
+    for (const n of [2, 3, 4, 5]) expect(html).toContain(`Entreprise Inventée ${n}`);
+    expect(html).not.toContain("Entreprise Inventée 1");
   });
 });

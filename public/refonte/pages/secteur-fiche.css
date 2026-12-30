@@ -12,6 +12,14 @@
     var(--color-mocha);
   color: var(--color-mocha-fg);
 }
+/* Même colonne que le reste de la page (`.in`) : le titre tombe à l'aplomb des intertitres. */
+.p27 .sc-pg .sf-hero > .p27-in,
+.p27 .sc-pg .sf-bande > .p27-in {
+  width: var(--cont);
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: 0;
+}
 .p27 .sc-pg .sf-g {
   display: grid;
   gap: var(--s-3);
@@ -45,16 +53,16 @@
 .p27 .sc-pg .sf-hero h1.sc-h1 {
   max-width: 19ch;
   margin: 0;
-  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
-  line-height: 1.04;
   overflow-wrap: normal;
+  font-size: var(--fs-h1-long);
+  line-height: 1;
 }
 .p27 .sc-pg .sf-hero h1.sc-h1 .acc {
   font-family: var(--font-serif);
   font-weight: 400;
   font-style: italic;
   letter-spacing: -0.01em;
-  color: var(--color-terracotta-on-mocha);
+  color: var(--color-pep-safran);
 }
 .p27 .sc-pg .sf-nb {
   white-space: nowrap;
@@ -356,5 +364,4 @@
   overflow-wrap: normal;
   word-break: normal;
   hyphens: none;
-  font-size: clamp(1.6rem, 1rem + 1.9vw, 2.5rem);
 }

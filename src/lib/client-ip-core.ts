@@ -147,6 +147,15 @@ export function reseauDe(ip: string): string | null {
   return `${groupes.join(":")}::/64`;
 }
 
+/**
+ * La clé d'un compteur par connexion : l'adresse exacte en IPv4, le réseau `/64` en IPv6 (un seul
+ * abonné y dispose d'adresses presque sans limite).
+ */
+export function cleDeComptage(ip: string): string {
+  const nue = ip.trim().replace(/^::ffff:(?=\d+\.)/i, "");
+  return nue.includes(":") ? (reseauDe(nue) ?? nue) : nue;
+}
+
 export function estUnRelaisCloudflare(ip: string | null): boolean {
   return !!ip && CLOUDFLARE_RANGES.some((plage) => dansLaPlage(ip, plage));
 }

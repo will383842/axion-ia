@@ -76,7 +76,7 @@
     "message": {
       "long": "Écrire un message",
       "court": "Message",
-      "sous": "Lu par un consultant senior, jamais par un robot.",
+      "sous": "Lu par une personne, jamais par un robot.",
       "aria": "Écrire un message"
     },
     "rassurance": ["Confirmation immédiate", "Annulable en un clic", "Partout en France"],

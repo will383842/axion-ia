@@ -32,6 +32,11 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
       "ancienne offre de priorité (avenant laissé éteint) : sa carte n'existe que dans le nouvel espace",
   },
   {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/declarer/actions#declarerDepuisAction`,
+    depuis: "2026-12-28",
+    raison: "déclarer depuis Trouver, Vérifier ou une demande : écrans du nouvel espace seul",
+  },
+  {
     action: `${PHOTO}#changerPhotoAction`,
     depuis: "2026-12-26",
     raison: "photo : déposer une photo n'existe que dans le nouvel espace",
@@ -100,6 +105,11 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
     action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#effacerCarnetAction`,
     depuis: "2026-12-27",
     raison: "« Mon carnet » (lot 10-D3) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/carnet/actions#chercherCarnetAction`,
+    depuis: "2026-12-29",
+    raison: "recherche dans « Mon carnet » : n'existe que dans le nouvel espace",
   },
   {
     action: `${APP}/dossier/[id]/[jeton]/_v10/entreprises/completer-action#proposerComplementAction`,

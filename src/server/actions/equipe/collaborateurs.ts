@@ -10,10 +10,17 @@
  *  - tout ce qui change ce que voit le public appelle `revalidatePath` (fiche et hub).
  */
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { revaliderFicheEquipe, revaliderFichesEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
+import { cheminsMediasFiche } from "@/lib/equipe/chemins-publics";
+import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
+import { jetonDeUrl } from "@/server/equipe/photo-variantes";
+
+import type { Prisma } from "../../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
+import { alerteInterne } from "@/features/apporteurs-reseau/alerte-interne";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
 import { aEteEnLigne, estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
@@ -854,6 +861,7 @@ export async function depublierCollaborateur(
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
   let aRevalider: string | null = null;
   let extras: string[] = [];
+  let apporteurId: string | null = null;
   const res = await prisma.$transaction(async (tx) => {
     const m = await tx.teamMember.findUnique({
       where: { id: idOk.data },
@@ -867,6 +875,7 @@ export async function depublierCollaborateur(
         citySlug: true,
         departmentCode: true,
         afficherVille: true,
+        apporteurReseauId: true,
       },
     });
     if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
@@ -882,6 +891,7 @@ export async function depublierCollaborateur(
     });
     if (aEteEnLigne(m)) await noterRedirection(tx, m.slug, "retrait");
     aRevalider = m.slug;
+    apporteurId = m.apporteurReseauId;
     extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };
   });
@@ -890,6 +900,20 @@ export async function depublierCollaborateur(
     // Les moteurs apprennent le retrait ; une panne ne défait jamais le retrait.
     // B3 : annoncé dès que la mise en ligne l'a été, quel que soit l'interrupteur `equipe.signalement_moteurs`.
     await signalerRetraitAuxMoteurs(aRevalider, extras).catch(() => false);
+  }
+  // La personne n'est pas prévenue par e-mail : on le rappelle à Williams, sans rien lui envoyer à elle.
+  if (res.ok && apporteurId) {
+    await alerteInterne({
+      jobId: `page-depubliee-${idOk.data}-${Date.now()}`,
+      code: "apporteur_page_depubliee",
+      titre: "Page web d'un apporteur dépubliée",
+      message:
+        "Aucun e-mail n'a prévenu la personne. Écrivez-lui depuis sa fiche : son QR code mène encore vers la page retirée.",
+      cibleType: "ApporteurReseau",
+      cibleId: apporteurId,
+      chemin: `apporteurs/${apporteurId}`,
+      maintenant: new Date(),
+    });
   }
   return res;
 }
@@ -958,6 +982,87 @@ export async function basculerPointCarte(
 // ───────────────────────── Retrait d'un consentement, effacement réel ─────────────────────────
 
 /** Retire UN consentement : « photo » (retour à l'avatar), « linkedin », ou « total » (dépublication). */
+// ───────────────────────── Présentation sur le site (accord) ─────────────────────────
+
+const choixAccordSchema = z.enum(["collaboratrice", "collaborateur"]);
+
+function objetOuVide(v: unknown): Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : {};
+}
+
+/**
+ * « Une femme » ou « un homme », choisi en console : écrit UNIQUEMENT
+ * `categoryAnswers.commun.presenteeComme` ; toutes les autres réponses restent telles quelles.
+ */
+export async function choisirAccordCollaborateur(
+  id: unknown,
+  choix: unknown,
+  version: unknown,
+): Promise<ResultatAction<{ version?: string | undefined }>> {
+  const admin = await adminOuRefus();
+  if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  const idOk = idSchema.safeParse(id);
+  const choixOk = choixAccordSchema.safeParse(choix);
+  if (!idOk.success || !choixOk.success || typeof version !== "string")
+    return { ok: false, erreur: "Demande invalide." };
+  let aRevalider: { slug: string; extras: string[] } | null = null;
+  const res = await prisma.$transaction(async (tx) => {
+    const m = await tx.teamMember.findUnique({ where: { id: idOk.data } });
+    if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
+    if (m.updatedAt.getTime() !== new Date(version).getTime()) {
+      return {
+        ok: false as const,
+        erreur: "La fiche a changé depuis l'ouverture du formulaire : rechargez la page.",
+      };
+    }
+    if (m.erasureRequestedAt) {
+      return {
+        ok: false as const,
+        erreur: "Une demande d'effacement est en cours : fiche verrouillée.",
+      };
+    }
+    if (m.category !== "apporteur") {
+      return { ok: false as const, erreur: "Ce choix ne concerne que les collaborateurs." };
+    }
+    const reponses = objetOuVide(m.categoryAnswers);
+    const ecrit = await tx.teamMember.updateMany({
+      where: { id: m.id, updatedAt: m.updatedAt },
+      data: {
+        categoryAnswers: {
+          ...reponses,
+          commun: { ...objetOuVide(reponses["commun"]), presenteeComme: choixOk.data },
+        } as Prisma.InputJsonObject,
+      },
+    });
+    if (ecrit.count !== 1) {
+      return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
+    }
+    await tx.teamMemberEvent.create({
+      data: { memberId: m.id, action: "accord_choisi", actor: admin.userId },
+    });
+    // Une page provisoire en ligne porte aussi l'accord : mêmes chemins, sinon une heure d'ancien texte.
+    if (m.status === "publie" || m.provisoireEnLigneAt) {
+      // Le nom du fichier de la photo porte le mot de l'accord : les adresses à l'ANCIEN mot sont purgées.
+      const jeton = jetonDeUrl(m.photoUrl256);
+      const photo = jeton ? { jeton, accord: accordPourPhoto(m.categoryAnswers) } : null;
+      aRevalider = {
+        slug: m.slug,
+        extras: [...cheminsMediasFiche(m.slug, photo), ...cheminsZoneCollaborateur(m)],
+      };
+    }
+    const ecrite = await tx.teamMember.findUnique({
+      where: { id: m.id },
+      select: { updatedAt: true },
+    });
+    return { ok: true as const, version: ecrite?.updatedAt?.toISOString() };
+  });
+  const cible = aRevalider as { slug: string; extras: string[] } | null;
+  if (res.ok && cible) await revalider(cible.slug, cible.extras);
+  return res;
+}
+
 export async function retirerConsentementCollaborateur(
   id: unknown,
   consentement: unknown,

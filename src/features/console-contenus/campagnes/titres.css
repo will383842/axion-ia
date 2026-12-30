@@ -1,0 +1,11 @@
+/* Liste de titres (campagne Journée IA) : pleine largeur, aucun débordement à 390 px. */
+.cc-app .cc-titres-zone {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+  padding: 0.6rem;
+}
+.cc-app .cc-titres-liste {
+  overflow-wrap: anywhere;
+}

@@ -1,7 +1,7 @@
 /**
  * Avenant n° 4 — challenges, prix public, garantie et carnet : contrat d'apporteur d'affaires version 2.13.
  *
- * Avenant : texte validé le 26/12/2026 ; toute modification exige une nouvelle version. Son empreinte est figée
+ * Avenant : texte validé le 27/12/2026, avant tout envoi ; toute modification exige une nouvelle version. Son empreinte est figée
  * par test (`__tests__/texte-avenant-2-13.spec.ts`). Aucun envoi tant que `APPORTEURS_CONTRAT_2_13` est éteint.
  *
  * La phrase de l'article 8.3 bis est écrite en dur (le texte accepté ne doit pas bouger tout seul) ; un test la
@@ -72,10 +72,19 @@ Si le résumé de l'article 2 et le texte joint disent deux choses différentes,
 - Chaque challenge a un règlement. C'est lui qui dit ce qui compte, combien et quand.
 - Une récompense dépend de commandes réelles, payées en entier et contrôlées.
 - Une récompense versée vous reste acquise, sauf fraude, et sauf erreur de calcul ou somme versée deux fois. **À savoir** : avant son versement, elle peut être ajustée ou annulée si une commande ne compte plus.
-- Elle est versée au plus tard 35 jours après la date limite de paiement du challenge, ou après la fin du contrôle si elle est plus tardive, ou plus tôt si le règlement le prévoit.
+- Elle est versée au plus tard le 10 du mois qui suit la date limite de paiement du challenge, ou la fin du contrôle si elle est plus tardive. Elle peut l'être plus tôt.
 - La Société établit l'autofacture de vos récompenses en votre nom, comme pour vos commissions.
 - Si votre contrat prend fin, vous gardez les récompenses dont les commandes ont été signées avant, si les autres conditions, hors celles d'avoir un contrat en cours et une entreprise active, sont remplies ensuite dans les délais du règlement.
 - **À savoir** : une récompense est une recette de votre activité. Vous la déclarez comme vos commissions. Si votre statut a des plafonds de chiffre d'affaires ou de TVA, elle y compte.
+
+**Un seul virement par mois (moins favorable)**
+
+- Aujourd'hui, votre commission est versée au plus tard 30 jours après le paiement complet du client, et nous essayons de le faire sous deux jours ouvrés. Désormais, tout ce que vos clients ont fini de payer pendant un mois est versé en une fois au début du mois suivant, au plus tard le 10.
+- Exemple : votre client finit de payer le 1er janvier, vous êtes versé au plus tard le 10 février, soit 40 jours. S'il finit de payer le 31 janvier, c'est aussi au plus tard le 10 février, soit 10 jours.
+- La part de 10 % de l'article 4.6 (parrainage) suit le même calendrier.
+- La même règle vaut quand une pièce manquait, quand une contestation de votre client prend fin, quand nous fixons après la vente la commission d'un produit nouveau (annexe 1, A1.8), pour une facture complémentaire et pour une facture que vous établissez vous-même : au plus tard le 10 du mois qui suit, au lieu de 30 jours. Elle vaut aussi pour une commande que nous rattachons à votre nom après le paiement du client (article 3.1 du Contrat) : ce rattachement peut prendre 15 jours de plus.
+- Vous recevez toujours une facture pour chaque client qui a tout payé. Le montant de vos commissions ne change pas pour cette raison.
+- Cette règle vaut pour les paiements reçus à partir du mois qui suit la prise d'effet de cet avenant, même pour une entreprise déclarée ou une commande signée avant.
 
 **Le prix et la règle de remboursement**
 
@@ -136,11 +145,11 @@ Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe.
 >
 > **4.8.4 — Montant.** Le montant est fixé par le règlement, hors taxes. Les articles 4.7 et 6.5 s'appliquent, sous réserve de l'article 4.8.5 pour la date de la prestation.
 >
-> **4.8.5 — Versement.** La Société verse la récompense au plus tard **35 jours** après la plus tardive de ces deux dates, le jour de départ n'étant pas compté : (a) la date limite de paiement par le client que fixe le règlement ou, à défaut, le jour où la dernière commande comptée a été payée en entier ; (b) la fin du délai de contrôle que le règlement prévoit après la remise d'un rapport, ce délai ne pouvant dépasser 30 jours. La date ainsi obtenue est la date limite du présent article. Ces 35 jours comprennent les trente jours de paiement de l'article 5.3. La Société peut verser plus tôt. Si le règlement annonce une date plus proche, c'est elle qui devient la date limite. Pour un challenge dont la période de commande ou de facturation dépasse deux mois, ou se compte séparément pour chaque Apporteur, le règlement fixe pour chaque palier une date de versement, comptée depuis le paiement qui l'a fait atteindre ou, si elle est plus tardive, depuis la fin du délai de contrôle du (b) ; cette date ne peut pas être plus tardive que la date limite.
+> **4.8.5 — Versement.** La Société verse la récompense au plus tard **le 10 du mois qui suit** la plus tardive de ces deux dates : (a) la date limite de paiement par le client que fixe le règlement ou, à défaut, le jour où la dernière commande comptée a été payée en entier ; (b) la fin du délai de contrôle que le règlement prévoit après la remise d'un rapport, ce délai ne pouvant dépasser 30 jours. La date ainsi obtenue est la date limite du présent article. La Société peut verser plus tôt. Si le règlement annonce une date plus proche, c'est elle qui devient la date limite. Pour un challenge dont la période de commande ou de facturation dépasse deux mois, ou se compte séparément pour chaque Apporteur, la date de versement de chaque palier est le 10 du mois qui suit le paiement qui l'a fait atteindre ou, si elle est plus tardive, la fin du délai de contrôle du (b) ; si le palier a été atteint avant la publication du règlement, le mois de cette publication remplace celui du paiement ; cette date ne peut pas être plus tardive que la date limite.
 >
-> L'autofacture de la récompense est établie le jour où la Société valide celle-ci. Par exception à l'article 4.7, la date de la prestation d'une récompense est celle du jour où la dernière condition du règlement a été remplie. Les articles 5.2 à 5.7 et 6.2 s'appliquent. Par exception à l'article 5.3 et à l'article 2.2 de l'annexe 2, l'échéance inscrite sur l'autofacture est la plus proche de ces deux dates : le trentième jour après son émission, ou la date limite du présent article. Les pénalités et l'indemnité de l'article 5.3 sont dues dès le lendemain de cette échéance. Cette exception ne concerne ni une facture complémentaire (articles 5.6 et 5.7), ni un versement différé par l'article 5.4 : leur échéance reste celle de ces articles.
+> L'autofacture de la récompense est établie le jour où la Société valide celle-ci. Par exception à l'article 4.7, la date de la prestation d'une récompense est celle du jour où la dernière condition du règlement a été remplie. Les articles 5.2 à 5.7 et 6.2 s'appliquent. Par exception à l'article 5.3 et à l'article 2.2 de l'annexe 2, l'échéance inscrite sur l'autofacture est la plus proche de ces deux dates : le 10 du mois qui suit son émission, ou la date limite du présent article. Les pénalités et l'indemnité de l'article 5.3 sont dues dès le lendemain de cette échéance. Cette exception ne concerne ni une facture complémentaire (articles 5.6 et 5.7), ni un versement différé par l'article 5.4 : leur échéance reste celle de ces articles.
 >
-> Lorsque l'Apporteur facture lui-même une récompense (annexe 2, article 2.5), la Société la paie dans les trente jours de la réception de la facture conforme, sans dépasser la date limite si cette facture lui parvient au moins cinq jours ouvrés avant elle. La Société ne retarde ni un rapport ni un contrôle dans le seul but de ne pas verser une récompense.
+> Lorsque l'Apporteur facture lui-même une récompense (annexe 2, article 2.5), la Société la paie au plus tard le 10 du mois qui suit la réception de la facture conforme, et au plus tard à la date limite, ou à la date de versement du palier lorsqu'il en a une, si cette facture lui parvient au moins cinq jours ouvrés avant cette date. La Société ne retarde ni un rapport ni un contrôle dans le seul but de ne pas verser une récompense.
 >
 > **4.8.6 — Fin du contrat.** La fin du contrat, quelle qu'en soit la cause, ne fait pas perdre une récompense dont toutes les conditions sont déjà remplies à cette date, sauf fraude. Il en va de même lorsque les commandes qui l'ouvrent ont été signées avant cette date, si les autres conditions du règlement, hors celles d'avoir un contrat en cours et une entreprise active, sont ensuite remplies dans ses délais. Le versement suit alors les articles 5.4 et 12.5.
 >
@@ -226,7 +235,7 @@ Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe.
 
 **3.21** À l'article 13.5, après le point (d), il est ajouté :
 
-> En outre : (e) par exception au point (c), les règles de la présente version sur les challenges, le mandat de facturation des récompenses, le prix public, la règle de remboursement, le paragraphe « Garantie » et le carnet s'appliquent dès la prise d'effet, quelle que soit la date des déclarations et des commandes, sans changer les règles de l'article 4.5 sur les commissions ; (f) l'article 4.8 s'applique aussi aux récompenses des challenges dont le règlement a été publié avant la prise d'effet et qui ne sont pas encore validées à cette date ; si ce règlement est plus favorable à l'Apporteur, c'est lui qui s'applique ; (g) **aucun droit déjà acquis par l'Apporteur à la prise d'effet n'est réduit**.
+> En outre : (e) par exception au point (c), les règles de la présente version sur les challenges, le mandat de facturation des récompenses, le prix public, la règle de remboursement, le paragraphe « Garantie » et le carnet s'appliquent dès la prise d'effet, quelle que soit la date des déclarations et des commandes, sans changer les règles de l'article 4.5 sur les commissions ; (f) l'article 4.8 s'applique aussi aux récompenses des challenges dont le règlement a été publié avant la prise d'effet et qui ne sont pas encore validées à cette date ; si ce règlement est plus favorable à l'Apporteur, c'est lui qui s'applique ; (g) **aucun droit déjà acquis par l'Apporteur à la prise d'effet n'est réduit** ; (h) par exception au point (c), l'échéance et le versement mensuel des articles 3.1, 4.2, 4.3, 5.3 et 5.4 et de l'annexe 2 s'appliquent, quelle que soit la date de la déclaration ou de la commande, aux sommes dont l'encaissement intégral a lieu à compter du premier jour du mois qui suit la prise d'effet. Les sommes encaissées avant ce jour gardent leur échéance.
 
 **3.22** À la fin de l'article 12.2, il est ajouté :
 
@@ -239,6 +248,48 @@ Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe.
 **3.24** À l'article 2.5 de l'annexe 2, le début de la phrase qui règle la suite de la fin du mandat devient :
 
 > ne fait obstacle ni à l'acquisition ni au paiement des commissions et des récompenses de challenge : à compter de cette date, la Société transmet à l'Apporteur — ou, selon le cas, à ses ayants droit ou au mandataire désigné — le décompte de la commission, de la récompense ou de la reprise, qu'il facture
+
+**3.25** À l'article 4.2, la phrase « Le versement a lieu par virement, au plus tard 30 jours après cet encaissement. » devient :
+
+> Le versement a lieu par virement, au plus tard le 10 du mois qui suit cet encaissement (article 5.3).
+
+**3.26** À l'article 4.3, la fin de la dernière phrase devient :
+
+> et le virement a lieu au plus tard le 10 du mois qui suit cet encaissement.
+
+**3.27** À l'article 5.1, les mots « et la somme virée » deviennent :
+
+> et la somme à virer ;
+
+**3.28** Le premier alinéa de l'article 5.3 est remplacé par :
+
+> **5.3 — Paiement.** La Société verse la commission par virement. **La date d'échéance de chaque autofacture est le 10 du mois qui suit le mois de l'encaissement intégral (article 5.1) ; sous réserve des cas prévus au présent alinéa et à l'article 3.1, elle n'en connaît pas d'autre et figure sur l'autofacture, avec les conditions de pénalité du présent article.** Le mois est le mois civil, à l'heure de Paris. Exemple : le client finit de payer le 1er ou le 31 janvier ; le virement a lieu au plus tard le 10 février. Cette échéance ne dépend ni de la date de signature de la commande, ni de celle de la facture émise au client ; le retour en erreur de la transmission (article 20) ne la modifie pas. L'échéance d'une facture complémentaire (articles 5.6 et 5.7) est le 10 du mois qui suit son émission. Lorsque la commission a été suspendue (article 4.2 bis), l'échéance est le 10 du mois qui suit la plus tardive de ces deux dates : l'encaissement intégral ou la fin de la contestation ; lorsqu'elle était en attente au titre de l'annexe 1, A1.8, l'échéance est le 10 du mois qui suit la plus tardive de ces deux dates : l'encaissement intégral ou le jour où la situation est réglée, à défaut de décision la fin du délai de soixante jours ; lorsque le versement a été différé, l'article 5.4 s'applique. Lorsque plusieurs des cas prévus au présent alinéa et aux articles 3.1 et 5.4 concernent la même autofacture, la plus tardive des échéances ainsi obtenues s'applique.
+
+**3.29** Au deuxième alinéa de l'article 5.3, les deux premières phrases (« Délai indicatif ») sont remplacées par :
+
+> **Versement mensuel.** La Société réunit en un seul virement, au début de chaque mois, les sommes dont l'encaissement intégral a eu lieu le mois précédent : commissions et sommes de parrainage, ainsi que les récompenses de challenge dans les conditions de l'article 4.8.5. Elle choisit le jour du virement, sans dépasser l'échéance. Un même virement peut régler plusieurs autofactures ; le courrier électronique qui l'annonce en donne les numéros. La Société peut verser une somme plus tôt ou séparément. Un virement effectué au plus tard à l'échéance ne donne lieu à aucun frais, aucune pénalité et aucune indemnité.
+
+**3.30** À l'article 5.4, les mots « le délai indicatif de deux jours ouvrés et l'échéance de trente jours courant de la régularisation » deviennent :
+
+> l'échéance étant le 10 du mois qui suit la régularisation
+
+**3.31** À l'article 2.2 de l'annexe 2, la parenthèse qui suit « date d'échéance du règlement » devient :
+
+> (le 10 du mois qui suit l'encaissement intégral, article 5.3 ; pour une récompense, article 4.8.5)
+
+**3.32** À l'article 2.5 de l'annexe 2, le délai de paiement d'une facture établie par l'Apporteur devient :
+
+> intervient au plus tard le 10 du mois qui suit la réception de la facture conforme, sans dépasser soixante jours après sa date d'émission
+
+**3.33** Au même article, les mots « ; le délai indicatif de deux jours ouvrés ne s'applique pas » sont supprimés.
+
+**3.34** À l'article 3.1, les mots « le délai de paiement de l'article 5.3 court à compter de ce rattachement, et ce délai ne prive l'Apporteur d'aucun droit » deviennent :
+
+> l'échéance de l'article 5.3 est alors le 10 du mois qui suit ce rattachement, qui ne prive l'Apporteur d'aucun droit
+
+**3.35** À l'article 20, les mots « à l'exception de l'échéance de paiement de l'article 5.3, qui court de l'émission » deviennent :
+
+> à l'exception de l'échéance de paiement de l'article 5.3, que ce retour ne modifie pas
 
 ---
 
@@ -261,7 +312,7 @@ La version 2.13 contient aussi les règles de la version 2.11. Pour vous, elles 
 - Votre espace indique le nombre de jours restants d'une réservation. Un lien de réservation et des modèles de message sont à votre disposition ; leur usage est libre.
 - Si vous aviez signé la version 2.8 : le contrat prévoit une page à votre prénom, avec votre photo, dans l'équipe du site, seulement si vous cochez la case prévue. Vous pouvez en demander le retrait à tout moment (article 22 ter).
 
-**Vos entreprises déjà déclarées.** Un rendez-vous réservé avant la date d'effet reste régi par l'ancienne règle, même s'il se tient après. Un rendez-vous réservé à compter de la date d'effet suit la nouvelle règle (article 13.5). Entre apporteurs, c'est toujours la déclaration la plus ancienne qui l'emporte.
+**Vos entreprises déjà déclarées.** Un rendez-vous réservé avant la date d'effet reste régi par l'ancienne règle, même s'il se tient après. Un rendez-vous réservé à compter de la date d'effet suit la nouvelle règle (article 13.5). Le virement mensuel vaut aussi pour ces entreprises, pour les paiements reçus à partir du mois qui suit la date d'effet (article 13.5, point h ; **moins favorable**). Entre apporteurs, c'est toujours la déclaration la plus ancienne qui l'emporte.
 
 ---
 
@@ -309,7 +360,7 @@ Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une dur�
 
 **4 bis.4 — Quand vous êtes payé**
 
-- La commission est due dès que le client a payé en entier la part qui donne droit à commission, **même si le travail n'est pas terminé**. Avant, il fallait aussi que la prestation soit réalisée (article 4.2 ; plus favorable). Le virement a toujours lieu au plus tard 30 jours après ce paiement. Une contestation écrite du client le suspend, comme aujourd'hui (article 4.2 bis).
+- La commission est due dès que le client a payé en entier la part qui donne droit à commission, **même si le travail n'est pas terminé**. Avant, il fallait aussi que la prestation soit réalisée (article 4.2 ; plus favorable). Le virement a lieu une fois par mois, au plus tard le 10 du mois qui suit ce paiement, et non plus au plus tard 30 jours après lui (articles 2 et 3.28 du présent avenant ; **moins favorable**). Une contestation écrite du client le suspend, comme aujourd'hui (article 4.2 bis).
 - Si le client est remboursé, la commission est reprise ou réduite, comme aujourd'hui (article 4.5). Un bon d'achat offert au client ne vous retire rien.
 - Votre version actuelle ne parle pas de la garantie de la Journée IA. Ce que l'article 2 du présent avenant dit de l'ancienne règle ne vous concerne donc pas ; ce qu'il dit de la règle d'aujourd'hui, si.
 
@@ -330,6 +381,7 @@ Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une dur�
 
 - Les entreprises déclarées avant la date d'effet, leurs commandes et leurs commissions **restent sous la version 2.6 jusqu'à leur fin**, grille et anciennes façons de confirmer comprises : confirmation écrite de la Société, réponse ou échange, silence pendant 30 jours (article 13.5).
 - Exception : si une entreprise encore en attente réserve un rendez-vous à compter de la date d'effet, ce rendez-vous et l'attribution qui en naît suivent les articles 3.2, 3.4, 3.7 et 4.5 bis de la version 2.13.
+- Autre exception : pour les paiements reçus à partir du mois qui suit la date d'effet, leurs commissions sont versées une fois par mois, comme les autres (article 13.5, point h ; **moins favorable**).
 - L'article 12.1 bis (fin du Contrat décidée par la Société) protège aussi ces entreprises. Les règles sur les challenges, le prix public, la garantie et le carnet s'appliquent dès la date d'effet.
 - Quand une attribution née sous la version 2.6 a pris fin, une nouvelle déclaration suit la version 2.13.
 - Entre apporteurs, c'est toujours la déclaration la plus ancienne qui l'emporte.
@@ -338,9 +390,9 @@ Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une dur�
 
 ### Article 5 — Ce qui ne change pas
 
-**5.1** Le présent avenant **ne réduit aucun droit que vous avez déjà acquis** à la date d'effet. Vos commissions acquises, vos commandes déjà signées, vos réservations et attributions en cours, avec leurs dates, et vos récompenses déjà gagnées restent à vous. Le nouveau paragraphe « Garantie » (article 3.18) s'applique dès la date d'effet, sans changer les règles de reprise des commissions de l'article 4.5 du Contrat.
+**5.1** Le présent avenant **ne réduit aucun droit que vous avez déjà acquis** à la date d'effet. Vos commissions acquises, vos commandes déjà signées, vos réservations et attributions en cours, avec leurs dates, et vos récompenses déjà gagnées restent à vous. Seul le jour du virement change, pour les paiements reçus à partir du mois qui suit la date d'effet. Le nouveau paragraphe « Garantie » (article 3.18) s'applique dès la date d'effet, sans changer les règles de reprise des commissions de l'article 4.5 du Contrat.
 
-**5.2** Le délai de paiement de vos commissions et la part de 10 % de l'article 4.6 du Contrat ne changent pas. Le montant de vos commissions et les prix de référence de l'annexe 1 non plus, sauf si votre contrat est en version 2.6 (article 4 bis). Si vous avez accepté l'avenant n° 1, son article 3 (formations de trois jours ou plus) reste valable avec la version 2.13.
+**5.2** La part de 10 % de l'article 4.6 du Contrat ne change pas. Le montant de vos commissions et les prix de référence de l'annexe 1 non plus, sauf si votre contrat est en version 2.6 (article 4 bis). Si vous avez accepté l'avenant n° 1, son article 3 (formations de trois jours ou plus) reste valable avec la version 2.13.
 
 **5.3** Vous restez un professionnel indépendant, sans mandat pour représenter la Société, sans exclusivité, sans objectif et sans compte rendu.
 
@@ -362,7 +414,7 @@ Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une dur�
 
 Si le présent avenant prend effet après la date promise et que vous n'avez pas encore envoyé de facture, la Société verse la récompense dans les cinq jours ouvrés qui suivent la date d'effet, sous la seule réserve de l'article 5.4 du Contrat. Par exception à l'article 4.8.5 du Contrat, le dernier de ces cinq jours est alors l'échéance inscrite sur l'autofacture. Le présent alinéa ne s'applique pas au challenge de décembre 2026. Il ne retire rien aux droits nés d'une facture que vous auriez déjà envoyée ; une récompense que vous avez déjà facturée n'est pas facturée une seconde fois.
 
-*Conseil : pour un versement promis au plus tard le 21 avril 2027, il est préférable que l'avenant ait pris effet au plus tard le 17 mars 2027.*
+*Conseil : pour un versement promis au plus tard le 10 avril 2027, il est préférable que l'avenant ait pris effet au plus tard le 17 mars 2027.*
 
 ---
 
@@ -389,7 +441,7 @@ et version 2.13), l'adresse IP sous forme hachée, le navigateur et les cases co
 
 **8.1** Il n'y a pas de date limite. Refuser, ou ne pas répondre, n'est pas une faute. La seule conséquence est celle de l'article 8.3 du présent avenant : votre version actuelle continue de s'appliquer (article 13.3 du Contrat), et vous gardez l'accès à votre espace.
 
-**8.2** Refuser, ou ne pas répondre, ne vous fait renoncer à aucun droit déjà acquis. Une récompense prévue par un règlement déjà publié vous reste due si vous en remplissez les conditions, même après votre refus. Sans votre mandat, la Société ne peut pas la facturer pour vous : elle vous envoie le décompte dès que les conditions du règlement sont remplies, et au plus tard dix jours ouvrés avant la date promise, et vous établissez vous-même la facture. Elle vous paie dans les trente jours de la réception de votre facture, sans dépasser la date promise si votre facture lui parvient au moins cinq jours ouvrés avant cette date.
+**8.2** Refuser, ou ne pas répondre, ne vous fait renoncer à aucun droit déjà acquis. Une récompense prévue par un règlement déjà publié vous reste due si vous en remplissez les conditions, même après votre refus. Sans votre mandat, la Société ne peut pas la facturer pour vous : elle vous envoie le détail du calcul dès que la vérification est finie, et au plus tard à la date de versement, et vous établissez ensuite vous-même la facture. Elle la paie dans les 30 jours qui suivent sa réception, et au plus tard à la date de versement si elle la reçoit au moins cinq jours ouvrés avant cette date. Pour le challenge de décembre 2026, la date de son règlement s'applique.
 
 **8.3** Sans cet avenant, les challenges publiés après votre refus ne s'appliquent pas à vous. Si vous n'avez pas répondu, il en va de même d'un challenge publié après que le présent avenant vous a été proposé, si son règlement demande de l'avoir accepté. Les challenges publiés avant suivent l'article 8.2 du présent avenant. Vous pouvez accepter plus tard : l'article 6.2 du présent avenant s'applique alors, et les challenges qui vous étaient fermés s'ouvrent à vous si leur période n'est pas terminée, commandes déjà signées comprises. Votre contrat actuel continue aussi de vous demander de ne pas parler du prix ni du remboursement (articles 8.3 et 22 bis.3 du Contrat).
 
@@ -468,5 +520,5 @@ function sha256(texte: string): string {
 }
 
 export const TEXTE_AVENANT_2_13_SHA256 = sha256(TEXTE_AVENANT_2_13);
-/** Empreinte du contrat 2.13 joint (non remplie), calculée ; figée par test depuis la validation du 26/12/2026. */
+/** Empreinte du contrat 2.13 joint (non remplie), calculée ; figée par test depuis la validation du 27/12/2026. */
 export const TEXTE_CONTRAT_2_13_SHA256 = sha256(CONTRAT_V2_13_MARKDOWN);

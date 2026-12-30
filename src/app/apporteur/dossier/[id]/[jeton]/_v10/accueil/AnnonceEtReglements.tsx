@@ -7,8 +7,6 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 
 import { LienInerte } from "../../_vues/LienInerte";
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
-import { Carte } from "../blocs/Carte";
-import { EnTeteSection } from "../blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 import { TEXTES_CHALLENGE_V10 as C } from "../textes-v10/challenge";
 
@@ -39,11 +37,11 @@ export function AnnonceEtReglements({
   return (
     <>
       {annonce && p ? (
-        <section className="mt-8" data-annonce-challenge="">
-          <EnTeteSection titre={T.aVenir(annonce.titre)} />
-          <Carte className="mt-3">
-            <p className="text-fg text-[18px] leading-relaxed">{p.principale}</p>
-            <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
+        <section className="mt-3.5" data-annonce-challenge="">
+          <div className="sb-bloc" data-fond="jaune">
+            <h2 className="font-extrabold">{T.aVenir(annonce.titre)}</h2>
+            <p className="leading-relaxed">{p.principale}</p>
+            <p className="leading-relaxed">
               {annonce.acceptationRequise
                 ? `${C.rassuranceAccord} ${C.accordDemande}`
                 : p.rassurance}
@@ -52,7 +50,7 @@ export function AnnonceEtReglements({
               href={lienDocument(contexte, `/challenge/reglement/${annonce.id}`)}
               texte={T.lireReglement}
             />
-          </Carte>
+          </div>
         </section>
       ) : null}
       <div className="mt-4">

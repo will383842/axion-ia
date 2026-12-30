@@ -1,6 +1,7 @@
 /**
  * KB-4 — rollbackVersionAction.
  * Crée nouvelle version n+1 = copie d'une version antérieure n-K (append-only).
+ * Si la fiche est en ligne (`published`), ses pages publiques sont vidées du cache.
  */
 
 "use server";
@@ -12,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/client-ip";
 import { requireAdminPublish } from "./_guards";
 import { logKbActivity } from "./_audit";
-import { revalidateAdminKbRoutes } from "./_revalidate";
+import { revalidateAdminKbRoutes, revalidatePublicKbRoutes } from "./_revalidate";
 
 const inputSchema = z.object({
   entryId: z.string().uuid(),
@@ -62,7 +63,15 @@ export async function rollbackVersionAction(input: {
   // Doctrine : revenir à un ancien texte ne remet pas un interdit en ligne.
   const fiche = await prisma.knowledgeEntry.findUnique({
     where: { id: parsed.data.entryId },
-    select: { status: true, audience: true, confidentiality: true },
+    select: {
+      status: true,
+      audience: true,
+      confidentiality: true,
+      type: true,
+      slug: true,
+      // Lues AVANT le retour : ce sont les anciennes adresses.
+      translations: { select: { id: true, locale: true, slug: true } },
+    },
   });
   if (
     fiche &&
@@ -134,7 +143,31 @@ export async function rollbackVersionAction(input: {
       },
     });
 
-    await revalidateAdminKbRoutes(parsed.data.entryId);
+    // Vider le cache est au mieux : le retour est déjà enregistré.
+    try {
+      await revalidateAdminKbRoutes(parsed.data.entryId);
+      // Un brouillon ne vide rien de public.
+      if (fiche?.status === "published") {
+        // Ancienne ET nouvelle adresse : le retour peut changer le slug.
+        const adresses = fiche.translations.map(({ locale, slug }) => ({
+          locale: locale as string,
+          slug,
+        }));
+        for (const t of snapshot.translations ?? []) {
+          const avant = fiche.translations.find((a) => a.id === t.id);
+          if (avant) adresses.push({ locale: avant.locale, slug: t.slug });
+        }
+        if (snapshot.entry.slug !== fiche.slug) {
+          adresses.push(
+            { locale: "fr", slug: fiche.slug },
+            { locale: "fr", slug: snapshot.entry.slug },
+          );
+        }
+        await revalidatePublicKbRoutes(fiche.type, adresses);
+      }
+    } catch (err) {
+      console.error("[kb.rollbackVersion] cache non vidé", err);
+    }
 
     return { ok: true, newVersionId: result.newVersionId };
   } catch (err) {

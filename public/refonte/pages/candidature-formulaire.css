@@ -144,6 +144,12 @@
 .p27 .cfo-feuille label {
   font-size: 1rem;
 }
+/* Titres de groupe : la police des titres 2027, pas la police à empattements du composant partagé. Candidature
+   spontanée et « postuler » seulement. */
+.p27 .csp .cfo-feuille legend,
+.p27 .cpo .cfo-feuille legend {
+  font-family: var(--font-sans);
+}
 
 @media (min-width: 768px) {
   .p27 .cfo-feuille {

@@ -231,6 +231,7 @@ export async function CorpsAccueil2027() {
             </li>
           ))}
         </ul>
+        <i className="hx-arc" aria-hidden="true"></i>
       </section>
       {/* 2. Les cinq offres en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
       <section className="band faisons" id="offre" aria-labelledby="t-offre">

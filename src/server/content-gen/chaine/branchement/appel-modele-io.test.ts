@@ -156,6 +156,7 @@ describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle"
         name: "web_fetch",
         max_uses: 5,
         max_content_tokens: 8000,
+        blocked_domains: ["anc.gouv.fr"],
         allowed_callers: ["direct"],
       },
     ]);

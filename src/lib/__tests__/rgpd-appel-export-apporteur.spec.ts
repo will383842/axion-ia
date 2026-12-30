@@ -15,6 +15,10 @@ vi.mock("@/lib/prisma", () => ({
     },
     apporteurTransmission: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    crmReseauCandidatSynchro: {
+      findUnique: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
     submission: { findMany: async () => [] },
     apporteurReseauSiret: { findUnique: async () => null },
     crmReseauSynchro: { findUnique: async () => null },
@@ -40,6 +44,7 @@ vi.mock("@/lib/prisma", () => ({
     challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
+    apporteurRetour: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurMessageRecu: { findMany: async () => [] },
     apporteurAppel: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },

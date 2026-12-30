@@ -130,7 +130,7 @@ export function OffersEmbedPromo({ locale, tone = "canvas" }: OffersEmbedPromoPr
                 </span>
               </span>
               <span className="bg-terracotta rounded-full px-2 py-0.5 text-[10px] font-semibold text-white">
-                {isFr ? "44 postes" : "44 roles"}
+                {isFr ? "Nos métiers" : "Our roles"}
               </span>
             </div>
             <div className="mt-3 space-y-2">

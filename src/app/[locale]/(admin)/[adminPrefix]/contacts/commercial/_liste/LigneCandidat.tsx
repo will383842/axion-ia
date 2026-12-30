@@ -81,6 +81,8 @@ export interface DonneesLigne {
   readonly peutInterdire?: boolean;
   /** Identifiant de l'interdiction active de l'adresse de la ligne, s'il y en a une. */
   readonly interditId?: string | null;
+  /** Réponse par e-mail restée sans suite. */
+  readonly aRepondu?: boolean;
 }
 
 /** Le nom pour les libellés : « Prénom Nom », sinon la partie avant @, sinon « ce candidat ». */
@@ -184,6 +186,7 @@ export function ligneCandidat(d: DonneesLigne): {
             <AdminBadge tone="neutral">{s.lignesDeLaPersonne} fiches</AdminBadge>
           ) : null}
           {test ? <AdminBadge tone="outline">Test ?</AdminBadge> : null}
+          {d.aRepondu ? <AdminBadge tone="warning">A répondu</AdminBadge> : null}
           {d.interditId ? (
             <AdminBadge tone="destructive">Interdit de réservation</AdminBadge>
           ) : null}

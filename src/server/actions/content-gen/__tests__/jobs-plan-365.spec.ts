@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenJob: {
+      count: async () => 0,
       findMany: m.findMany,
       findUnique: m.findUnique,
       update: m.update,

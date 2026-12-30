@@ -28,5 +28,7 @@
   }
   .cc-app .cc-cal .cc-mois {
     grid-template-columns: repeat(7, minmax(120px, 1fr));
+    /* Les libellés cachés (position absolue) restent dans le cadre qui défile. */
+    position: relative;
   }
 }

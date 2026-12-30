@@ -38,13 +38,16 @@ import type {
   RendezVousIssue,
   RendezVousSuite,
 } from "../../../prisma/generated/client";
+import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import { exigerValidationPossible } from "@/server/visio/gestes-compte-rendu";
 import { TYPES_VALIDES_UN_PAR_UN } from "@/server/visio/types-de-faits";
+import { controlerAvantDeValider } from "@/lib/controles-differes";
 import { dansLaTransaction, type BaseTransactionnelle, type Tx } from "./base";
 import { compteRenduEnregistre } from "./compte-rendu-en-preparation";
 import { creerProjet } from "./creer-projet";
 import { enregistrerNoteManuelle, noteVide, type SaisieNote } from "./note-manuelle";
 import { enregistrerSuiviDansLaTransaction } from "./suivi";
+import { verrouillerFichesPuisRencontre } from "./verrouiller-rencontre";
 
 /** Ce que la validation en lot regarde d'un fait. */
 export interface FaitAValider {
@@ -152,7 +155,19 @@ export async function validerApresLAppel(
   e: EntreeValiderApresLAppel,
 ): Promise<ResultatValider> {
   const maintenant = e.maintenant ?? new Date();
+  // Rejouer est sûr : tout est dans la transaction, annulée en entier.
+  return reessayerSiInterblocage(() => validerDansUneTransaction(db, e, maintenant));
+}
+
+async function validerDansUneTransaction(
+  db: BaseTransactionnelle,
+  e: EntreeValiderApresLAppel,
+  maintenant: Date,
+): Promise<ResultatValider> {
   return db.$transaction(async (tx): Promise<ResultatValider> => {
+    // AVANT toute lecture : un « Déplacer » ou une fusion en cours se termine
+    // d'abord, et la fiche lue ici ne change plus avant la fin.
+    await verrouillerFichesPuisRencontre(tx, e.rencontreId);
     const r = await tx.rencontre.findUnique({
       where: { id: e.rencontreId },
       select: {
@@ -305,6 +320,7 @@ export async function validerApresLAppel(
       maintenant,
     });
 
+    await controlerAvantDeValider(tx);
     return { clientId, projetId, compteRenduId, faitsValides };
   });
 }

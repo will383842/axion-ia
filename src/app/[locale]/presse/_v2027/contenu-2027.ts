@@ -34,22 +34,22 @@ export const NB_MOTS_PITCH = PITCH.split(/\s+/).length;
 
 // ── Salle de presse /fr/presse ──────────────────────────────────────────────────────────────────────────────────────
 
-export const TITRE_META = "Salle de presse Axion-IA.com : faits, communiqués, contact";
+export const TITRE_META = "Espace presse Axion-IA.com : faits, communiqués, contact";
 export const DESCRIPTION_META = `Journalistes : Axion-IA.com en ${NB_MOTS_PITCH} mots, des faits à citer, communiqués datés, porte-parole en français et en anglais, contact presse.`;
 export const OG_IMAGE_ALT =
-  "Salle de presse Axion-IA.com : faits à citer, communiqués datés et porte-parole.";
+  "Espace presse Axion-IA.com : faits à citer, communiqués datés et porte-parole.";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
-  { nom: "Salle de presse", href: CHEMIN },
+  { nom: "Espace presse", href: CHEMIN },
 ] as const;
 
-export const H1 = { avant: "Salle de ", accent: "presse", apres: " Axion-IA.com." } as const;
+export const H1 = { avant: "Espace ", accent: "presse", apres: " Axion-IA.com." } as const;
 export const SURTITRE = "Journalistes · rédactions · podcasts";
 
 /** « En bref » citable (norme N10 : 40 mots au plus). */
 export const EN_BREF =
-  "Axion-IA.com, entreprise française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
+  "Axion-IA.com, entreprise française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cet espace presse réunit les faits à citer, les communiqués datés et le porte-parole.";
 
 export const TITRE_PITCH = { avant: `Axion-IA.com en ${NB_MOTS_PITCH} `, accent: "mots" } as const;
 export const NOTE_PITCH_AVANT =
@@ -193,7 +193,7 @@ export const ACTIONS_HERO_SALLE = {
 
 /** Texte de reprise du héros (maquette). Le prix est LU de `pricing.ts`. */
 export const HERO_PITCH_DEBUT =
-  "La salle de presse d’Axion-IA.com réunit faits, communiqué et porte-parole. Axion-IA.com aide entreprises, associations et collectivités à gagner du temps et de la rentabilité, avec l’IA appliquée à leurs propres tâches.";
+  "L’espace presse d’Axion-IA.com réunit faits, communiqué et porte-parole. Axion-IA.com aide entreprises, associations et collectivités à gagner du temps et de la rentabilité, avec l’IA appliquée à leurs propres tâches.";
 export const HERO_PITCH_SUITE = ` Intervention dans les locaux de l’organisation, partout en France. Prix\u00a0: ${PRIX_HT} (conditions\u00a0: CGV).`;
 export const HERO_NOTE = {
   titre: "À savoir pour les lecteurs",
@@ -238,7 +238,7 @@ export const OG_IMAGE_ALT_KIT =
 
 export const FIL_KIT = [
   { nom: "Accueil", href: "/" },
-  { nom: "Salle de presse", href: CHEMIN },
+  { nom: "Espace presse", href: CHEMIN },
   { nom: "Kit média", href: CHEMIN_KIT },
 ] as const;
 
@@ -383,7 +383,7 @@ export const LIENS_VISUELS: ReadonlyArray<{ href: string; titre: string; texte: 
     texte:
       "Licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com, axion-ia.com\u00a0». Hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
   },
-  { href: CHEMIN, titre: "Salle de presse", texte: "Faits, communiqués datés, porte-parole." },
+  { href: CHEMIN, titre: "Espace presse", texte: "Faits, communiqués datés, porte-parole." },
 ];
 
 export const TITRE_CONTACT = {
@@ -401,7 +401,7 @@ export const CONTACT_CONFIDENTIALITE = {
 
 export const APPEL_FINAL_KIT = {
   titre: { avant: "Besoin des faits ", accent: "à citer", apres: "\u202f?" },
-  appui: "La salle de presse réunit les faits, les communiqués datés et le porte-parole.",
+  appui: "L’espace presse réunit les faits, les communiqués datés et le porte-parole.",
 } as const;
 
 // ── Reprises de l'ancienne salle de presse (allumage, 21/12/2026) ────────────────────────────────────────────────────

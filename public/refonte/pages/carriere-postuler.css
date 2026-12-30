@@ -38,15 +38,6 @@
     }
   }
 }
-/* Repères : tous visibles au téléphone, sans défilement de côté (inaccessible au clavier). */
-@media (max-width: 1023px) {
-  .p27 .cpo .cfo-reperes {
-    flex-wrap: wrap;
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
-  }
-}
 /* Petit écran : deux par ligne, pour garder le formulaire proche du haut. */
 @media (max-width: 599px) {
   .p27 .cpo .cfo-reperes {
@@ -83,4 +74,9 @@
     justify-content: center;
     text-align: center;
   }
+}
+.p27 .cpo .cfo-appui .cpo-vivier {
+  margin-top: var(--s-2);
+  font-weight: 800;
+  color: var(--color-fg);
 }

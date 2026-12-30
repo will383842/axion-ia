@@ -129,7 +129,13 @@ describe("carrières et candidatures v2027", () => {
         .match(/(^|[};])\s*([^{}@;]+)\{/g);
       for (const s of selecteurs ?? []) {
         const sel = s.replace(/^[};]?\s*/, "").replace(/\{$/, "");
-        for (const un of sel.split(",")) expect(un.trim(), `${f} : ${un}`).toMatch(/^\.p27\b/);
+        for (const un of sel.split(",")) {
+          // Seule sortie permise : la page d'offre finit par « Postuler », elle efface la carte d'appel du pied
+          // (le pied est hors de `.p27`). Sélecteur exact, ancré sur une ancre propre à cette page.
+          if (f === "carriere-offre" && un.trim() === "body:has(.p27 #postuler) .pd-pied .pd-appel")
+            continue;
+          expect(un.trim(), `${f} : ${un}`).toMatch(/^\.p27\b/);
+        }
       }
     }
   });

@@ -5,6 +5,9 @@ export const ACCUEIL = {
   afaireTitre: "À faire maintenant",
   avenant: "Un avenant à votre contrat attend votre accord",
   pieces: "Déposez vos attestations de vigilance",
+  pieceRefusee: "Une pièce de votre dossier est à remplacer",
+  piecesRefuseesTitre: "Pièces à remplacer",
+  ribRefuse: "Votre RIB est à remplacer : mettez à jour « Mon compte bancaire ».",
   compteBancaire: "Ajoutez votre compte bancaire pour recevoir vos virements",
   rappel: "Une entreprise vous a demandé un rappel",
   demandeAppel: "Une demande d'appel vous attend",
@@ -19,6 +22,9 @@ export const ACCUEIL = {
   commissions: "Voir mes commissions",
   virement: (montant: string, date: string) => `Prochain virement : ${montant} HT, le ${date}`,
   virementEnVerification: (date: string) => `Prochain virement : en vérification, le ${date}`,
+  /** Demande de changement de compte en cours : aucune date. */
+  virementGele: "Vos virements sont en attente pendant le changement de compte.",
+  virementGeleCourt: "En attente du changement de compte",
   /** Versement mensuel : « début février », « au plus tard le 10 février », « à venir ». */
   virementAnnonce: (montant: string | null, quand: string) =>
     `Prochain virement : ${montant ? `${montant} HT` : "en vérification"}, ${quand}`,

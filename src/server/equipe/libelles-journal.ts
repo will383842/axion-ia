@@ -10,6 +10,7 @@ export const LIBELLES_JOURNAL_COLLABORATEUR: Readonly<Record<string, string>> = 
   mise_en_brouillon: "Page remise en brouillon",
   refus: "Page refusée",
   changement_adresse: "Adresse de la page changée",
+  accord_choisi: "Présentation sur le site choisie",
   relie_apporteur: "Fiche reliée à un compte apporteur",
   "apporteur_reseau.fiche_equipe_reliee": "Fiche reliée à un compte apporteur",
   "apporteur_reseau.photo_page_equipe_retiree": "Photo de la page retirée",

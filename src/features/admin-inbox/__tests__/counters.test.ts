@@ -36,6 +36,7 @@ vi.mock("next/cache", () => ({
   unstable_cache: (fn: (...a: unknown[]) => unknown) => fn,
 }));
 
+import { FILTRE_HORS_APPORTEUR_PRISMA } from "@/features/admin-submissions/query";
 import { getInboxActionCounts, INBOX_COUNTS_TAG, EMPTY_INBOX_COUNTS } from "../counters";
 
 beforeEach(() => {
@@ -66,6 +67,8 @@ describe("getInboxActionCounts", () => {
     // Périmètre de la liste par défaut : ni archivé, ni corbeille.
     expect(where["archivedAt"]).toBeNull();
     expect(where["deletedAt"]).toBeNull();
+    // Les candidats apporteurs ne sont pas dans « Tous les messages » : ils ne se comptent pas ici.
+    expect(where["AND"]).toEqual([FILTRE_HORS_APPORTEUR_PRISMA]);
     // Le critère divergent du premier jet ne doit pas revenir.
     expect(where).not.toHaveProperty("needsAttention");
   });

@@ -163,8 +163,9 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
+import { envoyer } from "../envois";
 import { passerReseauApporteurs } from "../passage-quotidien";
-import { appliquerReponse } from "../presentations";
+import { appliquerReponse, renvoyerReponse } from "../presentations";
 
 const BIEN_RECU_LE = new Date("2026-10-05T09:00:00Z");
 const opts = { civilite: "" as const, nomFamille: "" };
@@ -269,5 +270,30 @@ describe("« Bien reçu » puis confirmation réputée acquise à 30 jours", () 
     const bilan = await passerReseauApporteurs(new Date("2026-12-03T08:00:00Z"));
     expect(bilan.confirmeesTacites).toBe(1);
     expect(etat.ligne.confirmeeAt).toEqual(new Date("2026-12-03T00:00:00Z"));
+  });
+});
+
+describe("« Bien reçu » : accusé à l'apporteur non parti", () => {
+  const accuseRate = (issue: "indisponible" | "retenu") =>
+    vi
+      .mocked(envoyer)
+      .mockImplementationOnce(async () => "envoye")
+      .mockImplementationOnce(async () => issue);
+
+  it("panne : « Renvoyer » proposé, et le renvoi ne recontacte pas l'entreprise", async () => {
+    accuseRate("indisponible");
+    const r = await appliquerReponse("P1", "bien_recu", opts, BIEN_RECU_LE);
+    expect(r).toMatchObject({ ok: true, aRenvoyer: true });
+    etat.envoyes = [];
+    expect((await renvoyerReponse("P1", "bien_recu", opts)).ok).toBe(true);
+    expect(etat.envoyes).toHaveLength(1);
+    expect(etat.envoyes[0]).toMatchObject({ destinataire: "ana@x.fr" });
+  });
+
+  it("adresse bloquée : dit en clair, sans bouton", async () => {
+    accuseRate("retenu");
+    const r = await appliquerReponse("P1", "bien_recu", opts, BIEN_RECU_LE);
+    expect(r).not.toHaveProperty("aRenvoyer");
+    expect(r.message).toContain("adresse est bloquée");
   });
 });

@@ -30,7 +30,9 @@ const updateMock = vi.fn();
 vi.mock("@/lib/prisma", () => {
   const prisma: Record<string, unknown> = {
     contentGenJob: {
-      findMany: (args: unknown) => findManyMock(args),
+      // La requête des campagnes supprimées (filtre sur la charge) n'est pas une page : aucune.
+      findMany: async (args: { where?: object }) =>
+        args.where && "inputPayload" in args.where ? [] : findManyMock(args),
       count: (args: unknown) => countMock(args),
       // Relecture de l'annulation (relance sans statut fourni) : un job échoué, pas annulé.
       findUnique: async (a: { select?: { status?: boolean } }) =>

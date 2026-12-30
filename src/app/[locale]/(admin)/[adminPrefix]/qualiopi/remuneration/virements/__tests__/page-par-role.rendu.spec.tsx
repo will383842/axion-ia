@@ -94,7 +94,8 @@ describe.each(ROLES_ADMIN)("virements à faire, rôle %s", (role) => {
     } else {
       expect(h).toContain("Personne Fictive");
       expect(h).toContain("/fr/secret/apporteurs/commissions");
-      expect(h).toContain(`2 virements · ${montantEnTexte(88_800)} € · 0 en retard`);
+      // E-M8 : la pièce apporteur de janvier 2026 a son échéance calculée, elle est en retard.
+      expect(h).toContain(`2 virements · ${montantEnTexte(88_800)} € · 1 en retard`);
     }
   });
 });

@@ -164,8 +164,7 @@ describe("page Rejoindre : sections, vocabulaire, liens", () => {
       "Questions fréquentes",
       "Prêt à nous rejoindre ?",
     ]);
-    for (const h of doc.querySelectorAll("h2"))
-      expect(h.className).toContain("text-[length:var(--fs-h2)]");
+    for (const h of doc.querySelectorAll("h2")) expect(h.className).toContain("p27-h p27-h--2");
   });
 
   it("quatre étapes de la source, six profils illustrés, statut et règle de paiement", () => {
@@ -213,6 +212,8 @@ describe("page Rejoindre : sections, vocabulaire, liens", () => {
 describe("page Rejoindre : socle 2027", () => {
   it("la carte reste hors `.p27` ; chaque bloc `.p27` garde l'échelle de la page", () => {
     expect(doc.querySelector("#rejoindre-regions")!.closest(".p27")).toBeNull();
+    // Seul le titre de la section est sous le socle, jamais la carte.
+    expect(doc.querySelector("#rejoindre-regions .p27 :not(h2, em)")).toBeNull();
     const blocs = [...doc.querySelectorAll(".p27")];
     expect(blocs.length).toBeGreaterThan(0);
     const h2 = (STYLE_TYPO as Record<string, string>)["--fs-h2"]!;

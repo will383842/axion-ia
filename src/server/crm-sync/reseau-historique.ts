@@ -29,6 +29,7 @@
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import { prisma } from "@/lib/prisma";
 
+import { apporteursConnusActifs } from "./apporteurs-actifs-connus";
 import { alertCrmSync } from "./alerts";
 import {
   EVENEMENT_HISTORIQUE,
@@ -177,9 +178,9 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
       acquitteLe: { not: null },
       OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
     },
-    select: { apporteurId: true },
+    select: { apporteurId: true, emisLe: true },
   });
-  const connus = new Set(photos.map((p) => p.apporteurId));
+  const connus = new Set((await apporteursConnusActifs(photos)).map((p) => p.apporteurId));
   const ecartes = await lireEcartes(apporteurs);
   const horsEssai = await idsApporteursHorsEssai(apporteurs);
   const etablissements = new Map(

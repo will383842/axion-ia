@@ -740,7 +740,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     },
                     {
                       t: "RH / office management",
-                      d: "Offres d'emploi, tri de candidatures, onboarding, notes internes, réponses RH récurrentes.",
+                      d: "Offres d'emploi, résumé de candidatures, onboarding, notes internes, réponses RH récurrentes.",
                     },
                   ]
                 : [
@@ -766,7 +766,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     },
                     {
                       t: "HR / office management",
-                      d: "Job ads, application screening, onboarding, internal notes, recurring HR answers.",
+                      d: "Job ads, application summaries, onboarding, internal notes, recurring HR answers.",
                     },
                   ]
               ).map((row, i) => (

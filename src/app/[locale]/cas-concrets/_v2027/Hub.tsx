@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -21,7 +22,7 @@ import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
 import type { Gain } from "@/lib/cas-concrets/types";
 import { SITE_URL } from "@/lib/site-url";
 
-import { GrilleCartes, PictoGain, type LienSituation } from "./blocs";
+import { GrilleCartes, PictoGain, motAccent, type LienSituation } from "./blocs";
 import { titreVue, type VueListe } from "./meta";
 import { SceneDecor } from "./scenes";
 import {
@@ -327,7 +328,7 @@ export function HubCasConcrets(d: DonneesHub) {
 
       {estHub && d.situations && d.situations.length > 0 ? (
         <Section fond="peche" id="situations" etiquette="ch-t-situations">
-          <Titre niveau={2} id="ch-t-situations" texte={HUB.situations.titre} />
+          <Titre niveau={2} id="ch-t-situations" texte={motAccent(HUB.situations.titre)} />
           <ListeSituations liens={d.situations.slice(0, SITUATIONS_VISIBLES)} />
           {d.situations.length > SITUATIONS_VISIBLES ? (
             <details className="ch-situations-autres">
@@ -363,35 +364,32 @@ export function HubCasConcrets(d: DonneesHub) {
         </>
       ) : null}
 
-      <Section fond="brique" id="echange" etiquette="ch-t-appel">
-        <div className="cc-appel">
-          <div className="cc-appel-t">
-            <Titre
-              niveau={2}
-              id="ch-t-appel"
-              texte={{ avant: "Parlons de votre ", accent: "situation" }}
-            />
-            <p className="cc-texte">{APPEL_FINAL.texte}</p>
-            <Link className="p27-btn cc-btn-clair" href={APPEL.href} prefetch={false}>
-              {APPEL.libelle}
-            </Link>
-            <p className="cc-micro">{MICRO_APPEL}</p>
-          </div>
-          <div className="cc-offres">
-            <h3>Nos offres</h3>
-            <ul>
-              {(["journee_ia", "formation", "integration"] as const).map((o) => (
-                <li key={o}>
-                  <Link href={OFFRES[o].href} prefetch={false}>
-                    {OFFRES[o].nom}
-                  </Link>
-                  <span>{OFFRES[o].ligne}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <Section>
+        <div className="cc-offres">
+          <h3>Nos offres</h3>
+          <ul>
+            {(["journee_ia", "formation", "integration"] as const).map((o) => (
+              <li key={o}>
+                <Link href={OFFRES[o].href} prefetch={false}>
+                  {OFFRES[o].nom}
+                </Link>
+                <span>{OFFRES[o].ligne}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
+      <BandeauNuit
+        id="echange"
+        etiquette="ch-t-appel"
+        titre={{ avant: "Parlons de votre ", accent: "situation" }}
+        appui={APPEL_FINAL.texte}
+      >
+        <Link className="p27-btn cc-btn-clair" href={APPEL.href} prefetch={false}>
+          {APPEL.libelle}
+        </Link>
+        <p className="cc-micro">{MICRO_APPEL}</p>
+      </BandeauNuit>
       <div className="cc-pied">
         <div className="p27-in">
           <p>

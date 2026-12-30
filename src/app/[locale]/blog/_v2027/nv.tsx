@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
+import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import Link from "next/link";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -235,40 +236,18 @@ export function TitreB({
 }
 
 /** Dernier écran : fond encre, titre safran, bouton, scène de nuit (maquette), puis barre collante du téléphone. */
-export function NuitB({ depuis, titre }: { depuis: string; titre: ReactNode }) {
+export function NuitB({ depuis, titre }: { depuis: string; titre: TexteAccent }) {
   return (
     <>
-      <section className="nuit" id="appel-final" aria-labelledby="t-final">
-        <div className="in">
-          <h2 className="h2" id="t-final">
-            {titre}
-          </h2>
-          <p className="st">Un échange, en visio ou par téléphone, gratuit et sans engagement.</p>
-          <div className="actions">
-            <BoutonAppel depuis={depuis} classe="btn-p" fleche={<Ico id="i-arrow" />} />
-            <Link className="l lien-f" href="/fr/journee-ia" prefetch={false}>
-              Voir la Journée IA
-            </Link>
-          </div>
-        </div>
-        <picture>
-          <source
-            media="(max-width:767px)"
-            srcSet={`${DOSSIER}/nuit-m.svg`}
-            width="390"
-            height="180"
-          />
-          <img
-            className="fen"
-            src={`${DOSSIER}/nuit-d.svg`}
-            alt=""
-            width="1440"
-            height="300"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      </section>
+      <BandeauNuit
+        titre={titre}
+        appui="Un échange, en visio ou par téléphone, gratuit et sans engagement."
+      >
+        <BoutonAppel depuis={depuis} />
+        <Link href="/fr/journee-ia" prefetch={false}>
+          Voir la Journée IA
+        </Link>
+      </BandeauNuit>
       <div className="b-barre" id="b-barre">
         <BoutonAppel depuis={`${depuis}-barre`} classe="btn-p" fleche={<Ico id="i-arrow" />} />
       </div>

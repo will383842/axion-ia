@@ -533,11 +533,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
 
         <NuitB
           depuis="blog-article"
-          titre={
-            <>
-              Une question sur l’IA dans <em className="acc">votre</em> entreprise ?
-            </>
-          }
+          titre={{ avant: "Une question sur l’IA dans ", accent: "votre", apres: " entreprise ?" }}
         />
         {/* Barre mobile (BarreParrainage) retirée de cette PR : son recouvrement du pied fait échouer axe (contraste) à 390 et 768 px. À reprendre à part. */}
       </div>

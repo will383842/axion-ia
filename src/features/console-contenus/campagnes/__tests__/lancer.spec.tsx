@@ -3,8 +3,13 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../lancer-actions", () => ({ confirmerLancement: vi.fn() }));
+vi.mock("../titres-actions", () => ({
+  creerBrouillonTitres: vi.fn(),
+  enregistrerTitres: vi.fn(),
+}));
 
 import { Lancer } from "../Lancer";
+import { TitresCampagne, TitresNouvelle } from "../Titres";
 import type { PlanLancement, RecapLancement } from "../lancer-pure";
 
 afterEach(cleanup);
@@ -25,6 +30,7 @@ const RECAP: RecapLancement = {
   debutJour: "2026-12-20",
   finEstimeeJour: "2026-12-21",
   relectureObligatoire: true,
+  titresEmpreinte: null,
   pauseDepuis: "",
   avertissement: null,
 };
@@ -118,6 +124,101 @@ describe("bloc « Lancer »", () => {
     const { container } = rendre(ok(), false, "Les chiffres ont changé.");
     expect(container.querySelector("form")).toBeNull();
     expect(screen.getByRole("alert").textContent).toContain("Les chiffres ont changé.");
+  });
+});
+
+describe("campagne à titres", () => {
+  const vue = {
+    id: RECAP.id,
+    titres: ["Un premier sujet assez long pour être un titre", "court"],
+    problemes: [{ ligne: 2, titre: "court", message: "Trop court." }],
+    modifiable: true,
+    coutEstimeUsd: 3,
+  };
+
+  it("problème : liste, ligne désignée, zone modifiable, aucun bouton de confirmation", () => {
+    const { container } = rendre({ ok: false, message: "Liste non valide.", titres: vue });
+    expect(container.querySelectorAll("ol li")).toHaveLength(2);
+    expect(container.textContent).toContain("Ligne 2 : Trop court.");
+    expect(container.textContent).toContain("Coût estimé : 3 $ pour 2 articles.");
+    expect(screen.getByLabelText("Sujets des articles, un titre par ligne")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Enregistrer les titres" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Confirmer et lancer" })).toBeNull();
+  });
+
+  it("lancement refusé : une erreur d'enregistrement des titres reste écrite", () => {
+    const { container } = rendre(
+      { ok: false, message: "Liste non valide.", titres: vue },
+      true,
+      "Liste trop longue.",
+    );
+    expect(container.textContent).toContain("Action non faite. Liste trop longue.");
+  });
+
+  it("liste valide : empreinte envoyée avec la confirmation", () => {
+    const plan = ok({ titresEmpreinte: "0123456789abcdef" });
+    const { container } = rendre({ ...plan, titres: { ...vue, problemes: [] } });
+    expect(container.querySelector<HTMLInputElement>('input[name="titresEmpreinte"]')?.value).toBe(
+      "0123456789abcdef",
+    );
+  });
+
+  it("après un refus : la zone reprend les titres tapés, pas la liste enregistrée", () => {
+    render(<TitresCampagne vue={vue} peutLancer saisie={"Mon titre tapé\nUn autre"} />);
+    const zone = screen.getByLabelText<HTMLTextAreaElement>(
+      "Sujets des articles, un titre par ligne",
+    );
+    expect(zone.value).toBe("Mon titre tapé\nUn autre");
+  });
+
+  it("brouillon à titres : un seul formulaire, la zone part avec « Confirmer et lancer »", () => {
+    const plan = ok({ titresEmpreinte: "0123456789abcdef" });
+    const { container } = rendre({ ...plan, titres: { ...vue, problemes: [] } });
+    expect(container.querySelectorAll("form")).toHaveLength(1);
+    const lancer = screen.getByRole<HTMLButtonElement>("button", { name: "Confirmer et lancer" });
+    expect(new FormData(lancer.form!).has("titres")).toBe(true);
+    const garder = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Enregistrer les titres",
+    });
+    expect(garder.form).toBe(lancer.form);
+    expect(garder.formNoValidate).toBe(true);
+  });
+
+  it("rôle en lecture : ni zone ni bouton d'enregistrement", () => {
+    rendre({ ...ok(), titres: { ...vue, problemes: [] } }, false);
+    render(
+      <TitresNouvelle
+        entrees={{
+          theme: "offre:journee-ia",
+          familles: ["guides" as const],
+          region: null,
+          nombre: 20,
+          rythme: 1 as const,
+          debut: "2027-01-04",
+        }}
+        peutLancer={false}
+      />,
+    );
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enregistrer/ })).toBeNull();
+  });
+
+  it("nouvelle campagne : sujets préremplis, dix au plus, bouton brouillon", () => {
+    const entrees = {
+      theme: "offre:journee-ia",
+      familles: ["guides" as const],
+      region: null,
+      nombre: 20,
+      rythme: 1 as const,
+      debut: "2027-01-04",
+    };
+    render(<TitresNouvelle entrees={entrees} peutLancer />);
+    const zone = screen.getByLabelText<HTMLTextAreaElement>(
+      "Sujets des articles, un titre par ligne",
+    );
+    expect(zone.value.split("\n")).toHaveLength(10);
+    expect(document.body.textContent).toContain("sinon la campagne aura 10 articles.");
+    expect(screen.getByRole("button", { name: "Enregistrer en brouillon" })).toBeTruthy();
   });
 });
 

@@ -5,6 +5,7 @@ import { buildProductMetadata } from "@/lib/seo";
 import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { SITE_URL } from "@/lib/site-url";
 
+import { idImageGuide, noeudImage } from "./images/image-page";
 import { cheminPage } from "./liens";
 import { entreeParSlug } from "./registre";
 import type { EntreeRegistre, PageApporteur } from "./types";
@@ -50,6 +51,7 @@ export function donneesStructurees(
   ouvertes: ReadonlyArray<{ slug: string; nom: string }> = [],
 ): Array<Record<string, unknown>> {
   const url = `${SITE_URL}${cheminPage(page.slug)}`;
+  const image = noeudImage(page.slug);
   const noeuds: Array<Record<string, unknown>> = [
     {
       "@context": "https://schema.org",
@@ -66,6 +68,7 @@ export function donneesStructurees(
       name: page.titre,
       description: page.description,
       inLanguage: "fr-FR",
+      ...(image ? { primaryImageOfPage: { "@id": idImageGuide(page.slug) } } : {}),
       // Aucune date sans vraie date de publication (F.12).
       ...(page.publieLe ? { datePublished: page.publieLe, dateModified: page.misAJour } : {}),
       isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
@@ -85,6 +88,7 @@ export function donneesStructurees(
       },
     },
   ];
+  if (image) noeuds.push(image);
   // Seules les pages que le sommaire affiche : une page ouverte hors de ses thèmes n'y figure pas.
   const affichees = new Set(
     page.sections.flatMap((s) =>

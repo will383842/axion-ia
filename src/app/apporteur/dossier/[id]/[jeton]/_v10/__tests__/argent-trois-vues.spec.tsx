@@ -1,6 +1,7 @@
 // Lot 0-F : un même jeu (montants inventés), lu par les VRAIES lectures des trois écrans (espace actuel,
 // nouvel espace, console) sur une base factice en mémoire. Chaque montant montré est comparé à ce qu'il
 // devrait être ; les différences connues sont listées dans `ecarts-argent-attendus.ts`.
+import { TEXTES_VERSEMENTS_V10 as V } from "../textes-v10/versements";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -55,8 +56,8 @@ vi.mock("@/lib/prisma", () => {
   const vide = () => table(() => []);
   return {
     prisma: {
-      challengePrime: { findUnique: async () => null },
-      challengePrimeVersement: { findUnique: async () => null },
+      challengePrime: { findFirst: async () => null, findUnique: async () => null },
+      challengePrimeVersement: { findFirst: async () => null, findUnique: async () => null },
       presentationEntreprise: table(() => h.monde.presentations),
       commissionApporteur: table(() => h.monde.commissions),
       pieceAutofactureApporteur: table(() => h.monde.pieces),
@@ -170,6 +171,7 @@ vi.mock("@/features/apporteurs-reseau/commandes-a-attribuer", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/virement-compte", () => ({
   enrichirVirements: async () => new Map(),
+  gelDe: async () => null,
 }));
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/suivi", () => ({
   lirePayesViaTelegram: async () => new Set<string>(),
@@ -286,7 +288,10 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
     ? uniques([c.virement.ht, ...(c.virement.tva ? [c.virement.tva, c.virement.ttc] : [])])
     : [];
   const virementAncien = section(ancien, 'aria-labelledby="virement"');
-  const virementNouveau = section(nouveau, 'aria-label="Prochain versement"');
+  // Le bloc de tête (montant du mois) précède les onglets ; ce qu'il contient suit, dans sa propre section.
+  const teteNouveau = section(nouveau, 'aria-label="Prochain versement"');
+  const contenuNouveau = section(nouveau, `aria-label="${V.contenu}"`);
+  const virementNouveau = teteNouveau + contenuNouveau;
   note("ancien", "virement", uniques(montants(virementAncien)), attenduVirement);
   note("nouveau", "virement", uniques(montants(virementNouveau)), attenduVirement);
 
@@ -298,10 +303,12 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
       "lignes",
       tries(
         montants(
-          sans(nouveau, virementNouveau, section(nouveau, 'aria-labelledby="comment"')).replace(
-            /<details[\s\S]*?<\/details>/g,
-            "",
-          ),
+          sans(
+            nouveau,
+            teteNouveau,
+            contenuNouveau,
+            section(nouveau, 'aria-labelledby="comment"'),
+          ).replace(/<details[\s\S]*?<\/details>/g, ""),
         ),
       ),
       tries(c.lignes),
@@ -418,9 +425,7 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
       dossier={DOSSIER}
       contexte={CONTEXTE}
       vue={stats}
-      vueAvant={null}
       periode="12"
-      avant={null as never}
       arriveeLe={null}
     />,
   );
@@ -450,7 +455,7 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
     return (cote === "apres" ? m[0] : m.at(-1)) ?? 0;
   };
   note("ancien", "verse", apres(statsAncien, "Versé sur la période", "apres"), c.verse);
-  note("nouveau", "verse", apres(statsNouveau, "Commissions versées", "avant"), c.verse);
+  note("nouveau", "verse", apres(statsNouveau, "Versé sur 12 mois", "apres"), c.verse);
 
   note("console", "verse", apres(fiche, "Versé (HT)", "apres"), c.verse);
 

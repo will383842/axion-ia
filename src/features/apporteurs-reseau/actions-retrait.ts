@@ -134,7 +134,7 @@ export async function supprimerDefinitivementFormAction(fd: FormData): Promise<v
     nomTape: champ(fd, "nomTape", 200),
   });
   if (!r.ok) retourFiche(id, r);
-  redirect(`${adminPath("fr", "apporteurs")}?retrait=${encodeURIComponent(r.message)}`);
+  redirect(`${adminPath("fr", "apporteurs")}?${requeteScellee("retrait", r.message)}`);
 }
 
 /**

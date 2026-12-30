@@ -47,6 +47,12 @@ echo "ℹ️  printenv capturé sur ${RUNTIME_OK} conteneurs"
 # Écrit dans un fichier puis monté : évite l'enfer des quotes d'un `bash -c '…'`.
 cat > "${WORK}/inner.sh" <<'INNER'
 set -euo pipefail
+# Avant la bibliothèque, rien ne sait prévenir : une préparation ratée le dit elle-même.
+demarrage_rate() {
+  code=$?
+  [ "$code" -eq 0 ] || wget -q -T 10 -O /dev/null --post-data "chat_id=${TELEGRAM_CHAT_ID:-}&text=🔴 Sauvegarde des secrets : préparation en échec (code ${code}), rien n a été fait" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}/sendMessage" || true
+}
+trap demarrage_rate EXIT
 apk add --no-cache aws-cli openssl curl jq >/dev/null
 
 export COMPONENT=secrets COMPONENT_LABEL=SECRETS HOSTNAME_TAG=vps
@@ -56,6 +62,7 @@ export COMPONENT=secrets COMPONENT_LABEL=SECRETS HOSTNAME_TAG=vps
 export DATE_TAG=$(date -u +%Y%m%d-%H%M%S)
 curl -fsS https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-lib.sh -o /tmp/backup-lib.sh
 source /tmp/backup-lib.sh
+trap signaler_sortie EXIT
 
 require_var BACKUP_ENCRYPTION_PASSPHRASE
 require_var R2_ENDPOINT
@@ -70,6 +77,7 @@ api() { curl -fsS -m 30 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" "${API}$
 
 mkdir -p /payload/coolify
 RESOURCES=0
+NON_LUES=0
 
 # applications + services : les variables vivent sous /<famille>/<uuid>/envs
 for FAMILY in applications services; do
@@ -83,6 +91,7 @@ for FAMILY in applications services; do
     else
       echo "⚠️  envs indisponibles pour ${FAMILY}/${UUID}"
       rm -f "/payload/coolify/${FAMILY}-${UUID}.json"
+      NON_LUES=$((NON_LUES + 1))
     fi
   done
 done
@@ -98,6 +107,7 @@ for UUID in $(jq -r '.[].uuid' /payload/coolify/_databases.json); do
   else
     echo "⚠️  détail indisponible pour databases/${UUID}"
     rm -f "/payload/coolify/databases-${UUID}.json"
+    NON_LUES=$((NON_LUES + 1))
   fi
 done
 
@@ -209,6 +219,7 @@ NAME="axion-ia-secrets-${DATE_TAG}-vps.tar.gz.enc"
 tar -C /payload -cf - . | gzip -9 | encrypt_aes > "/tmp/${NAME}"
 SIZE=$(stat -c%s "/tmp/${NAME}")
 KEY="secrets/${NAME}"
+ETAPE=envoi
 upload_r2 "/tmp/${NAME}" "$R2_BUCKET_NAME" "$KEY"
 prune_r2 "$R2_BUCKET_NAME" "secrets/" 30
 
@@ -243,7 +254,13 @@ fi
 
 DUR=$(( $(date +%s) - START ))
 record_success
-report_backup_run "success" "$SIZE" "$DUR" "r2" "$KEY"
+# Une ressource illisible ne jette pas les autres, mais la copie ne passe plus pour complète.
+if [ "${NON_LUES}" -gt 0 ]; then
+  report_backup_run "warning" "$SIZE" "$DUR" "r2" "$KEY" "ressources_non_lues_${NON_LUES}"
+  notify_telegram "Copie des secrets partielle : ${NON_LUES} ressource(s) non lue(s)" "🟠"
+else
+  report_backup_run "success" "$SIZE" "$DUR" "r2" "$KEY"
+fi
 #DIGEST-SILENCED notify_telegram "OK secrets · $(du -h /tmp/${NAME}|cut -f1) · ${DUR}s" "🟢"
 echo "✅ Secrets backup OK : $KEY ($(du -h /tmp/${NAME}|cut -f1), ${RESOURCES} ressources)"
 INNER

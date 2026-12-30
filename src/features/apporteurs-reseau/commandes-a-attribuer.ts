@@ -26,6 +26,9 @@ export interface CommandeAAttribuerVue {
   candidats: CandidatVue[];
 }
 
+/** La liste s'arrête là : au-delà, « À traiter » dit « 100 ou plus ». */
+export const PLAFOND_COMMANDES_A_ATTRIBUER = 100;
+
 export async function lireCommandesAAttribuer(): Promise<CommandeAAttribuerVue[]> {
   let lignes: Array<{
     factureId: string;
@@ -38,10 +41,12 @@ export async function lireCommandesAAttribuer(): Promise<CommandeAAttribuerVue[]
     lignes = await prisma.commandeAAttribuer.findMany({
       where: { decideeAt: null },
       orderBy: { creeAt: "asc" },
-      take: 100,
+      take: PLAFOND_COMMANDES_A_ATTRIBUER,
       select: { factureId: true, siren: true, siret: true, candidats: true, creeAt: true },
     });
-  } catch {
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
     return []; // table pas encore migrée : rien à attribuer
   }
   if (lignes.length === 0) return [];

@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 
+import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
@@ -196,7 +197,7 @@ export function QuestionsReponses({
   questions: ReadonlyArray<{ q: string; r: string }>;
 }) {
   return (
-    <div className="sc-qr">
+    <div className="sc-qr p27-faq">
       {questions.map((x, i) => (
         <details key={x.q} name="faq" {...(i === 0 ? { open: true } : { "data-m": "" })}>
           <summary>
@@ -254,36 +255,22 @@ export function Credits({ secteurs }: { secteurs: readonly Secteur2027[] }) {
   );
 }
 
-/** Dernier écran : appel, « Nous écrire », scène de nuit. */
+/** Dernier écran : le bandeau de nuit commun (scène de l'accueil), appel et « Nous écrire ». */
 export function AppelNuit({ depuis }: { depuis: string }) {
   return (
-    <section className="nuit" id="appel-final" aria-labelledby="t-final">
-      <div className="in">
-        <h2 className="h2" id="t-final">
-          Des heures rendues dans votre <em className="acc">métier</em>
-          {"\u202f"}? <span className="nw">Parlons-en</span>.
-        </h2>
-        <p className="st">{MICRO_LIGNE}</p>
-        <div className="actions">
-          <BoutonPlein depuis={depuis} clair />
-          <Link className="l lien-f" href="/fr/contact" prefetch={false}>
-            Une question{"\u00a0"}? Nous écrire
-          </Link>
-        </div>
-      </div>
-      <picture>
-        <source media="(max-width:767px)" srcSet={`${IMG}/nuit-m.svg`} width="390" height="180" />
-        <img
-          className="fen"
-          src={`${IMG}/nuit-d.svg`}
-          alt=""
-          width="1440"
-          height="300"
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-    </section>
+    <BandeauNuit
+      titre={{
+        avant: "Des heures rendues dans votre ",
+        accent: "métier",
+        apres: "\u202f? Parlons-en.",
+      }}
+      appui={MICRO_LIGNE}
+    >
+      <BoutonAppel depuis={depuis} classe="btn-p clair p27-btn" fleche={<Fleche />} />
+      <Link href="/fr/contact" prefetch={false}>
+        Une question{"\u00a0"}? Nous écrire
+      </Link>
+    </BandeauNuit>
   );
 }
 

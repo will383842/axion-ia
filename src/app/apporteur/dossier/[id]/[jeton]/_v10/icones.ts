@@ -43,6 +43,8 @@ export const ICONES = {
   journee:
     "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z",
   plus: "M5 12h.01M12 12h.01M19 12h.01",
+  telephone:
+    "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4",
 } as const;
 
 export type NomIcone = keyof typeof ICONES;

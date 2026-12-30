@@ -13,7 +13,7 @@ const exemple = readFileSync(".env.example", "utf8");
 const lisibles = JSON.parse(/cles='(\[[^\n]*\])'/.exec(lire)![1]!) as string[];
 
 /** Joue le vrai script de l'étape « Valider la valeur ». */
-function valider(cle: string, valeur: string, cible: string): number | null {
+function valider(cle: string, valeur: string, cible: string, confirmer = "false"): number | null {
   const script = poser
     .split("      - name: Valider la valeur\n")[1]!
     .split("        run: |\n")[1]!
@@ -30,7 +30,7 @@ function valider(cle: string, valeur: string, cible: string): number | null {
       GITHUB_EVENT_PATH: evenement,
       CLE: cle,
       CIBLE: cible,
-      CONFIRMER_EXTINCTION: "false",
+      CONFIRMER_EXTINCTION: confirmer,
     },
   });
   rmSync(dossier, { recursive: true, force: true });
@@ -48,7 +48,7 @@ describe.each([
 
   it("accepte true et false, sur sa seule cible", () => {
     expect(valider(cle, "true", cible)).toBe(0);
-    expect(valider(cle, "false", cible)).toBe(0);
+    expect(valider(cle, "false", cible, "true")).toBe(0);
     for (const autre of refusees) expect(valider(cle, "true", autre), autre).toBe(1);
     for (const valeur of ["essai", "1", "TRUE"])
       expect(valider(cle, valeur, cible), valeur).toBe(1);
@@ -58,6 +58,13 @@ describe.each([
     expect(doc).toContain(`## \`${cle}\``);
     expect(exemple).toMatch(new RegExp(`^${cle}=$`, "m"));
   });
+});
+
+it("éteindre SECURITE_ALERTES_ENABLED exige la confirmation, pas l'antivirus", () => {
+  expect(valider("SECURITE_ALERTES_ENABLED", "false", "les-deux")).toBe(1);
+  expect(valider("SECURITE_ALERTES_ENABLED", "false", "les-deux", "true")).toBe(0);
+  expect(valider("SECURITE_ALERTES_ENABLED", "true", "les-deux")).toBe(0);
+  expect(valider("CV_ANTIVIRUS_OUVERTURE", "false", "site")).toBe(0);
 });
 
 it("EMAILS_NON_RANGES_ENABLED est lisible aussi", () => {

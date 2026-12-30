@@ -18,6 +18,7 @@ import {
   reglementExclutLAutoAchat,
 } from "./challenge-regles";
 import { formulesInterdites } from "./challenge-textes-interdits";
+import { dateLimite } from "./versement-mensuel-regles";
 
 export const TYPES_RECOMPENSE = [
   "argent",
@@ -72,8 +73,6 @@ export interface PeriodeDeChacun {
 const journees = (n: number): string => (n === 1 ? "1 Journée" : `${n} Journées`);
 const euros = (cents: number): string => `${montantEnLettres(cents)} HT`;
 
-/** Jours entre la date limite de paiement du client et le versement (contrat, article 4.8.5). */
-export const JOURS_AVANT_VERSEMENT = 35;
 /** Jours pour payer une facture reçue de l'apporteur (contrat). */
 const JOURS_POUR_PAYER = 30;
 /** Au-delà de deux mois, le contrat demande une date de versement par niveau. */
@@ -94,6 +93,12 @@ export const plusJours = (jour: string, n: number): string => {
   return d.toISOString().slice(0, 10);
 };
 
+/** Le 10 du mois qui suit ce jour, en lettres (contrat 2.13, article 4.8.5). */
+const dixDuMoisSuivant = (jour: string): string =>
+  jourEnLettres(dateLimite(jour.slice(0, 7)).jour, true);
+/** « mars 2027 ». */
+const moisEnLettres = (jour: string): string => jourEnLettres(jour, true).replace(/^\S+ /, "");
+
 /** Un contrat signé quelques jours après le départ : le second exemple du règlement de démarrage. */
 const signatureExemple = (p: PeriodeDeChacun): string => plusJours(p.departLe, 9);
 
@@ -109,19 +114,6 @@ function phraseDeLaPeriode(p: PeriodeDeChacun): string {
 function exemplesDePaiement(p: PeriodeDeChacun, jours: number): string {
   const limite = (du: string) => jourEnLettres(plusJours(du, p.dureeJours + jours), true);
   return `Dans les deux exemples, le client paie au plus tard le ${limite(p.departLe)} et le ${limite(signatureExemple(p))}.`;
-}
-
-function exempleDeVersement(departLe: string, carence: number): string {
-  const payee = plusJours(departLe, 36);
-  const rapport = plusJours(departLe, 29);
-  return `Exemple : première Journée payée le ${jourEnLettres(payee, true)}, rapport remis le ${jourEnLettres(rapport, true)} : la prime est versée au plus tard le ${jourEnLettres(versementAuPlusTard(payee, rapport, carence), true)}.`;
-}
-
-/** La plus tardive des deux dates promises : après le paiement, ou après le dernier rapport. */
-export function versementAuPlusTard(payeeLe: string, rapportLe: string, carence: number): string {
-  const paiement = plusJours(payeeLe, JOURS_AVANT_VERSEMENT);
-  const rapport = plusJours(rapportLe, carence + JOURS_AVANT_VERSEMENT);
-  return rapport > paiement ? rapport : paiement;
 }
 
 /**
@@ -182,16 +174,23 @@ export function genererReglement(d: DefinitionReglement): string {
     `Remboursement avant un versement : une Journée remboursée en entier ne compte plus. ${prix !== null ? `Après un remboursement partiel, le prix net restant de la commande est divisé par le nombre de Journées. S’il reste au moins ${euros(prix)} par Journée, toutes les Journées de la commande comptent ; en dessous, aucune ne compte. ` : ""}Nous recomptons alors vos Journées : la prime est celle du niveau encore atteint. ${premiere.seuil === 1 ? "Si aucune Journée ne compte, il n’y a pas de prime." : `En dessous de ${journees(premiere.seuil)}, il n’y a pas de prime.`}`,
     `Vérification : la prime n’est pas automatique. Une personne d’Axion-IA.com vérifie chaque condition avant chaque versement${carence > 0 ? `, et attend ${carence} jours après la remise du rapport de chaque Journée nécessaire au niveau versé` : ""}. Si un client conteste par écrit une Journée ou sa facture, cette Journée attend la fin de la contestation. Le niveau que vous atteignez sans elle est versé normalement.`,
   );
-  const siRapport = (reste: string) =>
+  const moisLimite = moisEnLettres(d.paiementJusquAu);
+  const siRapport =
     carence > 0
-      ? `, ou ${carence + JOURS_AVANT_VERSEMENT} jours après la remise du dernier rapport nécessaire pour l’atteindre si cette date est plus tardive${reste}`
-      : reste;
+      ? ` ou, si la vérification du dernier rapport nécessaire finit après le mois ${/^[ao]/.test(moisLimite) ? "d’" : "de "}${moisLimite}, au plus tard le 10 du mois qui suit la fin de cette vérification`
+      : "";
+  const siRapportLong =
+    carence > 0
+      ? ` ou, si elle est plus tardive, la fin de la vérification du dernier rapport nécessaire (${carence} jours après sa remise)`
+      : "";
+  const auDebutDuMois =
+    "Il peut être versé plus tôt : nous réunissons vos versements une fois par mois, au début du mois.";
   blocs.push(
     longue
-      ? `Quand : rien n’est versé avant que le client ait payé. Chaque niveau a sa propre date : il est versé au plus tard ${JOURS_AVANT_VERSEMENT} jours après le paiement en entier de la Journée qui le fait atteindre${siRapport(". Le jour du paiement et celui de la remise ne comptent pas")}. Les Journées se comptent dans l’ordre où elles sont payées en entier.${chacun && premiere.seuil === 1 && carence > 0 ? ` ${exempleDeVersement(chacun.departLe, carence)}` : ""} Pour un niveau atteint avant la publication de ce règlement, les ${JOURS_AVANT_VERSEMENT} jours partent du jour de la publication. Il peut être versé plus tôt. Les autres Journées ne retardent pas ce versement.`
-      : `Quand : rien n’est versé avant que le client ait payé. Chaque niveau atteint est versé au plus tard le ${jourEnLettres(plusJours(d.paiementJusquAu, JOURS_AVANT_VERSEMENT), true)}${siRapport("")}. Il peut être versé plus tôt. Les autres Journées ne retardent pas ce versement.`,
-    `Facture : si votre contrat prévoit ces primes (dès sa signature, ou par un avenant que vous avez accepté), nous établissons la facture pour vous. Sinon, si vous participez à ce challenge (voir « Qui participe »), la prime vous reste due. Nous vous envoyons alors le détail du calcul au plus tard dix jours ouvrés avant la date de versement, et vous nous envoyez votre facture. Nous la payons dans les ${JOURS_POUR_PAYER} jours qui suivent sa réception, et au plus tard à la date de versement si nous la recevons au moins cinq jours ouvrés avant. Si l’avenant prend effet après la date de versement et que vous ne nous avez pas envoyé de facture, nous versons la prime dans les cinq jours ouvrés qui suivent. Ces règles valent pour chaque versement.`,
-    `Informations pour le versement : comme pour vos commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à votre nom et les autres pièces prévues par votre contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si votre contrat a pris fin parce que votre entreprise a fermé, la prime est versée comme le prévoit votre contrat pour les commissions, même sans entreprise active. Le versement a lieu dans les ${JOURS_POUR_PAYER} jours qui suivent la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.`,
+      ? `Quand : rien n’est versé avant que le client ait payé. Chaque niveau a sa propre date : il est versé au plus tard le 10 du mois qui suit le paiement en entier de la Journée qui le fait atteindre${siRapportLong}. Les Journées se comptent dans l’ordre où elles sont payées en entier. Pour un niveau atteint avant la publication de ce règlement, le mois de la publication remplace celui du paiement. ${auDebutDuMois} Les autres Journées ne retardent pas ce versement.`
+      : `Quand : rien n’est versé avant que le client ait payé. Chaque niveau atteint est versé au plus tard le ${dixDuMoisSuivant(d.paiementJusquAu)}${siRapport}. ${auDebutDuMois} Les autres Journées ne retardent pas ce versement.`,
+    `Facture : si votre contrat prévoit ces primes (dès sa signature, ou par un avenant que vous avez accepté), nous établissons la facture pour vous. Sinon, si vous participez à ce challenge (voir « Qui participe »), la prime vous reste due. Nous vous envoyons le détail du calcul dès que la vérification est finie, et au plus tard à la date de versement. Vous nous envoyez ensuite votre facture. Nous la payons dans les ${JOURS_POUR_PAYER} jours qui suivent sa réception, et au plus tard à la date de versement si nous la recevons au moins cinq jours ouvrés avant cette date. Si l’avenant prend effet après la date de versement et que vous ne nous avez pas envoyé de facture, nous versons la prime dans les cinq jours ouvrés qui suivent. Ces règles valent pour chaque versement.`,
+    `Informations pour le versement : comme pour vos commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à votre nom et les autres pièces prévues par votre contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si votre contrat a pris fin parce que votre entreprise a fermé, la prime est versée comme le prévoit votre contrat pour les commissions, même sans entreprise active. Le versement a lieu au plus tard le 10 du mois qui suit la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive. Si votre contrat ne prévoit pas ces primes et que vous nous envoyez vous-même votre facture, ce délai du 10 ne s’applique pas : nous la payons dans les ${JOURS_POUR_PAYER} jours qui suivent la réception de ce qui manquait ou la fin de la contestation, ou à la date prévue au paragraphe « Facture » si elle est plus tardive.`,
     "Somme versée : elle vous reste acquise, même si une Journée est remboursée ensuite, sauf fraude, erreur de calcul ou somme versée deux fois.",
     "Évolution : une règle déjà publiée n’est jamais durcie en cours de challenge, sauf si la loi l’impose.",
   );
@@ -264,16 +263,25 @@ export function ecartsAvecLaSaisie(
     erreurs.push("Le règlement cite une autre date limite de paiement que celle saisie.");
   if (autre("vous l[’']acceptez, au plus tard le ", jourEnLettres(s.finLe, true)))
     erreurs.push("La date limite pour accepter l'avenant n'est pas le dernier jour saisi.");
-  const versement = jourEnLettres(plusJours(s.paiementJusquAu, JOURS_AVANT_VERSEMENT), true);
+  const versement = dixDuMoisSuivant(s.paiementJusquAu);
   if (autre("niveau atteint est versé au plus tard le ", versement))
     erreurs.push(`La date de versement écrite n'est pas la bonne (attendu : « ${versement} »).`);
-  const apresRapport = (s.carenceJours ?? 0) + JOURS_AVANT_VERSEMENT;
+  const moisLimite = moisEnLettres(s.paiementJusquAu);
   if (
-    [...texte.matchAll(/, ou (\d{1,3}) jours après la remise du dernier rapport/g)].some(
-      (m) => Number(m[1]) !== apresRapport,
+    [...texte.matchAll(/finit après le mois (?:de |d[’'])([a-zéû]+ \d{4})/g)].some(
+      (m) => m[1] !== moisLimite,
     )
   )
-    erreurs.push(`Le versement après le dernier rapport doit être à ${apresRapport} jours.`);
+    erreurs.push(`Le mois de la vérification n'est pas le bon (attendu : « ${moisLimite} »).`);
+  // Ancienne règle : un nombre de jours au lieu du 10 du mois suivant.
+  if (/\d+ jours après (?:la remise du dernier rapport|le paiement en entier)/.test(texte))
+    erreurs.push("Le versement se compte en mois : au plus tard le 10 du mois qui suit.");
+  if (
+    [...texte.matchAll(/\((\d{1,3}) jours après sa remise\)/g)].some(
+      (m) => Number(m[1]) !== (s.carenceJours ?? 0),
+    )
+  )
+    erreurs.push("Le délai de vérification écrit n'est pas celui réglé.");
   const prix = lireConditionDePrix(reglement);
   const lu = prix.etat === "minimum" ? prix.cents : null;
   if (prix.etat === "douteuse" || lu !== s.prixNetMinimumCents)

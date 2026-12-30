@@ -29,7 +29,9 @@ const updateMock = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenJob: {
-      findMany: (args: unknown) => findManyMock(args),
+      // La requête des campagnes supprimées (filtre sur la charge) n'est pas une page : aucune.
+      findMany: async (args: { where?: object }) =>
+        args.where && "inputPayload" in args.where ? [] : findManyMock(args),
       count: (args: unknown) => countMock(args),
       update: (args: unknown) => updateMock(args),
       updateMany: (args: unknown) => updateMock(args),

@@ -12,6 +12,8 @@ import {
   type BanniereBudgetLue,
 } from "@/server/content-gen/alertes-budget-lecture";
 import Link from "next/link";
+import { auth } from "@/auth";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { prisma } from "@/lib/prisma";
@@ -79,6 +81,7 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
     // DB not available — skip alerts
   }
 
+  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   const costCapAt100 = costCapVal?.pct != null && costCapVal.pct >= 100;
 
   return (
@@ -107,9 +110,11 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
             </span>
           )}
         </nav>
-        <Link href={`${base}/campaigns/new`} className="admin-button-cta admin-button-xs">
-          + Nouvelle campagne
-        </Link>
+        {peutLancerCampagne(session?.user?.role) ? (
+          <Link href={`${base}/campaigns/new`} className="admin-button-cta admin-button-xs">
+            + Nouvelle campagne
+          </Link>
+        ) : null}
       </div>
 
       {/* Cost cap banner — orange (80 %+) or red (100 %) */}

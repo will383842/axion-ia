@@ -77,7 +77,7 @@ import {
 import { construireContenuGeneriqueLocal } from "@/lib/equipe/contenu-generique-local";
 import { lireFicheDepartementAffichee } from "@/lib/equipe/fiche-departement-lecture";
 import { nomDepartementAffiche } from "@/lib/equipe/zone-departement";
-import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
+import { accordDe, ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import {
   hubDuMembre as hubDuMembreSansCache,
@@ -180,6 +180,7 @@ function ficheGeneriqueDeSecours(membre: MembrePublic, arriveeLe: Date | undefin
       ville: membre.afficherVille
         ? (membre.locationLabel ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim() || null
         : null,
+      accord: accordDe(membre),
       signeAt: depuis,
       provisoireEnLigneAt: membre.publishedAt ?? depuis,
     });

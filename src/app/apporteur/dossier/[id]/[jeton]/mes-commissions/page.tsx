@@ -14,12 +14,15 @@ import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { lireDemandesAccord } from "@/features/apporteurs-reseau/accord-facture-prime";
+import { accordFacturePrimeActif } from "@/features/apporteurs-reseau/interrupteur-accord-facture-prime";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
 import type { CommissionVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
+import { CartesAccordFacture, type IssueAccord } from "../_communs/CarteAccordFacture";
 import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
@@ -35,8 +38,10 @@ export const metadata: Metadata = {
 
 export default async function MesCommissionsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ accord?: string }>;
 }) {
   const { id, jeton } = await params;
   if (!mesCommissionsActive()) notFound();
@@ -68,6 +73,24 @@ export default async function MesCommissionsPage({
   // garde la coquille simple, comme les autres branches.
   const sousContrat = dossier.statut === "signe" && !dossier.restreint;
 
+  // Réglage éteint : rien n'est lu et la page est celle d'avant.
+  let accord: React.ReactNode;
+  if (accordFacturePrimeActif() && sousContrat) {
+    const issue = (await searchParams)?.accord;
+    accord = (
+      <CartesAccordFacture
+        demandes={await lireDemandesAccord(dossier.id)}
+        id={dossier.id}
+        jeton={jeton}
+        issue={
+          issue === "panne" || issue === "ferme" || issue === "emprunt"
+            ? (issue as IssueAccord)
+            : undefined
+        }
+      />
+    );
+  }
+
   if (espaceV10Pour(dossier.id))
     return (
       <VueMesCommissionsV10
@@ -77,6 +100,7 @@ export default async function MesCommissionsPage({
         releves={releves}
         sousContrat={sousContrat}
         challenges={await lireChallengesDesCommissions(dossier.id, lignes)}
+        {...(accord ? { accord } : {})}
       />
     );
   return (
@@ -86,6 +110,7 @@ export default async function MesCommissionsPage({
       vue={vue}
       releves={releves}
       sousContrat={sousContrat}
+      {...(accord ? { accord } : {})}
     />
   );
 }

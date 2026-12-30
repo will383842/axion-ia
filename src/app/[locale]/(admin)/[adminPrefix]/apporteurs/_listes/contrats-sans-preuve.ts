@@ -1,5 +1,7 @@
 import "server-only";
 
+import { libelleStatutApporteur } from "@/features/apporteurs-reseau/mots-reseau";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { LIBELLE_STATUT_APPORTEUR } from "@/features/apporteurs-reseau/requetes-console";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -17,6 +19,6 @@ export async function lireLignesSansPreuve() {
   return fiches.map((f) => ({
     id: f.id,
     nom: `${decryptPii(f.prenom) ?? ""} ${decryptPii(f.nom) ?? ""}`.trim() || "(sans nom)",
-    etat: LIBELLE_STATUT_APPORTEUR[f.statut],
+    etat: libelleStatutApporteur(LIBELLE_STATUT_APPORTEUR[f.statut], f.statut, consoleV10Active()),
   }));
 }

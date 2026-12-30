@@ -26,12 +26,19 @@ docker run --rm \
   postgres:16-alpine \
   bash -c '
     set -eo pipefail
+    # Avant la bibliothèque, rien ne sait prévenir : une préparation ratée le dit elle-même.
+    demarrage_rate() {
+      code=$?
+      [ "$code" -eq 0 ] || wget -q -T 10 -O /dev/null --post-data "chat_id=${TELEGRAM_CHAT_ID:-}&text=🔴 Sauvegarde horaire de la base : préparation en échec (code ${code}), rien n a été fait" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}/sendMessage" || true
+    }
+    trap demarrage_rate EXIT
     apk add --no-cache aws-cli openssl curl bash >/dev/null
     mkdir -p /tmp/scripts
     curl -fsS https://raw.githubusercontent.com/will383842/axion-ia/main/scripts/backup-lib.sh -o /tmp/scripts/backup-lib.sh
     export COMPONENT=postgres COMPONENT_LABEL=POSTGRES-HOURLY HOSTNAME_TAG=vps BACKUP_TYPE=hourly
     export DATE_TAG=$(date -u +%Y%m%d-%H%M%S)
     source /tmp/scripts/backup-lib.sh
+    trap signaler_sortie EXIT
     require_var DATABASE_URL; require_var BACKUP_ENCRYPTION_PASSPHRASE
     require_var R2_ENDPOINT; require_var R2_BUCKET_NAME
     PG_URL="${DIRECT_URL:-$DATABASE_URL}"; PG_URL_CLEAN="${PG_URL%%\?*}"
@@ -44,6 +51,7 @@ docker run --rm \
       exit 1
     fi
     SIZE=$(stat -c%s /tmp/${NAME}); KEY="postgres/hourly/${NAME}"
+    ETAPE=envoi
     upload_r2 /tmp/${NAME} "$R2_BUCKET_NAME" "$KEY"
     prune_r2 "$R2_BUCKET_NAME" "postgres/hourly/" 24
     DUR=$(( $(date +%s) - START )); record_success

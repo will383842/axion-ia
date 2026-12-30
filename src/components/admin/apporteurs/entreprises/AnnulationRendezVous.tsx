@@ -1,15 +1,13 @@
 "use client";
 // use-client: formulaires à retour sans rechargement (qualifier une annulation, lier un report).
 
-import { useActionState } from "react";
-
 import {
   lierReportAction,
   qualifierAnnulationAction,
 } from "@/features/apporteurs-reseau/actions-annulations";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
 
-import { useAnnonceDuResultat } from "./ConfirmationReponse";
+import { useActionAnnoncee, useAnnonceDuResultat } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
 
@@ -26,7 +24,7 @@ function Retour({ etat }: { etat: EtatAction }) {
 }
 
 export function QualifierAnnulation({ id }: { id: string }) {
-  const [etat, agir, enCours] = useActionState(qualifierAnnulationAction, INITIAL);
+  const [etat, agir, enCours] = useActionAnnoncee(qualifierAnnulationAction, INITIAL);
   return (
     <form action={agir} className="flex flex-col gap-[var(--space-admin-2)]">
       <input type="hidden" name="id" value={id} />
@@ -66,7 +64,7 @@ export function LierReport({
   id: string;
   options: ReadonlyArray<{ cle: string; libelle: string }>;
 }) {
-  const [etat, agir, enCours] = useActionState(lierReportAction, INITIAL);
+  const [etat, agir, enCours] = useActionAnnoncee(lierReportAction, INITIAL);
   if (options.length === 0)
     return <span>Aucun autre rendez-vous connu pour cette présentation.</span>;
   return (

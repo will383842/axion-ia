@@ -19,12 +19,16 @@ import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adress
 import { nomDepartementSansArticle, NOMS_DEPARTEMENTS } from "@/lib/equipe/departements";
 
 import { EspaceCadre } from "../../EspaceCadre";
+import { Loupe } from "../blocs/dessins";
 import type { ContexteEspace } from "../../_vues/contexte";
+import { Bloc } from "../blocs/Bloc";
 import { Carte } from "../blocs/Carte";
 import { lireOnglets } from "../entreprises/lire-onglets";
+import { TEXTES_VERIFIER } from "../entreprises/textes-verifier";
 import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
+import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { libelleEffectif } from "./effectif";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
 import { TEXTES_TROUVER as T } from "./textes";
@@ -33,9 +37,9 @@ type Carnet = (entreprise: EntrepriseAnnuaire) => ReactNode;
 
 const ANNEAU =
   "focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
-const PLEIN = `bg-terracotta-deep text-paper min-h-[56px] w-full rounded-full px-6 text-[19px] font-bold ${ANNEAU}`;
+const PLEIN = `text-ink bg-[var(--color-pep-safran)] min-h-[56px] w-full rounded-full px-6 text-[19px] font-extrabold ${ANNEAU}`;
 const CONTOUR = `border-terracotta-deep text-terracotta-deep min-h-[56px] w-full rounded-full border-2 px-6 text-[19px] font-bold ${ANNEAU}`;
-const CHAMP = `border-border-strong bg-paper mt-1 min-h-[56px] w-full rounded-2xl border-2 px-4 text-[18px] ${ANNEAU}`;
+const CHAMP = `border-border-strong bg-paper text-fg mt-1 min-h-[56px] w-full rounded-2xl border-2 px-4 text-[18px] ${ANNEAU}`;
 
 const DEPARTEMENTS = Object.keys(NOMS_DEPARTEMENTS)
   .sort()
@@ -63,7 +67,12 @@ function Message({ etat }: { etat: Refus }) {
 
 function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null }) {
   return (
-    <Carte>
+    <Bloc fond="encre" className="sb-tete">
+      <h1 className="sb-titre-page">
+        {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+        <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+      </h1>
+      <p>{T.sousTitre}</p>
       <form action={chercherEntreprisesAction} className="space-y-4 text-[18px]">
         <Caches {...lien} />
         <label className="block">
@@ -91,9 +100,10 @@ function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null
         <button type="submit" className={PLEIN}>
           {T.chercher}
         </button>
-        <p className="text-fg-soft">{T.note}</p>
+        <p>{T.attente}</p>
+        <p>{T.note}</p>
       </form>
-    </Carte>
+    </Bloc>
   );
 }
 
@@ -143,7 +153,7 @@ async function Resultats({
       ) : null}
       {r.tropLarge ? <p className="text-fg text-[18px] font-bold">{T.large}</p> : null}
       {r.entreprises.length === 0 ? <p className="text-fg text-[18px]">{T.vide}</p> : null}
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 min-[1240px]:grid-cols-2">
         {r.entreprises.map((e) => (
           <li key={e.siren}>
             <CarteResultat
@@ -161,6 +171,12 @@ async function Resultats({
                       </button>
                     </form>
                   ) : null}
+                  <DeclarerOuVoir
+                    {...lien}
+                    siret={e.siret}
+                    denomination={e.denomination}
+                    disponibilite={e.disponibilite}
+                  />
                   {carnet?.(e)}
                 </div>
               }
@@ -194,10 +210,12 @@ const dateLisible = (iso: string) =>
 
 async function Fiche({
   dossier,
+  jeton,
   siret,
   carnet,
 }: {
   dossier: DossierVue;
+  jeton: string;
   siret: string;
   carnet?: Carnet | undefined;
 }) {
@@ -243,6 +261,15 @@ async function Fiche({
           </div>
         ) : null}
       </dl>
+      <div className="mt-4">
+        <DeclarerOuVoir
+          id={dossier.id}
+          jeton={jeton}
+          siret={f.siret}
+          denomination={f.denomination}
+          disponibilite={f.disponibilite}
+        />
+      </div>
       {carnet ? <div className="mt-4">{carnet(f)}</div> : null}
     </Carte>
   );
@@ -255,7 +282,10 @@ export async function VueTrouver({
   recherche,
   fiche,
   carnet,
+  refusEmprunt = false,
 }: {
+  /** « Voir comme lui » : la recherche appartient à l'apporteur, on le dit. */
+  refusEmprunt?: boolean;
   dossier: DossierVue;
   contexte: ContexteEspace;
   jeton: string;
@@ -271,7 +301,7 @@ export async function VueTrouver({
   // Appelées comme des fonctions : la page rend l'arbre déjà résolu.
   const corps =
     fiche !== null
-      ? await Fiche({ dossier, siret: fiche, carnet })
+      ? await Fiche({ dossier, jeton, siret: fiche, carnet })
       : recherche
         ? await Resultats({ dossier, jeton, recherche, carnet })
         : null;
@@ -284,9 +314,15 @@ export async function VueTrouver({
       prenom={dossier.prenom}
       titre={T.titre}
       sousTitre={T.sousTitre}
+      titreDansLaVue={fiche === null}
     >
-      <div className="mt-4 space-y-4">
+      <div className="mt-4 space-y-4" data-vue-b="">
         <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />
+        {refusEmprunt ? (
+          <p role="alert" className="bg-sand text-fg rounded-2xl p-4 text-[18px] font-bold">
+            {TEXTES_VERIFIER.reponses.emprunt}
+          </p>
+        ) : null}
         {fiche === null ? (
           <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
         ) : (
@@ -297,6 +333,15 @@ export async function VueTrouver({
             {T.retour}
           </a>
         )}
+        {fiche === null && !recherche ? (
+          <Bloc fond="peche" className="flex-row! items-center gap-4!">
+            <Loupe className="w-24 shrink-0 max-[379px]:hidden" />
+            <div>
+              <h2 className="text-fg font-extrabold">{T.partout}</h2>
+              <p>{T.partoutLigne}</p>
+            </div>
+          </Bloc>
+        ) : null}
         <section id={ancre} aria-label={T.resultats} className="space-y-3">
           {corps}
         </section>

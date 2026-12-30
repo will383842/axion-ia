@@ -38,6 +38,20 @@ export function etatPourApporteur(
 }
 
 /**
+ * Tant que l'équipe n'a pas répondu (`contactEnvoyeAt` nul), une réservation n'est pas ANNONCÉE comme
+ * acquise : « Reçue, en vérification », pour tous, sans rien révéler d'un occupant (art. 3.5). La date
+ * et les jours restants, dus par le contrat (art. 3.2), restent portés, écrits au conditionnel.
+ * Un rendez-vous pris vaut réponse.
+ */
+export function etatAvantReponse(
+  etat: EtatDeclaration,
+  contactEnvoyeAt: Date | null,
+  rendezVousPris: boolean,
+): EtatDeclaration {
+  return etat === "reservee" && contactEnvoyeAt === null && !rendezVousPris ? "a_l_etude" : etat;
+}
+
+/**
  * Jours de Paris qui restent pour un rendez-vous : nombre de jours calendaires entre aujourd'hui et
  * le jour du terme (0 = dernier jour : un rendez-vous réservé avant minuit compte). Calculé côté
  * serveur, jamais dans le navigateur. `null` hors réservation en cours.

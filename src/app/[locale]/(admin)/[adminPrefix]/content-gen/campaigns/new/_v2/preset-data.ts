@@ -27,7 +27,7 @@ export const FALLBACK_PRESETS: PresetRow[] = [
   {
     slug: "interventions-weekly",
     name: "Interventions weekly",
-    description: "Articles hebdo interventions formations PME/ETI.",
+    description: "Articles hebdo interventions formations TPE/PME.",
     config: {
       verticals: ["interventions_formations"],
       types: ["blog_from_title"],
@@ -45,12 +45,6 @@ export const FALLBACK_PRESETS: PresetRow[] = [
       batchSize: 50,
       dailyCap: 50,
     },
-  },
-  {
-    slug: "eti-pilier",
-    name: "ETI pilier",
-    description: "Articles pilier haute qualité ETI.",
-    config: { verticals: ["implementations"], types: ["blog_pillar"], batchSize: 5, dailyCap: 5 },
   },
   {
     slug: "contenu-local-villes",

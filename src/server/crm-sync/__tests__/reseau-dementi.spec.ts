@@ -65,6 +65,15 @@ const h = vi.hoisted(() => {
     crmReseauDeclarationSynchro: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.declarations, a, "presentationId")),
     },
+    apporteurReseau: {
+      // Contresigné avant toute émission : la fiche est « connue active » (ADR 0051 § m).
+      findMany: vi.fn(async (a: { where: { id: { in: string[] } } }) =>
+        a.where.id.in.map((id) => ({
+          id,
+          signeParSocieteAt: new Date("2026-01-01T00:00:00.000Z"),
+        })),
+      ),
+    },
     crmReseauSynchro: {
       findMany: vi.fn(async (a: Ligne) => lire(etat.photos, a, "apporteurId")),
     },
@@ -141,7 +150,7 @@ function cas(n: number, x: { dementi?: object; presentation?: object; apporteur?
     ...x.presentation,
   });
   h.etat.declarations.push({ presentationId: id(n), emisLe: T0, refuseLe: null });
-  h.etat.photos.push({ apporteurId: appId(n), acquitteLe: T0, refuseLe: null });
+  h.etat.photos.push({ apporteurId: appId(n), emisLe: T0, acquitteLe: T0, refuseLe: null });
 }
 
 const json = (status: number, corps: unknown) => new Response(JSON.stringify(corps), { status });
@@ -534,6 +543,10 @@ describe("qui ne part pas", () => {
           dernierCode: "200_ignore",
         });
       },
+    ],
+    [
+      "photo accusée avant la contresignature",
+      () => (cas(1), (h.etat.photos[0]!["emisLe"] = new Date("2025-12-31T00:00:00.000Z"))),
     ],
     ["effacement demandé", () => (cas(1), h.etat.ecartes.add(appId(1)))],
     ["dossier d'essai", () => (cas(1), h.etat.essais.add(appId(1)))],

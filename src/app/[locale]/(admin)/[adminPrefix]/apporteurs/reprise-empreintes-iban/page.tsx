@@ -2,6 +2,7 @@
 // Super administrateur SEUL (l'action le contrôle aussi côté serveur). Des COMPTES uniquement, jamais un IBAN.
 // Page serveur sans JavaScript client : le résultat revient dans l'adresse (chiffres seulement).
 
+import { messageScelle, requeteScellee } from "@/features/apporteurs-reseau/message-scelle";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -48,16 +49,17 @@ export default async function RepriseEmpreintesIbanPage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const permis = peutEngager(acces.role, "valider_changement_iban");
   const sp = await searchParams;
+  const erreur = messageScelle("erreur", sp.erreur, sp.sceau);
   const base = `/fr/${adminPrefix}/apporteurs/reprise-empreintes-iban`;
 
   async function lancer(fd: FormData) {
     "use server";
     const appliquer = fd.get("mode") === "appliquer";
     if (appliquer && fd.get("confirme") !== "on") {
-      redirect(`${base}?erreur=${encodeURIComponent("Cochez la confirmation pour appliquer.")}`);
+      redirect(`${base}?${requeteScellee("erreur", "Cochez la confirmation pour appliquer.")}`);
     }
     const r = await repriseEmpreintesIbanAction({ appliquer });
-    if (!r.ok) redirect(`${base}?erreur=${encodeURIComponent(r.message)}`);
+    if (!r.ok) redirect(`${base}?${requeteScellee("erreur", r.message)}`);
     const c = r.comptes;
     const q = new URLSearchParams({
       mode: appliquer ? "appliquer" : "essai",
@@ -87,9 +89,9 @@ export default async function RepriseEmpreintesIbanPage({
         title="Reprise des empreintes IBAN"
         description="Inscrit le compte courant de chaque fiche signée dans l'historique, pour que la comparaison « compte déjà connu » couvre tout le réseau. Ne modifie aucune fiche ; rejouable sans effet."
       />
-      {sp.erreur ? (
+      {erreur ? (
         <p role="alert" className="admin-alert admin-alert-error">
-          {sp.erreur.slice(0, 200)}
+          {erreur.slice(0, 200)}
         </p>
       ) : null}
       {aUnResultat ? (

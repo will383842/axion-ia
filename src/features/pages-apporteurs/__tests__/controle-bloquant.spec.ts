@@ -420,6 +420,8 @@ describe("chaque règle rougit sur un contenu fautif", () => {
         OPTIONS,
       )[0]!.erreurs.join("\n");
     const sans = temoin();
+    delete sans.ambiance;
+    expect(passer(sans)).toMatch(/ambiance/);
     delete sans.premierClient;
     expect(passer(sans)).toMatch(/premierClient/);
 
