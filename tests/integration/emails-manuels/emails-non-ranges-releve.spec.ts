@@ -19,7 +19,7 @@ import {
   type ClientReleve,
 } from "../../../src/features/emails-non-ranges/releve";
 import { decryptPii, encryptPii } from "../../../src/lib/pii-crypto";
-import { ecarterEmailsNonRangesPour } from "../../../src/lib/rgpd-erase";
+import { ecarterEmailsNonRangesPour, effacerCibleParAdresses } from "../../../src/lib/rgpd-erase";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import type { MessageZoho } from "../../../src/server/zoho-mail/client";
 
@@ -104,6 +104,25 @@ const demande = async (qui: string): Promise<string> => {
   return s.id;
 };
 
+const effacees: string[] = [];
+/** Demande d'effacement normale : la marque de `email_oppositions`. */
+const marquer = async (qui: string, le: Date): Promise<void> => {
+  effacees.push(hash(adresse(qui)));
+  await db.emailOpposition.create({
+    data: { emailHash: hash(adresse(qui)), effacementDemandeLe: le },
+  });
+};
+/** Effacement ciblé par adresse, le vrai geste ; sa trace est ensuite datée. */
+const effacerCible = async (qui: string, le: Date): Promise<void> => {
+  effacees.push(hash(adresse(qui)));
+  await effacerCibleParAdresses([adresse(qui)]);
+  const r = await db.empreinteInterdite.updateMany({
+    where: { empreinte: hash(adresse(qui)) },
+    data: { creeLe: le },
+  });
+  expect(r.count).toBe(1);
+};
+
 beforeAll(async () => {
   if (!/@(localhost|127\.0\.0\.1|postgres)[:/]/.test(process.env["DATABASE_URL"] ?? "")) {
     throw new Error("base non locale : ce test écrit des lignes");
@@ -117,8 +136,9 @@ afterAll(async () => {
   await nettoyer();
   await db.submission.deleteMany({ where: { id: { in: demandes } } });
   await db.emailOpposition.deleteMany({
-    where: { emailHash: { in: [hash(adresse("ecartee")), hash(adresse("pendant"))] } },
+    where: { emailHash: { in: [hash(adresse("ecartee")), hash(adresse("pendant")), ...effacees] } },
   });
+  await db.empreinteInterdite.deleteMany({ where: { empreinte: { in: effacees } } });
   await db.$disconnect();
 });
 
@@ -381,6 +401,175 @@ describe("enregistrement", () => {
   });
 });
 
+describe("boîtes réservées : jamais écartées ni seulement comptées", () => {
+  const DPO = { toAddress: "dpo@axion-ia.com", subject: "Texte fictif réservé" };
+
+  it.each([
+    ["automate", { fromAddress: `ne-pas-repondre@${P}.exemple-fictif.fr` }],
+    ["notre domaine", { fromAddress: "contact@axion-ia.com" }],
+    ["expéditeur illisible", { fromAddress: "pas une adresse", sender: "" }],
+  ] as Array<[string, Partial<Msg>]>)(
+    "%s : inscrit sans texte, en réception et en Spam, destinataire visible ou en copie cachée",
+    async (_cas, de) => {
+      const cachee = {
+        ...DPO,
+        toAddress: "",
+        entetes: { "delivered-to": ["handicap@axion-ia.com"] },
+      };
+      const { client } = boite(
+        [msg("x", { ...DPO, ...de }), msg("x", { ...cachee, ...de })],
+        [msg("x", { ...DPO, ...de }), msg("x", { ...cachee, ...de })],
+      );
+      expect(await passer(client)).toMatchObject({
+        reception: { enregistres: 2, exclus: {} },
+        spam: { enregistres: 2, exclus: {} },
+      });
+      for (const l of await lignes()) {
+        expect(l).toMatchObject({
+          categorie: "dpo-handicap",
+          objetChiffre: null,
+          extraitChiffre: null,
+          ecarteLe: null,
+        });
+      }
+    },
+  );
+
+  it("Spam : une copie cachée d'une personne est inscrite ; le reste est seulement compté", async () => {
+    const { client } = boite(
+      [],
+      [
+        msg("cci", {
+          toAddress: "",
+          entetes: { received: ["from a by b for <dpo@axion-ia.com>; Mon, 21 Dec 2026"] },
+        }),
+        msg("pub"),
+      ],
+    );
+    expect((await passer(client)).spam).toMatchObject({
+      enregistres: 1,
+      categories: { "dpo-handicap": 1 },
+      exclus: { "spam-autre": 1 },
+    });
+  });
+
+  it("en-têtes illisibles : un automate est compté après 5 échecs et 24 h, le curseur repart", async () => {
+    const { client } = boite([
+      msg("x", { fromAddress: "noreply@exemple-fictif.fr", entetes: "panne" }),
+    ]);
+    for (let i = 0; i < 5; i++) {
+      expect((await passer(client, plus(T0, 15 * i))).reception).toMatchObject({
+        illisibles: 1,
+        exclus: {},
+      });
+    }
+    const t = plus(T0, 24 * 60 + 1);
+    expect((await passer(client, t)).reception).toMatchObject({ exclus: { robot: 1 } });
+    expect(await curseur()).toBe(plus(t, -45).toISOString());
+    expect(await lignes()).toEqual([]);
+  });
+
+  it.each([
+    ["demande normale", marquer],
+    ["effacement ciblé", effacerCible],
+  ])(
+    "personne effacée (%s) : seul un message réservé POSTÉRIEUR est inscrit, sans texte ni nom",
+    async (cas, effacer) => {
+      const qui = `effacee-${cas.length}`;
+      const le = new Date("2026-12-20T12:00:00Z");
+      await effacer(qui, le);
+      const avant = plus(le, -60);
+      const apres = plus(le, 60);
+      const cci = { toAddress: "", entetes: { "delivered-to": ["dpo@axion-ia.com"] } };
+      const garde = msg(qui, { ...DPO, receivedAt: apres, sender: "Personne Fictive" });
+      const gardeCci = msg(qui, { ...cci, receivedAt: plus(apres, 1) });
+      const { client, lus } = boite([
+        msg(qui, { ...DPO, receivedAt: avant }),
+        msg(qui, { ...cci, receivedAt: avant }),
+        msg(qui, { ...DPO, receivedAt: le }),
+        msg(qui, { receivedAt: avant }),
+        msg(qui, { receivedAt: apres }),
+        garde,
+        gardeCci,
+      ]);
+      expect((await passer(client)).reception).toMatchObject({
+        enregistres: 2,
+        exclus: { "mise-a-l-ecart": 5 },
+      });
+      const l = await lignes();
+      expect(l.map((x) => x.zohoMessageId)).toEqual([garde.messageId, gardeCci.messageId]);
+      for (const x of l) {
+        expect(x).toMatchObject({
+          categorie: "dpo-handicap",
+          nomChiffre: null,
+          objetChiffre: null,
+          extraitChiffre: null,
+          ecarteLe: null,
+        });
+      }
+      expect(lus).toHaveLength(3); // rien n'est lu d'un message d'avant l'effacement
+    },
+  );
+});
+
+describe("un effacement n'est jamais annulé par le relevé", () => {
+  it("effacement ciblé : un message d'avant, pas encore relevé, ne revient pas", async () => {
+    await effacerCible("ciblee", T0);
+    const { client } = boite([msg("ciblee")], [msg("ciblee", { subject: "Ma candidature" })]);
+    const r = await passer(client);
+    expect(r.reception?.exclus).toEqual({ "mise-a-l-ecart": 1 });
+    expect(r.spam?.exclus).toEqual({ "mise-a-l-ecart": 1 });
+    expect(await lignes()).toEqual([]);
+  });
+
+  it("une trace levée, ou d'un autre geste, n'écarte rien", async () => {
+    for (const [qui, plusDe] of [
+      ["levee", { origine: "cible_adresses", leveeLe: T0 }],
+      ["autre-geste", { origine: "demandes_adresse" }],
+    ] as const) {
+      const empreinte = hash(adresse(qui));
+      effacees.push(empreinte);
+      await db.empreinteInterdite.create({
+        data: { empreinte, nature: "effacement", cibleId: empreinte, ...plusDe },
+      });
+    }
+    const { client } = boite([msg("levee"), msg("autre-geste")]);
+    expect((await passer(client)).reception).toMatchObject({ enregistres: 2 });
+  });
+
+  it.each([
+    [
+      "demande normale",
+      "INSERT INTO email_oppositions (id, email_hash, effacement_demande_le, updated_at) VALUES (gen_random_uuid(), NEW.from_email_hash, now(), now())",
+    ],
+    [
+      "effacement ciblé",
+      "INSERT INTO empreintes_interdites (id, empreinte, nature, origine, cible_id) VALUES (gen_random_uuid(), NEW.from_email_hash, 'effacement', 'cible_adresses', NEW.from_email_hash)",
+    ],
+  ])(
+    "%s arrivé après le dernier contrôle : la ligne n'est pas laissée visible",
+    async (cas, sql) => {
+      const qui = `course-${cas.length}`;
+      effacees.push(hash(adresse(qui)));
+      await db.$executeRawUnsafe(
+        `CREATE FUNCTION enr_course() RETURNS trigger AS $$ BEGIN ${sql}; RETURN NEW; END $$ LANGUAGE plpgsql`,
+      );
+      try {
+        await db.$executeRawUnsafe(
+          "CREATE TRIGGER enr_course BEFORE INSERT ON emails_non_ranges FOR EACH ROW EXECUTE FUNCTION enr_course()",
+        );
+        expect((await passer(boite([msg(qui)]).client)).reception).toMatchObject({
+          enregistres: 0,
+          exclus: { "mise-a-l-ecart": 1 },
+        });
+      } finally {
+        await db.$executeRawUnsafe("DROP FUNCTION enr_course() CASCADE");
+      }
+      expect((await lignes()).filter((l) => l.ecarteLe === null)).toEqual([]);
+    },
+  );
+});
+
 describe("reprise et curseur", () => {
   it("part du 7 décembre (heure de Paris), sans rien prendre d'avant", async () => {
     const { client } = boite([
@@ -485,10 +674,22 @@ describe("reprise et curseur", () => {
     expect(await db.emailNonRange.count()).toBe(total);
     expect(await db.setting.count({ where: { key: { in: CLES } } })).toBe(0);
   });
+
+  it("essai : la réception laisse 50 lectures au Spam, même quand elle déborde", async () => {
+    const receivedAt = plus(T0, -60);
+    const ms = Array.from({ length: 210 }, (_, i) => msg(`plein-${i}`, { receivedAt }));
+    const { client } = boite(ms, [msg("spam-vu", { subject: "Ma candidature" })]);
+    const r = await passer(client, T0, { EMAILS_NON_RANGES_ENABLED: "essai" });
+    expect(r).toMatchObject({
+      reception: { lus: 210, enregistres: 150, plafond: true },
+      spam: { enregistres: 1, plafond: false },
+    });
+    expect((await passer(client)).reception).toMatchObject({ enregistres: 200, plafond: true });
+  });
 });
 
 describe("dossier Spam", () => {
-  it("ne garde que candidature, dpo/handicap et « Re : » ; compte le reste sans lire ses en-têtes", async () => {
+  it("ne garde que candidature, dpo/handicap et « Re : » ; compte le reste", async () => {
     const { client, lus } = boite(
       [],
       [
@@ -503,7 +704,8 @@ describe("dossier Spam", () => {
       exclus: { "spam-autre": 1 },
     });
     expect((await lignes()).every((l) => l.dossier === "spam")).toBe(true);
-    expect(lus).toHaveLength(3);
+    // Les en-têtes du reste sont lus aussi : eux seuls disent une copie cachée à une boîte réservée.
+    expect(lus).toHaveLength(4);
   });
 
   it("une panne du Spam ne bloque pas la réception, et inversement", async () => {
@@ -580,7 +782,7 @@ describe("relecture quotidienne de la réception (30 jours)", () => {
     await db.submissionInboundReply.deleteMany({ where: { zohoMessageId: range.messageId } });
     for (let j = 1; j <= 3; j++) await passer(client, plus(T0, j * JOUR));
     expect(relectures).toHaveLength(3);
-    expect(lus).toHaveLength(2);
+    expect(lus).toHaveLength(3);
     expect(await lignes()).toHaveLength(1);
     expect(exclusionsTrenteJours(await chargerCompteRendu(), "reception", T0)).toEqual({
       newsletter: 1,

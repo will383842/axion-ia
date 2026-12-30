@@ -119,6 +119,8 @@ echo "▶ Déchiffrement…"
 # rester compatible avec d'éventuelles archives plus anciennes encore sur R2.
 # La sauvegarde n'est déclarée en cause que si LES DEUX échouent.
 choisir_phrase_sauvegarde "${WORK_DIR}/backup.enc"
+# Une copie hebdomadaire ou mensuelle peut dater d'avant le changement de phrase : quotidienne seulement.
+[ "${BACKUP_TYPE}" != daily ] || signaler_phrase_precedente "[DOCUSEAL-DRILL] "
 decrypt_ok=""
 for iter_args in "-iter 100000" ""; do
   # shellcheck disable=SC2086

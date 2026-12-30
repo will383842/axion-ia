@@ -222,6 +222,8 @@ describe("L0c-1 — accusé F0", () => {
   // de la salutation ; objet, phrases et pied sont inchangés. La garde garde son sens : sans la
   // variante « mission », l'accusé reste celui de la référence, à l'octet près.
   // 28/12/2026 : HTML et texte réenregistrés pour l'habillage 2027 (objet et phrases du corps inchangés).
+  // 30/12/2026 : HTML seul réenregistré pour les e-mails plus légers (#5671) ; objet, texte brut, mots
+  // visibles et adresses des liens inchangés.
   it("sans la variante « mission » : identique à l'octet près à l'accusé de référence", async () => {
     const avant = JSON.parse(
       readFileSync(join(__dirname, "fixtures", "candidature-recue-avant-l0c.json"), "utf8"),
