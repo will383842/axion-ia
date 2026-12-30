@@ -15,6 +15,7 @@
 
 import React from "react";
 
+import { verrouillerPieces } from "@/server/qualiopi/documents/signature/garde-signature-piece";
 import { prisma } from "@/lib/prisma";
 import { generateDocument } from "@/server/qualiopi/documents/documents-service";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
@@ -294,31 +295,52 @@ export async function genererLettreMissionV2(input: {
   }
   let lettreAnnuleeId: string | null = null;
   if (aAnnuler.length > 0) {
-    const r = await prisma.documentGenere.updateMany({
-      where: { id: { in: aAnnuler }, annuleeAt: null },
-      data: {
-        annuleeAt: maintenant,
-        annuleeMotif: input.motifAnnulation ?? MOTIF_LETTRE_REMPLACEE,
-        annuleePar: "system",
-      },
+    // Verrou d'abord, puis relecture : une lettre signée depuis la lecture reste au registre.
+    lettreAnnuleeId = await prisma.$transaction(async (tx) => {
+      await verrouillerPieces(tx, aAnnuler);
+      const encore = await tx.documentGenere.findMany({
+        where: { id: { in: aAnnuler }, annuleeAt: null, signatures: { none: { revokedAt: null } } },
+        select: { id: true },
+      });
+      // Sous le verrou, cette liste ne change plus jusqu'à l'écriture.
+      const restantes = encore.map((l) => l.id);
+      const r = await tx.documentGenere.updateMany({
+        where: { id: { in: restantes }, annuleeAt: null },
+        data: {
+          annuleeAt: maintenant,
+          annuleeMotif: input.motifAnnulation ?? MOTIF_LETTRE_REMPLACEE,
+          annuleePar: "system",
+        },
+      });
+      return r.count > 0 ? (restantes[0] ?? null) : null;
     });
-    if (r.count > 0) lettreAnnuleeId = aAnnuler[0] ?? null;
   }
   // La lettre d'un formateur ÉCARTÉ de cette session, qu'il n'a pas signée,
   // cesse de circuler. Une lettre signée par l'écarté reste au registre : c'est
   // à Will de décider (révocation motivée).
-  await prisma.documentGenere.updateMany({
-    where: {
-      type: "lettre_mission",
-      sessionId: input.sessionId,
-      trainerId: { not: input.trainerId },
-      ...(input.lettresAGarder !== undefined && input.lettresAGarder.length > 0
-        ? { id: { notIn: [...input.lettresAGarder] } }
-        : {}),
-      annuleeAt: null,
-      signatures: { none: { revokedAt: null, partie: "formateur" } },
-    },
-    data: { annuleeAt: maintenant, annuleeMotif: MOTIF_CHANGEMENT_FORMATEUR, annuleePar: "system" },
+  const desEcartes = {
+    type: "lettre_mission" as const,
+    sessionId: input.sessionId,
+    trainerId: { not: input.trainerId },
+    ...(input.lettresAGarder !== undefined && input.lettresAGarder.length > 0
+      ? { id: { notIn: [...input.lettresAGarder] } }
+      : {}),
+    annuleeAt: null,
+  };
+  await prisma.$transaction(async (tx) => {
+    const visees = await tx.documentGenere.findMany({ where: desEcartes, select: { id: true } });
+    await verrouillerPieces(
+      tx,
+      visees.map((d) => d.id),
+    );
+    await tx.documentGenere.updateMany({
+      where: { ...desEcartes, signatures: { none: { revokedAt: null, partie: "formateur" } } },
+      data: {
+        annuleeAt: maintenant,
+        annuleeMotif: MOTIF_CHANGEMENT_FORMATEUR,
+        annuleePar: "system",
+      },
+    });
   });
   return {
     ok: true,
