@@ -233,6 +233,11 @@ export interface PieceSignatureFormProps {
    * l'attestation, conditionne le bouton. Absente, l'écran est celui de toujours.
    */
   cgv?: CgvAffichees;
+  /**
+   * Présente = la pièce est une convention : ses annexes se lisent avant de signer.
+   * `programmeHref` nul : aucun programme enregistré, donc pas de lien.
+   */
+  annexes?: { programmeHref: string | null };
   /** Présente = devis À FORMULES : le client choisit sa formule avant de signer. */
   formules?: OffreFormulesProps;
   /**
@@ -295,6 +300,7 @@ export function PieceSignatureForm({
   pdfUrl,
   mentions,
   cgv,
+  annexes,
   formules,
   declaration,
   signerAction,
@@ -626,6 +632,33 @@ export function PieceSignatureForm({
               C&apos;est ce document exact, et son empreinte, que votre signature scelle.
             </span>
           </p>
+        )}
+
+        {annexes !== undefined && (
+          <div className="border-border mt-5 rounded border p-4">
+            <h3 className="text-fg text-sm font-semibold">Les pièces jointes à cette convention</h3>
+            <ul className="mt-1 text-sm">
+              {[
+                { libelle: "Programme de la formation", href: annexes.programmeHref },
+                { libelle: "Règlement intérieur", href: "/fr/reglement-interieur" },
+                { libelle: "Conditions générales", href: "/fr/conditions-generales" },
+              ].map(({ libelle, href }) =>
+                href === null ? null : (
+                  <li key={libelle}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                      {libelle}
+                      <span className="sr-only"> (nouvel onglet)</span>
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
         )}
       </section>
 
