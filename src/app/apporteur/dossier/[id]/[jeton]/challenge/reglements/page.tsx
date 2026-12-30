@@ -19,6 +19,7 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 import { CorpsB } from "../../_communs/CorpsB";
 import { EspaceCadre } from "../../EspaceCadre";
+import { Contrat } from "../../_v10/blocs/dessins";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +60,7 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
       jeton={jeton}
       prenom={dossier.prenom}
       titre="Règlements des challenges passés"
+      bandeau={{ decor: <Contrat className="sb-decor sb-decor-bandeau" /> }}
     >
       <CorpsB v10={espaceV10Pour(dossier.id)}>
         {lignes.length === 0 ? (

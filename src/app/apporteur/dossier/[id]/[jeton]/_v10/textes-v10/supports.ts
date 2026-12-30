@@ -3,8 +3,6 @@
  * Aucun point d'exclamation, aucun décompte, aucun prix, « Axion-IA.com » en entier. Les titres des fiches
  * viennent du catalogue, jamais d'ici.
  */
-import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
-
 import { MES_SUPPORTS } from "../../_vues/textes-mes-supports";
 
 export const TEXTES_SUPPORTS = {
@@ -13,7 +11,7 @@ export const TEXTES_SUPPORTS = {
   intro: "Ce que vous remettez à vos clients, et ce qui est pour vous.",
   ancres: {
     pourMoi: "Pour moi",
-    reseaux: KIT_RESEAUX.famille.pastille,
+    reseaux: "Kit réseaux",
     fiches: "Pour mes clients",
     carte: "Ma carte de visite",
     imprimer: "Bien imprimer",

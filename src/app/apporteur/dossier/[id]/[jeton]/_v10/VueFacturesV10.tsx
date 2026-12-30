@@ -18,6 +18,7 @@ import { LienInerte } from "../_vues/LienInerte";
 import { CadreV10 } from "./CadreV10";
 import { Carte } from "./blocs/Carte";
 import { DateCalendrier } from "./blocs/DateCalendrier";
+import { Contrat } from "./blocs/dessins";
 import { EtatVide } from "./blocs/EtatVide";
 import { Repli } from "./commissions/Repli";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
@@ -208,6 +209,7 @@ export function VueFacturesV10({
       prenom={dossier.prenom}
       titre={T.titre}
       contexte={contexte}
+      bandeau={{ decor: <Contrat className="sb-decor sb-decor-bandeau" /> }}
       sousOngletsParLaVue
     >
       <SousOngletsCommissions contexte={contexte} actif="factures" />

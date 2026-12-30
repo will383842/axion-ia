@@ -135,13 +135,21 @@ export function VueActiviteV10({
       prenom={dossier.prenom}
       titre={T.titre}
       contexte={contexte}
+      titreDansLaVue={!vue.vide}
+      bandeau={{}}
       sousOngletsParLaVue
     >
-      <SousOngletsCommissions contexte={contexte} actif="activite" />
-
       {vue.vide ? null : (
         <div className="mt-4">
-          <Bloc fond="vert" decor={<Cercles discret={cerclesDiscrets} />} className="min-h-[9rem]">
+          <Bloc
+            fond="vert"
+            decor={<Cercles discret={cerclesDiscrets} />}
+            className="sb-tete min-h-[9rem]"
+          >
+            <h1 className="sb-titre-page font-extrabold">
+              {T.titre.slice(0, T.titre.lastIndexOf(" ") + 1)}
+              <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
+            </h1>
             <p className="font-bold">{periode === "tout" ? T.dejaVerse : T.verseSur(n)}</p>
             <p data-verse="" className="[--sb-montant-couleur:var(--color-pep-safran)]">
               <Montant
@@ -158,6 +166,8 @@ export function VueActiviteV10({
           </Bloc>
         </div>
       )}
+
+      <SousOngletsCommissions contexte={contexte} actif="activite" />
 
       {vue.tronque ? (
         <div className="mt-3" data-tronque="">
