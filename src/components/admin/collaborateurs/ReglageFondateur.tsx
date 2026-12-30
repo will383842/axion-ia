@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { contenuVersTextes } from "@/lib/equipe/fondateur/formulaire";
 import { lireContenuFondateurServeur } from "@/server/equipe/fondateur-serveur";
 import { enregistrerContenuFondateurAction } from "@/server/actions/equipe/fondateur";
+import { formatJourIsoParis } from "@/lib/format-date-fr";
 
 interface Props {
   peutEcrire: boolean;
@@ -94,7 +95,7 @@ export async function ReglageFondateur({ peutEcrire, retour, erreur, enregistre 
         Ces contenus alimentent la page de Williams. Un bloc laissé vide n&apos;apparaît pas sur le
         site. Rien n&apos;est affiché tant que vous ne l&apos;avez pas renseigné.
       </p>
-      {updatedAt ? <p>Dernière modification : {updatedAt.toISOString().slice(0, 10)}.</p> : null}
+      {updatedAt ? <p>Dernière modification : {formatJourIsoParis(updatedAt)}.</p> : null}
       {enregistre ? <p role="status">Contenu enregistré.</p> : null}
       {erreur ? <p role="alert">{erreur}</p> : null}
       {peutEcrire ? (

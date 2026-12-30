@@ -521,6 +521,50 @@
 }
 
 /* ---- Nous écrire : formulaire court (3 champs), repris de la maquette 30-contact-recherche ---- */
+/* CLS = 0 : quand Manrope arrive après le premier affichage, le texte qui suit un libellé glissait de 3 à 8 px
+   (repli général réglé sur la graisse 600). Repli réglé par graisse sur les textes de CE formulaire. Rien ne change
+   une fois Manrope chargée. Zéro mesuré quand les largeurs de lettres ne sont pas arrondies ;
+   là où elles le sont au pixel entier (Chromium sans écran sous Linux, donc la CI), il reste un écart de 5 px au plus. */
+@font-face {
+  font-family: "Manrope Formulaire Repli";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 400 500;
+  size-adjust: 101.75%;
+  ascent-override: 104.77%;
+  descent-override: 29.48%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Formulaire Repli";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600;
+  size-adjust: 99.27%;
+  ascent-override: 107.38%;
+  descent-override: 30.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Formulaire Repli";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 700;
+  size-adjust: 101.9%;
+  ascent-override: 104.61%;
+  descent-override: 29.44%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Manrope Formulaire Repli";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800;
+  size-adjust: 99.27%;
+  ascent-override: 107.38%;
+  descent-override: 30.22%;
+  line-gap-override: 0%;
+}
+.p27 .cr-form {
+  --font-sans: "Manrope 2027", "Manrope Formulaire Repli", "Manrope Fallback", system-ui, sans-serif;
+  font-family: var(--font-sans);
+}
 .p27 .cr-form form {
   display: grid;
   gap: var(--s-3);
@@ -662,6 +706,8 @@
   content: "\2212";
 }
 .p27 .cr-sr-tel {
+  flex: none;
+  min-width: 5.3em; /* largeur du mot en Manrope : la place ne bouge pas à l'arrivée de la police */
   color: var(--color-fg-soft);
   font-weight: 600;
   text-decoration: none;
@@ -745,6 +791,8 @@
 }
 .p27 .cr-note a {
   display: inline-block;
+  min-width: 12.35em; /* largeur du lien en Manrope (même raison que .cr-sr-tel) */
+  text-align: left;
   padding: 12px 0;
   color: var(--color-terracotta-deep);
   text-underline-offset: 3px;

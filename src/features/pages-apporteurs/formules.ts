@@ -5,6 +5,7 @@ import { PARRAINAGE_BPS, PARRAINAGE_MOIS } from "@/features/apporteurs-reseau/re
 
 import { APERCU_CARTE_AFFICHE } from "./apercus/mots";
 import type { ChiffresPages } from "./chiffres";
+import type { CleFlyerMetier } from "./types";
 
 export const PHRASE_SANS_MONTANT = `Une commission sur chaque Journée IA payée, détaillée dans votre contrat.`;
 
@@ -69,6 +70,26 @@ export const FLYERS = [
     alt: "Flyer « Mettez votre entreprise à l'IA » : un grand interrupteur et toutes les offres",
   },
 ] as const;
+
+/** Les flyers de métier (même dossier d'images), choisis page par page dans `flyersMetier`. */
+export const FLYERS_METIER: Readonly<Record<CleFlyerMetier, { fichier: string; alt: string }>> = {
+  "apport-ia": {
+    fichier: "ce-que-l-ia-apporte",
+    alt: "Flyer « L'IA : que peut-elle vous rapporter ? » : marges, charges de personnel, chiffre d'affaires, productivité et rentabilité dans un carnet",
+  },
+  audit: {
+    fichier: "audit",
+    alt: "Flyer « L'audit IA approfondi » : une loupe posée sur le service comptabilité d'une entreprise",
+  },
+  dirigeants: {
+    fichier: "dirigeants",
+    alt: "Flyer « Dirigeants : l'IA en tête-à-tête » : deux personnes en discussion autour d'un bureau",
+  },
+  "loi-ia": {
+    fichier: "loi-ia",
+    alt: "Flyer « La loi européenne sur l'IA, en clair » : quatre bons réflexes au centre d'un cercle d'étoiles",
+  },
+};
 
 export const ETAPES_DU_FLYER = [
   "Imprimez vos flyers",

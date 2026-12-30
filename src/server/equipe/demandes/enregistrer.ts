@@ -182,6 +182,90 @@ async function effacerRegime(id: string): Promise<IssuePoseGarde> {
   }
 }
 
+const INFORMABLES = [
+  "avec_coordonnees",
+  "sans_coordonnees_deja_suivie",
+  "sans_coordonnees_sans_siret",
+] as const;
+
+function estInformable(motif: string): motif is (typeof INFORMABLES)[number] {
+  return (INFORMABLES as readonly string[]).includes(motif);
+}
+
+function lireExistante(submissionId: string) {
+  return prisma.teamMemberDemande.findUnique({
+    where: { submissionId },
+    select: {
+      id: true,
+      memberId: true,
+      apporteurId: true,
+      transmiseAt: true,
+      informe: true,
+      avenantPageId: true,
+      regime: true,
+      gardeJusquAt: true,
+      promesseClientAt: true,
+      repriseAt: true,
+    },
+  });
+}
+type Existante = NonNullable<Awaited<ReturnType<typeof lireExistante>>>;
+
+/** Rejoue l'information d'une ligne écrite mais jamais transmise. Jamais bloquant. */
+async function reprendreInformation(
+  ligne: Existante,
+  args: ArgsEnregistrerDemandePage,
+  maintenant: Date,
+): Promise<{ informe: boolean; ligne: Existante }> {
+  try {
+    let l = ligne;
+    // Sous régime, l'arrêt a pu précéder la pose de l'heure limite : on la pose, puis on relit
+    // (un autre envoi a pu la poser entre-temps). Toujours absente : on n'envoie rien.
+    if (l.regime && !l.gardeJusquAt) {
+      await poserGardeSansBloquer(
+        {
+          id: l.id,
+          memberId: l.memberId,
+          apporteurId: l.apporteurId,
+          siren: args.siret ? args.siret.slice(0, 9) : null,
+          ...(l.regime === REGIME_APPEL_V4 ? { siret: args.siret, regime: REGIME_APPEL_V4 } : {}),
+        },
+        args.contact.email,
+        maintenant,
+      );
+      l = (await lireExistante(args.submissionId)) ?? l;
+    }
+    if (l.transmiseAt) return { informe: true, ligne: l };
+    if (l.repriseAt || (l.regime && !l.gardeJusquAt) || !estInformable(l.informe)) {
+      return { informe: false, ligne: l };
+    }
+    const garde: IssuePoseGarde | undefined =
+      l.regime && l.gardeJusquAt
+        ? l.promesseClientAt
+          ? {
+              statut: "garde",
+              gardeJusquAt: l.gardeJusquAt,
+              promesseClientAt: l.promesseClientAt,
+            }
+          : { statut: "doublon" }
+        : undefined;
+    const informe = await informer(
+      l.id,
+      args.membre,
+      args,
+      l.informe,
+      l.avenantPageId,
+      maintenant,
+      garde,
+      l.regime === REGIME_APPEL_V4 ? REGIME_APPEL_V4 : null,
+    );
+    return { informe, ligne: l };
+  } catch (err) {
+    console.error("[equipe-demande] information non reprise :", codeErreur(err) ?? "erreur");
+    return { informe: false, ligne };
+  }
+}
+
 export async function enregistrerDemandePage(
   args: ArgsEnregistrerDemandePage,
   maintenant: Date = new Date(),
@@ -330,12 +414,22 @@ export async function enregistrerDemandePage(
   } catch (err) {
     if (codeErreur(err) !== "P2002") throw err;
     // Deuxième appel pour la même demande : aucune seconde ligne.
-    const existante = await prisma.teamMemberDemande.findUnique({
-      where: { submissionId },
-      select: { transmiseAt: true, informe: true, regime: true, promesseClientAt: true },
-    });
+    let existante = await lireExistante(submissionId);
+    let informe = existante?.transmiseAt != null;
+    // Arrêt entre l'écriture et l'information : elle repart. L'e-mail a un identifiant tiré de la
+    // ligne : si un autre envoi est en train d'informer, la file n'en garde qu'un.
+    if (
+      existante &&
+      !informe &&
+      existante.repriseAt === null &&
+      existante.memberId === membre.id &&
+      estInformable(existante.informe) &&
+      estInformable(motif)
+    ) {
+      ({ informe, ligne: existante } = await reprendreInformation(existante, args, maintenant));
+    }
     return {
-      informe: existante?.transmiseAt != null,
+      informe,
       avecCoordonnees: existante?.informe === "avec_coordonnees",
       ...(existante?.regime === REGIME_APPEL_V4
         ? { regimeAppel: { promesseClientAt: existante.promesseClientAt ?? null } }

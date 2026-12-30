@@ -319,7 +319,7 @@ export function SousTraitantVerifButton({
         setError(result.error);
       } else {
         setSuccessMsg(
-          `Consultation attestée le ${result.data.verifieDataGouvAt.toLocaleDateString("fr-FR")}.`,
+          `Consultation attestée le ${result.data.verifieDataGouvAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.`,
         );
         router.refresh();
       }

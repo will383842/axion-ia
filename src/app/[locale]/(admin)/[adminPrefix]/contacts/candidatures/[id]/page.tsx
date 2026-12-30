@@ -41,6 +41,7 @@ import { lireFrise, lireEntretiens } from "@/features/admin-job-applications/tim
 import { lireAccuseReception } from "@/features/admin-job-applications/accuse-reception";
 import { Entretiens } from "./Entretiens";
 import { DeposerCv } from "./DeposerCv";
+import { PhotoApercu } from "./PhotoApercu";
 import { ProposerReseauApporteurs } from "./ProposerReseauApporteurs";
 import { CreerFicheFormateur } from "./CreerFicheFormateur";
 import { InvitationFormateur } from "./InvitationFormateur";
@@ -58,6 +59,10 @@ import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesD
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { estLienCalendlyValide } from "@/lib/commercial-application/kit-apporteur";
 import { adminPath } from "@/lib/admin-path";
+import {
+  MESSAGE_FICHIER_ABSENT,
+  MESSAGE_STOCKAGE_INACCESSIBLE,
+} from "@/server/careers/refus-ouverture";
 import {
   EFFET_D_UNE_ACTION,
   LIBELLE_ANTISPAM_NON_VERIFIE,
@@ -320,7 +325,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
       </div>
 
       <AdminCard>
-        <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
+        <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-y-2 text-sm [&>dd]:[overflow-wrap:anywhere]">
           <dt className="font-medium">Email</dt>
           <dd>{a.email}</dd>
           <dt className="font-medium">Téléphone</dt>
@@ -379,7 +384,11 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           ) : null}
           <dt className="font-medium">CV</dt>
           <dd>
-            {a.hasCv ? (
+            {a.hasCv && a.cvAbsent ? (
+              <span className="font-semibold text-[color:var(--color-admin-destructive)]">
+                {a.stockageInaccessible ? MESSAGE_STOCKAGE_INACCESSIBLE : MESSAGE_FICHIER_ABSENT}
+              </span>
+            ) : a.hasCv ? (
               // Pas de <Link> : le préchargement écrirait un faux accès au CV à chaque ouverture de la fiche.
               // Pas de `download` : le texte d'un refus de l'antivirus ne s'afficherait pas. La route
               // impose déjà le téléchargement.
@@ -397,7 +406,13 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
             <>
               <dt className="font-medium">Photo</dt>
               <dd>
-                {a.hasPhoto ? (
+                {a.hasPhoto && a.photoAbsent ? (
+                  <span className="font-semibold text-[color:var(--color-admin-destructive)]">
+                    {a.stockageInaccessible
+                      ? MESSAGE_STOCKAGE_INACCESSIBLE
+                      : MESSAGE_FICHIER_ABSENT}
+                  </span>
+                ) : a.hasPhoto ? (
                   <PhotoCandidat
                     href={`/fr/${adminPrefix}/contacts/candidatures/${a.id}/photo`}
                     mimeType={a.photoMimeType}
@@ -684,20 +699,10 @@ function PhotoCandidat({
   if (mimeType && TYPES_AFFICHABLES.has(mimeType)) {
     return (
       <>
-        {/* Pas de <Link> : préchargé, il lancerait la route (contrôle, journal d'accès) sans clic. */}
-        <a href={href} className="inline-block">
-          {/* `next/image` est écarté : la route est authentifiée et hors
-            web-root, l'optimiseur ne peut pas la lire. Dimensions fixées pour
-            ne provoquer aucun décalage de mise en page au chargement. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={href}
-            alt={`Photo de candidature${nomOriginal ? ` (${nomOriginal})` : ""}`}
-            width={96}
-            height={96}
-            className="h-24 w-24 rounded-[var(--radius-admin-sm)] object-cover"
-          />
-        </a>
+        <PhotoApercu
+          href={href}
+          alt={`Photo de candidature${nomOriginal ? ` (${nomOriginal})` : ""}`}
+        />
         <p className="admin-meta-small">
           <a href={href} target="_blank" rel="noreferrer" className="admin-link">
             Ouvrir la photo

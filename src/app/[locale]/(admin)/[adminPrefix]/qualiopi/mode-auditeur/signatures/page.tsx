@@ -240,7 +240,7 @@ function LignePiece({
               Annulée
             </span>
             <span className="block text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-              {`Annulée le ${new Date(piece.annuleeAt).toLocaleDateString("fr-FR")}`}
+              {`Annulée le ${new Date(piece.annuleeAt).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`}
               {piece.annuleeMotif ? ` — ${piece.annuleeMotif}` : ""}
             </span>
           </>

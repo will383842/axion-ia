@@ -70,8 +70,8 @@ export default async function AuditDetailPage({ params }: PageProps) {
           <div>
             <dt className="admin-muted">Dates</dt>
             <dd>
-              {audit.dateDebut.toLocaleDateString("fr-FR")} →{" "}
-              {audit.dateFin.toLocaleDateString("fr-FR")}
+              {audit.dateDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} →{" "}
+              {audit.dateFin.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
             </dd>
           </div>
           <div>

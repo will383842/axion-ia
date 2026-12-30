@@ -285,9 +285,11 @@ export async function lireSituationFixe(
     );
     if (s.dernierMois === null) return null;
 
-    const moisLabel = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(
-      new Date(Date.UTC(s.dernierMois.year, s.dernierMois.month - 1, 1)),
-    );
+    const moisLabel = new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(Date.UTC(s.dernierMois.year, s.dernierMois.month - 1, 1)));
     return {
       complementDuMoisCents: s.complementDuMoisCents,
       detteCents: s.detteCents,

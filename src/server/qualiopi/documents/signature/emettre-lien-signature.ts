@@ -42,6 +42,7 @@ import { logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import type { PartieSignataire } from "./document-signature-hash";
 import { circuitPour } from "./parties-requises";
 import { emailDevisEnAttente } from "@/server/qualiopi/devis/email-devis-en-attente";
+import { devisDansSaValidite, limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { prendreVerrouEnvoiDevis } from "@/server/qualiopi/devis/marquer-devis-envoye";
 import { MOTIF_LIEN_NON_PARTI, MOTIF_RELANCE_NON_PARTIE } from "./lien-precedent";
 import { creerTokenDocument, TokenDocumentError } from "./token-document";
@@ -461,7 +462,7 @@ export async function emettreLienSignature(
           const devisLie = devisLies[0]!;
           const devisId = devisLie.id;
           if (devisLie.statut !== "envoye") return { error: MSG_RELANCE_DEVIS_PAS_ENVOYE };
-          if (devisLie.dateValidite.getTime() < Date.now()) {
+          if (!devisDansSaValidite(devisLie.dateValidite, new Date())) {
             return { error: MSG_RELANCE_DEVIS_VALIDITE_DEPASSEE };
           }
           if (!(await prendreVerrouEnvoiDevis(tx, devisId))) {
@@ -472,7 +473,10 @@ export async function emettreLienSignature(
           }
           // Échéance du lien bornée à la validité du devis, comme tous les autres chemins.
           return {
-            cree: await creerTokenDocument({ ...argsJeton, borneMetier: devisLie.dateValidite }),
+            cree: await creerTokenDocument({
+              ...argsJeton,
+              borneMetier: limiteValiditeDevis(devisLie.dateValidite),
+            }),
           };
         },
         { maxWait: 5_000, timeout: 60_000 },

@@ -5,6 +5,7 @@
  */
 import { marquerPostRetireAction } from "@/server/actions/equipe/collaborateurs";
 import type { LignePost } from "@/server/equipe/posts/lecture";
+import { formatDateFrShort } from "@/lib/format-date-fr";
 
 const LIBELLE_ETAT: Record<string, string> = {
   a_valider: "à valider dans le calendrier du Studio",
@@ -23,8 +24,7 @@ const LIBELLE_RESEAU: Record<string, string> = {
 
 function jour(d: Date | null): string {
   if (!d) return "—";
-  const [a, m, j] = d.toISOString().slice(0, 10).split("-");
-  return `${j}/${m}/${a}`;
+  return formatDateFrShort(d);
 }
 
 /** Un lien n'est rendu cliquable que s'il est en https (il l'est déjà à l'écriture : ceinture). */

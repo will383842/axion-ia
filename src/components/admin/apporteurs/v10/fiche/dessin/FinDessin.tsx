@@ -5,6 +5,7 @@
  */
 import { CircleStop, Lock, Undo2, type LucideIcon } from "lucide-react";
 
+import { precisionDernierJour } from "@/features/apporteurs-reseau/preavis-textes";
 import { AdminBadge } from "@/components/admin/ui";
 import { Carte } from "@/components/admin/ui/console";
 
@@ -15,6 +16,8 @@ export interface PropsFinDessin {
   contratTermine: boolean;
   /** Résiliation déjà notifiée : date d'effet formatée. */
   effetNotifie: string | null;
+  /** Dernier jour du contrat, pour le dire avec la date d'effet. */
+  dernierJour?: string | undefined;
   effaceLe: string | null;
   /** `null` : effacement permis ; sinon la raison pour laquelle il ne l'est pas. */
   refusSuppression: string | null;
@@ -80,7 +83,7 @@ export function FinDessin(p: PropsFinDessin): React.ReactElement {
           titre="Mettre fin au contrat"
           mot={
             p.effetNotifie
-              ? `Résiliation notifiée, effet le ${p.effetNotifie}.`
+              ? `Résiliation notifiée, effet le ${p.effetNotifie}. ${precisionDernierJour(p.dernierJour, p.effetNotifie)}`.trim()
               : p.signe
                 ? "Résiliation du contrat."
                 : p.contratTermine

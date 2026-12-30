@@ -36,6 +36,7 @@ import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
 import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import { refusReglesFormules } from "@/server/qualiopi/devis/regles-commerciales";
 import { marquerDevisEnvoye } from "@/server/qualiopi/devis/marquer-devis-envoye";
+import { devisDansSaValidite, limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import {
   MOTIF_RELANCE_DEVIS_PERIME,
@@ -527,7 +528,7 @@ async function premierEnvoi<R extends VerdictEnfilage>(a: {
               // L'adresse où part réellement l'e-mail.
               signataireEmail: ligne.recipient,
               signataireQualite: devis.client.contactFonction,
-              borneMetier: devis.dateValidite,
+              borneMetier: limiteValiditeDevis(devis.dateValidite),
             });
             token = cree.token;
             etat.tokenId = cree.tokenId;
@@ -819,7 +820,10 @@ async function renvoi<R extends VerdictEnfilage>(a: {
         if (devis.statut !== "envoye") return refus(MSG_PAS_ENVOYE);
         // Validité dépassée : `calculerExpirationDocument` poserait un plancher de 48 h sur un
         // devis que le cron de 06:45 UTC n'a pas encore expiré. Aucun lien n'est créé.
-        if (devis.dateValidite instanceof Date && devis.dateValidite < new Date()) {
+        if (
+          devis.dateValidite instanceof Date &&
+          !devisDansSaValidite(devis.dateValidite, new Date())
+        ) {
           return refus(MSG_RENVOI_PERIME);
         }
         if (devis.documentGenereId !== marqueur.documentGenereId) {
@@ -852,7 +856,7 @@ async function renvoi<R extends VerdictEnfilage>(a: {
             // L'adresse où part réellement l'e-mail.
             signataireEmail: ligne.recipient,
             signataireQualite: devis.client.contactFonction,
-            borneMetier: devis.dateValidite,
+            borneMetier: limiteValiditeDevis(devis.dateValidite),
           });
           etat.url = `${base}${cree.token}`;
           etat.tokenId = cree.tokenId;

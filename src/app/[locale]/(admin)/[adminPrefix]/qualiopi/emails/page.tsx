@@ -62,7 +62,12 @@ export const metadata: Metadata = {
 };
 
 const dateFr = (d: Date): string =>
-  d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+  d.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 
 const FUSEAU = "Europe/Paris";
 const jourFr = (d: Date): string => {

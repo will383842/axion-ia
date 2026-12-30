@@ -206,13 +206,18 @@ describe("écran 2 des rendez-vous privés au gabarit v2027", () => {
       valeurs: { [CHAMPS.nom]: "Sacha Essai", [CHAMPS.invites]: "x" },
       abandonnes: [],
     };
-    const h = await html("tour", { j: "bon" });
+    // Comme en vrai : l'adresse d'après refus (`urlDuFormulaire`) ne porte pas le jeton.
+    const h = await html("tour");
     expect(h).toContain("2 points à corriger avant d’envoyer.");
     expect(h).toMatch(/<details[^>]*\sopen/);
     expect(h).toContain('id="invites-erreur"');
     expect(h).toContain('id="consent-erreur"');
     expect(h).toContain('value="Sacha Essai"');
-    expect(h).not.toContain("sacha@essai.test"); // la reprise l'emporte sur le jeton
+    // Un lien à jeton ouvert ensuite : son préremplissage l'emporte, rien de la reprise ne s'affiche.
+    const lien = await html("tour", { j: "bon" });
+    expect(lien).toContain('value="sacha@essai.test"');
+    expect(lien).not.toContain("points à corriger");
+    expect(lien).not.toContain('id="invites-erreur"');
   });
 
   it("interrupteur éteint ou anglais : l'ancien rendu, un seul H1", async () => {

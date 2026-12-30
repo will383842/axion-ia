@@ -77,9 +77,10 @@ export function BarreSection({
       </details>
       {/* Écran large : onglets soulignés */}
       <div className="hidden items-end border-b border-[color:var(--color-admin-border)] md:flex">
-        <ul className="flex min-w-0 flex-1 items-end overflow-x-auto">
+        {/* Le 1 px qui recouvre le filet se pose sur la liste : sur ses éléments, il la faisait défiler. */}
+        <ul className="-mb-px flex min-w-0 flex-1 items-end overflow-x-auto">
           {section.pages.map((p) => (
-            <li key={`${p.cle}-${p.chemin}`} className="-mb-px">
+            <li key={`${p.cle}-${p.chemin}`}>
               <Lien base={base} page={p} actif={page === p} />
             </li>
           ))}

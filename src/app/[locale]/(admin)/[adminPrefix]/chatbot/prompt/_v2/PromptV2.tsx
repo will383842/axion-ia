@@ -15,7 +15,11 @@ import { PromptActivateButton } from "./PromptActivateButton";
 import { PromptCreateForm } from "./PromptCreateForm";
 
 function frDate(d: Date): string {
-  return new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  return new Date(d).toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 }
 
 export function PromptV2({
