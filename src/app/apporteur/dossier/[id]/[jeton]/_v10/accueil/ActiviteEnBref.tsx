@@ -30,7 +30,7 @@ export function ActiviteEnBref({
   const courbe = versesParMois !== null && versesParMois.some((v) => v > 0);
   return (
     <div data-activite="" className="grid gap-3">
-      <h2 className="font-extrabold">{T.activiteTitre}</h2>
+      <h2 className="font-extrabold max-[599px]:sr-only">{T.activiteTitre}</h2>
       <div className="sb-tete-bas">
         <div className="min-w-0">
           {chiffre.genre === "aucun" || chiffre.genre === "gele" ? (

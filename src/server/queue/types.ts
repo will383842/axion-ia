@@ -280,6 +280,7 @@ export type EmailJobName =
   // File d'attente de l'article 3.5 (PR E #2464) : gabarit livré AVANT son émetteur (PR F).
   | "apporteur-file-attente-premier-rang"
   | "apporteur-virement-fait"
+  | "apporteur-prime-validee"
   | "apporteur-lien-espace"
   // Lot S4 (#2512) : avenant 2.8, sans émetteur avant le lot S3.
   | "apporteur-avenant-propose"

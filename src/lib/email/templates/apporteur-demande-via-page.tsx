@@ -84,7 +84,7 @@ const COPY_DEMANDE_VIA_PAGE_GARDE = {
 function jourSansHeure(fin: string): string {
   const jour = fin.replace(/ à \d{1,2} h( \d{2})?$/, "").trim();
   if (!jour) return "dès maintenant";
-  return /^(aujourd'hui|demain)$/i.test(jour) ? `d'ici ${jour}` : `d'ici le ${jour}`;
+  return /^(aujourd'hui|demain)$/i.test(jour) ? jour.toLowerCase() : `d'ici le ${jour}`;
 }
 
 /** Phrase de la fenêtre de rappel (DEM-1d) : une offre, jamais une obligation. */
