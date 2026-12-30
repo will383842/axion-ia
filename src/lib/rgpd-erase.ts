@@ -668,13 +668,6 @@ async function tableEmailsNonRangesPresente(
   return r[0]?.ok === true;
 }
 
-/** Demande réservée (dpo, handicap, accessibilite) que personne n'a encore traitée ni rangée. */
-const NON_RANGE_RESERVEE_OUVERTE = {
-  categorie: CATEGORIE_NON_RANGE_RESERVEE,
-  traiteLe: null,
-  rangeLe: null,
-} as const;
-
 /** Ce qui reste d'une demande réservée ouverte : sa date, sa boîte, son lien Zoho. Ni nom ni adresse. */
 function masqueNonRange(): { nomChiffre: null; adresseChiffree: string } {
   return { nomChiffre: null, adresseChiffree: encryptPii(ADRESSE_EFFACEE) };
@@ -687,6 +680,8 @@ function masqueNonRange(): { nomChiffre: null; adresseChiffree: string } {
  *
  * EXCEPTION : une demande réservée ouverte reste visible et à traiter, son nom et son adresse masqués
  * (`masqueNonRange` ; ces boîtes n'ont jamais de texte). L'écarter la ferait disparaître sans réponse.
+ * Toutes les réservées sont masquées AVANT l'écart : « Traité » cliqué entre les deux écritures ne laisse
+ * ni nom ni adresse.
  */
 export async function ecarterEmailsNonRangesParEmpreintes(
   empreintes: readonly string[],
@@ -695,6 +690,14 @@ export async function ecarterEmailsNonRangesParEmpreintes(
 ): Promise<{ readonly ecartes: number }> {
   const liste = [...new Set(empreintes.filter((h) => h !== ""))];
   if (liste.length === 0 || !(await tableEmailsNonRangesPresente(tx))) return { ecartes: 0 };
+  await tx.emailNonRange.updateMany({
+    where: {
+      fromEmailHash: { in: liste },
+      ecarteLe: null,
+      categorie: CATEGORIE_NON_RANGE_RESERVEE,
+    },
+    data: masqueNonRange(),
+  });
   const r = await tx.emailNonRange.updateMany({
     where: {
       fromEmailHash: { in: liste },
@@ -706,10 +709,6 @@ export async function ecarterEmailsNonRangesParEmpreintes(
       ],
     },
     data: { ecarteLe: maintenant },
-  });
-  await tx.emailNonRange.updateMany({
-    where: { fromEmailHash: { in: liste }, ecarteLe: null, ...NON_RANGE_RESERVEE_OUVERTE },
-    data: masqueNonRange(),
   });
   return { ecartes: r.count };
 }

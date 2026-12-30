@@ -93,7 +93,8 @@ describe("effacement : mise à l'écart, jamais de suppression", () => {
       "enc:v1:c",
       "enc:v1:d",
     ]);
-    expect(Object.keys(updateMany.mock.calls[0]![0].data)).toEqual(["ecarteLe"]);
+    // Premier appel : le masquage des réservées (aucune ici) ; second : l'écart, qui ne pose que la date.
+    expect(Object.keys(updateMany.mock.calls[1]![0].data)).toEqual(["ecarteLe"]);
     expect(interdit).not.toHaveBeenCalled();
     // Rejouée : plus rien à écarter.
     expect(await ecarterEmailsNonRangesPour(ALICE)).toEqual({ ecartes: 0 });

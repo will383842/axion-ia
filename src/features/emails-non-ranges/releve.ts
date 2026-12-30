@@ -243,20 +243,17 @@ async function enregistrer(
     // Le même message sous un autre identifiant Zoho : il a changé de dossier. La date d'arrivée compte : un
     // expéditeur peut réutiliser un `Message-ID` pour un autre message, qui doit rester visible.
     const jumeau = await prisma.emailNonRange.findFirst({
-      where: { internetMessageId, fromEmailHash, recuLe: m.receivedAt },
-      select: {
-        id: true,
-        dossier: true,
-        categorie: true,
-        traiteLe: true,
-        rangeLe: true,
-        rangeMotif: true,
-        ecarteLe: true,
+      where: {
+        fromEmailHash,
+        recuLe: m.receivedAt,
+        // Une demande réservée masquée puis traitée n'a plus son identifiant : l'expéditeur et la date suffisent.
+        OR: [{ internetMessageId }, { internetMessageId: null, categorie: CATEGORIE_SANS_TEXTE }],
       },
+      select: { id: true, dossier: true, categorie: true, rangeMotif: true },
     });
     if (jumeau) {
       if (!essai && reserve && jumeau.categorie !== CATEGORIE_SANS_TEXTE) {
-        await passerEnReservee(jumeau, m, g.destinataire, fromEmailHash);
+        await passerEnReservee(jumeau, g.destinataire, fromEmailHash);
       }
       if (!essai && dossier === "reception" && jumeau.dossier === "spam") {
         await sortirDuSpam(jumeau.id, m);
@@ -285,7 +282,7 @@ async function enregistrer(
     destinataire: g.destinataire,
     situation,
     aPieceJointe: m.aPieceJointe === true,
-    ...(effaceLe ? masque(m, effaceLe) : {}),
+    ...(effaceLe ? masque() : {}),
   };
   if (essai) return "enregistre";
   let id: string;
@@ -300,7 +297,7 @@ async function enregistrer(
   const depuis = (await effacements([fromEmailHash])).get(fromEmailHash);
   if (!depuis) return "enregistre";
   if (reserve) {
-    await prisma.emailNonRange.update({ where: { id }, data: masque(m, depuis) });
+    await prisma.emailNonRange.update({ where: { id }, data: masque() });
     return "enregistre";
   }
   await prisma.emailNonRange.update({ where: { id }, data: { ecarteLe: new Date() } });
@@ -338,14 +335,11 @@ async function effacements(empreintes: readonly string[]): Promise<Map<string, D
 }
 
 /**
- * Demande réservée d'une personne effacée : jamais de nom ; d'avant l'effacement, pas d'adresse non plus.
- * Un message POSTÉRIEUR la garde : la personne vient d'écrire.
+ * Demande réservée d'une personne effacée : ni nom ni adresse, quelle que soit la date du message. La marque
+ * garde la date du PREMIER effacement : un message reçu après elle peut précéder une nouvelle demande.
  */
-function masque(m: MessageZoho, effaceLe: Date): { nomChiffre: null; adresseChiffree?: string } {
-  return {
-    nomChiffre: null,
-    ...(m.receivedAt <= effaceLe ? { adresseChiffree: chiffrer(ADRESSE_EFFACEE)! } : {}),
-  };
+function masque(): { nomChiffre: null; adresseChiffree: string } {
+  return { nomChiffre: null, adresseChiffree: chiffrer(ADRESSE_EFFACEE)! };
 }
 
 /**
@@ -355,18 +349,15 @@ function masque(m: MessageZoho, effaceLe: Date): { nomChiffre: null; adresseChif
 async function passerEnReservee(
   ligne: {
     readonly id: string;
-    readonly traiteLe: Date | null;
-    readonly rangeLe: Date | null;
     readonly rangeMotif: string | null;
-    readonly ecarteLe: Date | null;
   },
-  m: MessageZoho,
   destinataire: string,
   fromEmailHash: string,
 ): Promise<void> {
-  const effaceLe = (await effacements([fromEmailHash])).get(fromEmailHash);
+  const efface = async (): Promise<boolean> =>
+    (await effacements([fromEmailHash])).has(fromEmailHash);
+  const effaceAvant = await efface();
   const parFiche = ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement);
-  const ouverte = !ligne.traiteLe && (!ligne.rangeLe || parFiche);
   await prisma.emailNonRange.update({
     where: { id: ligne.id },
     data: {
@@ -375,9 +366,19 @@ async function passerEnReservee(
       objetChiffre: null,
       extraitChiffre: null,
       ...(parFiche ? { rangeLe: null, rangeMotif: null } : {}),
-      ...(effaceLe ? masque(m, effaceLe) : {}),
-      ...(effaceLe && ouverte && ligne.ecarteLe ? { ecarteLe: null } : {}),
+      ...(effaceAvant ? masque() : {}),
     },
+  });
+  // Relu APRÈS l'écriture : un effacement au même instant a pu écarter la ligne encore ordinaire.
+  if (!(await efface())) return;
+  const apres = await prisma.emailNonRange.findUniqueOrThrow({
+    where: { id: ligne.id },
+    select: { traiteLe: true, rangeLe: true, ecarteLe: true },
+  });
+  const ouverte = !apres.traiteLe && !apres.rangeLe;
+  await prisma.emailNonRange.update({
+    where: { id: ligne.id },
+    data: { ...masque(), ...(ouverte && apres.ecarteLe ? { ecarteLe: null } : {}) },
   });
 }
 

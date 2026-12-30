@@ -512,8 +512,8 @@ describe("boîtes réservées : jamais écartées ni seulement comptées", () =>
         ADRESSE_EFFACEE,
         ADRESSE_EFFACEE,
         ADRESSE_EFFACEE,
-        adresse(qui),
-        adresse(qui),
+        ADRESSE_EFFACEE,
+        ADRESSE_EFFACEE,
       ]);
       for (const x of l) {
         expect(x).toMatchObject({
@@ -724,6 +724,115 @@ describe("demande réservée ouverte et effacement", () => {
     const [l] = await visibles();
     expect(l).toMatchObject({ nomChiffre: null });
     expect(decryptPii(l!.adresseChiffree)).toBe(ADRESSE_EFFACEE);
+  });
+});
+
+describe("aucune donnée effacée ne réapparaît", () => {
+  const DPO = { toAddress: "dpo@axion-ia.com", sender: "Personne Fictive" };
+  /** Toutes les lignes réservées : ni nom, ni adresse, ni texte. */
+  const masquees = async () => {
+    const l = await lignes();
+    for (const x of l) {
+      expect(x).toMatchObject({ nomChiffre: null, objetChiffre: null, extraitChiffre: null });
+      expect(decryptPii(x.adresseChiffree)).toBe(ADRESSE_EFFACEE);
+    }
+    return l;
+  };
+  /** Déclencheur d'essai sur `emails_non_ranges`, retiré quoi qu'il arrive. */
+  const avecDeclencheur = async (quand: string, corps: string, geste: () => Promise<unknown>) => {
+    await db.$executeRawUnsafe(
+      `CREATE FUNCTION enr_course() RETURNS trigger AS $$ BEGIN ${corps} END $$ LANGUAGE plpgsql`,
+    );
+    try {
+      await db.$executeRawUnsafe(
+        `CREATE TRIGGER enr_course ${quand} EXECUTE FUNCTION enr_course()`,
+      );
+      await geste();
+    } finally {
+      await db.$executeRawUnsafe("DROP FUNCTION enr_course() CASCADE");
+    }
+  };
+
+  it("seconde demande : un message reçu entre les deux et pas encore relevé est inscrit masqué", async () => {
+    const qui = "seconde-demande";
+    // La marque garde la date du PREMIER effacement.
+    await marquer(qui, new Date("2026-12-10T10:00:00Z"));
+    await passer(boite([msg(qui, DPO)]).client);
+    expect(await masquees()).toHaveLength(1);
+  });
+
+  it("« Traité » cliqué entre les deux écritures d'un effacement : rien ne reste en clair", async () => {
+    const qui = "traite-entre-deux";
+    await passer(boite([msg(qui, DPO)]).client);
+    await avecDeclencheur(
+      "AFTER UPDATE ON emails_non_ranges FOR EACH STATEMENT WHEN (pg_trigger_depth() = 0)",
+      "UPDATE emails_non_ranges SET traite_le = now() WHERE traite_le IS NULL AND categorie = 'dpo-handicap'; RETURN NULL;",
+      () => ecarterEmailsNonRangesPour(adresse(qui)),
+    );
+    expect(await masquees()).toHaveLength(1);
+  });
+
+  it("effacement au même instant qu'une copie réservée : la demande reste visible, masquée", async () => {
+    const entetes = { "message-id": [`<${P}-course-copie@exemple-fictif.fr>`] };
+    const qui = "course-copie";
+    effacees.push(hash(adresse(qui)));
+    const receivedAt = plus(T0, -60);
+    const premier = msg(qui, { entetes, receivedAt, sender: "Personne Fictive" });
+    await passer(boite([premier]).client);
+    const copie = msg(qui, {
+      receivedAt,
+      toAddress: "",
+      entetes: { ...entetes, "delivered-to": ["dpo@axion-ia.com"] },
+    });
+    // L'effacement a vu la ligne encore ordinaire : marque posée, ligne écartée.
+    await avecDeclencheur(
+      "BEFORE UPDATE ON emails_non_ranges FOR EACH ROW WHEN (OLD.categorie <> 'dpo-handicap' AND NEW.categorie = 'dpo-handicap')",
+      "INSERT INTO email_oppositions (id, email_hash, effacement_demande_le, updated_at) VALUES (gen_random_uuid(), NEW.from_email_hash, now(), now()); NEW.ecarte_le := now(); RETURN NEW;",
+      () => passer(boite([premier, copie]).client, plus(T0, 15)),
+    );
+    const l = await masquees();
+    expect(l).toMatchObject([{ categorie: "dpo-handicap", ecarteLe: null }]);
+  });
+
+  it("ligne masquée traitée, identifiant vidé : le message déplacé n'est pas réinscrit", async () => {
+    const entetes = { "message-id": [`<${P}-deplace@exemple-fictif.fr>`] };
+    const qui = "deplace";
+    const recu = { ...DPO, entetes, receivedAt: plus(T0, -30) };
+    await passer(boite([msg(qui, recu)]).client);
+    await ecarterEmailsNonRangesPour(adresse(qui));
+    await marquer(qui, T0);
+    // Ce que fait le clic « Traité » d'une ligne masquée.
+    await db.emailNonRange.updateMany({
+      where: { zohoMessageId: { startsWith: P } },
+      data: { traiteLe: T0, internetMessageId: null },
+    });
+    await passer(boite([msg(qui, recu)]).client, plus(T0, 15));
+    expect(await masquees()).toHaveLength(1);
+  });
+
+  it("réservée déjà rangée : écartée par l'effacement", async () => {
+    const qui = "reservee-rangee";
+    await passer(boite([msg(qui, DPO)]).client);
+    await db.emailNonRange.updateMany({
+      where: { zohoMessageId: { startsWith: P } },
+      data: { rangeLe: T0, rangeMotif: "message-range" },
+    });
+    await ecarterEmailsNonRangesPour(adresse(qui));
+    const l = await masquees();
+    expect(l[0]!.ecarteLe).toBeInstanceOf(Date);
+  });
+
+  it("réservée déjà traitée, rejeu après restauration : écartée", async () => {
+    const qui = "reservee-traitee-rejeu";
+    await passer(boite([msg(qui, DPO)]).client);
+    await db.emailNonRange.updateMany({
+      where: { zohoMessageId: { startsWith: P } },
+      data: { traiteLe: T0 },
+    });
+    await marquer(qui, T0);
+    await rejouerEffacements({ appliquer: true });
+    expect((await lignes())[0]!.ecarteLe).toBeInstanceOf(Date);
+    expect((await rejouerEffacements()).reappliquees).toBe(0);
   });
 });
 
