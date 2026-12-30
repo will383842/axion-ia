@@ -37,6 +37,7 @@ import {
   DEVIS,
   DOCUMENTS,
   DOCUMENTS_PROJET,
+  INFORMES,
   E,
   FACTURES,
   FUSION_C,
@@ -82,11 +83,18 @@ const LECTURES: Record<string, (p: PerimetreClient) => string[]> = {
   documentsDeSessionVisiblesPar: (p) =>
     lire(
       DOCUMENTS,
-      documentsDeSessionVisiblesPar(p, ["convention", "convention_tripartite", "programme"]),
+      documentsDeSessionVisiblesPar(
+        p,
+        ["convention", "convention_tripartite", "programme"],
+        INFORMES,
+      ),
     ),
   // Reçoit TOUTES les inscriptions, y compris celles des autres : elle doit les écarter seule.
   documentsNominatifsVisiblesPar: (p) =>
-    lire(DOCUMENTS, documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS)),
+    lire(
+      DOCUMENTS,
+      documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS, INFORMES),
+    ),
   // Même chose : reçoit les projets de tout le monde.
   documentsProjetVisiblesPar: (p) =>
     lire(DOCUMENTS_PROJET, documentsProjetVisiblesPar(p, PROJETS_A_DOCUMENTS)),
@@ -103,7 +111,7 @@ const ATTENDU_A: Record<string, string[]> = {
     "intra-a-efface",
     "repassee-a",
   ],
-  sessionsVisiblesPar: ["inter", "intra-a", "repassee"],
+  sessionsVisiblesPar: ["inter", "intra-a", "intra-a-particuliers", "repassee"],
   missionsVisiblesPar: ["a"],
   contratsCoachingVisiblesPar: ["a"],
   projetsVisiblesPar: ["a", "projet-venu-de-c", "projet-venu-de-d", "projet-venu-de-f"],
@@ -424,9 +432,9 @@ describe("certificats de réalisation : session intra de l'entreprise seulement"
     for (const p of [P_A, P_B, P_E, P_A_FUSIONS]) {
       const filtrees = INSCRIPTIONS.filter((i) => correspond(i, inscriptionsVisiblesPar(p)));
       expect(filtrees.length).toBeLessThan(INSCRIPTIONS.length);
-      expect(documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS)).toEqual(
-        documentsNominatifsVisiblesPar(p, ["certificat_realisation"], filtrees),
-      );
+      expect(
+        documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS, INFORMES),
+      ).toEqual(documentsNominatifsVisiblesPar(p, ["certificat_realisation"], filtrees, INFORMES));
     }
   });
 
@@ -438,7 +446,10 @@ describe("certificats de réalisation : session intra de l'entreprise seulement"
 
   it("aucune inscription visible : aucune pièce", () => {
     expect(
-      lire(DOCUMENTS, documentsNominatifsVisiblesPar(P_A, ["certificat_realisation"], [])),
+      lire(
+        DOCUMENTS,
+        documentsNominatifsVisiblesPar(P_A, ["certificat_realisation"], [], INFORMES),
+      ),
     ).toEqual([]);
   });
 });

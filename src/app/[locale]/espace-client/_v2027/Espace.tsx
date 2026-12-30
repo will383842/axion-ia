@@ -29,7 +29,6 @@ import {
 } from "@/server/espace-client/lecture/dates";
 import {
   documentsASigner,
-  documentsRemisAutrement,
   famillesVisibles,
   statutDePrestation,
   versDocumentClient,
@@ -321,7 +320,7 @@ function etapesProuvees(p: PrestationLue, pieces: readonly PieceVue[]): EtapeFri
 
 export function PrestationEspace2027({
   membre,
-  maPrestation: { prestation, pieces, tronque },
+  maPrestation: { prestation, pieces, tronque, remisAutrement },
   mesPieces,
 }: {
   membre: MembreConnecte;
@@ -347,7 +346,7 @@ export function PrestationEspace2027({
       documentsFinaux={finaux.map(enDocument)}
       documents={pieces.filter((p) => !finaux.includes(p)).map(enDocument)}
       tronque={tronque}
-      remisAutrement={documentsRemisAutrement(membre.role, [prestation])}
+      remisAutrement={remisAutrement}
       restitutions={realisees.map((s) => ({
         cle: s.id,
         dates: plage(s.dateDebut, s.dateFin),

@@ -11,6 +11,7 @@
  * l'aperçu des gabarits, toujours à travers `CorpsArticle2027`.
  */
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { inversionInsecableHtml } from "@/components/typo/inversion-insecable";
 import { retirerReperes } from "@/lib/blog/analyse";
 import {
   morceauxDuCorps,
@@ -259,11 +260,14 @@ export function preparerCorps2027(p: {
     const debut = debutDeBloc[p.pointEncart];
     pointImpose = (debut === undefined ? unites.length : debut + decale) - 1;
   }
+  // Systeme.io reste AVANT la FAQ : jamais entre sa dernière question et la fin de l'article.
+  const faq = unites.findIndex((u) => u.cle.startsWith("faq-") || TITRE_FAQ.test(u.source));
   const placement = placerDansSegments({
     segments: unites.map((u) => ({ html: u.source, titre: u.titre, coupable: u.coupable })),
     gabarit: p.gabarit ?? "analyse",
     ...(pointImpose === undefined ? {} : { pointImpose }),
     systemeInterdit: p.systemeInterdit === true,
+    ...(faq < 0 ? {} : { systemeAvant: faq }),
   });
   // Rien ne suit l'encart du milieu : il toucherait la carte de fin, qui dit la même chose.
   const colle = pointImpose !== undefined && placement.finomApres === unites.length - 1;
@@ -299,7 +303,11 @@ export function CorpsGabarit2027({
     premier = false;
     sortie.push(
       "html" in contenu ? (
-        <div key={cle} {...props} dangerouslySetInnerHTML={{ __html: contenu.html }} />
+        <div
+          key={cle}
+          {...props}
+          dangerouslySetInnerHTML={{ __html: inversionInsecableHtml(contenu.html) }}
+        />
       ) : (
         <div key={cle} {...props}>
           {contenu.noeud}

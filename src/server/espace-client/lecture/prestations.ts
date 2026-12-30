@@ -15,6 +15,7 @@ import {
   missionsVisiblesPar,
   projetsVisiblesPar,
   SELECT_INSCRIPTION,
+  sessionsSansAutreEntreprise,
   sessionsVisiblesPar,
   type PerimetreClient,
 } from "@/server/qualiopi/espace-client/perimetre-espace-client";
@@ -25,6 +26,7 @@ import {
   type SourcesPrestations,
 } from "@/server/qualiopi/espace-client/vue-prestations";
 
+import { lireInformations } from "./informations";
 import { lirePerimetre } from "./perimetre";
 import { lireRestitutions } from "./restitutions";
 import { MAX_AFFICHES, type LireMesPrestations, type MesPrestations } from "./types";
@@ -127,6 +129,11 @@ async function lireSources(
     }),
   ]);
 
+  // Celles dont la convention peut sortir : la même règle que la liste des pièces.
+  const nommables = await lireInformations(prisma, {
+    AND: [sessionsSansAutreEntreprise(perimetre), { id: { in: sessionsLues.map((s) => s.id) } }],
+  });
+
   const herites = await lireRattachementsHerites(sessionsLues);
   const sessions = sessionsLues.map(({ sessionReporteeId: _, ...s }) => ({
     ...s,
@@ -169,6 +176,7 @@ async function lireSources(
       sessions: sessions.map(({ enrollments, ...s }) => ({
         ...s,
         inscriptions: enrollments,
+        piecesNominativesFermees: !s.interEntreprises && !nommables.get(s.id)?.tousInformes,
         restitutions: restitutions.get(s.id) ?? [],
       })),
       missions,

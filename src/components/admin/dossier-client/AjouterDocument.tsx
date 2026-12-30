@@ -73,6 +73,22 @@ export function AjouterDocument({
           </div>
         </fieldset>
 
+        {/* Sans JavaScript, la nature n'est pas connue ici : la case est contrôlée au serveur. */}
+        <div className="md:col-span-2">
+          <label className={choixCls}>
+            <input
+              type="checkbox"
+              name="aucunSalarieNomme"
+              value="oui"
+              aria-describedby={decrit("document-salarie-aide")}
+            />
+            Aucun salarié n&apos;est nommé ni jugé dans ce document
+          </label>
+          <p id="document-salarie-aide" className={aideCls}>
+            Obligatoire pour un compte rendu envoyé au client : il se lit dans son espace.
+          </p>
+        </div>
+
         <div className="md:col-span-2">
           <label className={libelleCls} htmlFor="document-lien">
             Coller un lien

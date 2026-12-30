@@ -120,6 +120,7 @@ export async function ajouterDocumentFormAction(formData: FormData): Promise<voi
       titre: c.titre,
       envoyeLe: c.envoyeLe || null,
       parAdminId: userId,
+      aucunSalarieNomme: texte(formData, "aucunSalarieNomme") === "oui",
     };
     if (lien !== "" && fichier !== null) throw new ErreurDocument(MESSAGES_DOCUMENT.lienEtFichier);
     if (lien === "" && fichier === null)

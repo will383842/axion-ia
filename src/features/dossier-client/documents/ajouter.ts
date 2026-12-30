@@ -76,6 +76,9 @@ export const MESSAGES_DOCUMENT = {
   echecImprevu:
     "Le document n'a pas pu être ajouté. Rien n'a été enregistré : réessayez. Si cela " +
     "recommence, notez l'heure, elle permettra d'en trouver la cause.",
+  salarieNonAtteste:
+    "Pour déclarer un compte rendu envoyé au client, cochez « Aucun salarié n'est nommé ni jugé " +
+    "dans ce document ». S'il en nomme un, gardez-le en interne.",
   projetEtranger: "Ce projet n'appartient pas à ce client.",
   dateIllisible: "La date d'envoi n'est pas reconnue. Choisissez-la dans le calendrier.",
   dateAVenir:
@@ -112,6 +115,8 @@ export interface EntreeDocument {
   /** `AAAA-MM-JJ` ; vide ou `null` : aujourd'hui (heure de Paris). Ignorée pour « interne ». */
   readonly envoyeLe: string | null;
   readonly parAdminId: string | null;
+  /** « Aucun salarié n'est nommé ni jugé » : exigé pour un compte rendu envoyé au client. */
+  readonly aucunSalarieNomme?: boolean;
   /** Pour tester : l'instant de l'ajout. */
   readonly maintenant?: Date;
 }
@@ -163,6 +168,14 @@ function titreDemande(e: EntreeDocument): string | null {
   const titre = e.titre.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
   if (titre.length > 200) throw new ErreurDocument(MESSAGES_DOCUMENT.titreTropLong);
   return titre === "" ? null : titre;
+}
+
+/** Un compte rendu envoyé se lit dans l'espace client : personne n'y est nommé, et quelqu'un le dit. */
+function exigerAttestation(e: EntreeDocument, nature: NatureDocumentProjet): void {
+  if (e.cote !== "envoye_au_client" || nature !== "compte_rendu") return;
+  if (e.aucunSalarieNomme !== true) {
+    throw new ErreurDocument(MESSAGES_DOCUMENT.salarieNonAtteste);
+  }
 }
 
 async function projetDuClient(db: Db, e: EntreeDocument): Promise<void> {
@@ -243,10 +256,12 @@ export async function ajouterLien(db: Db, e: EntreeDocument & { readonly lien: s
   }
   const titre = titreDemande(e) ?? titreDepuisLien(v.url);
   const envoyeLe = dateDEnvoi(e);
+  const nature: NatureDocumentProjet = e.nature ?? "page_en_ligne";
+  exigerAttestation(e, nature);
   await projetDuClient(db, e);
   return ecrire(db, e, {
     cote: e.cote,
-    nature: e.nature ?? "page_en_ligne",
+    nature,
     titre,
     envoyeLe,
     lienUrl: v.url,
@@ -286,6 +301,9 @@ export async function ajouterFichier(
       .slice(0, 200) ||
       "Document");
   const envoyeLe = dateDEnvoi(e);
+  const nature: NatureDocumentProjet =
+    e.nature ?? (format === "eml" ? "email" : format === "pdf" ? "pdf" : "autre");
+  exigerAttestation(e, nature);
   await projetDuClient(db, e);
 
   const verdict = await analyser(e.octets);
@@ -294,8 +312,6 @@ export async function ajouterFichier(
   }
   if (verdict.issue !== "sain") throw new ErreurDocument(MESSAGES_DOCUMENT.antivirusIndisponible);
 
-  const nature: NatureDocumentProjet =
-    e.nature ?? (format === "eml" ? "email" : format === "pdf" ? "pdf" : "autre");
   return ecrire(db, e, {
     cote: e.cote,
     nature,
