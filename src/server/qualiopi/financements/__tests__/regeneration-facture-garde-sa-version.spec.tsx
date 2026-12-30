@@ -138,9 +138,11 @@ async function regenerer(over: Record<string, unknown>, origine: unknown) {
 }
 
 describe("🔴 régénérer une pièce déjà émise garde la mise en page de l'original", () => {
-  it("prérequis : la v2 est courante et la v1 archivée", () => {
-    expect(versionGabaritCourante("facture")).toBe(2);
+  it("prérequis : la v4 est courante, les v1 à v3 archivées", () => {
+    expect(versionGabaritCourante("facture")).toBe(4);
     expect(gabaritArchive("facture", 1)).not.toBeNull();
+    expect(gabaritArchive("facture", 2)).not.toBeNull();
+    expect(gabaritArchive("facture", 3)).not.toBeNull();
   });
 
   for (const [nom, origine] of [
@@ -185,20 +187,36 @@ describe("🔴 régénérer une pièce déjà émise garde la mise en page de l'
     expect(sha(await pdfDe(FacturePdf as never, snap.data))).not.toBe(sha(v1));
   });
 
-  it("une régénération d'une pièce déjà en v2 reste en v2", async () => {
+  it("une régénération d'une pièce déjà en v2 reste en v2 (archive)", async () => {
     const snap = await regenerer({}, { metadata: { renderData: { gabaritVersion: 2 } } });
     expect(snap.gabaritVersion).toBe(2);
+    const v2 = sha(await pdfDe(gabaritArchive("facture", 2) as never, snap.data));
+    expect(sha(await dernierPdfReel())).toBe(v2);
+    expect(sha(await pdfDe(FacturePdf as never, snap.data))).not.toBe(v2);
+  });
+
+  it("une régénération d'une pièce déjà en v3 reste en v3 (archive)", async () => {
+    const snap = await regenerer({}, { metadata: { renderData: { gabaritVersion: 3 } } });
+    expect(snap.gabaritVersion).toBe(3);
+    const v3 = sha(await pdfDe(gabaritArchive("facture", 3) as never, snap.data));
+    expect(sha(await dernierPdfReel())).toBe(v3);
+    expect(sha(await pdfDe(FacturePdf as never, snap.data))).not.toBe(v3);
+  });
+
+  it("une régénération d'une pièce déjà en v4 reste en v4", async () => {
+    const snap = await regenerer({}, { metadata: { renderData: { gabaritVersion: 4 } } });
+    expect(snap.gabaritVersion).toBe(4);
     expect(sha(await dernierPdfReel())).toBe(sha(await pdfDe(FacturePdf as never, snap.data)));
   });
 
-  it("une facture NEUVE (aucun PDF d'origine) sort en v2 et l'inscrit", async () => {
+  it("une facture NEUVE (aucun PDF d'origine) sort en v4 et l'inscrit", async () => {
     const snap = await regenerer({ documentId: null }, null);
-    expect(snap.gabaritVersion).toBe(2);
+    expect(snap.gabaritVersion).toBe(4);
     expect(h.m.origine).not.toHaveBeenCalled();
     expect(sha(await dernierPdfReel())).toBe(sha(await pdfDe(FacturePdf as never, snap.data)));
   });
 
-  it("l'avoir NEUF (type « avoir ») s'inscrit en v2 via l'alias avoir → facture", async () => {
+  it("l'avoir NEUF (type « avoir ») s'inscrit en v4 via l'alias avoir → facture", async () => {
     const { generateDocument } = await import("../../documents/documents-service");
     await generateDocument({
       type: "avoir",
@@ -210,7 +228,7 @@ describe("🔴 régénérer une pièce déjà émise garde la mise en page de l'
     const cree = h.m.cree.mock.calls.at(-1)![0].data as {
       metadata: { renderData: { gabaritVersion: number } };
     };
-    expect(cree.metadata.renderData.gabaritVersion).toBe(2);
+    expect(cree.metadata.renderData.gabaritVersion).toBe(4);
   });
 });
 

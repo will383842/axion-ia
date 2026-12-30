@@ -14,6 +14,8 @@ import {
   deleteDistributionProfile,
   upsertDistributionProfile,
 } from "@/server/actions/content-gen/distribution";
+import { refusDeSaisie } from "@/server/actions/content-gen/_refus-saisie";
+import { lireRepartition } from "@/server/content-gen/shared/lire-repartition";
 
 interface ProfileRow {
   id: string;
@@ -27,13 +29,13 @@ interface Props {
   rows: ReadonlyArray<ProfileRow>;
 }
 
+// Uniquement des types éditoriaux : les pages ville et les actualités RSS sont refusées ici.
 const DEFAULT_PROFILE = `{
-  "landing_ville": 25,
+  "blog_article": 35,
   "blog_from_title": 20,
   "blog_from_keywords": 20,
-  "blog_from_rss": 15,
   "comparison": 10,
-  "guide_pilier": 5,
+  "guide_pilier": 10,
   "faq_standalone": 5
 }`;
 
@@ -54,18 +56,24 @@ function resumerRepartition(valeur: unknown): string {
 export function CoverageDistributionV2({ rows }: Props): React.ReactElement {
   async function upsert(formData: FormData) {
     "use server";
-    const distributionRaw = String(formData.get("distribution") ?? "{}");
-    const distribution = JSON.parse(distributionRaw) as Record<string, number>;
+    // Saisie refusée : le message revient dans le formulaire (jamais la page d'erreur).
+    const lu = lireRepartition(formData.get("distribution"));
+    if (!lu.ok) return lu;
     const description = formData.get("description")
       ? String(formData.get("description"))
       : undefined;
-    await upsertDistributionProfile({
-      slug: String(formData.get("slug") ?? ""),
-      name: String(formData.get("name") ?? ""),
-      ...(description ? { description } : {}),
-      distribution,
-      isDefault: formData.get("isDefault") === "on",
-    });
+    try {
+      await upsertDistributionProfile({
+        slug: String(formData.get("slug") ?? ""),
+        name: String(formData.get("name") ?? ""),
+        ...(description ? { description } : {}),
+        distribution: lu.valeur,
+        isDefault: formData.get("isDefault") === "on",
+      });
+    } catch (e) {
+      return { ok: false as const, message: refusDeSaisie(e) };
+    }
+    return { ok: true as const };
   }
 
   async function remove(formData: FormData) {
@@ -81,7 +89,7 @@ export function CoverageDistributionV2({ rows }: Props): React.ReactElement {
       />
 
       <AdminCard className="mb-[var(--space-admin-5)]">
-        <form action={upsert}>
+        <FormulaireAction action={upsert} messageSucces="Profil enregistré.">
           <h2 className="admin-h2">Créer / mettre à jour un profil</h2>
           <div className="admin-filters-grid">
             <div className="admin-field">
@@ -135,7 +143,7 @@ export function CoverageDistributionV2({ rows }: Props): React.ReactElement {
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
 
       <AdminCard variant="compact">

@@ -46,13 +46,14 @@ import {
   mots,
   problemesDuTexte,
   routeExiste,
+  texteDuHtml,
 } from "../fixtures/formateurs/v2n-lecture";
 
 const sc = cadreScenario("v2n03");
 
 /** Ce qu'un e-mail rendu montre au novice : défauts de lecture et liens morts. */
 function defautsDuRendu(r: { sujet: string; texte: string }): string[] {
-  const d = problemesDuTexte(`${r.sujet}\n${r.texte.replace(/<[^>]+>/g, " ")}`).map(
+  const d = problemesDuTexte(`${r.sujet}\n${texteDuHtml(r.texte)}`).map(
     (p) => `« ${r.sujet} » : ${p}`,
   );
   for (const l of liensDe(r.texte)) {

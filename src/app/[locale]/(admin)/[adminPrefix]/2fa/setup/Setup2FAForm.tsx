@@ -1,21 +1,36 @@
 "use client";
-// use-client: useActionState hook pour bind setup2FAConfirmAction Server Action au form.
+// use-client: formulaire du mot de passe et du code ; son état vient de ZoneActivation.
 
-import { useActionState, useEffect, useRef } from "react";
-import { setup2FAConfirmAction, type Setup2FAConfirmState } from "@/features/admin-auth/actions";
-import { CodesSecours } from "./CodesSecours";
-
-const initialState: Setup2FAConfirmState = { ok: false, error: "" };
+import { useEffect, useRef } from "react";
+import { MSG_MOT_DE_PASSE_INCORRECT } from "@/features/admin-auth/messages-identite";
+import { useActivation } from "./ZoneActivation";
 
 export function Setup2FAForm() {
-  const [state, formAction, pending] = useActionState(setup2FAConfirmAction, initialState);
+  const { state, formAction, pending } = useActivation();
   const erreurRef = useRef<HTMLParagraphElement>(null);
   // Le focus va sur le message d'erreur, pour qu'un lecteur d'écran le lise.
   useEffect(() => {
     if (!state.ok && state.error) erreurRef.current?.focus();
   }, [state]);
+  const motDePasseFaux = !state.ok && state.error === MSG_MOT_DE_PASSE_INCORRECT;
   return (
     <form action={formAction} className="admin-form">
+      <div className="admin-field">
+        <label htmlFor="password" className="admin-label">
+          Votre mot de passe actuel
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          className="admin-input"
+          aria-invalid={motDePasseFaux ? true : undefined}
+          aria-describedby={motDePasseFaux ? "code-erreur" : undefined}
+          disabled={pending}
+        />
+      </div>
       <div className="admin-field">
         <label htmlFor="code" className="admin-label">
           Code à 6 chiffres affiché par l&apos;application
@@ -35,14 +50,7 @@ export function Setup2FAForm() {
           disabled={pending}
         />
       </div>
-      {state.ok ? (
-        <>
-          <p role="status" aria-live="polite" className="admin-alert admin-alert-success">
-            2FA activée avec succès. Vous serez requis(e) à chaque connexion.
-          </p>
-          <CodesSecours codes={state.codes} />
-        </>
-      ) : state.error ? (
+      {!state.ok && state.error ? (
         <p
           id="code-erreur"
           ref={erreurRef}
@@ -56,11 +64,7 @@ export function Setup2FAForm() {
       {/* Cf. LoginForm : `.admin-button` s'ajuste à son contenu depuis la
           refonte UI 2026-08-01, la pleine largeur est ici voulue. Modificateur
           maison et non `w-full`, inopérant face aux classes hors couche. */}
-      <button
-        type="submit"
-        disabled={pending || state.ok}
-        className="admin-button admin-button-block"
-      >
+      <button type="submit" disabled={pending} className="admin-button admin-button-block">
         {pending ? "Vérification…" : "Activer 2FA"}
       </button>
     </form>

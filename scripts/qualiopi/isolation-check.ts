@@ -151,6 +151,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // PDF des apporteurs demandés en rafale : l'essai rend la VRAIE autofacture (gabarit du domaine, que
+  // l'apporteur réutilise) parmi les autres pièces, pour vérifier qu'aucune n'en dérègle une autre.
+  "src/features/apporteurs-reseau/__tests__/pdf-en-rafale.spec.tsx",
   // Créneaux des candidats hors de la page « Appels » : le test lit la vraie liste de l'assistant de
   // devis (`listerSourcesPourQuiAction`) pour vérifier ce qu'un rédacteur y voit.
   "src/app/[locale]/(admin)/[adminPrefix]/contacts/appels/__tests__/creneaux-des-candidats-autres-surfaces.spec.ts",
@@ -371,6 +374,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    écrire sur cette facture, lue à la source UNIQUE (`getOrganismeIdentite`, lecture seule), comme
   //    l'autofacture ci-dessus. Rien d'autre n'en est importé. Nommé seul.
   "src/components/admin/apporteurs/commissions/BlocFacturesRecues.tsx",
+  // E-mail « prime validée » (éteint) : la même identité à écrire sur la facture de la personne, même source
+  //    (`getOrganismeIdentite`, lecture seule). Rien d'autre n'en est importé. Nommé seul.
+  "src/features/apporteurs-reseau/prime-validee-annonce.ts",
   // Encaissement rejeté (3-G3, PR #5184) — avant un versement, les encaissements de la facture client sont
   //    relus avec les règles du domaine (`dateDeSolde`, `ttcCents`, modules PURS), pour ne pas en écrire de
   //    secondes. Rien n'y est écrit. Nommé seul.
@@ -875,6 +881,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    est une propriété de la vraie base, un double ne prouverait rien. Même raison, même dossier
   //    que `versions-concurrentes.spec.ts` ci-dessus.
   "tests/integration/devis/signature-version-remplacee.spec.ts",
+  // ── Courses entre un geste d'administration et une signature (REFONTE-429) et recette de la
+  //    signature (REFONTE-426) : VRAIES actions et VRAI service contre un vrai Postgres, car les
+  //    verrous de ligne sont une propriété de la vraie base. Même raison que ci-dessus.
+  "tests/integration/devis/signature-defauts.spec.ts",
+  "tests/integration/signature-recette/bout-en-bout.spec.ts",
   // ── Commande signée entre la réception d'une demande d'appel et la déclaration (Postgres réel). Le test
   //    appelle la VRAIE `factureCommissionneeParApporteur` (garde de l'avoir) après le passage quotidien réel :
   //    c'est elle qui doit voir la commission à venir. Même dossier que les tests ci-dessus, même raison.

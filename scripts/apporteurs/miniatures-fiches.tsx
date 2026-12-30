@@ -26,6 +26,7 @@ import {
 } from "@/features/apporteurs-reseau/supports/catalogue";
 import { rendreFichePdf } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
 import { textesAideMemoire, textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
+import { fichePaiement } from "@/features/apporteurs-reseau/supports/fiches/paiement";
 import { modeleFiche } from "@/features/apporteurs-reseau/supports/modele-fiche";
 
 import {
@@ -54,7 +55,8 @@ async function pdfDe(cle: string): Promise<Buffer | null> {
         palette: null,
       }),
     );
-  const textes = textesDeLaFiche(cle);
+  // Une seule image pour tous les contrats : « Comment je suis payé » y est rendue sans délai.
+  const textes = cle === "paiement" ? fichePaiement(false, true) : textesDeLaFiche(cle);
   if (!textes) return null;
   return rendreFichePdf(
     modeleFiche(textes, IDENTITE, { palette: "neutre", accord: "f", urlQr: URL_QR }),

@@ -1,14 +1,14 @@
 {
   "slug": "deux-apporteurs-presentent-la-meme-entreprise",
-  "titre": "Apporteur d'affaires : deux présentations, qui l'emporte ?",
+  "titre": "Deux apporteurs d'affaires, un client : qui est retenu ?",
   "description": "Premier enregistré, premier servi : comment le contrat départage deux déclarations, ce qu'est la file d'attente et quand une déclaration est refusée.",
-  "h1": "Deux apporteurs, une même entreprise : qui est retenu ?",
+  "h1": "Deux apporteurs d'affaires, une même entreprise : qui est retenu ?",
   "h1Accent": "qui est retenu",
   "accroche": "Une règle connue de tous, et chacun reste bon camarade.",
-  "reponse": "La première déclaration enregistrée l'emporte, quel que soit le nom que le dirigeant cite ensuite. Le suivant peut être mis en attente et déclarer à son tour si la première réservation prend fin.",
+  "reponse": "Chez Axion-IA.com, la première déclaration enregistrée l'emporte, quel que soit l'apporteur d'affaires que le dirigeant cite ensuite. Le suivant peut être mis en attente, puis déclarer à son tour si la première réservation prend fin.",
   "chapo": "Vous connaissez un dirigeant que d'autres connaissent aussi. Aucune appréciation ne tranche : une heure d'enregistrement le fait.",
-  "fil": "Deux déclarations",
-  "misAJour": "2026-12-29",
+  "fil": "Deux apporteurs, une même entreprise",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "directions",
     "mots": ["Premier enregistré", "File d'attente"],
@@ -307,7 +307,7 @@
       ]
     },
     {
-      "question": "Puis-je réserver une entreprise avant de l'avoir contactée ?",
+      "question": "Un apporteur d'affaires peut-il réserver une entreprise avant de l'avoir contactée ?",
       "reponse": "Non : il faut avoir rencontré ou joint un de ses représentants avant de déclarer. Ensuite, déclarez sans tarder, puisque l'heure d'enregistrement compte.",
       "sources": [
         {
@@ -335,7 +335,7 @@
     },
     {
       "question": "Combien de temps dure l'attente derrière un autre apporteur ?",
-      "reponse": "Une déclaration en attente s'éteint au plus tard après douze mois. Quand la place se libère, vous avez quinze jours pour déclarer à nouveau.",
+      "reponse": "Chez Axion-IA.com, une déclaration en attente s'éteint au plus tard après douze mois. Quand la place se libère, le premier en attente a quinze jours pour déclarer à nouveau.",
       "sources": [
         {
           "type": "site",
@@ -350,7 +350,7 @@
       ]
     },
     {
-      "question": "Que faire si un membre de mon club présente le même contact ?",
+      "question": "Que faire si un membre de mon club, apporteur lui aussi, présente le même contact ?",
       "reponse": "Déclarez dès votre échange : l'enregistrement départage seul. Vous pouvez aussi vous accorder à l'avance avec ce membre sur vos contacts respectifs.",
       "sources": [
         {
@@ -366,7 +366,7 @@
       ]
     },
     {
-      "question": "Comment contester un refus de déclaration d'entreprise ?",
+      "question": "Comment contester une déclaration d'entreprise refusée par Axion-IA.com ?",
       "reponse": "Écrivez à la société : le refus vous est notifié avec sa catégorie, et le contrat prévoit que vous puissiez le contester, avec une réponse motivée.",
       "sources": [
         {

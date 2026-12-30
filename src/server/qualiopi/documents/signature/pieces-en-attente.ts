@@ -56,12 +56,18 @@ import type { DocumentType, DocumentStatutSignature } from "../../../../../prism
 export function enAttente(): {
   statutSignature: { in: DocumentStatutSignature[] };
   annuleeAt: null;
+  remplaceeParNumero: null;
 } {
   // 🔴 `annuleeAt: null` — une pièce ANNULÉE ne réclame plus de signature.
   // Sans ce filtre, annuler une pièce erronée la laissait dans « À traiter »
   // et dans la pastille, à réclamer indéfiniment la signature d'un document
   // qu'on vient précisément de déclarer sans valeur.
-  return { statutSignature: { in: ["partielle", "en_attente"] }, annuleeAt: null };
+  // Une pièce REMPLACÉE ne réclame plus de signature non plus : elle serait refusée.
+  return {
+    statutSignature: { in: ["partielle", "en_attente"] },
+    annuleeAt: null,
+    remplaceeParNumero: null,
+  };
 }
 
 /**

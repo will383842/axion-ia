@@ -73,6 +73,7 @@ import { etapeEnveloppes } from "./enveloppes-etape";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
+import { auDixPourEmail } from "./echeance-contrat";
 import { envoyerFinReservation, envoyerRappelDixJours } from "./emails-reservation";
 import { passerFileAttente } from "./file-attente";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
@@ -2683,6 +2684,7 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
           .filter(Boolean)
           .join(" "),
         entreprise: p.denomination,
+        ...(await auDixPourEmail(p.apporteurId, maintenant)),
       },
       entityType: "PresentationEntreprise",
       entityId: p.id,

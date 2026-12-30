@@ -8,6 +8,7 @@ import {
 } from "@/lib/commercial-application/reponse-entrante";
 import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { isCrmSyncReseauEtapesEnabled, isCrmSyncReseauNomsEnabled } from "@/server/crm-sync/config";
 import { porteUneEmpreinte } from "@/server/crm-sync/instantane-etape";
 import { lireLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
@@ -73,8 +74,22 @@ const DONNEES_TRANSMISES_AU_CRM: readonly string[] = [
 const DONNEES_DES_ETAPES: readonly string[] = [
   "étape du parcours et sa date",
   "empreinte codée de l'adresse e-mail",
-  "prénom et nom, s'ils ont été activés",
 ];
+
+/** Le prénom et le nom ne partent qu'avec leur propre réglage : la copie dit lequel des deux cas. */
+function ligneDesNoms(): string {
+  return isCrmSyncReseauNomsEnabled()
+    ? "prénom et nom : transmis"
+    : "prénom et nom : non transmis à ce jour, ou transmis avant l'arrêt de ce réglage";
+}
+
+function donneesDesEtapes(tente: boolean): string[] {
+  const lignes = [...DONNEES_DES_ETAPES, ligneDesNoms()];
+  // Aucune réponse favorable : le CRM a pu recevoir quand même.
+  return tente && isCrmSyncReseauEtapesEnabled()
+    ? lignes.map((l) => `a pu recevoir : ${l}`)
+    : lignes;
+}
 
 export interface ExportReseauApporteur {
   /** Sa fiche de suivi « candidat » dans le CRM (avant tout contrat) ; absente sans envoi tenté. */
@@ -219,6 +234,24 @@ export interface ExportReseauApporteur {
       readonly source: string;
       readonly objet: string;
       readonly extrait: string | null;
+    }>;
+    /** Retours (suggestion, difficulté, retour client) : type, sujet, texte déchiffré, état et dates. */
+    readonly retours?: ReadonlyArray<{
+      readonly type: string;
+      readonly origine: string;
+      readonly sujet: string;
+      readonly texte: string | null;
+      readonly statut: string;
+      readonly creeLe: Date;
+      readonly closLe: Date | null;
+    }>;
+    /** Vérifications d'entreprise (article 3.5) : numéros, réponse, date, écran d'origine. */
+    readonly verifications?: ReadonlyArray<{
+      readonly le: Date;
+      readonly origine: string;
+      readonly siren: string | null;
+      readonly siret: string | null;
+      readonly reponse: string;
     }>;
     /**
      * Ses déclarations d'appel (essai, contact) : SES seules lignes du journal. Le nom du client et la personne jointe
@@ -525,7 +558,16 @@ async function complementsDe(
       },
     }),
   );
-  return lignes.map((l) => ({ ...l, valeur: decryptPii(l.valeur) }));
+  return lignes.map((l) => ({ ...l, valeur: dechiffrerOuDire(l.valeur) }));
+}
+
+/** Une valeur abîmée ne prive pas la personne de toute sa copie : l'export le dit et continue. */
+function dechiffrerOuDire(v: string | null): string | null {
+  try {
+    return decryptPii(v);
+  } catch {
+    return "(illisible)";
+  }
 }
 
 /** Table « présenté par » : absente (fenêtre app/worker) = liste vide. */
@@ -601,22 +643,23 @@ async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | n
     throw e;
   });
   if (!ligne) return null;
+  // « 200_ignore » : le CRM a répondu qu'il gardait sa fiche, sans appliquer cet envoi.
+  const etat = ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente";
   return {
-    // « 200_ignore » : le CRM a répondu qu'il gardait sa fiche, sans appliquer cet envoi.
-    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
+    etat,
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
     donnees: porteUneEmpreinte(ligne.empreinte)
-      ? [...DONNEES_TRANSMISES_AU_CRM, ...DONNEES_DES_ETAPES]
+      ? [...DONNEES_TRANSMISES_AU_CRM, ...donneesDesEtapes(etat === "envoi_tente")]
       : DONNEES_TRANSMISES_AU_CRM,
   };
 }
 
-const DONNEES_DU_CANDIDAT: readonly string[] = [
+const donneesDuCandidat = (): readonly string[] => [
   "référence",
   "étape du parcours et sa date",
   "empreinte codée de l'adresse e-mail",
-  "prénom et nom, s'ils ont été activés",
+  ligneDesNoms(),
   "date d'émission de l'envoi",
 ];
 
@@ -636,7 +679,7 @@ async function ficheCandidatDe(empreinte: string): Promise<FicheCrmProExport | n
     etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
     recueLe: ligne.acquitteLe,
     dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
-    donnees: DONNEES_DU_CANDIDAT,
+    donnees: donneesDuCandidat(),
   };
 }
 
@@ -926,6 +969,41 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         }),
       ).catch((e: unknown) => {
         if (estTableAbsente(e)) return []; // table pas encore migrée (fenêtre app/worker)
+        throw e;
+      })
+    : [];
+  // Retours (lot 6-E4) : SES lignes. La priorité et l'assignation (suivi interne) ne sont pas lues. Table pas
+  // encore migrée : liste vide.
+  const retours = a
+    ? await Promise.resolve(
+        prisma.apporteurRetour.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { creeAt: "desc" },
+          select: {
+            type: true,
+            origine: true,
+            sujet: true,
+            texteChiffre: true,
+            statut: true,
+            creeAt: true,
+            closAt: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  // Vérifications d'entreprise (article 3.5). Table pas encore migrée : liste vide.
+  const verifications = a
+    ? await Promise.resolve(
+        prisma.apporteurVerification.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { verifieeAt: "desc" },
+          select: { verifieeAt: true, origine: true, siren: true, siret: true, reponse: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
         throw e;
       })
     : [];
@@ -1454,6 +1532,22 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             source: m.source,
             objet: m.subject,
             extrait: decryptPii(m.excerpt),
+          })),
+          retours: retours.map((r) => ({
+            type: r.type,
+            origine: r.origine,
+            sujet: r.sujet,
+            texte: decryptPii(r.texteChiffre),
+            statut: r.statut,
+            creeLe: r.creeAt,
+            closLe: r.closAt,
+          })),
+          verifications: verifications.map((v) => ({
+            le: v.verifieeAt,
+            origine: v.origine,
+            siren: v.siren,
+            siret: v.siret,
+            reponse: v.reponse,
           })),
           appelsDeclares: appelsDeclares.map((x) => ({
             nature: x.nature,

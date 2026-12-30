@@ -225,4 +225,11 @@ describe("état du programme", () => {
     h.dernierPassage = null;
     expect(await rendre()).toContain("En retard");
   });
+
+  it("annonce : la suite au passage suivant n'est pas une erreur ; une annonce expirée, si", async () => {
+    h.alertes = [{ jobId: "challenge-annonce-plafond-c1-2026-12-24", createdAt: new Date() }];
+    expect(await rendre()).not.toContain("annonce par e-mail");
+    h.alertes = [{ jobId: "challenge-annonce-expiree-c1", createdAt: new Date() }];
+    expect(await rendre()).toContain("annonce par e-mail");
+  });
 });

@@ -170,13 +170,13 @@ export async function CoquilleStagiaire({ section, locale, children }: CoquilleS
  * Refus d'accès — message DIFFÉRENCIÉ selon la cause.
  *
  * Les trois cas n'appellent pas la même action du bénéficiaire, et le dernier
- * doit continuer à dire « contactez l'organisme de formation » : il couvre aussi
+ * doit continuer à dire « contactez Axion-IA.com » : il couvre aussi
  * les pannes Prisma et les échecs de déchiffrement.
  */
 const MESSAGES_REFUS: Record<RaisonRefus, string> = {
   absente: "Vous n’êtes pas connecté. Utilisez le lien qui vous a été transmis par courriel.",
   expiree: "Votre lien a expiré ou a été révoqué. Demandez-en un nouveau pour vous reconnecter.",
-  introuvable: "Votre profil est introuvable. Contactez l’organisme de formation.",
+  introuvable: "Votre profil est introuvable. Contactez Axion-IA.com.",
 };
 
 function AccesRefuse({ raison }: { raison: RaisonRefus }) {

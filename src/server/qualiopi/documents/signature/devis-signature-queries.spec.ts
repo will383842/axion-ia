@@ -7,6 +7,8 @@ vi.mock("@/lib/prisma", () => ({ prisma: { devis: { findFirst } } }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage }));
 
 import { lireDevisASigner } from "./devis-signature-queries";
+import { formatEurosFromCents } from "../base-layout";
+import { htLigneCents } from "@/server/qualiopi/legal/tva";
 
 const LIGNE = { designation: "Formation IA", quantite: 2, prixUnitaireHtCents: 50000 };
 
@@ -299,5 +301,43 @@ describe("lireDevisASigner — date de validité imprimée sur le PDF (lot E2)",
     expect(r?.dateValiditeImprimee).toBeNull();
     findFirst.mockResolvedValue(devisAvec({ documentGenere: { metadata: null } }));
     expect((await lireDevisASigner("doc1"))?.dateValiditeImprimee).toBeNull();
+  });
+});
+
+describe("devis classique périmé (REFONTE-429)", () => {
+  const passe = new Date(Date.now() - 2 * 86_400_000);
+
+  it("date dépassée, non signé : bloqué comme expiré", async () => {
+    findFirst.mockResolvedValue(devisAvec({ dateValidite: passe }));
+    expect((await lireDevisASigner("doc1"))?.statutBloquant).toBe("expire");
+  });
+
+  it("date dépassée mais déjà signé par le client : la relecture reste ouverte", async () => {
+    const d = devisAvec({ dateValidite: passe });
+    findFirst.mockResolvedValue({
+      ...d,
+      documentGenere: { ...d.documentGenere, signatures: [{ id: "s1" }] },
+    });
+    expect((await lireDevisASigner("doc1"))?.statutBloquant).toBeNull();
+  });
+
+  it("dernier jour de validité : encore signable", async () => {
+    findFirst.mockResolvedValue(devisAvec({ dateValidite: new Date() }));
+    expect((await lireDevisASigner("doc1"))?.statutBloquant).toBeNull();
+  });
+});
+
+describe("lireDevisASigner — total de ligne : le même arrondi que le PDF (REFONTE-467)", () => {
+  it("ligne négative au demi-centime : le montant de htLigneCents", async () => {
+    // 1,5 × -3,33 € = -499,5 centimes : -500 pour les totaux et le PDF.
+    const ligne = { designation: "Remise", quantite: 1.5, prixUnitaireHtCents: -333 };
+    findFirst.mockResolvedValue(
+      devisAvec(
+        photo({ lignes: [ligne], regimeTva: "exoneration_261", client: { raisonSociale: "C" } }),
+      ),
+    );
+    const r = await lireDevisASigner("doc1");
+    expect(htLigneCents(ligne)).toBe(-500);
+    expect(r?.lignes[0]?.totalHtLisible).toBe(formatEurosFromCents(htLigneCents(ligne)));
   });
 });

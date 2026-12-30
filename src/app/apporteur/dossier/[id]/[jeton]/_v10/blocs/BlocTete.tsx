@@ -28,7 +28,7 @@ export function BlocTete({
 }) {
   const Titre = niveau === 1 ? "h1" : "h2";
   return (
-    <Bloc fond={fond} href={href} decor={decor} className="sb-tete">
+    <Bloc fond={fond} href={href} decor={decor} className="sb-tete min-w-0">
       <Titre className="sb-titre-page">
         {titre}
         {accent ? (

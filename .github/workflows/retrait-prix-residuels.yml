@@ -52,7 +52,7 @@ jobs:
   copie:
     name: Essai sur une copie (R2 → Postgres éphémère)
     if: ${{ inputs.mode == 'copie' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # fournit le client PostgreSQL 16 (runbook R22)
     timeout-minutes: 60
     services:
       postgres:
@@ -84,6 +84,8 @@ jobs:
       - run: pnpm prisma:generate
       - name: Install aws-cli
         run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Client PostgreSQL de la version du serveur d'essai
+        run: bash scripts/ci/installer-client-postgres.sh
       - name: Restaurer la dernière sauvegarde dans la copie
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -91,6 +93,7 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
         run: |
           set -euo pipefail
           chmod +x scripts/restore-postgres-test-r2.sh scripts/backup-lib.sh

@@ -25,6 +25,7 @@ export const MSG_SUPER_ADMIN_RESERVE =
 export const MSG_DERNIER_SUPER_ADMIN =
   "C'est le dernier super-admin actif : il ne peut être ni suspendu ni rétrogradé. Nommez d'abord un autre super-admin.";
 export const MSG_COMPTE_INTROUVABLE = "Compte introuvable.";
+export const MSG_SESSION_EXPIREE = "Votre session a expiré, reconnectez-vous.";
 export const MSG_APPELANT_REFUSE = "Permission insuffisante.";
 export const MSG_ROLE_RESERVE = "Changement de rôle réservé au super-admin.";
 
@@ -164,7 +165,26 @@ export interface DemandeActionSurCompte {
   appelantId: string;
   cibleId: string;
   adresseIp?: string | null;
+  /** Sur son propre compte : n'écrire que si la version est celle de la session. */
+  versionAppelant?: number | undefined;
 }
+
+const cibleAttendue = (d: DemandeActionSurCompte) =>
+  d.cibleId === d.appelantId && d.versionAppelant !== undefined
+    ? { id: d.cibleId, sessionVersion: d.versionAppelant }
+    : { id: d.cibleId };
+
+/**
+ * Aucune ligne écrite. Sur son propre compte, l'appelant vient d'être relu sous
+ * verrou : il existe, c'est donc sa version de session qui a changé.
+ */
+const refusSansEcriture = (d: DemandeActionSurCompte): ResultatMiseAJourCompte => ({
+  ok: false,
+  error:
+    d.cibleId === d.appelantId && d.versionAppelant !== undefined
+      ? MSG_SESSION_EXPIREE
+      : MSG_COMPTE_INTROUVABLE,
+});
 
 /** Réinitialisation de la double authentification d'un autre compte. */
 export async function appliquerReinitialisation2FA(
@@ -176,10 +196,15 @@ export async function appliquerReinitialisation2FA(
       return { ok: false, error: MSG_SUPER_ADMIN_SEUL };
     }
     const ecrit = await tx.adminUser.updateMany({
-      where: { id: demande.cibleId },
-      data: { twoFactorEnabled: false, twoFactorVerified: false, twoFactorSecret: null },
+      where: cibleAttendue(demande),
+      data: {
+        twoFactorEnabled: false,
+        twoFactorVerified: false,
+        twoFactorSecret: null,
+        sessionVersion: { increment: 1 },
+      },
     });
-    if (ecrit.count === 0) return { ok: false, error: MSG_COMPTE_INTROUVABLE };
+    if (ecrit.count === 0) return refusSansEcriture(demande);
     await tx.activityLog.create({
       data: {
         adminUserId: demande.appelantId,
@@ -216,10 +241,10 @@ export async function appliquerReinitialisationMotDePasse(
       return { ok: false, error: MSG_SUPER_ADMIN_SEUL };
     }
     const ecrit = await tx.adminUser.updateMany({
-      where: { id: demande.cibleId },
-      data: { passwordHash: demande.passwordHash },
+      where: cibleAttendue(demande),
+      data: { passwordHash: demande.passwordHash, sessionVersion: { increment: 1 } },
     });
-    if (ecrit.count === 0) return { ok: false, error: MSG_COMPTE_INTROUVABLE };
+    if (ecrit.count === 0) return refusSansEcriture(demande);
     await tx.activityLog.create({
       data: {
         adminUserId: demande.appelantId,

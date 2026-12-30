@@ -2,15 +2,14 @@
  * Fiche d'un apporteur, bloc « Carnet » : remettre une copie ou effacer (contrat résilié), relancer un
  * envoi en échec. Administrateurs seulement, revérifié ICI. Règles dans `carnet/console`.
  *
+ * ⚠️ Pas de `revalidatePath` : le bloc disparaît quand il n'a plus rien à faire, et son message avec lui.
+ *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
  */
 
 "use server";
 
-import { revalidatePath } from "next/cache";
-
 import { auth } from "@/auth";
-import { adminPath } from "@/lib/admin-path";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { copieDuCarnet, effacerCarnetDeFinDeContrat, relancerEnvoiEnEchec } from "./carnet/console";
@@ -61,7 +60,6 @@ export async function effacerCarnetApporteurAction(
       const id = champ(fd, "apporteurId");
       if (!(await effacerCarnetDeFinDeContrat(admin, id)))
         return { ok: false as const, message: "Le contrat n'est pas résilié." };
-      revalidatePath(adminPath("fr", `apporteurs/${id}`));
       return { ok: true as const, message: "Carnet effacé." };
     },
     ECHEC,
@@ -80,7 +78,6 @@ export async function relancerEnvoiCarnetAction(
       const id = champ(fd, "apporteurId");
       if (!(await relancerEnvoiEnEchec(admin, id, champ(fd, "transmissionId"))))
         return { ok: false as const, message: "Cet envoi n'est plus en échec." };
-      revalidatePath(adminPath("fr", `apporteurs/${id}`));
       return { ok: true as const, message: "Envoi relancé : il repart au prochain passage." };
     },
     ECHEC,

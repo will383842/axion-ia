@@ -109,3 +109,17 @@ describe("buildClientPrefillFromSubmission", () => {
     expect(() => buildClientPrefillFromSubmission({ id: "s", details: ["array"] })).not.toThrow();
   });
 });
+
+describe("coordonnée non déchiffrée", () => {
+  it("n'entre jamais dans la fiche client", () => {
+    const entree = {
+      companyName: "Exemple",
+      contactName: "Illisible",
+      contactEmail: "Illisible",
+      contactPhone: "Illisible",
+      address: "Illisible",
+      details: {},
+    } as unknown as Parameters<typeof buildClientPrefillFromSubmission>[0];
+    expect(JSON.stringify(buildClientPrefillFromSubmission(entree))).not.toContain("Illisible");
+  });
+});

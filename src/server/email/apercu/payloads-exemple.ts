@@ -339,7 +339,7 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   savedHoursPerYear: 320,
   sectorLabel: "Industrie",
   signataireNom: "Camille Dupont",
-  signature: "Williams\nAxion-IA",
+  signature: "Williams\nAxion-IA.com",
   signatureUrl: `${SITE_URL}/fr/portail/signer/jeton-de-demonstration`,
   // Identité structurée : « Bonjour Monsieur Dupont, » (devis-envoi, relance-devis-client).
   salutation: { civilite: "monsieur", nomFamille: "Dupont" },
@@ -381,6 +381,8 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   motif: "Motif d'exemple, saisi par l'administrateur.",
   // `apporteur-non-commissionne` : sans lui l'aperçu montrait « » (guillemets vides).
   motifNonCommissionne: "Produit d'exemple, créé après la signature du contrat.",
+  departSixMois: "reservation",
+  articleContrat: "annexe 1, A1.8",
   argentEnJeu: true,
   lien: "https://exemple.invalid/lien-de-demonstration",
   // Lot 2 « changement de compte bancaire » : fins de compte fictives (4 caractères, jamais d'IBAN).
@@ -503,6 +505,24 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   "apporteur-invitation-appel": {
     offre: { offreEmploi: "Chargé de projet IA" },
+  },
+  // Prime validée : les deux variantes (la personne fait sa facture, ou nous la faisons).
+  "apporteur-prime-validee": {
+    "facture-a-envoyer": {
+      titre: "Prime exceptionnelle de janvier 2027",
+      montant: "2 000,00 €",
+      surFacture: true,
+      adresse: "factures@exemple.invalid",
+      recevoirAvant: "2 avril 2027",
+      datePromise: "10 avril 2027",
+      aEcrire: ["Vos nom, adresse et numéro SIREN."],
+    },
+    "rien-a-faire": {
+      titre: "Prime exceptionnelle de janvier 2027",
+      montant: "2 000,00 €",
+      surFacture: false,
+      versementLe: "10 avril 2027",
+    },
   },
   // Annonce d'un challenge : le titre du challenge fictif de janvier 2027 (la règle est dans le jeu commun).
   "apporteur-challenge-annonce": {

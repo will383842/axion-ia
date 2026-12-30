@@ -11,6 +11,7 @@ import {
 } from "@/server/content-gen/profiles/quality-profile-table";
 
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
+import { nombreSaisi } from "@/server/content-gen/shared/champ-numerique-reglage";
 
 // Les quatre niveaux d'exigence, en clair : la colonne les affichait bruts.
 const PROFIL_LABELS: Record<string, string> = {
@@ -42,7 +43,7 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
     return updateBenefitGateConfig({
       enabled: formData.get("enabled") === "on",
       llmJudge: formData.get("llmJudge") === "on",
-      minScore: Number(formData.get("minScore") ?? 70),
+      minScore: nombreSaisi(formData.get("minScore"), config.minScore),
     });
   }
 

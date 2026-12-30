@@ -3,13 +3,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  role: "admin",
   findMany: vi.fn(),
   compter: vi.fn(),
 }));
 
 vi.mock("@/features/console-contenus/relire/relire.css", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: "admin" } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: h.role } }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { findMany: h.findMany } } }));
 vi.mock("@/server/content-gen/config-store", () => ({
   readContentGenConfigDirect: async () => ({}),
@@ -48,7 +49,30 @@ const job = (id: string) => ({
 });
 
 describe("page « À relire »", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    h.role = "admin";
+  });
+
+  it.each([
+    ["admin", true],
+    ["editor", true],
+    ["reader", false],
+    ["secretaire", false],
+    ["responsable_qualite", false],
+  ])("rôle %s : les boutons de décision suivent `requireAdmin`", async (role, attendus) => {
+    h.role = role;
+    h.findMany.mockResolvedValue([job("1")]);
+    h.compter.mockResolvedValue(1);
+    const html = renderToStaticMarkup(
+      await PageARelire({
+        params: Promise.resolve({ adminPrefix: "px" }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    expect(html.includes("Approuver")).toBe(attendus);
+    expect(html.includes('name="motif"')).toBe(attendus);
+  });
 
   it("lit avec le filtre de la pastille et affiche le décompte de compterARelire()", async () => {
     h.findMany.mockResolvedValue([job("1"), job("2")]);

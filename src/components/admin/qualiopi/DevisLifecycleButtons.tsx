@@ -396,7 +396,6 @@ export function DevisLifecycleButtons({
           "Si un lien de signature a été envoyé au client, il est désactivé immédiatement.",
         libelleConfirmer: "Marquer refusé",
         destructif: true,
-        // `admin-button-refuse`, la classe par défaut, n'a que des couleurs : ni marge ni arrondi.
         classeConfirmer: "admin-button-danger",
       },
       () => {

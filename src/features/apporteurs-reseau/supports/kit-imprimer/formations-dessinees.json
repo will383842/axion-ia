@@ -1,0 +1,226 @@
+{
+  "flyerFormations": [
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour bien commencer",
+      "duree": "4 heures"
+    },
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour bien commencer, journée complète",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour les équipes",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour l’automatisation",
+      "duree": "2 jours"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour les RH",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour le marketing",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour les commerciaux",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour la finance",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour le juridique",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour la production",
+      "duree": "2 jours"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour les achats",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour la relation client",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour l’IT",
+      "duree": "2 jours"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour la santé",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour le BTP",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour l’immobilier",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour le commerce",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour l’hôtellerie-restauration",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour l’industrie",
+      "duree": "2 jours"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour le transport et la logistique",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour la banque et l’assurance",
+      "duree": "1 jour"
+    },
+    {
+      "groupe": "Séminaire",
+      "titre": "Séminaire IA — Mettre toute l’entreprise au diapason. Jusqu’à 50 participants",
+      "duree": "1 jour"
+    }
+  ],
+  "depliant": [
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour bien commencer",
+      "duree": "4 h"
+    },
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour bien commencer, journée complète",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour les équipes",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Pour tous les services",
+      "titre": "IA pour l’automatisation",
+      "duree": "2 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour la santé",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour le BTP",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour l’immobilier",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour le commerce",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour l’hôtellerie-restauration",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour l’industrie",
+      "duree": "2 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour le transport et la logistique",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par secteur",
+      "titre": "IA pour la banque et l’assurance",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour les RH",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour le marketing",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour les commerciaux",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour la finance",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour le juridique",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour la production",
+      "duree": "2 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour les achats",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour la relation client",
+      "duree": "1 j"
+    },
+    {
+      "groupe": "Par métier",
+      "titre": "IA pour l’IT",
+      "duree": "2 j"
+    },
+    {
+      "groupe": "Séminaire",
+      "titre": "Mettre toute l’entreprise au diapason. Jusqu’à 50 participants",
+      "duree": "1 j"
+    }
+  ]
+}

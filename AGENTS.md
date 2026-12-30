@@ -17,10 +17,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Avant d'écrire ou de modifier un texte visible (page, e-mail, article, fiche, script, consigne de rédacteur, réponse d'agent), lire le Guide de conviction v2, **document interne** : dépôt privé `axion-plans-prive`, `guide/v2/GUIDE-CONVICTION-V2.md` (sa « Page de tête » tient en une page) et `guide/v2/POSITIONNEMENT-WILLIAMS-22-12.md`. Il prime sur tout texte antérieur. Dans le code, la version condensée injectée aux rédacteurs est `src/server/content-gen/brand/guide-conviction.ts`. Règles courtes :
 
 - Le sujet est la transformation des entreprises ; l'IA et les automatisations sont des moyens.
-- Cinq gains à dire en premier (marges, charges de personnel plus légères, chiffre d'affaires, productivité, rentabilité), comme un but, jamais comme un résultat acquis.
+- Gains à dire en premier, sans en annoncer le nombre (marges, charges de personnel plus légères, chiffre d'affaires, productivité, trésorerie, rentabilité), comme un but, jamais comme un résultat acquis.
 - Public visé : TPE et PME, associations, fédérations, collectivités, administrations.
 - Chaque offre se vend seule : Journée IA, audit IA approfondi, formations IA, automatisations, mise en place. Hors Journée IA : « sur devis, après un échange ».
-- Interdits : « Diagnostic IA », « abonnement », prix par mois, chiffre de gain sans source, faux client, suppression de postes, délai de rapport, date de création, « interlocuteur unique ».
+- Interdits : « Diagnostic IA », « abonnement », prix par mois, chiffre de gain sans source, faux client, suppression de postes, délai de rapport, date de création, « interlocuteur unique », « 3 à 5 tâches ou priorités » (audit ou Journée IA), acompte et conditions de paiement sur une page publique, « Nous n'annonçons jamais un gain à l'avance », « perd du temps et de l'argent », tout slogan autre que l'officiel.
 
 ## Performance budget (Web Vitals 2026 — voir `_AUDIT/AUDIT-WEB-VITALS-2026-*.md`)
 
@@ -305,7 +305,7 @@ code serveur, 29 fichiers, aucune route nouvelle.
 
 - **Un seul POST Coolify à la fois** : `deploy` et `deploy_worker` partagent le groupe `deploy-coolify` (`queue: max`, jamais annulé). Un passage planifié ou une relance est SAUTÉ si un run plus ancien est en cours (hors run dont le job `deploy` du site est terminé). Une fusion (`push`) passe : son build tourne pendant la mise en ligne en cours, son job `deploy` attend.
 - **Un build en cours n'est jamais tué** : groupe `build-*` avec `cancel-in-progress: false`, sans `queue: max` (seul le dernier build ARRIVÉ en attente dans le groupe est gardé). Le lancement manuel a son groupe (suffixe `-manuel`) : une fusion ne l'évince pas.
-- **`latest` n'est posé qu'à l'étape `garde`**, jamais au build. Cette étape, en série, lit la prod, saute le lot si elle sert déjà ce commit ou un plus récent, contrôle les migrations, puis retague `latest` sur `sha-<7 car>`. Lot sauté : pas de POST, de purge, de `warm`, d'`indexnow` ni de worker. `content-gen-seed.yml` part quand même (il lit la conclusion du job `deploy`) : sans effet nuisible, les seeds sont rejouables.
+- **`latest` n'est posé qu'à l'étape `garde`**, jamais au build. Cette étape, en série, lit la prod, saute le lot si elle sert déjà ce commit ou un plus récent, contrôle les migrations, puis retague `latest` sur `sha-<7 car>`. Lot sauté : pas de POST, de purge, de `warm`, d'`indexnow` ni de worker. `content-gen-seed.yml` ne part plus après une mise en ligne : lancement à la main seulement, car il écrit la base de production.
 - **Aucune fusion perdue** : le job `relance` relance un passage (`relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé (pas après un retour arrière forcé).
 - **Version en ligne illisible** (`/fr` puis `/api/healthz`, 3 tours) : `push` et `relance` ÉCHOUENT au lieu de sauter la garde « une seule migration » ; le passage planifié est sauté ; sauf une fusion arrivée pendant un autre run : le build part et `garde` tranche. Ce refus ne condamne pas le commit : le passage planifié suivant le rejoue dès que le site répond ; 3 reprises au plus par commit. Déblocage immédiat (site vraiment en panne) : lancement manuel (sur demande de Will).
 - Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.

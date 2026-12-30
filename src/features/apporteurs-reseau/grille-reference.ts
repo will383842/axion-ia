@@ -177,21 +177,21 @@ export function grilleDeReference(): readonly TableauGrille[] {
       cle: "A1.2",
       titre: "Accompagnement individuel et coaching (1-to-1)",
       regle:
-        "Aucune commission : l'accompagnement individuel (coaching « one to one »), vendu à la séance ou à la journée, relève des prestations non commissionnées (A1.5 ci-dessous).",
+        "Aucune commission : l'accompagnement individuel (coaching « one to one »), vendu à la séance ou à la journée, relève des prestations non commissionnées (voir ci-dessous).",
       colonnes: ["Prestation", "Durée", "Prix public HT", "Commission"],
       lignes: accompagnement,
     },
     {
       cle: "A1.3",
       titre: "Audits",
-      regle: `${audit} du montant hors taxes facturé.`,
+      regle: `${audit} du montant hors taxes d'un audit vendu seul.`,
       colonnes: ["Palier", "Prix de référence HT", "Commission"],
       lignes: audits,
     },
     {
       cle: "A1.4",
       titre: "Implémentations",
-      regle: `${impl} du montant hors taxes facturé.`,
+      regle: `${impl} du montant hors taxes des frais de mise en service et des ventes en une fois.`,
       colonnes: ["Palier", "Prix de référence HT", "Commission"],
       lignes: implementations,
     },
@@ -211,6 +211,9 @@ export function grilleDeReference(): readonly TableauGrille[] {
       lignes: [
         { cellules: ["Maintenance", "Aucune"] },
         { cellules: ["Intervention sur demande", "Aucune"] },
+        { cellules: ["Abonnements", "Aucune"] },
+        { cellules: ["Hébergement", "Aucune"] },
+        { cellules: ["Licences", "Aucune"] },
       ],
     },
   ];

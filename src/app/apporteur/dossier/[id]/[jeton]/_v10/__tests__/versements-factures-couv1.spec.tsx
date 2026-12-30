@@ -213,6 +213,21 @@ describe("pièces qui bloquent un versement", () => {
     expect(depots(rendreHtml(bloquee()))).toBe(2);
   });
 
+  it("contrat signé : le dépôt est dans « Mes documents » ; ouverte à lui seul, un résilié n'y va jamais", () => {
+    const signe = renderToStaticMarkup(
+      <VueMesCommissionsV10
+        dossier={{ id: "d1", prenom: "Camille", pieces: [] }}
+        contexte={contexte}
+        vue={bloquee()}
+        releves={[]}
+        sousContrat
+      />,
+    );
+    expect(signe.match(/href="\/x\/documents#depot"/g)).toHaveLength(2);
+    expect(depots(signe)).toBe(0);
+    expect(rendreHtml(bloquee(), [])).not.toContain("/x/documents#depot");
+  });
+
   it("une seule manque, ou est à renvoyer : elle seule est demandée", () => {
     expect(rendre(bloquee(), [{ type: "vigilance", statut: "conforme" }])).toContain(
       "Une pièce manque pour vous verser : votre justificatif d'immatriculation.",

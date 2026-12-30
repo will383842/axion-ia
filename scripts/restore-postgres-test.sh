@@ -67,6 +67,10 @@ echo "  Backup ciblé : ${LATEST_MONTHLY}"
 rsync -avz "${HETZNER_STORAGE_USER}@${HETZNER_STORAGE_HOST}:${LATEST_MONTHLY}" \
   "${TMP_DIR}/backup.sql.gz.enc"
 
+# Client et serveur viennent de la même image : même version majeure.
+# shellcheck source=scripts/lib-client-postgres.sh
+source "$(dirname "$0")/lib-client-postgres.sh"
+
 # 2. Spin up Postgres test container
 echo "▶ Démarrage Postgres test container (port ${TEST_PG_PORT})…"
 docker run -d \
@@ -74,11 +78,11 @@ docker run -d \
   -e POSTGRES_PASSWORD="${TEST_PG_PASSWORD}" \
   -e POSTGRES_DB=axion_ia_restore_test \
   -p "${TEST_PG_PORT}:5432" \
-  postgres:16-alpine > /dev/null
+  "postgres:${PG_MAJEURE}-alpine" > /dev/null
 
-# Wait readiness
+# Wait readiness. Par TCP : le démarrage provisoire du conteneur n'écoute que le socket local.
 for i in {1..30}; do
-  if docker exec "${TEST_CONTAINER_NAME}" pg_isready -U postgres > /dev/null 2>&1; then
+  if docker exec "${TEST_CONTAINER_NAME}" pg_isready -h 127.0.0.1 -U postgres > /dev/null 2>&1; then
     break
   fi
   sleep 1
@@ -88,13 +92,17 @@ done
 echo "▶ Déchiffrement + restauration…"
 START_TS=$(date +%s)
 
+# shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+choisir_phrase_sauvegarde "${TMP_DIR}/backup.sql.gz.enc"
+export BACKUP_ENCRYPTION_PASSPHRASE
+
 openssl enc -aes-256-cbc -d -pbkdf2 -iter 100000 \
   -in "${TMP_DIR}/backup.sql.gz.enc" \
-  -pass "pass:${BACKUP_ENCRYPTION_PASSPHRASE}" \
+  -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
   | gunzip > "${TMP_DIR}/backup.sql"
 
-PGPASSWORD="${TEST_PG_PASSWORD}" psql \
-  -h localhost -p "${TEST_PG_PORT}" \
+docker exec -i "${TEST_CONTAINER_NAME}" psql \
   -U postgres -d axion_ia_restore_test \
   < "${TMP_DIR}/backup.sql" > "${TMP_DIR}/restore.log" 2>&1
 
@@ -106,8 +114,7 @@ declare -A counts
 TABLES=(admin_users bookings_options bookings_simple articles testimonials case_studies faqs)
 
 for table in "${TABLES[@]}"; do
-  count=$(PGPASSWORD="${TEST_PG_PASSWORD}" psql \
-    -h localhost -p "${TEST_PG_PORT}" \
+  count=$(docker exec "${TEST_CONTAINER_NAME}" psql \
     -U postgres -d axion_ia_restore_test \
     -tAc "SELECT COUNT(*) FROM ${table};" 2>/dev/null || echo "ERROR")
   counts[$table]=$count

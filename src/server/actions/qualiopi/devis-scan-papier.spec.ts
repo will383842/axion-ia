@@ -18,7 +18,10 @@ const h = vi.hoisted(() => ({
   apres: vi.fn(),
   horodater: vi.fn(),
   peut: vi.fn(),
+  antivirus: vi.fn(),
 }));
+
+vi.mock("@/server/careers/cv-storage", () => ({ verifierAuDepot: h.antivirus }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -118,6 +121,27 @@ beforeEach(() => {
   h.apres.mockResolvedValue({});
   h.horodater.mockResolvedValue("en_attente");
   h.log.mockResolvedValue(undefined);
+  h.antivirus.mockResolvedValue("ok");
+});
+
+describe("antivirus sur le scan", () => {
+  it("fichier refusé : rien n'est versé, message clair, trace au journal", async () => {
+    h.antivirus.mockResolvedValue("infecte");
+    const r = await verserScanDevisSigneAction(formulaire());
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("antivirus") });
+    expect(h.signer).not.toHaveBeenCalled();
+    expect(h.log).toHaveBeenCalledWith(
+      expect.objectContaining({ changes: { motif: "antivirus_infecte" } }),
+    );
+  });
+
+  it("antivirus en panne : le scan est versé, il n'est pas perdu", async () => {
+    h.antivirus.mockResolvedValue("muet");
+    const r = await verserScanDevisSigneAction(formulaire());
+    expect(r.ok).toBe(true);
+    expect(h.signer).toHaveBeenCalledTimes(1);
+    expect(h.antivirus).toHaveBeenCalledWith(OCTETS, "scan de devis signé");
+  });
 });
 
 describe("refus SANS R2 ni lecture de preuves", () => {

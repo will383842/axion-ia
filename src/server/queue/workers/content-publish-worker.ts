@@ -2074,7 +2074,7 @@ async function executePublishPipeline(
     await prisma.contentGenJob
       .update({
         where: { id: cgJob.id },
-        data: { status: "published", outputBlogPostId: existingArticle.id },
+        data: { status: "published", outputBlogPostId: existingArticle.id, errorMessage: null },
       })
       .catch(() => undefined);
     // Constat 3 — la relance rejoue revalidation, indexation, fact-check et QA.
@@ -2401,6 +2401,8 @@ async function executePublishPipeline(
       status: "published" as const,
       outputBlogPostId: a.id,
       completedAt: new Date(),
+      // Publié : l'ancien motif (« relecture obligatoire », report…) n'est plus affiché.
+      errorMessage: null,
     };
     if (!existingArticle && cgJob.status !== "cancelled") {
       const lie = await tx.contentGenJob.updateMany({

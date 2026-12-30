@@ -1,3 +1,4 @@
+import type { DepartSixMois } from "../../depart-six-mois";
 import type { FicheTextes } from "../types";
 import { ficheAudit } from "./audit";
 import { ficheFormation } from "./formation";
@@ -33,6 +34,9 @@ export function textesDeLaFiche(cle: string, _maintenant: Date = new Date()): Fi
 }
 
 /** S11 : l'aide-mémoire de l'apporteur (bureau seul, aucune donnée de personne). */
-export function textesAideMemoire(maintenant: Date = new Date()) {
-  return ficheAideMemoire(dateDeLaFiche(maintenant));
+export function textesAideMemoire(
+  maintenant: Date = new Date(),
+  depart: DepartSixMois = "contrat",
+) {
+  return ficheAideMemoire(dateDeLaFiche(maintenant), depart);
 }

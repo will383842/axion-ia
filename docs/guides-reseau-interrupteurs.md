@@ -424,8 +424,15 @@ passage. Il **n'envoie rien**, ne crée aucune fiche, ne lit ni corps ni pièce 
 - codes et liens de connexion envoyés par un robot ;
 - adresses mises à l'écart ; expéditeur illisible ; autres messages du « Spam ».
 
-Un message pour dpo, handicap ou accessibilite n'est jamais exclu par ses en-têtes ; il l'est encore si son
-expéditeur est un robot (`noreply`…), de notre domaine, illisible ou mis à l'écart.
+**Boîtes réservées.** Un message pour dpo, handicap ou accessibilite est toujours inscrit, sans objet ni extrait,
+que son expéditeur soit une personne, un robot, de notre domaine ou illisible. En copie cachée, il est reconnu si ses
+en-têtes le montrent (`Delivered-To`, `Received … for`, adresse de groupe…) : les en-têtes des messages exclus
+d'après leur expéditeur, et de tout le « Spam », sont donc lus aussi, sur le même plafond.
+
+**Personne effacée.** Rien n'est inscrit, que l'effacement vienne d'une demande ou d'un effacement ciblé par
+adresse. Seule exception : un message pour une boîte réservée, inscrit sans objet, extrait, nom ni adresse
+(« Adresse effacée » à l'écran), qu'il soit antérieur ou postérieur à l'effacement. Une demande réservée déjà
+inscrite et ouverte reste à traiter, masquée de même ; « Traité » vide alors l'identifiant du message.
 
 **Relecture quotidienne.** Une fois par jour, la liste de la réception sur 30 jours (10 pages au plus) est comparée
 aux messages déjà vus : un message remis du « Spam » à la réception est ainsi retrouvé en un jour environ. Au-delà de
@@ -440,8 +447,10 @@ passage à l'autre.
    `20261228140000_emails_non_ranges` est passée ; la fiche du registre (`docs/rgpd/echanges-par-email-conservation.md`)
    est importée ; `PII_ENCRYPTION_KEY` est posée sur le worker (sans elle, le relevé refuse de démarrer).
 2. `essai`, un passage au moins : lire la ligne `[emails-non-ranges]` du journal du worker et expliquer tout écart
-   avec le compte attendu. L'essai s'arrête au plafond de 200 lectures (`plafond: true`) et repart du même point à
-   chaque passage : son total est alors partiel.
+   avec le compte attendu. L'essai s'arrête au plafond de lectures (150 en réception, le reste pour le « Spam » ;
+   `plafond: true`) et repart du même point à chaque passage : son total est alors partiel. Pour chaque dossier,
+   `lus` moins la somme de `enregistres`, `dejaRanges`, `dejaConnus`, `exclus`, `enAttente` et `illisibles` donne les
+   messages pas encore examinés.
 3. `true`. Après deux passages : contrôler une dizaine de lignes dans Zoho, aucun doublon, aucun nouvel envoi
    attribuable au lot dans « E-mails envoyés ».
 
@@ -501,3 +510,17 @@ Allumé, un passage quotidien (06:17 UTC, lecture à 06:27, 06:37 et 06:52) envo
 3. Variables `ZOHO_MAIL_*` déjà posées sur le worker (les mêmes que les relevés).
 
 À noter dans le registre des interrupteurs de Will (`_INTERRUPTEURS-2026-12-05/REGISTRE-INTERRUPTEURS.md`, hors dépôt) : `SONDE_LIVRAISON_ENABLED`, worker, éteint.
+
+## `CV_ANTIVIRUS_OUVERTURE` — contrôle d'un fichier reçu à son ouverture
+
+Lu par le **site** seulement (cible `site` dans `coolify-drapeau.yml`, scope RUN), **éteint par défaut** : valeur exactement `true` pour allumer.
+
+Allumé, un CV ou une photo reçus passent à l'antivirus à chaque ouverture ou publication depuis la console. Fichier sain : rien ne change. Fichier refusé : il n'est ni affiché ni publié, et reste conservé. Pas de réponse de l'antivirus : la console propose de réessayer. Éteint : ouverture directe, comme avant.
+
+Pose : `gh workflow run coolify-drapeau.yml -f cle=CV_ANTIVIRUS_OUVERTURE -f valeur=true -f cible=site -f redeploy=true`. Retour arrière : la même commande avec `valeur=false`.
+
+## `SECURITE_ALERTES_ENABLED` — messages internes de sécurité
+
+Lu par le **site et le worker** (cible `les-deux` dans `coolify-drapeau.yml`, scope RUN), **allumé par défaut**, même absent : seule la valeur exacte `false` met les messages en pause. Le journal, lui, continue dans tous les cas.
+
+Pose : `gh workflow run coolify-drapeau.yml -f cle=SECURITE_ALERTES_ENABLED -f valeur=true -f cible=les-deux -f redeploy=true`. Poser `false` exige en plus `-f confirmer_extinction=true`.

@@ -17,6 +17,9 @@
 // fois dix jours avant et une fois le jour du dépassement, et porte ses deux gestes.
 // Aucun `server-only` : le passage quotidien (worker) l'appelle.
 
+import { avenantEnVigueur } from "./regle-attribution";
+import { articleProduitsNouveaux } from "./article-produits-nouveaux";
+import { lireAvenantEnregistre } from "./avenant/depot";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -150,6 +153,16 @@ async function tracer(
   }
 }
 
+/** L'article cité à la personne ; avenant illisible : « annexe 1 », sans numéro. */
+async function articleDuContrat(apporteurId: string, signature: unknown): Promise<string> {
+  try {
+    const avenant = avenantEnVigueur(await lireAvenantEnregistre(apporteurId), new Date());
+    return articleProduitsNouveaux(signature, avenant);
+  } catch {
+    return "annexe 1";
+  }
+}
+
 /** Geste de Williams : « Produit hors grille » (A1.7) sur une formation encore à qualifier. */
 export async function marquerHorsGrille(
   id: string,
@@ -191,7 +204,7 @@ export async function constaterNonCommissionne(
   try {
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: l.apporteurId },
-      select: { prenom: true, email: true },
+      select: { prenom: true, email: true, signatureApporteur: true },
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (destinataire) {
@@ -199,7 +212,11 @@ export async function constaterNonCommissionne(
         {
           gabarit: "apporteur-non-commissionne",
           destinataire,
-          payload: { contactName: decryptPii(a!.prenom) ?? "", motifNonCommissionne: m },
+          payload: {
+            contactName: decryptPii(a!.prenom) ?? "",
+            motifNonCommissionne: m,
+            articleContrat: await articleDuContrat(l.apporteurId, a!.signatureApporteur),
+          },
           entityType: "ApporteurReseau",
           entityId: l.apporteurId,
           jobId: `apporteur-non-commissionne-${id}`,

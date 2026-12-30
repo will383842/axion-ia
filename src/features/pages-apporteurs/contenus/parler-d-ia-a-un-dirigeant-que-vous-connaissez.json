@@ -1,13 +1,13 @@
 {
   "slug": "parler-d-ia-a-un-dirigeant-que-vous-connaissez",
-  "titre": "Apporteur d'affaires : comment parler d'IA ?",
-  "description": "Une question sur une tâche qui lui pèse, quelques mots à éviter et le bon moment pour proposer un échange avec Axion-IA.com.",
+  "titre": "Comment parler d'IA à un dirigeant, sans jargon ?",
+  "description": "Trois questions pour ouvrir la discussion, les mots à éviter et le bon moment pour proposer à un dirigeant un échange avec Axion-IA.com.",
   "h1": "Comment parler d'IA à un dirigeant que vous connaissez ?",
   "h1Accent": "IA",
   "accroche": "Une question sur sa semaine, et la conversation s'envole.",
-  "reponse": "Partez d'une tâche qui lui prend du temps, pas de la technique. Une seule question suffit, puis vous proposez un échange avec Axion-IA.com.",
-  "fil": "Parler d'IA",
-  "misAJour": "2026-12-29",
+  "reponse": "Partez d'une tâche qui prend du temps au dirigeant, pas de la technique. Une seule question suffit, puis l'apporteur d'affaires propose un échange avec Axion-IA.com.",
+  "fil": "Parler d'IA à un dirigeant",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "bulles",
     "mots": ["Une tâche", "Une question"],
@@ -37,7 +37,7 @@
             "origine": "piste"
           },
           {
-            "question": "Qui chez vous recopie encore les mêmes informations d'un document à l'autre ?",
+            "question": "Qui, dans votre équipe, recopie encore les mêmes informations d'un document à l'autre ?",
             "origine": "piste"
           },
           {
@@ -263,7 +263,7 @@
   "questions": [
     {
       "question": "Comment parler d'intelligence artificielle à un chef d'entreprise qui n'y connaît rien ?",
-      "reponse": "Parlez de ses tâches, pas de technique : devis à refaire, saisies répétées, courrier du soir. Demandez ensuite s'il veut qu'une équipe les regarde chez lui.",
+      "reponse": "Parlez de ses tâches, pas de technique : devis à refaire, saisies répétées, courrier du soir. Demandez ensuite s'il veut qu'une équipe d'Axion-IA.com les regarde chez lui.",
       "sources": [
         {
           "type": "plan12A",
@@ -317,7 +317,7 @@
     },
     {
       "question": "Puis-je donner un exemple de gain à un dirigeant pour le convaincre ?",
-      "reponse": "Non, laissez les chiffres à l'équipe. Renvoyez-le vers les cas concrets publiés sur le site, qui sont des situations types ; elle répondra ensuite à ses questions.",
+      "reponse": "Non, laissez les chiffres à Axion-IA.com. Renvoyez-le vers les cas concrets publiés sur son site, qui sont des situations types ; l'équipe répondra ensuite à ses questions.",
       "sources": [
         {
           "type": "site",
@@ -327,7 +327,7 @@
       ]
     },
     {
-      "question": "Que gagne-t-on à parler d'IA à un dirigeant qu'on connaît ?",
+      "question": "Que gagne un apporteur d'affaires quand sa discussion mène à une Journée IA ?",
       "reponse": "{{commission}} HT par Journée IA payée par son entreprise, à titre indicatif, selon le contrat, et {{taux}} des frais de mise en service payés ensuite.",
       "sources": [
         {
@@ -361,12 +361,20 @@
     {
       "type": "site",
       "href": "/fr/cas-concrets",
-      "libelle": "Les cas concrets"
+      "libelle": "Des cas concrets à citer dans la conversation"
     },
     {
       "type": "site",
       "href": "/fr/journee-ia",
-      "libelle": "La page de La Journée IA"
+      "libelle": "La Journée IA, expliquée au dirigeant"
+    },
+    {
+      "type": "page",
+      "slug": "message-pour-presenter-un-dirigeant"
+    },
+    {
+      "type": "page",
+      "slug": "a-quelle-entreprise-proposer-la-journee-ia"
     }
   ],
   "appel": {

@@ -879,7 +879,7 @@ export const KB_AI_ACT: readonly KbFact[] = [
   {
     id: "ai-act-020",
     text: "Un audit de conformité AI Act type comprend : cartographie des systèmes IA, classification des risques, gap analysis documentation technique, évaluation gouvernance données, test de biais et rapport de supervision humaine.",
-    source: "Axion-IA — Méthodologie audit AI Act v1.0",
+    source: "Axion-IA.com — Méthodologie audit AI Act v1.0",
     sourceUrl: "https://axion-ia.com/audit-ia",
     verifiedAt: "2026-05-25",
     verticales: ["audits"],

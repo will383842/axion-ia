@@ -11,9 +11,9 @@ vi.mock("next/link", () => ({ default: (p: { children: unknown }) => p.children 
 import AccesInvalidePage from "./page";
 
 describe("acces-invalide, clé allumée", () => {
-  it("dit que le lien est valable 90 jours et renvoie vers l'organisme de formation", async () => {
+  it("dit que le lien est valable 90 jours et renvoie vers Axion-IA.com", async () => {
     const html = renderToStaticMarkup((await AccesInvalidePage()) as never);
     expect(html).toContain("90 jours");
-    expect(html).toContain("organisme de formation");
+    expect(html).toContain("contactez Axion-IA.com");
   });
 });

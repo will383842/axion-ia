@@ -12,7 +12,7 @@
 import type { ReactNode } from "react";
 import { Recapitulatif } from "../blocs";
 import type { Habillage } from "../habillage";
-import { recapRendezVous } from "./rendez-vous-recap";
+import { recapRendezVous, vedetteRendezVous } from "./rendez-vous-recap";
 
 export const HABILLAGE_RENDEZ_VOUS: Habillage = {
   pastille: (c): string | undefined => {
@@ -24,6 +24,13 @@ export const HABILLAGE_RENDEZ_VOUS: Habillage = {
   },
   avantCorps: (c): ReactNode => {
     const recap = recapRendezVous(c.nom, c.payload, c.locale);
-    return recap === null ? null : <Recapitulatif titre={recap.titre} lignes={recap.lignes} />;
+    return recap === null ? null : (
+      <Recapitulatif
+        titre={recap.titre}
+        lignes={recap.lignes}
+        vedette={vedetteRendezVous(recap, c.locale)}
+        locale={c.locale}
+      />
+    );
   },
 };

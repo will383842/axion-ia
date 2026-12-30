@@ -9,6 +9,9 @@ import { MOTS_RESEAU } from "@/features/apporteurs-reseau/mots-reseau";
  */
 export const TEXTES_ENTREPRISES = {
   titre: "Mes entreprises",
+  voirMaPage: "Voir ma page web",
+  ecrire: "Écrire",
+  commentCaMarche: "Comment ça marche",
   etiquetteOnglets: "Dans cette rubrique",
   ongletDeclarations: "Vos déclarations",
   ongletDemandes: "Demandes reçues",
@@ -56,8 +59,8 @@ export const TEXTES_ENTREPRISES = {
   voirLienEtDetail: "Voir le lien de réservation et le détail",
   declareeLe: (date: string) => `Déclarée le ${date}`,
   commission: "Commission",
-  commissionDue: (montant: string) => `Commission due ${montant}`,
-  commissionVersee: (montant: string) => `Commission versée ${montant}`,
+  commissionDue: (montant: string) => `Commission due ${montant} HT`,
+  commissionVersee: (montant: string) => `Commission versée ${montant} HT`,
   commissionSuspendue: "Commission suspendue",
   /** Statuts sans montant : le statut en toutes lettres, jamais un chiffre. */
   commissionSansMontant: {

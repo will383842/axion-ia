@@ -461,11 +461,11 @@ describe("🔴 le contenu : mots interdits, typographie, SEO", () => {
     expect(FAQ.questions.some((q) => /filmé/.test(q.reponse))).toBe(true);
   });
 
-  it("le H1 est l'accroche validée, suivi de la promesse « journée offerte »", () => {
+  it("le H1 est la phrase de positionnement, suivi de la promesse « journée offerte »", () => {
     expect(`${HEROS.titreAvant}${HEROS.titreAccent}${HEROS.titreApres}`).toBe(
-      "Vous entendez parler d’IA partout et ne savez plus par où commencer ? Nous, si.",
+      "Nous repérons où votre entreprise peut gagner plus, puis nous le mettons en place avec vous.",
     );
-    expect(HEROS.titreAccent).toBe("Nous, si.");
+    expect(HEROS.titreAccent).toBe("avec vous.");
     expect(HEROS.promesse).toBe(
       "Une journée offerte dans votre entreprise : audit + formation IA de votre équipe.",
     );

@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · vue d'ensemble.
+ * Admin — Espace presse · vue d'ensemble.
  *
  * Compteurs communiqués / médias (total + brouillons/publiés) + liens vers les
  * deux sous-modules. Server Component force-dynamic — lit directement via prisma
@@ -17,7 +17,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Vue d'ensemble | Axion-IA Admin",
+  title: "Espace presse — Vue d'ensemble | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
@@ -58,8 +58,8 @@ export default async function PressOverviewPage({ params }: PageProps) {
   return (
     <AdminPageShell>
       <AdminPageHeader
-        title="Salle de presse"
-        description="Gérez les communiqués de presse et le kit média de marque (logos, chartes, brand book) servis sur la salle de presse publique."
+        title="Espace presse"
+        description="Gérez les communiqués de presse et le kit média de marque (logos, chartes, brand book) servis dans l’espace presse public."
       />
 
       <div className="mb-[var(--space-admin-7)] grid grid-cols-1 gap-[var(--space-admin-5)] sm:grid-cols-2 lg:grid-cols-4">

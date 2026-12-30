@@ -49,3 +49,13 @@ describe("revue à 3 ans des échanges", () => {
     expect(Object.keys(arg.select)).not.toContain("contactEmail");
   });
 });
+
+describe("revue des trois ans : demandes de rappel", () => {
+  it("les inclut dans la liste à revoir", async () => {
+    findMany.mockReset().mockResolvedValueOnce([]);
+    await demandesARevoir(new Date("2026-12-30"));
+    expect(JSON.stringify(findMany.mock.calls[0]![0].where)).toContain(
+      '{"details":{"path":["unifiedType"],"equals":"rappel"}}',
+    );
+  });
+});

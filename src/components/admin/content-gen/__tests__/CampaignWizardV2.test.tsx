@@ -231,4 +231,54 @@ describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
       else process.env.TZ = tzAvant;
     }
   });
+
+  it.each([
+    ["Contenus par jour", "1001", "Contenus par jour : saisissez un nombre de 1 à 1000."],
+    ["Contenus par jour", "-5", "Contenus par jour : saisissez un nombre de 1 à 1000."],
+    ["Nom de la campagne", "x".repeat(121), "Nom de la campagne : 120 caractères au plus."],
+  ])(
+    "12 — %s hors bornes : refus expliqué, on reste à l'étape 3",
+    async (libelle, valeur, message) => {
+      const user = userEvent.setup();
+      render(<CampaignWizardV2 adminPrefix="admin" />);
+      await versEtape3(user, "Test campagne");
+      fireEvent.change(screen.getByLabelText(libelle), { target: { value: valeur } });
+      await user.click(screen.getByText("Suivant →"));
+      expect(toastErrorMock).toHaveBeenCalledWith(message);
+      expect(screen.getByText("Étape 3 — Combien / à quel rythme ?")).toBeTruthy();
+    },
+  );
+
+  it("13 — le coût montré au récapitulatif est enregistré avec la campagne", async () => {
+    const user = userEvent.setup();
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Enregistrer en brouillon"));
+    expect(createCampaignMock.mock.calls[0]![0]).toMatchObject({ estimatedCostUsd: 225 });
+  });
+
+  it("11 — sans limite : le coût et le volume disent qu'ils portent sur 30 jours", async () => {
+    const user = userEvent.setup();
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    await user.click(screen.getByLabelText(/Sans limite/i));
+    expect(screen.getByText(/225 \$ pour 30 jours/)).toBeTruthy();
+    expect(screen.getByText("Sans limite (estimation sur 30 jours)")).toBeTruthy();
+    await user.click(screen.getByText("Suivant →"));
+    expect(screen.getByText(/225 \$ pour 30 jours/)).toBeTruthy();
+    expect(screen.getByText(/150 contenus sur 30 jours/)).toBeTruthy();
+    await user.click(screen.getByText("Lancer la campagne"));
+    expect(String(vi.mocked(window.confirm).mock.calls[0]![0])).toContain("n'a pas de limite");
+  });
+
+  it("12 — un seul contenu par jour : « 1 contenu », au singulier", async () => {
+    const user = userEvent.setup();
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    fireEvent.change(screen.getByLabelText("Contenus par jour"), { target: { value: "1" } });
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Lancer la campagne"));
+    expect(String(vi.mocked(window.confirm).mock.calls[0]![0])).toContain("1 contenu par jour");
+  });
 });

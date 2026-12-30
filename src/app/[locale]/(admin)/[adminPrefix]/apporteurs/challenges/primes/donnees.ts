@@ -2,6 +2,7 @@
 // contrôle du rôle. Aucun calcul : les montants sont ceux de la page des primes de chaque challenge.
 // Liste triée par NOM, jamais par montant ni par Journées.
 
+import { precisionDeCooptation } from "@/features/apporteurs-reseau/precision-cooptation";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,8 @@ export interface PrimeListee {
   challengeId: string;
   challenge: string;
   nom: string;
+  /** Prime de présentation : qui a été présenté, ou que la personne l'a été. */
+  precision: string | null;
   cas: "a_valider" | "complement" | "a_reprendre";
   montantCents: number | null;
   nbJournees: number;
@@ -45,7 +48,11 @@ export async function lirePrimesATraiter(): Promise<PrimeListee[]> {
   });
   const challengeDe = new Map(challenges.map((c) => [c.id, c]));
   const apporteurs = await prisma.apporteurReseau.findMany({
-    where: { id: { in: [...new Set(primes.map((p) => p.apporteurId))] } },
+    where: {
+      id: {
+        in: [...new Set(primes.flatMap((p) => [p.apporteurId, p.presenteId ?? p.apporteurId]))],
+      },
+    },
     select: { id: true, prenom: true, nom: true },
   });
   // Un nom illisible ne prive que sa ligne de nom, jamais la page de toutes les autres.
@@ -68,6 +75,7 @@ export async function lirePrimesATraiter(): Promise<PrimeListee[]> {
         challengeId: p.challengeId,
         challenge: challenge?.titre ?? "",
         nom: nomDe.get(p.apporteurId) || "Apporteur",
+        precision: precisionDeCooptation(p, nomDe),
         cas,
         montantCents:
           cas === "complement"

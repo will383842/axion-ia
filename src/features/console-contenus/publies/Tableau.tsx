@@ -13,10 +13,12 @@ const FORMAT_NOMBRE = new Intl.NumberFormat("fr-FR");
 export function Tableau({
   adminPrefix,
   lignes,
+  mesurees,
   vide = "Aucun article publié pour ce filtre",
 }: {
   adminPrefix: string;
   lignes: ReadonlyArray<LignePubliee>;
+  mesurees: boolean;
   vide?: string | undefined;
 }) {
   if (lignes.length === 0) {
@@ -63,7 +65,14 @@ export function Tableau({
                   </time>
                 </td>
                 <td>
-                  <b>{FORMAT_NOMBRE.format(l.vues)}</b>
+                  {mesurees ? (
+                    <b>{FORMAT_NOMBRE.format(l.vues)}</b>
+                  ) : (
+                    <span title="Visites pas encore mesurées">
+                      <span aria-hidden="true">—</span>
+                      <span className="cc-pub-sr">pas encore mesurées</span>
+                    </span>
+                  )}
                 </td>
                 <td>
                   <a className="cc-lien-voir cc-pub-voir" href={lien}>

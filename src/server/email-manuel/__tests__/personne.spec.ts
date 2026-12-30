@@ -277,3 +277,12 @@ describe("fiche vidée par un effacement", () => {
     expect((await suivrePersonne(personne({ contactId: "c1" })))?.ficheVidee).toBe(false);
   });
 });
+
+describe("demandes sans adresse e-mail (rappels téléphoniques)", () => {
+  it("la recherche d'empreintes manquantes les écarte", async () => {
+    b.demandes.mockClear();
+    await empreintesDeLaPersonne(personne());
+    const filtres = b.demandes.mock.calls.map((c: unknown[]) => JSON.stringify(c[0]));
+    expect(filtres.some((f: string) => f.includes('"contactEmail":{"not":""}'))).toBe(true);
+  });
+});

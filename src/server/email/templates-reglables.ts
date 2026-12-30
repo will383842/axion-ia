@@ -266,6 +266,7 @@ export const TEMPLATES_EXCLUS: readonly GroupeExclu[] = [
       "apporteur-releve-mensuel",
       "apporteur-file-attente-premier-rang",
       "apporteur-virement-fait",
+      "apporteur-prime-validee",
       "apporteur-avenant-propose",
       "apporteur-avenant-relance",
       "apporteur-avenant-enregistre",

@@ -267,7 +267,7 @@ export const ADMIN_NAV_GROUP_LABELS: Record<AdminNavGroup, string> = {
   // Vitals et les statistiques : introuvable parmi 162 entrees.
   emails: "E-mails",
   "image-bank": "Banque d'images",
-  presse: "Salle de presse",
+  presse: "Espace presse",
   chatbot: "Chatbot",
   // « Ops & monitoring » + « Système », réunis le 2026-09-28 : les deux
   // servent au même rare usage (vérifier que le site tourne, gérer les accès).
@@ -511,9 +511,15 @@ export function buildAdminNav(
      * trouve toujours toutes les anciennes pages : celles sorties du rail gardent leur ligne.
      */
     readonly apporteursV10?: EntreesApporteursNav | undefined;
+    /** « E-mails non rangés » : `false` pour un rôle qui ne peut pas ouvrir l'écran. Absent = présent. */
+    readonly emailsNonRanges?: boolean | undefined;
   } = {},
 ): ReadonlyArray<AdminNavItem> {
-  const socle = buildAdminNavSocle(adminPrefix);
+  const complet = buildAdminNavSocle(adminPrefix);
+  const socle =
+    options.emailsNonRanges === false
+      ? complet.filter((i) => i.href !== `/fr/${adminPrefix}/contacts/emails-non-ranges`)
+      : complet;
   const items = options.apporteursV10
     ? apporteursEnSeptEntrees(socle, adminPrefix, options.apporteursV10)
     : socle;
@@ -792,6 +798,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       // rendue avec Rendez-vous et Agenda, donc retirée de la liste du groupe
       // pour ne pas apparaître deux fois. Reste dans ⌘K et le fil d'Ariane.
       epingle: true,
+    },
+    // Reçus dans la boîte de l'entreprise et absents de toutes les fiches (2026-12-28).
+    {
+      href: `${base}/contacts/emails-non-ranges`,
+      label: "E-mails non rangés",
+      icon: "MailWarning",
+      group: "contacts",
+      navLevel: 0,
     },
     // « Messages » = TOUTES les soumissions. Ses 8 catégories sont rendues
     // juste en dessous, indentées d'un cran (`navLevel: 2`) — demande Will

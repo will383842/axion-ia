@@ -175,7 +175,6 @@ export function DeposerVideos({ jeton }: { jeton: string }) {
     verrou.current = true;
     setEnMain(fichier.name);
     setErreur(null);
-    setAReprendre(null);
     try {
       await envoi();
     } finally {
@@ -213,6 +212,9 @@ export function DeposerVideos({ jeton }: { jeton: string }) {
       return setErreur(init.passager ? `${init.message} Réessayez.` : init.message);
     }
     const { id, tailleMorceau } = init.corps;
+    // Le nouvel envoi est ouvert : la reprise du précédent n'est plus proposée. Avant, un fichier
+    // refusé l'effaçait aussi.
+    setAReprendre(null);
     setOuvertsIci((ids) => [...ids, id]);
     await transferer({ fichier, id, tailleMorceau, morceau: 0 });
   }
@@ -273,8 +275,14 @@ export function DeposerVideos({ jeton }: { jeton: string }) {
       headers: entete,
     });
     if (!fin.ok) {
-      arreter("fin", fin.raison, fin.message, fin.passager ? { ...envoi, morceau: n } : null);
+      return arreter(
+        "fin",
+        fin.raison,
+        fin.message,
+        fin.passager ? { ...envoi, morceau: n } : null,
+      );
     }
+    setAReprendre(null);
   }
 
   async function retirer(id: string) {

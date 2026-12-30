@@ -57,6 +57,7 @@ import {
 } from "./signature-regles";
 import { argentEnJeu, retraitDe } from "./retrait";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { articleProduitsNouveaux } from "./article-produits-nouveaux";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import {
   regleDe,
@@ -295,6 +296,8 @@ export interface DossierVue {
   contratSigneSha256: string | null;
   /** Le contrat signé des deux parties existe (téléchargeable par l'apporteur). */
   aContratSigne: boolean;
+  /** L'article du contrat sur les produits créés après la signature (« annexe 1, A1.8 »…). */
+  articleProduitsNouveaux?: string;
   /** `regleDe(signature, interrupteur)` : « rendez_vous » ou `null` (contrat 2.6, inchangé). */
   regleAttribution?: RegleAttribution;
   /** Contrat signé en 2.8 ou après : la commission ne dépend plus de la réalisation (art. 4.2), interrupteur ou non. */
@@ -372,6 +375,10 @@ export async function lireDossier(apporteurId: string): Promise<DossierVue | nul
       maintenant,
     ),
     contratDepuis2_8: versionAuMoins(a.signatureApporteur, "2.8"),
+    articleProduitsNouveaux: articleProduitsNouveaux(
+      a.signatureApporteur,
+      avenantEnVigueur(avenant, maintenant),
+    ),
     // La version EN VIGUEUR aujourd'hui : la signature, ou un avenant enregistré qui a pris effet (jamais un effet
     // à venir).
     contratSigne2_11: versionAuMoins(
