@@ -279,7 +279,7 @@
     "intertitre": "Micro-entreprise créée : qui voir en premier ?",
     "accent": "qui voir",
     "connaissances": "Le traiteur qui a préparé votre dernière fête de famille dirige sa petite maison : passez le remercier et laissez un flyer sur le comptoir.",
-    "visites": "Repérez les PME installées autour de chez vous et passez les saluer. Une nouvelle activité locale se présente très bien de vive voix."
+    "visites": "Repérez les entreprises installées près de votre domicile et passez les saluer. Une nouvelle activité locale se présente très bien de vive voix."
   },
   "questionsIntertitre": "Que demande-t-on souvent avant de créer ?",
   "questions": [
@@ -342,7 +342,7 @@
       ]
     },
     {
-      "question": "Que gagne une micro-entreprise qui présente une PME à Axion-IA.com ?",
+      "question": "Que gagne une micro-entreprise qui présente une entreprise à Axion-IA.com ?",
       "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
       "sources": [
         {
