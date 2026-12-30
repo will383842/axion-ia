@@ -102,3 +102,46 @@ describe("mot de production et atelier vendu : refusé", () => {
     expect(juger(bloc(`L'atelier usine dix pièces. Places limitées. ${CALCUL}`))).toBe("echec");
   });
 });
+
+describe("atelier d'IA : ce n'est pas un lieu de travail", () => {
+  it.each([
+    "Un atelier machine learning réunit vos équipes.",
+    "Un atelier ChatGPT produit des modèles de courriel.",
+    "Un atelier de prompts fabrique vos modèles de courriel.",
+    "Un atelier Copilot produit vos comptes rendus.",
+    "Un atelier deep learning sur vos machines.",
+  ])("avant le bloc et dedans : %s", (t) => {
+    expect(juger(avant(t))).toBe("echec");
+    expect(juger(bloc(`${t} ${CALCUL}`))).toBe("echec");
+  });
+});
+
+describe("prix de l'atelier après d'autres mots", () => {
+  it.each([
+    "L'atelier réglage machine coûte 100 € HT.",
+    "L'atelier réglage machine, c'est 100 € HT.",
+    "Un atelier machine vaut 100 € HT.",
+  ])("avant le bloc et dedans : %s", (t) => {
+    expect(juger(avant(t))).toBe("echec");
+    expect(juger(bloc(`${t} ${CALCUL}`))).toBe("echec");
+  });
+});
+
+describe("« atelier » dans un attribut de balise : rien n'est retiré", () => {
+  it.each([
+    'L\'atelier usine dix pièces <a href="/ateliers/ia" title="Atelier IA">voir</a>.',
+    'L\'atelier usine dix pièces <img alt="Atelier IA, 100 € HT">',
+  ])("dedans : %s", (t) => {
+    expect(juger(bloc(`${t} ${CALCUL}`))).toBe("echec");
+  });
+});
+
+describe("prix à la place ou par personne", () => {
+  it.each([
+    "Un atelier usine dix pièces, soit 100 € HT la place.",
+    "Un atelier usine dix pièces, soit 100 € HT par personne.",
+  ])("avant le bloc et dedans : %s", (t) => {
+    expect(juger(avant(t))).toBe("echec");
+    expect(juger(bloc(`${t} ${CALCUL}`))).toBe("echec");
+  });
+});
