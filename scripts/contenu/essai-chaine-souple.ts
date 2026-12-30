@@ -537,7 +537,11 @@ function retenuPourB06Seul(
   if (!corrections.some(estB06NonBranche) || contenu.motifRelecture !== undefined) return false;
   if (mesure.trace?.brief?.relectureHumaineObligatoire === true) return false;
   if (mesure.trace?.faits?.some((f) => f.enonce.startsWith(MARQUE_DESACCORD))) return false;
-  if (mesure.refus?.some((r) => r.role !== "porte")) return false;
+  // Un renvoi en réécriture dit un défaut demandé, pas resté : ce qui reste est dans les corrections.
+  if (
+    mesure.refus?.some((r) => r.role !== "porte" && !r.motif.startsWith("Renvoi en réécriture ("))
+  )
+    return false;
   return corrections.every((c) => {
     if (c.probleme === "phrase_retiree" || c.probleme.startsWith("affirmation_")) return false;
     if (c.probleme.startsWith("arret_chaine")) return ARRET_NON_BRANCHE.test(c.attendu);
