@@ -343,6 +343,14 @@ header.h-14[class*="bg-mocha"] > :last-child {
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
 }
+/* « Mon kit à imprimer » : le bandeau porte son titre quand son onglet est ouvert. */
+[data-cadre-v10] [data-titre-kit],
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-supports] {
+  display: none;
+}
+[data-cadre-v10] [data-onglets]:has([data-onglet="imprimer"] :target) [data-titre-kit] {
+  display: inline;
+}
 [data-cadre-v10] .sb-mur {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -371,6 +379,18 @@ header.h-14[class*="bg-mocha"] > :last-child {
   background: var(--color-terracotta);
   color: var(--color-paper);
   box-shadow: var(--sb-ombre);
+}
+
+/* Accueil au petit téléphone : le montant, sa date et « Déclarer » tiennent sans défiler. */
+@media (max-width: 399px) {
+  [data-cadre-v10] [data-activite] .sb-tete-bas {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+  [data-cadre-v10] [data-activite] .sb-montant[data-taille="geant"] {
+    font-size: 8.4vw;
+  }
 }
 
 /* Le bloc de tête. */
@@ -652,6 +672,32 @@ header.h-14[class*="bg-mocha"] > :last-child {
   }
   [data-cadre-v10] .sb-decor-carnet {
     width: 5.5rem;
+  }
+}
+/* Le dessin d'un bandeau de tête : à droite, le texte s'arrête avant lui. */
+[data-cadre-v10] .sb-decor-bandeau {
+  width: 5.5rem;
+  right: 1rem;
+  bottom: 0.75rem;
+}
+[data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+  padding-right: 7.5rem;
+}
+@media (min-width: 900px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    width: 8rem;
+    right: 1.5rem;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 11rem;
+  }
+}
+@media (max-width: 379px) {
+  [data-cadre-v10] .sb-decor-bandeau {
+    display: none;
+  }
+  [data-cadre-v10] .sb-bloc:has(> .sb-decor-bandeau) {
+    padding-right: 1rem;
   }
 }
 @media (max-width: 239px) {
@@ -1015,6 +1061,10 @@ header.h-14[class*="bg-mocha"] > :last-child {
   font-weight: 700;
   line-height: 1.1;
 }
+/* L'anneau des jours restants : safran sur une carte sombre. */
+[data-cadre-v10] :is([data-fond="terracotta"], [data-fond="encre"]) .sb-jours {
+  border-color: var(--color-pep-safran);
+}
 [data-cadre-v10] .sb-jours b {
   font-size: 1.75rem;
   font-weight: 800;
@@ -1091,6 +1141,15 @@ header.h-14[class*="bg-mocha"] > :last-child {
   display: inline-flex;
   min-width: 48px;
   min-height: 48px;
+}
+/* « Ma page web » : le titre de la page est en tête du bloc, l'état se lit dessous, plus petit. */
+[data-cadre-v10] [data-etat-page] .sb-titre-page {
+  font-size: var(--sb-carte);
+}
+/* « Aide » : sans JavaScript, la page revient avec le repli fermé ; la confirmation ou l'erreur reste lisible. */
+[data-cadre-v10] #question:has([role="status"], [role="alert"])::details-content {
+  content-visibility: visible;
+  display: block;
 }
 
 /*

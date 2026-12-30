@@ -74,6 +74,14 @@ export function plage(debut: Date, fin: Date): string {
   return moisA === moisB ? `Du ${jourA} au ${b}` : `Du ${jourA} ${moisA} au ${b}`;
 }
 
+const vignetteDe = (d: Date): { jour: string; mois: string } => {
+  const [jour = "", mois = ""] = LONG.format(d).split(" ");
+  return { jour, mois };
+};
+
+/** Au-delà, la barre latérale ne les liste pas toutes : l'accueil le fait. */
+const MAX_DANS_LA_BARRE = 6;
+
 /* Cadre commun */
 
 const liens: CadreEspace["liens"] = {
@@ -137,7 +145,12 @@ const nomEtNumero = (libelle: string, numero: string): string =>
 function versDate(d: DateAVenir, prestations: readonly PrestationLue[]): ProchaineDate {
   const cle = `${d.genre}:${d.id}`;
   if (d.genre === "rencontre") {
-    return { cle, date: LONG.format(d.dateDebut), texte: "Rencontre avec l’équipe Axion-IA.com" };
+    return {
+      cle,
+      vignette: vignetteDe(d.dateDebut),
+      date: LONG.format(d.dateDebut),
+      texte: "Rencontre avec l’équipe Axion-IA.com",
+    };
   }
   const p = prestations.find((x) => x.cle === d.prestation.cle);
   const numero = [...(p?.sessions ?? []), ...(p?.missions ?? [])].find(
@@ -145,6 +158,7 @@ function versDate(d: DateAVenir, prestations: readonly PrestationLue[]): Prochai
   )?.numero;
   return {
     cle,
+    vignette: vignetteDe(d.dateDebut),
     date: plage(d.dateDebut, d.dateFin),
     texte: nomEtNumero(d.prestation.libelle, numero ?? ""),
   };
@@ -197,7 +211,10 @@ export function AccueilEspace2027({
   const cartes = prestations.map((p) => versPrestationResumee(p, mesPieces.pieces, maintenant));
   return (
     <Accueil
-      cadre={cadreDe(membre, mesPieces)}
+      cadre={{
+        ...cadreDe(membre, mesPieces),
+        prestations: cartes.filter((c) => c.statut !== "terminee").slice(0, MAX_DANS_LA_BARRE),
+      }}
       prenom={membre.personne}
       prochaineEtape={prochaineEtape(mesPieces, membre.role, dates[0])}
       prochainesDates={dates}

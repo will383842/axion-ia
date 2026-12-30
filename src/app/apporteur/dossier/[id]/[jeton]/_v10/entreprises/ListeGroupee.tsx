@@ -71,9 +71,7 @@ export function ListeGroupee({
             {g.icone ? <Icone nom={g.icone} taille={22} /> : null}
             {g.titre}
           </h2>
-          <ul
-            className={`mt-3 grid items-start gap-3 p-0 ${g.cle === "protegees" ? "min-[1200px]:grid-cols-2" : ""}`}
-          >
+          <ul className="mt-3 grid gap-3 p-0 min-[1200px]:grid-cols-2">
             {g.cartes.map((d) => (
               <CarteEntreprise
                 key={d.id}

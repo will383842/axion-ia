@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+vi.mock("../ZoneActivation", () => ({
+  ZoneActivation: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 vi.mock("../Setup2FAForm", () => ({ Setup2FAForm: () => <form data-testid="formulaire" /> }));
 vi.mock("../ChangerAppareilForm", () => ({
   ChangerTelephoneForm: () => <form data-testid="changer-telephone" />,

@@ -407,15 +407,15 @@ En pratique, les deux approches sont souvent combinées : l'audit de maturité f
 
 ## Q : Quel retour sur investissement peut-on attendre d'un audit IA ?
 
-**R :** Le ROI d'un audit IA est indirect mais documenté sur trois axes :
+**R :** Le ROI d'un audit IA est indirect ; il tient à trois points :
 
 1. **Évitement de coûts réglementaires** : les sanctions AI Act pour les systèmes à haut risque non conformes peuvent atteindre **15 millions d'euros ou 3 % du chiffre d'affaires mondial** (le montant le plus élevé ; le plus bas pour les PME) selon l'article 99 de l'AI Act. Un audit préventif coûte en général bien moins que ce risque potentiel.
 
-2. **Optimisation des dépenses IA** : la majorité des entreprises auditées découvrent qu'elles dépensent 20 à 40 % de leur budget IA sur des outils sous-utilisés ou redondants. Un audit permet une rationalisation rapide.
+2. **Optimisation des dépenses IA** : un audit repère les outils sous-utilisés ou redondants, et permet de décider lesquels garder.
 
 3. **Accélération des projets IA** : en identifiant clairement les prérequis manquants (qualité des données, compétences, gouvernance), l'audit évite des mois de travail sur des projets IA voués à l'échec faute de fondations solides.
 
-Les organisations ayant réalisé un audit de maturité avant de lancer un projet IA d'envergure rapportent généralement une réduction de 30 à 50 % des délais de déploiement par rapport aux organisations qui ont commencé sans diagnostic préalable.
+Un audit mené avant un projet IA d'envergure permet de traiter ces prérequis dès le départ, au lieu de les découvrir en cours de route.
 
 ---
 
@@ -423,7 +423,7 @@ Les organisations ayant réalisé un audit de maturité avant de lancer un proje
 
 **R :**
 
-**Modalités de paiement** : Axion-IA.com facture en deux ou trois acomptes selon l'ampleur de la mission (par exemple 50 % à la commande et 50 % à la remise du rapport final, ou 30 % / 40 % / 30 % pour une mission plus longue) ; l'échéancier est précisé dans le devis.
+**Modalités de paiement** : Un devis écrit, adapté à votre entreprise et à votre projet. Les conditions de paiement y figurent.
 
 **Délais** : ils dépendent du périmètre retenu (une activité ou plusieurs services) et de l'accès aux équipes ; ils sont précisés dans le devis, après un échange.
 

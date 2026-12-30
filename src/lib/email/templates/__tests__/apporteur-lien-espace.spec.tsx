@@ -34,6 +34,17 @@ describe("apporteur-lien-espace", () => {
     expect(html).toContain("Bonjour,");
   });
 
+  it("après un changement de compte ou d'adresse, même bloqué (« securite ») : jamais « comme vous l'avez demandé » ni « ignorez »", async () => {
+    const { text } = await renderEmailTemplate("apporteur-lien-espace", "fr", {
+      prenom: "Claire",
+      lien: LIEN,
+      origine: "securite",
+    });
+    expect(text).not.toContain("comme vous l'avez demandé");
+    expect(text).not.toContain("ignorez");
+    expect(text).toContain("l'ancien ne fonctionne plus");
+  });
+
   // Relecture de la PR #2255 (I1) : le texte « à sa demande » ne bouge pas d'un mot.
   it("à la demande de l'apporteur (charge sans origine) : texte inchangé au mot près", async () => {
     const { text } = await renderEmailTemplate("apporteur-lien-espace", "fr", {

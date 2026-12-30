@@ -435,7 +435,15 @@ describe("Accueil V10 : mêmes lignes « À faire maintenant » que l'ancien acc
       const ancien = lignesAFaire(await rendre());
       process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
       const nouveau = lignesAFaire(await rendre());
-      expect(nouveau).toEqual(ancien);
+      // Le dépôt et le compte bancaire ont quitté le bas de l'Accueil : les lignes mènent à « Mes documents ».
+      expect(nouveau).toEqual(
+        ancien.map((l) =>
+          l
+            .replace("@ #depot", `@ ${BASE}/documents#depot`)
+            .replace("@ #pieces-refusees", `@ ${BASE}/documents#depot`)
+            .replace("@ #compte", `@ ${BASE}/documents#compte`),
+        ),
+      );
     });
   }
   it("trois lignes au plus, avenant d'abord", async () => {
@@ -687,7 +695,7 @@ describe("Accueil V10 : le contenu", () => {
 
   it("Pour mes clients : « Imprimer » mène au PDF de la fiche Journée IA (0 geste)", async () => {
     const html = principal(await rendre());
-    expect(texte(html)).toContain("Pour mes clients");
+    expect(texte(html)).toContain("Mes supports");
     expect(html).toContain(`href="${BASE}/supports/fiche/journee-ia/pdf"`);
     expect(texte(html)).toContain("Imprimer");
   });
@@ -719,18 +727,21 @@ describe("Accueil V10 : le contenu", () => {
     expect(html).toContain(`href="${BASE}/ma-page"`);
   });
 
-  it("« Une question ? » mène à l'aide ; Nouveautés absente sans source", async () => {
+  it("« Écrire à l'équipe » mène à l'aide ; Nouveautés absente sans source", async () => {
     const html = principal(await rendre());
-    expect(texte(html)).toContain("Une question ?");
+    expect(texte(html)).toContain("Écrire à l'équipe");
     expect(html).toContain(`href="${BASE}/aide"`);
     expect(texte(html)).not.toContain("Nouveautés");
   });
 
-  it("garde les sections #depot et #compte en bas (DS-12 pas fusionnée)", async () => {
+  it("ni dépôt ni compte bancaire sur l'Accueil : ils sont dans « Mes documents »", async () => {
     h.vigilance = true;
-    const html = await rendre();
-    expect(html).toContain('id="depot"');
-    expect(html).toContain('id="compte"');
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    const html = principal(await rendre());
+    expect(html).not.toContain('id="depot"');
+    expect(html).not.toContain('id="compte"');
+    expect(html).not.toContain('id="depot-mock"');
+    expect(lignesAFaire(html).join()).toContain(`${BASE}/documents#depot`);
   });
 
   it("changement de compte en attente : le bloc partagé reçoit les textes du nouvel espace", async () => {
@@ -913,15 +924,15 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     }
   });
 
-  it("allumé : la règle publiée et le lien vers son règlement, sous la base de l'apporteur", async () => {
+  it("allumé : le challenge en bref et le lien vers son règlement, sous la base de l'apporteur", async () => {
     process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
     const html = principal(await rendre());
     expect(html).toContain("data-prime-du-mois");
     const t = texte(html);
     expect(t).toContain("Prime du mois");
-    expect(t).toMatch(/Une prime de .* HT est proposée/);
-    expect(t).toContain("si toutes les conditions du règlement sont remplies");
-    expect(t).toContain("Rien n'est attendu de vous");
+    expect(t).toMatch(/2 Journées IA/);
+    expect(t).toMatch(/123 € HT|123,00 € HT/);
+    expect(t).toContain("Le règlement fait foi.");
     expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
   });
 
@@ -1369,7 +1380,8 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
   it("fiches allumées : ni vignettes, ni préavis complet", async () => {
     const t = texte(await rendre());
     expect(t).not.toContain("Entreprises suivies");
-    expect(t).not.toContain("Versé sur 12 mois");
+    // Fiches allumées : le total « Versé sur 12 mois » est montré dans le bloc vert (lecture existante).
+    expect(t).toContain("Versé sur 12 mois");
   });
 
   it("?email= : le résultat du changement d'adresse est affiché, et seulement alors", async () => {
@@ -1440,18 +1452,15 @@ describe("Accueil V10 : virement gelé et pièce refusée", () => {
     h.dossier = { ...SIGNE, pieces: [refusee("identite")] };
     const html = await rendreV10();
     expect(lignesAFaire(html)).toContain(
-      "Une pièce de votre dossier est à remplacer @ #pieces-refusees",
+      `Une pièce de votre dossier est à remplacer @ ${BASE}/documents#depot`,
     );
-    expect(html).toContain('id="pieces-refusees"');
-    expect(html).toContain('id="depot-mock"');
+    expect(html).not.toContain('id="depot-mock"');
   });
 
-  it("RIB refusé : un lien vers « Mon compte bancaire » (48 px), jamais un dépôt", async () => {
+  it("RIB refusé : une ligne « À faire » vers « Mon compte bancaire », jamais un dépôt", async () => {
     h.dossier = { ...SIGNE, pieces: [refusee("rib")] };
     const html = await rendreV10();
-    const lien = /<a href="#compte" class="([^"]*)">Votre RIB/.exec(html);
-    expect(lien?.[1]).toContain("min-h-[48px]");
-    expect(html).toContain('id="compte"');
+    expect(lignesAFaire(html).join()).toContain(`${BASE}/documents#compte`);
     expect(html).not.toContain('id="depot-mock"');
   });
 

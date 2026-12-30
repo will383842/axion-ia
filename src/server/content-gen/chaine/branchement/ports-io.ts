@@ -52,7 +52,9 @@ import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { guideConvictionActif } from "../../brand/guide-conviction";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
-import { PlafondAtteintError, type AppelModele } from "../roles/commun";
+import { PlafondAtteintError, type AppelModele, type RoleChaine } from "../roles/commun";
+import { ROLES_VOIE_API } from "./selection";
+import { lireDepensesParRoleDuJob } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import { pagesProchesDuTitre } from "../roles/pages-reelles";
 import { hotesSiteChaine, pagesReellesActif } from "./pages-reelles-env";
@@ -574,6 +576,17 @@ async function enregistrerRefus(jobId: string, l: LigneRefusChaine): Promise<voi
   });
 }
 
+/** Dépense du registre pour ce contenu, par rôle de la chaîne (passages précédents). */
+async function depensesAnterieures(jobId: string): Promise<Partial<Record<RoleChaine, number>>> {
+  const sortie: Partial<Record<RoleChaine, number>> = {};
+  for (const l of await lireDepensesParRoleDuJob(prisma, jobId)) {
+    if ((ROLES_VOIE_API as ReadonlyArray<string>).includes(l.role)) {
+      sortie[l.role as RoleChaine] = l.usd;
+    }
+  }
+  return sortie;
+}
+
 async function journaliser(jobId: string, e: EvenementJournal): Promise<void> {
   // Nombres et codes seulement, jamais de texte de contenu.
   await logStep(jobId, "validation", `chaîne : ${e.etat}`, {
@@ -739,6 +752,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     appelerPorte: (entree) => appelerPorteReelle(jobId, contentType, entree),
     enregistrerRefus: (l) => enregistrerRefus(jobId, l),
     journaliser: (e) => journaliser(jobId, e),
+    depensesAnterieures: () => depensesAnterieures(jobId),
     // Sur la voie API, le worker continue avec la sortie et pose lui-même `needs_review` et la
     // fiche de relecture : ce port ne confirme que le brief (idempotent), ne dépose rien.
     deposerEnRelecture: async (contenu) => {
