@@ -22,6 +22,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
+  DEPLIANT,
   flyerVisible,
   nomFlyer,
   telephoneFlyer,
@@ -120,7 +121,7 @@ export async function GET(
       urlQr: urlCarte(code),
     };
     for (const cle of FLYERS_DU_KIT) {
-      const flyer = flyerVisible(cle, true);
+      const flyer = cle === DEPLIANT.cle ? DEPLIANT : flyerVisible(cle, true);
       if (!flyer) throw new Error("flyer du kit absent");
       const fichier = DOCUMENTS_KIT[cle].fichier;
       ajouter("imprimeur", fichier, await rendreFlyerPdf(flyer, modele, "imprimeur"));

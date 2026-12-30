@@ -83,6 +83,7 @@ import { signalerRelanceDevisRetenue } from "@/server/qualiopi/devis/alerte-rela
 import { RELECTURES_AU_DEPART } from "@/server/email/relecture-au-depart";
 import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
 import { corpsPorteLienDeDesabonnement } from "@/lib/email/v2027/regles";
+import { estEssaiApporteur, neutraliserEssai } from "@/server/email/essai-apporteur";
 import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
 import {
   MOTIF_LIEN_RETIRE_AU_DEPART,
@@ -576,8 +577,12 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
               resolues.omises.map((o) => o.filename),
             )
           : payloadRendu;
-        const rendre = (donnees: Record<string, unknown>) =>
-          renderEmailTemplate(template, locale, donnees, { destinataire: to });
+        // Essai de la console : liens coupés (dont l'opposition signée) et objet « [ESSAI] ».
+        const essai = estEssaiApporteur(payload);
+        const rendre = async (donnees: Record<string, unknown>) => {
+          const r = await renderEmailTemplate(template, locale, donnees, { destinataire: to });
+          return essai ? { ...r, ...neutraliserEssai(r) } : r;
+        };
         let rendu = await rendre(payloadDuRendu);
         const attachments = resolues.pieces.length > 0 ? resolues.pieces : undefined;
         const notePieces = notePiecesFacultatives(resolues);
@@ -667,9 +672,11 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           lireJetonOpposition(jetonPage) === normaliserAdresse(to)
             ? jetonPage
             : undefined;
-        const unsubscribeToken = corpsPorteLienDeDesabonnement(html)
-          ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
-          : undefined;
+        // Un essai n'a aucun jeton, ni dans le corps ni en en-tête.
+        const unsubscribeToken =
+          !essai && corpsPorteLienDeDesabonnement(html)
+            ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
+            : undefined;
         transmissionTentee = true;
         jobsSansTransmission.set(job, false);
         const result = await sendEmail({

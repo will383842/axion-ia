@@ -76,11 +76,13 @@ describe("Mon kit à imprimer", () => {
     expect(kitDe(html)).not.toMatch(/fond perdu/i);
   });
 
-  it("n'écrit aucun prix, ne suppose pas de dépliant ni de liste au dos des formations", async () => {
+  it("n'écrit aucun prix ; le dépliant remplace « Toutes nos offres » et la liste au dos est supposée", async () => {
     const kit = kitDe(await rendu()).replace(/data:image[^"]*/g, "");
     expect(kit).not.toMatch(/€|\beuros?\b/i);
-    expect(kit).not.toMatch(/dépliant/i);
-    expect(kit).not.toMatch(/quel métier/i);
+    expect(kit).toContain('data-kit-document="depliant"');
+    expect(kit).not.toContain("Toutes nos offres");
+    expect(kit).toContain("Quel métier voulez-vous former en premier");
+    expect(kit).toContain("sur le bord court");
   });
 
   it("sans téléphone : le dit et propose d'écrire, sans aucun téléchargement de flyer", async () => {
@@ -94,7 +96,7 @@ describe("Mon kit à imprimer", () => {
   it("après un échec du dossier compressé : le message, et les documents un par un", async () => {
     const html = await rendu({ erreur: true });
     expect(html).toContain("data-kit-erreur");
-    expect(html).toContain("/supports/flyer/global/pdf?sortie=imprimeur");
+    expect(html).toContain("/supports/flyer/depliant/pdf?sortie=imprimeur");
     expect(await rendu()).not.toContain("data-kit-erreur");
   });
 

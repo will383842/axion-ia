@@ -1,5 +1,5 @@
 /**
- * Textes de « Mon kit à imprimer » (maquette `kit-imprimer.html`, validée le 29/12, écran avant le dépliant).
+ * Textes de « Mon kit à imprimer » (maquette `kit-imprimer.html`, validée le 29/12, écran `kit`, avec le dépliant).
  * Aucun prix, aucun chiffre de fond perdu, rien d'imposé ; l'impression est aux frais de la personne.
  * « Vistaprint » n'est cité que sur cette page, sans partenariat.
  */
@@ -8,11 +8,11 @@ import type { CleKit } from "@/features/apporteurs-reseau/supports/kit-imprimer/
 interface Moment {
   readonly titre: string;
   readonly cles: readonly CleKit[];
-  readonly phrase: string | null;
+  readonly phrase: string;
 }
 
 export const TEXTES_KIT = {
-  onglet: "Mon kit",
+  onglet: "Kit à imprimer",
   titre: { debut: "Mon kit", accent: "à imprimer" },
   tete: {
     titre: "Cinq documents, à votre nom",
@@ -30,11 +30,10 @@ export const TEXTES_KIT = {
   },
   quoi: {
     titre: "À qui je donne quoi\u00a0?",
-    // La liste des formations n'est pas encore au dos du flyer : aucune phrase ne la suppose.
     moments: [
       {
         titre: "Première rencontre",
-        cles: ["carte", "global"],
+        cles: ["carte", "depliant"],
         phrase: "Je vous présente Axion-IA.com. Gardez ce document, mon numéro est au dos.",
       },
       {
@@ -42,7 +41,11 @@ export const TEXTES_KIT = {
         cles: ["journee-ia"],
         phrase: "Le matin, un audit de votre entreprise. L’après-midi, vos équipes sont formées.",
       },
-      { titre: "Former ses équipes", cles: ["formations"], phrase: null },
+      {
+        titre: "Former ses équipes",
+        cles: ["formations"],
+        phrase: "Quel métier voulez-vous former en premier\u00a0?",
+      },
       {
         titre: "Des tâches lui pèsent",
         cles: ["automatisations"],
@@ -50,13 +53,13 @@ export const TEXTES_KIT = {
       },
       {
         titre: "Ne sait pas par où commencer",
-        cles: ["global"],
-        phrase: "Regardez au dos. Quelle phrase vous ressemble\u00a0?",
+        cles: ["depliant"],
+        phrase: "Ouvrez. Quelle phrase vous ressemble\u00a0?",
       },
       {
         titre: "Un salon, un club",
-        cles: ["global", "carte"],
-        phrase: "Dites-moi ce qui vous pèse. On en parle cette semaine\u00a0?",
+        cles: ["depliant", "carte"],
+        phrase: "Dites-moi votre métier, je vous montre la bonne page.",
       },
     ] satisfies readonly Moment[],
   },
@@ -70,7 +73,7 @@ export const TEXTES_KIT = {
         fond: "peche",
         lignes: [
           [100, "cartes de visite"],
-          [25, "«\u00a0Toutes nos offres\u00a0»"],
+          [25, "dépliants"],
         ],
       },
       {
@@ -79,7 +82,7 @@ export const TEXTES_KIT = {
         fond: "jaune",
         lignes: [
           [100, "cartes de visite"],
-          [50, "«\u00a0Toutes nos offres\u00a0»"],
+          [50, "dépliants"],
           [25, "La Journée IA"],
           [25, "Les formations"],
           [25, "Les automatisations"],
@@ -91,7 +94,7 @@ export const TEXTES_KIT = {
         fond: "sable",
         lignes: [
           [250, "cartes de visite"],
-          [100, "«\u00a0Toutes nos offres\u00a0»"],
+          [100, "dépliants"],
           [25, "La Journée IA"],
         ],
       },
@@ -126,6 +129,6 @@ export const TEXTES_KIT = {
   chezMoi: {
     titre: "Chez moi, sans rien commander",
     phrase:
-      "Prenez le PDF «\u00a0pour chez moi\u00a0». Choisissez A4, «\u00a0taille réelle\u00a0» et recto verso. Un bord blanc est normal.",
+      "Prenez le PDF «\u00a0pour chez moi\u00a0». Choisissez A4, «\u00a0taille réelle\u00a0» et recto verso. Un bord blanc est normal. Pour le dépliant, retournez la feuille sur le bord court, puis pliez-la.",
   },
 } as const;
