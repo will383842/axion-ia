@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { MOTIF_FACTURE_APPORTEUR } from "../contrat-primes-reglement";
 import {
   assemblerEspaceCommissions,
   type CommissionLue,
@@ -413,6 +414,29 @@ describe("prime avec mandat en attente des pièces", () => {
     ]);
     expect(v.virements).toEqual([]);
     expect(JSON.stringify(v)).not.toContain("SECRET-MOTIF");
+  });
+});
+
+describe("prime et accord de facturation", () => {
+  const prime = (o: Partial<CommissionLue>) =>
+    lig({ activite: "prime_challenge" as never, presentationId: null, statut: "due", ...o });
+
+  it("accord donné, facture pas encore établie : la prime reste visible, réglage allumé seulement", () => {
+    const ligne = prime({ autofactureAttenteMotif: null });
+    expect(vue([ligne]).horsEntreprise).toEqual([]);
+    expect(vue([ligne], { primesEnPreparation: true }).horsEntreprise).toEqual([
+      expect.objectContaining({ etat: "due", montantCents: 50_000, prime: true }),
+    ]);
+    expect(vue([ligne], { primesEnPreparation: true }).virements).toEqual([]);
+  });
+
+  it("accord possible : dit sur SA ligne seulement", () => {
+    const lignes = [
+      prime({ id: "x1", autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR }),
+      prime({ id: "x2", autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR }),
+    ];
+    const v = vue(lignes, { accordsPossibles: new Set(["x2"]) });
+    expect(v.horsEntreprise.map((c) => c.accordPossible)).toEqual([undefined, true]);
   });
 });
 

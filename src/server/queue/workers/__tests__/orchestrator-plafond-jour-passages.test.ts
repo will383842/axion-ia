@@ -519,4 +519,31 @@ describe("plafond d'articles du jour, sur tous les passages de la journée", () 
     await passages(1);
     expect(lances(1)).toBe(1);
   });
+
+  it("les actualités du jour ne prennent aucune place aux articles", async () => {
+    h.cap = 5;
+    h.campagnes = [{ ...campagne(), dailyArticles: 5 }];
+    h.jobs = [0, 1].map((i) =>
+      nouvelle(`actu-${i}`, {
+        contentType: "blog_from_rss",
+        status: "needs_review",
+        createdAt: heureParis(0, 1 + i),
+        updatedAt: heureParis(0, 1 + i),
+      }),
+    );
+    await passages(0, 0);
+    expect(h.jobs.filter((j) => j["campaignId"] === "c1")).toHaveLength(5);
+  });
+
+  it("été : une campagne de 15 par jour atteint 15 le jour de Paris, pas 14", async () => {
+    // À Paris l'été, minuit tombe à 22 h UTC : avec les heures UTC, la courbe s'arrêtait à 21 h 45.
+    const minuitEte = new Date("2027-07-13T22:00:00Z").getTime();
+    h.cap = 20;
+    h.campagnes = [{ ...campagne(), dailyArticles: 15 }];
+    for (let quart = 0; quart < 96; quart++) {
+      vi.setSystemTime(new Date(minuitEte + quart * 900_000));
+      await h.processeur!({ id: "tick", data: {} } as unknown as Job);
+    }
+    expect(h.jobs).toHaveLength(15);
+  });
 });

@@ -33,8 +33,8 @@ export const SAINT_MANDE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Saint-Mandé, nos audits IA s'adressent aux TPE/PME de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant prioriser 2 à 3 cas d'usage avant tout investissement.",
-      en: "À Saint-Mandé, nos audits IA s'adressent aux TPE/PME de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant prioriser 2 à 3 cas d'usage avant tout investissement.",
+      fr: "À Saint-Mandé, nos audits IA s'adressent aux TPE/PME de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant y voir clair sur l'ensemble de leur fonctionnement et traiter d'abord les usages au plus fort enjeu, avant tout investissement.",
+      en: "À Saint-Mandé, nos audits IA s'adressent aux TPE/PME de services, professions libérales et équipes des sièges sociaux (IGN, Météo-France, Ubisoft) souhaitant y voir clair sur l'ensemble de leur fonctionnement et traiter d'abord les usages au plus fort enjeu, avant tout investissement.",
     },
     interventions: {
       fr: "Nos interventions à Saint-Mandé ciblent les tâches répétitives des PME de services et professions libérales : automatisation documentaire, traitement de courriels clients, ou pré-qualification de dossiers.",

@@ -388,6 +388,16 @@ describe("confirmation revérifiée au serveur", () => {
   });
 });
 
+describe("mention du cumul", () => {
+  it("la phrase retirée du règlement retire la mention", async () => {
+    Object.assign(ligne(), { cumulMention: true });
+    expect(await modifierChallengeAVenir(ID, "a1", version(), changement(), OPTIONS)).toEqual({
+      ok: true,
+    });
+    expect(ligne().cumulMention).toBe(false);
+  });
+});
+
 describe("après annonce (R36) : refusé", () => {
   it.each([
     ["le 20 est atteint", () => vi.setSystemTime(LE_20)],

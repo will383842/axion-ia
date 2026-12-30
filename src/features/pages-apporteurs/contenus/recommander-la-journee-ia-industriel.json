@@ -1,13 +1,13 @@
 {
   "slug": "recommander-la-journee-ia-industriel",
-  "titre": "Apporteur d'affaires : La Journée IA chez un industriel",
-  "description": "Chiffrage, réclamations, matières : trois exemples types d'atelier pour recommander La Journée IA à un industriel sans parler de technique.",
+  "titre": "Apporteur d'affaires dans l'industrie : parler d'IA",
+  "description": "Chiffrage, réclamations, matières : la question à poser à chaque service d'une usine pour qu'un apporteur d'affaires présente La Journée IA à un industriel.",
   "h1": "Comment recommander La Journée IA à un industriel ?",
   "h1Accent": "industriel",
   "accroche": "Vous connaissez l'usine et ses équipes. Ouvrez-leur la suite.",
-  "reponse": "Partez d'un accroc que l'atelier connaît bien, comme un devis chiffré au jugé ou un défaut qui revient. Puis proposez au dirigeant d'être présenté à Axion-IA.com, sans lui expliquer la technique.",
-  "fil": "Auprès d'un industriel",
-  "misAJour": "2026-12-29",
+  "reponse": "Partez d'un accroc connu de l'usine, comme un devis chiffré au jugé ou un défaut qui revient. L'apporteur d'affaires propose à l'industriel de rencontrer Axion-IA.com, sans avoir à expliquer la technique.",
+  "fil": "La Journée IA chez un industriel",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "atelier",
     "mots": ["Devis", "Qualité", "Stock"],
@@ -97,6 +97,51 @@
       }
     },
     {
+      "id": "services",
+      "intertitre": "À chaque service de l'usine, quelle question ?",
+      "accent": "service",
+      "fond": "ivoire",
+      "chapo": "Dans les trois exemples types, une personne de l'usine garde la décision : c'est un point rassurant à donner au dirigeant.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le responsable commercial et l'atelier valident chaque prix avant envoi."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le responsable qualité décide des causes retenues et des actions à engager."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'approvisionneur valide chaque commande avant son envoi au fournisseur."
+          }
+        ],
+        "entetes": ["Le service", "La question à poser", "Qui décide, dans l'exemple type"],
+        "lignes": [
+          [
+            "Le chiffrage",
+            "Sur quoi vous appuyez-vous pour un prix sur mesure ?",
+            "Le responsable commercial et l'atelier, pour chaque prix"
+          ],
+          [
+            "La qualité",
+            "Un défaut déjà signalé est-il revenu ?",
+            "Le responsable qualité, pour la cause et l'action"
+          ],
+          [
+            "Les achats",
+            "Sur combien de tableaux suivez-vous les matières ?",
+            "L'approvisionneur, pour chaque commande"
+          ]
+        ]
+      }
+    },
+    {
       "id": "structures",
       "intertitre": "Quelles usines et quels ateliers viser ?",
       "accent": "viser",
@@ -107,7 +152,7 @@
           {
             "type": "site",
             "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
-            "citation": "atelier de chaudronnerie"
+            "citation": "menuiserie industrielle"
           },
           {
             "type": "site",
@@ -134,7 +179,7 @@
             "dessin": "ecran"
           },
           {
-            "titre": "Une petite chaudronnerie",
+            "titre": "Une petite menuiserie industrielle",
             "texte": "Le responsable de l'atelier établit lui-même les prix, souvent le soir, avec ses anciens dossiers.",
             "taille": "petite",
             "dessin": "route"
@@ -246,7 +291,7 @@
   "questionsIntertitre": "Présenter une usine : que faut-il savoir ?",
   "questions": [
     {
-      "question": "Comment recommander une formation à l'IA à une PME industrielle ?",
+      "question": "Comment recommander une formation à l'IA à un industriel ?",
       "reponse": "Partez d'un accroc connu de l'atelier, comme un devis au jugé ou un défaut qui revient, puis présentez le dirigeant à Axion-IA.com.",
       "sources": [
         {
@@ -278,7 +323,7 @@
     },
     {
       "question": "Que dire à un directeur d'usine qui doute de l'utilité de l'IA ?",
-      "reponse": "Demandez où il retrouve les heures d'un ancien travail semblable. La Journée IA part de cette question concrète, sans promesse préalable.",
+      "reponse": "Demandez-lui où il retrouve les heures d'une pièce semblable déjà fabriquée. La Journée IA d'Axion-IA.com part de ce genre de question concrète, sans promesse préalable.",
       "sources": [
         {
           "type": "site",
@@ -334,7 +379,7 @@
     },
     {
       "question": "Faut-il connaître les machines pour présenter un industriel ?",
-      "reponse": "Aucune technique n'est demandée. Les questions pointues vont à l'équipe d'Axion-IA.com, qui les traite avec le dirigeant. Votre rôle est de présenter la bonne personne.",
+      "reponse": "Non, aucune technique n'est demandée à l'apporteur d'affaires. L'équipe d'Axion-IA.com traite les questions pointues avec l'industriel ; votre rôle est de présenter la bonne personne.",
       "sources": [
         {
           "type": "plan12A",
@@ -348,7 +393,7 @@
     },
     {
       "question": "Comment déclarer une usine que l'on connaît à Axion-IA.com ?",
-      "reponse": "Après l'accord du dirigeant, remplissez le formulaire de votre espace. L'entreprise vous est réservée soixante jours. Elle le reste six mois si elle prend rendez-vous dans ce délai.",
+      "reponse": "Dans votre espace Axion-IA.com, avec l'accord du dirigeant et le SIRET du site visité. L'usine reste à votre nom soixante jours, le temps qu'elle choisisse un rendez-vous.",
       "sources": [
         {
           "type": "plan12A",

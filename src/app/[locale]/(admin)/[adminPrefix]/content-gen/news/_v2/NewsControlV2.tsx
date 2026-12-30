@@ -12,6 +12,7 @@ import { ArrowRight, ExternalLink, CheckCircle2, AlertTriangle } from "lucide-re
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminButton } from "@/components/admin/ui";
 import { updatePolicies, type ContentPolicies } from "@/server/actions/content-gen/policies";
 import type { EcarteJournal } from "@/server/content-gen/rss/sujet-actualite-io";
+import { nombreSaisi } from "@/server/content-gen/shared/champ-numerique-reglage";
 
 const LIBELLE_REGLE: Record<EcarteJournal["regle"], string> = {
   meme_annonce: "Même annonce",
@@ -65,9 +66,9 @@ export function NewsControlV2({
     const resultat = await updatePolicies({
       ...cfg,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
-      rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? cfg.rssMaxPerDay),
-      rssMaxPerWeek: Number(formData.get("rssMaxPerWeek") ?? cfg.rssMaxPerWeek),
-      rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? cfg.rssMaxAgeDays),
+      rssMaxPerDay: nombreSaisi(formData.get("rssMaxPerDay"), cfg.rssMaxPerDay),
+      rssMaxPerWeek: nombreSaisi(formData.get("rssMaxPerWeek"), cfg.rssMaxPerWeek),
+      rssMaxAgeDays: nombreSaisi(formData.get("rssMaxAgeDays"), cfg.rssMaxAgeDays),
     });
     if (!resultat.ok) return resultat;
     // Feedback visible : `updatePolicies` revalide la page Policies (SSOT), pas

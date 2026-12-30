@@ -132,6 +132,7 @@ describe("hrefEtape — un seul clic jusqu'au geste", () => {
             numero: "AXI-DOC-2026-020",
             createdAt: d("2026-09-01T00:00:00.000Z"),
             annuleeAt: null,
+            remplaceeParNumero: null,
           },
         ],
       }),
@@ -159,10 +160,12 @@ describe("🔴 l'attestation se rapproche PAR INSCRIPTION (ADR 0060)", () => {
     numero: `AXI-DOC-${id}`,
     createdAt: d(createdAt),
     annuleeAt: null,
+    remplaceeParNumero: null,
   });
   const attestation = (createdAt = "2026-09-12T08:00:00.000Z") => ({
     type: "attestation",
     annuleeAt: null,
+    remplaceeParNumero: null,
     createdAt: d(createdAt),
   });
   const realisee = {
@@ -261,6 +264,7 @@ describe("gestes directs — jamais un acte habilité", () => {
           numero: "AXI-DOC-2026-020",
           createdAt: d("2026-09-01T00:00:00.000Z"),
           annuleeAt: null,
+          remplaceeParNumero: null,
         },
       ],
       inscriptions: [
@@ -321,6 +325,7 @@ describe("gestes directs — jamais un acte habilité", () => {
             numero: "AXI-DOC-2026-020",
             createdAt: d("2026-09-01T00:00:00.000Z"),
             annuleeAt: null,
+            remplaceeParNumero: null,
           },
         ],
         signaturesParPiece: new Map([["conv", [{ partie: "client" }]]]),

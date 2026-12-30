@@ -44,6 +44,7 @@ import {
   PAGE_WEB,
   PRIMES,
   PROFILS,
+  QUI_EST,
   RESERVATION,
   STATUT_PIED,
   SURTITRE,
@@ -76,6 +77,8 @@ export interface ReglagesCorpsApporteurs {
   questions?: ReadonlyArray<QuestionApporteur>;
   /** Fil d'Ariane : la principale seulement. */
   fil?: ReactNode;
+  /** Bloc « Qui est Axion-IA.com » au pied : la principale seulement (pas de texte en double). */
+  identite?: boolean;
 }
 
 /** Libellé du bouton coupé avant son dernier mot (« Axion-IA.com »), pour le garder d'un seul tenant à l'écran. */
@@ -163,6 +166,7 @@ export function CorpsCommunApporteurs2027({
   donnees = null,
   questions = FAQ,
   fil = null,
+  identite = false,
 }: ReglagesCorpsApporteurs) {
   return (
     <CadrePage2027 cle={CLE_PAGE}>
@@ -391,6 +395,17 @@ export function CorpsCommunApporteurs2027({
               {LIENS.dossier.libelle}
             </Link>
           </p>
+          {identite ? (
+            <>
+              <h3>{QUI_EST.titre}</h3>
+              <p className="lap-src">{QUI_EST.texte}</p>
+              <p className="lap-lien">
+                <Link href={QUI_EST.lien.href} prefetch={false}>
+                  {QUI_EST.lien.libelle}
+                </Link>
+              </p>
+            </>
+          ) : null}
           <p className="lap-src">
             {STATUT_PIED} Page mise à jour le{" "}
             <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.

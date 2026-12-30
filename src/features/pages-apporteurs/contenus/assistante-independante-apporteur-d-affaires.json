@@ -1,14 +1,14 @@
 {
   "slug": "assistante-independante-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Assistante indépendante : devenir apporteur d'affaires ?",
-  "description": "Assistante indépendante ou office manager : partir des tâches qui reviennent chaque semaine pour présenter une entreprise à Axion-IA.com.",
+  "description": "Assistante, secrétaire externalisée ou office manager : présenter un client à Axion-IA.com, toucher une commission et garder vos missions.",
   "h1": "Assistante indépendante : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
   "accroche": "Les dirigeants vous font confiance. Faites-en une belle occasion.",
-  "reponse": "Oui, avec un SIREN actif. Vous voyez de près les tâches qui reviennent chaque semaine : c'est un bon point de départ pour présenter une entreprise.",
+  "reponse": "Oui, une assistante indépendante peut devenir apporteuse d'affaires avec un SIREN actif. Elle voit les tâches qui reviennent chaque semaine chez ses clients et peut, avec leur accord, les présenter à Axion-IA.com.",
   "chapo": "La page s'adresse à vous, assistante ou assistant, secrétaire externalisée, office manager en mission.",
-  "fil": "Assistante indépendante",
+  "fil": "Assistante indépendante apporteuse d'affaires",
   "illustration": {
     "nom": "carnet",
     "mots": ["Les tâches du lundi", "Vu de près", "Un bon relais"],
@@ -60,7 +60,7 @@
         ],
         "paragraphes": [
           "Partez d'une tâche précise et du temps qu'elle vous prend. Une phrase suffit : une journée existe pour regarder cela avec des spécialistes.",
-          "L'offre se défend sans vous : la page de La Journée IA et l'équipe d'Axion-IA.com répondent."
+          "L'offre se défend sans vous : la page de La Journée IA et l'équipe d'Axion-IA.com répondent aux questions du dirigeant."
         ],
         "dessin": "conversation"
       }
@@ -153,7 +153,7 @@
         ],
         "paragraphes": [
           "Non. Votre rôle tient à une rencontre et à un nom. La Journée IA se déroule chez le client : un audit, puis les équipes formées l'après-midi.",
-          "C'est la société qui explique le contenu, la durée et le tarif. Vous n'avez rien à expliquer de la technique."
+          "C'est Axion-IA.com qui explique le contenu, l'organisation et le tarif. Vous n'avez rien à expliquer de la technique."
         ]
       }
     },
@@ -198,8 +198,7 @@
     },
     {
       "id": "argent",
-      "intertitre": "À quelle somme vous attendre, selon le contrat ?",
-      "accent": "contrat",
+      "intertitre": "Quelle somme quand le client d'une assistante achète ?",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -240,11 +239,11 @@
     "connaissances": "L'artisan dont vous classez les factures vous offre un café entre deux cartons. Posez le flyer sur la pile et parlez de ce qui l'encombre.",
     "visites": "Dans un centre d'affaires ou un espace partagé, les bureaux se suivent. Présentez-vous entre voisins d'activité et laissez un flyer à chaque dirigeant."
   },
-  "questionsIntertitre": "Que demande souvent une assistante indépendante ?",
+  "questionsIntertitre": "Commission, accord, employeur : que demandent les assistantes ?",
   "questions": [
     {
       "question": "Une assistante administrative indépendante peut-elle toucher une commission ?",
-      "reponse": "Oui, quand une entreprise qu'elle présente achète et paie toute sa facture. La commission est prévue au contrat, avec un SIREN actif pour signer.",
+      "reponse": "Oui, une assistante indépendante touche une commission quand l'entreprise qu'elle présente à Axion-IA.com achète et paie toute sa facture. Elle signe le contrat d'apporteur avec un SIREN actif.",
       "sources": [
         {
           "type": "plan12A",
@@ -259,7 +258,7 @@
     },
     {
       "question": "Comment proposer La Journée IA à son client quand on est office manager ?",
-      "reponse": "Partez d'une tâche que vous faites pour lui, dites qu'une journée existe pour la regarder chez lui, puis demandez son accord avant de transmettre son contact.",
+      "reponse": "L'office manager part d'une tâche qu'il fait pour son client et dit que La Journée IA permet de la regarder sur place. Il demande son accord avant de transmettre son contact.",
       "sources": [
         {
           "type": "site",
@@ -275,7 +274,7 @@
     },
     {
       "question": "Puis-je déclarer un dirigeant pour qui je travaille seulement à distance ?",
-      "reponse": "Oui, si vous l'avez réellement rencontré ou joint. La déclaration suppose un contact personnel avec l'entreprise, et la personne doit être prévenue.",
+      "reponse": "Oui, travailler à distance suffit si vous avez réellement rencontré ou joint ce dirigeant. Il doit savoir que vous transmettez ses coordonnées à Axion-IA.com.",
       "sources": [
         {
           "type": "site",
@@ -291,7 +290,7 @@
     },
     {
       "question": "Le dirigeant peut-il me payer en plus pour cette présentation ?",
-      "reponse": "Non, votre commission vient d'Axion-IA.com seule. Signalez aussi à la société votre relation d'affaires avec cette entreprise, qui est votre cliente.",
+      "reponse": "Non, la commission de l'apporteur est payée par Axion-IA.com seule. Signalez aussi que cette entreprise est votre cliente : le contrat demande de déclarer cette relation d'affaires.",
       "sources": [
         {
           "type": "site",
@@ -307,7 +306,7 @@
     },
     {
       "question": "Une secrétaire externalisée peut-elle déclarer chacun de ses clients ?",
-      "reponse": "Oui, chacun de ceux qu'elle rencontre ou joint, avec leur accord. Chaque établissement se déclare séparément, avec son SIRET et la personne rencontrée.",
+      "reponse": "Oui, une secrétaire externalisée peut déclarer chaque client qu'elle rencontre ou joint, avec son accord. Chaque établissement a sa propre déclaration, avec son SIRET et la personne rencontrée.",
       "sources": [
         {
           "type": "site",
@@ -323,7 +322,7 @@
     },
     {
       "question": "Je suis aussi salariée à mi-temps : puis-je déclarer mon employeur ?",
-      "reponse": "Non, le contrat exclut votre employeur, comme votre propre entreprise. Vérifiez aussi vos obligations de salariée avant de vous lancer.",
+      "reponse": "Non, le contrat d'apporteur d'Axion-IA.com exclut votre employeur, comme votre propre entreprise. Vérifiez aussi vos obligations de salariée avant de vous lancer.",
       "sources": [
         {
           "type": "site",
@@ -377,6 +376,6 @@
     "accent": "débordait",
     "parler": "Vous craignez de froisser un client fidèle ? Exposez-nous le contexte, nous réfléchissons avec vous à la façon la plus délicate d'aborder la chose.",
     "avancer": "Chaque lundi vous ressaisissez les mêmes feuilles d'heures. Vous en parlez au dirigeant, puis, s'il le veut, nous regardons cela avec lui.",
-    "simples": "Votre réserve est une qualité. Rien ne vous pousse à parler de nous à chaque mission, et vos confidences de travail restent chez vous."
+    "simples": "Votre réserve est une qualité. Rien ne vous pousse à parler de nous à chaque mission, et vos confidences de travail restent les vôtres."
   }
 }

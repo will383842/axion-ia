@@ -1,14 +1,14 @@
 {
   "slug": "facturer-une-commission-d-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
-  "titre": "Facturer une commission d'apporteur d'affaires",
+  "misAJour": "2026-12-30",
+  "titre": "Facture d'apporteur d'affaires : qui l'établit, et quand ?",
   "description": "Chez Axion-IA.com, la société établit la facture à votre nom : autofacture, décompte, virement, TVA et cotisations, point par point.",
   "h1": "Comment facturer une commission d'apporteur d'affaires ?",
   "h1Accent": "facturer",
   "accroche": "La facture se prépare pour vous. Savourez la bonne nouvelle.",
-  "reponse": "Chez Axion-IA.com, vous n'écrivez pas la facture : la société l'établit à votre nom, c'est une autofacture. Elle est préparée quand le client a payé toute sa facture.",
+  "reponse": "Chez Axion-IA.com, l'apporteur d'affaires n'écrit pas la facture : la société l'établit à son nom, c'est une autofacture. Elle est préparée quand le client a payé toute la sienne.",
   "chapo": "Voici quel document part, qui le fait et où le retrouver.",
-  "fil": "Facturer sa commission",
+  "fil": "Facturer une commission d'apporteur",
   "illustration": {
     "nom": "trajet",
     "mots": ["Client payé", "Autofacture", "Virement"],
@@ -160,7 +160,7 @@
             "citation": "une mise en service facturée 6 000 € HT et payée en totalité donne 900 €"
           }
         ],
-        "etiquette": "Exemple écrit dans le contrat",
+        "etiquette": "L'exemple de l'annexe, vu côté facture",
         "paragraphes": [
           "À titre indicatif, selon le contrat : {{exempleBase}} HT de mise en service payés en entier donnent {{exempleResultat}} HT sur votre document.",
           "Ce montant est brut et hors taxes : la société n'en retire ni vos impôts ni vos cotisations."
@@ -305,7 +305,7 @@
     },
     {
       "question": "Où retrouver ses factures de commission d'apporteur ?",
-      "reponse": "Elles arrivent par courrier électronique, chacune avec son décompte. L'espace personnel liste aussi vos factures de commission lorsqu'il est ouvert.",
+      "reponse": "Axion-IA.com les envoie par courrier électronique, chacune avec son décompte. L'espace personnel liste aussi vos factures de commission lorsqu'il est ouvert.",
       "sources": [
         {
           "type": "site",
@@ -320,7 +320,7 @@
     },
     {
       "question": "Un apporteur peut-il émettre lui-même sa facture de commission ?",
-      "reponse": "Pas tant que le mandat de facturation est en cours. Après sa fin, vous facturez vous-même, et le paiement suit la réception d'une facture conforme.",
+      "reponse": "Pas tant que le mandat de facturation donné à Axion-IA.com est en cours. Après sa fin, l'apporteur facture lui-même, et le paiement suit la réception d'une facture correctement établie.",
       "sources": [
         {
           "type": "site",
@@ -353,7 +353,7 @@
     },
     {
       "question": "Comment contester le calcul d'une commission facturée ?",
-      "reponse": "Écrivez à la société : le contrat laisse trente jours pour les mentions du document et douze mois pour le calcul.",
+      "reponse": "Écrivez à Axion-IA.com : le contrat laisse à l'apporteur trente jours pour les mentions du document et douze mois pour le calcul.",
       "sources": [
         {
           "type": "site",
@@ -379,6 +379,10 @@
     {
       "type": "page",
       "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "impot-sur-les-commissions-d-apporteur-d-affaires"
     }
   ],
   "appel": {
