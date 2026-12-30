@@ -118,7 +118,6 @@ export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
  */
 export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
   "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-  "APPORTEUR_RETOURS_ENABLED",
   // Purge automatique neutralisée dans le code : quelle que soit la valeur, rien n'est effacé.
   "APPORTEURS_PURGE_RGPD",
 ]);
@@ -228,9 +227,33 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Les fiches de supports apparaissent dans « Mes supports ».",
   },
   {
+    nom: "APPORTEUR_FLYERS_PRIX_ENABLED",
+    libelle: "Flyers avec un prix",
+    effet:
+      "Le nouvel espace propose aussi les flyers qui impriment un prix (La Journée IA, Toutes nos offres).",
+  },
+  {
+    nom: "APPORTEUR_KIT_IMPRIMER_ENABLED",
+    libelle: "Mon kit à imprimer",
+    effet:
+      "Le nouvel espace propose « Mon kit » (quoi remettre, quoi commander, tout télécharger) à la place d'« Imprimer ». Sans effet si les flyers avec un prix sont éteints.",
+  },
+  {
+    nom: "APPORTEUR_GUIDES_ENABLED",
+    libelle: "Guides et dossier pour les médias",
+    effet:
+      "Le nouvel espace propose les guides « Pour moi » (page Facebook, médias, publications) et le dossier média au nom de l'apporteur.",
+  },
+  {
     nom: "APPORTEUR_KIT_RESEAUX_ENABLED",
     libelle: "Kit réseaux",
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",
+  },
+  {
+    nom: "APPORTEUR_OUTILS_COMMUNICATION_ENABLED",
+    libelle: "Mes outils : un seul moteur",
+    effet:
+      "Dans le nouvel espace, « Mes outils » est dessiné par le moteur du kit réseaux et les couleurs se choisissent.",
   },
   {
     nom: "APPORTEUR_ONGLET_JOURNEE_IA_ENABLED",
@@ -302,6 +325,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Les primes de challenge peuvent être calculées et validées.",
     risque: "argent",
     conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED",
+    libelle: "Challenges : e-mail « prime validée » à l'apporteur",
+    effet: "La personne reçoit un e-mail quand sa prime est validée.",
+    conteneur: "site",
   },
   {
     nom: "APPORTEUR_PRIMES_SUR_FACTURE_ENABLED",
@@ -417,7 +446,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_RETOURS_ENABLED",
     libelle: "Retours des apporteurs",
-    effet: "Pas encore construit : sans effet.",
+    effet:
+      "La console propose l'écran « Retours », et une demande d'aide envoyée depuis l'espace y ouvre un retour.",
   },
   {
     nom: "APPORTEURS_CONTRAT_2_11",

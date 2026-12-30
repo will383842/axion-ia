@@ -6,14 +6,14 @@
 // la prise en charge reprend son cours. Réservé aux admins (garde serveur dans les actions).
 // Jamais d'identité d'occupant dans les messages.
 
-import { useActionState } from "react";
-
 import {
   rendezVousAnnulePriseEnChargeAction,
   rendezVousPrisPriseEnChargeAction,
   rendezVousTenuPriseEnChargeAction,
 } from "@/features/apporteurs-reseau/actions-prise-en-charge-societe";
 import type { EtatAction } from "@/features/apporteurs-reseau/actions-presentations";
+
+import { useActionAnnoncee, useConfirmation } from "./ConfirmationReponse";
 
 const INITIAL: EtatAction = { etat: "initial" };
 
@@ -27,17 +27,23 @@ export function RendezVousPriseEnCharge({
   /** « 2026-11-24T14:30 » (heure de Paris) : valeur par défaut et plafond des champs date. */
   aujourdhuiLocal: string;
 }) {
-  const [etatPris, prendre, enCoursPris] = useActionState(
+  const [etatPris, prendre, enCoursPris] = useActionAnnoncee(
     rendezVousPrisPriseEnChargeAction,
     INITIAL,
   );
-  const [etatTenu, tenir, enCoursTenu] = useActionState(rendezVousTenuPriseEnChargeAction, INITIAL);
-  const [etatAnnule, annuler, enCoursAnnule] = useActionState(
+  const [etatTenu, tenir, enCoursTenu] = useActionAnnoncee(
+    rendezVousTenuPriseEnChargeAction,
+    INITIAL,
+  );
+  const [etatAnnule, annuler, enCoursAnnule] = useActionAnnoncee(
     rendezVousAnnulePriseEnChargeAction,
     INITIAL,
   );
+  // Dans une page qui annonce la réussite elle-même, seul un refus se dit ici.
+  const annonce = useConfirmation() !== null;
   const messages = [etatPris, etatTenu, etatAnnule].filter(
-    (e): e is Exclude<EtatAction, { etat: "initial" }> => e.etat !== "initial",
+    (e): e is Exclude<EtatAction, { etat: "initial" }> =>
+      e.etat !== "initial" && !(annonce && e.etat === "ok"),
   );
   return (
     <span className="inline-flex flex-wrap items-end gap-[var(--space-admin-2)]">

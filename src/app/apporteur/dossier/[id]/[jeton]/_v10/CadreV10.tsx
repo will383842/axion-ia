@@ -20,6 +20,7 @@ import {
   type OngletMenu,
 } from "../textes-espace";
 import { LiensLegaux } from "../_communs/LiensLegaux";
+import { BlocTete, type FondTete } from "./blocs/BlocTete";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PhotoCadre } from "./photo/PhotoCadre";
@@ -34,8 +35,19 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   signeLe?: Date | string | null;
   /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
   sousOngletsParLaVue?: boolean;
+  /** La vue pose elle-même le titre (h1) dans son propre bloc de tête : le cadre ne l'écrit pas. */
+  titreDansLaVue?: boolean;
   /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
   surJourneeIa?: boolean;
+  /** La page pose elle-même son titre (bandeau des dernières pages) : le cadre ne l'écrit pas. */
+  sansTitre?: boolean;
+};
+
+/** Le bandeau de tête foncé des maquettes : titre, une ligne, un geste, un dessin. */
+export type Bandeau = {
+  fond?: FondTete;
+  decor?: React.ReactNode;
+  contenu?: React.ReactNode;
 };
 
 const ICONE: Record<Onglet, NomIcone> = {
@@ -107,12 +119,18 @@ function Logo({ className }: { className: string }) {
   );
 }
 
+/** Coupe un titre autour de son dernier mot : [avant, mot, ponctuation]. */
+function dernierMot(titre: string): [string, string, string] | null {
+  const m = /^([\s\S]*?)([\p{L}\p{N}][\p{L}\p{N}'’.-]*)([^\p{L}\p{N}]*)$/u.exec(titre);
+  return m ? [m[1]!, m[2]!, m[3]!] : null;
+}
+
 /** Le titre de page : le dernier mot en Fraunces italique brique (un seul par titre). */
 function TitreAccentue({ titre }: { titre: React.ReactNode }) {
   if (typeof titre !== "string") return <>{titre}</>;
-  const m = /^([\s\S]*?)([\p{L}\p{N}][\p{L}\p{N}'’.-]*)([^\p{L}\p{N}]*)$/u.exec(titre);
-  if (!m) return <>{titre}</>;
-  const [, avant, mot, apres] = m;
+  const coupe = dernierMot(titre);
+  if (!coupe) return <>{titre}</>;
+  const [avant, mot, apres] = coupe;
   return (
     <>
       {avant}
@@ -285,6 +303,55 @@ function PhotoLien({ href, ...photo }: { href: string | null } & Parameters<type
   );
 }
 
+function TeteBandeau({
+  titre,
+  sousTitre,
+  fond = "encre",
+  decor,
+  contenu,
+}: Bandeau & { titre: React.ReactNode; sousTitre?: string | undefined }) {
+  const coupe = typeof titre === "string" ? dernierMot(titre) : null;
+  return (
+    <BlocTete
+      fond={fond}
+      titre={coupe ? coupe[0].trimEnd() : String(titre)}
+      {...(coupe ? { accent: coupe[1] + coupe[2] } : {})}
+      {...(decor ? { decor } : {})}
+    >
+      {sousTitre ? <p className="w-full text-[18px]">{sousTitre}</p> : null}
+      {contenu}
+    </BlocTete>
+  );
+}
+
+/** Les sous-onglets de « Mes commissions » et « Mes documents » (menu simplifié). */
+function ongletsDeRubrique(actif: Onglet, lien: (o: Onglet) => string | null): OngletSouligne[] {
+  const entree = entreeDuMenu(actif);
+  if (!menuSimplifie() || (entree !== "commissions" && entree !== "documents")) return [];
+  const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
+  return (Object.keys(table) as Onglet[])
+    .filter((cle) => cle !== "challenge" || challengesEspaceActifs())
+    .map((cle) => ({
+      href: lien(cle),
+      libelle: cle === "challenge" ? T.challenge : (table[cle] ?? ONGLETS[cle]),
+      actif: cle === actif,
+    }));
+}
+
+/** Les mêmes sous-onglets, posés par une vue sous son bloc de tête (`sousOngletsParLaVue`). */
+export function SousOngletsRubrique({
+  actif,
+  contexte,
+}: {
+  actif: Onglet;
+  contexte: ContexteEspace;
+}) {
+  const onglets = ongletsDeRubrique(actif, (o) => lienOnglet(contexte, SUFFIXES[o]));
+  return onglets.length > 1 ? (
+    <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={onglets} />
+  ) : null;
+}
+
 /** Le cadre commun des pages de l'espace, nouveau dessin. */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
   const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
@@ -350,20 +417,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const aAide = sansAide || visibles.includes("aide");
   const aMonCompte = visibles.includes("documents");
 
-  const sousOnglets: OngletSouligne[] = [];
-  const entree = entreeDuMenu(actif);
-  if (simplifie && !p.sousOngletsParLaVue && (entree === "commissions" || entree === "documents")) {
-    const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
-    for (const cle of Object.keys(table) as Onglet[]) {
-      if (cle === "challenge" && !challengesEspaceActifs()) continue;
-      sousOnglets.push({
-        href: lien(cle),
-        libelle: cle === "challenge" ? T.challenge : (table[cle] ?? ONGLETS[cle]),
-        actif: cle === actif,
-      });
-    }
-  }
-
+  const sousOnglets = p.sousOngletsParLaVue ? [] : ongletsDeRubrique(actif, lien);
   const depuis = moisAnnee(signeLe);
   const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 h-[calc(100dvh-1.5rem)]";
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
@@ -557,10 +611,16 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         id="contenu"
         className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
-        <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
-          <TitreAccentue titre={titre} />
-        </h1>
-        {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
+        {p.sansTitre || p.titreDansLaVue ? null : p.bandeau ? (
+          <TeteBandeau titre={titre} sousTitre={sousTitre} {...p.bandeau} />
+        ) : (
+          <>
+            <h1 className="text-[min(clamp(2.25rem,1.6rem+2vw,3.5rem),13.5vw)] leading-tight font-extrabold">
+              <TitreAccentue titre={titre} />
+            </h1>
+            {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
+          </>
+        )}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />
@@ -606,6 +666,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             fermer={T.plusFermer}
             classeCase={`${CASE_BARRE} text-fg`}
             actif={plusActif}
+            dessin={<Icone nom="plus" taille={24} />}
           >
             {listePlus}
             <Deconnexion id={id} jeton={jeton} surMocha={false} />

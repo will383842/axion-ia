@@ -19,6 +19,11 @@ import { photoPng } from "./photo";
 import { mesureurTtf, type Mesureur } from "./mesure";
 import { chargerPolices } from "./polices";
 
+const couleursDe = (p: PersonneKit) => {
+  const c = p.couleurs ?? p.palette;
+  return c === "defaut" ? null : c;
+};
+
 /** Monte à CHAQUE changement visuel d'un gabarit : invalide le cache mémoire. */
 export const VERSION_GABARITS = 3;
 
@@ -121,7 +126,7 @@ export async function construireArbre(
   return await gabarit({
     p,
     spec,
-    jetons: jetonsFiche(p.palette === "defaut" ? null : p.palette),
+    jetons: jetonsFiche(couleursDe(p)),
     logo: await logoOfficiel(),
     photo,
     polices: await chargerPolices(),

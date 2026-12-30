@@ -28,6 +28,8 @@ import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminStatCard } from "@/components/admin/ui/AdminStatCard";
+import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
+import { ProvenanceDessin } from "./_dessin/ProvenanceDessin";
 import { formatDateFr } from "@/lib/format-date-fr";
 import {
   getAnnoncesStats,
@@ -140,6 +142,85 @@ export default async function AnnoncesStatsPage({ params }: PageProps) {
 
   const prioritaires = stats.parSourceDeclaree.reduce((n, l) => n + l.prioritaires, 0);
 
+  // Cet avertissement n'est pas décoratif : sans lui, ce tableau se lit comme un classement de
+  // rentabilité, ce qu'il n'est pas encore.
+  const avertissement = (
+    <AdminCard>
+      <h2 className="admin-h2">Ce que ce tableau mesure — et ce qu&apos;il ne mesure pas</h2>
+      <p className="admin-help">
+        Il classe les canaux par <strong>volume</strong> et par{" "}
+        <strong>qualité d&apos;entrée</strong> (la note de tri). Il ne dit rien de la{" "}
+        <strong>rentabilité</strong> : la seule colonne qui décide vraiment est le coût par
+        apporteur <em>actif</em> — celui qui a déposé un premier contact. Elle suppose le registre
+        d&apos;attribution, qui n&apos;existe pas encore. Un canal gratuit qui produit 200 inscrits
+        et zéro actif coûte plus cher qu&apos;un canal à 300 € qui en produit dix.
+      </p>
+      <p className="admin-help mt-[var(--space-admin-2)]">
+        Les deux tableaux ci-dessous se contredisent souvent, et c&apos;est normal : le premier dit
+        ce que le candidat <strong>déclare</strong>, le second ce que son lien{" "}
+        <strong>prouve</strong>. On clique une annonce, on revient trois jours plus tard par Google,
+        et on coche « site web ». Voir l&apos;écart vaut mieux que le subir.
+      </p>
+      <p className="admin-help mt-[var(--space-admin-2)]">
+        <strong>
+          La colonne « € / candidature » ne s&apos;affiche que si la dépense a été saisie.
+        </strong>{" "}
+        Elle se renseigne à la main dans <code>COUTS_ANNONCES</code> (
+        <code>src/content/recrutement/partenaire-landings.ts</code>) — un canal absent y est traité
+        comme gratuit, ce qui est le bon défaut pour Google for Jobs, LinkedIn organique ou le
+        bouche à oreille. Un tiret signifie « non saisi », jamais « gratuit ».
+      </p>
+      <p className="admin-help mt-[var(--space-admin-2)]">
+        Seuils de tri : <strong>≥ {SCORE_SEUIL_HAUTE}</strong> prioritaire ·{" "}
+        <strong>
+          {SCORE_SEUIL_MOYENNE} à {SCORE_SEUIL_HAUTE - 1}
+        </strong>{" "}
+        à qualifier · <strong>&lt; {SCORE_SEUIL_MOYENNE}</strong> vivier. Les candidatures
+        antérieures au 2026-08-23 n&apos;ont pas de note : elles sont comptées « sans note » plutôt
+        que rangées à tort dans le vivier.
+      </p>
+    </AdminCard>
+  );
+
+  if (consoleDessinActif()) {
+    return (
+      <AdminPageShell>
+        <AdminPageHeader title="Provenance" />
+        <ProvenanceDessin
+          total={stats.total}
+          prioritaires={prioritaires}
+          sansProvenance={stats.sansProvenance}
+          canaux={stats.parSourceDeclaree.filter((l) => l.id !== "—").length}
+          sources={stats.parSourceDeclaree}
+          replis={[
+            {
+              titre: "Par source déclarée",
+              corps: (
+                <Tableau
+                  titre="Par source déclarée"
+                  sousTitre="Ce que le candidat a coché dans le tunnel."
+                  lignes={stats.parSourceDeclaree}
+                />
+              ),
+            },
+            {
+              titre: "Par UTM",
+              corps: (
+                <Tableau
+                  titre="Par UTM"
+                  sousTitre="Ce que le lien prouve : cookie posé au premier clic."
+                  lignes={stats.parUtmSource}
+                />
+              ),
+            },
+            { titre: "Offres d’emploi, par canal", corps: <TableauEmploi bilan={emploi} /> },
+            { titre: "Ce que ces chiffres mesurent", corps: avertissement },
+          ]}
+        />
+      </AdminPageShell>
+    );
+  }
+
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -179,43 +260,7 @@ export default async function AnnoncesStatsPage({ params }: PageProps) {
         />
       </div>
 
-      {/* 🔴 Cet avertissement n'est pas décoratif : sans lui, ce tableau se lit
-          comme un classement de rentabilité, ce qu'il n'est pas encore. */}
-      <AdminCard>
-        <h2 className="admin-h2">Ce que ce tableau mesure — et ce qu&apos;il ne mesure pas</h2>
-        <p className="admin-help">
-          Il classe les canaux par <strong>volume</strong> et par{" "}
-          <strong>qualité d&apos;entrée</strong> (la note de tri). Il ne dit rien de la{" "}
-          <strong>rentabilité</strong> : la seule colonne qui décide vraiment est le coût par
-          apporteur <em>actif</em> — celui qui a déposé un premier contact. Elle suppose le registre
-          d&apos;attribution, qui n&apos;existe pas encore. Un canal gratuit qui produit 200
-          inscrits et zéro actif coûte plus cher qu&apos;un canal à 300 € qui en produit dix.
-        </p>
-        <p className="admin-help mt-[var(--space-admin-2)]">
-          Les deux tableaux ci-dessous se contredisent souvent, et c&apos;est normal : le premier
-          dit ce que le candidat <strong>déclare</strong>, le second ce que son lien{" "}
-          <strong>prouve</strong>. On clique une annonce, on revient trois jours plus tard par
-          Google, et on coche « site web ». Voir l&apos;écart vaut mieux que le subir.
-        </p>
-        <p className="admin-help mt-[var(--space-admin-2)]">
-          <strong>
-            La colonne « € / candidature » ne s&apos;affiche que si la dépense a été saisie.
-          </strong>{" "}
-          Elle se renseigne à la main dans <code>COUTS_ANNONCES</code> (
-          <code>src/content/recrutement/partenaire-landings.ts</code>) — un canal absent y est
-          traité comme gratuit, ce qui est le bon défaut pour Google for Jobs, LinkedIn organique ou
-          le bouche à oreille. Un tiret signifie « non saisi », jamais « gratuit ».
-        </p>
-        <p className="admin-help mt-[var(--space-admin-2)]">
-          Seuils de tri : <strong>≥ {SCORE_SEUIL_HAUTE}</strong> prioritaire ·{" "}
-          <strong>
-            {SCORE_SEUIL_MOYENNE} à {SCORE_SEUIL_HAUTE - 1}
-          </strong>{" "}
-          à qualifier · <strong>&lt; {SCORE_SEUIL_MOYENNE}</strong> vivier. Les candidatures
-          antérieures au 2026-08-23 n&apos;ont pas de note : elles sont comptées « sans note »
-          plutôt que rangées à tort dans le vivier.
-        </p>
-      </AdminCard>
+      {avertissement}
 
       <Tableau
         titre="Par source déclarée"

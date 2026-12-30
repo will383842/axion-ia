@@ -1,10 +1,11 @@
 // Banc @formateurs — vérification n° 2, regard du FORMATEUR NOVICE : LIRE ce qu'il reçoit.
 //
-// Trois outils, purs (aucun appel réseau, aucune base) :
+// Quatre outils, purs (aucun appel réseau, aucune base) :
 //   · `routeExiste(url)` : une adresse du site mène-t-elle à une page ou une route RÉELLE
 //     de `src/app` ? Les segments `[x]` acceptent tout ; les groupes `(x)` sont
 //     transparents ; un attrape-tout `[...x]` ne compte PAS (il sert la page 404) ;
 //   · `problemesDuTexte(texte)` : anglais, technique, crochet non rempli, mot du salariat ;
+//   · `texteDuHtml(html)` : le texte d'un e-mail, sans ses feuilles de style ni ses balises ;
 //   · `liensDe(html)` : les adresses des liens d'un e-mail.
 
 import { existsSync, readdirSync } from "node:fs";
@@ -109,6 +110,14 @@ const ANGLAIS = mot(
 );
 const TECHNIQUE = mot("null|undefined|NaN|\\[object Object\\]|uuid|payload|webhook|cron");
 const SALARIAT = mot("poste|entretien|recrutement|salaire|vous devez|embauche");
+
+/**
+ * Le texte d'un HTML d'e-mail. Les blocs `<style>` partent ENTIERS, avant les balises : leurs sélecteurs
+ * (`[x-apple-data-detectors]`) ne sont pas lus par le destinataire et passeraient pour des crochets non remplis.
+ */
+export function texteDuHtml(html: string): string {
+  return html.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ").replace(/<[^>]+>/g, " ");
+}
 
 /** Ce qu'un novice ne devrait pas lire dans ce texte (vide = rien à redire). */
 export function problemesDuTexte(texte: string): string[] {

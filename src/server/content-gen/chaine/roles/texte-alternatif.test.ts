@@ -100,9 +100,10 @@ describe("rôle alt : texte alternatif", () => {
     expect(appel).not.toHaveBeenCalled();
   });
 
-  it("un coût supérieur à 0,02 $ dépasse le plafond du rôle (lève, c'est l'E/S qui replie)", async () => {
-    await expect(
-      reformulerAlt(ENTREE, appelRendant('{"alt":"Un bureau"}', 0.05), new CompteurCout()),
-    ).rejects.toThrow(/plafond/i);
+  it("un coût supérieur à 0,02 $ : la réponse payée est utilisée, le dépassement est noté", async () => {
+    const compteur = new CompteurCout();
+    const r = await reformulerAlt(ENTREE, appelRendant('{"alt":"Un bureau"}', 0.05), compteur);
+    expect(r.alt).toBe("Un bureau");
+    expect(compteur.avertissements).toHaveLength(1);
   });
 });

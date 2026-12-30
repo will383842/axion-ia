@@ -23,6 +23,7 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
+import { SUJET_EFFACE } from "@/features/apporteurs-reseau/retours/modele";
 import { peutEtreLaMeme } from "@/features/apporteurs-reseau/carnet/meme-personne";
 import {
   viderOriginesVentes,
@@ -4497,6 +4498,24 @@ export async function eraseReseauApporteurForEmail(
   await prisma.apporteurMessageRecu.deleteMany({
     where: { OR: [{ apporteurId: a.id }, { fromEmailHash: empreinte }] },
   });
+  // Retours (suggestion, difficulté, retour client) : « on ne purge pas les personnes ». Le texte, le sujet et
+  // le résumé sont vidés et la ligne datée ; le type, l'état et les dates restent, sans nom.
+  // Table pas encore migrée (fenêtre app/worker) : rien à vider.
+  try {
+    await prisma.apporteurRetour.updateMany({
+      where: { apporteurId: a.id },
+      data: {
+        texteChiffre: "",
+        sujet: SUJET_EFFACE,
+        resumeApporteur: null,
+        visibleApporteur: false,
+        messageRecuId: null,
+        majAt: new Date(),
+      },
+    });
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Appels de relance « À appeler » : « on ne purge pas les personnes ». Les notes (texte libre) et le nom
   // de l'auteur sont neutralisés ; la ligne (date, décision, joint ou non) reste, sans donnée personnelle.
   // Table pas encore migrée (fenêtre app/worker) : rien à neutraliser.

@@ -32,6 +32,16 @@ export const env = createEnv({
         }
       }),
     AUTH_URL: z.string().url().optional(),
+    // Console : double authentification exigée des super_admin et admin. Absent = non.
+    ADMIN_2FA_OBLIGATOIRE: z.enum(["true", "false"]).optional(),
+    // Console : durée maximale depuis la connexion, en heures (1 à 720). Absent :
+    // 30 jours d'inactivité, comme avant. Valeur mal écrite : refusée par cette
+    // validation ; là où elle n'est pas jouée, elle est ignorée.
+    ADMIN_SESSION_MAX_HEURES: z
+      .string()
+      .regex(/^[1-9]\d*$/)
+      .refine((v) => Number(v) <= 720, "720 heures au plus.")
+      .optional(),
 
     // Segment d'URL de l'admin (cf. src/lib/admin-path.ts ; fallback dev
     // `admin-dev-x7k2n9`). Optionnel.
@@ -183,6 +193,8 @@ export const env = createEnv({
     // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
     // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
     APPORTEURS_EMAIL_REFUS: z.string().optional(),
+    // APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED : site, ÉTEINT (cf. `interrupteur-email-prime-validee.ts`).
+    APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED: z.string().optional(),
     // APPORTEURS_CONTACT_AUTO : site ET worker, éteinte par défaut, seule la valeur exacte « true »
     // allume l'envoi automatique « m'a parlé de vous » (`apporteurs-reseau/contact-auto.ts`).
     APPORTEURS_CONTACT_AUTO: z.string().optional(),
@@ -202,6 +214,15 @@ export const env = createEnv({
     APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
     // APPORTEUR_KIT_RESEAUX_ENABLED : site, éteint par défaut (4e famille « Mon kit réseaux » de « Mes supports »).
     APPORTEUR_KIT_RESEAUX_ENABLED: z.string().optional(),
+    // APPORTEUR_OUTILS_COMMUNICATION_ENABLED : site, éteint par défaut (« Mes outils » par le moteur du kit,
+    // nouvel espace ; choix des couleurs des images).
+    APPORTEUR_OUTILS_COMMUNICATION_ENABLED: z.string().optional(),
+    // APPORTEUR_FLYERS_PRIX_ENABLED : site, éteint par défaut (flyers 2027 qui impriment un prix).
+    APPORTEUR_FLYERS_PRIX_ENABLED: z.string().optional(),
+    // APPORTEUR_KIT_IMPRIMER_ENABLED : site, éteint par défaut (onglet « Mon kit à imprimer »).
+    APPORTEUR_KIT_IMPRIMER_ENABLED: z.string().optional(),
+    // APPORTEUR_GUIDES_ENABLED : site, éteint par défaut (guides « Pour moi » et dossier média du nouvel espace).
+    APPORTEUR_GUIDES_ENABLED: z.string().optional(),
     // APPORTEUR_ONGLET_JOURNEE_IA_ENABLED : site, éteint par défaut (onglet « La Journée IA » du nouvel espace).
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: z.string().optional(),
     // RESERVATION_DIRECTE_ACTIVE : site.
@@ -933,6 +954,8 @@ export const env = createEnv({
     NEXT_PUBLIC_CHATBOT_PAGES: z.string().optional(),
   },
   runtimeEnv: {
+    ADMIN_2FA_OBLIGATOIRE: process.env.ADMIN_2FA_OBLIGATOIRE,
+    ADMIN_SESSION_MAX_HEURES: process.env.ADMIN_SESSION_MAX_HEURES,
     SEO_EQUIPE_PLAFOND_PASSAGE_USD: process.env.SEO_EQUIPE_PLAFOND_PASSAGE_USD,
     SEO_EQUIPE_PLAFOND_JOUR_USD: process.env.SEO_EQUIPE_PLAFOND_JOUR_USD,
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,
@@ -1001,6 +1024,7 @@ export const env = createEnv({
     APPORTEUR_CHALLENGES_ANNONCE_ENABLED: process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED,
     APPORTEURS_DECLARATION_EMAILS_ENABLED: process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED,
     APPORTEURS_EMAIL_REFUS: process.env.APPORTEURS_EMAIL_REFUS,
+    APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED: process.env.APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED,
     APPORTEURS_CONTACT_AUTO: process.env.APPORTEURS_CONTACT_AUTO,
     APPORTEURS_PURGE_RGPD: process.env.APPORTEURS_PURGE_RGPD,
     APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,
@@ -1010,6 +1034,10 @@ export const env = createEnv({
     APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,
     APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
     APPORTEUR_KIT_RESEAUX_ENABLED: process.env.APPORTEUR_KIT_RESEAUX_ENABLED,
+    APPORTEUR_OUTILS_COMMUNICATION_ENABLED: process.env.APPORTEUR_OUTILS_COMMUNICATION_ENABLED,
+    APPORTEUR_FLYERS_PRIX_ENABLED: process.env.APPORTEUR_FLYERS_PRIX_ENABLED,
+    APPORTEUR_KIT_IMPRIMER_ENABLED: process.env.APPORTEUR_KIT_IMPRIMER_ENABLED,
+    APPORTEUR_GUIDES_ENABLED: process.env.APPORTEUR_GUIDES_ENABLED,
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: process.env.APPORTEUR_ONGLET_JOURNEE_IA_ENABLED,
     RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,

@@ -213,6 +213,21 @@ describe("pièces qui bloquent un versement", () => {
     expect(depots(rendreHtml(bloquee()))).toBe(2);
   });
 
+  it("contrat signé : le dépôt est dans « Mes documents » ; ouverte à lui seul, un résilié n'y va jamais", () => {
+    const signe = renderToStaticMarkup(
+      <VueMesCommissionsV10
+        dossier={{ id: "d1", prenom: "Camille", pieces: [] }}
+        contexte={contexte}
+        vue={bloquee()}
+        releves={[]}
+        sousContrat
+      />,
+    );
+    expect(signe.match(/href="\/x\/documents#depot"/g)).toHaveLength(2);
+    expect(depots(signe)).toBe(0);
+    expect(rendreHtml(bloquee(), [])).not.toContain("/x/documents#depot");
+  });
+
   it("une seule manque, ou est à renvoyer : elle seule est demandée", () => {
     expect(rendre(bloquee(), [{ type: "vigilance", statut: "conforme" }])).toContain(
       "Une pièce manque pour vous verser : votre justificatif d'immatriculation.",
@@ -338,6 +353,45 @@ describe("tiroir « Pourquoi ce montant ? », pièces déposées", () => {
     const tiroir = texte(html.slice(html.indexOf("<details")));
     expect(tiroir).toContain("quand nous aurons vérifié vos pièces");
     expect(tiroir).not.toContain("quand nous aurons aussi vos pièces");
+  });
+});
+
+describe("prime facturée par la personne : la carte et son tiroir suivent SON contrat", () => {
+  const rendu = (etat: "facture_a_envoyer" | "facture_a_controler", auDix: boolean) => {
+    const base = vue([ligne("0001")]).entreprises[0]!.commissions[0]!;
+    const c = {
+      ...base,
+      etat,
+      prime: true,
+      numeroFacture: null,
+      factureLe: null,
+      echeanceLe: null,
+    };
+    const html = renderToStaticMarkup(
+      <ul>
+        <LigneCommission c={c as never} entreprise={null} contexte={contexte} auDix={auDix} />
+      </ul>,
+    );
+    const i = html.indexOf("<details");
+    return [texte(html.slice(0, i)), texte(html.slice(i))];
+  };
+  it.each(["facture_a_envoyer", "facture_a_controler"] as const)(
+    "%s, jusqu'à la 2.12 : 30 jours",
+    (etat) => {
+      for (const t of rendu(etat, false)) expect(t).toContain("30 jours après sa réception");
+    },
+  );
+  it("2.13, facture à envoyer : le 10 du mois qui suit, jamais 30 jours", () => {
+    for (const t of rendu("facture_a_envoyer", true)) {
+      expect(t).toContain("au plus tard le 10 du mois qui suit sa réception");
+      expect(t).not.toContain("30 jours");
+    }
+  });
+  it("2.13, facture déjà reçue : le délai du contrat, aucune date", () => {
+    for (const t of rendu("facture_a_controler", true)) {
+      expect(t).toContain("dans le délai prévu par votre contrat");
+      expect(t).not.toMatch(/30 jours|le 10 du mois/);
+    }
   });
 });
 

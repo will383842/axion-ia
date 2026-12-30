@@ -99,6 +99,7 @@ const RUBRIQUES: Readonly<Record<string, readonly string[]>> = {
     "apporteur-releve",
     "apporteur-releve-mensuel",
     "apporteur-virement-fait",
+    "apporteur-prime-validee",
     "apporteur-commission-suspension",
     "apporteur-commission-avoir-client",
     "apporteur-non-commissionne",

@@ -725,6 +725,16 @@ const ROUTES: Route[] = [
     temoin200: true,
   },
   {
+    // Flyer 2027 : nouvel espace seulement ; le nom et le téléphone viennent du dossier du lien.
+    nom: "supports/flyer/[cle]/pdf",
+    v10: true,
+    appel: faire(
+      () => import("@/app/apporteur/dossier/[id]/[jeton]/supports/flyer/[cle]/pdf/route"),
+    ),
+    fixe: () => ({ cle: "formations" }),
+    temoin200: true,
+  },
+  {
     nom: "challenge/affiche/[challengeId]",
     appel: faire(
       () => import("@/app/apporteur/dossier/[id]/[jeton]/challenge/affiche/[challengeId]/route"),
@@ -3330,24 +3340,28 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
       });
     }
 
-    const { default: Page } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    // L'Accueil montre le challenge en bref ; la carte complète est sur la page « Challenge ».
+    const { default: Accueil } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    const { default: Challenge } =
+      await import("@/app/apporteur/dossier/[id]/[jeton]/challenge/page");
     const { renderToStaticMarkup } = await import("react-dom/server");
     for (const [a, b] of [
       [moi, autre],
       [autre, moi],
     ] as const) {
-      const html = renderToStaticMarkup(
-        (await Page({
-          params: Promise.resolve({ id: a.id, jeton: a.jeton }),
-        })) as React.ReactElement,
-      );
+      const params = Promise.resolve({ id: a.id, jeton: a.jeton });
+      const accueil = renderToStaticMarkup((await Accueil({ params })) as React.ReactElement);
+      const html = renderToStaticMarkup((await Challenge({ params })) as React.ReactElement);
+      expect(accueil).toContain(`data-challenge-court="${challenge.id}"`);
       const carte = html.split(`data-challenge="${challenge.id}"`)[1]!.split("</section>")[0]!;
       expect(carte).toContain(noms.get(a.id)!);
       expect(carte).toContain("Accepter le règlement");
-      expect(html).not.toContain(noms.get(b.id)!);
-      expect(html).not.toContain(b.id);
       expect(carte).toContain(`Lot-Accueil-${a.marque}`);
-      expect(html).not.toContain(`Lot-Accueil-${b.marque}`);
+      for (const ecran of [accueil, html]) {
+        expect(ecran).not.toContain(noms.get(b.id)!);
+        expect(ecran).not.toContain(b.id);
+        expect(ecran).not.toContain(`Lot-Accueil-${b.marque}`);
+      }
     }
   });
 });

@@ -91,6 +91,7 @@ import {
   accordRetirePourLaPiece,
   MESSAGE_ACCORD_RETIRE,
 } from "./accord-facture-prime";
+import { annoncerPrimeValidee } from "./prime-validee-annonce";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -1053,6 +1054,13 @@ export async function validerPrime(
         });
       }
     }
+    // Éteint par défaut ; ne lève jamais. Un second clic a déjà été refusé plus haut.
+    await annoncerPrimeValidee({
+      commissionId: ecrit.commissionId,
+      titre: challenge.titre,
+      complement: !!complement,
+      sansAvenant: voie === "facture_apporteur",
+    });
     // Après la validation comme après une correction : une alerte, jamais un refus.
     const plafondDepasse = await alerterPlafond(
       { id: prime.id, apporteurId: prime.apporteurId, atteintLe: atteintLeRecompte },

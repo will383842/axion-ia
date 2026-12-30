@@ -8,7 +8,7 @@
  * session admin ; toutes les mutations (create/add/remove/publish) gardées.
  */
 
-"use server";
+import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdminPublish, requireAdminWrite } from "./_guards";

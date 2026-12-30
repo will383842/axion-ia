@@ -504,6 +504,24 @@ export const VARIANTES_EXEMPLE: Readonly<
   "apporteur-invitation-appel": {
     offre: { offreEmploi: "Chargé de projet IA" },
   },
+  // Prime validée : les deux variantes (la personne fait sa facture, ou nous la faisons).
+  "apporteur-prime-validee": {
+    "facture-a-envoyer": {
+      titre: "Prime exceptionnelle de janvier 2027",
+      montant: "2 000,00 €",
+      surFacture: true,
+      adresse: "factures@exemple.invalid",
+      recevoirAvant: "2 avril 2027",
+      datePromise: "10 avril 2027",
+      aEcrire: ["Vos nom, adresse et numéro SIREN."],
+    },
+    "rien-a-faire": {
+      titre: "Prime exceptionnelle de janvier 2027",
+      montant: "2 000,00 €",
+      surFacture: false,
+      versementLe: "10 avril 2027",
+    },
+  },
   // Annonce d'un challenge : le titre du challenge fictif de janvier 2027 (la règle est dans le jeu commun).
   "apporteur-challenge-annonce": {
     "janvier-2027": { titre: "Prime exceptionnelle de janvier 2027" },

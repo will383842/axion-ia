@@ -4,7 +4,10 @@ const m = vi.hoisted(() => ({
   findMany: vi.fn(async () => []),
   upsert: vi.fn(async (_a: { where: { key: string } }) => ({})),
   writeFileSync: vi.fn(),
-  lookup: vi.fn(async () => [{ address: "93.184.216.34" }]),
+  // Deux formes : `all: true` (lecture des extraits) ou une seule adresse (contrôle des liens).
+  lookup: vi.fn(async (_hote: string, o?: { all?: boolean }) =>
+    o?.all ? [{ address: "93.184.216.34" }] : { address: "93.184.216.34", family: 4 },
+  ),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -59,7 +62,8 @@ describe("external-links-monitor : bloc des extraits", () => {
     vi.stubEnv("CONTENU_SOURCES_AVEC_EXTRAIT", valeur);
     await runExternalLinksMonitor();
     expect(lectures()).toHaveLength(0);
-    expect(m.lookup).not.toHaveBeenCalled();
+    // Aucune résolution propre aux extraits (le contrôle des liens résout les siennes).
+    expect(m.lookup.mock.calls.filter(([, o]) => o?.all)).toEqual([]);
     expect(m.findMany).not.toHaveBeenCalled();
     expect(extraitsEcrits()).toHaveLength(0);
   });

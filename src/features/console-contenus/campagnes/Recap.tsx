@@ -93,9 +93,12 @@ export function Recap({
       <ul className="cc-nv-liste">
         {plan.campagnes.map((c) => (
           <li key={c.famille}>
-            <strong>{c.famille === "guides" ? "Guides" : "Villes"}</strong> : {c.nombre} articles —{" "}
+            <strong>{c.famille === "guides" ? "Guides" : "Villes"}</strong> : {c.nombre} article
+            {c.nombre > 1 ? "s" : ""} —{" "}
             {c.parType.map((l) => `${l.nombre} ${l.libelle}`).join(", ")}
-            {c.famille === "villes" ? ` — ${c.villes.length} villes, une seule fois chacune` : ""}
+            {c.famille === "villes"
+              ? ` — ${c.villes.length} ville${c.villes.length > 1 ? "s, une seule fois chacune" : ""}`
+              : ""}
             {c.famille === "villes" ? (
               <>
                 <br />

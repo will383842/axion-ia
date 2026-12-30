@@ -67,7 +67,7 @@ export function RssFormClient({ action }: Props): React.ReactElement {
       <div className="admin-filters-grid">
         <div className="admin-field">
           <label htmlFor="tags" className="admin-label">
-            Tags (CSV)
+            Étiquettes (séparées par des virgules)
           </label>
           <input
             id="tags"

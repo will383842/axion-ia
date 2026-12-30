@@ -146,9 +146,11 @@ encrypt_aes() {  # stdin → stdout
     -pass "env:BACKUP_ENCRYPTION_PASSPHRASE"
 }
 
+# PHRASE_SAUVEGARDE_VAR n'est posée que par les tests de restauration (lib-dechiffrer-sauvegarde.sh).
+# Ce fichier doit rester autonome : les tâches du serveur ne téléchargent que lui.
 decrypt_aes() {  # stdin → stdout
   openssl enc -d -aes-256-cbc -salt -pbkdf2 -iter 100000 \
-    -pass "env:BACKUP_ENCRYPTION_PASSPHRASE"
+    -pass "env:${PHRASE_SAUVEGARDE_VAR:-BACKUP_ENCRYPTION_PASSPHRASE}"
 }
 
 # ─── Upload R2 avec Object Lock optionnel ────────────────────────────────────
@@ -265,6 +267,11 @@ report_backup_run() {
 report_restore_drill() {
   if [ "${GITHUB_ACTIONS:-}" = "true" ] && [ "${GITHUB_REF:-}" != "refs/heads/main" ]; then
     echo "::warning::Essai hors de main : résultat non envoyé à la console"
+    return 0
+  fi
+  # Une archive choisie à la main (souvent ancienne) ne dit rien de l'état de la dernière copie.
+  if [ -n "${DRILL_ARCHIVE:-}" ]; then
+    echo "::notice::Archive choisie à la main : résultat non envoyé à la console"
     return 0
   fi
   [ -z "${BACKUP_REPORT_URL:-}" ] && return 0
