@@ -117,6 +117,41 @@ export const FLYERS_2027: readonly Flyer2027[] = [
     phrase: "Pour quelqu’un qui ne sait pas par où commencer.",
     montrePrix: true,
   },
+  {
+    cle: "ce-que-l-ia-apporte",
+    gabarit: A4,
+    titre: "Ce que l’IA apporte",
+    phrase: "Pour un dirigeant qui se demande encore à quoi l’IA peut lui servir.",
+    montrePrix: false,
+  },
+  {
+    cle: "audit",
+    gabarit: A4,
+    titre: "L’audit IA approfondi",
+    phrase: "Pour une entreprise qui veut examiner un ou plusieurs services.",
+    montrePrix: false,
+  },
+  {
+    cle: "dirigeants",
+    gabarit: A4,
+    titre: "Dirigeants : tête-à-tête et conférences",
+    phrase: "Pour un dirigeant qui veut avancer avec un expert.",
+    montrePrix: false,
+  },
+  {
+    cle: "loi-ia",
+    gabarit: A4,
+    titre: "La loi européenne sur l’IA",
+    phrase: "Pour quelqu’un qui se demande ce que la loi change pour lui.",
+    montrePrix: false,
+  },
+  {
+    cle: "prochaine-etape",
+    gabarit: A4,
+    titre: "La prochaine étape",
+    phrase: "À laisser après un échange, avec la suite à noter dessus.",
+    montrePrix: false,
+  },
 ];
 
 /**
