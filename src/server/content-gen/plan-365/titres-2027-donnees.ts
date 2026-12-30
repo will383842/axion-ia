@@ -2925,8 +2925,8 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     n: 132,
     jourCible: "2026-12-01",
     id: "C714",
-    question: "Qu'est-ce qu'un apporteur d'affaires et que rapporte-t-il ?",
-    motCle: "apporteur d'affaires",
+    question: "Travailler avec un apporteur d'affaires : ce que l'entreprise peut en attendre",
+    motCle: "travailler avec un apporteur d'affaires",
     intention: "information",
     modele: "guide",
     cta: "diagnostic",
@@ -2937,8 +2937,11 @@ export const TITRES_2027_PRIORITE: ReadonlyArray<SujetPlan365> = [
     prioritaire: true,
     angle:
       "Décidez ce que vous attendez d'un apporteur d'affaires entre la recommandation et la vente.",
-    liensInternes: ["/fr/apporteur-affaires", "/fr/implementation/par-fonction/ventes-prospection"],
-    metaTitre: "Apporteur d'affaires : ce qu'il rapporte",
+    liensInternes: [
+      "/fr/implementation/par-fonction/ventes-prospection",
+      "/fr/implementation/crm-erp",
+    ],
+    metaTitre: "Travailler avec un apporteur d'affaires",
   },
   {
     n: 133,
