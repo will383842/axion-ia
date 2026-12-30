@@ -165,6 +165,7 @@ import {
   erreurNonRelancableOpenAI,
   plafondJobUsd,
   coutAEnregistrerPourEchec,
+  coutToutesPasses,
   reprendreBrouillon,
   sauvegarderBrouillon,
   brouillonDepuisSortie,
@@ -180,8 +181,10 @@ import {
 } from "@/server/content-gen/queue/reecriture-fidele";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
-import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import { reporterAuLendemain, reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { reporterBorne } from "./lib-report-borne";
+import { motifAttentePlan } from "./lib-attente-plan";
+import { etalementReveilMinutes } from "@/server/content-gen/queue/reports-et-reservation";
 import { prendrePlaceArticle } from "./lib-place-article";
 import { MOTIF_PLAFOND_ARTICLES } from "@/server/content-gen/queue/plafond-articles-jour";
 import { motifReportBudget } from "@/server/content-gen/queue/motif-report-budget";
@@ -752,10 +755,46 @@ export async function enregistrerEchecStalled(
  * avec message clair, erreur non relançable (aucun second essai facturé), et l'exécution
  * abandonnée est stoppée aux points de non-retour de `processJobInterne`.
  */
+/** Contenus en cours dans CE processus : la même ligne ne se traite pas deux fois à la fois. */
+const contenusEnCours = new Set<string>();
+/** Attente d'une seconde tâche sur un contenu déjà en cours (aucun essai consommé). */
+export const DELAI_CONTENU_DEJA_EN_COURS_MS = 5 * 60_000;
+
+/**
+ * Deux tâches pour le même contenu dans le même worker : la seconde est repoussée AVANT toute
+ * lecture ou dépense. À son réveil, un contenu sorti de génération est ignoré. La marque est rendue
+ * quand le traitement se termine VRAIMENT (un délai dépassé ne la rend pas trop tôt).
+ */
+async function traiterUneSeuleFois(
+  job: Job<ContentGenJobPayload>,
+  token: string | undefined,
+  porteur?: { jeton?: Date | null },
+): Promise<void> {
+  const { contentGenJobId } = job.data;
+  if (contenusEnCours.has(contentGenJobId)) {
+    await logStep(
+      contentGenJobId,
+      "validation",
+      "Contenu déjà en cours : seconde tâche repoussée",
+      {
+        issue: "deja_en_cours",
+      },
+    );
+    await job.moveToDelayed(Date.now() + DELAI_CONTENU_DEJA_EN_COURS_MS, token);
+    throw new DelayedError();
+  }
+  contenusEnCours.add(contentGenJobId);
+  try {
+    await processJobInterne(job, token, porteur);
+  } finally {
+    contenusEnCours.delete(contentGenJobId);
+  }
+}
+
 async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
   // Relecture d'un article DÉPOSÉ : pas de délai ici. Son repli en relecture humaine est géré par
   // la chaîne et le gestionnaire `failed` ; un délai le laisserait bloqué, sans relance possible.
-  if (job.name === NOM_TACHE_RELECTURE) return processJobInterne(job, token);
+  if (job.name === NOM_TACHE_RELECTURE) return traiterUneSeuleFois(job, token);
   const { contentGenJobId } = job.data;
   const delaiMs = delaiJobMs();
   // Jeton d'exécution de CETTE exécution : une exécution ancienne, dépassée après une relance,
@@ -764,7 +803,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   return executerAvecDelai(
     contentGenJobId,
     delaiMs,
-    () => processJobInterne(job, token, porteur),
+    () => traiterUneSeuleFois(job, token, porteur),
     async () => {
       if (porteur.jeton === undefined) return;
       const message = new DelaiJobDepasseError(delaiMs).message;
@@ -1103,6 +1142,28 @@ async function processJobInterne(
         ? "regeneration"
         : undefined,
     ) !== null;
+  // Plan ou chaîne éteints : un titre du plan déjà reporté reste en attente (rien n'est écrit en
+  // base, le report reste lisible), jamais écrit par l'ancien générateur à son réveil.
+  const attentePlan = await motifAttentePlan({
+    inputPayload: dbJob.inputPayload,
+    errorMessage: dbJob.errorMessage,
+    data: job.data,
+    brouillonDejaPaye,
+  });
+  if (attentePlan !== null) {
+    await logStep(
+      contentGenJobId,
+      "validation",
+      `Titre reporté laissé en attente : ${attentePlan}`,
+      {
+        issue: "plan_en_attente",
+      },
+    );
+    return reporterAuLendemain(
+      job,
+      prochainMatinParis(new Date(), etalementReveilMinutes(contentGenJobId)),
+    );
+  }
   // AUD-L9b — interrupteur `CONTENU_ARRET_SANS_GUIDE_V1` (éteint par défaut) : sans le guide de
   // conviction, même report que le plafond du jour, avant toute réservation et tout appel payant.
   if (!brouillonDejaPaye && doitReporterSansGuide()) {
@@ -3747,13 +3808,19 @@ async function processJobInterne(
       doctrineCheckPassed: !blockingFail,
       tokensInput: 0, // détaillé via CostLedger
       tokensOutput: output.totalTokens,
-      costUsd: depenseExecutionUsd,
+      // Coût affiché : toutes les passes du contenu (registre), jamais seulement la dernière.
+      // Équipe éditoriale : règle propre inchangée (cumul de l'exécution, AUD-L5b-6).
+      costUsd:
+        suiviEquipe && journalEquipe
+          ? depenseExecutionUsd
+          : await coutToutesPasses(contentGenJobId, depenseExecutionUsd, coutCumuleJobUsd),
       outputJsonRaw: persistedOutput as never,
       ...(codePorteGeneration
         ? { errorMessage: codePorteGeneration }
         : retenuPourBudget
           ? { errorMessage: motifAttenteBudget(true, journalEquipe?.raison ?? "équipe éditoriale") }
-          : {}),
+          : // Réussite : l'ancien motif (« reportée », budget…) ne reste pas affiché.
+            { errorMessage: null }),
     });
     if (retenuPourBudget) {
       await signalerBudgetArticle(contentGenJobId, dbJob.inputPayload, true);

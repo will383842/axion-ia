@@ -37,6 +37,7 @@ import {
   appliquePublication,
   nombrePositif,
 } from "../../content-gen/plafonds-console";
+import { BORNES_ARTICLES_SOUS_RELECTURE } from "../../content-gen/quality/relecture-obligatoire";
 import { CLE_PLAFOND_SECURITE } from "../../content-gen/porte-qualite/plafond-securite";
 import { CONTENT_TYPES_ALL } from "./policies-constants";
 import {
@@ -100,6 +101,13 @@ const ContentPoliciesSchema = z
     publicationSansRelectureAutorisee: z.boolean().optional(),
     // C44 lot 2 (R7) : publication automatique des articles du blog. Absent = éteinte.
     publicationAutoBlog: z.boolean().optional(),
+    // « Articles par jour sous relecture » : absent = 3. N'agit que sous relecture obligatoire.
+    articlesMaxJourSousRelecture: z
+      .number()
+      .int()
+      .min(BORNES_ARTICLES_SOUS_RELECTURE.min)
+      .max(BORNES_ARTICLES_SOUS_RELECTURE.max)
+      .optional(),
   })
   .strict();
 const LlmsTxtSchema = z.string().max(50_000);
@@ -401,6 +409,8 @@ export interface ContentPolicies {
   readonly publicationSansRelectureAutorisee?: boolean;
   /** C44 lot 2 (R7) : publication automatique du blog sans relecture ; absent = éteinte, seul `true` l'allume. */
   readonly publicationAutoBlog?: boolean;
+  /** Articles par jour tant que la relecture est obligatoire (1 à 60). Absent = 3. */
+  readonly articlesMaxJourSousRelecture?: number;
 }
 
 const POLICIES_DEFAULTS: ContentPolicies = {
