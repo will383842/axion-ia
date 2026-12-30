@@ -65,6 +65,8 @@ jobs:
       - run: pnpm prisma:generate
       - name: Install aws-cli
         run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Client PostgreSQL de la version du serveur d'essai
+        run: bash scripts/ci/installer-client-postgres.sh
       - name: Restaurer la dernière sauvegarde dans la copie
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}

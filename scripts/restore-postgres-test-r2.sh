@@ -27,9 +27,10 @@
 #                                 Si absent, on s'arrête après pg_restore --list (intégrité OK)
 #                                 Base avec l'extension pgvector exigée (image pgvector/pgvector) :
 #                                 `articles` porte une colonne `vector`.
+#                                 Client et serveur de même version majeure (lib-client-postgres.sh).
 #   NOM_COPIE                     (optionnel) nom de la copie testée, ajouté aux messages Telegram
-#   RESTAURATION_STRICTE          (optionnel) "true" : toute erreur de pg_restore fait échouer, sauf
-#                                 celle, connue, de `transaction_timeout`. Posée par nightly.yml seul.
+#   RESTAURATION_STRICTE          (optionnel) "true" : toute erreur de pg_restore fait échouer.
+#                                 Posée par nightly.yml et restore-drill-monthly.yml.
 #   TELEGRAM_BOT_TOKEN            (optionnel) bot pour alertes
 #   TELEGRAM_CHAT_ID              (optionnel) chat ID alertes
 #
@@ -60,9 +61,6 @@ notify_telegram() {
       -d "parse_mode=Markdown" >/dev/null 2>&1 || true
   fi
 }
-
-# Client 17 ou plus, serveur 16 : le client pose un réglage que le serveur ne connaît pas. Sans effet.
-ERREUR_CONNUE='pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"'
 
 # Une ligne d'erreur de pg_restore → « SQLSTATE catégorie ». N'affiche jamais rien de la ligne.
 categorie_erreur() {
@@ -99,6 +97,16 @@ require_var BACKUP_ENCRYPTION_PASSPHRASE
 
 # shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
 source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+
+# Avant tout téléchargement : un client d'une autre version majeure fausse l'essai.
+if [ -n "${DATABASE_URL_TEST:-}" ]; then
+  # shellcheck source=scripts/lib-client-postgres.sh
+  source "$(dirname "$0")/lib-client-postgres.sh"
+  verifier_versions_postgres "${DATABASE_URL_TEST}" || {
+    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : version du client PostgreSQL différente du serveur, ou base d'essai illisible"
+    exit 1
+  }
+fi
 
 WORK_DIR="$(mktemp -d -t axion-ia-restore-test-XXXXXX)"
 trap 'rm -rf "$WORK_DIR"' EXIT
@@ -196,19 +204,14 @@ LC_ALL=C pg_restore \
   > "${WORK_DIR}/restore.log" 2>&1 || RC=$?
 if [ "${RC}" -ne 0 ]; then
   NB_ERREURS=$(grep -ac '^pg_restore: error: ' "${WORK_DIR}/restore.log" || true)
-  NB_CONNUES=$(grep -acxF "${ERREUR_CONNUE}" "${WORK_DIR}/restore.log" || true)
-  NB_ANNONCEES=$(sed -nE 's/^pg_restore: warning: errors ignored on restore: ([0-9]+)$/\1/p' "${WORK_DIR}/restore.log" | tail -1)
-  echo "⚠️ pg_restore : code ${RC}, ${NB_ERREURS} erreur(s), dont ${NB_CONNUES} connue(s) sans effet."
+  echo "⚠️ pg_restore : code ${RC}, ${NB_ERREURS} erreur(s)."
   { grep -a '^pg_restore: error: ' "${WORK_DIR}/restore.log" || true; } \
     | while IFS= read -r ligne; do categorie_erreur "${ligne}"; done \
     | sort | uniq -c | sort -rn
-  # Strict : code 1, au moins une erreur, toutes connues, et le bilan de pg_restore dit le même
-  # nombre (sans bilan, il s'est arrêté en route). Sinon on continue : le critère est le comptage.
-  if [ "${RESTAURATION_STRICTE:-}" = "true" ] \
-    && ! { [ "${RC}" -eq 1 ] && [ "${NB_ERREURS}" -gt 0 ] \
-      && [ "${NB_CONNUES}" -eq "${NB_ERREURS}" ] && [ "${NB_ANNONCEES:-0}" -eq "${NB_ERREURS}" ]; }; then
-    echo "❌ Restauration avec des erreurs non attendues (mode strict)"
-    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : restauration avec des erreurs non attendues ($((NB_ERREURS - NB_CONNUES)), code ${RC})"
+  # Strict : aucune erreur tolérée. Sinon on continue : le critère est le comptage.
+  if [ "${RESTAURATION_STRICTE:-}" = "true" ]; then
+    echo "❌ Restauration en erreur (mode strict)"
+    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : restauration en erreur (${NB_ERREURS} erreur(s), code ${RC})"
     exit 1
   fi
 fi

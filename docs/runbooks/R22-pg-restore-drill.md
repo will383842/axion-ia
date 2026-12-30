@@ -179,6 +179,11 @@ Différences :
 - Mémoire `axionia_session_2026-05-09_stabilisation_complete` — snapshot Hetzner discipline
 - ADR 0009 — hosting + backup strategy
 
+## Version du client PostgreSQL des essais
+
+Le client de l'essai est de la même version majeure que le serveur (16, `scripts/lib-client-postgres.sh`) :
+l'essai l'affiche et s'arrête sinon.
+
 ## Phrase de sauvegarde précédente (après rotation)
 
 Les archives chiffrées avant une rotation restent chiffrées avec l'ancienne phrase. Tout ce qui les
