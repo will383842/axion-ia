@@ -1,5 +1,5 @@
 /**
- * Admin — Salle de presse · création d'un communiqué.
+ * Admin — Espace presse · création d'un communiqué.
  *
  * Formulaire FR-only (titre, dek/résumé, catégorie + PDF uploadé). Poste en
  * multipart vers le server action `createPressRelease(formData)` via
@@ -25,7 +25,7 @@ import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Salle de presse — Nouveau communiqué | Axion-IA Admin",
+  title: "Espace presse — Nouveau communiqué | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
 
