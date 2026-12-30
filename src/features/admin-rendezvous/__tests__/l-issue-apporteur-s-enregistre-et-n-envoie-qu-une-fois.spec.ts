@@ -285,6 +285,7 @@ describe("l'envoi confirmé", () => {
       {
         contactName: "Camille Martin",
         dossierUrl: expect.stringContaining("/apporteur/dossier/"),
+        departSixMois: "rendez_vous",
       },
       { entityType: "Submission", entityId: "sub_1", jobId: "apporteur-issue-retenu-empreinte123" },
     );

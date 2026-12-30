@@ -381,6 +381,8 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   motif: "Motif d'exemple, saisi par l'administrateur.",
   // `apporteur-non-commissionne` : sans lui l'aperçu montrait « » (guillemets vides).
   motifNonCommissionne: "Produit d'exemple, créé après la signature du contrat.",
+  departSixMois: "reservation",
+  articleContrat: "annexe 1, A1.8",
   argentEnJeu: true,
   lien: "https://exemple.invalid/lien-de-demonstration",
   // Lot 2 « changement de compte bancaire » : fins de compte fictives (4 caractères, jamais d'IBAN).

@@ -43,7 +43,7 @@ import {
   exporterArriveesRendezVousPour,
   exporterDemandesRendezVousPour,
   exporterDossierClientPour,
-  NOTICE_EXCLUSIONS_DOSSIER,
+  noticeExclusionsDossier,
 } from "@/lib/rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
 import {
@@ -949,7 +949,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         "crm_sync_outbox.payload (copie des données déjà restituées ci-dessus — demandes, inscription — envoyée à notre outil de suivi client ; ses métadonnées sont exportées sous « fileCrm »)",
         "newsletter_subscribers.confirm_token, newsletter_subscribers.unsubscribe_token, guide_requests.download_token (jetons d'accès : les exporter reviendrait à remettre une clé, pas une donnée ; ils ne décrivent rien de vous)",
         // Chantier visio — déclarées, jamais tues (`EXCLUSIONS_EXPORT_DOSSIER`).
-        ...NOTICE_EXCLUSIONS_DOSSIER,
+        ...noticeExclusionsDossier(),
       ],
       excludedReason:
         "Logs techniques RGPD art. 23 — voir politique-confidentialite § IA générative et transparence.",

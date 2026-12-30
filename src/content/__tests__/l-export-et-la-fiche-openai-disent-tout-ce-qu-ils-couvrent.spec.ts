@@ -23,7 +23,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { EXCLUSIONS_EXPORT_DOSSIER, NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
+import { EXCLUSIONS_EXPORT_DOSSIER, noticeExclusionsDossier } from "@/lib/rgpd-dossier-client";
 import { SUBPROCESSORS } from "@/content/subprocessors";
 
 describe("⛔ l'export et la fiche OpenAI disent tout ce qu'ils couvrent", () => {
@@ -32,7 +32,7 @@ describe("⛔ l'export et la fiche OpenAI disent tout ce qu'ils couvrent", () =>
     expect(e?.motif).toMatch(/voix/);
     expect(e?.motif).toMatch(/pas encore attribu/);
     expect(e?.motif).toMatch(/sous un mois/);
-    expect(NOTICE_EXCLUSIONS_DOSSIER.some((n) => n.includes("TranscriptionSegment"))).toBe(true);
+    expect(noticeExclusionsDossier().some((n) => n.includes("TranscriptionSegment"))).toBe(true);
   });
 
   it("🔴 RGPD-04 : la fiche OpenAI des comptes rendus nomme la dictée et sa base 6.1.f", () => {

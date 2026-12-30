@@ -17,4 +17,11 @@ describe("feuille photo", () => {
     expect(prise).toContain('capture="user"');
     expect(html).toContain(T.prendre);
   });
+  it("l'examen par une IA est dit avant le premier champ de fichier", () => {
+    expect(T.examen).toMatch(/intelligence artificielle/);
+    expect(T.examen).toMatch(/personne/);
+    const phrase = html.indexOf(T.examen.slice(0, 40));
+    expect(phrase).toBeGreaterThan(-1);
+    expect(phrase).toBeLessThan(html.indexOf('type="file"'));
+  });
 });

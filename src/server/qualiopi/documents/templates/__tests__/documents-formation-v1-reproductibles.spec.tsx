@@ -8,6 +8,12 @@
  *
  * ⛔ Si une empreinte rougit, NE PAS la mettre à jour : c'est le rendu d'une pièce déjà émise
  * qui vient de changer (archive, module partagé, polices, react-pdf).
+ *
+ * ⚠️ Six de ces empreintes ont été relevées quand le moteur PDF perdait encore des lettres d'un PDF
+ * au suivant (corrigé par `faireSuivreLesCaracteres`, `fonts.ts`). Elles n'existent QUE dans la série
+ * qui les a produites : les huit pièces, dans l'ordre de `CAS_DOCUMENTS_V1`, dans un même processus.
+ * Rendues seules, elles ne les ont jamais eues, avec ou sans correction. Ces six-là sont donc
+ * comparées à cette série, rendue par le moteur d'origine : elles prouvent que le GABARIT n'a pas bougé.
  */
 
 import { createHash } from "node:crypto";
@@ -23,6 +29,12 @@ vi.mock("@/lib/r2-storage", () => ({
 import { registerPdfTestFontsFallback } from "../../register-pdf-test-fonts";
 import { gabaritArchiveFormation } from "../archives";
 import { CAS_DOCUMENTS_V1 } from "./fixtures-documents-formation";
+import {
+  avecMoteurDOrigine,
+  motsPerdus,
+  policesNeuves,
+  texteDuPdf,
+} from "./moteur-polices.spec-util";
 
 /** Rendu v1, relevé AVANT la v2. ⛔ Ne jamais mettre à jour. */
 const EMPREINTES_V1: Readonly<Record<string, string>> = {
@@ -51,13 +63,77 @@ afterAll(() => {
 
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 
+type Cas = (typeof CAS_DOCUMENTS_V1)[number];
+
+function piece(cas: Cas) {
+  const C = gabaritArchiveFormation(cas.gabarit, 1);
+  expect(C).not.toBeNull();
+  return cas.rendre(C as never);
+}
+const rendre = (cas: Cas): Promise<Buffer> => renderToBuffer(piece(cas));
+
+async function rendreEnSerie(): Promise<Map<string, Buffer>> {
+  const rendus = new Map<string, Buffer>();
+  for (const cas of CAS_DOCUMENTS_V1) rendus.set(cas.nom, await rendre(cas));
+  return rendus;
+}
+
+/** Empreintes propres à la série d'origine (voir l'en-tête). Les autres valent aussi avec la correction. */
+const EMPREINTE_DE_SERIE: ReadonlySet<string> = new Set([
+  "convocation présentiel",
+  "convocation distanciel v2",
+  "attestation",
+  "attestation partielle",
+  "attestation partielle sans heure suivie",
+  "certificat de réalisation",
+]);
+
 describe("🔴 une pièce émise sous la v1 se re-rend à l'identique", () => {
+  let serieDOrigine: Map<string, Buffer>;
+  beforeAll(async () => {
+    vi.setSystemTime(new Date("2026-11-18T10:00:00Z"));
+    serieDOrigine = await avecMoteurDOrigine(rendreEnSerie);
+  }, 60_000);
+
   for (const cas of CAS_DOCUMENTS_V1) {
     it(`v1 ${cas.nom} — mêmes octets qu'avant le passage en v2`, async () => {
-      const C = gabaritArchiveFormation(cas.gabarit, 1);
-      expect(C).not.toBeNull();
-      const buffer = await renderToBuffer(cas.rendre(C as never));
-      expect(sha(buffer)).toBe(EMPREINTES_V1[cas.nom]);
+      expect(sha(serieDOrigine.get(cas.nom)!)).toBe(EMPREINTES_V1[cas.nom]);
+      if (!EMPREINTE_DE_SERIE.has(cas.nom)) {
+        expect(sha(await rendre(cas))).toBe(EMPREINTES_V1[cas.nom]);
+      }
+    }, 60_000);
+  }
+});
+
+/** Aucune police de marque ne porte « ≥ » : il manque au texte du PDF, avec ou sans la correction. */
+const SIGNES_SANS_DESSIN: Readonly<Record<string, readonly string[]>> = {
+  "convocation distanciel v2": ["(≥"],
+};
+
+describe("la correction des lettres perdues ne change que ce qui se perdait", () => {
+  let serie: Map<string, Buffer>;
+  beforeAll(async () => {
+    vi.setSystemTime(new Date("2026-11-18T10:00:00Z"));
+    policesNeuves();
+    serie = await rendreEnSerie();
+  }, 60_000);
+
+  it("témoin : sans la correction, la série perd des mots, et le contrôle le voit", async () => {
+    const cas = CAS_DOCUMENTS_V1.find((c) => c.nom === "attestation")!;
+    const rendus = await avecMoteurDOrigine(rendreEnSerie);
+    const texte = await texteDuPdf(rendus.get(cas.nom)!);
+    expect(motsPerdus(piece(cas), texte).length).toBeGreaterThan(0);
+  }, 60_000);
+
+  for (const cas of CAS_DOCUMENTS_V1) {
+    it(`v1 ${cas.nom} — texte complet, identique rendue seule et en série`, async () => {
+      policesNeuves();
+      const seule = await rendre(cas);
+      const texte = await texteDuPdf(seule);
+      expect(motsPerdus(piece(cas), texte)).toEqual(SIGNES_SANS_DESSIN[cas.nom] ?? []);
+      expect(await texteDuPdf(serie.get(cas.nom)!)).toBe(texte);
+      // Rendue seule, la correction ne change aucun octet : elle n'agit qu'entre deux PDF.
+      expect(sha(await avecMoteurDOrigine(() => rendre(cas)))).toBe(sha(seule));
     }, 60_000);
   }
 });

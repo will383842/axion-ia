@@ -171,7 +171,8 @@ export async function listerJourneesEcarteesAction(
     const condition = lireConditionDePrix(c.reglement);
     let minimum: number | null = null;
     if (condition.etat !== "aucune") {
-      const regle = prixMinimumJourneeCents();
+      // Le prix copié à la publication d'abord : changer le prix du serveur ne touche pas un challenge publié.
+      const regle = c.prixNetMinimumCents ?? prixMinimumJourneeCents();
       if (condition.etat !== "minimum" || regle !== condition.cents)
         throw new PrixMinimumNonRegle();
       minimum = regle;
