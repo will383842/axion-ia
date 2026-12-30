@@ -98,6 +98,7 @@ export const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/booking",
   "/appel/annuler",
   "/appel/confirme",
+  "/appel/rappel",
   "/appel/reporter",
   "/appel/reserver",
   "/confirmation/newsletter",

@@ -72,7 +72,7 @@ export interface PropsFormulaireRdv2027 {
   readonly retourAuCalendrier: string;
 }
 
-function Erreur({ id, message }: { id: string; message: string | undefined }): ReactNode {
+export function Erreur({ id, message }: { id: string; message: string | undefined }): ReactNode {
   if (!message) return null;
   return (
     <p id={id} role="alert" className="msg">
@@ -83,7 +83,7 @@ function Erreur({ id, message }: { id: string; message: string | undefined }): R
 }
 
 /** Un champ de la maquette : picto à gauche, coche verte quand la valeur est valable (CSS seul), erreur au-dessus. */
-function Champ({
+export function Champ({
   nom,
   label,
   picto,
