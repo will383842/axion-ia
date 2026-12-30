@@ -3,6 +3,7 @@
  * rendait le corps brut avec un `data-gabarit`. Cet essai rend la page d'article, gabarit par gabarit, et rougit
  * si les blocs ou la feuille sont de nouveau débranchés. Il couvre aussi l'aperçu des gabarits (mêmes exemples).
  */
+import { analyserArticleCas, TYPE_CAS } from "@/server/content-gen/quality/controle-cas";
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -284,6 +285,19 @@ describe("corps réalistes : aucune phrase ni étiquette inventée", () => {
     expect(a).not.toContain('data-aeo="neutrality"');
     expect(a).not.toContain("aucun prix");
     expect(a).not.toContain("aucune note");
+  });
+
+  it("cas sans aucun problème au contrôle : aucune phrase de méthode ajoutée", () => {
+    // Quatre sources citées et plus de 1 500 mots : le contrôle des cas ne relève rien.
+    const sources = [1, 2, 3, 4]
+      .map((n) => `<a href="https://exemple${n}.test/doc">Source ${n}</a>`)
+      .join(" ");
+    const propre = `<p>${sources} ${"mot ".repeat(1600)}</p>`;
+    expect(analyserArticleCas(propre, TYPE_CAS).problemes).toEqual([]);
+    const a = corpsDe("cas", "Trier le courrier avec l’IA", propre);
+    expect(a).toContain('class="g-ctx"');
+    expect(a).not.toContain("g-note");
+    expect(a).not.toContain("Aucun client n’est cité");
   });
 
   it("duel qui conseille une option : seule la phrase de neutralité du corps, telle quelle", () => {

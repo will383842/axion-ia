@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { GABARITS_2027 } from "@/app/[locale]/blog/_v2027/gabarits";
 import { preparerCas2027 } from "@/app/[locale]/blog/_v2027/gabarits/cas";
 import { compterMots } from "@/lib/blog/analyse";
-import { analyserArticleCas, TYPE_CAS } from "@/server/content-gen/quality/controle-cas";
 
 const entree = (html: string, villeNom: string | null = null) => ({
   html,
@@ -75,19 +74,11 @@ describe("gabarit Cas v2027", () => {
     }
   });
 
-  it("aucun avis, témoignage ni phrase de méthode ajoutés, même sur un article sans problème", () => {
-    // Quatre sources citées et plus de 1 500 mots : le contrôle des cas ne relève rien.
-    const sources = [1, 2, 3, 4]
-      .map((n) => `<a href="https://exemple${n}.test/doc">Source ${n}</a>`)
-      .join(" ");
-    const propre = `<p>${sources} ${"mot ".repeat(1600)}</p>`;
-    expect(analyserArticleCas(propre, TYPE_CAS).problemes).toEqual([]);
-    for (const corps of [CORPS, propre]) {
-      const h = html(preparerCas2027(entree(corps)));
-      expect(h).not.toMatch(/témoignage|avis client|« /i);
-      expect(h).not.toContain("g-note");
-      expect(h).not.toContain("Aucun client n’est cité");
-    }
+  it("aucun avis, témoignage ni phrase de méthode ajoutés", () => {
+    const h = html(preparerCas2027(entree(CORPS)));
+    expect(h).not.toMatch(/témoignage|avis client|« /i);
+    expect(h).not.toContain("g-note");
+    expect(h).not.toContain("Aucun client n’est cité");
   });
 
   it("feuille sous 4 Ko, jetons, sans use client", () => {
