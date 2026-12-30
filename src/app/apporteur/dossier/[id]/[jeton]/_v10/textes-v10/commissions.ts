@@ -84,7 +84,7 @@ export const TEXTES_COMMISSIONS_V10 = {
   prochainVersement: "Prochain versement",
   autreVersement: "Virement à venir",
   detailVersement: "TVA et règle de versement",
-  hors: "hors taxes",
+  hors: "HT",
   avenirTitre: "À venir",
   verseTitre: "Versé",
   sansVersementTitre: "Sans versement",

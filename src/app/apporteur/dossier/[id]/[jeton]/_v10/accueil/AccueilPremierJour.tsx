@@ -40,13 +40,17 @@ function CourbePointillee() {
 }
 
 /** La tête du premier jour : la vitrine, puis « Déclarer ma première entreprise ». Tout en haut de l'écran. */
-export function TetePremierJour({ contexte }: { contexte: ContexteEspace }) {
+export function TetePremierJour({ contexte, titre }: { contexte: ContexteEspace; titre: string }) {
   const hrefDeclarer = lienDocument(contexte, "/entreprises#declarer");
   return (
     <div className="mt-4">
       <Mosaique>
         <Case largeur={8}>
-          <Bloc fond="encre" decor={<Vitrine />} className="min-h-[132px] justify-end">
+          <Bloc fond="encre" decor={<Vitrine />} className="sb-tete min-h-[132px]">
+            <h1 className="sb-titre-page font-extrabold">
+              {titre.slice(0, titre.indexOf(" ") + 1)}
+              <em data-accent="">{titre.slice(titre.indexOf(" ") + 1)}</em>
+            </h1>
             <p className="max-w-[55%] leading-relaxed">{T.aVotreRythme}</p>
           </Bloc>
         </Case>
