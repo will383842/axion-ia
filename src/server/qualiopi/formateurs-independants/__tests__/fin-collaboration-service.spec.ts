@@ -29,6 +29,8 @@ const { appels, reponses, client } = vi.hoisted(() => {
     {
       get(_t, cle: string) {
         if (cle === "$transaction") return async (fn: (tx: unknown) => unknown) => fn(client);
+        // Verrou de ligne des pièces avant leur annulation.
+        if (cle === "$queryRaw") return async () => [];
         return modele(cle);
       },
     },
@@ -224,6 +226,24 @@ describe("terminerCollaboration", () => {
       expect(JSON.stringify(data)).not.toContain("Note privée");
       expect(JSON.stringify(data)).not.toContain("camille");
     }
+  });
+
+  it("contrats visés : en attente ou signés en partie, jamais entièrement signés", async () => {
+    await terminerCollaboration(
+      { ...base, motif: "siret_cesse", dateEffet: MAINTENANT },
+      MAINTENANT,
+    );
+    const lecture = appels.find(
+      (a) =>
+        a.modele === "documentGenere" &&
+        a.methode === "findMany" &&
+        (a.args as { where: { type?: unknown } }).where.type === "contrat_sous_traitance" &&
+        typeof (a.args as { where: { statutSignature?: unknown } }).where.statutSignature ===
+          "object",
+    );
+    expect(lecture?.args).toMatchObject({
+      where: { statutSignature: { in: ["en_attente", "partielle"] } },
+    });
   });
 
   it("avec préavis : la fiche reste active jusqu'à la date d'effet", async () => {

@@ -18,6 +18,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
+import { dateValiditeParDefaut } from "@/server/qualiopi/devis/date-validite";
 import { montantsDevis } from "@/server/qualiopi/devis/montants-devis";
 import { sha256Offre } from "@/server/qualiopi/devis/offre-calculs";
 import { offreDevisV1, type OffreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
@@ -193,8 +194,7 @@ export async function creerDevisFormulesAction(
 
   const regime = await getQualiopiConfig("regime_tva");
   const mention = mentionTva(regimeTvaDepuisConfig(regime)) ?? LEGAL_MENTIONS.factureTvaAssujetti;
-  const dateValidite = new Date();
-  dateValidite.setDate(dateValidite.getDate() + 30);
+  const dateValidite = dateValiditeParDefaut();
   const year = new Date().getFullYear();
 
   const created = await withNumberRetry(() =>

@@ -8,6 +8,7 @@
  *
  * Aucun import Prisma, aucune horloge (la date est un paramètre).
  */
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 import { selectionComplete } from "./dependances";
 import {
   choixCanonique,
@@ -129,14 +130,14 @@ export function validerChoixSignature(figee: OffreFigee, saisi: ChoixSaisi): Res
 }
 
 /**
- * Un devis à formules ne se signe plus passé sa date de validité, même si le cron
- * d'expiration (06:45) n'a pas encore posé le statut `expire`. Borne EXCLUE.
+ * Un devis à formules ne se signe plus passé son dernier jour de validité, même si le cron
+ * d'expiration (06:45) n'a pas encore posé le statut `expire`. Même règle que le devis classique.
  */
 export function devisSignableParFormules(
   devis: { readonly dateValidite: Date },
   maintenant: Date,
 ): boolean {
-  return maintenant.getTime() < devis.dateValidite.getTime();
+  return devisDansSaValidite(devis.dateValidite, maintenant);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
