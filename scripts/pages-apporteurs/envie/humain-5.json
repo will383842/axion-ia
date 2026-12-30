@@ -446,5 +446,33 @@
       "accent": "déjà",
       "texte": "Choisissez un moment calme pour le magasin, et racontez-nous vos clients. On regarde ensemble par qui commencer."
     }
+  },
+  "artisan-apporteur-d-affaires": {
+    "accroche": "Entre vos mains, on se confie. Un client dirigeant qui parle de son travail peut devenir une belle rencontre.",
+    "ambiance": {
+      "intertitre": "Et quand vos mains sont prises ?",
+      "accent": "mains",
+      "parler": "Une hésitation avant d'aborder un client de longue date ? Racontez-nous la situation, nous cherchons les mots justes avec vous.",
+      "avancer": "Mariages, rentrée, veilles de fête : votre carnet est plein et votre métier passe avant. Nous continuons avec les dirigeants déjà présentés.",
+      "simples": "Vous n'avez pas à parler technique. Dites ce que vous avez entendu, et pourquoi cette personne vous a fait penser à nous."
+    },
+    "vitrine": {
+      "intertitre": "Quels outils tiennent dans une poche de tablier ?",
+      "accent": "poche de tablier",
+      "espace": "Entre deux fournées ou deux coupes, votre espace personnel affiche l'étape où se trouve chaque dirigeant que vous nous avez confié.",
+      "pageWeb": "Votre page, à votre prénom, présente La Journée IA à votre place. Le client la lit chez lui, vous gardez les mains à l'ouvrage.",
+      "carte": "Près du miroir, sur l'établi ou dans la voiture, une carte à imprimer se tend quand la conversation tourne autour du bureau."
+    },
+    "premierClient": {
+      "intertitre": "Qui s'assoit chez vous et dirige une équipe ?",
+      "accent": "chez vous",
+      "connaissances": "Songez à la cliente qui répond à ses courriels pendant sa couleur. Tendez-lui un flyer au moment de partir, avec une phrase sincère.",
+      "visites": "Quand vous livrez une commande ou une retouche dans un bureau, laissez un flyer à la personne qui dirige et dites votre métier."
+    },
+    "appel": {
+      "intertitre": "Quel client vous a parlé de son entreprise cette semaine ?",
+      "accent": "cette semaine",
+      "texte": "Prenons rendez-vous un jour de fermeture ou à une heure creuse. Vous nous décrivez votre métier, nous vous montrons le contrat, et vous décidez ensuite."
+    }
   }
 }

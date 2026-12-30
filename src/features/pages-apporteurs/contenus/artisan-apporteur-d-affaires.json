@@ -1,0 +1,561 @@
+{
+  "slug": "artisan-apporteur-d-affaires",
+  "misAJour": "2026-12-30",
+  "titre": "Artisan, coiffeur, taxi : devenir apporteur d'affaires",
+  "description": "Coiffeur, boulanger, cordonnier, taxi : une recette à côté de l'atelier, en présentant vos clients dirigeants. Commission, contrat et points à vérifier.",
+  "h1": "Artisan ou métier de proximité : devenir apporteur d'affaires ?",
+  "h1Accent": "Artisan",
+  "accroche": "Entre vos mains, on se confie. Un client dirigeant qui parle de son travail peut devenir une belle rencontre.",
+  "reponse": "Oui : coiffeur, boulanger, cordonnier ou taxi, un artisan au SIREN actif peut devenir apporteur d'affaires d'Axion-IA.com. Il présente des clients qui dirigent une entreprise, avec leur accord, et touche une commission selon le contrat.",
+  "chapo": "Une recette à côté de l'atelier, du salon ou du fournil, sans stock ni horaire imposé. Vous gardez votre métier, et vous choisissez la place que prend cette activité.",
+  "fil": "Artisan et métier de proximité",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Vos clients dirigeants", "Une recette à côté"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "recette",
+      "intertitre": "Que peut apporter cette recette à côté de l'atelier ?",
+      "accent": "à côté",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "points": [
+          "Rien à acheter, à fabriquer ni à ranger en réserve.",
+          "Vos rendez-vous, vos fournées et vos courses gardent leurs heures.",
+          "Des clients qui vous font confiance depuis des années, dont certains dirigent une entreprise.",
+          "Axion-IA.com vous règle la commission : votre client ne vous doit rien de plus que votre travail habituel."
+        ]
+      }
+    },
+    {
+      "id": "metiers",
+      "intertitre": "Dans votre métier, quand la conversation vient-elle ?",
+      "accent": "votre métier",
+      "fond": "sable",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          }
+        ],
+        "entetes": ["Votre métier", "Le bon moment", "Ce que vous pouvez entendre"],
+        "lignes": [
+          [
+            "Coiffeur, coiffeuse",
+            "Pendant une couleur ou une coupe",
+            "« Je finis mes devis le dimanche »"
+          ],
+          [
+            "Esthéticienne",
+            "À la fin du soin, au moment de reprendre rendez-vous",
+            "« Mon équipe passe son temps à recopier »"
+          ],
+          [
+            "Cordonnier, retoucheur",
+            "Quand le client revient chercher sa paire ou sa veste",
+            "« On m'attend au bureau, tout est en retard »"
+          ],
+          [
+            "Fleuriste, boulanger",
+            "À la commande régulière d'un bureau ou d'un hôtel",
+            "« C'est moi qui gère tout, même les plannings »"
+          ],
+          [
+            "Réparateur",
+            "En rendant un appareil qui sert au travail",
+            "« Sans lui, nos comptes rendus s'arrêtent »"
+          ],
+          [
+            "Taxi",
+            "Sur un trajet de gare, si le passager engage la discussion",
+            "« Je rentre d'un salon, j'ai cent messages à trier »"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "geste",
+      "intertitre": "Que faites-vous de cette phrase entendue ?",
+      "accent": "phrase entendue",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Finir votre travail",
+            "texte": "La coupe, la réparation ou la course d'abord : le client est venu pour cela."
+          },
+          {
+            "titre": "Poser une question",
+            "texte": "« Je connais une équipe qui travaille là-dessus. Voulez-vous que je lui donne votre nom ? »"
+          },
+          {
+            "titre": "Attendre un oui",
+            "texte": "Sans accord, vous n'envoyez rien. S'il hésite, il garde votre carte."
+          },
+          {
+            "titre": "Déclarer l'entreprise",
+            "texte": "La journée terminée, vous l'inscrivez sur votre formulaire. Notre équipe s'occupe du rendez-vous."
+          }
+        ]
+      }
+    },
+    {
+      "id": "place",
+      "intertitre": "Recette d'appoint ou vraie activité secondaire ?",
+      "accent": "activité secondaire",
+      "fond": "sable",
+      "chapo": "Les deux se valent, et vous pouvez passer de l'une à l'autre. Le résultat dépend des entreprises qui achètent puis paient.",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Au fil des clients",
+            "points": [
+              "Vous saisissez une conversation quand elle se présente.",
+              "L'atelier ou le salon occupe toute votre semaine.",
+              "Vous pouvez laisser passer une saison entière."
+            ]
+          },
+          {
+            "titre": "Comme seconde activité",
+            "points": [
+              "Vous réservez un moment fixe, par exemple votre jour de fermeture.",
+              "Vous rendez visite aux entreprises que vous livrez ou dépannez.",
+              "Vous suivez vos présentations comme un second carnet de commandes."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Qu'est-ce que votre client va découvrir ?",
+      "accent": "votre client",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se passe dans son entreprise : le matin, on observe les tâches qui se répètent ; l'après-midi, les équipes apprennent à confier ces tâches à l'IA.",
+          "Vous connaissez la valeur d'un travail fait sur place, devant le client. C'est cela que vous recommandez, et Axion-IA.com s'occupe du prix comme de la réalisation."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Combien pour un client dirigeant présenté ?",
+      "accent": "dirigeant",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "verifier",
+      "intertitre": "Que vérifier avant de signer ?",
+      "accent": "avant de signer",
+      "fond": "ivoire",
+      "chapo": "Information générale, pas un conseil. Votre comptable ou votre chambre de métiers connaît votre cas.",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il déclare exercer sous un statut régulièrement déclaré"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à une clause de non-concurrence ou d'exclusivité, ni à un statut ou à une réglementation professionnelle"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "points": [
+          "L'apport d'affaires doit figurer dans l'activité que vous avez déclarée. S'il manque, le guichet public des formalités est l'endroit où se fait la déclaration.",
+          "En société, relisez l'objet inscrit dans vos statuts avec votre comptable.",
+          "Le régime de la micro-entreprise a un plafond de chiffre d'affaires, dont la fiche officielle donne le montant. Demandez comment y compter deux activités.",
+          "Relisez votre bail si vous pensez recevoir des dirigeants dans votre local pour cette activité.",
+          "En franchise ou en galerie marchande, relisez aussi votre contrat : une clause d'exclusivité peut vous concerner.",
+          "Une fiche officielle aide à savoir si une activité est réglementée. Taxi, coiffure, soins : regardez les règles de votre métier."
+        ]
+      }
+    },
+    {
+      "id": "officiels",
+      "intertitre": "Où trouver les réponses officielles ?",
+      "accent": "officielles",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Guichet des formalités des entreprises",
+            "adresse": "https://formalites.entreprises.gouv.fr",
+            "texte": "Pour ce que vous avez déclaré, et ce qui manque."
+          },
+          {
+            "nom": "Micro-entreprise",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
+            "texte": "Le plafond et l'impôt, expliqués par l'administration."
+          },
+          {
+            "nom": "Activités réglementées",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+            "texte": "Pour savoir si la vôtre en fait partie."
+          },
+          {
+            "nom": "Contrat d'apport d'affaires",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "Ce que fait un apporteur, et ce qu'il ne fait pas."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quelles rencontres peuvent naître dans un salon ou un fournil ?",
+      "accent": "rencontres",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est investi d'aucun mandat"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une coiffeuse et une entreprise de transport",
+            "texte": "Sa cliente dirige l'exploitation et prépare les tournées sur son téléphone, sous le casque.",
+            "taille": "pme",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Un boulanger et une résidence pour personnes âgées",
+            "texte": "Il livre le pain chaque matin et entend la directrice parler des plannings à refaire.",
+            "taille": "association-collectivite",
+            "dessin": "relais"
+          },
+          {
+            "titre": "Un retoucheur et un loueur de tenues",
+            "texte": "Le gérant dépose ses costumes par lots et cherche toujours quelle fiche va avec quelle commande.",
+            "taille": "pme",
+            "dessin": "fiche"
+          }
+        ]
+      }
+    }
+  ],
+  "vitrine": {
+    "intertitre": "Quels outils tiennent dans une poche de tablier ?",
+    "accent": "poche de tablier",
+    "espace": "Entre deux fournées ou deux coupes, votre espace personnel affiche l'étape où se trouve chaque dirigeant que vous nous avez confié.",
+    "pageWeb": "Votre page, à votre prénom, présente La Journée IA à votre place. Le client la lit chez lui, vous gardez les mains à l'ouvrage.",
+    "carte": "Près du miroir, sur l'établi ou dans la voiture, une carte à imprimer se tend quand la conversation tourne autour du bureau."
+  },
+  "premierClient": {
+    "intertitre": "Qui s'assoit chez vous et dirige une équipe ?",
+    "accent": "chez vous",
+    "connaissances": "Songez à la cliente qui répond à ses courriels pendant sa couleur. Tendez-lui un flyer au moment de partir, avec une phrase sincère.",
+    "visites": "Quand vous livrez une commande ou une retouche dans un bureau, laissez un flyer à la personne qui dirige et dites votre métier."
+  },
+  "questionsIntertitre": "Que se demande-t-on à l'atelier, au salon ou au volant ?",
+  "questions": [
+    {
+      "question": "Un coiffeur peut-il recommander La Journée IA à une cliente ?",
+      "reponse": "Oui, si elle dirige une entreprise et si elle est d'accord pour qu'Axion-IA.com la contacte. Vous transmettez son nom, puis l'équipe lui explique la journée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        }
+      ]
+    },
+    {
+      "question": "L'apport d'affaires peut-il devenir ma seconde activité d'artisan ?",
+      "reponse": "Oui, vous lui donnez la place que vous voulez : le contrat d'Axion-IA.com ne fixe ni horaire ni volume. Vos commissions dépendent des Journées IA achetées et payées par les entreprises présentées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Mon activité d'artisan est déjà déclarée : est-ce suffisant ?",
+      "reponse": "Pas toujours. Regardez si l'apport d'affaires entre dans ce que vous avez déclaré, et faites compléter si besoin avant de signer. Information générale, pas un conseil.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il déclare exercer sous un statut régulièrement déclaré"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Ma boutique est en galerie marchande : que relire ?",
+      "reponse": "Votre bail, le règlement de la galerie et, si vous en avez un, votre contrat de franchise. Cherchez ce qu'ils disent des autres activités et de l'exclusivité, puis posez la question à votre comptable.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité, ni à un statut ou à une réglementation professionnelle"
+        }
+      ]
+    },
+    {
+      "question": "Un taxi peut-il parler de La Journée IA à un passager ?",
+      "reponse": "Regardez d'abord les règles de votre profession. Si rien ne s'y oppose, répondez à un passager qui engage la conversation, et ne transmettez son nom que s'il le souhaite.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à une clause de non-concurrence ou d'exclusivité, ni à un statut ou à une réglementation professionnelle"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        }
+      ]
+    },
+    {
+      "question": "Où noter cette commission quand on tient déjà une caisse ?",
+      "reponse": "À part de vos ventes et de vos prestations, pour ne rien mélanger. Demandez à votre comptable comment la déclarer, avec les cotisations et l'impôt qui vont avec.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il déclare exercer sous un statut régulièrement déclaré"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je écrire à tous les clients de mon carnet de rendez-vous ?",
+      "reponse": "Non. Ils vous ont laissé leur numéro pour un rendez-vous ou une réparation. Parlez de La Journée IA de vive voix, à une personne à la fois, et attendez son accord.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        }
+      ]
+    },
+    {
+      "question": "Combien touche un artisan pour un client présenté ?",
+      "reponse": "{{commission}} HT par Journée IA payée au prix public, à titre indicatif, selon le contrat. S'y ajoutent {{taux}} des frais de mise en service, quand ils sont payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "commercant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "code-ape-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
+    },
+    {
+      "type": "page",
+      "slug": "apport-d-affaires-complement-de-revenu"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Quel client vous a parlé de son entreprise cette semaine ?",
+    "accent": "cette semaine",
+    "texte": "Prenons rendez-vous un jour de fermeture ou à une heure creuse. Vous nous décrivez votre métier, nous vous montrons le contrat, et vous décidez ensuite."
+  },
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un challenge à tenter entre deux saisons ?",
+    "accent": "challenge",
+    "texte": "Votre métier a ses périodes calmes : elles tombent parfois pendant un challenge. Son règlement dit quelles Journées IA payées comptent et quelle prime s'ajoute à vos commissions. Vous entrez si vous en avez envie."
+  },
+  "ambiance": {
+    "intertitre": "Et quand vos mains sont prises ?",
+    "accent": "mains",
+    "parler": "Une hésitation avant d'aborder un client de longue date ? Racontez-nous la situation, nous cherchons les mots justes avec vous.",
+    "avancer": "Mariages, rentrée, veilles de fête : votre carnet est plein et votre métier passe avant. Nous continuons avec les dirigeants déjà présentés.",
+    "simples": "Vous n'avez pas à parler technique. Dites ce que vous avez entendu, et pourquoi cette personne vous a fait penser à nous."
+  },
+  "droit": [
+    {
+      "phrase": "S'il manque, le guichet public des formalités est l'endroit où se fait la déclaration.",
+      "adresseOfficielle": "https://formalites.entreprises.gouv.fr",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    },
+    {
+      "phrase": "Le régime de la micro-entreprise a un plafond de chiffre d'affaires, dont la fiche officielle donne le montant.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    },
+    {
+      "phrase": "Une fiche officielle aide à savoir si une activité est réglementée.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F35897",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    }
+  ]
+}

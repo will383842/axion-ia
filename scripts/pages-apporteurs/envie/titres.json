@@ -418,5 +418,9 @@
   "commercant-apporteur-d-affaires": {
     "title": "Commerçant : devenir apporteur d'affaires ?",
     "description": "Commerçant, vous croisez chaque jour des clients qui dirigent une entreprise. Comment les présenter à Axion-IA.com, avec quel contrat et quelle commission."
+  },
+  "artisan-apporteur-d-affaires": {
+    "title": "Artisan, coiffeur, taxi : devenir apporteur d'affaires",
+    "description": "Coiffeur, boulanger, cordonnier, taxi : une recette à côté de l'atelier, en présentant vos clients dirigeants. Commission, contrat et points à vérifier."
   }
 }
