@@ -46,14 +46,14 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-commencer",
     question: "Par où commencer avec l’IA dans une PME ?",
     reponse:
-      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA.com cartographie l’entreprise service par service, repère vos plus gros gains, retient 3 à 5 priorités, puis les chiffre en heures et en euros dans le rapport. Le premier pas est gratuit : un échange gratuit et sans engagement, en visio ou par téléphone, avant de décider de la Journée IA.",
+      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA.com prend la vue d’ensemble de votre entreprise, repère vos plus gros gains, puis les chiffre en heures et en euros dans le rapport. Le premier pas est gratuit : un échange gratuit et sans engagement, en visio ou par téléphone, avant de décider de la Journée IA.",
     sujet: "PME",
     source: "src/app/[locale]/_accueil/contenu.ts (faq-commencer)",
   },
   "ref-journee-prix": {
     id: "ref-journee-prix",
     question: "Combien coûte la Journée IA ?",
-    reponse: `La Journée IA d’Axion-IA.com coûte {{PRIX}}, prix unique. L’audit du matin dure de 2 à 4 h selon la structuration de l’entreprise ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport n'atteignent pas ${SEUIL} HT par an, elle est remboursée sur demande écrite (conditions : CGV art. 47.10).`,
+    reponse: `La Journée IA d’Axion-IA.com coûte {{PRIX}}, prix unique. L’audit du matin dure de 2 à 4 h selon la structuration de l’entreprise ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, avec vos priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport n'atteignent pas ${SEUIL} HT par an, elle est remboursée sur demande écrite (conditions : CGV art. 47.10).`,
     sujet: "Journée IA",
     source: "src/content/pricing.ts, src/content/journee-ia-commun.ts",
   },
@@ -84,7 +84,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-audit-contenu": {
     id: "ref-audit-contenu",
     question: "Que contient un audit IA pour une PME ?",
-    reponse: `Un audit IA en PME cartographie l’entreprise service par service, repère les tâches répétitives, les classe par rentabilité et retient 3 à 5 priorités. Le rapport chiffre ensuite chacune en heures et en euros, avec un plan d’action sur 90 jours, dans le cadre de la Journée IA.`,
+    reponse: `Un audit IA en PME prend la vue d’ensemble de l’entreprise, repère où elle peut gagner le plus et fixe vos priorités. Le rapport chiffre ensuite chacune en heures et en euros, avec un plan d’action sur 90 jours, dans le cadre de la Journée IA.`,
     sujet: "audit IA",
     source: "src/content/journee-ia-commun.ts (DESCRIPTION_SERVICE_JOURNEE_IA, RAPPORT_COMPLET)",
   },
@@ -99,7 +99,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-audit-vs-info",
     question: "Quelle différence entre un audit IA et un audit informatique ?",
     reponse:
-      "Un audit IA ne se confond pas avec un audit informatique. L’audit informatique examine le parc, la sécurité et les licences ; l’audit IA regarde les tâches et le temps de vos équipes pour repérer ce que l’IA peut préparer, le chiffrer en heures et en euros et fixer 3 à 5 priorités. Les deux se complètent et ne se remplacent pas.",
+      "Un audit IA ne se confond pas avec un audit informatique. L’audit informatique examine le parc, la sécurité et les licences ; l’audit IA regarde les tâches et le temps de vos équipes pour repérer ce que l’IA peut préparer, le chiffrer en heures et en euros et fixer vos priorités. Les deux se complètent et ne se remplacent pas.",
     sujet: "audit IA",
     source: "pack-journee-ia-2026-11-10 (GEO-021)",
   },
@@ -107,7 +107,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-audit-vs-formation",
     question: "Audit IA ou formation IA : par quoi commencer ?",
     reponse:
-      "Audit IA et formation IA se complètent, et le mieux est de les enchaîner. L’audit décrit votre situation et fixe les priorités ; la formation change les pratiques des équipes sur leurs propres dossiers. La Journée IA d’Axion-IA.com fait les deux le même jour, dans vos locaux : l’audit du matin oriente la formation de l’après-midi, avec 3 à 5 priorités.",
+      "Audit IA et formation IA se complètent, et le mieux est de les enchaîner. L’audit décrit votre situation et fixe les priorités ; la formation change les pratiques des équipes sur leurs propres dossiers. La Journée IA d’Axion-IA.com fait les deux le même jour, dans vos locaux : l’audit du matin oriente la formation de l’après-midi.",
     sujet: "audit IA",
     source: "src/content/journee-ia-commun.ts (DESCRIPTION_SERVICE_JOURNEE_IA)",
   },
