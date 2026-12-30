@@ -18,7 +18,7 @@ acceptée ; variable absente, les deux workflows s'arrêtent avant toute connexi
 gh workflow run controle-production-lecture.yml
 ```
 
-Treize lignes et une note, rien d'autre : antivirus depuis le site et depuis le worker (oui / non),
+Des lignes prévues et une note, rien d'autre : antivirus depuis le site et depuis le worker (oui / non),
 `CANDIDATS_REPONSES_RECUES_ENABLED` dans le worker (allumé / éteint), version majeure de Traefik (« 3.x »), dossier dynamique surveillé
 (oui / non), noms des points d'entrée, date du dernier passage du miroir des documents, puis :
 
@@ -31,6 +31,16 @@ Treize lignes et une note, rien d'autre : antivirus depuis le site et depuis le 
   interne dont la session ne l'est pas ;
 - **contrat apporteur, version suivante déjà signée ou proposée** (même transaction) : « aucune » ou « au moins une »,
   jamais un nombre. Un avenant décliné ou retiré compte aussi. « au moins une » laisse le run vert : lire la ligne.
+
+- **scripts de sauvegarde du serveur** : pour chacun, identique à celui de `main` (« oui », « non », « absent »), par
+  empreinte. « non » : le recopier (`scripts/vps/README.md`, « Redéploiement ») ;
+- **certificat que l'origine sert pour coolify** : jours restants, et moyen de renouvellement de l'émetteur qui garde
+  ce certificat. « http » passe par le port 80, que la règle ne ferme pas ; « dns » ne dépend pas de l'origine ;
+  « tls » passe par le port 443, que la règle ferme à Let's Encrypt : ce certificat ne se renouvellerait pas ;
+- **copie verrouillée de la base**, depuis le runner : âge du plus récent objet, nombre d'objets de moins de 48 h,
+  taille plausible (au moins 1 Mo et la moitié du plus gros), verrou couvrant les copies quotidiennes. Le verrou ne se
+  lit pas par l'API S3 : il faut le secret `CLOUDFLARE_R2_LECTURE_TOKEN` (jeton Cloudflare, lecture seule de R2). Sans
+  lui : « illisible », donc run rouge.
 
 Comment lire :
 
