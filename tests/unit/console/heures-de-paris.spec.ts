@@ -32,7 +32,7 @@ const CIBLES = [
   "src/server/actions/qualiopi/facturation-hub.ts",
   "src/server/actions/qualiopi/financements.ts",
   "src/server/actions/qualiopi/trainer-remuneration.ts",
-  // À ajouter : "src/server/email/health.ts" (une date), une fois sa réécriture en cours fusionnée.
+  "src/server/email/health.ts",
 ];
 /** Sous `src/features`, seuls les modules de la console sont lus. */
 const FEATURES_CONSOLE = /^src\/features\/(admin-|dossier-client\/fiche\/)/;

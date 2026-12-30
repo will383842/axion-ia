@@ -1,4 +1,4 @@
-// La notification des contenus non générés dans la cloche de la console.
+// La notification des contenus en échec ou bloqués dans la cloche de la console.
 //
 // Datée par le dernier échec réel, jamais par l'heure d'affichage : « critique »
 // seulement s'il a moins de 24 h, sinon simple information (sans pastille).
@@ -36,7 +36,7 @@ export function notificationEchecs(p: {
     id,
     href,
     severity,
-    title: `${nombre} article${s} non généré${s} en ${FENETRE_ECHECS_RECENTS_JOURS} jours`,
+    title: `${nombre} contenu${s} en échec ou bloqué${s} en ${FENETRE_ECHECS_RECENTS_JOURS} jours`,
     description: dernierEchecAt
       ? "Tous contenus, mises en quarantaine comprises. Date du dernier échec :"
       : "Tous contenus, mises en quarantaine comprises.",

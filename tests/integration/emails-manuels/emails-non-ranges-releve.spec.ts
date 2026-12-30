@@ -1100,6 +1100,10 @@ describe("dossier Spam", () => {
 
     expect((await passer(client)).spam).toMatchObject({ enregistres: 1, dejaConnus: 1 });
     expect(await lignes()).toHaveLength(2);
+    // Sans le numéro de règle enregistré, le Spam serait relu à chaque passage.
+    expect((await db.setting.findUnique({ where: { key: CLES_ETAT.spam } }))?.value).toMatchObject({
+      regle: 2,
+    });
     // Recompté, pas ajouté à ce qui l'était déjà ; la réception n'est pas touchée.
     expect(await exclus("spam")).toEqual({ "spam-autre": 1 });
     expect(await exclus("reception")).toEqual({ robot: 4 });

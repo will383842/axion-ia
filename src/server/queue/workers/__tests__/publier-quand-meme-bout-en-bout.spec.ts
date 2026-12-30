@@ -504,6 +504,8 @@ describe("rejet ferme du juge (quarantaine)", () => {
   it("la fiche est créée, visible dans « Bloqués », puis publiée avec dérogation", async () => {
     await rejeter();
     expect(etat.job.status).toBe("quarantined_critical");
+    // Daté : la cloche situe l'échec au rejet, pas à la génération.
+    expect(etat.job.completedAt).toBeInstanceOf(Date);
     expect(etat.fiche).toMatchObject({ id: "rq-1", status: "pending" });
     expect(filtreQuarantaineARelire()).toMatchObject({
       status: { in: expect.arrayContaining([etat.job.status]) },
