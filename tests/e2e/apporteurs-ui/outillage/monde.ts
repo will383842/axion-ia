@@ -181,7 +181,11 @@ async function commande_(): Promise<unknown> {
         denomination: nom,
         personneNom: encryptPii("Dupont Fictif")!,
         personneEmail: encryptPii(`contact.${u}@exemple.invalid`)!,
-        recueAt: new Date(maintenant.getTime() - 40 * JOUR),
+        // Toujours AVANT la signature du devis : une commande signée avant la présentation n'est pas
+        // rattachée à l'apporteur (rouge le 30/12/2026, 40 jours après la date fixe de l'essai 5.6).
+        recueAt: new Date(
+          maintenant.getTime() - Math.max(40, Number(a["accepteIlYAJours"] ?? 5) + 5) * JOUR,
+        ),
         statut: "confirmee",
         confirmeeAt: new Date(maintenant.getTime() - 20 * JOUR),
         protegeeJusquAt: new Date(maintenant.getTime() + 150 * JOUR),
