@@ -8,9 +8,12 @@
 //
 // Pré-requis : serveur de dev sur une base réelle SEMÉE, `E2E_BASE_URL` posé.
 
+import { execFileSync } from "node:child_process";
+
 import { expect, test } from "@playwright/test";
 
 import { commissionPourJournees } from "../../../src/components/recrutement/landings/chiffres";
+import { sansMontantsDuChallenge } from "./outillage/montants-challenge";
 
 test.describe("@tunnel-apporteur parcours public", () => {
   // Sous `next dev`, chaque route se compile au premier appel.
@@ -46,13 +49,31 @@ test.describe("@tunnel-apporteur parcours public", () => {
     // Journées IA payées (carte « Vous en connaissez dix ? », calculée par la source). On lit le
     // contenu PROPRE à la page (`<main>`) : l'en-tête, le pied et les messages globaux sont communs
     // à tout le site et verrouillés par la garde de bout en bout `tests/e2e/prix-publics.spec.ts`.
-    const servi = (await page.locator("main").first().innerHTML())
-      .replace(/&nbsp;|&#160;|\u00a0|\u202f/g, " ")
+    const brut = (await page.locator("main").first().innerHTML()).replace(
+      /&nbsp;|&#160;|\u00a0|\u202f/g,
+      " ",
+    );
+    // Challenge publié : ses montants, et eux seuls, sont tolérés, dans son bloc seulement. Ils sont lus à la même
+    // source que la page (`lireChallengesPublics`, réglage éteint ou rien de publié = aucun montant toléré).
+    const publies: Parameters<typeof sansMontantsDuChallenge>[1] = brut.includes(
+      'id="challenges-du-mois"',
+    )
+      ? JSON.parse(
+          execFileSync(
+            "pnpm",
+            ["exec", "tsx", "tests/e2e/flows/outillage/lire-challenges-publics.ts"],
+            {
+              encoding: "utf8",
+            },
+          ),
+        )
+      : [];
+    const servi = sansMontantsDuChallenge(brut, publies)
       .replace(/1 ?490 ?€/g, "")
       .replaceAll(commissionPourJournees(10).replace(/\u00a0/g, " "), "")
       .replace(/500 ?€/g, "");
-    // Les primes et challenges changent chaque mois : la page n'en cite ni montant ni palier.
-    // On ne retire donc AUCUNE prime avant de contrôler : un montant de prime revenu ici doit rougir.
+    // Les primes et challenges changent chaque mois : hors du challenge publié, la page n'en cite aucun montant.
+    // Tout autre montant de prime doit rougir.
     expect(servi.match(/\d[\d.,]*(?: \d{3})* ?€/g) ?? [], "montant affiché").toEqual([]);
 
     // ⛔ « agent commercial » est un statut de MANDATAIRE. L'article 1.2 du
