@@ -73,6 +73,11 @@ vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: vi.fn()
 
 import { submitUnifiedContactAction } from "../actions";
 
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 function formulaire(annonce?: unknown): FormData {
   const fd = new FormData();
   fd.set("type", "formation");

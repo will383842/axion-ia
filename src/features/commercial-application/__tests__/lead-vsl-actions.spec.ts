@@ -131,6 +131,12 @@ import { capturerLeadVsl, completerLeadVsl } from "../lead-vsl-actions";
 import { creerJeton, verifierJeton } from "../jeton-lead";
 import { annulerRelancesLeadApporteur } from "../relances-lead-apporteur";
 
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 const MAINTENANT = Date.parse("2026-10-05T10:00:00Z");
 
 function entree(extra: Record<string, unknown> = {}, ctx: Record<string, unknown> = {}) {
@@ -432,7 +438,7 @@ describe("étape 1 — capturerLeadVsl", () => {
   it("leurre rempli : succès silencieux, rien d'écrit, rien d'envoyé", async () => {
     const r = await capturer({ honeypot: "http://spam.example" });
     expect(r.ok).toBe(true);
-    expect(honeypot).toHaveBeenCalledTimes(1);
+    expect(retenirEnvoiPiege).toHaveBeenCalledTimes(1);
     expect(creer).not.toHaveBeenCalled();
     expect(enfiler).not.toHaveBeenCalled();
     expect(chercherLignes).not.toHaveBeenCalled();

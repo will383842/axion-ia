@@ -79,7 +79,7 @@ import { parseUtmFromUrl, readUtmCookie, UTM_COOKIE_NAME, type UtmParams } from 
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/site-url";
 import { estLienCalendlyValide } from "@/lib/calendly/lien-valide";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { envoyerEvenementMeta } from "@/server/meta/conversions-api";
 import { lireDonneesMetaFiche } from "@/server/meta/schedule-apporteur";
 import {
@@ -234,7 +234,10 @@ export async function capturerLeadVsl(
 
   // 2. Leurre : succès silencieux pour le robot, rien d'écrit, jeton sans ligne.
   if (typeof input?.honeypot === "string" && input.honeypot.length > 0) {
-    await signalerHoneypot("lead-apporteur-vsl", input.honeypot);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("lead-apporteur-vsl", input.honeypot, input))) {
+      return { ok: false, error: "unknown" };
+    }
     return reponseJeton(randomUUID(), true);
   }
 
@@ -567,6 +570,14 @@ export async function completerLeadVsl(
     // ou ligne qui n'est pas un lead vidéo : même réponse qu'un succès, rien
     // d'écrit — c'est ce qui empêche de découvrir qu'une adresse existe.
     if (!ligne || !lireVsl(ligne.details)) {
+      // Étape 1 retenue par le champ piège (jeton marqué, sans ligne) : le téléphone est gardé aussi.
+      if (!ligne && jeton.suspect) {
+        const { jeton: _jeton, ...suite } = input;
+        await retenirEnvoiPiege("lead-apporteur-vsl (étape 2)", undefined, {
+          ...suite,
+          suiteDe: jeton.lead,
+        });
+      }
       return { ok: true, merciUrl: urlMerci(jeton.lead, jeton.suspect) };
     }
 

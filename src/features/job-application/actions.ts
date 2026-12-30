@@ -48,7 +48,8 @@ import {
   CV_ALLOWED_MIME,
 } from "@/server/careers/cv-storage";
 import type { Prisma } from "../../../prisma/generated/client";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { estCandidatureFormateurFreelance } from "@/lib/careers/formateur-freelance";
 import { CATEGORIE_TUNNEL } from "@/server/careers/reponse-poste-pourvu";
 import { estOffreIntervenant } from "@/lib/careers/etapes-intervenant";
@@ -248,9 +249,11 @@ export async function submitJobApplicationAction(
     };
 
   // 2. Honeypot
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("candidature-emploi", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("candidature-emploi", leurre, formData)))
+      return { ok: false, error: MESSAGE_NON_GARDE };
     return { ok: true, applicationId: "" };
   }
 

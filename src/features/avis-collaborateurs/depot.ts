@@ -17,7 +17,8 @@ import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { LIMITE_DEPOT_PAR_IP, LIMITE_DEPOT_PAR_JETON } from "@/lib/reviews/config";
 import { decryptPii } from "@/lib/pii-crypto";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { deleteCv, storeCv } from "@/server/careers/cv-storage";
 import { notify } from "@/server/notifications";
 import { adminPath } from "@/lib/admin-path";
@@ -76,9 +77,11 @@ export async function deposerAvisCollaborateur(
   if (!estRoleCollaborateur(inv.role)) return refus("invalide", "Ce lien n'est pas valable.");
 
   // 2. Leurre : robot → succès silencieux, rien n'est consommé.
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("avis", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("avis", leurre, formData)))
+      return refus("erreur", MESSAGE_NON_GARDE);
     return { ok: true, reviewId: "" };
   }
 

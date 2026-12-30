@@ -14,7 +14,8 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashIp } from "@/lib/security/ip-hash";
 import { parseLocale } from "@/lib/schemas/locale";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { reviewSubmissionSchema } from "@/lib/schemas/review-submission-schema";
 import { creerAvisClient, PHOTO_MAX_BYTES, validatePhoto } from "./creer-avis";
 
@@ -70,9 +71,11 @@ export async function submitReviewAction(
   if (!essais.allowed) return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
 
   // 2. Leurre (robot → succès silencieux)
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("avis", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("avis", leurre, formData)))
+      return { ok: false, error: MESSAGE_NON_GARDE };
     return { ok: true, reviewId: "" };
   }
 

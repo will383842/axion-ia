@@ -16,7 +16,8 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { hashIp } from "@/lib/security/ip-hash";
 import { parseLocale } from "@/lib/schemas/locale";
 import { prisma } from "@/lib/prisma";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { reviewInvitationSchema } from "@/lib/schemas/review-submission-schema";
 import { lireInvitation, type EtatInvitation } from "@/server/reviews/invitation-lecture";
 import { creerAvisClient, PHOTO_MAX_BYTES } from "./creer-avis";
@@ -64,9 +65,11 @@ export async function deposerAvisInvitation(formData: FormData): Promise<Resulta
   const inv = lecture.invitation;
 
   // 2. Leurre : robot → succès silencieux, rien n'est consommé.
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("avis", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("avis", leurre, formData)))
+      return refus("erreur", MESSAGE_NON_GARDE);
     return { ok: true, reviewId: "" };
   }
 

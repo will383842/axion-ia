@@ -43,6 +43,7 @@ import {
   SOURCE_SCORE,
   SOURCE_SCORE_NON_VERIFIEE,
 } from "@/lib/score-ia-pme/constantes";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 
 export type AjoutObservatoireState = { ok: true } | { ok: false; error: string };
 
@@ -104,7 +105,12 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
     const data = parsed.data;
 
     // Honeypot / délai trop court : succès silencieux, aucune écriture.
-    if (data.website && data.website.trim().length > 0) return { ok: true };
+    if (data.website && data.website.trim().length > 0) {
+      // Gardé et marqué « à vérifier », jamais jeté.
+      return (await retenirEnvoiPiege("score-observatoire", data.website, data))
+        ? { ok: true }
+        : { ok: false, error: MESSAGE_NON_GARDE };
+    }
     if (typeof data.startedAt === "number" && Date.now() - data.startedAt < MIN_FILL_MS) {
       return { ok: true };
     }

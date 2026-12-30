@@ -12,6 +12,7 @@
 //
 // Rendu à la demande (`force-dynamic`), jamais au build : le build tourne avec une base factice
 // (`stub.invalid`) et sans le secret du lien, qui n'est lu qu'ici, à la requête.
+import { NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
 import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -84,7 +85,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 <input type="hidden" name="j" value="${echapper(jeton as string)}">
 <p><label for="prenom"><strong>${echapper(T.prenom)}</strong></label><input id="prenom" name="prenom" type="text" required minlength="${PRENOM_MIN}" maxlength="${PRENOM_MAX}" autocomplete="given-name" style="${CHAMP}"></p>
 <p><label for="email"><strong>${echapper(T.email)}</strong></label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" style="${CHAMP}"></p>
-<div aria-hidden="true" style="position:absolute;left:-10000px"><label for="site-web">Site web</label><input id="site-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<div aria-hidden="true" style="position:absolute;left:-10000px"><input name="${NOM_DU_LEURRE}" type="text" tabindex="-1" autocomplete="off" readonly data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other"></div>
 <p style="display:flex;gap:.75rem;align-items:flex-start"><input id="accord" name="accord" type="checkbox" value="oui" required style="width:1.25rem;height:1.25rem;margin-top:.2rem;flex:none"><label for="accord">${echapper(T.case)}</label></p>
 <p style="display:flex;gap:.75rem;align-items:flex-start"><input id="infos" name="infos" type="checkbox" value="oui" style="width:1.25rem;height:1.25rem;margin-top:.2rem;flex:none"><label for="infos">${echapper(T.caseInfos)}</label></p>
 <p style="font-size:.875rem;opacity:.8">${echapper(T.information)} <a href="${echapper(URL_CONFIDENTIALITE)}">${echapper(T.lienConfidentialite)}</a>.</p>

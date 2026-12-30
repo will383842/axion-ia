@@ -6,7 +6,8 @@
  * formulaire (le FormData est celui du DOM, leurre compris) et le dépôt de la photo en mémoire.
  */
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import {
   MESSAGE_NEUTRE,
   PHOTO_QUESTIONNAIRE_MAX_OCTETS,
@@ -28,9 +29,11 @@ export async function envoyerQuestionnaireAction(
   _prev: EtatQuestionnaire,
   formData: FormData,
 ): Promise<EtatQuestionnaire> {
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("equipe-questionnaire", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("equipe-questionnaire", leurre, formData)))
+      return { etat: "erreur", message: MESSAGE_NON_GARDE };
     return { etat: "recu", photo: "aucune" };
   }
 

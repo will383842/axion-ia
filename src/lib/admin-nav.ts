@@ -807,6 +807,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "contacts",
       navLevel: 0,
     },
+    // Envois de formulaire retenus par le champ piège : gardés à part, sans pastille (2026-12-30).
+    {
+      href: `${base}/contacts/envois-a-verifier`,
+      label: "Envois à vérifier",
+      icon: "ShieldQuestion",
+      group: "contacts",
+      navLevel: 0,
+    },
     // « Messages » = TOUTES les soumissions. Ses 8 catégories sont rendues
     // juste en dessous, indentées d'un cran (`navLevel: 2`) — demande Will
     // 2026-08-14 : « les sous-onglets dans la sidebar, pas dans la page ».
