@@ -43,10 +43,9 @@ import type {
 } from "../../prisma/generated/client";
 import { Prisma as PrismaRuntime } from "../../prisma/generated/client";
 import { capturerException } from "@/lib/observability/sentry-capture";
-import {
-  estDossierEssaiPoseParLEquipe,
-  PREFIXE_NOTE_ESSAI,
-} from "@/features/apporteurs-reseau/dossier-essai";
+import { PREFIXE_NOTE_ESSAI } from "@/features/apporteurs-reseau/dossier-essai";
+import { jugerConservation } from "@/lib/rgpd-apporteur-conservation";
+import { viderIdentiteProfessionnelle } from "@/lib/rgpd-apporteur-sans-contrat";
 import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
@@ -3195,10 +3194,10 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "(art. 17(3)(b) et (e) RGPD) ; en ajout et annulation (`annulee_at`) seulement, jamais supprimés avant la fin du contrat.",
   },
   {
-    // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).
+    // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé avec un contrat, retiré sinon).
     modele: "ApporteurReseauSiret",
     motif:
-      "identifiant professionnel de l'établissement sous lequel vous avez apporté des affaires : " +
+      "identifiant professionnel de l'établissement sous lequel vous avez apporté des affaires, gardé seulement s'il y a eu un contrat ou une commission : " +
       "il figure sur les autofactures émises en votre nom, que la loi impose de conserver " +
       "(art. L.123-22 du code de commerce, art. 17(3)(b) RGPD). Il est rendu par l'export.",
   },
@@ -4798,23 +4797,18 @@ export async function eraseReseauApporteurForEmail(
   await prisma.pieceApporteurContenu.deleteMany({ where: { piece: { apporteurId: a.id } } });
   await prisma.pieceApporteur.updateMany({
     where: { apporteurId: a.id },
-    data: { nomFichier: ERASED_PLACEHOLDER, purgeeAt: new Date() },
+    data: { nomFichier: ERASED_PLACEHOLDER, libelle: null, purgeeAt: new Date() },
   });
-  // Contresigné = date ET PDF signé référencé (posés ensemble, à la fin de la contresignature) :
-  // une contresignature interrompue ne fait jamais conserver un dossier. Un contrat résilié
-  // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
-  // Contresigné SANS PDF référencé (hors dossier d'essai) : la date n'est posée qu'avec le contrat,
-  // le dossier est donc gardé et signalé, plutôt que d'effacer la dernière trace d'un vrai contrat.
-  const essai = estDossierEssaiPoseParLEquipe({ noteInterne: a.noteInterne ?? null });
-  const sansPdf = a.signeParSocieteAt !== null && a.contratSigneCle === null && !essai;
+  const { conserver, sansPdf, essai } = jugerConservation({
+    signeParSocieteAt: a.signeParSocieteAt,
+    contratSigneCle: a.contratSigneCle,
+    noteInterne: a.noteInterne,
+    commissions: a._count.commissions,
+  });
   if (sansPdf)
     capturerException(new Error("effacement : contrat contresigné sans PDF, dossier gardé"), {
       tags: { action: "rgpd-erase", step: "contrat-sans-pdf" },
     });
-  const conserver =
-    (a.signeParSocieteAt !== null && a.contratSigneCle !== null) ||
-    sansPdf ||
-    a._count.commissions > 0;
   // Changements d'adresse e-mail (plan 2026-12-12) : « on ne purge pas les personnes ». Les adresses (ancienne et
   // nouvelle, chiffrées et masquées) sont vidées, la ligne est GARDÉE comme preuve de sécurité (ni suppression ni
   // retrait de la ligne), que le dossier soit conservé ou non. Table pas encore migrée (fenêtre app/worker) : rien.
@@ -4854,9 +4848,21 @@ export async function eraseReseauApporteurForEmail(
       capturerException(err, { tags: { action: "rgpd-erase", step: "pdf-apporteur-r2" } });
     }
   }
+  const effaceLe = new Date();
+  await viderIdentiteProfessionnelle(a.id, effaceLe);
+  // Comme « Effacer le dossier » (`retrait.ts`), sauf le lien vers la candidature : GARDÉ, il porte le refus d'e-mail
+  // de la personne sous ses autres adresses (`email-manuel`). La candidature s'efface par sa propre demande.
   await prisma.apporteurReseau.update({
     where: { id: a.id },
     data: {
+      siren: null,
+      denomination: null,
+      numeroTva: null,
+      codeNaf: null,
+      statutJuridique: null,
+      regimeTva: null,
+      declarations: PrismaRuntime.DbNull,
+      effaceLe,
       contratCle: null,
       contratSha256: null,
       contratSigneCle: null,

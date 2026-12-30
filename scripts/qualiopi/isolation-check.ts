@@ -888,6 +888,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    verrous de ligne sont une propriété de la vraie base. Même raison que ci-dessus.
   "tests/integration/devis/signature-defauts.spec.ts",
   "tests/integration/signature-recette/bout-en-bout.spec.ts",
+  // ── Annulations automatiques pendant une signature (REFONTE-446) : VRAIS services contre un vrai
+  //    Postgres, même raison que ci-dessus.
+  "tests/integration/devis/annulations-sous-verrou.spec.ts",
   // ── Commande signée entre la réception d'une demande d'appel et la déclaration (Postgres réel). Le test
   //    appelle la VRAIE `factureCommissionneeParApporteur` (garde de l'avoir) après le passage quotidien réel :
   //    c'est elle qui doit voir la commission à venir. Même dossier que les tests ci-dessus, même raison.

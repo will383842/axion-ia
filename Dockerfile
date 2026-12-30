@@ -215,12 +215,17 @@ ENV BUILD_SHA=${BUILD_SHA:-dev}
 # NEXT_SERVER_ACTIONS_ENCRYPTION_KEY (audit 2026-07-01) : clé AES stable pour
 # figer les IDs de Server Actions entre les builds → évite « Server Action not
 # found » (deploy-skew) sur les onglets ouverts pendant un déploiement. Passée
-# en SECRET BuildKit (jamais bakée dans l'image GHCR PUBLIQUE) via
-# `--mount=type=secret`. INERTE si le secret est absent : `|| true` laisse la
-# clé vide → Next génère une clé par build (comportement actuel), le build ne
-# casse pas. ⚠️ Pour ACTIVER : poser le MÊME base64 dans le secret GH Actions
-# `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (build) ET dans l'env RUN Coolify
-# (runtime). Clés différentes build≠runtime = TOUTES les Server Actions cassent.
+# en SECRET BuildKit (ni ARG ni ENV) via `--mount=type=secret`. ⚠️ Le secret ne
+# suffit pas : Next RECOPIE la clé dans son résultat (`.next`, copie standalone
+# comprise). `scripts/ci/retirer-cle-actions.mjs` l'en retire dans le MÊME `RUN`
+# que la construction, pour qu'elle ne reste dans aucune couche de l'image.
+# Au démarrage, la clé vient alors de la variable d'env RUN Coolify, qui doit
+# exister AVANT la mise en ligne (sinon l'entrypoint refuse de démarrer).
+# INERTE si le secret est absent : `|| true` laisse la clé vide → Next génère une
+# clé par build, gardée dans l'image, le build ne casse pas. ⚠️ Même base64 dans
+# le secret GH Actions (build) ET dans l'env RUN Coolify (runtime). Si la clé a
+# changé depuis la construction, une page prérendue qui porte une valeur liée à
+# une action échoue ; une page dynamique marche.
 # P-obs-5 — cartes de source Sentry. Jeton, organisation et projet arrivent UNIQUEMENT
 # en secrets BuildKit (`sentry_auth_token`, `sentry_org`, `sentry_project`), lus pour
 # la seule commande `pnpm build` : jamais en ARG, ENV ni build-arg (image GHCR
@@ -241,7 +246,9 @@ RUN --mount=type=secret,id=server_actions_key \
     NEXT_PUBLIC_SENTRY_RELEASE="${BUILD_SHA:-dev}" \
     SENTRY_ORG="$(cat /run/secrets/sentry_org 2>/dev/null || true)" \
     SENTRY_PROJECT="$(cat /run/secrets/sentry_project 2>/dev/null || true)" \
-    pnpm build && find .next -name '*.map' -delete
+    pnpm build && find .next -name '*.map' -delete && \
+    NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/server_actions_key 2>/dev/null || true)" \
+    node scripts/ci/retirer-cle-actions.mjs .next
 
 # -----------------------------------------------------------------------------
 # Audit deploy-unstuck 2026-05-18 — fresh Prisma CLI standalone install.
