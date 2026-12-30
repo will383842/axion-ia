@@ -162,7 +162,7 @@ export default async function MethodologyPage({ params }: Props) {
       ? [
           {
             name: "Identifier",
-            text: "Cartographie terrain en 1 journée d'intervention sur site. 3-5 process candidats à l'IA, démos live sur vos données anonymisées, identification des quick-wins déployables sous 30 jours.",
+            text: "Cartographie terrain en 1 journée d'intervention sur site. Process candidats à l'IA, démos live sur vos données anonymisées, identification des quick-wins déployables sous 30 jours.",
           },
           {
             name: "Auditer",
@@ -180,7 +180,7 @@ export default async function MethodologyPage({ params }: Props) {
       : [
           {
             name: "Identify",
-            text: "Field mapping in 1 day on-site session. 3-5 candidate processes for AI, live demos on your anonymised data, identification of quick-wins deployable within 30 days.",
+            text: "Field mapping in 1 day on-site session. Candidate processes for AI, live demos on your anonymised data, identification of quick-wins deployable within 30 days.",
           },
           {
             name: "Audit",
@@ -208,8 +208,8 @@ export default async function MethodologyPage({ params }: Props) {
       Icon: Search,
       figureFr: "1 jour",
       figureEn: "1 day",
-      labelFr: "sur site · 3-5 process",
-      labelEn: "on site · 3-5 processes",
+      labelFr: "sur site · vue d'ensemble",
+      labelEn: "on site · overview",
     },
     {
       accent: "primary" as const,
@@ -256,7 +256,7 @@ export default async function MethodologyPage({ params }: Props) {
           h: "Identifier",
           p: "Une journée sur site pour cartographier vos process et repérer où l'IA fait gagner du temps.",
           bullets: [
-            "3 à 5 process candidats retenus",
+            "Process candidats à l'IA retenus",
             "Démos live sur vos données anonymisées",
             "Quick-wins déployables sous 30 jours",
           ],

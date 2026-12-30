@@ -10,7 +10,8 @@
 //   · rien pour un dossier refusé ou résilié (le lien mènerait à une page neutre) ;
 //   · une fiche RETIRÉE reçoit son lien : son espace reste ouvert au dépôt des attestations.
 
-import { argentEnJeu } from "@/features/apporteurs-reseau/retrait";
+import { facturesAGarder } from "@/features/apporteurs-reseau/espace-solde";
+import { argentEnJeu, retraitDe } from "@/features/apporteurs-reseau/retrait";
 import { z } from "zod";
 
 import { envoyer } from "@/features/apporteurs-reseau/envois";
@@ -96,7 +97,10 @@ export async function demanderLienEspace(
   if (
     fiche &&
     (etatDeLaPage(fiche.statut) !== "neutre" ||
-      (fiche.statut === "resilie" && (await argentEnJeu(fiche.id))))
+      (fiche.statut === "resilie" &&
+        ((await argentEnJeu(fiche.id)) ||
+          // Tout versé, nouvel espace : la page des factures (jamais pour une fiche retirée).
+          ((await facturesAGarder(fiche.id)) && !(await retraitDe(fiche.id))))))
   ) {
     // Contestation « sans retour » active : l'adresse de la fiche peut être aux mains d'un tiers. Aucun lien ne part
     // (ni lien d'accès, ni renouvellement d'un lien expiré) tant que la console n'a pas vérifié l'adresse. La

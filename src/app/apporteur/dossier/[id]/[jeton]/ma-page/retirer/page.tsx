@@ -92,6 +92,7 @@ export default async function RetirerMaPage({ params }: PageProps) {
       id={dossier.id}
       jeton={jeton}
       prenom={dossier.prenom}
+      signeLe={dossier.signeParSocieteAt}
       titre={R.titre}
       bandeau={{}}
     >

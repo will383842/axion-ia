@@ -13,6 +13,7 @@ import {
   teinteDe,
   type CarteArticle2027,
 } from "./commun";
+import { dessinDe, dessinsSansVoisins } from "./dessins-voisins";
 import { SPRITE_BLOG } from "./sprite";
 
 /** Chemin des illustrations éditoriales de la maquette 28 (sans logo ni texte). */
@@ -71,11 +72,8 @@ export function sceneDe(
   slug: string | null | undefined,
   categorySlug: string | null | undefined,
 ): Scene {
-  return (
-    (slug ? SCENE_PAR_ARTICLE[slug] : undefined) ??
-    (categorySlug ? SCENE_PAR_RUBRIQUE[categorySlug] : undefined) ??
-    "implementation"
-  );
+  if (slug) return dessinDe(slug, categorySlug ?? null, SCENE_PAR_ARTICLE[slug]);
+  return (categorySlug ? SCENE_PAR_RUBRIQUE[categorySlug] : undefined) ?? "implementation";
 }
 
 export function altScene(scene: Scene): string {
@@ -173,17 +171,25 @@ export function MetaB({ lecture, publieLe }: { lecture: string; publieLe: string
   );
 }
 
-export function VisuelB({ a, priorite = false }: { a: CarteArticle2027; priorite?: boolean }) {
+export function VisuelB({
+  a,
+  priorite = false,
+  scene,
+}: {
+  a: CarteArticle2027;
+  priorite?: boolean;
+  scene?: Scene | null;
+}) {
   if (a.photo) return <ImagePhoto photo={a.photo} priorite={priorite} classe="b-ph" />;
-  return <ImgScene scene={sceneDe(a.slug, a.categorySlug)} priorite={priorite} />;
+  return <ImgScene scene={scene ?? sceneDe(a.slug, a.categorySlug)} priorite={priorite} />;
 }
 
-export function CarteB({ a }: { a: CarteArticle2027 }) {
+export function CarteB({ a, scene }: { a: CarteArticle2027; scene?: Scene | null }) {
   const href = hrefArticle(a);
   return (
     <article className="b-card">
       <Link className="b-img" href={href} prefetch={false} tabIndex={-1} aria-hidden="true">
-        <VisuelB a={a} />
+        <VisuelB a={a} scene={scene ?? null} />
       </Link>
       <div className="b-txt">
         <p className={`b-kick tt-${teinteDe(a.categorySlug)}`}>{libelleRubrique(a.categorySlug)}</p>
@@ -200,15 +206,16 @@ export function CarteB({ a }: { a: CarteArticle2027 }) {
 }
 
 export function GrilleB({ articles }: { articles: ReadonlyArray<CarteArticle2027> }) {
+  const scenes = dessinsSansVoisins(articles, SCENE_PAR_ARTICLE);
   return (
     <ul className="b-grille m-car">
-      {articles.map((a) => (
+      {articles.map((a, i) => (
         <li
           key={`${a.route ?? "blog"}/${a.slug}`}
           data-t={a.titre}
           data-d={jourIso(a.publieLe) ?? ""}
         >
-          <CarteB a={a} />
+          <CarteB a={a} scene={scenes[i] ?? null} />
         </li>
       ))}
     </ul>

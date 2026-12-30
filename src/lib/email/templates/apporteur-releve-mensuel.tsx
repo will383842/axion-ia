@@ -31,6 +31,8 @@ interface Payload {
   /** Total du mois, déjà formaté (le montant vient du relevé figé). */
   totalMois?: string;
   nombreCommissions?: number;
+  /** Somme virée dans le mois (relevé figé), toutes factures confondues ; absent = aucun virement. */
+  virementsMois?: string;
   /** Phrase ou montant de report, déjà formaté ; absent = rien à reporter. */
   report?: string;
   /** Variante courte : aucun mouvement dans le mois. */
@@ -65,7 +67,8 @@ export const COPY_RELEVE_MENSUEL = {
     mois
       ? `votre relevé ${moisAvecArticle(mois)} : aucun mouvement ce mois-ci.`
       : "votre relevé : aucun mouvement ce mois-ci.",
-  total: (t: string) => `Total du mois : ${t}.`,
+  total: (t: string) => `Total des factures du mois : ${t}.`,
+  virements: (v: string) => `Virements faits dans le mois : ${v}.`,
   nombre: (n: number) => (n === 1 ? "1 commission" : `${n} commissions`) + " dans ce relevé.",
   report: (r: string) => `À reporter : ${r}`,
   joint: "Le détail commission par commission est dans le document joint.",
@@ -102,6 +105,7 @@ export function ApporteurReleveMensuelEmail({ locale, payload }: Props) {
   const vide = p.aucunMouvement === true;
   const total = texteOuNull(p.totalMois);
   const report = texteOuNull(p.report);
+  const virements = texteOuNull(p.virementsMois);
   const delais = [
     texteOuNull(p.delaiForme) ? t.forme(texteOuNull(p.delaiForme)!) : null,
     texteOuNull(p.delaiCalcul) ? t.calcul(texteOuNull(p.delaiCalcul)!) : null,
@@ -124,6 +128,9 @@ export function ApporteurReleveMensuelEmail({ locale, payload }: Props) {
           {total ? <Text style={emailStyles.paragraphStyle}>{t.total(total)}</Text> : null}
           {typeof p.nombreCommissions === "number" ? (
             <Text style={emailStyles.paragraphStyle}>{t.nombre(p.nombreCommissions)}</Text>
+          ) : null}
+          {virements ? (
+            <Text style={emailStyles.paragraphStyle}>{t.virements(virements)}</Text>
           ) : null}
           {report ? <Text style={emailStyles.paragraphStyle}>{t.report(report)}</Text> : null}
           {texteOuNull(p.pdfR2Key) ? (

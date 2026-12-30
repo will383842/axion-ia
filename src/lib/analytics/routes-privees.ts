@@ -39,8 +39,9 @@
 // `/avis/collaborateur/<id>/<jeton>`. Les pages publiques `/avis/**` restent mesurées.
 // + liens à jeton de l'équipe : `/equipe/questionnaire/<jeton>` et `/equipe/retrait/<jeton>`. Les pages publiques `/equipe/<slug>` restent mesurées.
 // + espace client entreprise (ADR 0086) : `/espace-client/acces/<jeton>`, et tout l'espace comme le portail.
+// + aperçu d'un contenu à relire : `/apercu-contenu/<job>?t=<jeton>`.
 const ROUTES_A_SECRET =
-  /^\/(?:[a-z]{2}\/)?(?:portail(?:\/|$)|espace-client(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$)|equipe\/(?:questionnaire|retrait)(?:\/|$))/i;
+  /^\/(?:[a-z]{2}\/)?(?:apercu-contenu(?:\/|$)|portail(?:\/|$)|espace-client(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$)|equipe\/(?:questionnaire|retrait)(?:\/|$))/i;
 
 /**
  * Vrai si l'URL de cette page ne doit être transmise à AUCUN tiers.

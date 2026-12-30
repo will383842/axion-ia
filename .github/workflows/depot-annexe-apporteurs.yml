@@ -87,6 +87,7 @@ jobs:
       - name: Setup SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
             echo "::error::Secret HETZNER_SSH_KEY manquant."
@@ -95,8 +96,10 @@ jobs:
           mkdir -p ~/.ssh
           echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
-          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
 
       - name: Trouver le conteneur WORKER
         id: worker
@@ -105,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "${COOLIFY_WORKER_APP_UUID:-}" ] || { echo "::error::Secret COOLIFY_WORKER_APP_UUID manquant."; exit 1; }
-          ROWS=$(ssh -o BatchMode=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
+          ROWS=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
           NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_WORKER_APP_UUID" '$1 ~ "^"uuid {print $1; exit}')
           [ -n "$NAME" ] || { echo "::error::Conteneur worker introuvable."; exit 1; }
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
@@ -119,7 +122,7 @@ jobs:
           DOC: ${{ inputs.document }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$WORKER' sh -c 'test -f /app/src/features/apporteurs-reseau/annexes-versions.ts && grep -q \"$DOC\" /app/src/features/apporteurs-reseau/documents-joints.ts'" \
             || { echo "::error::l'image du worker ne connaît pas « $DOC » : attendre la mise en ligne."; exit 1; }
 
@@ -131,10 +134,10 @@ jobs:
         run: |
           set -euo pipefail
           D=/tmp/depot-annexe
-          ssh -o BatchMode=yes root@178.105.55.15 "rm -rf $D && mkdir -p $D"
-          scp -o BatchMode=yes scripts/apporteurs/deposer-document-joint.ts root@178.105.55.15:$D/
-          if [ "$MODE" != "etat" ]; then scp -o BatchMode=yes "pieces/${DOC}.pdf" root@178.105.55.15:$D/piece.pdf; fi
-          ssh -o BatchMode=yes root@178.105.55.15 "
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "rm -rf $D && mkdir -p $D"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes scripts/apporteurs/deposer-document-joint.ts root@178.105.55.15:$D/
+          if [ "$MODE" != "etat" ]; then scp -o BatchMode=yes -o StrictHostKeyChecking=yes "pieces/${DOC}.pdf" root@178.105.55.15:$D/piece.pdf; fi
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 "
             set -e
             docker exec -u 0 '$WORKER' mkdir -p /app/scripts/apporteurs
             docker cp $D/deposer-document-joint.ts '$WORKER':/app/scripts/apporteurs/deposer-document-joint.ts
@@ -155,5 +158,5 @@ jobs:
             essai) ARGS="$DOC /tmp/piece-annexe.pdf" ;;
             appliquer) ARGS="$DOC /tmp/piece-annexe.pdf --appliquer" ;;
           esac
-          ssh -o BatchMode=yes root@178.105.55.15 \
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
             "docker exec '$WORKER' sh -c 'cd /app && node_modules/.bin/tsx scripts/apporteurs/deposer-document-joint.ts $ARGS; rc=\$?; rm -f /tmp/piece-annexe.pdf; exit \$rc'" 2>&1 | tee run.log

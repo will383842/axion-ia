@@ -169,7 +169,7 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
     titre: "Un e-mail a définitivement rebondi",
     resolutionAuto: false,
     motifSansResolutionAuto:
-      "STRUCTUREL — l'alerte naît d'un ÉVÉNEMENT reçu du relais (webhook), pas du balayage quotidien. `synchroniserAlertes` ne la verrait jamais parmi les candidates et la résoudrait au premier tour, avant lecture. Elle se résout à la main, une fois l'adresse corrigée.",
+      "STRUCTUREL — l'alerte naît d'un ÉVÉNEMENT reçu du relais (webhook), pas du balayage quotidien. `synchroniserAlertes` ne la verrait jamais parmi les candidates et la résoudrait au premier tour, avant lecture. La sonde e-mail la ferme sur preuve (envoi plus récent non rejeté, adresse corrigée, écartée ou débloquée) ; sinon elle se résout à la main.",
     guichet: "administratif",
   },
   webhook_zeptomail_non_reconnu: {
@@ -2246,7 +2246,7 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
     titre: "E-mails rejetés par le destinataire",
     resolutionAuto: false,
     motifSansResolutionAuto:
-      "STRUCTUREL — même origine que `emails_en_echec` : la sonde de santé e-mail. Un rebond ne « disparaît » pas de lui-même : il se traite (adresse corrigée, destinataire recontacté autrement), et c'est ce geste-là qui ferme l'alerte.",
+      "STRUCTUREL — même origine que `emails_en_echec` : la sonde de santé e-mail. Un rebond ne « disparaît » pas de lui-même : il se traite par adresse (`email_rebond_dur`). La sonde ferme ce résumé quand ses 24 h sont vides, après avoir donné son alerte à tout rebond dur qui n'en avait pas.",
     guichet: "direction",
   },
   emails_rebonds_non_detectes: {

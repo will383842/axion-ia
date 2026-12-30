@@ -117,9 +117,11 @@ export function AssistantEtapes({
         t.focus({ preventScroll: true });
       }
     }
-    document
-      .querySelector<HTMLElement>("[data-assistant-nav] [aria-current]")
-      ?.scrollIntoView({ block: "nearest", inline: "center" });
+    // La rangée seule défile, sur le côté : `scrollIntoView` faisait aussi descendre la page dès l'ouverture.
+    const nav = racine.current?.querySelector<HTMLElement>("[data-assistant-nav]");
+    const pastille = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (nav && pastille)
+      nav.scrollLeft = pastille.offsetLeft - (nav.clientWidth - pastille.offsetWidth) / 2;
   }
 
   useEffect(() => {

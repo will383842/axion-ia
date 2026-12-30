@@ -33,6 +33,7 @@ jobs:
       - name: Préparer SSH
         env:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           if [ -z "${HETZNER_SSH_KEY:-}" ]; then
@@ -45,21 +46,18 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          # Clé d'hôte relevée au lancement (même pratique que deploy-coolify.yml et
-          # admin-emergency-migrate.yml ; aucune empreinte épinglée n'existe dans le dépôt).
-          # Risque borné : l'authentification par clé publique ne livre jamais la clé privée à un
-          # hôte usurpé, et ce job ne lui envoie aucun secret (les secrets R2 sont lus SUR le VPS).
-          # StrictHostKeyChecking reste au défaut : toute clé d'hôte différente en cours de job échoue.
-          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
           test -s ~/.ssh/known_hosts
-          ssh -o BatchMode=yes root@178.105.55.15 'echo SSH_OK'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'echo SSH_OK'
 
       - name: Copier le script (ancienne copie gardée en .bak)
         run: |
           set -euo pipefail
           bash -n scripts/vps/run-files-backup.sh
-          scp -o BatchMode=yes scripts/vps/run-files-backup.sh root@178.105.55.15:/tmp/run-files-backup.sh.new
-          ssh -o BatchMode=yes root@178.105.55.15 'bash -s' <<'REMOTE'
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes scripts/vps/run-files-backup.sh root@178.105.55.15:/tmp/run-files-backup.sh.new
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'bash -s' <<'REMOTE'
           set -eu
           mkdir -p /opt/axion-ia
           DEST=/opt/axion-ia/run-files-backup.sh
@@ -76,7 +74,7 @@ jobs:
       - name: Installer le cron (idempotent)
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 'bash -s' <<'REMOTE'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'bash -s' <<'REMOTE'
           set -eu
           ACTUEL=$(crontab -l 2>/dev/null || true)
           NOUVEAU=$(printf '%s\n' "$ACTUEL" | grep -v 'run-files-backup.sh' || true)
@@ -96,7 +94,7 @@ jobs:
       - name: Volumes montés trouvés
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes root@178.105.55.15 'bash -s' <<'REMOTE'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'bash -s' <<'REMOTE'
           set -eu
           APP_CT=$(docker ps --filter "name=mqbmlz1bcwsdwi3t9fxsllqt" --format '{{.Names}}' | head -1)
           echo "Conteneur app : $APP_CT"
@@ -109,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           status=0
-          ssh -o BatchMode=yes root@178.105.55.15 '/opt/axion-ia/run-files-backup.sh daily' > "$RUNNER_TEMP/sauvegarde.log" 2>&1 || status=$?
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 '/opt/axion-ia/run-files-backup.sh daily' > "$RUNNER_TEMP/sauvegarde.log" 2>&1 || status=$?
           echo "── 30 dernières lignes ──"
           tail -n 30 "$RUNNER_TEMP/sauvegarde.log"
           if [ "$status" -ne 0 ]; then
