@@ -5,7 +5,8 @@
  * montants HT / TVA / TTC, intitulés et mentions légales sont ceux de la v1 archivée.
  *
  * La v3 (29/12/2026) ne change que la formule de tête du bandeau : ces essais, qui portent sur le
- * gabarit COURANT, le vérifient mot pour mot.
+ * gabarit v3 (archivé depuis la v4, REFONTE-436), le vérifient mot pour mot ; la v4 est tenue au même
+ * texte que la v3 par `v2027/__tests__/devis-facture-2027.spec.tsx`.
  *
  * Compare le gabarit courant à la v1 archivée (`archives/facture.v1.tsx`) sur sept factures types
  * (voir `facture-cas.spec-util.ts`) : une ligne, plusieurs taux de TVA, remise, avoir,
@@ -23,7 +24,8 @@ vi.mock("@/lib/r2-storage", () => ({
 
 import { collectPdfTextNormalized } from "../../collect-pdf-text";
 import { formatEurosFromCents } from "../../base-layout";
-import { FacturePdf, type FactureData } from "../facture";
+import type { FactureData } from "../facture";
+import { FacturePdf } from "../archives/facture.v3";
 import { FacturePdf as FacturePdfV1 } from "../archives/facture.v1";
 import { FacturePdf as FacturePdfArchiveV2 } from "../archives/facture.v2";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
@@ -290,12 +292,13 @@ describe("v2 — interdits", () => {
 });
 
 describe("v2 — versionnage", () => {
-  it("la facture et l'avoir sont en v3 ; les v1 et v2 restent archivées", async () => {
-    expect(versionGabaritCourante("facture")).toBe(3);
-    expect(versionGabaritCourante("avoir")).toBe(3);
+  it("la facture et l'avoir sont en v4 ; les v1 à v3 restent archivées", async () => {
+    expect(versionGabaritCourante("facture")).toBe(4);
+    expect(versionGabaritCourante("avoir")).toBe(4);
     expect(typeGabarit("avoir")).toBe("facture");
     const { gabaritArchive } = await import("../archives");
     expect(gabaritArchive("facture", 1)).not.toBeNull();
     expect(gabaritArchive("facture", 2)).not.toBeNull();
+    expect(gabaritArchive("facture", 3)).not.toBeNull();
   });
 });

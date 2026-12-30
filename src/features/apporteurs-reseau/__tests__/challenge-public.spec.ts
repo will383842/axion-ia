@@ -199,3 +199,43 @@ describe("lireChallengesPublics", () => {
     expect(base.appels).toBe(0);
   });
 });
+
+describe("conditions du bloc public : prix minimum et mots du titre", () => {
+  const lire = () => lireChallengesPublics(new Date("2027-03-10T12:00:00Z"));
+  const avec = (plus: Record<string, unknown>) => {
+    base.lignes = [ligne("Mars", "2027-03-01", "2027-03-31", { id: "c1", ...plus })];
+    base.paliers = [];
+  };
+  const regle = "Une Journée compte si son prix net facturé est d’au moins 1 234 € HT.";
+
+  it("niveaux allumés : le prix minimum du règlement est dit dans les conditions", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    avec({ reglement: regle });
+    const [c] = await lire();
+    expect(c!.conditions).toContain(
+      "Une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins 1 234 € HT.",
+    );
+  });
+
+  it("sans prix minimum : aucune condition de prix", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    avec({});
+    expect((await lire())[0]!.conditions.join(" ")).not.toContain("prix net");
+  });
+
+  it("condition de prix douteuse : challenge non affiché", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    avec({ reglement: "Un prix minimum s’applique." });
+    expect(await lire()).toEqual([]);
+  });
+
+  it.each(["Prime garantie", "Gain GARANTI en mars", "Journée offerte", "Un lot offert"])(
+    "titre « %s » : non affiché",
+    async (titre) => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      base.lignes = [ligne(titre, "2027-03-01", "2027-03-31")];
+      expect(await lire()).toEqual([]);
+    },
+  );
+});

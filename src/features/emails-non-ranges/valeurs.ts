@@ -18,6 +18,12 @@ export type CategorieNonRange = (typeof CATEGORIES_NON_RANGES)[number];
 /** Boîtes dpo et handicap : ni objet ni extrait gardés (possible donnée de santé). La base les refuse. */
 export const CATEGORIE_SANS_TEXTE = "dpo-handicap" satisfies CategorieNonRange;
 
+/**
+ * Adresse posée à la place de celle d'une personne effacée, sur une demande réservée restée à traiter.
+ * La colonne est obligatoire : elle ne peut pas être vide.
+ */
+export const ADRESSE_EFFACEE = "adresse-effacee@message.invalid";
+
 /** L'expéditeur avait-il une fiche à l'enregistrement ? */
 export const SITUATIONS_NON_RANGES = ["inconnu", "connu"] as const;
 export type SituationNonRange = (typeof SITUATIONS_NON_RANGES)[number];
