@@ -21,6 +21,7 @@ import { MAX_INVITES, type FormatDemande } from "@/server/calendly/reservation";
 
 import { Ico } from "./composants";
 import { FORMULAIRE, PRIVE, type Porte } from "./contenu-2027";
+import { ID_RECAP_RDV, ID_REFUS_RDV } from "@/components/booking/ids-refus";
 
 const FORMATS: Readonly<Record<FormatDemande, { titre: string; picto: string }>> = {
   visio: { titre: "Visio", picto: "i-visio" },
@@ -249,7 +250,7 @@ export function FormulaireRdv2027({
       </div>
 
       {e(CHAMPS.debut) ? (
-        <div role="alert" className="bandeau e">
+        <div role="alert" className="bandeau e" id={ID_REFUS_RDV} tabIndex={-1}>
           <Ico nom="i-alerte" />
           <div>
             <p>
@@ -257,13 +258,14 @@ export function FormulaireRdv2027({
             </p>
             <div className="alt">
               <a href={retourAuCalendrier}>Choisir un autre créneau</a>
+              <a href={`/${locale}/contact`}>Page Contact</a>
             </div>
           </div>
         </div>
       ) : null}
 
       {nbErreurs > 0 ? (
-        <div role="alert" className="recapitulatif" data-focus tabIndex={-1}>
+        <div role="alert" className="recapitulatif" id={ID_RECAP_RDV} data-focus tabIndex={-1}>
           <h2>
             {nbErreurs === 1
               ? "Un point à corriger avant d’envoyer."

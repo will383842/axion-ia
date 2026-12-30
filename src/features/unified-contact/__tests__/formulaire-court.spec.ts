@@ -83,7 +83,7 @@ describe("rappel souhaité [ALLUMAGE-2]", () => {
   it("le serveur refuse « rappel » sans téléphone, en désignant le champ, AVANT d'écrire en base", () => {
     const i = src.indexOf('champ: "telephone"');
     expect(i).toBeGreaterThan(-1);
-    expect(i).toBeLessThan(src.indexOf("prisma.submission.create"));
+    expect(i).toBeLessThan(src.indexOf("await creerOuRetrouver("));
   });
   it("le rappel va dans `details` ET dans l'alerte Telegram", () => {
     expect(src).toContain("...(rappelCoche ? { rappelSouhaite: true } : {})");
