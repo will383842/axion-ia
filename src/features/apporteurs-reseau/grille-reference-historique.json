@@ -209,6 +209,24 @@
       "cellules": ["Intervention sur demande", "Aucune"]
     }
   ],
+  "A1.5 | Abonnements": [
+    {
+      "depuisLe": "2026-12-30",
+      "cellules": ["Abonnements", "Aucune"]
+    }
+  ],
+  "A1.5 | Hébergement": [
+    {
+      "depuisLe": "2026-12-30",
+      "cellules": ["Hébergement", "Aucune"]
+    }
+  ],
+  "A1.5 | Licences": [
+    {
+      "depuisLe": "2026-12-30",
+      "cellules": ["Licences", "Aucune"]
+    }
+  ],
   "A1.4 | Développement web": [
     {
       "depuisLe": "2026-11-25",

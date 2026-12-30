@@ -448,7 +448,14 @@ describe("à la publication : clause que le contrôle ne sait pas lire", () => {
     "Les Journées commandées par vous ou par votre entreprise ne comptent pas.",
   ])("auto-achat : %s", (t) => expect(clauseNonLue(t)).toBe("auto_achat"));
   it.each([
+    "Une Journée que nous avons trouvée ne compte pas.",
+    "Les Journées trouvées par nos soins, chez Axion-IA.com, sont exclues.",
+    "Une Journée trouvée par Axion-IA.com n'est pas comptée.",
+  ])("origine : %s", (t) => expect(clauseNonLue(t)).toBe("origine"));
+  it.each([
     REGLEMENT,
+    "Une Journée trouvée par Axion-IA.com ne compte pas pour la prime.",
+    "Les Journées IA que vous avez trouvées vous-même comptent.",
     "Le compte est comparé par rapport au seuil.",
     readFileSync(`${__dirname}/challenge-reglement-type.txt`, "utf8"),
   ])("lue, ou absente : %#", (t) => expect(clauseNonLue(t)).toBeNull());

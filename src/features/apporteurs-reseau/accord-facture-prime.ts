@@ -15,8 +15,10 @@ import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { empreinteAccord, texteAccord, VERSION_TEXTE_ACCORD } from "./accord-facture-prime-texte";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { accordFacturePrimeActif } from "./interrupteur-accord-facture-prime";
+import { mesCommissionsActive } from "./interrupteur-mes-commissions";
 import { challengeIdDuPalier, estPrimeADecider, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
 import { apporteursCouvertsParLesPrimes, voiesDesPrimes } from "./primes-contrat-en-vigueur";
+import { signalerErreurReseau } from "./signaler";
 import { piecesFigeesDisponible } from "./tva-pieces";
 import { siretDe } from "./siret-apporteur";
 
@@ -341,6 +343,24 @@ export async function lireDemandesAccord(
     });
   }
   return sorties;
+}
+
+/**
+ * Les challenges dont la prime VALIDÉE attend un accord que la personne peut donner tout de suite dans son
+ * espace. Réglage ou « Mes commissions » éteints : vide, et rien n'est lu. Une panne : vide (aucune promesse).
+ */
+export async function challengesAvecAccordADonner(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+): Promise<Set<string>> {
+  if (!accordFacturePrimeActif() || !mesCommissionsActive()) return new Set();
+  try {
+    const demandes = await lireDemandesAccord(apporteurId, maintenant);
+    return new Set(demandes.flatMap((d) => (d.etat === "a_donner" ? [d.challengeId] : [])));
+  } catch (err) {
+    signalerErreurReseau("accord de facturation : lecture", err);
+    return new Set();
+  }
 }
 
 // ── Donner et retirer ────────────────────────────────────────────────────
