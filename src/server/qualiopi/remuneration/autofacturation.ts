@@ -48,6 +48,7 @@
  * d'Axion Partners.
  */
 
+import { ajouterJoursPiece } from "@/lib/dates-pieces";
 import type { StatementStatut } from "./run";
 import type { TvaRegimeHonoraires } from "./calcul";
 
@@ -80,9 +81,7 @@ export const DELAI_CONTESTATION_JOURS = 8;
 
 /** Terme de la fenêtre de contestation. PURE : ne mute pas la date reçue. */
 export function dateLimiteContestation(transmiseAt: Date): Date {
-  const limite = new Date(transmiseAt.getTime());
-  limite.setDate(limite.getDate() + DELAI_CONTESTATION_JOURS);
-  return limite;
+  return ajouterJoursPiece(transmiseAt, DELAI_CONTESTATION_JOURS);
 }
 
 /** Ce qu'il faut savoir du sous-traitant pour émettre en son nom. */
