@@ -234,14 +234,17 @@ jobs:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
           HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           [ -n "$HETZNER_SSH_KEY" ] && [ -n "$HOTE" ] && [ -n "$COOLIFY_APP_UUID" ] || { echo "::error::Secrets HETZNER_SSH_KEY, HETZNER_HOST ou COOLIFY_APP_UUID manquants."; exit 1; }
           mkdir -p ~/.ssh
           printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null
-          printf 'Host serveur\n  HostName %s\n  User root\n  BatchMode yes\n' "$HOTE" >> ~/.ssh/config
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          printf 'Host serveur\n  HostName %s\n  User root\n  BatchMode yes\n  StrictHostKeyChecking yes\n' "$HOTE" >> ~/.ssh/config
           NOM=$(ssh serveur 'docker ps --format "{{.Names}}"' | awk -v u="$COOLIFY_APP_UUID" 'index($1, u) == 1 {print $1; exit}')
           [[ "$NOM" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::Conteneur introuvable."; exit 1; }
           echo "CONTENEUR=$NOM" >> "$GITHUB_ENV"
@@ -356,14 +359,17 @@ jobs:
           HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
           HOTE: ${{ secrets.HETZNER_HOST || '178.105.55.15' }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
         run: |
           set -euo pipefail
           [ -n "$HETZNER_SSH_KEY" ] && [ -n "$HOTE" ] && [ -n "$COOLIFY_APP_UUID" ] || { echo "::error::Secrets HETZNER_SSH_KEY, HETZNER_HOST ou COOLIFY_APP_UUID manquants."; exit 1; }
           mkdir -p ~/.ssh
           printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H -T 8 "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null
-          printf 'Host serveur\n  HostName %s\n  User root\n  BatchMode yes\n' "$HOTE" >> ~/.ssh/config
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          printf 'Host serveur\n  HostName %s\n  User root\n  BatchMode yes\n  StrictHostKeyChecking yes\n' "$HOTE" >> ~/.ssh/config
           NOM=$(ssh serveur 'docker ps --format "{{.Names}}"' | awk -v u="$COOLIFY_APP_UUID" 'index($1, u) == 1 {print $1; exit}')
           [[ "$NOM" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "::error::Conteneur introuvable."; exit 1; }
           echo "CONTENEUR=$NOM" >> "$GITHUB_ENV"
