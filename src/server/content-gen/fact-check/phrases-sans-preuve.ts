@@ -60,11 +60,58 @@ const ADVERBES = "(?:[a-z'-]+ ){0,3}";
 const A_LECTEUR = mot("votre|vos|vous");
 const SUJET_AFFAIRE = mot(AFFAIRE);
 
+/** Hausse annoncée : de coûts ou de dépenses, c'est une mise en garde, pas une promesse. */
+const HAUSSE =
+  /doubl|tripl|quadrupl|decupl|multipli|explos|augment|grimp|progress|bondi|decoll|s'envol/;
+const COUT = mot("charges?|couts?|depenses?|factures?");
+const GAIN = mot(
+  "chiffres? d'affaires|marges?|benefices?|ventes|rentabilite|productivite|resultats?|gains?|economies?|tresorerie|croissance|commandes|retour sur investissement|roi|clients?|clientele|argent",
+);
+/** Résultat revenant au lecteur, avec au plus un adjectif entre « votre » et lui. */
+const VOTRE_RESULTAT = `(?:votre|vos) (?:[a-z'-]+ )?${RESULTAT_PROMIS}`;
+const MULTIPLIER = "(?:doubl|tripl|quadrupl|decupl|multipli|boost|augment)";
+
 const PROMESSES: ReadonlyArray<{
   readonly re: RegExp;
   /** La phrase doit aussi correspondre à l'un de ces motifs. */
   readonly exige?: ReadonlyArray<RegExp>;
+  /** Vrai : précédé de « si », « quand »…, c'est une hypothèse, pas une promesse. */
+  readonly horsHypothese?: boolean;
 }> = [
+  // Au présent : « votre marge double », « vos ventes explosent ».
+  {
+    re: mot(
+      `${VOTRE_RESULTAT} (?:[a-z'-]+ ){0,2}(?:doublen?t?|triplen?t?|quadruplen?t?|decuplen?t?|explosen?t?|bondit|bondissent|decollen?t?|s'envolen?t?|augmenten?t?|grimpen?t?|progressen?t?)`,
+    ),
+    horsHypothese: true,
+  },
+  // « L'IA double votre chiffre d'affaires », « fait exploser vos ventes ».
+  {
+    re: mot(
+      `(?:${MULTIPLIER}(?:e|ent|era|eront|ie|ient)|double|doublent|triple|triplent|fait (?:exploser|grimper|decoller|bondir|doubler|tripler)|font (?:exploser|grimper|decoller|bondir|doubler|tripler)) ${VOTRE_RESULTAT}`,
+    ),
+    horsHypothese: true,
+  },
+  // À l'impératif (ou « vous doublez ») : « Doublez votre chiffre d'affaires ».
+  {
+    re: mot(
+      `(?:(?<=^|[.!:;,] )|vous )(?:${MULTIPLIER}(?:ez|iez)|faites (?:exploser|grimper|decoller|bondir|doubler|tripler)) ${VOTRE_RESULTAT}`,
+    ),
+    horsHypothese: true,
+  },
+  // Au passif : « votre productivité sera multipliée par deux », « vos charges seront divisées ».
+  {
+    re: mot(
+      `${VOTRE_RESULTAT} (?:[a-z'-]+ ){0,3}(?:sera|seront|est|sont|va etre|vont etre) (?:[a-z'-]+ ){0,2}(?:multipliee?s?|doublee?s?|triplee?s?|quadruplee?s?|decuplee?s?|augmentee?s?|boostee?s?)`,
+    ),
+    horsHypothese: true,
+  },
+  {
+    re: mot(
+      "(?:votre|vos) (?:[a-z'-]+ )?(?:charges?|couts?|depenses?|factures?) (?:[a-z'-]+ ){0,3}(?:sera|seront|va etre|vont etre) (?:[a-z'-]+ ){0,2}(?:divisee?s?|reduite?s?|allegee?s?)",
+    ),
+    horsHypothese: true,
+  },
   // « Votre chiffre d'affaires va doubler », « vos ventes tripleront ».
   {
     re: mot(
@@ -80,7 +127,7 @@ const PROMESSES: ReadonlyArray<{
   // « Vous allez économiser », « vous gagnerez » (sauf « vous gagnerez à comparer », un conseil).
   {
     re: mot(
-      `vous (?:allez|etes (?:sur|certain|assure)e?s? de) ${ADVERBES}(?:economiser|gagner(?! a [a-z]+[ei]r)|doubler|tripler|multiplier|rentabiliser|recuperer)|vous (?:y |en |nous )?(?:economiserez|gagnerez(?! a [a-z]+[ei]r)|doublerez|triplerez|multiplierez|rentabiliserez|recupererez)`,
+      `vous (?:allez|etes (?:sur|certain|assure)e?s? de) ${ADVERBES}(?:economiser|gagner(?! a [a-z]+[ei]r)|doubler|tripler|multiplier|rentabiliser|recuperer)|vous (?:y |en |nous )?(?:economiserez|gagnerez(?! a [a-z]+[ei]r)(?! (?:du |un peu de |beaucoup de )?temps (?:[a-z'-]+ ){0,2}en [a-z]+ant(?![^,;:.!?]*(?:notre|nos|cette methode|cette solution)))|doublerez|triplerez|multiplierez|rentabiliserez|recupererez)`,
     ),
     exige: [
       mot(`${AFFAIRE}|economiser|economiserez|rentabiliser|rentabiliserez|investissement|mise`),
@@ -104,7 +151,7 @@ const PROMESSES: ReadonlyArray<{
   },
   {
     re: mot(
-      `${RESULTAT_PROMIS} (?:(?:est|sont|sera|seront|reste) )?(?:[a-z]+ment )?garanti(?:e|s|es)?|garanti(?:t|ssent|ra|ront) (?:[a-z'-]+ ){0,4}${RESULTAT_PROMIS}`,
+      `${RESULTAT_PROMIS} (?:(?:est|sont|sera|seront|reste|restent) )?(?:[a-z]+ment )?(?:garanti|assure)(?:e|s|es)?(?! par)|garanti(?:t|ssent|ra|ront) (?:[a-z'-]+ ){0,4}${RESULTAT_PROMIS}`,
     ),
   },
   // « Sinon vous êtes remboursé », « nous vous remboursons ». « Remboursé par l'assurance » : non.
@@ -135,13 +182,41 @@ function estNiee(phrase: string, debut: number, fin: number): boolean {
   );
 }
 
+/** La proposition (entre deux ponctuations) qui porte la promesse. */
+function proposition(phrase: string, debut: number, fin: number): string {
+  const avant =
+    phrase
+      .slice(0, debut)
+      .split(/[,;:.!?]/)
+      .pop() ?? "";
+  const apres = /^[^,;:.!?]*/.exec(phrase.slice(fin))?.[0] ?? "";
+  return `${avant}${phrase.slice(debut, fin)}${apres}`;
+}
+
+const HYPOTHESE = /(?<![a-z])(?:si|s'il|s'ils|quand|lorsque|lorsqu'[a-z]+|des que)(?![a-z])/;
+
+/** « Vos dépenses vont exploser » : une hausse de coûts, sans aucun gain dans la proposition. */
+function hausseDeCouts(clause: string, promesse: string): boolean {
+  return (
+    HAUSSE.test(promesse) &&
+    new RegExp(COUT.source).test(clause) &&
+    !new RegExp(GAIN.source).test(clause)
+  );
+}
+
 /** « Vous êtes remboursé si… » reste une promesse ; une question n'en est pas une. */
 function estPromesse(phraseBrute: string): boolean {
   const p = normaliser(phraseBrute);
-  if (p.endsWith("?") || MISE_EN_GARDE.test(p)) return false;
-  return PROMESSES.some(({ re, exige }) => {
+  if (p.endsWith("?")) return false;
+  return PROMESSES.some(({ re, exige, horsHypothese }) => {
     if (exige && !exige.every((x) => new RegExp(x.source).test(p))) return false;
-    return [...p.matchAll(re)].some((m) => !estNiee(p, m.index, m.index + m[0].length));
+    return [...p.matchAll(re)].some((m) => {
+      const fin = m.index + m[0].length;
+      const clause = proposition(p, m.index, fin);
+      if (MISE_EN_GARDE.test(clause) || estNiee(p, m.index, fin)) return false;
+      if (horsHypothese && HYPOTHESE.test(clause.slice(0, clause.indexOf(m[0])))) return false;
+      return !hausseDeCouts(clause, m[0]);
+    });
   });
 }
 
@@ -183,6 +258,20 @@ const SUJET_DIRECT = new RegExp(
   "gu",
 );
 
+/** Au présent, avec adverbes : « Duval Transports économise désormais ». */
+const SUJET_PRESENT = new RegExp(
+  `${D}(${NOM}(?:\\s+(?:(?:et|&)\\s+)?${NOM}){0,3})(?:\\s*,[^,.!?;]{1,60},)?(?:\\s+(?:désormais|aujourd['’]hui|maintenant|aussi|déjà|enfin|ainsi))*\\s+(?:(?:récupère|gagne|économise|double|triple|multiplie|divise|augmente|libère|diminue|rentabilise|retrouve)(?:nt)?|réduit|réduisent)${F}`,
+  "gu",
+);
+/** Un seul mot qui ressemble à un verbe ou à un nom abstrait : « Automatiser libère du temps ». */
+const PAS_UN_NOM_SEUL = /(?:er|ir|re|tion|sion|ment|age|ance|ence|isme|ique|ité)s?$/u;
+
+/** Client sans nom : « notre client », « un de nos clients », « une PME que nous accompagnons ». */
+const CLIENT_ANONYME = new RegExp(
+  `${D}(?:[Nn]otre client(?:e)?|[Nn]os client(?:e)?s|(?:[Ll]['’])?[Uu]n(?:e)? de nos client(?:e)?s|(?:[Uu]ne?|[Cc]e|[Cc]et|[Cc]ette|[Nn]otre)\\s+(?:${STRUCTURES}|${FONCTION})(?:\\s+\\p{Ll}+){0,2}?\\s+(?:que nous (?:accompagnons|suivons|avons (?:accompagnée?|formée?))|de nos clients|cliente?))${F}`,
+  "gu",
+);
+
 /** Mots à majuscule qui ne nomment pas un client (début de phrase, outils, éditeurs, la maison). */
 const PAS_UN_CLIENT = new RegExp(
   `^(?:${[
@@ -193,6 +282,7 @@ const PAS_UN_CLIENT = new RegExp(
     "ia|ai|openai|chatgpt|claude|gemini|copilot|mistral|perplexity|anthropic|google|microsoft|meta|apple|amazon|excel|word|outlook|teams|notion|zapier|make|n8n|llama|gpt.*",
     "france|europe|paris|union|etats-unis|chine|allemagne|internet|web",
     "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre",
+    "francaise?s?|europeens?|europeennes?|allemande?s?|americaine?s?|italien(?:ne)?s?|espagnole?s?|belges?|suisses?|britanniques?|chinois(?:e|es)?|japonais(?:e|es)?|canadien(?:ne)?s?|quebecoise?s?",
     "rgpd|cnil|tva|crm|erp|pme|tpe|eti|rh|btp|sav|seo|faq|kpi|roi|it|api|pdf|saas|smic|cse",
   ].join("|")})$`,
 );
@@ -203,11 +293,13 @@ const ORGANISME_PUBLIC =
 
 const VERBE_PASSE =
   "recupere|gagne|economise|double|triple|quadruple|multiplie|reduit|divise|augmente|ameliore|libere|booste|diminue|baisse|supprime|rentabilise|retrouve|accelere|raccourci|allege|developpe|remporte|decroche";
+const VERBE_INFINITIF =
+  "recuperer|gagner|economiser|doubler|tripler|quadrupler|multiplier|reduire|diviser|augmenter|ameliorer|liberer|booster|diminuer|baisser|supprimer|rentabiliser|retrouver|accelerer|raccourcir|alleger|developper|remporter|decrocher";
 /** Écart maximal entre le nom et le verbe : au-delà, le résultat n'est plus prêté à ce nom. */
 const ECART_MAX = 120;
 /** Après le nom : « a récupéré », « a vu ses ventes doubler ». */
 const RESULTAT_PASSE = new RegExp(
-  `${B}(?:(?:a|ont|avait|avaient|ayant) (?:[a-z'-]+ ){0,3}(?:${VERBE_PASSE})e?s?|(?:voit|voient|a vu|ont vu) (?:[a-z'-]+ ){1,6}(?:doubler|tripler|augmenter|baisser|chuter|bondir|fondre|progresser|diminuer))${E}`,
+  `${B}(?:(?:a|ont|avait|avaient|ayant) (?:[a-z'-]+ ){0,3}(?:${VERBE_PASSE})e?s?|(?:a|ont|avait|avaient) (?:[a-z'-]+ ){0,2}(?:pu|su|reussi a|fini par) (?:[a-z'-]+ ){0,3}(?:${VERBE_INFINITIF})|(?:voit|voient|a vu|ont vu) (?:[a-z'-]+ ){1,6}(?:doubler|tripler|augmenter|baisser|chuter|bondir|fondre|progresser|diminuer))${E}`,
   "g",
 );
 /** Au présent, le nom doit être le sujet tout proche : « Duval économise ». */
@@ -243,6 +335,7 @@ function nomsDeClient(phrase: string, sourcee: boolean): NomTrouve[] {
     CIVILITE,
     CHEZ,
     SUJET_DIRECT,
+    SUJET_PRESENT,
   ]) {
     for (const m of phrase.matchAll(re)) {
       const brut = m[1];
@@ -255,9 +348,13 @@ function nomsDeClient(phrase: string, sourcee: boolean): NomTrouve[] {
         .filter((x) => /^\p{Lu}/u.test(x) && !PAS_UN_CLIENT.test(normaliser(x)));
       // Une suite de mots à majuscule compte dès que l'un d'eux n'est ni un mot courant ni un outil.
       if (propres.length === 0) continue;
+      if (re === SUJET_PRESENT && !/\s/.test(brut) && PAS_UN_NOM_SEUL.test(brut)) continue;
       const debut = m.index + m[0].indexOf(brut);
       noms.push({ nom: propres.join(" "), debut, fin: debut + brut.length });
     }
+  }
+  for (const m of phrase.matchAll(CLIENT_ANONYME)) {
+    noms.push({ nom: m[0], debut: m.index, fin: m.index + m[0].length });
   }
   return noms;
 }
@@ -314,7 +411,7 @@ const TEXTES_MAISON: ReadonlyArray<RegExp> = [GARANTIE_PHRASE, CONDITION_GARANTI
     ),
 );
 
-const sansTextesMaison = (texte: string): string =>
+export const sansTextesMaison = (texte: string): string =>
   TEXTES_MAISON.reduce((t, re) => t.replace(re, " "), texte).trim();
 
 export interface OptionsReleve {
@@ -359,18 +456,16 @@ export function releverPhrasesSansPreuve(
   return sortie;
 }
 
-/** Champs publiés d'une sortie de génération, corps compris. */
-export function phrasesSansPreuveDeLaSortie(
-  output: unknown,
-  options: OptionsReleve = {},
-): ReadonlyArray<PhraseSansPreuve> {
+/** Champs publiés d'une sortie de génération (titre, description, corps, FAQ…), non vides. */
+export function champsPubliesDeLaSortie(output: unknown): ReadonlyArray<string> {
   const o = (typeof output === "object" && output !== null ? output : {}) as Record<
     string,
     unknown
   >;
   const expert = o["expertQuote"];
-  const faq = Array.isArray(o["faq"]) ? (o["faq"] as unknown[]) : [];
-  const textes = [
+  const faqBrute = o["faqJson"] ?? o["faq"];
+  const faq = Array.isArray(faqBrute) ? (faqBrute as unknown[]) : [];
+  return [
     ...[
       "title",
       "metaTitle",
@@ -389,6 +484,14 @@ export function phrasesSansPreuveDeLaSortie(
       return [r["question"], r["answer"], r["a"]];
     }),
   ].filter((t): t is string => typeof t === "string" && t.trim() !== "");
+}
+
+/** Phrases sans preuve de tous les champs publiés, corps compris. */
+export function phrasesSansPreuveDeLaSortie(
+  output: unknown,
+  options: OptionsReleve = {},
+): ReadonlyArray<PhraseSansPreuve> {
+  const textes = champsPubliesDeLaSortie(output);
   const vues = new Set<string>();
   return textes
     .flatMap((t) => releverPhrasesSansPreuve(t, options))

@@ -47,7 +47,8 @@ describe("promesse : pas de fausse alerte", () => {
     "Le gain n'est pas garanti, il dépend de vos dossiers.",
     "Votre chiffre d'affaires ne va pas doubler tout seul.",
     "Votre chiffre d'affaires va-t-il doubler ?",
-    "Méfiez-vous d'un vendeur : votre chiffre d'affaires va doubler, dit-il.",
+    // L'excuse ne vaut que dans la proposition du mot de mise en garde.
+    "Méfiez-vous d'un vendeur qui dit que vos ventes vont doubler.",
     "Un prestataire qui garantit des économies doit le prouver par écrit.",
     "Vous gagnerez à comparer trois devis.",
     "Vous allez gagner à préparer la réunion.",
@@ -134,6 +135,71 @@ describe("client nommé : pas de fausse alerte", () => {
     const html = "<p>La société Duval a doublé ses ventes.</p>";
     expect(releverPhrasesSansPreuve(html, { texteSource: "Duval double ses ventes" })).toEqual([]);
     expect(releverPhrasesSansPreuve(html, { texteSource: "Autre sujet" })).toHaveLength(1);
+  });
+});
+
+describe("relecture de la PR 5742 : promesses au présent, à l'impératif, au passif, « assuré »", () => {
+  it.each([
+    "Votre marge double en un trimestre.",
+    "L'IA double votre chiffre d'affaires.",
+    "Doublez votre chiffre d'affaires en trois mois.",
+    "Votre productivité sera multipliée par deux.",
+    "Le retour sur investissement est assuré.",
+    "Fuyez la routine : votre chiffre d'affaires va doubler.",
+    // Voisines.
+    "Vos ventes explosent dès le premier mois.",
+    "Vos marges augmentent en quelques semaines.",
+    "Cette méthode triple vos ventes.",
+    "Notre approche fait exploser votre chiffre d'affaires.",
+    "Multipliez vos ventes par trois.",
+    "Boostez votre productivité en une semaine.",
+    "Vos ventes seront doublées avant l'été.",
+    "Vos charges seront divisées par deux.",
+    "Vos marges vont être multipliées par trois.",
+    "La rentabilité est assurée.",
+    "Des résultats assurés pour tous les artisans.",
+  ])("%s", (phrase) => {
+    expect(genres(`<p>${phrase}</p>`)).toEqual(["promesse"]);
+  });
+});
+
+describe("relecture de la PR 5742 : clients au présent, « a pu », clients anonymes", () => {
+  it.each([
+    "Duval Transports économise désormais une journée par semaine.",
+    "La société Duval a enfin pu doubler ses ventes.",
+    "Notre client a doublé ses ventes en un an.",
+    // Voisines.
+    "Duval économise une journée par semaine.",
+    "La société Duval gagne désormais deux jours par semaine.",
+    "Lemoine Frères a réussi à réduire ses délais de moitié.",
+    "Sophie a su diviser par deux le temps passé sur ses devis.",
+    "Un de nos clients a récupéré deux jours par semaine.",
+    "L'un de nos clients économise une journée par semaine.",
+    "Une PME que nous accompagnons a gagné deux jours par semaine.",
+    "Notre client, un artisan, a réduit ses délais de moitié.",
+    "Nos clients gagnent des heures chaque semaine.",
+  ])("%s", (phrase) => {
+    expect(genres(`<p>${phrase}</p>`)).toEqual(["client-nomme"]);
+  });
+});
+
+describe("relecture de la PR 5742 : phrases honnêtes qui ne sont plus gardées", () => {
+  it.each([
+    "Vos coûts vont augmenter si vous multipliez les outils.",
+    "Si vous n'encadrez pas les usages, vos dépenses vont exploser.",
+    "Votre facture d'énergie va augmenter.",
+    "Vous gagnerez du temps en préparant vos documents avant.",
+    "Les Français ont réduit leurs dépenses.",
+    // Voisines.
+    "Vos charges augmentent chaque année.",
+    "Les Allemands économisent sur leurs factures.",
+    "Comment augmenter vos ventes sans vous épuiser ?",
+    "Méfiez-vous des vendeurs qui promettent que vos ventes vont doubler.",
+    "L'automatisation peut réduire le temps passé sur les devis.",
+    "Automatiser libère du temps sur la saisie.",
+    "Si vos ventes augmentent, revoyez votre organisation.",
+  ])("%s", (phrase) => {
+    expect(genres(`<p>${phrase}</p>`)).toEqual([]);
   });
 });
 

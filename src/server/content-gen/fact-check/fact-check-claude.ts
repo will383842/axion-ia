@@ -75,6 +75,11 @@ export interface DecisionFactCheckClaude {
   readonly phrasesSansPreuve?: ReadonlyArray<PhraseSansPreuveVerifiee>;
 }
 
+/** Décision sur les affirmations, avec les phrases confirmées (reprises pour les clients nommés). */
+type DecisionAffirmations = DecisionFactCheckClaude & {
+  readonly confirmees?: ReadonlyArray<string>;
+};
+
 /** Options du vérificateur en deux phases (`CONTENT_EQUIPE_EDITORIALE`). */
 export interface OptionsDeuxPhases {
   readonly env?: EnvEquipeEditoriale;
@@ -111,7 +116,7 @@ export async function decisionFactCheckClaude(
         },
       }
     : options;
-  const decision = await decisionAffirmations(args, verifier, suivies);
+  const { confirmees, ...decision } = await decisionAffirmations(args, verifier, suivies);
   const enEquipe = equipeEditorialeActive(options.env);
   const extra = await verifierPhrasesSansPreuve(
     args.texte,
@@ -139,6 +144,7 @@ export async function decisionFactCheckClaude(
               recherches: r.recherches,
             };
           },
+    new Set(confirmees),
   );
   if (!extra) return decision;
   return {
@@ -202,7 +208,7 @@ async function decisionAffirmations(
   },
   verifier: Verifier,
   options: OptionsDeuxPhases,
-): Promise<DecisionFactCheckClaude> {
+): Promise<DecisionAffirmations> {
   // Phrases dédoublonnées : un même énoncé revient une fois par motif détecté et serait payé N fois.
   // Extraction COMPLÈTE (sans plafond de 30) : toutes les affirmations sont vérifiées, par lots.
   const claims = extractClaimsComplet(args.texte);
@@ -275,6 +281,7 @@ async function decisionAffirmations(
     affirmations: affirmations.length,
     coutUsd: resultat.coutUsd,
     recherches: resultat.recherches,
+    confirmees: resultat.verdicts.filter((v) => v.statut === "verifiee").map((v) => v.affirmation),
   };
   if (refutees.length === 0 && nonVerifiees.length === 0 && manquantes === 0) {
     // ACTU-FC : « passé » exige au moins un fait RECOUPÉ (une source). Des affirmations sans aucune
@@ -325,7 +332,7 @@ async function decisionDeuxPhases(
   lots: ReadonlyArray<ReadonlyArray<string>>,
   options: OptionsDeuxPhases,
   nbClaims: number,
-): Promise<DecisionFactCheckClaude> {
+): Promise<DecisionAffirmations> {
   const dossier = options.dossier ?? DOSSIER_VIDE;
   const verifierFinal = options.verifierFinal ?? verifierTexteFinal;
   const phrases = lots.flat();
@@ -432,6 +439,7 @@ async function decisionDeuxPhases(
     affirmations: phrases.length,
     coutUsd: r.coutUsd + dossier.coutUsd,
     recherches: r.recherches + dossier.recherches,
+    confirmees: r.phrases.filter((p) => p.statut === "confirmee").map((p) => p.phrase),
   };
   if (r.aRetirer.length === 0) {
     if (r.sources.length === 0) {

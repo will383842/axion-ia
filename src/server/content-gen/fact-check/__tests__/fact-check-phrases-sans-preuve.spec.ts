@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { decisionFactCheckClaude } from "../fact-check-claude";
 import type { MemoireVerification } from "../memoire-verification-finale";
+import { retenueSansRelecture } from "../../quality/phrases-sans-preuve-publication";
 
 const PROMESSE = "Votre chiffre d'affaires va doubler en trois mois.";
 const CLIENT = "La société Duval a récupéré deux jours par semaine.";
@@ -104,5 +105,50 @@ describe("phrases sans chiffre montrées au vérificateur de faits", () => {
     expect(un.phrasesSansPreuve?.[0]?.verdict).toBe("non-confirmee");
     expect(deux.phrasesSansPreuve).toEqual(un.phrasesSansPreuve);
     expect(verifierFinal).toHaveBeenCalledTimes(1);
+  });
+
+  it("client chiffré déjà vérifié avec les affirmations : verdict repris, sans second appel", async () => {
+    const lien = '<a href="https://www.francenum.gouv.fr/">France Num</a>';
+    const texte = `<p>La société Duval a réduit ses coûts de 30 %, selon ${lien}.</p>`;
+    const phrase = "La société Duval a réduit ses coûts de 30 %, selon France Num.";
+    const verifier = verificateur("verifiee");
+    const d = await decisionFactCheckClaude({ ...base, texte }, verifier);
+    expect(verifier).toHaveBeenCalledTimes(1);
+    expect(d.phrasesSansPreuve).toEqual([{ phrase, genre: "client-nomme", verdict: "confirmee" }]);
+    // Et la publication sans relecture ne le garde plus.
+    expect(
+      retenueSansRelecture({
+        contentType: "blog_article",
+        output: { bodyHtml: texte, phrasesSansPreuve: d.phrasesSansPreuve },
+        inputPayload: {},
+      }),
+    ).toBeNull();
+  });
+
+  it("équipe éditoriale : le verdict « confirmée » est repris de la même façon", async () => {
+    const texte = "<p>La société Duval a réduit ses coûts de 30 %.</p>";
+    const verifierFinal = vi.fn(async (a: { phrases: ReadonlyArray<string> }) => ({
+      phrases: a.phrases.map((phrase) => ({ phrase, statut: "confirmee" as const, note: "" })),
+      aRetirer: [],
+      recherches: 1,
+      lectures: 0,
+      coutUsd: 0.2,
+      sources: [{ url: "https://www.insee.fr/a", title: "INSEE" }],
+    }));
+    const d = await decisionFactCheckClaude({ ...base, texte }, undefined, {
+      env: { CONTENT_EQUIPE_EDITORIALE: "true" },
+      verifierFinal: verifierFinal as never,
+    });
+    expect(verifierFinal).toHaveBeenCalledTimes(1);
+    expect(d.phrasesSansPreuve?.[0]?.verdict).toBe("confirmee");
+  });
+
+  it("client chiffré non confirmé : aucun verdict ajouté", async () => {
+    const d = await decisionFactCheckClaude(
+      { ...base, texte: "<p>La société Duval a réduit ses coûts de 30 %.</p>" },
+      verificateur("non-verifiee"),
+    );
+    expect("phrasesSansPreuve" in d).toBe(false);
+    expect(d.barriere).not.toBeNull();
   });
 });

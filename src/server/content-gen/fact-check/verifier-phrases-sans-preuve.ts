@@ -38,23 +38,42 @@ export interface BilanPhrasesSansPreuve {
   readonly recherches: number;
 }
 
+/**
+ * Même phrase des deux côtés : l'extracteur d'affirmations garde l'espace qu'une balise laisse avant
+ * le point (« France Num . »), le relevé non.
+ */
+const cle = (phrase: string): string =>
+  phrase
+    .replace(/\s+/g, " ")
+    .replace(/ ([,.])/g, "$1")
+    .trim();
+
 export async function verifierPhrasesSansPreuve(
   texte: string,
   /** Phrases déjà envoyées au vérificateur : jamais payées deux fois. */
   dejaEnvoyees: ReadonlySet<string>,
   tailleLot: number,
   demander: (phrases: ReadonlyArray<string>) => Promise<ReponseVerificateur>,
+  /** Parmi les phrases déjà envoyées, celles qu'il a confirmées : verdict repris, rien de repayé. */
+  confirmees: ReadonlySet<string> = new Set(),
 ): Promise<BilanPhrasesSansPreuve | null> {
   let relevees: ReadonlyArray<PhraseSansPreuve>;
+  let reprises: ReadonlyArray<PhraseSansPreuve>;
   try {
-    relevees = releverPhrasesSansPreuve(texte).filter((p) => !dejaEnvoyees.has(p.phrase));
+    const envoyees = new Set([...dejaEnvoyees].map(cle));
+    const oui = new Set([...confirmees].map(cle));
+    const toutes = releverPhrasesSansPreuve(texte);
+    relevees = toutes.filter((p) => !envoyees.has(cle(p.phrase)));
+    reprises = toutes.filter((p) => envoyees.has(cle(p.phrase)) && oui.has(cle(p.phrase)));
   } catch {
     return null;
   }
-  if (relevees.length === 0) return null;
+  if (relevees.length === 0 && reprises.length === 0) return null;
   let reponse: ReponseVerificateur = { verdicts: new Map(), coutUsd: 0, recherches: 0 };
   try {
-    reponse = await demander(relevees.slice(0, tailleLot).map((p) => p.phrase));
+    if (relevees.length > 0) {
+      reponse = await demander(relevees.slice(0, tailleLot).map((p) => p.phrase));
+    }
   } catch (err) {
     console.warn(
       JSON.stringify({
@@ -63,16 +82,24 @@ export async function verifierPhrasesSansPreuve(
       }),
     );
   }
+  const dejaConfirmees = reprises.map((p) => ({
+    phrase: p.phrase,
+    genre: p.genre,
+    verdict: "confirmee" as const,
+  }));
   return {
-    phrases: relevees.map((p) => {
-      const v = reponse.verdicts.get(p.phrase);
-      return {
-        phrase: p.phrase,
-        genre: p.genre,
-        verdict: !v ? "non-examinee" : v.confirmee ? "confirmee" : "non-confirmee",
-        ...(v?.note ? { note: v.note.slice(0, 300) } : {}),
-      };
-    }),
+    phrases: [
+      ...dejaConfirmees,
+      ...relevees.map((p): PhraseSansPreuveVerifiee => {
+        const v = reponse.verdicts.get(p.phrase);
+        return {
+          phrase: p.phrase,
+          genre: p.genre,
+          verdict: !v ? "non-examinee" : v.confirmee ? "confirmee" : "non-confirmee",
+          ...(v?.note ? { note: v.note.slice(0, 300) } : {}),
+        };
+      }),
+    ],
     coutUsd: reponse.coutUsd,
     recherches: reponse.recherches,
   };
