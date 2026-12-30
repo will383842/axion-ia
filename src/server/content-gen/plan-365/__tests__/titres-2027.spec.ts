@@ -229,11 +229,11 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     }
   });
 
-  it("le titre ne bouge pas : empreinte figée des 200 « id;titre » (V2 ; refigée à C62, 41 titres reformulés)", () => {
+  it("le titre ne bouge pas : empreinte figée des 200 « id;titre » (V2 ; refigée à C62, 41 titres reformulés ; puis C714 côté entreprise)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
     const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
     expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
-      "c807155bf39be75db976c6007bf772443d1079d1d4a15e8a80a55458dcee7593",
+      "732ddf7cea0db6cbe18709f4f67efd1144027b5e552ffd4fc70dae0354ab2a5b",
     );
   });
 });
