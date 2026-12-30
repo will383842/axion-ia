@@ -22,6 +22,19 @@ function convient(ligne: Ligne, where: Ligne): boolean {
   });
 }
 
+/** Trie selon l'`orderBy` REÇU : sans lui, l'ordre reste celui de la base. */
+function trier(lignes: Ligne[], orderBy: Record<string, "asc" | "desc">[] = []): Ligne[] {
+  return [...lignes].sort((a, b) => {
+    for (const regle of orderBy) {
+      for (const [cle, sens] of Object.entries(regle)) {
+        const ecart = Number(a[cle]) - Number(b[cle]);
+        if (ecart !== 0) return sens === "asc" ? ecart : -ecart;
+      }
+    }
+    return 0;
+  });
+}
+
 vi.mock("@/server/qualiopi/documents/signature/token-document", () => ({
   verifierTokenDocument: (...a: unknown[]) => m.verif(...a),
 }));
@@ -36,14 +49,17 @@ vi.mock("@/lib/prisma", () => ({
     documentGenere: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         m.lignes.find((l) => l["id"] === where.id) ?? null,
-      findMany: async ({ where }: { where: Ligne }) =>
-        m.lignes
-          .filter((l) => convient(l, where))
-          .sort(
-            (a, b) =>
-              Number(a["estCopie"]) - Number(b["estCopie"]) ||
-              (b["createdAt"] as Date).getTime() - (a["createdAt"] as Date).getTime(),
-          ),
+      findMany: async ({
+        where,
+        orderBy,
+      }: {
+        where: Ligne;
+        orderBy?: Record<string, "asc" | "desc">[];
+      }) =>
+        trier(
+          m.lignes.filter((l) => convient(l, where)),
+          orderBy,
+        ),
     },
     documentSignature: { count: (...a: unknown[]) => m.signatures(...a) },
   },
@@ -163,6 +179,28 @@ describe("GET programme d'une convention", () => {
     ];
     await appeler();
     expect(servi()).toBe("original");
+  });
+
+  it("deux originaux : le plus récent gagne", async () => {
+    m.lignes = [
+      convention(),
+      ligne("ancien"),
+      ligne("recent", { createdAt: new Date("2026-02-01") }),
+    ];
+    await appeler();
+    expect(servi()).toBe("recent");
+  });
+
+  it("programme au nom du client de la convention : 302", async () => {
+    m.lignes = [convention({ clientId: "c1" }), ligne("prog", { clientId: "c1" })];
+    expect((await appeler()).status).toBe(302);
+    expect(servi()).toBe("prog");
+  });
+
+  it("convention sans client : repli sur le client de la session, 302", async () => {
+    m.lignes = [convention({ clientId: null }), ligne("prog", { clientId: "c1" })];
+    expect((await appeler()).status).toBe(302);
+    expect(servi()).toBe("prog");
   });
 
   it("stockage indisponible ou erreur : 404 sans fuite", async () => {

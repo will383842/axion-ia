@@ -508,7 +508,8 @@ export default async function SignerDevisPage({ params }: PageProps) {
 
   // ── Les annexes d'une convention (programme, règlement intérieur, CGV) ──
   // Sans programme enregistré, pas de lien : jamais de lien mort, et rien n'est produit ici.
-  // Une lecture ratée ne doit jamais empêcher de signer : on masque alors le seul lien.
+  // La ligne reste, pour que la liste ne soit jamais incomplète sans le dire.
+  // Une lecture ratée ne doit jamais empêcher de signer : même ligne, sans lien.
   const programme = await programmeDeLaConvention(piece).catch(() => {
     console.error("[signature] programme de la convention illisible");
     return null;
@@ -516,6 +517,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
   const annexes = estConvention(piece.type)
     ? {
         programmeHref: programme !== null ? `/${locale}/portail/signer/${token}/programme` : null,
+        accordOpco: piece.type === "convention_tripartite",
       }
     : null;
 

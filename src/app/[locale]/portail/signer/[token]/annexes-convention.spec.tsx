@@ -150,22 +150,38 @@ describe("pièces jointes d'une convention", () => {
     },
   );
 
-  it("sans programme enregistré : pas de lien programme, les deux autres restent", async () => {
-    m.programmes.mockResolvedValue([]);
-    const html = await rendu();
-    expect(html).toContain(TITRE);
-    expect(html).not.toContain("Programme de la formation");
-    expect(html).not.toContain("/tok/programme");
-    expect(html).toContain('href="/fr/reglement-interieur"');
-    expect(html).toContain('href="/fr/conditions-generales"');
-  });
+  const SANS_LIEN = "Programme de la formation : demandez-le-nous avant de signer.";
+  const ACCORD = "Accord de prise en charge OPCO";
 
-  it("programme illisible : la page s'affiche, sans ce lien", async () => {
+  it.each(["convention", "convention_tripartite"])(
+    "%s sans programme enregistré : la ligne reste, sans lien",
+    async (type) => {
+      m.piece.mockResolvedValue(piece(type));
+      m.programmes.mockResolvedValue([]);
+      const html = await rendu();
+      expect(html).toContain(`<li class="flex min-h-11 items-center">${SANS_LIEN}</li>`);
+      expect(html).not.toContain("/tok/programme");
+      expect(html).toContain('href="/fr/reglement-interieur"');
+      expect(html).toContain('href="/fr/conditions-generales"');
+      expect(html).toContain("Signer");
+    },
+  );
+
+  it("programme illisible : la page s'affiche, la ligne reste sans lien", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     m.programmes.mockRejectedValue(new Error("base"));
     const html = await rendu();
     expect(html).toContain(TITRE);
+    expect(html).toContain(SANS_LIEN);
     expect(html).not.toContain("/tok/programme");
+  });
+
+  it("tripartite : la 4e annexe, sans lien ; bipartite : trois lignes", async () => {
+    m.piece.mockResolvedValue(piece("convention_tripartite"));
+    const html = await rendu();
+    expect(html).toContain(`<li class="flex min-h-11 items-center">${ACCORD}</li>`);
+    m.piece.mockResolvedValue(piece("convention"));
+    expect(await rendu()).not.toContain(ACCORD);
   });
 
   it("devis : aucun bloc, les CGV du devis restent", async () => {

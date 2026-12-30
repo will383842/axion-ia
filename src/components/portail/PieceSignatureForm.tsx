@@ -235,9 +235,10 @@ export interface PieceSignatureFormProps {
   cgv?: CgvAffichees;
   /**
    * Présente = la pièce est une convention : ses annexes se lisent avant de signer.
-   * `programmeHref` nul : aucun programme enregistré, donc pas de lien.
+   * `programmeHref` nul : programme absent ou illisible, la ligne reste, sans lien.
+   * `accordOpco` : convention tripartite, dont le document annexe aussi l'accord de l'OPCO.
    */
-  annexes?: { programmeHref: string | null };
+  annexes?: { programmeHref: string | null; accordOpco: boolean };
   /** Présente = devis À FORMULES : le client choisit sa formule avant de signer. */
   formules?: OffreFormulesProps;
   /**
@@ -639,11 +640,25 @@ export function PieceSignatureForm({
             <h3 className="text-fg text-sm font-semibold">Les pièces jointes à cette convention</h3>
             <ul className="mt-1 text-sm">
               {[
-                { libelle: "Programme de la formation", href: annexes.programmeHref },
+                annexes.programmeHref !== null
+                  ? { libelle: "Programme de la formation", href: annexes.programmeHref }
+                  : {
+                      libelle: "Programme de la formation : demandez-le-nous avant de signer.",
+                      href: null,
+                    },
                 { libelle: "Règlement intérieur", href: "/fr/reglement-interieur" },
                 { libelle: "Conditions générales", href: "/fr/conditions-generales" },
+                // Même intitulé que la section « Documents annexés » de la convention tripartite.
+                // Sans le numéro : la page ne relit pas celui qui est imprimé dans le PDF.
+                ...(annexes.accordOpco
+                  ? [{ libelle: "Accord de prise en charge OPCO", href: null }]
+                  : []),
               ].map(({ libelle, href }) =>
-                href === null ? null : (
+                href === null ? (
+                  <li key={libelle} className="flex min-h-11 items-center">
+                    {libelle}
+                  </li>
+                ) : (
                   <li key={libelle}>
                     <a
                       href={href}
