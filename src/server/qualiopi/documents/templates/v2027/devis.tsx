@@ -424,6 +424,7 @@ function FormulesBloc({ v }: { v: VueFormules }): React.ReactElement {
 
 export function DevisPdf2027({ data }: { data: DevisData }): React.ReactElement {
   const { identite } = data;
+  const nomOrganisme = identite.raisonSociale || "AXION IA SAS";
 
   const tauxStandard = data.tauxTvaStandardPercent ?? TAUX_TVA_STANDARD;
   const totaux = computeTotauxFacture(data.lignes, data.regimeTva, tauxStandard);
@@ -722,6 +723,7 @@ export function DevisPdf2027({ data }: { data: DevisData }): React.ReactElement 
               `SignatureApposee` porte l'horodatage réel, et laisser en plus une
               ligne à remplir inviterait à en écrire une autre, contradictoire. */}
           <SignatureZone
+            nomOrganisme={nomOrganisme}
             {...(data.signatures?.client == null && data.signatures?.axionia == null
               ? { faitLe: "……………………………………, le ……………………………" }
               : {})}
@@ -736,8 +738,8 @@ export function DevisPdf2027({ data }: { data: DevisData }): React.ReactElement 
                 // L'organisme CONCLUT : il contresigne ce que le client a
                 // accepté. L'ordre suit le SSOT (`parties-requises.ts`), où
                 // `axionia` figure en dernier — ce n'est pas décoratif.
-                titre: `Pour ${identite.raisonSociale}`,
-                nom: identite.raisonSociale,
+                titre: `Pour ${nomOrganisme}`,
+                nom: nomOrganisme,
                 mention: "Nom, qualité, signature et cachet",
                 signature: data.signatures?.axionia ?? null,
               },

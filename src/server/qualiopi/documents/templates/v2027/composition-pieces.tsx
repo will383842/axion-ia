@@ -108,15 +108,44 @@ function preparerPolices(): void {
 
 /**
  * Au-delà, ce n'est plus un mot français mais un identifiant ou une adresse plus large que sa
- * colonne : mieux vaut le passer à la ligne après un « @ », un point, une barre ou un tiret que le
- * laisser sortir de la page. L'adresse du site, elle, n'est jamais coupée.
+ * colonne : on le passe à la ligne après un « @ », un point, une barre ou un tiret, chaque morceau
+ * sur sa ligne. ⛔ Jamais par la césure du moteur, qui AJOUTE un « - » à la coupure (une adresse
+ * e-mail ou une référence recopiée serait fausse). L'adresse du site n'est jamais coupée.
  */
-const LONGUEUR_INSECABLE = 34;
+const LARGEUR_LIGNE = 34;
 
-export function decouperMot(mot: string): string[] {
-  if (mot.length <= LONGUEUR_INSECABLE || mot.startsWith("http")) return [mot];
-  return mot.split(/(?<=[@./_-])/).flatMap((morceau) => morceau.match(/.{1,34}/g) ?? []);
+/** Largeur approchée, en lettres courantes : capitales, « m », « w » et « @ » comptent plus. */
+function largeur(texte: string): number {
+  return [...texte].reduce((n, c) => n + (/[A-ZÀ-ÖØ-Þmw@%&]/.test(c) ? 1.3 : 1), 0);
 }
+
+function lignesDuMot(mot: string): string[] {
+  const morceaux = mot.split(/(?<=[@./_-])/).flatMap((morceau) => {
+    if (largeur(morceau) <= LARGEUR_LIGNE) return [morceau];
+    return morceau.match(/.{1,26}/g) ?? [morceau];
+  });
+  const lignes: string[] = [];
+  for (const morceau of morceaux) {
+    const derniere = lignes.at(-1);
+    if (derniere !== undefined && largeur(derniere + morceau) <= LARGEUR_LIGNE) {
+      lignes[lignes.length - 1] = derniere + morceau;
+    } else lignes.push(morceau);
+  }
+  return lignes;
+}
+
+/** Le texte, avec un retour à la ligne dans chaque mot trop large. Aucun caractère ajouté d'autre. */
+export function couperSansTiret(texte: string): string {
+  return texte
+    .split(/(\s+)/)
+    .map((mot) =>
+      largeur(mot) <= LARGEUR_LIGNE || mot.startsWith("http") ? mot : lignesDuMot(mot).join("\n"),
+    )
+    .join("");
+}
+
+/** Le moteur ne coupe aucun mot (sa césure suit des motifs anglais et ajoute un tiret). */
+const motEntier = (mot: string): string[] => [mot];
 
 type Style = Record<string, unknown>;
 
@@ -151,8 +180,12 @@ function adapter(noeud: React.ReactNode): React.ReactNode {
   }
   const props: Record<string, unknown> = {};
   if (element.props["style"] !== undefined) props["style"] = adapterStyle(element.props["style"]);
-  if ((element.type as unknown) === "TEXT") props["hyphenationCallback"] = decouperMot;
-  const enfants = element.props["children"] as React.ReactNode;
+  const estTexte = (element.type as unknown) === "TEXT";
+  if (estTexte) props["hyphenationCallback"] = motEntier;
+  const brut = element.props["children"] as React.ReactNode;
+  const decouper = (n: React.ReactNode): React.ReactNode =>
+    typeof n === "string" ? couperSansTiret(n) : n;
+  const enfants = !estTexte ? brut : Array.isArray(brut) ? brut.map(decouper) : decouper(brut);
   return Array.isArray(enfants)
     ? React.cloneElement(element, props, ...enfants.map(adapter))
     : React.cloneElement(element, props, adapter(enfants));
