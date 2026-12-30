@@ -12,8 +12,9 @@ Avant d'écrire, lire le Guide de conviction v2, **document interne** : dépôt 
 `guide/v2/POSITIONNEMENT-WILLIAMS-22-12.md`. Il prime sur tout texte antérieur, y compris ce fichier.
 
 - Le sujet est la transformation des entreprises ; l'IA et les automatisations sont des moyens.
-- Cinq gains à dire en premier, comme un but, jamais comme un résultat acquis : marges, charges
-  de personnel plus légères, chiffre d'affaires, productivité, rentabilité. Les mots varient.
+- Gains à dire en premier, sans en annoncer le nombre, comme un but, jamais comme un résultat
+  acquis : marges, charges de personnel plus légères, chiffre d'affaires, productivité,
+  trésorerie, rentabilité. Les mots varient.
 - Public visé : TPE et PME, associations, fédérations, collectivités, administrations.
 - Chaque offre se vend seule : Journée IA, audit IA approfondi, formations IA, automatisations,
   mise en place. Hors Journée IA : « sur devis, après un échange ».
@@ -49,7 +50,7 @@ En cas de doute, ces deux sources font foi. Le positionnement du 22/12/2026 (ci-
    des marges plus hautes, des charges de personnel plus légères (ou plus de chiffre d'affaires
    sans plus de personnel), plus de productivité, plus de rentabilité. On le dit ouvertement,
    sans formule imposée ; on varie les mots. L'IA est le moyen, dit en mots de dirigeant.
-3. **L'outil prépare, vous validez.** Rien ne part sans l'accord de la personne. Écrivez-le ainsi.
+3. **Rien ne part sans l'accord de la personne.** Dites-le avec vos mots, jamais comme un slogan.
 4. **Le public** : TPE et PME, associations, fédérations, collectivités, administrations. Visez **un public et un secteur** par contenu, avec leurs
    mots. Une page générale montre toute l'échelle, de la personne seule à la PME structurée.
 5. **Aucun mot creux** : révolution, disruptif, magique, puissant, innovant, sans effort.
@@ -105,9 +106,9 @@ seule fois, expliqué.
 - [ ] Vouvoiement du début à la fin.
 - [ ] Ni « mise en relation » ni « plateforme » côté client ; jamais « interlocuteur unique ».
 - [ ] Une tâche précise est nommée, avec un avant et un après.
-- [ ] « L'outil prépare, vous validez » : rien ne part sans accord.
+- [ ] Rien ne part sans l'accord de la personne : dit avec vos mots, jamais comme un slogan.
 - [ ] Un seul public et un seul secteur visés, avec leurs mots ; TPE et PME, associations, fédérations, collectivités, administrations.
-- [ ] Les gains (marges, charges de personnel, chiffre d'affaires, productivité, rentabilité) dits en premier, comme un but.
+- [ ] Les gains (marges, charges de personnel, chiffre d'affaires, productivité, trésorerie, rentabilité) dits en premier, comme un but, sans en annoncer le nombre.
 - [ ] Aucun chiffre sans source nommée et datée ; tout exemple de calcul est étiqueté « exemple ».
 - [ ] Aucune preuve inventée ; prix et garantie insérés tels quels depuis les faits fournis.
 - [ ] Aucun mot creux, aucune urgence, rareté ou « vous devez ».

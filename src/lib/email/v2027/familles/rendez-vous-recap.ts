@@ -187,3 +187,10 @@ export function recapRendezVous(
       return null;
   }
 }
+
+/** Clé de la ligne mise en grand : l'heure ou la date du rendez-vous. */
+export function vedetteRendezVous(recap: RecapRendezVous, locale: Locale): string | undefined {
+  const t = L[locale];
+  const moments: readonly string[] = [t.quand, t.heure];
+  return recap.lignes.find((l) => moments.includes(l.cle))?.cle;
+}

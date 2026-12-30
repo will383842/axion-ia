@@ -27,6 +27,13 @@ export const TEXTES_ACCUEIL_V10 = {
   imprimerFiche: "Imprimer une fiche",
   partagerPage: "Partager ma page",
   lireReglement: "Lire le règlement",
+  reglementFaitFoi: "Le règlement fait foi.",
+  supportsTitre: "Mes supports",
+  declareesEtProtegees: (d: number, p: number) =>
+    `${d} déclarée${d > 1 ? "s" : ""}, ${p} réservée${p > 1 ? "s" : ""} ou protégée${p > 1 ? "s" : ""}`,
+  raccourciTrouver: "Trouver une entreprise",
+  raccourciImages: "Mes images",
+  raccourciEcrire: "Écrire à l'équipe",
   nouveautesTitre: "Nouveautés",
   questionTitre: "Une question ?",
   questionLigne: "Notre équipe vous répond.",

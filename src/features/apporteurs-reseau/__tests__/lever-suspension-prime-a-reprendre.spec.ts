@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   ligne: null as null | Record<string, unknown>,
   maj: vi.fn(async () => ({ count: 1 })),
+  primes: [] as Record<string, unknown>[],
+  versements: vi.fn(async (): Promise<Record<string, unknown>[]> => []),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -12,6 +14,8 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: h.maj,
       findMany: async () => [],
     },
+    challengePrime: { findMany: async () => h.primes },
+    challengePrimeVersement: { findMany: h.versements },
     activityLog: { create: async () => ({}) },
   },
 }));
@@ -38,6 +42,21 @@ describe("leverSuspension et le gel d'une prime à reprendre", () => {
         "Cette commission attend la décision sur la reprise de la prime : décidez sur la page des primes du challenge.",
     });
     expect(h.maj).not.toHaveBeenCalled();
+  });
+
+  // Niveaux ÉTEINTS après usage : la prime née avec un niveau garde ses compléments.
+  it("niveaux éteints : le complément d'une prime à reprendre ne se lève pas", async () => {
+    h.ligne = {
+      ...base,
+      palier: "challenge:c1000000-0000-4000-8000-000000000001",
+      litigeMotif: "client conteste",
+    };
+    h.primes = [{ id: "p1", commissionId: "premiere", palierRang: 1 }];
+    h.versements.mockResolvedValue([{ commissionId: "c1" }]);
+    h.maj.mockClear();
+    expect((await leverSuspension("c1")).ok).toBe(false);
+    expect(h.maj).not.toHaveBeenCalled();
+    h.primes = [];
   });
 
   it("lève toujours une contestation saisie à la main", async () => {

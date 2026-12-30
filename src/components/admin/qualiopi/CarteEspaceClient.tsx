@@ -40,7 +40,7 @@ export function CarteEspaceClient({ etat, action, desactive }: Props) {
             <strong>Avant d&apos;ouvrir</strong>, vérifiez que :
           </p>
           <ul className="admin-meta-small list-disc pl-5">
-            <li>les textes ont eu leur relecture juridique ;</li>
+            <li>les textes ont été relus et corrigés (relecture faite par des agents IA) ;</li>
             <li>les stagiaires concernés sont informés ;</li>
             <li>les pièces sont gardées dans un stockage privé ;</li>
             <li>une à trois entreprises seulement seront invitées pour commencer.</li>

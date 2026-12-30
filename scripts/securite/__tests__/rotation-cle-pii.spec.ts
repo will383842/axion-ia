@@ -1,11 +1,13 @@
 // PR P (#2464 pt 27) : le script de rotation. Valeurs et clés FICTIVES ; aucune base (faux client Prisma en mémoire).
+import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { chiffrerOctetsPii, cleQuiDechiffre, decryptPii, encryptPii } from "@/lib/pii-crypto";
 import type { ColonneChiffree } from "@/lib/pii-colonnes-chiffrees";
 
-import { rotationPii, type ClientRotation } from "../rotation-cle-pii";
+import { conclusion, rotationPii, type ClientRotation } from "../rotation-cle-pii";
 
 const ANCIENNE = randomBytes(32).toString("hex");
 const NOUVELLE = randomBytes(32).toString("hex");
@@ -243,6 +245,31 @@ describe("rotationPii", () => {
     expect(traces.ecritures).toBe(1);
   });
 
+  it("après un --appliquer réussi, « À traiter » ne compte plus les valeurs réécrites", async () => {
+    let etrangere = "";
+    sousCle(AUTRE, undefined, () => {
+      etrangere = encryptPii("Autre");
+    });
+    sousCle(NOUVELLE, ANCIENNE, () => undefined);
+    const tables = {
+      apporteurReseau: [
+        { id: "a1", prenom: ancien.v1 },
+        { id: "a2", prenom: ancien.v1 },
+      ],
+    };
+    const { client } = fauxClient(tables);
+    const essai = await rotationPii({ client, colonnes: [COL_V1] });
+    expect(conclusion(essai, [])).toContain("À traiter : 2");
+    const applique = await rotationPii({ client, colonnes: [COL_V1], mode: "appliquer" });
+    expect(conclusion(applique, []).join("\n")).not.toContain("À traiter");
+
+    // Ce qui reste (ici une valeur illisible) est toujours compté.
+    tables.apporteurReseau.push({ id: "a3", prenom: etrangere });
+    tables.apporteurReseau.push({ id: "a4", prenom: ancien.v1 });
+    const reste = await rotationPii({ client, colonnes: [COL_V1], mode: "appliquer" });
+    expect(conclusion(reste, [])).toContain("À traiter : 1");
+  });
+
   it("majAt (@updatedAt) identique avant/après pour apporteurReseau et presentationEntreprise", async () => {
     const MAJ = new Date("2026-01-15T10:00:00.000Z");
     const colA: ColonneChiffree = { ...COL_V1, majAt: "majAt" };
@@ -297,3 +324,32 @@ import { dechiffrerOctetsPii } from "@/lib/pii-crypto";
 function decryptOctets(b: Buffer): string {
   return dechiffrerOctetsPii(b).toString("utf8");
 }
+
+// Le script est lancé pour de vrai : le refus précède la clé et la base (aucune des deux n'est fournie ici).
+describe("--table refusé", () => {
+  function lancer(...args: string[]): { code: number | null; sortie: string } {
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.PII_ENCRYPTION_KEY;
+    delete env.DATABASE_URL;
+    const r = spawnSync(
+      process.execPath,
+      ["--import", "tsx", resolve(process.cwd(), "scripts/securite/rotation-cle-pii.ts"), ...args],
+      { encoding: "utf8", env, timeout: 60_000 },
+    );
+    return { code: r.status, sortie: `${r.stdout}${r.stderr}` };
+  }
+
+  it("sans nom : message clair, code différent de 0, rien n'est traité", () => {
+    const r = lancer("--appliquer", "--table");
+    expect(r.code).toBe(2);
+    expect(r.sortie).toContain("--table attend un nom de modèle");
+    expect(r.sortie).not.toContain("MODE :");
+  }, 90_000);
+
+  it("nom inconnu du registre : message clair, code différent de 0, rien n'est traité", () => {
+    const r = lancer("--appliquer", "--table", "modeleInconnu");
+    expect(r.code).toBe(2);
+    expect(r.sortie).toContain("« modeleInconnu » n'est pas au registre");
+    expect(r.sortie).not.toContain("MODE :");
+  }, 90_000);
+});

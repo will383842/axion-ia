@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
+import { challengesAvecAccordADonner } from "@/features/apporteurs-reseau/accord-facture-prime";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import {
@@ -17,9 +18,12 @@ import {
   texteDetail,
   virerAuPlusTard,
 } from "@/features/apporteurs-reseau/facture-recue-regles";
+import { regleFactureRecue } from "@/features/apporteurs-reseau/echeance-contrat";
+import type { RegleEcheance } from "@/features/apporteurs-reseau/echeance-contrat-regles";
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { regimeApplicableAu } from "@/features/apporteurs-reseau/tva-pieces";
+import { ADRESSE_CONTACT } from "@/lib/email/enveloppe";
 import { prisma } from "@/lib/prisma";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
@@ -49,7 +53,15 @@ async function lire() {
   const regimes = new Map<string, "assujetti" | "franchise_293b" | null>();
   for (const id of new Set(primes.map((p) => p.apporteurId)))
     regimes.set(id, (await regimeApplicableAu(id, aujourdhui)).regimeTva);
-  return { primes, factures, societe, envoyes, regimes };
+  // La règle de chaque contrat au jour de l'envoi : elle écrit le délai du détail à envoyer.
+  const regles = new Map<string, RegleEcheance>();
+  for (const id of new Set(primes.map((p) => p.apporteurId)))
+    regles.set(id, await regleFactureRecue(id, aujourdhui));
+  // Réglage « accord de facturation » éteint : rien n'est lu.
+  const accords = new Map<string, Set<string>>();
+  for (const id of new Set(primes.map((p) => p.apporteurId)))
+    accords.set(id, await challengesAvecAccordADonner(id));
+  return { primes, factures, societe, envoyes, regimes, regles, accords };
 }
 
 export async function BlocFacturesRecues({
@@ -77,7 +89,7 @@ export async function BlocFacturesRecues({
         </p>
       </AdminBloc>
     );
-  const { primes, factures, societe, envoyes, regimes } = donnees;
+  const { primes, factures, societe, envoyes, regimes, regles, accords } = donnees;
   const enControle = new Set(
     factures.filter((f) => f.statut === "a_controler").flatMap((f) => f.commissionIds),
   );
@@ -138,11 +150,15 @@ export async function BlocFacturesRecues({
                         atteintLe: p.atteintLe,
                         datePromise: p.datePromise,
                         regimeTva: regimes.get(apporteurId)!,
+                        regle: regles.get(apporteurId),
+                        accordPossible:
+                          p.challengeId !== null && accords.get(apporteurId)?.has(p.challengeId),
                         societe: {
                           raisonSociale: societe.raisonSociale,
                           adresse: societe.adresseSiege,
                           siren: societe.siren ?? societe.siret.slice(0, 9),
-                          email: societe.email,
+                          // Identité non configurée : l'adresse de contact, comme l'e-mail.
+                          email: societe.email || ADRESSE_CONTACT,
                           tvaIntracom: societe.tvaIntracom ?? null,
                         },
                       })}

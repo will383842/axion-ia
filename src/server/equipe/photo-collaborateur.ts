@@ -27,6 +27,7 @@ import { textesLibresContiennentFamille } from "@/lib/equipe/regles";
 import { lirePii } from "@/lib/pii-lisible";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
 import { getReviewMediaBasePath } from "@/server/reviews/photo-storage";
+import { controlerFichierRecu } from "@/server/careers/cv-storage";
 import {
   DIMENSIONS_PHOTO,
   FORMATS_PHOTO,
@@ -410,6 +411,7 @@ export async function deposerPhotoCollaborateur(
   // Fiche liée à un apporteur : l'original privé est gardé (aucune suppression de données de personnes) ;
   // seules les variantes publiques de l'ancienne photo sont retirées.
   await purgerFichiers(avant.apporteurReseauId ? { ...avant, photoStoragePath: null } : avant);
+  await controlerFichierRecu(depot.octets, "photo d'équipe");
   revalider(avant.slug);
   return { ok: true, slug: avant.slug };
 }

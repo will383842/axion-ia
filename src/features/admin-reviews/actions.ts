@@ -9,6 +9,7 @@
 
 "use server";
 
+import { verifierAuDepot } from "@/server/careers/cv-storage";
 import { donneesPublication } from "@/lib/reviews/dates";
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
@@ -530,6 +531,22 @@ export async function uploadReviewPhotoAction(
     const buf = Buffer.from(await file.arrayBuffer());
     const invalid = validateReviewPhoto(file, buf);
     if (invalid) return { ok: false, error: invalid };
+    // Envoi depuis la console : la photo est publiée aussitôt, donc même règle qu'à la publication.
+    const controle = await verifierAuDepot(buf, "photo d'avis ajoutée en console");
+    if (controle === "infecte") {
+      return {
+        ok: false,
+        error:
+          "L'antivirus a refusé ce fichier : la photo n'a pas été publiée. Choisissez-en une autre.",
+      };
+    }
+    if (controle === "muet") {
+      return {
+        ok: false,
+        error:
+          "Le contrôle antivirus ne répond pas : rien n'a été modifié. Gardez votre fichier et réessayez dans quelques minutes.",
+      };
+    }
 
     let photoUrl: string;
     try {

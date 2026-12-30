@@ -7,6 +7,7 @@
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
 import { PublicationsStatusV2 } from "./_v2/PublicationsStatusV2";
 
 export const dynamic = "force-dynamic";
@@ -20,5 +21,6 @@ export default async function PublicationsStatusPage({ params }: PageProps) {
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
-  return <PublicationsStatusV2 adminPrefix={adminPrefix} />;
+  const role = (session.user as { role?: string | null }).role;
+  return <PublicationsStatusV2 adminPrefix={adminPrefix} peutAgir={peutLancerCampagne(role)} />;
 }

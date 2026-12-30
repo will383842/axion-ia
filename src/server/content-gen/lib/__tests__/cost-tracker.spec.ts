@@ -180,8 +180,8 @@ describe("F2 — kill switch décidé sur la chaîne texte RÉELLE, pas sur role
       code: "cost_cap_reached",
     });
 
-    expect(providerUpdateMock).toHaveBeenCalledTimes(1);
-    const updateArg = providerUpdateMock.mock.calls[0]?.[0] as {
+    expect(providerUpdateManyMock).toHaveBeenCalledTimes(1);
+    const updateArg = providerUpdateManyMock.mock.calls[0]?.[0] as {
       where: { provider: string };
       data: { enabled: boolean; extraConfig: Record<string, unknown> };
     };
@@ -321,5 +321,26 @@ describe("F1 — resetMonthlyCostCounters réarme ce que le cost-cap a coupé (e
     expect(summary.reenabledProviders).toEqual([]);
     expect(summary.killSwitchLifted).toBe(false);
     expect(sendTelegramMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("coupure posée à la main pendant qu'un plafond tombe", () => {
+  it("la coupure automatique n'écrit que sur un fournisseur encore activé", async () => {
+    providerFindUniqueMock.mockResolvedValue({
+      monthlyCapUsd: 100,
+      currentMonthSpentUsd: 100,
+      enabled: true,
+      extraConfig: null,
+    });
+    providerCountMock.mockResolvedValue(1);
+
+    await expect(assertCostCapAvailable("openai", 0.1)).rejects.toMatchObject({
+      code: "cost_cap_reached",
+    });
+
+    expect(providerUpdateMock).not.toHaveBeenCalled();
+    expect(providerUpdateManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { provider: "openai", enabled: true } }),
+    );
   });
 });

@@ -1,43 +1,35 @@
 /**
- * Qualiopi — Devis de prestation (CRM) — version 6, style de la charte 2027 (`charte/v1`).
+ * Qualiopi — Devis de prestation (CRM) — version 8, charte v2 (`charte/v2`, refonte 2027).
  *
  * Miroir commercial de la facture (facture.tsx) :
- *   - Identité + adresse du siège de l'émetteur (bandeau + pied via `PageCharte`).
- *   - SIRET / NDA / Qualiopi (carte « Proposé par », `required`).
+ *   - Identité + adresse du siège de l'émetteur (en-tête + pied via `PageCharte`).
+ *   - SIRET / NDA / Qualiopi (carte « Proposé par »).
  *   - Numéro du devis, date d'émission, date de validité, référence client (tuiles).
- *   - Lignes avec taux de TVA par ligne (devis mixtes formation 0 % + conseil 20 %).
- *   - Totaux HT / TVA (ventilation par taux) / TTC via computeTotauxFacture.
- *   - Estimation OPCO / reste à charge (indicative, non contractuelle).
- *   - Mention TVA dérivée du régime (exonération 261-4-4° / franchise 293 B).
- *   - Bloc signature « Bon pour accord » (nom/fonction, date, signature).
- *   - Mention « Devis gratuit, valable jusqu'au {dateValidite} ».
+ *   - Lignes avec taux de TVA par ligne ; totaux HT / TVA par taux / TTC (`computeTotauxFacture`).
+ *   - Devis à formules, estimation de financement indicative, conditions particulières.
+ *   - Mention TVA dérivée du régime ; « Bon pour accord » et zones de signature.
  *
- * 🔑 v6 (18/11/2026) : seule la MISE EN PAGE et quelques libellés (simplifiés, sens inchangé)
- * changent. Les phrases juridiques, les montants et les mentions sont repris MOT POUR MOT de
- * la v5 (archivée : `archives/devis.v5.tsx`). Les pièces signées sous la v5 se re-rendent par
- * l'archive, jamais par ce fichier (`__tests__/devis-v5-reproductible.spec.tsx`).
+ * 🔑 v8 (30/12/2026) : seule la CHARTE change (et « l'organisme » devient la raison sociale). Mêmes
+ * phrases, montants, TVA, conditions et zones de signature que la v7, archivée dans
+ * `archives/devis.v7.tsx` : une pièce signée sous la v7 se re-rend par l'archive, jamais par ce
+ * fichier (`__tests__/devis-v7-reproductible.spec.tsx`). Aucun mot coupé : `composerPiece`.
  *
- * Montants en centimes d'euro (prixUnitaireHtCents) pour éviter les erreurs
- * d'arrondi flottant. Le numéro affiché est celui du Devis CRM (pré-construit
- * par l'appelant — PAS le numéro du registre DocumentGenere).
+ * Montants en centimes d'euro. Le numéro affiché est celui du Devis CRM (pré-construit par
+ * l'appelant — PAS le numéro du registre DocumentGenere).
  *
  * NE PAS "use client" — rendu serveur exclusif (@react-pdf/renderer).
  */
 
 import React from "react";
 import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
-import {
-  formatEurosFromCents,
-  SignatureZone,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+import { formatEurosFromCents, SignatureZone } from "@/server/qualiopi/documents/base-layout";
 import {
   CarteTotaux,
   Carte,
-  CHARTE_COULEURS as C,
-  CHARTE_ESPACES as E,
-  CHARTE_RAYONS as R,
-  CHARTE_TYPO as T,
+  CHARTE2_COULEURS as C,
+  CHARTE2_ESPACES as E,
+  CHARTE2_TYPO as T,
   Chapo,
   EncadreDoux,
   PageCharte,
@@ -45,173 +37,20 @@ import {
   Titre,
   Tuile,
   type LigneTotal,
-} from "@/server/qualiopi/documents/charte/v1";
-import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+} from "@/server/qualiopi/documents/charte/v2";
+import { composerPiece } from "./v2027/composition-pieces";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import {
   computeTotauxFacture,
+  htLigneCents,
   mentionTva,
   TAUX_TVA_STANDARD,
-  type RegimeTva,
 } from "@/server/qualiopi/legal/tva";
 import type { VueFormule, VueFormules } from "@/server/qualiopi/devis/vue-formules";
+import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import type { PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
+import type { RegimeTva } from "@/server/qualiopi/legal/tva";
 import type { ChoixImprimable } from "@/server/qualiopi/devis/choix-exemplaire";
-
-const G = T.graisses;
-
-// ============================================================
-// Styles spécifiques (formules, conditions, « Bon pour accord »)
-// Palette, rayons et espaces : uniquement ceux de la charte.
-// ============================================================
-
-const styles = StyleSheet.create({
-  rangee: { flexDirection: "row", marginBottom: E.ecartCartes },
-  colonne: { flex: 1 },
-  separateur: { width: 8 },
-  champLibelle: { fontSize: T.petit.taille, fontWeight: G.grasse, color: C.texte },
-  champValeur: { fontSize: T.corps.taille, color: C.texte, marginBottom: 4 },
-  champManque: {
-    fontSize: T.corps.taille,
-    fontWeight: G.grasse,
-    color: C.terracotta,
-    marginBottom: 4,
-  },
-  sectionTitre: {
-    fontSize: T.titre2.taille,
-    fontWeight: G.grasse,
-    letterSpacing: T.titre2.interlettrage,
-    color: C.texte,
-    marginTop: 8,
-    marginBottom: 6,
-  },
-  // ── Formules A / B côte à côte (devis à formules) ──
-  formulesRow: { flexDirection: "row", marginBottom: E.ecartCartes },
-  formuleCol: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    backgroundColor: C.carte,
-    borderWidth: 1,
-    borderColor: C.bordureCarte,
-    borderRadius: R.carte,
-    paddingVertical: E.carteV,
-    paddingHorizontal: E.carteH,
-  },
-  formuleGap: { width: 8 },
-  formuleTitre: {
-    fontSize: T.titreCarte.taille,
-    fontWeight: G.grasse,
-    color: C.texte,
-    marginBottom: 4,
-  },
-  formuleSousTitre: {
-    fontSize: T.petit.taille,
-    fontWeight: G.grasse,
-    color: C.bleu,
-    marginTop: 8,
-    marginBottom: 3,
-  },
-  fRow: { flexDirection: "row", paddingVertical: 2 },
-  fLabel: { fontSize: T.petit.taille, flex: 1, color: C.texte },
-  fValue: { fontSize: T.petit.taille, color: C.texte, textAlign: "right" },
-  fNote: { fontSize: T.pied.taille, color: C.texte, marginBottom: 2 },
-  legalLine: {
-    fontSize: T.petit.taille,
-    color: C.texte,
-    lineHeight: T.corps.interligne,
-    marginBottom: 4,
-  },
-  // Conditions particulières (v5, conservées en v6) : carte SÉCABLE (un texte long passe sur la
-  // page suivante ; `EncadreDoux` et `Carte insecable` rognent un texte de plusieurs milliers de
-  // caractères). Bordure sur les QUATRE côtés : jamais d'un seul côté sur un bloc arrondi.
-  cpBox: {
-    marginBottom: E.ecartCartes,
-    backgroundColor: C.carte,
-    borderWidth: 1,
-    borderColor: C.bordureCarte,
-    borderRadius: R.carte,
-    paddingVertical: E.carteV,
-    paddingHorizontal: E.carteH,
-  },
-  cpTitre: {
-    fontSize: T.titreCarte.taille,
-    fontWeight: G.grasse,
-    color: C.texte,
-    marginBottom: 4,
-  },
-  cpParagraphe: {
-    fontSize: T.corps.taille,
-    color: C.texte,
-    lineHeight: T.corps.interligne,
-    marginBottom: 5,
-  },
-  cpPrimaute: {
-    fontSize: T.petit.taille,
-    color: C.texte,
-    lineHeight: T.corps.interligne,
-  },
-  // Bloc « Bon pour accord » — carte bordée terracotta, signature manuscrite du client.
-  accordBox: {
-    marginTop: 16,
-    backgroundColor: C.carte,
-    borderWidth: 1.5,
-    borderColor: C.terracotta,
-    borderRadius: R.carte,
-    paddingVertical: E.carteV,
-    paddingHorizontal: E.carteH,
-  },
-  accordTitle: {
-    fontSize: T.titreCarte.taille,
-    fontWeight: G.grasse,
-    color: C.texte,
-    marginBottom: 4,
-  },
-  accordHint: {
-    fontSize: T.petit.taille,
-    color: C.texte,
-    lineHeight: T.corps.interligne,
-    marginBottom: 10,
-  },
-  // Bloc « Formule retenue par le client » (exemplaire signé d'un devis à formules).
-  choixTitle: {
-    fontSize: T.titreCarte.taille,
-    fontWeight: G.grasse,
-    color: C.texte,
-    marginBottom: 4,
-  },
-  choixLine: {
-    fontSize: T.petit.taille,
-    color: C.texte,
-    lineHeight: T.corps.interligne,
-    marginBottom: 2,
-  },
-  choixSceau: {
-    fontSize: T.pied.taille,
-    color: C.texte,
-    marginTop: 4,
-  },
-  // Encadré du choix : MÊME famille de carte que `accordBox`, mais SANS `wrap={false}` — un choix
-  // long (nombreuses automatisations, lignes récurrentes) peut dépasser une page ; un bloc
-  // insécable plus haut que la page serait rogné. Le « Bon pour accord » + signatures, eux,
-  // restent insécables.
-  choixBox: {
-    marginTop: 16,
-    backgroundColor: C.carte,
-    borderWidth: 1.5,
-    borderColor: C.terracotta,
-    borderRadius: R.carte,
-    paddingVertical: E.carteV,
-    paddingHorizontal: E.carteH,
-  },
-  accordBoxApresChoix: { marginTop: 8 },
-  // ⚠️ `accordLine` a été retiré avec les trois lignes « Nom / Date / Signature »
-  // à remplir au stylo : `SignatureZone` porte désormais les cadres, vides ou
-  // renseignés. Le laisser aurait été du style mort.
-});
-
-// ============================================================
-// Types de données
-// ============================================================
 
 export interface ClientDevis {
   /**
@@ -306,6 +145,158 @@ export interface DevisData {
   phrasePrimaute?: string | null | undefined;
 }
 
+const G = T.graisses;
+
+// ============================================================
+// Styles spécifiques (formules, conditions, « Bon pour accord »)
+// Palette, rayons et espaces : uniquement ceux de la charte.
+// ============================================================
+
+const styles = StyleSheet.create({
+  rangee: { flexDirection: "row", marginBottom: E.ecartBlocs },
+  colonne: { flex: 1 },
+  separateur: { width: 8 },
+  champLibelle: { fontSize: T.libelle.taille, fontWeight: G.grasse, color: C.texte },
+  champValeur: { fontSize: T.corps.taille, color: C.texte, marginBottom: 4 },
+  champManque: {
+    fontSize: T.corps.taille,
+    fontWeight: G.grasse,
+    color: C.brique,
+    marginBottom: 4,
+  },
+  sectionTitre: {
+    fontSize: T.titre2.taille,
+    fontWeight: G.grasse,
+    letterSpacing: T.titre2.interlettrage,
+    color: C.texte,
+    marginTop: 8,
+    marginBottom: 6,
+  },
+  // ── Formules A / B côte à côte (devis à formules) ──
+  formulesRow: { flexDirection: "row", marginBottom: E.ecartBlocs },
+  formuleCol: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    backgroundColor: C.papier,
+    borderWidth: 1,
+    borderColor: C.sableProfond,
+    borderRadius: E.rayonCarte,
+    paddingVertical: E.carteV,
+    paddingHorizontal: E.carteH,
+  },
+  formuleGap: { width: 8 },
+  formuleTitre: {
+    fontSize: T.titre3.taille,
+    fontWeight: G.grasse,
+    color: C.texte,
+    marginBottom: 4,
+  },
+  formuleSousTitre: {
+    fontSize: T.libelle.taille,
+    fontWeight: G.grasse,
+    color: C.briqueProfonde,
+    marginTop: 8,
+    marginBottom: 3,
+  },
+  fRow: { flexDirection: "row", paddingVertical: 2 },
+  fLabel: { fontSize: T.libelle.taille, flex: 1, color: C.texte },
+  fValue: { fontSize: T.libelle.taille, color: C.texte, textAlign: "right" },
+  fNote: { fontSize: T.pied.taille, color: C.texte, marginBottom: 2 },
+  legalLine: {
+    fontSize: T.libelle.taille,
+    color: C.texte,
+    lineHeight: T.corps.interligne,
+    marginBottom: 4,
+  },
+  // Conditions particulières (v5, conservées en v6) : carte SÉCABLE (un texte long passe sur la
+  // page suivante ; `EncadreDoux` et `Carte insecable` rognent un texte de plusieurs milliers de
+  // caractères). Bordure sur les QUATRE côtés : jamais d'un seul côté sur un bloc arrondi.
+  cpBox: {
+    marginBottom: E.ecartBlocs,
+    backgroundColor: C.papier,
+    borderWidth: 1,
+    borderColor: C.sableProfond,
+    borderRadius: E.rayonCarte,
+    paddingVertical: E.carteV,
+    paddingHorizontal: E.carteH,
+  },
+  cpTitre: {
+    fontSize: T.titre3.taille,
+    fontWeight: G.grasse,
+    color: C.texte,
+    marginBottom: 4,
+  },
+  cpParagraphe: {
+    fontSize: T.corps.taille,
+    color: C.texte,
+    lineHeight: T.corps.interligne,
+    marginBottom: 5,
+  },
+  cpPrimaute: {
+    fontSize: T.libelle.taille,
+    color: C.texte,
+    lineHeight: T.corps.interligne,
+  },
+  // Bloc « Bon pour accord » — carte bordée terracotta, signature manuscrite du client.
+  accordBox: {
+    marginTop: 16,
+    backgroundColor: C.papier,
+    borderWidth: 1.5,
+    borderColor: C.brique,
+    borderRadius: E.rayonCarte,
+    paddingVertical: E.carteV,
+    paddingHorizontal: E.carteH,
+  },
+  accordTitle: {
+    fontSize: T.titre3.taille,
+    fontWeight: G.grasse,
+    color: C.texte,
+    marginBottom: 4,
+  },
+  accordHint: {
+    fontSize: T.libelle.taille,
+    color: C.texte,
+    lineHeight: T.corps.interligne,
+    marginBottom: 10,
+  },
+  // Bloc « Formule retenue par le client » (exemplaire signé d'un devis à formules).
+  choixTitle: {
+    fontSize: T.titre3.taille,
+    fontWeight: G.grasse,
+    color: C.texte,
+    marginBottom: 4,
+  },
+  choixLine: {
+    fontSize: T.libelle.taille,
+    color: C.texte,
+    lineHeight: T.corps.interligne,
+    marginBottom: 2,
+  },
+  choixSceau: {
+    fontSize: T.pied.taille,
+    color: C.texte,
+    marginTop: 4,
+  },
+  // Encadré du choix : MÊME famille de carte que `accordBox`, mais SANS `wrap={false}` — un choix
+  // long (nombreuses automatisations, lignes récurrentes) peut dépasser une page ; un bloc
+  // insécable plus haut que la page serait rogné. Le « Bon pour accord » + signatures, eux,
+  // restent insécables.
+  choixBox: {
+    marginTop: 16,
+    backgroundColor: C.papier,
+    borderWidth: 1.5,
+    borderColor: C.brique,
+    borderRadius: E.rayonCarte,
+    paddingVertical: E.carteV,
+    paddingHorizontal: E.carteH,
+  },
+  accordBoxApresChoix: { marginTop: 8 },
+  // ⚠️ `accordLine` a été retiré avec les trois lignes « Nom / Date / Signature »
+  // à remplir au stylo : `SignatureZone` porte désormais les cadres, vides ou
+  // renseignés. Le laisser aurait été du style mort.
+});
+
 // ============================================================
 // Devis à formules — blocs d'affichage (v3, restyle v6)
 // ============================================================
@@ -394,21 +385,32 @@ function FormuleColonne({ f }: { f: VueFormule }): React.ReactElement {
         <FRow label="Total TTC" value={eur(f.totalTtcCents)} />
       </View>
 
-      <Text style={styles.formuleSousTitre}>Calendrier de paiement, hors abonnement (HT)</Text>
-      {f.phases.map((p) => (
-        <View key={p.rang}>
+      {/* Le titre part avec la première échéance, chaque échéance avec son déclencheur. */}
+      {f.phases.map((p, i) => (
+        <View key={p.rang} wrap={false}>
+          {i === 0 ? (
+            <Text style={styles.formuleSousTitre}>
+              Calendrier de paiement, hors abonnement (HT)
+            </Text>
+          ) : null}
           <FRow label={`${p.libelle} — ${p.pourcentage} %`} value={eur(p.montantHtCents)} />
           <Text style={styles.fNote}>{p.declencheur}</Text>
         </View>
       ))}
+      {f.phases.length === 0 ? (
+        <Text style={styles.formuleSousTitre}>Calendrier de paiement, hors abonnement (HT)</Text>
+      ) : null}
 
       {a ? (
         <View>
-          <Text style={styles.formuleSousTitre}>Abonnement</Text>
-          <FRow
-            label={`Prix par mois (TVA ${pct(a.tauxTvaPercent)} %)`}
-            value={`${eur(a.mensuelCatalogueHtCents)} HT`}
-          />
+          {/* Le titre ne reste jamais seul en bas de page : il part avec sa première ligne. */}
+          <View wrap={false}>
+            <Text style={styles.formuleSousTitre}>Abonnement</Text>
+            <FRow
+              label={`Prix par mois (TVA ${pct(a.tauxTvaPercent)} %)`}
+              value={`${eur(a.mensuelCatalogueHtCents)} HT`}
+            />
+          </View>
           {a.periodes.map((p) => (
             <View key={p.mois}>
               <FRow
@@ -530,6 +532,7 @@ function FormulesBloc({ v }: { v: VueFormules }): React.ReactElement {
 
 export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
   const { identite } = data;
+  const nomOrganisme = identite.raisonSociale || "AXION IA SAS";
 
   const tauxStandard = data.tauxTvaStandardPercent ?? TAUX_TVA_STANDARD;
   const totaux = computeTotauxFacture(data.lignes, data.regimeTva, tauxStandard);
@@ -601,11 +604,13 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
   const aRef = data.refClient !== undefined && data.refClient !== "";
   const aActivite = data.activiteLabel !== undefined && data.activiteLabel !== "";
 
-  return (
+  return composerPiece(
     <Document>
       <PageCharte
         docTitle="Devis"
         docNumber={data.numero}
+        // Une phrase par ligne : le bandeau ne tient pas tout sur une seule.
+        eyebrow={SLOGAN_AXION_COURT.replace(". ", ".\n")}
         identite={identite}
         {...(data.estCopie === true ? { estCopie: true } : {})}
       >
@@ -685,7 +690,7 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
                 qte: String(ligne.quantite),
                 pu: formatEurosFromCents(ligne.prixUnitaireHtCents),
                 tva: `${pct(tauxLigne(ligne))} %`,
-                total: formatEurosFromCents(ligne.quantite * ligne.prixUnitaireHtCents),
+                total: formatEurosFromCents(htLigneCents(ligne)),
               }))}
             />
 
@@ -826,6 +831,7 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
               `SignatureApposee` porte l'horodatage réel, et laisser en plus une
               ligne à remplir inviterait à en écrire une autre, contradictoire. */}
           <SignatureZone
+            nomOrganisme={nomOrganisme}
             {...(data.signatures?.client == null && data.signatures?.axionia == null
               ? { faitLe: "……………………………………, le ……………………………" }
               : {})}
@@ -840,8 +846,8 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
                 // L'organisme CONCLUT : il contresigne ce que le client a
                 // accepté. L'ordre suit le SSOT (`parties-requises.ts`), où
                 // `axionia` figure en dernier — ce n'est pas décoratif.
-                titre: "Pour l'organisme",
-                nom: identite.raisonSociale,
+                titre: `Pour ${nomOrganisme}`,
+                nom: nomOrganisme,
                 mention: "Nom, qualité, signature et cachet",
                 signature: data.signatures?.axionia ?? null,
               },
@@ -849,6 +855,6 @@ export function DevisPdf({ data }: { data: DevisData }): React.ReactElement {
           />
         </View>
       </PageCharte>
-    </Document>
+    </Document>,
   );
 }

@@ -1,10 +1,14 @@
 // @vitest-environment node
 
 /**
- * Facture v2 (charte 2027) — mise en page nouvelle, SANS rien changer de ce qui engage :
+ * Facture v2 puis v3 (charte 2027) — mise en page nouvelle, SANS rien changer de ce qui engage :
  * montants HT / TVA / TTC, intitulés et mentions légales sont ceux de la v1 archivée.
  *
- * Compare la v2 courante à la v1 archivée (`archives/facture.v1.tsx`) sur sept factures types
+ * La v3 (29/12/2026) ne change que la formule de tête du bandeau : ces essais, qui portent sur le
+ * gabarit v3 (archivé depuis la v4, REFONTE-436), le vérifient mot pour mot ; la v4 est tenue au même
+ * texte que la v3 par `v2027/__tests__/devis-facture-2027.spec.tsx`.
+ *
+ * Compare le gabarit courant à la v1 archivée (`archives/facture.v1.tsx`) sur sept factures types
  * (voir `facture-cas.spec-util.ts`) : une ligne, plusieurs taux de TVA, remise, avoir,
  * exonération avec subrogation, particulier, arrondi limite. La facture n'a ni acompte ni solde.
  */
@@ -20,8 +24,10 @@ vi.mock("@/lib/r2-storage", () => ({
 
 import { collectPdfTextNormalized } from "../../collect-pdf-text";
 import { formatEurosFromCents } from "../../base-layout";
-import { FacturePdf, type FactureData } from "../facture";
+import type { FactureData } from "../facture";
+import { FacturePdf } from "../archives/facture.v3";
 import { FacturePdf as FacturePdfV1 } from "../archives/facture.v1";
+import { FacturePdf as FacturePdfArchiveV2 } from "../archives/facture.v2";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { computeTotauxFacture, mentionTva } from "@/server/qualiopi/legal/tva";
 import { versionGabaritCourante, typeGabarit } from "../gabarit-versions";
@@ -31,6 +37,10 @@ const v2 = (d: FactureData) =>
   collectPdfTextNormalized(React.createElement(FacturePdf, { data: d }));
 const v1 = (d: FactureData) =>
   collectPdfTextNormalized(React.createElement(FacturePdfV1, { data: d }));
+
+// Recopié exprès : une pièce versionnée ne change pas en silence. Si le slogan change, cet essai rougit
+// et il faut passer la facture et le devis à la version suivante.
+const FORMULE = "Nous transformons votre entreprise. L’IA est le moyen.";
 
 /** Tous les montants en euros d'un texte, triés (multi-ensemble). */
 const eur = (c: number): string => formatEurosFromCents(c).replace(/\s+/g, " ");
@@ -123,13 +133,32 @@ describe("v2 — aucun texte ne change (à l'espace près)", () => {
         ].join(" "),
       );
       // Le taux décimal « 5.5 » de la v1 s'écrit « 5,5 » en v2 (seul changement de texte voulu).
-      expect(moins(moins(perdus, entete), ["5.5", "5.5"])).toEqual([]);
+      // La formule de tête par défaut de la v1 est remplacée depuis la v3 (une seule occurrence).
+      const sansEntete = moins(moins(perdus, entete), ["5.5", "5.5"]);
+      expect(moins(sansEntete, ["Organisme", "de", "formation"])).toEqual([]);
     });
 
     it(`${nom} : v2 n'ajoute que le taux à la française, les titres de page et le surtitre`, () => {
       const ajoutes = moins(mots(v2(data)), mots(v1(data)));
-      const autorises = ["Facture", "Avoir", "Organisme", "de", "formation", "5,5", "5,5"];
+      const autorises = ["Facture", "Avoir", ...mots(FORMULE), "5,5", "5,5"];
       expect(moins(ajoutes, autorises)).toEqual([]);
+    });
+  }
+});
+
+describe("v3 — seule la formule de tête change par rapport à la v2", () => {
+  for (const [nom, data] of CAS_FACTURE) {
+    it(`${nom} : mêmes mots, formule de tête remplacée`, () => {
+      const avant = collectPdfTextNormalized(
+        React.createElement(FacturePdfArchiveV2, { data: data }),
+      );
+      const apres = v2(data);
+      expect(apres).toContain(FORMULE);
+      expect(apres).not.toContain("Organisme de formation");
+      // Différence de multi-ensembles : un mot commun aux deux formules s'annule.
+      const ancienne = mots("Organisme de formation");
+      expect(moins(mots(apres), mots(avant))).toEqual(moins(mots(FORMULE), ancienne));
+      expect(moins(mots(avant), mots(apres))).toEqual(moins(ancienne, mots(FORMULE)));
     });
   }
 });
@@ -263,11 +292,13 @@ describe("v2 — interdits", () => {
 });
 
 describe("v2 — versionnage", () => {
-  it("la facture et l'avoir sont en v2 ; la v1 reste archivée", async () => {
-    expect(versionGabaritCourante("facture")).toBe(2);
-    expect(versionGabaritCourante("avoir")).toBe(2);
+  it("la facture et l'avoir sont en v4 ; les v1 à v3 restent archivées", async () => {
+    expect(versionGabaritCourante("facture")).toBe(4);
+    expect(versionGabaritCourante("avoir")).toBe(4);
     expect(typeGabarit("avoir")).toBe("facture");
     const { gabaritArchive } = await import("../archives");
     expect(gabaritArchive("facture", 1)).not.toBeNull();
+    expect(gabaritArchive("facture", 2)).not.toBeNull();
+    expect(gabaritArchive("facture", 3)).not.toBeNull();
   });
 });

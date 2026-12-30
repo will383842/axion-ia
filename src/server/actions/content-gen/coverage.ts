@@ -36,6 +36,7 @@ import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-quali
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
+import { coutAfficheUsd } from "@/server/content-gen/shared/cout-affiche";
 import { requireAdmin } from "./_auth";
 import {
   journalConfirmation,
@@ -1000,6 +1001,8 @@ export async function incrementCampaignTarget(
         },
         data: {
           totalTargetCount: { increment: delta },
+          // Le coût estimé suit le volume (sans estimation, la colonne reste vide : NULL + x = NULL).
+          estimatedCostUsd: { increment: coutAfficheUsd(delta) },
           ...(plan.villeParVille ? { currentCityIndex: 0 } : {}),
         },
       });

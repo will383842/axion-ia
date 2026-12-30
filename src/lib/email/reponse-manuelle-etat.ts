@@ -12,6 +12,9 @@ export type GabaritReponse = "submission-reply" | "candidature-reponse";
  */
 export type GabaritEnvoiUnique = GabaritReponse | "email-manuel";
 
+/** `tache` : e-mail à gabarit, suivi par tâche de la file (`server/email/trace-envoi.ts`). */
+type PorteeCle = GabaritEnvoiUnique | "tache";
+
 export const TTL_MARQUEUR_ENVOYE_SEC = 2_592_000;
 
 export const PREFIXE_ISSUE_INCONNUE = "[issue-inconnue] ";
@@ -47,11 +50,11 @@ export const MOTIF_MANUEL_TROP_ANCIEN =
 export const MENTION_ALERTE_ECARTEE = " : la ligne avait changé.";
 
 /** Clé du verrou d'envoi d'une réponse. */
-export const cleVerrouEnvoiReponse = (g: GabaritEnvoiUnique, id: string): string =>
+export const cleVerrouEnvoiReponse = (g: PorteeCle, id: string): string =>
   `verrou:envoi-reponse:${g}:${id}`;
 
 /** Clé du marqueur « le relais a accepté » d'une réponse. */
-export const cleMarqueurEnvoiReponse = (g: GabaritEnvoiUnique, id: string): string =>
+export const cleMarqueurEnvoiReponse = (g: PorteeCle, id: string): string =>
   `envoye:envoi-reponse:${g}:${id}`;
 
 /** Vrai si le message d'erreur de la ligne est une « issue inconnue ». */

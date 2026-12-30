@@ -26,7 +26,7 @@ import {
   type AccordBlogClaude,
   type RoleChaineBlogClaude,
 } from "../../providers/blog-claude";
-import { solderReservation } from "../../providers/blog-claude-ledger";
+import { marquerReservationDouteuse, solderReservation } from "../../providers/blog-claude-ledger";
 import type { GenerationRequest } from "../../providers/IProvider";
 import { verifierPlafondJob } from "../../providers/plafond-job";
 import {
@@ -34,6 +34,7 @@ import {
   FactCheckClaudeError,
   PRIX_RECHERCHE_USD,
   recherchesFacturees,
+  rienDeFacture,
   sourcesDeLaRecherche,
   urlValide,
   type AppelMessages,
@@ -58,6 +59,8 @@ import {
   type RoleChaine,
   type SourceLue,
 } from "../roles/commun";
+import { panneDuFournisseur } from "./panne-fournisseur";
+import { HOTES_PDF_LOURDS } from "../roles/adresses-pdf";
 import { schemaZodDe, type SchemaJson } from "../roles/schema-json";
 import { cleUrl, normaliserEnums, retirerSourcesNonRenvoyees } from "../roles/sortie-structuree";
 
@@ -67,6 +70,13 @@ export const OUTIL_RECHERCHE_CHAINE = "web_search_20260318";
 export const OUTIL_LECTURE_CHAINE = "web_fetch_20260318";
 /** Borne du texte d'une page lue (jetons) : alignée sur la réserve de `estimerCoutMax` (8 000). */
 export const JETONS_PAR_LECTURE_CHAINE = 8000;
+
+/** Réessais d'une requête refusée sans rien facturer, avant le report au lendemain. */
+export const REESSAIS_MAX = 2;
+/** Attente totale des réessais d'un appel de rôle : jamais dépassée. */
+export const ATTENTE_REESSAIS_MAX_MS = 90_000;
+/** Attentes par défaut, sans en-tête `retry-after`. */
+const ATTENTES_DEFAUT_MS = [5_000, 20_000] as const;
 
 /** Cache de 5 minutes : écriture 1,25 fois le tarif d'entrée, relecture bien en dessous. */
 const CACHE_COURT = { type: "ephemeral" } as const;
@@ -81,6 +91,8 @@ export interface DependancesAppelChaine {
     roleLedger: string,
   ) => Promise<AccordBlogClaude>;
   readonly solder?: typeof solderReservation;
+  readonly marquerDoute?: typeof marquerReservationDouteuse;
+  readonly attendre?: (ms: number) => Promise<void>;
   /** Lecture de l'environnement (testable) : sert à détecter l'URL stub de build. */
   readonly env?: Readonly<Record<string, string | undefined>>;
 }
@@ -98,6 +110,21 @@ export function estRefusDeSchema(err: unknown): boolean {
     /output_config|json_schema|schema|structured|grammar|citation/i.test(err.message) &&
     !/credit balance|insufficient/i.test(err.message)
   );
+}
+
+/** Aucune requête partie (clé absente) ou refus avant tout traitement (429, crédit, clé) : rien à compter. */
+function rienDePaye(err: unknown): boolean {
+  return (err instanceof FactCheckClaudeError && err.code === "cle_absente") || rienDeFacture(err);
+}
+
+/**
+ * Réessai permis seulement si rien n'a pu être facturé : 429 (limite de débit, avant traitement), et
+ * 529 (surcharge) pour une requête SANS outil. Avec des outils, le serveur a pu chercher avant la
+ * surcharge : pas de réessai.
+ */
+function reessayable(err: unknown, avecOutils: boolean): err is FactCheckClaudeError {
+  if (!(err instanceof FactCheckClaudeError) || err.code !== "appel") return false;
+  return err.status === 429 || (err.status === 529 && !avecOutils);
 }
 
 /** Plafond du JOB : réservation refusée « plafond_job », ou garde de l'équipe (reconnue par son nom). */
@@ -282,7 +309,10 @@ function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
       type: OUTIL_LECTURE_CHAINE,
       name: "web_fetch",
       max_uses: Math.max(1, requete.maxLectures ?? 1),
+      // Borne le texte seulement, PAS les PDF (doc « Content limits »).
       max_content_tokens: JETONS_PAR_LECTURE_CHAINE,
+      // Aucun `allowed_domains` ici : l'API refuse les deux ensemble.
+      blocked_domains: [...HOTES_PDF_LOURDS],
       // Sans cela, les lectures passent par l'exécution de code (filtrage dynamique) : elles ne
       // reviennent pas en blocs directs et le code ne voit aucun texte de page.
       allowed_callers: ["direct"],
@@ -319,6 +349,34 @@ export function creerAppelModeleChaine(
     const reserver = deps.reserver ?? assertPlafondsClaude;
     const solder = deps.solder ?? solderReservation;
     const appeler = deps.appeler ?? appelerMessagesApi;
+    const marquerDoute = deps.marquerDoute ?? marquerReservationDouteuse;
+    const attendre =
+      deps.attendre ?? ((ms: number) => new Promise<void>((ok) => setTimeout(ok, ms)));
+    let attenteRestanteMs = ATTENTE_REESSAIS_MAX_MS;
+    const appelerAvecReessais = async (
+      corpsRequete: Record<string, unknown>,
+    ): Promise<ReponseMessages> => {
+      const avecOutils = Array.isArray(corpsRequete["tools"]);
+      for (let essai = 0; ; essai++) {
+        try {
+          return await appeler(corpsRequete);
+        } catch (err) {
+          if (essai >= REESSAIS_MAX || !reessayable(err, avecOutils)) throw err;
+          // `retry-after` au-delà de ce qui reste : on ne réessaie pas plus tôt, on reporte.
+          const ms = err.reessayerApresMs ?? ATTENTES_DEFAUT_MS[essai]!;
+          if (ms > attenteRestanteMs) throw err;
+          attenteRestanteMs -= ms;
+          console.warn(
+            `[chaine] rôle « ${role} » : HTTP ${err.status}, réessai ${essai + 1}/${REESSAIS_MAX} dans ${Math.round(ms / 1000)} s`,
+          );
+          await attendre(ms);
+          // Annulé ou plafonné pendant l'attente : la requête ne repart pas.
+          await verifierPlafondJob(jobId);
+        }
+      }
+    };
+    // Coût déjà RÉEL payé sur la réservation partagée des deux appels d'un rôle à outils.
+    let payeSurGroupe = { coutUsd: 0, input: 0, output: 0 };
     const outils = enOutils(requete);
 
     // Annulation / plafond du job : la chaîne contourne le routeur, la garde du job est attendue ici.
@@ -355,6 +413,21 @@ export function creerAppelModeleChaine(
       jetonsCacheEcrits: 0,
       jetonsSortie: 0,
     };
+    // Échec d'une requête. Rien facturé (`rienDePaye`) : la réservation est soldée au coût réel déjà
+    // payé dessus (0 en général). Sinon elle reste au maximum (on compte trop, jamais trop peu) ; après
+    // une panne sans rien de payé dessus, elle est marquée douteuse (hors plafond de l'article).
+    const solderEchec = async (
+      err: unknown,
+      reservationId: string,
+      paye = { coutUsd: 0, input: 0, output: 0 },
+    ): Promise<void> => {
+      if (rienDePaye(err)) {
+        await solder(reservationId, paye.coutUsd, { input: paye.input, output: paye.output });
+      } else if (paye.coutUsd === 0 && panneDuFournisseur(err) !== null) {
+        await marquerDoute(reservationId, role);
+      }
+    };
+
     // `partage` : réservation DÉJÀ prise (deux appels d'un rôle à outils + schéma, réservés d'un bloc,
     // frais d'outils comptés une fois). La passe n'en prend alors pas d'autre et ne solde pas : le
     // solde du bloc est fait une fois, à la somme des passes.
@@ -387,7 +460,7 @@ export function creerAppelModeleChaine(
           role,
         ));
 
-      // Appel. Échec : réservation laissée au maximum, sauf clé absente (aucune requête partie).
+      // Appel. Échec : réservation laissée au maximum, sauf si rien n'a pu être facturé (`rienDePaye`).
       const corps = (avecFormat: boolean): Record<string, unknown> => ({
         model: modele,
         max_tokens: requete.maxTokens,
@@ -414,7 +487,7 @@ export function creerAppelModeleChaine(
       let rep: ReponseMessages;
       try {
         try {
-          rep = await appeler(corps(p.avecFormat));
+          rep = await appelerAvecReessais(corps(p.avecFormat));
         } catch (err) {
           // Filet : l'API refuse le SCHÉMA lui-même (400 « schéma »). Rien n'a été facturé : UNE
           // relance sans format (zod relit), dite au journal. Si elle échoue aussi, son erreur
@@ -423,12 +496,11 @@ export function creerAppelModeleChaine(
           console.warn(
             `[chaine-c34] rôle « ${role} » : schéma refusé par l'API, relance sans sortie structurée : ${(err as Error).message}`,
           );
-          rep = await appeler(corps(false));
+          rep = await appelerAvecReessais(corps(false));
         }
       } catch (err) {
-        if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
-          await solder(accord.reservation.id, 0, { input: 0, output: 0 });
-        }
+        // Réservation partagée : soldée une fois, par le bloc des deux appels.
+        if (partage === undefined) await solderEchec(err, accord.reservation.id);
         throw err;
       }
       avertirArret(rep);
@@ -463,6 +535,12 @@ export function creerAppelModeleChaine(
       mesure.jetonsSortie += usage.output_tokens;
       if (partage === undefined) {
         await solder(accord.reservation.id, cout, { input: entree, output: usage.output_tokens });
+      } else {
+        payeSurGroupe = {
+          coutUsd: payeSurGroupe.coutUsd + cout,
+          input: payeSurGroupe.input + entree,
+          output: payeSurGroupe.output + usage.output_tokens,
+        };
       }
       return { reponse: rep, coutUsd: cout, entree, sortie: usage.output_tokens };
     };
@@ -628,11 +706,7 @@ export function creerAppelModeleChaine(
           }
         }
       } catch (err) {
-        // Clé absente : aucune requête partie, réservation soldée à 0. Autre échec : réservation
-        // laissée au maximum (on compte trop, jamais trop peu).
-        if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
-          await solder(groupe.reservation.id, 0, { input: 0, output: 0 });
-        }
+        await solderEchec(err, groupe.reservation.id, payeSurGroupe);
         throw err;
       }
       await solder(groupe.reservation.id, coutGroupe, {

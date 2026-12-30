@@ -1,14 +1,14 @@
 {
   "slug": "contrat-apporteur-d-affaires-clause-par-clause",
-  "titre": "Contrat d'apporteur d'affaires : que contient-il ?",
+  "titre": "Contrat d'apporteur d'affaires : les clauses expliquées",
   "description": "Le contrat d'apporteur d'affaires d'Axion-IA.com, clause par clause : votre rôle, la commission, l'entreprise réservée à votre nom et la façon d'arrêter.",
   "h1": "Que contient le contrat d'apporteur d'affaires ?",
   "h1Accent": "contrat",
   "accroche": "Un contrat qui se lit tranquillement, autour d'un café.",
-  "reponse": "Il écrit ce que vous faites, ce qui vous est payé et quand, ce qui est réservé à votre nom, et comment arrêter. Il se lit en entier avant de signer.",
+  "reponse": "Le contrat d'apporteur d'affaires d'Axion-IA.com écrit ce que vous faites, ce qui vous est payé et quand, ce qui est réservé à votre nom et comment arrêter. Il se lit en entier avant de signer.",
   "chapo": "Voici dans quel ordre le parcourir, article par article, et ce que chaque passage change pour vous.",
-  "fil": "Le contrat, clause par clause",
-  "misAJour": "2026-12-29",
+  "fil": "Le contrat d'apporteur, clause par clause",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "trajet",
     "mots": ["Lire", "Vérifier", "Signer"],
@@ -17,7 +17,7 @@
   "sections": [
     {
       "id": "ecrit",
-      "intertitre": "Faut-il un contrat écrit ?",
+      "intertitre": "Faut-il un contrat écrit pour apporter des affaires ?",
       "accent": "écrit",
       "fond": "ivoire",
       "bloc": {
@@ -39,7 +39,7 @@
           }
         ],
         "paragraphes": [
-          "Ici, un document unique rassemble les règles du jeu : vous le recevez avant de vous décider, puis vous le signez en ligne.",
+          "Chez Axion-IA.com, oui : un document unique rassemble les règles du jeu. Vous le recevez avant de vous décider, puis vous le signez en ligne.",
           "Axion-IA.com signe à son tour, après avoir contrôlé les pièces de votre dossier, puis vous prévient par courriel.",
           "Gardez votre exemplaire : c'est le contrat signé qui s'applique."
         ],
@@ -161,7 +161,7 @@
           },
           {
             "titre": "Article 23 : vos déclarations",
-            "texte": "Vous déclarez que rien ne s'y oppose chez vous : employeur, clause d'un autre contrat, règles de votre profession."
+            "texte": "Vous déclarez que rien ne s'y oppose de votre côté : employeur, clause d'un autre contrat, règles de votre profession."
           }
         ]
       }
@@ -422,8 +422,8 @@
   "questionsIntertitre": "Que demande-t-on souvent avant de parapher ?",
   "questions": [
     {
-      "question": "Le contrat peut-il changer après ma signature ?",
-      "reponse": "Par un avenant que vous signez, ou si la loi l'impose (article 13.4). Refuser un avenant n'est pas un manquement : la version signée continue de s'appliquer.",
+      "question": "Un contrat d'apporteur d'affaires peut-il changer après la signature ?",
+      "reponse": "Chez Axion-IA.com, par un avenant que vous signez, ou si la loi l'impose (article 13.4). Refuser un avenant n'est pas un manquement : la version signée continue de s'appliquer.",
       "sources": [
         {
           "type": "site",
@@ -433,8 +433,8 @@
       ]
     },
     {
-      "question": "Une assurance professionnelle est-elle exigée par le contrat ?",
-      "reponse": "Non, le contrat n'exige pas d'assurance professionnelle : il vous laisse libre d'en souscrire une si votre activité ou votre situation vous y invite.",
+      "question": "Le contrat d'apporteur exige-t-il une assurance professionnelle ?",
+      "reponse": "Non, le contrat d'Axion-IA.com n'en exige pas : il vous laisse libre d'en souscrire une si votre activité ou votre situation vous y invite.",
       "sources": [
         {
           "type": "site",
@@ -460,7 +460,7 @@
     },
     {
       "question": "Le contrat d'apporteur d'affaires impose-t-il une exclusivité ou un objectif ?",
-      "reponse": "Non, aucune exclusivité n'est consentie et aucun objectif, quota ni volume minimum ne vous est assigné. Vos autres activités restent les vôtres.",
+      "reponse": "Celui d'Axion-IA.com, non : aucune exclusivité n'est consentie, et aucun objectif, quota ni volume minimum n'est assigné à l'apporteur. Vos autres activités restent les vôtres.",
       "sources": [
         {
           "type": "site",
@@ -539,7 +539,7 @@
     {
       "type": "site",
       "href": "/fr/apporteur-affaires",
-      "libelle": "La page des apporteurs d'affaires"
+      "libelle": "Le métier d'apporteur, de la rencontre au paiement"
     }
   ],
   "appel": {
@@ -566,6 +566,6 @@
     "accent": "chiffonne",
     "parler": "Surlignez, annotez, renvoyez-nous vos remarques. Un juriste de votre choix peut aussi relire, nous trouvons cette prudence tout à fait saine.",
     "avancer": "Vous signez, puis votre ancienne propriétaire, devenue gérante d'hôtel, vous parle de réservations. Avec son accord, vous la déclarez, puis nous la rencontrons.",
-    "simples": "Aucune signature ne s'arrache ici. Posez le document, reprenez-le demain, parlez-en chez vous : nous serons toujours contents de vous lire."
+    "simples": "Aucune signature ne s'arrache ici. Posez le document, reprenez-le demain, parlez-en autour de vous : nous serons toujours contents de vous lire."
   }
 }

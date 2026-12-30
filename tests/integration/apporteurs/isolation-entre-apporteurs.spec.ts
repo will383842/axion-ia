@@ -1183,6 +1183,8 @@ describe("isolation A/B : routes de l'espace", () => {
 // ═════════════════════════════════════════════════════════════════════════════════════════════════
 
 type PageDef = {
+  /** Page ouverte aux seuls contrats en vigueur 2.13. */
+  contrat213?: true;
   nom: string;
   charger: () => Promise<{ default: (p: never) => Promise<unknown> }>;
   /** Paramètres propres à la page (hors id et jeton). */
@@ -1319,6 +1321,7 @@ const PAGES: PageDef[] = [
   {
     nom: "entreprises/echanges",
     v10: true,
+    contrat213: true,
     charger: () => {
       process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
       return import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/echanges/page") as never;
@@ -1329,6 +1332,7 @@ const PAGES: PageDef[] = [
   {
     nom: "entreprises/trouver",
     v10: true,
+    contrat213: true,
     charger: () => {
       // Annuaire allumé pour ces cas ; sans cookie de recherche, rien n'est demandé au CRM.
       process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
@@ -1405,6 +1409,10 @@ for (const nom of ["accueil", "entreprises", "demandes"]) {
   PAGES.push({ ...actuel, v10: true, nouvelEspace: true });
 }
 
+/** Le carnet et l'annuaire exigent un contrat en vigueur 2.13 : version posée le temps de l'essai. */
+const poserVersionContrat = (v: string) =>
+  prisma.$executeRaw`UPDATE apporteurs_reseau SET signature_apporteur = jsonb_set(signature_apporteur::jsonb, '{version}', to_jsonb(${v}::text)) WHERE signature_apporteur IS NOT NULL`;
+
 describe("isolation A/B : pages de l'espace", () => {
   it("la liste des pages couvre chaque page.tsx de l'espace (aucune oubliée)", async () => {
     const { readdirSync } = await import("node:fs");
@@ -1434,6 +1442,14 @@ describe("isolation A/B : pages de l'espace", () => {
   for (const def of PAGES) {
     describe(def.nouvelEspace ? `${def.nom} (nouvel espace)` : def.nom, () => {
       avecV10(def.v10);
+      if (def.contrat213) {
+        beforeAll(async () => {
+          await poserVersionContrat("2.13");
+        });
+        afterAll(async () => {
+          await poserVersionContrat("2.6");
+        });
+      }
       it("témoin : la page de A, avec son propre jeton, se rend sans erreur et sans rien de B", async () => {
         const mod = await def.charger();
         let sortie: unknown;
@@ -1740,15 +1756,28 @@ async function gesteCarnet(cible: Cible, action: string, champs: Record<string, 
     (fd: FormData) => Promise<void>
   >;
   process.env["APPORTEUR_CARNET_ENABLED"] = "true";
-  // Le carnet exige un contrat en vigueur 2.13 : version posée le temps de l'appel.
-  const version = (v: string) =>
-    prisma.$executeRaw`UPDATE apporteurs_reseau SET signature_apporteur = jsonb_set(signature_apporteur::jsonb, '{version}', to_jsonb(${v}::text)) WHERE signature_apporteur IS NOT NULL`;
-  await version("2.13");
+  await poserVersionContrat("2.13");
   try {
     return await actions[action]!(formulaire({ id: cible.id, jeton: cible.jeton, ...champs }));
   } finally {
-    await version("2.6");
+    await poserVersionContrat("2.6");
     delete process.env["APPORTEUR_CARNET_ENABLED"];
+  }
+}
+
+/** Un geste de « Trouver » (lot 10-F3), annuaire allumé le temps de l'appel. */
+async function gesteAnnuaire(cible: Cible, action: string) {
+  const actions = (await import(`${D}/_v10/annuaire/actions`)) as unknown as Record<
+    string,
+    (fd: FormData) => Promise<void>
+  >;
+  process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+  await poserVersionContrat("2.13");
+  try {
+    return await actions[action]!(formulaire({ id: cible.id, jeton: cible.jeton, siret: "123" }));
+  } finally {
+    await poserVersionContrat("2.6");
+    delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
   }
 }
 
@@ -1966,17 +1995,7 @@ const ACTIONS: Action[] = [
     nom: "chercherEntreprisesAction",
     v10: true,
     famille: "signe",
-    appel: async (c) => {
-      const { chercherEntreprisesAction } = await import(`${D}/_v10/annuaire/actions`);
-      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
-      try {
-        return await chercherEntreprisesAction(
-          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
-        );
-      } finally {
-        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
-      }
-    },
+    appel: (c) => gesteAnnuaire(c, "chercherEntreprisesAction"),
     attendu: (i) =>
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver#resultats",
@@ -1987,15 +2006,7 @@ const ACTIONS: Action[] = [
     nom: "voirFicheAction",
     v10: true,
     famille: "signe",
-    appel: async (c) => {
-      const { voirFicheAction } = await import(`${D}/_v10/annuaire/actions`);
-      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
-      try {
-        return await voirFicheAction(formulaire({ id: c.id, jeton: c.jeton, siret: "123" }));
-      } finally {
-        delete process.env["APPORTEUR_ANNUAIRE_ENABLED"];
-      }
-    },
+    appel: (c) => gesteAnnuaire(c, "voirFicheAction"),
     attendu: (i) =>
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver?vue=fiche",
@@ -3340,24 +3351,28 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
       });
     }
 
-    const { default: Page } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    // L'Accueil montre le challenge en bref ; la carte complète est sur la page « Challenge ».
+    const { default: Accueil } = await import("@/app/apporteur/dossier/[id]/[jeton]/page");
+    const { default: Challenge } =
+      await import("@/app/apporteur/dossier/[id]/[jeton]/challenge/page");
     const { renderToStaticMarkup } = await import("react-dom/server");
     for (const [a, b] of [
       [moi, autre],
       [autre, moi],
     ] as const) {
-      const html = renderToStaticMarkup(
-        (await Page({
-          params: Promise.resolve({ id: a.id, jeton: a.jeton }),
-        })) as React.ReactElement,
-      );
+      const params = Promise.resolve({ id: a.id, jeton: a.jeton });
+      const accueil = renderToStaticMarkup((await Accueil({ params })) as React.ReactElement);
+      const html = renderToStaticMarkup((await Challenge({ params })) as React.ReactElement);
+      expect(accueil).toContain(`data-challenge-court="${challenge.id}"`);
       const carte = html.split(`data-challenge="${challenge.id}"`)[1]!.split("</section>")[0]!;
       expect(carte).toContain(noms.get(a.id)!);
       expect(carte).toContain("Accepter le règlement");
-      expect(html).not.toContain(noms.get(b.id)!);
-      expect(html).not.toContain(b.id);
       expect(carte).toContain(`Lot-Accueil-${a.marque}`);
-      expect(html).not.toContain(`Lot-Accueil-${b.marque}`);
+      for (const ecran of [accueil, html]) {
+        expect(ecran).not.toContain(noms.get(b.id)!);
+        expect(ecran).not.toContain(b.id);
+        expect(ecran).not.toContain(`Lot-Accueil-${b.marque}`);
+      }
     }
   });
 });

@@ -1,14 +1,14 @@
 {
   "slug": "situation-type-consultant",
-  "titre": "Apporteur d'affaires : l'exemple d'une consultante",
-  "description": "Exemple type : en pleine mission, un dirigeant interroge sa consultante sur l'IA. Elle oriente, déclare l'entreprise et reste dans son métier.",
+  "titre": "Mon client me parle d'IA : l'exemple d'une consultante",
+  "description": "Exemple type : en pleine mission, un dirigeant interroge sa consultante sur l'IA. Elle l'oriente vers Axion-IA.com, le déclare et garde sa mission.",
   "h1": "Que fait une consultante quand son client lui parle d'IA ?",
   "h1Accent": "parle d'IA",
   "accroche": "Votre client vous demande votre avis sur l'IA. Vous souriez.",
-  "reponse": "Une consultante peut dire qu'elle connaît une société qui traite ce sujet, et proposer au dirigeant d'être contacté. Elle garde sa mission intacte, car l'offre, le devis et la facture restent l'affaire d'Axion-IA.com.",
+  "reponse": "Une consultante peut répondre que l'IA n'est pas son domaine et proposer à son client d'être contacté par Axion-IA.com. Avec un contrat d'apporteur d'affaires, une commission lui revient si la commande est payée.",
   "chapo": "Prenez ce récit pour ce qu'il est, un exemple type, ce n'est pas un témoignage : la mission décrite est imaginée.",
-  "fil": "Une consultante et son client",
-  "misAJour": "2026-12-29",
+  "fil": "Exemple : une consultante et son client",
+  "misAJour": "2026-12-30",
   "illustration": {
     "nom": "situation",
     "mots": ["Comité de direction", "Question sur l'IA", "Relais à l'équipe"],
@@ -145,8 +145,8 @@
     },
     {
       "id": "interet",
-      "intertitre": "Que demande le contrat sur ses liens avec le client ?",
-      "accent": "liens",
+      "intertitre": "Quel lien avec le client faut-il signaler ?",
+      "accent": "signaler",
       "fond": "ivoire",
       "bloc": {
         "type": "cartes",
@@ -213,8 +213,8 @@
   "questionsIntertitre": "Quels doutes une consultante peut-elle avoir ?",
   "questions": [
     {
-      "question": "Que dire si le client demande son avis sur l'offre ?",
-      "reponse": "Elle peut dire qu'elle ne la commente pas et renvoyer à la société, seule habilitée à répondre sur le contenu et le financement.",
+      "question": "Une consultante peut-elle donner son avis sur La Journée IA ?",
+      "reponse": "Mieux vaut ne pas commenter l'offre et renvoyer le client à Axion-IA.com, seule habilitée à répondre sur le contenu et le financement.",
       "sources": [
         {
           "type": "site",
@@ -224,8 +224,8 @@
       ]
     },
     {
-      "question": "Son activité de conseil est-elle limitée par ce contrat ?",
-      "reponse": "Non. Aucune exclusivité n'est consentie : elle continue de travailler avec qui elle veut, y compris des concurrents, et garde ses missions comme avant.",
+      "question": "Le contrat d'apporteur d'affaires limite-t-il une activité de conseil ?",
+      "reponse": "Non. Il ne prévoit aucune exclusivité : une consultante travaille avec qui elle veut, y compris des concurrents d'Axion-IA.com, et garde toutes ses missions.",
       "sources": [
         {
           "type": "site",
@@ -261,7 +261,7 @@
     },
     {
       "question": "Quand une consultante est-elle payée sur la commission d'une Journée IA ?",
-      "reponse": "Quand le client a payé toute sa facture, dans le délai écrit dans son contrat d'apporteur, avec un SIREN actif.",
+      "reponse": "La commission est due quand le client a payé toute sa facture à Axion-IA.com. La consultante la reçoit dans le délai écrit au contrat d'apporteur, avec un SIREN actif.",
       "sources": [
         {
           "type": "plan12A",

@@ -91,8 +91,13 @@ describe("page Rejoindre : FAQ et données structurées", () => {
     expect(new Set(visibles.map((v) => v.q)).size).toBe(visibles.length);
     expect(visibles).toEqual(faqBalisee(noeuds));
     expect(visibles).toEqual(FAQ_REJOINDRE.map((f) => ({ q: f.question, r: f.reponse })));
-    // Une seule question de la source est écartée (doublon) : si elle est renommée, ceci rougit.
-    expect(visibles).toHaveLength(4 + FAQ.length - 1);
+    // Deux questions de la source, et seulement elles, sont écartées (doublon, et question propre à la page
+    // principale) : si l'une est renommée ou si une autre disparaît, ceci rougit.
+    expect(FAQ.filter((f) => !visibles.some((v) => v.q === f.q)).map((f) => f.q)).toEqual([
+      "Axion-IA.com cherche-t-elle des apporteurs d’affaires ?",
+      "Y a-t-il des frais, un quota, une exclusivité ?",
+    ]);
+    expect(visibles).toHaveLength(4 + FAQ.length - 2);
   });
 
   it("WebPage : date de mise à jour affichée, sélecteurs lus à voix haute présents dans la page", () => {

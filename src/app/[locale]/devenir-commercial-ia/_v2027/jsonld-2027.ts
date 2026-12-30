@@ -21,12 +21,13 @@ import {
   TITRE_META,
   type QuestionApporteur,
 } from "./contenu-2027";
+import { TEXTES_APPORTEUR } from "./textes-apporteur-2027";
 
 /** Les questions affichées par la page : le même texte que la liste visible. */
-const faqVisible = (questions: ReadonlyArray<QuestionApporteur>) =>
+const faqVisible = (questions: ReadonlyArray<QuestionApporteur>, dateMaj = DATE_MAJ_ISO) =>
   faqApporteurs(
     questions.map((f) => ({ question: f.q, reponse: f.r })),
-    DATE_MAJ_ISO,
+    dateMaj,
   );
 
 export function jsonLdLandingApporteurs2027() {
@@ -52,7 +53,7 @@ export function jsonLdAnnexeFacebook2027() {
       description: TUNNEL_FACEBOOK_META.description,
       speakable: ["h1", "[data-en-bref]"],
       ariane: true,
-      dateModified: DATE_MAJ_ISO,
+      dateModified: TEXTES_APPORTEUR.dateMajIso,
     }),
     buildBreadcrumbJsonLd({
       locale: "fr",
@@ -61,6 +62,6 @@ export function jsonLdAnnexeFacebook2027() {
         { name: "Apporteurs d’affaires", href: chemin },
       ],
     }),
-    faqVisible(FAQ_FACEBOOK),
+    faqVisible(FAQ_FACEBOOK, TEXTES_APPORTEUR.dateMajIso),
   ] as const;
 }

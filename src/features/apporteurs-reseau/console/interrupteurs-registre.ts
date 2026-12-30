@@ -118,7 +118,6 @@ export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
  */
 export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
   "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-  "APPORTEUR_RETOURS_ENABLED",
   // Purge automatique neutralisée dans le code : quelle que soit la valeur, rien n'est effacé.
   "APPORTEURS_PURGE_RGPD",
 ]);
@@ -234,9 +233,27 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "Le nouvel espace propose aussi les flyers qui impriment un prix (La Journée IA, Toutes nos offres).",
   },
   {
+    nom: "APPORTEUR_KIT_IMPRIMER_ENABLED",
+    libelle: "Mon kit à imprimer",
+    effet:
+      "Le nouvel espace propose « Mon kit » (quoi remettre, quoi commander, tout télécharger) à la place d'« Imprimer ». Sans effet si les flyers avec un prix sont éteints.",
+  },
+  {
+    nom: "APPORTEUR_GUIDES_ENABLED",
+    libelle: "Guides et dossier pour les médias",
+    effet:
+      "Le nouvel espace propose les guides « Pour moi » (page Facebook, médias, publications) et le dossier média au nom de l'apporteur.",
+  },
+  {
     nom: "APPORTEUR_KIT_RESEAUX_ENABLED",
     libelle: "Kit réseaux",
     effet: "Le kit réseaux sociaux est proposé à l'apporteur.",
+  },
+  {
+    nom: "APPORTEUR_OUTILS_COMMUNICATION_ENABLED",
+    libelle: "Mes outils : un seul moteur",
+    effet:
+      "Dans le nouvel espace, « Mes outils » est dessiné par le moteur du kit réseaux et les couleurs se choisissent.",
   },
   {
     nom: "APPORTEUR_ONGLET_JOURNEE_IA_ENABLED",
@@ -253,7 +270,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_CARNET_ENABLED",
     libelle: "Ma liste et carnet",
     effet:
-      "Le nouvel espace propose « Ma liste » : la liste personnelle de l'apporteur, que la console ne lit pas.",
+      "Le nouvel espace propose « Mon carnet » aux contrats 2.13 : la console n'en lit rien, sauf pour répondre à une demande d'effacement.",
     conteneur: "site-et-worker",
   },
   {
@@ -283,13 +300,13 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_VERIFIER_ENABLED",
     libelle: "Vérifier une entreprise",
     effet:
-      "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Le contrat attache un effet à cette vérification, qui n'est pas encore enregistrée : ne pas allumer avant.",
+      "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Chaque réponse est enregistrée (article 3.5). Allumer d'abord l'envoi au CRM de la liste « ne pas démarcher », qui en tient compte.",
   },
   {
     nom: "APPORTEUR_ANNUAIRE_ENABLED",
     libelle: "Annuaire des entreprises",
     effet:
-      "Le nouvel espace propose « Trouver des entreprises » et « Mes échanges » aux apporteurs sous contrat.",
+      "Le nouvel espace propose « Trouver des entreprises » et « Mes échanges » aux apporteurs dont le contrat en vigueur est la 2.13. Seule la fiche ouverte d'une entreprise « disponible » est enregistrée comme une vérification (article 3.5), jamais la liste. Allumer d'abord l'envoi au CRM de la liste « ne pas démarcher », qui en tient compte.",
   },
   {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
@@ -308,6 +325,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Les primes de challenge peuvent être calculées et validées.",
     risque: "argent",
     conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_EMAIL_PRIME_VALIDEE_ENABLED",
+    libelle: "Challenges : e-mail « prime validée » à l'apporteur",
+    effet: "La personne reçoit un e-mail quand sa prime est validée.",
+    conteneur: "site",
   },
   {
     nom: "APPORTEUR_PRIMES_SUR_FACTURE_ENABLED",
@@ -333,7 +356,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
     libelle: "Challenges : plusieurs niveaux",
-    effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
+    effet:
+      "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné. Ouvre aussi le budget et ses alertes, le calendrier, l'origine des ventes et l'état du programme.",
     risque: "argent",
     conteneur: "site-et-worker",
   },
@@ -378,7 +402,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Changement de compte bancaire",
     effet: "L'apporteur peut demander à changer le compte sur lequel il est payé.",
     risque: "argent",
-    conteneur: "site-et-worker",
+    conteneur: "site",
   },
   {
     nom: "APPORTEUR_COMMISSION_TEST_ENABLED",
@@ -398,7 +422,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
     libelle: "Versement mensuel",
     effet:
-      "La console des commissions montre la liste du mois, avec un seul virement par personne. Une facture retardée par une information manquante de l'apporteur a 30 jours à partir de son émission (contrat 2.13 : le 10 du mois qui suit). Un remboursement partiel du client est déduit avant le virement. À poser sur le site ET sur le worker. Avant d'éteindre, virer ou solder les factures qui portent un avoir en attente.",
+      "La console des commissions montre la liste du mois, avec un seul virement par personne. Une facture retardée par une information manquante de l'apporteur a 30 jours à partir de son émission (contrat 2.13 : le 10 du mois qui suit). Un remboursement partiel du client est déduit avant le virement. À poser sur le site ET sur le worker. Ne plus l'éteindre dès qu'une personne est en contrat 2.13 : son versement est promis le 10. Avant d'éteindre, virer ou solder les factures qui portent un avoir en attente.",
     risque: "argent",
     conteneur: "site-et-worker",
   },
@@ -423,7 +447,8 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_RETOURS_ENABLED",
     libelle: "Retours des apporteurs",
-    effet: "Pas encore construit : sans effet.",
+    effet:
+      "La console propose l'écran « Retours », et une demande d'aide envoyée depuis l'espace y ouvre un retour.",
   },
   {
     nom: "APPORTEURS_CONTRAT_2_11",
@@ -445,7 +470,7 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEURS_CONTRAT_2_13",
     libelle: "Contrat version 2.13",
     effet:
-      "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.13 et l'avenant n° 4 peut être proposé, accepté et enregistré.",
+      "Seulement si le contrat 2.11 et le versement mensuel sont allumés aussi (versement mensuel : site ET worker, à allumer avant) : qui n'a jamais signé reçoit le contrat 2.13 et l'avenant n° 4 peut être proposé, accepté et enregistré.",
     risque: "argent",
     conteneur: "site",
   },

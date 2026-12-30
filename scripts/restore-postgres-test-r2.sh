@@ -27,9 +27,10 @@
 #                                 Si absent, on s'arrête après pg_restore --list (intégrité OK)
 #                                 Base avec l'extension pgvector exigée (image pgvector/pgvector) :
 #                                 `articles` porte une colonne `vector`.
+#                                 Client et serveur de même version majeure (lib-client-postgres.sh).
 #   NOM_COPIE                     (optionnel) nom de la copie testée, ajouté aux messages Telegram
-#   RESTAURATION_STRICTE          (optionnel) "true" : toute erreur de pg_restore fait échouer, sauf
-#                                 celle, connue, de `transaction_timeout`. Posée par nightly.yml seul.
+#   RESTAURATION_STRICTE          (optionnel) "true" : toute erreur de pg_restore fait échouer.
+#                                 Posée par nightly.yml et restore-drill-monthly.yml.
 #   TELEGRAM_BOT_TOKEN            (optionnel) bot pour alertes
 #   TELEGRAM_CHAT_ID              (optionnel) chat ID alertes
 #
@@ -60,9 +61,6 @@ notify_telegram() {
       -d "parse_mode=Markdown" >/dev/null 2>&1 || true
   fi
 }
-
-# Client 17 ou plus, serveur 16 : le client pose un réglage que le serveur ne connaît pas. Sans effet.
-ERREUR_CONNUE='pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"'
 
 # Une ligne d'erreur de pg_restore → « SQLSTATE catégorie ». N'affiche jamais rien de la ligne.
 categorie_erreur() {
@@ -97,12 +95,31 @@ require_var R2_ENDPOINT
 require_var R2_BUCKET_NAME
 require_var BACKUP_ENCRYPTION_PASSPHRASE
 
+# shellcheck source=scripts/lib-dechiffrer-sauvegarde.sh
+source "$(dirname "$0")/lib-dechiffrer-sauvegarde.sh"
+
+# Avant tout téléchargement : un client d'une autre version majeure fausse l'essai.
+if [ -n "${DATABASE_URL_TEST:-}" ]; then
+  # shellcheck source=scripts/lib-client-postgres.sh
+  source "$(dirname "$0")/lib-client-postgres.sh"
+  verifier_versions_postgres "${DATABASE_URL_TEST}" || {
+    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : client PostgreSQL absent ou de version différente du serveur, ou base d'essai illisible"
+    exit 1
+  }
+fi
+
 WORK_DIR="$(mktemp -d -t axion-ia-restore-test-XXXXXX)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 # ─── 1. Lister les backups daily disponibles ─────────────────────────────────
 
-echo "▶ Listing R2 daily backups…"
+if [ -n "${DRILL_ARCHIVE:-}" ]; then
+  archive_choisie_valide postgres || { echo "❌ L'archive demandée n'est pas une archive postgres/"; exit 1; }
+  REMOTE_PATH="${DRILL_ARCHIVE}"
+  # Journaux publics : le dossier seulement, jamais le nom du fichier.
+  echo "  Backup ciblé : l'archive choisie à la main dans ${REMOTE_PATH%/*}/"
+else
+  echo "▶ Listing R2 daily backups…"
 LATEST_KEY=$(s3 s3 ls "s3://${R2_BUCKET_NAME}/postgres/daily/" \
   | awk '{print $4}' \
   | grep -E '^axion-ia-pg-daily-.*\.dump\.gz\.enc$' \
@@ -117,6 +134,7 @@ fi
 
 REMOTE_PATH="postgres/daily/${LATEST_KEY}"
 echo "  Backup ciblé : le quotidien du $(printf '%s' "${LATEST_KEY}" | sed -nE 's/^axion-ia-pg-daily-([0-9]{8}-[0-9]{6})-.*$/\1/p') UTC"
+fi
 
 # ─── 2. Télécharger ──────────────────────────────────────────────────────────
 
@@ -135,8 +153,10 @@ echo "  Téléchargé : ${SIZE_MB} MB en ${DL_DURATION}s"
 # ─── 3. Decrypt + decompress ─────────────────────────────────────────────────
 
 echo "▶ Decrypt + decompress…"
+choisir_phrase_sauvegarde "${WORK_DIR}/backup.enc"
+signaler_phrase_precedente "🟠 [BACKUP-TEST-R2] "
 openssl enc -d -aes-256-cbc -pbkdf2 -salt \
-  -pass "env:BACKUP_ENCRYPTION_PASSPHRASE" \
+  -pass "env:${PHRASE_SAUVEGARDE_VAR}" \
   -in "${WORK_DIR}/backup.enc" -out "${WORK_DIR}/backup.dump.gz"
 gunzip "${WORK_DIR}/backup.dump.gz" 2>/dev/null || {
   echo "❌ Décompression en échec : sauvegarde illisible"
@@ -162,7 +182,7 @@ echo "  pg_restore --list : ${LIST_LINES} entrées (intégrité OK)"
 if [ -z "${DATABASE_URL_TEST:-}" ]; then
   echo "ℹ DATABASE_URL_TEST non fourni — drill arrêté après check intégrité."
   TOTAL_DURATION=$(( $(date +%s) - START_TS ))
-  notify_telegram "🟢 [BACKUP-TEST-R2] Intégrité OK (${SIZE_MB} MB, ${LIST_LINES} entrées) en ${TOTAL_DURATION}s · pas de DB test, drill = parse only"
+  notify_telegram "🟢 [BACKUP-TEST-R2] Intégrité OK (${SIZE_MB} MB, ${LIST_LINES} entrées) en ${TOTAL_DURATION}s · pas de DB test, drill = parse only${DRILL_ARCHIVE:+, archive choisie à la main}"
   echo "✅ Drill OK (intégrité only) en ${TOTAL_DURATION}s"
   exit 0
 fi
@@ -184,19 +204,14 @@ LC_ALL=C pg_restore \
   > "${WORK_DIR}/restore.log" 2>&1 || RC=$?
 if [ "${RC}" -ne 0 ]; then
   NB_ERREURS=$(grep -ac '^pg_restore: error: ' "${WORK_DIR}/restore.log" || true)
-  NB_CONNUES=$(grep -acxF "${ERREUR_CONNUE}" "${WORK_DIR}/restore.log" || true)
-  NB_ANNONCEES=$(sed -nE 's/^pg_restore: warning: errors ignored on restore: ([0-9]+)$/\1/p' "${WORK_DIR}/restore.log" | tail -1)
-  echo "⚠️ pg_restore : code ${RC}, ${NB_ERREURS} erreur(s), dont ${NB_CONNUES} connue(s) sans effet."
+  echo "⚠️ pg_restore : code ${RC}, ${NB_ERREURS} erreur(s)."
   { grep -a '^pg_restore: error: ' "${WORK_DIR}/restore.log" || true; } \
     | while IFS= read -r ligne; do categorie_erreur "${ligne}"; done \
     | sort | uniq -c | sort -rn
-  # Strict : code 1, au moins une erreur, toutes connues, et le bilan de pg_restore dit le même
-  # nombre (sans bilan, il s'est arrêté en route). Sinon on continue : le critère est le comptage.
-  if [ "${RESTAURATION_STRICTE:-}" = "true" ] \
-    && ! { [ "${RC}" -eq 1 ] && [ "${NB_ERREURS}" -gt 0 ] \
-      && [ "${NB_CONNUES}" -eq "${NB_ERREURS}" ] && [ "${NB_ANNONCEES:-0}" -eq "${NB_ERREURS}" ]; }; then
-    echo "❌ Restauration avec des erreurs non attendues (mode strict)"
-    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : restauration avec des erreurs non attendues ($((NB_ERREURS - NB_CONNUES)), code ${RC})"
+  # Strict : aucune erreur tolérée. Sinon on continue : le critère est le comptage.
+  if [ "${RESTAURATION_STRICTE:-}" = "true" ]; then
+    echo "❌ Restauration en erreur (mode strict)"
+    notify_telegram "🔴 [BACKUP-TEST-R2] ÉCHEC : restauration en erreur (${NB_ERREURS} erreur(s), code ${RC})"
     exit 1
   fi
 fi
@@ -246,5 +261,5 @@ fi
 
 TOTAL_DURATION=$(( $(date +%s) - START_TS ))
 SUMMARY=$(printf "%s=%s, " "${!counts[@]}" "${counts[@]}" | sed 's/, $//')
-notify_telegram "🟢 [BACKUP-TEST-R2] OK en ${TOTAL_DURATION}s (${SIZE_MB} MB) · total rows critiques=${TOTAL}"
+notify_telegram "🟢 [BACKUP-TEST-R2] OK en ${TOTAL_DURATION}s (${SIZE_MB} MB) · total rows critiques=${TOTAL}${DRILL_ARCHIVE:+, archive choisie à la main}"
 echo "✅ Drill OK en ${TOTAL_DURATION}s. Total rows critiques = ${TOTAL}"

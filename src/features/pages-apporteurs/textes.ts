@@ -6,6 +6,7 @@ import {
   LIGNE_LIEU,
   MENTION_EXEMPLE,
   PASTILLES,
+  POUR_QUI,
   SOUS_BOUTON,
   TITRES_AMBIANCE,
   motsDesApercus,
@@ -76,6 +77,7 @@ function communsEntiers(c: ChiffresPages): ReadonlySet<string> {
     NOTE_DES_FLYERS,
     mentionReperes(c),
     ...PASTILLES(c),
+    ...Object.values(POUR_QUI),
     SOUS_BOUTON,
     LIGNE_LIEU,
     ...Object.values(TITRES_AMBIANCE),
@@ -88,6 +90,7 @@ function communsEntiers(c: ChiffresPages): ReadonlySet<string> {
 
 export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
   const haut = [
+    ...Object.values(POUR_QUI),
     page.h1,
     ...(page.accroche ? [page.accroche] : []),
     page.reponse,

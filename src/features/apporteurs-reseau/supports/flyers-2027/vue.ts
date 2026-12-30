@@ -39,6 +39,12 @@ function apercu(f: Flyer2027, face: FaceFlyer): string {
   return `data:image/webp;base64,${octets.toString("base64")}`;
 }
 
+/** La couverture du dépliant, pour la vignette du kit : privée, entrée dans la page. */
+export function couvertureDepliant(): string {
+  const octets = readFileSync(join(process.cwd(), DOSSIER_PRIVE, "depliant-couverture.webp"));
+  return `data:image/webp;base64,${octets.toString("base64")}`;
+}
+
 export function lireFlyersPourVue(
   dossier: { prenom: string; nom: string; telephone: string | null },
   code: string,

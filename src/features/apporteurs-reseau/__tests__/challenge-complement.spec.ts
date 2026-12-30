@@ -571,6 +571,15 @@ describe("niveau regagné après une reprise : jamais perdu en silence", () => {
     expect(alertes()).toEqual([`challenge-niveau-regagne-${PRIME}-2`]);
   });
 
+  it("ligne « niveau à vérifier » : aucune alerte « réglez à la main » (elle ferait payer deux fois)", async () => {
+    await gagner(2);
+    commissions()[0]!["statut"] = "annulee";
+    commissions()[0]!["litigeMotif"] = "[niveau à vérifier] le niveau atteint a baissé.";
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    expect(alertes()).toEqual([]);
+  });
+
   it("première somme annulée à la main : silence au même niveau, alerte au niveau suivant", async () => {
     await gagner(2);
     commissions()[0]!["statut"] = "annulee";

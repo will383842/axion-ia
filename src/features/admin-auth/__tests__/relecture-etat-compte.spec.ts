@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("@/auth", () => ({
   auth: vi.fn(async () => ({ user: { id: "admin-1" } })),
+  authActivation: vi.fn(async () => ({ user: { id: "admin-1" } })),
+  unstable_update: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
 }));

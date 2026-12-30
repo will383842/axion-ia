@@ -8,6 +8,7 @@ import { SEUIL_PASTILLE_ORANGE_JOURS, TEXTES_DECLARATION } from "../../textes-de
 import { texteEtatAvecResteV10 } from "../textes-v10/etats";
 import { DateCalendrier } from "../blocs/DateCalendrier";
 import { BoutonDeclarer } from "../declarer/BoutonDeclarer";
+import type { Fond } from "../blocs/Bloc";
 import { Facade } from "../blocs/dessins";
 import { initiales } from "../blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "../icones";
@@ -115,7 +116,24 @@ export function CarteEntreprise({
       montant: false,
       acquis: false,
     });
-  const fond = groupe === "protegees" ? "blanc" : groupe === "suivre" ? "peche" : "sable";
+  // La couleur de la carte suit l'état rendu (maquette B 2) ; rien n'est recalculé.
+  const fond: Fond = d.redeclarableJusquAu
+    ? "vertdoux"
+    : d.etat === "reservee"
+      ? d.rendezVousPris
+        ? "jaune"
+        : d.joursRestants != null && d.joursRestants <= 1
+          ? "encre"
+          : orange
+            ? "terracotta"
+            : "peche"
+      : d.etat === "sans_reponse"
+        ? "peche"
+        : groupe === "protegees"
+          ? "blanc"
+          : "sable";
+  const sombre = fond === "encre" || fond === "terracotta";
+  const doux = sombre ? "" : "text-fg-soft";
   // Décor seulement (`aria-hidden`) : la phrase de la carte dit déjà la date ou les jours.
   const fin =
     (d.etat === "expiree" || d.etat === "terminee") && d.jusquAu ? jourEtMois(d.jusquAu) : null;
@@ -125,7 +143,7 @@ export function CarteEntreprise({
       <details
         {...(ouverte ? { open: true } : {})}
         data-fond={fond}
-        className={`group rounded-2xl ${indisponible ? "text-fg-soft" : ""}`}
+        className={`group h-full rounded-2xl ${indisponible ? "text-fg-soft" : ""}`}
       >
         <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none flex-wrap items-start gap-x-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
           <Facade
@@ -134,7 +152,7 @@ export function CarteEntreprise({
           />
           <span className="min-w-0 flex-1">
             <span className="block text-[18px] font-bold break-words">{d.denomination}</span>
-            <span className="text-fg-soft mt-1 flex items-start gap-2 text-[18px] font-semibold">
+            <span className={`${doux} mt-1 flex items-start gap-2 text-[18px] font-semibold`}>
               {forme ? (
                 <span className="mt-1 shrink-0">
                   <Icone nom={forme} taille={18} />
@@ -167,14 +185,16 @@ export function CarteEntreprise({
             {lignesCommission.map((l, i) => (
               <span
                 key={i}
-                className={`${l.acquis ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
+                className={`${sombre ? "" : l.acquis ? "text-sage" : "text-fg-soft"} mt-1 flex items-center gap-2 text-[18px] font-bold`}
               >
                 {l.acquis ? <Icone nom="coche" taille={18} className="shrink-0" /> : null}
                 <span className={l.montant ? "sm:whitespace-nowrap" : undefined}>{l.texte}</span>
               </span>
             ))}
           </span>
-          <span className="text-terracotta-deep inline-flex min-h-[48px] w-full shrink-0 items-center justify-end text-[18px] font-bold underline underline-offset-4">
+          <span
+            className={`${sombre ? "" : "text-terracotta-deep"} inline-flex min-h-[48px] w-full shrink-0 items-center justify-end text-[18px] font-bold underline underline-offset-4`}
+          >
             {lienReservation ? T.voirLienEtDetail : T.voirDetail}
           </span>
         </summary>

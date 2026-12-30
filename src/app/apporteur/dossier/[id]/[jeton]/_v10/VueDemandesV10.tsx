@@ -32,7 +32,7 @@ import { DateCalendrier } from "./blocs/DateCalendrier";
 import type { Fond } from "./blocs/Bloc";
 import { EtatErreur } from "./blocs/EtatErreur";
 import { EtatVide } from "./blocs/EtatVide";
-import { annuaireOuvert } from "./entreprises/lire-onglets";
+import { BoiteAuxLettres, Telephone } from "./blocs/dessins";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 
@@ -88,8 +88,11 @@ const FOND_APPEL: Partial<Record<VueAppel["etat"], Fond>> = {
 function Cadre({
   fond,
   limite,
+  tete,
   children,
 }: {
+  /** Posé à même le fond franc, au-dessus de la carte claire des gestes. */
+  tete?: React.ReactNode;
   fond: Fond;
   limite?: string | null | undefined;
   children: React.ReactNode;
@@ -101,6 +104,7 @@ function Cadre({
           <DateCalendrier entete={T.jusqua} jour={limite} mois="" petite />
         </span>
       ) : null}
+      {tete}
       {/* La carte est claire : elle reprend l'encre, jamais le blanc hérité d'un cadre brique ou vert. */}
       <div data-fond="blanc" className="min-w-0 rounded-2xl">
         {children}
@@ -202,25 +206,93 @@ function CarteDemande({
     !d.regimeOffre &&
     // Régime appel ou inconnu : ni « J'ai parlé » ni « J'ai essayé » (l'action les refuse aussi).
     !d.ligne.regime;
+  const aRappeler = etat.phase === "fenetre" && !reprise;
+  const BOUTON =
+    "bg-paper text-terracotta-deep focus-visible:outline-mocha-fg inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 text-[19px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid";
+  const titre = (
+    <>
+      <h2 className="text-[24px] leading-tight font-extrabold break-words">{entreprise}</h2>
+      <p className="mt-1 text-[18px]">{D.recue(jourLong(d.creeAt), hhmm(d.creeAt))}</p>
+    </>
+  );
+  const coordonnees = reprise ? null : (
+    <div className="mt-2 space-y-1 text-[18px] [overflow-wrap:anywhere]">
+      {d.contactNom ? <p>{D.contact(d.contactNom)}</p> : null}
+      {d.telephone ? (
+        <p>
+          {D.telephone}
+          {aRappeler ? (
+            d.telephone
+          ) : (
+            <a
+              href={`tel:${d.telephone}`}
+              className="text-terracotta-deep inline-flex min-h-[48px] items-center font-bold underline underline-offset-4"
+            >
+              {d.telephone}
+            </a>
+          )}
+        </p>
+      ) : null}
+      {d.email ? (
+        <p className="break-words">
+          {D.email}
+          {d.email}
+        </p>
+      ) : null}
+      {d.ville ? <p>{D.ville(d.ville)}</p> : null}
+      {d.rappelSouhaite ? <p>{D.souhait}</p> : null}
+      {d.message ? (
+        <p
+          data-fond={aRappeler ? "blanc" : undefined}
+          className={aRappeler ? "rounded-xl p-3" : ""}
+        >
+          {D.message(d.message)}
+        </p>
+      ) : null}
+    </div>
+  );
+  const rappel = <BlocRappel d={d} etat={etat} maintenant={maintenant} />;
   return (
     <li id={`demande-${d.id}`}>
       <Cadre
         fond={
-          etat.phase === "fenetre" && !reprise
+          aRappeler
             ? "terracotta"
             : etat.phase === "rappele" || etat.phase === "termine"
               ? "vertdoux"
               : "peche"
         }
+        tete={
+          aRappeler ? (
+            <div className="min-w-0 p-1" data-demande-tete="">
+              {titre}
+              <div data-fond="blanc" className="mt-3 rounded-xl px-3 py-1">
+                {rappel}
+              </div>
+              {coordonnees}
+              <div className="mt-3 flex flex-wrap gap-3">
+                {d.telephone ? (
+                  <a href={`tel:${d.telephone}`} className={BOUTON}>
+                    {G.appeler}
+                  </a>
+                ) : null}
+                {d.email ? (
+                  <a href={`mailto:${d.email}`} className={BOUTON}>
+                    {T.ecrire}
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          ) : null
+        }
       >
         <Carte>
-          <h2 className="text-fg text-[22px] leading-tight font-extrabold break-words">
-            {entreprise}
-          </h2>
-          <p className="text-fg-soft mt-1 text-[18px]">
-            {D.recue(jourLong(d.creeAt), hhmm(d.creeAt))}
-          </p>
-          <BlocRappel d={d} etat={etat} maintenant={maintenant} />
+          {aRappeler ? null : (
+            <>
+              {titre}
+              {rappel}
+            </>
+          )}
           {aucunAppelNote ? (
             <RefusGeste lu={resultat} demandeId={d.id} essaiNote={!!d.essaiAt} />
           ) : null}
@@ -236,31 +308,7 @@ function CarteDemande({
               avecEssai={d.ligne.repriseAt === null}
             />
           ) : null}
-          {reprise ? null : (
-            <div className="mt-4 space-y-1 text-[18px] [overflow-wrap:anywhere]">
-              {d.contactNom ? <p>{D.contact(d.contactNom)}</p> : null}
-              {d.telephone ? (
-                <p>
-                  {D.telephone}
-                  <a
-                    href={`tel:${d.telephone}`}
-                    className="text-terracotta-deep inline-flex min-h-[48px] items-center font-bold underline underline-offset-4"
-                  >
-                    {d.telephone}
-                  </a>
-                </p>
-              ) : null}
-              {d.email ? (
-                <p className="break-words">
-                  {D.email}
-                  {d.email}
-                </p>
-              ) : null}
-              {d.ville ? <p>{D.ville(d.ville)}</p> : null}
-              {d.rappelSouhaite ? <p>{D.souhait}</p> : null}
-              {d.message ? <p>{D.message(d.message)}</p> : null}
-            </div>
-          )}
+          {aRappeler ? null : coordonnees}
           {declarable && !reprise && contexte.mode === "apporteur" ? (
             <div className="mt-4">
               <BoutonDeclarer id={dossierId} jeton={contexte.jeton} demandeId={d.id} />
@@ -360,21 +408,26 @@ function EntetesDemandes({
 }) {
   const appel = enteteAppel(demandes, maintenant);
   return (
-    <div className="bg-sand rounded-2xl p-4 text-[18px] leading-relaxed" data-entetes-demandes="">
-      <p>{D.enteteRecue}</p>
-      {appel === "aucun" ? null : (
+    <details className="bg-sand rounded-2xl text-[18px] leading-relaxed" data-entetes-demandes="">
+      <summary className="focus-visible:outline-terracotta flex min-h-[56px] cursor-pointer list-none items-center rounded-2xl px-4 py-2 font-bold focus-visible:outline-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+        {T.commentCaMarche}
+      </summary>
+      <div className="px-4 pb-4">
+        <p>{D.enteteRecue}</p>
+        {appel === "aucun" ? null : (
+          <p className="mt-2">
+            {appel === "actif"
+              ? D.enteteAppel
+              : demandes.some((d) => d.garde)
+                ? D.enteteOffre
+                : D.enteteFenetre}
+          </p>
+        )}
         <p className="mt-2">
-          {appel === "actif"
-            ? D.enteteAppel
-            : demandes.some((d) => d.garde)
-              ? D.enteteOffre
-              : D.enteteFenetre}
+          {appel === "actif" ? D.entetePasObligationAppel : D.entetePasObligation}
         </p>
-      )}
-      <p className="mt-2">
-        {appel === "actif" ? D.entetePasObligationAppel : D.entetePasObligation}
-      </p>
-    </div>
+      </div>
+    </details>
   );
 }
 
@@ -390,6 +443,7 @@ export function VueDemandesV10({
   resultat = null,
   messageDisponible = true,
   avecCarnet = false,
+  avecTrouver = false,
   declarables,
 }: {
   /** Les demandes reçues, pas encore déclarées, dont le SIRET est connu (calculé par la page). */
@@ -397,6 +451,8 @@ export function VueDemandesV10({
   dossier: DossierVue;
   /** « Mon carnet » ouvert pour lui (`carnetOuvertPour`), calculé par la page. */
   avecCarnet?: boolean;
+  /** « Trouver » ouvert pour lui (`annuaireOuvert`), calculé par la page. */
+  avecTrouver?: boolean;
   /** `null` : la lecture a échoué (état d'erreur avec « Réessayer »). */
   demandes: DemandeEspace[] | null;
   maintenant: Date;
@@ -440,13 +496,23 @@ export function VueDemandesV10({
       {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
       prenom={dossier.prenom}
       titre={T.demandesTitre}
+      bandeau={{
+        decor: <Telephone className="sb-decor sb-decor-bandeau" />,
+        contenu: (
+          <p className="w-full text-[18px]">
+            {demandes && enteteAppel(demandes, maintenant) === "actif"
+              ? D.entetePasObligationAppel
+              : D.entetePasObligation}
+          </p>
+        ),
+      }}
     >
       <div className="mt-4 space-y-6" data-vue-b="">
         <OngletsEntreprises
           contexte={contexte}
           actif="demandes"
           avecDemandes
-          avecTrouver={annuaireOuvert(dossier)}
+          avecTrouver={avecTrouver}
           avecCarnet={avecCarnet}
         />
         <EncartAvenantAppel etat={encartAppel} base={contexte.base} corps18 />
@@ -461,7 +527,19 @@ export function VueDemandesV10({
         {demandes === null ? (
           <EtatErreur href={lienOnglet(contexte, "/demandes")} />
         ) : demandes.length === 0 ? (
-          <EtatVide icone="clients" phrase={D.vide} />
+          <EtatVide
+            icone="clients"
+            dessin={<BoiteAuxLettres />}
+            phrase={D.vide}
+            {...(contexte.mode === "apporteur"
+              ? {
+                  action: {
+                    href: lienOnglet(contexte, "/ma-page") ?? "",
+                    libelle: T.voirMaPage,
+                  },
+                }
+              : {})}
+          />
         ) : (
           <>
             {demandes.every((d) => traitee(d)) ? null : (

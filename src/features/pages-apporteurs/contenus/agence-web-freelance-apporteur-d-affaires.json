@@ -1,14 +1,14 @@
 {
   "slug": "agence-web-freelance-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Agence web ou freelance : devenir apporteur d'affaires ?",
-  "description": "Agence web ou freelance du numérique : présenter à La Journée IA un client qui vous consulte sur l'IA, sans l'ajouter à votre catalogue.",
+  "description": "Un client de votre agence web vous questionne sur l'IA ? Présentez-le à Axion-IA.com et touchez une commission, sans ajouter de prestation à votre catalogue.",
   "h1": "Agence web ou freelance : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
   "accroche": "Vos clients parlent déjà d'IA. Présentez-leur une équipe.",
-  "reponse": "Oui, une agence web ou un freelance peut le faire, avec un SIREN actif. Vous présentez le client qui vous questionne sur l'IA, sans ajouter de prestation à votre catalogue.",
+  "reponse": "Oui, une agence web ou un freelance peut devenir apporteur d'affaires avec un SIREN actif. Vous présentez à Axion-IA.com le client qui vous questionne sur l'IA, sans ajouter de prestation à votre catalogue.",
   "chapo": "Pour les créateurs de sites, les agences de communication et les indépendants du numérique.",
-  "fil": "Agence web et freelance",
+  "fil": "Agence web ou freelance apporteur d'affaires",
   "illustration": {
     "nom": "chemin",
     "mots": ["Vos clients", "Hors de votre devis", "Une présentation"],
@@ -17,8 +17,8 @@
   "sections": [
     {
       "id": "contexte",
-      "intertitre": "Pourquoi vos clients vous en parlent-ils ?",
-      "accent": "parlent",
+      "intertitre": "Pourquoi un client pose-t-il sa question d'IA à son agence web ?",
+      "accent": "agence web",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -226,8 +226,7 @@
     },
     {
       "id": "argent",
-      "intertitre": "Qu'est-ce qui vous est payé ?",
-      "accent": "payé",
+      "intertitre": "Que touche une agence web pour un client présenté ?",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -287,7 +286,7 @@
     },
     {
       "question": "Mon agence peut-elle citer Axion-IA.com sur son site ?",
-      "reponse": "Oui, la marque et le logo s'utilisent gratuitement en suivant la charte. Présentez-vous comme apporteur indépendant, jamais comme représentant de la société.",
+      "reponse": "Oui, une agence apporteuse d'affaires peut citer Axion-IA.com et utiliser son logo gratuitement, en suivant la charte. Elle se présente comme apporteur indépendant, sans parler au nom de la société.",
       "sources": [
         {
           "type": "site",
@@ -303,7 +302,7 @@
     },
     {
       "question": "Mon client me paie un forfait mensuel de maintenance : faut-il le signaler ?",
-      "reponse": "Oui, signalez toute relation d'affaires avec l'entreprise que vous déclarez. La déclaration reste possible, et c'est Axion-IA.com qui paie votre commission, pas votre client.",
+      "reponse": "Oui, le contrat d'apporteur demande de signaler toute relation d'affaires, forfait de maintenance compris. Le client reste déclarable, et c'est Axion-IA.com qui paie la commission, pas lui.",
       "sources": [
         {
           "type": "site",
@@ -319,7 +318,7 @@
     },
     {
       "question": "Puis-je habiller la plaquette aux couleurs de mon agence web ?",
-      "reponse": "Non, les documents de présentation se transmettent tels quels. Vous pouvez les joindre à votre propre message, avec vos mots, sans parler de prix ni de résultats.",
+      "reponse": "Non, la plaquette d'Axion-IA.com se transmet telle quelle. L'agence peut la joindre à son propre message, avec ses mots, sans parler de prix ni de résultats.",
       "sources": [
         {
           "type": "site",
@@ -335,7 +334,7 @@
     },
     {
       "question": "Un freelance du numérique doit-il créer une société pour commencer ?",
-      "reponse": "Non, il faut un numéro SIREN valide et actif : une micro-entreprise déjà ouverte répond à cette exigence. Vérifiez que l'apport d'affaires entre dans votre activité déclarée.",
+      "reponse": "Non, un freelance signe le contrat d'apporteur avec un SIREN valide et actif : une micro-entreprise déjà ouverte convient. Il vérifie que l'apport d'affaires entre dans son activité déclarée.",
       "sources": [
         {
           "type": "site",
@@ -346,7 +345,7 @@
     },
     {
       "question": "Faut-il prévoir un compte rendu après avoir déclaré un client de l'agence ?",
-      "reponse": "Non, seules les informations de la déclaration sont demandées. Axion-IA.com conduit ensuite la relation commerciale, et vous retournez à vos chantiers web.",
+      "reponse": "Non, l'agence web remplit seulement la déclaration. Axion-IA.com conduit ensuite la relation commerciale avec le client, sans compte rendu à fournir.",
       "sources": [
         {
           "type": "site",
@@ -377,6 +376,10 @@
     {
       "type": "page",
       "slug": "situation-type-consultant"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-vente-en-ligne"
     },
     {
       "type": "site",

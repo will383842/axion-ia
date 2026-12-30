@@ -36,6 +36,8 @@ export interface DonneesPublies {
   readonly enLigne: number;
   readonly cetteSemaine: number;
   readonly vues: number;
+  /** Au moins une visite comptée quelque part : un 0 est alors un vrai zéro. */
+  readonly mesurees: boolean;
   readonly total: number;
   readonly page: number;
   readonly pages: number;
@@ -74,6 +76,7 @@ const INDISPONIBLE = (page: number): DonneesPublies => ({
   enLigne: 0,
   cetteSemaine: 0,
   vues: 0,
+  mesurees: false,
   total: 0,
   page,
   pages: 1,
@@ -168,7 +171,7 @@ export async function lirePublies(
       where = { ...tous, generatedByJobId: { in: jobs.map((j) => j.id) } };
     }
 
-    const [enLigne, somme, recents] = await Promise.all([
+    const [enLigne, somme, recents, mesure] = await Promise.all([
       prisma.article.count({ where }),
       prisma.article.aggregate({ where, _sum: { viewsCount: true } }),
       prisma.article.findMany({
@@ -176,7 +179,10 @@ export async function lirePublies(
         select: { publishedAt: true },
         take: 2000,
       }),
+      // Tous articles confondus : la mesure existe (ou non) pour le site, pas pour un filtre.
+      prisma.article.findFirst({ where: { viewsCount: { gt: 0 } }, select: { id: true } }),
     ]);
+    const mesurees = mesure !== null;
     const cetteSemaine = recents.filter(
       (a) => a.publishedAt && aujourdhuiParis(a.publishedAt) >= lundi,
     ).length;
@@ -196,6 +202,7 @@ export async function lirePublies(
         enLigne,
         cetteSemaine,
         vues,
+        mesurees,
         total: enLigne,
         page,
         pages,
@@ -219,6 +226,7 @@ export async function lirePublies(
       enLigne,
       cetteSemaine,
       vues,
+      mesurees,
       total: filtrees.length,
       page,
       pages,

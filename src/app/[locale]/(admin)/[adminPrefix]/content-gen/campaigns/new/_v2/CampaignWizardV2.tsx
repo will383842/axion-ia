@@ -278,6 +278,24 @@ function formatDuration(days: number): string {
   return months <= 1 ? "~1 mois" : `~${months} mois`;
 }
 
+/** Bornes du serveur, dites à l'écran avant qu'il ne refuse sans explication. */
+function refusDeSaisie(s: WizardState): string | null {
+  const nom = s.name.trim().length;
+  if (nom < 2) return "Donnez un nom à la campagne (2 caractères au moins).";
+  if (nom > 120) return "Nom de la campagne : 120 caractères au plus.";
+  if (s.dailyArticles < 1 || s.dailyArticles > 1000) {
+    return "Contenus par jour : saisissez un nombre de 1 à 1000.";
+  }
+  if (s.targetPerCity < 1 || s.targetPerCity > 200) {
+    return "Cible de contenus par ville : de 1 à 200.";
+  }
+  const rayon = s.villeSurroundingRadiusKm;
+  if (s.villeSurroundingMode === "radius" && (rayon < 5 || rayon > 200)) {
+    return "Rayon autour des villes : de 5 à 200 km (étape 2).";
+  }
+  return null;
+}
+
 // ─── Composant principal ────────────────────────────────────────────────────
 
 export function CampaignWizardV2({
@@ -339,9 +357,12 @@ export function CampaignWizardV2({
   const mixValid = state.mixMode === "manual" || Math.abs(weightsSum - 100) <= 1;
   const canGoStep2 = hasContentType && mixValid;
   const canGoStep3 = !!state.serviceSector;
-  const canGoStep4 = state.name.trim().length >= 2 && state.dailyArticles >= 1;
+  const refusEtape3 = refusDeSaisie(state);
 
   const est = estimateTotals(state.dailyArticles);
+  // Sans limite, le montant ne couvre qu'un mois : l'écran doit le dire à côté du chiffre.
+  const sansLimite = state.durationMode === "unlimited";
+  const surTrenteJours = sansLimite ? ` pour ${JOURS_ESTIMATION} jours` : "";
 
   /** Carte « quoi » active si ses poids correspondent exactement à l'état. */
   function isQuickTypeActive(qt: QuickType): boolean {
@@ -369,7 +390,7 @@ export function CampaignWizardV2({
     if (action === "launch") {
       const volume = est.totalArticles.toLocaleString("fr-FR");
       const cout = formatCost(est.costUsd).replace("~", "");
-      const texte = `Lancer "${state.name.trim()}" ? ${state.dailyArticles} contenus par jour, environ ${volume} en ${JOURS_ESTIMATION} jours, soit environ ${cout} si tout est produit. Le plafond de dépense du jour s'applique.`;
+      const texte = `Lancer "${state.name.trim()}" ? ${state.dailyArticles} contenu${state.dailyArticles > 1 ? "s" : ""} par jour, environ ${volume} en ${JOURS_ESTIMATION} jours, soit environ ${cout} si tout est produit. Le plafond de dépense du jour s'applique.${sansLimite ? " La campagne n'a pas de limite : elle continue ensuite jusqu'à son arrêt." : ""}`;
       if (!window.confirm(texte)) return;
     }
     update("submitting", true);
@@ -406,6 +427,8 @@ export function CampaignWizardV2({
           ? { villeSurroundingRadiusKm: state.villeSurroundingRadiusKm }
           : {}),
         durationMode: state.durationMode,
+        // Le coût montré au récapitulatif, pour que la fiche le redise ensuite.
+        estimatedCostUsd: est.costUsd,
         action,
         ...(action === "launch" && confirmation
           ? {
@@ -885,6 +908,7 @@ export function CampaignWizardV2({
                 onChange={(e) => update("name", e.target.value)}
                 className="admin-input"
                 placeholder="ex: Campagne Audits Q3 2026"
+                maxLength={120}
                 aria-label="Nom de la campagne"
               />
             </label>
@@ -1014,11 +1038,18 @@ export function CampaignWizardV2({
               </div>
               <div>
                 <dt className="text-[color:var(--color-admin-fg-soft)]">Coût estimé</dt>
-                <dd className="font-semibold">{formatCost(est.costUsd)}</dd>
+                <dd className="font-semibold">
+                  {formatCost(est.costUsd)}
+                  {surTrenteJours}
+                </dd>
               </div>
               <div>
                 <dt className="text-[color:var(--color-admin-fg-soft)]">Horizon</dt>
-                <dd className="font-semibold">{formatDuration(JOURS_ESTIMATION)}</dd>
+                <dd className="font-semibold">
+                  {sansLimite
+                    ? `Sans limite (estimation sur ${JOURS_ESTIMATION} jours)`
+                    : formatDuration(JOURS_ESTIMATION)}
+                </dd>
               </div>
             </dl>
             <p className="mt-[var(--space-admin-2,4px)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-soft)]">
@@ -1059,11 +1090,15 @@ export function CampaignWizardV2({
               <dt className="font-medium text-[color:var(--color-admin-fg-soft)]">Volume</dt>
               <dd className="font-semibold">
                 {state.dailyArticles}/jour · ~{est.totalArticles.toLocaleString("fr-FR")} contenus
+                {sansLimite ? ` sur ${JOURS_ESTIMATION} jours` : ""}
               </dd>
             </div>
             <div>
               <dt className="font-medium text-[color:var(--color-admin-fg-soft)]">Coût estimé</dt>
-              <dd className="font-semibold">{formatCost(est.costUsd)}</dd>
+              <dd className="font-semibold">
+                {formatCost(est.costUsd)}
+                {surTrenteJours}
+              </dd>
             </div>
             <div>
               <dt className="font-medium text-[color:var(--color-admin-fg-soft)]">Horizon</dt>
@@ -1173,8 +1208,8 @@ export function CampaignWizardV2({
                 toast.error("Choisissez une verticale");
                 return;
               }
-              if (state.step === 3 && !canGoStep4) {
-                toast.error("Nom + contenus/jour requis");
+              if (state.step === 3 && refusEtape3) {
+                toast.error(refusEtape3);
                 return;
               }
               update("step", (state.step + 1) as 1 | 2 | 3 | 4);

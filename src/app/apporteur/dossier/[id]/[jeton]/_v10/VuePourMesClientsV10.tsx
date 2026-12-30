@@ -9,6 +9,7 @@ import {
   fichesCorrespondantes,
 } from "@/features/apporteurs-reseau/supports/catalogue";
 import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import type { CleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
@@ -21,7 +22,10 @@ import { BienImprimer } from "./supports/BienImprimer";
 import { CarteDeVisite, type DonneesCarte } from "./supports/CarteDeVisite";
 import { CarteFicheVedette } from "./supports/CarteFicheVedette";
 import { CarteFlyer, CarteFlyerVedette } from "./supports/CarteFlyer";
+import { BlocGuides, VueGuide } from "./supports/Guides";
 import { CarteSupport } from "./supports/CarteSupport";
+import { KitImprimer } from "./supports/KitImprimer";
+import { TEXTES_KIT } from "./textes-v10/kit-imprimer";
 import { TEXTES_SUPPORTS as T } from "./textes-v10/supports";
 
 export interface PropsVuePourMesClientsV10 {
@@ -39,6 +43,15 @@ export interface PropsVuePourMesClientsV10 {
   readonly afficheJourneeIa?: boolean;
   /** Les flyers 2027 au nom de la personne ; absents en console. */
   readonly flyers?: DonneesFlyers | null;
+  /**
+   * « Mon kit à imprimer » : remplace « Bien imprimer ». La page ne le demande que si
+   * `APPORTEUR_KIT_IMPRIMER_ENABLED` ET les flyers à prix sont allumés ; sans carte ni flyers, ancien onglet.
+   */
+  readonly kitImprimer?: boolean;
+  /** Le dossier compressé du kit vient d'échouer. */
+  readonly kitErreur?: boolean;
+  /** Les guides « Pour moi » (`APPORTEUR_GUIDES_ENABLED`) ; absents : éteint. */
+  readonly guides?: { readonly nom: string; readonly ouvert: CleGuide | null };
 }
 
 const PILULE = "sb-onglet text-[18px] font-bold";
@@ -54,7 +67,13 @@ export async function VuePourMesClientsV10({
   kitRaison = "indisponible",
   afficheJourneeIa = false,
   flyers = null,
+  kitImprimer = false,
+  kitErreur = false,
+  guides,
 }: PropsVuePourMesClientsV10): Promise<React.JSX.Element> {
+  if (guides?.ouvert) {
+    return VueGuide({ ctx, cle: guides.ouvert, nom: guides.nom, kitReseaux });
+  }
   const recherche = q.trim();
   // Les flyers 2027 remplacent les anciennes fiches à remettre : restent les fiches « Pour moi » et, tant que le
   // flyer La Journée IA n'est pas proposé (réglage des prix éteint, ou pas de téléphone), l'affiche à son nom.
@@ -89,7 +108,9 @@ export async function VuePourMesClientsV10({
 
   // Sans recherche : un panneau par onglet, sans JavaScript (l'onglet ouvert est celui de l'ancre, voir la feuille de style).
   const onglets = recherche === "";
-  const vuePourMoi = pourMoi.length > 0;
+  const montreGuides = guides !== undefined && recherche === "";
+  const vuePourMoi = pourMoi.length > 0 || montreGuides;
+  const monKit = kitImprimer && carte && flyers ? { carte, flyers } : null;
 
   return (
     <div data-supports-v10="" data-onglets={onglets ? "" : undefined}>
@@ -97,7 +118,20 @@ export async function VuePourMesClientsV10({
       <div className="sb-bloc sb-tete" data-fond="encre">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 aria-hidden="true" className="sb-titre-page font-extrabold">
-            {T.bandeau.titre} <em data-accent="">{T.bandeau.accent}</em>
+            {monKit && onglets ? (
+              <>
+                <span data-titre-supports="">
+                  {T.bandeau.titre} <em data-accent="">{T.bandeau.accent}</em>
+                </span>
+                <span data-titre-kit="">
+                  {TEXTES_KIT.titre.debut} <em data-accent="">{TEXTES_KIT.titre.accent}</em>
+                </span>
+              </>
+            ) : (
+              <>
+                {T.bandeau.titre} <em data-accent="">{T.bandeau.accent}</em>
+              </>
+            )}
           </h2>
           {estConsole(ctx) ? null : (
             <form
@@ -152,9 +186,11 @@ export async function VuePourMesClientsV10({
             {T.ancres.reseaux}
           </a>
         ) : null}
-        <a href="#bien-imprimer" className={PILULE}>
-          {T.onglets.imprimer}
-        </a>
+        {monKit && !onglets ? null : (
+          <a href="#bien-imprimer" className={PILULE}>
+            {monKit ? TEXTES_KIT.onglet : T.onglets.imprimer}
+          </a>
+        )}
       </nav>
 
       {sansResultat ? (
@@ -264,6 +300,7 @@ export async function VuePourMesClientsV10({
                   <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
                 ))}
               </ul>
+              {montreGuides ? <BlocGuides ctx={ctx} /> : null}
             </Bloc>
           </section>
         </div>
@@ -271,7 +308,13 @@ export async function VuePourMesClientsV10({
 
       {sectionCarte ? <div data-onglet="carte">{sectionCarte}</div> : null}
       <div data-onglet="imprimer">
-        <BienImprimer ctx={ctx} fiches={toutes} flyers={personne ? proposes : []} />
+        {monKit ? (
+          onglets ? (
+            <KitImprimer ctx={ctx} carte={monKit.carte} flyers={monKit.flyers} erreur={kitErreur} />
+          ) : null
+        ) : (
+          <BienImprimer ctx={ctx} fiches={toutes} flyers={personne ? proposes : []} />
+        )}
       </div>
     </div>
   );

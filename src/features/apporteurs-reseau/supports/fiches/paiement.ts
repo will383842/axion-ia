@@ -11,8 +11,11 @@ import type { FicheTextes } from "../types";
  *
  * `auDix` : SON contrat promet « au plus tard le 10 du mois qui suit » (2.13, ou avenant en vigueur) ;
  * sinon trente jours, comme ce qu'il a signé.
+ *
+ * `sansDelai` : pour la SEULE vignette de « Mes supports », une image servie à tous les contrats. Elle ne
+ * montre aucun délai de versement.
  */
-export function fichePaiement(auDix = false): FicheTextes {
+export function fichePaiement(auDix = false, sansDelai = false): FicheTextes {
   return {
     cle: "paiement",
     titreDocument: "Comment je suis payé · Axion-IA.com",
@@ -25,7 +28,7 @@ export function fichePaiement(auDix = false): FicheTextes {
       apres: "",
       chapo: "De l’encaissement du client au virement sur votre compte.",
       pastilles: [],
-      arche: auDix ? "le 10" : `${ECHEANCE_JOURS} j`,
+      arche: sansDelai ? "€" : auDix ? "le 10" : `${ECHEANCE_JOURS} j`,
     },
     cartes: [
       {
@@ -40,10 +43,16 @@ export function fichePaiement(auDix = false): FicheTextes {
       },
       {
         numero: "3",
-        titre: auDix ? "Virement le mois suivant" : `Virement sous ${ECHEANCE_JOURS} jours`,
-        texte: auDix
-          ? "Au plus tard le 10 du mois qui suit l’encaissement."
-          : `Au plus tard ${ECHEANCE_JOURS} jours après l’encaissement.`,
+        titre: sansDelai
+          ? "Vous êtes payé"
+          : auDix
+            ? "Virement le mois suivant"
+            : `Virement sous ${ECHEANCE_JOURS} jours`,
+        texte: sansDelai
+          ? "Par virement, à la date écrite sur la facture."
+          : auDix
+            ? "Au plus tard le 10 du mois qui suit l’encaissement."
+            : `Au plus tard ${ECHEANCE_JOURS} jours après l’encaissement.`,
       },
     ],
     avant: [],
@@ -62,9 +71,11 @@ export function fichePaiement(auDix = false): FicheTextes {
               "(autofacturation) et vous l’envoyons par e-mail avec son décompte. Vous la retrouvez aussi dans votre espace.",
           },
           {
-            titre: auDix
-              ? "Le virement arrive au plus tard le 10 du mois qui suit cet encaissement."
-              : `Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après cet encaissement.`,
+            titre: sansDelai
+              ? "Le virement arrive à la date écrite sur la facture."
+              : auDix
+                ? "Le virement arrive au plus tard le 10 du mois qui suit cet encaissement."
+                : `Le virement arrive au plus tard ${ECHEANCE_JOURS} jours après cet encaissement.`,
             texte: `${auDix ? "Un seul virement par mois. Payé en janvier, versé au plus tard le 10 février. " : ""}L’échéance est écrite sur la facture. Vous avez ${DELAI_CONTESTATION_APPORTEUR_JOURS} jours pour la contester si une mention vous semble inexacte.`,
           },
         ],

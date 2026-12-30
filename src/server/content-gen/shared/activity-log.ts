@@ -15,8 +15,8 @@
  *
  * ⚠️ CE FICHIER EST UNE ENVELOPPE, ET SEULEMENT ÇA (2026-09-16).
  *
- * Il est `"use server"` et lit `next/headers` : ses exports sont des Server
- * Actions, et `headers()` LÈVE hors d'une requête. Un worker BullMQ qui
+ * Il lit `next/headers` : `headers()` LÈVE hors d'une requête. Ce n'est PAS une
+ * Server Action : `session` est fournie par l'appelant, déjà contrôlée. Un worker BullMQ qui
  * l'appelait n'écrivait donc rien — l'appel à `headers()` et le `create`
  * partageaient le même `try`, et le `catch` best-effort cachait tout. Le
  * chemin d'écriture vit désormais dans `activity-log-writer.ts`, qui n'a ni
@@ -27,7 +27,8 @@
  * ligne d'audit.
  */
 
-"use server";
+// Pas de `server-only` : la garde du worker suit aussi ce module (via `review.ts`).
+// `next/headers` suffit à le tenir hors d'un bundle client.
 
 import { headers } from "next/headers";
 import type { AdminSession } from "@/server/actions/content-gen/_auth";

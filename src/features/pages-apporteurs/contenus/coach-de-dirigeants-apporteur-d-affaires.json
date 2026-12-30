@@ -1,14 +1,14 @@
 {
   "slug": "coach-de-dirigeants-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Coach de dirigeants : devenir apporteur d'affaires ?",
-  "description": "Coach de dirigeants : recommander La Journée IA à la personne que vous accompagnez, en disant clairement que vous serez rémunéré.",
+  "description": "Coach de dirigeants : présenter La Journée IA à la personne que vous accompagnez, annoncer votre commission et protéger la confiance.",
   "h1": "Coach de dirigeants : recommander La Journée IA ?",
   "h1Accent": "recommander",
   "accroche": "Vous faites grandir des dirigeants. Ouvrez-leur une porte de plus.",
-  "reponse": "Oui, à condition de le dire clairement à la personne accompagnée. Vous présentez, et la décision reste entièrement la sienne.",
+  "reponse": "Oui, un coach de dirigeants peut devenir apporteur d'affaires, à condition d'annoncer sa commission à la personne accompagnée. Il présente La Journée IA d'Axion-IA.com, et la décision reste entièrement celle du dirigeant.",
   "chapo": "Une recommandation payée ne se glisse pas dans une séance : elle se dit à voix haute.",
-  "fil": "Coach de dirigeants",
+  "fil": "Coach de dirigeants apporteur d'affaires",
   "illustration": {
     "nom": "carnet",
     "mots": ["En confiance", "Dit clairement", "Sa décision"],
@@ -126,7 +126,7 @@
         ],
         "paragraphes": [
           "Un dirigeant accompagné dit ce qu'il n'avoue pas en comité : des soirées passées à répondre, des décisions repoussées faute de chiffres.",
-          "Ces confidences restent entre vous. Rien de vos séances ne remonte à la société."
+          "Ces confidences restent entre vous. Rien de vos séances ne remonte à Axion-IA.com."
         ],
         "dessin": "siege"
       }
@@ -225,8 +225,8 @@
     },
     {
       "id": "argent",
-      "intertitre": "Qu'est-ce que le contrat vous paie ?",
-      "accent": "contrat",
+      "intertitre": "Quelle commission pour un coach qui recommande ?",
+      "accent": "commission",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -271,11 +271,11 @@
     "choix": ["dirigeants"],
     "accroche": "Pour un dirigeant que vous n'accompagnez pas, ce flyer présente un temps de travail avec un expert IA."
   },
-  "questionsIntertitre": "Que se demande un coach avant de signer ?",
+  "questionsIntertitre": "Confiance, accord, commission : que demandent les coachs ?",
   "questions": [
     {
       "question": "La société dira-t-elle à la personne que ses coordonnées viennent de moi ?",
-      "reponse": "Oui, le premier message que la personne reçoit d'Axion-IA.com cite vos prénom et nom comme source de ses coordonnées : elle sait d'où vient la proposition.",
+      "reponse": "Oui, le premier message d'Axion-IA.com à la personne cite vos prénom et nom comme source de ses coordonnées : elle sait d'où vient la proposition.",
       "sources": [
         {
           "type": "site",
@@ -286,7 +286,7 @@
     },
     {
       "question": "Puis-je montrer à la personne accompagnée les documents remis par la société ?",
-      "reponse": "Oui, vous pouvez présenter les documents remis par la société à la personne accompagnée, à condition de les montrer tels qu'ils sont, sans les modifier.",
+      "reponse": "Oui, un coach peut montrer les documents remis par Axion-IA.com à la personne qu'il accompagne, à condition de les laisser tels qu'ils sont.",
       "sources": [
         {
           "type": "site",
@@ -297,7 +297,7 @@
     },
     {
       "question": "Puis-je en parler à plusieurs dirigeants que j'accompagne ?",
-      "reponse": "Oui, autant de dirigeants accompagnés que vous le souhaitez, un échange à la fois et avec leur accord. Les messages en masse non sollicités restent interdits.",
+      "reponse": "Oui, un coach peut parler de La Journée IA à chaque dirigeant qu'il accompagne, un échange à la fois et avec son accord. Les messages en masse non sollicités restent interdits.",
       "sources": [
         {
           "type": "site",
@@ -313,7 +313,7 @@
     },
     {
       "question": "Un coach de dirigeants peut-il être apporteur d'affaires en plus de ses séances ?",
-      "reponse": "Oui, le contrat ne demande aucune exclusivité et ne fixe aucun volume. Il faut un numéro SIREN actif pour signer, et vos accompagnements restent les vôtres.",
+      "reponse": "Oui, un coach garde ses accompagnements : le contrat d'apporteur d'Axion-IA.com n'impose ni exclusivité ni volume. Il lui faut un SIREN actif pour signer.",
       "sources": [
         {
           "type": "site",
@@ -334,7 +334,7 @@
     },
     {
       "question": "Combien touche un coach si son client accompagné achète La Journée IA ?",
-      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "reponse": "Quand le client accompagné paie sa Journée IA, le coach touche {{commission}} HT. S'y ajoutent, à part, {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat.",
       "sources": [
         {
           "type": "site",
@@ -350,7 +350,7 @@
     },
     {
       "question": "Comment un coach commence-t-il à recommander La Journée IA ?",
-      "reponse": "Commencez par un rendez-vous pour lire le contrat, signez avec votre SIREN, puis parlez de la journée à un dirigeant qui l'accepte.",
+      "reponse": "Le coach prend rendez-vous avec Axion-IA.com, lit le contrat et le signe avec son SIREN. Il parle ensuite de La Journée IA à un premier dirigeant, hors séance.",
       "sources": [
         {
           "type": "site",
@@ -382,6 +382,14 @@
     {
       "type": "page",
       "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "consultant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
     }
   ],
   "appel": {

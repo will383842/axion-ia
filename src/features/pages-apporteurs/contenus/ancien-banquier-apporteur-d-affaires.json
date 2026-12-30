@@ -1,14 +1,14 @@
 {
   "slug": "ancien-banquier-apporteur-d-affaires",
-  "misAJour": "2026-12-29",
+  "misAJour": "2026-12-30",
   "titre": "Ancien banquier : devenir apporteur d'affaires ?",
-  "description": "Vous avez suivi des dirigeants depuis une agence ou un centre d'affaires : ce que ce carnet permet, et ce que le contrat demande avant de les présenter.",
-  "h1": "Ancien chargé d'affaires en banque : et maintenant ?",
-  "h1Accent": "maintenant",
+  "description": "Ancien banquier ou chargé d'affaires : présenter les dirigeants que vous connaissez, ce que votre ancien contrat permet, et ce que le nôtre demande.",
+  "h1": "Ancien banquier : devenir apporteur d'affaires auprès des dirigeants ?",
+  "h1Accent": "apporteur d'affaires",
   "accroche": "Vous connaissez leurs projets. Offrez-leur une belle rencontre.",
-  "reponse": "Vous connaissez des dirigeants et la façon dont leurs entreprises tournent. Avec un SIREN actif, vous pouvez les présenter à Axion-IA.com.",
+  "reponse": "Oui, un ancien banquier peut devenir apporteur d'affaires avec un SIREN actif, si ses engagements envers la banque le permettent. Il présente à Axion-IA.com des dirigeants qu'il connaît, avec leur accord.",
   "chapo": "Vos conversations avec des dirigeants ont de la valeur : chaque entreprise présentée qui achète vous ouvre une commission.",
-  "fil": "Ancien banquier",
+  "fil": "Ancien banquier apporteur d'affaires",
   "illustration": {
     "nom": "table",
     "mots": ["Des dirigeants connus", "Une autre conversation", "Un secteur familier"],
@@ -66,7 +66,7 @@
         ],
         "paragraphes": [
           "Oui, si vos engagements envers la banque le permettent. Reprenez d'abord contact : le contrat demande une vraie rencontre ou un vrai échange avec la personne inscrite.",
-          "Avant de transmettre ses coordonnées, prévenez-la et dites-lui pourquoi. Ce que vous savez de ses comptes reste chez vous."
+          "Avant de transmettre ses coordonnées, prévenez-la et dites-lui pourquoi. Ce que vous savez de ses comptes reste avec vous."
         ],
         "dessin": "conversation"
       }
@@ -88,9 +88,9 @@
         ],
         "sites": [
           {
-            "nom": "Service-public.gouv.fr",
-            "adresse": "https://www.service-public.gouv.fr/",
-            "texte": "Le site officiel de l'administration française, à consulter pour votre situation."
+            "nom": "Service-Public : la clause de non-concurrence",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1910",
+            "texte": "La fiche officielle sur la clause de non-concurrence d'un contrat de travail, à lire à côté de votre ancien contrat."
           }
         ]
       }
@@ -207,7 +207,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un atelier de mécanique de précision",
+            "titre": "Un sous-traitant de l'aéronautique",
             "texte": "Des gammes courtes, des devis à chiffrer et des contrôles à documenter.",
             "taille": "pme",
             "dessin": "atelier"
@@ -269,7 +269,7 @@
   "premierClient": {
     "intertitre": "Qui revoir après la banque ?",
     "accent": "après la banque",
-    "connaissances": "La dirigeante de PME dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer.",
+    "connaissances": "La dirigeante dont vous avez suivi les projets prend encore de vos nouvelles. Invitez-la à déjeuner, puis laissez-lui un flyer.",
     "visites": "Dans un parc d'entreprises, vous savez lire une activité d'un coup d'œil. Présentez-vous au dirigeant et laissez le flyer de La Journée IA."
   },
   "flyersMetier": {
@@ -296,7 +296,7 @@
     },
     {
       "question": "Puis-je recontacter les dirigeants que je suivais quand j'étais à la banque ?",
-      "reponse": "Oui, si vos engagements envers la banque le permettent. Relisez votre ancien contrat, reprenez une vraie conversation et n'utilisez aucune information tirée des dossiers bancaires.",
+      "reponse": "Oui, un ancien banquier peut recontacter ces dirigeants si ses engagements envers la banque le permettent. Il relit son ancien contrat, reprend une vraie conversation et n'utilise aucune information tirée des dossiers bancaires.",
       "sources": [
         {
           "type": "site",
@@ -312,7 +312,7 @@
     },
     {
       "question": "Comment parler d'IA à un dirigeant quand on vient de la banque ?",
-      "reponse": "Partez d'une tâche dont il vous parle, puis proposez La Journée IA, chez lui, avec un audit puis la formation des équipes. Laissez le conseil financier de côté.",
+      "reponse": "Partez d'une tâche dont le dirigeant vous parle, puis citez La Journée IA : un audit chez lui, puis la formation des équipes. Laissez le conseil financier de côté.",
       "sources": [
         {
           "type": "site",
@@ -339,7 +339,7 @@
     },
     {
       "question": "Faut-il noter ses rendez-vous comme à la banque ?",
-      "reponse": "Non, aucun compte rendu n'est demandé. Le formulaire recueille seulement l'établissement, la personne rencontrée, le moyen de la joindre et la date du contact.",
+      "reponse": "Non, Axion-IA.com ne demande aucun compte rendu. L'ancien banquier remplit une déclaration courte : l'établissement, la personne rencontrée, comment la joindre et la date de l'échange.",
       "sources": [
         {
           "type": "site",
@@ -355,7 +355,7 @@
     },
     {
       "question": "Un ancien banquier peut-il garder une activité de conseil à côté ?",
-      "reponse": "Oui, aucune exclusivité n'est prévue. Gardez seulement vos règles professionnelles et la confidentialité due à vos clients, et ne présentez pas votre propre société.",
+      "reponse": "Oui, le contrat d'apporteur laisse un ancien banquier poursuivre son activité de conseil. Il garde ses règles professionnelles, la confidentialité due à ses clients, et ne présente pas sa propre société.",
       "sources": [
         {
           "type": "site",
@@ -394,8 +394,8 @@
     }
   ],
   "appel": {
-    "intertitre": "Un premier nom vous vient déjà ?",
-    "accent": "nom",
+    "intertitre": "Un ancien client dirigeant vous revient en mémoire ?",
+    "accent": "revient en mémoire",
     "texte": "Racontez-nous vos années de banque autour d'un rendez-vous tranquille. Pensez à relire les engagements pris envers votre ancien employeur avant de nous rejoindre."
   },
   "avantages": [],

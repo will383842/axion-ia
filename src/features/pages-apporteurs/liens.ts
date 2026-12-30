@@ -15,6 +15,7 @@ export const DOMAINES_OFFICIELS: ReadonlyArray<string> = [
   "service-public.fr",
   "service-public.gouv.fr",
   "formalites.entreprises.gouv.fr",
+  "inpi.fr",
   "entreprises.gouv.fr",
   "lassuranceretraite.fr",
   "legifrance.gouv.fr",

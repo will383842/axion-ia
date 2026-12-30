@@ -94,6 +94,8 @@ describe("garde statique", () => {
       "src/features/echanges/fil-conversation.ts",
       "src/lib/rgpd-dossier-client.ts",
       "src/lib/rgpd-erase.ts",
+      // Registre de rotation de la clé PII : des NOMS de colonnes seulement, aucune lecture.
+      "src/lib/pii-colonnes-chiffrees.ts",
     ];
     const fautifs = fichiers(join(RACINE, "src"))
       .map((f) => relative(RACINE, f).split("\\").join("/"))

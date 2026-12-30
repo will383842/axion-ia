@@ -26,6 +26,11 @@ on:
           - plausible-clickhouse
           - fichiers-deposes
           - pieces-legales
+      archive:
+        description: "Facultatif : clé R2 de l'archive (ex. postgres/monthly/nom.enc), avec un seul test. Vide = la dernière"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -33,7 +38,7 @@ permissions:
 jobs:
   restore-postgres:
     name: Drill restore Postgres (R2 → PG éphémère)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # fournit le client PostgreSQL 16 (runbook R22)
     timeout-minutes: 30
     if: ${{ vars.MONTHLY_RESTORE_DRILL_ENABLED != 'false' && (!inputs.test || inputs.test == 'tous' || inputs.test == 'postgres') }}
     services:
@@ -58,6 +63,20 @@ jobs:
       - uses: actions/checkout@v6
       - name: Install aws-cli
         run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Client PostgreSQL de la version du serveur d'essai
+        id: client
+        run: bash scripts/ci/installer-client-postgres.sh
+      - name: Compte rendu si le client PostgreSQL manque
+        if: ${{ failure() && steps.client.outcome == 'failure' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP_REPORT_URL: https://axion-ia.com
+          BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
+          BACKUP_SOURCE: github_ci
+        run: >-
+          bash scripts/ci/drill-compte-rendu.sh postgres POSTGRES-DRILL latest-daily 60
+          bash -c 'echo motif=client_postgres_absent >>"$DRILL_RESULTAT"; exit 1'
       - name: Drill restore + report RestoreDrill
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -65,17 +84,22 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           # Reporting dashboard (prod) :
           BACKUP_REPORT_URL: https://axion-ia.com
           BACKUP_INGEST_SECRET: ${{ secrets.BACKUP_INGEST_SECRET }}
           BACKUP_SOURCE: github_ci
+          # Toute erreur de restauration fait échouer.
+          RESTAURATION_STRICTE: "true"
         run: |
           chmod +x scripts/restore-postgres-test-r2.sh scripts/backup-lib.sh
           export COMPONENT="postgres" COMPONENT_LABEL="POSTGRES-DRILL"
           # shellcheck source=scripts/backup-lib.sh
           source scripts/backup-lib.sh
+          CHOIX="${DRILL_ARCHIVE:+, archive choisie à la main}"
           START=$(date +%s)
           set +e
           DATABASE_URL_TEST=postgresql://axionia_drill:drill@localhost:5432/axionia_drill \
@@ -85,10 +109,10 @@ jobs:
           DUR=$(( $(date +%s) - START ))
           if [ "$RC" -eq 0 ]; then
             report_restore_drill "passed" "null" "$DUR" "r2" "latest-daily"
-            notify_telegram "✅ Drill mensuel Postgres OK (${DUR}s)" "🟢"
+            notify_telegram "✅ Drill mensuel Postgres OK (${DUR}s${CHOIX})" "🟢"
           else
             report_restore_drill "failed" "null" "$DUR" "r2" "latest-daily" "restore_rc_${RC}"
-            notify_telegram "🔴 Drill mensuel Postgres ÉCHEC (rc=${RC})" "🔴"
+            notify_telegram "🔴 Drill mensuel Postgres ÉCHEC (rc=${RC}${CHOIX})" "🔴"
             exit "$RC"
           fi
 
@@ -108,6 +132,8 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BACKUP_REPORT_URL: https://axion-ia.com
@@ -118,6 +144,7 @@ jobs:
           export COMPONENT="secrets" COMPONENT_LABEL="SECRETS-DRILL"
           # shellcheck source=scripts/backup-lib.sh
           source scripts/backup-lib.sh
+          CHOIX="${DRILL_ARCHIVE:+, archive choisie à la main}"
           START=$(date +%s)
           set +e
           bash scripts/restore-secrets-test-r2.sh
@@ -127,18 +154,18 @@ jobs:
           case "$RC" in
             0)
               report_restore_drill "passed" "null" "$DUR" "r2" "latest-secrets"
-              notify_telegram "✅ Drill mensuel Secrets OK (${DUR}s)" "🟢"
+              notify_telegram "✅ Drill mensuel Secrets OK (${DUR}s${CHOIX})" "🟢"
               ;;
             2)
               # Archive lisible mais au format v1 : la reprise à froid resterait
               # incomplète. Ce n'est pas un échec de sauvegarde, c'est un cron
               # resté sur l'ancien script — d'où `partial` et pas `failed`.
               report_restore_drill "partial" "null" "$DUR" "r2" "latest-secrets" "format_v1_perimetre_incomplet"
-              notify_telegram "⚠️ Drill Secrets : archive au format v1 (périmètre incomplet)" "🟠"
+              notify_telegram "⚠️ Drill Secrets : archive au format v1 (périmètre incomplet)${CHOIX}" "🟠"
               ;;
             *)
               report_restore_drill "failed" "null" "$DUR" "r2" "latest-secrets" "restore_rc_${RC}"
-              notify_telegram "🔴 Drill mensuel Secrets ÉCHEC (rc=${RC})" "🔴"
+              notify_telegram "🔴 Drill mensuel Secrets ÉCHEC (rc=${RC}${CHOIX})" "🔴"
               exit "$RC"
               ;;
           esac
@@ -175,6 +202,8 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BACKUP_REPORT_URL: https://axion-ia.com
@@ -236,6 +265,8 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
           DRILL_PG_URL: postgresql://plausible_drill:drill@localhost:5432/plausible_drill
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -261,6 +292,8 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BACKUP_REPORT_URL: https://axion-ia.com
@@ -285,6 +318,8 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE_PRECEDENTE }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BACKUP_REPORT_URL: https://axion-ia.com
@@ -334,9 +369,11 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRILL_ARCHIVE: ${{ inputs.archive }}
         run: |
+          CHOIX="${DRILL_ARCHIVE:+, archive choisie à la main}"
           [ -z "${TELEGRAM_BOT_TOKEN:-}" ] && { echo "::warning::no token"; exit 0; }
           curl -sf -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            -d "text=🔴 Drill mensuel restauration ÉCHEC — run ${{ github.run_id }}" \
+            -d "text=🔴 Drill mensuel restauration ÉCHEC — run ${{ github.run_id }}${CHOIX}" \
             -d "disable_web_page_preview=true"

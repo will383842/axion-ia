@@ -405,6 +405,11 @@ export async function preparerDepot(
   );
   // Affichage seul : dire ce qui coûte les 30 points (aucune règle n'est changée ici).
   avertissements.push(...lignesPerteDoctrine("blog_from_title", sortie, doctrine));
+  for (const v of doctrine.warnings) {
+    if (v.phraseCitee) {
+      avertissements.push(`mot de style « ${v.pattern} » : ${v.reason}`);
+    }
+  }
   const soft404 = evaluateSoft404({
     wordCount,
     hasFullLocalBusinessJsonLd: false,

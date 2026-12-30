@@ -135,13 +135,13 @@
 <p class="mt-2 text-[17px] leading-relaxed">Un fichier lisible (JSON) avec ces demandes et vos gestes de suivi. Les notes internes d&#x27;Axion-IA.com et les données d&#x27;autres personnes n&#x27;y figurent pas.</p>
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page/demandes-contact/export" class="text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4">Télécharger le fichier</a>
 <h2 class="mt-8 text-[20px] font-bold">Demander l&#x27;effacement de mes données</h2>
-<p class="mt-2 text-[17px] leading-relaxed">Si vous le demandez, Axion-IA.com ne vous enverra plus aucun e-mail, y compris sur vos demandes et vos relevés, sauf le lien vers vos données si vous le demandez. Rien n&#x27;est supprimé tout de suite : Axion-IA.com examine votre demande et vous répond dans un délai d&#x27;un mois. Les obligations légales de conservation (contrat, commissions) s&#x27;appliquent.</p>
+<p class="mt-2 text-[17px] leading-relaxed">Si vous le demandez, Axion-IA.com ne vous enverra plus aucun e-mail, y compris sur vos demandes et vos relevés, sauf le lien vers vos données si vous le demandez. Le lien d&#x27;accès à votre espace est coupé aussi : après déconnexion ou perte du lien, aucun nouveau ne partira. Écrivez-nous alors à contact@axion-ia.com. Rien n&#x27;est supprimé tout de suite : Axion-IA.com examine votre demande et vous répond dans un délai d&#x27;un mois. Les obligations légales de conservation (contrat, commissions) s&#x27;appliquent.</p>
 <form class="mt-4" action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
 <input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
 <input type="hidden" name="jeton" value="jeton-valide"/>
 <label class="flex items-start gap-3 text-[17px]">
 <input type="checkbox" required="" class="mt-1 h-6 w-6" name="confirme" value="oui"/>
-<span>Je comprends que je ne recevrai plus aucun e-mail d&#x27;Axion-IA.com (demandes, relevés, messages de service), sauf le lien vers mes données si je le demande.</span>
+<span>Je comprends que je ne recevrai plus aucun e-mail d&#x27;Axion-IA.com (demandes, relevés, messages de service, lien d&#x27;accès à mon espace), sauf le lien vers mes données si je le demande. Pour écrire : contact@axion-ia.com.</span>
 </label>
 <button type="submit" class="bg-terracotta mt-4 min-h-[48px] rounded-xl px-5 text-[17px] font-bold text-white">Oui, je demande l&#x27;effacement</button>
 </form>

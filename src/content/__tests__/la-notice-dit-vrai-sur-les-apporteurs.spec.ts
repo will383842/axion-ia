@@ -130,6 +130,29 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(en).not.toMatch(/history[^.]*deleted/i);
   });
 
+  it("🔴 la notice cite les vérifications d'entreprise et leur durée de 5 ans, en FR et en EN", () => {
+    const fr = FR()?.split("Vérifications d'entreprise : ")[1] ?? "";
+    const en = EN()?.split("Company checks: ")[1] ?? "";
+    for (const motif of [
+      /SIREN et le SIRET/,
+      /la réponse donnée, la date et l'écran utilisé/,
+      /exécution de votre contrat \(RGPD art\. 6\.1\.b\)/,
+      /CRM\) ne reçoit que le numéro de l'entreprise et une date de fin, jamais votre nom/,
+      /Durée : 5 ans après la vérification/,
+      /les numéros sont retirés/,
+    ])
+      expect(fr, String(motif)).toMatch(motif);
+    for (const motif of [
+      /SIREN and SIRET/,
+      /the answer given, the date and the screen used/,
+      /performance of your contract \(GDPR art\. 6\.1\.b\)/,
+      /CRM\) receives only the company's number and an end date, never your name/,
+      /Retention: 5 years after the check/,
+      /the numbers are removed/,
+    ])
+      expect(en, String(motif)).toMatch(motif);
+  });
+
   it("🔴 la notice nomme chaque champ réellement conservé après l'allègement (ApporteurConnexion)", () => {
     // Champs du modèle : ce qui reste après l'allègement = tous sauf ipHash, appareil,
     // systeme, navigateur, pays, ville. Si le schéma gagne un champ, ce test rougit

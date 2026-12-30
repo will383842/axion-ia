@@ -39,14 +39,18 @@ function montage(over: Partial<DependancesAppelChaine> = {}) {
   }));
   const solder = vi.fn(async () => undefined);
   const appeler = vi.fn(async (_corps: Record<string, unknown>) => reponse());
+  const attendre = vi.fn(async (_ms: number) => undefined);
+  const marquerDoute = vi.fn(async (_id: string, _role: string) => undefined);
   const appel = creerAppelModeleChaine("job1", "blog_article", {
     reserver: reserver as unknown as NonNullable<DependancesAppelChaine["reserver"]>,
     solder,
     appeler,
     env: ENV_OK,
+    attendre,
+    marquerDoute,
     ...over,
   });
-  return { appel, reserver, solder, appeler };
+  return { appel, reserver, solder, appeler, attendre, marquerDoute };
 }
 
 const REQ = { system: "système", user: "utilisateur", maxTokens: 2000 };
@@ -156,6 +160,7 @@ describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle"
         name: "web_fetch",
         max_uses: 5,
         max_content_tokens: 8000,
+        blocked_domains: ["anc.gouv.fr"],
         allowed_callers: ["direct"],
       },
     ]);
@@ -203,6 +208,18 @@ describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle"
     m.appeler.mockRejectedValue(new FactCheckClaudeError("HTTP 500", "appel", 500));
     await expect(m.appel(avec("redacteur"))).rejects.toThrow("HTTP 500");
     expect(m.solder).not.toHaveBeenCalled();
+  });
+
+  it("429 ou crédit épuisé : rien n'a été facturé, la réservation est soldée à zéro", async () => {
+    for (const refus of [
+      new FactCheckClaudeError("HTTP 429", "appel", 429),
+      new FactCheckClaudeError("Your credit balance is too low", "appel", 400),
+    ]) {
+      const m = montage();
+      m.appeler.mockRejectedValue(refus);
+      await expect(m.appel(avec("redacteur"))).rejects.toBe(refus);
+      expect(m.solder).toHaveBeenCalledWith("L1", 0, { input: 0, output: 0 });
+    }
   });
 
   it("clé absente : rien n'est parti, la réservation est soldée à zéro", async () => {
@@ -351,5 +368,94 @@ describe("C45 : documents web_fetch non texte", () => {
       ),
     );
     expect(r.map((x) => x.texte)).toEqual(["PDF:loi", "page"]);
+  });
+});
+
+describe("pannes du fournisseur : réessais courts et réservation douteuse", () => {
+  const erreur = (status: number | undefined, apresMs?: number) => {
+    const e = new FactCheckClaudeError(`HTTP ${status}`, "appel", status);
+    if (apresMs !== undefined) e.reessayerApresMs = apresMs;
+    return e;
+  };
+
+  it("429 puis réponse : un réessai, une seule réservation, soldée au coût réel", async () => {
+    const m = montage();
+    m.appeler.mockRejectedValueOnce(erreur(429, 12_000));
+    const r = await m.appel(avec("expert"));
+    expect(r.coutUsd).toBeGreaterThan(0);
+    expect(m.attendre.mock.calls).toEqual([[12_000]]);
+    expect(m.reserver).toHaveBeenCalledTimes(1);
+    expect(m.solder).toHaveBeenCalledTimes(1);
+    expect(m.solder).toHaveBeenCalledWith("L1", r.coutUsd, expect.anything());
+  });
+
+  it("529 sans outil qui dure : deux réessais, puis l'erreur ; réservation marquée douteuse", async () => {
+    const m = montage();
+    m.appeler.mockRejectedValue(erreur(529));
+    await expect(m.appel(avec("expert"))).rejects.toThrow("HTTP 529");
+    expect(m.appeler).toHaveBeenCalledTimes(3);
+    expect(m.attendre.mock.calls).toEqual([[5_000], [20_000]]);
+    expect(m.solder).not.toHaveBeenCalled();
+    expect(m.marquerDoute).toHaveBeenCalledWith("L1", "expert");
+  });
+
+  it("retry-after au-delà de 90 s au total : aucun réessai plus tôt que demandé", async () => {
+    const m = montage();
+    m.appeler.mockRejectedValueOnce(erreur(429, 60_000)).mockRejectedValue(erreur(429, 40_000));
+    await expect(m.appel(avec("expert"))).rejects.toThrow("HTTP 429");
+    expect(m.appeler).toHaveBeenCalledTimes(2);
+    expect(m.attendre.mock.calls).toEqual([[60_000]]);
+    // 429 : rien facturé.
+    expect(m.solder).toHaveBeenCalledWith("L1", 0, { input: 0, output: 0 });
+    expect(m.marquerDoute).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["500", erreur(500), {}],
+    ["coupure", new TypeError("fetch failed"), {}],
+    [
+      "529 avec outils (recherches possiblement facturées)",
+      erreur(529),
+      { outils: ["web_search"] },
+    ],
+  ])("jamais de réessai : %s", async (_nom, panne, extra) => {
+    const m = montage();
+    m.appeler.mockRejectedValue(panne);
+    await expect(m.appel(avec("collecteur", extra))).rejects.toThrow();
+    expect(m.appeler).toHaveBeenCalledTimes(1);
+    expect(m.solder).not.toHaveBeenCalled();
+    expect(m.marquerDoute).toHaveBeenCalledWith("L1", "collecteur");
+  });
+
+  it("réponse sans usage (payée) : jamais marquée douteuse", async () => {
+    const m = montage();
+    const { usage: _absent, ...sansUsage } = reponse();
+    m.appeler.mockResolvedValue(sansUsage);
+    await expect(m.appel(avec("expert"))).rejects.toThrow("Usage absent");
+    expect(m.marquerDoute).not.toHaveBeenCalled();
+    expect(m.solder).not.toHaveBeenCalled();
+  });
+});
+
+describe("deux appels d'un rôle à outils : le premier, payé, reste compté", () => {
+  it("2e appel refusé en 429 : le bloc est soldé au coût réel du 1er, jamais à zéro", async () => {
+    const m = montage();
+    m.appeler
+      .mockResolvedValueOnce(
+        reponse({ content: [{ type: "text", text: "Voici : {pas encore du JSON" }] }),
+      )
+      .mockRejectedValue(new FactCheckClaudeError("HTTP 429", "appel", 429));
+    await expect(
+      m.appel(
+        avec("collecteur", {
+          outils: ["web_search"],
+          maxRecherches: 3,
+          schemaJson: { type: "object", properties: { ok: { type: "boolean" } } },
+        }),
+      ),
+    ).rejects.toThrow("HTTP 429");
+    expect(m.solder).toHaveBeenCalledTimes(1);
+    const [, cout] = m.solder.mock.calls[0] as unknown as [string, number];
+    expect(cout).toBeGreaterThan(0);
   });
 });

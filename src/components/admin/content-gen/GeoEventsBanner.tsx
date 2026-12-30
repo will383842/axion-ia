@@ -96,7 +96,7 @@ export function GeoEventsBanner() {
       </div>
       {events.length === 0 ? (
         <em style={{ color: "var(--color-muted, gray)" }}>
-          En attente d&apos;événements (poll toutes les 5 s)…
+          En attente d&apos;événements (vérification toutes les 5 s)…
         </em>
       ) : (
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
