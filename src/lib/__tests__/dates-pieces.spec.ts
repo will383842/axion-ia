@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
+import { genererFec } from "@/server/qualiopi/financements/fec";
 import {
   BASCULE,
   ajouterJoursPiece,
@@ -51,5 +53,40 @@ describe("dates des pièces", () => {
     expect(debutAnneePiece(2026).toISOString()).toBe("2026-01-01T00:00:00.000Z");
     expect(debutAnneePiece(2027).toISOString()).toBe("2026-12-31T23:00:00.000Z");
     expect(debutAnneePiece(2028).toISOString()).toBe("2027-12-31T23:00:00.000Z");
+  });
+});
+
+describe("émetteurs de pièces", () => {
+  const FICHIERS = [
+    "server/qualiopi/financements/facture-libre.ts",
+    "server/qualiopi/financements/facturation-service.ts",
+    "server/qualiopi/financements/facture-formation-emission.ts",
+    "server/qualiopi/financements/plan-recurrent.ts",
+    "server/qualiopi/financements/conditions-client.ts",
+    "server/qualiopi/financements/fec.ts",
+    "server/qualiopi/financements/facture-envoi-email.ts",
+    "server/qualiopi/coaching-1to1/facturation-1to1.ts",
+    "server/actions/qualiopi/factures-inter.ts",
+  ];
+
+  it.each(FICHIERS)("%s ne date rien sans passer par dates-pieces", (fichier) => {
+    const source = readFileSync(`src/${fichier}`, "utf8");
+    expect(source).not.toMatch(/getFullYear\(|toLocaleDateString\(|\.setDate\(/);
+    expect(source).toContain('from "@/lib/dates-pieces"');
+  });
+
+  it("le FEC porte le jour imprimé sur la pièce", () => {
+    const piece = (numero: string, dateEmission: Date) => ({
+      numero,
+      dateEmission,
+      clientNom: "Essai",
+      montantHtCents: 100,
+      montantTvaCents: 20,
+      montantTtcCents: 120,
+    });
+    const fec = genererFec([piece("A", NOUVEL_AN), piece("B", d("2026-06-30T22:30:00Z"))], []);
+    expect(fec).toContain("20270101");
+    expect(fec).toContain("20260630");
+    expect(fec).not.toContain("20261231");
   });
 });
