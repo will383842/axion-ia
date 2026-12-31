@@ -11,6 +11,7 @@ import { extraireApports } from "../../porte-qualite/apports";
 import { hrefInterdit, hrefsDe, verifierReglesMarque, type Correction } from "./commun";
 import { marquerBlocsExemple } from "./chiffres-admis";
 import { nombresDe } from "./nombres";
+import { masquerNormes } from "./noms-de-normes";
 import { estOffre, phrases } from "./phrases-verifiables";
 import {
   analyserArticle,
@@ -69,11 +70,69 @@ function supprimees(e: EntreeFusion, avant: string, apres: string): string[] {
   });
 }
 
-/** Mêmes nombres ; seule la suppression d'une phrase visée par une nuance en retire. */
+/** Une année écrite d'un seul tenant et qui ne compte rien (« 2 000 pièces » est une quantité). */
+const UNE_ANNEE =
+  /(?<![\p{N}.,])(?:19|20)\d{2}(?![\p{N}]|[.,]\p{N}|\s*(?:pi[èe]ces?|unit[ée]s?|euros?|heures?|jours?|salari|personnes?|clients?|entreprises?|exemplaires?|lots?|kg|km)(?!\p{Ll}))/gu;
+
+/** Les années de `texte`, hors noms de normes (« ISO 9001:2026 »). */
+const anneesLibres = (texte: string): string[] =>
+  masquerNormes(texte).normalize("NFKC").match(UNE_ANNEE) ?? [];
+
+/** Numéros des noms de normes : ils ne partent pas avec une année. */
+function numerosDeNormes(texte: string): string[] {
+  const reste = cles(masquerNormes(texte));
+  return cles(texte).filter((n) => {
+    const i = reste.indexOf(n);
+    if (i >= 0) reste.splice(i, 1);
+    return i < 0;
+  });
+}
+
+/** `a` moins `b`, avec les doublons. */
+function difference(a: ReadonlyArray<string>, b: ReadonlyArray<string>): string[] {
+  const reste = [...b];
+  return a.filter((x) => {
+    const i = reste.indexOf(x);
+    if (i >= 0) reste.splice(i, 1);
+    return i < 0;
+  });
+}
+
+/**
+ * Rien d'ajouté, et il ne manque que des années prises dans des phrases visées par une remarque. Une
+ * phrase non visée qui porte la même année doit être restée telle quelle.
+ */
+function seulesAnneesVisees(e: EntreeFusion, avant: string, apres: string): boolean {
+  const x = sansBalises(avant);
+  const y = sansBalises(apres);
+  const manquants = difference(cles(x), cles(y));
+  if (manquants.length === 0 || difference(cles(y), cles(x)).length > 0) return false;
+  if (difference(numerosDeNormes(x), numerosDeNormes(y)).length > 0) return false;
+  const visees = (e.nuances ?? [])
+    .flatMap((c) => phrases(c.verification?.affirmation ?? ""))
+    .map(normaliserTitre)
+    .filter(Boolean);
+  const estVisee = (p: string) => visees.some((v) => ` ${normaliserTitre(p)} `.includes(` ${v} `));
+  const toutes = phrases(x);
+  const reste = ` ${normaliserTitre(y)} `;
+  if (
+    toutes.some(
+      (p) =>
+        !estVisee(p) &&
+        anneesLibres(p).some((a) => manquants.includes(a)) &&
+        !reste.includes(` ${normaliserTitre(p)} `),
+    )
+  )
+    return false;
+  return difference(manquants, toutes.filter(estVisee).flatMap(anneesLibres)).length === 0;
+}
+
+/** Mêmes nombres ; une phrase visée par une nuance en retire si elle part, ou seulement une année. */
 function memesNombres(e: EntreeFusion, avant: string, apres: string): boolean {
   const attendus = cles(sansBalises(avant));
   const lus = JSON.stringify(cles(sansBalises(apres)));
   if (JSON.stringify(attendus) === lus) return true;
+  if (seulesAnneesVisees(e, avant, apres)) return true;
   for (const n of supprimees(e, avant, apres).flatMap(cles)) {
     const i = attendus.indexOf(n);
     if (i >= 0) attendus.splice(i, 1);
