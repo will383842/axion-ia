@@ -136,7 +136,9 @@ export function contenuEmailDevis(e: EntreeContenuEmailDevis): ContenuEmailDevis
     numero: e.devis.numero,
     montantTotalHtCents: e.devis.montantTotalHtCents,
     montantLabel: `${eurHt(e.devis.montantTotalHtCents)} HT`,
-    dateValiditeLabel: e.devis.dateValidite.toLocaleDateString("fr-FR"),
+    dateValiditeLabel: e.devis.dateValidite.toLocaleDateString("fr-FR", {
+      timeZone: "Europe/Paris",
+    }),
     formules: e.formules,
     ...(e.signatureUrl !== undefined ? { signatureUrl: e.signatureUrl } : {}),
     ...(message !== undefined && message !== "" ? { messagePersonnalise: message } : {}),

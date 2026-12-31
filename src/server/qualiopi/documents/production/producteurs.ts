@@ -133,11 +133,12 @@ export function formatDate(d: Date): string {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
+    timeZone: "Europe/Paris",
   });
 }
 
 export function formatDateFr(d: Date): string {
-  return d.toLocaleDateString("fr-FR");
+  return d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
 // Source unique : `libelles-enumerations.ts` (réexportées pour les appelants existants).

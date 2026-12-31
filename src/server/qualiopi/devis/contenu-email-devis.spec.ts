@@ -46,6 +46,22 @@ describe("contenuEmailDevis", () => {
     expect(payloadDe(BASE)).not.toHaveProperty("messagePersonnalise");
   });
 
+  it("la date de validité s'affiche au jour de Paris, hiver comme été", () => {
+    // 22 h 30 UTC : minuit passé à Paris, en hiver (UTC+1) comme en été (UTC+2).
+    for (const [iso, attendu] of [
+      ["2026-01-15T22:30:00Z", "15/01/2026"],
+      ["2026-01-15T23:30:00Z", "16/01/2026"],
+      ["2026-07-15T21:30:00Z", "15/07/2026"],
+      ["2026-07-15T22:30:00Z", "16/07/2026"],
+      ["2026-07-15T00:30:00Z", "15/07/2026"],
+      // Une date seule, enregistrée à minuit UTC, garde son jour.
+      ["2026-12-31T00:00:00Z", "31/12/2026"],
+    ] as const) {
+      const p = payloadDe({ ...BASE, devis: { ...BASE.devis, dateValidite: new Date(iso) } });
+      expect(p["dateValiditeLabel"], iso).toBe(attendu);
+    }
+  });
+
   it("porte le message personnel (nettoyé) dans le contenu", () => {
     const p = payloadDe({ ...BASE, message: "  Merci de votre confiance.  " });
     expect(p["messagePersonnalise"]).toBe("Merci de votre confiance.");

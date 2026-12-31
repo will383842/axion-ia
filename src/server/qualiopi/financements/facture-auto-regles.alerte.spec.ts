@@ -131,6 +131,20 @@ describe("🔴 famille 2 — éligible sans facture : seulement sur un ÉCHEC R�
     expect(cas[0]!.message).toContain("Identité de l'organisme incomplète (SIRET).");
   });
 
+  it("la date du passage est celle de Paris : 22 h 30 UTC en été, c'est déjà le lendemain", async () => {
+    h.etat.sessions = [sessionEligible("s-1")];
+    passageRecent(jour(2));
+    h.etat.journaux.push({
+      action: "qualiopi.facture.generer.auto.echec",
+      targetType: "TrainingSession",
+      targetId: "s-1",
+      createdAt: jour(1, "22:30"),
+      changes: { motif: "x" },
+    });
+    const cas = await casFactureAutoASignaler(jour(2));
+    expect(cas[0]!.message).toContain("passage du 07/10/2026");
+  });
+
   it("un échec ANTÉRIEUR à la fin de la session ne compte pas", async () => {
     h.etat.sessions = [sessionEligible("s-1")];
     passageRecent(jour(2));
