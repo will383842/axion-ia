@@ -58,6 +58,7 @@ import {
 } from "./roles/commun";
 import { MARQUE_DESACCORD } from "./desaccord";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
+import { avecReperes } from "./roles/reperes-droit";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import {
   ligneJournalConnaissances,
@@ -86,6 +87,8 @@ import {
 } from "./roles/seo-article";
 import {
   creerControleChiffres,
+  sujetDe,
+  texteDeLArticle,
   redigerArticle,
   reecrireSections,
   type ArticleRedige,
@@ -350,6 +353,8 @@ export interface PortsChaine {
   /** Dépôt de secours déjà mémorisé pour ce contenu, sinon `null`. */
   readonly relireDepotSecours?: (contenuId: string) => Promise<ContenuARelire | null>;
   /** Article (et verdict) déjà écrits pour le brief et les faits relus, sinon `null`. */
+  /** Vrai si l'exécution en cours a dépassé son délai maximal. Absent : jamais. */
+  readonly executionAbandonnee?: () => boolean;
   readonly relireReprise?: (contenuId: string) => Promise<RepriseApresEcriture | null>;
   /**
    * R4 — plafonds testés AVANT la première écriture payante : rend le motif d'un report (plafond du
@@ -1107,6 +1112,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       ).catch(() => undefined);
     }
   };
+  /** Texte déjà porté par un point de reprise (mémorisé ou relu). */
+  let articleMemorise: ArticleRedige | null = null;
   /**
    * Mémorise le texte en cours AVANT d'écrire un refus. Une reprise va droit à la porte : elle porte
    * donc un doute disant que les contrôles n'étaient pas terminés. Au mieux : un échec est journalisé.
@@ -1124,6 +1131,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     );
     try {
       await ports.memoriserArticle(besoin.contenuId, sansMorts.article, reecritures, gardes, true);
+      articleMemorise = articleCourant;
     } catch (e) {
       if (estAnnulationJob(e)) throw e;
       await journal(
@@ -1373,7 +1381,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       verificationCibleeFaite = true;
       try {
         ({ validees, doutes } = await verifierPhrasesCiblees(
-          { ...apres, faits },
+          avecReperes({ ...apres, faits }, [...sujetDe(entree), ...texteDeLArticle(apres)]),
           cibles,
           ports.appel,
           compteur,
@@ -1492,6 +1500,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       await ecrire(() =>
         ports.memoriserArticle!(besoin.contenuId, article, reecritures, gardes, true),
       );
+      articleMemorise = article;
     }
     if (d.memoriser && ports.memoriserDepotSecours !== undefined) {
       await ecrire(() => ports.memoriserDepotSecours!(besoin.contenuId, contenu));
@@ -1756,6 +1765,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (reprise !== null) {
       article = reprise.article;
       articleCourant = article;
+      articleMemorise = article;
       aCorriger = [];
       reecritures = reprise.reecritures;
       // La vérification n'est pas rejouée : les avis mémorisés avec l'article reviennent.
@@ -2499,6 +2509,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis)
               : ports.memoriserArticle!(besoin.contenuId, article, reecritures),
         );
+        articleMemorise = article;
       }
 
       // ── porte (échec fermé) ───────────────────────────────────────────
@@ -2526,8 +2537,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               rep.article.directAnswer !== article.directAnswer
                 ? metaDescriptionDepuis(rep.article.directAnswer)
                 : rep.metaDescription;
+            // Texte déjà mémorisé : la réparation, gratuite et refaite à la reprise, ne le remémorise pas.
+            // Sinon un arrêt au délai effacerait le verdict de la porte, déjà payé.
+            const dejaMemorise = articleMemorise === article;
             article = rep.article;
             articleCourant = article;
+            if (dejaMemorise) articleMemorise = article;
             metaTitreFinal = rep.metaTitre || undefined;
             await journal("porte", `forme réparée avant la porte : ${rep.reparations.join(", ")}`);
           }
@@ -2672,8 +2687,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           sansReserve: !reserveDeLaChaine && porteSansReserve(sortie),
         });
       };
-      // Lot porte : défauts non graves (échecs corrigeables seuls, note ≥ 85, plafond de coût tenu).
-      // Les seuils 70/85 et les critères durs ou dérogeables restent stricts.
+      // Lot porte : défauts non graves (échecs corrigeables seuls, note ≥ 75, plafond de coût tenu).
+      // Les seuils 70/75 et les critères durs ou dérogeables restent stricts.
       const tolerables =
         noteValide(sortie.note) &&
         sortie.note >= SEUIL_PUBLICATION_DEPART &&
@@ -2828,6 +2843,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     }
   } catch (e) {
     // Annulé ou relancé : ni abandon, ni refus écrit (le brief reste valide, aucune dépense refaite).
+    // Délai dépassé : un texte payé pas encore mémorisé est gardé (le port refuse après relance).
+    if (
+      estAnnulationJob(e) &&
+      ports.executionAbandonnee?.() === true &&
+      articleCourant !== articleMemorise
+    ) {
+      await garderLeTexte().catch(() => undefined);
+    }
     if (e instanceof PanneEcriture || estAnnulationJob(e)) throw e;
     // Un texte existe : quelle que soit la cause, il est déposé. Aucun appel payant de plus.
     if (articleCourant !== null && contexte !== null) {
@@ -3599,7 +3622,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       };
 
       // C37e : mêmes « tolérables » que la voie principale (lot porte) : défauts corrigeables seuls,
-      // note ≥ 85, plafond de coût tenu. Les défauts graves, durs ou dérogeables gardent le refus.
+      // note ≥ 75, plafond de coût tenu. Les défauts graves, durs ou dérogeables gardent le refus.
       const tolerables =
         noteValide(sortie.note) &&
         sortie.note >= SEUIL_PUBLICATION_DEPART &&

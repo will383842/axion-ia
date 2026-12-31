@@ -144,3 +144,50 @@ describe("gabarit v2027 Guide", () => {
     expect(encadre).not.toContain("Les données");
   });
 });
+
+describe("ancien guide sans <h2> « Étape n » : la liste numérotée devient les étapes", () => {
+  const OL =
+    "<ol><li>Relevez les temps.</li><li>Comparez <b>deux</b> devis.</li><li>Notez.</li></ol>";
+  const html =
+    '<p>Contexte.</p><h2 id="faire">Comment faire ?</h2>' +
+    OL +
+    '<h2 id="sources">Sources</h2><ol><li>a</li><li>b</li><li>c</li></ol>';
+  const rendu = (h: string) =>
+    preparerGuide2027({
+      html: h,
+      titre: "T",
+      categorySlug: null,
+      villeNom: null,
+      pageUrl: "https://axion-ia.com/fr/blog/x",
+    });
+  const texte = (h: string) =>
+    rendu(h)
+      .blocs.map((b) => (b.type === "html" ? b.html : ""))
+      .join("");
+
+  it("habille sur place la première liste, texte identique, sans HowTo", () => {
+    const h = texte(html);
+    expect(h).toContain('<ol class="g-et"><li>Relevez les temps.</li><li>Comparez <b>deux</b>');
+    expect(h.split('class="g-et"')).toHaveLength(2);
+    expect(h).toContain(OL.replace("<ol>", '<ol class="g-et">'));
+    expect(rendu(html).jsonLdEnPlus).toEqual([]);
+  });
+
+  it.each([
+    ["deux points", "<h2>A</h2><ol><li>a</li><li>b</li></ol>"],
+    ["sources", "<h2>Sources</h2><ol><li>a</li><li>b</li><li>c</li></ol>"],
+    ["à vérifier", "<h2>À vérifier</h2><ol><li>a</li><li>b</li><li>c</li></ol>"],
+    ["FAQ", "<h2>Questions fréquentes</h2><ol><li>a</li><li>b</li><li>c</li></ol>"],
+    ["liste imbriquée", "<ul><li><ol><li>a</li><li>b</li><li>c</li></ol></li></ul>"],
+    ["encadré", '<aside class="callout"><ol><li>a</li><li>b</li><li>c</li></ol></aside>'],
+    ["numérotation propre", '<ol start="4"><li>a</li><li>b</li><li>c</li></ol>'],
+  ])("aucune liste habillée : %s", (_cas, h) => {
+    expect(texte(h)).not.toContain("g-et");
+  });
+
+  it("avec des <h2> « Étape n », les listes du corps restent telles quelles", () => {
+    const h = texte(`<h2>Étape 1 : cadrer</h2>${OL}`);
+    expect(h).toContain(OL);
+    expect(h.split('class="g-et"')).toHaveLength(2);
+  });
+});

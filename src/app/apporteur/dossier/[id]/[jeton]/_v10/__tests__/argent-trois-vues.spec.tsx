@@ -233,7 +233,7 @@ const section = (html: string, attribut: string) =>
   new RegExp(`<section[^>]*${attribut}[\\s\\S]*?</section>`).exec(html)?.[0] ?? "";
 const sans = (html: string, ...morceaux: string[]) =>
   morceaux.reduce((h2, m) => (m ? h2.replace(m, "") : h2), html);
-const PIECE = /(?:\/factures\/|\/releves\/)([A-Z0-9-]+)"/g;
+const PIECE = /(?:\/factures\/|\/releves\/)([A-Z0-9-]+)(?:\?dl=1)?"/g;
 const pieces = (...pages: string[]) =>
   [...new Set(pages.flatMap((p) => [...p.matchAll(PIECE)].map((m) => m[1]!)))].sort();
 

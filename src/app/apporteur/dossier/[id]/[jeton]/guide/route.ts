@@ -11,6 +11,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { dispositionDemandee, enTeteContentDisposition } from "@/lib/content-disposition";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
+import { versAccueilSiLienExpire } from "@/app/apporteur/dossier/[id]/[jeton]/pdf-lien-expire";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import {
   NOM_FICHIER_GUIDE,
@@ -56,6 +57,10 @@ export async function GET(
 
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+  if (!dossier && id.toLowerCase() !== ID_DOSSIER_EXEMPLE) {
+    const expire = await versAccueilSiLienExpire(id, jeton, ENTETES_COMMUNS);
+    if (expire) return expire;
+  }
   if (!dossier || dossier.restreint || !documentsOuvertsPour(etatDeLaPage(dossier.statut))) {
     return introuvable();
   }

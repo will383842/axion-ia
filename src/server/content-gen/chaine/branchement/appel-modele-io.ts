@@ -29,6 +29,8 @@ import {
 import { marquerReservationDouteuse, solderReservation } from "../../providers/blog-claude-ledger";
 import type { GenerationRequest } from "../../providers/IProvider";
 import { verifierPlafondJob } from "../../providers/plafond-job";
+import { JobAnnuleError, leverSiExecutionAbandonnee } from "@/server/queue/lib/signal-job";
+import { estAnnulationJob } from "../est-annulation-job";
 import {
   appelerMessagesApi,
   FactCheckClaudeError,
@@ -112,8 +114,12 @@ export function estRefusDeSchema(err: unknown): boolean {
   );
 }
 
-/** Aucune requête partie (clé absente) ou refus avant tout traitement (429, crédit, clé) : rien à compter. */
+/**
+ * Aucune requête partie (clé absente, arrêt avant tout envoi) ou refus avant tout traitement (429,
+ * crédit, clé) : rien à compter.
+ */
 function rienDePaye(err: unknown): boolean {
+  if (estAnnulationJob(err)) return (err as JobAnnuleError).rienEnvoye === true;
   return (err instanceof FactCheckClaudeError && err.code === "cle_absente") || rienDeFacture(err);
 }
 
@@ -353,14 +359,21 @@ export function creerAppelModeleChaine(
     const attendre =
       deps.attendre ?? ((ms: number) => new Promise<void>((ok) => setTimeout(ok, ms)));
     let attenteRestanteMs = ATTENTE_REESSAIS_MAX_MS;
+    // Réservations sur lesquelles un envoi est parti : un arrêt ne leur rend plus rien.
+    const engagees = new Set<string>();
     const appelerAvecReessais = async (
       corpsRequete: Record<string, unknown>,
+      reservationId: string,
     ): Promise<ReponseMessages> => {
       const avecOutils = Array.isArray(corpsRequete["tools"]);
       for (let essai = 0; ; essai++) {
         try {
-          return await appeler(corpsRequete);
+          const rep = await appeler(corpsRequete);
+          engagees.add(reservationId);
+          return rep;
         } catch (err) {
+          if (!estAnnulationJob(err)) engagees.add(reservationId);
+          else if (engagees.has(reservationId)) (err as JobAnnuleError).rienEnvoye = false;
           if (essai >= REESSAIS_MAX || !reessayable(err, avecOutils)) throw err;
           // `retry-after` au-delà de ce qui reste : on ne réessaie pas plus tôt, on reporte.
           const ms = err.reessayerApresMs ?? ATTENTES_DEFAUT_MS[essai]!;
@@ -442,6 +455,8 @@ export function creerAppelModeleChaine(
       },
       partage?: AccordBlogClaude,
     ): Promise<Passe> => {
+      // Après le délai maximal, rien n'est réservé.
+      if (partage === undefined) leverSiExecutionAbandonnee();
       const accord =
         partage ??
         (await reserver(
@@ -487,7 +502,7 @@ export function creerAppelModeleChaine(
       let rep: ReponseMessages;
       try {
         try {
-          rep = await appelerAvecReessais(corps(p.avecFormat));
+          rep = await appelerAvecReessais(corps(p.avecFormat), accord.reservation.id);
         } catch (err) {
           // Filet : l'API refuse le SCHÉMA lui-même (400 « schéma »). Rien n'a été facturé : UNE
           // relance sans format (zod relit), dite au journal. Si elle échoue aussi, son erreur
@@ -496,7 +511,7 @@ export function creerAppelModeleChaine(
           console.warn(
             `[chaine-c34] rôle « ${role} » : schéma refusé par l'API, relance sans sortie structurée : ${(err as Error).message}`,
           );
-          rep = await appelerAvecReessais(corps(false));
+          rep = await appelerAvecReessais(corps(false), accord.reservation.id);
         }
       } catch (err) {
         // Réservation partagée : soldée une fois, par le bloc des deux appels.
@@ -626,6 +641,7 @@ export function creerAppelModeleChaine(
     if (deuxAppels) {
       // Les DEUX appels sont réservés d'avance, d'un bloc : frais fixes des outils comptés UNE fois,
       // plus le coût maximal du 2e appel (même formule que `appelerRole`, `estimerCoutSecondAppel`).
+      leverSiExecutionAbandonnee();
       const groupe = await reserver(
         {
           jobId,

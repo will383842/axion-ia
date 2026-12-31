@@ -229,6 +229,9 @@ import {
   ecrireSousVerrouDeLAppel,
   passerFacturationApporteurs,
 } from "../../../src/features/apporteurs-reseau/passage-quotidien";
+
+/** La reprise ne prend qu'un avoir émis depuis plus de 15 minutes. */
+const passage = () => new Date(Date.now() + 20 * 60_000);
 import { reserverPresentation } from "../../../src/server/equipe/demandes/appel-reservation";
 import { CONTROLE_EN_EXAMEN as CONTROLE_EN_EXAMEN_EQUIPE } from "../../../src/server/equipe/demandes/appel-equipe";
 import {
@@ -867,7 +870,7 @@ describe("libellé de l'avoir à la régénération", () => {
     await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
     expect(h.pdf).toHaveLength(0);
     expect(await avoirsDe(c)).toHaveLength(1);
-    await regenererAvoirsSansPiece(new Date());
+    await regenererAvoirsSansPiece(passage());
     const numeroAvoir = (await avoirsDe(c))[0]!.avoirNumero;
     const regenere = h.pdf.filter((y) => y.numero === numeroAvoir);
     expect(regenere).toHaveLength(1);
@@ -887,7 +890,7 @@ describe("libellé de l'avoir à la régénération", () => {
     });
     const [ligneQ] = await prisma.commissionApporteur.findMany({ where: { presentationId: q } });
     const numeroQ = (await avoirsDe(ligneQ!.id))[0]!.avoirNumero;
-    await regenererAvoirsSansPiece(new Date());
+    await regenererAvoirsSansPiece(passage());
     expect(
       h.pdf.filter((y) => y.numero === numeroQ).every((y) => /manquement/.test(y.periodeLibelle)),
     ).toBe(true);
@@ -903,7 +906,7 @@ describe("libellé de l'avoir à la régénération", () => {
     h.pdfRefuses = 1;
     await clore(x.demandeId, x.ligneId, "ne_pas_retenir");
     h.emails = [];
-    await regenererAvoirsSansPiece(new Date());
+    await regenererAvoirsSansPiece(passage());
     const numero = (await avoirsDe(c))[0]!.avoirNumero!;
     expect(h.pdf.some((y) => y.numero === numero)).toBe(true); // la pièce est bien refaite
     expect(h.emails.filter((e) => e.gabarit === "apporteur-manquement")).toEqual([]);
@@ -920,7 +923,7 @@ describe("libellé de l'avoir à la régénération", () => {
       faits: "Des faits d'essai suffisamment décrits.",
     });
     h.emails = [];
-    await regenererAvoirsSansPiece(new Date());
+    await regenererAvoirsSansPiece(passage());
     const numeroQ = (await avoirsDe(cq))[0]!.avoirNumero!;
     expect(
       h.emails.some((e) => e.gabarit === "apporteur-manquement" && e.jobId.includes(numeroQ)),
@@ -948,7 +951,7 @@ describe("libellé de l'avoir à la régénération", () => {
     });
     h.pdf = [];
     h.emails = [];
-    await regenererAvoirsSansPiece(new Date());
+    await regenererAvoirsSansPiece(passage());
     const numero = (await avoirsDe(c))[0]!.avoirNumero!;
     const refait = h.pdf.filter((y) => y.numero === numero);
     expect(refait).toHaveLength(1);
@@ -970,14 +973,14 @@ describe("libellé de l'avoir à la régénération", () => {
     h.emails = [];
     h.lectureTraceEchoue = true;
     try {
-      await regenererAvoirsSansPiece(new Date());
+      await regenererAvoirsSansPiece(passage());
     } finally {
       h.lectureTraceEchoue = false;
     }
     expect(h.pdf.filter((y) => y.numero === numero)).toEqual([]);
     expect(h.emails).toEqual([]);
     // Passage suivant : la lecture marche, l'avoir est refait avec le libellé neutre.
-    await regenererAvoirsSansPiece(new Date());
+    await regenererAvoirsSansPiece(passage());
     const refait = h.pdf.filter((y) => y.numero === numero);
     expect(refait).toHaveLength(1);
     expect(refait[0]!.periodeLibelle).toMatch(/^régularisation de l'autofacture au /);

@@ -8,6 +8,7 @@ import {
   BlocAppel,
   BlocConditions,
   BlocDemonstration,
+  BlocFinParrainage,
   BlocFormation,
   BlocGain,
   BlocMain,
@@ -16,6 +17,7 @@ import {
   BlocProches,
   BlocQuestions,
   BlocSituation,
+  BlocSystemeIo,
   CadreCas,
   EnBref,
   Fil,
@@ -64,12 +66,14 @@ export function GabaritCompte({ cas, proches, dates, enrichi, situation }: Donne
       {apres ? null : demo}
       <BlocSituation cas={cas} enrichi={enrichi} fond="peche" />
       {apres ? demo : null}
+      <BlocSystemeIo cas={cas} enrichi={enrichi} />
       <BlocMoyen cas={cas} enrichi={enrichi} forme="fil" />
       <BlocConditions enrichi={enrichi} fond="sable" />
       <BlocMain cas={cas} enrichi={enrichi} fond="mocha" />
       <BlocFormation cas={cas} enrichi={enrichi} />
       <BlocPourQui cas={cas} enrichi={enrichi} fond="sable" />
       <BlocQuestions cas={cas} enrichi={enrichi} />
+      <BlocFinParrainage />
       <BlocProches
         situation={situation}
         cas={cas}

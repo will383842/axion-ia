@@ -1,3 +1,5 @@
+import { preload } from "react-dom";
+
 import { FeuilleEnLigne } from "./feuille-en-ligne";
 
 /**
@@ -12,7 +14,13 @@ const VERSION = (process.env["BUILD_SHA"] ?? "dev").slice(0, 12);
 export const FEUILLE_SOCLE_2027 = `/refonte/socle-2027.css?v=${VERSION}`;
 export const feuillePage2027 = (cle: string): string => `/refonte/pages/${cle}.css?v=${VERSION}`;
 
+/** « Manrope 2027 » (`@font-face` de `socle-2027.css`, `tarifs.css`, `journee-ia.css`). */
+export const POLICE_2027 = "/refonte/polices/manrope-latin-var.woff2";
+
 export function FeuillePages2027() {
+  // La police n'est découverte qu'avec la feuille : sans ce préchargement elle arrive après le premier affichage et le
+  // texte glisse au changement de police. React dédoublonne (une page qui précharge aussi n'écrit qu'une balise).
+  preload(POLICE_2027, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   // Écrite dans le HTML (cf. feuille-en-ligne.tsx : la balise <link> n'était demandée qu'après 311 Ko de HTML).
   return <FeuilleEnLigne chemin="/refonte/socle-2027.css" versionnee={FEUILLE_SOCLE_2027} />;
 }

@@ -15,6 +15,11 @@
  *    le même effectif et les mêmes constats que la ligne d'historique (sinon : pas de barres) ;
  *  - historisation « au mieux » : ligne manquante → `null`, jamais de chiffre deviné.
  *
+ * Seul `barometer_insight` est accepté : c'est le seul générateur qui lit le baromètre. Un titre
+ * du plan demandé en « chiffres » passe par `blog_from_title` ou la chaîne, qui n'en lisent aucun :
+ * lui rattacher le relevé du moment afficherait des chiffres que l'article n'a pas lus. Il reste
+ * donc en mise en page Analyse.
+ *
  * Tolère le Proxy `stub.invalid` et toute erreur de lecture (→ `null`).
  */
 import { prisma } from "@/lib/prisma";

@@ -105,12 +105,12 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
     }
   });
 
-  it("cinq choix en liens d'ancre, le client en premier ; « apporteur d'affaires » n'est jamais écrit", () => {
+  it("cinq choix en liens, le client en premier ; « apporteur d'affaires » n'est jamais écrit", () => {
     const html = corps("rendez-vous");
     const nav = html.match(/<nav class="profils"[\s\S]*?<\/nav>/)![0];
     expect([...nav.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual([
       "#creneaux",
-      "#presse",
+      "/fr/presse#presse-form",
       "#candidat",
       "#partenaire",
       "#autre",
@@ -129,7 +129,6 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
   it("panneaux : bonnes destinations, phrase commune, retour ; ni créneau ni rappel dedans", () => {
     const html = corps("rendez-vous");
     const attendus = {
-      presse: ["/fr/presse", "/fr/contact?type=presse"],
       candidat: ["/fr/carrieres"],
       partenaire: ["/apporteur/dossier/retrouver", "/fr/devenir-commercial-ia"],
       autre: ["/fr/contact?type=autre"],
@@ -147,6 +146,18 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
       expect(texteDe(p)).toContain(contenu.AIGUILLE.reserve);
       expect(texteDe(p)).toContain("Changer de réponse");
       expect(p).not.toMatch(/class="hre"|<form/);
+    }
+  });
+
+  it("« Journaliste » mène droit au formulaire presse : aucun panneau `#presse`", () => {
+    for (const porte of ["rendez-vous", "demande-diagnostic"] as const) {
+      const html = corps(porte);
+      expect(html).toMatch(/<a class="profil" href="\/fr\/presse#presse-form">Journaliste<\/a>/);
+      expect(html).not.toMatch(/id="presse"|href="#presse"/);
+    }
+    // L'ancre visée existe sur la page presse, dans la version actuelle comme dans la v2027.
+    for (const f of ["presse/page.tsx", "presse/_v2027/SectionsPlus.tsx"]) {
+      expect(readFileSync(resolve(ROUTE, "..", f), "utf8")).toContain('id="presse-form"');
     }
   });
 

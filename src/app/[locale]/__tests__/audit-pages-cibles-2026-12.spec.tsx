@@ -46,6 +46,8 @@ describe("ImageObject de l'article de blog", () => {
     imageHeight: 720,
     imageCreditText: "Photo : Jane Doe / Unsplash",
     imageLicenseUrl: "https://unsplash.com/license",
+    imageAcquireLicensePage: "https://unsplash.com/license",
+    imagePhotographe: { name: "Jane Doe" },
   } as never) as { image: Record<string, unknown> };
 
   it("porte contentUrl, width, height, creditText, license et caption", () => {
@@ -58,6 +60,10 @@ describe("ImageObject de l'article de blog", () => {
       creditText: "Photo : Jane Doe / Unsplash",
       license: "https://unsplash.com/license",
       caption: "Illustration : T",
+      acquireLicensePage: "https://unsplash.com/license",
+      creator: { "@type": "Person", name: "Jane Doe" },
+      copyrightHolder: { "@type": "Person", name: "Jane Doe" },
+      copyrightNotice: "© Jane Doe",
     });
   });
   it("alt français quand la source est en anglaise, alt conservé sinon", () => {

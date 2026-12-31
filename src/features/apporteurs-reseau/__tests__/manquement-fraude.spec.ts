@@ -34,6 +34,7 @@ const etat = vi.hoisted(() => ({
   pdfEchoue: false,
   piecesIllisibles: false,
   neeDUneAcceptation: false,
+  verrous: new Set<string>(),
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
@@ -187,13 +188,26 @@ vi.mock("@/lib/prisma", () => {
         return {};
       }),
     },
-    $transaction: async (cb: (tx: unknown) => unknown) =>
-      cb({
-        commissionApporteur,
-        $executeRaw: vi.fn(async () => 0),
-        numeroEmis: { count: vi.fn(async () => 0) },
-        pieceAutofactureApporteur: prisma.pieceAutofactureApporteur,
-      }),
+    // Le verrou « try » de Postgres : refusé tant qu'une transaction le tient, rendu à sa fin.
+    $transaction: async (cb: (tx: unknown) => unknown) => {
+      const pris: string[] = [];
+      try {
+        return await cb({
+          commissionApporteur,
+          $executeRaw: vi.fn(async () => 0),
+          $queryRaw: vi.fn(async (_sql: unknown, cle: string) => {
+            if (etat.verrous.has(cle)) return [{ pris: false }];
+            etat.verrous.add(cle);
+            pris.push(cle);
+            return [{ pris: true }];
+          }),
+          numeroEmis: { count: vi.fn(async () => 0) },
+          pieceAutofactureApporteur: prisma.pieceAutofactureApporteur,
+        });
+      } finally {
+        for (const cle of pris) etat.verrous.delete(cle);
+      }
+    },
   };
   return { prisma };
 });
@@ -205,6 +219,9 @@ import { signalerErreurReseau } from "../signaler";
 import { prisma } from "@/lib/prisma";
 
 const MAINTENANT = new Date("2026-10-08T09:00:00Z");
+/** La reprise ne prend qu'un avoir émis depuis plus de 15 minutes. */
+const apres = (minutes: number) => new Date(MAINTENANT.getTime() + minutes * 60_000);
+const PLUS_TARD = apres(20);
 const FAITS = "L'entreprise a versé une rétrocession à l'apporteur, non déclarée (art. 8.4).";
 const ligne = (id: string, statut: string, extra: Partial<Ligne> = {}): Ligne => ({
   id,
@@ -248,6 +265,7 @@ beforeEach(() => {
   etat.pdfEchoue = false;
   etat.piecesIllisibles = false;
   etat.neeDUneAcceptation = false;
+  etat.verrous.clear();
   oublierPiecesFigeesDisponible();
 });
 
@@ -389,11 +407,11 @@ describe("relecture de la PR 1371 (a1) : avoir de neutralisation", () => {
     expect((r as { message: string }).message).toContain("à régénérer");
     // Encore en échec : une alerte à Williams.
     etat.r2Present = false;
-    expect(await regenererAvoirsSansPiece(MAINTENANT)).toBe(0);
+    expect(await regenererAvoirsSansPiece(PLUS_TARD)).toBe(0);
     expect(etat.alertes.map((a) => a["code"])).toEqual(["apporteur_avoir_sans_piece"]);
     // Le stockage répond : régénéré et envoyé avec la pièce.
     etat.pdfEchoue = false;
-    expect(await regenererAvoirsSansPiece(MAINTENANT)).toBe(1);
+    expect(await regenererAvoirsSansPiece(PLUS_TARD)).toBe(1);
     const envoi = etat.envoyes.find((e) => (e["payload"] as { avoirSeul?: boolean }).avoirSeul);
     expect(envoi).toMatchObject({
       jobId: "apporteur-manquement-avoir-AXI-APP-2026-0099",
@@ -429,7 +447,7 @@ describe("relecture 3 de la PR 1371 (a1) : rattrapage des avoirs", () => {
   it("un avoir établi à la retenue est confirmé : le passage horaire ne réinterroge pas le stockage", async () => {
     etat.lignes = [ligne("b", "due", { autofactureNumero: "AXI-APP-2026-0001" })];
     await constater();
-    await regenererAvoirsSansPiece(MAINTENANT);
+    await regenererAvoirsSansPiece(PLUS_TARD);
     expect(etat.appelsR2).toBe(0);
   });
 
@@ -442,11 +460,11 @@ describe("relecture 3 de la PR 1371 (a1) : rattrapage des avoirs", () => {
     // La commission a changé depuis (réimputation) : la reprise ne la relit pas.
     etat.lignes.find((l) => l.statut === "reprise")!.autofactureEmiseAt = new Date("2027-01-04");
     etat.r2Panne = true;
-    await expect(regenererAvoirsSansPiece(MAINTENANT)).resolves.toBe(0);
+    await expect(regenererAvoirsSansPiece(PLUS_TARD)).resolves.toBe(0);
     etat.r2Panne = false;
     etat.r2Present = false;
     etat.pdfEchoue = false;
-    expect(await regenererAvoirsSansPiece(MAINTENANT)).toBe(1);
+    expect(await regenererAvoirsSansPiece(PLUS_TARD)).toBe(1);
     expect(etat.pdfs.at(-1)).toMatchObject({ maintenant: emis });
   });
 
@@ -480,7 +498,47 @@ describe("relecture 3 de la PR 1371 (a1) : rattrapage des avoirs", () => {
     etat.pdfEchoue = false;
     etat.r2Present = true;
     const avant = etat.pdfs.length;
-    expect(await regenererAvoirsSansPiece(MAINTENANT)).toBe(0);
+    expect(await regenererAvoirsSansPiece(PLUS_TARD)).toBe(0);
     expect(etat.pdfs).toHaveLength(avant);
+  });
+});
+
+describe("la reprise ne croise jamais une émission en cours", () => {
+  /** Un avoir de neutralisation émis à MAINTENANT, dont le PDF n'est pas au stockage. */
+  async function avoirSansPdf() {
+    etat.pdfEchoue = true;
+    etat.lignes = [ligne("b", "due", { autofactureNumero: "AXI-APP-2026-0001" })];
+    await constater();
+    etat.pdfEchoue = false;
+    etat.r2Present = false;
+    etat.pdfs = [];
+    etat.envoyes = [];
+  }
+
+  it("(a) avoir émis il y a 2 minutes : non repris, ni PDF, ni e-mail, ni alerte", async () => {
+    await avoirSansPdf();
+    expect(await regenererAvoirsSansPiece(apres(2))).toBe(0);
+    expect(etat.pdfs).toHaveLength(0);
+    expect(etat.envoyes).toHaveLength(0);
+    expect(etat.alertes).toHaveLength(0);
+  });
+
+  it("(b) avoir émis il y a 20 minutes : repris une fois", async () => {
+    await avoirSansPdf();
+    expect(await regenererAvoirsSansPiece(apres(20))).toBe(1);
+    expect(await regenererAvoirsSansPiece(apres(80))).toBe(0);
+    expect(etat.pdfs).toHaveLength(1);
+    expect(etat.envoyes).toHaveLength(1);
+  });
+
+  it("(c) deux reprises en même temps : une seule publication", async () => {
+    await avoirSansPdf();
+    const rendus = await Promise.all([
+      regenererAvoirsSansPiece(PLUS_TARD),
+      regenererAvoirsSansPiece(PLUS_TARD),
+    ]);
+    expect(rendus[0]! + rendus[1]!).toBe(1);
+    expect(etat.pdfs).toHaveLength(1);
+    expect(etat.envoyes).toHaveLength(1);
   });
 });

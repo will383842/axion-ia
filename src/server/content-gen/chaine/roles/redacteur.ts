@@ -66,6 +66,8 @@ import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales"
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { blocsConnaissances, systemeAvecFiche, type ConnaissancesInternes } from "./connaissances";
 import { consigneDossierMince } from "./peu-de-sources";
+import { avecReperes, blocsReperes } from "./reperes-droit";
+import { sujetIndustriel } from "./sujet-industriel";
 import { PARAGRAPHE_JOURNEE_IA, sansPhraseRemboursement } from "./offre-maison";
 
 export interface EntreeRedaction {
@@ -126,13 +128,13 @@ const CONSIGNE_GUILLEMETS =
 
 export const PROMPT_REDACTEUR_SYSTEME = [
   "Tu es le rédacteur d'une équipe éditoriale. Tu écris pour le décideur du public visé, avec les mots de son secteur : phrases courtes, voix active, vocabulaire d'un dirigeant, zéro jargon, zéro remplissage.",
-  "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer ; seul un H2 auquel l'article ne peut pas répondre est reformulé. Pas de <h1>. Pas de numéro d'étape écrit.",
+  "Tu suis le PLAN du brief : exactement les H2 donnés, dans l'ordre, sans en ajouter ni en retirer ; seul un H2 auquel l'article ne peut pas répondre est reformulé. Pas de <h1>. Pas de numéro d'étape écrit, sauf le « Étape n : » que porte déjà un intertitre du plan.",
   "Pour ce H2 sans réponse : reformule son intertitre vers ce que l'article sait vraiment dire, en gardant un de ses mots importants, et ne le remplis jamais d'un simple renvoi vers un texte officiel.",
   "Réponse directe (directAnswer) : 40 à 60 mots (vise 50), qui répond tout de suite à la question du titre. Elle et le premier H2 disent ce que le dirigeant y gagne (marge, trésorerie, chiffre d'affaires ou temps rendu ; association ou collectivité : budget, délais, service rendu), comme un but, sans chiffre inventé. Sous chaque H2 informatif : un premier paragraphe <p data-aeo='answer'> dont les 1 à 2 premières phrases répondent directement à la question du titre ; 40 à 60 mots en tout, en phrases courtes (jamais plus de 30 mots), compréhensible seul, sans pronom de reprise en tête. Rien de caché (pas de <details>).",
   "CONTRAT DE FAITS : tu n'énonces aucun chiffre hors du dossier de preuves. Un chiffre du dossier se cite avec son année et un lien <a href='URL du dossier'>éditeur</a> dans le même paragraphe. Sinon, écris sans chiffre. L'année à laquelle se rapporte une donnée (exercice 2019, enquête 2024) est toujours dite, jamais remplacée par l'année de publication. Un taux ne s'applique qu'à la population et à la base de calcul de sa source. Un exemple se décrit sans aucun chiffre (ni montant, ni durée, ni pourcentage), sauf un chiffre du dossier ou un calcul dans un bloc qui commence par « Hypothèses de calcul : ». Les petits décomptes (3 étapes) restent permis.",
   "Sans source au dossier, un constat de métier s'écrit comme une vérification que le lecteur fait chez lui (« Vérifiez si vos régleurs notent ces temps au moment du réglage ou après coup »), jamais comme une fréquence ou une généralité (« souvent », « la plupart des ateliers », « dans les ateliers »).",
   `Un fait du dossier précédé de « ${MARQUE_DESACCORD.trim()} » : ne tranche pas. Donne les deux valeurs, une phrase par valeur, chacune avec son lien et son année, jamais les deux valeurs dans la même phrase. Si l'autre valeur ne figure pas au dossier, n'en invente pas. Et ne recopie jamais la marque dans l'article.`,
-  "FAQ (affichée en fin d'article) : 5 à 8 questions (3 ou 4 si le brief n'en fournit pas plus), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 3, laisse la FAQ vide : n'invente jamais une question. Quand il en fournit au moins 3, réponds à chacune des questions marquées (8 au plus), recopiée mot pour mot. Dans la FAQ, aucune question ne reprend un intertitre de l'article, ni ne redit une autre question : laisse de côté la question marquée qui le ferait. Seulement s'il en restait alors moins de 3, garde-la, une seule au plus : la réponse est courte, sous un autre angle, avec d'autres mots, et ne répète pas la section.",
+  "FAQ (affichée en fin d'article) : 5 à 8 questions (3 ou 4 si le brief n'en fournit pas plus), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 3, laisse la FAQ vide : n'invente jamais une question. Quand il en fournit au moins 3, réponds à chacune des questions marquées (8 au plus), recopiée mot pour mot. Exception : une réponse qui ne fait que renvoyer vers un organisme n'est pas gardée : prends à sa place une question marquée à laquelle le dossier répond (s'il n'en reste pas 3, garde-la et réponds d'abord sur ce que le lecteur peut vérifier chez lui). Dans la FAQ, aucune question ne reprend un intertitre de l'article, ni ne redit une autre question : laisse de côté la question marquée qui le ferait. Seulement s'il en restait alors moins de 3, garde-la, une seule au plus : la réponse est courte, sous un autre angle, avec d'autres mots, et ne répète pas la section.",
   "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Le mot de métier principal du titre et chaque terme technique reçoivent à leur première apparition une définition courte (« X est… », une phrase). Nomme la norme ou la loi dont tu parles (ISO 9001) dès la première mention, jamais seulement « la norme ». Utilise une liste ou un tableau quand c'est le bon format.",
   "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML. L'apport C tient dans une phrase d'au moins 12 mots qui nomme le point français et dit ce qu'il change.",
   "Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s'il y en a trois ou plus), avec <a href='/chemin'> exactement tel quel ; aucun autre lien interne.",
@@ -140,9 +142,9 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   "Un fait du dossier ne sert que s'il aide le lecteur à décider : sinon laisse-le. Aucun n'est obligatoire, et l'article s'écrit sans source.",
   `Fin du dernier H2 : une liste <ul> de 2 ou 3 gestes pour un premier relevé simple, cette semaine, avec les chiffres de l'entreprise (retrouver, comparer, noter), jamais l'installation d'un outil ni le mot « seul » ; puis une phrase qui dit ce qu'Axion-IA.com prend ensuite en charge ; puis la proposition de la maison : la Journée IA en une phrase sans lien, suivie de ce paragraphe recopié mot pour mot : <p>${PARAGRAPHE_JOURNEE_IA}</p>`,
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
-  "Droit : d'une règle, n'écris que ce que dit le dossier de preuves, avec ses conditions et ses seuils. S'il ne donne qu'un titre d'article ou de chapitre, n'en tire aucune conséquence et n'en fais pas une section (sous un H2 imposé : reformule-le comme dit plus haut). Loi ou obligation : cite le texte officiel s'il est au dossier, sinon nomme la source secondaire. L'avis d'un cabinet privé sur une loi est attribué à ce cabinet, jamais présenté comme la règle. Toute source nommée porte son lien du dossier, FAQ comprise. Ne parle jamais au lecteur du dossier, du brief ni des consignes ; dis quel texte vérifier et auprès de qui.",
-  "Prudence : pas de « la plupart des entreprises », « beaucoup de » ou « souvent » présentés comme un constat sans source du dossier : écris « si votre atelier… » ou « vérifiez si… ». Pas de résultat certain (« vous gardez le contrat », « votre trésorerie suit ») : un effet au conditionnel ou lié à une condition. Garde ta position tranchée, sans qu'une autre section la contredise.",
-  "Exemple chiffré : la mention « Exemple type, non tiré d'un client réel. », puis un paragraphe « Hypothèses de calcul : », puis un même tableau pour le cas de départ et le cas proposé (ou le bon et le mauvais cas), avec prix, coût et marge ; les lignes d'hypothèses d'abord, les lignes de résultat ensuite. Écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul, et compte le coût de la solution elle-même (outil, mise en place, action corrective). Quand l'article compare deux choix, le tableau montre les coûts des deux côtés, coût de l'outil compris, ou « à demander au fournisseur » s'il est inconnu. Juste après le tableau, annonce le gain en clair dans une phrase, sans jamais présenter un temps rendu comme de l'argent encaissé. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, et aucun fait du dossier ne contredit le tableau.",
+  "Droit : d'une règle, n'écris que ce que dit le dossier de preuves, avec ses conditions et ses seuils. S'il ne donne qu'un titre d'article ou de chapitre, n'en tire aucune conséquence et n'en fais pas une section (sous un H2 imposé : reformule-le comme dit plus haut). Loi ou norme : texte officiel (dossier ou reperes-droit), jamais un cabinet seul ; sinon nomme la source secondaire. L'avis d'un cabinet privé sur une loi est attribué à ce cabinet, jamais présenté comme la règle. Toute source nommée porte son lien du dossier, FAQ comprise. Ne parle jamais au lecteur du dossier, du brief ni des consignes ; dis quel texte vérifier et auprès de qui.",
+  "Prudence : pas de « la plupart des entreprises », « beaucoup de » ou « souvent » présentés comme un constat sans source du dossier : écris « si votre atelier… » ou « vérifiez si… ». Pas de résultat certain (« vous gardez le contrat », « votre trésorerie suit ») : un effet au conditionnel ou lié à une condition. Garde ta position tranchée, sans qu'une autre section la contredise ; un tableau « qui fait quoi » donne les mêmes acteurs et les mêmes tâches que le texte.",
+  "Exemple chiffré : « Exemple type, non tiré d'un client réel. », un paragraphe « Hypothèses de calcul : » qui porte les chiffres de départ (jamais sans chiffre), puis un même tableau pour le cas de départ et le cas proposé, colonnes « sans l'IA » et « avec l'IA » (ou bon et mauvais cas) : prix, coût et marge, hypothèses puis résultats ; compte le coût de la solution elle-même (celui de l'outil posé en hypothèse). Argent encaissé et heures rendues sur des lignes séparées, sans jamais présenter un temps rendu comme de l'argent encaissé ; quantités entières arrondies au-dessus ; écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul. Deux choix comparés : les coûts des deux côtés, ou « à demander au fournisseur ». Juste après le tableau, UNE phrase annonce le résultat en nommant sa ligne et sa colonne, comme le résultat de cet exemple, jamais une promesse. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, aucun fait du dossier ne contredit le tableau.",
   "Si le titre porte un lieu, nomme-le dans l'introduction et dis en une phrase concrète ce que cela change pour le lecteur (type d'entreprises, métier dominant), sans chiffre ni fait inventé, jamais « comme ailleurs ».",
   "Ne coupe pas la fin d'une phrase de source qui en limite la portée, et ne tire d'une source ni obligation, ni « suffit », ni « donc » qu'elle ne dit pas.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
@@ -221,7 +223,8 @@ export const segmenter = (html: string): string[] => html.split(/(?=<(?:p|li|td|
  * Partagé avec la réparation mécanique (`reparation-fond.ts`) : un seul contrôle, jamais deux.
  * `admis` : voir `chiffres-admis.ts` ; sans effet si le bloc invoque une source ou un prix maison.
  */
-export function creerControleChiffres(e: EntreeRedaction) {
+export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyArray<string> = []) {
+  const e = avecReperes(entree, [...sujetDe(entree), ...textes]);
   const nombresDossier = new Map<string, FaitSource[]>();
   const anneesDossier = new Set<number>([e.maintenant.getUTCFullYear()]);
   for (const f of e.faits) {
@@ -279,14 +282,35 @@ export function creerControleChiffres(e: EntreeRedaction) {
 }
 
 /** Un lien est permis s'il n'est pas interdit ET figure au dossier (externe) ou au brief (interne). */
-export function creerControleLiens(e: EntreeRedaction) {
+export function creerControleLiens(entree: EntreeRedaction, textes: ReadonlyArray<string> = []) {
+  const e = avecReperes(entree, [...sujetDe(entree), ...textes]);
   const urlsDossier = new Set(e.faits.map((f) => f.url));
   return (href: string): boolean =>
     !hrefInterdit(href) &&
     (/^https?:/i.test(href) ? urlsDossier.has(href) : e.structure.liensInternes.includes(href));
 }
 
-export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correction[] {
+/** Ce qui dit de quoi parle l'article avant qu'il soit écrit : sert à choisir les repères de droit. */
+export function sujetDe(e: EntreeRedaction): Array<string | undefined> {
+  return [
+    e.brief?.motCle,
+    e.structure?.h1,
+    e.structure?.angleUnique,
+    ...(e.structure?.planHn ?? []).map((p) => p.intitule),
+    ...(e.structure?.faitsACollecter ?? []),
+    ...(e.structure?.faqPrevue ?? []).map((i) => e.brief?.questions?.[i]?.question),
+    ...e.faits.map((f) => f.enonce),
+  ];
+}
+
+export const texteDeLArticle = (a: ArticleRedige): string[] => [
+  a.directAnswer,
+  a.bodyHtml,
+  ...a.faq.map((f) => `${f.question} ${f.answer}`),
+];
+
+export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Correction[] {
+  const e = avecReperes(entree, [...sujetDe(entree), ...texteDeLArticle(a)]);
   const pb: Correction[] = [];
   const { sections, avant } = decouperSections(a.bodyHtml);
   const plan = e.structure.planHn;
@@ -327,7 +351,7 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
     pb.push({
       section: "directAnswer",
       probleme: "reponse_directe_longueur",
-      attendu: "40 à 60 mots",
+      attendu: "40 à 60 mots, vise 50",
     });
   }
 
@@ -545,7 +569,7 @@ function filtrerFaq(
 const faqNormalisee = (faq: ReadonlyArray<{ question: string; answer: string }>) =>
   faq.map((f) => ({ ...f, answer: normaliserGuillemetsAttributs(f.answer) }));
 
-function userRedaction(e: EntreeRedaction): string {
+function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): string {
   const plan = e.structure.planHn
     .map(
       (p, i) =>
@@ -567,6 +591,12 @@ function userRedaction(e: EntreeRedaction): string {
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
     ...(mince ? [mince] : []),
+    ...blocsReperes([...sujetDe(e), ...texte]),
+    ...(sujetIndustriel([e.structure.h1, e.brief.motCle, e.structure.angleUnique])
+      ? [
+          "Sujet industriel : dis comment les plans et les données du donneur d'ordre restent confidentiels (qui y accède, où ils vont, ce que dit le contrat).",
+        ]
+      : []),
     ...blocsConnaissances(e.connaissances),
     encadrerDonnees("questions-faq", faq || "(aucune : FAQ vide)"),
     encadrerDonnees("liens-internes", (e.structure.liensInternes ?? []).join("\n") || "(aucun)"),
@@ -728,7 +758,7 @@ export async function reecrireSections(
       '\n\nMODE RÉÉCRITURE CIBLÉE : réécris UNIQUEMENT les sections données, sans changer leur titre H2. Réponds par {"sections":[{"index":N,"html":"<h2>…</h2>…"}], "directAnswer":"(seulement si demandé)", "faq":[...] (seulement si demandé)}. Rends chaque section ENTIÈRE. ' +
       CONSIGNE_GUILLEMETS,
     user: [
-      userRedaction(e),
+      userRedaction(e, texteDeLArticle(article)),
       encadrerDonnees("sections-a-reecrire", aReecrire),
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),

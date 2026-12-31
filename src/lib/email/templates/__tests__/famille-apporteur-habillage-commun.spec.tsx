@@ -189,6 +189,10 @@ describe("famille apporteur : les liens personnels", () => {
         .replaceAll(`href="${LIEN_ESPACE}/ma-page/retirer"`, "")
         // « Ouvrir la demande » : la page « Demandes reçues », ancrée ou non sur la demande.
         .replaceAll(`href="${LIEN_ESPACE}/demandes"`, "")
+        // « Déclarer », « Déposer », « Ouvrir mon compte bancaire » : la rubrique que le bouton annonce.
+        .replaceAll(`href="${LIEN_ESPACE}/entreprises#declarer"`, "")
+        .replaceAll(`href="${LIEN_ESPACE}#depot"`, "")
+        .replaceAll(`href="${LIEN_ESPACE}#compte"`, "")
         .replace(new RegExp(`href="${LIEN_ESPACE}/demandes#demande-[0-9a-f-]{36}"`, "g"), "");
       expect(hors.includes("jeton-secret-demo"), `${nom} : lien de l'espace recopié`).toBe(false);
     });
