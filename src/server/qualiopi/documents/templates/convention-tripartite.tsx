@@ -168,7 +168,6 @@ const local = {
   amountLabel: { fontSize: 10.5, color: C3.texte, flex: 1, paddingRight: 8 },
   amountValue: { fontSize: 11.5, fontWeight: 800 as const, color: C3.texte },
   subrogationNote: sc.mention,
-  corps: { marginLeft: mm(11), marginBottom: mm(2.6) },
   retrait: { marginLeft: mm(11) },
 };
 
@@ -198,32 +197,22 @@ function formatEur(montant: number): string {
 
 /**
  * Article numéroté : titre en galet, texte en retrait. Le titre et le premier alinéa sont
- * insécables (jamais un titre seul en bas de page), sauf `long` : un premier alinéa plus haut que
- * la page serait rogné.
+ * insécables (jamais un titre seul en bas de page) : le premier alinéa doit rester court, un bloc
+ * insécable plus haut que la page serait rogné.
  */
 function Section({
   titre,
   rang,
   mot,
-  long = false,
   children,
 }: {
   titre: string;
   rang: number;
   mot?: string;
-  long?: boolean;
   children?: React.ReactNode;
 }): React.ReactElement {
   const [premier, ...suite] = React.Children.toArray(children);
   const tete = <TitreNumerote titre={titre} rang={rang} {...(mot === undefined ? {} : { mot })} />;
-  if (long) {
-    return (
-      <View>
-        {tete}
-        <View style={local.corps}>{children}</View>
-      </View>
-    );
-  }
   return (
     <View style={{ marginBottom: mm(2.6) }}>
       <View wrap={false}>
@@ -495,7 +484,7 @@ export function ConventionTripartitePdf({
         </Section>
 
         {/* 4. Conditions d'annulation */}
-        <Section titre="4. Conditions d'annulation et acompte" rang={3} long>
+        <Section titre="4. Conditions d'annulation et acompte" rang={3}>
           {/*
             🔴 26/11/2026 — décision du dirigeant : dès qu'un acompte est versé, il reste acquis si le client annule, SANS condition de délai ; la personne morale non professionnelle (CGV 53.3) est traitée comme le client professionnel, avec la clause RÉCIPROQUE (R.212-2 2° (applicable aux non-professionnels par R.212-5) du code de la consommation) ; 26/11 (2e décision) : l'organisme REPORTE au lieu d'annuler (2 dates sous 6 mois, sans frais, acompte reporté) ; acompte rendu + indemnité égale (PM non pro seule) en dernier recours seulement. L'ancienne ligne « Annulation à plus de
             15 jours ouvrés avant le début : 0 % » (acomptes remboursés) est supprimée. Les
@@ -509,6 +498,8 @@ export function ConventionTripartitePdf({
             (article 1231-5 du Code civil, qui laisse au juge la faculté de modérer une pénalité
             manifestement excessive). Cette règle vise le client professionnel et la personne morale
             non professionnelle (articles 6.5 et 53.3 des conditions générales de vente).
+          </Text>
+          <Text style={sc.para}>
             L&apos;organisme n&apos;annule pas : s&apos;il ne peut pas tenir la date convenue, il en
             informe le client par écrit dès qu&apos;il a connaissance de l&apos;empêchement, puis
             reporte la prestation sans frais pour le client. Il lui propose par écrit, dans les 30
@@ -516,38 +507,51 @@ export function ConventionTripartitePdf({
             suivant la date initialement convenue, la première au moins 15 jours ouvrés après la fin
             du délai de réponse, en fixant un délai de réponse raisonnable d&apos;au moins 10 jours
             ouvrés, en rappelant l&apos;effet du silence et en relançant le client par écrit avant
-            l&apos;échéance. Sans réponse du client dans ce délai, le client est réputé accepter la
-            première date proposée ; il peut la déplacer une fois sans frais parmi les dates
-            proposées, sans consommer son propre report. L&apos;acompte et les sommes versées sont
-            reportés sur la date retenue et rien n&apos;est remboursé (article 46.4 des conditions
-            générales de vente). Si le client refuse les dates proposées, l&apos;organisme lui en
-            propose, dans les 15 jours, une seconde série d&apos;au moins 2, qui suit les mêmes
-            règles de réponse, de rappel, de relance et de silence que la première, toujours dans
-            les 6 mois suivant la date initialement convenue ; le client peut aussi proposer ses
-            propres dates, que l&apos;organisme accepte sauf indisponibilité de l&apos;intervenant
-            justifiée par écrit (il ne peut en refuser plus de 2). Si l&apos;organisme ne peut pas
-            tenir la nouvelle date, le présent alinéa s&apos;applique de nouveau, sans prolonger le
-            délai de 6 mois. À la place d&apos;un remboursement, le client peut choisir, par écrit
-            et jamais par son silence, un bon d&apos;achat (avoir) du montant des sommes qu&apos;il
-            a lui-même versées, valable 12 mois et utilisable sur toute prestation de
-            l&apos;organisme ; la part non utilisée à l&apos;expiration lui est remboursée dans les
-            30 jours, et la personne morale non professionnelle qui le choisit renonce à
-            l&apos;indemnité ci-dessous. Lorsque le client choisit le bon d&apos;achat, les sommes
-            réglées par un tiers pour son compte en sont exclues et sont remboursées à ce tiers ; à
-            défaut, elles sont reportées sur la date retenue comme les autres sommes. Ce report
-            n&apos;est pas une annulation par le client. Le remboursement n&apos;intervient
-            qu&apos;en dernier recours : si aucune date n&apos;a pu être convenue dans les 6 mois et
-            que le client n&apos;a pas choisi le bon d&apos;achat, ou si l&apos;organisme ne lui
-            propose pas, dans le délai de 30 jours, au moins 2 dates répondant aux conditions
-            ci-dessus, l&apos;organisme rembourse au client, dans les 30 jours, les sommes versées
-            pour l&apos;action concernée. Pour la seule personne morale non professionnelle, et hors
-            force majeure et faute du client, il lui verse en outre une indemnité d&apos;un montant
-            égal à l&apos;acompte, sans préjudice de la réparation du préjudice qu&apos;elle prouve,
-            sur laquelle cette indemnité s&apos;impute. Sauf faute lourde ou dolosive, le client
-            professionnel ne reçoit jamais d&apos;indemnité en plus. Les sommes suivantes sont dues
-            ; l&apos;acompte versé s&apos;impute sur elles et, sauf dans les cas de remboursement
-            prévus ci-dessus et au dernier alinéa, n&apos;est pas restitué ; la somme due ne dépasse
-            pas le prix HT :
+            l&apos;échéance.
+          </Text>
+          <Text style={sc.para}>
+            Sans réponse du client dans ce délai, le client est réputé accepter la première date
+            proposée ; il peut la déplacer une fois sans frais parmi les dates proposées, sans
+            consommer son propre report. L&apos;acompte et les sommes versées sont reportés sur la
+            date retenue et rien n&apos;est remboursé (article 46.4 des conditions générales de
+            vente).
+          </Text>
+          <Text style={sc.para}>
+            Si le client refuse les dates proposées, l&apos;organisme lui en propose, dans les 15
+            jours, une seconde série d&apos;au moins 2, qui suit les mêmes règles de réponse, de
+            rappel, de relance et de silence que la première, toujours dans les 6 mois suivant la
+            date initialement convenue ; le client peut aussi proposer ses propres dates, que
+            l&apos;organisme accepte sauf indisponibilité de l&apos;intervenant justifiée par écrit
+            (il ne peut en refuser plus de 2). Si l&apos;organisme ne peut pas tenir la nouvelle
+            date, le présent alinéa s&apos;applique de nouveau, sans prolonger le délai de 6 mois.
+          </Text>
+          <Text style={sc.para}>
+            À la place d&apos;un remboursement, le client peut choisir, par écrit et jamais par son
+            silence, un bon d&apos;achat (avoir) du montant des sommes qu&apos;il a lui-même
+            versées, valable 12 mois et utilisable sur toute prestation de l&apos;organisme ; la
+            part non utilisée à l&apos;expiration lui est remboursée dans les 30 jours, et la
+            personne morale non professionnelle qui le choisit renonce à l&apos;indemnité
+            ci-dessous. Lorsque le client choisit le bon d&apos;achat, les sommes réglées par un
+            tiers pour son compte en sont exclues et sont remboursées à ce tiers ; à défaut, elles
+            sont reportées sur la date retenue comme les autres sommes. Ce report n&apos;est pas une
+            annulation par le client.
+          </Text>
+          <Text style={sc.para}>
+            Le remboursement n&apos;intervient qu&apos;en dernier recours : si aucune date n&apos;a
+            pu être convenue dans les 6 mois et que le client n&apos;a pas choisi le bon
+            d&apos;achat, ou si l&apos;organisme ne lui propose pas, dans le délai de 30 jours, au
+            moins 2 dates répondant aux conditions ci-dessus, l&apos;organisme rembourse au client,
+            dans les 30 jours, les sommes versées pour l&apos;action concernée. Pour la seule
+            personne morale non professionnelle, et hors force majeure et faute du client, il lui
+            verse en outre une indemnité d&apos;un montant égal à l&apos;acompte, sans préjudice de
+            la réparation du préjudice qu&apos;elle prouve, sur laquelle cette indemnité
+            s&apos;impute. Sauf faute lourde ou dolosive, le client professionnel ne reçoit jamais
+            d&apos;indemnité en plus.
+          </Text>
+          <Text style={sc.para}>
+            Les sommes suivantes sont dues ; l&apos;acompte versé s&apos;impute sur elles et, sauf
+            dans les cas de remboursement prévus ci-dessus et au dernier alinéa, n&apos;est pas
+            restitué ; la somme due ne dépasse pas le prix HT :
           </Text>
           <Text style={local.listItem}>
             • Annulation à plus de 15 jours ouvrés avant le début : aucune somme en plus de
@@ -582,16 +586,21 @@ export function ConventionTripartitePdf({
             facturées à part (mention « Indemnité de dédit – ne constitue pas une dépense de
             formation professionnelle »), ne peuvent être imputées sur les fonds de la formation
             professionnelle ni prises en charge par un opérateur de compétences, et restent à la
-            charge du client. Seules les heures de formation effectivement réalisées constituent une
-            dépense de formation ; les autres sommes perçues pour des heures non réalisées et non
-            couvertes par le dédit sont remboursées (article L.6354-1 du Code du travail). En cas
+            charge du client.
+          </Text>
+          <Text style={sc.para}>
+            Seules les heures de formation effectivement réalisées constituent une dépense de
+            formation ; les autres sommes perçues pour des heures non réalisées et non couvertes par
+            le dédit sont remboursées (article L.6354-1 du Code du travail). En cas
             d&apos;annulation par le client, la facture d&apos;acompte est annulée par avoir et son
             montant porté sur la facture de dédit. La taxe sur la valeur ajoutée s&apos;applique à
-            ces sommes comme au prix, sans exonération. L&apos;acompte n&apos;est pas acquis si
-            l&apos;annulation résulte d&apos;un manquement ou d&apos;un report à l&apos;initiative
-            de l&apos;organisme, d&apos;un cas de force majeure, de l&apos;exercice d&apos;un droit
-            de rétractation légal, ou de tout autre cas prévu à l&apos;article 6.5 des conditions
-            générales de vente.
+            ces sommes comme au prix, sans exonération.
+          </Text>
+          <Text style={sc.para}>
+            L&apos;acompte n&apos;est pas acquis si l&apos;annulation résulte d&apos;un manquement
+            ou d&apos;un report à l&apos;initiative de l&apos;organisme, d&apos;un cas de force
+            majeure, de l&apos;exercice d&apos;un droit de rétractation légal, ou de tout autre cas
+            prévu à l&apos;article 6.5 des conditions générales de vente.
             {data.conditionSuspensiveOpco
               ? " La défaillance de la condition suspensive de l'article 5 bis rend la présente convention caduque ; les sommes versées sont alors restituées."
               : ""}
