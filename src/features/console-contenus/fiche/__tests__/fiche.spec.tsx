@@ -22,6 +22,9 @@ vi.mock("@/features/console-contenus/fiche/lire-fiche", () => ({
 vi.mock("@/features/console-contenus/fiche/actions", () => ({
   approuverDepuisFiche: async () => {},
   demanderModificationsDepuisFiche: async () => {},
+  corrigerDepuisFiche: async () => null,
+  ecarterDepuisFiche: async () => null,
+  restaurerDepuisFiche: async () => null,
 }));
 vi.mock("@/features/console-contenus/fiche/fiche.css", () => ({}));
 vi.mock("@/app/[locale]/actualites/[slug]/_v2027/Corps", () => ({
@@ -201,5 +204,48 @@ describe("fiche d'un contenu : « Publier quand même » (super_admin)", () => {
 
   it("autre rôle : aucun lien", async () => {
     expect(await rendre("j-j1", quarantaine, "admin")).not.toContain(lien);
+  });
+});
+
+describe("fiche d'un contenu : barre de décision", () => {
+  const PLEINE = {
+    ...FICHE_J,
+    relectureId: "r1",
+    versions: [
+      {
+        index: 0,
+        enregistreeLe: "2026-12-30T10:00:00Z",
+        note: 80,
+        titre: "Avant",
+        extrait: "Ancien",
+      },
+    ],
+    nonTraites: ["Ajouter un exemple"],
+    historique: { reviseLe: null, visibleGoogleLe: null, notes: "[correction à la main] x" },
+  };
+
+  it("propose corriger, écarter, version d'avant et historique, sans l'ancien écran", async () => {
+    const html = await rendre("j-j1", PLEINE);
+    for (const t of [
+      "Approuver",
+      "Demander des modifications",
+      "Corriger un passage",
+      "Écarter",
+      "Version d&#x27;avant",
+      "Historique",
+      "Points non traités",
+      "Remettre cette version",
+    ]) {
+      expect(html).toContain(t);
+    }
+    expect(html).not.toContain("content-gen");
+    expect(html).toContain(`name="empreinteTexte" value="${"e".repeat(64)}"`);
+    expect(html).toContain('name="versionDu" value="2026-12-30T10:00:00Z"');
+  });
+
+  it("lecteur : le texte et les versions se lisent, aucun bouton", async () => {
+    const html = await rendre("j-j1", PLEINE, "reader");
+    expect(html).toContain("Version d&#x27;avant");
+    expect(html).not.toContain("<button");
   });
 });

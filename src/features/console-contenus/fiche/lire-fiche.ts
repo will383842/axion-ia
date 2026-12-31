@@ -18,6 +18,7 @@ import { chargerTypeContenu, loadBlogArticleForView } from "@/server/content-gen
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
 import { resolveArticleRoute } from "@/server/content-gen/blog/resolve-article-route";
 import { gabaritPourJob, type GabaritArticle } from "@/server/content-gen/blog/gabarits";
+import { lireVersions } from "@/server/content-gen/correction/versions";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import type { TocItem } from "@/components/seo/ArticleTOC";
@@ -71,6 +72,28 @@ export interface FicheARelire extends ApercuCommun {
   readonly points?: ReadonlyArray<PointEnDoute>;
   /** Notes de la fiche, sans étiquettes internes. */
   readonly notes?: string;
+  /** Textes d'avant les dernières modifications (avec leur rang dans la liste enregistrée). */
+  readonly versions?: ReadonlyArray<VersionAffichee>;
+  /** Demandes que la correction n'a pas pu faire. */
+  readonly nonTraites?: ReadonlyArray<string>;
+  /** Adresse sous laquelle l'article sera publié. */
+  readonly adresse?: string | null;
+  readonly historique?: Historique;
+}
+
+export interface VersionAffichee {
+  readonly index: number;
+  readonly enregistreeLe: string;
+  readonly note: number | null;
+  readonly titre: string;
+  /** Début du texte, sans balises. */
+  readonly extrait: string;
+}
+
+export interface Historique {
+  readonly reviseLe: Date | null;
+  readonly visibleGoogleLe: Date | null;
+  readonly notes: string;
 }
 
 export interface FichePrevue {
@@ -189,6 +212,24 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
   };
 }
 
+/** Texte brut du début d'un HTML : jamais rendu comme HTML. */
+function texteCourt(html: unknown, max = 1200): string {
+  if (typeof html !== "string") return "";
+  const brut = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return brut.length > max ? `${brut.slice(0, max)}…` : brut;
+}
+
+function pointsNonTraites(sortie: unknown): string[] {
+  const c = (sortie as { correctionHumaine?: { pointsNonTraites?: unknown } } | null)
+    ?.correctionHumaine;
+  const p = c?.pointsNonTraites;
+  return Array.isArray(p) ? p.filter((x): x is string => typeof x === "string").slice(0, 20) : [];
+}
+
 async function lireJob(jobId: string): Promise<FicheARelire | null> {
   const job = await prisma.contentGenJob.findUnique({
     where: { id: jobId },
@@ -202,7 +243,16 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
       createdAt: true,
       outputJsonRaw: true,
       errorMessage: true,
-      reviewQueue: { select: { id: true, status: true, reviewNotes: true } },
+      outputBlogPostId: true,
+      reviewQueue: {
+        select: {
+          id: true,
+          status: true,
+          reviewNotes: true,
+          reviewedAt: true,
+          promotedToTier1At: true,
+        },
+      },
     },
   });
   if (!job) return null;
@@ -228,5 +278,20 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     empreinte: empreinteSortie(job.outputJsonRaw),
     points: pointsEnDoute(job.contentType, job.outputJsonRaw, adresseFinale(job)),
     notes: notesLisibles(job.reviewQueue?.reviewNotes),
+    versions: lireVersions(job.outputJsonRaw).map((v, index) => ({
+      index,
+      enregistreeLe: v.enregistreeLe,
+      note: v.qualityScore ?? null,
+      titre: typeof v.sortie["title"] === "string" ? v.sortie["title"] : "",
+      extrait: texteCourt(v.sortie["bodyHtml"]),
+    })),
+    nonTraites: pointsNonTraites(job.outputJsonRaw),
+    adresse: adresseFinale(job),
+    historique: {
+      reviseLe: job.reviewQueue?.reviewedAt ?? null,
+      visibleGoogleLe: job.reviewQueue?.promotedToTier1At ?? null,
+      // Notes entières (les corrections à la main y sont tracées avec leur auteur).
+      notes: job.reviewQueue?.reviewNotes ?? "",
+    },
   };
 }
