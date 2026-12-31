@@ -13,6 +13,7 @@ import { preload } from "react-dom";
 import { type CSSProperties } from "react";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -604,6 +605,7 @@ export async function CorpsAuditHub2027() {
           </div>
         </div>
       </section>
+      <VillesOffre2027 famille="audit" />
       <section className="band" id="questions" aria-labelledby="t-faq">
         <div className="in">
           <div className="tete">
@@ -612,6 +614,17 @@ export async function CorpsAuditHub2027() {
             </h2>
           </div>
           <FaqMq questions={HUB.faq} enPlus={FAQ_RETROUVEE_AUDIT} />
+          <p className="au-lead">
+            {"Pour situer votre budget\u00a0: "}
+            <Link href="/fr/prix-audit-ia" prefetch={false}>
+              le prix d’un audit IA
+            </Link>
+            {". Pour faire le point\u00a0: le "}
+            <Link href="/fr/diagnostic" prefetch={false}>
+              test de maturité IA
+            </Link>
+            .
+          </p>
           <Maj />
         </div>
       </section>

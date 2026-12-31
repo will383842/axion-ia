@@ -122,13 +122,24 @@ describe("hub rendu", () => {
     expect(src).not.toMatch(/from "@\/components\/carte-france/);
   });
 
-  it("13 liens vers les pages filles, 10 villes, et les liens du corps de l'ancienne page gardés", async () => {
+  it("13 liens vers les pages filles, les villes, et les liens du corps de l'ancienne page gardés", async () => {
     const html = await rendreHub();
     const hrefs = new Set([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!));
     for (const slug of SLUGS_GABARIT)
       expect(hrefs, slug).toContain(`/fr/sites-web-augmentes/${slug}`);
-    for (const v of contenu.HUB_VILLES)
-      expect(hrefs).toContain(`/fr/sites-web-augmentes/par-ville/${v.slug}`);
+    for (const v of [
+      "paris",
+      "lyon",
+      "marseille",
+      "toulouse",
+      "bordeaux",
+      "nantes",
+      "lille",
+      "strasbourg",
+      "rennes",
+      "saint-etienne",
+    ])
+      expect(hrefs).toContain(`/fr/sites-web-augmentes/par-ville/${v}`);
     for (const h of [
       "/fr/formations",
       "/fr/un-a-un",

@@ -156,12 +156,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `Écrivez à ${c.prenom} : votre message arrive chez Axion-IA.com, qui vous répond.`,
     alternates: { fr: `/equipe/${slug}` },
   });
-  // Canonical et og:url vers /contact elle-même, image de partage = celle de la fiche (cf. `metaContactEquipe`).
+  // Canonical et og:url vers /contact elle-même, image de partage = celle de la fiche publiée (cf. `metaContactEquipe`).
   return {
     ...metaContactEquipe(meta, {
       slug,
       photoSrc: c.fiche.photo?.src,
       alt: altPortrait(c.fiche),
+      imageDediee: !c.provisoire,
     }),
     title: { absolute: titreDe(c) },
     robots: { index: false, follow: true },
