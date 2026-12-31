@@ -426,4 +426,184 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     description:
       "LinkedIn Sales Navigator assisté par IA, messages personnalisés à grande échelle et qualification automatique des leads.",
   },
+  "ua-001": {
+    titre: "Coaching IA individuel : à qui s'adresse-t-il ?",
+    description:
+      "Indépendant, artisan, commerçant, gérant, dirigeant de PME ou responsable d'association : faire entrer l'IA dans vos décisions.",
+  },
+  "ua-002": {
+    titre: "Coaching 1-to-1 : journée complète ou suivi régulier ?",
+    description:
+      "Deux formats : une journée pour un dirigeant ou un collaborateur clé, ou une session par mois ou tous les deux mois.",
+  },
+  "ua-003": {
+    titre: "Contrat de coaching IA de 6, 12 ou 24 mois",
+    description:
+      "Une session par mois ou tous les deux mois pour progresser et intégrer durablement l'IA dans votre quotidien de dirigeant.",
+  },
+  "ua-004": {
+    titre: "Coaching IA : par quoi commence l'accompagnement ?",
+    description:
+      "Un échange gratuit permet de cartographier vos tâches, de repérer les usages à ROI rapide et de calibrer la journée sur votre poste.",
+  },
+  "ua-005": {
+    titre: "Tout passe par vous ? Le coaching IA du dirigeant",
+    description:
+      "Quand l'entreprise grandit et que tout passe encore par vous, le coaching travaille sur ce qui peut avancer sans vous attendre.",
+  },
+  "ua-006": {
+    titre: "Coaching IA pour DAF, DRH, DSI et directions",
+    description:
+      "Reporting financier, recrutement augmenté ou cybersécurité : le coaching 1-to-1 porte sur les outils IA de votre périmètre.",
+  },
+  "ua-007": {
+    titre: "Journée 1-to-1 : un format sur devis",
+    description:
+      "Pour un collaborateur clé ou un dirigeant : une journée complète calibrée sur le poste réel, supports personnalisés inclus.",
+  },
+  "ua-008": {
+    titre: "Coaching IA régulier sur devis : quelle durée ?",
+    description:
+      "Contrat de 6, 12 ou 24 mois, avec une session par mois ou tous les 2 mois, pour mener un projet IA stratégique dans la durée.",
+  },
+  "ua-009": {
+    titre: "Coaching IA : viser un premier cas d'usage en production",
+    description:
+      "Le coaching régulier de 6, 12 ou 24 mois vise la mise en production d'un premier cas d'usage IA dans votre organisation.",
+  },
+  "ua-010": {
+    titre: "Synthèse, reporting, décisions : l'IA pour dirigeant",
+    description:
+      "Le coaching porte sur les tâches qui prennent le plus de temps sans valeur ajoutée. Le gain se constate poste par poste.",
+  },
+  "ua-012": {
+    titre: "Coaching ou formation collective pour le dirigeant ?",
+    description:
+      "Harvard Business Review (2024) voit le coaching individuel comme le levier le plus efficace d'adoption de l'IA chez les dirigeants.",
+  },
+  "ua-013": {
+    titre: "Les 5 domaines abordés en coaching 1-to-1 IA",
+    description:
+      "Productivité personnelle, aide à la décision, communication augmentée, veille automatisée et pilotage des projets IA internes.",
+  },
+  "ua-014": {
+    titre: "Comment se déroule une séance de coaching IA ?",
+    description:
+      "Trois temps : bilan de la période, travail pratique sur un cas réel de votre poste, puis plan d'action jusqu'à la séance suivante.",
+  },
+  "ua-015": {
+    titre: "Claude pour vos documents et décisions complexes",
+    description:
+      "Le coaching intègre la maîtrise de Claude (Anthropic) pour synthétiser des documents stratégiques et préparer des décisions.",
+  },
+  "ua-016": {
+    titre: "Coaching IA : vos informations restent confidentielles",
+    description:
+      "Un accord de confidentialité (NDA) : rien de ce que vous partagez n'est utilisé à d'autres fins ni divulgué à des tiers.",
+  },
+  "ua-017": {
+    titre: "Déontologie du coaching : les principes appliqués",
+    description:
+      "Axion-IA.com applique la charte ICF : confidentialité, absence de jugement, autonomie du coaché et absence de conflit d'intérêts.",
+  },
+  "ua-018": {
+    titre: "Coaching IA : sur place, en visio ou hybride ?",
+    description:
+      "Trois formats : dans vos locaux partout en France, en visioconférence (Zoom ou Teams) ou hybride selon la semaine.",
+  },
+  "ua-019": {
+    titre: "Un espace de travail partagé pour chaque coaché",
+    description:
+      "Sur Notion ou Obsidian, il réunit comptes rendus de séances, prompts testés, ressources recommandées et objectifs du programme.",
+  },
+  "ua-020": {
+    titre: "Quand le dirigeant montre l'exemple sur l'IA",
+    description:
+      "L'exemplarité du dirigeant coaché est l'un des leviers d'adoption les plus cités par les équipes pour diffuser les pratiques.",
+  },
+  "ua-022": {
+    titre: "Coaching IA : un livrable concret à chaque séance",
+    description:
+      "Prompt, workflow ou tableau de bord : chaque séance produit un résultat utilisable dès le lendemain, avec un ancrage opérationnel.",
+  },
+  "ua-023": {
+    titre: "Une journée dirigeant et une journée collaborateur",
+    description:
+      "Le dirigeant structure l'entreprise, un collaborateur clé monte en compétence : deux journées qui peuvent se combiner.",
+  },
+  "ua-027": {
+    titre: "Fin de coaching : votre feuille de route IA 12 mois",
+    description:
+      "Projets IA priorisés, indicateurs associés, budget indicatif et plan de montée en compétences clôturent chaque programme.",
+  },
+  "ua-028": {
+    titre: "Décision IA critique : un échange gratuit d'abord",
+    description:
+      "Choix d'outil, lancement ou appel d'offres : un échange gratuit sur rendez-vous, puis la journée 1-to-1 pour structurer la décision.",
+  },
+  "ua-038": {
+    titre: "La méthode GROW appliquée à un projet d'IA",
+    description:
+      "Définir l'objectif IA, analyser la situation, explorer les options et s'engager sur un plan d'action concret en séance.",
+  },
+  "ua-040": {
+    titre: "Coaching IA quand votre agenda est chargé",
+    description:
+      "Une session par mois ou tous les deux mois : un compromis entre profondeur d'apprentissage et contraintes opérationnelles.",
+  },
+  "ua-041": {
+    titre: "Des outils IA personnels construits en coaching",
+    description:
+      "Prompts, assistants et automatisations conçus pendant les séances pour les tâches répétitives et la charge mentale.",
+  },
+  "ua-046": {
+    titre: "Stratégie IA à 18 mois pour dirigeant : quoi prévoir ?",
+    description:
+      "Priorités d'usage, gouvernance, budget et ressources humaines, réunis dans un plan stratégique IA de 20 à 30 pages.",
+  },
+  "ua-047": {
+    titre: "Comment parler de l'IA à vos équipes ?",
+    description:
+      "Un module aide à présenter la stratégie IA, à répondre aux craintes de remplacement et à créer une culture d'innovation.",
+  },
+  "ua-049": {
+    titre: "Coaching IA : aucune IA sur vos confidences",
+    description:
+      "Les informations confidentielles partagées en séance ne sont traitées par aucun outil IA et ne partent pas sans votre accord.",
+  },
+  "ua-051": {
+    titre: "Diffuser l'IA au comité de direction et aux managers",
+    description:
+      "Le coaching prévoit la transmission des pratiques aux managers de niveau N-1, avec un effet d'entraînement sur le comité.",
+  },
+  "ua-052": {
+    titre: "Module Décisions IA augmentées avec ChatGPT et Claude",
+    description:
+      "Arbres de décision, simulation de scénarios stratégiques et repérage des angles morts d'une réflexion de dirigeant.",
+  },
+  "ua-053": {
+    titre: "Red teaming IA : challenger vos propres décisions",
+    description:
+      "Utiliser un LLM comme avocat du diable pour mettre vos choix stratégiques à l'épreuve avant le conseil d'administration.",
+  },
+  "ua-055": {
+    titre: "Résistances à l'IA : accompagner le changement",
+    description:
+      "Comprendre les résistances, communiquer sans créer d'anxiété et convaincre les sceptiques par de premiers résultats concrets.",
+  },
+  "ua-056": {
+    titre: "Séance de clôture du coaching : les 3 livrables",
+    description:
+      "La clôture produit un bilan des compétences face aux objectifs, une feuille de route IA 12 mois et un kit de veille autonome.",
+  },
+  "ua-058": {
+    titre: "Coaching IA : devenir autonome sur vos outils",
+    description:
+      "Le programme 1-to-1 vise l'autonomie du dirigeant sur un socle d'outils IA utilisés chaque semaine dans son travail.",
+  },
+  "ua-060": {
+    titre: "Coaching IA pour fondateurs de startups",
+    description:
+      "De l'amorçage à la série A : une journée intensive pour intégrer l'IA au produit, puis un coaching de 6 à 24 mois.",
+  },
 };
