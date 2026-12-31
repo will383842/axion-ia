@@ -64,6 +64,16 @@ describe("titreDePage", () => {
 describe("generateMetadata d'une fiche", () => {
   beforeEach(() => m.fetch.mockReset());
 
+  it("fiche importée : un titre écrit à la main n'est pas coupé, la marque cède la place", async () => {
+    const title = "Combien de temps une PME gagne avec un assistant vocal";
+    m.fetch.mockResolvedValue({ title, metaTitle: title, metaDescription: null, excerpt: title });
+    const meta = await generateMetadata({
+      params: Promise.resolve({ locale: "fr", slug: "kb-fact-x-001-fr" }),
+    });
+    expect(meta.title).toEqual({ absolute: title });
+    expect(String(meta.openGraph?.title)).not.toContain("…");
+  });
+
   it("titre long : balise complète en 60 signes au plus ; l'aperçu social garde le sien", async () => {
     const title = TITRES[0] as string;
     m.fetch.mockResolvedValue({ title, metaTitle: null, metaDescription: null, excerpt: title });

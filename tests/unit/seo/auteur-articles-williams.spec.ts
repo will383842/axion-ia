@@ -241,7 +241,7 @@ describe("guides et actualités : signés Williams Jullin", () => {
     for (const f of [
       "src/app/[locale]/guides/[slug]/page.tsx",
       "src/app/[locale]/actualites/[slug]/page.tsx",
-      "src/components/article-v2/gabarits/GabaritGuidePilier.tsx",
+      "src/app/[locale]/guides/[slug]/_v2027/Corps.tsx",
       "src/app/[locale]/actualites/[slug]/_v2027/Corps.tsx",
     ]) {
       expect(lire(f), f).not.toMatch(/Manon|manon/);
