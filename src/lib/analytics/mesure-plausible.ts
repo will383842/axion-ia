@@ -73,15 +73,63 @@ export function installerGardePlausible(): void {
 }
 
 const FICHIERS =
-  /\.(?:pdf|xlsx|docx|txt|rtf|csv|exe|key|pps|ppt|pptx|7z|pkg|rar|gz|zip|avi|mov|mp4|mpeg|wmv|midi|mp3|wav|wma|dmg)$/i;
+  /\.(?:pdf|docx?|xlsx?|od[tsp]|txt|rtf|csv|exe|key|pps|ppt|pptx|7z|pkg|rar|gz|zip|avi|mov|mp4|mpeg|wmv|midi|mp3|wav|wma|dmg)$/i;
 
-const sansParametres = (href: string) => href.split(/[?#]/)[0]!;
+/** Services dont le chemin désigne une personne ou une réunion : seul l'hôte part. */
+const HOTES_SANS_CHEMIN =
+  /(?:^|\.)(?:wa\.me|zoom\.us|meet\.google\.com|teams\.(?:microsoft|live)\.com)$/i;
 
-/** L'adresse d'un lien cliqué, ou rien si elle mène à une page privée de notre site. */
+/** E-mail, téléphone, identifiant opaque (UUID, clé hexadécimale ou aléatoire). */
+function segmentPersonnel(segment: string): boolean {
+  let s = segment;
+  try {
+    s = decodeURIComponent(segment);
+  } catch {
+    // Encodage abîmé : on juge le segment tel quel.
+  }
+  if (/[^@]@[^@]+\.[a-z]{2,}/i.test(s)) return true;
+  // Au moins huit chiffres et rien d'autre : un téléphone (une date ISO reste lisible).
+  if (/^\+?[\d\s().-]+$/.test(s) && s.replace(/\D/g, "").length >= 8) {
+    return !/^\d{4}-\d{2}-\d{2}$/.test(s);
+  }
+  if (/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/i.test(s)) return true;
+  // Un bloc d'au moins 16 caractères mêlant lettres et chiffres n'est pas un mot.
+  if (s.split(/[-_.\s]/).some((b) => b.length >= 16 && /\d/.test(b) && /[a-z]/i.test(b)))
+    return true;
+  return (
+    s.length >= 32 && /^[\w.-]+$/.test(s) && /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s)
+  );
+}
+
+/** Le chemin sans ses segments personnels, remplacés par `_` (l'extension d'un fichier reste). */
+const cheminMesure = (chemin: string) =>
+  chemin
+    .split("/")
+    .map((segment) => {
+      const extension = FICHIERS.exec(segment)?.[0] ?? "";
+      const nom = segment.slice(0, segment.length - extension.length);
+      return segmentPersonnel(nom) || segmentPersonnel(segment) ? `_${extension}` : segment;
+    })
+    .join("/");
+
+const sansWww = (hote: string) => hote.replace(/^www\./, "");
+
+/** Notre site, sous-domaines compris. */
+function hoteANous(hote: string): boolean {
+  const racine = sansWww(window.location.hostname);
+  return sansWww(hote) === racine || hote.endsWith(`.${racine}`);
+}
+
+/**
+ * L'adresse d'un lien cliqué : web seulement (jamais `mailto:`, `tel:`…), sans identifiants,
+ * paramètres ni ancre ; rien si elle mène à une page privée de nos sites.
+ */
 function adresseDeLien(lien: HTMLAnchorElement): string | undefined {
-  const interne = lien.host === window.location.host;
-  if (interne && (urlPorteUnSecret(lien.pathname) || urlEstConsoleAdmin(lien.pathname))) return;
-  return sansParametres(lien.href);
+  if (lien.protocol !== "https:" && lien.protocol !== "http:") return;
+  const { hostname, pathname } = lien;
+  if (hoteANous(hostname) && (urlPorteUnSecret(pathname) || urlEstConsoleAdmin(pathname))) return;
+  const chemin = HOTES_SANS_CHEMIN.test(hostname) ? "/" : cheminMesure(pathname);
+  return `${lien.origin}${chemin}`;
 }
 
 /** L'élément marqué `plausible-event-name=…`, sur la cible ou ses trois parents. */
@@ -118,7 +166,7 @@ function surClic(evenement: MouseEvent): void {
   if (!url || !(lien instanceof HTMLAnchorElement)) return;
   if (lien.host && lien.host !== window.location.host) {
     trackEvent("Outbound Link: Click", { props: { url } });
-  } else if (FICHIERS.test(url)) {
+  } else if (lien.hasAttribute("download") || FICHIERS.test(url)) {
     trackEvent("File Download", { props: { url } });
   }
 }
