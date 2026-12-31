@@ -62,7 +62,7 @@
     },
     {
       "question": "La facture conforme est-elle payée automatiquement ?",
-      "reponse": "Non, une facture conforme n'est pas payée automatiquement : elle est préparée pour l'approbation selon vos règles internes. Le paiement reste déclenché par la personne habilitée chez vous. Le contrôle dit que les trois documents concordent, pas que la marchandise est de bonne qualité."
+      "reponse": "Non, une facture conforme n'est pas payée automatiquement : elle est préparée pour l'approbation selon vos règles internes. Le paiement reste déclenché par la personne habilitée dans votre entreprise. Le contrôle dit que les trois documents concordent, pas que la marchandise est de bonne qualité."
     },
     {
       "question": "Comment réclamer un écart au fournisseur ?",

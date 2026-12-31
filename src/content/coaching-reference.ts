@@ -85,7 +85,7 @@ export function comparaisonCoachingFr() {
       titre: "La Journée IA",
       lien: { href: "/journee-ia", libelle: "Découvrir la Journée IA" },
       texte: remplacerJetons(
-        "Votre entreprise, en une journée chez vous : un audit le matin (2 à 4 h selon la structuration de l’entreprise), une formation de 4 h l’après-midi, jusqu’à 15 personnes. {{PRIX}} la journée.",
+        "Votre entreprise, en une journée dans vos locaux : un audit le matin (2 à 4 h selon la structuration de l’entreprise), une formation de 4 h l’après-midi, jusqu’à 15 personnes. {{PRIX}} la journée.",
       ),
     },
     {

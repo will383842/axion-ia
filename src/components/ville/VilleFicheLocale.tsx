@@ -3,7 +3,7 @@
  *
  * Rend, à partir d'une `FicheLocale` sourcée : les entreprises en chiffres (tableau HTML),
  * l'écosystème (institutions publiques seulement), la zone desservie et l'accès, les
- * accompagnements, puis les sources et la date de mise à jour. Les questions locales sont
+ * accompagnements (ancienne page seulement), puis les sources repliées et la date de mise à jour. Les questions locales sont
  * rendues par `VilleFaqGeolocalisee` (FAQPage en ligne), pas ici.
  */
 
@@ -221,66 +221,69 @@ export function VilleFicheLocale({
         </Container>
       </section>
 
-      <section aria-labelledby="ville-accompagnements" className="bg-paper py-14 sm:py-16">
-        <Container>
-          <div className="mx-auto max-w-3xl">
-            <h2
-              id="ville-accompagnements"
-              className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
-            >
-              Nos {mot("accompagnements")}
-              {` à ${v}`}
-            </h2>
-            <p className="text-fg-soft mt-5 text-base leading-relaxed">
-              {`Le matin : audit (2 à 4 h selon la structuration de l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes. ${prix} la journée.`}
-            </p>
-            <ul className="mt-4 space-y-2 text-[15px]">
-              <li>
-                <Link
-                  href={CHEMIN_JOURNEE_IA as never}
-                  className="text-terracotta font-semibold underline-offset-4 hover:underline"
-                >
-                  Découvrir la Journée IA
-                </Link>
-              </li>
-              {CARTOGRAPHIE_EN_LIGNE ? (
+      {/* Pages v2027 : ces liens sont déjà dans « Nos prestations » et le lien Journée IA. */}
+      {accent ? null : (
+        <section aria-labelledby="ville-accompagnements" className="bg-paper py-14 sm:py-16">
+          <Container>
+            <div className="mx-auto max-w-3xl">
+              <h2
+                id="ville-accompagnements"
+                className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
+              >
+                Nos {mot("accompagnements")}
+                {` à ${v}`}
+              </h2>
+              <p className="text-fg-soft mt-5 text-base leading-relaxed">
+                {`Le matin : audit (2 à 4 h selon la structuration de l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes. ${prix} la journée.`}
+              </p>
+              <ul className="mt-4 space-y-2 text-[15px]">
                 <li>
                   <Link
-                    href={"/cartographie" as never}
+                    href={CHEMIN_JOURNEE_IA as never}
                     className="text-terracotta font-semibold underline-offset-4 hover:underline"
                   >
-                    La Cartographie de l’entreprise
+                    Découvrir la Journée IA
                   </Link>
                 </li>
-              ) : null}
-              <li>
-                <Link
-                  href={"/formations" as never}
-                  className="text-terracotta font-semibold underline-offset-4 hover:underline"
-                >
-                  Les formations
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={"/audit" as never}
-                  className="text-terracotta font-semibold underline-offset-4 hover:underline"
-                >
-                  L’audit
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={"/implementation" as never}
-                  className="text-terracotta font-semibold underline-offset-4 hover:underline"
-                >
-                  L’implémentation
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </Container>
-      </section>
+                {CARTOGRAPHIE_EN_LIGNE ? (
+                  <li>
+                    <Link
+                      href={"/cartographie" as never}
+                      className="text-terracotta font-semibold underline-offset-4 hover:underline"
+                    >
+                      La Cartographie de l’entreprise
+                    </Link>
+                  </li>
+                ) : null}
+                <li>
+                  <Link
+                    href={"/formations" as never}
+                    className="text-terracotta font-semibold underline-offset-4 hover:underline"
+                  >
+                    Les formations
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={"/audit" as never}
+                    className="text-terracotta font-semibold underline-offset-4 hover:underline"
+                  >
+                    L’audit
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href={"/implementation" as never}
+                    className="text-terracotta font-semibold underline-offset-4 hover:underline"
+                  >
+                    L’implémentation
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </Container>
+        </section>
+      )}
 
       <section aria-labelledby="ville-sources" className="bg-paper border-border border-t py-10">
         <Container>
@@ -288,13 +291,18 @@ export function VilleFicheLocale({
             <h2 id="ville-sources" className="text-fg text-lg font-semibold">
               Sources
             </h2>
-            <ul className="text-fg-soft mt-3 space-y-1 text-sm break-words">
-              {sources.map((s) => (
-                <li key={s.url}>
-                  <LienExterne href={s.url}>{s.libelle}</LienExterne>
-                </li>
-              ))}
-            </ul>
+            <details className="mt-4 text-[15px]">
+              <summary className="text-fg cursor-pointer font-semibold">
+                {`Les ${sources.length} sources de ces informations`}
+              </summary>
+              <ul className="text-fg-soft mt-3 space-y-1 text-sm break-words">
+                {sources.map((s) => (
+                  <li key={s.url}>
+                    <LienExterne href={s.url}>{s.libelle}</LienExterne>
+                  </li>
+                ))}
+              </ul>
+            </details>
             <p className="text-fg-muted mt-4 text-sm">{`Mis à jour le ${date}.`}</p>
           </div>
         </Container>

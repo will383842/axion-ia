@@ -11,9 +11,11 @@ process.env.CV_STORAGE_PATH = racine;
 
 const APP = "11111111-1111-4111-8111-111111111111";
 const VID = "22222222-2222-4222-8222-222222222222";
-const ligne = { statut: "analyse", motifRejet: null as string | null };
-const fiche = vi.fn();
-const journal = vi.fn();
+const { ligne, fiche, journal } = vi.hoisted(() => ({
+  ligne: { statut: "analyse", motifRejet: null as string | null },
+  fiche: vi.fn(),
+  journal: vi.fn(),
+}));
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
