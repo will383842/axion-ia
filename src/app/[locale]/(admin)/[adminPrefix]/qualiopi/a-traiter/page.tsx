@@ -26,7 +26,6 @@
 import { peutLireLesAlertes } from "@/server/qualiopi/alertes/routage";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import {
   ArrowRight,
   CalendarClock,
@@ -41,7 +40,8 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
 import { BlocHorodatagesEnRetard } from "@/components/admin/qualiopi/BlocHorodatagesEnRetard";
 import { listerHorodatagesEnRetard } from "@/server/qualiopi/documents/signature/lire-horodatages";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
@@ -113,8 +113,6 @@ const TYPE_LABELS: Record<string, string> = {
 
 export default async function ATraiterPage({ params }: PageProps) {
   const { locale, adminPrefix } = await params;
-  const session = await auth();
-  const role = session?.user?.role;
   // 🔴 2026-08-19 (constat `D5-4-02`) — la garde testait `admin` / `super_admin`
   // en dur. Or `ROLES_PAR_GUICHET` route les alertes vers `responsable_qualite`
   // et `secretaire` : ils les recevaient par e-mail, puis étaient renvoyés à
@@ -123,9 +121,11 @@ export default async function ATraiterPage({ params }: PageProps) {
   // Le droit d'entrer est désormais DÉRIVÉ du routage : est admis qui reçoit.
   // Cet écran affiche et redirige, il ne pose aucun acte engageant — chaque
   // action reste gardée par sa propre habilitation.
-  if (!session?.user || !peutLireLesAlertes(role)) {
-    redirect(`/${locale}/${adminPrefix}/login`);
+  const acces = await gardeRole(`/${locale}/${adminPrefix}/login`, peutLireLesAlertes);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
+  const role = acces.role;
 
   const base = `/${locale}/${adminPrefix}`;
 

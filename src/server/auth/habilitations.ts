@@ -677,3 +677,13 @@ export function estSuperAdmin(role: string | null | undefined): role is "super_a
 export function peutVoirPlancheEmails2027(role: string | null | undefined): boolean {
   return role === "super_admin" || role === "admin";
 }
+
+/** Qui lit le dossier « Société » (identité, rubriques de documents). */
+export function peutLireLaSociete(role: string | null | undefined): boolean {
+  return role === "super_admin" || role === "admin" || role === "editor";
+}
+
+/** Qui ouvre les écrans d'avis clients et collaborateurs, et les avis du catalogue (QR codes). */
+export function peutOuvrirLesAvis(role: string | null | undefined): boolean {
+  return role === "super_admin" || role === "admin" || role === "editor";
+}

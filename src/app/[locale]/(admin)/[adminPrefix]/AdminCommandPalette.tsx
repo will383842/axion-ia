@@ -92,6 +92,7 @@ export function AdminCommandPalette({
   adminPrefix,
   apporteursV10,
   emailsNonRanges,
+  fermes,
 }: {
   adminPrefix: string;
   /**
@@ -102,6 +103,7 @@ export function AdminCommandPalette({
   apporteursV10?: EntreesApporteursNav | undefined;
   /** Le rôle peut ouvrir « E-mails non rangés » (même valeur que le rail). Absent = présent. */
   emailsNonRanges?: boolean | undefined;
+  fermes?: ReadonlyArray<string> | undefined;
 }) {
   const [open, setOpen] = useState(false);
   // Recherche « Données » (2026-08) : saisie contrôlée + résultats serveur.
@@ -139,13 +141,14 @@ export function AdminCommandPalette({
   const items = useMemo<PaletteItem[]>(
     () =>
       buildAdminNav(adminPrefix, { apporteursV10, emailsNonRanges })
+        .filter((i) => !fermes?.includes(i.href))
         // N3 résolus par breadcrumbs uniquement (jamais en sidebar) : on les
         // expose tout de même dans la palette pour ne perdre aucune route.
         .map((item) => ({
           ...item,
           groupLabel: headingFor(item.group, item.subGroup),
         })),
-    [adminPrefix, apporteursV10, emailsNonRanges],
+    [adminPrefix, apporteursV10, emailsNonRanges, fermes],
   );
 
   // Raccourci global Cmd+K / Ctrl+K

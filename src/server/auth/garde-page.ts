@@ -130,3 +130,30 @@ export async function gardePage(
 
   return { autorise: true, role: role as RoleAdmin, peutEcrire: peutEcrire(role) };
 }
+
+/**
+ * Garde d'un écran dont la règle de rôle lui est propre (ni `consultation` ni `ecriture`).
+ *
+ * La règle est passée en paramètre pour que le menu lise LA MÊME (`ecrans-par-role.ts`).
+ * Sans session : la connexion. Avec une session sans le droit : un refus qui nomme le rôle.
+ */
+export async function gardeRole(
+  destinationLogin: string,
+  ouvert: (role: string | null) => boolean,
+): Promise<ResultatAcces> {
+  const session = await auth();
+  if (!session?.user) redirect(destinationLogin);
+
+  const role = ((session.user as { role?: string | null }).role ?? null) as RoleAdmin | null;
+  if (!ouvert(role)) {
+    const libelle = role !== null ? (LIBELLE_ROLE[role] ?? "inconnu") : "inconnu";
+    return {
+      autorise: false,
+      role,
+      motif:
+        `Cet écran est réservé, et votre rôle (${libelle}) n'y donne pas accès. ` +
+        "Demandez à un administrateur si vous en avez besoin.",
+    };
+  }
+  return { autorise: true, role: role as RoleAdmin, peutEcrire: peutEcrire(role) };
+}

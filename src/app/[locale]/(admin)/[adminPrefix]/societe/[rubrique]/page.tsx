@@ -9,16 +9,16 @@
 // segment dynamique dans le routeur Next : ils ne passent jamais ici. Un
 // segment inconnu tombe en 404 plutôt que d'afficher une page vide.
 
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutLireLaSociete } from "@/server/auth/habilitations";
 import { SocieteDocRubriqueView } from "@/components/admin/societe-documents/SocieteDocRubriqueView";
 import { SocieteTabs } from "@/components/admin/societe-documents/SocieteTabs";
 import { getRubriqueBySegment } from "@/server/societe-documents/rubriques";
 
 export const dynamic = "force-dynamic";
-
-const ROLES_LECTURE = new Set(["super_admin", "admin", "editor"]);
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string; rubrique: string }>;
@@ -29,10 +29,9 @@ export default async function SocieteRubriquePage({
 }: PageProps): Promise<React.ReactElement> {
   const { locale, adminPrefix, rubrique } = await params;
 
-  const session = await auth();
-  const role = (session?.user as { role?: string } | undefined)?.role;
-  if (!session?.user || !ROLES_LECTURE.has(role ?? "")) {
-    redirect(`/${locale}/${adminPrefix}/login`);
+  const acces = await gardeRole(`/${locale}/${adminPrefix}/login`, peutLireLaSociete);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
 
   if (!getRubriqueBySegment(rubrique)) notFound();
