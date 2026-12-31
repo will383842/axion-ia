@@ -46,7 +46,11 @@ const avis = { avisId: "a1", publicCible: "client" as const, premierePublication
 beforeEach(() => {
   vi.clearAllMocks();
   m.settings.mockResolvedValue([]);
-  m.client.mockResolvedValue({ contactEmailEnc: "auteur@example.invalid", authorFirstName: "Léa" });
+  m.client.mockResolvedValue({
+    contactEmailEnc: "auteur@example.invalid",
+    authorFirstName: "Léa",
+    slug: "avis-de-lea",
+  });
   m.collab.mockResolvedValue({ contactEmailEnc: "collab@example.invalid", auteurPrenom: "Max" });
   m.enqueue.mockResolvedValue({ enqueued: true });
 });
@@ -72,15 +76,21 @@ describe("avis-publie — éteint par défaut", () => {
 });
 
 describe("avis-publie — allumé", () => {
-  it("première publication d'un avis client → un e-mail, jobId stable, lien vers le hub", async () => {
+  it("première publication d'un avis client → un e-mail, jobId stable, lien vers SON avis", async () => {
     allume();
     expect(await notifierPublicationAvis(avis, NOW)).toBe("envoye");
     const [gabarit, to, , payload, opts] = m.enqueue.mock.calls[0]!;
     expect(gabarit).toBe("avis-publie");
     expect(to).toBe("auteur@example.invalid");
     expect(payload).toMatchObject({ prenom: "Léa", publicCible: "client" });
-    expect(payload.url).toMatch(/\/fr\/avis$/);
+    expect(payload.url).toMatch(/\/fr\/avis\/avis-de-lea$/);
     expect(opts.jobId).toBe("avis-publie-a1");
+  });
+  it("slug absent : repli sur la liste", async () => {
+    allume();
+    m.client.mockResolvedValue({ contactEmailEnc: "auteur@example.invalid" });
+    await notifierPublicationAvis(avis, NOW);
+    expect(m.enqueue.mock.calls[0]![3].url).toMatch(/\/fr\/avis$/);
   });
   it("avis collaborateur : jamais de lien vers le hub des avis clients", async () => {
     allume();

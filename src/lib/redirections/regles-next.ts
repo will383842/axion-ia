@@ -14,6 +14,15 @@ import { REFONTE } from "../refonte/pages";
 export function reglesDeRedirection(racinesApp: readonly string[]): RegleRedirection[] {
   return etendreRedirections(
     [
+      // Liens de désabonnement déjà partis : la page ignore le jeton de l'adresse, seule la
+      // route le lit. Son GET ne désabonne personne : il mène à la page qui porte le bouton.
+      // Next reporte le paramètre `token` sur la destination. 307 : rien n'est mis en mémoire.
+      {
+        source: "/:locale(fr|en)/:page(desabonnement|unsubscribe)",
+        has: [{ type: "query" as const, key: "token" }],
+        destination: "/api/unsubscribe",
+        statusCode: 307,
+      },
       // Anciennes images de partage → cartes `/api/og` (301, fichiers conservés).
       ...redirectionsAnciensVisuels(),
       // Roanne et Montrouge retirées (décision du 21/12) : avant les règles génériques `:ville`.

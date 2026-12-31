@@ -19,7 +19,7 @@
  * Meet d'une rencontre Calendly) sans recopier la règle.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { estLienVisio, estRedirectionCalendly } from "./visio";
 
@@ -49,7 +49,7 @@ export async function resoudreConference(
     const absolue = new URL(cible, url).toString();
     return estLienVisio(absolue) ? absolue : null;
   } catch (err) {
-    Sentry.captureException(err, { tags: { route: "appels-visio", etape: "resolution" } });
+    capturerException(err, { tags: { route: "appels-visio", etape: "resolution" } });
     return null;
   }
 }
