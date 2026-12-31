@@ -47,6 +47,14 @@ describe("script de dépôt des annexes : il enregistre une version", () => {
     expect(code.slice(0, enPlace)).toMatch(/connues\.length === 0/);
   });
 
+  it("PDF en place illisible : s'arrête avant toute écriture", () => {
+    const garde = code.indexOf("!ancien?.byteLength && (await enteteObjetR2(doc.cleR2))");
+    expect(garde).toBeGreaterThan(-1);
+    expect(code.slice(garde, garde + 260)).toContain("process.exit(1)");
+    expect(garde).toBeLessThan(code.indexOf("uploadToR2(cleArchive"));
+    expect(garde).toBeLessThan(code.indexOf("deposerVersionAnnexe(doc"));
+  });
+
   it("n'écrit plus la clé fixe elle-même (deposerVersionAnnexe s'en charge)", () => {
     expect(code).not.toMatch(/uploadToR2\(\s*doc\.cleR2/);
   });

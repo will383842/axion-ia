@@ -146,6 +146,11 @@ async function main(): Promise<void> {
 
   // La version en place est gardée sous une clé datée AVANT d'être remplacée.
   const ancien = await getObjectBufferR2(doc.cleR2);
+  // La lecture rend null aussi sur une panne : seul l'en-tête (null sur 404, sinon erreur) prouve l'absence.
+  if (!ancien?.byteLength && (await enteteObjetR2(doc.cleR2))) {
+    console.error("PDF en place présent mais illisible : rien n'est déposé. Relancez plus tard.");
+    process.exit(1);
+  }
   if (ancien && ancien.byteLength > 0) {
     const shaAncien = createHash("sha256").update(ancien).digest("hex");
     if (shaAncien !== sha256) {
