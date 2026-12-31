@@ -187,6 +187,46 @@ function memeSansAntecedent(suite: Suite, texte: string): boolean {
   return suite.retirees.some(nomme) && !suite.restantes.some(nomme);
 }
 
+/** Renvoi au MILIEU d'une phrase : « cette lecture », « ce dernier point », « ces trois éléments ». */
+const RENVOI_INTERNE =
+  /(?<![\p{L}])(?:cette\s+(lecture)|ce\s+dernier\s+(point)|ces\s+(deux|trois|quatre|cinq|six|[2-9])\s+(?!(?:ans|années?|mois|semaines?|jours?|heures?|minutes?|prochain\p{L}*|dernier\p{L}*|premier\p{L}*)(?![\p{L}]))(\p{L}+))(?![\p{L}\p{N}])/giu;
+const PORTEE_DU_RENVOI = 3;
+const NOMBRE_DU_RENVOI: Readonly<Record<string, number>> = {
+  deux: 2,
+  trois: 3,
+  quatre: 4,
+  cinq: 5,
+  six: 6,
+};
+
+const nommeLe = (textes: ReadonlyArray<string>, nom: string) => {
+  const cherche = normaliserTitre(nom).replace(/[sx]$/u, "");
+  return textes.some((t) => new RegExp(`(^| )${cherche}[sx]?( |$)`, "u").test(normaliserTitre(t)));
+};
+/** « a, b et c » : au moins `n` éléments, le dernier annoncé par « et » ou « ou ». */
+const enumere = (textes: ReadonlyArray<string>, n: number) =>
+  textes.some((t) => /\s(?:et|ou)\s/u.test(t) && t.split(/,\s|\s(?:et|ou)\s/u).length >= n);
+
+/**
+ * La phrase renvoie, en son milieu, à ce que disait la phrase retirée juste avant. Jamais si
+ * l'antécédent est encore là : nommé ou énuméré avant elle, ou annoncé par un deux-points.
+ */
+function renvoiPerdu(suite: Suite, texte: string): boolean {
+  const retiree = suite.retirees.at(-1);
+  if (!suite.coupee || retiree === undefined) return false;
+  let perdu = false;
+  for (const m of texte.matchAll(RENVOI_INTERNE)) {
+    const nom = m[1] ?? m[2] ?? m[4]!;
+    const n = m[3] === undefined ? 0 : (NOMBRE_DU_RENVOI[m[3].toLowerCase()] ?? Number(m[3]));
+    // Un démonstratif renvoie près : seules les dernières phrases gardées comptent.
+    const presents = [...suite.restantes.slice(-PORTEE_DU_RENVOI), texte.slice(0, m.index)];
+    const annonce = /^\s*:/u.test(texte.slice(m.index + m[0].length));
+    if (annonce || nommeLe(presents, nom) || (n > 0 && enumere(presents, n))) return false;
+    perdu ||= n === 0 || nommeLe([retiree], nom) || enumere([retiree], n);
+  }
+  return perdu;
+}
+
 /** La phrase, gardée après un retrait, attribuerait à tort ou ne renverrait à rien. */
 const orpheline = (e: EntreeRedaction, suite: Suite, texte: string): boolean =>
   (suite.coupee &&
@@ -194,7 +234,8 @@ const orpheline = (e: EntreeRedaction, suite: Suite, texte: string): boolean =>
       ? REPRISE_D_ATTRIBUTION.test(texte) ||
         (DEMONSTRATIF.test(texte) && nommeUnOrganisme(e, texte))
       : attribueEnReprenant(e, texte))) ||
-  memeSansAntecedent(suite, texte);
+  memeSansAntecedent(suite, texte) ||
+  renvoiPerdu(suite, texte);
 
 const LIEN = /<a(?=[\s>])[^>]*>([\s\S]*?)<\/a>/gi;
 
