@@ -251,7 +251,7 @@ describe("B et C dans le brief", () => {
   });
 
   it("sous le minimum : les hors sujet reviennent d'abord, l'incompréhensible reste dehors", async () => {
-    const qs = [...BONNES.slice(0, 3), HORS_SUJET, INCOMPRISE];
+    const qs = [...BONNES.slice(0, 2), HORS_SUJET, INCOMPRISE];
     const r = await brief(qs, page(qs));
     expect(faqDe(r)).toContain(HORS_SUJET);
     expect(faqDe(r)).not.toContain(INCOMPRISE);
@@ -260,7 +260,7 @@ describe("B et C dans le brief", () => {
   });
 
   it("dernier recours : l'incompréhensible revient", async () => {
-    const qs = [...BONNES.slice(0, 2), HORS_SUJET, INCOMPRISE];
+    const qs = [...BONNES.slice(0, 1), HORS_SUJET, INCOMPRISE];
     const r = await brief(qs, page(qs));
     expect(faqDe(r)).toContain(INCOMPRISE);
     expect(r.avertissements?.join()).not.toContain("écartées");

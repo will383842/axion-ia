@@ -7,8 +7,8 @@ import { CompteurCout, type AppelModele, type SourceLue } from "./roles/commun";
 import { SYSTEM_COLLECTEUR, collecterFaits } from "./roles/collecteur-faits";
 import { retirerLiensRepetes } from "./branchement/liens-repetes";
 import { completerExtrait } from "./roles/ecritures-anglaises";
-import { completerFaitsDesApports } from "./roles/faits-des-apports";
 import { PROMPT_REDACTEUR_SYSTEME } from "./roles/redacteur";
+import { ajouterFaitsDesApports } from "./roles/strateg-brief";
 
 const MAINTENANT = new Date("2026-12-28T10:00:00Z");
 const URL_PAGE = "https://standards.example/page";
@@ -160,10 +160,10 @@ describe("lot 1 : faits écartés lisibles dans la trace", () => {
 describe("lot 2 : apport B chiffré et sourcé", () => {
   const b = "Selon l'Insee, 14 % des PME utilisent l'intelligence artificielle";
   const completer = (faits: string[], description = b, type = "B") =>
-    completerFaitsDesApports(faits, [{ type, description }]);
+    ajouterFaitsDesApports(faits, [{ type, description }]);
 
   it("ajoute son sujet aux faits à collecter", () => {
-    expect(completer(["Quel est le délai légal ?"]).liste[1]).toContain(b);
+    expect(completer(["Quel est le délai légal ?"]).faits[1]).toContain(b);
   });
   it("n'ajoute rien sans chiffre, sans source, hors type B ou si le sujet y est déjà", () => {
     for (const [description, type] of [
@@ -171,25 +171,31 @@ describe("lot 2 : apport B chiffré et sourcé", () => {
       ["14 % des PME utilisent l'intelligence artificielle", "B"],
       [b, "A"],
     ] as const) {
-      expect(completer([], description, type).liste).toEqual([]);
+      expect(completer([], description, type).faits).toEqual([]);
     }
     const deja = ["Quelle part des PME utilisent l'intelligence artificielle selon l'Insee ?"];
-    expect(completer(deja).liste).toEqual(deja);
+    expect(completer(deja).faits).toEqual(deja);
   });
-  it("liste pleine : rien n'est retiré, l'avertissement est demandé", () => {
+  it("liste pleine : rien n'est retiré, le sujet non ajouté est signalé", () => {
     const pleine = Array.from({ length: 20 }, (_, i) => `Question ${String(i)} ?`);
-    expect(completer(pleine)).toEqual({ liste: pleine, pleine: true });
+    expect(completer(pleine)).toEqual({ faits: pleine, nonAjoutes: [b] });
   });
 });
 
 describe("lot 3 : consignes au rédacteur", () => {
   it.each([
-    "Toute marge et tout arrondi sont écrits dans le texte",
-    "Un coût de première année s'accompagne du résultat des années suivantes",
+    "toute marge et tout arrondi",
+    "le résultat des années suivantes",
     "reformule son intertitre vers ce que l'article sait vraiment dire",
     "jamais « comme ailleurs »",
     "40 à 60 mots",
-    "ni obligation ni « donc » que la source ne dit pas",
+    "ni obligation, ni « suffit », ni « donc » qu'elle ne dit pas",
+    "jamais remplacée par l'année de publication",
+    "qu'à la population et à la base de calcul de sa source",
+    "les coûts des deux côtés",
+    "« à demander au fournisseur »",
+    "Aucune phrase ne contredit un chiffre donné ailleurs dans l'article",
+    "L'avis d'un cabinet privé sur une loi est attribué à ce cabinet",
   ])("porte « %s »", (consigne) => {
     expect(PROMPT_REDACTEUR_SYSTEME).toContain(consigne);
   });
