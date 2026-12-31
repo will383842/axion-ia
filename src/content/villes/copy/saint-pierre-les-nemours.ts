@@ -61,7 +61,7 @@ export const SAINT_PIERRE_LES_NEMOURS_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Saint-Pierre-lès-Nemours  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis écrit après un premier échange.",
     },
     {
       q: "Intervenez-vous aussi à Nemours et Fontainebleau ?",

@@ -14,6 +14,8 @@ const { deleteManyMock, rlMock, turnstileMock } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { barometerResponse: { deleteMany: deleteManyMock } } }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: rlMock }));
+const { retirerGardes } = vi.hoisted(() => ({ retirerGardes: vi.fn() }));
+vi.mock("@/server/securite/envois-pieges", () => ({ retirerEnvoisRetenus: retirerGardes }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.7" }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: turnstileMock }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -81,5 +83,12 @@ describe("retirerReponsesScore", () => {
     deleteManyMock.mockResolvedValue({ count: 0 });
     await retirerReponsesScore({ empreinte: HASH_OK, turnstileToken: "j" });
     expect(rlMock.mock.calls[0]![0]).not.toContain("203.0.113.7");
+  });
+
+  it("retire aussi l'envoi gardé à part portant ce code", async () => {
+    retirerGardes.mockReset();
+    deleteManyMock.mockResolvedValue({ count: 0 });
+    await retirerReponsesScore({ empreinte: HASH_OK, turnstileToken: "j" });
+    expect(retirerGardes).toHaveBeenCalledWith(HASH_OK);
   });
 });

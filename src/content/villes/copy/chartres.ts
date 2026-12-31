@@ -53,10 +53,10 @@ export const CHARTRES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Chartres, le web et le SaaS ne s'adressent pas à un marché générique : ils servent un territoire à double polarité industrielle, où le siège mondial de la Cosmetic Valley est implanté sur le site même de la cathédrale et où Polepharma, premier cluster pharmaceutique d'Europe, a son siège rue de Loigny-la-Bataille. Façonniers et sous-traitants packaging gravitant autour de Parfums Christian Dior (2e site français, avenue Nicolas), Guerlain, Puig ou Reckitt Benckiser, sites pharma dans le sillage de l'investissement Novo Nordisk de 2,1 Md€, négoce agricole de la Beauce et commerces du centre patrimonial : Axion-IA.com conçoit pour eux des sites et plateformes SaaS augmentés par l'IA — UX/UI sur mesure, mobile, e-commerce multi-CMS et automatisations métier — avec code propriétaire, hébergement en Union européenne et conformité RGPD.",
+        hero: "À Chartres, le web et le logiciel en ligne ne s'adressent pas à un marché générique : ils servent un territoire à double polarité industrielle, où le siège mondial de la Cosmetic Valley est implanté sur le site même de la cathédrale et où Polepharma, premier cluster pharmaceutique d'Europe, a son siège rue de Loigny-la-Bataille. Façonniers et sous-traitants packaging gravitant autour de Parfums Christian Dior (2e site français, avenue Nicolas), Guerlain, Puig ou Reckitt Benckiser, sites pharma dans le sillage de l'investissement Novo Nordisk de 2,1 Md€, négoce agricole de la Beauce et commerces du centre patrimonial : Axion-IA.com conçoit pour eux des sites et plateformes en ligne augmentés par l'IA — UX/UI sur mesure, mobile, e-commerce multi-CMS et automatisations métier — avec code propriétaire, hébergement en Union européenne et conformité RGPD.",
         whyHere: [
           "La filière parfum-cosmétique structure la demande locale : façonniers et sous-traitants packaging de la Cosmetic Valley (Parfums Christian Dior avenue Nicolas, Guerlain, Puig/Paco Rabanne, Coty/Lancaster, Reckitt Benckiser) ont besoin de portails fournisseurs, de configurateurs de flacons et de fiches produit multilingues — pas d'une vitrine standard.",
-          "La pharma chartraine impose des exigences propres : avec Polepharma (siège à Chartres, 53% de la production pharmaceutique française) et la montée en charge de Novo Nordisk, les sites et SaaS doivent gérer documentation réglementaire, traçabilité de lots et environnements à accès contrôlé.",
+          "La pharma chartraine impose des exigences propres : avec Polepharma (siège à Chartres, 53% de la production pharmaceutique française) et la montée en charge de Novo Nordisk, les sites et logiciels en ligne doivent gérer documentation réglementaire, traçabilité de lots et environnements à accès contrôlé.",
           "L'ancrage Beauce et tourisme cathédrale élargit les usages : négoce et agroalimentaire céréaliers, épicerie fine et producteurs locaux, hôtellerie-restauration et billetterie autour de la cathédrale UNESCO appellent des plateformes e-commerce et de réservation conçues pour leur saisonnalité.",
           "La géographie économique est concrète : le Jardin d'Entreprises (260 ha à Nogent-le-Phaye et Gellainville, ~8 000 emplois) et la pépinière Beauty Hub concentrent des PME industrielles qui veulent des outils web exploitables sur site comme en itinérance commerciale.",
         ],
@@ -69,7 +69,7 @@ export const CHARTRES_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettage UX/UI mobile-first et architecture technique : choix du socle (e-commerce multi-CMS, application SaaS sur mesure, portail fournisseurs), modélisation des données produit/lots, et points d'intégration IA — recherche sémantique, agents conversationnels, génération de fiches.",
+              "Maquettage UX/UI mobile-first et architecture technique : choix du socle (e-commerce multi-CMS, application en ligne sur mesure, portail fournisseurs), modélisation des données produit/lots, et points d'intégration IA — recherche sémantique, agents conversationnels, génération de fiches.",
           },
           {
             step: "Développement et intégration IA",
@@ -102,9 +102,9 @@ export const CHARTRES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier et intégrations",
+            price: "Logiciel en ligne métier et intégrations",
             detail:
-              "Pour ETI industrielles et pharma du bassin chartrain : application SaaS sur mesure, recherche sémantique sur documentation réglementaire, traçabilité de lots et intégrations ERP, en environnement souverain.",
+              "Pour ETI industrielles et pharma du bassin chartrain : application en ligne sur mesure, recherche sémantique sur documentation réglementaire, traçabilité de lots et intégrations ERP, en environnement souverain.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -120,7 +120,7 @@ export const CHARTRES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous gérer les contraintes réglementaires des sites pharma du bassin chartrain ?",
-            a: "Oui. Chartres accueille le siège de Polepharma (premier cluster pharmaceutique d'Europe) et la forte montée en charge de Novo Nordisk après son investissement de 2,1 Md€. Nos plateformes SaaS savent gérer documentation réglementaire, recherche sémantique sur procédures, traçabilité de lots et accès contrôlés, en hébergement Union européenne et conformité RGPD.",
+            a: "Oui. Chartres accueille le siège de Polepharma (premier cluster pharmaceutique d'Europe) et la forte montée en charge de Novo Nordisk après son investissement de 2,1 Md€. Nos plateformes en ligne savent gérer documentation réglementaire, recherche sémantique sur procédures, traçabilité de lots et accès contrôlés, en hébergement Union européenne et conformité RGPD.",
           },
           {
             q: "Faites-vous de l'e-commerce pour les producteurs de la Beauce et les commerces du centre ?",
@@ -128,7 +128,7 @@ export const CHARTRES_COPY: VilleCopy = {
           },
           {
             q: "Sur quel CMS ou quelle technologie travaillez-vous ?",
-            a: "Nous sommes multi-CMS et faisons aussi du développement sur mesure : selon votre besoin (vitrine, e-commerce, portail fournisseurs au Jardin d'Entreprises, SaaS métier), nous choisissons le socle le plus adapté, en code propriétaire et sans verrou éditeur. Vous restez propriétaire du code et des données.",
+            a: "Nous sommes multi-CMS et faisons aussi du développement sur mesure : selon votre besoin (vitrine, e-commerce, portail fournisseurs au Jardin d'Entreprises, logiciel métier en ligne), nous choisissons le socle le plus adapté, en code propriétaire et sans verrou éditeur. Vous restez propriétaire du code et des données.",
           },
           {
             q: "Où sont hébergées les données et le site est-il conforme RGPD ?",
@@ -136,10 +136,10 @@ export const CHARTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Vous gardez la propriété pleine du code et des données : hébergement en Union européenne par défaut, conformité RGPD, aucun verrou éditeur ni dépendance durable à Axion-IA.com. Nous concevons des sites et plateformes performants (chargement rapide, mobile-first) et formons vos équipes à les administrer en autonomie, que vous soyez façonnier de la Cosmetic Valley, site pharma du bassin chartrain, négociant de la Beauce ou commerce du centre patrimonial.",
+          "Devis remis selon la complexité. Vous gardez la propriété pleine du code et des données : hébergement en Union européenne par défaut, conformité RGPD, aucun verrou éditeur ni dépendance durable à Axion-IA.com. Nous concevons des sites et plateformes performants (chargement rapide, mobile-first) et formons vos équipes à les administrer en autonomie, que vous soyez façonnier de la Cosmetic Valley, site pharma du bassin chartrain, négociant de la Beauce ou commerce du centre patrimonial.",
       },
       en: {
-        hero: "In Chartres, web and SaaS work doesn't serve a generic market: it serves a dual industrial territory, where the global headquarters of Cosmetic Valley sits on the cathedral site itself and where Polepharma, Europe's leading pharmaceutical cluster, is headquartered on rue de Loigny-la-Bataille. For contract manufacturers and packaging subcontractors orbiting Parfums Christian Dior (its second French site, avenue Nicolas), Guerlain, Puig and Reckitt Benckiser, pharma sites in the wake of Novo Nordisk's €2.1bn investment, Beauce grain trading and the heritage town-centre retailers, Axion-IA.com builds AI-augmented sites and SaaS platforms — bespoke UX/UI, mobile, multi-CMS e-commerce and business automations — with proprietary code, European Union hosting and GDPR compliance.",
+        hero: "In Chartres, web and online software work doesn't serve a generic market: it serves a dual industrial territory, where the global headquarters of Cosmetic Valley sits on the cathedral site itself and where Polepharma, Europe's leading pharmaceutical cluster, is headquartered on rue de Loigny-la-Bataille. For contract manufacturers and packaging subcontractors orbiting Parfums Christian Dior (its second French site, avenue Nicolas), Guerlain, Puig and Reckitt Benckiser, pharma sites in the wake of Novo Nordisk's €2.1bn investment, Beauce grain trading and the heritage town-centre retailers, Axion-IA.com builds AI-augmented sites and SaaS platforms — bespoke UX/UI, mobile, multi-CMS e-commerce and business automations — with proprietary code, European Union hosting and GDPR compliance.",
         whyHere: [
           "The perfume-cosmetics sector shapes local demand: Cosmetic Valley contract manufacturers and packaging subcontractors (Parfums Christian Dior on avenue Nicolas, Guerlain, Puig/Paco Rabanne, Coty/Lancaster, Reckitt Benckiser) need supplier portals, bottle configurators and multilingual product sheets — not a stock showcase.",
           "Chartres pharma brings its own requirements: with Polepharma (headquartered in Chartres, 53% of French pharmaceutical output) and Novo Nordisk's ramp-up, sites and SaaS must handle regulatory documentation, batch traceability and access-controlled environments.",

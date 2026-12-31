@@ -46,14 +46,14 @@ export const ISTRES_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Istres : sessions dans votre atelier, entrepôt, commerce ou en visio. Pour gérants de TPE, artisans et dirigeants de PME istréennes.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Istres : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
-      en: "Sites web augmentés à Istres : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
+      fr: "Sites web augmentés à Istres : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
+      en: "Sites web augmentés à Istres : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Istres, sur la rive nord de l'étang de Berre, l'économie tourne autour de la Base Aérienne 125 Istres-Le Tubé — plus grande base de l'Armée de l'air et de l'Espace, dotée de la plus longue piste d'Europe, du Centre d'essais en vol de la DGA et de la flotte d'A330 MRTT « Phénix » — et du Technopôle aéronautique Istres Jean Sarrail, où des sous-traitants de Dassault, Thales et Safran et le bombardier d'eau Fregate-F100 d'Hynaéro côtoient la logistique massifiée de la plateforme CLÉSUD. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA — portails sous-traitance aéro-défense, suivi documentaire d'essais, traçabilité logistique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
+        hero: "À Istres, sur la rive nord de l'étang de Berre, l'économie tourne autour de la Base Aérienne 125 Istres-Le Tubé — plus grande base de l'Armée de l'air et de l'Espace, dotée de la plus longue piste d'Europe, du Centre d'essais en vol de la DGA et de la flotte d'A330 MRTT « Phénix » — et du Technopôle aéronautique Istres Jean Sarrail, où des sous-traitants de Dassault, Thales et Safran et le bombardier d'eau Fregate-F100 d'Hynaéro côtoient la logistique massifiée de la plateforme CLÉSUD. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA — portails sous-traitance aéro-défense, suivi documentaire d'essais, traçabilité logistique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Le tissu istréen est dominé par la sous-traitance aéronautique et défense gravitant autour de la BA 125 et du technopôle Jean Sarrail (7 entreprises, ~1 525 emplois, pôle SAFE) : nous construisons des portails clients industriels, des configurateurs de pièces et des espaces documentaires reliés à vos process qualité et à votre traçabilité dossier de navigabilité.",
           "La proximité du Centre d'essais en vol et des campagnes Dassault/Thales/Safran/DGA impose une gestion documentaire lourde : nous développons des plateformes de recherche sémantique sur comptes rendus d'essais, normes et fiches techniques, avec contrôle d'accès fin et journalisation.",
@@ -64,7 +64,7 @@ export const ISTRES_COPY: VilleCopy = {
           {
             step: "Cadrage à Istres",
             detail:
-              "Premier rendez-vous sur place — au technopôle Jean Sarrail, dans votre atelier de sous-traitance aéro, votre entrepôt du pourtour de l'étang de Berre ou votre commerce du centre — pour comprendre vos process, vos contraintes de confidentialité défense et cartographier les pages et fonctions du futur site ou SaaS.",
+              "Premier rendez-vous sur place — au technopôle Jean Sarrail, dans votre atelier de sous-traitance aéro, votre entrepôt du pourtour de l'étang de Berre ou votre commerce du centre — pour comprendre vos process, vos contraintes de confidentialité défense et cartographier les pages et fonctions du futur site ou logiciel en ligne.",
           },
           {
             step: "Conception UX/UI et architecture",
@@ -74,7 +74,7 @@ export const ISTRES_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Réalisation du site ou de la plateforme SaaS, branchement à vos outils existants (ERP, WMS/TMS logistique, GED qualité aéro), et intégration des briques IA : chatbot RAG sur votre documentation, recherche sémantique, automatisation de devis ou de comptes rendus.",
+              "Réalisation du site ou de la plateforme en ligne, branchement à vos outils existants (ERP, WMS/TMS logistique, GED qualité aéro), et intégration des briques IA : chatbot RAG sur votre documentation, recherche sémantique, automatisation de devis ou de comptes rendus.",
           },
           {
             step: "Recette et mise en production",
@@ -96,7 +96,7 @@ export const ISTRES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Portail métier ou plateforme SaaS sur mesure",
+            price: "Portail métier ou plateforme en ligne sur mesure",
             detail:
               "Pour les PME de sous-traitance aéro-défense du technopôle Jean Sarrail et les prestataires logistiques de l'étang de Berre : portail clients, catalogue technique connecté, suivi de commandes ou de livraisons, avec recherche IA sur votre documentation.",
           },
@@ -108,7 +108,7 @@ export const ISTRES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
               "Pour les grands donneurs d'ordre et opérateurs présents sur le bassin istréen : portails fournisseurs à l'échelle, espaces documentaires d'essais sécurisés, intégrations système d'information et gouvernance IA centralisée.",
           },
@@ -136,7 +136,7 @@ export const ISTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites web et plateformes SaaS livrés à Istres sont hébergés dans l'Union européenne et conformes au RGPD, avec un soin particulier au cloisonnement des données sensibles pour les acteurs aéro-défense de la BA 125 et du technopôle Jean Sarrail. Vous restez propriétaire du code source et des données, sans verrou éditeur ni dépendance Axion-IA.com imposée : la solution est reprenable par vos équipes ou tout prestataire. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis par écrit avant tout démarrage.",
+          "Tous nos sites web et plateformes en ligne livrés à Istres sont hébergés dans l'Union européenne et conformes au RGPD, avec un soin particulier au cloisonnement des données sensibles pour les acteurs aéro-défense de la BA 125 et du technopôle Jean Sarrail. Vous restez propriétaire du code source et des données, sans verrou éditeur ni dépendance Axion-IA.com imposée : la solution est reprenable par vos équipes ou tout prestataire. Devis remis selon la complexité, périmètre et livrables définis par écrit avant tout démarrage.",
       },
       en: {
         hero: "In Istres, on the northern shore of the Étang de Berre, the local economy revolves around Air Base 125 Istres-Le Tubé — the largest base of the French Air and Space Force, home to Europe's longest runway, the DGA flight-test centre and the A330 MRTT \"Phénix\" fleet — and the Istres Jean Sarrail aeronautics technopark, where subcontractors of Dassault, Thales and Safran and Hynaéro's Fregate-F100 water bomber sit alongside the massified logistics of the CLÉSUD platform. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players — aero-defence subcontracting portals, flight-test document tracking, logistics traceability — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
@@ -150,7 +150,7 @@ export const ISTRES_COPY: VilleCopy = {
           {
             step: "Kick-off in Istres",
             detail:
-              "First meeting on site — at the Jean Sarrail technopark, in your aero subcontracting workshop, your warehouse around the Étang de Berre or your town-centre shop — to understand your processes, defence confidentiality constraints and map the pages and features of the future site or SaaS.",
+              "First meeting on site — at the Jean Sarrail technopark, in your aero subcontracting workshop, your warehouse around the Étang de Berre or your town-centre shop — to understand your processes, defence confidentiality constraints and map the pages and features of the future site or online software.",
           },
           {
             step: "UX/UI design and architecture",

@@ -13,7 +13,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ipDepuisEntetes } from "@/lib/client-ip";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import {
   FENETRE_PAGE_GUIDE_SEC,
   LIMITE_PAGE_GUIDE_PAR_IP,
@@ -125,9 +126,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const jeton = normaliserJetonRecu(brut);
 
   // Champ piège : faux succès, rien d'écrit.
-  const leurre = form.get("website");
+  const leurre = lireLeurre(form);
   if (leurre) {
-    await signalerHoneypot("guide-reseau-page", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("guide-reseau-page", leurre, form)))
+      return new NextResponse(MESSAGE_NON_GARDE, { status: 500, headers: ENTETES });
     // MÊME adresse qu'un envoi réel (`adresseMerci`) : rien ne dit que le piège a répondu.
     return vers(adresseMerci(jeton, lireSecretLien()));
   }

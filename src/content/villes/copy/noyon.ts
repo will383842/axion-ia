@@ -61,7 +61,7 @@ export const NOYON_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Noyon ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés à Noyon.",
+      a: "Nous intervenons à Noyon.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Noyon ?",

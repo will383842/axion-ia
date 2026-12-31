@@ -65,7 +65,7 @@ export const SEPTEMES_LES_VALLONS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Septèmes-les-Vallons ?",
-      a: "Nos consultants interviennent sur site à Septèmes-les-Vallons sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+      a: "Nos consultants interviennent sur site à Septèmes-les-Vallons. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

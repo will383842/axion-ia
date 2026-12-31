@@ -510,7 +510,7 @@ function makeEn(args: { eyebrow: string; title: string; answer: string }): PageC
           rank: 1,
           name: "Discovery",
           description:
-            "No AI integration in production. We start from zero and deploy a quick-win first, so that value is proven on one case before going further.",
+            "No AI integration in production. We start from zero with one first action, so that it can be tested on one case before going further.",
         },
         {
           rank: 2,

@@ -53,7 +53,7 @@ export const SAINT_ETIENNE_AU_MONT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Saint-Etienne-au-Mont ?",
-      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site apres validation.",
     },
     {
       q: "Quels services IA pour les TPE et PME de l'agglo boulonnaise ?",

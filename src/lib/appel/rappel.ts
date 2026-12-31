@@ -21,7 +21,10 @@ export const CHAMPS_RAPPEL = {
   telephone: "rappel_telephone",
   moment: "rappel_moment",
 } as const;
-export const LEURRE_RAPPEL = "rappel_website";
+/** Sans signification, pour que le remplissage automatique ne le reconnaisse pas. */
+export const LEURRE_RAPPEL = "rappel_reserve";
+/** Ancien nom : encore lu, pour les pages ouvertes avant la mise en ligne. */
+export const ANCIEN_LEURRE_RAPPEL = "rappel_website";
 export const LOCALE_RAPPEL = "rappel_locale";
 /** Erreur générale, sans champ : trop d'envois, panne. */
 export const GENERAL_RAPPEL = "rappel_general";

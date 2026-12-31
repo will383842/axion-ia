@@ -1326,6 +1326,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                       key={d.id}
                       documentGenereId={d.id}
                       numero={d.numero}
+                      pieceType={d.type}
                       pieceLibelle={circuit.libelle}
                       parties={circuit.parties}
                       signatures={signaturesParPiece.get(d.id) ?? []}

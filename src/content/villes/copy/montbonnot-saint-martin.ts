@@ -23,7 +23,7 @@ export const MONTBONNOT_SAINT_MARTIN_COPY: VilleCopy = {
     "Tramway B (terminus Plaine des Sports) à 5 min. Chambéry à 50 min A41. Meylan / Inovallée principal à 5 min.",
   topSectorsNaf: [
     "Deep-tech & microélectronique (Inovallée)",
-    "Édition logicielle & SaaS",
+    "Édition logicielle & logiciel en ligne",
     "Instrumentation scientifique",
     "PME tertiaires & services",
     "TPE artisanat BTP & commerce de proximité",
@@ -56,8 +56,8 @@ export const MONTBONNOT_SAINT_MARTIN_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les scale-ups deep-tech d'Inovallée (microélectronique, dispositifs médicaux, instrumentation scientifique, édition logicielle) sur leurs cas IA : agents conversationnels documents techniques, classification brevets, automatisation workflow R&D, support client B2B.",
     },
     {
-      q: "Accompagnez-vous les PME logiciel/SaaS de Montbonnot ?",
-      a: "Oui, nous accompagnons les PME logiciel/SaaS à Montbonnot-Saint-Martin (Inovallée) sur leurs cas IA : agents conversationnels produit, automatisations workflow internes, classification base de connaissances, support client augmenté.",
+      q: "Accompagnez-vous les PME du logiciel en ligne de Montbonnot ?",
+      a: "Oui, nous accompagnons les PME du logiciel en ligne à Montbonnot-Saint-Martin (Inovallée) sur leurs cas IA : agents conversationnels produit, automatisations workflow internes, classification base de connaissances, support client augmenté.",
     },
     {
       q: "Quels services pour les TPE et professions libérales ?",

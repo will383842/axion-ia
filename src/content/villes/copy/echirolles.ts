@@ -11,9 +11,9 @@ export const ECHIROLLES_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME d'Échirolles, deuxième commune de la métropole grenobloise avec 37 491 habitants, située en Isère. Notre cabinet intervient sur site dans les zones d'activités ZA des Essarts, Sud Galaxie et autour des centres Grand'Place et Espace Comboire pour automatiser les processus des commerces, PME industrielles et acteurs de la santé locaux.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des TPE et PME locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils no-code.",
+    "Axion-IA.com se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des TPE et PME locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils à assembler.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des TPE et PME locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils no-code.",
+    "Axion-IA.com se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des TPE et PME locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils à assembler.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Le tissu économique d'Échirolles combine industrie historique (héritage viscose depuis les années 1920), commerce de détail concentré sur Grand'Place et Espace Comboire, services de santé (Hôpital Sud, Clinique des Cèdres) et PME tertiaires installées dans la ZA des Essarts et Sud Galaxie. La commune profite de la dynamique de la métropole grenobloise et de la proximité immédiate des activités technologiques grenobloises.",
@@ -49,18 +49,18 @@ export const ECHIROLLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Échirolles, 2e bassin d'emploi de l'Isère et 2e ville de la métropole grenobloise. La commune est singulière : elle abrite l'un des principaux sites de R&D Bull/Atos dédié au calcul haute performance (HPC), une densité commerciale rare (Espace Comboire et ses ~150 enseignes, Grand'Place et ses ~80 boutiques), une industrie lourde (Caterpillar) et un pôle santé privé (Clinique des Cèdres). Nous y développons en code source des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, e-commerce multi-CMS, UX/UI et mobile — hébergées dans l'UE, conformes RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Échirolles, 2e bassin d'emploi de l'Isère et 2e ville de la métropole grenobloise. La commune est singulière : elle abrite l'un des principaux sites de R&D Bull/Atos dédié au calcul haute performance (HPC), une densité commerciale rare (Espace Comboire et ses ~150 enseignes, Grand'Place et ses ~80 boutiques), une industrie lourde (Caterpillar) et un pôle santé privé (Clinique des Cèdres). Nous y développons en code source des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, e-commerce multi-CMS, UX/UI et mobile — hébergées dans l'UE, conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Échirolles est l'un des rares territoires T3 à accueillir un site de R&D Bull/Atos en calcul haute performance et IA : les éditeurs logiciels, ESN et équipes data de la ZA des Essarts (281 entreprises) et du Parc Sud Galaxie y trouvent un interlocuteur qui parle leur langage technique, pas un façadier de templates.",
           "La double polarité commerciale Espace Comboire (centre E.Leclerc + ~150 enseignes le long de l'A480, ~2 500 emplois) et Grand'Place (~80 boutiques) génère un besoin concret de sites e-commerce et de plateformes omnicanal — catalogues, click & collect, recommandation produit IA — sur Shopify, WooCommerce, PrestaShop ou headless custom.",
-          "Le tissu industriel échirollois, emmené par Caterpillar France (machines d'extraction/construction, 500 à 999 salariés), appelle des portails B2B et SaaS métier : configurateurs, espaces clients, suivi de commandes et de pièces, documentation technique interrogeable par IA.",
-          "Le pôle santé (Clinique des Cèdres, 200 lits, maternité et urgences 24/7 ; Hôpital Sud) requiert des interfaces patient et des SaaS de coordination où l'hébergement de santé conforme et le RGPD priment — un cadre que nous intégrons dès la conception.",
+          "Le tissu industriel échirollois, emmené par Caterpillar France (machines d'extraction/construction, 500 à 999 salariés), appelle des portails B2B et logiciels métier en ligne : configurateurs, espaces clients, suivi de commandes et de pièces, documentation technique interrogeable par IA.",
+          "Le pôle santé (Clinique des Cèdres, 200 lits, maternité et urgences 24/7 ; Hôpital Sud) requiert des interfaces patient et des logiciels en ligne de coordination où l'hébergement de santé conforme et le RGPD priment — un cadre que nous intégrons dès la conception.",
         ],
         methodology: [
           {
             step: "Cadrage à Échirolles",
             detail:
-              "Kick-off sur site à Échirolles — ZA des Essarts, Parc Sud Galaxie, abords d'Espace Comboire ou de Grand'Place — pour comprendre votre activité réelle (e-commerce, industrie Caterpillar-like, santé Cèdres, logiciel HPC) et cadrer le périmètre du site ou du SaaS.",
+              "Kick-off sur site à Échirolles — ZA des Essarts, Parc Sud Galaxie, abords d'Espace Comboire ou de Grand'Place — pour comprendre votre activité réelle (e-commerce, industrie Caterpillar-like, santé Cèdres, logiciel HPC) et cadrer le périmètre du site ou du logiciel en ligne.",
           },
           {
             step: "Architecture & choix techniques",
@@ -92,9 +92,9 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce ou SaaS métier",
+            price: "Plateforme e-commerce ou logiciel métier en ligne",
             detail:
-              "Pour PME du retail Comboire/Grand'Place, PME industrielles de la ZA des Essarts et éditeurs de Sud Galaxie : e-commerce avancé (recommandation, recherche sémantique) ou SaaS métier avec espace client et IA intégrée.",
+              "Pour PME du retail Comboire/Grand'Place, PME industrielles de la ZA des Essarts et éditeurs de Sud Galaxie : e-commerce avancé (recommandation, recherche sémantique) ou logiciel métier en ligne avec espace client et IA intégrée.",
           },
           {
             sizeLabel: "ETI",
@@ -106,7 +106,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit multi-sites",
             detail:
-              "Pour grands comptes et sites R&D de la métropole (calcul haute performance Bull/Atos, groupes industriels) : conception produit SaaS à l'échelle, gouvernance, agents IA spécialisés et déploiement multi-équipes.",
+              "Pour grands comptes et sites R&D de la métropole (calcul haute performance Bull/Atos, groupes industriels) : conception produit en ligne à l'échelle, gouvernance, agents IA spécialisés et déploiement multi-équipes.",
           },
         ],
         faq: [
@@ -116,7 +116,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les éditeurs logiciels et ESN de la ZA des Essarts et de Sud Galaxie ?",
-            a: "Oui. Échirolles abrite un site de R&D Bull/Atos en calcul haute performance et la ZA des Essarts référence 281 entreprises. Nous concevons pour ces acteurs des plateformes SaaS IA-native en code source — chatbot RAG, recherche sémantique, agents conversationnels, copilotes — sans dépendance à un éditeur tiers, votre équipe gardant la main sur la stack.",
+            a: "Oui. Échirolles abrite un site de R&D Bull/Atos en calcul haute performance et la ZA des Essarts référence 281 entreprises. Nous concevons pour ces acteurs des plateformes en ligne IA-native en code source — chatbot RAG, recherche sémantique, agents conversationnels, copilotes — sans dépendance à un éditeur tiers, votre équipe gardant la main sur la stack.",
           },
           {
             q: "Sous quel délai recevez-vous un devis pour un projet à Échirolles ?",
@@ -124,29 +124,29 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous gérer les contraintes RGPD d'un projet santé comme à la Clinique des Cèdres ?",
-            a: "Oui. Pour les structures de santé échirolloises telles que la Clinique des Cèdres (200 lits) ou l'Hôpital Sud, nous concevons des interfaces patient et SaaS de coordination avec hébergement conforme dans l'UE, registre des traitements et minimisation des données intégrés dès la phase de conception.",
+            a: "Oui. Pour les structures de santé échirolloises telles que la Clinique des Cèdres (200 lits) ou l'Hôpital Sud, nous concevons des interfaces patient et logiciel en ligne de coordination avec hébergement conforme dans l'UE, registre des traitements et minimisation des données intégrés dès la phase de conception.",
           },
           {
             q: "Faites-vous aussi l'UX/UI, le mobile et l'intégration à nos outils existants ?",
-            a: "Oui, nous couvrons l'ensemble : UX/UI, design responsive mobile-first, développement, e-commerce multi-CMS et briques IA. Nous branchons le site ou le SaaS sur vos outils existants (ERP, catalogue, documentation technique d'un industriel comme Caterpillar, base client) sans repartir de zéro.",
+            a: "Oui, nous couvrons l'ensemble : UX/UI, design responsive mobile-first, développement, e-commerce multi-CMS et briques IA. Nous branchons le site ou le logiciel en ligne sur vos outils existants (ERP, catalogue, documentation technique d'un industriel comme Caterpillar, base client) sans repartir de zéro.",
           },
         ],
         guarantees:
-          "Engagement contractuel : périmètre et livrables fixés au devis, remis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en code source, hébergés dans l'UE et conformes RGPD par défaut. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout intégrateur de la métropole grenobloise. Performances Web Vitals suivies à la livraison. Kick-off et recette toujours en présentiel sur site à Échirolles.",
+          "Engagement contractuel : périmètre et livrables fixés au devis, remis selon la complexité. Sites et plateformes développés en code source, hébergés dans l'UE et conformes RGPD par défaut. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout intégrateur de la métropole grenobloise. Performances Web Vitals suivies à la livraison. Kick-off et recette toujours en présentiel sur site à Échirolles.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Échirolles, the 2nd employment basin of Isère and 2nd city of its metropolitan area. The town is distinctive: it hosts one of Bull/Atos's main R&D sites dedicated to high-performance computing (HPC), a rare retail density (Espace Comboire with ~150 stores, Grand'Place with ~80 shops), heavy industry (Caterpillar) and a private health hub (Clinique des Cèdres). We build IA-native platforms in source code — RAG chatbots, semantic search, conversational agents, multi-CMS e-commerce, UX/UI and mobile — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Échirolles, the 2nd employment basin of Isère and 2nd city of its metropolitan area. The town is distinctive: it hosts one of Bull/Atos's main R&D sites dedicated to high-performance computing (HPC), a rare retail density (Espace Comboire with ~150 stores, Grand'Place with ~80 shops), heavy industry (Caterpillar) and a private health hub (Clinique des Cèdres). We build IA-native platforms in source code — RAG chatbots, semantic search, conversational agents, multi-CMS e-commerce, UX/UI and mobile — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Échirolles is one of the rare T3 territories hosting a Bull/Atos R&D site in high-performance computing and AI: software publishers, IT firms and data teams in the ZA des Essarts (281 companies) and Parc Sud Galaxie find a partner who speaks their technical language, not a template seller.",
           "The dual retail polarity of Espace Comboire (E.Leclerc hypermarket + ~150 stores along the A480, ~2,500 jobs) and Grand'Place (~80 shops) drives concrete demand for e-commerce and omnichannel platforms — catalogs, click & collect, AI product recommendation — on Shopify, WooCommerce, PrestaShop or headless custom.",
           "The Échirolles industrial fabric, led by Caterpillar France (extraction/construction machinery, 500 to 999 staff), calls for B2B portals and vertical SaaS: configurators, customer portals, order and parts tracking, AI-queryable technical documentation.",
-          "The health hub (Clinique des Cèdres, 200 beds, maternity and 24/7 emergency; Hôpital Sud) requires patient interfaces and coordination SaaS where compliant health hosting and GDPR come first — a framework we build in from the design stage.",
+          "The health hub (Clinique des Cèdres, 200 beds, maternity and 24/7 emergency; Hôpital Sud) requires patient interfaces and coordination online software where compliant health hosting and GDPR come first — a framework we build in from the design stage.",
         ],
         methodology: [
           {
             step: "Framing in Échirolles",
             detail:
-              "On-site kick-off in Échirolles — ZA des Essarts, Parc Sud Galaxie, near Espace Comboire or Grand'Place — to understand your real activity (e-commerce, Caterpillar-like industry, Cèdres-type health, HPC software) and scope the website or SaaS.",
+              "On-site kick-off in Échirolles — ZA des Essarts, Parc Sud Galaxie, near Espace Comboire or Grand'Place — to understand your real activity (e-commerce, Caterpillar-like industry, Cèdres-type health, HPC software) and scope the website or online software.",
           },
           {
             step: "Architecture & tech choices",
@@ -180,7 +180,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "E-commerce platform or vertical SaaS",
             detail:
-              "For Comboire/Grand'Place retail SMEs, industrial SMEs of the ZA des Essarts and Sud Galaxie publishers: advanced e-commerce (recommendation, semantic search) or vertical SaaS with customer portal and built-in AI.",
+              "For Comboire/Grand'Place retail SMEs, industrial SMEs of the ZA des Essarts and Sud Galaxie publishers: advanced e-commerce (recommendation, semantic search) or vertical online software with customer portal and built-in AI.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -210,7 +210,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
           {
             q: "Can you handle the GDPR constraints of a health project like the Clinique des Cèdres?",
-            a: "Yes. For Échirolles health structures such as the Clinique des Cèdres (200 beds) or Hôpital Sud, we design patient interfaces and coordination SaaS with compliant EU hosting, processing register and data minimization built in from the design stage.",
+            a: "Yes. For Échirolles health structures such as the Clinique des Cèdres (200 beds) or Hôpital Sud, we design patient interfaces and coordination online software with compliant EU hosting, processing register and data minimization built in from the design stage.",
           },
           {
             q: "Do you also do UX/UI, mobile and integration with our existing tools?",
@@ -230,7 +230,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Échirolles ?",
-      a: "Nous intervenons sur site à Échirolles sous 5 jours ouvrés après signature du devis. Pour les demandes urgentes, un cadrage en visioconférence est proposé sous 48 h.",
+      a: "Nous intervenons sur site à Échirolles après signature du devis. Pour les demandes urgentes, un cadrage en visioconférence est proposé.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes proches d'Échirolles ?",

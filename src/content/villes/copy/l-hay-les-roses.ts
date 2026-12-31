@@ -53,12 +53,12 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Depuis l'ouverture de la station L'Haÿ-les-Roses sur la ligne 14 le 24 juin 2024, cette ville résidentielle du Val-de-Marne — mondialement connue pour la Roseraie du Val-de-Marne, doyenne des roseraies créée en 1899 par Jules Gravereaux — bascule dans une nouvelle économie de proximité connectée. Autour de la gare, les ZAC Lallier – Gare Trois Communes et Paul Hochart font émerger un centre-ville commerçant (~1 800 m² de commerces et services, pôle tertiaire) qui attire commerces, artisans du bâtiment et services aux particuliers. Axion-IA.com conçoit pour eux des sites web et plateformes SaaS augmentés par l'IA — prise de rendez-vous en ligne, devis instantané, assistant client — avec UX/UI, mobile et e-commerce multi-CMS, hébergés en Europe et conformes RGPD.",
+        hero: "Depuis l'ouverture de la station L'Haÿ-les-Roses sur la ligne 14 le 24 juin 2024, cette ville résidentielle du Val-de-Marne — mondialement connue pour la Roseraie du Val-de-Marne, doyenne des roseraies créée en 1899 par Jules Gravereaux — bascule dans une nouvelle économie de proximité connectée. Autour de la gare, les ZAC Lallier – Gare Trois Communes et Paul Hochart font émerger un centre-ville commerçant (~1 800 m² de commerces et services, pôle tertiaire) qui attire commerces, artisans du bâtiment et services aux particuliers. Axion-IA.com conçoit pour eux des sites web et plateformes logicielles augmentés par l'IA — prise de rendez-vous en ligne, devis instantané, assistant client — avec UX/UI, mobile et e-commerce multi-CMS, hébergés en Europe et conformes RGPD.",
         whyHere: [
           "L'arrivée de la ligne 14 (station L'Haÿ-les-Roses, rue de Bicêtre / rue de Lallier) et les nouveaux commerces des ZAC Lallier et Paul Hochart créent une vague de TPE locales — restauration, services, commerces de proximité — qui ont besoin d'un site mobile rapide avec réservation et devis en ligne, pas d'une brochure statique.",
           "Le tissu dominant de L'Haÿ-les-Roses est l'artisanat du bâtiment (~440 entreprises de travaux de construction spécialisés) et le commerce/réparation automobile (~455 entreprises) : nous bâtissons pour ces métiers des sites avec devis IA instantané, prise de rendez-vous, suivi de chantier et relances automatisées.",
           "À une station de l'Institut Gustave Roussy (premier centre anticancéreux d'Europe) via la gare voisine Villejuif – Gustave Roussy, la commune attire professions de santé, libéraux et services para-médicaux : nous concevons des plateformes de prise de rendez-vous et assistants client conformes RGPD, données hébergées en Europe.",
-          "Intégrée à l'EPT Grand-Orly Seine Bièvre (24 communes, ~35 000 entreprises, ~300 000 emplois), la ville profite d'un bassin B2B dense : nos sites et SaaS sur mesure visent aussi les PME tertiaires qui s'installent dans le pôle de bureaux de la ZAC Lallier.",
+          "Intégrée à l'EPT Grand-Orly Seine Bièvre (24 communes, ~35 000 entreprises, ~300 000 emplois), la ville profite d'un bassin B2B dense : nos sites et logiciels en ligne sur mesure visent aussi les PME tertiaires qui s'installent dans le pôle de bureaux de la ZAC Lallier.",
         ],
         methodology: [
           {
@@ -72,7 +72,7 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
               "Maquettes UX/UI pensées pour une clientèle qui arrive majoritairement par mobile depuis la ligne 14 : navigation rapide, fiches services, prise de rendez-vous et demande de devis accessibles en quelques taps, identité visuelle alignée sur votre enseigne.",
           },
           {
-            step: "Développement site / SaaS augmenté par l'IA",
+            step: "Développement site / logiciel en ligne augmenté par l'IA",
             detail:
               "Développement du site ou de la plateforme avec briques IA : devis instantané, assistant client conversationnel (RAG sur vos prestations), réservation en ligne, e-commerce sur le CMS de votre choix (WordPress/WooCommerce, Shopify, ou code sur mesure).",
           },
@@ -102,13 +102,13 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
-              "Pour les structures tertiaires et de santé s'implantant autour de la gare (pôle de bureaux ZAC Lallier, services liés au Cancer Campus de Villejuif) : SaaS IA-native, search sémantique, agents conversationnels, conformité RGPD renforcée.",
+              "Pour les structures tertiaires et de santé s'implantant autour de la gare (pôle de bureaux ZAC Lallier, services liés au Cancer Campus de Villejuif) : logiciel en ligne IA-native, search sémantique, agents conversationnels, conformité RGPD renforcée.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour les groupes opérant sur l'axe ligne 14 Orly–Paris : portails multi-établissements, gouvernance des données, intégrations avancées et déploiement coordonné sur plusieurs communes de l'EPT.",
           },
@@ -132,11 +132,11 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           },
           {
             q: "Sous combien de temps avez-vous un devis pour mon projet de site à L'Haÿ-les-Roses ?",
-            a: "Nous remettons un devis à partir de 24-48 h selon la complexité du projet. Après un échange de cadrage, généralement sur site à L'Haÿ-les-Roses ou dans le secteur gare, nous chiffrons précisément le périmètre (site vitrine, e-commerce ou SaaS) et le calendrier.",
+            a: "Nous remettons un devis à partir de 24-48 h selon la complexité du projet. Après un échange de cadrage, généralement sur site à L'Haÿ-les-Roses ou dans le secteur gare, nous chiffrons précisément le périmètre (site vitrine, e-commerce ou logiciel en ligne) et le calendrier.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité, périmètre et calendrier écrits avant signature. Sites et plateformes hébergés en Europe, conformes RGPD dès la conception — y compris pour les professions de santé du voisinage Gustave Roussy. UX/UI, mobile-first et e-commerce multi-CMS (WordPress/WooCommerce, Shopify ou sur mesure) maîtrisés en interne. Aucun verrou éditeur : code, contenus et accès restent chez vous, repris par tout prestataire francilien ou en interne après livraison.",
+          "Devis remis selon la complexité, périmètre et calendrier écrits avant signature. Sites et plateformes hébergés en Europe, conformes RGPD dès la conception — y compris pour les professions de santé du voisinage Gustave Roussy. UX/UI, mobile-first et e-commerce multi-CMS (WordPress/WooCommerce, Shopify ou sur mesure) maîtrisés en interne. Aucun verrou éditeur : code, contenus et accès restent dans votre entreprise, repris par tout prestataire francilien ou en interne après livraison.",
       },
       en: {
         hero: "Since the L'Haÿ-les-Roses station on metro line 14 opened on 24 June 2024, this residential Val-de-Marne town — world-famous for the Roseraie du Val-de-Marne, the oldest rose garden in the world, created in 1899 by Jules Gravereaux — has shifted into a new connected local economy. Around the station, the Lallier – Gare Trois Communes and Paul Hochart development zones are creating a new commercial town centre (~1,800 sqm of shops and services, a tertiary hub) that draws retailers, building trades and consumer services. Axion-IA.com builds them AI-augmented websites and SaaS platforms — online booking, instant quoting, customer assistant — with UX/UI, mobile and multi-CMS e-commerce, hosted in Europe and GDPR-compliant.",
@@ -144,7 +144,7 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           "The arrival of line 14 (L'Haÿ-les-Roses station, rue de Bicêtre / rue de Lallier) and the new shops of the Lallier and Paul Hochart zones create a wave of local micro-businesses — restaurants, services, neighbourhood retail — that need a fast mobile site with booking and online quoting, not a static brochure.",
           "The dominant fabric of L'Haÿ-les-Roses is the building trades (~440 specialised construction firms) and automotive trade/repair (~455 firms): for these professions we build sites with instant AI quoting, online booking, job tracking and automated follow-ups.",
           "One station from the Institut Gustave Roussy (Europe's leading cancer research centre) via the neighbouring Villejuif – Gustave Roussy station, the town attracts health professionals, independents and para-medical services: we design booking platforms and customer assistants that are GDPR-compliant, with data hosted in Europe.",
-          "Part of the Grand-Orly Seine Bièvre territory (24 communes, ~35,000 businesses, ~300,000 jobs), the town benefits from a dense B2B basin: our bespoke sites and SaaS also target the tertiary SMEs moving into the office hub of the Lallier zone.",
+          "Part of the Grand-Orly Seine Bièvre territory (24 communes, ~35,000 businesses, ~300,000 jobs), the town benefits from a dense B2B basin: our bespoke sites and online software also target the tertiary SMEs moving into the office hub of the Lallier zone.",
         ],
         methodology: [
           {
@@ -222,7 +222,7 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24-48 h depending on complexity, scope and schedule written before signature. Sites and platforms hosted in Europe, GDPR-compliant by design — including for the health professionals near Gustave Roussy. UX/UI, mobile-first and multi-CMS e-commerce (WordPress/WooCommerce, Shopify or custom) mastered in-house. No vendor lock-in: code, content and access stay with you, taken over by any Paris-region provider or in-house after delivery.",
+          "Quote delivered depending on complexity, scope and schedule written before signature. Sites and platforms hosted in Europe, GDPR-compliant by design — including for the health professionals near Gustave Roussy. UX/UI, mobile-first and multi-CMS e-commerce (WordPress/WooCommerce, Shopify or custom) mastered in-house. No vendor lock-in: code, content and access stay with you, taken over by any Paris-region provider or in-house after delivery.",
       },
     },
   },

@@ -14,6 +14,8 @@ import { peutConsulter } from "@/server/auth/habilitations";
 import { getClientIp } from "@/lib/client-ip";
 import { dispositionPieceJointe } from "@/features/dossier-client/documents/formats";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
+import { refusOuverture } from "@/server/careers/refus-ouverture";
+import { pieceMessageNoteeInfectee } from "@/server/securite/marques-analyse";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,6 +46,9 @@ export async function GET(
     select: { nomFichier: true, cleStockage: true },
   });
   if (!piece) return new NextResponse("Not found", { status: 404 });
+
+  // Trouvée infectée par l'analyse des anciens fichiers : gardée, jamais servie.
+  if (await pieceMessageNoteeInfectee(pieceId)) return refusOuverture("infecte");
 
   // En FLUX : une pièce de 25 Mo n'est jamais chargée entière en mémoire.
   const flux = await fluxTelechargementR2(piece.cleStockage).catch(() => null);

@@ -53,7 +53,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À La Courneuve, l'économie se joue dans les ZAE Mermoz et Rateau — plus de 270 entreprises de négoce, logistique et recyclage, environ 1 700 emplois, des parcs d'activités comme Gicram, Urbaparc et le Parc des Damiers — à l'ombre du centre fiduciaire de la Banque de France, site entièrement automatisé bâti sur l'ancienne usine Babcock. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : catalogue produits en ligne, devis automatisé, suivi de commande et de flux, portails clients. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur — pensé pour un tissu en pleine mutation Grand Paris, à l'approche de la gare Six-Routes (lignes 16 et 17, 2027).",
+        hero: "À La Courneuve, l'économie se joue dans les ZAE Mermoz et Rateau — plus de 270 entreprises de négoce, logistique et recyclage, environ 1 700 emplois, des parcs d'activités comme Gicram, Urbaparc et le Parc des Damiers — à l'ombre du centre fiduciaire de la Banque de France, site entièrement automatisé bâti sur l'ancienne usine Babcock. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes logicielles augmentés par l'IA : catalogue produits en ligne, devis automatisé, suivi de commande et de flux, portails clients. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur — pensé pour un tissu en pleine mutation Grand Paris, à l'approche de la gare Six-Routes (lignes 16 et 17, 2027).",
         whyHere: [
           "Les ZAE Mermoz (83 ha, ~200 établissements) et Rateau (logistique et recyclage, parcs Urbaparc et Parc des Damiers) concentrent un tissu de négoce, d'entreposage et de commerce de gros qui gagne à passer de l'appel téléphonique au catalogue en ligne avec devis automatisé et suivi de commande.",
           "La présence du centre fiduciaire de la Banque de France — entièrement automatisé, traitant plus d'un milliard de billets par an — et de groupes comme Derichebourg Propreté, Paprec ou Arabelle Services fait de La Courneuve un territoire où l'automatisation des process est une réalité quotidienne, pas une abstraction : nous parlons le même langage que vos opérations.",
@@ -69,7 +69,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
           {
             step: "Architecture et contenu",
             detail:
-              "On choisit la stack adaptée à votre métier : CMS e-commerce multi-plateforme pour un négociant ou un recycleur, site vitrine + prise de rendez-vous pour un garage ou un artisan, portail SaaS sur mesure pour un acteur logistique. Hébergement en Union européenne, conformité RGPD posée dès la conception.",
+              "On choisit la stack adaptée à votre métier : CMS e-commerce multi-plateforme pour un négociant ou un recycleur, site vitrine + prise de rendez-vous pour un garage ou un artisan, portail en ligne sur mesure pour un acteur logistique. Hébergement en Union européenne, conformité RGPD posée dès la conception.",
           },
           {
             step: "Conception UX/UI et mobile",
@@ -102,7 +102,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
               "Pour les acteurs logistiques et industriels structurés du territoire Plaine Commune : portail de suivi de flux, intégration ERP, agents IA de support et de reporting. Architecture pensée pour la montée en charge Grand Paris.",
           },
@@ -128,7 +128,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour recevoir un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour artisan est cadré rapidement ; une plateforme SaaS logistique avec intégration ERP demande un échange plus poussé. Dans tous les cas, le devis est public et sans engagement.",
+            a: "À partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour artisan est cadré rapidement ; une plateforme en ligne logistique avec intégration ERP demande un échange plus poussé. Dans tous les cas, le devis est public et sans engagement.",
           },
           {
             q: "Où sont hébergées mes données et est-ce conforme RGPD ?",
@@ -136,7 +136,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis public et sans engagement, à partir de 24 à 48 h selon la complexité. Hébergement en Union européenne, conformité RGPD intégrée dès la conception, traçabilité des traitements. Vous gardez la pleine maîtrise du code, des contenus et des intégrations après livraison — site reprenable par tout prestataire ou par vos équipes, aucun verrou éditeur ni dépendance Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée, ancrés dans la réalité économique de La Courneuve.",
+          "Devis public et sans engagement selon la complexité. Hébergement en Union européenne, conformité RGPD intégrée dès la conception, traçabilité des traitements. Vous gardez la pleine maîtrise du code, des contenus et des intégrations après livraison — site reprenable par tout prestataire ou par vos équipes, aucun verrou éditeur ni dépendance Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée, ancrés dans la réalité économique de La Courneuve.",
       },
       en: {
         hero: "In La Courneuve, the economy plays out across the Mermoz and Rateau business zones — over 270 trading, logistics and recycling firms, around 1,700 jobs, activity parks such as Gicram, Urbaparc and the Parc des Damiers — in the shadow of the Banque de France cash centre, a fully automated site built on the former Babcock factory. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players: online product catalogues, automated quoting, order and flow tracking, client portals. Custom code, European Union hosting compliant with GDPR, zero vendor lock-in — built for a fabric in full Grand Paris transformation, as the Six-Routes station (lines 16 and 17, 2027) arrives.",
@@ -230,7 +230,7 @@ export const LA_COURNEUVE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à La Courneuve ?",
-      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos entrepôts, ateliers ou bureaux à La Courneuve et dans le Grand Paris, généralement sous cinq jours ouvrés après validation de la mission.",
+      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos entrepôts, ateliers ou bureaux à La Courneuve et dans le Grand Paris, après validation de la mission.",
     },
     {
       q: "Quels gains l'IA apporte-t-elle à une TPE de logistique de La Courneuve ?",

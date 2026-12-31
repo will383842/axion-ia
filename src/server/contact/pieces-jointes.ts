@@ -20,8 +20,8 @@
  *      (`HEAD`), signature (début du fichier par `Range`), répertoire central
  *      d'un Office récent (par `Range`), puis un passage en flux pour
  *      l'antivirus et l'empreinte. Accepté → copié sous la clé définitive (à
- *      `ETag` constant) ; refusé → supprimé. L'objet temporaire est supprimé
- *      dans les deux cas.
+ *      `ETag` constant) ; refusé → supprimé, sauf infecté : copié de même et
+ *      gardé, jamais téléchargeable. L'objet temporaire est ensuite supprimé.
  *
  * Une ligne n'est contrôlée qu'UNE fois : le passage `attendue` → `controle`
  * est atomique (`updateMany`), et l'objet n'est jamais relu après. Un second
@@ -199,13 +199,19 @@ async function alerterPlafondUneFoisParJour(deja: number, demande: number): Prom
   });
 }
 
-/** Octets réservés (URL délivrées) ou conservés sur 24 h, hors pièces refusées / non reçues. */
+/**
+ * Octets réservés (URL délivrées) ou conservés sur 24 h. Un fichier infecté est gardé : il compte.
+ * Les autres refus et les pièces non reçues, non.
+ */
 async function octetsReserves24h(maintenant: Date): Promise<number> {
   const r = await prisma.submissionAttachment.aggregate({
     _sum: { tailleOctets: true },
     where: {
       createdAt: { gte: new Date(maintenant.getTime() - FENETRE_PLAFOND_MS) },
-      statut: { in: ["attendue", "controle", "recue", "quarantaine"] },
+      OR: [
+        { statut: { in: ["attendue", "controle", "recue", "quarantaine"] } },
+        { statut: "refusee", motifRefus: "infecte" },
+      ],
     },
   });
   return r?._sum?.tailleOctets ?? 0;
@@ -374,7 +380,9 @@ export type VerdictObjet =
       readonly sha256: string;
       readonly antivirus: "sain" | "non_verifie";
     }
-  | { readonly statut: "refusee"; readonly motif: MotifRefus | "taille" | "infecte" }
+  | { readonly statut: "refusee"; readonly motif: MotifRefus | "taille" }
+  /** Gardée et bloquée : `etag` sert à la ranger telle qu'elle a été analysée. */
+  | { readonly statut: "refusee"; readonly motif: "infecte"; readonly etag: string }
   | { readonly statut: "non_recue" };
 
 /** Lit le flux complet une fois : empreinte, et contrôles qui demandent tout le fichier. */
@@ -459,7 +467,9 @@ export async function verifierObjetTemporaire(
     }
 
     let lecture = await parcourir(cle, tete.etag, entete.format, antivirus);
-    if (lecture.verdict?.issue === "infecte") return { statut: "refusee", motif: "infecte" };
+    if (lecture.verdict?.issue === "infecte") {
+      return { statut: "refusee", motif: "infecte", etag: tete.etag };
+    }
     if (lecture.lus !== tete.taille) {
       // Antivirus muet ou arrêté en route : seconde lecture, pour l'empreinte seule.
       lecture = {
@@ -530,6 +540,30 @@ async function controlerEtRanger(ligne: LigneAControler, antivirus: Antivirus): 
         .catch(() => undefined);
       await supprimerSansBruit(definitive);
     }
+  } else if (verdict.statut === "refusee" && verdict.motif === "infecte") {
+    // Gardée hors du préfixe temporaire (que le ménage vide), jamais téléchargeable.
+    const definitive = clePieceJointe(
+      ligne.submissionId,
+      ligne.format as FormatPieceJointe,
+      ligne.createdAt,
+    );
+    let gardee = false;
+    try {
+      await copierObjetR2(ligne.cleStockage, definitive, verdict.etag, "application/octet-stream");
+      gardee = true;
+    } catch (err) {
+      capturerException(err, { tags: { step: "pieces-jointes", motif: "rangement" } });
+    }
+    await prisma.submissionAttachment.update({
+      where: { id: ligne.id },
+      data: {
+        statut: "refusee",
+        motifRefus: "infecte",
+        ...(gardee ? { cleStockage: definitive } : {}),
+      },
+    });
+    // Copie ratée : l'objet temporaire reste, jusqu'au ménage des 24 h.
+    if (!gardee) return;
   } else {
     await prisma.submissionAttachment.update({
       where: { id: ligne.id },
@@ -651,9 +685,9 @@ const REANALYSES_PAR_PASSE = 20;
 
 /**
  * Ré-analyse d'UNE pièce en quarantaine (antivirus muet à la réception) :
- * saine → `recue` (téléchargeable) ; infectée ou contenu changé → `refusee`,
- * objet supprimé ; antivirus encore muet → rien ne change. Rend `true` si le
- * statut a bougé.
+ * saine → `recue` (téléchargeable) ; infectée → `refusee`, objet GARDÉ et jamais
+ * téléchargeable ; contenu changé → `refusee`, objet supprimé ; antivirus encore
+ * muet → rien ne change. Rend `true` si le statut a bougé.
  */
 async function reanalyserQuarantaine(
   l: { id: string; cleStockage: string; sha256: string | null },
@@ -687,7 +721,7 @@ async function reanalyserQuarantaine(
       where: { id: l.id, statut: "quarantaine" },
       data: { statut: "refusee", motifRefus: verdict.issue === "infecte" ? "infecte" : "contenu" },
     });
-    await supprimerSansBruit(l.cleStockage);
+    if (verdict.issue !== "infecte") await supprimerSansBruit(l.cleStockage);
     return true;
   }
   await prisma.submissionAttachment.updateMany({

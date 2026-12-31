@@ -53,7 +53,7 @@ export const FRANCONVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Franconville, l'économie est d'abord commerciale : la ville concentre un pôle régional structuré autour d'IKEA, d'E.Leclerc et du centre de déstockage Quai des Marques (outlet exploité par Marques Avenue Groupe, près de 95 boutiques pour environ 1,4 million de visiteurs par an), trois zones d'activité gérées par Val Parisis — Porte du Parisis (environ 2 000 emplois), Ermitage et Montfrais — et quatre pôles de proximité du centre-ville à la gare. Axion-IA.com conçoit pour ces commerçants, enseignes, artisans et sociétés de services des sites web et plateformes SaaS augmentés par l'IA, déployés sur place, dans le Val-d'Oise.",
+        hero: "À Franconville, l'économie est d'abord commerciale : la ville concentre un pôle régional structuré autour d'IKEA, d'E.Leclerc et du centre de déstockage Quai des Marques (outlet exploité par Marques Avenue Groupe, près de 95 boutiques pour environ 1,4 million de visiteurs par an), trois zones d'activité gérées par Val Parisis — Porte du Parisis (environ 2 000 emplois), Ermitage et Montfrais — et quatre pôles de proximité du centre-ville à la gare. Axion-IA.com conçoit pour ces commerçants, enseignes, artisans et sociétés de services des sites web et plateformes en ligne augmentés par l'IA, déployés sur place, dans le Val-d'Oise.",
         whyHere: [
           "Le retail domine le tissu local : pôle régional IKEA / E.Leclerc / Quai des Marques et quatre pôles de proximité (centre-ville autour de la place Charles de Gaulle, pôle Gare le long de la Chaussée Jules César, Cadet de Vaux côté Bel Air, Épine-Guyon–Montédour). Nous concevons des sites e-commerce, du click & collect et des programmes de fidélité pensés pour cette concurrence commerciale dense.",
           "Les artisans et PME des ZAE de l'Ermitage (Bealas Energie Services, Gourmalliance, Imprimerie du Centaure et la vingtaine d'autres entreprises) et de la Porte du Parisis ont besoin de sites vitrines et de portails de devis automatisés, pas de plateformes surdimensionnées : nous calibrons le scope à une TPE/PME francilienne.",
@@ -101,7 +101,7 @@ export const FRANCONVILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure IA-native",
+            price: "Plateforme en ligne sur mesure IA-native",
             detail:
               "Cas plus rare à Franconville : pour une ETI de distribution ou de services multi-sites souhaitant une plateforme propriétaire (portail commandes, search sémantique, agents conversationnels), code custom et hébergement Europe.",
           },
@@ -135,7 +135,7 @@ export const FRANCONVILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Sites et plateformes hébergés dans l'Union européenne, en conformité RGPD, avec documentation des traitements et minimisation des données clients. Vous gardez la propriété du code et des accès, transférables à tout prestataire francilien ou repris en interne — aucune dépendance Axion-IA.com imposée.",
+          "Devis remis selon la complexité. Sites et plateformes hébergés dans l'Union européenne, en conformité RGPD, avec documentation des traitements et minimisation des données clients. Vous gardez la propriété du code et des accès, transférables à tout prestataire francilien ou repris en interne — aucune dépendance Axion-IA.com imposée.",
       },
       en: {
         hero: "In Franconville, the economy is retail-first: the town concentrates a regional commercial hub built around IKEA, E.Leclerc and the Quai des Marques outlet centre (operated by Marques Avenue Groupe, around 95 stores drawing roughly 1.4 million visitors a year), three business zones managed by Val Parisis — Porte du Parisis (about 2,000 jobs), Ermitage and Montfrais — and four neighbourhood retail clusters from the town centre to the station. Axion-IA.com designs AI-augmented websites and SaaS platforms for these merchants, brands, tradespeople and service firms, delivered on site, in the Val-d'Oise.",

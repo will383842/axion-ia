@@ -61,7 +61,7 @@ export const SARLAT_LA_CANEDA_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Sarlat ?",
-      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Nous convenons de la date avec vous après un premier échange. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "L'IA peut-elle aider la filière foie gras et truffes du Périgord ?",

@@ -71,7 +71,7 @@ describe("branchement dans traiter.ts", () => {
   });
   it("le leurre, la limite de fréquence et Turnstile passent AVANT le schéma", () => {
     const i = src.indexOf("unifiedContactSchemaCourt.safeParse");
-    for (const m of ["checkRateLimit(", 'formData.get("website")', "verifyTurnstile("]) {
+    for (const m of ["checkRateLimit(", "lireLeurre(formData)", "verifyTurnstile("]) {
       expect(src.indexOf(m)).toBeGreaterThan(-1);
       expect(src.indexOf(m)).toBeLessThan(i);
     }

@@ -53,18 +53,18 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Viry-Châtillon, le numérique d'entreprise n'a rien d'abstrait : il sert le corridor automobile de la RN7 (avenue du Général de Gaulle) et ses concessionnaires, garages et centres de contrôle technique, les TPE du BTP et des services, la logistique portuaire des quais de Seine, et l'écosystème de sous-traitance qui gravite autour du site moteurs Renault Sport / Alpine F1 Team implanté sur la commune depuis 1987. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA — sur mesure, hébergés en UE, sans verrou éditeur — qui transforment une demande de devis ou un rendez-vous atelier en client réellement traité.",
+        hero: "À Viry-Châtillon, le numérique d'entreprise n'a rien d'abstrait : il sert le corridor automobile de la RN7 (avenue du Général de Gaulle) et ses concessionnaires, garages et centres de contrôle technique, les TPE du BTP et des services, la logistique portuaire des quais de Seine, et l'écosystème de sous-traitance qui gravite autour du site moteurs Renault Sport / Alpine F1 Team implanté sur la commune depuis 1987. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA — sur mesure, hébergés en UE, sans verrou éditeur — qui transforment une demande de devis ou un rendez-vous atelier en client réellement traité.",
         whyHere: [
           "Le commerce automobile de la RN7 est le secteur signature de Viry-Châtillon : pour les concessionnaires multi-marques, garages, centres auto et contrôle technique de l'avenue du Général de Gaulle, on construit des sites avec configurateur de véhicule, prise de rendez-vous atelier en ligne, relance automatisée des devis et catalogue de pièces e-commerce — pas une vitrine figée.",
           "Le tissu local est massivement composé de TPE (artisans du BTP, services, commerces) : on livre des sites légers, rapides sur mobile et indexés localement, avec demande de devis intelligente et suivi client automatisé, là où une grosse usine à gaz CMS serait hors sujet.",
-          "Le pôle industriel de la commune — site moteurs Renault Sport / Alpine F1 Team, parc industriel du Président Kennedy entre l'A6 et l'aqueduc — irrigue une sous-traitance de précision (usinage, mesure, logistique) pour laquelle on développe des portails clients, des extranets fournisseurs et des SaaS métier avec recherche sémantique sur documentation technique.",
+          "Le pôle industriel de la commune — site moteurs Renault Sport / Alpine F1 Team, parc industriel du Président Kennedy entre l'A6 et l'aqueduc — irrigue une sous-traitance de précision (usinage, mesure, logistique) pour laquelle on développe des portails clients, des extranets fournisseurs et des logiciels en ligne métier avec recherche sémantique sur documentation technique.",
           "Les Lacs de l'Essonne (98 ha partagés avec Grigny, base nautique, club d'aviron Société Nautique de la Haute Seine) et l'économie de loisirs des bords de lac appellent des plateformes de réservation, de billetterie et de gestion d'adhérents — un terrain concret pour des sites transactionnels augmentés par l'IA.",
         ],
         methodology: [
           {
             step: "Cadrage à Viry-Châtillon",
             detail:
-              "Cadrage sur site, dans vos locaux — showroom automobile, atelier, bureau du plateau Kennedy ou bord de lac. On cartographie vos parcours réels (demande de devis auto, prise de RDV atelier, réservation nautique, commande de pièces) et on fixe le périmètre du site ou du SaaS avant toute ligne de code.",
+              "Cadrage sur site, dans vos locaux — showroom automobile, atelier, bureau du plateau Kennedy ou bord de lac. On cartographie vos parcours réels (demande de devis auto, prise de RDV atelier, réservation nautique, commande de pièces) et on fixe le périmètre du site ou du logiciel en ligne avant toute ligne de code.",
           },
           {
             step: "Conception UX/UI et contenu",
@@ -74,7 +74,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           {
             step: "Développement multi-CMS ou sur mesure",
             detail:
-              "Selon le besoin : site e-commerce (WordPress/WooCommerce, Shopify, PrestaShop pour le catalogue pièces auto), ou plateforme SaaS code custom (Next.js, base de données, API) pour un portail client ou un extranet fournisseur. Aucun lock-in éditeur, code documenté et transférable.",
+              "Selon le besoin : site e-commerce (WordPress/WooCommerce, Shopify, PrestaShop pour le catalogue pièces auto), ou plateforme en ligne code custom (Next.js, base de données, API) pour un portail client ou un extranet fournisseur. Aucun lock-in éditeur, code documenté et transférable.",
           },
           {
             step: "Couche IA opérationnelle",
@@ -92,7 +92,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine augmenté + IA de captation",
             detail:
-              "Pour les artisans du BTP, garages indépendants, commerces et professions libérales de Viry-Châtillon : site mobile-first, demande de devis intelligente, prise de RDV en ligne et relance automatisée. Devis à partir de 24-48 h selon la complexité.",
+              "Pour les artisans du BTP, garages indépendants, commerces et professions libérales de Viry-Châtillon : site mobile-first, demande de devis intelligente, prise de RDV en ligne et relance automatisée. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -102,7 +102,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure + portail / extranet IA",
+            price: "Logiciel en ligne sur mesure + portail / extranet IA",
             detail:
               "Pour les ETI industrielles et la sous-traitance de précision gravitant autour du pôle moteurs Renault Sport / Alpine et du parc Kennedy : portail client, extranet fournisseur, recherche sémantique sur documentation technique, agents conversationnels. Code custom, hébergement UE.",
           },
@@ -120,7 +120,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec la sous-traitance industrielle autour du site Renault Sport / Alpine ?",
-            a: "Oui. Viry-Châtillon abrite le département moteurs de l'écurie F1 (Renault Sport depuis 1987, Alpine F1 Team aujourd'hui) et le parc industriel du Président Kennedy, qui irriguent une sous-traitance de précision. Pour ces PME, nous développons des portails clients, des extranets fournisseurs et des SaaS métier avec recherche sémantique sur documentation technique et plans, hébergés en UE et conformes RGPD.",
+            a: "Oui. Viry-Châtillon abrite le département moteurs de l'écurie F1 (Renault Sport depuis 1987, Alpine F1 Team aujourd'hui) et le parc industriel du Président Kennedy, qui irriguent une sous-traitance de précision. Pour ces PME, nous développons des portails clients, des extranets fournisseurs et des logiciels en ligne métier avec recherche sémantique sur documentation technique et plans, hébergés en UE et conformes RGPD.",
           },
           {
             q: "Pouvez-vous créer une plateforme de réservation pour les activités des Lacs de l'Essonne ?",
@@ -128,7 +128,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
           {
             q: "Quels CMS et technologies utilisez-vous ?",
-            a: "Selon votre besoin : WordPress/WooCommerce, Shopify ou PrestaShop pour l'e-commerce (typiquement un catalogue de pièces auto), ou un développement sur mesure en code custom (Next.js, base de données, API) pour une plateforme SaaS, un portail ou un extranet. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS comme la couche IA. Aucun verrou éditeur : le code est documenté et transférable.",
+            a: "Selon votre besoin : WordPress/WooCommerce, Shopify ou PrestaShop pour l'e-commerce (typiquement un catalogue de pièces auto), ou un développement sur mesure en code custom (Next.js, base de données, API) pour une plateforme en ligne, un portail ou un extranet. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS comme la couche IA. Aucun verrou éditeur : le code est documenté et transférable.",
           },
           {
             q: "Où sont hébergées les données et combien de temps pour un devis ?",
@@ -136,14 +136,14 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement clair : périmètre, livrables et calendrier fixés au devis, remis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur — code et CMS documentés, transférables à tout intégrateur de l'Essonne ou repris en interne. Votre équipe est formée à l'administration du site et des automatisations IA ; la maintenance reste optionnelle, jamais imposée.",
+          "Engagement clair : périmètre, livrables et calendrier fixés au devis, remis selon la complexité. Hébergement en UE par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur — code et CMS documentés, transférables à tout intégrateur de l'Essonne ou repris en interne. Votre équipe est formée à l'administration du site et des automatisations IA ; la maintenance reste optionnelle, jamais imposée.",
       },
       en: {
         hero: "In Viry-Châtillon, business digital is anything but abstract: it serves the RN7 automotive corridor (avenue du Général de Gaulle) with its car dealerships, garages and vehicle inspection centres, the construction and services micro-businesses, the Seine quayside port logistics, and the subcontracting ecosystem orbiting the Renault Sport / Alpine F1 Team engine site established in the town since 1987. Axion-IA.com designs AI-augmented websites and SaaS platforms — custom-built, EU-hosted, no vendor lock-in — that turn a quote request or a workshop appointment into a customer actually handled.",
         whyHere: [
           "RN7 automotive commerce is Viry-Châtillon's signature sector: for the multi-brand dealerships, garages, auto centres and inspection stations of avenue du Général de Gaulle, we build sites with vehicle configurator, online workshop booking, automated quote follow-up and an e-commerce parts catalogue — not a frozen brochure page.",
           "The local fabric is overwhelmingly micro-businesses (construction trades, services, retail): we ship lightweight, mobile-fast, locally-indexed sites with smart quote requests and automated customer follow-up, where a heavy CMS would be overkill.",
-          "The town's industrial cluster — Renault Sport / Alpine F1 Team engine site, parc industriel du Président Kennedy between the A6 and the aqueduct — feeds precision subcontracting (machining, metrology, logistics) for which we build client portals, supplier extranets and business SaaS with semantic search over technical documentation.",
+          "The town's industrial cluster — Renault Sport / Alpine F1 Team engine site, parc industriel du Président Kennedy between the A6 and the aqueduct — feeds precision subcontracting (machining, metrology, logistics) for which we build client portals, supplier extranets and business online software with semantic search over technical documentation.",
           "The Lacs de l'Essonne (98 ha shared with Grigny, watersports base, the Société Nautique de la Haute Seine rowing club) and the lakeside leisure economy call for booking, ticketing and member-management platforms — concrete ground for AI-augmented transactional sites.",
         ],
         methodology: [
@@ -178,7 +178,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Augmented brochure site + lead-capture AI",
             detail:
-              "For Viry-Châtillon construction trades, independent garages, retailers and professionals: mobile-first site, smart quote request, online booking and automated follow-up. Quote within 24-48 h depending on complexity.",
+              "For Viry-Châtillon construction trades, independent garages, retailers and professionals: mobile-first site, smart quote request, online booking and automated follow-up. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
@@ -222,7 +222,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear commitment: scope, deliverables and schedule fixed in the quote, delivered within 24-48 h depending on complexity. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in — documented, transferable code and CMS, executable by any Essonne integrator or in-house. Your team is trained to administer the site and AI automations; maintenance stays optional, never imposed.",
+          "Clear commitment: scope, deliverables and schedule fixed in the quote, delivered depending on complexity. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in — documented, transferable code and CMS, executable by any Essonne integrator or in-house. Your team is trained to administer the site and AI automations; maintenance stays optional, never imposed.",
       },
     },
   },

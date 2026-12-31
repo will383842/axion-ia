@@ -53,7 +53,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Tournefeuille (31), 3e commune de Haute-Garonne, l'activité économique se concentre sur la ZAC de Pahin — environ 33 ha et près de 121 entreprises le long du Boulevard de l'Industrie, de Getinge (sciences de la vie, stérilisation) à Rector Lesage (préfabriqué béton), Rexel France ou Seg-Fayat — pendant qu'une population dense de cadres et d'ingénieurs aéronautiques alimente professions libérales, bureaux d'études et commerces premium de l'ouest toulousain. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : code sur mesure, UX/UI et mobile, e-commerce multi-CMS, chatbot RAG et agents conversationnels, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "À Tournefeuille (31), 3e commune de Haute-Garonne, l'activité économique se concentre sur la ZAC de Pahin — environ 33 ha et près de 121 entreprises le long du Boulevard de l'Industrie, de Getinge (sciences de la vie, stérilisation) à Rector Lesage (préfabriqué béton), Rexel France ou Seg-Fayat — pendant qu'une population dense de cadres et d'ingénieurs aéronautiques alimente professions libérales, bureaux d'études et commerces premium de l'ouest toulousain. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA : code sur mesure, UX/UI et mobile, e-commerce multi-CMS, chatbot RAG et agents conversationnels, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "L'épine dorsale économique de Tournefeuille est la ZAC de Pahin (Pahin Concerto), ~33 ha et ~121 entreprises Boulevard de l'Industrie : pour ces industriels et distributeurs — Getinge, Rector Lesage, Rexel France, Générale de Bâtiment Midi-Pyrénées, Seg-Fayat — nous construisons des portails catalogue/devis et des outils métier IA, pas de simples vitrines.",
           "La commune concentre des cadres et ingénieurs des sites Airbus de Blagnac et Saint-Martin-du-Touch (à 10 min) : les sous-traitants et bureaux d'études aéronautiques locaux ont besoin de plateformes B2B sobres, de search documentaire technique et d'espaces clients sécurisés, pas de gadgets marketing.",
@@ -102,7 +102,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA sur mesure",
+            price: "Plateforme en ligne IA sur mesure",
             detail:
               "Pour les ETI industrielles implantées à Tournefeuille (sciences de la vie type Getinge, préfabriqué béton type Rector Lesage) : application métier IA-native, configurateurs produit, agents conversationnels, intégrations ERP avancées, gouvernance des données.",
           },
@@ -115,8 +115,8 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA.com conçoit-il des sites web et plateformes SaaS à Tournefeuille ?",
-            a: "Oui. Nous concevons des sites vitrine, boutiques e-commerce et plateformes SaaS augmentés par l'IA pour les entreprises de Tournefeuille — de la ZAC de Pahin (Boulevard de l'Industrie) aux cabinets libéraux de l'ouest toulousain. Kick-off sur site à Tournefeuille, suivi en visio, hébergement en Union européenne conforme RGPD.",
+            q: "Axion-IA.com conçoit-il des sites web et plateformes en ligne à Tournefeuille ?",
+            a: "Oui. Nous concevons des sites vitrine, boutiques e-commerce et plateformes en ligne augmentés par l'IA pour les entreprises de Tournefeuille — de la ZAC de Pahin (Boulevard de l'Industrie) aux cabinets libéraux de l'ouest toulousain. Kick-off sur site à Tournefeuille, suivi en visio, hébergement en Union européenne conforme RGPD.",
           },
           {
             q: "Travaillez-vous avec les industriels de la ZAC de Pahin ?",
@@ -136,7 +136,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code et contenus vous appartiennent, sans verrou éditeur ni dépendance contractuelle : votre site ou plateforme reste maintenable par vos équipes ou par tout prestataire de l'aire toulousaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis à partir de 24-48 h selon la complexité, périmètre et technologies explicités avant signature. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA de bout en bout — du cabinet libéral de Tournefeuille à la PME industrielle de la ZAC de Pahin.",
+          "Code et contenus vous appartiennent, sans verrou éditeur ni dépendance contractuelle : votre site ou plateforme reste maintenable par vos équipes ou par tout prestataire de l'aire toulousaine. Hébergement en Union européenne conforme RGPD par défaut, DPO sur demande. Devis remis selon la complexité, périmètre et technologies explicités avant signature. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA de bout en bout — du cabinet libéral de Tournefeuille à la PME industrielle de la ZAC de Pahin.",
       },
       en: {
         hero: "In Tournefeuille (31), the third-largest commune in Haute-Garonne, economic activity centres on the ZAC de Pahin — around 33 hectares and close to 121 companies along Boulevard de l'Industrie, from Getinge (life sciences, sterilisation) to Rector Lesage (precast concrete), Rexel France and Seg-Fayat — while a dense population of aerospace executives and engineers feeds the professional practices, design offices and premium retail of western Toulouse. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players: custom code, UX/UI and mobile, multi-CMS e-commerce, RAG chatbots and conversational agents, EU-based GDPR-compliant hosting, with no vendor lock-in.",
@@ -202,7 +202,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com design websites and SaaS platforms in Tournefeuille?",
-            a: "Yes. We design brochure sites, e-commerce stores and AI-augmented SaaS platforms for Tournefeuille businesses — from the ZAC de Pahin (Boulevard de l'Industrie) to professional practices in western Toulouse. On-site kick-off in Tournefeuille, follow-up by video call, EU-based GDPR-compliant hosting.",
+            a: "Yes. We design brochure sites, e-commerce stores and AI-augmented online software platforms for Tournefeuille businesses — from the ZAC de Pahin (Boulevard de l'Industrie) to professional practices in western Toulouse. On-site kick-off in Tournefeuille, follow-up by video call, EU-based GDPR-compliant hosting.",
           },
           {
             q: "Do you work with manufacturers in the ZAC de Pahin?",
@@ -222,7 +222,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code and content belong to you, with no vendor lock-in or contractual dependency: your site or platform stays maintainable by your own teams or any provider in the Toulouse area. EU-based GDPR-compliant hosting by default, DPO on request. Quote provided from 24-48 h depending on complexity, with scope and technologies set out before signature. We cover UX/UI, mobile, multi-CMS e-commerce and the AI layer end to end — from a Tournefeuille professional practice to an industrial SME in the ZAC de Pahin.",
+          "Code and content belong to you, with no vendor lock-in or contractual dependency: your site or platform stays maintainable by your own teams or any provider in the Toulouse area. EU-based GDPR-compliant hosting by default, DPO on request. Quote provided depending on complexity, with scope and technologies set out before signature. We cover UX/UI, mobile, multi-CMS e-commerce and the AI layer end to end — from a Tournefeuille professional practice to an industrial SME in the ZAC de Pahin.",
       },
     },
   },

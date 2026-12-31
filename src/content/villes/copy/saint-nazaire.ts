@@ -53,12 +53,12 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Nous concevons à Saint-Nazaire des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de la ville-usine de l'estuaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, acteurs des énergies marines gravitant autour du parc éolien du Banc de Guérande et du Grand Port Maritime Nantes Saint-Nazaire. Sites vitrines rapides, portails fournisseurs, configurateurs de devis pièces, e-commerce B2B multi-CMS et plateformes métier sur mesure — avec chatbot RAG, recherche sémantique et génération de contenu, code maîtrisé, UX/UI et mobile soignés, hébergement en Union européenne et conformité RGPD dès la conception.",
+        hero: "Nous concevons à Saint-Nazaire des sites web et des plateformes en ligne augmentés par l'IA pour les entreprises de la ville-usine de l'estuaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, acteurs des énergies marines gravitant autour du parc éolien du Banc de Guérande et du Grand Port Maritime Nantes Saint-Nazaire. Sites vitrines rapides, portails fournisseurs, configurateurs de devis pièces, e-commerce B2B multi-CMS et plateformes métier sur mesure — avec chatbot RAG, recherche sémantique et génération de contenu, code maîtrisé, UX/UI et mobile soignés, hébergement en Union européenne et conformité RGPD dès la conception.",
         whyHere: [
           "L'écosystème nazairien est d'abord B2B et industriel : autour des Chantiers de l'Atlantique (~3 700 salariés, ~600 sociétés sous-traitantes) et d'Airbus (tronçons A320/A350), les PME de la sous-traitance ont besoin de portails fournisseurs, de configurateurs de devis pièces et de sites qui rassurent un donneur d'ordre exigeant sur la qualité — pas d'une plaquette générique.",
           "La filière des énergies marines structure une nouvelle demande : acteurs gravitant autour du parc éolien offshore du Banc de Guérande (480 MW, 1er parc français), de l'usine GE Vernova de Montoir-de-Bretagne et des projets de décarbonation du port (hydrogène vert Lhyfe) cherchent des plateformes de suivi de chantier, de reporting et de documentation technique.",
           "Le Grand Port Maritime Nantes Saint-Nazaire concentre 500+ entreprises (MAN Energy Solutions, ArcelorMittal, Cargill, logistique) sur la zone industrialo-portuaire et la ZA de Brais (~376 entreprises) : un tissu dense de PME industrielles et de services à équiper en e-commerce B2B et en portails de commande.",
-          "La French Tech Saint-Nazaire La Baule Pornic (100+ membres, coworking Le Spi Numérique, incubateur Azimut) et les deeptech portées par d'anciens ingénieurs Airbus et Chantiers nourrissent une demande de produits SaaS IA-native que nous savons concevoir et mettre en production.",
+          "La French Tech Saint-Nazaire La Baule Pornic (100+ membres, coworking Le Spi Numérique, incubateur Azimut) et les deeptech portées par d'anciens ingénieurs Airbus et Chantiers nourrissent une demande de produits en ligne IA-native que nous savons concevoir et mettre en production.",
         ],
         methodology: [
           {
@@ -84,7 +84,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Tests sur vos vrais contenus, mise en production avec hébergement en Union européenne, formation de vos équipes et remise de la documentation. Vous gardez la main : code, accès et données restent chez vous, sans verrou éditeur ni dépendance Axion-IA.com.",
+              "Tests sur vos vrais contenus, mise en production avec hébergement en Union européenne, formation de vos équipes et remise de la documentation. Vous gardez la main : code, accès et données restent dans votre entreprise, sans verrou éditeur ni dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -107,10 +107,10 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
               "Pour les ETI de la sous-traitance naval-aéronautique et des énergies marines : plateforme de suivi de chantier et de commande, reporting qualité, documentation technique et recherche sémantique, intégrée à l'ERP/GPAO et aux exigences des donneurs d'ordre.",
           },
           {
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             sizeLabel: "Grande entreprise",
             detail:
-              "Pour les grands donneurs d'ordre et acteurs de la zone industrialo-portuaire (Chantiers, Airbus, MAN Energy Solutions, acteurs de l'éolien offshore) : produit SaaS sur mesure, agents conversationnels, gouvernance des données techniques et hébergement souverain.",
+              "Pour les grands donneurs d'ordre et acteurs de la zone industrialo-portuaire (Chantiers, Airbus, MAN Energy Solutions, acteurs de l'éolien offshore) : produit en ligne sur mesure, agents conversationnels, gouvernance des données techniques et hébergement souverain.",
           },
         ],
         faq: [
@@ -124,11 +124,11 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           },
           {
             q: "Quel CMS ou quelle technologie utilisez-vous ?",
-            a: "Cela dépend de votre besoin. Pour un site vitrine ou un e-commerce B2B, nous travaillons en multi-CMS (WordPress/WooCommerce, Shopify, PrestaShop, Sylius selon le cas). Pour un portail fournisseur, un configurateur ou une plateforme SaaS, nous développons en code maîtrisé avec briques IA intégrées. Le choix est justifié et vous reste portable, sans verrou éditeur.",
+            a: "Cela dépend de votre besoin. Pour un site vitrine ou un e-commerce B2B, nous travaillons en multi-CMS (WordPress/WooCommerce, Shopify, PrestaShop, Sylius selon le cas). Pour un portail fournisseur, un configurateur ou une plateforme en ligne, nous développons en code maîtrisé avec briques IA intégrées. Le choix est justifié et vous reste portable, sans verrou éditeur.",
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité de votre projet. Pour un site vitrine, le chiffrage est rapide ; pour un portail fournisseur ou une plateforme SaaS intégrée à votre ERP/GPAO, nous prenons le temps d'un court cadrage avant de vous remettre une proposition ferme.",
+            a: "À partir de 24 à 48 h selon la complexité de votre projet. Pour un site vitrine, le chiffrage est rapide ; pour un portail fournisseur ou une plateforme en ligne intégrée à votre ERP/GPAO, nous prenons le temps d'un court cadrage avant de vous remettre une proposition ferme.",
           },
           {
             q: "Où sont hébergées les données et le site ?",
@@ -136,15 +136,15 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transparent à partir de 24 à 48 h selon la complexité, sans dérive horaire cachée. Conception UX/UI et mobile soignée, performances web optimisées, hébergement en Union européenne et conformité RGPD dès la conception. Vous gardez le contrôle : code, accès et données restent chez vous, exécutables par tout prestataire de la French Tech Saint-Nazaire La Baule Pornic ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+          "Devis transparent selon la complexité, sans dérive horaire cachée. Conception UX/UI et mobile soignée, performances web optimisées, hébergement en Union européenne et conformité RGPD dès la conception. Vous gardez le contrôle : code, accès et données restent dans votre entreprise, exécutables par tout prestataire de la French Tech Saint-Nazaire La Baule Pornic ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
       },
       en: {
-        hero: "In Saint-Nazaire we build AI-augmented websites and SaaS platforms for the companies of this estuary factory-city: subcontractors of Chantiers de l'Atlantique and Airbus, SMEs in the naval-aerospace supply chain, and marine-energy players around the Banc de Guérande offshore wind farm and the Nantes Saint-Nazaire seaport. Fast brochure sites, supplier portals, parts-quote configurators, multi-CMS B2B e-commerce and custom business platforms — with RAG chatbot, semantic search and content generation, owned code, careful UX/UI and mobile, EU hosting and GDPR compliance by design.",
+        hero: "In Saint-Nazaire we build AI-augmented websites and online software platforms for the companies of this estuary factory-city: subcontractors of Chantiers de l'Atlantique and Airbus, SMEs in the naval-aerospace supply chain, and marine-energy players around the Banc de Guérande offshore wind farm and the Nantes Saint-Nazaire seaport. Fast brochure sites, supplier portals, parts-quote configurators, multi-CMS B2B e-commerce and custom business platforms — with RAG chatbot, semantic search and content generation, owned code, careful UX/UI and mobile, EU hosting and GDPR compliance by design.",
         whyHere: [
           "The Saint-Nazaire ecosystem is primarily B2B and industrial: around Chantiers de l'Atlantique (~3,700 staff, ~600 subcontracting companies) and Airbus (A320/A350 fuselage sections), supply-chain SMEs need supplier portals, parts-quote configurators and sites that reassure a quality-demanding prime contractor — not a generic brochure.",
           "The marine-energy sector drives new demand: players around the Banc de Guérande offshore wind farm (480 MW, France's first), the GE Vernova plant in Montoir-de-Bretagne and the port's decarbonisation projects (Lhyfe green hydrogen) need site-tracking, reporting and technical-documentation platforms.",
           "The Nantes Saint-Nazaire seaport concentrates 500+ companies (MAN Energy Solutions, ArcelorMittal, Cargill, logistics) across the industrial-port zone and the Brais business park (~376 firms): a dense fabric of industrial and service SMEs to equip with B2B e-commerce and order portals.",
-          "The French Tech Saint-Nazaire La Baule Pornic community (100+ members, Le Spi Numérique coworking, Azimut incubator) and deeptech ventures led by former Airbus and Chantiers engineers fuel demand for AI-native SaaS products that we design and ship to production.",
+          "The French Tech Saint-Nazaire La Baule Pornic community (100+ members, Le Spi Numérique coworking, Azimut incubator) and deeptech ventures led by former Airbus and Chantiers engineers fuel demand for AI-native online software products that we design and ship to production.",
         ],
         methodology: [
           {
@@ -242,7 +242,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Nazaire ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Saint-Nazaire ?",

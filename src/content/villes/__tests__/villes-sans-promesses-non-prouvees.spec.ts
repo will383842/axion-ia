@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { VILLES } from "..";
-import { nettoyerTexteVille } from "../nettoyage-promesses";
+import { estResteEnFrancais, nettoyerCopieVille, nettoyerTexteVille } from "../nettoyage-promesses";
 
 function textesFr(valeur: unknown, chemin: string, sortie: Array<[string, string]>): void {
   if (typeof valeur === "string") sortie.push([chemin, valeur]);
@@ -21,6 +21,19 @@ function textesFr(valeur: unknown, chemin: string, sortie: Array<[string, string
 
 const TEXTES: Array<[string, string]> = [];
 for (const v of VILLES) if (v.copy) textesFr(v.copy, v.slug, TEXTES);
+
+/** Les champs anglais (`en`, `…En`), et l'ensemble des textes servis. */
+const ANGLAIS: Array<[string, string]> = [];
+const TOUS: Array<[string, string]> = [];
+function textes(valeur: unknown, chemin: string, anglais: boolean): void {
+  if (typeof valeur === "string") {
+    TOUS.push([chemin, valeur]);
+    if (anglais) ANGLAIS.push([chemin, valeur]);
+  } else if (valeur && typeof valeur === "object")
+    for (const [cle, v] of Object.entries(valeur))
+      textes(v, `${chemin}.${cle}`, anglais || cle === "en" || /En$/u.test(cle));
+}
+for (const v of VILLES) if (v.copy) textes(v.copy, v.slug, false);
 
 const INTERDITES: ReadonlyArray<readonly [string, RegExp]> = [
   ["cabinet d'architectes seniors", /architectes seniors/iu],
@@ -142,6 +155,55 @@ describe("villes : aucune promesse non prouvée dans les textes français servis
   it("le nettoyage est stable : le repasser ne change rien", () => {
     const changes = TEXTES.filter(([, t]) => nettoyerTexteVille(t) !== t).map(([c]) => c);
     expect(changes).toEqual([]);
+  });
+
+  it("aucun texte servi, français ou anglais, n'annonce de délai ni de condition d'annulation", () => {
+    const DELAI_SERVI =
+      /24\s?(?:-|–|à|to)\s?48\s?(?:h(?![\p{L}])|heures|hours)|\bsous (?:\d+|deux|quelques)[^.!?]{0,8}?(?:jours?|semaines?|heures?)(?![\p{L}])|\b(?:in|within) a few (?:working )?(?:days|weeks)\b|\bwithin \d+(?:\s?(?:-|–|to)\s?\d+)? (?:working |business )?days\b|\b\d+ (?:à|to) \d+ (?:jours ouvrés|working days)/iu;
+    const ANNULATION_SERVIE =
+      /acompte[^.!?]*(?:reste acquis|restent dus)|(?:reste|restent) (?:acquis|dus)|rien n['’]est dû|deposit[^.!?]*(?:is kept|is due)|partial participation|participation partielle/iu;
+    const fautifs = TOUS.filter(([, t]) => DELAI_SERVI.test(t) || ANNULATION_SERVIE.test(t)).map(
+      ([c, t]) => `${c} : ${t}`,
+    );
+    expect({ nombre: fautifs.length, exemples: fautifs.slice(0, 15) }).toEqual({
+      nombre: 0,
+      exemples: [],
+    });
+  });
+
+  it("aucun champ anglais ne contient « logiciel » (hors champs restés en français)", () => {
+    const fautifs = ANGLAIS.filter(([, t]) => !estResteEnFrancais(t) && /logiciel/iu.test(t));
+    expect(fautifs.slice(0, 15)).toEqual([]);
+  });
+
+  it("aucune phrase n'est dite deux fois de suite", () => {
+    const fautifs = TOUS.filter(([, t]) => /(?:^|[.!?] )([^.!?]{12,}[.!?]) \1/u.test(t));
+    expect(fautifs.slice(0, 15)).toEqual([]);
+  });
+
+  it("aucun accord cassé autour d'« outils à assembler » ni de « logiciels en ligne »", () => {
+    const CASSE =
+      /outils à assembler (?:propriétaire|imposé|étrangère|verrouillé|additionnel|opaque)(?![\p{L}])|logiciels en ligne (?:propriétaire|verrouillé)(?![\p{L}])|plateforme à assembler propriétaires|logiciels en ligne (?:tiers )?qui exfiltre(?![\p{L}])/iu;
+    const fautifs = TOUS.filter(([, t]) => CASSE.test(t));
+    expect(fautifs.slice(0, 15)).toEqual([]);
+  });
+
+  it("réécrit les délais anglais en phrases entières, et le repasser ne change rien", () => {
+    const cas: ReadonlyArray<readonly [string, string]> = [
+      ["Quote from 24 to 48 hours depending on complexity.", "Quote depending on complexity."],
+      [
+        "From 24-48 h depending on complexity.",
+        "The timeline is stated in the quote and depends on the complexity of the project.",
+      ],
+      [
+        "Adding an AI brick onto an existing site in a few weeks, no rebuild.",
+        "Adding an AI brick onto an existing site, no rebuild.",
+      ],
+    ];
+    for (const [avant, apres] of cas) {
+      expect(nettoyerCopieVille({ en: avant }).en).toBe(apres);
+      expect(nettoyerCopieVille({ en: apres }).en).toBe(apres);
+    }
   });
 
   it("garde les lieux quand il retire « notre zone d'intervention »", () => {

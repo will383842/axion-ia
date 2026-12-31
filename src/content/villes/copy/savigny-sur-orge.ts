@@ -53,7 +53,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Savigny-sur-Orge (91, ~37 973 habitants, 4e commune de l'Essonne) concentre son activité économique entre la Z.A.C. Les Gâtines route de Morangis — près de 190 entreprises de commerce, de services et de petite industrie, dont LPCR Groupe (réseau de crèches People&Baby), FISA France et SRAMAG — le pôle tertiaire de l'avenue du Garigliano (conseil et logiciels informatiques) et les commerces de proximité du centre-ville autour de la gare RER C. Axion-IA.com conçoit pour ces TPE et PME savigniennes des sites web et plateformes SaaS augmentés par l'IA — vitrines, e-commerce multi-CMS, prise de rendez-vous, devis en ligne, agents conversationnels — avec UX/UI mobile-first, hébergement Union européenne conforme RGPD et zéro verrou éditeur.",
+        hero: "Savigny-sur-Orge (91, ~37 973 habitants, 4e commune de l'Essonne) concentre son activité économique entre la Z.A.C. Les Gâtines route de Morangis — près de 190 entreprises de commerce, de services et de petite industrie, dont LPCR Groupe (réseau de crèches People&Baby), FISA France et SRAMAG — le pôle tertiaire de l'avenue du Garigliano (conseil et logiciels informatiques) et les commerces de proximité du centre-ville autour de la gare RER C. Axion-IA.com conçoit pour ces TPE et PME savigniennes des sites web et plateformes logicielles augmentés par l'IA — vitrines, e-commerce multi-CMS, prise de rendez-vous, devis en ligne, agents conversationnels — avec UX/UI mobile-first, hébergement Union européenne conforme RGPD et zéro verrou éditeur.",
         whyHere: [
           "Le centre-ville de Savigny et la ZAC « Cœur de Ville – Gare » portée par l'EPT Grand-Orly Seine Bièvre repositionnent les commerces de proximité autour de la gare RER C : pour ces commerçants et artisans, nous construisons des vitrines et boutiques e-commerce mobile-first (click-and-collect, réservation, paiement) reliées à la fréquentation locale.",
           "Les ~190 entreprises de la Z.A.C. Les Gâtines (route de Morangis) — services aux entreprises, distribution, petite industrie comme FISA France ou SRAMAG — ont besoin de portails clients, de configurateurs de devis et de catalogues B2B : nous développons des plateformes web sur mesure connectées à leurs ERP et CRM existants.",
@@ -74,7 +74,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS, intégration au CMS de votre choix (multi-CMS) ou en code custom, branchement des outils IA utiles : agent conversationnel RAG sur votre catalogue, devis en ligne automatisés, prise de rendez-vous, relances et réponses clients instantanées.",
+              "Développement du site ou de la plateforme logicielle, intégration au CMS de votre choix (multi-CMS) ou en code custom, branchement des outils IA utiles : agent conversationnel RAG sur votre catalogue, devis en ligne automatisés, prise de rendez-vous, relances et réponses clients instantanées.",
           },
           {
             step: "Recette et conformité RGPD",
@@ -84,7 +84,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Mise en production, formation de votre équipe à l'administration du site et des agents IA, documentation remise. Vous gardez la main : modèles, contenus et accès restent chez vous, transférables à tout prestataire francilien, sans dépendance Axion-IA.com.",
+              "Mise en production, formation de votre équipe à l'administration du site et des agents IA, documentation remise. Vous gardez la main : modèles, contenus et accès restent dans votre entreprise, transférables à tout prestataire francilien, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -102,13 +102,13 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour les entreprises structurées de la Z.A.C. Les Gâtines (distribution, petite industrie type FISA France/SRAMAG, services informatiques de l'avenue du Garigliano) : plateforme web sur mesure, intégrations ERP/CRM, search sémantique et agents métier.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web + SaaS multi-sites",
+            price: "Programme web + logiciel en ligne multi-sites",
             detail:
               "Pour les réseaux et groupes implantés à Savigny (type LPCR/People&Baby) : refonte multi-sites, espaces clients/parents, gouvernance des données RGPD centralisée et déploiement IA cascadé.",
           },
@@ -116,7 +116,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
         faq: [
           {
             q: "Axion-IA.com crée-t-il des sites web à Savigny-sur-Orge ?",
-            a: "Oui. Nous concevons des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Savigny-sur-Orge et de la vallée de l'Orge : centre-ville et gare RER C, Z.A.C. Les Gâtines route de Morangis, pôle tertiaire avenue du Garigliano.",
+            a: "Oui. Nous concevons des sites web et plateformes en ligne augmentés par l'IA pour les entreprises de Savigny-sur-Orge et de la vallée de l'Orge : centre-ville et gare RER C, Z.A.C. Les Gâtines route de Morangis, pôle tertiaire avenue du Garigliano.",
           },
           {
             q: "Pouvez-vous monter une boutique e-commerce pour un commerce du centre-ville de Savigny ?",
@@ -136,7 +136,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en UX/UI mobile-first, e-commerce multi-CMS ou code custom, avec agents IA configurés pour votre métier savignien. Hébergement en Union européenne, conformité RGPD et AI Act, minimisation des données — critique pour les professions de santé et les réseaux de crèches de la commune. Vous restez propriétaire de vos contenus, modèles et accès : aucun verrou éditeur, code et documentation transférables à tout prestataire francilien ou repris en interne.",
+          "Devis remis selon la complexité. Sites et plateformes développés en UX/UI mobile-first, e-commerce multi-CMS ou code custom, avec agents IA configurés pour votre métier savignien. Hébergement en Union européenne, conformité RGPD et AI Act, minimisation des données — critique pour les professions de santé et les réseaux de crèches de la commune. Vous restez propriétaire de vos contenus, modèles et accès : aucun verrou éditeur, code et documentation transférables à tout prestataire francilien ou repris en interne.",
       },
       en: {
         hero: "Savigny-sur-Orge (Essonne, ~37,973 inhabitants, the 4th-largest town in the Essonne) concentrates its economy between the Les Gâtines business zone on route de Morangis — nearly 190 retail, service and light-industry firms including LPCR Groupe (People&Baby nursery network), FISA France and SRAMAG — the avenue du Garigliano tertiary hub (IT consulting and software) and the local shops around the RER C station in the town centre. Axion-IA.com builds AI-augmented websites and SaaS platforms for these Savigny micro-businesses and SMEs — storefronts, multi-CMS e-commerce, online booking, online quotes, conversational agents — with mobile-first UX/UI, European Union GDPR-compliant hosting and zero vendor lock-in.",
@@ -202,7 +202,7 @@ export const SAVIGNY_SUR_ORGE_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com build websites in Savigny-sur-Orge?",
-            a: "Yes. We design AI-augmented websites and SaaS platforms for companies in Savigny-sur-Orge and the Orge valley: town centre, the Les Gâtines zone on route de Morangis, the avenue du Garigliano tertiary hub. Axion-IA.com works at your premises anywhere in France.",
+            a: "Yes. We design AI-augmented websites and online software platforms for companies in Savigny-sur-Orge and the Orge valley: town centre, the Les Gâtines zone on route de Morangis, the avenue du Garigliano tertiary hub. Axion-IA.com works at your premises anywhere in France.",
           },
           {
             q: "Can you set up an e-commerce shop for a Savigny town-centre retailer?",

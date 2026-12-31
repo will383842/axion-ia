@@ -48,8 +48,8 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
       en: "Individual AI coaching in Clermont-Ferrand — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Technopôle La Pardieu or industrial basin premises: executive, manager or technical expert who wants to progress alone, at their pace, on their real business context.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME clermontoises et auvergnates — site vitrine pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Clermont-Ferrand and Auvergne SMEs — showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME clermontoises et auvergnates — site vitrine pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and AI online software for Clermont-Ferrand and Auvergne SMEs — showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -98,7 +98,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour signer le Confidentialité assurée, accéder aux documents clés (organigramme, processus, indicateurs) et qualifier votre secteur dominant — industrie, agro, services, biotech ou santé.",
+              "Un brief de cadrage à distance pour accéder aux documents clés (organigramme, processus, indicateurs) et qualifier votre secteur dominant — industrie, agro, services, biotech ou santé.",
           },
           {
             step: "Kick-off sur site",
@@ -357,7 +357,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -449,7 +449,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -531,7 +531,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles sur mon infra ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande — enjeu critique pour les sous-traitants Michelin/Airbus.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). RGPD strict, DPO sur demande — enjeu critique pour les sous-traitants Michelin/Airbus.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -814,9 +814,9 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Clermont-Ferrand des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Clermont-Ferrand, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Clermont-Ferrand des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Clermont-Ferrand, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS clermontois : industrie (siège mondial Michelin), agroalimentaire & semences (Limagrain, 4e semencier mondial), aéronautique, sous-traitance, PME auvergnates.",
+          "Projets web et logiciels en ligne clermontois : industrie (siège mondial Michelin), agroalimentaire & semences (Limagrain, 4e semencier mondial), aéronautique, sous-traitance, PME auvergnates.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Industrie & agro à l'échelle : plateformes métier, RAG sur documentation, traçabilité et agents — un terrain naturel avec Michelin et Limagrain. Hébergement UE, RGPD strict.",
@@ -825,7 +825,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           {
             step: "Cadrage à Clermont-Ferrand",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -845,7 +845,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -863,7 +863,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou agritech sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -877,7 +877,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Clermont-Ferrand — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Clermont-Ferrand — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez pour l'industrie et l'agro à grande échelle ?",
@@ -897,10 +897,10 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région clermontoise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région clermontoise ou repris en interne.",
       },
       en: {
-        hero: "In Clermont-Ferrand, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Clermont-Ferrand kick-off, remote iterations.",
+        hero: "In Clermont-Ferrand, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Clermont-Ferrand kick-off, remote iterations.",
         whyHere: [
           "Clermont-Ferrand web & SaaS projects: industry (Michelin world HQ), agri-food & seeds (Limagrain, world's 4th seed company), aeronautics, subcontracting, Auvergne SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -911,7 +911,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           {
             step: "Scoping in Clermont-Ferrand",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -983,7 +983,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Clermont-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Clermont-area provider or taken in-house.",
       },
     },
   },

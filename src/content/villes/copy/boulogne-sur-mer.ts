@@ -53,7 +53,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Boulogne-sur-Mer, 1er port de pêche de France et 1re place européenne de transformation des produits de la mer. Notre terrain, c'est la zone de Capécure et ses quelque 150 entreprises — mareyeurs, fileteurs, transformateurs comme Findus ou Demarne Frères, négociants, logisticiens du froid — plus le tourisme côtier autour de Nausicaá. Catalogue marée temps réel adossé à la criée, traçabilité lot-par-lot, portails B2B grossistes/GMS, e-commerce de produits frais réfrigérés et chatbots RAG : code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur. Devis à partir de 24-48 h selon la complexité.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises de Boulogne-sur-Mer, 1er port de pêche de France et 1re place européenne de transformation des produits de la mer. Notre terrain, c'est la zone de Capécure et ses quelque 150 entreprises — mareyeurs, fileteurs, transformateurs comme Findus ou Demarne Frères, négociants, logisticiens du froid — plus le tourisme côtier autour de Nausicaá. Catalogue marée temps réel adossé à la criée, traçabilité lot-par-lot, portails B2B grossistes/GMS, e-commerce de produits frais réfrigérés et chatbots RAG : code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur. Devis selon la complexité.",
         whyHere: [
           "Capécure est notre cœur de cible : la première place européenne des produits de la mer concentre ~150 entreprises et ~5 000 emplois (54 mareyeurs de gros, 19 transformateurs, 40 négociants) qui ont besoin de catalogues marée dynamiques, de portails de commande B2B et de traçabilité numérique adossés aux arrivages de la criée.",
           "Les transformateurs nommés du bassin — Findus (poisson pané), Continentale Nutrition (sites Marengo 2 et Montebello), Demarne Frères (filetage depuis 1957) — manipulent des volumes, des lots et des contraintes sanitaires qui appellent des interfaces métier robustes plutôt que des sites vitrines génériques.",
@@ -69,7 +69,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           {
             step: "Kick-off à Boulogne-sur-Mer",
             detail:
-              "Nous venons sur site, à Capécure, dans l'atelier de filetage, l'entrepôt frigorifique ou la boutique, pour observer le parcours réel d'un lot — de la criée à l'expédition — et définir l'architecture du site ou de la plateforme SaaS.",
+              "Nous venons sur site, à Capécure, dans l'atelier de filetage, l'entrepôt frigorifique ou la boutique, pour observer le parcours réel d'un lot — de la criée à l'expédition — et définir l'architecture du site ou de la plateforme en ligne.",
           },
           {
             step: "Conception IA-native",
@@ -102,7 +102,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS métier + IA intégrée",
+            price: "Plateforme en ligne métier + IA intégrée",
             detail:
               "Pour les transformateurs de volume (profil Findus, Demarne Frères, Continentale Nutrition) : plateforme reliée à l'ERP et à la chaîne du froid, automatisation documentaire, agents IA support et export, monitoring qualité.",
           },
@@ -136,10 +136,10 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure, hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : la plateforme, son code et ses données restent intégralement chez vous, reprenables par vos équipes ou tout intégrateur des Hauts-de-France. Nous tenons les seuils de performance web (chargement rapide, mobile-first) et formons vos équipes — mareyage, transformation, e-commerce, accueil touristique — à piloter l'outil en autonomie. Devis public établi à partir de 24-48 h selon la complexité.",
+          "Code sur mesure, hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : la plateforme, son code et ses données restent intégralement dans votre entreprise, reprenables par vos équipes ou tout intégrateur des Hauts-de-France. Nous tenons les seuils de performance web (chargement rapide, mobile-first) et formons vos équipes — mareyage, transformation, e-commerce, accueil touristique — à piloter l'outil en autonomie. Devis public établi selon la complexité.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Boulogne-sur-Mer, France's leading fishing port and Europe's foremost seafood-processing hub. Our ground is the Capécure zone and its roughly 150 companies — fish wholesalers, filleting workshops, processors such as Findus or Demarne Frères, traders, cold-chain logisticians — plus coastal tourism around Nausicaá. Real-time catch catalogues tied to the fish auction, lot-by-lot traceability, B2B wholesaler/retail portals, chilled-fresh e-commerce and RAG chatbots: custom code, EU GDPR-compliant hosting, zero vendor lock-in. Quote from 24-48 h depending on complexity.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Boulogne-sur-Mer, France's leading fishing port and Europe's foremost seafood-processing hub. Our ground is the Capécure zone and its roughly 150 companies — fish wholesalers, filleting workshops, processors such as Findus or Demarne Frères, traders, cold-chain logisticians — plus coastal tourism around Nausicaá. Real-time catch catalogues tied to the fish auction, lot-by-lot traceability, B2B wholesaler/retail portals, chilled-fresh e-commerce and RAG chatbots: custom code, EU GDPR-compliant hosting, zero vendor lock-in. Quote depending on complexity.",
         whyHere: [
           "Capécure is our core target: Europe's leading seafood marketplace concentrates ~150 companies and ~5,000 jobs (54 wholesale fish merchants, 19 secondary processors, 40 traders) needing dynamic catch catalogues, B2B ordering portals and digital traceability tied to the fish-auction landings.",
           "The basin's named processors — Findus (breaded fish), Continentale Nutrition (Marengo 2 and Montebello sites), Demarne Frères (filleting since 1957) — handle volumes, lots and food-safety constraints that call for robust business interfaces rather than generic showcase sites.",
@@ -155,7 +155,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           {
             step: "Kick-off in Boulogne-sur-Mer",
             detail:
-              "We come on site, to Capécure, to the filleting workshop, the cold store or the shop, to observe a lot's real journey — from the fish auction to dispatch — and define the architecture of the website or SaaS platform.",
+              "We come on site, to Capécure, to the filleting workshop, the cold store or the shop, to observe a lot's real journey — from the fish auction to dispatch — and define the architecture of the website or online software platform.",
           },
           {
             step: "AI-native design",
@@ -222,7 +222,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code, EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: the platform, its code and its data stay entirely with you, recoverable by your teams or any Hauts-de-France integrator. We hold web performance thresholds (fast loading, mobile-first) and train your teams — wholesaling, processing, e-commerce, tourist reception — to run the tool autonomously. Public quote issued from 24-48 h depending on complexity.",
+          "Custom code, EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: the platform, its code and its data stay entirely with you, recoverable by your teams or any Hauts-de-France integrator. We hold web performance thresholds (fast loading, mobile-first) and train your teams — wholesaling, processing, e-commerce, tourist reception — to run the tool autonomously. Public quote issued depending on complexity.",
       },
     },
   },

@@ -49,7 +49,7 @@ export const VERRIERES_EN_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Verrières-en-Anjou ?",
-      a: "Oui, Axion-IA.com intervient à Verrières-en-Anjou et dans tout le nord-est angevin (Saint-Barthélemy-d'Anjou, Pellouailles-les-Vignes, Écouflant). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Verrières-en-Anjou et dans tout le nord-est angevin (Saint-Barthélemy-d'Anjou, Pellouailles-les-Vignes, Écouflant). Nos consultants se déplacent sur site.",
     },
     {
       q: "Combien coûte un audit IA à Verrières-en-Anjou  ?",

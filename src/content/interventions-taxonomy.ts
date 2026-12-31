@@ -271,9 +271,9 @@ export const INTERVENTION_FORMATS: ReadonlyArray<InterventionFormatEntry> = [
     labelFr: "Démarrage IA Express",
     labelEn: "AI Express Kickoff",
     taglineFr:
-      "Demi-journée (4 h) pour démystifier l'IA : panorama outils 2026, démos live sur cas réels de votre secteur, 2-3 prompts opérationnels testés ensemble. Vos équipes ressortent avec une vision claire et des quick-wins prêts à appliquer.",
+      "Demi-journée (4 h) pour démystifier l'IA : panorama outils 2026, démos live sur cas réels de votre secteur, 2-3 prompts opérationnels testés ensemble. Vos équipes ressortent avec une vision claire et des premières actions à appliquer.",
     taglineEn:
-      "Half-day (4 h) to demystify AI: 2026 tools panorama, live demos on real cases from your sector, 2-3 operational prompts tested together. Your teams leave with a clear vision and quick-wins ready to apply.",
+      "Half-day (4 h) to demystify AI: 2026 tools panorama, live demos on real cases from your sector, 2-3 operational prompts tested together. Your teams leave with a clear vision and first actions to apply.",
     priceFr: formatPricePublic(FOUR_H_TIER, "fr"),
     priceEn: formatPricePublic(FOUR_H_TIER, "en"),
     groupSizeFr: "2 à 12 personnes",

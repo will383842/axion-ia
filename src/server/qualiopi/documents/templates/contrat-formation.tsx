@@ -216,6 +216,7 @@ export function ContratFormationPdf({
     data.sanction ??
     "Attestation de fin de formation remise à l'issue de l'action (dernier alinéa de l'article L.6313-7 du Code du travail).";
 
+  // `docTitle` : nom légal du contrat d'un particulier (L.6353-3 et s. du Code du travail), ne pas renommer.
   return (
     <Document>
       <PageCharte

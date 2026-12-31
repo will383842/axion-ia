@@ -63,7 +63,7 @@ export const SAINT_CYR_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Saint-Cyr-sur-Mer ?",
-      a: "Intervention sous 5 jours ouvrés. Nous intervenons sur site.",
+      a: "Nous convenons de la date avec vous après un premier échange. Nous intervenons sur site.",
     },
   ],
 };

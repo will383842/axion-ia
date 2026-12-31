@@ -49,7 +49,7 @@ export const CONDOM_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Condom dans le Gers ?",
-      a: "Oui, Axion-IA.com intervient à Condom et dans tout le Gers ouest. Intervention sous 5 jours ouvrés.",
+      a: "Oui, Axion-IA.com intervient à Condom et dans tout le Gers ouest. Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Condom  ?",

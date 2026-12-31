@@ -49,10 +49,10 @@ export const CANNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Cannes est la seule ville française où l'industrie audiovisuelle, l'événementiel B2B mondial et l'IA générative se croisent au même endroit : le Palais des Festivals accueille les six marchés RX France (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) et, depuis 2025, le World AI Film Festival (WAIFF) co-organisé par la Maison de l'IA et l'Institut EuropIA. Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentés par l'IA pour cet écosystème précis — sociétés de production et post-production du Campus Bastide Rouge (La Bocca), agences d'accréditation et d'événementiel, brokers et chantiers yachting du Vieux-Port et de Port Pierre Canto, hôtellerie de prestige de la Croisette — avec code sur mesure, UX/UI, mobile, e-commerce multi-CMS et hébergement en Union européenne conforme RGPD.",
+        hero: "Cannes est la seule ville française où l'industrie audiovisuelle, l'événementiel B2B mondial et l'IA générative se croisent au même endroit : le Palais des Festivals accueille les six marchés RX France (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) et, depuis 2025, le World AI Film Festival (WAIFF) co-organisé par la Maison de l'IA et l'Institut EuropIA. Axion-IA.com y conçoit des sites web et des plateformes en ligne augmentés par l'IA pour cet écosystème précis — sociétés de production et post-production du Campus Bastide Rouge (La Bocca), agences d'accréditation et d'événementiel, brokers et chantiers yachting du Vieux-Port et de Port Pierre Canto, hôtellerie de prestige de la Croisette — avec code sur mesure, UX/UI, mobile, e-commerce multi-CMS et hébergement en Union européenne conforme RGPD.",
         whyHere: [
           "Le Palais des Festivals enchaîne 79 événements professionnels et 380 000 accrédités par an : nous construisons des portails d'accréditation, billetterie et matchmaking exposants/visiteurs IA pour les organisateurs et prestataires gravitant autour de MIPIM, MIPCOM, MAPIC et ILTM, avec recherche sémantique multilingue (FR/EN/IT/AR).",
-          "La filière image cannoise — Campus Georges Méliès et studios Bastide Rouge à La Bocca, 1 200 étudiants formés avec Vivendi, Canal+, Banijay et l'INA — et le World AI Film Festival font de Cannes un terrain naturel pour les plateformes SaaS de production audiovisuelle IA-native : pipelines de génération assistée, catalogues VOD, espaces de pré-vente de droits.",
+          "La filière image cannoise — Campus Georges Méliès et studios Bastide Rouge à La Bocca, 1 200 étudiants formés avec Vivendi, Canal+, Banijay et l'INA — et le World AI Film Festival font de Cannes un terrain naturel pour les plateformes en ligne de production audiovisuelle IA-native : pipelines de génération assistée, catalogues VOD, espaces de pré-vente de droits.",
           "Le yachting structure une économie B2B haut de gamme : Vieux-Port (650 anneaux dont 60 superyachts) et Port Pierre Canto (598 anneaux), brokers, chantiers de refit, crew management. Nous développons des plateformes de listing yachts, espaces clients VIP et e-commerce de services nautiques connectés à l'IA.",
           "Le retail de luxe de la rue d'Antibes, l'hôtellerie 4/5 étoiles de la Croisette et la proximité du technopôle Sophia Antipolis (15 min) nous donnent un vivier d'entreprises et de scale-ups tech pour qui nous livrons des boutiques e-commerce, conciergeries conversationnelles multilingues et sites vitrines à fort SEO local.",
         ],
@@ -92,7 +92,7 @@ export const CANNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme SaaS ou portail métier",
+            price: "Plateforme en ligne ou portail métier",
             detail:
               "Pour PME et agences — société de production Bastide Rouge, agence d'accréditation événementielle, hôtel de la Croisette, chantier de refit : portail client, plateforme de réservation/listing, espace exposants ou catalogue de droits avec recherche sémantique.",
           },
@@ -116,7 +116,7 @@ export const CANNES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les sociétés de production et le secteur audiovisuel cannois ?",
-            a: "Oui. La filière image de Cannes — Campus Georges Méliès et studios Bastide Rouge à La Bocca, et l'écosystème du World AI Film Festival — nous amène des projets de plateformes SaaS audiovisuelles : catalogues VOD, espaces de pré-vente de droits, pipelines de production assistée par IA générative. Nous codons sur mesure avec hébergement UE et zéro lock-in.",
+            a: "Oui. La filière image de Cannes — Campus Georges Méliès et studios Bastide Rouge à La Bocca, et l'écosystème du World AI Film Festival — nous amène des projets de plateformes en ligne audiovisuelles : catalogues VOD, espaces de pré-vente de droits, pipelines de production assistée par IA générative. Nous codons sur mesure avec hébergement UE et zéro lock-in.",
           },
           {
             q: "Pouvez-vous développer un site ou une plateforme pour un broker ou un chantier yachting ?",
@@ -132,13 +132,13 @@ export const CANNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure ou CMS justifié selon votre besoin, jamais imposé. Hébergement en Union européenne par défaut, conformité RGPD vérifiée — critique pour les données nominatives des publics internationaux accrédités au Palais des Festivals. Vous gardez la maîtrise pleine du code, des modèles IA et de l'hébergement : aucun verrou éditeur, déploiement repris en interne ou par tout intégrateur de la Côte d'Azur. UX/UI, performance mobile et Web Vitals validés avant mise en production. Devis transmis à partir de 24 à 48 h selon la complexité.",
+          "Code sur mesure ou CMS justifié selon votre besoin, jamais imposé. Hébergement en Union européenne par défaut, conformité RGPD vérifiée — critique pour les données nominatives des publics internationaux accrédités au Palais des Festivals. Vous gardez la maîtrise pleine du code, des modèles IA et de l'hébergement : aucun verrou éditeur, déploiement repris en interne ou par tout intégrateur de la Côte d'Azur. UX/UI, performance mobile et Web Vitals validés avant mise en production. Devis transmis selon la complexité.",
       },
       en: {
         hero: "Cannes is the only French city where the audiovisual industry, global B2B trade shows and generative AI converge in one place: the Palais des Festivals hosts the six RX France markets (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) and, since 2025, the World AI Film Festival (WAIFF), co-organised by the Maison de l'IA and Institut EuropIA. Axion-IA.com designs AI-augmented websites and SaaS platforms for this specific ecosystem — production and post-production firms at the Bastide Rouge campus (La Bocca), accreditation and events agencies, yachting brokers and shipyards at the Vieux-Port and Port Pierre Canto, prestige Croisette hospitality — with custom code, UX/UI, mobile, multi-CMS e-commerce and EU-based GDPR-compliant hosting.",
         whyHere: [
           "The Palais des Festivals runs 79 professional events and 380,000 accredited attendees a year: we build accreditation portals, ticketing and AI exhibitor/visitor matchmaking for the organisers and providers around MIPIM, MIPCOM, MAPIC and ILTM, with multilingual semantic search (FR/EN/IT/AR).",
-          "Cannes' image industry — the Campus Georges Méliès and Bastide Rouge studios in La Bocca, 1,200 students trained with Vivendi, Canal+, Banijay and INA — and the World AI Film Festival make Cannes a natural ground for AI-native audiovisual SaaS platforms: assisted-generation pipelines, VOD catalogues, rights pre-sale spaces.",
+          "Cannes' image industry — the Campus Georges Méliès and Bastide Rouge studios in La Bocca, 1,200 students trained with Vivendi, Canal+, Banijay and INA — and the World AI Film Festival make Cannes a natural ground for AI-native audiovisual online software platforms: assisted-generation pipelines, VOD catalogues, rights pre-sale spaces.",
           "Yachting structures a high-end B2B economy: Vieux-Port (650 berths including 60 for superyachts) and Port Pierre Canto (598 berths), brokers, refit shipyards, crew management. We develop yacht listing platforms, VIP client portals and AI-connected marine-services e-commerce.",
           "The rue d'Antibes luxury retail, the 4/5-star Croisette hospitality and proximity to the Sophia Antipolis technopole (15 min) give us a pool of micro-businesses, SMEs and tech scale-ups for whom we deliver e-commerce stores, multilingual conversational concierges and strong local-SEO showcase sites.",
         ],
@@ -202,7 +202,7 @@ export const CANNES_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Cannes' production companies and the audiovisual sector?",
-            a: "Yes. Cannes' image industry — the Campus Georges Méliès and Bastide Rouge studios in La Bocca, and the World AI Film Festival ecosystem — brings us audiovisual SaaS platform projects: VOD catalogues, rights pre-sale spaces, generative-AI-assisted production pipelines. We build custom with EU hosting and zero lock-in.",
+            a: "Yes. Cannes' image industry — the Campus Georges Méliès and Bastide Rouge studios in La Bocca, and the World AI Film Festival ecosystem — brings us audiovisual online software platform projects: VOD catalogues, rights pre-sale spaces, generative-AI-assisted production pipelines. We build custom with EU hosting and zero lock-in.",
           },
           {
             q: "Can you develop a site or platform for a yachting broker or shipyard?",

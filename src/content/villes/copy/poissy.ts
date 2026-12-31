@@ -53,10 +53,10 @@ export const POISSY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Poissy bascule sous nos yeux : l'usine Stellantis, héritière du site PSA Peugeot Citroën, arrêtera l'assemblage de véhicules (DS3 Crossback, Opel Mokka et Mokka GSE) à l'horizon 2028 pour se reconvertir en centre de pièces et de démantèlement, pendant que le grEEn-campus livré au printemps 2025 (72 000 m² le long de la Seine) y installe R&D, fonctions tertiaires et software, et que le Powertrain Center of Excellence du 18 rue des Prés concentre ~2 200 ingénieurs sur l'électrification. Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour ce bassin en mutation : sous-traitants de rang 2-3 qui doivent diversifier hors de l'auto, PME du Technoparc et de la ZA des Béthunes, commerces du centre autour de la Collégiale Notre-Dame. UX/UI, mobile, e-commerce multi-CMS et IA réunis, hébergement UE conforme RGPD.",
+        hero: "Poissy bascule sous nos yeux : l'usine Stellantis, héritière du site PSA Peugeot Citroën, arrêtera l'assemblage de véhicules (DS3 Crossback, Opel Mokka et Mokka GSE) à l'horizon 2028 pour se reconvertir en centre de pièces et de démantèlement, pendant que le grEEn-campus livré au printemps 2025 (72 000 m² le long de la Seine) y installe R&D, fonctions tertiaires et software, et que le Powertrain Center of Excellence du 18 rue des Prés concentre ~2 200 ingénieurs sur l'électrification. Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour ce bassin en mutation : sous-traitants de rang 2-3 qui doivent diversifier hors de l'auto, PME du Technoparc et de la ZA des Béthunes, commerces du centre autour de la Collégiale Notre-Dame. UX/UI, mobile, e-commerce multi-CMS et IA réunis, hébergement UE conforme RGPD.",
         whyHere: [
           "Le tissu pisciacais est aspiré par la reconversion de Stellantis : fournisseurs et sous-traitants de rang 2-3 de la filière DS/Opel doivent se diversifier hors de l'assemblage — un site vitrine clair, un catalogue e-commerce B2B et un configurateur de pièces deviennent vitaux pour adresser de nouveaux donneurs d'ordre au-delà de l'auto.",
-          "Avec le grEEn-campus (R&D, tertiaire, software, ~8 200 postes) et le Powertrain Center of Excellence (~2 200 ingénieurs en électrification), Poissy se densifie en profils techniques exigeants : nos plateformes SaaS IA-native (chatbot RAG sur documentation produit, search sémantique, portail fournisseurs) s'adressent directement à cet écosystème ingénierie.",
+          "Avec le grEEn-campus (R&D, tertiaire, software, ~8 200 postes) et le Powertrain Center of Excellence (~2 200 ingénieurs en électrification), Poissy se densifie en profils techniques exigeants : nos plateformes en ligne IA-native (chatbot RAG sur documentation produit, search sémantique, portail fournisseurs) s'adressent directement à cet écosystème ingénierie.",
           "Le Technoparc (~160 entreprises, Espace Média, coworking Dynamikum animé par la SEMAP) et la ZA des Béthunes (commerce/services, Poissy-Orgeval) concentrent PME de services, agences et prestataires numériques qui ont besoin de sites rapides orientés conversion et recherche locale, pas de vitrines figées.",
           "Le centre ancien autour de la Collégiale Notre-Dame et la fréquentation touristique de la Villa Savoye (Le Corbusier, UNESCO 2016) soutiennent des commerces et services de proximité : pour eux, prise de rendez-vous en ligne, devis instantané et fiche établissement bien référencée comptent plus qu'un site décoratif.",
         ],
@@ -84,7 +84,7 @@ export const POISSY_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Recette sur site à Poissy, mise en production, mesure des performances et formation de vos équipes pour qu'elles administrent le site sans dépendance à Axion-IA.com. Devis détaillé fourni à partir de 24-48 h selon la complexité ; vous gardez la pleine maîtrise du code et des contenus.",
+              "Recette sur site à Poissy, mise en production, mesure des performances et formation de vos équipes pour qu'elles administrent le site sans dépendance à Axion-IA.com. Devis détaillé fourni selon la complexité ; vous gardez la pleine maîtrise du code et des contenus.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const POISSY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / portail fournisseurs",
+            price: "Plateforme en ligne / portail fournisseurs",
             detail:
               "Pour les ETI industrielles et fournisseurs de rang 2 en diversification : portail fournisseurs, configurateur de pièces, search sémantique, agents conversationnels intégrés à vos ERP/PLM. Code custom, hébergement UE, zéro verrou éditeur.",
           },
@@ -136,10 +136,10 @@ export const POISSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Vous gardez la pleine maîtrise : le code, les contenus et les briques IA de votre site ou plateforme restent à vous, transférables à tout intégrateur ou repris en interne, sans verrou éditeur ni abonnement Axion-IA.com imposé. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception, et respect de budgets de performance stricts (chargement rapide, stabilité visuelle) pour un site réellement efficace en conversion et en recherche locale. Devis détaillé à partir de 24-48 h selon la complexité ; vos équipes pisciacaises sont formées pour administrer la plateforme en autonomie après la mise en ligne.",
+          "Vous gardez la pleine maîtrise : le code, les contenus et les briques IA de votre site ou plateforme restent à vous, transférables à tout intégrateur ou repris en interne, sans verrou éditeur ni abonnement Axion-IA.com imposé. Hébergement dans l'Union européenne par défaut, conformité RGPD intégrée dès la conception, et respect de budgets de performance stricts (chargement rapide, stabilité visuelle) pour un site réellement efficace en conversion et en recherche locale. Devis détaillé selon la complexité ; vos équipes pisciacaises sont formées pour administrer la plateforme en autonomie après la mise en ligne.",
       },
       en: {
-        hero: "Poissy is shifting before our eyes: the Stellantis plant, heir to the historic PSA Peugeot Citroën site, will stop assembling vehicles (DS3 Crossback, Opel Mokka and electric Mokka GSE) around 2028 to convert into a parts and dismantling centre, while the grEEn-campus delivered in spring 2025 (72,000 m² along the Seine) brings R&D, tertiary functions and software there, and the Powertrain Center of Excellence at 18 rue des Prés concentrates ~2,200 engineers on electrification. Axion-IA.com builds AI-augmented websites and SaaS platforms for this shifting basin: tier 2-3 subcontractors who must diversify beyond automotive, SMEs of the Technoparc and the ZA des Béthunes, and town-centre shops around the Collégiale Notre-Dame. UX/UI, mobile, multi-CMS e-commerce and AI combined, EU hosting, GDPR-compliant.",
+        hero: "Poissy is shifting before our eyes: the Stellantis plant, heir to the historic PSA Peugeot Citroën site, will stop assembling vehicles (DS3 Crossback, Opel Mokka and electric Mokka GSE) around 2028 to convert into a parts and dismantling centre, while the grEEn-campus delivered in spring 2025 (72,000 m² along the Seine) brings R&D, tertiary functions and software there, and the Powertrain Center of Excellence at 18 rue des Prés concentrates ~2,200 engineers on electrification. Axion-IA.com builds AI-augmented websites and online software platforms for this shifting basin: tier 2-3 subcontractors who must diversify beyond automotive, SMEs of the Technoparc and the ZA des Béthunes, and town-centre shops around the Collégiale Notre-Dame. UX/UI, mobile, multi-CMS e-commerce and AI combined, EU hosting, GDPR-compliant.",
         whyHere: [
           "The local fabric is pulled by the Stellantis conversion: tier 2-3 suppliers of the DS/Opel chain must diversify beyond assembly — a clear showcase site, a B2B e-commerce catalogue and a parts configurator become vital to reach new clients beyond automotive.",
           "With the grEEn-campus (R&D, tertiary, software, ~8,200 seats) and the Powertrain Center of Excellence (~2,200 engineers in electrification), Poissy is densifying with demanding technical profiles: our AI-native SaaS platforms (RAG chatbot on product documentation, semantic search, supplier portal) directly address this engineering ecosystem.",
@@ -170,7 +170,7 @@ export const POISSY_COPY: VilleCopy = {
           {
             step: "Launch & autonomy",
             detail:
-              "Acceptance on site in Poissy, go-live, performance measurement and team training so they run the site without Axion-IA.com dependency. Detailed quote provided from 24-48 h depending on complexity; you keep full control of code and content.",
+              "Acceptance on site in Poissy, go-live, performance measurement and team training so they run the site without Axion-IA.com dependency. Detailed quote provided depending on complexity; you keep full control of code and content.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const POISSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "You keep full control: the code, content and AI blocks of your site or platform remain yours, transferable to any integrator or taken in-house, with no vendor lock-in or imposed Axion-IA.com subscription. EU hosting by default, GDPR compliance built in from design, and adherence to strict performance budgets (fast loading, visual stability) for a site that truly performs in conversion and local search. Detailed quote from 24-48 h depending on complexity; your Poissy teams are trained to run the platform autonomously after launch.",
+          "You keep full control: the code, content and AI blocks of your site or platform remain yours, transferable to any integrator or taken in-house, with no vendor lock-in or imposed Axion-IA.com subscription. EU hosting by default, GDPR compliance built in from design, and adherence to strict performance budgets (fast loading, visual stability) for a site that truly performs in conversion and local search. Detailed quote depending on complexity; your Poissy teams are trained to run the platform autonomously after launch.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const POISSY_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Poissy ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Poissy ?",

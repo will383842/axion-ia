@@ -49,7 +49,7 @@ export const LAMBERSART_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Lambersart, les sites web et plateformes SaaS augmentés par l'IA d'Axion-IA.com s'adressent à trois réalités locales distinctes : les acteurs tech du parc du Pont Royal (Thales SIX GTS France et son écosystème équipements de communication / trafic aérien, l'ESN OPEN-Sopra Steria, Engie), les PME BTP et services industriels de la zone de La Cessoie (Nord France Constructions, Soc Nord Inox, Cofrino froid industriel, Sixense, Pro Impec), et les professions libérales et commerces de proximité du Canon d'Or et des berges de la Deûle. On conçoit des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, espaces clients — en code custom, UX/UI et mobile soignés, e-commerce multi-CMS, hébergées en UE et conformes RGPD, sans verrou éditeur.",
+        hero: "À Lambersart, les sites web et plateformes en ligne augmentés par l'IA d'Axion-IA.com s'adressent à trois réalités locales distinctes : les acteurs tech du parc du Pont Royal (Thales SIX GTS France et son écosystème équipements de communication / trafic aérien, l'ESN OPEN-Sopra Steria, Engie), les PME BTP et services industriels de la zone de La Cessoie (Nord France Constructions, Soc Nord Inox, Cofrino froid industriel, Sixense, Pro Impec), et les professions libérales et commerces de proximité du Canon d'Or et des berges de la Deûle. On conçoit des plateformes IA-native — chatbot RAG, recherche sémantique, agents conversationnels, espaces clients — en code custom, UX/UI et mobile soignés, e-commerce multi-CMS, hébergées en UE et conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Le parc du Pont Royal (avenue du Bois, ~113 établissements, extension de ~23 000 m²) concentre un pôle numérique et industriel exigeant — Thales SIX GTS France, OPEN-Sopra Steria, Engie — pour qui une plateforme IA doit tenir des standards de sécurité, de souveraineté et d'intégration que nous traitons en code custom, pas en template.",
           "La zone de La Cessoie (~6,75 ha, ~164 établissements BTP et services industriels : Nord France Constructions, Soc Nord Inox, Cofrino, Sixense Engineering, Pro Impec) a besoin de sites vitrines crédibles, de portails de devis/chantier et d'e-commerce pièces ou prestations — des outils métier, pas des plaquettes.",
@@ -60,7 +60,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           {
             step: "Cadrage à Lambersart",
             detail:
-              "Atelier de lancement sur site à Lambersart — au parc du Pont Royal, sur la zone de La Cessoie ou dans votre cabinet du centre. On clarifie l'objectif (vitrine, e-commerce, espace client, plateforme SaaS IA), les intégrations (CRM, ERP, outils chantier, agenda de RDV) et les contraintes de sécurité et RGPD propres à votre secteur (aéro/défense, BTP, santé, juridique).",
+              "Atelier de lancement sur site à Lambersart — au parc du Pont Royal, sur la zone de La Cessoie ou dans votre cabinet du centre. On clarifie l'objectif (vitrine, e-commerce, espace client, plateforme en ligne IA), les intégrations (CRM, ERP, outils chantier, agenda de RDV) et les contraintes de sécurité et RGPD propres à votre secteur (aéro/défense, BTP, santé, juridique).",
           },
           {
             step: "Conception UX/UI et contenu",
@@ -98,9 +98,9 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
-              "Pour les structures du parc du Pont Royal et les ETI de la MEL : SaaS multi-utilisateurs, search sémantique, agents conversationnels, exigences de sécurité et de souveraineté élevées, intégrations avancées.",
+              "Pour les structures du parc du Pont Royal et les ETI de la MEL : logiciel en ligne multi-utilisateurs, search sémantique, agents conversationnels, exigences de sécurité et de souveraineté élevées, intégrations avancées.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -116,7 +116,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous gérer les contraintes de sécurité et de souveraineté des acteurs tech de Lambersart ?",
-            a: "Oui. Pour un environnement comme celui du Pont Royal (équipements de communication, trafic aérien, défense), nous travaillons en code custom avec hébergement UE, conformité RGPD et choix de modèles IA souverains quand le contexte l'exige. Les données restent chez vous, sans verrou éditeur, et la stack est transférable à vos équipes.",
+            a: "Oui. Pour un environnement comme celui du Pont Royal (équipements de communication, trafic aérien, défense), nous travaillons en code custom avec hébergement UE, conformité RGPD et choix de modèles IA souverains quand le contexte l'exige. Les données restent sous votre contrôle, sans verrou éditeur, et la stack est transférable à vos équipes.",
           },
           {
             q: "Faites-vous des e-commerce pour les commerces et professions libérales du Canon d'Or ?",
@@ -124,15 +124,15 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis ?",
-            a: "Nous revenons vers vous avec un devis à partir de 24-48 h selon la complexité (simple vitrine pour un cabinet du centre vs plateforme SaaS IA pour une structure du Pont Royal). Le périmètre, les intégrations et l'hébergement sont chiffrés clairement avant tout démarrage.",
+            a: "Nous revenons vers vous avec un devis à partir de 24-48 h selon la complexité (simple vitrine pour un cabinet du centre vs plateforme en ligne IA pour une structure du Pont Royal). Le périmètre, les intégrations et l'hébergement sont chiffrés clairement avant tout démarrage.",
           },
           {
             q: "Faites-vous vraiment l'UX/UI, le mobile et l'e-commerce, ou juste l'IA ?",
-            a: "Tout. À Lambersart comme ailleurs, nous prenons en charge l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et la couche IA dans un même projet : un portail de devis pour une PME de La Cessoie, un espace patient pour un cabinet médical ou une plateforme SaaS pour un acteur du Pont Royal sont conçus de bout en bout, design compris.",
+            a: "Tout. À Lambersart comme ailleurs, nous prenons en charge l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et la couche IA dans un même projet : un portail de devis pour une PME de La Cessoie, un espace patient pour un cabinet médical ou une plateforme en ligne pour un acteur du Pont Royal sont conçus de bout en bout, design compris.",
           },
         ],
         guarantees:
-          "Code, modèles IA et hébergement vous appartiennent intégralement : zéro verrou éditeur, stack transférable à tout intégrateur de la Métropole Européenne de Lille ou reprise en interne. Hébergement en Union européenne par défaut et conformité RGPD — un prérequis pour les données sensibles des acteurs défense/aéro du Pont Royal, des cabinets médicaux et juridiques de Lambersart et des e-commerces de proximité. Devis à partir de 24-48 h selon la complexité, périmètre et tarifs publics annoncés avant signature, sans dépendance contractuelle imposée après la mise en ligne.",
+          "Code, modèles IA et hébergement vous appartiennent intégralement : zéro verrou éditeur, stack transférable à tout intégrateur de la Métropole Européenne de Lille ou reprise en interne. Hébergement en Union européenne par défaut et conformité RGPD — un prérequis pour les données sensibles des acteurs défense/aéro du Pont Royal, des cabinets médicaux et juridiques de Lambersart et des e-commerces de proximité. Devis selon la complexité, périmètre et tarifs publics annoncés avant signature, sans dépendance contractuelle imposée après la mise en ligne.",
       },
       en: {
         hero: "In Lambersart, Axion-IA.com's AI-augmented websites and SaaS platforms address three distinct local realities: the tech players of the Pont Royal business park (Thales SIX GTS France and its communications-equipment / air-traffic ecosystem, the OPEN-Sopra Steria IT services firm, Engie), the construction and industrial-services SMEs of the La Cessoie zone (Nord France Constructions, Soc Nord Inox, Cofrino industrial refrigeration, Sixense, Pro Impec), and the independent professionals and local shops of the Canon d'Or district and the banks of the Deûle. We design AI-native platforms — RAG chatbots, semantic search, conversational agents, client portals — in custom code, with polished UX/UI and mobile, multi-CMS e-commerce, hosted in the EU and GDPR-compliant, with no vendor lock-in.",
@@ -218,7 +218,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code, AI models and hosting belong entirely to you: zero vendor lock-in, stack transferable to any integrator in the Métropole Européenne de Lille or taken in-house. EU hosting by default and GDPR compliance — a prerequisite for the sensitive data of Pont Royal's defence/aero players, Lambersart's medical and legal practices and local e-commerce. Quote from 24-48 h depending on complexity, public scope and pricing announced before signature, with no imposed contractual dependency after go-live.",
+          "Code, AI models and hosting belong entirely to you: zero vendor lock-in, stack transferable to any integrator in the Métropole Européenne de Lille or taken in-house. EU hosting by default and GDPR compliance — a prerequisite for the sensitive data of Pont Royal's defence/aero players, Lambersart's medical and legal practices and local e-commerce. Quote depending on complexity, public scope and pricing announced before signature, with no imposed contractual dependency after go-live.",
       },
     },
   },
@@ -238,7 +238,7 @@ export const LAMBERSART_COPY: VilleCopy = {
     },
     {
       q: "Quels formats pour les PME tertiaires de la MEL ?",
-      a: "Pour les PME tertiaires de la MEL, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics.",
+      a: "Pour les PME tertiaires de la MEL, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure. Tarifs publics.",
     },
     {
       q: "Comment se déroule une mission à Lambersart ?",

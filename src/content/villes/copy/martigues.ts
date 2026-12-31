@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const MARTIGUES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas de no-code) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Notre cible principale reste les TPE/PME locales.",
+    "Axion-IA.com accompagne les TPE et PME de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas d'outil à assembler) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Notre cible principale reste les TPE/PME locales.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas de no-code) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Notre cible principale reste les TPE/PME locales.",
+    "Axion-IA.com accompagne les TPE et PME de Martigues, ville de 48 000 habitants située à 39 km de Marseille au bord de l'étang de Berre. Notre cabinet conçoit du code IA custom (pas d'outil à assembler) pour les sous-traitants industriels du complexe pétrochimique de Lavéra, les commerçants du quartier de Jonquières et de l'Île, les pêcheurs et professionnels maritimes du canal de Caronte, l'artisanat du bâtiment et les services aux entreprises portuaires. Notre cible principale reste les TPE/PME locales.",
   directAnswerFr:
     "Axion-IA.com se déplace à Martigues (Bouches-du-Rhône, Provence-Alpes-Côte d'Azur, arrondissement d'Istres) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales et de leurs sous-traitants industriels. Nous intervenons partout en France, dans vos locaux. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un et les sites web augmentés, à partir de {{price:audit-flash|flat}}. Le tissu martégal reste dominé par les TPE et PME.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const MARTIGUES_COPY: VilleCopy = {
       en: "Nous intervenons sur site à Martigues et autour (Port-de-Bouc, Saint-Mitre-les-Remparts, Châteauneuf-les-Martigues) pour automatiser bons de commande, planning d'intervention et reporting client des PME locales.",
     },
     implementation: {
-      fr: "Nos implémentations IA sur mesure à Martigues s'adressent aux TPE/PME industrielles, de maintenance et de services portuaires : code custom, pas de no-code.",
-      en: "Nos implémentations IA sur mesure à Martigues s'adressent aux TPE/PME industrielles, de maintenance et de services portuaires : code custom, pas de no-code.",
+      fr: "Nos implémentations IA sur mesure à Martigues s'adressent aux TPE/PME industrielles, de maintenance et de services portuaires : code custom, pas d'outil à assembler.",
+      en: "Nos implémentations IA sur mesure à Martigues s'adressent aux TPE/PME industrielles, de maintenance et de services portuaires : code custom, pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Nos formations un-à-un à Martigues accompagnent les dirigeants de TPE et PME du bassin de Berre dans la prise en main concrète de l'IA générative.",
@@ -51,9 +51,9 @@ export const MARTIGUES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu martégal structuré autour de la plateforme pétrochimique de Lavéra — 650 hectares parmi les plus grands complexes du Sud de l'Europe, où Petroineos raffine 210 000 barils/jour, où le vapocraqueur Naphtachimie tourne depuis 1945 et où Ineos emploie plus de 1 000 personnes via neuf sociétés. Autour de ces donneurs d'ordre gravitent plus de 2 000 PME et PMI de sous-traitance, de maintenance industrielle et de services. Nous construisons pour elles des portails métier, des extranets clients et des plateformes de gestion documentaire à code custom — chatbot RAG sur vos référentiels HSE, recherche sémantique sur vos dossiers d'appels d'offres maintenance, agents d'extraction de bons de commande — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour le tissu martégal structuré autour de la plateforme pétrochimique de Lavéra — 650 hectares parmi les plus grands complexes du Sud de l'Europe, où Petroineos raffine 210 000 barils/jour, où le vapocraqueur Naphtachimie tourne depuis 1945 et où Ineos emploie plus de 1 000 personnes via neuf sociétés. Autour de ces donneurs d'ordre gravitent plus de 2 000 PME et PMI de sous-traitance, de maintenance industrielle et de services. Nous construisons pour elles des portails métier, des extranets clients et des plateformes de gestion documentaire à code custom — chatbot RAG sur vos référentiels HSE, recherche sémantique sur vos dossiers d'appels d'offres maintenance, agents d'extraction de bons de commande — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
         whyHere: [
-          "Le bassin de Martigues vit au rythme de Lavéra : sous-traitants de maintenance (à l'image de SPM Industrie / Sud Pétrochimie Martigues), bureaux d'études, chaudronnerie, contrôle non destructif et services HSE. Nous outillons leurs sites web et SaaS pour répondre aux appels d'offres de Petroineos, Naphtachimie et Ineos avec des dossiers techniques générés et qualifiés par IA.",
+          "Le bassin de Martigues vit au rythme de Lavéra : sous-traitants de maintenance (à l'image de SPM Industrie / Sud Pétrochimie Martigues), bureaux d'études, chaudronnerie, contrôle non destructif et services HSE. Nous outillons leurs sites web et logiciels en ligne pour répondre aux appels d'offres de Petroineos, Naphtachimie et Ineos avec des dossiers techniques générés et qualifiés par IA.",
           "La décarbonation devient un marché concret : subvention d'État de 300 M€ accordée à Ineos Lavéra en 2024 pour moderniser le site, projet hydrogène vert H2V Marseille-Fos (750 M€, à partir de 2026), centrale EDF Martigues-Ponteau en cycle combiné. Les PME positionnées sur ces chantiers ont besoin de plateformes de suivi de projet et de reporting CO2 que nous développons sur mesure.",
           "Au-delà de l'industrie, le commerce des trois quartiers historiques — Jonquières, l'Île, Ferrières — et le marché de Jonquières (jeudi et dimanche matin) appellent des vitrines e-commerce multi-CMS : nous équipons commerçants, producteurs de poutargue et professionnels de la pêche du canal de Caronte d'un e-commerce avec fiches produits enrichies par IA et logistique de proximité.",
           "Martigues, « Venise provençale » de la Côte Bleue, mêle activité maritime et tourisme : nous construisons des sites de réservation, des plateformes de location et des parcours UX/UI mobiles pour l'hôtellerie-restauration et les acteurs touristiques, avec génération de contenu multilingue et moteur de recherche sémantique.",
@@ -72,7 +72,7 @@ export const MARTIGUES_COPY: VilleCopy = {
           {
             step: "Développement code custom",
             detail:
-              "Développement en code maintenable (pas de no-code propriétaire), avec la couche IA intégrée nativement : chatbot RAG sur vos référentiels, recherche sémantique, extraction automatique de PDF (bons de commande, fiches de données de sécurité, devis), génération de contenu. Hébergement UE, conformité RGPD by design.",
+              "Développement en code maintenable (pas d'outil à assembler propriétaire), avec la couche IA intégrée nativement : chatbot RAG sur vos référentiels, recherche sémantique, extraction automatique de PDF (bons de commande, fiches de données de sécurité, devis), génération de contenu. Hébergement UE, conformité RGPD by design.",
           },
           {
             step: "Intégration & recette",
@@ -94,9 +94,9 @@ export const MARTIGUES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Portail métier ou plateforme SaaS",
+            price: "Portail métier ou plateforme en ligne",
             detail:
-              "Pour les PME de sous-traitance et maintenance de Lavéra, bureaux d'études et prestataires HSE : portail client, extranet de suivi d'intervention, ou SaaS de qualification d'appels d'offres avec recherche sémantique et extraction documentaire.",
+              "Pour les PME de sous-traitance et maintenance de Lavéra, bureaux d'études et prestataires HSE : portail client, extranet de suivi d'intervention, ou logiciel en ligne de qualification d'appels d'offres avec recherche sémantique et extraction documentaire.",
           },
           {
             sizeLabel: "ETI",
@@ -114,7 +114,7 @@ export const MARTIGUES_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous développer une plateforme de qualification d'appels d'offres pour un sous-traitant de Lavéra ?",
-            a: "Oui. C'est l'un de nos cas les plus fréquents à Martigues : les sous-traitants de Petroineos, Naphtachimie et Ineos répondent à un flux continu d'appels d'offres de maintenance. Nous développons une plateforme SaaS qui ingère les cahiers des charges PDF, extrait les exigences techniques par IA, vérifie la couverture de vos références et pré-rédige les mémoires techniques. Code custom, hébergement UE, conformité RGPD.",
+            a: "Oui. C'est l'un de nos cas les plus fréquents à Martigues : les sous-traitants de Petroineos, Naphtachimie et Ineos répondent à un flux continu d'appels d'offres de maintenance. Nous développons une plateforme en ligne qui ingère les cahiers des charges PDF, extrait les exigences techniques par IA, vérifie la couverture de vos références et pré-rédige les mémoires techniques. Code custom, hébergement UE, conformité RGPD.",
           },
           {
             q: "Gérez-vous les contraintes documentaires HSE et SEVESO de l'industrie martégale ?",
@@ -130,14 +130,14 @@ export const MARTIGUES_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis et qui détient le code ?",
-            a: "Un devis vous est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Vous détenez l'intégralité du code source et des données : tout est transférable à un autre prestataire de Provence-Alpes-Côte d'Azur ou repris par vos équipes. Pas de no-code propriétaire, pas de dépendance Axion-IA.com.",
+            a: "Un devis vous est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Vous détenez l'intégralité du code source et des données : tout est transférable à un autre prestataire de Provence-Alpes-Côte d'Azur ou repris par vos équipes. Pas d'outil à assembler propriétaire, pas de dépendance Axion-IA.com.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, après un échange de cadrage. Code custom maintenable conçu pour durer, jamais de no-code propriétaire enfermant. Hébergement en Union européenne et conformité RGPD by design, avec registre de traitement fourni. Vous détenez l'intégralité du code source et des données, transférables à tout intégrateur de la région Provence-Alpes-Côte d'Azur ou repris en interne — aucun verrou Axion-IA.com. Pour les environnements industriels de la plateforme de Lavéra, les données techniques et HSE sensibles restent sur votre infrastructure.",
+          "Devis remis selon la complexité, après un échange de cadrage. Code custom maintenable conçu pour durer, jamais d'outil à assembler propriétaire enfermant. Hébergement en Union européenne et conformité RGPD by design, avec registre de traitement fourni. Vous détenez l'intégralité du code source et des données, transférables à tout intégrateur de la région Provence-Alpes-Côte d'Azur ou repris en interne — aucun verrou Axion-IA.com. Pour les environnements industriels de la plateforme de Lavéra, les données techniques et HSE sensibles restent sur votre infrastructure.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the Martigues business fabric built around the Lavéra petrochemical platform — 650 hectares, one of the largest complexes in southern Europe, where Petroineos refines 210,000 barrels a day, where the Naphtachimie steam cracker has run since 1945, and where Ineos employs more than 1,000 people across nine companies. Around these prime contractors orbit more than 2,000 SMEs and industrial subcontractors in maintenance and services. We build them business portals, client extranets and document-management platforms in custom code — RAG chatbots on your HSE references, semantic search across your maintenance tender files, purchase-order extraction agents — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and online software platforms for the Martigues business fabric built around the Lavéra petrochemical platform — 650 hectares, one of the largest complexes in southern Europe, where Petroineos refines 210,000 barrels a day, where the Naphtachimie steam cracker has run since 1945, and where Ineos employs more than 1,000 people across nine companies. Around these prime contractors orbit more than 2,000 SMEs and industrial subcontractors in maintenance and services. We build them business portals, client extranets and document-management platforms in custom code — RAG chatbots on your HSE references, semantic search across your maintenance tender files, purchase-order extraction agents — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "The Martigues basin lives to Lavéra's rhythm: maintenance subcontractors (such as SPM Industrie / Sud Pétrochimie Martigues), engineering offices, boilermaking, non-destructive testing and HSE services. We equip their websites and SaaS to respond to tenders from Petroineos, Naphtachimie and Ineos with technical bids generated and qualified by AI.",
           "Decarbonation is becoming a concrete market: a €300M French state subsidy granted to Ineos Lavéra in 2024 to modernize the site, the H2V Marseille-Fos green hydrogen project (€750M, from 2026), and the EDF Martigues-Ponteau combined-cycle power plant. SMEs positioned on these projects need the project-tracking and CO2-reporting platforms we develop to order.",
@@ -182,7 +182,7 @@ export const MARTIGUES_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "Business portal or SaaS platform",
             detail:
-              "For Lavéra subcontracting and maintenance SMEs, engineering offices and HSE providers: client portal, intervention-tracking extranet, or tender-qualification SaaS with semantic search and document extraction.",
+              "For Lavéra subcontracting and maintenance SMEs, engineering offices and HSE providers: client portal, intervention-tracking extranet, or tender-qualification online software with semantic search and document extraction.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -232,7 +232,7 @@ export const MARTIGUES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Martigues ?",
-      a: "Notre délai standard à Martigues est de 5 jours ouvrés après validation. Pour les TPE en urgence opérationnelle, un créneau prioritaire est disponible sous 48 h.",
+      a: "Nous convenons de la date avec vous après un premier échange. Pour les TPE en urgence opérationnelle, un créneau prioritaire est disponible.",
     },
     {
       q: "Quelles communes proches de Martigues sont couvertes par Axion-IA.com ?",
@@ -247,8 +247,8 @@ export const MARTIGUES_COPY: VilleCopy = {
       a: "Oui, toutes nos prestations à Martigues sont conformes au RGPD : hébergement UE, registre de traitement fourni et clauses de sous-traitance signées avant tout démarrage.",
     },
     {
-      q: "Axion-IA.com propose-t-il du no-code aux TPE martégales ?",
-      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes no-code propriétaires qui créent une dépendance technique chez nos clients TPE/PME.",
+      q: "Axion-IA.com propose-t-il des outils à assembler, sans programmation, aux TPE martégales ?",
+      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous évitons les plateformes à assembler propriétaires qui créent une dépendance technique chez nos clients TPE/PME.",
     },
   ],
 };

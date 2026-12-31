@@ -46,17 +46,17 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Fontenay-sous-Bois : sessions individuelles pour dirigeants de TPE et PME de services, sur site ou en visio, pour adopter l'IA au rythme de l'entreprise sans dépendre d'un prestataire.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Fontenay-sous-Bois : plateformes et SaaS IA sur mesure pour prestataires et commerces — portails clients, prise de rendez-vous, assistants IA métier connectés à vos outils.",
-      en: "Sites web augmentés à Fontenay-sous-Bois : plateformes et SaaS IA sur mesure pour prestataires et commerces — portails clients, prise de rendez-vous, assistants IA métier connectés à vos outils.",
+      fr: "Sites web augmentés à Fontenay-sous-Bois : plateformes et logiciels en ligne IA sur mesure pour prestataires et commerces — portails clients, prise de rendez-vous, assistants IA métier connectés à vos outils.",
+      en: "Sites web augmentés à Fontenay-sous-Bois : plateformes et logiciels en ligne IA sur mesure pour prestataires et commerces — portails clients, prise de rendez-vous, assistants IA métier connectés à vos outils.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Fontenay-sous-Bois des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, à deux pas du campus technologique « Les Dunes » de la Société Générale et du quartier d'affaires de Val-de-Fontenay (RATP, AXA, BNP Paribas), nous travaillons surtout pour le tissu dense de TPE et PME qui gravite autour de ces sièges. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Fontenay-sous-Bois, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Fontenay-sous-Bois des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, à deux pas du campus technologique « Les Dunes » de la Société Générale et du quartier d'affaires de Val-de-Fontenay (RATP, AXA, BNP Paribas), nous travaillons surtout pour le tissu dense de TPE et PME qui gravite autour de ces sièges. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Fontenay-sous-Bois, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS fontenaysiens : prestataires IT et sous-traitants des grands sièges de Val-de-Fontenay (campus « Les Dunes » de la Société Générale, RATP, AXA, BNP Paribas), éditeurs et ESN de l'est parisien.",
-          "Exigences de niveau bancaire : nous savons construire des portails et SaaS qui tiennent les standards data, cybersécurité et architecture SI attendus par les donneurs d'ordre du quartier d'affaires.",
+          "Projets web et logiciels en ligne fontenaysiens : prestataires IT et sous-traitants des grands sièges de Val-de-Fontenay (campus « Les Dunes » de la Société Générale, RATP, AXA, BNP Paribas), éditeurs et ESN de l'est parisien.",
+          "Exigences de niveau bancaire : nous savons construire des portails et logiciels en ligne qui tiennent les standards data, cybersécurité et architecture SI attendus par les donneurs d'ordre du quartier d'affaires.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour les TPE et professions libérales qui n'ont pas d'équipe produit interne.",
           "Anticipation Grand Paris Express : avec la future gare ligne 15 Est (chantier en cours, ouverture 2031) et les écosystèmes startup du « Plateau », les commerces et services fontenaysiens préparent des sites prêts pour un afflux d'usagers.",
         ],
@@ -64,7 +64,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           {
             step: "Cadrage à Fontenay-sous-Bois",
             detail:
-              "Atelier sur site, à Val-de-Fontenay ou dans vos locaux : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, à Val-de-Fontenay ou dans vos locaux : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client branché sur votre SI (CRM, ERP), au niveau d'exigence data et cybersécurité des donneurs d'ordre bancaires de l'est parisien (Société Générale, BNP Paribas, AXA).",
           },
@@ -116,7 +116,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les sous-traitants et prestataires IT des sièges de Val-de-Fontenay ?",
-            a: "Oui. Les TPE et PME qui fournissent ou sous-traitent pour la Société Générale (campus « Les Dunes »), la RATP, AXA ou BNP Paribas à Fontenay-sous-Bois sont notre cœur de cible : nous construisons leurs sites, portails et SaaS au niveau d'exigence attendu par ces donneurs d'ordre.",
+            a: "Oui. Les TPE et PME qui fournissent ou sous-traitent pour la Société Générale (campus « Les Dunes »), la RATP, AXA ou BNP Paribas à Fontenay-sous-Bois sont notre cœur de cible : nous construisons leurs sites, portails et logiciels en ligne au niveau d'exigence attendu par ces donneurs d'ordre.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",
@@ -124,7 +124,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Fontenay-sous-Bois — research, wireframes, design system, maquettes Figma, prototype, version mobile — pour un site, une application ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Fontenay-sous-Bois — research, wireframes, design system, maquettes Figma, prototype, version mobile — pour un site, une application ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Peut-on augmenter un site existant sans le refondre ?",
@@ -136,12 +136,12 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et version mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'est parisien ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et version mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'est parisien ou repris en interne.",
       },
       en: {
-        hero: "In Fontenay-sous-Bois, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here, a stone's throw from Société Générale's \"Les Dunes\" technology campus and the Val-de-Fontenay business district (RATP, AXA, BNP Paribas), we mostly serve the dense fabric of small and mid-sized firms orbiting these head offices. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Fontenay-sous-Bois kick-off, remote iterations.",
+        hero: "In Fontenay-sous-Bois, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here, a stone's throw from Société Générale's \"Les Dunes\" technology campus and the Val-de-Fontenay business district (RATP, AXA, BNP Paribas), we mostly serve the dense fabric of small and mid-sized firms orbiting these head offices. Quote depending on project complexity, EU hosting, code and data yours. On-site Fontenay-sous-Bois kick-off, remote iterations.",
         whyHere: [
-          'Fontenay web & SaaS projects: IT providers and subcontractors of the major Val-de-Fontenay head offices (Société Générale\'s "Les Dunes" campus, RATP, AXA, BNP Paribas), software vendors and IT service firms of eastern Paris.',
+          'Fontenay web and online software projects: IT providers and subcontractors of the major Val-de-Fontenay head offices (Société Générale\'s "Les Dunes" campus, RATP, AXA, BNP Paribas), software vendors and IT service firms of eastern Paris.',
           "Bank-grade requirements: we build portals and SaaS that meet the data, cybersecurity and IS-architecture standards expected by the district's clients.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick, for the small firms and independent professionals without an in-house product team.",
           'Grand Paris Express readiness: with the future Line 15 East station (under construction, opening 2031) and the startup ecosystems of "Le Plateau", Fontenay shops and services prepare sites ready for a surge of commuters.',
@@ -150,7 +150,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           {
             step: "Scoping in Fontenay-sous-Bois",
             detail:
-              "On-site workshop, at Val-de-Fontenay or your premises: goals, user journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop, at Val-de-Fontenay or your premises: goals, user journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -202,7 +202,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with the subcontractors and IT providers of the Val-de-Fontenay head offices?",
-            a: 'Yes. The small and mid-sized firms supplying or subcontracting for Société Générale ("Les Dunes" campus), RATP, AXA or BNP Paribas in Fontenay-sous-Bois are our core focus: we build their sites, portals and SaaS to the standard those clients expect.',
+            a: 'Yes. The small and mid-sized firms supplying or subcontracting for Société Générale ("Les Dunes" campus), RATP, AXA or BNP Paribas in Fontenay-sous-Bois are our core focus: we build their sites, portals and online software to the standard those clients expect.',
           },
           {
             q: "Does my data and my clients' data stay in Europe?",
@@ -222,7 +222,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site. Web Vitals, accessibility and mobile version checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any eastern-Paris provider or taken back in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site. Web Vitals, accessibility and mobile version checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any eastern-Paris provider or taken back in-house.",
       },
     },
   },

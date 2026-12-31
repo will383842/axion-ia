@@ -80,6 +80,12 @@ vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, p: string) => `/fr/
 
 import { submitLeadApporteurAction } from "../lead-actions";
 
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 function formulaire(payload: unknown, extra: Record<string, string> = {}): FormData {
   const fd = new FormData();
   fd.set("payload", JSON.stringify(payload));
@@ -345,13 +351,13 @@ describe("submitLeadApporteurAction", () => {
     }
   });
 
-  it("robot (honeypot) : succès silencieux, rien n'est écrit ni envoyé", async () => {
+  it("champ piège : envoi gardé à part, aucune fiche, aucun e-mail", async () => {
     const r = await submitLeadApporteurAction(
       { ok: false, error: "" },
       formulaire(valide, { website: "http://spam.example" }),
     );
     expect(r).toEqual({ ok: true, submissionId: "" });
-    expect(honeypot).toHaveBeenCalledTimes(1);
+    expect(retenirEnvoiPiege).toHaveBeenCalledTimes(1);
     expect(creer).not.toHaveBeenCalled();
     expect(enfiler).not.toHaveBeenCalled();
   });

@@ -46,17 +46,17 @@ export const FRESNES_COPY: VilleCopy = {
       en: "Accompagnement un-à-un à Fresnes pour les dirigeants de TPE et PME du Sud parisien souhaitant intégrer l'IA dans leurs décisions opérationnelles et leur stratégie sectorielle.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS augmentés par IA conçus à Fresnes pour les TPE et PME locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
-      en: "Plateformes web et SaaS augmentés par IA conçus à Fresnes pour les TPE et PME locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
+      fr: "Plateformes web et logiciels en ligne augmentés par IA conçus à Fresnes pour les TPE et PME locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
+      en: "Plateformes web et logiciels en ligne augmentés par IA conçus à Fresnes pour les TPE et PME locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Fresnes (94260, Val-de-Marne), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très particulier du Sud parisien, sur l'A86. La commune abrite le siège social de Fresenius Medical Care France — premier opérateur privé mondial de dialyse, avenue des Pépinières — et le siège mondial de MGI Digital Technology, entreprise cotée Euronext qui fabrique des presses d'impression et d'embellissement numériques. Autour d'eux gravitent les zones P.A. Médicis et Cerisaie (Castorama, BUT, Renault Retail Group, Elior Restauration) et un pôle administratif singulier (centre pénitentiaire de Fresnes, EPSNF). Nous construisons pour ces acteurs des portails métiers, des plateformes e-commerce multi-CMS et des interfaces IA-native — UX/UI, mobile et hébergement UE/RGPD compris.",
+        hero: "À Fresnes (94260, Val-de-Marne), Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique très particulier du Sud parisien, sur l'A86. La commune abrite le siège social de Fresenius Medical Care France — premier opérateur privé mondial de dialyse, avenue des Pépinières — et le siège mondial de MGI Digital Technology, entreprise cotée Euronext qui fabrique des presses d'impression et d'embellissement numériques. Autour d'eux gravitent les zones P.A. Médicis et Cerisaie (Castorama, BUT, Renault Retail Group, Elior Restauration) et un pôle administratif singulier (centre pénitentiaire de Fresnes, EPSNF). Nous construisons pour ces acteurs des portails métiers, des plateformes e-commerce multi-CMS et des interfaces IA-native — UX/UI, mobile et hébergement UE/RGPD compris.",
         whyHere: [
           "Fresnes accueille le siège de Fresenius Medical Care France, leader mondial de la dialyse : nous y concevons des portails patients, des outils de suivi de centres et des interfaces métier où la conformité RGPD-données de santé et l'hébergement UE sont structurants dès la première ligne de code.",
-          "MGI Digital Technology, entreprise cotée Euronext fondée à Fresnes en 1982 (presses d'embellissement numérique, partenariat mondial Konica Minolta), illustre l'industrie graphique high-tech locale : configurateurs produit, espaces revendeurs et SaaS de pilotage de parc machines sont des cas que nous traitons sur place.",
+          "MGI Digital Technology, entreprise cotée Euronext fondée à Fresnes en 1982 (presses d'embellissement numérique, partenariat mondial Konica Minolta), illustre l'industrie graphique high-tech locale : configurateurs produit, espaces revendeurs et logiciel en ligne de pilotage de parc machines sont des cas que nous traitons sur place.",
           "Les zones P.A. Médicis (≈513 entreprises) et le parc commercial La Cerisaie (Castorama, BUT, Renault Retail Group) concentrent distribution et restauration collective : nous y déployons des plateformes e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des outils de gestion de catalogue augmentés par l'IA.",
           "La proximité immédiate du MIN de Rungis (5 km), d'Orly (8 km) et du RER B Antony alimente un tissu logistique et tertiaire : portails clients, suivi de flux et automatisation documentaire sont nos cas d'usage récurrents pour les PME du corridor A86.",
         ],
@@ -69,7 +69,7 @@ export const FRESNES_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first, design system et choix d'architecture (CMS headless, e-commerce multi-plateforme ou SaaS sur mesure). On valide l'ergonomie sur vos cas concrets avant d'écrire du code.",
+              "Maquettes mobile-first, design system et choix d'architecture (CMS headless, e-commerce multi-plateforme ou logiciel en ligne sur mesure). On valide l'ergonomie sur vos cas concrets avant d'écrire du code.",
           },
           {
             step: "Développement IA-native",
@@ -92,7 +92,7 @@ export const FRESNES_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce essentiel",
             detail:
-              "Pour artisans, commerçants et indépendants de Fresnes et du corridor A86 : site vitrine performant ou boutique multi-CMS, avec briques IA simples (chatbot, génération de contenu). Devis à partir de 24-48 h selon la complexité.",
+              "Pour artisans, commerçants et indépendants de Fresnes et du corridor A86 : site vitrine performant ou boutique multi-CMS, avec briques IA simples (chatbot, génération de contenu). Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -102,9 +102,9 @@ export const FRESNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
-              "Pour les ETI fresnoises comme MGI Digital Technology (industrie graphique numérique) : plateformes de pilotage, espaces revendeurs, configurateurs et SaaS métier avec search sémantique et agents conversationnels.",
+              "Pour les ETI fresnoises comme MGI Digital Technology (industrie graphique numérique) : plateformes de pilotage, espaces revendeurs, configurateurs et logiciels métier en ligne avec search sémantique et agents conversationnels.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -115,7 +115,7 @@ export const FRESNES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA.com conçoit-elle vraiment des sites web et SaaS sur site à Fresnes ?",
+            q: "Axion-IA.com conçoit-elle vraiment des sites web et logiciels en ligne sur site à Fresnes ?",
             a: "Oui. Nous nous déplaçons à Fresnes — P.A. Médicis, parc de la Cerisaie, avenue des Pépinières — et dans la couronne Sud de l'A86 (Antony, Rungis, L'Haÿ-les-Roses, Cachan) pour les ateliers de conception et la recette. Le reste du développement se fait en mode hybride.",
           },
           {
@@ -124,7 +124,7 @@ export const FRESNES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous accompagner une entreprise industrielle comme MGI Digital Technology à Fresnes ?",
-            a: "Oui. MGI Digital Technology, entreprise cotée Euronext et siège mondial à Fresnes, illustre le type de projet que nous traitons : SaaS de pilotage de parc machines, espaces revendeurs, configurateurs produit et search sémantique sur documentation technique. Code custom et intégration à vos systèmes de production.",
+            a: "Oui. MGI Digital Technology, entreprise cotée Euronext et siège mondial à Fresnes, illustre le type de projet que nous traitons : logiciel en ligne de pilotage de parc machines, espaces revendeurs, configurateurs produit et search sémantique sur documentation technique. Code custom et intégration à vos systèmes de production.",
           },
           {
             q: "Gérez-vous l'e-commerce multi-CMS pour les enseignes des zones Médicis et Cerisaie ?",
@@ -132,11 +132,11 @@ export const FRESNES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données de mes utilisateurs ?",
-            a: "Sur des infrastructures situées en France ou en Union européenne, conformes RGPD et à l'AI Act. C'est non négociable pour les projets santé de l'écosystème Fresenius, mais nous l'appliquons par défaut à tous nos sites et SaaS, avec documentation des traitements et clauses de réversibilité.",
+            a: "Sur des infrastructures situées en France ou en Union européenne, conformes RGPD et à l'AI Act. C'est non négociable pour les projets santé de l'écosystème Fresenius, mais nous l'appliquons par défaut à tous nos sites et logiciels en ligne, avec documentation des traitements et clauses de réversibilité.",
           },
         ],
         guarantees:
-          "Toutes nos plateformes web et SaaS conçues à Fresnes sont développées en code custom, sans lock-in éditeur : vous restez propriétaire de la stack, du design system et du contenu. Hébergement en France ou en UE par défaut, conformité RGPD et AI Act, documentation et formation de vos équipes incluses. Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au contrat. Maintenance assurée chez nous, en interne ou par tout intégrateur du Val-de-Marne — vous gardez la liberté de la délégation.",
+          "Toutes nos plateformes web et logiciels en ligne conçus à Fresnes sont développées en code custom, sans lock-in éditeur : vous restez propriétaire de la stack, du design system et du contenu. Hébergement en France ou en UE par défaut, conformité RGPD et AI Act, documentation et formation de vos équipes incluses. Devis selon la complexité, périmètre et livrables fixés au contrat. Maintenance assurée chez nous, en interne ou par tout intégrateur du Val-de-Marne — vous gardez la liberté de la délégation.",
       },
       en: {
         hero: "In Fresnes (94260, Val-de-Marne), Axion-IA.com builds AI-augmented websites and SaaS platforms for a very distinctive economic fabric in southern Paris, on the A86 ring road. The town hosts the headquarters of Fresenius Medical Care France — the world's leading private dialysis operator, on avenue des Pépinières — and the global HQ of MGI Digital Technology, a Euronext-listed mid-cap manufacturing digital printing and embellishment presses. Around them sit the P.A. Médicis and Cerisaie zones (Castorama, BUT, Renault Retail Group, Elior Restauration) and a singular public-sector cluster (Fresnes prison, EPSNF). We deliver business portals, multi-CMS e-commerce and AI-native interfaces — UX/UI, mobile and EU/GDPR hosting included.",
@@ -178,7 +178,7 @@ export const FRESNES_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Showcase site or essential e-commerce",
             detail:
-              "For artisans, retailers and freelancers in Fresnes and the A86 corridor: a high-performance showcase site or multi-CMS store, with simple AI blocks (chatbot, content generation). Quote within 24-48 h depending on complexity.",
+              "For artisans, retailers and freelancers in Fresnes and the A86 corridor: a high-performance showcase site or multi-CMS store, with simple AI blocks (chatbot, content generation). Quote depending on complexity.",
           },
           {
             sizeLabel: "PME",
@@ -222,7 +222,7 @@ export const FRESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Every web and SaaS platform we build in Fresnes is developed in custom code, with no vendor lock-in: you own the stack, the design system and the content. Hosting in France or the EU by default, GDPR and AI Act compliance, documentation and team training included. Quote within 24-48 h depending on complexity, with scope and deliverables set in the contract. Maintenance handled with us, in-house or by any Val-de-Marne integrator — you keep freedom of delegation.",
+          "Every web and SaaS platform we build in Fresnes is developed in custom code, with no vendor lock-in: you own the stack, the design system and the content. Hosting in France or the EU by default, GDPR and AI Act compliance, documentation and team training included. Quote depending on complexity, with scope and deliverables set in the contract. Maintenance handled with us, in-house or by any Val-de-Marne integrator — you keep freedom of delegation.",
       },
     },
   },
@@ -238,7 +238,7 @@ export const FRESNES_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps faut-il pour démarrer un projet IA à Fresnes ?",
-      a: "Pour une TPE ou PME basée à Fresnes ou dans le Val-de-Marne, le démarrage opérationnel intervient sous 5 jours ouvrés après signature.",
+      a: "Pour une TPE ou PME basée à Fresnes ou dans le Val-de-Marne, le démarrage opérationnel intervient après signature.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants de l'écosystème Sanofi Pasteur à Fresnes ?",

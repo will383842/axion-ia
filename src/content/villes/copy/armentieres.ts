@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const ARMENTIERES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME d'Armentières, ancienne « Cité de la Toile » du Nord située à 15 km de Lille et frontalière de la Belgique. Notre cabinet conçoit du code IA custom (pas de no-code) pour automatiser les tâches répétitives des commerçants, artisans, ateliers textiles reconvertis, sociétés agroalimentaires et logisticiens présents le long de la Lys et autour de l'A25. Notre cœur de cible reste les structures de moins de 250 salariés cherchant un retour sur investissement rapide et mesurable.",
+    "Axion-IA.com accompagne les TPE et PME d'Armentières, ancienne « Cité de la Toile » du Nord située à 15 km de Lille et frontalière de la Belgique. Notre cabinet conçoit du code IA custom (pas d'outil à assembler) pour automatiser les tâches répétitives des commerçants, artisans, ateliers textiles reconvertis, sociétés agroalimentaires et logisticiens présents le long de la Lys et autour de l'A25. Notre cœur de cible reste les structures de moins de 250 salariés cherchant un retour sur investissement rapide et mesurable.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME d'Armentières, ancienne « Cité de la Toile » du Nord située à 15 km de Lille et frontalière de la Belgique. Notre cabinet conçoit du code IA custom (pas de no-code) pour automatiser les tâches répétitives des commerçants, artisans, ateliers textiles reconvertis, sociétés agroalimentaires et logisticiens présents le long de la Lys et autour de l'A25. Notre cœur de cible reste les structures de moins de 250 salariés cherchant un retour sur investissement rapide et mesurable.",
+    "Axion-IA.com accompagne les TPE et PME d'Armentières, ancienne « Cité de la Toile » du Nord située à 15 km de Lille et frontalière de la Belgique. Notre cabinet conçoit du code IA custom (pas d'outil à assembler) pour automatiser les tâches répétitives des commerçants, artisans, ateliers textiles reconvertis, sociétés agroalimentaires et logisticiens présents le long de la Lys et autour de l'A25. Notre cœur de cible reste les structures de moins de 250 salariés cherchant un retour sur investissement rapide et mesurable.",
   directAnswerFr:
     "Axion-IA.com intervient à Armentières (Nord, Hauts-de-France, 27 000 habitants) pour auditer, former et implémenter des solutions IA sur mesure auprès des TPE et PME locales. Nous intervenons à Armentières comme partout en France, dans vos locaux. Notre offre couvre l'audit sur place, l'implémentation de code custom, la formation un-à-un et les sites web augmentés, avec une grille tarifaire publique débutant à {{price:audit-flash|flat}}. Le tissu armentiérois reste majoritairement composé de TPE.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const ARMENTIERES_COPY: VilleCopy = {
       en: "Nous intervenons sur site à Armentières et dans les communes voisines (Houplines, Nieppe, Erquinghem-Lys) pour automatiser facturation, devis, reporting et suivi commercial des PME locales.",
     },
     implementation: {
-      fr: "Nos implémentations IA sur mesure à Armentières s'adressent aux TPE/PME logistiques du canal de la Lys et aux ateliers reconvertis du textile : code custom, pas de no-code.",
-      en: "Nos implémentations IA sur mesure à Armentières s'adressent aux TPE/PME logistiques du canal de la Lys et aux ateliers reconvertis du textile : code custom, pas de no-code.",
+      fr: "Nos implémentations IA sur mesure à Armentières s'adressent aux TPE/PME logistiques du canal de la Lys et aux ateliers reconvertis du textile : code custom, pas d'outil à assembler.",
+      en: "Nos implémentations IA sur mesure à Armentières s'adressent aux TPE/PME logistiques du canal de la Lys et aux ateliers reconvertis du textile : code custom, pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Nos formations un-à-un à Armentières accompagnent les dirigeants de TPE et PME du Nord dans la prise en main des outils d'IA générative dans leur activité quotidienne.",
@@ -51,7 +51,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Armentières des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre cœur de cible reste les TPE et PME armentiéroises — commerçants de la Grand'Place, ateliers reconvertis de la Ruche des 2 Lys, agroalimentaire et logistique de la zone Eurolys. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Armentières, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Armentières des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre cœur de cible reste les TPE et PME armentiéroises — commerçants de la Grand'Place, ateliers reconvertis de la Ruche des 2 Lys, agroalimentaire et logistique de la zone Eurolys. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Armentières, itérations à distance.",
         whyHere: [
           "Tissu armentiérois cible : TPE commerçantes du centre-ville (plus d'une centaine de commerçants autour de la Grand'Place), jeunes pousses de la Ruche des 2 Lys — plus grand incubateur du Nord, ancienne usine textile reconvertie — et PME agroalimentaires comme Gelpass (surgelés bio AB).",
           "Pour la mécanique de précision exportatrice type Beck-Crespel (décolletage, attaches de sécurité nucléaire et pétrochimie), nous construisons portails clients, configurateurs et catalogues techniques branchés sur l'ERP, pas de simples vitrines.",
@@ -62,7 +62,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
           {
             step: "Cadrage à Armentières",
             detail:
-              "Atelier sur site — centre-ville, Ruche des 2 Lys ou zone Eurolys : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, Ruche des 2 Lys ou zone Eurolys : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé, aucun verrou éditeur : transférable à tout prestataire de la métropole lilloise ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé, aucun verrou éditeur : transférable à tout prestataire de la métropole lilloise ou repris en interne.",
           },
         ],
         pricing: [
@@ -100,7 +100,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail client, configurateur ou catalogue technique sur mesure pour l'industrie de précision (type Beck-Crespel) et le médico-social, IA intégrée, branché sur votre SI (CRM, ERP, GPAO).",
           },
@@ -118,11 +118,11 @@ export const ARMENTIERES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous construire un portail B2B pour un industriel de précision comme Beck-Crespel ?",
-            a: "Oui. Pour les industriels du décolletage et de la mécanique de précision d'Armentières, nous construisons portails clients, configurateurs et catalogues techniques branchés sur l'ERP/GPAO, avec recherche sémantique sur les références et chatbot RAG sur la documentation technique. Code custom, pas de no-code, pas de dépendance.",
+            a: "Oui. Pour les industriels du décolletage et de la mécanique de précision d'Armentières, nous construisons portails clients, configurateurs et catalogues techniques branchés sur l'ERP/GPAO, avec recherche sémantique sur les références et chatbot RAG sur la documentation technique. Code custom, pas d'outil à assembler, pas de dépendance.",
           },
           {
             q: "Accompagnez-vous les jeunes pousses de la Ruche des 2 Lys ?",
-            a: "Oui. La Ruche métropolitaine d'Armentières — plus grand incubateur du Nord, ancienne usine textile reconvertie — héberge des créateurs en réemploi de matériel médical, photovoltaïque, thermoformage et design. Nous concevons leurs premiers sites, MVP SaaS et boutiques en ligne, calibrés pour une structure en phase d'amorçage.",
+            a: "Oui. La Ruche métropolitaine d'Armentières — plus grand incubateur du Nord, ancienne usine textile reconvertie — héberge des créateurs en réemploi de matériel médical, photovoltaïque, thermoformage et design. Nous concevons leurs premiers sites, MVP de logiciel en ligne et boutiques en ligne, calibrés pour une structure en phase d'amorçage.",
           },
           {
             q: "Mes données santé ou médico-sociales restent-elles en Europe ?",
@@ -134,10 +134,10 @@ export const ARMENTIERES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente un site ou une boutique existante. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible) : propriété totale, aucun abonnement imposé, aucun verrou éditeur, transférable à tout prestataire de la métropole lilloise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente un site ou une boutique existante. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible) : propriété totale, aucun abonnement imposé, aucun verrou éditeur, transférable à tout prestataire de la métropole lilloise ou repris en interne.",
       },
       en: {
-        hero: "In Armentières, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Our core focus stays the town's micro-businesses and SMEs — Grand'Place retailers, repurposed workshops of the Ruche des 2 Lys, food and logistics firms of the Eurolys zone. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Armentières kick-off, remote iterations.",
+        hero: "In Armentières, Axion-IA.com designs and augments websites, applications and online software platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Our core focus stays the town's micro-businesses and SMEs — Grand'Place retailers, repurposed workshops of the Ruche des 2 Lys, food and logistics firms of the Eurolys zone. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Armentières kick-off, remote iterations.",
         whyHere: [
           "Armentières target fabric: town-centre retail micro-businesses (over a hundred merchants around the Grand'Place), early-stage ventures of the Ruche des 2 Lys — the largest incubator in the North, a repurposed former textile mill — and food SMEs such as Gelpass (organic-certified frozen products).",
           "For export-driven precision engineering like Beck-Crespel (bar-turning, safety fasteners for nuclear and petrochemicals), we build customer portals, configurators and technical catalogues wired into the ERP, not mere brochure sites.",
@@ -148,7 +148,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
           {
             step: "Scoping in Armentières",
             detail:
-              "On-site workshop — town centre, Ruche des 2 Lys or Eurolys zone: goals, user journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop — town centre, Ruche des 2 Lys or Eurolys zone: goals, user journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -220,7 +220,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site or store. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU/GDPR hosting possible): full ownership, no imposed subscription, no vendor lock-in, transferable to any Lille-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site or store. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU/GDPR hosting possible): full ownership, no imposed subscription, no vendor lock-in, transferable to any Lille-area provider or taken in-house.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Armentières ?",
-      a: "Notre délai standard à Armentières est de 5 jours ouvrés après validation de la demande. Pour les TPE en urgence (panne d'outil métier), nous proposons un créneau prioritaire sous 48 h.",
+      a: "Nous convenons de la date avec vous après un premier échange. Pour les TPE en urgence (panne d'outil métier), nous proposons un créneau prioritaire.",
     },
     {
       q: "Quelles communes proches d'Armentières sont couvertes par Axion-IA.com ?",
@@ -247,8 +247,8 @@ export const ARMENTIERES_COPY: VilleCopy = {
       a: "Oui, toutes nos prestations à Armentières sont conformes au RGPD : hébergement UE, registres de traitement fournis et clauses de sous-traitance signées avant tout démarrage opérationnel.",
     },
     {
-      q: "Axion-IA.com propose-t-il du no-code aux TPE armentiéroises ?",
-      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous n'utilisons pas de plateformes no-code propriétaires qui créent une dépendance technique chez nos clients.",
+      q: "Axion-IA.com propose-t-il des outils à assembler, sans programmation, aux TPE armentiéroises ?",
+      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous n'utilisons pas de plateformes à assembler propriétaires qui créent une dépendance technique chez nos clients.",
     },
   ],
 };

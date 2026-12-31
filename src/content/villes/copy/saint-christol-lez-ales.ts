@@ -65,7 +65,7 @@ export const SAINT_CHRISTOL_LEZ_ALES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Saint-Christol-lez-Alès ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Saint-Christol-lez-Alès. Possibilité de sessions visio pour cadrage et suivi.",
+      a: "Démarrage après validation. Nos consultants se déplacent sur site à Saint-Christol-lez-Alès. Possibilité de sessions visio pour cadrage et suivi.",
     },
   ],
 };

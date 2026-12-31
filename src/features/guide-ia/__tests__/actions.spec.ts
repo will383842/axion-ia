@@ -31,6 +31,12 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 import { demanderGuideAction } from "../actions";
 
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 const ETAT = { ok: false as const, error: "" };
 
 function formulaire(champs: Record<string, string>): FormData {
@@ -118,7 +124,7 @@ describe("demanderGuideAction", () => {
     expect(await demanderGuideAction(ETAT, formulaire({ ...VALIDE, website: "x" }))).toEqual({
       ok: true,
     });
-    expect(signalerHoneypot).toHaveBeenCalled();
+    expect(retenirEnvoiPiege).toHaveBeenCalled();
     expect(enregistrerDemandeGuide).not.toHaveBeenCalled();
   });
 

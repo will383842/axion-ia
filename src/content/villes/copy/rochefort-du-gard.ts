@@ -65,7 +65,7 @@ export const ROCHEFORT_DU_GARD_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Rochefort-du-Gard ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Rochefort-du-Gard. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage après validation. Nos consultants se déplacent sur site à Rochefort-du-Gard. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

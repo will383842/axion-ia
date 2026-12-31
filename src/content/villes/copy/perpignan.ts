@@ -45,7 +45,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
       en: "Individual AI coaching in Perpignan: 1-to-1 programme for executives and independents — from Roussillon wine estate owners to France-Spain cross-border entrepreneurs. On-site or remote sessions, at your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME catalanes — site vitrine bilingue FR/ES pour négociants Saint-Charles International et viticulteurs Roussillon, portail client B2B pour acteurs énergies renouvelables Tecnosud-DERBI, dashboard métier connecté à votre CRM/ERP/TMS. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Catalan SMEs — bilingual FR/ES showcase site for Saint-Charles International traders and Roussillon wine estates, B2B client portal for Tecnosud-DERBI renewables players, business dashboard connected to your CRM/ERP/TMS. Axion-IA.com design system, European hosting.",
     },
   },
@@ -380,7 +380,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -472,7 +472,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -553,7 +553,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Mes données logistiques ou alimentaires restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Pour les secteurs réglementés perpignanais (certification alimentaire, traçabilité INAO, conformité douanière transfrontalière), nous appliquons les contraintes souveraineté et conformité dès la conception.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Pour les secteurs réglementés perpignanais (certification alimentaire, traçabilité INAO, conformité douanière transfrontalière), nous appliquons les contraintes souveraineté et conformité dès la conception.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -663,7 +663,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           "La dimension transfrontalière France-Espagne est prise en compte : nous travaillons les cas d'usage bilingues FR/ES et les contextes de business development Eurorégion Pyrénées-Méditerranée.",
           "Programme entièrement adapté à votre emploi du temps de dirigeant perpignanais : séances courtes, à votre bureau ou à distance, sans contrainte de groupe.",
           "Aucun prérequis technique : que vous partiez de zéro ou ayez déjà testé des outils IA, nous adaptons le niveau et les cas à votre point de départ réel.",
-          "Confidentialité totale, vos données et stratégies restent strictement entre vous et votre consultant dédié.",
+          "Vos données et stratégies restent strictement entre vous et votre consultant dédié.",
           "Résultats tangibles dès la première séance : vous repartez avec des outils configurés sur vos propres cas métier perpignanais, pas des exemples génériques.",
         ],
         methodology: [
@@ -746,7 +746,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Programme entièrement sur mesure : aucun contenu standard recyclé. Confidentialité totale de vos données et de votre stratégie. Outils configurés sur vos cas réels dès la première séance. Aucun engagement de durée : vous maîtrisez le rythme et la fin du programme.",
+          "Programme entièrement sur mesure : aucun contenu standard recyclé. Vos données et votre stratégie restent entre vous et votre consultant. Outils configurés sur vos cas réels dès la première séance. Aucun engagement de durée : vous maîtrisez le rythme et la fin du programme.",
       },
       en: {
         hero: "Axion-IA.com's 1-to-1 programme in Perpignan is an individual coaching for executives and independents who want to build AI skills at their own pace. On-site sessions in Perpignan or remote, calibrated to your business reality — Saint-Charles trader, Roussillon wine grower, France-Spain cross-border entrepreneur, healthcare professional or independent consultant.",
@@ -843,9 +843,9 @@ export const PERPIGNAN_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Perpignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Perpignan, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Perpignan des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Perpignan, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS perpignanais : logistique agroalimentaire (Saint-Charles International, 1er centre européen fruits & légumes), agro (Cémoi), énergies renouvelables (Tecnosud-DERBI), viticulture catalane, PME méditerranéennes.",
+          "Projets web et logiciels en ligne perpignanais : logistique agroalimentaire (Saint-Charles International, 1er centre européen fruits & légumes), agro (Cémoi), énergies renouvelables (Tecnosud-DERBI), viticulture catalane, PME méditerranéennes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Logistique agro & énergie : plateformes métier, tracking, traçabilité et agents — un terrain naturel avec Saint-Charles International. Hébergement UE, RGPD strict.",
@@ -854,7 +854,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           {
             step: "Cadrage à Perpignan",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -874,7 +874,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -892,7 +892,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, logistique agro ou portail client sur mesure, IA intégrée, branchée sur votre SI (TMS, ERP, datalake).",
           },
@@ -906,7 +906,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Perpignan — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Perpignan — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez la logistique agroalimentaire à grande échelle ?",
@@ -926,12 +926,12 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région perpignanaise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région perpignanaise ou repris en interne.",
       },
       en: {
-        hero: "In Perpignan, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Perpignan kick-off, remote iterations.",
+        hero: "In Perpignan, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Perpignan kick-off, remote iterations.",
         whyHere: [
-          "Perpignan web & SaaS projects: agri-food logistics (Saint-Charles International, Europe's leading fruit & vegetable hub), agri-food (Cémoi), renewable energy (Tecnosud-DERBI), Catalan winegrowing, Mediterranean SMEs.",
+          "Perpignan web and online software projects: agri-food logistics (Saint-Charles International, Europe's leading fruit & vegetable hub), agri-food (Cémoi), renewable energy (Tecnosud-DERBI), Catalan winegrowing, Mediterranean SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Agri logistics & energy: business platforms, tracking, traceability and agents — a natural fit with Saint-Charles International. EU hosting, strict GDPR.",
@@ -940,7 +940,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           {
             step: "Scoping in Perpignan",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -1012,7 +1012,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Perpignan-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Perpignan-area provider or taken in-house.",
       },
     },
   },

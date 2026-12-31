@@ -61,7 +61,7 @@ export const VEIGNE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Veigné  : quel budget prévoir ?",
-      a: "L'audit sur place propose un tarif d'entrée accessible. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
+      a: "L'audit sur place propose un tarif d'entrée accessible. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible après validation.",
     },
     {
       q: "Comment se passe une mission Axion-IA.com à Veigné ?",

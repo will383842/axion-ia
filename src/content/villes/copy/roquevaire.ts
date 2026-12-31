@@ -65,7 +65,7 @@ export const ROQUEVAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquevaire ?",
-      a: "Nos consultants interviennent sur site à Roquevaire sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+      a: "Nos consultants interviennent sur site à Roquevaire. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

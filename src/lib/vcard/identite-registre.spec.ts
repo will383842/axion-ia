@@ -58,12 +58,11 @@ describe("vCard — l'adresse du siège (JSON-LD : pays seulement, carte : adres
   });
 });
 
-describe("vCard — les coordonnées imprimées sur la carte", () => {
-  it("sont celles du papier", () => {
-    // Ces deux valeurs figurent en clair sur la carte distribuée : si elles
-    // changent ici sans réimpression, la fiche enregistrée contredit la carte
-    // que l'interlocuteur a en main.
-    expect(WILLIAMS.telephone).toBe("+33743331201");
+describe("vCard — les coordonnées de contact", () => {
+  it("sont celles que Williams a fixées", () => {
+    // Numéro fixé par Williams le 30/12/2026 : c'est le seul à utiliser, même
+    // si des cartes déjà imprimées en portent un autre.
+    expect(WILLIAMS.telephone).toBe("+33743613873");
     expect(WILLIAMS.email).toBe("williamsjullin@axion-ia.com");
     // Le lien WhatsApp doit viser le même numéro, sans « + » ni espaces.
     expect(WILLIAMS.whatsapp).toBe(`https://wa.me/${WILLIAMS.telephone.replace("+", "")}`);

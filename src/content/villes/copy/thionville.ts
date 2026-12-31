@@ -53,7 +53,7 @@ export const THIONVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu économique singulier de Thionville, où plus de la moitié des salariés de la zone d'emploi travaillent au Luxembourg et où l'économie se structure autour de la frontière. Nous construisons des portails bilingues, des espaces clients cross-frontière et des outils de devis et de suivi de commandes pour les PME de services tournées vers le Grand-Duché, les opérateurs logistiques de la ZAC Europort (Illange-Uckange), la sous-traitance industrielle de la vallée de la Fensch et l'écosystème de fournisseurs gravitant autour de la centrale EDF de Cattenom et du CHR Metz-Thionville. Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme au RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour le tissu économique singulier de Thionville, où plus de la moitié des salariés de la zone d'emploi travaillent au Luxembourg et où l'économie se structure autour de la frontière. Nous construisons des portails bilingues, des espaces clients cross-frontière et des outils de devis et de suivi de commandes pour les PME de services tournées vers le Grand-Duché, les opérateurs logistiques de la ZAC Europort (Illange-Uckange), la sous-traitance industrielle de la vallée de la Fensch et l'écosystème de fournisseurs gravitant autour de la centrale EDF de Cattenom et du CHR Metz-Thionville. Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme au RGPD.",
         whyHere: [
           "Thionville vit à l'heure du Luxembourg : 52 % des salariés de la zone d'emploi franchissent la frontière et la région compte près de 126 600 frontaliers. Vos sites et applicatifs doivent être pensés bilingues dès l'origine — devis, espaces clients, facturation et prise de rendez-vous calés sur deux pays.",
           "La ZAC Europort à Illange-Uckange — 185 hectares reconvertis de l'ancien site ArcelorMittal en parc multimodal route-rail-fleuve, avec les implantations Weerts, Chevallier/Logistry, l'usine d'hydrogène H2V et le terminal ferroviaire Chine-Europe — appelle des portails de suivi de commandes, des interfaces EDI et de l'e-commerce B2B logistique.",
@@ -102,7 +102,7 @@ export const THIONVILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Portail logistique et SaaS augmenté",
+            price: "Portail logistique et logiciel en ligne augmenté",
             detail:
               "Pour les opérateurs de la ZAC Europort, la logistique transfrontalière et les fournisseurs de la filière Cattenom : portails de suivi de commandes multi-sites, interfaces EDI, agents conversationnels et gouvernance des données sur infrastructure UE.",
           },
@@ -132,11 +132,11 @@ export const THIONVILLE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai puis-je obtenir un devis pour mon projet de site ou de plateforme à Thionville ?",
-            a: "Nous transmettons un devis à partir de 24 à 48 heures selon la complexité du projet. Un site vitrine pour un commerce du centre est cadré vite ; un portail logistique Europort ou une plateforme SaaS frontalière demande un atelier de cadrage plus approfondi avant chiffrage.",
+            a: "Nous transmettons un devis à partir de 24 à 48 heures selon la complexité du projet. Un site vitrine pour un commerce du centre est cadré vite ; un portail logistique Europort ou une plateforme en ligne frontalière demande un atelier de cadrage plus approfondi avant chiffrage.",
           },
         ],
         guarantees:
-          "Code sur mesure, sans verrou éditeur : vous restez propriétaire de votre site, de votre plateforme et de vos données, reprenables en interne ou par tout prestataire mosellan. Hébergement en Union européenne conforme au RGPD par défaut, DPO sur demande — un impératif dans le bassin transfrontalier de Thionville. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA. Devis transmis à partir de 24 à 48 heures selon la complexité. Aucun chiffre de performance n'est promis sans mesure : engagements sur les temps de chargement et le référencement local définis contractuellement, vérifiables à la mise en ligne.",
+          "Code sur mesure, sans verrou éditeur : vous restez propriétaire de votre site, de votre plateforme et de vos données, reprenables en interne ou par tout prestataire mosellan. Hébergement en Union européenne conforme au RGPD par défaut, DPO sur demande — un impératif dans le bassin transfrontalier de Thionville. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA. Devis transmis selon la complexité. Aucun chiffre de performance n'est promis sans mesure : engagements sur les temps de chargement et le référencement local définis contractuellement, vérifiables à la mise en ligne.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for Thionville's distinctive economy, where over half the workforce of the employment zone commutes to Luxembourg and where business is structured around the border. We build bilingual portals, cross-border customer areas and quote and order-tracking tools for service SMEs facing the Grand Duchy, logistics operators on the Europort zone (Illange-Uckange), industrial subcontractors in the Fensch valley, and the supplier ecosystem around the EDF Cattenom nuclear plant and the CHR Metz-Thionville hospital. Custom code, UX/UI, mobile, multi-CMS e-commerce, GDPR-compliant EU hosting.",

@@ -1,6 +1,6 @@
 /**
- * Textes v2027 des comparatifs (hub + trois fiches). Surcouche lue SEULEMENT par le nouveau corps (PC-D14) : l'ancienne
- * source `src/content/comparaisons.ts` n'est pas modifiée (ses montants non sourcés restent hors de cette version).
+ * Textes v2027 des comparatifs (hub + trois fiches). Surcouche lue SEULEMENT par le nouveau corps (PC-D14). L'ancienne
+ * source `src/content/comparaisons.ts` garde les titres et métadonnées ; cette version a ses propres textes.
  * Règles : aucun prix ni délai chiffré (aucune source citée), points forts ET limites des deux options, notre intérêt
  * dit en tête, jamais de classement ni de note. Slugs, titres de métadonnées et descriptions : ceux de l'existant.
  */

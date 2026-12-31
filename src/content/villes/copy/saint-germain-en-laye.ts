@@ -11,9 +11,9 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com intervient à Saint-Germain-en-Laye auprès des PME des Yvelines. Commune nouvelle (45 931 habitants en 2023, fusionnée avec Fourqueux le 1er janvier 2019) située à 19 km à l'ouest de Paris, Saint-Germain-en-Laye combine un patrimoine touristique majeur (château royal, musée d'Archéologie nationale), une forêt domaniale de plus de 4 800 hectares et un terminus du RER A reliant Châtelet en 30 minutes. Nous déployons des solutions IA opérationnelles sur site.",
   directAnswerFr:
-    "Axion-IA.com cible en priorité les PME saint-germanoises. Le tissu économique de Saint-Germain-en-Laye repose sur le tertiaire de proximité (commerces, professions libérales, cabinets de conseil), les activités touristiques liées au château royal et à la forêt domaniale, et la proximité immédiate avec La Défense (≈17 minutes en RER A). Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser concrètement.",
+    "Axion-IA.com cible en priorité les PME saint-germanoises. Le tissu économique de Saint-Germain-en-Laye repose sur le tertiaire de proximité (commerces, professions libérales, cabinets de conseil), les activités touristiques liées au château royal et à la forêt domaniale, et la proximité immédiate avec La Défense (≈17 minutes en RER A). Nous auditons, formons et implémentons du code IA sur mesure — pas d'outil à assembler — pour les dirigeants qui veulent automatiser concrètement.",
   directAnswerEn:
-    "Axion-IA.com cible en priorité les PME saint-germanoises. Le tissu économique de Saint-Germain-en-Laye repose sur le tertiaire de proximité (commerces, professions libérales, cabinets de conseil), les activités touristiques liées au château royal et à la forêt domaniale, et la proximité immédiate avec La Défense (≈17 minutes en RER A). Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser concrètement.",
+    "Axion-IA.com cible en priorité les PME saint-germanoises. Le tissu économique de Saint-Germain-en-Laye repose sur le tertiaire de proximité (commerces, professions libérales, cabinets de conseil), les activités touristiques liées au château royal et à la forêt domaniale, et la proximité immédiate avec La Défense (≈17 minutes en RER A). Nous auditons, formons et implémentons du code IA sur mesure — pas d'outil à assembler — pour les dirigeants qui veulent automatiser concrètement.",
   seoHook: "tertiaire de proximité & tourisme patrimonial",
   ecosystemFr:
     "Le tissu économique saint-germanois s'organise autour des commerces et professions libérales du centre historique, des activités touristiques liées au château et au musée d'Archéologie nationale, du Lycée international (sections internationales étrangères) et des cabinets de conseil installés près du RER A. La forêt domaniale de Saint-Germain-en-Laye (plus de 4 800 hectares, la plus vaste des Yvelines) constitue un poumon économique pour le tourisme de loisirs et l'hôtellerie.",
@@ -52,9 +52,9 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Saint-Germain-en-Laye, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique atypique : un siège deep-tech mondial, EXAIL (34 Rue de la Croix de Fer — navigation inertielle, photonique, drones marins, sous-marins et aériens, issu de la fusion ECA Group + iXblue), un quartier campus de plus de 1 000 étudiants par jour réunissant CY Tech (ingénieurs Data & Humanités Digitales), Sciences Po Saint-Germain et le Lycée international, la zone d'activités des Coteaux du Bel Air (172 établissements, ~1 900 emplois) et un pôle touristique patrimonial autour du Château royal et du Musée d'Archéologie nationale. Chatbot RAG, recherche sémantique, portails métier, e-commerce multi-CMS, agents conversationnels : code custom, UX/UI et mobile soignés, hébergement Union européenne conforme RGPD, zéro dépendance éditeur.",
+        hero: "À Saint-Germain-en-Laye, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique atypique : un siège deep-tech mondial, EXAIL (34 Rue de la Croix de Fer — navigation inertielle, photonique, drones marins, sous-marins et aériens, issu de la fusion ECA Group + iXblue), un quartier campus de plus de 1 000 étudiants par jour réunissant CY Tech (ingénieurs Data & Humanités Digitales), Sciences Po Saint-Germain et le Lycée international, la zone d'activités des Coteaux du Bel Air (172 établissements, ~1 900 emplois) et un pôle touristique patrimonial autour du Château royal et du Musée d'Archéologie nationale. Chatbot RAG, recherche sémantique, portails métier, e-commerce multi-CMS, agents conversationnels : code custom, UX/UI et mobile soignés, hébergement Union européenne conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
-          "La présence du siège EXAIL et de l'écosystème iXcampus (8 500 m², ouvert en 2016) fait de Saint-Germain-en-Laye une rare ville T3 où des projets web et SaaS doivent dialoguer avec des contraintes deep-tech réelles : documentation technique navigation/photonique, portails partenaires, interfaces de visualisation de données de drones.",
+          "La présence du siège EXAIL et de l'écosystème iXcampus (8 500 m², ouvert en 2016) fait de Saint-Germain-en-Laye une rare ville T3 où des projets web et logiciels en ligne doivent dialoguer avec des contraintes deep-tech réelles : documentation technique navigation/photonique, portails partenaires, interfaces de visualisation de données de drones.",
           "Le quartier campus CY Tech / Sciences Po Saint-Germain / Lycée international génère une demande spécifique de plateformes éducatives, intranets étudiants, sites multilingues (sections internationales) et outils data — exactement le terrain de nos plateformes IA-native avec recherche sémantique.",
           "La zone des Coteaux du Bel Air concentre des entreprises tech (WEBDYN, E-THEMIS, NGS IT, EUROTECH INTERNATIONAL) et des services aux entreprises ; nous y déployons sites vitrines performants, portails clients et e-commerce B2B multi-CMS, avec un kick-off sur site.",
           "Le pôle touristique du Château royal et du Musée d'Archéologie nationale (29 000 objets, jardins Le Nôtre) appelle des sites de réservation, des contenus multilingues et des chatbots d'accueil — autant de cas où nous ancrons l'IA dans l'expérience visiteur plutôt que dans des slides.",
@@ -73,7 +73,7 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
           {
             step: "Développement code custom",
             detail:
-              "Sites Next.js/headless et plateformes SaaS développés sur mesure : e-commerce multi-CMS (Shopify, WooCommerce, ou headless), portails métier, chatbot RAG branché sur vos documents. Hébergement Union européenne conforme RGPD, pas de lock-in éditeur.",
+              "Sites Next.js/headless et plateformes en ligne développés sur mesure : e-commerce multi-CMS (Shopify, WooCommerce, ou headless), portails métier, chatbot RAG branché sur vos documents. Hébergement Union européenne conforme RGPD, pas de lock-in éditeur.",
           },
           {
             step: "Recette et intégration IA",
@@ -95,7 +95,7 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
               "Pour structures du quartier campus (CY Tech, Sciences Po Saint-Germain) et acteurs du tourisme patrimonial : plateforme multilingue, billetterie, RAG documentaire, intégrations SI avancées et gouvernance des données.",
           },
@@ -109,7 +109,7 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous travailler avec les contraintes deep-tech d'un acteur comme EXAIL à Saint-Germain-en-Laye ?",
-            a: "Oui. Pour un environnement deep-tech (navigation inertielle, photonique, drones marins/sous-marins/aériens comme chez EXAIL), nous concevons des portails partenaires, des interfaces de visualisation de données techniques et des moteurs de recherche documentaire en code custom, avec hébergement Union européenne conforme RGPD et validation humaine sur les cas sensibles. Les modèles et le code restent chez vous, sans dépendance éditeur.",
+            a: "Oui. Pour un environnement deep-tech (navigation inertielle, photonique, drones marins/sous-marins/aériens comme chez EXAIL), nous concevons des portails partenaires, des interfaces de visualisation de données techniques et des moteurs de recherche documentaire en code custom, avec hébergement Union européenne conforme RGPD et validation humaine sur les cas sensibles. Les modèles et le code restent dans votre entreprise, sans dépendance éditeur.",
           },
           {
             q: "Proposez-vous des plateformes pour le quartier campus (CY Tech, Sciences Po Saint-Germain, Lycée international) ?",
@@ -129,10 +129,10 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement Union européenne conforme RGPD par défaut, DPO sur demande. Code custom, sans lock-in éditeur : le code, les prompts et les intégrations restent intégralement chez vous, repris en interne ou par tout intégrateur francilien. Devis remis à partir de 24-48 h selon la complexité, kick-off sur site à Saint-Germain-en-Laye. Web Vitals, accessibilité et conformité vérifiés avant mise en ligne — vos équipes restent autonomes après la livraison.",
+          "Hébergement Union européenne conforme RGPD par défaut, DPO sur demande. Code custom, sans lock-in éditeur : le code, les prompts et les intégrations restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur francilien. Devis remis selon la complexité, kick-off sur site à Saint-Germain-en-Laye. Web Vitals, accessibilité et conformité vérifiés avant mise en ligne — vos équipes restent autonomes après la livraison.",
       },
       en: {
-        hero: "In Saint-Germain-en-Laye, Axion-IA.com builds AI-augmented websites and SaaS platforms for an unusual local economy: a global deep-tech headquarters, EXAIL (34 Rue de la Croix de Fer — inertial navigation, photonics, marine, submarine and aerial drones, born from the ECA Group + iXblue merger), a campus district of more than 1,000 students a day bringing together CY Tech (Data & Digital Humanities engineers), Sciences Po Saint-Germain and the International School, the Coteaux du Bel Air business park (172 establishments, ~1,900 jobs) and a heritage tourism hub around the Royal Château and the National Archaeology Museum. RAG chatbot, semantic search, business portals, multi-CMS e-commerce, conversational agents: custom code, careful UX/UI and mobile, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "In Saint-Germain-en-Laye, Axion-IA.com builds AI-augmented websites and online software platforms for an unusual local economy: a global deep-tech headquarters, EXAIL (34 Rue de la Croix de Fer — inertial navigation, photonics, marine, submarine and aerial drones, born from the ECA Group + iXblue merger), a campus district of more than 1,000 students a day bringing together CY Tech (Data & Digital Humanities engineers), Sciences Po Saint-Germain and the International School, the Coteaux du Bel Air business park (172 establishments, ~1,900 jobs) and a heritage tourism hub around the Royal Château and the National Archaeology Museum. RAG chatbot, semantic search, business portals, multi-CMS e-commerce, conversational agents: custom code, careful UX/UI and mobile, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "The presence of EXAIL's headquarters and the iXcampus ecosystem (8,500 m², opened in 2016) makes Saint-Germain-en-Laye a rare T3 town where web and SaaS projects must deal with real deep-tech constraints: navigation/photonics technical documentation, partner portals, drone data visualization interfaces.",
           "The CY Tech / Sciences Po Saint-Germain / International School campus district drives specific demand for educational platforms, student intranets, multilingual sites (international sections) and data tools — exactly the ground for our AI-native platforms with semantic search.",
@@ -209,7 +209,7 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "EU GDPR-compliant hosting by default, DPO on request. Custom code, no vendor lock-in: the code, prompts and integrations stay entirely with you, taken over in-house or by any Île-de-France integrator. Quote delivered from 24-48 h depending on complexity, on-site kick-off in Saint-Germain-en-Laye. Web Vitals, accessibility and compliance verified before go-live — your teams stay autonomous after delivery.",
+          "EU GDPR-compliant hosting by default, DPO on request. Custom code, no vendor lock-in: the code, prompts and integrations stay entirely with you, taken over in-house or by any Île-de-France integrator. Quote delivered depending on complexity, on-site kick-off in Saint-Germain-en-Laye. Web Vitals, accessibility and compliance verified before go-live — your teams stay autonomous after delivery.",
       },
     },
   },

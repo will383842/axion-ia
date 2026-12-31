@@ -4,7 +4,7 @@
 //
 // Trois champs (nom, e-mail, ville) avant le calendrier de la visio. Dans l'ordre :
 //
-//   1. champ leurre rempli → trace (`signalerHoneypot`), puis la MÊME redirection que pour tout le
+//   1. champ leurre rempli → trace (`retenirEnvoiPiege`), puis la MÊME redirection que pour tout le
 //      monde, SANS rien enregistrer : le robot n'apprend rien, et un humain pris au piège arrive
 //      quand même au calendrier (la visio, elle, se prend ensuite sans cette demande) ;
 //   2. 10 demandes, pas plus, par heure et par empreinte d'adresse IP. Si le compteur (Redis) est en
@@ -28,7 +28,8 @@ import { enregistrerDemande } from "@/features/tour-de-france/enregistrer";
 import { creerJetonDemande } from "@/features/tour-de-france/jeton-demande";
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { hashIp } from "@/lib/security/ip-hash";
 import { normalizeEmail } from "@/lib/security/email-hash";
 import { lireSuiviArrivee } from "@/server/calendly/choix-rendez-vous";
@@ -108,9 +109,11 @@ export async function envoyerDemandeTour(formData: FormData): Promise<void> {
   const suivi = parametresDeSuivi(formData);
 
   // 1. Le leurre.
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("tour-demande", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("tour-demande", leurre, formData)))
+      redirect(versLErreur(suivi, "trop"));
     await attendreDureeMinimale(debut);
     redirect(versLaVisio(suivi));
   }

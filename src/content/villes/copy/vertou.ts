@@ -46,14 +46,14 @@ export const VERTOU_COPY: VilleCopy = {
       en: "Accompagner en un-à-un les dirigeants TPE/PME de Vertou — vignerons, patrons d'ateliers industriels, gérants agroalimentaires — pour bâtir une feuille de route IA réaliste, sans buzzwords, alignée AI Act et RGPD.",
     },
     sitesWeb: {
-      fr: "Concevoir à Vertou des plateformes web et SaaS IA sur-mesure pour les domaines Muscadet (vente directe AOC), les industriels du bassin Manitou (portails fournisseurs) et les PME agroalimentaires Nantes Sud.",
-      en: "Concevoir à Vertou des plateformes web et SaaS IA sur-mesure pour les domaines Muscadet (vente directe AOC), les industriels du bassin Manitou (portails fournisseurs) et les PME agroalimentaires Nantes Sud.",
+      fr: "Concevoir à Vertou des plateformes web et logiciels en ligne IA sur-mesure pour les domaines Muscadet (vente directe AOC), les industriels du bassin Manitou (portails fournisseurs) et les PME agroalimentaires Nantes Sud.",
+      en: "Concevoir à Vertou des plateformes web et logiciels en ligne IA sur-mesure pour les domaines Muscadet (vente directe AOC), les industriels du bassin Manitou (portails fournisseurs) et les PME agroalimentaires Nantes Sud.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Vertou des sites web, des applications et des plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour la 4e ville de Loire-Atlantique, porte Sud de Nantes Métropole le long de la Sèvre Nantaise, où cohabitent les domaines Muscadet AOC Sèvre-et-Maine fédérés autour du Château de la Frémoire, l'écosystème industriel Manitou, la chimie SNF Floerger, l'agroalimentaire de Tipiak et un BTP périurbain en pleine croissance le long du tramway TAN. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Vertou, itérations à distance, livraison clé en main et accompagnement à la prise en main.",
+        hero: "Axion-IA.com conçoit et augmente à Vertou des sites web, des applications et des plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour la 4e ville de Loire-Atlantique, porte Sud de Nantes Métropole le long de la Sèvre Nantaise, où cohabitent les domaines Muscadet AOC Sèvre-et-Maine fédérés autour du Château de la Frémoire, l'écosystème industriel Manitou, la chimie SNF Floerger, l'agroalimentaire de Tipiak et un BTP périurbain en pleine croissance le long du tramway TAN. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Vertou, itérations à distance, livraison clé en main et accompagnement à la prise en main.",
         whyHere: [
           "Vente directe viticole : les domaines Muscadet AOC Sèvre-et-Maine le long de la Sèvre Nantaise, fédérés autour du Château de la Frémoire (siège de la Fédération des Vins de Nantes depuis 1989) et de caves comme le Domaine des Cormiers, vendent au caveau, en négoce et à l'export — terrain idéal pour des boutiques e-commerce de vins, des fiches AOC enrichies et des chatbots multilingues pour la clientèle internationale.",
           "Tissu industriel structuré autour de Manitou (chariots élévateurs, bassin Ancenis-Vertou, 4 500 salariés) et de SNF Floerger (chimie des acrylamides) : on bâtit des portails fournisseurs, des configurateurs de produits et des outils de suivi commande pour les sous-traitants des ZI La Brosse, Tubé Nord et La Riollais, qui concentrent près d'un tiers des surfaces de zones d'activité du secteur, sans imposer de refonte lourde de leur SI existant.",
@@ -64,7 +64,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Cadrage à Vertou",
             detail:
-              "Atelier sur site (centre-ville le long de la Sèvre Nantaise, Château de la Frémoire, ZI La Brosse, Tubé Nord ou La Riollais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité viticole. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville le long de la Sèvre Nantaise, Château de la Frémoire, ZI La Brosse, Tubé Nord ou La Riollais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité viticole. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -74,7 +74,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce de vins, portail fournisseurs industriel, plateforme SaaS métier, chatbot RAG multilingue, recherche sémantique, agents d'extraction de documents. Démos hebdomadaires en visio, code versionné et livré au fil de l'eau.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce de vins, portail fournisseurs industriel, plateforme en ligne métier, chatbot RAG multilingue, recherche sémantique, agents d'extraction de documents. Démos hebdomadaires en visio, code versionné et livré au fil de l'eau.",
           },
           {
             step: "Recette + mise en ligne",
@@ -84,7 +84,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const VERTOU_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail fournisseurs sur mesure pour les acteurs de l'écosystème Manitou, la chimie SNF Floerger et l'industrie de Nantes Sud, IA intégrée, branchée sur votre SI existant (ERP, CRM, GPAO).",
           },
@@ -124,7 +124,7 @@ export const VERTOU_COPY: VilleCopy = {
           },
           {
             q: "Aidez-vous les sous-traitants industriels de l'écosystème Manitou ?",
-            a: "Oui. Pour les sous-traitants gravitant autour de Manitou et de SNF Floerger, implantés dans les ZI La Brosse, Tubé Nord et La Riollais, on développe des portails fournisseurs, des configurateurs de produits, du suivi commande et des plateformes SaaS branchées sur l'ERP ou la GPAO. On greffe aussi des agents de prévision de stocks et de lecture documentaire, sans refonte lourde du SI.",
+            a: "Oui. Pour les sous-traitants gravitant autour de Manitou et de SNF Floerger, implantés dans les ZI La Brosse, Tubé Nord et La Riollais, on développe des portails fournisseurs, des configurateurs de produits, du suivi commande et des plateformes en ligne branchées sur l'ERP ou la GPAO. On greffe aussi des agents de prévision de stocks et de lecture documentaire, sans refonte lourde du SI.",
           },
           {
             q: "Travaillez-vous avec les PME agroalimentaires autour de Tipiak et Pasquier ?",
@@ -136,10 +136,10 @@ export const VERTOU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de vendanges ou rush agroalimentaire. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé, transférable à tout prestataire local des Pays de la Loire ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de vendanges ou rush agroalimentaire. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé, transférable à tout prestataire local des Pays de la Loire ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Vertou des sites web, des applications et des plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour la 4e ville de Loire-Atlantique, porte Sud de Nantes Métropole le long de la Sèvre Nantaise, où cohabitent les domaines Muscadet AOC Sèvre-et-Maine fédérés autour du Château de la Frémoire, l'écosystème industriel Manitou, la chimie SNF Floerger, l'agroalimentaire de Tipiak et un BTP périurbain en pleine croissance le long du tramway TAN. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Vertou, itérations à distance, livraison clé en main et accompagnement à la prise en main.",
+        hero: "Axion-IA.com conçoit et augmente à Vertou des sites web, des applications et des plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour la 4e ville de Loire-Atlantique, porte Sud de Nantes Métropole le long de la Sèvre Nantaise, où cohabitent les domaines Muscadet AOC Sèvre-et-Maine fédérés autour du Château de la Frémoire, l'écosystème industriel Manitou, la chimie SNF Floerger, l'agroalimentaire de Tipiak et un BTP périurbain en pleine croissance le long du tramway TAN. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou propriétaire. Kick-off en présentiel à Vertou, itérations à distance, livraison clé en main et accompagnement à la prise en main.",
         whyHere: [
           "Vente directe viticole : les domaines Muscadet AOC Sèvre-et-Maine le long de la Sèvre Nantaise, fédérés autour du Château de la Frémoire (siège de la Fédération des Vins de Nantes depuis 1989) et de caves comme le Domaine des Cormiers, vendent au caveau, en négoce et à l'export — terrain idéal pour des boutiques e-commerce de vins, des fiches AOC enrichies et des chatbots multilingues pour la clientèle internationale.",
           "Tissu industriel structuré autour de Manitou (chariots élévateurs, bassin Ancenis-Vertou, 4 500 salariés) et de SNF Floerger (chimie des acrylamides) : on bâtit des portails fournisseurs, des configurateurs de produits et des outils de suivi commande pour les sous-traitants des ZI La Brosse, Tubé Nord et La Riollais, qui concentrent près d'un tiers des surfaces de zones d'activité du secteur, sans imposer de refonte lourde de leur SI existant.",
@@ -150,7 +150,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Cadrage à Vertou",
             detail:
-              "Atelier sur site (centre-ville le long de la Sèvre Nantaise, Château de la Frémoire, ZI La Brosse, Tubé Nord ou La Riollais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité viticole. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville le long de la Sèvre Nantaise, Château de la Frémoire, ZI La Brosse, Tubé Nord ou La Riollais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité viticole. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -160,7 +160,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce de vins, portail fournisseurs industriel, plateforme SaaS métier, chatbot RAG multilingue, recherche sémantique, agents d'extraction de documents. Démos hebdomadaires en visio, code versionné et livré au fil de l'eau.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce de vins, portail fournisseurs industriel, plateforme en ligne métier, chatbot RAG multilingue, recherche sémantique, agents d'extraction de documents. Démos hebdomadaires en visio, code versionné et livré au fil de l'eau.",
           },
           {
             step: "Recette + mise en ligne",
@@ -170,7 +170,7 @@ export const VERTOU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes, du caveau de la Frémoire aux ateliers des ZI Manitou, pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const VERTOU_COPY: VilleCopy = {
           },
           {
             q: "Aidez-vous les sous-traitants industriels de l'écosystème Manitou ?",
-            a: "Oui. Pour les sous-traitants gravitant autour de Manitou et de SNF Floerger, implantés dans les ZI La Brosse, Tubé Nord et La Riollais, on développe des portails fournisseurs, des configurateurs de produits, du suivi commande et des plateformes SaaS branchées sur l'ERP ou la GPAO. On greffe aussi des agents de prévision de stocks et de lecture documentaire, sans refonte lourde du SI.",
+            a: "Oui. Pour les sous-traitants gravitant autour de Manitou et de SNF Floerger, implantés dans les ZI La Brosse, Tubé Nord et La Riollais, on développe des portails fournisseurs, des configurateurs de produits, du suivi commande et des plateformes en ligne branchées sur l'ERP ou la GPAO. On greffe aussi des agents de prévision de stocks et de lecture documentaire, sans refonte lourde du SI.",
           },
           {
             q: "Travaillez-vous avec les PME agroalimentaires autour de Tipiak et Pasquier ?",
@@ -222,7 +222,7 @@ export const VERTOU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de vendanges ou rush agroalimentaire. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé, transférable à tout prestataire local des Pays de la Loire ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de vendanges ou rush agroalimentaire. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé, transférable à tout prestataire local des Pays de la Loire ou repris en interne par vos équipes.",
       },
     },
   },

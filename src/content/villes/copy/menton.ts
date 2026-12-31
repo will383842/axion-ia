@@ -9,9 +9,9 @@ export const MENTON_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Menton, Perle de la France à la frontière italienne. Nos experts IA seniors se déplacent sur la Côte d'Azur pour outiller hôtellerie de prestige, commerce du centre historique, restauration méditerranéenne et professionnels frontaliers Monaco.",
   directAnswerFr:
-    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. Cadre RGPD strict, déplacement Côte d'Azur sous 5 jours ouvrés.",
+    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. Cadre RGPD strict, déplacement sur la Côte d'Azur.",
   directAnswerEn:
-    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. Cadre RGPD strict, déplacement Côte d'Azur sous 5 jours ouvrés.",
+    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. Cadre RGPD strict, déplacement sur la Côte d'Azur.",
   seoHook: "hôtellerie prestige & frontaliers Monaco",
   ecosystemFr:
     "Menton conjugue tourisme de prestige (Royal Riviera, palaces 4/5 étoiles), commerce du centre historique baroque et marchés bi-nationaux, restauration gastronomique méditerranéenne, et un tissu unique de travailleurs frontaliers Monaco (près de 40 % de la population active). Le Citron de Menton IGP et la Fête du Citron (200 000 visiteurs depuis 1934) structurent l'économie saisonnière. Microclimat sub-tropical, jardins botaniques (Val Rahmeh, Serre de la Madone) et résidentiel Belle Époque haut de gamme complètent l'écosystème TPE/PME.",
@@ -34,8 +34,8 @@ export const MENTON_COPY: VilleCopy = {
       en: "Audits IA Menton ciblés TPE/PME hôtelières et commerciales : cartographier les flux saisonniers (Fête du Citron, haute saison estivale) et identifier les automatisations à fort ROI (réservations, multilingue FR/IT/EN, gestion frontaliers).",
     },
     interventions: {
-      fr: "Interventions sur site à Menton pour TPE/PME : assistants multilingues hôtellerie (FR/IT/EN/RU), automatisation devis BTP rénovation Belle Époque, outils paie frontaliers Monaco, déplacement Côte d'Azur sous 5 jours.",
-      en: "Interventions sur site à Menton pour TPE/PME : assistants multilingues hôtellerie (FR/IT/EN/RU), automatisation devis BTP rénovation Belle Époque, outils paie frontaliers Monaco, déplacement Côte d'Azur sous 5 jours.",
+      fr: "Interventions sur site à Menton pour TPE/PME : assistants multilingues hôtellerie (FR/IT/EN/RU), automatisation devis BTP rénovation Belle Époque, outils paie frontaliers Monaco, déplacement sur la Côte d'Azur.",
+      en: "Interventions sur site à Menton pour TPE/PME : assistants multilingues hôtellerie (FR/IT/EN/RU), automatisation devis BTP rénovation Belle Époque, outils paie frontaliers Monaco, déplacement sur la Côte d'Azur.",
     },
     implementation: {
       fr: "Implémentation IA à Menton pour PME : connecter PMS hôteliers, ERP restauration, outils CRM commerces, modules conformité bi-nationale France-Monaco-Italie, dans un cadre RGPD strict.",
@@ -53,7 +53,7 @@ export const MENTON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les TPE et PME de Menton, à la frontière italienne. Le tissu local est singulier : hôtellerie de prestige adossée aux palaces de Monaco (Menton fournit 15,5 % des salariés de l'hébergement-restauration monégasque), services aux 40 % d'actifs frontaliers, écosystème étudiant international de Sciences Po campus Méditerranée Moyen-Orient (~400 étudiants, 40 pays), filière Citron de Menton IGP et commerces du Port de Garavan. Nous bâtissons des sites multilingues FR/IT/EN, des moteurs de réservation, des vitrines e-commerce et des plateformes métier — UX/UI, mobile, multi-CMS et IA — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les TPE et PME de Menton, à la frontière italienne. Le tissu local est singulier : hôtellerie de prestige adossée aux palaces de Monaco (Menton fournit 15,5 % des salariés de l'hébergement-restauration monégasque), services aux 40 % d'actifs frontaliers, écosystème étudiant international de Sciences Po campus Méditerranée Moyen-Orient (~400 étudiants, 40 pays), filière Citron de Menton IGP et commerces du Port de Garavan. Nous bâtissons des sites multilingues FR/IT/EN, des moteurs de réservation, des vitrines e-commerce et des plateformes métier — UX/UI, mobile, multi-CMS et IA — en code maîtrisé, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "Hôtellerie et clientèle frontalière Monaco : nous outillons les hôtels et résidences de prestige mentonnais et les services aux frontaliers (paie, fiscalité bi-nationale, conciergerie) avec des moteurs de réservation et assistants IA multilingues FR/IT/EN/RU, adaptés à une clientèle internationale et à la proximité des palaces de la Société des Bains de Mer.",
           "Saisonnalité Fête du Citron et commerce de centre : la Fête du Citron (jardins Biovès, ~140 tonnes d'agrumes, du 14 février au 3 mars en 2026) et les 8 marchés de la ville, dont le Marché des Halles du Quai de Monléon, génèrent des pics de fréquentation hivernaux que nous absorbons via billetterie en ligne, e-commerce saisonnier et chatbots multilingues.",
@@ -79,7 +79,7 @@ export const MENTON_COPY: VilleCopy = {
           {
             step: "Développement et briques IA",
             detail:
-              "Développement du site ou de la plateforme SaaS : moteur de réservation, vitrine e-commerce multi-CMS, espace frontaliers, et briques IA (chatbot RAG multilingue, search sémantique, génération de fiches produit pour les agrumes IGP). Code custom, hébergement UE/RGPD.",
+              "Développement du site ou de la plateforme en ligne : moteur de réservation, vitrine e-commerce multi-CMS, espace frontaliers, et briques IA (chatbot RAG multilingue, search sémantique, génération de fiches produit pour les agrumes IGP). Code custom, hébergement UE/RGPD.",
           },
           {
             step: "Recette, mise en ligne et autonomie",
@@ -102,9 +102,9 @@ export const MENTON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure et intégrations",
+            price: "Logiciel en ligne sur mesure et intégrations",
             detail:
-              "Pour les ETI des Alpes-Maritimes opérant sur l'axe Menton-Monaco-Nice : plateforme SaaS IA-native, search sémantique, espaces clients multilingues, intégrations ERP/datalake et gouvernance des données en cadre RGPD strict.",
+              "Pour les ETI des Alpes-Maritimes opérant sur l'axe Menton-Monaco-Nice : plateforme en ligne IA-native, search sémantique, espaces clients multilingues, intégrations ERP/datalake et gouvernance des données en cadre RGPD strict.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -128,7 +128,7 @@ export const MENTON_COPY: VilleCopy = {
           },
           {
             q: "Gérez-vous le multilingue pour l'écosystème étudiant international de Sciences Po Menton ?",
-            a: "Oui. Le campus Méditerranée Moyen-Orient de Sciences Po (~400 étudiants, 55 % internationaux, une quarantaine de pays) alimente une demande de plateformes — logement étudiant, services, événementiel — où le multilingue et le RGPD sont déterminants. Nous développons des sites et SaaS gérant nativement plusieurs langues et un chatbot d'orientation multilingue.",
+            a: "Oui. Le campus Méditerranée Moyen-Orient de Sciences Po (~400 étudiants, 55 % internationaux, une quarantaine de pays) alimente une demande de plateformes — logement étudiant, services, événementiel — où le multilingue et le RGPD sont déterminants. Nous développons des sites et logiciels en ligne gérant nativement plusieurs langues et un chatbot d'orientation multilingue.",
           },
           {
             q: "Sous combien de temps recevons-nous un devis et où sont hébergées les données ?",
@@ -136,7 +136,7 @@ export const MENTON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom et hébergement dans l'Union européenne, conformité RGPD par défaut, avec prise en compte des flux transfrontaliers France-Monaco-Italie pour les acteurs frontaliers mentonnais. Aucun verrou éditeur : vous gardez la main pleine sur le CMS, les contenus multilingues et les modèles IA, avec un runbook remis et la possibilité de reprendre la maintenance en interne ou chez tout intégrateur de la Côte d'Azur. Devis remis à partir de 24 à 48 h selon la complexité.",
+          "Code custom et hébergement dans l'Union européenne, conformité RGPD par défaut, avec prise en compte des flux transfrontaliers France-Monaco-Italie pour les acteurs frontaliers mentonnais. Aucun verrou éditeur : vous gardez la main pleine sur le CMS, les contenus multilingues et les modèles IA, avec un runbook remis et la possibilité de reprendre la maintenance en interne ou chez tout intégrateur de la Côte d'Azur. Devis remis selon la complexité.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for Menton's micro-businesses and SMEs, on the Italian border. The local fabric is singular: prestige hospitality tied to Monaco's palaces (Menton supplies 15.5% of Monaco's accommodation-catering workforce), services for the 40% of cross-border workers, the international student ecosystem of Sciences Po's Mediterranean-Middle East campus (~400 students, 40 countries), the Menton Lemon PGI sector and the shops of Port de Garavan. We build multilingual FR/IT/EN sites, booking engines, e-commerce storefronts and business platforms — UX/UI, mobile, multi-CMS and AI — with owned code, EU/GDPR hosting, no vendor lock-in.",
@@ -238,7 +238,7 @@ export const MENTON_COPY: VilleCopy = {
     },
     {
       q: "Sous combien de temps intervenez-vous à Menton ?",
-      a: "Nos experts IA seniors se déplacent sur Menton et l'ensemble de la Côte d'Azur (Monaco, Nice, Cap-d'Ail, Roquebrune-Cap-Martin) sous 5 jours ouvrés en moyenne. Pour les TPE et PME du Vieux Menton ou du front de mer, nous combinons visites sur site et travail distant sécurisé.",
+      a: "Nos experts IA seniors se déplacent sur Menton et l'ensemble de la Côte d'Azur (Monaco, Nice, Cap-d'Ail, Roquebrune-Cap-Martin). Pour les TPE et PME du Vieux Menton ou du front de mer, nous combinons visites sur site et travail distant sécurisé.",
     },
     {
       q: "Travaillez-vous avec les commerces et restaurants du centre historique de Menton ?",

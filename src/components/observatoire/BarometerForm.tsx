@@ -2,6 +2,7 @@
 // use-client: formulaire interactif multi-étapes (état React des réponses, navigation, honeypot, soumission async via Server Action).
 
 import { useMemo, useState, useTransition } from "react";
+import { NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
 import { Link } from "@/i18n/navigation";
 import { submitBarometerResponse } from "@/server/actions/observatoire/public";
 
@@ -179,12 +180,16 @@ export function BarometerForm({ questions, locale, maturityGePoc, labels }: Baro
 
       {/* Honeypot — caché aux humains, visible aux bots */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Website</label>
         <input
-          id="website"
+          name={NOM_DU_LEURRE}
           type="text"
           tabIndex={-1}
           autoComplete="off"
+          readOnly
+          data-lpignore="true"
+          data-1p-ignore
+          data-bwignore="true"
+          data-form-type="other"
           value={website}
           onChange={(e) => setWebsite(e.target.value)}
         />

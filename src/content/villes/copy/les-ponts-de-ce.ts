@@ -9,9 +9,9 @@ export const LES_PONTS_DE_CE_COPY: VilleCopy = {
   pitchEn:
     "Les Ponts-de-Cé (49), cité historique au confluent de la Loire et de la Maine au sud d'Angers, compte plus de 13 000 habitants. Axion-IA.com opère pour toutes les structures économiques de la commune : commerces, artisanat, PME industrielles, services et professions libérales.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient aux Ponts-de-Cé (49). Nous accompagnons les TPE, PME et commerçants pontdecéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient aux Ponts-de-Cé (49). Nous accompagnons les TPE, PME et commerçants pontdecéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient aux Ponts-de-Cé (49). Nous accompagnons les TPE, PME et commerçants pontdecéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient aux Ponts-de-Cé (49). Nous accompagnons les TPE, PME et commerçants pontdecéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   seoHook: "commerce détail & artisanat second",
   ecosystemFr:
     "Les Ponts-de-Cé bénéficient de leur position stratégique au confluent Loire-Maine, porte sud d'Angers. Zone commerciale Atoll à proximité, tissu de PME et TPE diversifié, artisanat, commerces de centre-bourg historique et activités liées au fleuve. Horticulture et pépinières angevines.",
@@ -49,7 +49,7 @@ export const LES_PONTS_DE_CE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il aux Ponts-de-Cé et dans le sud angevin ?",
-      a: "Oui, Axion-IA.com intervient aux Ponts-de-Cé et dans tout le sud d'Angers Loire Métropole (Mûrs-Erigné, Bouchemaine, Sainte-Gemmes-sur-Loire). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient aux Ponts-de-Cé et dans tout le sud d'Angers Loire Métropole (Mûrs-Erigné, Bouchemaine, Sainte-Gemmes-sur-Loire). Nos consultants se déplacent sur site.",
     },
     {
       q: "Quel est le tarif d'un audit IA aux Ponts-de-Cé ?",

@@ -49,7 +49,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Fleury-les-Aubrais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle d'emploi de ~10 000 postes d'Orléans Métropole, deuxième ville du Loiret avec ~21 800 habitants, structuré par la gare des Aubrais (1853, nœud Intercités vers Paris-Austerlitz) et les zones d'activités Dessaux, Fleury-Saran, l'Herveline, Lignerolles et Bicharderies, où cohabitent industrie de pointe (Thales), logistique ferroviaire, artisanat BTP et commerce de proximité. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Fleury-les-Aubrais, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Fleury-les-Aubrais des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle d'emploi de ~10 000 postes d'Orléans Métropole, deuxième ville du Loiret avec ~21 800 habitants, structuré par la gare des Aubrais (1853, nœud Intercités vers Paris-Austerlitz) et les zones d'activités Dessaux, Fleury-Saran, l'Herveline, Lignerolles et Bicharderies, où cohabitent industrie de pointe (Thales), logistique ferroviaire, artisanat BTP et commerce de proximité. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Fleury-les-Aubrais, itérations à distance.",
         whyHere: [
           "Pôle d'emploi industriel structurant : avec Thales implantée localement et les sous-traitants des zones Dessaux et Lignerolles, le bassin concentre une part forte des ~10 000 emplois de la commune. On greffe maintenance prédictive, classification documentaire et portails B2B sur vos sites existants, ou on construit la plateforme métier branchée sur votre SI (ERP, GMAO).",
           "Hub ferroviaire de la gare des Aubrais (ouverte en 1853, ~7 000 voyageurs/jour, Intercités Paris-Austerlitz ~1 h) : la logistique, les transports terrestres et les services attenants au nœud ferroviaire gagnent à des portails clients, du suivi temps réel et des automatisations de devis pilotées par agents IA, intégrés à vos outils existants.",
@@ -60,7 +60,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           {
             step: "Cadrage à Fleury-les-Aubrais",
             detail:
-              "Atelier sur site, dans les zones Dessaux, Fleury-Saran, Lignerolles, à l'Herveline ou aux abords de la gare des Aubrais : objectifs métier, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site, dans les zones Dessaux, Fleury-Saran, Lignerolles, à l'Herveline ou aux abords de la gare des Aubrais : objectifs métier, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
           },
         ],
         pricing: [
@@ -98,7 +98,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants d'Orléans Métropole — sous-traitance industrielle, transports terrestres, services aux entreprises — IA intégrée, branchée sur votre SI (CRM, ERP, GMAO).",
           },
@@ -120,7 +120,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller une PME industrielle ou logistique des Aubrais ?",
-            a: "Oui. Pour les sous-traitants des zones Dessaux et Lignerolles ou les acteurs de la logistique ferroviaire liés à la gare des Aubrais, on construit portails B2B, automatisation de devis, suivi temps réel des expéditions, classification documentaire et maintenance prédictive, en greffe sur l'existant ou en plateforme SaaS sur mesure branchée sur votre ERP ou GMAO.",
+            a: "Oui. Pour les sous-traitants des zones Dessaux et Lignerolles ou les acteurs de la logistique ferroviaire liés à la gare des Aubrais, on construit portails B2B, automatisation de devis, suivi temps réel des expéditions, classification documentaire et maintenance prédictive, en greffe sur l'existant ou en plateforme en ligne sur mesure branchée sur votre ERP ou GMAO.",
           },
           {
             q: "Outillez-vous le commerce de proximité et l'artisanat BTP locaux ?",
@@ -132,10 +132,10 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site marchand d'un commerce des Aubrais ou un portail logistique en activité relié à la gare. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Orléans Métropole ou repris en interne par vos équipes, sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site marchand d'un commerce des Aubrais ou un portail logistique en activité relié à la gare. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Orléans Métropole ou repris en interne par vos équipes, sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Fleury-les-Aubrais des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle d'emploi de ~10 000 postes d'Orléans Métropole, deuxième ville du Loiret avec ~21 800 habitants, structuré par la gare des Aubrais (1853, nœud Intercités vers Paris-Austerlitz) et les zones d'activités Dessaux, Fleury-Saran, l'Herveline, Lignerolles et Bicharderies, où cohabitent industrie de pointe (Thales), logistique ferroviaire, artisanat BTP et commerce de proximité. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Fleury-les-Aubrais, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Fleury-les-Aubrais des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle d'emploi de ~10 000 postes d'Orléans Métropole, deuxième ville du Loiret avec ~21 800 habitants, structuré par la gare des Aubrais (1853, nœud Intercités vers Paris-Austerlitz) et les zones d'activités Dessaux, Fleury-Saran, l'Herveline, Lignerolles et Bicharderies, où cohabitent industrie de pointe (Thales), logistique ferroviaire, artisanat BTP et commerce de proximité. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Fleury-les-Aubrais, itérations à distance.",
         whyHere: [
           "Pôle d'emploi industriel structurant : avec Thales implantée localement et les sous-traitants des zones Dessaux et Lignerolles, le bassin concentre une part forte des ~10 000 emplois de la commune. On greffe maintenance prédictive, classification documentaire et portails B2B sur vos sites existants, ou on construit la plateforme métier branchée sur votre SI (ERP, GMAO).",
           "Hub ferroviaire de la gare des Aubrais (ouverte en 1853, ~7 000 voyageurs/jour, Intercités Paris-Austerlitz ~1 h) : la logistique, les transports terrestres et les services attenants au nœud ferroviaire gagnent à des portails clients, du suivi temps réel et des automatisations de devis pilotées par agents IA, intégrés à vos outils existants.",
@@ -146,7 +146,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           {
             step: "Cadrage à Fleury-les-Aubrais",
             detail:
-              "Atelier sur site, dans les zones Dessaux, Fleury-Saran, Lignerolles, à l'Herveline ou aux abords de la gare des Aubrais : objectifs métier, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site, dans les zones Dessaux, Fleury-Saran, Lignerolles, à l'Herveline ou aux abords de la gare des Aubrais : objectifs métier, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes des zones Dessaux ou Fleury-Saran pilotent l'outil en autonomie, formation incluse, sans verrou ni abonnement imposé. Reprise par un prestataire local de la région possible à tout moment.",
           },
         ],
         pricing: [
@@ -206,7 +206,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller une PME industrielle ou logistique des Aubrais ?",
-            a: "Oui. Pour les sous-traitants des zones Dessaux et Lignerolles ou les acteurs de la logistique ferroviaire liés à la gare des Aubrais, on construit portails B2B, automatisation de devis, suivi temps réel des expéditions, classification documentaire et maintenance prédictive, en greffe sur l'existant ou en plateforme SaaS sur mesure branchée sur votre ERP ou GMAO.",
+            a: "Oui. Pour les sous-traitants des zones Dessaux et Lignerolles ou les acteurs de la logistique ferroviaire liés à la gare des Aubrais, on construit portails B2B, automatisation de devis, suivi temps réel des expéditions, classification documentaire et maintenance prédictive, en greffe sur l'existant ou en plateforme en ligne sur mesure branchée sur votre ERP ou GMAO.",
           },
           {
             q: "Outillez-vous le commerce de proximité et l'artisanat BTP locaux ?",
@@ -218,7 +218,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site marchand d'un commerce des Aubrais ou un portail logistique en activité relié à la gare. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Orléans Métropole ou repris en interne par vos équipes, sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site marchand d'un commerce des Aubrais ou un portail logistique en activité relié à la gare. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local d'Orléans Métropole ou repris en interne par vos équipes, sans dépendance à Axion-IA.com.",
       },
     },
   },
@@ -238,7 +238,7 @@ export const FLEURY_LES_AUBRAIS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention IA à Fleury-les-Aubrais ?",
-      a: "Nous planifions une intervention sur site à Fleury-les-Aubrais sous 5 jours ouvrés après confirmation, en visio sous 48 h. Devis et calendrier fournis en 48 h.",
+      a: "Nous planifions une intervention sur site à Fleury-les-Aubrais après confirmation, ou en visio. Devis et calendrier écrits.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Fleury-les-Aubrais ?",
