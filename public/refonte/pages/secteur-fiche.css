@@ -3,6 +3,12 @@
  * la modifier. Préfixe `sf-`. Aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 1rem.
  * Idée visuelle : le tableau de bord du métier (écran de bureau dessiné, tâches réelles de la fiche).
  */
+/*
+ * Largeurs en « em » et non en « ch » (2026-12-31, décalages à l'arrivée de la police). « ch » suit la largeur du « 0 »
+ * de la police affichée : 0,674 em pour Manrope en graisse 800, environ 0,552 em pour la police de repli. Le bloc
+ * était donc plus étroit avant la police, prenait une ligne de plus, puis remontait. Équivalences Manrope (chasse du
+ * « 0 ») : 400 = 0,61 em ; 500 = 0,626 ; 600 = 0,642 ; 700 = 0,658 ; 800 = 0,674. Rendu final inchangé.
+ */
 .p27 .sc-pg .sf-hero {
   position: relative;
   overflow: clip;
@@ -51,7 +57,7 @@
   margin-bottom: var(--s-2);
 }
 .p27 .sc-pg .sf-hero h1.sc-h1 {
-  max-width: 19ch;
+  max-width: 12.806em;
   margin: 0;
   overflow-wrap: normal;
   font-size: var(--fs-h1-long);
@@ -240,7 +246,7 @@
 }
 .p27 .sc-pg .sf-bande p {
   margin: 0;
-  max-width: 86ch;
+  max-width: 53.836em;
   padding: 14px 20px;
   border-left: 6px solid var(--color-terracotta);
   border-radius: 4px 18px 18px 4px;

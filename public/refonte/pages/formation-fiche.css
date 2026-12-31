@@ -3,6 +3,12 @@
  * formations.css sans la modifier. Préfixe `fo-`. Aucun hex, aucun rgba : jetons. Texte ≥ 1rem partout.
  * Idée visuelle : la salle de formation, avec les vrais dossiers de CE métier épinglés dessus.
  */
+/*
+ * Largeurs en « em » et non en « ch » (2026-12-31, décalages à l'arrivée de la police). « ch » suit la largeur du « 0 »
+ * de la police affichée : 0,674 em pour Manrope en graisse 800, environ 0,552 em pour la police de repli. Le bloc
+ * était donc plus étroit avant la police, prenait une ligne de plus, puis remontait. Équivalences Manrope (chasse du
+ * « 0 ») : 400 = 0,61 em ; 500 = 0,626 ; 600 = 0,642 ; 700 = 0,658 ; 800 = 0,674. Rendu final inchangé.
+ */
 .p27 .fo-hero {
   padding-block: var(--s-2) clamp(56px, 6vw, 88px);
   background:
@@ -13,7 +19,7 @@
   gap: var(--s-3);
 }
 .p27 .fo-hero .p27-h--1 {
-  max-width: 16ch;
+  max-width: 10.784em;
   font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   line-height: 1.03;
 }
@@ -28,7 +34,7 @@
 }
 .p27 .fo-appui {
   margin: 18px 0 0;
-  max-width: 34ch;
+  max-width: 21.828em;
   font: 600 1.0625rem/1.35 var(--font-sans);
   color: var(--color-fg-soft);
 }

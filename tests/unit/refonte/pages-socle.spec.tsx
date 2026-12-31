@@ -340,7 +340,11 @@ describe("feuille statique du socle", () => {
     expect(page).toContain(".p27 .bras-v");
     expect(page).not.toContain("<link");
 
-    const socle = renderToStaticMarkup(<FeuillePages2027 />);
+    // Le socle écrit d'abord le préchargement de la police v2027, puis sa feuille.
+    const rendu = renderToStaticMarkup(<FeuillePages2027 />);
+    const prechargement = /^<link rel="preload" [^>]*manrope-latin-var\.woff2[^>]*>/.exec(rendu);
+    expect(prechargement).not.toBeNull();
+    const socle = rendu.slice(prechargement![0].length);
     const baliseSocle = /^<style\b[^>]*>/.exec(socle)?.[0] ?? "";
     expect(baliseSocle).toMatch(/\bhref="\/refonte\/socle-2027\.css"/);
     expect(baliseSocle).toMatch(/\bprecedence="default"/);
