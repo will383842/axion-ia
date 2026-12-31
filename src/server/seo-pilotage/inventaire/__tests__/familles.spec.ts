@@ -99,6 +99,7 @@ describe("familles d'adresses", () => {
       "en",
       "telecharger",
       "appel_reserver",
+      "lien_personnel",
       "fichier_technique",
       "sans_fr",
       "parametre_suivi",
@@ -108,6 +109,7 @@ describe("familles d'adresses", () => {
       "page_privee",
       "page_fermee",
       "page_eteinte",
+      "espace_ou_service",
       "departement_sans_contenu",
       "siteroute_indexable",
       "faq_track_b",
@@ -126,5 +128,29 @@ describe("familles d'adresses", () => {
   it("un contexte vide ne classe jamais une page en indexable", () => {
     const vide: ContexteFamilles = { cheminsDuPlan: new Set(), routesIndexables: new Set() };
     expect(classer("https://axion-ia.com/fr/a-propos", vide).etatAttendu).toBe("a_classer");
+  });
+});
+
+describe("familles ajoutées : espaces privés et pages de service (adresses inventées)", () => {
+  const classer = (url: string) => classerAdresse(normaliserAdresse(url)!, CTX);
+
+  it("noindex voulu, plus « à classer » ni « redirection »", () => {
+    for (const [chemin, famille] of [
+      ["/fr/espace-client/dossier-invente", "espace_ou_service"],
+      ["/fr/portail", "espace_ou_service"],
+      ["/fr/desabonnement", "espace_ou_service"],
+      ["/questionnaire/jeton-invente", "lien_personnel"],
+      ["/apporteur/dossier/x/y", "lien_personnel"],
+    ]) {
+      expect(classer(`https://axion-ia.com${chemin}`)).toEqual({
+        famille,
+        etatAttendu: "noindex_voulu",
+      });
+    }
+  });
+
+  it("une adresse voisine hors de ces familles ne bouge pas", () => {
+    expect(classer("https://axion-ia.com/fr/portail-invente").famille).toBe("a_classer");
+    expect(classer("https://axion-ia.com/apporteur/page-inventee").famille).toBe("sans_fr");
   });
 });

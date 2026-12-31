@@ -50,6 +50,10 @@ interface Regle {
 
 const PARAMETRES_SUIVI = /(?:^|[?&])(?:depuis|service|q|utm_[a-z]+|gclid|fbclid)=/;
 const PAGES_CONSOLIDEES = /^\/fr\/(?:appel|contact|demande-devis)$/;
+const LIENS_PERSONNELS =
+  /^\/(?:document|questionnaire|guide-reseau|apporteur\/dossier|formateur\/dossier)\//;
+const ESPACES_ET_SERVICES =
+  /^\/fr\/(?:espace-client|espace-formateur|portail|mes-donnees|confirmation|desabonnement|vivier-opposition|completer-ma-candidature|apercu-contenu|recherche)(?:\/|$)/;
 const segments = (p: string): string[] => p.split("/").filter(Boolean);
 const estFichier = (p: string): boolean => /\.[a-z0-9]{2,5}$/i.test(p);
 
@@ -110,6 +114,13 @@ export const REGLES: ReadonlyArray<Regle> = [
     test: (a) => /\/appel\/(?:[^/]+\/)?reserver(?:\/|$)/.test(a.pathname),
   },
   {
+    // Espaces à lien personnel, servis SANS /fr/ avec `X-Robots-Tag: noindex` (next.config) : avant
+    // « sans_fr », qui attendrait à tort une redirection.
+    famille: "lien_personnel",
+    etatAttendu: "noindex_voulu",
+    test: (a) => LIENS_PERSONNELS.test(a.pathname),
+  },
+  {
     famille: "fichier_technique",
     etatAttendu: "a_classer",
     test: (a) => !a.pathname.startsWith("/fr/") && estFichier(a.pathname),
@@ -149,6 +160,12 @@ export const REGLES: ReadonlyArray<Regle> = [
     famille: "page_eteinte",
     etatAttendu: "introuvable_voulue",
     test: horsIndex("page_eteinte"),
+  },
+  {
+    // Espaces connectés et pages de service du site : noindex par leur page ou leur gabarit.
+    famille: "espace_ou_service",
+    etatAttendu: "noindex_voulu",
+    test: (a) => ESPACES_ET_SERVICES.test(a.pathname),
   },
   {
     // L10 : un département absent du plan l'est exprès (ni collaborateur, ni contenu propre).
