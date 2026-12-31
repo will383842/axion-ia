@@ -20,6 +20,8 @@ import {
   Champ,
   Grille,
   ListeCochee,
+  CARTE_INSECABLE,
+  objectifsEnTete,
   Para,
   PageContrat,
   TitreNumerote,
@@ -283,6 +285,22 @@ function ClauseConditionSuspensiveOpco({
   );
 }
 
+/** La seconde carte reste d'un seul tenant tant que ses textes libres sont courts. */
+function champsCourts(data: ConventionData): boolean {
+  return (
+    [
+      data.publicVise,
+      data.lieu,
+      ...(data.stagiairesNommes ?? []),
+      data.stagiairesADesigner,
+      data.ecartEffectif,
+      data.moyensPedagogiques,
+      data.modalitesEvaluation,
+      data.sanction,
+    ].join("").length < CARTE_INSECABLE
+  );
+}
+
 // ============================================================
 // Composant
 // ============================================================
@@ -373,13 +391,35 @@ export function ConventionPdf({
 
         {/* 2. Objet */}
         <TitreNumerote titre="2. Objet de la convention" rang={1} mot="convention" />
-        <Carte style={{ marginBottom: mm(2.6) }}>
+        {/* REFONTE-507 — deux cartes entières : une seule se coupait d'une page à l'autre. */}
+        <Carte
+          style={{ marginBottom: mm(2.6) }}
+          insecable={
+            data.intitule.length +
+              data.objectifs.slice(0, objectifsEnTete(data.objectifs, 10)).join("").length <
+            CARTE_INSECABLE
+          }
+        >
           <Text style={sc.libelle}>Intitulé</Text>
           <Text style={local.intitule}>{data.intitule}</Text>
-          <Carte teinte="anis" style={{ marginBottom: mm(2.6) }}>
+          <Carte teinte="anis">
             <Text style={sc.libelle}>Objectifs</Text>
-            <ListeCochee items={data.objectifs} />
+            <ListeCochee items={data.objectifs.slice(0, objectifsEnTete(data.objectifs, 10))} />
           </Carte>
+        </Carte>
+        {objectifsEnTete(data.objectifs, 10) < data.objectifs.length ? (
+          <Carte
+            teinte="anis"
+            style={{ marginBottom: mm(2.6) }}
+            insecable={
+              data.objectifs.slice(objectifsEnTete(data.objectifs, 10)).join("").length <
+              CARTE_INSECABLE
+            }
+          >
+            <ListeCochee items={data.objectifs.slice(objectifsEnTete(data.objectifs, 10))} />
+          </Carte>
+        ) : null}
+        <Carte style={{ marginBottom: mm(2.6) }} insecable={champsCourts(data)}>
           <Grille>
             <Champ label="Public visé" value={data.publicVise} largeur="33.3%" />
             <Champ
@@ -469,24 +509,24 @@ export function ConventionPdf({
                 Payable en totalité à réception de facture — aucun acompte à la signature.
               </Text>
             )}
-          </View>
-          {/*
+            {/*
             🔴 F25 — la mention TVA vient du régime CONFIGURÉ, jamais d'une
             constante. L'exonération 261-4-4° était imprimée en dur alors que
             `regime_tva` vaut « assujetti » : on annonçait une exonération non
             détenue sur une pièce contractuelle et sur les kits financeurs.
             `null` en régime assujetti → aucun bloc, ce qui est correct.
           */}
-          {identite.mentionTvaRegime ? (
-            <Text style={sc.mention}>{identite.mentionTvaRegime}</Text>
-          ) : (
-            /* En régime assujetti, aucune mention n'était portée : le client
+            {identite.mentionTvaRegime ? (
+              <Text style={sc.mention}>{identite.mentionTvaRegime}</Text>
+            ) : (
+              /* En régime assujetti, aucune mention n'était portée : le client
                découvrait la TVA sur la facture. On dit que les prix sont HT. */
-            <Text style={sc.mention}>
-              Prix exprimés hors taxes. La taxe sur la valeur ajoutée au taux en vigueur au jour de
-              la facturation s&apos;y ajoute.
-            </Text>
-          )}
+              <Text style={sc.mention}>
+                Prix exprimés hors taxes. La taxe sur la valeur ajoutée au taux en vigueur au jour
+                de la facturation s&apos;y ajoute.
+              </Text>
+            )}
+          </View>
           <Text style={sc.mention}>
             Règlement à trente (30) jours à compter de la date d&apos;émission de la facture. Tout
             retard de paiement entraîne de plein droit des pénalités au taux directeur de la Banque

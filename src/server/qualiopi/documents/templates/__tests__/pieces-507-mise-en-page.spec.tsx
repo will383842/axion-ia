@@ -331,3 +331,31 @@ describe("REFONTE-507, point 9 — champs libres longs", () => {
     }
   }, 120_000);
 });
+
+/** Page où s'imprime le premier morceau de texte commençant par `debut`. */
+const pageDe = (r: Rendu, debut: string): number =>
+  r.pages.findIndex((p) => p.some((t) => t.str.startsWith(debut)));
+
+describe("REFONTE-507, point D — la carte « Objet » ne se coupe pas, la page 1 n'est pas vide", () => {
+  it("les 22 formations, deux conventions", async () => {
+    const fautes: string[] = [];
+    for (const c of cas507(30)) {
+      const r = await rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
+        data: c.data,
+        identite: IDENTITE_486,
+      });
+      // Deux cartes entières : chacune commence et finit sur la même page.
+      const cartes: Array<[string, string]> = [
+        ["Intitulé", "Objectifs"],
+        ["Public visé", "Sanction de la formation"],
+      ];
+      for (const [debut, fin] of cartes) {
+        if (pageDe(r, debut) !== pageDe(r, fin))
+          fautes.push(`${c.nom} : carte « ${debut} » coupée`);
+      }
+      const bas = Math.max(...r.pages[0]!.filter((t) => t.y < 770).map((t) => t.y));
+      if (bas < 0.7 * 841.89) fautes.push(`${c.nom} : page 1 vide sous ${Math.round(bas)} pt`);
+    }
+    expect(fautes).toEqual([]);
+  }, 900_000);
+});

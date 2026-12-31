@@ -44,6 +44,8 @@ import {
   Champ,
   Grille,
   ListeCochee,
+  CARTE_INSECABLE,
+  objectifsEnTete,
   Para,
   PageContrat,
   TitreNumerote,
@@ -302,6 +304,19 @@ function ClauseConditionSuspensiveOpco({
   );
 }
 
+/** La seconde carte reste d'un seul tenant tant que ses textes libres sont courts. */
+function champsCourts(data: ConventionTripartiteData): boolean {
+  return (
+    [
+      data.publicVise,
+      data.lieu,
+      data.moyensPedagogiques,
+      data.modalitesEvaluation,
+      data.sanction,
+    ].join("").length < CARTE_INSECABLE
+  );
+}
+
 // ============================================================
 // Composant
 // ============================================================
@@ -387,13 +402,35 @@ export function ConventionTripartitePdf({
 
         {/* 2. Objet */}
         <TitreNumerote titre="2. Objet de la convention" rang={1} mot="convention" />
-        <Carte style={{ marginBottom: mm(2.6) }}>
+        {/* REFONTE-507 — deux cartes entières : une seule se coupait d'une page à l'autre. */}
+        <Carte
+          style={{ marginBottom: mm(2.6) }}
+          insecable={
+            data.intitule.length +
+              data.objectifs.slice(0, objectifsEnTete(data.objectifs, 5)).join("").length <
+            CARTE_INSECABLE
+          }
+        >
           <Text style={sc.libelle}>Intitulé</Text>
           <Text style={local.intitule}>{data.intitule}</Text>
-          <Carte teinte="anis" style={{ marginBottom: mm(2.6) }}>
+          <Carte teinte="anis">
             <Text style={sc.libelle}>Objectifs</Text>
-            <ListeCochee items={data.objectifs} />
+            <ListeCochee items={data.objectifs.slice(0, objectifsEnTete(data.objectifs, 5))} />
           </Carte>
+        </Carte>
+        {objectifsEnTete(data.objectifs, 5) < data.objectifs.length ? (
+          <Carte
+            teinte="anis"
+            style={{ marginBottom: mm(2.6) }}
+            insecable={
+              data.objectifs.slice(objectifsEnTete(data.objectifs, 5)).join("").length <
+              CARTE_INSECABLE
+            }
+          >
+            <ListeCochee items={data.objectifs.slice(objectifsEnTete(data.objectifs, 5))} />
+          </Carte>
+        ) : null}
+        <Carte style={{ marginBottom: mm(2.6) }} insecable={champsCourts(data)}>
           <Grille>
             <Champ label="Public visé" value={data.publicVise} largeur="33.3%" />
             <Champ

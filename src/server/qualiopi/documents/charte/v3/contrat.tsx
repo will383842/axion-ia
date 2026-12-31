@@ -660,7 +660,8 @@ export function ListeCochee({
           style={{ flexDirection: "row", marginTop: mm(1.2) }}
           wrap={typeof item === "string" && item.length > PUCE_LONGUE}
         >
-          <View style={{ marginTop: 1 }}>
+          {/* Taille écrite : sans elle, un saut de page pouvait aplatir la coche (NaN au rendu). */}
+          <View style={{ marginTop: 1, width: mm(4.4), height: mm(4.4) }}>
             <Coche {...(couleur === undefined ? {} : { couleur })} />
           </View>
           <Text style={{ flex: 1, marginLeft: mm(2.6), fontSize: CORPS, lineHeight: 1.4 }}>
@@ -709,6 +710,25 @@ export function Carte({
 const CHAMP_LONG = 500;
 /** Au-delà, une puce cochée peut dépasser la place restante : elle devient sécable. */
 const PUCE_LONGUE = 1_500;
+
+/** Largeur d'une ligne d'objectif, en caractères (estimation prudente). */
+const CARACTERES_PAR_OBJECTIF = 80;
+/** Au-delà de ce nombre de caractères, une carte d'un seul tenant risquerait de dépasser la page. */
+export const CARTE_INSECABLE = 2_500;
+
+/**
+ * REFONTE-507 — la carte « Objet » ne se coupe pas d'une page à l'autre : elle devient deux cartes
+ * entières. Nombre d'objectifs que la première peut porter sous les parties, en `lignes` estimées ;
+ * les suivants ouvrent la seconde. Au moins un.
+ */
+export function objectifsEnTete(objectifs: ReadonlyArray<string>, lignes: number): number {
+  let total = 0;
+  for (const [i, o] of objectifs.entries()) {
+    total += Math.ceil(o.length / CARACTERES_PAR_OBJECTIF) + 0.25;
+    if (total > lignes && i > 0) return i;
+  }
+  return objectifs.length;
+}
 
 /** Libellé au-dessus, valeur en gras. `required` et vide : « Non renseigné », dit en clair. */
 export function Champ({
