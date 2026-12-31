@@ -26,9 +26,10 @@ import type { PreuveSignature } from "@/server/qualiopi/documents/base-layout";
 import { LEGAL_MENTIONS, formatHeuresCentiemes } from "@/server/qualiopi/legal/legal-mentions";
 import { heuresMinutesFr } from "@/server/qualiopi/evaluations/heures-suivies";
 import { lirePositionnement } from "@/server/qualiopi/positionnement/lecture-positionnement";
-import { AttestationPdf } from "../../attestation";
-import { AttestationPartiellePdf } from "../../attestation-partielle";
-import { CertificatRealisationPdf } from "../../certificat-realisation";
+// Ces brouillons reprennent le texte de la v2, archivée depuis le dessin v3 (REFONTE-483).
+import { AttestationPdf } from "../../archives/attestation.v2";
+import { AttestationPartiellePdf } from "../../archives/attestation-partielle.v2";
+import { CertificatRealisationPdf } from "../../archives/certificat-realisation.v2";
 import { ReleveConnexionPdf } from "../../releve-connexion";
 import { EvaluationRealiseePdf } from "../../evaluation-realisee";
 import { SatisfactionRempliePdf } from "../../satisfaction-remplie";

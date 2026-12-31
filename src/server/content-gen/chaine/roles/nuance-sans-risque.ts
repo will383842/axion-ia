@@ -163,6 +163,10 @@ export const porteAutreSens = (t: string): boolean =>
   ATTRIBUE.test(t) ||
   SENSIBLES.some((m) => m.test(sansSur(t)));
 
+/** Obligation, droit, financement, résultat, généralisation, argent ou proportion. */
+export const porteFamilleSensible = (t: string): boolean =>
+  [MARGE, REDUCTION, AUTRES_ALLEGATIONS, ...ARGENT, ...SENSIBLES].some((m) => m.test(sansSur(t)));
+
 const ouvreurDe = (t: string) => /^[«"“(\s]*(\p{L}+)/u.exec(t);
 
 /**

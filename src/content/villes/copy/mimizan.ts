@@ -49,7 +49,7 @@ export const MIMIZAN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mimizan et le pays de Born ?",
-      a: "Oui, Axion-IA.com intervient à Mimizan (Bourg et Plage) et le pays de Born (Bias, Aureilhan, Pontenx-les-Forges, Sainte-Eulalie-en-Born). Couverture océan, lac et forêt. Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, Axion-IA.com intervient à Mimizan (Bourg et Plage) et le pays de Born (Bias, Aureilhan, Pontenx-les-Forges, Sainte-Eulalie-en-Born). Couverture océan, lac et forêt. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour l'industrie papetière ?",

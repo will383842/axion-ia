@@ -24,7 +24,7 @@ export const AMIENS_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Amiens : nous identifions ce qui peut être automatisé chez vous et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services) — de l'artisan TPE aux grands sites industriels P&G et Valeo.",
+      fr: "Audit IA opérationnel à Amiens : nous identifions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services) — de l'artisan TPE aux grands sites industriels P&G et Valeo.",
       en: "Operational AI audit in Amiens: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments) — from micro-businesses to large industrial sites like P&G and Valeo.",
     },
     interventions: {
@@ -76,7 +76,7 @@ export const AMIENS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Le devis correspond à ce que vous êtes : TPE artisanale du bassin amiénois, PME industrielle ou logistique, association, collectivité.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. Le devis correspond à ce que vous êtes : TPE artisanale du bassin amiénois, PME industrielle ou logistique, association, collectivité.",
         whyHere: [
           "Amiens est une place industrielle de premier plan : P&G y opère son 2e site mondial (Ariel/Dash/Lenor), Valeo y dirige son centre mondial des transmissions hybrides — des grands comptes où l'IA de production et l'automatisation qualité ont un ROI massif.",
           "Le tissu de PME amiénois est dense et varié : distributeurs, prestataires de services industriels, cabinets conseils, sous-traitants aéronautiques en périphérie — autant de structures qui bénéficient d'un audit ciblé sur leurs processus métier.",

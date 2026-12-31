@@ -99,10 +99,20 @@ beforeEach(() => {
   h.genererFactureLibre.mockResolvedValue({ factureId: "f", numero: "N", chorusProRequis: false });
 });
 
+/** Ce que l'écran envoie : la nature et les montants confirmés (l'écriture est simulée ici). */
+const emettre = (entree: { devisId: string; acomptePercent?: number; palierRang?: number }) =>
+  genererFactureDepuisDevisAction({
+    nature: entree.acomptePercent === undefined ? "solde" : "acompte",
+    montantHtConfirmeCents: 0,
+    montantTtcConfirmeCents: 0,
+    dejaFactureConfirmeCents: 0,
+    ...entree,
+  });
+
 describe("garde « formule retenue »", () => {
   it("offre non NULL et aucune formule retenue → refus, rien n'est facturé", async () => {
     h.devisFind.mockResolvedValue(devis({ formuleRetenue: null, lignes: [] }));
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
     expect(r).toMatchObject({ error: expect.stringContaining("aucune formule retenue") });
     expect(h.genererFactureLibre).not.toHaveBeenCalled();
   });
@@ -112,7 +122,7 @@ describe("garde « formule retenue »", () => {
     async (etat) => {
       h.actif.mockResolvedValue(etat === "actif");
       h.devisFind.mockResolvedValue(devis({ formuleRetenue: null }));
-      const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+      const r = await emettre({ devisId: DEVIS_ID });
       expect(r).toMatchObject({ error: expect.stringContaining("aucune formule retenue") });
       expect(h.genererFactureLibre).not.toHaveBeenCalled();
       expect(h.actif).not.toHaveBeenCalled();
@@ -121,7 +131,7 @@ describe("garde « formule retenue »", () => {
 
   it("devis classique (offre NULL) : jamais de lecture de l'interrupteur, facturation inchangée", async () => {
     h.devisFind.mockResolvedValue(devis({ offre: null, formuleRetenue: null }));
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 30 });
     expect("data" in r).toBe(true);
     expect(h.actif).not.toHaveBeenCalled();
     // Historique : round(100005 × 30 %) = 30002 (et non 30001)
@@ -132,7 +142,7 @@ describe("garde « formule retenue »", () => {
 describe("acompte = palier de l'échéancier", () => {
   it("palier 1 : montant IMPRIMÉ par le devis (30001), pas l'arrondi historique (30002)", async () => {
     h.devisFind.mockResolvedValue(devis());
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 30 });
     expect("data" in r).toBe(true);
     expect(h.genererFactureLibre.mock.calls[0]![0].lignes[0]).toMatchObject({
       prixUnitaireHtCents: 30001,
@@ -142,20 +152,20 @@ describe("acompte = palier de l'échéancier", () => {
 
   it("% différent du palier suivant → refus", async () => {
     h.devisFind.mockResolvedValue(devis());
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 50 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 50 });
     expect(r).toMatchObject({ error: expect.stringContaining("palier suivant") });
     expect(h.genererFactureLibre).not.toHaveBeenCalled();
   });
 
   it("le palier suivant est le solde → l'acompte est refusé", async () => {
     h.devisFind.mockResolvedValue(devis({}, 2));
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 40 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 40 });
     expect(r).toMatchObject({ error: expect.stringContaining("est le solde") });
   });
 
   it("solde après deux acomptes : total − acomptes = palier 3 (40003), Σ = total", async () => {
     h.devisFind.mockResolvedValue(devis({}, 2));
-    await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    await emettre({ devisId: DEVIS_ID });
     const lignes = h.genererFactureLibre.mock.calls[0]![0].lignes as Array<{
       prixUnitaireHtCents: number;
     }>;
@@ -166,7 +176,7 @@ describe("acompte = palier de l'échéancier", () => {
     "solde demandé alors que %i facture(s) émise(s) : paliers intermédiaires non sautés → refus",
     async (nb) => {
       h.devisFind.mockResolvedValue(devis({}, nb));
-      const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+      const r = await emettre({ devisId: DEVIS_ID });
       expect(r).toMatchObject({ error: expect.stringContaining("palier suivant") });
       expect(h.genererFactureLibre).not.toHaveBeenCalled();
     },
@@ -174,7 +184,7 @@ describe("acompte = palier de l'échéancier", () => {
 
   it("tous les paliers facturés → acompte refusé", async () => {
     h.devisFind.mockResolvedValue(devis({}, 3));
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 30 });
     expect("error" in r).toBe(true);
     expect(h.genererFactureLibre).not.toHaveBeenCalled();
   });
@@ -229,7 +239,7 @@ describe("palier affiché périmé (pourcentages égaux)", () => {
   // Paliers 30 / 30 / 40 : après le palier 1, l'ancien écran demande encore « 30 % ».
   it("rang affiché dépassé → refus, rien n'est émis", async () => {
     h.devisFind.mockResolvedValue(devis({}, 1));
-    const r = await genererFactureDepuisDevisAction({
+    const r = await emettre({
       devisId: DEVIS_ID,
       acomptePercent: 30,
       palierRang: 1,
@@ -240,14 +250,14 @@ describe("palier affiché périmé (pourcentages égaux)", () => {
 
   it("solde demandé depuis un écran périmé → refus", async () => {
     h.devisFind.mockResolvedValue(devis({}, 2));
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, palierRang: 2 });
+    const r = await emettre({ devisId: DEVIS_ID, palierRang: 2 });
     expect(r).toMatchObject({ error: expect.stringContaining("palier affiché") });
     expect(h.genererFactureLibre).not.toHaveBeenCalled();
   });
 
   it("rang à jour → émis", async () => {
     h.devisFind.mockResolvedValue(devis({}, 1));
-    const r = await genererFactureDepuisDevisAction({
+    const r = await emettre({
       devisId: DEVIS_ID,
       acomptePercent: 30,
       palierRang: 2,
@@ -257,7 +267,7 @@ describe("palier affiché périmé (pourcentages égaux)", () => {
 
   it("sans rang (ancien onglet) : comportement actuel", async () => {
     h.devisFind.mockResolvedValue(devis({}, 1));
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 30 });
     expect("data" in r).toBe(true);
   });
 });

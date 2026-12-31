@@ -170,7 +170,7 @@ const devisEnvoye = {
   statut: "envoye",
   offre: null,
   documentGenereId: "piece-1",
-  dateValidite: null,
+  dateValidite: new Date(Date.now() + 86_400_000),
   fichierPdfUrl: PDF_CLE,
   client: { raisonSociale: "ACME", contactNom: null, contactFonction: null, contactEmail: ADRESSE },
 };
