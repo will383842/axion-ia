@@ -107,7 +107,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Une autre automatisation en tête ?",
       customDescription:
-        "Cette liste n'est pas exhaustive. Si vous avez une idée précise — un cas que vous voyez chez un concurrent, un agacement quotidien chez vos équipes, une demande récurrente de vos clients — décrivez-la. On revient avec un devis ferme sous 48h ouvrées.",
+        "Cette liste n'est pas exhaustive. Si vous avez une idée précise — un cas que vous voyez chez un concurrent, un agacement quotidien chez vos équipes, une demande récurrente de vos clients — décrivez-la. Vous recevez un devis écrit, et le calendrier se fixe avec vous.",
       metaTitle: "Automatisations IA service client · Axion-IA.com",
       metaDescription:
         "7 automatisations IA service client, sur devis après un échange : chatbot 24/7, tri des mails, standard téléphonique, suivi satisfaction, relance avis, réponse aux avis, centre d'aide.",
@@ -168,7 +168,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Another automation in mind?",
       customDescription:
-        "This list is not exhaustive. If you have a specific idea — something you saw at a competitor, a daily annoyance for your teams, a recurring customer request — describe it. We come back with a firm quote within 48 business hours.",
+        "This list is not exhaustive. If you have a specific idea — something you saw at a competitor, a daily annoyance for your teams, a recurring customer request — describe it. You receive a written quote, and the schedule is agreed with you.",
       metaTitle: "AI customer service automations · Axion-IA.com",
       metaDescription:
         "7 AI customer service automations, quoted after a first call: 24/7 chatbot, email triage, phone receptionist, satisfaction tracking, review requests, review replies, help center.",
@@ -234,7 +234,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Un cas commercial à part ?",
       customDescription:
-        "Vente complexe, cycle long, plusieurs interlocuteurs, secteur réglementé — chaque entreprise a son tempo. Décrivez votre processus de vente actuel, on revient avec une proposition d'automatisation chiffrée sous 48h ouvrées.",
+        "Vente complexe, cycle long, plusieurs interlocuteurs, secteur réglementé — chaque entreprise a son tempo. Décrivez votre processus de vente actuel, nous vous proposons une automatisation chiffrée, à planifier ensemble.",
       metaTitle: "Automatisations IA ventes & prospection · Axion-IA.com",
       metaDescription:
         "7 automatisations IA ventes : génération devis 30s, prospection LinkedIn, scoring leads, relances, recherche prospects, assistant RDV, priorisation pipeline. Sur devis.",
@@ -293,7 +293,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "A specific sales case?",
       customDescription:
-        "Complex sale, long cycle, multiple stakeholders, regulated industry — every business has its rhythm. Describe your current sales process, we come back with a costed proposal within 48 business hours.",
+        "Complex sale, long cycle, multiple stakeholders, regulated industry — every business has its rhythm. Describe your current sales process, we come back with a costed automation proposal that we plan together.",
       metaTitle: "AI sales & prospecting automations · Axion-IA.com",
       metaDescription:
         "7 AI sales automations: 30s quote generation, LinkedIn prospecting, lead scoring, follow-ups, prospect research, meeting assistant, pipeline prioritization. On quote.",
@@ -312,7 +312,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos posts partent tous seuls. Votre site remonte sur Google. Sans graphiste, sans rédacteur.",
       intro:
-        "Le marketing est l'usage IA où l'on voit le résultat dans les 7 jours : plus de présence en ligne, plus de visibilité, moins de coûts d'agence. Vous restez propriétaire de tout ce qu'on installe.",
+        "Le marketing est l'usage IA où les effets se voient vite : plus de présence en ligne, plus de visibilité, moins de coûts d'agence. Vous restez propriétaire de tout ce qu'on installe.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -359,7 +359,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Un besoin marketing spécifique ?",
       customDescription:
-        "Stratégie de contenu sur un secteur précis, automatisation d'un événement annuel, gestion d'une communauté multi-langue — toute idée se chiffre. Décrivez le besoin, on revient sous 48h.",
+        "Stratégie de contenu sur un secteur précis, automatisation d'un événement annuel, gestion d'une communauté multi-langue — toute idée se chiffre. Décrivez le besoin : nous vous répondons avec une piste concrète et son devis.",
       metaTitle: "Automatisations IA marketing & communication · Axion-IA.com",
       metaDescription:
         "7 automatisations IA marketing : posts réseaux sociaux, newsletter, articles SEO, visuels produits, DM Instagram, ads, personnalisation site. Devis écrit avant de commencer.",
@@ -373,7 +373,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your posts go out by themselves. Your site climbs on Google. No designer, no copywriter.",
       intro:
-        "Marketing is where AI shows results within 7 days: more online presence, more visibility, fewer agency costs. You own everything we install.",
+        "Marketing is where the effects show quickly: more online presence, more visibility, fewer agency costs. You own everything we install.",
       itemsTitle: "What we install",
       items: [
         {
@@ -419,7 +419,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "A specific marketing need?",
       customDescription:
-        "Content strategy in a specific sector, annual event automation, multi-language community management — any idea can be quoted. Describe the need, we come back within 48h.",
+        "Content strategy in a specific sector, annual event automation, multi-language community management — any idea can be quoted. Describe the need and we reply with a concrete lead and its quote.",
       metaTitle: "AI marketing & communication automations · Axion-IA.com",
       metaDescription:
         "7 AI marketing automations: social posts, newsletter, SEO articles, product visuals, Instagram DMs, ads, site personalization. Written quote before we start.",
@@ -485,7 +485,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Un autre processus à automatiser ?",
       customDescription:
-        "Toute tâche administrative répétitive est automatisable : déclarations sociales, notes de frais, relances clients, états de stock. Décrivez le processus actuel et le volume mensuel, on revient avec un devis sous 48h.",
+        "Toute tâche administrative répétitive est automatisable : déclarations sociales, notes de frais, relances clients, états de stock. Décrivez le processus actuel et le volume mensuel : le devis écrit en découle.",
       metaTitle: "Automatisations IA : tâches administratives · Axion-IA.com",
       metaDescription:
         "7 automatisations IA back-office : saisie factures, tri mails, contrats, extraction PDF, rapprochement bancaire, comptes-rendus, bons de commande. Sur devis, après un échange.",
@@ -545,7 +545,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Another process to automate?",
       customDescription:
-        "Any repetitive admin task can be automated: payroll filings, expenses, customer reminders, inventory reports. Describe the current process and monthly volume, we come back with a quote within 48h.",
+        "Any repetitive admin task can be automated: payroll filings, expenses, customer reminders, inventory reports. Describe the current process and monthly volume: the written quote follows from them.",
       metaTitle: "AI back-office & admin automations · Axion-IA.com",
       metaDescription:
         "7 AI back-office automations: invoice entry, email sorting, contracts, PDF extraction, bank reconciliation, meeting minutes, purchase orders. Quoted after a first call.",
@@ -611,7 +611,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Un sujet RH spécifique ?",
       customDescription:
-        "Politique de mobilité interne, suivi des habilitations, formation continue à la carte — chaque organisation a ses priorités RH. Décrivez le besoin, on revient sous 48h.",
+        "Politique de mobilité interne, suivi des habilitations, formation continue à la carte — chaque organisation a ses priorités RH. Exposez-nous la vôtre, nous la chiffrons par écrit.",
       metaTitle: "Automatisations IA ressources humaines · Axion-IA.com",
       metaDescription:
         "7 automatisations IA RH : résumé des CV, réponses aux candidats, chatbot procédures, fiches de poste, onboarding, plannings, entretiens. Sur devis.",
@@ -671,7 +671,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "A specific HR topic?",
       customDescription:
-        "Internal mobility policy, certification tracking, on-demand learning — every organization has its HR priorities. Describe the need, we come back within 48h.",
+        "Internal mobility policy, certification tracking, on-demand learning — every organization has its HR priorities. Tell us yours and we put a written price on it.",
       metaTitle: "AI HR automations · Axion-IA.com",
       metaDescription:
         "7 AI HR automations: CV summaries, candidate replies, procedure chatbot, job descriptions, onboarding, scheduling, reviews. On quote.",
@@ -738,7 +738,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Une analyse spécifique à automatiser ?",
       customDescription:
-        "Analyse de cohorte, segmentation marketing, scoring de risque — tout indicateur que vous regardez aujourd'hui à la main peut être automatisé. Décrivez ce que vous suivez en Excel, on revient avec un devis sous 48h.",
+        "Analyse de cohorte, segmentation marketing, scoring de risque — tout indicateur que vous regardez aujourd'hui à la main peut être automatisé. Montrez-nous ce que vous suivez dans Excel, et nous établissons un devis écrit.",
       metaTitle: "Automatisations IA données & pilotage · Axion-IA.com",
       metaDescription:
         "7 automatisations IA pilotage : tableaux de bord, analyse client, détection churn, retours clients, veille, prévisions, anomalies. Devis écrit avant de commencer.",
@@ -800,7 +800,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "A specific analysis to automate?",
       customDescription:
-        "Cohort analysis, marketing segmentation, risk scoring — any indicator you watch by hand today can be automated. Describe what you track in Excel, we come back with a quote within 48h.",
+        "Cohort analysis, marketing segmentation, risk scoring — any indicator you watch by hand today can be automated. Show us what you track in Excel and we draw up a written quote.",
       metaTitle: "AI data & analytics automations · Axion-IA.com",
       metaDescription:
         "7 AI analytics automations: dashboards, customer analysis, churn detection, feedback, intel, forecasting, anomalies. Written quote before we start.",
@@ -867,7 +867,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Votre métier n'est pas dans la liste ?",
       customDescription:
-        "Tout métier a ses tâches répétitives ou ses moments de friction. Décrivez votre journée type ou votre processus opérationnel le plus pénible, on revient avec une proposition chiffrée sous 48h.",
+        "Tout métier a ses tâches répétitives ou ses moments de friction. Décrivez votre journée type ou votre processus opérationnel le plus pénible, nous en tirons une proposition chiffrée, avec un calendrier convenu ensemble.",
       metaTitle: "Automatisations IA métier & production · Axion-IA.com",
       metaDescription:
         "7 automatisations IA métier : chiffrage chantier, menus restau, juridique, diagnostic, tournées, rapports, inventaire. Sur devis, après un échange.",
@@ -927,7 +927,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Your industry is not on the list?",
       customDescription:
-        "Every craft has its repetitive tasks and friction moments. Describe a typical day or your most painful operational process, we come back with a costed proposal within 48h.",
+        "Every craft has its repetitive tasks and friction moments. Describe a typical day or your most painful operational process, we turn it into a costed proposal, with a schedule agreed together.",
       metaTitle: "AI operations & core-business automations · Axion-IA.com",
       metaDescription:
         "7 AI operations automations: construction quotes, restaurant menus, legal, diagnosis, routes, reports, inventory. Quoted after a first call.",
@@ -988,7 +988,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "Un sujet de comm' interne particulier ?",
       customDescription:
-        "Onboarding multi-sites, change management, animation de communauté interne — tout besoin de fluidification se chiffre. Décrivez le besoin, on revient sous 48h.",
+        "Onboarding multi-sites, change management, animation de communauté interne — tout besoin de fluidification se chiffre. Racontez-nous ce qui coince, nous proposons une solution écrite.",
       metaTitle: "Automatisations IA communication interne · Axion-IA.com",
       metaDescription:
         "6 automatisations IA communication interne : chatbot RH/IT, résumé réunions, traduction, recherche docs, procédures qualité, newsletter interne. Sur devis.",
@@ -1044,7 +1044,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       ],
       customTitle: "A specific internal comms topic?",
       customDescription:
-        "Multi-site onboarding, change management, internal community — any smoothing need can be quoted. Describe the need, we come back within 48h.",
+        "Multi-site onboarding, change management, internal community — any smoothing need can be quoted. Tell us where it sticks and we propose a written solution.",
       metaTitle: "AI internal communication automations · Axion-IA.com",
       metaDescription:
         "6 AI internal communication automations: HR/IT chatbot, meeting summaries, translation, doc search, quality procedures, internal newsletter. On quote.",

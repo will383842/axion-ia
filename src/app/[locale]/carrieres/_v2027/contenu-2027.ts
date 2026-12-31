@@ -92,7 +92,7 @@ export const FAQ = [
   },
   {
     q: "Sous combien de temps avez-vous une réponse ?",
-    r: "On s'engage à revenir vers chaque candidature sous quelques jours ouvrés, que la réponse soit positive ou non.",
+    r: "On s'engage à répondre à chaque candidature, que la réponse soit positive ou non.",
   },
   {
     q: "Puis-je envoyer une candidature spontanée ?",

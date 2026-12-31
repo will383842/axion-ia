@@ -33,7 +33,7 @@ export function SitesWebWhyNow({ isFr }: SitesWebWhyNowProps): ReactNode {
     },
     {
       icon: Zap,
-      headline: isFr ? "Le RAG se déploie en semaines" : "RAG ships in weeks",
+      headline: isFr ? "Le RAG se greffe sans refonte" : "RAG fits without a rebuild",
       sub: isFr ? "Pas besoin de tout refaire pour démarrer." : "No full rebuild needed to start.",
     },
     {
