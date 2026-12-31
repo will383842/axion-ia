@@ -30,6 +30,8 @@
 //   lignes déjà inscrites sont reconnues (aucun doublon, aucune touchée) et les nombres du dossier sont recomptés
 //   depuis zéro. Même plafond par passage : en réception, les messages neufs passent après la relecture.
 //
+// Une fois aussi, les lignes de personnes que l'ancienne règle avait rangées d'office (`repechage.ts`).
+//
 // Un message illisible 5 fois pendant 24 h est inscrit sans objet ni extrait : jamais abandonné. S'il devait être
 // exclu d'après son expéditeur, il est alors compté.
 //
@@ -94,6 +96,7 @@ import {
 } from "./compte-rendu";
 import { CLE_COMPTE_RENDU, chargerCompteRendu } from "./compte-rendu-lecture";
 import { estRangeAilleurs, identifiantsRanges } from "./rapprochement";
+import { CLE_REPECHAGE, repecherLignesRangees } from "./repechage";
 import { retirerLignesRangees } from "./retrait";
 import { ADRESSE_EFFACEE, CATEGORIE_SANS_TEXTE } from "./valeurs";
 
@@ -111,6 +114,7 @@ export const CLES_ETAT = {
   reception: "emails-non-ranges.curseur",
   spam: "emails-non-ranges.curseur-spam",
   compteRendu: CLE_COMPTE_RENDU,
+  repechage: CLE_REPECHAGE,
 } as const;
 
 /** Début de la reprise : 7 décembre 2026, minuit à Paris. */
@@ -133,7 +137,7 @@ const RELECTURE_REPRISE_MS = 60 * 60 * 1000;
 const VUS_MAX = 10_000;
 
 /** Numéro de la règle d'un dossier, gardé avec son curseur. Un état sans ce numéro est relu depuis le début. */
-const REGLES: Readonly<Record<Dossier, number>> = { reception: 2, spam: 2 };
+const REGLES: Readonly<Record<Dossier, number>> = { reception: 2, spam: 3 };
 
 /** Le client Zoho, réduit à ce que ce relevé a le droit d'appeler : ni contenu, ni dossier « Envoyés ». */
 export type ClientReleve = Pick<ClientZohoMail, "listerMessagesRecus" | "lireEntetes"> &
@@ -171,6 +175,8 @@ export interface BilanPassage {
   readonly reception?: BilanDossier;
   readonly spam?: BilanDossier;
   readonly retires?: Record<MotifRetrait, number>;
+  /** Lignes remises à traiter par le rattrapage, au passage où il a lieu. */
+  readonly repechees?: number;
 }
 
 let configAbsenteDite = false;
@@ -838,14 +844,29 @@ export async function passerEmailsNonRanges(
     const reception = await releverDossier(passage, "reception");
     const spam = await releverDossier(passage, "spam");
     let retires: BilanPassage["retires"];
+    let repechees: number | undefined;
     if (!essai) {
+      if (!reception.injoignable) {
+        try {
+          repechees = await repecherLignesRangees(client, maintenant, passage.finMs);
+        } catch (e) {
+          if (estTableOuColonneAbsente(e)) throw e;
+          dire(`rattrapage interrompu (${nomErreurNeutre(e)}) : repris au passage suivant.`);
+        }
+      }
       try {
         retires = await retirerLignesRangees(maintenant);
       } catch (e) {
         dire(`retrait automatique interrompu (${nomErreurNeutre(e)}) : repris au passage suivant.`);
       }
     }
-    return { mode, reception, spam, ...(retires ? { retires } : {}) };
+    return {
+      mode,
+      reception,
+      spam,
+      ...(retires ? { retires } : {}),
+      ...(repechees === undefined ? {} : { repechees }),
+    };
   } catch (e) {
     if (estTableOuColonneAbsente(e)) {
       dire("table absente (migration pas encore jouée) : passage reporté.");

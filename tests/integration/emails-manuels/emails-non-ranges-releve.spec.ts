@@ -1104,7 +1104,7 @@ describe("dossier Spam", () => {
     expect(await lignes()).toHaveLength(2);
     // Sans le numéro de règle enregistré, le Spam serait relu à chaque passage.
     expect((await db.setting.findUnique({ where: { key: CLES_ETAT.spam } }))?.value).toMatchObject({
-      regle: 2,
+      regle: 3,
     });
     // Recompté, pas ajouté à ce qui l'était déjà ; la réception n'est pas touchée.
     expect(await exclus("spam")).toEqual({ "spam-autre": 1 });
@@ -1294,6 +1294,85 @@ describe("réception relue une fois (changement de règle)", () => {
     expect(r.reception).toMatchObject({ enregistres: 1 });
     expect(await lignes()).toEqual([]);
     expect(await etatReception()).toEqual(avant);
+  });
+});
+
+describe("lignes rangées à tort par l'ancienne règle : remises à traiter une fois", () => {
+  const noreply = (qui: string, p: Partial<Msg> = {}): Msg =>
+    msg(qui, { fromAddress: `donotreply@${qui}.exemple-fictif.fr`, ...p });
+  const CV = { subject: "Bonjour", summary: "Ma candidature.", aPieceJointe: true as const };
+  const aTraiter = async (): Promise<string[]> =>
+    (
+      await db.emailNonRange.findMany({
+        where: { ...conditionOnglet("a-traiter"), zohoMessageId: { startsWith: P } },
+        select: { zohoMessageId: true },
+      })
+    ).map((l) => l.zohoMessageId);
+  /** Ce que l'ancienne règle a laissé : la ligne inscrite, rangée d'office. */
+  const commeAvant = async (m: Msg, data: object = {}): Promise<void> => {
+    await db.emailNonRange.updateMany({
+      where: { zohoMessageId: m.messageId },
+      data: { rangeLe: T0, rangeMotif: "message-automatique", ...data },
+    });
+  };
+  const oublierRepechage = () => db.setting.deleteMany({ where: { key: CLES_ETAT.repechage } });
+
+  it("seules les lignes rangées d'office et jamais touchées reviennent, sans doublon", async () => {
+    const vraie = noreply("vraie", CV);
+    const traitee = noreply("traitee", CV);
+    const reprise = noreply("reprise", CV);
+    const ecartee = noreply("ecartee2", CV);
+    const lettre = noreply("lettre", {
+      ...CV,
+      entetes: { "list-unsubscribe": ["<mailto:x@exemple-fictif.fr>"] },
+    });
+    const commande = noreply("commande", { subject: "Votre commande fictive" });
+    const tous = [vraie, traitee, reprise, ecartee, lettre, commande];
+    const { client } = boite(tous);
+    await passer(client);
+    for (const m of tous) await commeAvant(m);
+    await commeAvant(traitee, { traiteLe: T0 });
+    await commeAvant(reprise, { rangeMotif: "message-range" });
+    await commeAvant(ecartee, { ecarteLe: T0 });
+    await oublierRepechage();
+
+    expect((await passer(client, plus(T0, 15))).repechees).toBe(1);
+    expect(await aTraiter()).toEqual([vraie.messageId]);
+    expect(await lignes()).toHaveLength(tous.length);
+  });
+
+  it("une seule fois : ce qui est rangé ensuite n'est plus repris", async () => {
+    const vraie = noreply("une-fois", CV);
+    const { client, lus } = boite([vraie]);
+    await passer(client);
+    await commeAvant(vraie);
+    await oublierRepechage();
+    await passer(client, plus(T0, 15));
+    await commeAvant(vraie);
+    const lusAvant = lus.length;
+    expect((await passer(client, plus(T0, 30))).repechees).toBeUndefined();
+    expect(await aTraiter()).toEqual([]);
+    expect(lus).toHaveLength(lusAvant);
+  });
+
+  it("en-têtes illisibles au rattrapage : dans le doute la ligne revient", async () => {
+    const vraie = noreply("panne", CV);
+    await passer(boite([vraie]).client);
+    await commeAvant(vraie);
+    await oublierRepechage();
+    await passer(boite([{ ...vraie, entetes: "panne" }]).client, plus(T0, 15));
+    expect(await aTraiter()).toEqual([vraie.messageId]);
+  });
+
+  it("essai : rien n'est écrit", async () => {
+    const vraie = noreply("essai2", CV);
+    const { client } = boite([vraie]);
+    await passer(client);
+    await commeAvant(vraie);
+    await oublierRepechage();
+    await passer(client, plus(T0, 15), { EMAILS_NON_RANGES_ENABLED: "essai" });
+    expect(await aTraiter()).toEqual([]);
+    expect(await db.setting.findUnique({ where: { key: CLES_ETAT.repechage } })).toBeNull();
   });
 });
 
