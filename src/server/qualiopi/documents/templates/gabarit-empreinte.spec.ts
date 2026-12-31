@@ -465,6 +465,9 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
     "0d2bd1ef48d2364a9de2695cc2f5745a40abb7c6f7d1f7cff9bb5f7410ccf8d0",
   // 30/12/2026 : programme v2 et convocation v3, d'avant le dessin charte v3 (REFONTE-493).
   "programme-formation.v2.tsx": "21637ac32b6e3b484cba889ee6eb016993246f1825bc15f7b5233fadbc14d3ee",
+  "programme-formation.v3.tsx": "70c35cfe6ed0335abd4729c2c1d216bd2900c3095a8dfe97ef8c5e95ca0c7585",
+  "convocation.v4.tsx": "e4b4ed4ca5b5a92e46ca73094081eacd79e6f87d663c217c13fe8a0bf51cb410",
+  "emargement.v1.tsx": "a44d2c1e95e1898c12952c792282dca945e3d4fef140b0b3be675cc144ab64ef",
   "convocation.v3.tsx": "18b5c8e97a64111097a2ca0773bc60d77b17869820b426248c784d2aabbce93c",
   "mentions-figees.ts": "6f570713a14786affb5a2a2bc2dd73f61e0ff1546dcf9ab896917ff03eb6f199",
   // 11/12/2026 : ancien paragraphe Journée IA des conventions v9 à v12, en toutes lettres.

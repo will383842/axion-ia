@@ -224,7 +224,7 @@ export function ConvocationPdf({
             <ListePuces
               items={[
                 `${majuscule(DISTANCIEL_ORDINATEUR)} fonctionnels.`,
-                `${majuscule(DISTANCIEL_CONNEXION)} (≥ 5 Mbit/s recommandé).`,
+                `${majuscule(DISTANCIEL_CONNEXION)} (5 Mbit/s ou plus recommandé).`,
                 `${DISTANCIEL_VISIO} : caméra, micro, son.`,
                 "Un espace calme et éclairé.",
               ]}

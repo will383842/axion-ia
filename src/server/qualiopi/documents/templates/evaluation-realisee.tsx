@@ -17,15 +17,9 @@
  */
 
 import React from "react";
-import { Document, View, Text } from "@react-pdf/renderer";
-import {
-  QualiopiPage,
-  pdfStyles,
-  DocSection,
-  FieldRow,
-  DataTable,
-  LegalCallout,
-} from "@/server/qualiopi/documents/base-layout";
+import * as V3 from "../charte/v3/formation";
+import { CHARTE3_COULEURS as C } from "../charte/v3/couleurs";
+import { Corps, Note, PieceSession, Rubrique, Tableau, Titre } from "../charte/v3/session";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 export interface CompetenceEvaluee {
@@ -73,54 +67,65 @@ export function EvaluationRealiseePdf({
   identite: OrganismeIdentite;
 }): React.ReactElement {
   return (
-    <Document>
-      <QualiopiPage
-        docTitle="Évaluation finale des acquis — résultat"
-        docNumber={data.reference}
-        identite={identite}
-      >
-        <View style={{ marginBottom: 10 }}>
-          <FieldRow label="Stagiaire" value={data.nomStagiaire} />
-          <FieldRow label="Formation" value={data.intituleFormation} />
-          <FieldRow label="Évaluation réalisée le" value={data.evalueeLe} />
-          <Text style={pdfStyles.paragraph}>{`Pièce tirée le ${data.tireeLe}.`}</Text>
-        </View>
+    <PieceSession
+      docTitle="Évaluation finale des acquis — résultat"
+      titre={{ debut: "Évaluation finale des acquis —", mot: "résultat" }}
+      numero={data.reference}
+      identite={identite}
+    >
+      <V3.Carte teinte="peche" insecable={false}>
+        <V3.Grille colonnes={2}>
+          <V3.Champ libelle="Stagiaire" valeur={data.nomStagiaire} />
+          <V3.Champ libelle="Formation" valeur={data.intituleFormation} />
+        </V3.Grille>
+        <V3.Champ libelle="Évaluation réalisée le" valeur={data.evalueeLe} />
+        <Corps style={V3.styles.note}>{`Pièce tirée le ${data.tireeLe}.`}</Corps>
+      </V3.Carte>
 
-        <DocSection title="Résultat">
-          <FieldRow
-            label="Score"
-            value={`${data.scoreObtenu} / ${data.scoreMax} (${data.scorePct} %)`}
-          />
-          <FieldRow label="Niveau global" value={NIVEAU_LABELS[data.niveauGlobal]} />
-          <FieldRow label="Réussite" value={data.reussite ? "Oui" : "Non"} />
-        </DocSection>
-
-        {data.competences.length > 0 ? (
-          <DocSection title="Compétences évaluées — barème : 1 Non acquis | 2 En cours | 3 Acquis">
-            <DataTable
-              columns={[
-                { key: "competence", header: "Compétence", flex: 4 },
-                { key: "note", header: "Note /3", flex: 2 },
-                { key: "observations", header: "Observations", flex: 3 },
-              ]}
-              rows={data.competences.map((c) => ({
-                competence: c.libelle,
-                note: c.note !== undefined ? NOTE_LABELS[c.note] : "Non notée",
-                observations: c.observations ?? "",
-              }))}
+      <Rubrique titre="Résultat">
+        <V3.Carte teinte="safran">
+          <V3.Grille colonnes={3}>
+            <V3.Champ
+              libelle="Score"
+              valeur={`${data.scoreObtenu} / ${data.scoreMax} (${data.scorePct} %)`}
             />
-          </DocSection>
-        ) : null}
+            <V3.Champ libelle="Niveau global" valeur={NIVEAU_LABELS[data.niveauGlobal]} />
+            <V3.Champ libelle="Réussite" valeur={data.reussite ? "Oui" : "Non"} />
+          </V3.Grille>
+        </V3.Carte>
+      </Rubrique>
 
-        <DocSection title="Recommandations">
-          <Text style={pdfStyles.paragraph}>{data.recommandations ?? "Non renseigné"}</Text>
-        </DocSection>
+      {data.competences.length > 0 ? (
+        <Tableau
+          avant={
+            <Titre
+              texte="Compétences évaluées — barème : 1 Non acquis | 2 En cours | 3 Acquis"
+              fond={C.framboise}
+              presence={0}
+            />
+          }
+          colonnes={[
+            { entete: "Compétence", flex: 4 },
+            { entete: "Note /3", flex: 2, centre: true },
+            { entete: "Observations", flex: 3 },
+          ]}
+          paquet={4}
+          lignes={data.competences.map((c) => [
+            c.libelle,
+            c.note !== undefined ? NOTE_LABELS[c.note] : "Non notée",
+            c.observations ?? "",
+          ])}
+        />
+      ) : null}
 
-        <LegalCallout variant="legal">
-          Pièce établie à partir de l&apos;évaluation finale enregistrée — Indicateur Qualiopi 11.
-          Droit d&apos;accès : {identite.dpoEmail || identite.email || "contact@formation"}.
-        </LegalCallout>
-      </QualiopiPage>
-    </Document>
+      <Rubrique titre="Recommandations" fond={V3.PEP_VERT}>
+        <Corps>{data.recommandations ?? "Non renseigné"}</Corps>
+      </Rubrique>
+
+      <Note>
+        Pièce établie à partir de l&apos;évaluation finale enregistrée — Indicateur Qualiopi 11.
+        Droit d&apos;accès : {identite.dpoEmail || identite.email || "contact@formation"}.
+      </Note>
+    </PieceSession>
   );
 }

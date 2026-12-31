@@ -68,6 +68,9 @@ import { ConvocationPdf as ConvocationPdfV1 } from "./convocation.v1";
 import { ConvocationPdf as ConvocationPdfV2 } from "./convocation.v2";
 import { ProgrammeFormationPdf as ProgrammeFormationPdfV2 } from "./programme-formation.v2";
 import { ConvocationPdf as ConvocationPdfV3 } from "./convocation.v3";
+import { ProgrammeFormationPdf as ProgrammeFormationPdfV3 } from "./programme-formation.v3";
+import { ConvocationPdf as ConvocationPdfV4 } from "./convocation.v4";
+import { EmargementPdf as EmargementPdfV1 } from "./emargement.v1";
 import { AttestationPdf as AttestationPdfV1 } from "./attestation.v1";
 import { AttestationPartiellePdf as AttestationPartiellePdfV1 } from "./attestation-partielle.v1";
 import { CertificatRealisationPdf as CertificatRealisationPdfV1 } from "./certificat-realisation.v1";
@@ -226,7 +229,8 @@ export function gabaritArchive(type: TypeGabaritSignable, version: number): Comp
 }
 
 /**
- * Pièces de formation NON signables (programme, convocation, attestations, certificat) :
+ * Pièces de formation NON signables (programme, convocation, attestations, certificat, feuille
+ * d'émargement) :
  * leurs versions remplacées sont conservées ici pour re-rendre à l'identique une pièce émise avant
  * le passage à la charte 2027 (la v2 des attestations, du certificat et du programme, d'avant le
  * dessin charte v3 ; les v2 et v3 de la convocation, d'avant l'information sur l'espace client puis
@@ -244,11 +248,19 @@ export const GABARITS_ARCHIVES_FORMATION: Readonly<
       fichier: "programme-formation.v2.tsx",
       Composant: ProgrammeFormationPdfV2 as unknown as ComposantPiece,
     },
+    3: {
+      fichier: "programme-formation.v3.tsx",
+      Composant: ProgrammeFormationPdfV3 as unknown as ComposantPiece,
+    },
+  },
+  emargement: {
+    1: { fichier: "emargement.v1.tsx", Composant: EmargementPdfV1 as unknown as ComposantPiece },
   },
   convocation: {
     1: { fichier: "convocation.v1.tsx", Composant: ConvocationPdfV1 as unknown as ComposantPiece },
     2: { fichier: "convocation.v2.tsx", Composant: ConvocationPdfV2 as unknown as ComposantPiece },
     3: { fichier: "convocation.v3.tsx", Composant: ConvocationPdfV3 as unknown as ComposantPiece },
+    4: { fichier: "convocation.v4.tsx", Composant: ConvocationPdfV4 as unknown as ComposantPiece },
   },
   attestation: {
     1: { fichier: "attestation.v1.tsx", Composant: AttestationPdfV1 as unknown as ComposantPiece },

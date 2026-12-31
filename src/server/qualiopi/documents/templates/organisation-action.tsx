@@ -17,14 +17,10 @@
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
-import {
-  QualiopiPage,
-  DocSection,
-  FieldRow,
-  DataTable,
-  pdfStyles,
-} from "@/server/qualiopi/documents/base-layout";
+import { View } from "@react-pdf/renderer";
+import * as V3 from "../charte/v3/formation";
+import { CHARTE3_COULEURS as C } from "../charte/v3/couleurs";
+import { Corps, Note, PieceSession, Rubrique, Tableau } from "../charte/v3/session";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================
@@ -89,112 +85,121 @@ export function OrganisationActionPdf({
   const auMoinsUnPrevisionnel = data.jours.some((j) => !j.horairesConfirmes);
 
   return (
-    <Document>
-      <QualiopiPage
-        docTitle="Organisation de l'action de formation"
-        docNumber={data.numero}
-        identite={identite}
-        {...(data.estCopie ? { estCopie: true as const } : {})}
-        {...(data.estSpecimen ? { estSpecimen: true as const } : {})}
-        {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
-      >
-        {/* 1. Identification */}
-        <DocSection title="1. Identification de l'action">
-          <FieldRow label="Intitulé" value={data.intitule} required />
-          <FieldRow label="Session" value={data.numeroSession} />
-          <FieldRow
-            label="Durée totale"
-            value={`${data.dureeHeures} heure${data.dureeHeures > 1 ? "s" : ""}`}
-            required
-          />
-          <FieldRow label="Modalité" value={data.modalite} required />
-          <FieldRow label="Lieu de déroulement" value={data.lieu} required />
-          <FieldRow
-            label="Effectif prévu"
-            value={`${data.effectifPrevu} stagiaire${data.effectifPrevu > 1 ? "s" : ""}`}
-          />
-          <FieldRow label="Date d'édition" value={data.dateEdition} />
-        </DocSection>
+    <PieceSession
+      docTitle="Organisation de l'action de formation"
+      titre={{ debut: "Organisation de l'action de", mot: "formation" }}
+      numero={data.numero}
+      identite={identite}
+      hauteurBandeau={120}
+      {...(data.estCopie ? { estCopie: true as const } : {})}
+      {...(data.estSpecimen ? { estSpecimen: true as const } : {})}
+      {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
+    >
+      {/* 1. Identification */}
+      <Rubrique pastille="1." titre="Identification de l'action">
+        <V3.Carte style={{ marginBottom: 0 }} insecable={false}>
+          <V3.Champ libelle="Intitulé" valeur={data.intitule} obligatoire />
+          <V3.Champ libelle="Lieu de déroulement" valeur={data.lieu} obligatoire />
+          <V3.Grille colonnes={3}>
+            <V3.Champ libelle="Session" valeur={data.numeroSession} />
+            <V3.Champ
+              libelle="Durée totale"
+              valeur={`${data.dureeHeures} heure${data.dureeHeures > 1 ? "s" : ""}`}
+              obligatoire
+            />
+            <V3.Champ libelle="Modalité" valeur={data.modalite} obligatoire />
+            <V3.Champ
+              libelle="Effectif prévu"
+              valeur={`${data.effectifPrevu} stagiaire${data.effectifPrevu > 1 ? "s" : ""}`}
+            />
+            <V3.Champ libelle="Date d'édition" valeur={data.dateEdition} />
+          </V3.Grille>
+        </V3.Carte>
+      </Rubrique>
 
-        {/* 2. Calendrier — le cœur de la pièce */}
-        <DocSection title="2. Calendrier de déroulement">
-          {data.jours.length > 0 ? (
-            <>
-              <DataTable
-                columns={[
-                  { key: "date", header: "Date", flex: 2 },
-                  { key: "horaires", header: "Horaires", flex: 2, align: "center" },
-                  { key: "formateur", header: "Formateur", flex: 3 },
-                ]}
-                rows={data.jours.map((j) => ({
-                  date: j.date,
-                  horaires: `${j.heureDebut} – ${j.heureFin}${j.horairesConfirmes ? "" : " *"}`,
-                  formateur: j.formateur || data.formateurPrincipal || "—",
-                }))}
-              />
-              {auMoinsUnPrevisionnel ? (
-                <Text style={pdfStyles.legalNote}>
-                  * Horaires prévisionnels, non encore confirmés. Les horaires constatés figurent
-                  sur les feuilles d&apos;émargement.
-                </Text>
-              ) : null}
-            </>
-          ) : (
-            /*
-              On DIT que le calendrier n'est pas arrêté plutôt que d'imprimer une
-              section vide : les dates de début et de fin restent portées par la
-              convention, et une pièce qui nomme sa lacune est vérifiable.
-            */
-            <Text style={pdfStyles.legalNote}>
-              Le calendrier détaillé n&apos;est pas encore arrêté pour cette session. Les dates de
-              début et de fin figurent sur la convention de formation.
-            </Text>
-          )}
-        </DocSection>
+      {/* 2. Calendrier — le cœur de la pièce */}
+      <Rubrique pastille="2." titre="Calendrier de déroulement" fond={C.framboise}>
+        {data.jours.length > 0 ? (
+          <>
+            <Tableau
+              colonnes={[
+                { entete: "Date", flex: 2 },
+                { entete: "Horaires", flex: 2, centre: true },
+                { entete: "Formateur", flex: 3 },
+              ]}
+              paquet={8}
+              lignes={data.jours.map((j) => [
+                j.date,
+                `${j.heureDebut} – ${j.heureFin}${j.horairesConfirmes ? "" : " *"}`,
+                j.formateur || data.formateurPrincipal || "—",
+              ])}
+            />
+            {auMoinsUnPrevisionnel ? (
+              <Note>
+                * Horaires prévisionnels, non encore confirmés. Les horaires constatés figurent sur
+                les feuilles d&apos;émargement.
+              </Note>
+            ) : null}
+          </>
+        ) : (
+          /*
+            On DIT que le calendrier n'est pas arrêté plutôt que d'imprimer une
+            section vide : les dates de début et de fin restent portées par la
+            convention, et une pièce qui nomme sa lacune est vérifiable.
+          */
+          <Note>
+            Le calendrier détaillé n&apos;est pas encore arrêté pour cette session. Les dates de
+            début et de fin figurent sur la convention de formation.
+          </Note>
+        )}
+      </Rubrique>
 
-        {/* 3. Rythme */}
-        <DocSection title="3. Durée et rythme">
-          <FieldRow label="Rythme" value={data.rythme} />
-          <Text style={pdfStyles.paragraph}>
-            L&apos;assiduité est suivie par demi-journée : émargement signé par le stagiaire et le
-            formateur en présentiel, relevé de connexion horodaté en distanciel. Ces pièces
-            constituent la preuve de l&apos;exécution de l&apos;action.
-          </Text>
-        </DocSection>
+      {/* 3. Rythme */}
+      <Rubrique pastille="3." titre="Durée et rythme" fond={V3.PEP_VERT}>
+        <V3.Champ libelle="Rythme" valeur={data.rythme} />
+        <Corps>
+          L&apos;assiduité est suivie par demi-journée : émargement signé par le stagiaire et le
+          formateur en présentiel, relevé de connexion horodaté en distanciel. Ces pièces
+          constituent la preuve de l&apos;exécution de l&apos;action.
+        </Corps>
+      </Rubrique>
 
-        {/* 4. Encadrement */}
-        <DocSection title="4. Encadrement et coordination">
-          <FieldRow
-            label="Formateur principal"
-            value={data.formateurPrincipal || "Non renseigné"}
-            required
-          />
-          <FieldRow label="Coordination pédagogique" value={identite.email || "—"} />
-          {/* Le nom d'abord : un e-mail générique ne désigne personne (ind. 26 du
-              Référentiel national qualité). Cf. le même correctif sur convocation et livret. */}
-          <FieldRow
-            label="Référent handicap"
-            value={
-              identite.referentHandicapNom || data.referentHandicapEmail || identite.email || "—"
-            }
-          />
-          <FieldRow
-            label="Contact référent"
-            value={data.referentHandicapEmail || identite.email || "—"}
-          />
-          <Text style={pdfStyles.paragraph}>
-            Les stagiaires reçoivent une convocation précisant dates, horaires et lieu, ainsi
-            qu&apos;un livret d&apos;accueil. Toute difficulté d&apos;organisation peut être
-            signalée au contact ci-dessus ; les réclamations sont tracées et suivies.
-          </Text>
-        </DocSection>
+      {/* 4. Encadrement */}
+      <Rubrique pastille="4." titre="Encadrement et coordination" fond={C.prune}>
+        <View>
+          <V3.Grille colonnes={2}>
+            <V3.Champ
+              libelle="Formateur principal"
+              valeur={data.formateurPrincipal || "Non renseigné"}
+              obligatoire
+            />
+            <V3.Champ libelle="Coordination pédagogique" valeur={identite.email || "—"} />
+            {/* Le nom d'abord : un e-mail générique ne désigne personne (ind. 26 du
+                Référentiel national qualité). Cf. le même correctif sur convocation et livret. */}
+            <V3.Champ
+              libelle="Référent handicap"
+              valeur={
+                identite.referentHandicapNom || data.referentHandicapEmail || identite.email || "—"
+              }
+            />
+            <V3.Champ
+              libelle="Contact référent"
+              valeur={data.referentHandicapEmail || identite.email || "—"}
+            />
+          </V3.Grille>
+        </View>
+        <Corps>
+          Les stagiaires reçoivent une convocation précisant dates, horaires et lieu, ainsi
+          qu&apos;un livret d&apos;accueil. Toute difficulté d&apos;organisation peut être signalée
+          au contact ci-dessus ; les réclamations sont tracées et suivies.
+        </Corps>
+      </Rubrique>
 
-        <Text style={pdfStyles.legalNote}>
-          Pièce établie au titre de l&apos;organisation des actions de formation (art. R.6351-5 du
-          Code du travail). Le contenu pédagogique de l&apos;action figure au programme, annexé à la
-          convention de formation.
-        </Text>
-      </QualiopiPage>
-    </Document>
+      <Note>
+        Pièce établie au titre de l&apos;organisation des actions de formation (art. R.6351-5 du
+        Code du travail). Le contenu pédagogique de l&apos;action figure au programme, annexé à la
+        convention de formation.
+      </Note>
+    </PieceSession>
   );
 }
