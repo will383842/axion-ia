@@ -6,6 +6,7 @@ import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAv
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import { ENDROITS } from "@/server/content-gen/publication/corriger-passage";
+import { CONFIRMATION_APPROBATION } from "../confirmations";
 import {
   approuverDepuisFiche,
   corrigerDepuisFiche,
@@ -40,13 +41,16 @@ export function BarreDecision({
   adresse,
   aRelire,
   enAttente,
+  corrigeable = aRelire,
 }: Cible & {
   empreinte: string | null;
   adresse?: string | null | undefined;
   /** « Approuver » et « Demander des modifications » (même règle que la liste). */
   aRelire: boolean;
-  /** La relecture est en attente : on peut corriger ou écarter. */
+  /** La relecture est en attente : on peut écarter. */
   enAttente: boolean;
+  /** Le contenu peut encore être approuvé : « Corriger un passage » a un sens. */
+  corrigeable?: boolean;
 }) {
   return (
     <div className="cc-fiche-barre">
@@ -55,9 +59,12 @@ export function BarreDecision({
           <form action={approuverDepuisFiche} className="cc-fiche-approuver">
             <Caches adminPrefix={adminPrefix} cle={cle} />
             <Empreinte valeur={empreinte} />
-            <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Envoi…">
+            <ConfirmSubmitButton
+              className="cc-btn cc-btn-p"
+              confirmMessage={CONFIRMATION_APPROBATION}
+            >
               Approuver
-            </SubmitButton>
+            </ConfirmSubmitButton>
             <span className="cc-meta">Publie tout de suite sur le site.</span>
           </form>
           <details className="cc-fiche-geste">
@@ -75,41 +82,43 @@ export function BarreDecision({
       ) : null}
       {enAttente ? (
         <>
-          <details className="cc-fiche-geste">
-            <summary className="cc-btn cc-btn-s">Corriger un passage</summary>
-            <FormulaireAvecRefus action={corrigerDepuisFiche}>
-              <Caches adminPrefix={adminPrefix} cle={cle} />
-              <Empreinte valeur={empreinte} />
-              <p className="cc-meta">
-                Recopiez le passage exactement, puis écrivez le nouveau texte (vide = retirer). Rien
-                n&apos;est publié : vous approuvez ensuite.
-              </p>
-              {adresse ? <p className="cc-meta">Adresse de la page : {adresse}</p> : null}
-              <label htmlFor="corriger-ancien">Passage à corriger</label>
-              <textarea id="corriger-ancien" name="ancien" maxLength={5000} rows={3} />
-              <label htmlFor="corriger-nouveau">Nouveau texte</label>
-              <textarea id="corriger-nouveau" name="nouveau" maxLength={5000} rows={3} />
-              <label htmlFor="corriger-endroit">Endroit, si le passage est écrit deux fois</label>
-              <select id="corriger-endroit" name="endroit" defaultValue="">
-                <option value="">Trouver tout seul</option>
-                {Object.entries(ENDROITS).map(([valeur, nom]) => (
-                  <option key={valeur} value={valeur}>
-                    {nom}
-                  </option>
-                ))}
-              </select>
-              <label className="cc-fiche-case">
-                <input type="checkbox" name="toutes" value="oui" /> Corriger partout
-              </label>
-              <label className="cc-fiche-case">
-                <input type="checkbox" name="retirerCaches" value="oui" /> Retirer les éléments
-                cachés (aucun passage à recopier)
-              </label>
-              <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Correction…">
-                Corriger
-              </SubmitButton>
-            </FormulaireAvecRefus>
-          </details>
+          {corrigeable ? (
+            <details className="cc-fiche-geste">
+              <summary className="cc-btn cc-btn-s">Corriger un passage</summary>
+              <FormulaireAvecRefus action={corrigerDepuisFiche}>
+                <Caches adminPrefix={adminPrefix} cle={cle} />
+                <Empreinte valeur={empreinte} />
+                <p className="cc-meta">
+                  Recopiez le passage exactement, puis écrivez le nouveau texte (vide = retirer).
+                  Rien n&apos;est publié : vous approuvez ensuite.
+                </p>
+                {adresse ? <p className="cc-meta">Adresse de la page : {adresse}</p> : null}
+                <label htmlFor="corriger-ancien">Passage à corriger</label>
+                <textarea id="corriger-ancien" name="ancien" maxLength={5000} rows={3} />
+                <label htmlFor="corriger-nouveau">Nouveau texte</label>
+                <textarea id="corriger-nouveau" name="nouveau" maxLength={5000} rows={3} />
+                <label htmlFor="corriger-endroit">Endroit, si le passage est écrit deux fois</label>
+                <select id="corriger-endroit" name="endroit" defaultValue="">
+                  <option value="">Trouver tout seul</option>
+                  {Object.entries(ENDROITS).map(([valeur, nom]) => (
+                    <option key={valeur} value={valeur}>
+                      {nom}
+                    </option>
+                  ))}
+                </select>
+                <label className="cc-fiche-case">
+                  <input type="checkbox" name="toutes" value="oui" /> Corriger partout
+                </label>
+                <label className="cc-fiche-case">
+                  <input type="checkbox" name="retirerCaches" value="oui" /> Retirer les éléments
+                  cachés (aucun passage à recopier)
+                </label>
+                <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Correction…">
+                  Corriger
+                </SubmitButton>
+              </FormulaireAvecRefus>
+            </details>
+          ) : null}
           <details className="cc-fiche-geste">
             <summary className="cc-btn cc-btn-n">Écarter</summary>
             <FormulaireAvecRefus action={ecarterDepuisFiche}>

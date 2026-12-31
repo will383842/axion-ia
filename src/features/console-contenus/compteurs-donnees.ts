@@ -38,3 +38,15 @@ export function filtreQuarantaineARelire(): Prisma.ContentGenJobWhereInput {
     reviewQueue: { is: { status: "pending" } },
   };
 }
+
+/**
+ * Textes écrits d'une campagne arrêtée qui ne sont plus « à relire » : « Arrêter la campagne » a
+ * annulé leur réécriture en cours et rendu leur fiche à la relecture. Lecture seule : « Lire ».
+ */
+export function filtreEcritsDeCampagneArretee(): Prisma.ContentGenJobWhereInput {
+  return {
+    status: "cancelled",
+    errorMessage: { startsWith: "Campagne ", endsWith: "(mode=running_only)" },
+    reviewQueue: { is: { status: "pending" } },
+  };
+}

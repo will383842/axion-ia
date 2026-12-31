@@ -2,8 +2,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ role: "admin", listJobs: vi.fn(), retryJob: vi.fn() }));
+const h = vi.hoisted(() => ({
+  role: "admin",
+  listJobs: vi.fn(),
+  retryJob: vi.fn(),
+  duPlan: vi.fn(async () => [] as Array<{ id: string }>),
+}));
 
+vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { findMany: h.duPlan } } }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { role: h.role } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -92,5 +98,32 @@ describe("« En panne »", () => {
     expect(lirePagePanne("3")).toBe(3);
     expect(lirePagePanne("0")).toBe(1);
     expect(lirePagePanne("x")).toBe(1);
+  });
+});
+
+describe("« En panne » : corrections après relecture", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    h.listJobs.mockResolvedValue({ rows: [ligne], total: 1, page: 1, totalPages: 1 });
+  });
+
+  it("sujet du plan : pas de « Relancer », un lien vers Réglages, Rythme", async () => {
+    h.duPlan.mockResolvedValueOnce([{ id: "j1" }]);
+    const html = renderToStaticMarkup(<EnPanne adminPrefix="px" donnees={await lireEnPanne(1)} />);
+    expect(html).not.toContain("<button");
+    expect(html).toContain('href="/fr/px/contenus/reglages/rythme"');
+    expect(html).not.toContain("Plan 365");
+  });
+
+  it("limitée à une campagne : tous ses échecs et mis de côté", async () => {
+    await lireEnPanne(1, "c1");
+    expect(h.listJobs).toHaveBeenCalledWith({ campaignId: "c1", enPanne: true, page: 1 });
+  });
+
+  it("page au-delà de la dernière : la dernière est lue", async () => {
+    h.listJobs.mockResolvedValueOnce({ rows: [], total: 1, page: 9, totalPages: 1 });
+    const d = await lireEnPanne(9);
+    expect(h.listJobs).toHaveBeenLastCalledWith({ echecsRecents: true, page: 1 });
+    expect(d).toMatchObject({ page: 1, pages: 1 });
   });
 });

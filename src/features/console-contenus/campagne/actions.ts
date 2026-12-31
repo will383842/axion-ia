@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import { prefixeAdminAttendu } from "@/lib/prefixe-admin";
 import {
   archiveCampaign,
@@ -134,6 +135,20 @@ export async function changerDateDebut(formData: FormData): Promise<void> {
   const jour = String(formData.get("date") ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(jour) || !(jour > aujourdhuiParis(new Date()))) {
     revenir(c, { erreur: "Choisissez un jour à venir. Rien n'a été changé." });
+  }
+  // Seule une campagne programmée change de date : sur un brouillon, la date le programmerait.
+  let programmee = false;
+  try {
+    const campagne = await prisma.coverageCampaign.findUnique({
+      where: { id: c.id },
+      select: { status: true, archivedAt: true },
+    });
+    programmee = campagne?.status === "scheduled" && campagne.archivedAt === null;
+  } catch (e) {
+    revenir(c, { erreur: traduireErreurAction(e).slice(0, 300) });
+  }
+  if (!programmee) {
+    revenir(c, { erreur: "Cette campagne n'est pas programmée. Rien n'a été changé." });
   }
   let erreur: string | undefined;
   try {

@@ -22,7 +22,11 @@ export interface PageArticles {
 }
 
 export async function lireArticlesCampagne(id: string, page: number): Promise<PageArticles> {
-  const liste = await listJobs({ campaignId: id, page });
+  let liste = await listJobs({ campaignId: id, page });
+  // Au-delà de la dernière page : on revient à la dernière.
+  if (liste.page > liste.totalPages) {
+    liste = await listJobs({ campaignId: id, page: liste.totalPages });
+  }
   // Un travail publié s'ouvre sur l'article en ligne, pas sur son brouillon.
   const publies = liste.rows.filter((r) => r.status === "published").map((r) => r.id);
   const articles =

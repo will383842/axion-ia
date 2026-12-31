@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
-import { cleFiche, lienConsole, lienFiche } from "../liens";
+import { cleFiche, lienConsole, lienFiche, lienReglage } from "../liens";
 import { relancerDepuisConsole } from "./actions-panne";
 import type { EnPanne as Donnees } from "./panne";
 
@@ -15,18 +15,27 @@ export function EnPanne({
   adminPrefix,
   donnees,
   info,
+  campagne,
 }: {
   adminPrefix: string;
   /** `null` : le rôle ne permet pas de voir cette liste. */
   donnees: Donnees | null;
   /** Retour d'une relance réussie. */
   info?: string;
+  /** Liste limitée à cette campagne. */
+  campagne?: string | undefined;
 }) {
   return (
     <section id="en-panne" aria-labelledby="titre-en-panne">
       <h2 id="titre-en-panne">
         En <em>panne</em>
       </h2>
+      {campagne ? (
+        <p className="cc-meta">
+          Seulement cette campagne.{" "}
+          <Link href={lienConsole(adminPrefix, "relire", undefined, "en-panne")}>Tout voir</Link>
+        </p>
+      ) : null}
       {info ? (
         <p role="status" className="cc-relire-message cc-ok">
           {info.slice(0, 300)}
@@ -43,7 +52,9 @@ export function EnPanne({
           <span className="cc-vide-ico" aria-hidden="true">
             ✓
           </span>
-          <span className="cc-vide-txt">Rien en panne ces derniers jours</span>
+          <span className="cc-vide-txt">
+            {campagne ? "Rien en panne pour cette campagne" : "Rien en panne ces derniers jours"}
+          </span>
         </div>
       ) : (
         <>
@@ -79,17 +90,30 @@ export function EnPanne({
                   ) : null}
                 </div>
                 <div className="cc-act">
-                  <FormulaireAvecRefus action={relancerDepuisConsole}>
-                    <input type="hidden" name="adminPrefix" value={adminPrefix} />
-                    <input type="hidden" name="id" value={l.id} />
-                    <ConfirmSubmitButton
+                  {l.sujetDuPlan ? (
+                    <Link
                       className="cc-btn cc-btn-s cc-sm cc-relire-btn"
-                      confirmMessage={CONFIRMATION_RELANCE}
-                      ariaLabel={`Relancer « ${l.titre ?? "Article sans titre"} »`}
+                      href={lienReglage(adminPrefix, "rythme")}
                     >
-                      Relancer
-                    </ConfirmSubmitButton>
-                  </FormulaireAvecRefus>
+                      Voir les sujets bloqués
+                      <span className="cc-sr">
+                        {" "}
+                        (Réglages, Rythme) pour « {l.titre ?? "Article sans titre"} »
+                      </span>
+                    </Link>
+                  ) : (
+                    <FormulaireAvecRefus action={relancerDepuisConsole}>
+                      <input type="hidden" name="adminPrefix" value={adminPrefix} />
+                      <input type="hidden" name="id" value={l.id} />
+                      <ConfirmSubmitButton
+                        className="cc-btn cc-btn-s cc-sm cc-relire-btn"
+                        confirmMessage={CONFIRMATION_RELANCE}
+                        ariaLabel={`Relancer « ${l.titre ?? "Article sans titre"} »`}
+                      >
+                        Relancer
+                      </ConfirmSubmitButton>
+                    </FormulaireAvecRefus>
+                  )}
                 </div>
               </li>
             ))}
@@ -99,7 +123,12 @@ export function EnPanne({
               {donnees.page > 1 ? (
                 <Link
                   className="cc-filtre"
-                  href={lienConsole(adminPrefix, "relire", { panne: donnees.page - 1 }, "en-panne")}
+                  href={lienConsole(
+                    adminPrefix,
+                    "relire",
+                    { campagne, panne: donnees.page - 1 },
+                    "en-panne",
+                  )}
                 >
                   ← Précédents
                 </Link>
@@ -107,7 +136,12 @@ export function EnPanne({
               {donnees.page < donnees.pages ? (
                 <Link
                   className="cc-filtre"
-                  href={lienConsole(adminPrefix, "relire", { panne: donnees.page + 1 }, "en-panne")}
+                  href={lienConsole(
+                    adminPrefix,
+                    "relire",
+                    { campagne, panne: donnees.page + 1 },
+                    "en-panne",
+                  )}
                 >
                   Suivants →
                 </Link>
