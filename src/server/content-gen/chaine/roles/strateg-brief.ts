@@ -16,6 +16,7 @@
  * Module sans entrée-sortie : appel au modèle, carte des requêtes et pages propriétaires sont injectés.
  */
 
+import { sujetIndustriel } from "./sujet-industriel";
 import { z } from "zod";
 import { CONSIGNE_PDF } from "./adresses-pdf";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
@@ -189,6 +190,7 @@ const MOTS_GENERIQUES: ReadonlySet<string> = new Set(
 );
 /** Vocabulaire d'un projet d'IA : toujours dans le sujet d'un article de ce blog. */
 const TERMES_PROJET_IA = ["IA", "cas d'usage", "données", "automatisation"];
+const TERMES_INDUSTRIE = ["confidentialité", "plans", "donneur d'ordre"];
 const QUESTION_AU_FOURNISSEUR =
   /^\s*(?:(?:quels?|quelles?)\s+(?:est|sont)\s+(?:votre|vos)(?![\p{L}])|(?:proposez|livrez)-vous(?![\p{L}]))/iu;
 
@@ -209,7 +211,8 @@ const racines = (t: string): string[] =>
  */
 export function horsSujet(question: string, termesDuSujet: ReadonlyArray<string>): boolean {
   if (QUESTION_AU_FOURNISSEUR.test(question)) return true;
-  const connues = new Set([...termesDuSujet, ...TERMES_PROJET_IA].flatMap(racines));
+  const industrie = sujetIndustriel(termesDuSujet) ? TERMES_INDUSTRIE : [];
+  const connues = new Set([...termesDuSujet, ...TERMES_PROJET_IA, ...industrie].flatMap(racines));
   return !racines(question).some((r) => connues.has(r));
 }
 
@@ -805,9 +808,9 @@ export const SYSTEM_STRATEG = [
   CONSIGNE_PDF,
   "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). L'angle dit ce que le dirigeant y gagne et prend parti. Il n'affirme aucun ordre de grandeur sans source (« le coût vient rarement de… ») : pose-le comme un point à vérifier. Écris une lacune par page concurrente lue (ce qu'elle ne dit pas) dans lacunesConcurrents. Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
   "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). Dans questions, donne au moins cinq questions de lecteur qui ne sont PAS des intertitres du plan. faqPrevue : 5 à 8 questions réelles ; d'abord des questions nouvelles, qui ne reprennent ni un H2 ni une réponse du plan (relève-en assez dans les pages lues), et seulement s'il en manque pour atteindre 3, UNE question d'un H2 (la réponse, courte, sous un autre angle, ne répète pas la section) ; moins si tu n'en as pas assez, sans jamais en inventer.",
-  "Questions de la FAQ : des questions que le lecteur se pose sur CE sujet, jamais sur la création d'un site ni adressées à un vendeur.",
+  "Questions de la FAQ : des questions que le lecteur se pose sur CE sujet, jamais sur la création d'un site ni adressées à un vendeur. En industrie ou sous-traitance, la confidentialité des plans et des données du donneur d'ordre est dans le sujet.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé (seulement s'il aide à décider), C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
-  "Exemple chiffré (apport A) : prévois deux cas dans un même tableau, départ et proposé (ou bon et mauvais), avec prix, coût et marge, et écris-le dans le blocAttendu de la section.",
+  "Exemple chiffré (apport A) : prévois deux cas dans un même tableau, sans l'IA (départ) et avec l'IA (proposé), avec prix, coût de l'outil en hypothèse, marge, argent encaissé séparé des heures rendues, et écris-le dans le blocAttendu de la section.",
   "Droit : d'une règle dont tu n'as lu que le titre d'un article ou d'un chapitre, ne tire ni H2 ni angle ; mets plutôt son contenu dans faitsACollecter.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
