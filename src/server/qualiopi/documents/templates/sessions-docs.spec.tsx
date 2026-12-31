@@ -1,3 +1,6 @@
+// @vitest-environment node
+// Le bandeau porte le logo en image : le rendu se fait, comme en production, sous Node.
+
 /**
  * Tests unitaires — templates de documents de session (T7).
  *
