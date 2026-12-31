@@ -25,6 +25,17 @@ export function typoFr(t: string): string {
   return t.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 }
 
+/** Titre affiché d'une source : une adresse brute laisse la place à l'éditeur, sinon au domaine. */
+export function libelleSource(c: { title: string; url: string; publisher?: string }): string {
+  if (!/^\s*http/i.test(c.title)) return c.title;
+  if (c.publisher?.trim()) return c.publisher;
+  try {
+    return new URL(c.url).hostname.replace(/^www\./, "");
+  } catch {
+    return c.title;
+  }
+}
+
 /** « 15 décembre 2026 » (UTC : la même date au build et à la requête). */
 export function dateLongue(d: Date | string): string {
   return new Date(d).toLocaleDateString("fr-FR", {
