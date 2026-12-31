@@ -144,6 +144,22 @@ describe("flyers 2027", () => {
   });
 
   it.each([
+    ["?sortie=imprimeur", 213, 300],
+    ["", 210, 297],
+  ])("flyer A4 %s : %d × %d mm, le nom reste entier", async (q, l, h) => {
+    const r = await appel("automatisations", q);
+    const pdf = await getDocumentProxy(new Uint8Array(await r.arrayBuffer()));
+    expect(pdf.numPages).toBe(2);
+    for (const n of [1, 2]) {
+      const [, , x, y] = (await pdf.getPage(n)).view;
+      expect((x! * 25.4) / 72).toBeCloseTo(l, 1);
+      expect((y! * 25.4) / 72).toBeCloseTo(h, 1);
+    }
+    const { text } = await extractText(pdf, { mergePages: true });
+    expect(text).toContain("Camille Exemple <b>");
+  });
+
+  it.each([
     ["imprimeur", "?sortie=imprimeur", 303, 216],
     ["bureau", "", 297, 210],
   ])(
