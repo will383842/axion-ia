@@ -326,6 +326,7 @@ export function versionGabaritInstantane(snapshot: unknown): number {
  * | `attestation` | 2 | 18/11 — idem. **v1 archivée** |
  * | `attestation_partielle` | 2 | 18/11 — idem. **v1 archivée** |
  * | `certificat` | 2 | 18/11 — idem. **v1 archivée** |
+ * | `attestation`, `attestation_partielle`, `certificat` | 3 | 30/12 — nouveau dessin « attestation et certificat » (`charte/v3`, REFONTE-483). Aucun texte retiré ; ajout du slogan, du cachet de durée et du titre de la page de détail. **v2 archivées** |
  */
 export type TypeGabaritFormation =
   "programme" | "convocation" | "attestation" | "attestation_partielle" | "certificat";
@@ -333,7 +334,7 @@ export type TypeGabaritFormation =
 export const GABARIT_VERSIONS_FORMATION: Record<TypeGabaritFormation, number> = {
   programme: 3,
   convocation: 4,
-  attestation: 2,
-  attestation_partielle: 2,
-  certificat: 2,
+  attestation: 3,
+  attestation_partielle: 3,
+  certificat: 3,
 };

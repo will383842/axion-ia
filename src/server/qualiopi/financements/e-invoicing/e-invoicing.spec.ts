@@ -135,6 +135,17 @@ function chemin(obj: unknown, ...keys: string[]): unknown {
 }
 
 describe("genererXmlCII", () => {
+  it("porte les jours imprimés sur la pièce, à l'heure de Paris", () => {
+    // Émise le 01/01/2027 à 0 h 30, échéance à 30 jours.
+    const xml = genererXmlCII({
+      ...FACTURE_TAXABLE,
+      dateEmission: new Date("2026-12-31T23:30:00Z"),
+      dateEcheance: new Date("2027-01-30T23:30:00Z"),
+    });
+    expect(xml).toContain('format="102">20270101<');
+    expect(xml).toContain('format="102">20270131<');
+  });
+
   it("facture taxable : profil EN 16931, TypeCode 380, totaux exacts, IBAN, PO", () => {
     const xml = genererXmlCII(FACTURE_TAXABLE);
     expect(xml).toContain("urn:cen.eu:en16931:2017");
