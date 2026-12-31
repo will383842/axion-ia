@@ -151,20 +151,6 @@ export const HUB_GARDE_FOUS = [
   { pic: "t-chat", titre: "Il se présente", texte: "Assistant automatique, jamais une personne." },
 ] as const;
 
-/** Villes de la couverture (pages `par-ville/*` existantes) : les liens du hub vers elles sont conservés. */
-export const HUB_VILLES: ReadonlyArray<{ slug: string; nom: string }> = [
-  { slug: "paris", nom: "Paris" },
-  { slug: "lyon", nom: "Lyon" },
-  { slug: "marseille", nom: "Marseille" },
-  { slug: "toulouse", nom: "Toulouse" },
-  { slug: "bordeaux", nom: "Bordeaux" },
-  { slug: "nantes", nom: "Nantes" },
-  { slug: "lille", nom: "Lille" },
-  { slug: "strasbourg", nom: "Strasbourg" },
-  { slug: "rennes", nom: "Rennes" },
-  { slug: "saint-etienne", nom: "Saint-Étienne" },
-];
-
 export const MICRO_APPEL = "Un échange, en visio ou par téléphone, gratuit et sans engagement.";
 
 const prixJournee = (): string => formatTierPrice(JOURNEE_IA_TIER, "fr");

@@ -9,6 +9,12 @@
 import Image from "next/image";
 import { preload } from "react-dom";
 import Link from "next/link";
+import {
+  NOM_OFFRE,
+  lienVille,
+  villesIndexables,
+} from "@/components/pages-2027/maillage/villes-par-ville";
+import { VILLE_DU_SIEGE } from "@/content/villes/villes-indexees";
 import type { ReactNode } from "react";
 
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
@@ -36,7 +42,6 @@ import {
   HUB_LIENS_FIN,
   HUB_PAGE_BLANCHE,
   HUB_TRIO,
-  HUB_VILLES,
   MICRO_APPEL,
   PAGES,
   PLATEFORMES,
@@ -499,11 +504,19 @@ export function CorpsHub2027({ carte }: { carte: ReactNode }) {
             <details className="plie sw-detail">
               <summary className="s-bt">Les villes</summary>
               <div className="sw-villes">
-                {HUB_VILLES.map((v) => (
-                  <Link key={v.slug} href={`/fr${CHEMIN_HUB}/par-ville/${v.slug}`} prefetch={false}>
-                    {v.nom}
-                  </Link>
-                ))}
+                {villesIndexables()
+                  // Le texte du hub ne nomme jamais la ville du siège (essai existant).
+                  .filter((v) => v.slug !== VILLE_DU_SIEGE)
+                  .map((v) => (
+                    <Link
+                      key={v.slug}
+                      href={lienVille("sites-web-augmentes", v).href}
+                      prefetch={false}
+                    >
+                      <span className="sr-only">{NOM_OFFRE["sites-web-augmentes"]}, </span>
+                      {v.nameFr}
+                    </Link>
+                  ))}
                 <Link href="/fr/implantations" prefetch={false}>
                   Toutes les implantations
                 </Link>

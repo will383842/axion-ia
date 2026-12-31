@@ -13,6 +13,7 @@ import { preload } from "react-dom";
 import { type CSSProperties } from "react";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -604,6 +605,7 @@ export async function CorpsAuditHub2027() {
           </div>
         </div>
       </section>
+      <VillesOffre2027 famille="audit" />
       <section className="band" id="questions" aria-labelledby="t-faq">
         <div className="in">
           <div className="tete">
