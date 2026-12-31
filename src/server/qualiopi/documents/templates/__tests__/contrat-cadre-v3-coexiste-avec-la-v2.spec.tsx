@@ -219,7 +219,7 @@ const EMPREINTES_ARRETEES: Readonly<Record<string, string>> = {
   // REFONTE-486 : mêmes mots, dessin accepté. Le premier dessin, à l'ancienne empreinte, est
   // verrouillé par `gabarit-empreinte.spec.ts` (archives).
   "contrat-cadre.tsx": "4cb829e15b47f22fb211251ac539dd101d48113649cda62ff4dd5fc6ed83efe8",
-  "lettre-mission-v2.tsx": "24394b1c89e83d289addc8a23ab90dc3f477d55900e5fbf70f5fae02228b7189",
+  "lettre-mission-v2.tsx": "0d43ed5dbc8e2b214b72d30ae9f66cd0969d4bb1367c1bf12e80e6ee6b788830",
 };
 
 function texteMesurable(source: string): string {

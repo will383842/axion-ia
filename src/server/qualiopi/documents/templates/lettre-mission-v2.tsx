@@ -262,20 +262,23 @@ export function LettreMissionV2Pdf({
         </View>
 
         <View>
-          {data.autofacturation ? (
-            <Section titre="4. Facture et paiement">
-              Axion établit la facture à votre nom (autofacture) dès que tout est complet : les
-              feuilles de présence signées et, pour le dernier mois de la mission, le bilan de fin
-              de formation remis s&apos;il vous revient. Vous la recevez dans votre espace et par
-              e-mail, et vous pouvez la contester dans les 8 jours.
-            </Section>
-          ) : (
-            <Text style={texte}>
-              Vous adressez votre facture à Axion dès que tout est complet : les feuilles de
-              présence signées et, pour le dernier mois de la mission, le bilan de fin de formation
-              remis s&apos;il vous revient.
-            </Text>
-          )}
+          {/* REFONTE-507 — le titre vaut pour les DEUX branches : sans mandat, il disparaissait. */}
+          <Section titre="4. Facture et paiement">
+            {data.autofacturation ? (
+              <>
+                Axion établit la facture à votre nom (autofacture) dès que tout est complet : les
+                feuilles de présence signées et, pour le dernier mois de la mission, le bilan de fin
+                de formation remis s&apos;il vous revient. Vous la recevez dans votre espace et par
+                e-mail, et vous pouvez la contester dans les 8 jours.
+              </>
+            ) : (
+              <>
+                Vous adressez votre facture à Axion dès que tout est complet : les feuilles de
+                présence signées et, pour le dernier mois de la mission, le bilan de fin de
+                formation remis s&apos;il vous revient.
+              </>
+            )}
+          </Section>
           <Text style={texte}>
             <Text style={{ fontWeight: "bold" }}>
               Le virement part au plus tard 30 jours après la date de la facture

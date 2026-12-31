@@ -105,7 +105,7 @@ const EMPREINTES: Readonly<Record<string, string>> = {
   "lettre-mission.tsx": "5ecd3292d85abac664088d4ef4648748c63de2a3a6330f86f11cc6a09a96fd9c",
   "archives/lettre-mission-v2.v2.tsx":
     "0272584e43169a8e7aeacb0735e02c1a462610e1e72ca10667c110ae06393b54",
-  "lettre-mission-v2.tsx": "24394b1c89e83d289addc8a23ab90dc3f477d55900e5fbf70f5fae02228b7189",
+  "lettre-mission-v2.tsx": "0d43ed5dbc8e2b214b72d30ae9f66cd0969d4bb1367c1bf12e80e6ee6b788830",
 };
 
 describe("le registre porte les deux familles, sans que l'une écrase l'autre", () => {

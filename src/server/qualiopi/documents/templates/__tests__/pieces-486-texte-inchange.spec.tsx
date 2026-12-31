@@ -234,29 +234,62 @@ describe("REFONTE-486 — mêmes mots qu'avant", () => {
 describe("REFONTE-486 — lettre de mission : mêmes mots, « Fait à » corrigé", () => {
   const { dessin: _dessin, ...data } = lettre486();
 
-  it("ville connue : « Fait à <ville>, le … » ; le reste est identique hors cadre de page", () => {
-    const avant = mots(LettreAvant, data, IDENTITE_486);
-    const apres = mots(LettreMissionV2Pdf, { ...data, dessin: 3 }, IDENTITE_486);
-    // « Fait à Le 06/05/2026 » → « Fait à Saint-Étienne, le 06/05/2026 ».
-    // Retiré : l'ancien en-tête (raison sociale, adresse, numéros), tous gardés par le pied.
-    // « Saint-Étienne » : retiré avec l'adresse, rendu par « Fait à Saint-Étienne ».
-    expect(ecart(avant, apres)).toEqual({
-      ...SLOGAN_AJOUTE,
-      n: 1,
-      "1": -1,
-      rue: -1,
-      de: -1,
-      la: -1,
-      formation: -1,
-      "42000": -1,
-      "axion-ia": -1,
-      sas: -1,
-      siret: -1,
-      "12345678900011": -1,
-      nda: -1,
-      "84000000000": -1,
+  // Chaque branche conditionnelle du gabarit (REFONTE-507) : `lettre486` a toujours un mandat.
+  const BRANCHES = {
+    "indépendant avec mandat": {},
+    "sans mandat d'autofacturation": { autofacturation: false },
+    organisme: {
+      partie: {
+        forme: "organisme" as const,
+        denomination: "Organisme Exemple",
+        siret: "98765432100025",
+        nda: "82000000000",
+        intervenant: "Dominique Exemple",
+      },
+    },
+    déplacement: {
+      deplacement: { forfaitParJourHtCents: 8_000, joursDeplacement: 2, totalHtCents: 16_000 },
+    },
+    "financeur en attente": { financeurEnAttente: true },
+    handicap: {
+      formation: { ...data.formation, adaptationHandicap: "supports agrandis, pauses" },
+    },
+    "plusieurs mois d'échéances": { echeancesParMois: ["30/06/2026", "31/07/2026"] },
+  };
+
+  for (const [nom, branche] of Object.entries(BRANCHES)) {
+    it(`${nom} : « Fait à <ville>, le … » ; le reste est identique hors cadre de page`, () => {
+      const d = { ...data, ...branche };
+      const avant = mots(LettreAvant, d, IDENTITE_486);
+      const apres = mots(LettreMissionV2Pdf, { ...d, dessin: 3 }, IDENTITE_486);
+      // « Fait à Le 06/05/2026 » → « Fait à Saint-Étienne, le 06/05/2026 ».
+      // Retiré : l'ancien en-tête (raison sociale, adresse, numéros), tous gardés par le pied.
+      // « Saint-Étienne » : retiré avec l'adresse, rendu par « Fait à Saint-Étienne ».
+      expect(ecart(avant, apres)).toEqual({
+        ...SLOGAN_AJOUTE,
+        n: 1,
+        "1": -1,
+        rue: -1,
+        de: -1,
+        la: -1,
+        formation: -1,
+        "42000": -1,
+        "axion-ia": -1,
+        sas: -1,
+        siret: -1,
+        "12345678900011": -1,
+        nda: -1,
+        "84000000000": -1,
+      });
+      const plat = collectPdfText(
+        React.createElement(LettreMissionV2Pdf, {
+          data: { ...d, dessin: 3 },
+          identite: IDENTITE_486,
+        }),
+      ).replace(/\s+/g, " ");
+      expect(plat).toContain("4. Facture et paiement");
     });
-  });
+  }
 
   it("jamais « Fait à Le » ; ville inconnue : « Le … » seul", () => {
     const texte = (rcsVille: string) =>
