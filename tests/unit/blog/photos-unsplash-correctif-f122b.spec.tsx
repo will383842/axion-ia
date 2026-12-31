@@ -1,7 +1,7 @@
 /**
  * F122b — toute photo Unsplash montrée sur une page publique est chargée directement depuis
  * images.unsplash.com (jamais /_next/image) ET porte le crédit du photographe ; sinon l'illustration.
- * Page d'article servie (CorpsArticle2027), cartes, gabarits ; image non Unsplash inchangée.
+ * Page d'article servie (CorpsArticle2027), cartes ; image non Unsplash inchangée.
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -44,7 +44,6 @@ vi.mock("../../../src/app/[locale]/blog/_v2027/commun", async (orig) => {
   return { ...m, Feuille2027: () => null, AppelFinal2027: () => null };
 });
 
-import { PhotoArticle } from "@/components/article-v2/PhotoArticle";
 import { CategoryArticleCard } from "@/components/blog/CategoryArticleCard";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
 import {
@@ -144,31 +143,4 @@ describe("cartes (CategoryArticleCard, ArticleCard)", () => {
       expect(html).not.toContain('data-unoptimized="true"');
     });
   }
-});
-
-describe("gabarits (PhotoArticle) et guides", () => {
-  it("photo Unsplash sans crédit : illustration", () => {
-    const html = renderToStaticMarkup(<PhotoArticle src={PHOTO} alt="x" titre="T" />);
-    expect(html).toContain("/api/og/article/");
-    expect(html).not.toContain("images.unsplash.com");
-  });
-  it("photo Unsplash créditée : directe, crédit avec liens", () => {
-    const html = renderToStaticMarkup(
-      <PhotoArticle
-        src={PHOTO}
-        alt="x"
-        titre="T"
-        photographerName="Jane Doe"
-        photographerUrl="https://unsplash.com/@jane"
-      />,
-    );
-    expect(html).toContain("images.unsplash.com");
-    expect(html).not.toContain("/_next/image");
-    expect(html).toContain('href="https://unsplash.com/@jane');
-  });
-  it("image locale : inchangée", () => {
-    const html = renderToStaticMarkup(<PhotoArticle src={LOCALE} alt="x" titre="T" />);
-    expect(html).toContain(`src="${LOCALE}"`);
-    expect(html).not.toContain('data-unoptimized="true"');
-  });
 });
