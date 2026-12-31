@@ -25,9 +25,10 @@
 //   autres sont examinés, APRÈS les messages ordinaires et sur le même plafond d'en-têtes. Coût : 10 pages de
 //   liste au plus ; inachevée, elle est reprise au plus tôt une heure après. Elle ne retient pas le curseur.
 //
-// ── Changement de la règle du Spam ─────────────────────────────────────────
-//   Ce que l'ancienne règle avait seulement compté est relu UNE fois : le curseur du Spam repart du début. Les
-//   lignes déjà inscrites sont reconnues (aucun doublon) et les nombres du Spam sont recomptés depuis zéro.
+// ── Changement de règle d'un dossier (Spam, puis réception) ────────────────
+//   Ce que l'ancienne règle avait seulement compté est relu UNE fois : le curseur du dossier repart du début. Les
+//   lignes déjà inscrites sont reconnues (aucun doublon, aucune touchée) et les nombres du dossier sont recomptés
+//   depuis zéro. Même plafond par passage : en réception, les messages neufs passent après la relecture.
 //
 // Un message illisible 5 fois pendant 24 h est inscrit sans objet ni extrait : jamais abandonné. S'il devait être
 // exclu d'après son expéditeur, il est alors compté.
@@ -131,8 +132,8 @@ const RELECTURE_REPRISE_MS = 60 * 60 * 1000;
 /** Garde-fou sur la taille du réglage : au-delà, les plus anciens identifiants sont oubliés. */
 const VUS_MAX = 10_000;
 
-/** Numéro de la règle du Spam, gardé avec son curseur. Un état sans ce numéro est relu depuis le début. */
-const REGLE_SPAM = 2;
+/** Numéro de la règle d'un dossier, gardé avec son curseur. Un état sans ce numéro est relu depuis le début. */
+const REGLES: Readonly<Record<Dossier, number>> = { reception: 2, spam: 2 };
 
 /** Le client Zoho, réduit à ce que ce relevé a le droit d'appeler : ni contenu, ni dossier « Envoyés ». */
 export type ClientReleve = Pick<ClientZohoMail, "listerMessagesRecus" | "lireEntetes"> &
@@ -186,7 +187,7 @@ interface Etat {
   readonly depuis: Date | null;
   /** Prochaine relecture de 30 jours, au plus tôt (réception seulement). */
   readonly relectureApres: Date | null;
-  /** Règle du Spam sous laquelle le curseur a avancé. */
+  /** Règle sous laquelle le curseur a avancé. */
   readonly regle: unknown;
   /**
    * Identifiants déjà réglés (inscrits, rangés, exclus) : ni relus ni recomptés. Spam : ceux du recouvrement.
@@ -511,7 +512,7 @@ async function relireReception(p: Passage, etat: Etat, depuis: Date): Promise<Re
 async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossier> {
   const { client, maintenant, essai } = p;
   const lu = await lireEtat(dossier);
-  const aRelire = dossier === "spam" && lu.depuis !== null && lu.regle !== REGLE_SPAM;
+  const aRelire = lu.depuis !== null && lu.regle !== REGLES[dossier];
   const etat: Etat = aRelire ? { ...lu, depuis: null, vus: new Set() } : lu;
   const depuis = new Date(
     Math.max(DEBUT_REPRISE.getTime(), etat.depuis ? etat.depuis.getTime() - CHEVAUCHEMENT_MS : 0),
@@ -752,7 +753,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     depuis: curseur.toISOString(),
     relectureApres: prochaine()?.toISOString() ?? null,
     vus: [...vus].filter(aGarder).slice(-VUS_MAX),
-    ...(dossier === "spam" ? { regle: REGLE_SPAM } : {}),
+    regle: REGLES[dossier],
     echecs: Object.fromEntries(
       Object.entries(echecs).filter(([, { a }]) => Date.parse(a) >= oubliEchecs),
     ),
