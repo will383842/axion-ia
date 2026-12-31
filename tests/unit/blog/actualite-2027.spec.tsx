@@ -24,7 +24,7 @@ vi.mock("@/server/content-gen/blog/loader", () => ({
 }));
 
 import { CorpsActualite2027 } from "@/app/[locale]/actualites/[slug]/_v2027/Corps";
-import { encadrerEnBref } from "@/app/[locale]/actualites/[slug]/_v2027/en-bref";
+import { extraireEnBref } from "@/app/[locale]/actualites/_v2027/corps-habille";
 
 const ARTICLE = {
   id: "7b0c0c0e-0000-4000-8000-000000000001",
@@ -111,22 +111,25 @@ describe("brève 2027 : protections", () => {
   });
 });
 
-describe("encart « En bref »", () => {
+describe("« En bref » monte dans la carte « L’essentiel »", () => {
   const liste = "<ul><li>Un<ul><li>sous-point</li></ul></li><li>Deux</li></ul>";
 
-  it("paragraphe ou petit titre suivi d'une liste : encart, mêmes mots", async () => {
-    expect(encadrerEnBref(`<p>En bref</p>\n${liste}<p>Suite.</p>`)).toBe(
-      `<div class="ac-bref"><b>En bref</b>${liste}</div><p>Suite.</p>`,
+  it("une seule carte, sans intitulé « En bref » ni encart dans l'encart", async () => {
+    const s = await rendre(
+      { keyTakeaway: "Point clé." },
+      {
+        body: `<aside class="callout callout-note ax-bref"><p class="callout-label">En bref</p>${liste}</aside><p>Suite.</p>`,
+      },
     );
-    expect(encadrerEnBref(`<p><strong>En bref :</strong></p>${liste}`)).toBe(
-      `<div class="ac-bref"><b>En bref :</b>${liste}</div>`,
-    );
-    expect(encadrerEnBref(`<h2 id="en-bref">En bref</h2>${liste}`)).toBe(
-      `<div class="ac-bref"><h2 id="en-bref">En bref</h2>${liste}</div>`,
-    );
-    const s = await rendre({}, { body: `<p>En bref</p>${liste}<p>Suite.</p>` });
-    expect(s).toContain('<div class="ac-bref"><b>En bref</b><ul>');
+    expect(s.match(/L’essentiel/g)).toHaveLength(1);
+    expect(s).not.toContain("En bref");
+    expect(s).not.toContain('<aside class="callout');
+    expect(s).toContain(`<p>Point clé.</p><div>${liste}</div></section>`);
     expect(s).toContain("<p>Suite.</p>");
+  });
+
+  it("sans point clé ni « En bref » : pas de carte", async () => {
+    expect(await rendre()).not.toContain("L’essentiel");
   });
 
   it("motif absent ou sans liste : HTML inchangé", () => {
@@ -137,7 +140,7 @@ describe("encart « En bref »", () => {
       "<p>En bref</p>",
       "<p>En bref</p><ul><li>jamais fermée</li>",
     ]) {
-      expect(encadrerEnBref(h), h).toBe(h);
+      expect(extraireEnBref(h), h).toEqual({ bloc: null, html: h });
     }
   });
 });

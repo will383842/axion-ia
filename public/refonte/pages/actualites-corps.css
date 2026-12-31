@@ -1,0 +1,38 @@
+/* Actualités et guides : blocs du corps. Jetons de la charte, tout sous .p27. */
+.p27 .ac-corps .ac-coches ul {
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .ac-corps .ac-coches li {
+  position: relative;
+  margin: 0.35rem 0;
+  padding-left: 1.6rem;
+}
+.p27 .ac-corps .ac-coches li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--color-terracotta);
+  font-weight: 800;
+}
+.p27 .ac-corps .ac-art aside.callout {
+  margin: var(--s-4) 0;
+  padding: var(--s-2) var(--s-3);
+  background: var(--color-sand);
+  border-left: 4px solid var(--color-terracotta);
+  border-radius: var(--radius-card);
+}
+.p27 .ac-corps .ac-art aside.callout > :first-child {
+  margin-top: 0;
+}
+.p27 .ac-corps .ac-art aside.callout > :last-child {
+  margin-bottom: 0;
+}
+.p27 .ac-corps .ac-art aside.callout .callout-label {
+  font-weight: 800;
+}
+.p27 .ac-corps .ac-origine {
+  max-width: 45rem;
+  margin: var(--s-3) 0;
+}

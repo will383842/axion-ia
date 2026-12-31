@@ -5,6 +5,7 @@ import { altFrOuNull } from "@/lib/image-alt-fr";
 import Link from "next/link";
 import type { Prisma } from "../../../../../../prisma/generated/client";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -46,10 +47,11 @@ import {
   Visuel,
   dateCourte,
   dateLongue,
+  libelleSource,
   typoFr,
 } from "../../_v2027/commun";
 import { MENTION_IA_2027 } from "../../_v2027/contenu-2027";
-import { encadrerEnBref } from "./en-bref";
+import { extraireEnBref } from "../../_v2027/corps-habille";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
 export type TraductionActualite = Prisma.ArticleTranslationGetPayload<{
@@ -77,17 +79,6 @@ function chapo(excerpt: string | null | undefined, corps: string): string | null
     .slice(0, 2)
     .join(" ");
   return phrases.length > 0 ? phrases : null;
-}
-
-/** Titre affiché d'une source : une adresse brute laisse la place à l'éditeur, sinon au domaine. */
-function libelleSource(c: { title: string; url: string; publisher?: string }): string {
-  if (!/^\s*http/i.test(c.title)) return c.title;
-  if (c.publisher?.trim()) return c.publisher;
-  try {
-    return new URL(c.url).hostname.replace(/^www\./, "");
-  } catch {
-    return c.title;
-  }
 }
 
 async function citationsDe(articleId: string) {
@@ -179,17 +170,20 @@ export async function CorpsActualite2027({
         ),
       )
     : null;
-  const html = sommaire ? encadrerEnBref(prefixerLiensInternes(sommaire.html, "fr")) : null;
+  const corpsPrefixe = sommaire ? prefixerLiensInternes(sommaire.html, "fr") : null;
   const paragraphes = (t.bodyText ?? "")
     .split(/\n{2,}/)
     .map((p) => p.trim())
     .filter((p) => p.length > 0);
   const { restantes, jsonLd: faqCorps } = faqPageUnique(
     parseFaqItems(article.faqJson),
-    html,
+    corpsPrefixe,
     updatedIso,
   );
   const questions = itemsPourJsonLd(restantes).map((i) => ({ q: i.question, r: i.answer }));
+  // Habillage APRÈS la FAQ et le JSON-LD : « En bref » monte dans la carte « L'essentiel ».
+  const enBref = corpsPrefixe === null ? null : extraireEnBref(corpsPrefixe);
+  const html = enBref?.html ?? null;
 
   const newsJsonLd = buildNewsArticleJsonLd({
     title: t.title,
@@ -261,11 +255,12 @@ export async function CorpsActualite2027({
           accent: typoFr(titreEntier.slice(coupe + 3)),
         }
       : typoFr(titreEntier);
-  const toc = sommaire?.toc ?? [];
+  const toc = (sommaire?.toc ?? []).filter((h) => html?.includes(`id="${h.id}"`));
 
   return (
     <CadrePage2027 cle="actualite">
       <Feuille2027 />
+      <FeuillePage2027 cle="actualites-corps" />
       {!apercu && paliersIndexable(article.indexationTier) ? (
         <link
           rel="alternate"
@@ -381,10 +376,13 @@ export async function CorpsActualite2027({
           <div className="p27-in">
             <div className="ac-corps ac-corps--lat">
               <div>
-                {pointCle ? (
-                  <section className="ac-ess" aria-labelledby="t-ess">
+                {pointCle || enBref?.bloc ? (
+                  <section className="ac-ess ac-coches" aria-labelledby="t-ess">
                     <h2 id="t-ess">L’essentiel</h2>
-                    <p>{pointCle}</p>
+                    {pointCle ? <p>{pointCle}</p> : null}
+                    {enBref?.bloc ? (
+                      <div dangerouslySetInnerHTML={{ __html: enBref.bloc }} />
+                    ) : null}
                   </section>
                 ) : null}
                 <div className="ac-art">
@@ -394,6 +392,17 @@ export async function CorpsActualite2027({
                     paragraphes.map((p, i) => <p key={`p-${i}`}>{p}</p>)
                   )}
                 </div>
+                {sourceName ? (
+                  <div className="ac-boite ac-origine">
+                    <b>Source</b>
+                    <p>{sourceName}</p>
+                    {sourceUrl ? (
+                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                        Lire la source d’origine
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
                 {citationExpert ? (
                   <figure className="ac-ess">
                     <blockquote data-aeo="expert-quote">{citationExpert.text}</blockquote>
@@ -412,27 +421,6 @@ export async function CorpsActualite2027({
                 </p>
               </div>
               <aside className="ac-aside" aria-label="Source et sommaire">
-                {sourceName ? (
-                  <div className="ac-boite">
-                    <b>Source</b>
-                    <p>
-                      {sourceName}
-                      {article.publishedAt ? (
-                        <>
-                          , publication du{" "}
-                          <time dateTime={article.publishedAt.toISOString()}>
-                            {dateLongue(article.publishedAt)}
-                          </time>
-                        </>
-                      ) : null}
-                    </p>
-                    {sourceUrl ? (
-                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-                        Lire la source d’origine
-                      </a>
-                    ) : null}
-                  </div>
-                ) : null}
                 {sources.length > 0 ? (
                   <div className="ac-boite">
                     <b>Sources citées</b>
