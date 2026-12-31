@@ -126,7 +126,6 @@ export const EN_TO_FR_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ["/en/editorial-policy", "/fr/charte-editoriale"],
   // Sprint S+2 City Domination — 4e verticale un-a-un
   ["/en/one-to-one/by-city/", "/fr/un-a-un/par-ville/"],
-  ["/en/one-to-one/by-city", "/fr/un-a-un/par-ville"],
   ["/en/one-to-one/", "/fr/un-a-un/"],
   ["/en/one-to-one", "/fr/un-a-un"],
 ];
@@ -134,6 +133,17 @@ export const EN_TO_FR_PREFIXES: ReadonlyArray<readonly [string, string]> = [
 // Paires dont la traduction dérivée est volontairement écartée : la page des prix ne se
 // touche pas sans décision de Will (`/en/pricing` reste traité comme avant).
 const PAIRES_ECARTEES = new Set(["/tarifs"]);
+
+// Accueils anglais dont l'adresse française dérivée n'a pas de page : on va à la page parente.
+// Correspondance EXACTE (barre finale tolérée) : les sous-chemins gardent leur règle.
+const HUBS_EN_SANS_PAGE_FR: ReadonlyMap<string, string> = new Map([
+  ["/en/formations/by-city", "/fr/formations"],
+  ["/en/interventions/by-city", "/fr/formations"],
+  ["/en/audit/by-city", "/fr/audit"],
+  ["/en/implementation/by-city", "/fr/implementation"],
+  ["/en/one-to-one/by-city", "/fr/un-a-un"],
+  ["/en/help/category", "/fr/centre-aide"],
+]);
 
 type RegleDerivee = { re: RegExp; fr: string[] };
 
@@ -196,6 +206,8 @@ function mapDepuisRouting(pathname: string): string | null {
  * `/actualites`, `/connaissances`, etc.).
  */
 export function mapEnToFr(pathname: string): string {
+  const hub = HUBS_EN_SANS_PAGE_FR.get(pathname.replace(/\/$/, ""));
+  if (hub) return hub;
   // Cas concrets : la liste française est en ligne, un seul saut vers elle. Les anciennes
   // adresses anglaises n'ont pas d'équivalent fiche à fiche : pas de table de préfixes ici,
   // elle recollerait le reste du chemin et mènerait à une page absente.

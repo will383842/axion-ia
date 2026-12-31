@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
+import {
+  FeuillesPartenairesHorsBlog,
+  FinParrainage,
+} from "@/components/partenaires/EncartsParrainage";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -15,6 +20,8 @@ import { sanitizeTiptapHtml } from "@/lib/knowledge/tiptap-sanitize";
 import { titreAffichable } from "@/lib/knowledge/titre-affichable";
 import { findRelatedKbEntries } from "@/lib/knowledge/related-entries";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
+import { couperPourSysteme } from "@/lib/partenaires/placement";
 import {
   buildToc,
   extractKeyFact,
@@ -91,7 +98,14 @@ export type FicheDetail = NonNullable<Awaited<ReturnType<typeof fetchPublicKbByS
  * en-tête en deux colonnes avec la « carte d'identité du repère », « En bref », points clés, colonne Source et
  * Prestation liée. Tout visuel vient des données de la fiche ; aucune phrase n'est réécrite, aucune FAQ n'est inventée.
  */
-export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
+export async function CorpsConnaissance2027({
+  entry,
+  maintenant = new Date(),
+}: {
+  entry: FicheDetail;
+  /** Date de référence des primes partenaires (essais). */
+  maintenant?: Date;
+}) {
   const slug = entry.slug;
   const famille = familleVisuelle(slug, entry.type);
   const typeLabel = libelleType2027(String(entry.type), slug);
@@ -212,6 +226,10 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
       : null;
   const aLateral = sources.length > 0 || prestation !== null || toc.length >= 3;
   const classeCorps = ["ac-corps", aLateral ? "ac-corps--lat" : ""].filter(Boolean).join(" ");
+  // Encarts partenaires : APRÈS le JSON-LD et le sommaire, jamais dans la colonne ; aucun sur une fiche vide.
+  const encarts =
+    parrainageActif() && (enBref !== "" || (!blocs && html.replace(/<[^>]*>/g, "").trim() !== ""));
+  const coupe = encarts && !blocs ? couperPourSysteme(html) : null;
 
   return (
     <CadrePage2027 cle="connaissances">
@@ -341,9 +359,17 @@ export async function CorpsConnaissance2027({ entry }: { entry: FicheDetail }) {
                   </section>
                 ) : null}
                 {/* Corps riche (titres, listes, liens) : rendu tel quel. Fiche simple : le fait est déjà ci-dessus. */}
-                {blocs ? null : (
+                {encarts ? <FeuillesPartenairesHorsBlog /> : null}
+                {blocs ? null : coupe === null ? (
                   <div className="ac-art" dangerouslySetInnerHTML={{ __html: html }} />
+                ) : (
+                  <>
+                    <div className="ac-art" dangerouslySetInnerHTML={{ __html: coupe[0] }} />
+                    <EncartSystemeIo maintenant={maintenant} feuille={false} />
+                    <div className="ac-art" dangerouslySetInnerHTML={{ __html: coupe[1] }} />
+                  </>
                 )}
+                {encarts ? <FinParrainage maintenant={maintenant} cible feuille={false} /> : null}
                 <div className="ac-ia kv-ia">
                   <p>
                     <strong>Rédaction.</strong> {MENTION_IA_FICHE_2027}

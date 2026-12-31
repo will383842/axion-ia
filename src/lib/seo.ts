@@ -28,7 +28,11 @@ import { noeudImageDePartage, type ImageDePartage } from "@/lib/seo/image-de-par
 // Titre de la page `/faq/par-thematique` : le même que celui de ses métadonnées (fichier lu seulement).
 // eslint-disable-next-line no-restricted-imports -- une seule source pour ce titre ; dossier non modifiable ici.
 import { THEMATIQUES } from "@/app/[locale]/faq/_v2027/contenu-2027";
-import { creditImageUnsplash, estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
+import {
+  creditImageUnsplash,
+  estImageUnsplash,
+  nomPhotographeUnsplash,
+} from "@/lib/images/photos-unsplash-locales";
 import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
 import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
@@ -2652,6 +2656,8 @@ export function buildImageGraphJsonLd({
       const unsplash = estImageUnsplash(img.src);
       const reservee = !unsplash && estFichierPhotoDuFondateur(img.src);
       const faiteParIa = !unsplash && estFichierFaitParIa(img.src);
+      const nomPhotographe = unsplash ? nomPhotographeUnsplash(img.src) : null;
+      const photographe = nomPhotographe ? { "@type": "Person", name: nomPhotographe } : null;
       // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
       // l'Organization globale (`/#organization`) pour fusionner l'entité dans
       // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
@@ -2675,6 +2681,15 @@ export function buildImageGraphJsonLd({
           ? {
               license: URL_LICENCE_UNSPLASH_SITE,
               creditText: creditImageUnsplash(img.src, locale === "fr" ? "fr" : "en"),
+              acquireLicensePage: URL_LICENCE_UNSPLASH_SITE,
+            }
+          : {}),
+        // Photographe connu seulement : auteur et titulaire, jamais notre organisation.
+        ...(photographe
+          ? {
+              creator: photographe,
+              copyrightHolder: photographe,
+              copyrightNotice: `© ${photographe.name}`,
             }
           : {}),
         // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing

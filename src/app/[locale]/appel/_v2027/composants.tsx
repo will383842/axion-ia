@@ -148,7 +148,8 @@ export function Mention({ picto, texte }: { picto: string; texte: string }) {
 }
 
 /**
- * « Vous êtes… » : cinq liens d'ancre, aucun script. Le CSS `:target` ouvre le panneau choisi.
+ * « Vous êtes… » : cinq liens, aucun script. Le CSS `:target` ouvre le panneau choisi ; « Journaliste »
+ * va droit à la page presse.
  * Aucune classe de statistiques sur ces liens.
  */
 export function ChoixProfil() {
@@ -164,6 +165,10 @@ export function ChoixProfil() {
               {p.appel} <Ico nom="i-fl" />
             </span>
           </a>
+        ) : "href" in p ? (
+          <Link key={p.profil} className="profil" href={p.href} prefetch={false}>
+            {p.libelle}
+          </Link>
         ) : (
           <a key={p.profil} className="profil" href={`#${p.ancre}`}>
             {p.libelle}
@@ -178,7 +183,7 @@ export function ChoixProfil() {
 export function PanneauProfil({
   profil,
 }: {
-  profil: Exclude<(typeof PROFILS)[number], { profil: "client" }>;
+  profil: Exclude<(typeof PROFILS)[number], { profil: "client" | "presse" }>;
 }) {
   const titre = `t-${profil.ancre}`;
   return (

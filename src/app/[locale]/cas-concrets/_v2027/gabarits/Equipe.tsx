@@ -8,6 +8,7 @@ import {
   BlocAppel,
   BlocConditions,
   BlocDemonstration,
+  BlocFinParrainage,
   BlocFormation,
   BlocGain,
   BlocMain,
@@ -16,6 +17,7 @@ import {
   BlocProches,
   BlocQuestions,
   BlocSituation,
+  BlocSystemeIo,
   CadreCas,
   EnBref,
   Fil,
@@ -66,11 +68,13 @@ export function GabaritEquipe({ cas, proches, dates, enrichi, situation }: Donne
       <BlocFormation cas={cas} enrichi={enrichi} fond="safran" />
       <BlocSituation cas={cas} enrichi={enrichi} fond="sable" scene />
       {apres ? demo : null}
+      <BlocSystemeIo cas={cas} enrichi={enrichi} />
       <BlocMoyen cas={cas} enrichi={enrichi} forme="bento" />
       <BlocConditions enrichi={enrichi} fond="sable" />
       <BlocMain cas={cas} enrichi={enrichi} fond="peche" />
       <BlocPourQui cas={cas} enrichi={enrichi} />
       <BlocQuestions cas={cas} enrichi={enrichi} fond="sable" />
+      <BlocFinParrainage />
       <BlocProches situation={situation} cas={cas} enrichi={enrichi} proches={proches} />
       <BlocAppel cas={cas} enrichi={enrichi} dates={dates} />
     </CadreCas>
