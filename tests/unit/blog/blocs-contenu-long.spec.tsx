@@ -1,6 +1,7 @@
 /**
- * Garde : chaque contenu long (blog, actualité, guide) rend la carte « L'essentiel », son action et la
- * carte partenaires. Rougit si l'un de ces blocs est débranché.
+ * Garde : chaque contenu long (blog, actualité, guide) rend la carte « L'essentiel », son action, les
+ * encarts partenaires (carte de fin et Systeme.io), le partage et la boîte source. Rougit si l'un de
+ * ces blocs est débranché.
  * Le blog n'a pas d'action en colonne : son action est le dernier écran « Réserver un appel ».
  */
 import type { ReactNode } from "react";
@@ -13,7 +14,16 @@ vi.mock("next/image", () => ({
     <img src={String(p.src)} alt={String(p.alt)} />
   ),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { contentCitation: { findMany: async () => [] } } }));
+const SOURCE = { url: "https://www.insee.fr/a", title: "Une étude" };
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    contentCitation: {
+      findMany: async () => [
+        { externalReference: { ...SOURCE, publisher: null, publishedAt: null } },
+      ],
+    },
+  },
+}));
 vi.mock("@/i18n/navigation", () => ({
   getPathname: ({ href, locale }: { href: string; locale: string }) => `/${locale}${href}`,
 }));
@@ -30,11 +40,6 @@ vi.mock("@/components/sections/LiensCommerciaux", () => ({ LiensCommerciaux: () 
 vi.mock("@/components/content-gen/ArticleNewsletterInline", () => ({
   ArticleNewsletterInline: () => null,
 }));
-vi.mock("@/components/content-gen/ArticleSources", () => ({
-  ArticleSources: () => null,
-  aDesSourcesAffichables: () => false,
-  sourceAffichable: () => true,
-}));
 vi.mock("@/components/content-gen/ArticleTransparencyBlock", () => ({
   ArticleTransparencyBlock: () => null,
 }));
@@ -48,7 +53,9 @@ import { CorpsGuide2027 } from "@/app/[locale]/guides/[slug]/_v2027/Corps";
 
 const MAINTENANT = new Date("2026-12-31T12:00:00Z");
 const DATE = new Date("2026-12-01T09:00:00Z");
-const HTML = `<p>Intro.</p>${[1, 2, 3, 4].map((k) => `<h2 id="s${k}">Section ${k}</h2><p>Texte ${k}.</p>`).join("")}`;
+// Assez long pour qu'une place tienne les 900 px de Systeme.io.
+const LONG = "Une phrase de texte courant. ".repeat(60);
+const HTML = `<p>Intro.</p>${[1, 2, 3, 4].map((k) => `<h2 id="s${k}">Section ${k}</h2><p>${LONG}</p>`).join("")}`;
 
 async function blog() {
   const props: PropsArticle2027 = {
@@ -66,7 +73,8 @@ async function blog() {
     photo: null,
     jsonLd: [],
     fil: [],
-    sources: [],
+    sources: [{ name: SOURCE.title, url: SOURCE.url }],
+    slug: "a",
     sourcesVerifiees: null,
     voisins: { prev: null, next: null },
     lies: [],
@@ -98,6 +106,8 @@ const actualite = () =>
         keyTakeaway: "Point à retenir.",
         indexationTier: "tier_2_noindex_follow",
         category: null,
+        newsSourceName: "La Source",
+        newsSourceUrl: SOURCE.url,
       },
     } as never,
   });
@@ -117,21 +127,25 @@ const guide = () =>
       steps: [],
       hasStructuredSteps: false,
       faqItems: [],
-      citations: [],
+      citations: [{ name: SOURCE.title, url: SOURCE.url }],
       keyTakeaway: "Point à retenir.",
       expertQuote: null,
     } as never,
   });
 
+const COLONNE = /<aside class="ac-aside"[^>]*><div class="ac-action">/;
+const PARTAGE = /aria-label="Partager/;
+
 describe.each([
-  ["blog", blog, /href="\/fr\/appel"/],
-  ["actualité", actualite, /<aside class="ac-aside"[^>]*><div class="ac-action">/],
-  ["guide", guide, /<aside class="ac-aside"[^>]*><div class="ac-action">/],
-])("%s : les blocs d'un contenu long", (_nom, page, action) => {
-  it("carte « L'essentiel », action et carte partenaires", async () => {
+  ["blog", blog, [/href="\/fr\/appel"/, PARTAGE, /href="https:\/\/www\.insee\.fr\/a"/]],
+  ["actualité", actualite, [COLONNE, PARTAGE, /ac-boite ac-origine/, /<b>Sources citées<\/b>/]],
+  ["guide", guide, [COLONNE, PARTAGE, /<b>Sources citées<\/b>/]],
+])("%s : les blocs d'un contenu long", (_nom, page, blocs) => {
+  it("« L'essentiel », action, encarts partenaires, partage et boîte source", async () => {
     const h = renderToStaticMarkup(await page()).replace(/<style[\s\S]*?<\/style>/g, "");
     expect(h).toMatch(/<h2[^>]*>L’essentiel<\/h2>/);
-    expect(h).toMatch(action);
+    for (const bloc of blocs) expect(h).toMatch(bloc);
     expect(h).toContain('class="pa-fin"');
+    expect(h).toContain('class="sy-enc"');
   });
 });
