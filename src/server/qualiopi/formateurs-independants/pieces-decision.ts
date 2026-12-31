@@ -20,6 +20,7 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { avecLien } from "./lien-espace";
 import { envoyer } from "./envois";
 import { envoiAllume } from "./interrupteurs-envoi";
 import { reevaluerMissionsDuFormateur } from "./moteur-mission";
@@ -85,6 +86,7 @@ export async function apresDecisionPiece(p: {
         payload: {
           prenom: t.prenom,
           etape: ETAPE_F41_PIECE_REFUSEE,
+          ...avecLien("/dossier"),
           valeurs: { [CROCHET_MOTIF_F41]: motif, motif },
         },
       });

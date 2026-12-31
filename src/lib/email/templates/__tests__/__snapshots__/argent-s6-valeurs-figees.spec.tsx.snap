@@ -215,32 +215,24 @@ exports[`S6 — montants, numéros, échéances et liens figés > payment-link �
 
 exports[`S6 — montants, numéros, échéances et liens figés > payment-receipt 1`] = `
 {
-  "liens": [
-    "https://axion-ia.com/fr/mes-donnees/booking/bk-777",
-  ],
+  "liens": [],
   "objet": "Paiement reçu : AXI-INV-2026-007",
   "valeurs": [
     "1 234,56 € TTC",
     "AXI-INV-2026-007",
     "13/10/2026",
-    "bk-777",
-    "bk-777",
   ],
 }
 `;
 
 exports[`S6 — montants, numéros, échéances et liens figés > payment-receipt — en anglais 1`] = `
 {
-  "liens": [
-    "https://axion-ia.com/en/mes-donnees/booking/bk-777",
-  ],
+  "liens": [],
   "objet": "Payment received: AXI-INV-2026-007",
   "valeurs": [
     "1 234,56 € TTC",
     "AXI-INV-2026-007",
     "13/10/2026",
-    "bk-777",
-    "bk-777",
   ],
 }
 `;

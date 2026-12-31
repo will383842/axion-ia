@@ -155,7 +155,8 @@ describe("fiche d'une actualité : le rendu de la page publique", () => {
     expect(entete(s)).not.toContain("<time");
     expect(entete(s)).not.toContain("Publié le");
     expect(s).toContain("La Source");
-    expect(s).toContain('<div class="ac-bref"><b>En bref</b><ul>');
+    expect(s).toContain('<h2 id="t-ess">L’essentiel</h2>');
+    expect(s).toMatch(/class="ac-ess ac-coches"[\s\S]*?<ul><li>Un point\.<\/li><\/ul>/);
     expect(s.match(/<h1/g)).toHaveLength(1);
     expect(s).not.toContain("application/ld+json");
   });
