@@ -78,6 +78,26 @@ pixels d'écart possibles).
   (bandeau de deux lignes demandé). « Votre créneau » reste lu par les lecteurs d'écran.
 - Au téléphone, 12 px entre les champs (au lieu de 16 sur PC) pour tenir la cible de 1 500 px.
 
+## Corrections après relecture
+
+- **Listes après un refus** : React n'applique `defaultValue` à un `<select>` qu'au montage. Après un refus, secteur,
+  usage de l'IA et « connu » revenaient à « Choisir… ». Chaque liste porte maintenant une `key` égale à la valeur
+  reprise. Le composant n'a qu'un seul `<select>` dans son code, commun à toutes les questions et aux rendez-vous privés.
+- **Valeur reprise absente des choix** (liste changée chez Calendly) : option vide, plus la première option en silence.
+- **Pastilles de taille** : nombre de colonnes par classes (`pastilles-2`, `-3`, `-4`), sans `style` en ligne. Quatre
+  choix (Tour France IA) : deux colonnes sous 600 px, et aussi dans une demi-largeur. De 900 à 1 023 px, secteur et
+  taille passent l'un sous l'autre (`lg2-taille`).
+- **Choix du format** : trois formats (« Sur place ») sur deux colonnes sous 600 px et de 900 à 1 023 px ; marges
+  réduites sous 360 px. Ces boutons débordaient aussi de leur case, défaut trouvé en mesurant.
+- **Rendez-vous privé** : « Comment voulez-vous échanger ? » est de nouveau la légende visible. Public : inchangé.
+- **Tests** : refus rejoué dans le même conteneur (échoue sans la `key`, vérifié), valeur inconnue, légende du format,
+  classes de colonnes.
+
+Mesure dans Chromium (vraie feuille, police Manrope, rendu statique hors site) sur 268 largeurs de 320 à 1 900 px, pour
+trois formulaires : public à 3 tailles, public à 4 tailles, Tour à 4 tailles et 3 formats. Aucune pastille hors de la
+carte, aucun texte coupé, aucun débordement horizontal. Le formulaire public à 3 tailles est au même endroit au dixième
+de pixel qu'avant dès 1 024 px (à 1 024 px pile, « 50 et plus » dépasse son groupe de 0,8 px, dans la carte, comme avant).
+
 ## Poids
 
 - First Load JS de la route : inchangé (composant serveur, aucun script).

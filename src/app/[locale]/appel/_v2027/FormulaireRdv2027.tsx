@@ -259,10 +259,8 @@ export function FormulaireRdv2027({
             {q.requise ? <Requis /> : null}
           </legend>
           <Erreur id={`${q.champ}-erreur`} message={e(q.champ)} />
-          <div
-            className="pastilles"
-            style={{ gridTemplateColumns: `repeat(${q.choix.length}, 1fr)` }}
-          >
+          {/* Nombre de colonnes : par classe, pour que la feuille puisse le changer selon la largeur. */}
+          <div className={`pastilles pastilles-${q.choix.length}`}>
             {q.choix.map((c) => {
               const court = libelleCourt(c);
               return (
@@ -292,6 +290,7 @@ export function FormulaireRdv2027({
       );
     }
     const libelle = q.requise ? q.libelle : q.libelle.replace(/\s*\(facultatif\)/i, "");
+    const valeur = v(q.champ);
     return (
       <Champ
         key={q.champ}
@@ -306,9 +305,13 @@ export function FormulaireRdv2027({
       >
         {q.type === "single_select" ? (
           <select
+            // React n'applique `defaultValue` qu'au montage d'un `<select>`. Après un refus, la page se redessine sans
+            // remonter le formulaire : la clé remonte la liste avec la valeur reprise, sinon elle revient à « Choisir… ».
+            key={valeur}
             id={q.champ}
             name={q.champ}
-            defaultValue={v(q.champ)}
+            // Valeur absente des choix (liste changée chez Calendly) : option vide, jamais la première en silence.
+            defaultValue={q.choix.includes(valeur) ? valeur : ""}
             required={q.requise}
             aria-invalid={e(q.champ) ? true : undefined}
             aria-describedby={decrit(q.champ)}
@@ -353,7 +356,7 @@ export function FormulaireRdv2027({
     );
   };
 
-  /** Bloc « Votre entreprise » : secteur et taille côte à côte dès 600 px, le reste pleine largeur. */
+  /** Bloc « Votre entreprise » : secteur et taille côte à côte dès 600 px (sauf de 900 à 1 023 px), le reste pleine largeur. */
   const blocEntreprise = (): ReactNode => {
     const [premiere, seconde, ...reste] = questionsEntreprise;
     const paire =
@@ -364,7 +367,7 @@ export function FormulaireRdv2027({
     if (!paire) return questionsEntreprise.map(question);
     return (
       <>
-        <div className="lg2">
+        <div className="lg2 lg2-taille">
           {question(premiere)}
           {question(seconde)}
         </div>
@@ -448,13 +451,20 @@ export function FormulaireRdv2027({
     formatsOffres.length === 1 ? null : (
       <fieldset className={e(CHAMPS.format) ? "f rubrique err" : "f rubrique"} id="format">
         <legend>
-          {/* Le petit titre du bloc EST la légende du groupe : une ligne de moins, et la question reste lue en entier. */}
-          <span className="bloc-t">{FORMULAIRE.blocAppel}</span>
-          <span className="sr"> : {FORMULAIRE.format}</span>
+          {prive ? (
+            // Rendez-vous privé : pas de titre de bloc, et « Sur place » peut être proposé. La question reste visible.
+            FORMULAIRE.format
+          ) : (
+            // Le petit titre du bloc EST la légende du groupe : une ligne de moins, et la question reste lue en entier.
+            <>
+              <span className="bloc-t">{FORMULAIRE.blocAppel}</span>
+              <span className="sr"> : {FORMULAIRE.format}</span>
+            </>
+          )}
           <Requis />
         </legend>
         <Erreur id={`${CHAMPS.format}-erreur`} message={e(CHAMPS.format)} />
-        <div className="seg">
+        <div className={formatsOffres.length > 2 ? "seg seg-3" : "seg"}>
           {formatsOffres.map((f) => (
             <label key={f} className="opt">
               <input

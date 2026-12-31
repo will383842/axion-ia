@@ -442,11 +442,26 @@
 /* Format : contrôle segmenté sur une ligne. Taille : pastilles sur une ligne. */
 .p27 .rdm .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .p27 .rdm .pastilles{display:grid;gap:8px}
+.p27 .rdm .pastilles-2{grid-template-columns:repeat(2,1fr)}
+.p27 .rdm .pastilles-3{grid-template-columns:repeat(3,1fr)}
+.p27 .rdm .pastilles-4{grid-template-columns:repeat(4,1fr)}
+/* Quatre tailles : deux colonnes au téléphone, et partout où le groupe n'a qu'une demi-largeur. */
+.p27 .rdm .lg2 .pastilles-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:599px){.p27 .rdm .pastilles-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* De 900 à 1 023 px, la carte est étroite (deux colonnes de page) : secteur et taille l'un sous l'autre. */
+@media(min-width:900px) and (max-width:1023.98px){.p27 .rdm .form-blocs .lg2-taille{grid-template-columns:minmax(0,1fr)}
+}
 .p27 .rdm .seg .opt span,.p27 .rdm .pastilles .opt span{justify-content:center;gap:8px;min-height:48px;padding:6px 12px;text-align:center;line-height:1.2}
 .p27 .rdm .seg .opt span{border-radius:18px}
 .p27 .rdm .pastilles .opt span{min-height:48px;padding:6px 8px;border-radius:999px;white-space:nowrap}
 .p27 .rdm .pastilles .opt span span,.p27 .rdm .pastilles .opt:hover span span{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .p27 .rdm .pastilles .opt span .sr{position:absolute}
+/* Trois formats (« Sur place ») : deux colonnes là où trois ne tiennent pas. Petits téléphones : marges réduites. */
+@media(max-width:599px),(min-width:900px) and (max-width:1023.98px){.p27 .rdm .seg-3{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:359px){.p27 .rdm .seg .opt span{gap:4px;padding:6px 2px}
+}
 .p27 .rdm .seg .opt span svg,.p27 .rdm .seg .opt input:checked+span svg{width:24px;height:24px;padding:0;border-radius:0;background:none;color:var(--terra-deep)}
 /* Listes déroulantes natives, à l'habillage des champs ; la flèche est dessinée par la feuille. */
 .p27 .rdm .ch select{display:block;width:100%;min-height:56px;padding:14px 76px 14px 52px;border:2px solid var(--line);border-radius:18px;background:var(--bg);font:500 1.0625rem/1.4 var(--font);color:var(--fg);appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s,background .2s}

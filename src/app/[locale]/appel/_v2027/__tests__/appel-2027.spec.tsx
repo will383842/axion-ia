@@ -6,6 +6,7 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { cleanup, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -28,6 +29,7 @@ import { CorpsAppel2027 } from "../Corps";
 import { CorpsConfirme2027, CorpsReserver2027, CorpsReserverPrive2027 } from "../Ecrans";
 import { TYPES_RESERVABLES } from "@/server/calendly/types-reservables";
 import { creneauLisible2027, heureLisible } from "../composants";
+import { FormulaireRdv2027 } from "../FormulaireRdv2027";
 import { jsonLdAppel2027 } from "../jsonld-2027";
 import { metaAppel2027, metaConfirme2027, metaReserver2027 } from "../meta-2027";
 import { parametresDeLaPorte, porteDemandee } from "../rendre";
@@ -689,7 +691,8 @@ describe("écran 2 : formulaire court (version figée du 31/12)", () => {
     const radios = [...groupe.matchAll(/<input type="radio"[^>]*name="q3" value="([^"]+)"[^>]*>/g)];
     expect(radios.map((m) => m[1])).toEqual(TAILLES);
     for (const r of radios) expect(r[0]).toContain("required");
-    expect(groupe).toContain("grid-template-columns:repeat(3, 1fr)");
+    expect(groupe).toContain('class="pastilles pastilles-3"');
+    expect(groupe).not.toContain("style=");
     for (const [court, complet] of [
       ["1 à 9", "1 à 9 salariés"],
       ["10 à 49", "10 à 49 salariés"],
@@ -738,6 +741,102 @@ describe("écran 2 : formulaire court (version figée du 31/12)", () => {
     const coche = html.match(/<input type="radio"[^>]*value="10 à 49 salariés"[^>]*>/)![0];
     expect(coche).toContain('checked=""');
     expect(html).toContain("2 points à corriger avant d’envoyer.");
+  });
+
+  /** Le formulaire seul, montable dans un vrai DOM ; `prive` : rendez-vous privé (ni porte, ni profil). */
+  const element = (extra: Record<string, unknown> = {}, prive = false) => (
+    <FormulaireRdv2027
+      debutIso="2026-12-18T09:30:00.000Z"
+      {...(prive
+        ? { prive: { replidUrl: "https://calendly.test/x" } }
+        : { porte: "rendez-vous" as const, profil: "client" as const })}
+      questions={QUESTIONS}
+      formats={["visio", "telephone"]}
+      action={action}
+      locale="fr"
+      champLocale="locale"
+      champLeurre={CHAMP_LEURRE}
+      retourAuCalendrier="/fr/appel"
+      {...extra}
+    />
+  );
+  const listes = (racine: HTMLElement) =>
+    Object.fromEntries([...racine.querySelectorAll("select")].map((l) => [l.name, l.value]));
+
+  it("après un refus SANS remontage (même conteneur) : chaque liste reprend la valeur envoyée, même après la remise à zéro du formulaire", () => {
+    for (const prive of [false, true]) {
+      const { container, rerender } = render(element({}, prive));
+      const form = container.querySelector("form")!;
+      expect(listes(container)).toEqual({ q0: "", q1: "", q4: "" });
+
+      const premier = { q0: "LinkedIn", q1: "Oui, régulièrement", q4: "Industrie" };
+      rerender(element({ erreurs: { nom: "Indiquez votre nom." }, valeurs: premier }, prive));
+      // Contre-témoin : c'est bien le MÊME formulaire, redessiné et non remonté.
+      expect(container.querySelector("form")).toBe(form);
+      expect(listes(container)).toEqual(premier);
+      // React remet à zéro les champs non contrôlés à la fin de l'action.
+      form.reset();
+      expect(listes(container)).toEqual(premier);
+
+      // Second refus, autres réponses.
+      const second = { q0: "Autre", q1: "Non, pas encore", q4: "Commerce" };
+      rerender(element({ erreurs: { nom: "Indiquez votre nom." }, valeurs: second }, prive));
+      expect(container.querySelector("form")).toBe(form);
+      expect(listes(container)).toEqual(second);
+      cleanup();
+    }
+  });
+
+  it("valeur reprise absente des choix (liste changée chez Calendly) : option vide, jamais la première en silence", () => {
+    const { container, rerender } = render(element());
+    rerender(
+      element({
+        erreurs: { q4: "Choisissez votre secteur." },
+        valeurs: { q0: "Salon disparu", q1: "Oui, régulièrement", q4: "Secteur disparu" },
+      }),
+    );
+    expect(listes(container)).toEqual({ q0: "", q1: "Oui, régulièrement", q4: "" });
+    cleanup();
+  });
+
+  it("format en rendez-vous privé : la question reste la légende VISIBLE ; public : le titre du bloc", () => {
+    const legende = (prive: boolean) => {
+      const { container } = render(
+        element({ formats: ["visio", "telephone", "sur_place"] }, prive),
+      );
+      const l = container.querySelector("fieldset#format > legend")!.cloneNode(true) as HTMLElement;
+      l.querySelectorAll('.sr, [aria-hidden="true"]').forEach((x) => x.remove());
+      cleanup();
+      return l.textContent!.trim();
+    };
+    expect(legende(true)).toBe(contenu.FORMULAIRE.format);
+    expect(legende(false)).toBe(contenu.FORMULAIRE.blocAppel);
+  });
+
+  it("colonnes par classes : quatre tailles sur deux colonnes au téléphone, secteur et taille empilés de 900 à 1 023 px", () => {
+    const quatre = ["1 à 9", "10 à 49", "50 à 249", "250 personnes et plus"];
+    const { container } = render(
+      element({ questions: [sel("Taille de l'entreprise", 0, quatre)] }, true),
+    );
+    const groupe = container.querySelector(".pastilles")!;
+    expect(groupe.className).toBe("pastilles pastilles-4");
+    expect(groupe.hasAttribute("style")).toBe(false);
+    expect(groupe.querySelectorAll("input[type=radio]")).toHaveLength(4);
+    cleanup();
+    expect(rendu()).toMatch(/<div class="lg2 lg2-taille"><div[\s\S]*?name="q4"[\s\S]*?name="q3"/);
+
+    const css = readFileSync(
+      resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
+      "utf8",
+    );
+    for (const n of [2, 3, 4])
+      expect(css).toContain(`.p27 .rdm .pastilles-${n}{grid-template-columns:repeat(${n},1fr)}`);
+    expect(css).toContain(
+      "@media(max-width:599px){.p27 .rdm .pastilles-4{grid-template-columns:repeat(2,minmax(0,1fr))}",
+    );
+    expect(css).toContain(
+      "@media(min-width:900px) and (max-width:1023.98px){.p27 .rdm .form-blocs .lg2-taille{grid-template-columns:minmax(0,1fr)}",
+    );
   });
 
   it("claviers et saisie automatique justes", () => {
