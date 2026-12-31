@@ -4,12 +4,15 @@
  * L'action de réservation accepte l'ancienne ET la nouvelle forme du formulaire (contrat du
  * 16/12/2026). Faux Calendly SEULEMENT (D7) : `reserverCreneau` est simulé, aucun appel réseau.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const REDIRECTIONS: string[] = [];
 const reserverCreneau = vi.fn();
 const signalerHoneypot = vi.fn();
 const deposerLaReprise = vi.fn();
+const prevenir = vi.fn(async () => undefined);
+const reserverTentative = vi.fn(async () => ({ allowed: true, rendre: async () => undefined }));
+const lireInterdiction = vi.fn(async () => ({ interdit: false }));
 
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -22,14 +25,14 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: async () => ({ allowed: true }),
-  reserverTentative: async () => ({ allowed: true, rendre: async () => undefined }),
+  reserverTentative: (...a: unknown[]) => reserverTentative(...(a as [])),
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/honeypot-observable", () => ({
   signalerHoneypot: (...a: unknown[]) => signalerHoneypot(...a),
 }));
 vi.mock("@/server/calendly/alertes-reservation", () => ({
-  prevenir: async () => undefined,
+  prevenir: (...a: unknown[]) => prevenir(...(a as [])),
   signalerRepliPermanent: async () => undefined,
 }));
 vi.mock("@/server/calendly/reprise-formulaire", () => ({
@@ -37,7 +40,7 @@ vi.mock("@/server/calendly/reprise-formulaire", () => ({
   effacerLaReprise: async () => undefined,
 }));
 vi.mock("@/server/calendly/emails-bloques", () => ({
-  lireInterdiction: async () => ({ interdit: false }),
+  lireInterdiction: () => lireInterdiction(),
 }));
 vi.mock("@/server/calendly/arrivee-ecriture", () => ({ enregistrerArrivee: async () => "eteint" }));
 vi.mock("@/server/calendly/page-origine-ecriture", () => ({
@@ -76,6 +79,7 @@ function formulaire(over: Record<string, string> = {}): FormData {
     [CHAMPS.format]: "visio",
     [CHAMPS.telephone]: "06 39 98 12 34",
     [CHAMPS.consent]: "on",
+    [CHAMPS.profil]: "client",
     ...over,
   };
   for (const [k, v] of Object.entries(base)) fd.set(k, v);
@@ -107,6 +111,9 @@ beforeEach(() => {
   signalerHoneypot.mockReset();
   deposerLaReprise.mockReset();
   reserverCreneau.mockResolvedValue(SUCCES);
+  prevenir.mockClear();
+  reserverTentative.mockClear();
+  lireInterdiction.mockResolvedValue({ interdit: false });
   process.env.RESERVATION_DIRECTE_ACTIVE = "true";
 });
 
@@ -197,5 +204,96 @@ describe("reprise après refus du leurre", () => {
     await soumettre(formulaire({ [CHAMP_LEURRE]: "x", [CHAMPS.porte]: "<script>" }));
     const rendues = deposerLaReprise.mock.calls[0]?.[2] as Record<string, string>;
     expect(rendues).not.toHaveProperty(CHAMPS.porte);
+  });
+});
+
+/** Envoi public sans la réponse « Vous êtes… » : le champ est retiré du formulaire de base. */
+function sansProfil(over: Record<string, string> = {}): FormData {
+  const fd = formulaire(over);
+  fd.delete(CHAMPS.profil);
+  return fd;
+}
+
+const reprise = () =>
+  deposerLaReprise.mock.calls[0] as [string, Record<string, string>, Record<string, string>];
+
+describe("« Vous êtes… » : contrôle serveur", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const aLaDate = (iso: string) => vi.useFakeTimers({ now: new Date(iso), toFake: ["Date"] });
+
+  it.each(["candidat", "partenaire", "presse", "autre"])(
+    "profil %s : rien chez Calendly, saisie rendue, aucun quota consommé",
+    async (profil) => {
+      const sortie = await soumettre(formulaire({ [CHAMPS.profil]: profil }));
+      expect(sortie).toContain("/fr/appel/reserver?debut=");
+      expect(sortie).not.toContain("creneau=indisponible");
+      expect(reserverCreneau).not.toHaveBeenCalled();
+      expect(reserverTentative).not.toHaveBeenCalled();
+      const [, erreurs, valeurs] = reprise();
+      expect(erreurs[CHAMPS.profil]).toBe(
+        "Ce calendrier est réservé aux organisations qui veulent travailler avec nous.",
+      );
+      expect(erreurs[CHAMPS.debut]).toBeUndefined();
+      expect(valeurs[CHAMPS.nom]).toBe("Camille Prospect");
+      expect(valeurs[CHAMPS.profil]).toBe(profil);
+      expect(prevenir).toHaveBeenCalledWith(
+        "reservation_profil_refuse",
+        "info",
+        "refus",
+        expect.not.stringMatching(/Camille|camille@/),
+      );
+    },
+  );
+
+  it("sans profil avant le 8 janvier 2027 : toléré, réservé, signalé sans nom ni e-mail", async () => {
+    aLaDate("2027-01-07T23:59:59Z");
+    const sortie = await soumettre(sansProfil());
+    expect(sortie).toContain("/fr/appel/confirme");
+    expect(reserverCreneau).toHaveBeenCalledTimes(1);
+    expect(prevenir).toHaveBeenCalledWith(
+      "reservation_profil_absent",
+      "info",
+      "tolere",
+      expect.not.stringMatching(/Camille|camille@/),
+    );
+  });
+
+  it("sans profil à partir du 8 janvier 2027 : refusé, saisie rendue, aucun quota", async () => {
+    aLaDate("2027-01-08T00:00:00Z");
+    const sortie = await soumettre(sansProfil());
+    expect(sortie).toContain("/fr/appel/reserver?debut=");
+    expect(reserverCreneau).not.toHaveBeenCalled();
+    expect(reserverTentative).not.toHaveBeenCalled();
+    expect(reprise()[1][CHAMPS.profil]).toBe(
+      "Dites-nous d’abord qui vous êtes pour ouvrir le calendrier.",
+    );
+  });
+
+  it("profil forgé : jamais recopié, traité comme absent", async () => {
+    aLaDate("2027-02-01T10:00:00Z");
+    await soumettre(formulaire({ [CHAMPS.profil]: "<script>" }));
+    expect(reprise()[2]).not.toHaveProperty(CHAMPS.profil);
+    expect(reserverCreneau).not.toHaveBeenCalled();
+    deposerLaReprise.mockReset();
+    await soumettre(formulaire({ [CHAMPS.profil]: "<script>", [CHAMP_LEURRE]: "x" }));
+    expect(reprise()[2]).not.toHaveProperty(CHAMPS.profil);
+  });
+
+  it("adresse interdite : toujours bloquée, avant le profil", async () => {
+    lireInterdiction.mockResolvedValue({ interdit: true });
+    await soumettre(formulaire({ [CHAMPS.profil]: "candidat" }));
+    expect(reprise()[1][CHAMPS.debut]).toBeDefined();
+    expect(reprise()[1][CHAMPS.profil]).toBeUndefined();
+    expect(reserverCreneau).not.toHaveBeenCalled();
+  });
+
+  it("rendez-vous privé : aucun profil demandé, même après la date", async () => {
+    aLaDate("2027-03-01T10:00:00Z");
+    const sortie = await soumettre(sansProfil({ rdv: "salon" }));
+    expect(sortie).toContain("/fr/appel/confirme");
+    expect(reserverCreneau).toHaveBeenCalledTimes(1);
   });
 });

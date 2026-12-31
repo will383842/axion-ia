@@ -1,5 +1,5 @@
 /**
- * Parcours de rendez-vous v2027 : un H1 par écran, deux portes, mention et aiguillage, créneaux = liens vers NOTRE
+ * Parcours de rendez-vous v2027 : un H1 par écran, question « Vous êtes… » (CSS `:target`), créneaux = liens vers NOTRE
  * formulaire (aucune donnée saisie dans l'URL), formulaire = contrat serveur (champs, leurre, porte fermée), FAQ visible =
  * FAQPage, valeurs interdites, liens sur disque, aucun `"use client"`, interrupteur dans les pages.
  * Aucun appel à Calendly : les créneaux sont fournis par le test (faux Calendly, jamais de réservation réelle).
@@ -54,7 +54,6 @@ const corps = (porte: contenu.Porte, jours: CalendlyAvailabilityDay[] | null = J
         porte,
         jours,
         parametresCreneau: parametresDeLaPorte(porte, "accueil", SUIVI),
-        suiteDesPortes: "?depuis=accueil",
         locale: "fr",
       })}
     </>,
@@ -90,7 +89,7 @@ const formulaire = (porte: contenu.Porte, extra: Record<string, unknown> = {}) =
     </>,
   );
 
-describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
+describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
   it("un seul H1 par porte, marqueurs, pas de balise main, feuille de la famille", () => {
     for (const [porte, h1] of [
       ["rendez-vous", "Réserver un appel"],
@@ -106,30 +105,79 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
     }
   });
 
-  it("la mention d'accès et l'aiguillage précèdent les portes ; « apporteur d'affaires » n'est jamais écrit", () => {
+  it("cinq choix en liens d'ancre, le client en premier ; « apporteur d'affaires » n'est jamais écrit", () => {
     const html = corps("rendez-vous");
-    const t = texteDe(html);
-    expect(t).toContain(
-      "Pour les entreprises, associations et collectivités qui souhaitent travailler avec\u00a0nous.".replace(
-        "\u00a0",
-        " ",
-      ),
-    );
-    expect(html.indexOf('class="mention"')).toBeLessThan(html.indexOf('class="portes"'));
-    expect(html.indexOf('class="aig"')).toBeLessThan(html.indexOf('class="portes"'));
-    for (const a of contenu.AIGUILLAGE) expect(html).toContain(`href="${a.href}"`);
-    expect(t).not.toMatch(/apporteur d.affaires/i);
+    const nav = html.match(/<nav class="profils"[\s\S]*?<\/nav>/)![0];
+    expect([...nav.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual([
+      "#creneaux",
+      "#presse",
+      "#candidat",
+      "#partenaire",
+      "#autre",
+    ]);
+    const t = texteDe(nav);
+    expect(t).toContain("Vous êtes…");
+    expect(t).toContain("Une entreprise, une association ou une collectivité");
+    expect(t).toContain("Voir les créneaux");
+    // Aucune classe de statistiques sur les choix, aucun script.
+    expect(nav).not.toMatch(/plausible|<script/);
+    expect(texteDe(html)).not.toMatch(/apporteur d.affaires/i);
+    expect(html).not.toContain('class="portes"');
+    expect(html).not.toContain('class="aig"');
   });
 
-  it("deux portes lisibles : /fr/appel et /fr/appel/demande-diagnostic, la courante marquée, `depuis` recopié", () => {
-    const html = corps("demande-diagnostic");
-    expect(html).toContain('href="/fr/appel?depuis=accueil"');
-    expect(html).toContain('href="/fr/appel/demande-diagnostic?depuis=accueil"');
-    expect(sansFeuille(html).match(/aria-current="page"/g)).toHaveLength(2); // une porte + la fin du fil d'Ariane
-    expect(html).toMatch(
-      /data-porte="demande-diagnostic"[^>]*aria-current="page"|aria-current="page"[^>]*data-porte="demande-diagnostic"/,
+  it("panneaux : bonnes destinations, phrase commune, retour ; ni créneau ni rappel dedans", () => {
+    const html = corps("rendez-vous");
+    const attendus = {
+      presse: ["/fr/presse", "/fr/contact?type=presse"],
+      candidat: ["/fr/carrieres"],
+      partenaire: ["/apporteur/dossier/retrouver", "/fr/devenir-commercial-ia"],
+      autre: ["/fr/contact?type=autre"],
+    };
+    for (const [id, liens] of Object.entries(attendus)) {
+      const p = html.match(
+        new RegExp(`<section class="carte panneau" id="${id}"[\\s\\S]*?</section>`),
+      )![0];
+      expect(p).toContain('tabindex="-1"');
+      expect(p).toContain(`aria-labelledby="t-${id}"`);
+      expect([...p.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual([
+        ...liens,
+        "#profils",
+      ]);
+      expect(texteDe(p)).toContain(contenu.AIGUILLE.reserve);
+      expect(texteDe(p)).toContain("Changer de réponse");
+      expect(p).not.toMatch(/class="hre"|<form/);
+    }
+  });
+
+  it("calendrier fermé par défaut (CSS), ouvert par `:target` ou par le serveur si le créneau est périmé", () => {
+    const ferme = corps("rendez-vous");
+    expect(ferme).toContain(
+      'class="carte panneau-creneaux" aria-labelledby="t-creneaux" id="creneaux"',
     );
-    expect(texteDe(html)).not.toMatch(/\/fr\/diagnostic|Score IA/);
+    expect(ferme).not.toContain(contenu.AIGUILLE.indisponible);
+    expect(texteDe(ferme)).toContain(
+      "Heure de Paris. Vous pourrez ajouter un mot à l’étape suivante.",
+    );
+    const ouvert = renderToStaticMarkup(
+      <>
+        {CorpsAppel2027({
+          porte: "rendez-vous",
+          jours: JOURS,
+          parametresCreneau: "rdv=diagnostic",
+          creneauIndisponible: true,
+          locale: "fr",
+        })}
+      </>,
+    );
+    expect(ouvert).toContain('class="carte panneau-creneaux ouvert"');
+    expect(ouvert).toMatch(/<p class="bandeau e" role="status">Ce créneau n’est plus disponible\./);
+    const css = readFileSync(
+      resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
+      "utf8",
+    );
+    expect(css).toContain(".p27 .rdm .panneau,.p27 .rdm .panneau-creneaux{display:none");
+    expect(css).toContain(".p27 .rdm .panneau-creneaux:target");
   });
 
   it("chaque créneau est un lien vers NOTRE formulaire, avec choix et porte ; aucune iframe, aucun script, aucun Calendly", () => {
@@ -141,6 +189,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
     for (const l of liens) {
       expect(l).toMatch(/^\/fr\/appel\/reserver\?debut=2026-12-\d\d/);
       expect(l).toContain("rdv=diagnostic");
+      expect(l).toContain("profil=client");
       expect(l).toContain("porte=demande-diagnostic");
       expect(l).not.toMatch(/@|nom=|email|telephone/);
     }
@@ -170,6 +219,23 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
       expect(html).not.toContain('class="hre"');
       expect(html).not.toContain("<iframe");
     }
+  });
+
+  it("les paramètres de suivi restent dans chaque lien de créneau", () => {
+    const p = parametresDeLaPorte("rendez-vous", "accueil", { utm_source: "linkedin" } as never);
+    expect(p).toContain("utm_source=linkedin");
+    expect(p).toContain("depuis=accueil");
+    expect(p).toContain("profil=client");
+  });
+
+  it("quatre questions, toutes repliées", () => {
+    expect(contenu.FAQ.map((x) => x.q)).toEqual([
+      "L’échange est-il gratuit ?",
+      "Faut-il choisir la visio ou le téléphone ?",
+      "Que se passe-t-il pendant l’échange ?",
+      "Puis-je déplacer ou annuler l’échange ?",
+    ]);
+    expect(corps("rendez-vous")).not.toMatch(/<details[^>]*name="faq-appel"[^>]*open/);
   });
 
   it("FAQ visible = FAQPage au caractère près ; WebPage + BreadcrumbList ; aucune durée, note ni avis", () => {
@@ -221,6 +287,7 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
       ),
     );
     for (const h of hrefs) {
+      if (h.startsWith("#")) continue;
       expect(h.startsWith("/"), h).toBe(true);
       const chemin = h.split(/[?#]/)[0]!;
       if (chemin.startsWith("/apporteur/")) {
@@ -235,27 +302,20 @@ describe("écran 1 : deux portes, mention, aiguillage, créneaux", () => {
 });
 
 describe("conformité à la maquette du 19/12 : héros, pictos, textes", () => {
-  it("héros : texte de la maquette, illustration, mention illustrée, aiguillage à pictos", () => {
+  it("héros : introduction, illustration, pictos de la question", () => {
     const html = corps("rendez-vous");
     expect(texteDe(html)).toContain(
-      "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge.",
+      "Un échange gratuit et sans engagement, en visio ou par téléphone.",
     );
     expect(html).toContain('href="#scene-rdv"');
-    expect(html).toContain('href="#i-entreprise"');
-    for (const p of ["i-emploi", "i-presse", "i-lien", "i-stylo"])
-      expect(html).toContain(`href="#${p}"`);
-    expect(texteDe(html)).toContain("Gratuit et sans engagement");
-    expect(texteDe(html)).not.toMatch(/gratuit, sans engagement/);
   });
-  it("« Ce qui va se passer » illustré, équipe, FAQ, mise à jour au 19 décembre", () => {
+  it("écran 1 allégé : ni étapes, ni carte équipe, ni liens annexes ; mise à jour au 31 décembre", () => {
     const html = corps("rendez-vous");
-    for (const p of ["il-mail", "il-cloche", "il-echange", "equipe-av"])
-      expect(html).toContain(`href="#${p}"`);
-    expect(texteDe(html)).toContain("Vous recevez un e-mail de confirmation");
-    expect(texteDe(html)).toContain("Vous échangez avec l’équipe");
-    expect(texteDe(html).replace(/\s+\./g, ".")).toContain("Page mise à jour le 19 décembre 2026.");
-    expect(html).toContain('<time dateTime="2026-12-19">19 décembre 2026</time>');
-    expect(html.match(/<symbol id="il-mail"/g)).toHaveLength(1);
+    expect(html).not.toContain('class="how"');
+    expect(html).not.toContain('class="equipe"');
+    expect(html).not.toMatch(/href="\/fr\/(journee-ia|equipe)"/);
+    expect(texteDe(html).replace(/\s+\./g, ".")).toContain("Page mise à jour le 31 décembre 2026.");
+    expect(html).toContain('<time dateTime="2026-12-31">31 décembre 2026</time>');
   });
   it("coordonnées : ticket de créneau, pictos de champs, titre de la porte 2", () => {
     const html = formulaire("demande-diagnostic");
@@ -279,6 +339,43 @@ describe("conformité à la maquette du 19/12 : héros, pictos, textes", () => {
 });
 
 describe("écran 2 : le formulaire respecte le contrat serveur", () => {
+  it("public : ni carte équipe ni repères ; les étapes restent", () => {
+    const html = formulaire("rendez-vous");
+    expect(html).not.toContain('class="equipe"');
+    expect(html).not.toContain('class="gratuit"');
+    expect(html).toContain('class="how"');
+  });
+
+  it("sans profil : la question en boutons radio obligatoires, le client en premier ; avec `client` : champ caché", () => {
+    const sans = formulaire("rendez-vous");
+    const radios = [...sans.matchAll(/<input[^>]*name="profil"[^>]*>/g)].map((m) => m[0]);
+    expect(radios.map((r) => r.match(/value="([^"]+)"/)![1])).toEqual([
+      "client",
+      "presse",
+      "candidat",
+      "partenaire",
+      "autre",
+    ]);
+    for (const r of radios) expect(r).toContain("required");
+    expect(texteDe(sans)).toContain("Vous êtes…");
+    const avec = formulaire("rendez-vous", { profil: "client" });
+    expect(avec).toMatch(/<input type="hidden" name="profil" value="client"/);
+    expect([...avec.matchAll(/<input[^>]*name="profil"/g)]).toHaveLength(1);
+  });
+
+  it("refus : le message et le lien de la bonne page, la saisie conservée", () => {
+    const html = formulaire("rendez-vous", {
+      profil: "candidat",
+      erreurs: { [CHAMPS.profil]: contenu.AIGUILLE.reserve },
+      valeurs: { [CHAMPS.nom]: "Jeanne Martin" },
+    });
+    expect(texteDe(html)).toContain(contenu.AIGUILLE.reserve);
+    expect(html).toContain('href="/fr/carrieres"');
+    expect(html).toContain('value="Jeanne Martin"');
+    const absent = formulaire("rendez-vous", { erreurs: { [CHAMPS.profil]: "x" } });
+    expect(absent).toContain('href="/fr/appel"');
+  });
+
   it("un H1, un seul <form>, champs aux noms du serveur, entreprise et téléphone obligatoires, mot facultatif à 500", () => {
     const html = formulaire("rendez-vous");
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
@@ -424,6 +521,7 @@ describe("écran 2 : le formulaire respecte le contrat serveur", () => {
     expect(html).toContain('name="q3"');
     expect(html).not.toContain('name="entreprise"');
     expect(html).not.toContain('inputMode="url"');
+    expect(html).not.toContain('name="profil"');
   });
 
   it("contrat : les champs rendus, remplis, passent le validateur serveur actuel (aucune action modifiée), porte et nouveaux champs portés", () => {
@@ -470,7 +568,7 @@ describe("écran 2 : le formulaire respecte le contrat serveur", () => {
   });
 
   it("un seul format proposé : champ caché, pas de choix", () => {
-    const html = formulaire("rendez-vous", { formats: ["visio"] });
+    const html = formulaire("rendez-vous", { formats: ["visio"], profil: "client" });
     expect(html).toMatch(/<input type="hidden" name="format" value="visio"/);
     expect(html).not.toContain('type="radio"');
   });
@@ -506,9 +604,9 @@ describe("écran 3 et métadonnées", () => {
     expect(metaReserver2027.robots).toEqual({ index: false, follow: true });
     expect(metaConfirme2027.robots).toEqual({ index: false, follow: true });
     expect(adresseDeLaPorte("fr", "demande-diagnostic", null, SUIVI)).toBe(
-      "/fr/appel/demande-diagnostic",
+      "/fr/appel/demande-diagnostic#creneaux",
     );
-    expect(adresseDeLaPorte("fr", "rendez-vous", null, SUIVI)).toBe("/fr/appel");
+    expect(adresseDeLaPorte("fr", "rendez-vous", null, SUIVI)).toBe("/fr/appel#creneaux");
   });
 });
 

@@ -31,6 +31,7 @@
  */
 
 import type { DemandeReservation, FormatDemande } from "./reservation";
+import { estUnChoixPublic, type ChoixRendezVous } from "./types-reservables";
 import { MAX_INVITES } from "./reservation";
 import {
   estQuestionSiteWeb,
@@ -54,11 +55,50 @@ export const CHAMPS = {
   entreprise: "entreprise",
   unMot: "un_mot",
   porte: "porte",
+  // « Vous êtes… » (rendez-vous publics) : liste fermée, jugée par `jugerProfil`, jamais transmise à Calendly.
+  profil: "profil",
 } as const;
 
 /** Les deux portes du nouveau parcours. Toute autre valeur postée est ignorée, jamais recopiée. */
 export const PORTES = ["rendez-vous", "demande-diagnostic"] as const;
 export type Porte = (typeof PORTES)[number];
+
+/** Les réponses à « Vous êtes… » (`client` seul ouvre le calendrier). */
+export const PROFILS_RESERVATION = ["client", "candidat", "partenaire", "presse", "autre"] as const;
+export type ProfilReservation = (typeof PROFILS_RESERVATION)[number];
+
+/** Avant cette date, un envoi public SANS profil passe encore (onglets ouverts, anciens liens). */
+export const PROFIL_OBLIGATOIRE_DES = new Date("2027-01-08T00:00:00Z");
+
+/** Le profil s'il est dans la liste fermée, sinon `null` : une valeur libre n'est jamais recopiée. */
+export function lireProfil(brut: unknown): ProfilReservation | null {
+  const v = typeof brut === "string" ? brut.trim() : "";
+  return PROFILS_RESERVATION.find((p) => p === v) ?? null;
+}
+
+export type VerdictProfil =
+  | { readonly verdict: "passe" }
+  | { readonly verdict: "tolere" }
+  | { readonly verdict: "refus-absent" }
+  | { readonly verdict: "refus-autre"; readonly profil: Exclude<ProfilReservation, "client"> };
+
+/**
+ * Qui peut réserver ? Fonction PURE, appelée par l'action du formulaire seulement : un report
+ * (`report.ts`) appelle `reserverCreneau` sans profil et doit passer.
+ */
+export function jugerProfil(
+  choix: ChoixRendezVous,
+  brut: unknown,
+  maintenant: Date,
+): VerdictProfil {
+  if (!estUnChoixPublic(choix)) return { verdict: "passe" };
+  const profil = lireProfil(brut);
+  if (profil === "client") return { verdict: "passe" };
+  if (profil) return { verdict: "refus-autre", profil };
+  return maintenant.getTime() < PROFIL_OBLIGATOIRE_DES.getTime()
+    ? { verdict: "tolere" }
+    : { verdict: "refus-absent" };
+}
 
 /** Longueurs maximales des champs facultatifs (« un mot » : décision de Williams, 500 caractères). */
 export const ENTREPRISE_MAX = 120;
@@ -403,6 +443,9 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
   const porteBrute = lire(fd, CHAMPS.porte);
   const porte: Porte | null = PORTES.find((p) => p === porteBrute) ?? null;
   if (porte) valeurs[CHAMPS.porte] = porte;
+  // Le profil n'est gardé que pour re-remplir le formulaire ; son jugement est celui de `jugerProfil`.
+  const profil = lireProfil(lire(fd, CHAMPS.profil));
+  if (profil) valeurs[CHAMPS.profil] = profil;
 
   // -- Consentement
   const consent = lire(fd, CHAMPS.consent);

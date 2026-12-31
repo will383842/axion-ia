@@ -47,6 +47,8 @@ import {
   reservationDirecteActive,
   CHAMPS,
   PORTES,
+  jugerProfil,
+  lireProfil,
   CHAMP_LOCALE,
   CHAMP_LEURRE,
   CHAMP_DEPUIS,
@@ -155,6 +157,7 @@ function saisieBrute(fd: FormData): Valeurs {
     if (typeof v !== "string") continue;
     // La porte est une liste fermée : une valeur forgée n'entre jamais dans le cookie de reprise.
     if (cle === CHAMPS.porte && !PORTES.some((p) => p === v.trim())) continue;
+    if (cle === CHAMPS.profil && !lireProfil(v)) continue;
     out[cle] = v;
   }
   return out;
@@ -337,6 +340,41 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       debutBrut,
       {
         [CHAMPS.debut]: "Ce créneau ne peut pas être réservé. Écrivez-nous depuis la page Contact.",
+      },
+      validation.valeurs,
+      choix,
+      params,
+    );
+  }
+
+  // 2 ter. « Vous êtes… » (rendez-vous publics). Après l'adresse interdite, AVANT les quotas : un refus
+  //        n'en consomme aucun. Le refus n'est pas sous `CHAMPS.debut` (« créneau indisponible ») : la
+  //        saisie est rendue. Alerte sans nom ni e-mail, un seul discriminant (quota d'alertes partagé).
+  const jugement = jugerProfil(choix, fd.get(CHAMPS.profil), new Date());
+  if (jugement.verdict === "tolere") {
+    await prevenir(
+      "reservation_profil_absent",
+      "info",
+      "tolere",
+      "Reservation publique sans reponse a « Vous etes… », acceptee pendant la transition.",
+    );
+  } else if (jugement.verdict !== "passe") {
+    const refuse = jugement.verdict === "refus-autre";
+    await prevenir(
+      refuse ? "reservation_profil_refuse" : "reservation_profil_absent",
+      "info",
+      "refus",
+      refuse
+        ? `Reservation publique refusee : profil « ${jugement.profil} ». Rien n'a ete ecrit chez Calendly.`
+        : "Reservation publique refusee : aucune reponse a « Vous etes… ». Rien n'a ete ecrit chez Calendly.",
+    );
+    await replier(
+      locale,
+      debutBrut,
+      {
+        [CHAMPS.profil]: refuse
+          ? "Ce calendrier est réservé aux organisations qui veulent travailler avec nous."
+          : "Dites-nous d’abord qui vous êtes pour ouvrir le calendrier.",
       },
       validation.valeurs,
       choix,

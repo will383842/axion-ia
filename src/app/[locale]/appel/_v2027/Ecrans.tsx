@@ -93,8 +93,9 @@ function GabaritReserver({
   formulaire: ReactNode;
   ticket: ReactNode;
   etapes: ReactNode;
-  equipe: ReactNode;
-  reperes: readonly string[];
+  /** Rendez-vous privés seulement. */
+  equipe?: ReactNode;
+  reperes?: readonly string[];
   /** La feuille ne borne pas la flèche du lien de retour : sans taille, elle occupe toute la place. */
   tailleFleche?: number;
 }): ReactNode {
@@ -126,14 +127,16 @@ function GabaritReserver({
                 {etapes}
               </div>
               {equipe}
-              <ul className="gratuit">
-                {reperes.map((g) => (
-                  <li key={g}>
-                    <Ico nom="i-coche" />
-                    {g}
-                  </li>
-                ))}
-              </ul>
+              {reperes ? (
+                <ul className="gratuit">
+                  {reperes.map((g) => (
+                    <li key={g}>
+                      <Ico nom="i-coche" />
+                      {g}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </aside>
           </div>
         </div>
@@ -155,8 +158,6 @@ export function CorpsReserver2027({
       formulaire={<FormulaireRdv2027 porte={porte} {...formulaire} />}
       ticket={<Ticket creneau={creneau} precision={`Heure de Paris · ${p.surtitreCoordonnees}`} />}
       etapes={<CeQuiVaSePasser porte={porte} />}
-      equipe={<CarteEquipe />}
-      reperes={FORMULAIRE.reperes}
     />
   );
 }
