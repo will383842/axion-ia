@@ -10,6 +10,7 @@ import {
   euros,
   TEXTES_ANCIENS as A,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_VERSEMENT_AU_DIX as D,
 } from "../textes-v10/commissions";
 import { Signe } from "./Repli";
 
@@ -25,7 +26,10 @@ export function ChiffreProchainVersement({
   titre,
   sansMontant = false,
   detailReplie = false,
+  auDix = false,
 }: {
+  /** Contrat 2.13 : « au plus tard le 10 du mois qui suit », au lieu de 30 jours. */
+  auDix?: boolean;
   v: VirementAVenirVue;
   contexte: ContexteEspace;
   principal?: boolean;
@@ -50,7 +54,7 @@ export function ChiffreProchainVersement({
   const regle = v.versement ? null : v.prime ? (
     <p className="text-[18px]">{T.virementPrime}</p>
   ) : dateMax && echeancePassee(dateMax) ? null : (
-    <p className="text-[18px]">{T.virementGroupe}</p>
+    <p className="text-[18px]">{auDix ? D.virementGroupe : T.virementGroupe}</p>
   );
   return (
     <Carte {...(principal ? { className: "bg-terracotta-soft" } : {})}>

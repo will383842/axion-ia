@@ -1,7 +1,9 @@
 /**
  * Décision de Will : tout texte visible de l'espace apporteur v10 est en 18 px minimum.
  * Lit les SOURCES de chaque fichier _v10 (hors tests) et échoue dès qu'une classe de
- * taille inférieure à 18 px y apparaît.
+ * taille inférieure à 18 px y apparaît. Seule exception (remarque de Will, 30/12) : le menu de gauche
+ * d'ordinateur, dans `CadreV10.tsx`, descend jusqu'à 14 px comme les autres menus ; `CadreV10.spec.tsx` tient
+ * les 18 px sur la partie téléphone de ce même fichier.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -30,9 +32,12 @@ describe("espace apporteur v10 : corps 18 px minimum (sources)", () => {
   describe.each(FICHIERS.map((f) => [f.slice(RACINE.length + 1), f] as const))("%s", (_nom, f) => {
     const source = readFileSync(f, "utf8");
 
-    it("aucune classe text-[Npx] sous 18 px", () => {
+    // Le menu d'ordinateur seulement : ce fichier, 14 px au moins.
+    const plancher = f.endsWith("CadreV10.tsx") ? 14 : 18;
+
+    it(`aucune classe text-[Npx] sous ${plancher} px`, () => {
       const fautes = [...source.matchAll(/text-\[(\d+(?:\.\d+)?)px\]/g)]
-        .filter((m) => Number(m[1]) < 18)
+        .filter((m) => Number(m[1]) < plancher)
         .map((m) => m[0]);
       expect(fautes).toEqual([]);
     });

@@ -4,6 +4,7 @@
 // « bureau » = A4 exact ; « imprimeur » = A4 + 1,5 mm de fond perdu (les fonds vont jusqu'au bord, le contenu reste en
 // dedans). Polices incorporées, logo en chemins, QR en rectangles.
 
+import { poserBoitesImpression } from "./boites-impression";
 import {
   Circle,
   Defs,
@@ -1467,5 +1468,6 @@ export async function rendreAfficheJourneeIaPdf(
   modele: ModeleAffiche,
   sortie: Sortie = "bureau",
 ): Promise<Buffer> {
-  return enBuffer(<DocumentAfficheJourneeIa modele={modele} sortie={sortie} />);
+  const pdf = await enBuffer(<DocumentAfficheJourneeIa modele={modele} sortie={sortie} />);
+  return sortie === "imprimeur" ? poserBoitesImpression(pdf, FP) : pdf;
 }

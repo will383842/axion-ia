@@ -230,6 +230,8 @@ export const env = createEnv({
     // Réglages apporteurs posables, ÉTEINTS par défaut (chacun lu par son module `interrupteur-*.ts`) ;
     // les deux PLAFOND sont des nombres (absents : défaut du code). Cibles : `coolify-drapeau.yml`.
     APPORTEUR_VERSEMENT_MENSUEL_ENABLED: z.string().optional(),
+    // Suite d'accueil après la contresignature : site ET worker, éteinte par défaut.
+    APPORTEUR_SUITE_ACCUEIL_ENABLED: z.string().optional(),
     APPORTEURS_CONTRAT_2_13: z.string().optional(),
     APPORTEUR_CARNET_ENABLED: z.string().optional(),
     APPORTEUR_CARNET_TRANSMISSION_ENABLED: z.string().optional(),
@@ -1062,6 +1064,7 @@ export const env = createEnv({
     APPORTEUR_GUIDES_ENABLED: process.env.APPORTEUR_GUIDES_ENABLED,
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: process.env.APPORTEUR_ONGLET_JOURNEE_IA_ENABLED,
     APPORTEUR_VERSEMENT_MENSUEL_ENABLED: process.env.APPORTEUR_VERSEMENT_MENSUEL_ENABLED,
+    APPORTEUR_SUITE_ACCUEIL_ENABLED: process.env.APPORTEUR_SUITE_ACCUEIL_ENABLED,
     APPORTEURS_CONTRAT_2_13: process.env.APPORTEURS_CONTRAT_2_13,
     APPORTEUR_CARNET_ENABLED: process.env.APPORTEUR_CARNET_ENABLED,
     APPORTEUR_CARNET_TRANSMISSION_ENABLED: process.env.APPORTEUR_CARNET_TRANSMISSION_ENABLED,

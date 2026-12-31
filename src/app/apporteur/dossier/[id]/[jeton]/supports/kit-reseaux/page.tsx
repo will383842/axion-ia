@@ -66,13 +66,15 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const etat = await lirePersonneKit(dossier.id, dossier.prenom);
   const personne = etat.etat === "pret" || etat.etat === "sans-page" ? etat.personne : null;
-  const kit = personne ? kitDe(personne) : null;
+  // Même interrupteur que le choix des couleurs : « Mes outils de communication » allumé.
+  const outilsAllumes = espaceV10Pour(dossier.id) && outilsUnifiesActifs();
+  const kit = personne ? kitDe(personne, null, { titreDuGuide: outilsAllumes }) : null;
   const pageFaite = await lirePageEnLigne(dossier);
   const requete = await searchParams;
   const demande = requete.reseau;
   const reseau = Array.isArray(demande) ? demande[0] : demande;
   // [11-A1] Choix des couleurs : nouvel espace et seul moteur allumé seulement.
-  const choixOuvert = espaceV10Pour(dossier.id) && outilsUnifiesActifs();
+  const choixOuvert = outilsAllumes;
   const couleurs = choixOuvert ? lireCouleurs(requete.couleurs) : null;
   const ctx = {
     mode: "apporteur",

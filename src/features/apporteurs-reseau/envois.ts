@@ -76,6 +76,7 @@ export type GabaritApporteur =
   | "apporteur-virement-fait"
   | "apporteur-lien-espace"
   | "apporteur-demande-avis"
+  | "apporteur-accueil"
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   | "apporteur-demande-via-page"
   // Demandes gardées (lot L5) : livrés au worker AVANT leurs émetteurs, interrupteurs éteints.
@@ -185,6 +186,8 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-lien-espace",
   // Chantier Avis (L8) : demande d'avis à un collaborateur ; le service L8 enfile directement.
   "apporteur-demande-avis",
+  // Accueil après la contresignature (lot 11-C2).
+  "apporteur-accueil",
   // Annonce d'une prime exceptionnelle (A2) : livrée au worker AVANT son émetteur (A3).
   "apporteur-challenge-annonce",
   // Réservation d'une entreprise (lot 2 de la déclaration) : livrés au worker AVANT leurs émetteurs, interrupteur éteint.
@@ -279,6 +282,7 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-avenant-appel-enregistre",
   // Chantier Avis (L8) : sollicitation d'un collaborateur du réseau, jamais d'une fiche retirée.
   "apporteur-demande-avis",
+  "apporteur-accueil",
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   "apporteur-demande-via-page",
   // Annonce d'une prime exceptionnelle (A2) : information à l'apporteur sous contrat, jamais à une fiche retirée.
