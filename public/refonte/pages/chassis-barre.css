@@ -113,7 +113,9 @@
 .esp :is(.sh-for,.sh-res) .hd .logo img{width:80px;height:34px}
 .esp :is(.sh-for,.sh-res) .bas{flex:none}
 }
-@media (max-width:359px){
+/* Sous 480 px, l'étiquette n'est plus que lue : avec une police plus large que prévu, elle passait sur deux lignes
+   (même règle que la barre du stagiaire). */
+@media (max-width:479px){
 .esp :is(.sh-for,.sh-res) .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (min-width:861px){

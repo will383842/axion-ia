@@ -106,6 +106,13 @@ describe("cadre à barre de l'espace formateur", () => {
 });
 
 describe("cadre à barre de l'espace ressources (variante)", () => {
+  it("sous 480 px, l'étiquette du formateur et des ressources n'est plus que lue", () => {
+    const css = lire("public/refonte/pages/chassis-barre.css");
+    expect(css).toMatch(
+      /@media \(max-width:479px\)\{\n\.esp :is\(\.sh-for,\.sh-res\) \.lab\{position:absolute;width:1px;height:1px/,
+    );
+  });
+
   it("deux entrées : barre et onglets", () => {
     const html = sansFeuilles(ressources(true));
     for (const classe of ["nav-d", "tabs-m"])
