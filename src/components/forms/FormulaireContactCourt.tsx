@@ -10,7 +10,10 @@ import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { SOURCE_CONTACT_DEFAUT, sourceContactDepuis } from "@/lib/equipe/source-contact";
 import { telephoneEstLisible } from "@/lib/telephone";
-import { UNIFIED_CONTACT_TYPES } from "@/lib/schemas/unified-contact-schema";
+import {
+  UNIFIED_CONTACT_TYPES,
+  type UnifiedContactType,
+} from "@/lib/schemas/unified-contact-schema";
 
 /**
  * Formulaire de « Nous écrire » v2027 (maquette 30-contact-recherche) : TROIS champs (nom, e-mail, message), le
@@ -21,6 +24,9 @@ import { UNIFIED_CONTACT_TYPES } from "@/lib/schemas/unified-contact-schema";
  * soft-fail). Il se déclare par `forme=court` ; le serveur lit alors `nom` (un seul champ) et rend facultatifs
  * l'objet de la demande, la ville et le téléphone. Rien n'est perdu : `?depuis=` (rattachement à la page d'un
  * collaborateur), `?type=` et `?formation=` (message prérempli par les fiches formation) sont toujours lus.
+ *
+ * Objet de la demande (menu facultatif) : `?type=` en est la valeur de départ ; un choix fait à la main
+ * l'emporte. Sans choix, ou tant que la personne n'a rien changé, l'adresse (`?type=`, `?subType=`) part telle quelle.
  *
  * Le consentement n'a plus de case : une mention sous le bouton renvoie à la politique de confidentialité, et
  * l'envoi porte `consent=true` (le serveur l'exige toujours).
@@ -65,6 +71,33 @@ const LIBELLES: Record<Champ, string> = {
   telephone: "votre téléphone",
 };
 
+/** Choix du menu « Votre demande concerne… » : uniquement des valeurs de `type` déjà connues du serveur. */
+const OBJETS: ReadonlyArray<{
+  valeur: string;
+  libelle: string;
+  type: UnifiedContactType;
+  subType?: string;
+}> = [
+  {
+    valeur: "projet",
+    libelle: "Un projet pour mon organisation",
+    type: "autre",
+    subType: "client",
+  },
+  { valeur: "presse", libelle: "La presse", type: "presse" },
+  { valeur: "emploi", libelle: "Un emploi ou une mission", type: "recrutement" },
+  { valeur: "partenariat", libelle: "Un partenariat", type: "partenariat" },
+  { valeur: "autre", libelle: "Autre chose", type: "autre" },
+];
+
+/** Choix du menu qui correspond à l'adresse ; « » quand `?type=` est absent ou hors menu. */
+function objetDeLAdresse(sp: URLSearchParams): string {
+  const type = sp.get("type");
+  const subType = sp.get("subType");
+  if (type === "autre" && subType === "client") return "projet";
+  return OBJETS.find((o) => o.type === type && !o.subType)?.valeur ?? "";
+}
+
 function IconeErreur() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -100,6 +133,7 @@ export function FormulaireContactCourt() {
   const [reference, setReference] = React.useState<string | null>(null);
   const [detailsOuverts, setDetailsOuverts] = React.useState(false);
   const messageRef = React.useRef<HTMLTextAreaElement>(null);
+  const objetRef = React.useRef<HTMLSelectElement>(null);
   const resumeRef = React.useRef<HTMLDivElement>(null);
   const [refus, setRefus] = React.useState(0);
   const recuRef = React.useRef<HTMLHeadingElement>(null);
@@ -116,6 +150,12 @@ export function FormulaireContactCourt() {
     if (formation && formation.length <= 120 && messageRef.current && !messageRef.current.value) {
       messageRef.current.value = `Bonjour, je souhaite des renseignements sur la formation « ${formation} ».`;
     }
+  }, []);
+
+  // Lien profond `?type=` : valeur de départ du menu, sans écraser un choix déjà fait.
+  React.useEffect(() => {
+    const depart = objetDeLAdresse(new URLSearchParams(window.location.search));
+    if (depart && objetRef.current && !objetRef.current.value) objetRef.current.value = depart;
   }, []);
 
   React.useEffect(() => {
@@ -149,13 +189,22 @@ export function FormulaireContactCourt() {
       fd.set("locale", "fr");
       fd.set("source", source);
       fd.set("consent", "true");
-      // Objet de la demande et sous-type des liens profonds (`?type=`, `?subType=`), lus à l'envoi.
+      // Objet de la demande : liens profonds (`?type=`, `?subType=`) lus à l'envoi, puis le choix fait à la main.
       const sp = new URLSearchParams(window.location.search);
       const typeUrl = sp.get("type");
       if (typeUrl && (UNIFIED_CONTACT_TYPES as readonly string[]).includes(typeUrl))
         fd.set("type", typeUrl);
       const subType = sp.get("subType");
       if (subType && subType.length <= 80) fd.set("subType", subType);
+      // Un choix différent de la valeur de départ est un choix fait à la main : il remplace type ET sous-type.
+      const valeurChoisie = String(fd.get("objet") ?? "");
+      const choix = OBJETS.find((o) => o.valeur === valeurChoisie);
+      if (choix && choix.valeur !== objetDeLAdresse(sp)) {
+        fd.set("type", choix.type);
+        if (choix.subType) fd.set("subType", choix.subType);
+        else fd.delete("subType");
+      }
+      fd.delete("objet");
       // Zéro friction : on n'empêche pas l'envoi sans jeton Turnstile (le serveur soft-fail ; leurre et limite
       // de fréquence protègent).
       if (turnstileToken) fd.set("cf-turnstile-response", turnstileToken);
@@ -269,6 +318,19 @@ export function FormulaireContactCourt() {
                 {erreurs.email}
               </p>
             ) : null}
+          </div>
+          <div className="cr-champ">
+            <label htmlFor="f-objet">
+              Votre demande concerne… <span>(facultatif)</span>
+            </label>
+            <select id="f-objet" name="objet" ref={objetRef} defaultValue="">
+              <option value="">Choisissez si vous le souhaitez</option>
+              {OBJETS.map((o) => (
+                <option key={o.valeur} value={o.valeur}>
+                  {o.libelle}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="cr-champ">
             <label htmlFor="f-msg">

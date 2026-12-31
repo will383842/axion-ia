@@ -591,6 +591,7 @@
   color: var(--color-fg);
 }
 .p27 .cr-champ input,
+.p27 .cr-champ select,
 .p27 .cr-champ textarea {
   width: 100%;
   min-height: 52px;
@@ -606,6 +607,19 @@
   appearance: none;
   -webkit-appearance: none;
 }
+/* Menu « Votre demande concerne… » : même habillage que les champs, chevron dessiné en dégradé. */
+.p27 .cr-champ select {
+  padding-right: 44px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 22px center,
+    right 16px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
 .p27 .cr-champ textarea {
   min-height: 132px;
   resize: vertical;
@@ -616,6 +630,7 @@
   opacity: 1;
 }
 .p27 .cr-champ input:focus-visible,
+.p27 .cr-champ select:focus-visible,
 .p27 .cr-champ textarea:focus-visible,
 .p27 .cr-cb input:focus-visible {
   outline: 3px solid var(--color-mocha);
@@ -627,6 +642,7 @@
   background: var(--color-terracotta-soft);
 }
 .p27 .cr-form[data-etat="envoi"] .cr-champ input,
+.p27 .cr-form[data-etat="envoi"] .cr-champ select,
 .p27 .cr-form[data-etat="envoi"] .cr-champ textarea {
   background: var(--color-bg);
 }
