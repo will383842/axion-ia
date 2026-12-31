@@ -90,18 +90,22 @@ export interface PublicationAvis {
 }
 
 /** Adresse chiffrée et prénom de l'auteur, lus SEULEMENT si l'interrupteur est allumé. */
-async function lireAuteur(
-  p: PublicationAvis,
-): Promise<{ adresseChiffree: string | null; prenom: string | null; source?: string | null }> {
+async function lireAuteur(p: PublicationAvis): Promise<{
+  adresseChiffree: string | null;
+  prenom: string | null;
+  source?: string | null;
+  slug?: string | null;
+}> {
   if (p.publicCible === "client") {
     const r = await prisma.customerReview.findUnique({
       where: { id: p.avisId },
-      select: { contactEmailEnc: true, authorFirstName: true, source: true },
+      select: { contactEmailEnc: true, authorFirstName: true, source: true, slug: true },
     });
     return {
       adresseChiffree: r?.contactEmailEnc ?? null,
       prenom: r?.authorFirstName ?? null,
       source: r?.source ?? null,
+      slug: r?.slug ?? null,
     };
   }
   const r = await prisma.collaboratorReview.findUnique({
@@ -126,7 +130,10 @@ export async function notifierPublicationAvis(
     const adresse = auteur.adresseChiffree ? decryptPii(auteur.adresseChiffree) : null;
     if (!adresse || !isDecryptedEmailUsable(adresse)) return "sans_adresse";
     // Un avis collaborateur n'a pas de page propre : jamais de lien vers le hub des avis clients.
-    const url = p.publicCible === "client" ? `${SITE_URL.replace(/\/+$/, "")}/fr/avis` : null;
+    // La page de SON avis ; sans slug lisible, la liste.
+    const liste = `${SITE_URL.replace(/\/+$/, "")}/fr/avis`;
+    const url =
+      p.publicCible === "client" ? (auteur.slug ? `${liste}/${auteur.slug}` : liste) : null;
     return await envoyerEmailAvis({
       gabarit: GABARIT_AVIS_PUBLIE,
       to: adresse,
