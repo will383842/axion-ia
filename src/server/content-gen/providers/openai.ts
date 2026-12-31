@@ -25,6 +25,7 @@ import {
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
 import { estAnnulationJob } from "../chaine/est-annulation-job";
+import { fetchSaufArret, type SuiviEnvois } from "@/server/queue/lib/signal-job";
 import {
   assertCostCapAvailable,
   erreurSiCoupeParPlafond,
@@ -168,7 +169,7 @@ export function mapOpenAiError(err: unknown): ProviderError {
   );
 }
 
-function getClient(): OpenAI {
+function getClient(suivi: SuiviEnvois = { parti: false }): OpenAI {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     throw new ProviderError("OPENAI_API_KEY not set", "auth_failed", "openai", false);
@@ -179,7 +180,8 @@ function getClient(): OpenAI {
   // génération (8000 maxTokens, 30-60s), faisant échouer TOUS les jobs content-gen.
   // Le fetch natif (globalThis.fetch / undici) tient les requêtes longues. Vérifié
   // en prod : SDK défaut → Premature close ; SDK + fetch natif → OK (13s).
-  return new OpenAI({ apiKey, timeout: DEFAULT_TIMEOUT_MS, fetch: globalThis.fetch });
+  // `fetchSaufArret` appelle ce fetch natif, et refuse tout envoi après le délai maximal.
+  return new OpenAI({ apiKey, timeout: DEFAULT_TIMEOUT_MS, fetch: fetchSaufArret(suivi) });
 }
 
 const openaiBase: IProvider = {
@@ -218,7 +220,8 @@ const openaiBase: IProvider = {
 
     // Le client AVANT toute réservation : une clé absente lève ici, sans avoir immobilisé
     // de budget (la réservation n'était alors jamais rendue).
-    const client = getClient();
+    const suivi: SuiviEnvois = { parti: false };
+    const client = getClient(suivi);
 
     // Estimation cost : ~10 cents par job text typique (V1 — affinée Day 5).
     await assertCostCapAvailable("openai", 0.1);
@@ -256,18 +259,22 @@ const openaiBase: IProvider = {
       contentFilterTriggered = false;
       truncatedByLength = false;
 
-      const stream = await client.chat.completions.create({
-        model,
-        messages: [
-          { role: "system", content: req.systemPrompt },
-          { role: "user", content: req.userPrompt },
-        ],
-        stream: true,
-        stream_options: { include_usage: true },
-        ...(req.maxTokens !== undefined ? { max_tokens: req.maxTokens } : {}),
-        ...(req.temperature !== undefined ? { temperature: req.temperature } : {}),
-        ...(useJsonFormat ? { response_format: { type: "json_object" as const } } : {}),
-      });
+      const stream = await client.chat.completions
+        .create({
+          model,
+          messages: [
+            { role: "system", content: req.systemPrompt },
+            { role: "user", content: req.userPrompt },
+          ],
+          stream: true,
+          stream_options: { include_usage: true },
+          ...(req.maxTokens !== undefined ? { max_tokens: req.maxTokens } : {}),
+          ...(req.temperature !== undefined ? { temperature: req.temperature } : {}),
+          ...(useJsonFormat ? { response_format: { type: "json_object" as const } } : {}),
+        })
+        .catch((err: unknown) => {
+          throw suivi.refus ?? err;
+        });
 
       fluxOuvert = true;
       // Le flux est ouvert : l'essai est facturable, qu'il aboutisse ou non (coupure
@@ -331,6 +338,7 @@ const openaiBase: IProvider = {
         try {
           await executeCall();
         } catch (err) {
+          if (estAnnulationJob(err)) throw err;
           const mappee = mapOpenAiError(err);
           if (longue && fluxOuvert && mappee.retryable) {
             // Flux ouvert = essai facturé : on coupe le retry, et l'appelant reçoit

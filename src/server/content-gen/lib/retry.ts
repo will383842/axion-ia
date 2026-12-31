@@ -6,7 +6,7 @@
  * Respecte la flag `retryable` de ProviderError (auth_failed → no retry).
  */
 
-import { leverSiExecutionAbandonnee } from "@/server/queue/lib/signal-job";
+import { JobAnnuleError, leverSiExecutionAbandonnee } from "@/server/queue/lib/signal-job";
 import { ProviderError } from "../providers/IProvider";
 
 export interface RetryOptions {
@@ -47,6 +47,8 @@ export async function withRetry<T>(fn: () => Promise<T>, opts: RetryOptions = {}
       return await fn();
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
+      // L'arrêt n'est pas une panne : ni attente, ni nouvel essai.
+      if (err instanceof JobAnnuleError) throw err;
 
       if (err instanceof ProviderError && !err.retryable) {
         // auth_failed, cost_cap_reached, content_filter, quota_exhausted → no retry
