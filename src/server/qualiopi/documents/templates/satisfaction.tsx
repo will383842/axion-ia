@@ -148,6 +148,9 @@ export function SatisfactionPdf({
   data: SatisfactionData;
   identite: OrganismeIdentite;
 }): React.ReactElement {
+  // Intitulé ou nom très long : les deux cartes d'en-tête s'empilent et se coupent.
+  const enteteCourt = V3.court(`${data.intituleFormation} ${data.nomStagiaire ?? ""}`);
+
   return (
     <Document>
       {V3.PageFormation({
@@ -165,8 +168,11 @@ export function SatisfactionPdf({
               anonyme (nom facultatif).
             </V3.T>
 
-            <View style={{ flexDirection: "row", columnGap: 8 }} wrap={false}>
-              <V3.Carte style={{ flex: 1.8 }}>
+            <View
+              style={{ flexDirection: enteteCourt ? "row" : "column", columnGap: 8 }}
+              wrap={!enteteCourt}
+            >
+              <V3.Carte style={enteteCourt ? { flex: 1.8 } : {}}>
                 <View style={{ flexDirection: "row", columnGap: 10 }}>
                   <View style={{ flex: 2 }}>
                     <V3.Champ libelle="Formation" valeur={data.intituleFormation} />
@@ -182,7 +188,10 @@ export function SatisfactionPdf({
                 />
                 <View style={{ borderBottomWidth: 0.85, borderBottomColor: C.texte, height: 8 }} />
               </V3.Carte>
-              <V3.Carte teinte="safran" style={{ flex: 1, justifyContent: "center" }}>
+              <V3.Carte
+                teinte="safran"
+                style={{ ...(enteteCourt ? { flex: 1 } : {}), justifyContent: "center" }}
+              >
                 <V3.T style={[V3.styles.carteTitre, { fontSize: 12 }]}>
                   Note globale de la formation
                 </V3.T>

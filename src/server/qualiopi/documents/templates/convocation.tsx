@@ -388,17 +388,20 @@ function Tuile({
   fond,
   texte,
   large = false,
+  enColonne = false,
 }: {
   libelle: string;
   valeur: string;
   fond: string;
   texte: string;
   large?: boolean;
+  /** Empilée : sa hauteur est celle de son texte. */
+  enColonne?: boolean;
 }): React.ReactElement {
   return (
     <View
       style={{
-        flex: large ? 2.1 : 1,
+        ...(enColonne ? {} : { flex: large ? 2.1 : 1 }),
         backgroundColor: fond,
         borderRadius: 12,
         paddingVertical: 8,
@@ -426,6 +429,8 @@ function ConvocationDessin({
 }): React.ReactElement {
   // Corps de 10 pt, celui du gabarit en service, pour tenir le présentiel en deux pages.
   const corps = { fontSize: 10, lineHeight: 1.38 };
+  // Des horaires longs (saisie libre) : les tuiles s'empilent et se coupent, au lieu de se superposer.
+  const tuilesCourtes = V3.court(data.horaires);
   const texte = [V3.styles.texte, corps];
   const serre = { paddingVertical: 6, marginBottom: 6 };
   return (
@@ -460,20 +465,31 @@ function ConvocationDessin({
               >
                 {data.intituleFormation}
               </V3.T>
-              <View style={{ flexDirection: "row", columnGap: 8, marginBottom: 8 }} wrap={false}>
+              <View
+                style={{
+                  flexDirection: tuilesCourtes ? "row" : "column",
+                  columnGap: 8,
+                  rowGap: tuilesCourtes ? 0 : 8,
+                  marginBottom: 8,
+                }}
+                wrap={!tuilesCourtes}
+              >
                 <Tuile
+                  enColonne={!tuilesCourtes}
                   libelle="Date de début"
                   valeur={data.dateDebut}
                   fond={V3C.framboise}
                   texte={V3C.papier}
                 />
                 <Tuile
+                  enColonne={!tuilesCourtes}
                   libelle="Date de fin"
                   valeur={data.dateFin}
                   fond={V3C.briqueProfonde}
                   texte={V3C.papier}
                 />
                 <Tuile
+                  enColonne={!tuilesCourtes}
                   libelle="Horaires"
                   valeur={`${data.horaires} (heure de Paris)`}
                   fond={V3C.safran}
@@ -562,7 +578,7 @@ function ConvocationDessin({
                   style={corps}
                   items={[
                     `${majuscule(DISTANCIEL_ORDINATEUR)} fonctionnels.`,
-                    `${majuscule(DISTANCIEL_CONNEXION)} (>= 5 Mbit/s recommandé).`,
+                    `${majuscule(DISTANCIEL_CONNEXION)} (5 Mbit/s ou plus, recommandé).`,
                     `${DISTANCIEL_VISIO} : caméra, micro, son.`,
                     "Un espace calme et éclairé.",
                   ]}

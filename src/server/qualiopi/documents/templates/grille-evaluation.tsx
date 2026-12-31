@@ -109,18 +109,27 @@ function Case({ cochee, libelle }: { cochee: boolean; libelle: string }): React.
   );
 }
 
-function Signature({ titre, nom }: { titre: string; nom: string }): React.ReactElement {
+function Signature({
+  titre,
+  nom,
+  enColonne,
+}: {
+  titre: string;
+  nom: string;
+  enColonne: boolean;
+}): React.ReactElement {
   return (
     <View
       style={{
-        flex: 1,
-        minHeight: 74,
+        ...(enColonne ? {} : { flex: 1 }),
+        ...(V3.court(nom) ? { minHeight: 74 } : {}),
         borderWidth: 0.85,
         borderColor: C.filet,
         borderRadius: 10,
         backgroundColor: C.papier,
         padding: 10,
       }}
+      wrap={!V3.court(nom)}
     >
       <V3.T style={[V3.styles.texte, V3.styles.gras, { fontSize: 9.5 }]}>{titre}</V3.T>
       <V3.T style={[V3.styles.libelle, { fontSize: 9 }]}>Nom : {nom}</V3.T>
@@ -164,7 +173,7 @@ function Ligne({
               borderBottomColor: C.filet,
             }
       }
-      wrap={false}
+      wrap={!V3.court(cellules.join(" "))}
       fixed={entete}
     >
       {cellules.map((texte, i) => (
@@ -196,6 +205,34 @@ export function GrilleEvaluationPdf({
   const notedItems = data.competences.filter((c) => c.note !== undefined);
   const scoreTotal = notedItems.reduce((s, c) => s + (c.note ?? 0), 0);
   const scoreMax = data.competences.length * 3;
+  const recommandationsCourtes = V3.court(data.recommandations ?? "");
+  const nomsCourts = V3.court(`${data.nomFormateur} ${data.nomStagiaire}`);
+  const signatures = (
+    <View
+      style={{ flexDirection: nomsCourts ? "row" : "column", columnGap: 8, rowGap: 8 }}
+      wrap={!nomsCourts}
+    >
+      <Signature
+        titre="Signature du formateur / de la formatrice"
+        nom={data.nomFormateur}
+        enColonne={!nomsCourts}
+      />
+      <Signature
+        titre="Signature du / de la stagiaire"
+        nom={data.nomStagiaire}
+        enColonne={!nomsCourts}
+      />
+    </View>
+  );
+  const carteRecommandations = (
+    <V3.Carte
+      titre="Recommandations du formateur"
+      style={{ minHeight: 60 }}
+      insecable={recommandationsCourtes}
+    >
+      {data.recommandations ? <V3.T>{data.recommandations}</V3.T> : null}
+    </V3.Carte>
+  );
   const niveauGlobal = computeNiveauGlobal(
     notedItems.map((c) => c.note ?? 0),
     scoreMax,
@@ -241,7 +278,7 @@ export function GrilleEvaluationPdf({
               <Ligne entete cellules={["Compétence", "Note /3", "Observations"]} />
               {data.competences.map((comp, i) => (
                 // La ligne passe entière à la page suivante, note comprise.
-                <View key={i} wrap={false}>
+                <View key={i} wrap={!V3.court(`${comp.libelle} ${comp.observations ?? ""}`)}>
                   <Ligne
                     cellules={[comp.libelle, noteToText(comp.note), comp.observations ?? ""]}
                   />
@@ -267,19 +304,18 @@ export function GrilleEvaluationPdf({
               </V3.T>
             </V3.Carte>
 
-            {/* Recommandations et signatures : jamais séparées de leur cadre. */}
-            <View wrap={false}>
-              <V3.Carte titre="Recommandations du formateur" style={{ minHeight: 60 }}>
-                {data.recommandations ? <V3.T>{data.recommandations}</V3.T> : null}
-              </V3.Carte>
-              <View style={{ flexDirection: "row", columnGap: 8 }}>
-                <Signature
-                  titre="Signature du formateur / de la formatrice"
-                  nom={data.nomFormateur}
-                />
-                <Signature titre="Signature du / de la stagiaire" nom={data.nomStagiaire} />
+            {/* Courtes, les recommandations restent avec les signatures ; longues, elles se coupent. */}
+            {recommandationsCourtes && nomsCourts ? (
+              <View wrap={false}>
+                {carteRecommandations}
+                {signatures}
               </View>
-            </View>
+            ) : (
+              <>
+                {carteRecommandations}
+                {signatures}
+              </>
+            )}
           </>
         ),
       })}

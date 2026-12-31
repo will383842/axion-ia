@@ -258,7 +258,10 @@ export function Champ({
   );
 }
 
-/** Champs en colonnes égales ; chaque rangée reste entière. */
+/**
+ * Champs en colonnes égales ; chaque rangée reste entière. Une rangée au texte long s'empile et se
+ * coupe : react-pdf superpose une rangée en colonnes qui déborde de la page.
+ */
 export function Grille({
   colonnes = 3,
   children,
@@ -272,9 +275,13 @@ export function Grille({
   return (
     <View>
       {rangees.map((r, i) => (
-        <View key={i} style={{ flexDirection: "row", columnGap: mm(4) }} wrap={!court(r)}>
+        <View
+          key={i}
+          style={{ flexDirection: court(r) ? "row" : "column", columnGap: mm(4) }}
+          wrap={!court(r)}
+        >
           {Array.from({ length: colonnes }, (_, j) => (
-            <View key={j} style={{ flex: 1 }}>
+            <View key={j} style={court(r) ? { flex: 1 } : {}}>
               {r[j] ?? null}
             </View>
           ))}

@@ -78,6 +78,13 @@ export function LivretAccueilPdf({
 
   const copie = data.estCopie ? { estCopie: true as const } : {};
 
+  const contactsCourts = V3.court(
+    Object.values(data.contactPedagogique)
+      .concat(Object.values(data.contactAdministratif ?? {}))
+      .join(" "),
+  );
+  const colonne = contactsCourts ? { flex: 1 } : {};
+
   return (
     <Document>
       {V3.PageCouverture({
@@ -166,11 +173,14 @@ export function LivretAccueilPdf({
               </V3.Carte>
             </View>
 
-            {/* Contacts pédagogiques */}
-            <View wrap={false}>
+            {/* Contacts pédagogiques : côte à côte si courts, sinon empilés et coupables. */}
+            <View wrap={!contactsCourts}>
               <V3.TitreSection pastille="2." debut="Vos" mot="contacts" fond={C.framboise} />
-              <View style={{ flexDirection: "row", columnGap: 8 }} wrap={false}>
-                <V3.Carte teinte="peche" titre="Référent pédagogique" style={{ flex: 1 }}>
+              <View
+                style={{ flexDirection: contactsCourts ? "row" : "column", columnGap: 8 }}
+                wrap={!contactsCourts}
+              >
+                <V3.Carte teinte="peche" titre="Référent pédagogique" style={colonne}>
                   <V3.Champ libelle="Nom / Prénom" valeur={data.contactPedagogique.nomPrenom} />
                   <V3.Champ libelle="Email" valeur={data.contactPedagogique.email} />
                   {data.contactPedagogique.telephone ? (
@@ -178,7 +188,7 @@ export function LivretAccueilPdf({
                   ) : null}
                 </V3.Carte>
                 {data.contactAdministratif ? (
-                  <V3.Carte teinte="rose" titre="Contact administratif" style={{ flex: 1 }}>
+                  <V3.Carte teinte="rose" titre="Contact administratif" style={colonne}>
                     <V3.Champ libelle="Nom / Prénom" valeur={data.contactAdministratif.nomPrenom} />
                     <V3.Champ libelle="Email" valeur={data.contactAdministratif.email} />
                     {data.contactAdministratif.telephone ? (
@@ -257,7 +267,8 @@ export function LivretAccueilPdf({
             </View>
 
             {/* Accessibilité et handicap */}
-            <View wrap={false}>
+            {/* La section est déjà haute : seul un nom court permet de la tenir entière. */}
+            <View wrap={(identite.referentHandicapNom ?? "").length > 120}>
               <V3.TitreSection
                 pastille="5."
                 debut="Accessibilité et situation de"
