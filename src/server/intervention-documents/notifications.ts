@@ -42,9 +42,9 @@ export async function notifyNewVersion(versionId: string): Promise<{ enqueued: n
   const familleLabel =
     FAMILLES.find((f) => f.key === (doc.famille as InterventionFamille))?.titre ?? doc.famille;
 
-  // Liens de téléchargement signés (TTL 14 j), générés une seule fois pour tous
+  // Liens de téléchargement signés (TTL 7 j : au-delà, le stockage refuse de signer), générés une seule fois pour tous
   // les destinataires. Fail-soft : si R2 indisponible, l'e-mail part sans lien.
-  const TTL_SECONDS = 14 * 24 * 3600;
+  const TTL_SECONDS = 7 * 24 * 3600;
   const sign = async (key: string | null): Promise<string | undefined> => {
     if (!key || !isR2Configured()) return undefined;
     try {

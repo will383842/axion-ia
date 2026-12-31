@@ -168,7 +168,6 @@ export default async function GuidePiliersPage({ params }: Props) {
         locale: "fr",
         publishedAt: guide.publishedAt,
         updatedAt: guide.updatedAt,
-        totalTimeMinutes: guide.readingTimeMinutes,
         steps: guide.steps.map((s) => ({ name: s.name, text: s.text })),
         auteur: auteurArticleJsonLd(),
         ...(imageGuide ?? {}),

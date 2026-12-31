@@ -1,0 +1,175 @@
+/* Actualités et guides : blocs du corps. Jetons de la charte, tout sous .p27. */
+.p27 .ac-corps .ac-coches ul {
+  margin: var(--s-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .ac-corps .ac-coches li {
+  position: relative;
+  margin: 0.35rem 0;
+  padding-left: 1.6rem;
+}
+.p27 .ac-corps .ac-coches li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--color-terracotta);
+  font-weight: 800;
+}
+.p27 .ac-corps .ac-art aside.callout {
+  margin: var(--s-4) 0;
+  padding: var(--s-2) var(--s-3);
+  background: var(--color-sand);
+  border-left: 4px solid var(--color-terracotta);
+  border-radius: var(--radius-card);
+}
+.p27 .ac-corps .ac-art aside.callout > :first-child {
+  margin-top: 0;
+}
+.p27 .ac-corps .ac-art aside.callout > :last-child {
+  margin-bottom: 0;
+}
+.p27 .ac-corps .ac-art aside.callout .callout-label {
+  font-weight: 800;
+}
+.p27 .ac-corps .ac-origine {
+  max-width: 45rem;
+  margin: var(--s-3) 0;
+}
+.p27 .ac-corps .ac-texte {
+  counter-reset: ac-sec;
+}
+.p27 .ac-corps .ac-texte h2 {
+  counter-increment: ac-sec;
+}
+.p27 .ac-corps .ac-texte h2::before {
+  content: counter(ac-sec) ". ";
+  color: var(--color-terracotta);
+}
+.p27 .ac-corps .ac-texte [id^="sources"] h2 {
+  counter-increment: none;
+}
+.p27 .ac-corps .ac-texte [id^="sources"] h2::before,
+.p27 .ac-corps .ac-texte--sans-num h2::before {
+  content: none;
+}
+.p27 .ac-corps .ac-texte .ac-art ~ .ac-art > :first-child {
+  margin-top: var(--s-4);
+}
+.p27 .ac-corps .ac-texte .ac-etape + .ac-art > :first-child {
+  margin-top: 0;
+}
+.p27 .ac-corps .ac-ess a {
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.p27 .ac-corps .ac-art .table-scroll {
+  max-width: 100%;
+  margin: 0 0 var(--s-2);
+  overflow-x: auto;
+}
+.p27 .ac-corps .ac-art .table-scroll table {
+  display: table;
+  min-width: 100%;
+  max-width: none;
+}
+.p27 .ac-corps .ac-art p[data-aeo="answer"] {
+  font-weight: 600;
+}
+.p27 .ac-corps .ac-art .ac-cle {
+  margin: var(--s-4) 0;
+  padding: var(--s-2) var(--s-3);
+  background: var(--color-terracotta-soft);
+  border-radius: var(--radius-card);
+}
+.p27 .ac-corps .ac-art .ac-cle > :first-child {
+  margin-top: 0;
+}
+.p27 .ac-corps .ac-action {
+  padding: var(--s-2) var(--s-3);
+  background: var(--color-paper);
+  border: 2px solid var(--color-terracotta);
+  border-radius: var(--radius-card);
+}
+.p27 .ac-corps .ac-action p {
+  margin: 0 0 var(--s-1);
+}
+.p27 .ac-corps .ac-action--milieu {
+  max-width: 45rem;
+  margin: var(--s-4) 0;
+}
+.p27 .ac-corps .ac-action-t {
+  font-weight: 800;
+}
+.p27 .ac-corps .ac-action-b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+.p27 .ac-corps .ac-contour {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.p27 .ac-corps .ac-som summary {
+  min-height: 44px;
+  font-weight: 800;
+  line-height: 44px;
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .p27 .ac-corps .ac-action--milieu,
+  .p27 .ac-corps .ac-som-tel {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .p27 .ac-corps .ac-aside nav.ac-som {
+    display: none;
+  }
+}
+.p27 .ac-corps ol.gg-etapes[data-bandeaux] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .ac-corps ol.gg-etapes[data-bandeaux] > li {
+  padding: var(--s-2) var(--s-3);
+}
+.p27 .ac-corps ol.gg-etapes[data-bandeaux] > li::before {
+  content: none;
+}
+.p27 .ac-corps .ac-etape {
+  color: var(--color-terracotta-deep);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.p27 .ac-corps .ac-texte > .sy-enc,
+.p27 .ac-corps .ac-texte > .pa-encart,
+.p27 .ac-corps .pa-fin {
+  max-width: 45rem;
+}
+/* Encarts partenaires hors du blog : mêmes puces, liens, accent et plancher de 16 px au téléphone. */
+.p27 .pa-pts {
+  list-style: disc;
+}
+.p27 .pa-mini a {
+  text-decoration: underline;
+}
+.p27 .pa-fin .acc {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+@media (max-width: 767px) {
+  .p27 :is(.pa-encart, .pa-fin, .sy-enc) :is(p, li, a, span, small):not(.pa-t, .sy-t, .pa-mini, .pa-mini *) {
+    font-size: max(16px, 1em) !important;
+  }
+}

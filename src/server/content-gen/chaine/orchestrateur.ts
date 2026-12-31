@@ -2534,8 +2534,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               rep.article.directAnswer !== article.directAnswer
                 ? metaDescriptionDepuis(rep.article.directAnswer)
                 : rep.metaDescription;
+            // Texte déjà mémorisé : la réparation, gratuite et refaite à la reprise, ne le remémorise pas.
+            // Sinon un arrêt au délai effacerait le verdict de la porte, déjà payé.
+            const dejaMemorise = articleMemorise === article;
             article = rep.article;
             articleCourant = article;
+            if (dejaMemorise) articleMemorise = article;
             metaTitreFinal = rep.metaTitre || undefined;
             await journal("porte", `forme réparée avant la porte : ${rep.reparations.join(", ")}`);
           }
