@@ -352,6 +352,15 @@ export interface CibleVerification {
   readonly url?: string;
   /** Statut HTTP obtenu ; `null` = aucune réponse. */
   readonly statut?: number | null;
+  /**
+   * « À nuancer » : ce que le vérificateur a reproché, pour l'éditeur seulement. L'extrait n'est
+   * gardé que s'il est retrouvé dans la source. Jamais publié, jamais mis dans une preuve.
+   */
+  readonly nuance?: {
+    readonly remarque: string;
+    readonly extrait?: string;
+    readonly sourceUrl?: string;
+  };
 }
 
 /**
