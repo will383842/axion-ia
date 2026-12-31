@@ -52,6 +52,15 @@ const CAS = [
     sha: "f7267da76dd5fdcfe6e32e1d78e127b2fb9de6119c2643587c681f5db9679350",
   },
   {
+    // REFONTE-507 — la phrase de la garantie figée : le seuil « 10 000 € » porte une espace fine.
+    nom: "convention v13, Journée IA",
+    type: "convention",
+    version: 13,
+    data: { ...CONVENTION_486, journeeIa: true },
+    parties: ["client", "axionia"],
+    sha: "c5ae2cc68d7e5de77c655a5e5418b0eb3b58cffbee09cfb156db8e0edcf132f7",
+  },
+  {
     nom: "convention tripartite v10",
     type: "convention_tripartite",
     version: 10,

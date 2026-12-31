@@ -427,7 +427,7 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   "lettre-mission-v2.v3-premier-dessin.tsx":
     "d36f90c00185f0e8696396628264afc469c8b0be8202d28ad68d96f8ca41f10e",
   "garantie-journee-ia-figee-v13.ts":
-    "ea5a67d8afd785202941acfecdd1c9eca68d256447f4de89a098644f9870ee52",
+    "64bd24a28535859fa8e1da4b6ce2523952e85f27b56870f775975acf94bfcfd7",
   "convention-tripartite.v9.tsx":
     "434bb7584074d52abb58151cc783fbcd9a6b58ddf3efdc8d690ccefbbc45ef21",
   "convention-tripartite.v8.tsx":
