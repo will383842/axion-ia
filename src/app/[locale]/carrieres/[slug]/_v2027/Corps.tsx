@@ -94,6 +94,25 @@ function BoutonPostuler({
   );
 }
 
+/**
+ * Une annonce peut ouvrir sur des `h3` sans `h2` au-dessus (saut de niveau sous le `h1`). Ceux qui précèdent le premier
+ * `h2` passent en `h2` ; la classe `cof-h3` leur garde le dessin d'un `h3` (`carriere-offre.css`). Les suivants ne
+ * changent pas. Affichage seulement : le JobPosting est construit par `page.tsx` à partir du texte de l'offre.
+ */
+function niveauxDeTitres(html: string): string {
+  const premier = html.search(/<h2[\s>]/i);
+  const fin = premier < 0 ? html.length : premier;
+  const tete = html
+    .slice(0, fin)
+    .replace(/<h3(?=[\s>])([^>]*)>/gi, (_, attributs: string) =>
+      /\sclass="/i.test(attributs)
+        ? `<h2${attributs.replace(/(\sclass=")/i, "$1cof-h3 ")}>`
+        : `<h2 class="cof-h3"${attributs}>`,
+    )
+    .replace(/<\/h3>/gi, "</h2>");
+  return tete + html.slice(fin);
+}
+
 export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
   const { offre } = d;
   const [premier, ...autres] = d.faits;
@@ -202,7 +221,7 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
           <article
             className="cof-corps"
             // Corps riche déjà assaini (liste blanche) par `page.tsx`, comme sur l'ancienne page.
-            dangerouslySetInnerHTML={{ __html: marqueCompleteHtml(d.corpsHtml) }}
+            dangerouslySetInnerHTML={{ __html: niveauxDeTitres(marqueCompleteHtml(d.corpsHtml)) }}
           />
           <aside className="cof-cote">
             {!d.cloturee ? (
