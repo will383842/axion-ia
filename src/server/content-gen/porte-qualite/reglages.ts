@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 /** Change quand un seuil ou une règle change : l'ancienne version reste lisible (§ 3, règle 4). */
-export const VERSION_PORTE = "2026-11-28.q5q6";
+export const VERSION_PORTE = "2026-12-31.seuil75";
 
 export const ReglagesPorteSchema = z
   .object({
@@ -58,7 +58,7 @@ export const ReglagesPorteSchema = z
 export type ReglagesPorte = z.infer<typeof ReglagesPorteSchema>;
 
 export const REGLAGES_PAR_DEFAUT: ReglagesPorte = Object.freeze({
-  seuilPublication: 85,
+  seuilPublication: 75,
   seuilBloque: 70,
   motsMinArticleLong: 850,
   motsMinPageMince: 350,
