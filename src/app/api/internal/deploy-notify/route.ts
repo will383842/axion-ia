@@ -82,21 +82,28 @@ export async function POST(req: NextRequest): Promise<Response> {
     ? undefined
     : `build=${d.buildResult ?? "?"} · deploy=${d.deployResult ?? "?"}`;
 
-  await notify({
-    category,
-    payload: {
-      sha: d.sha ?? "inconnu",
-      ...(d.branch ? { branch: d.branch } : {}),
-      ...(d.actor ? { actor: d.actor } : {}),
-      ...(d.subject ? { subject: d.subject } : {}),
-      ...(d.runUrl ? { runUrl: d.runUrl } : {}),
-      ...(error ? { error } : {}),
-    },
-    // Dédup sur le SHA : un workflow relancé sur le même commit ne re-sonne
-    // pas. Fenêtre courte — un vrai re-déploiement plus tard reste annonçable.
-    dedupKey: `deploy-${d.success ? "ok" : "ko"}-${d.sha ?? "unknown"}`,
-    dedupTtlSec: 600,
-  });
+  // `silencieux` : la panne est déjà annoncée (scripts/ci/alerte-deploiement.sh) ; seul le journal suit.
+  // Sinon, un écart est envoyé en ATTENDANT la réponse : `livree` dit au workflow s'il doit
+  // passer par sa voie directe.
+  const attendre = !d.success || d.retour === true;
+  const envoi = d.silencieux
+    ? null
+    : await notify({
+        category,
+        ...(attendre ? { sync: true } : {}),
+        payload: {
+          sha: d.sha ?? "inconnu",
+          ...(d.branch ? { branch: d.branch } : {}),
+          ...(d.actor ? { actor: d.actor } : {}),
+          ...(d.subject ? { subject: d.subject } : {}),
+          ...(d.runUrl ? { runUrl: d.runUrl } : {}),
+          ...(error ? { error } : {}),
+        },
+        // Dédup sur le SHA : un workflow relancé sur le même commit ne re-sonne
+        // pas. Fenêtre courte — un vrai re-déploiement plus tard reste annonçable.
+        dedupKey: `deploy-${d.success ? "ok" : "ko"}-${d.sha ?? "unknown"}`,
+        dedupTtlSec: 600,
+      });
 
   // P-obs-3a : journal en base, derrière SEO_JOURNAL_DEPLOIEMENTS_ENABLED (éteint). Idempotent ; jamais bloquant.
   // Ne sont pas des déploiements : l'alerte du job `warm` (sha suffixé « -warm ») et l'alerte du
@@ -123,5 +130,6 @@ export async function POST(req: NextRequest): Promise<Response> {
     }
   }
 
-  return Response.json({ ok: true, notified: category });
+  const livree = !envoi || !attendre || !!envoi.deduped || envoi.channels?.telegram === "sent";
+  return Response.json({ ok: true, notified: category, livree });
 }

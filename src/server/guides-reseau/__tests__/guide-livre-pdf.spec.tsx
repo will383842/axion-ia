@@ -132,7 +132,7 @@ describe("rendu du livre (fixture complète)", () => {
     expect(t).not.toContain("/reserver");
     expect(t).not.toMatch(/Aucun gain garanti/i);
     expect(t).not.toMatch(/€/);
-    expect(t.replace(/\s/g, "").toLowerCase()).toContain("guidepratique·collectionaxionia");
+    expect(t.replace(/\s/g, "").toLowerCase()).toContain("guidepratique·collectionaxion-ia.com");
     expect(t).toContain("Automatiser vos devis avec l'IA");
     expect(t).toContain("Partout en France");
     expect(t).toContain("Édition 2026");
@@ -141,7 +141,7 @@ describe("rendu du livre (fixture complète)", () => {
     expect(t).toContain("Modèle à copier");
     expect(t).toContain("Pour aller plus loin");
     expect(t).toContain(LIEN_CONTACT);
-    expect(t).toMatch(/page \d+ \/ \d+/);
+    expect(t).toMatch(/Page \d+ \/ \d+/);
     // « En chiffres » absente quand le livre n'a pas de chiffres.
     expect(t).not.toContain("En chiffres");
     // Les 5 chapitres sont numérotés dans le texte.

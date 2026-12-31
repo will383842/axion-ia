@@ -34,6 +34,8 @@ import { CircleCheckBig } from "lucide-react";
 import Link from "next/link";
 
 import { requireFormateur } from "@/server/formateur/guard";
+import { prisma } from "@/lib/prisma";
+import { phraseRienASigner } from "@/components/espace-formateur/phrase-rien-a-signer";
 import { SignatureDocument } from "@/components/espace-formateur/SignatureDocument";
 import { EcheancesFormateur } from "@/components/espace-formateur/EcheancesFormateur";
 import { signerLettreMissionFormateurAction } from "@/server/actions/qualiopi/lettre-mission-signature";
@@ -166,6 +168,18 @@ export default async function EspaceFormateurAccueilPage({
   const aSigner =
     lettres.filter((l) => l.peutAgir).length + contrats.filter((c) => c.peutAgir).length;
 
+  // REFONTE-502 (M4) — statut lu seulement pour l'état « Rien à signer » ; illisible : neutre.
+  const statut =
+    lettres.length === 0 && contrats.length === 0
+      ? ((
+          await Promise.resolve()
+            .then(() =>
+              prisma.trainer.findUnique({ where: { id: trainerId }, select: { statut: true } }),
+            )
+            .catch(() => null)
+        )?.statut ?? null)
+      : null;
+
   // Refonte 2027 : vue « compteur » derrière la clé « espace-formateur » (mêmes données, mêmes actions).
   if (nouvelle) {
     const { AFaire2027 } = await import("./_v2027/AFaire");
@@ -192,6 +206,7 @@ export default async function EspaceFormateurAccueilPage({
           contrats={contrats}
           lettres={lettres}
           aSigner={aSigner}
+          statut={statut}
           signerContrat={signerContratTravailFormateurAction}
           signerLettre={signerLettreMissionFormateurAction}
         />
@@ -322,7 +337,7 @@ export default async function EspaceFormateurAccueilPage({
         )}
 
         {lettres.length === 0 ? (
-          contrats.length === 0 && <RienASigner />
+          contrats.length === 0 && <RienASigner statut={statut} />
         ) : (
           <section className="efc-bloc space-y-4">
             <h2 className="text-fg-muted efc-surt text-xs font-semibold tracking-wide uppercase">
@@ -425,7 +440,7 @@ function CarteActivite({ href, titre, detail }: { href: string; titre: string; d
   );
 }
 
-function RienASigner() {
+function RienASigner({ statut }: { statut: string | null }) {
   return (
     <div className="bg-paper shadow-card efc-vide rounded-xl p-8 text-center">
       <span className="bg-sage-soft text-sage mx-auto mb-4 flex size-12 items-center justify-center rounded-full">
@@ -433,8 +448,7 @@ function RienASigner() {
       </span>
       <p className="text-mocha font-serif text-lg font-semibold">Rien à signer</p>
       <p className="text-fg-soft mx-auto mt-2 max-w-sm text-sm leading-relaxed">
-        Aucune pièce ne vous attend. C’est le cas normal si vous êtes salarié permanent et que votre
-        contrat est déjà signé : les lettres de mission ne nomment que les intervenants missionnés.
+        {phraseRienASigner(statut)}
       </p>
     </div>
   );

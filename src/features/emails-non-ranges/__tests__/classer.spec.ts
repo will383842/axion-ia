@@ -21,6 +21,9 @@ const m = (plus: Partial<MessageATrier> = {}): MessageATrier => ({
 const tri = (plus: Partial<MessageATrier> = {}, entetes: Record<string, unknown> | null = {}) =>
   classer(m(plus), entetes ? normaliserEntetes(entetes) : null);
 
+const A_TRAITER = { garde: { rangement: null } };
+const range = (rangement: string) => ({ garde: { rangement, extrait: null } });
+
 describe("catégories : première règle vraie", () => {
   it.each([
     ["Ma candidature", "", "candidature"],
@@ -63,9 +66,13 @@ describe("catégories : première règle vraie", () => {
     expect(categoriser(m(), normaliserEntetes(e)).categorie).toBe("autre");
   });
 
-  it.each(["ne-pas-repondre@exemple-fictif.fr", "contact@axion-ia.com", "pas une adresse"])(
+  it.each([
+    ["ne-pas-repondre@exemple-fictif.fr", range("code-connexion")],
+    ["contact@axion-ia.com", { exclu: "notre-domaine" }],
+    ["pas une adresse", { exclu: "expediteur-illisible" }],
+  ])(
     "adressé à dpo@ : gardé sans texte, même envoyé par « %s »",
-    (fromAddress) => {
+    (fromAddress, sansBoiteReservee) => {
       const plus = { fromAddress, subject: "Code 482913" };
       for (const r of [
         tri({ ...plus, toAddress: "dpo@axion-ia.com" }, null),
@@ -76,7 +83,7 @@ describe("catégories : première règle vraie", () => {
         });
         expect((r as { garde: { adresse: string } }).garde.adresse).toMatch(/^[^\s@]+@[^\s@]+$/);
       }
-      expect(tri(plus)).toHaveProperty("exclu");
+      expect(tri(plus)).toMatchObject(sansBoiteReservee);
     },
   );
 
@@ -106,7 +113,9 @@ describe("exclusions", () => {
   });
 
   it("une réponse automatique est un robot", () => {
-    expect(tri({}, { "Auto-Submitted": "auto-replied" })).toEqual({ exclu: "robot" });
+    expect(tri({}, { "Auto-Submitted": "auto-replied" })).toMatchObject(
+      range("message-automatique"),
+    );
   });
 
   it.each([
@@ -115,9 +124,11 @@ describe("exclusions", () => {
     "Absence de réponse à mon devis",
     "Accusé de réception de votre convention signée",
   ])("l'objet seul n'exclut pas : « %s »", (subject) => {
-    expect(tri({ subject })).toHaveProperty("garde");
-    expect(tri({ subject }, { "Auto-Submitted": "no" })).toHaveProperty("garde");
-    expect(tri({ subject }, { "Auto-Submitted": "auto-replied" })).toEqual({ exclu: "robot" });
+    expect(tri({ subject })).toMatchObject(A_TRAITER);
+    expect(tri({ subject }, { "Auto-Submitted": "no" })).toMatchObject(A_TRAITER);
+    expect(tri({ subject }, { "Auto-Submitted": "auto-replied" })).toMatchObject(
+      range("message-automatique"),
+    );
   });
 
   it.each([
@@ -142,7 +153,7 @@ describe("exclusions", () => {
       "List-Unsubscribe": "<mailto:contact+sortir@axion-ia.com>, <https://axion-ia.com/sortir>",
     },
   ])("les marques de liste de notre propre domaine sont ignorées (%o)", (e) => {
-    expect(tri({}, e)).toHaveProperty("garde");
+    expect(tri({}, e)).toMatchObject(A_TRAITER);
   });
 
   it.each([
@@ -154,16 +165,16 @@ describe("exclusions", () => {
       "List-Unsubscribe": "<https://exemple-fictif.fr/?a=@axion-ia.com>",
     },
   ])("une lettre d'un tiers reste une lettre (%o)", (e) => {
-    expect(tri({}, e)).toEqual({ exclu: "newsletter" });
+    expect(tri({}, e)).toMatchObject(range("lettre-information"));
   });
 
   it.each([
     { "List-Unsubscribe": "<mailto:x@exemple-fictif.fr>" },
     { "List-Id": "<liste.exemple-fictif.fr>" },
     { Precedence: "bulk" },
-  ])("newsletter %o : exclue, sauf « Re : » et candidature", (e) => {
-    expect(tri({ subject: "Nos nouveautés" }, e)).toEqual({ exclu: "newsletter" });
-    expect(tri({ subject: "Re: notre échange" }, e)).toHaveProperty("garde");
+  ])("newsletter %o : rangée, sauf « Re : » et candidature", (e) => {
+    expect(tri({ subject: "Nos nouveautés" }, e)).toMatchObject(range("lettre-information"));
+    expect(tri({ subject: "Re: notre échange" }, e)).toMatchObject(A_TRAITER);
     expect(tri({ subject: "Ma candidature" }, e)).toMatchObject({
       garde: { categorie: "candidature" },
     });
@@ -191,14 +202,16 @@ describe("codes et liens de connexion", () => {
     "Pouvez-vous me rappeler au 04 00 00 00 00 ?",
   ])("non reconnu : %s", (t) => expect(contientCodeOuLienDeConnexion(t)).toBe(false));
 
-  it("humain : gardé sans objet ni extrait ; robot : écarté", () => {
+  it("humain : gardé sans objet ni extrait ; automate : rangé sans texte", () => {
     const plus = { subject: "Code 482913", summary: "Votre code est 482913" };
     expect(tri(plus)).toMatchObject({ garde: { objet: null, extrait: null } });
     expect(JSON.stringify(tri(plus))).not.toContain("482913");
     expect(exclusionSansReseau(m({ ...plus, fromAddress: "noreply@exemple-fictif.fr" }))).toBe(
       "code-connexion",
     );
-    expect(tri(plus, { "Auto-Submitted": "auto-generated" })).toEqual({ exclu: "code-connexion" });
+    expect(tri(plus, { "Auto-Submitted": "auto-generated" })).toMatchObject({
+      garde: { rangement: "code-connexion", objet: null, extrait: null },
+    });
   });
 });
 
@@ -260,8 +273,10 @@ describe("rapports de messagerie (DMARC, TLS)", () => {
   const rapport = { subject: OBJET, toAddress: "dmarc@axion-ia.com" };
 
   it("objet et boîte dmarc@ : message automatique", () => {
-    expect(tri(rapport)).toEqual({ exclu: "robot" });
-    expect(tri({ ...rapport, subject: `DMARC Aggregate ${OBJET}` })).toEqual({ exclu: "robot" });
+    expect(tri(rapport)).toMatchObject(range("rapport-automatique"));
+    expect(tri({ ...rapport, subject: `DMARC Aggregate ${OBJET}` })).toMatchObject(
+      range("rapport-automatique"),
+    );
   });
 
   it("en-têtes illisibles : une copie cachée ne se verrait pas, inscrit sans texte", () => {
@@ -275,6 +290,6 @@ describe("rapports de messagerie (DMARC, TLS)", () => {
     ["autre domaine", { subject: OBJET, toAddress: "dmarc@exemple-fictif.fr" }],
     ["boîte réservée en copie", { ...rapport, ccAddress: "dpo@axion-ia.com" }],
   ])("%s : gardé", (_cas, champs) => {
-    expect(tri(champs)).toHaveProperty("garde");
+    expect(tri(champs)).toMatchObject(A_TRAITER);
   });
 });
