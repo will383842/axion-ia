@@ -580,7 +580,7 @@ function appliquer(
     return comptes;
   };
   const gravesAvant = graves(article);
-  const sansReprise = new Set<string>();
+  let sansReprise: ReadonlySet<string> = new Set();
   const tenter = (accepte: ReadonlySet<string>) => {
     const x: Contexte = { ...base, retraits: [], accepte, sansReprise };
     const repare = retirerPhrases(x, article);
@@ -622,10 +622,11 @@ function appliquer(
     // part quand même : une orpheline est signalée, un fait faux ne reste pas.
     let choisi = essayer(essai);
     if (!propre(choisi)) {
-      sansReprise.add(c.cle);
+      const avecReprise = sansReprise;
+      sansReprise = new Set([...avecReprise, c.cle]);
       const seule = essayer(essai);
       if (propre(seule) || choisi.motif !== null) choisi = seule;
-      else sansReprise.delete(c.cle);
+      else sansReprise = avecReprise;
     }
     if (choisi.motif === null) {
       retenues.add(c.cle);
