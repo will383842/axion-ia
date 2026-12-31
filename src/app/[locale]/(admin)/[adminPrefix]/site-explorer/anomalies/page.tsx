@@ -31,11 +31,8 @@ export default async function SiteExplorerAnomaliesPage({ params, searchParams }
     pageSize: 50,
     ...(sp.type ? { type: sp.type } : {}),
     ...(sp.severity ? { severity: sp.severity } : {}),
-    ...(sp.resolved === "true"
-      ? { resolved: true }
-      : sp.resolved === "false"
-        ? { resolved: false }
-        : {}),
+    // Sans demande : les seules ouvertes, comme le nombre du bouton « Voir anomalies ».
+    resolved: sp.resolved === "true",
   };
 
   const { anomalies, total } = await listAnomalies(filters);
@@ -68,7 +65,7 @@ export default async function SiteExplorerAnomaliesPage({ params, searchParams }
             key={sev}
             href={`?severity=${sev}&resolved=false`}
             className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              (sp.severity ?? "") === sev
+              sp.resolved !== "true" && (sp.severity ?? "") === sev
                 ? "border-[color:var(--color-admin-accent)] bg-[color:var(--color-admin-accent)] text-[color:var(--color-admin-accent-fg)]"
                 : "border-[color:var(--color-admin-border-strong)] hover:bg-[color:var(--color-admin-surface-sunken)]"
             }`}

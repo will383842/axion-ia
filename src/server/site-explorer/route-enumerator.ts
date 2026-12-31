@@ -59,6 +59,7 @@ import {
   PREFIXE_CLES_FORMATEURS,
 } from "@/server/qualiopi/formateurs-independants/interrupteurs";
 import { LOT_PEDAGOGIE } from "@/server/qualiopi/pedagogie/interrupteur";
+import { LOT_RECLAMATIONS } from "@/server/qualiopi/reclamations/interrupteur";
 import { cleInterrupteurQualiopi, etatDepuisValeur } from "@/server/qualiopi/socle/interrupteurs";
 import {
   isQualiopiCertificationObtenue,
@@ -299,6 +300,9 @@ export async function enumGallery(): Promise<EnumeratedRoute[]> {
   return out;
 }
 
+/** Lignes de la table `authors` sans page (404), sans lien ni entrée au plan du site : pas recensées. */
+const ANCIENNES_ADRESSES: ReadonlySet<string> = new Set(["will"]);
+
 /**
  * Table `authors` : alimente aujourd'hui `/fr/equipe/williams` et `/fr/equipe/manon` (slugs
  * réservés, jamais dans `team_members`). GARDÉE : la retirer ferait disparaître ces deux fiches
@@ -307,7 +311,7 @@ export async function enumGallery(): Promise<EnumeratedRoute[]> {
 export async function enumAuthors(): Promise<EnumeratedRoute[]> {
   const items = await prisma.author.findMany({ select: { id: true, slug: true } });
   return items
-    .filter((a): a is { id: string; slug: string } => !!a.slug)
+    .filter((a): a is { id: string; slug: string } => !!a.slug && !ANCIENNES_ADRESSES.has(a.slug))
     .map((a) =>
       dbRoute(`/fr/equipe/[slug]`, a.slug, {
         source: "prisma:authors",
@@ -656,6 +660,12 @@ export const REGLAGES_PAGES_PRIVEES: ReadonlyArray<{
     eteint: (v) => etatDepuisValeur(v) === "eteint",
   },
   {
+    // Seul « actif » ouvre le formulaire à un visiteur anonyme (`formulaireOuvert`), comme l'explorateur.
+    cle: cleInterrupteurQualiopi(LOT_RECLAMATIONS),
+    concerne: (p) => p === "/fr/reclamations/deposer",
+    eteint: (v) => etatDepuisValeur(v) !== "actif",
+  },
+  {
     cle: CLE_DOSSIER_EN_LIGNE,
     concerne: (p) => p === "/formateur/dossier/retrouver",
     eteint: (v) =>
@@ -705,6 +715,8 @@ export async function appliquerInterrupteurs(
   const raisons = new Map<string, RaisonHorsIndex>();
   if (!CAS_CONCRETS_AFFICHES) raisons.set("/fr/cas-concrets/[slug]", eteinte);
   if (!videosSiteActives()) raisons.set("/fr/videos", eteinte);
+  // Page de travail : 404 sur le site en ligne, le seul que l'explorateur lit.
+  raisons.set("/fr/design", eteinte);
   if (!isQualiopiPublicDisclosureEnabled() || !isQualiopiCertificationObtenue())
     raisons.set("/fr/certification-qualiopi", eteinte);
   if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES)

@@ -80,8 +80,17 @@ function countExternalLinks(html: string): number {
   return [...matches].length;
 }
 
-function detectAiDisclaimer(html: string): boolean {
+/**
+ * Mention des gabarits d'article, d'actualité et de guide : « Rédaction. » en gras, puis « … avec l'aide d'une IA »
+ * (`<!-- -->` : séparateur posé par React). Ancrée sur ce titre : un article qui PARLE d'IA ne la remplace pas.
+ */
+const MENTION_REDACTION_IA =
+  /<strong>Rédaction\.<\/strong>(?:<!-- -->|[^<]){0,120}?avec l(?:’|'|&#x27;)aide d(?:’|'|&#x27;)une IA/;
+
+export function detectAiDisclaimer(html: string): boolean {
   return (
+    MENTION_REDACTION_IA.test(html) ||
+    html.includes('data-aeo="ai-disclosure"') ||
     html.includes("data-ai-disclaimer") ||
     html.includes("AiContentDisclaimer") ||
     html.includes("assisté par l'IA") ||
@@ -251,6 +260,8 @@ export function startSiteRouteInspectorWorker() {
           // Priorité aux routes jamais inspectées ou inspectées il y a > 7j
           OR: [
             { lastInspectedAt: null },
+            // Mention IA dite absente : relue à chaque passage, l'alerte se ferme dès qu'elle est vue.
+            { hasAiDisclaimer: false, sourceDbTable: "articles" },
             { lastInspectedAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } },
           ],
           // Inspecte seulement les routes résolues (pas les templates [param])
