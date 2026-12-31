@@ -51,6 +51,12 @@ import { submitCommercialApplicationAction } from "@/features/commercial-applica
 import { submitLeadApporteurAction } from "@/features/commercial-application/lead-actions";
 import { demanderGuideAction } from "@/features/guide-ia/actions";
 import { envoyerQuestionnaireAction } from "@/server/actions/equipe/questionnaire";
+import { submitUnifiedContactAction } from "@/features/unified-contact/actions";
+import { submitBarometerResponse } from "@/server/actions/observatoire/public";
+import { ajouterALObservatoire } from "@/server/actions/score-ia-pme/ajouter-a-l-observatoire";
+import { REPONSES_VALIDES } from "@/server/actions/score-ia-pme/__tests__/_commun";
+import { REGION_SLUGS, SECTOR_SLUGS } from "@/content/observatoire/questions";
+import { CONSENT_VERSION } from "@/lib/score-ia-pme/constantes";
 
 const fd = () => {
   const f = new FormData();
@@ -59,6 +65,20 @@ const fd = () => {
 };
 type Action = (...args: never[]) => Promise<unknown>;
 const avecEtat = (a: Action) => () => a({} as never, fd() as never);
+
+const reponses = () => ({
+  ...REPONSES_VALIDES,
+  useCases: ["automation"],
+  tools: ["chatgpt"],
+  barriers: ["budget"],
+  sector: SECTOR_SLUGS[0],
+  region: REGION_SLUGS[0],
+  consentement: true,
+  consentVersion: CONSENT_VERSION,
+  codeRetraitHash: HASH_OK,
+  website: "rempli",
+  startedAt: Date.now() - 60_000,
+});
 
 const FORMULAIRES: [string, () => Promise<unknown>][] = [
   ["candidature-emploi", avecEtat(submitJobApplicationAction as Action)],
@@ -71,6 +91,17 @@ const FORMULAIRES: [string, () => Promise<unknown>][] = [
   ["lead apporteur", avecEtat(submitLeadApporteurAction as Action)],
   ["guide IA", avecEtat(demanderGuideAction as Action)],
   ["questionnaire équipe", avecEtat(envoyerQuestionnaireAction as Action)],
+  ["contact", avecEtat(submitUnifiedContactAction as Action)],
+  [
+    "observatoire",
+    () => {
+      // Schéma strict : les champs propres au Score sont retirés.
+      const horsSchema = ["consentement", "consentVersion", "codeRetraitHash"];
+      const saisie = Object.entries(reponses()).filter(([cle]) => !horsSchema.includes(cle));
+      return submitBarometerResponse(Object.fromEntries(saisie));
+    },
+  ],
+  ["score vers l'observatoire", () => ajouterALObservatoire(reponses())],
 ];
 
 beforeEach(() => retenir.mockReset().mockResolvedValue(false));

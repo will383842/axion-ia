@@ -1,8 +1,10 @@
 /** Un envoi qui remplit le champ piège est GARDÉ et marqué, jamais jeté. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { creer, limite, ranger, prevenir, vider } = vi.hoisted(() => ({
+const { creer, maj, lire, limite, ranger, prevenir, vider } = vi.hoisted(() => ({
   creer: vi.fn(),
+  maj: vi.fn(),
+  lire: vi.fn(),
   limite: vi.fn(),
   ranger: vi.fn(),
   prevenir: vi.fn(),
@@ -10,7 +12,7 @@ const { creer, limite, ranger, prevenir, vider } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { activityLog: { create: creer, updateMany: vider } },
+  prisma: { activityLog: { create: creer, update: maj, findFirst: lire, updateMany: vider } },
 }));
 vi.mock("@/lib/client-ip", async (original) => ({
   ...(await original<typeof import("@/lib/client-ip-core")>()),
@@ -46,11 +48,16 @@ const saisie = (extra: Record<string, string> = {}): FormData => {
 
 const gardes = () =>
   creer.mock.calls.map((c) => c[0].data).filter((d) => d.action === ACTION_ENVOI_GARDE);
-const contenu = (i = 0) => JSON.parse(decryptPii(gardes()[i].changes.contenu) as string);
+const contenu = (i = 0) => {
+  const derniere = maj.mock.calls.at(-1)?.[0].data.changes ?? gardes()[i].changes;
+  return JSON.parse(decryptPii(derniere.contenu) as string);
+};
 const fichier = (nom: string) => new File(["x"], nom);
 
 beforeEach(() => {
   creer.mockReset().mockResolvedValue({ id: "ligne-1" });
+  maj.mockReset().mockResolvedValue({ id: "ligne-1" });
+  lire.mockReset().mockResolvedValue(null);
   vider.mockReset().mockResolvedValue({ count: 1 });
   ranger.mockReset().mockResolvedValue("/stockage/x/cv.pdf");
   limite.mockReset().mockResolvedValue({ allowed: true });
@@ -154,7 +161,9 @@ describe("retenirEnvoiPiege", () => {
     const traces = creer.mock.calls.map((c) => c[0].data);
     expect(traces.map((d) => d.ipAddress)).toEqual([null, null]);
     expect(gardes()[0].changes).toMatchObject({ codeRetraitHash: "ab", empreinte: null });
-    expect(gardes()[0].createdAt.toISOString()).toMatch(/T00:00:00\.000Z$/);
+    for (const trace of traces) {
+      expect(trace.createdAt.toISOString()).toMatch(/T00:00:00\.000Z$/);
+    }
     expect(contenu().champs).not.toHaveProperty("codeRetraitHash");
     expect(limite.mock.calls[0]![0]).not.toContain("203.0.113.7");
   });
@@ -185,5 +194,54 @@ describe("retenirEnvoiPiege", () => {
   it("base en panne : rend false, pour que la personne ne lise jamais « envoyé »", async () => {
     creer.mockRejectedValue(new Error("base"));
     expect(await retenirEnvoiPiege("contact", "x", saisie())).toBe(false);
+  });
+
+  it.each([
+    "Je demande l'effacement de mes données.",
+    "Suppression de mes données, merci.",
+    "Je souhaite un accès à mes données.",
+    "Merci de supprimer mon compte.",
+    "Je voudrais une copie de l'ensemble de mes informations.",
+    "Quelles données me concernant détenez-vous ?",
+  ])("demande sur les données (« %s ») : prévient l'équipe", async (message) => {
+    await retenirEnvoiPiege("contact", "x", saisie({ message }));
+    expect(prevenir).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    "Nous voulons une formation sur les données de nos clients.",
+    "Comment accéder à la formation ?",
+    "Je souhaite supprimer les tâches répétitives de mon équipe.",
+  ])("message ordinaire (« %s ») : aucune alerte", async (message) => {
+    await retenirEnvoiPiege("contact", "x", saisie({ message }));
+    expect(prevenir).not.toHaveBeenCalled();
+  });
+
+  it("une alerte par nature et par heure : quarante réclamations n'épuisent pas le quota", async () => {
+    for (let i = 0; i < 40; i++) {
+      creer.mockResolvedValue({ id: `ligne-${i}` });
+      await retenirEnvoiPiege("reclamation", "x", saisie());
+    }
+    await retenirEnvoiPiege("appel-rappel", "x", saisie());
+    const cles = new Set(prevenir.mock.calls.map((c) => c[0].dedupKey));
+    expect(cles.size).toBe(2);
+    for (const [alerte] of prevenir.mock.calls) expect(alerte.dedupTtlSec).toBe(3600);
+  });
+
+  it("base en panne : aucun fichier n'est écrit sur le disque", async () => {
+    creer.mockRejectedValue(new Error("base"));
+    const fd = saisie();
+    fd.set("cv", fichier("cv.pdf"));
+    expect(await retenirEnvoiPiege("candidature-emploi", "x", fd)).toBe(false);
+    expect(ranger).not.toHaveBeenCalled();
+  });
+
+  it("chemin non inscrit après coup : les fichiers sont annoncés non gardés", async () => {
+    maj.mockRejectedValue(new Error("base"));
+    const fd = saisie();
+    fd.set("cv", fichier("cv.pdf"));
+    expect(await retenirEnvoiPiege("candidature-emploi", "x", fd)).toEqual({
+      fichiersNonGardes: 1,
+    });
   });
 });

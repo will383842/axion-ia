@@ -234,11 +234,12 @@ export async function capturerLeadVsl(
 
   // 2. Leurre : succès silencieux pour le robot, rien d'écrit, jeton sans ligne.
   if (typeof input?.honeypot === "string" && input.honeypot.length > 0) {
-    // Gardé et marqué « à vérifier », jamais jeté.
-    if (!(await retenirEnvoiPiege("lead-apporteur-vsl", input.honeypot, input))) {
+    // Gardé et marqué « à vérifier », jamais jeté. L'étape 2 citera le même identifiant.
+    const suiteId = randomUUID();
+    if (!(await retenirEnvoiPiege("lead-apporteur-vsl", input.honeypot, input, { suiteId }))) {
       return { ok: false, error: "unknown" };
     }
-    return reponseJeton(randomUUID(), true);
+    return reponseJeton(suiteId, true);
   }
 
   // 3. Parse.
@@ -573,8 +574,7 @@ export async function completerLeadVsl(
       // Étape 1 retenue par le champ piège (jeton marqué, sans ligne) : le téléphone est gardé aussi.
       if (!ligne && jeton.suspect) {
         const { jeton: _jeton, ...suite } = input;
-        const retenu = await retenirEnvoiPiege("lead-apporteur-vsl (étape 2)", undefined, {
-          ...suite,
+        const retenu = await retenirEnvoiPiege("lead-apporteur-vsl (étape 2)", undefined, suite, {
           suiteDe: jeton.lead,
         });
         if (!retenu) return { ok: false, error: "unknown" };

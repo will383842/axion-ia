@@ -95,6 +95,11 @@ export function formeDe(valeur: string): string {
   return `texte(${v.length})`;
 }
 
+/** La date sans l'heure (minuit UTC). */
+export function jourSeul(d: Date): Date {
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+
 /**
  * Signale qu'un formulaire a déclenché le champ piège. Appelée par `retenirEnvoiPiege`
  * (`@/server/securite/envois-pieges`), qui GARDE aussi l'envoi : les formulaires passent par elle.
@@ -107,7 +112,7 @@ export function formeDe(valeur: string): string {
  *
  * @param formulaire  Nom du formulaire, pour retrouver la source (« newsletter »).
  * @param valeur      Contenu du leurre. N'est PAS journalisé : seule sa forme l'est.
- * @param anonyme     Formulaire promis anonyme : la trace ne porte pas d'adresse IP.
+ * @param anonyme     Formulaire promis anonyme : la trace ne porte ni adresse IP ni heure.
  */
 export async function signalerHoneypot(
   formulaire: string,
@@ -130,6 +135,8 @@ export async function signalerHoneypot(
         targetType: "FormulairePublic",
         changes: { formulaire, forme },
         ipAddress: anonyme ? null : await getClientIp(),
+        // Anonyme : le jour seul, pour ne pas recouper avec les journaux d'accès.
+        ...(anonyme ? { createdAt: jourSeul(new Date()) } : {}),
       },
     });
   } catch {

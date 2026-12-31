@@ -2,6 +2,7 @@
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { ACTION_HONEYPOT } from "@/lib/security/honeypot-observable";
+import { ACTION_DEMANDE_EFFACEMENT } from "@/server/rgpd/constantes";
 import { ACTION_ENVOI_GARDE, type ContenuGarde } from "./envois-pieges";
 
 export const ENVOIS_AFFICHES = 100;
@@ -62,17 +63,55 @@ function contenuDe(chiffre: string | undefined): ContenuGarde | null {
 const masque = (effacementLe: Date | null | undefined, envoyeLe: Date): boolean =>
   Boolean(effacementLe && effacementLe >= envoyeLe);
 
+/**
+ * Dernière demande d'effacement de chaque adresse. La marque d'opposition garde la date de la
+ * PREMIÈRE demande ; les suivantes se lisent dans leur trace au journal.
+ */
+async function effacements(empreintes: string[]): Promise<Map<string, Date>> {
+  const dernier = new Map<string, Date>();
+  if (empreintes.length === 0) return dernier;
+  const [marques, traces] = await Promise.all([
+    prisma.emailOpposition.findMany({
+      where: { emailHash: { in: empreintes }, effacementDemandeLe: { not: null } },
+      select: { emailHash: true, effacementDemandeLe: true },
+    }),
+    // `non_posee` : demande d'un tiers, adresse non prouvée ; elle ne masque rien.
+    prisma.$queryRaw<{ emailHash: string; le: Date }[]>`
+      SELECT changes->>'emailHash' AS "emailHash", max(created_at) AS le
+      FROM activity_logs
+      WHERE action = ${ACTION_DEMANDE_EFFACEMENT}
+        AND changes->>'emailHash' = ANY(${empreintes})
+        AND COALESCE(changes->>'marque', '') <> 'non_posee'
+      GROUP BY 1`,
+  ]);
+  for (const { emailHash, le } of [
+    ...marques.map((m) => ({ emailHash: m.emailHash, le: m.effacementDemandeLe! })),
+    ...traces,
+  ]) {
+    const connu = dernier.get(emailHash);
+    if (!connu || connu < le) dernier.set(emailHash, le);
+  }
+  return dernier;
+}
+
 export async function lireEnvoisPieges(pageDemandee = 1): Promise<EnvoisPieges> {
   const nombreGardes = await prisma.activityLog.count({ where: { action: ACTION_ENVOI_GARDE } });
   const pages = Math.max(1, Math.ceil(nombreGardes / ENVOIS_AFFICHES));
   const page = Math.min(pages, Math.max(1, Math.trunc(pageDemandee) || 1));
   const [lignes, groupes, premier] = await Promise.all([
-    // Les personnes d'abord : une rafale de robots ne doit jamais les sortir de la première page.
+    // Les personnes d'abord : une rafale de robots ne doit pas les sortir de la première page.
+    // « En série » : à partir du 2e envoi d'une connexion qui en a fait trois ou plus le même jour.
     prisma.$queryRaw<Ligne[]>`
       SELECT id, created_at AS "createdAt", changes
-      FROM activity_logs
-      WHERE action = ${ACTION_ENVOI_GARDE}
-      ORDER BY COALESCE(changes->>'robot', 'false') ASC, created_at DESC, id
+      FROM (
+        SELECT id, created_at, changes,
+          COALESCE(ip_address, 'unknown') <> 'unknown'
+            AND row_number() OVER (PARTITION BY ip_address, created_at::date ORDER BY created_at, id) > 1
+            AND count(*) OVER (PARTITION BY ip_address, created_at::date) >= 3 AS en_serie
+        FROM activity_logs
+        WHERE action = ${ACTION_ENVOI_GARDE}
+      ) AS gardes
+      ORDER BY COALESCE(changes->>'robot', 'false') ASC, en_serie ASC, created_at DESC, id
       LIMIT ${ENVOIS_AFFICHES} OFFSET ${(page - 1) * ENVOIS_AFFICHES}`,
     prisma.$queryRaw<{ formulaire: string | null; forme: string | null; nombre: number }[]>`
       SELECT changes->>'formulaire' AS formulaire, changes->>'forme' AS forme, count(*)::int AS nombre
@@ -91,16 +130,7 @@ export async function lireEnvoisPieges(pageDemandee = 1): Promise<EnvoisPieges> 
   const empreintes = lignes
     .map((l) => (l.changes as Changes | null)?.empreinte)
     .filter((e): e is string => Boolean(e));
-  const effaces = new Map(
-    empreintes.length === 0
-      ? []
-      : (
-          await prisma.emailOpposition.findMany({
-            where: { emailHash: { in: empreintes }, effacementDemandeLe: { not: null } },
-            select: { emailHash: true, effacementDemandeLe: true },
-          })
-        ).map((o) => [o.emailHash, o.effacementDemandeLe] as const),
-  );
+  const effaces = await effacements(empreintes);
 
   const declenchements = groupes.map((g) => ({
     formulaire: g.formulaire ?? "inconnu",
@@ -143,11 +173,8 @@ export async function lireFichierGarde(
   const c = (ligne?.changes ?? null) as Changes | null;
   if (!ligne || !c) return null;
   if (c.empreinte) {
-    const o = await prisma.emailOpposition.findUnique({
-      where: { emailHash: c.empreinte },
-      select: { effacementDemandeLe: true },
-    });
-    if (masque(o?.effacementDemandeLe, ligne.createdAt)) return null;
+    const effaces = await effacements([c.empreinte]);
+    if (masque(effaces.get(c.empreinte), ligne.createdAt)) return null;
   }
   const f = contenuDe(c.contenu)?.fichiers[rang];
   return f?.chemin ? { nom: f.nom, chemin: f.chemin } : null;

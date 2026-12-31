@@ -7,17 +7,18 @@
  * message automatique ne peut partir vers l'adresse saisie. Console : « Envois à vérifier ».
  *
  * Seule alerte : une réclamation, une demande sur les données personnelles ou une demande de rappel
- * préviennent l'équipe (délai de réponse), sans aucune donnée de la personne.
+ * préviennent l'équipe (délai de réponse), sans aucune donnée de la personne, au plus une fois par
+ * heure et par nature.
  */
 import { adminPath } from "@/lib/admin-path";
 import { getClientIp } from "@/lib/client-ip";
 import { cleDeComptage } from "@/lib/client-ip-core";
-import { encryptPii } from "@/lib/pii-crypto";
+import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { hashIp } from "@/lib/security/ip-hash";
-import { formeDe, signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { formeDe, jourSeul, signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { ANCIEN_NOM_DU_LEURRE, NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
 import { SITE_URL } from "@/lib/site-url";
 import { CV_MAX_BYTES, storeCv } from "@/server/careers/cv-storage";
@@ -48,6 +49,10 @@ export interface OptionsEnvoi {
   readonly anonyme?: boolean;
   /** Empreinte du code de retrait : le retrait par code retire aussi l'envoi gardé. */
   readonly codeRetraitHash?: string;
+  /** Première étape d'un formulaire en deux temps : identifiant que la suite citera. */
+  readonly suiteId?: string;
+  /** Étape suivante : reprend l'adresse de la première (effacement, export, lecture). */
+  readonly suiteDe?: string;
   /** Retenu pour une autre raison que le champ invisible. */
   readonly motif?: "delai";
 }
@@ -71,8 +76,18 @@ const IGNORES = new Set([
   "startedAt",
 ]);
 const CLE_EMAIL = /e-?mail|courriel/i;
-const DEMANDE_DE_DONNEES =
-  /\b(rgpd|gdpr|dpo)\b|donn[ée]es (à caractère )?personnelles|droit (d['’]acc[èe]s|à l['’]effacement|à l['’]oubli|d['’]opposition|de rectification)|(supprim|effac)\p{L}* (toutes )?mes (données|informations|coordonnées)/iu;
+// Large exprès : une alerte de trop coûte moins qu'une demande sans réponse.
+const DEMANDE_DE_DONNEES = new RegExp(
+  [
+    "\\b(rgpd|gdpr|dpo)\\b",
+    "donn[ée]es (à caractère )?personnelles",
+    "droit (d['’]acc[èe]s|à l['’]effacement|à l['’]oubli|d['’]opposition|de rectification)",
+    "(supprim|suppression|effac|retir|retrait|acc[èe]s|acc[ée]d|consult|rectif|corrig|correction|modifi|copie|r[ée]cup[ée]r|communi|portabilit[ée])\\p{L}* (de |à |des )?(l['’]ensemble de |toutes |tous )?(mes|nos) (donn[ée]es|informations|coordonn[ée]es|renseignements)",
+    "(supprim|suppression|effac|cl[ôo]tur|ferm|d[ée]sactiv)\\p{L}* (de )?(mon|ma) (compte|profil|dossier|candidature|inscription|adresse|numéro)",
+    "(donn[ée]es|informations) (me|nous) concernant",
+  ].join("|"),
+  "iu",
+);
 
 function entrees(saisie: FormData | object): [string, unknown][] {
   return saisie instanceof FormData ? [...saisie.entries()] : Object.entries(saisie);
@@ -136,16 +151,16 @@ async function ranger(champ: string, f: File, enTrop: boolean): Promise<FichierG
 }
 
 /** Prévient l'équipe, sans aucune donnée de la personne. Une alerte en panne ne change rien. */
-function prevenir(formulaire: string, champs: Record<string, string>, id: string): void {
-  const nature =
+function prevenir(formulaire: string, champs: Record<string, string>): void {
+  const alerte =
     formulaire === "reclamation"
-      ? "Une réclamation"
+      ? { nature: "reclamation", texte: "Une réclamation" }
       : formulaire === "appel-rappel"
-        ? "Une demande de rappel"
+        ? { nature: "rappel", texte: "Une demande de rappel" }
         : DEMANDE_DE_DONNEES.test(Object.values(champs).join(" "))
-          ? "Une demande sur les données personnelles"
+          ? { nature: "donnees", texte: "Une demande sur les données personnelles" }
           : null;
-  if (!nature) return;
+  if (!alerte) return;
   notifyApresReponse(
     {
       category: "MONITORING_ALERT",
@@ -153,15 +168,41 @@ function prevenir(formulaire: string, champs: Record<string, string>, id: string
         kind: "envoi-a-verifier",
         details: {
           legacyBody:
-            `${nature} a été retenue par le contrôle des formulaires. ` +
+            `${alerte.texte} a été retenue par le contrôle des formulaires. ` +
+            "D'autres peuvent suivre dans l'heure sans nouveau message. " +
             "À lire et traiter en console, « Envois à vérifier » : " +
             `${SITE_URL}${adminPath("fr", "contacts/envois-a-verifier")}`,
         },
       },
-      dedupKey: id,
+      // Une par nature et par heure : une rafale n'épuise pas le quota des alertes techniques.
+      dedupKey: `champ-piege:${alerte.nature}`,
+      dedupTtlSec: 3600,
     },
     "champ-piege",
   );
+}
+
+/** Ce que la première étape d'un formulaire en deux temps avait gardé. */
+async function premiereEtape(
+  suiteDe: string,
+): Promise<{ empreinte: string | null; champs: Record<string, string> }> {
+  const ligne = await prisma.activityLog.findFirst({
+    where: { action: ACTION_ENVOI_GARDE, changes: { path: ["suiteId"], equals: suiteDe } },
+    select: { changes: true },
+  });
+  const c = (ligne?.changes ?? {}) as { empreinte?: string | null; contenu?: string };
+  const champs: Record<string, string> = {};
+  if (c.contenu) {
+    try {
+      const avant = (JSON.parse(decryptPii(c.contenu) as string) as ContenuGarde).champs;
+      for (const cle of ["prenom", "email"]) {
+        if (avant[cle]) champs[`etape1_${cle}`] = avant[cle];
+      }
+    } catch {
+      // Première étape illisible : la suite est gardée quand même.
+    }
+  }
+  return { empreinte: c.empreinte ?? null, champs };
 }
 
 /**
@@ -197,52 +238,64 @@ export async function retenirEnvoiPiege(
       windowSec: 600,
     });
 
-    const champs = champsDe(saisie);
+    const saisis = champsDe(saisie);
     const liens = (
-      Object.values(champs)
+      Object.values(saisis)
         .join(" ")
         .match(/https?:\/\//gi) ?? []
     ).length;
     // Simple indication de lecture : elle ne fait rien perdre, les fichiers sont gardés quand même.
     const robot = !rafale.allowed || liens >= 5;
-    const fichiers: FichierGarde[] = [];
-    for (const [rang, [champ, f]] of fichiersDe(saisie).entries()) {
-      fichiers.push(await ranger(champ, f, rang >= FICHIERS_PAR_ENVOI));
-    }
-
     const email = entrees(saisie)
       .map(([cle, v]) => emailDe(cle, v))
       .find(Boolean);
-    const maintenant = new Date();
+    const avant = options.suiteDe ? await premiereEtape(options.suiteDe) : null;
+    const champs = { ...saisis, ...avant?.champs };
+
+    const recus = fichiersDe(saisie);
+    const changes = (fichiers: readonly FichierGarde[]) => ({
+      formulaire,
+      forme: leurre === undefined ? (options.motif ?? "suite") : formeDe(valeur ?? "(fichier)"),
+      robot,
+      empreinte: options.anonyme ? null : (hashEmailForLookup(email) ?? avant?.empreinte ?? null),
+      ...(options.codeRetraitHash ? { codeRetraitHash: options.codeRetraitHash } : {}),
+      ...(options.suiteId ? { suiteId: options.suiteId } : {}),
+      contenu: encryptPii(JSON.stringify({ champs, fichiers } satisfies ContenuGarde)),
+    });
+    const annonces = recus.map(([champ, f]) => ({
+      champ: champ.slice(0, 80),
+      nom: f.name.slice(0, 255),
+      taille: f.size,
+      chemin: null,
+    }));
+    // La ligne d'abord : base en panne, aucun fichier n'est laissé sur le disque.
     const ligne = await prisma.activityLog.create({
       data: {
         action: ACTION_ENVOI_GARDE,
         targetType: "FormulairePublic",
-        changes: {
-          formulaire,
-          forme: leurre === undefined ? (options.motif ?? "suite") : formeDe(valeur ?? "(fichier)"),
-          robot,
-          empreinte: options.anonyme ? null : hashEmailForLookup(email),
-          ...(options.codeRetraitHash ? { codeRetraitHash: options.codeRetraitHash } : {}),
-          contenu: encryptPii(JSON.stringify({ champs, fichiers } satisfies ContenuGarde)),
-        },
+        changes: changes(annonces),
         ipAddress: options.anonyme ? null : ip,
         // Anonyme : le jour seul, pour ne pas recouper avec les journaux d'accès.
-        ...(options.anonyme
-          ? {
-              createdAt: new Date(
-                Date.UTC(
-                  maintenant.getUTCFullYear(),
-                  maintenant.getUTCMonth(),
-                  maintenant.getUTCDate(),
-                ),
-              ),
-            }
-          : {}),
+        ...(options.anonyme ? { createdAt: jourSeul(new Date()) } : {}),
       },
       select: { id: true },
     });
-    prevenir(formulaire, champs, ligne?.id ?? `${formulaire}:${maintenant.getTime()}`);
+    prevenir(formulaire, champs);
+
+    if (recus.length === 0) return { fichiersNonGardes: 0 };
+    const fichiers: FichierGarde[] = [];
+    for (const [rang, [champ, f]] of recus.entries()) {
+      fichiers.push(await ranger(champ, f, rang >= FICHIERS_PAR_ENVOI));
+    }
+    try {
+      await prisma.activityLog.update({
+        where: { id: ligne.id },
+        data: { changes: changes(fichiers) },
+        select: { id: true },
+      });
+    } catch {
+      return { fichiersNonGardes: fichiers.length };
+    }
     return { fichiersNonGardes: fichiers.filter((f) => f.chemin === null).length };
   } catch (err) {
     console.error(
