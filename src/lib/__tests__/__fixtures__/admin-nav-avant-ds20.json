@@ -1004,6 +1004,12 @@
       "group": "ops"
     },
     {
+      "href": "/fr/p/securite",
+      "label": "Sécurité",
+      "icon": "ShieldCheck",
+      "group": "ops"
+    },
+    {
       "href": "/fr/p/annonces",
       "label": "Provenance des annonces",
       "icon": "Megaphone",
@@ -2159,6 +2165,12 @@
       "href": "/fr/p/alerts",
       "label": "Alertes ops",
       "icon": "AlertTriangle",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/securite",
+      "label": "Sécurité",
+      "icon": "ShieldCheck",
       "group": "ops"
     },
     {
