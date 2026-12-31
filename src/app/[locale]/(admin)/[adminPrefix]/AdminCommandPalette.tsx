@@ -117,7 +117,8 @@ export function AdminCommandPalette({
   // Items dérivés du SSOT — mémoïsés (recalcul uniquement si adminPrefix change).
   const items = useMemo<PaletteItem[]>(
     () =>
-      buildAdminNav(adminPrefix, { apporteursV10, emailsNonRanges, fermes })
+      buildAdminNav(adminPrefix, { apporteursV10, emailsNonRanges })
+        .filter((i) => !fermes?.includes(i.href))
         // N3 résolus par breadcrumbs uniquement (jamais en sidebar) : on les
         // expose tout de même dans la palette pour ne perdre aucune route.
         .map((item) => ({

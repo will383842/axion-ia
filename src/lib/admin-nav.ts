@@ -488,7 +488,7 @@ export const ADMIN_ROUTES_EPINGLEES: ReadonlyArray<string> = Object.values(ADMIN
  * @param adminPrefix - segment URL admin résolu par adminSegment() (cf. src/lib/admin-path.ts).
  * @returns liste typée des items pour la sidebar / cmdk / breadcrumbs.
  */
-function buildAdminNavComplet(
+export function buildAdminNav(
   adminPrefix: string,
   options: {
     readonly formateursFreelance?: boolean;
@@ -513,11 +513,6 @@ function buildAdminNavComplet(
     readonly apporteursV10?: EntreesApporteursNav | undefined;
     /** « E-mails non rangés » : `false` pour un rôle qui ne peut pas ouvrir l'écran. Absent = présent. */
     readonly emailsNonRanges?: boolean | undefined;
-    /**
-     * Adresses que le rôle connecté ne peut pas ouvrir (`ecransFermes()`, calculées au serveur) :
-     * elles sortent du menu et de la palette ⌘K. Absent = tout.
-     */
-    readonly fermes?: ReadonlySet<string> | ReadonlyArray<string> | undefined;
   } = {},
 ): ReadonlyArray<AdminNavItem> {
   const complet = buildAdminNavSocle(adminPrefix);
@@ -560,16 +555,6 @@ function buildAdminNavComplet(
       ? [entree("qualiopi/remuneration/virements", "Virements à faire", "Banknote")]
       : []),
   ];
-}
-
-export function buildAdminNav(
-  adminPrefix: string,
-  options: Parameters<typeof buildAdminNavComplet>[1] = {},
-): ReadonlyArray<AdminNavItem> {
-  const items = buildAdminNavComplet(adminPrefix, options);
-  if (!options.fermes) return items;
-  const fermes = new Set(options.fermes);
-  return items.filter((i) => !fermes.has(i.href));
 }
 
 /** Les trois entrées du groupe qui suivent chacune leur interrupteur (lot DS-20). */

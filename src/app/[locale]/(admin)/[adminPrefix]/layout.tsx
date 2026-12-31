@@ -63,6 +63,7 @@ import { compterEmailsNonRanges } from "@/features/emails-non-ranges/lecture";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { ADMIN_LIENS_EPINGLES, buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { ecransFermes } from "@/server/auth/ecrans-par-role";
+import { peutLireLesAlertes } from "@/server/qualiopi/alertes/routage";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { getDateDernierEchec, getFailedJobsCount } from "@/server/actions/content-gen/jobs";
 import { notificationEchecs } from "@/server/content-gen/shared/notification-echecs";
@@ -259,7 +260,6 @@ function buildNav(
   virementsAFaire = false,
   apporteursV10?: ReturnType<typeof entreesApporteursV10>,
   emailsNonRanges = false,
-  fermes: ReadonlyArray<string> = [],
 ): NavItem[] {
   // Délègue à la SSOT (src/lib/admin-nav.ts) pour éviter le drift avec
   // AdminCommandPalette qui consomme la même source. Copie mutable (la SSOT
@@ -279,7 +279,6 @@ function buildNav(
       // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
       apporteursV10,
       emailsNonRanges,
-      fermes,
     }),
   ];
 }
@@ -401,8 +400,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   // « E-mails non rangés » : la barre et ⌘K ne montrent pas un écran que le rôle ne peut pas ouvrir.
   const emailsNonRanges = peutVoirEmailsNonRanges(roleSession);
   // Les écrans que leur page refuse à ce rôle sortent de la barre et de ⌘K (même règle).
-  const fermes = [...ecransFermes(adminPrefix, roleSession)];
-  const nav: NavItem[] = buildNav(
+  const fermes = [...ecransFermes(adminPrefix, roleSession, peutLireLesAlertes)];
+  const navComplete: NavItem[] = buildNav(
     adminPrefix,
     formateursFreelance,
     dossiersEtContrats,
@@ -410,8 +409,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     virementsAFaire,
     apporteursV10,
     emailsNonRanges,
-    fermes,
   );
+  const nav = navComplete.filter((i) => !fermes.includes(i.href));
   const adminBase = `/fr/${adminPrefix}`;
 
   // Sprint A-suite P6 — Item 2. Badge rouge failed jobs sidebar.

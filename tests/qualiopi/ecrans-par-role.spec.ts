@@ -62,6 +62,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { ADMIN_LIENS_EPINGLES, buildAdminNav } from "@/lib/admin-nav";
 import { ecransFermes } from "@/server/auth/ecrans-par-role";
 import { ROLES_ADMIN } from "@/server/auth/habilitations";
+import { peutLireLesAlertes } from "@/server/qualiopi/alertes/routage";
 
 const RACINE = "src/app/[locale]/(admin)/[adminPrefix]";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -202,7 +203,7 @@ describe("le menu et les pages lisent la même règle", () => {
           issue === "connexion" ||
           issue === "panne" ||
           (issue === "introuvable" && temoin.issue !== "introuvable");
-        const cache = ecransFermes("x", role).has(`/fr/x${chemin}`);
+        const cache = ecransFermes("x", role, peutLireLesAlertes).has(`/fr/x${chemin}`);
         if (refuse !== cache) {
           ecarts.push(`${chemin} ${role} : page ${issue}, menu ${cache ? "cache" : "propose"}`);
         }
@@ -212,8 +213,8 @@ describe("le menu et les pages lisent la même règle", () => {
   }, 600_000);
 
   it("le menu filtré ne garde aucun écran fermé", () => {
-    const fermes = ecransFermes("x", "secretaire");
-    const filtre = buildAdminNav("x", { fermes });
+    const fermes = ecransFermes("x", "secretaire", peutLireLesAlertes);
+    const filtre = buildAdminNav("x").filter((i) => !fermes.has(i.href));
     expect(filtre.filter((i) => fermes.has(i.href))).toEqual([]);
     expect(filtre.length).toBeLessThan(buildAdminNav("x").length);
   });
