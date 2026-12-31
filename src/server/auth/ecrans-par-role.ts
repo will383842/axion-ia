@@ -6,7 +6,7 @@ import "server-only";
  * Chaque ligne associe des écrans de la console au PRÉDICAT que leur page appelle. Aucune liste de
  * rôles ici. Le menu et la palette ⌘K retirent ce que `ecransFermes()` rend ; la garde d'accès,
  * elle, reste dans chaque page. Un écart entre les deux fait rougir
- * `tests/qualiopi/ecrans-par-role.spec.ts`, qui appelle les pages une à une.
+ * `src/server/qualiopi/__tests__/ecrans-par-role.spec.ts`, qui appelle les pages une à une.
  */
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { buildAdminNav, ADMIN_LIENS_EPINGLES } from "@/lib/admin-nav";
