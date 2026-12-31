@@ -26,11 +26,13 @@ describe("comparatif : un choix posé par le titre", () => {
     "Faut-il fixer le prix du nettoyage au m² ou à l'heure ?",
     "Pour sa veille, un dirigeant doit-il passer de Google à Perplexity ?",
     "Assistants personnalisés : lequel pour partager un savoir-faire ?",
-  ])("« %s » : pastille et synthèse, sans camps inventés", (titre) => {
+  ])("« %s » : pastille, tableau à sa place, sans camps inventés", (titre) => {
     const s = preparerComparatif2027(entree(titre, CORPS));
     expect(s.sansPastille).toBe(false);
     const h = rendre(s);
-    expect(h).toContain('class="cmp-synthese"');
+    expect(h).not.toContain('class="cmp-synthese"');
+    expect(h.indexOf("Texte.")).toBeLessThan(h.indexOf("<table"));
+    expect(h.indexOf("<table")).toBeLessThan(h.indexOf("Fin."));
     expect(h).not.toContain('class="cmp-duel"');
     expect(morceauxPerdus(CORPS, h)).toEqual([]);
   });
