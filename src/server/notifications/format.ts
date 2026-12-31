@@ -408,7 +408,7 @@ export function titreReservation(
     case "apporteur":
       return "Échange apporteur réservé";
     case "diagnostic":
-      return "Diagnostic IA réservé";
+      return "Appel réservé";
     case "echange_projet": {
       const b = (besoin ?? "").trim();
       return b

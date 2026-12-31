@@ -206,9 +206,9 @@ export interface TelegramChannelOptions {
    */
   brut?: boolean;
   /**
-   * Désactive l'aperçu du lien (`link_preview_options.is_disabled`). Réservé au
-   * salon « Questionnaire audit » : le lien de la console y est en pied de
-   * message et l'aperçu orange n'apporte rien. Les autres salons gardent l'aperçu.
+   * Désactive l'aperçu du lien (`link_preview_options.is_disabled`). Posé par
+   * `dispatchChannels` pour TOUS les salons : le lien mène à la console, protégée,
+   * et Telegram affichait un cadre « Page introuvable » sous chaque alerte.
    */
   sansApercuLien?: boolean;
   /** Boutons-liens sous le message (une rangée). Jamais de donnée personnelle dans l'adresse. */

@@ -134,20 +134,21 @@ describe("aperçu de lien du salon « Questionnaire audit »", () => {
     expect((await corpsEnvoye(true)).link_preview_options).toEqual({ is_disabled: true });
   });
 
-  it("ne change pas les autres salons", async () => {
+  it("sans l'option, l'envoi brut ne pose rien", async () => {
     expect(await corpsEnvoye()).not.toHaveProperty("link_preview_options");
   });
 });
 
-describe("le choix de l'aperçu de lien se fait par salon, dans dispatchChannels", () => {
-  it("seules les catégories du salon « Questionnaire audit » coupent l'aperçu", () => {
+describe("l'aperçu de lien est coupé pour tous les salons, dans dispatchChannels", () => {
+  it("les catégories du questionnaire gardent leur salon dédié", () => {
     expect(telegramGroupFor("QUESTIONNAIRE_PREAUDIT_REPONSE")).toBe("questionnaire-audit");
     expect(telegramGroupFor("QUESTIONNAIRE_PREAUDIT_SUIVI")).toBe("questionnaire-audit");
     expect(telegramGroupFor("CONTACT_FORM_SUBMITTED")).not.toBe("questionnaire-audit");
   });
 
-  it("dispatchChannels compare le salon, pas la catégorie d'un seul questionnaire", () => {
+  it("dispatchChannels coupe l'aperçu sans condition de salon (plus de cadre « Page introuvable »)", () => {
     const src = readFileSync(resolve(__dirname, "../index.ts"), "utf8");
-    expect(src).toContain('sansApercuLien: telegramGroupFor(category) === "questionnaire-audit"');
+    expect(src).not.toContain("sansApercuLien: telegramGroupFor");
+    expect(src.match(/sansApercuLien: true,/g)).toHaveLength(2);
   });
 });

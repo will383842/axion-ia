@@ -538,7 +538,7 @@ export function FormulaireReservation({
             toute façon le format du type (`validerFormulaire`) — ce champ caché
             n'est qu'un repère, pas une autorité. */}
         {formatsOffres.length === 1 ? (
-          <div className="border-border-strong bg-sand rounded-xl border p-4">
+          <div className="border-sand-deep bg-sand rounded-xl border p-4">
             <input type="hidden" name={CHAMPS.format} value={formatsOffres[0]?.valeur ?? ""} />
             <p className="text-fg text-[15px] font-semibold">{formatsOffres[0]?.titre}</p>
             <p className="text-fg-soft mt-0.5 text-[13px] leading-snug">
@@ -564,7 +564,7 @@ export function FormulaireReservation({
                   //
                   // 🔑 L'état coché est marqué par des JETONS PLEINS et un anneau,
                   // pas par une opacité de 5 % qui ne se voyait pas sur ivoire.
-                  className="border-border-strong bg-paper hover:border-fg/40 has-[:checked]:border-terracotta has-[:checked]:bg-terracotta-soft has-[:checked]:ring-terracotta has-[:focus-visible]:ring-terracotta flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition has-[:checked]:ring-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2"
+                  className="border-champ-contour bg-canvas hover:border-fg/40 has-[:checked]:border-terracotta has-[:checked]:bg-terracotta-soft has-[:checked]:ring-terracotta has-[:focus-visible]:ring-terracotta flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition has-[:checked]:ring-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-2"
                 >
                   <input
                     id={`format-${opt.valeur}`}
@@ -742,7 +742,7 @@ export function FormulaireReservation({
           l'hydratation de toute la page. */}
       <details
         open={invitesOuverts}
-        className="group/invites border-border-strong bg-paper rounded-xl border"
+        className="group/invites border-sand-deep bg-paper rounded-xl border"
       >
         <summary className="text-fg hover:bg-sand flex cursor-pointer list-none items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition select-none marker:content-none [&::-webkit-details-marker]:hidden">
           <UserPlus className="text-terracotta-deep h-4 w-4 shrink-0" aria-hidden="true" />
