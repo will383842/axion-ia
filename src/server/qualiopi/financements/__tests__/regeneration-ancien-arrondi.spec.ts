@@ -20,6 +20,7 @@ const h = vi.hoisted(() => {
       update: (...a: unknown[]) => (m.maj as (...x: unknown[]) => unknown)(...a),
     },
     trainingSession: { findUnique: vi.fn(async () => null) },
+    documentGenere: { findFirst: vi.fn(async () => null) },
   };
   return { m, prisma };
 });

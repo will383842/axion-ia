@@ -394,7 +394,10 @@ describe("🔴 un avoir régénéré reste un avoir, identique à l'émission", 
     expect(c.metadata.renderData.data).toMatchObject({ dateEcheance: "05/12/2026" });
     expect(c.metadata.renderData.data).not.toHaveProperty("estAvoir");
     expect(c.metadata.renderData.data["client"]).toHaveProperty("estPersonnePhysique");
-    expect(h.prisma.documentGenere.findFirst).not.toHaveBeenCalled();
+    // La facture lit sa propre pièce d'origine (période figée), jamais celle d'un avoir.
+    expect(h.prisma.documentGenere.findFirst).not.toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ type: "avoir" }) }),
+    );
   });
 
   it("T7 — la source 2 cible type avoir, le chemin JSON du numéro et le plus ancien d'abord", async () => {

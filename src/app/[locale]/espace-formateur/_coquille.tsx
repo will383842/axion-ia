@@ -228,7 +228,7 @@ export async function CoquilleFormateur({
         navigation={navigation}
         sectionActive={section}
         nom={nom}
-        actionSortie={<FormateurLogoutButton />}
+        actionSortie={<FormateurLogoutButton libelle="Se déconnecter" />}
         note={
           lectureSeule && session?.finCollaborationAt ? (
             <p role="note" className="ef-note">

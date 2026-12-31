@@ -18,20 +18,20 @@
  * La source est la SESSION, jamais l'horloge : c'est elle qui porte les dates
  * de l'action, et c'est elle que recoupent les autres pièces.
  */
+import { formatDateFrShort } from "@/lib/format-date-fr";
 
 /**
- * Format court fr-FR, ou `null` si ce n'est pas une date exploitable.
+ * Jour de PARIS au format court fr-FR (les conteneurs tournent en UTC), ou `null` si ce n'est pas une date exploitable.
  *
  * ⚠️ Défensif à dessein. Le schéma déclare `dateDebut`/`dateFin` NOT NULL, mais
  * un appelant qui restreint son `select` — ou un `Invalid Date` venu d'un import
- * — ferait ici lever `toLocaleDateString`, et l'exception remonterait jusqu'à
- * faire ÉCHOUER L'ÉMISSION DE LA FACTURE. Aucune mention accessoire ne justifie
- * de faire tomber la pièce entière : on l'omet, le gabarit retombe sur la date
- * d'émission, et la facture sort.
+ * — n'a rien à formater. Aucune mention accessoire ne justifie de faire tomber
+ * la pièce entière : on l'omet, le gabarit retombe sur la date d'émission, et la
+ * facture sort.
  */
 function jour(d: unknown): string | null {
   if (!(d instanceof Date) || Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR");
+  return formatDateFrShort(d);
 }
 
 /**

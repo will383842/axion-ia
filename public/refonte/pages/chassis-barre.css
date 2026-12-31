@@ -1,7 +1,7 @@
 /*
  * Cadre COMMUN des espaces connectés à barre latérale (Will, 29/12/2026 : barre à gauche sur ordinateur, pas d'en-tête
- * en haut) : espace client (`espace-client.css` ensuite) et espace stagiaire (`portail.css` ensuite). Barre haute compacte
- * et onglets du bas au téléphone. Toutes les règles sont sous `.esp` ; aucune couleur en dur : jetons de globals.css.
+ * en haut) : espace client (`espace-client.css` ensuite), stagiaire (`portail.css` ensuite), formateur
+ * (`espace-formateur.css` ensuite) et ressources. Barre haute compacte et onglets du bas au téléphone. Toutes les règles sont sous `.esp` ; aucune couleur en dur : jetons de globals.css.
  */
 
 /* Familles de couleur : un fond clair (--tf) et son trait (--tt). La puce ou le picto de la barre (--tp) se lit sur mocha. */
@@ -52,7 +52,7 @@
 @media (max-width:860px){
 .esp .sh-barre .hd-nom{text-align:right}
 .esp .sh-barre .hd-user .av{order:2}
-.esp .sh-barre .hd-user form{order:3}
+.esp .sh-barre .hd-user form,.esp .sh-barre .hd-user>:is(.ef-quit,.quit){order:3}
 }
 @media (max-width:359px){
 .esp .sh-barre .hd{gap:8px;padding:8px 12px}
@@ -93,3 +93,34 @@
 .esp .sh.sh-barre{grid-template-columns:284px minmax(0,1fr)}
 .esp .sh-barre .hd{padding:20px 18px}
 }
+/* Variantes à libellé et pictos colorés (stagiaire, formateur, ressources) : la couleur accompagne toujours un libellé. */
+.esp :is(.sh-stag,.sh-for,.sh-res) .lab{display:block;margin:0;font-size:.875rem;font-weight:700;line-height:1.2;color:var(--color-terracotta-on-mocha);min-width:0}
+.esp :is(.sh-stag,.sh-for,.sh-res) .hd .logo{display:flex;align-items:center;flex:none}
+.esp :is(.sh-stag,.sh-for,.sh-res) .ni :is(.i,.lucide){width:22px;height:22px;flex:none;color:var(--tp)}
+.esp :is(.sh-stag,.sh-for,.sh-res) .ni[aria-current] :is(.i,.lucide){color:var(--color-paper)}
+.esp :is(.sh-stag,.sh-for,.sh-res) .ni .lib{min-width:0}
+.esp :is(.sh-stag,.sh-res) .ft-in{max-width:none;margin:0;padding:4px 0;grid-template-columns:minmax(0,1fr);width:100%}
+/* Formateur et ressources : autant d'onglets que d'entrées (deux à cinq). */
+.esp :is(.sh-for,.sh-res) .tabs-m{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);justify-content:space-around}
+.esp :is(.sh-for,.sh-res) .tb{min-width:0;text-align:center;padding:0 2px}
+/* Formateur et ressources au téléphone : la barre haute tient jusqu'à 320 px ; l'avatar décoratif laisse la place. */
+@media (max-width:479px){
+.esp :is(.sh-for,.sh-res) .hd-user .av{display:none}
+}
+@media (max-width:429px){
+.esp :is(.sh-for,.sh-res) .hd{gap:8px;padding:8px 12px}
+.esp :is(.sh-for,.sh-res) .hd .logo{padding:6px 8px}
+.esp :is(.sh-for,.sh-res) .hd .logo img{width:80px;height:34px}
+.esp :is(.sh-for,.sh-res) .bas{flex:none}
+}
+/* Sous 480 px, l'étiquette n'est plus que lue : avec une police plus large que prévu, elle passait sur deux lignes
+   (même règle que la barre du stagiaire). */
+@media (max-width:479px){
+.esp :is(.sh-for,.sh-res) .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (min-width:861px){
+.esp :is(.sh-for,.sh-res) .hd .logo{justify-content:center}
+.esp :is(.sh-for,.sh-res) .lab{padding:0 12px;margin:0 0 -14px}
+.esp :is(.sh-for,.sh-res) .hd .logo img{width:146px;height:62px}
+}
+.esp .sh.sh-barre.sh-res:not(.large) .mn{max-width:980px}

@@ -19,7 +19,9 @@
  * l'auditeur, pas l'écran.
  *
  * Le correctif de la date d'exécution (`periodePrestationSession`) avait le
- * même sort : déployé, mais sans effet sur les pièces émises avant lui.
+ * même sort : déployé, mais sans effet sur les pièces émises avant lui. Depuis, la date de
+ * réalisation imprimée à l'émission est CONSERVÉE (`periode-piece-origine.ts`) : si elle est
+ * fausse, c'est un avoir qui la corrige, pas ce bouton.
  *
  * ⚠️ Régénérer NE crée PAS de nouveau numéro de facture. Le numéro, la date
  * d'émission et les montants viennent de la ligne `factures_formation` : seul
@@ -73,8 +75,9 @@ export function RegenererFacturePdfButton({
         {isPending ? "Régénération…" : "Régénérer le PDF"}
       </button>
       <p className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-        Refabrique le PDF depuis les données actuelles. Le numéro, la date d&apos;émission et les
-        montants sont inchangés — ce n&apos;est pas une réémission.
+        Refabrique le PDF depuis les données actuelles. Le numéro, la date d&apos;émission, les
+        montants et la date de réalisation déjà imprimée sont inchangés — ce n&apos;est pas une
+        réémission.
       </p>
       {error !== null && (
         <p
