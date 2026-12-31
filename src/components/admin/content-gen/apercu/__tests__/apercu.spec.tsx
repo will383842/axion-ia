@@ -1,10 +1,20 @@
 // @vitest-environment node
 // L'aperçu de relecture montre le gabarit public, assainit le HTML et n'est ouvert qu'avec le jeton.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 
-const { findUnique } = vi.hoisted(() => ({ findUnique: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { findUnique } } }));
+const { findUnique, findFirst, findSnapshot } = vi.hoisted(() => ({
+  findUnique: vi.fn(),
+  findFirst: vi.fn(),
+  findSnapshot: vi.fn(),
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    contentGenJob: { findUnique },
+    barometerSnapshotHistory: { findFirst },
+    barometerSnapshot: { findUnique: findSnapshot },
+  },
+}));
 vi.mock("next-auth", () => ({ default: () => ({ auth: (h: unknown) => h }) }));
 vi.mock("next-intl/middleware", () => ({ default: () => () => undefined }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
@@ -26,6 +36,8 @@ import PageApercu from "@/app/[locale]/apercu-contenu/[jobId]/page";
 import { CorpsActualite2027 } from "@/app/[locale]/actualites/[slug]/_v2027/Corps";
 import { CorpsGuide2027 } from "@/app/[locale]/guides/[slug]/_v2027/Corps";
 import { CorpsArticle2027 } from "@/app/[locale]/blog/_v2027/CorpsArticle";
+import { GABARITS_2027 } from "@/app/[locale]/blog/_v2027/gabarits";
+import { donneesGabarit2027, gabarit2027 } from "@/app/[locale]/blog/_v2027/rendu-commun";
 import { poserEnTetesDeSecurite } from "@/proxy";
 import { urlPorteUnSecret } from "@/lib/analytics/routes-privees";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
@@ -89,6 +101,73 @@ describe("rendu de l'aperçu : le gabarit public", () => {
     }>;
     expect(el.type).toBe(CorpsGuide2027);
     sain(el.props.guide.body);
+  });
+});
+
+describe("aperçu : ville et relevé, comme la page publique", () => {
+  beforeEach(() => {
+    vi.stubEnv("BLOG_GABARITS_V2", "true");
+    vi.stubEnv("DATABASE_URL", "postgresql://essai@localhost:5432/essai");
+    findUnique.mockReset();
+    findFirst.mockReset();
+    findSnapshot.mockReset();
+    findSnapshot.mockResolvedValue(null);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  type Props = Parameters<typeof CorpsArticle2027>[0];
+
+  /** Rend l'aperçu et compare au choix et aux données de la page publique, puis donne les blocs. */
+  async function comparer(j: JobApercu) {
+    const { props, type } = (await RenduApercu({ job: j })) as ReactElement<Props>;
+    expect(type).toBe(CorpsArticle2027);
+    const gabarit = gabarit2027(j, props.html, props.titre);
+    const publiques = await donneesGabarit2027(gabarit, {
+      villeSlug: j.anchorVilleSlug,
+      generatedByJobId: j.id,
+    });
+    expect(props.gabarit).toBe(gabarit);
+    expect({ villeNom: props.villeNom, releve: props.releve }).toEqual(publiques);
+    const sortie = GABARITS_2027[gabarit]({
+      html: props.html,
+      titre: props.titre,
+      categorySlug: props.categorySlug,
+      villeNom: props.villeNom ?? null,
+      releve: props.releve ?? null,
+      pageUrl: "https://axion-ia.com/fr/blog/un-essai",
+    });
+    return { gabarit, html: JSON.stringify(sortie.blocs) };
+  }
+
+  it("cas : la ville de l'article figure dans la fiche « Contexte »", async () => {
+    const r = await comparer(job({ contentType: "case_study_local", anchorVilleSlug: "lyon" }));
+    expect(r.gabarit).toBe("cas");
+    expect(r.html).toContain("<dt>Lieu</dt><dd>Lyon</dd>");
+  });
+
+  it("chiffres : le relevé rattaché au job est montré", async () => {
+    const j = job({ contentType: "barometer_insight" });
+    findUnique.mockResolvedValue({
+      contentType: j.contentType,
+      startedAt: j.createdAt,
+      createdAt: j.createdAt,
+    });
+    findFirst.mockResolvedValue({
+      computedAt: new Date("2026-11-30T00:00:00Z"),
+      totalResponses: 120,
+      insights: { competitors_use_ai: 42 },
+    });
+    const r = await comparer(j);
+    expect(r.gabarit).toBe("chiffres");
+    expect(r.html).toContain("releve-chiffres");
+  });
+
+  it("chiffres sans relevé : rien n'est fabriqué", async () => {
+    findUnique.mockResolvedValue(null);
+    const r = await comparer(job({ contentType: "barometer_insight" }));
+    expect(r.html).not.toContain("releve-chiffres");
   });
 });
 

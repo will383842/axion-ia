@@ -17,6 +17,7 @@ import { CorpsArticle2027 } from "@/app/[locale]/blog/_v2027/CorpsArticle";
 import { lienVilleComplement } from "@/app/[locale]/blog/_v2027/href-ville";
 import {
   auteurArticle2027,
+  donneesGabarit2027,
   gabarit2027,
   photoArticle2027,
 } from "@/app/[locale]/blog/_v2027/rendu-commun";
@@ -51,11 +52,13 @@ export async function RenduApercu({ job }: { job: JobApercu }) {
 
   const corpsFinal = prefixerLiensInternes(franciserAlts(html, view.title), "fr");
   const gabarit = gabaritsV2Actifs() ? gabarit2027(job, corpsFinal, view.title) : undefined;
+  // Ville et relevé du gabarit : le même chargeur que la page publique (lecture seule).
+  const donneesGabarit = gabarit ? await donneesGabarit2027(gabarit, view) : null;
   const { restantes, jsonLd: faqCorps } = faqPageUnique(view.faqItems, corpsFinal, null);
   const ville = view.villeSlug ? getVille(view.villeSlug) : undefined;
   return (
     <CorpsArticle2027
-      {...(gabarit ? { gabarit } : {})}
+      {...(gabarit ? { gabarit, ...donneesGabarit } : {})}
       slug={slug}
       titre={view.title}
       chapo={chapoDeRepli(view.excerpt, view.metaDescription) || (chapo ?? "")}
