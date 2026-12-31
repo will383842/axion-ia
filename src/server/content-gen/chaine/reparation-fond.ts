@@ -223,7 +223,8 @@ function renvoiPerdu(suite: Suite, texte: string): boolean {
     const presents = [...suite.restantes.slice(-PORTEE_DU_RENVOI), texte.slice(0, m.index)];
     const annonce = /^\s*:/u.test(texte.slice(m.index + m[0].length));
     if (annonce || nommeLe(presents, nom) || (n > 0 && enumere(presents, n))) return false;
-    perdu ||= n === 0 || nommeLe([retiree], nom) || enumere([retiree], n);
+    // Perdu seulement si la phrase RETIRÉE le portait : le nom, ou une énumération.
+    perdu ||= nommeLe([retiree], nom) || enumere([retiree], n || 2);
   }
   return perdu;
 }

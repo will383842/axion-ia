@@ -71,3 +71,19 @@ describe("lot 4 : le paragraphe n'est jamais vidé", () => {
     expect(r.gardes.map((g) => g.phrase)).toContain(ORPHELINE);
   });
 });
+
+describe("relecture : la phrase retirée ne portait pas l'antécédent", () => {
+  const partie = "Ailleurs, la pièce coûte 412 €.";
+  it.each([
+    ["Lisez le plan avec votre régleur.", "Faites cette lecture avant chaque devis."],
+    ["Contrôlez la matière puis le délai.", "Insistez sur ce dernier point."],
+  ])("%s … %s", (debut, suite) => {
+    expect(retirer(`${debut} ${partie} ${suite}`)).toEqual([partie]);
+  });
+
+  it("le nom est dans la phrase retirée : la suite part", () => {
+    const portee = "Ailleurs, cette lecture coûte 412 €.";
+    const suite = "Le chef reprend ensuite cette lecture.";
+    expect(retirer(`${DEBUT} ${portee} ${suite}`)).toEqual([portee, suite]);
+  });
+});
