@@ -33,6 +33,7 @@ import { enregistrerPolicesV2 } from "../v2/polices";
 import { lireLogo } from "../v2/logo";
 import { CHARTE3_COULEURS as C, FIN_DE_DEGRADE } from "./couleurs";
 import { mm } from "./typo";
+import { collectPdfText } from "../../collect-pdf-text";
 
 enregistrerPolicesV2();
 
@@ -40,6 +41,19 @@ const SERIF = QUALIOPI_BRAND_FONTS.serif;
 type Style = Styles[string];
 /** Jeton `--color-pep-vert`, sans miroir TypeScript (parité : `formation.spec.ts`). */
 export const PEP_VERT = "#1c5b38";
+
+/**
+ * REFONTE-506 : au-delà de ce poids de texte, un bloc n'est plus insécable. Un bloc insécable plus
+ * haut que la page superpose ses textes. Mesuré (essai `formation-textes-longs-506`) : 800 signes
+ * tiennent même dans une colonne du tiers de la page, avec marge.
+ */
+export const SEUIL_INSECABLE = 800;
+
+/** Longueur du texte, un retour à la ligne comptant pour une ligne perdue. */
+export function court(contenu: React.ReactNode | string): boolean {
+  const texte = typeof contenu === "string" ? contenu : collectPdfText(contenu);
+  return texte.length + 60 * (texte.split("\n").length - 1) <= SEUIL_INSECABLE;
+}
 
 /** Ni mot, ni adresse ne se coupe d'un trait d'union. */
 export const sansCesure = (mot: string): string[] => [mot];
@@ -209,7 +223,7 @@ export function Carte({
         { backgroundColor: fond, borderColor: teinte === "blanc" ? C.filet : fond },
         style ?? {},
       ]}
-      wrap={!insecable}
+      wrap={!insecable || !court(children)}
     >
       {titre ? (
         <T style={styles.carteTitre} minPresenceAhead={40}>
@@ -258,7 +272,7 @@ export function Grille({
   return (
     <View>
       {rangees.map((r, i) => (
-        <View key={i} style={{ flexDirection: "row", columnGap: mm(4) }} wrap={false}>
+        <View key={i} style={{ flexDirection: "row", columnGap: mm(4) }} wrap={!court(r)}>
           {Array.from({ length: colonnes }, (_, j) => (
             <View key={j} style={{ flex: 1 }}>
               {r[j] ?? null}
@@ -282,7 +296,7 @@ export function Puces({
   return (
     <View>
       {items.map((item, i) => (
-        <View key={i} style={{ flexDirection: "row", marginBottom: 2 }} wrap={false}>
+        <View key={i} style={{ flexDirection: "row", marginBottom: 2 }} wrap={!court(item)}>
           <View
             style={{
               width: 4.5,
@@ -345,6 +359,7 @@ export function TitreSection({
   fond = C.brique,
   droite,
   petit = false,
+  presence = 70,
 }: {
   pastille?: string;
   debut: string;
@@ -352,12 +367,14 @@ export function TitreSection({
   fond?: string;
   droite?: string;
   petit?: boolean;
+  /** Place exigée sous le titre : un titre ne reste pas seul en bas de page. */
+  presence?: number;
 }): React.ReactElement {
   return (
     <View
       style={{ flexDirection: "row", alignItems: "center", marginBottom: mm(2) }}
       wrap={false}
-      minPresenceAhead={70}
+      minPresenceAhead={presence}
     >
       {pastille !== undefined ? (
         <View

@@ -90,37 +90,51 @@ const TEINTES_MODULES = [
   ["safranClair", C.prune],
 ] as const;
 
-/** Au-delà, une carte de module peut se couper entre deux pages. */
-const SEQUENCES_INSECABLES = 12;
+/** Longueur totale au-delà de laquelle public, prérequis et niveau s'empilent. */
+const COLONNES_MAX = 300;
+/** Longueur totale (titres et séquences) au-delà de laquelle deux modules ne sont plus côte à côte. */
+const RANGEE_MODULES_MAX = 600;
 
-function CarteModule({ m, rang }: { m: ModuleProgramme; rang: number }): React.ReactElement {
+function CarteModule({
+  m,
+  rang,
+  enColonne = false,
+}: {
+  m: ModuleProgramme;
+  rang: number;
+  enColonne?: boolean;
+}): React.ReactElement {
   const duree = formaterDuree(m.dureeMin);
   // Les titres stockés portent souvent déjà « Module N — » : préfixer sans vérifier l'imprimait deux fois.
   const titreSeul = titreModuleSansPrefixe(m.titre);
   const [teinte, couleur] = TEINTES_MODULES[rang % TEINTES_MODULES.length]!;
+  const sequences = m.sequences.map((s) => {
+    const dureeSeq = formaterDuree(s.dureeMin);
+    return `${s.titre}${dureeSeq !== null ? ` (${dureeSeq})` : ""}`;
+  });
+  const [premiere, ...suite] = sequences;
+  const tete = `${titreSeul} ${premiere ?? ""}`;
   return (
-    <V3.Carte teinte={teinte} style={{ flex: 1 }} insecable={false}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", columnGap: 6 }}>
-        <View style={{ flex: 1 }}>
-          <V3.T style={[V3.styles.libelle, { color: couleur, fontSize: 10 }]}>
-            {`Module ${rang + 1} —`}
-          </V3.T>
-          <V3.T style={V3.styles.carteTitre}>{titreSeul}</V3.T>
-          {duree !== null ? (
-            <V3.T style={[V3.styles.libelle, { color: C.texte, marginBottom: 4 }]}>
-              Durée : {duree}
+    <V3.Carte teinte={teinte} insecable={false} style={enColonne ? { flex: 1 } : {}}>
+      {/* Le titre et la première séquence vont ensemble : jamais un titre seul en bas de page. */}
+      <View wrap={!V3.court(tete)} minPresenceAhead={40}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", columnGap: 6 }}>
+          <View style={{ flex: 1 }}>
+            <V3.T style={[V3.styles.libelle, { color: couleur, fontSize: 10 }]}>
+              {`Module ${rang + 1} —`}
             </V3.T>
-          ) : null}
+            <V3.T style={V3.styles.carteTitre}>{titreSeul}</V3.T>
+            {duree !== null ? (
+              <V3.T style={[V3.styles.libelle, { color: C.texte, marginBottom: 4 }]}>
+                Durée : {duree}
+              </V3.T>
+            ) : null}
+          </View>
+          {V3.PortailDecor({ hauteur: 14 })}
         </View>
-        {V3.PortailDecor({ hauteur: 14 })}
+        {premiere !== undefined ? <V3.Puces couleur={couleur} items={[premiere]} /> : null}
       </View>
-      <V3.Puces
-        couleur={couleur}
-        items={m.sequences.map((s) => {
-          const dureeSeq = formaterDuree(s.dureeMin);
-          return `${s.titre}${dureeSeq !== null ? ` (${dureeSeq})` : ""}`;
-        })}
-      />
+      <V3.Puces couleur={couleur} items={suite} />
     </V3.Carte>
   );
 }
@@ -145,10 +159,57 @@ function programmeCourt(data: ProgrammeFormationData): boolean {
   );
 }
 
-function rangeesDeDeux<X>(liste: readonly X[]): X[][] {
-  const rangees: X[][] = [];
-  for (let i = 0; i < liste.length; i += 2) rangees.push(liste.slice(i, i + 2));
-  return rangees;
+function rangeeCourte(rangee: readonly ModuleProgramme[]): boolean {
+  const textes = rangee.flatMap((m) => [m.titre, ...m.sequences.map((q) => q.titre)]);
+  return rangee.length === 2 && textes.join("\n").length <= RANGEE_MODULES_MAX;
+}
+
+/**
+ * Les modules, par lignes : deux côte à côte seulement s'ils sont courts, sinon empilés en pleine
+ * largeur et coupables. La première ligne courte part avec le titre de section.
+ */
+function lignesModules(
+  modules: readonly ModuleProgramme[],
+  titre: React.ReactElement,
+): React.ReactElement[] {
+  const lignes: React.ReactElement[] = [];
+  for (let i = 0; i < modules.length; i += 2) {
+    const rangee = modules.slice(i, i + 2);
+    if (rangeeCourte(rangee)) {
+      const colonnes = (
+        <View style={{ flexDirection: "row", columnGap: 8 }} wrap={false}>
+          {rangee.map((m, j) => (
+            <CarteModule key={`${j}-${m.titre}`} m={m} rang={i + j} enColonne />
+          ))}
+        </View>
+      );
+      lignes.push(
+        i === 0 ? (
+          <View key={i} wrap={false}>
+            {titre}
+            {colonnes}
+          </View>
+        ) : (
+          <React.Fragment key={i}>{colonnes}</React.Fragment>
+        ),
+      );
+    } else {
+      if (i === 0) lignes.push(<React.Fragment key="titre">{titre}</React.Fragment>);
+      rangee.forEach((m, j) => {
+        lignes.push(<CarteModule key={`${i + j}-${m.titre}`} m={m} rang={i + j} />);
+      });
+    }
+  }
+  return lignes;
+}
+
+/**
+ * Place à garder sous le titre « Contenu de la formation » : la tête du premier module est
+ * insécable, le titre part avec elle. Estimation large (85 signes par ligne de 16 points).
+ */
+function presenceAvantModules(m: ModuleProgramme | undefined): number {
+  const tete = `${m?.titre ?? ""}${m?.sequences[0]?.titre ?? ""}`;
+  return V3.court(tete) ? Math.ceil(tete.length / 85) * 16 + 90 : 90;
 }
 
 export function ProgrammeFormationPdf({
@@ -163,10 +224,120 @@ export function ProgrammeFormationPdf({
   const ressources = data.ressourcesPedagogiques ?? [];
   const numEvaluation = ressources.length > 0 ? 7 : 6;
 
-  const titreContenu = <V3.TitreSection pastille="4." debut="Contenu de la" mot="formation" />;
+  const titreContenu = (
+    <V3.TitreSection
+      pastille="4."
+      debut="Contenu de la"
+      mot="formation"
+      presence={presenceAvantModules(data.modules[0])}
+    />
+  );
 
   const absent = (texte: string) => (
     <V3.T style={[V3.styles.texte, { fontStyle: "italic" }]}>{texte}</V3.T>
+  );
+
+  const titrePublic = (
+    <V3.TitreSection pastille="2." debut="Public visé et prérequis" fond={C.framboise} />
+  );
+  const prerequis = data.prerequis || "Aucun prérequis";
+  // Trois colonnes étroites : au-delà, une colonne s'étire seule et les deux autres restent vides.
+  const publicCourt =
+    `${data.publicVise}${prerequis}${data.niveau ?? ""}`.length <= COLONNES_MAX &&
+    V3.court(`${data.publicVise}\n${prerequis}`);
+  const styleColonne = publicCourt ? { flex: 1 } : {};
+  const cartesPublic = (
+    <>
+      <V3.Carte teinte="peche" style={styleColonne}>
+        <V3.Champ libelle="Public visé" valeur={data.publicVise} obligatoire />
+      </V3.Carte>
+      {/* « Aucun prérequis » est une INFORMATION, pas une donnée absente. */}
+      <V3.Carte teinte="rose" style={styleColonne}>
+        <V3.Champ libelle="Prérequis" valeur={prerequis} />
+      </V3.Carte>
+      {data.niveau ? (
+        <V3.Carte teinte="anis" style={styleColonne}>
+          <V3.Champ libelle="Niveau visé" valeur={data.niveau} />
+        </V3.Carte>
+      ) : null}
+    </>
+  );
+
+  const objectifsCourts = V3.court(data.objectifs.join("\n"));
+  const titreObjectifs = (
+    <V3.TitreSection
+      pastille="3."
+      debut="Objectifs"
+      mot="pédagogiques"
+      fond={V3.PEP_VERT}
+      presence={90}
+    />
+  );
+  const carteObjectifs = (
+    <V3.Carte teinte="anis" insecable={objectifsCourts}>
+      {data.objectifs.length > 0 ? (
+        <V3.Coches items={data.objectifs} fond={V3.PEP_VERT} />
+      ) : (
+        absent("Objectifs non renseignés au programme de cette action.")
+      )}
+    </V3.Carte>
+  );
+
+  const moyensCourts = V3.court(
+    [data.methodesPedagogiques, data.moyensTechniques ?? "", ...ressources].join(" "),
+  );
+  const cartesMoyens = (
+    <>
+      <V3.Carte style={moyensCourts ? { flex: 1 } : {}}>
+        <V3.TitreSection
+          pastille="5."
+          debut="Moyens pédagogiques et techniques"
+          fond={C.framboise}
+          petit
+        />
+        <V3.T>{data.methodesPedagogiques || "—"}</V3.T>
+        {data.moyensTechniques ? <V3.T>{data.moyensTechniques}</V3.T> : null}
+      </V3.Carte>
+      {ressources.length > 0 ? (
+        <V3.Carte style={moyensCourts ? { flex: 1 } : {}}>
+          <V3.TitreSection
+            pastille="6."
+            debut="Ressources pédagogiques mises à disposition"
+            fond={V3.PEP_VERT}
+            petit
+          />
+          <V3.Puces items={ressources} />
+        </V3.Carte>
+      ) : null}
+    </>
+  );
+
+  const evaluationCourte = V3.court(`${data.modalitesEvaluation} ${data.sanction}`);
+  const styleDemie = evaluationCourte ? { flex: 1 } : {};
+  const carteEvaluation = (
+    <V3.Carte teinte="safran" style={{ paddingVertical: 14 }} insecable={evaluationCourte}>
+      <V3.TitreSection
+        pastille={`${numEvaluation}.`}
+        debut="Modalités d'évaluation et sanction"
+        fond={C.prune}
+        petit
+      />
+      <View style={evaluationCourte ? { flexDirection: "row", columnGap: 12 } : {}}>
+        <View style={styleDemie}>
+          <V3.T>{data.modalitesEvaluation}</V3.T>
+        </View>
+        <View style={styleDemie}>
+          <V3.Champ libelle="Sanction de la formation" valeur={data.sanction} />
+        </View>
+      </View>
+    </V3.Carte>
+  );
+  const note = (
+    <V3.T style={V3.styles.note}>
+      Ce programme constitue l&apos;annexe pédagogique de la convention de formation professionnelle
+      (articles L.6353-1 et D.6353-1 du Code du travail : intitulé, objectif, contenu, moyens, durée
+      et modalités de déroulement, de suivi et de sanction de l&apos;action).
+    </V3.T>
   );
 
   return (
@@ -186,17 +357,21 @@ export function ProgrammeFormationPdf({
             <V3.TitreSection pastille="1." debut="Identification de l'" mot="action" />
             <V3.Carte>
               <V3.T style={V3.styles.libelle}>Intitulé</V3.T>
-              <V3.T
-                style={{
-                  fontSize: 19,
-                  fontWeight: 800,
-                  color: C.brique,
-                  lineHeight: 1.25,
-                  marginBottom: 2,
-                }}
-              >
-                {data.intitule}
-              </V3.T>
+              {data.intitule.trim() ? (
+                <V3.T
+                  style={{
+                    fontSize: 19,
+                    fontWeight: 800,
+                    color: C.brique,
+                    lineHeight: 1.25,
+                    marginBottom: 2,
+                  }}
+                >
+                  {data.intitule}
+                </V3.T>
+              ) : (
+                <V3.T style={V3.styles.valeurManquante}>Non renseigné</V3.T>
+              )}
               <V3.TraitFeutre largeur={110} />
               <View style={{ height: 8 }} />
               <V3.Grille>
@@ -210,22 +385,18 @@ export function ProgrammeFormationPdf({
               </V3.Grille>
             </V3.Carte>
 
-            {/* 2. Public et prérequis */}
-            <V3.TitreSection pastille="2." debut="Public visé et prérequis" fond={C.framboise} />
-            <View style={{ flexDirection: "row", columnGap: 8 }} wrap={false}>
-              <V3.Carte teinte="peche" style={{ flex: 1 }}>
-                <V3.Champ libelle="Public visé" valeur={data.publicVise} obligatoire />
-              </V3.Carte>
-              {/* « Aucun prérequis » est une INFORMATION, pas une donnée absente. */}
-              <V3.Carte teinte="rose" style={{ flex: 1 }}>
-                <V3.Champ libelle="Prérequis" valeur={data.prerequis || "Aucun prérequis"} />
-              </V3.Carte>
-              {data.niveau ? (
-                <V3.Carte teinte="anis" style={{ flex: 1 }}>
-                  <V3.Champ libelle="Niveau visé" valeur={data.niveau} />
-                </V3.Carte>
-              ) : null}
-            </View>
+            {/* 2. Public et prérequis : côte à côte si courts, sinon empilés et coupables. */}
+            {publicCourt ? (
+              <View wrap={false}>
+                {titrePublic}
+                <View style={{ flexDirection: "row", columnGap: 8 }}>{cartesPublic}</View>
+              </View>
+            ) : (
+              <>
+                {titrePublic}
+                {cartesPublic}
+              </>
+            )}
             <V3.Carte>
               <V3.T style={V3.styles.libelle}>Accessibilité</V3.T>
               {/* Le référent se NOMME (ind. 26 du Référentiel national qualité). */}
@@ -238,41 +409,22 @@ export function ProgrammeFormationPdf({
               </V3.T>
             </V3.Carte>
 
-            {/* 3. Objectifs pédagogiques */}
-            <V3.TitreSection
-              pastille="3."
-              debut="Objectifs"
-              mot="pédagogiques"
-              fond={V3.PEP_VERT}
-            />
-            <V3.Carte teinte="anis" insecable={data.objectifs.length <= 8}>
-              {data.objectifs.length > 0 ? (
-                <V3.Coches items={data.objectifs} fond={V3.PEP_VERT} />
-              ) : (
-                absent("Objectifs non renseignés au programme de cette action.")
-              )}
-            </V3.Carte>
+            {/* 3. Objectifs pédagogiques : le titre part avec sa carte. */}
+            {objectifsCourts ? (
+              <View wrap={false}>
+                {titreObjectifs}
+                {carteObjectifs}
+              </View>
+            ) : (
+              <>
+                {titreObjectifs}
+                {carteObjectifs}
+              </>
+            )}
 
-            {/* 4. Contenu — le cœur de la pièce. Le titre reste avec la première rangée. */}
+            {/* 4. Contenu — le cœur de la pièce. */}
             {data.modules.length > 0 ? (
-              rangeesDeDeux(data.modules).map((rangee, i) => {
-                const coupable = rangee.some((m) => m.sequences.length > SEQUENCES_INSECABLES);
-                const cartes = (
-                  <View style={{ flexDirection: "row", columnGap: 8 }} wrap={coupable}>
-                    {rangee.map((m, j) => (
-                      <CarteModule key={`${j}-${m.titre}`} m={m} rang={i * 2 + j} />
-                    ))}
-                  </View>
-                );
-                return i === 0 ? (
-                  <View key={i} wrap={coupable}>
-                    {titreContenu}
-                    {cartes}
-                  </View>
-                ) : (
-                  <React.Fragment key={i}>{cartes}</React.Fragment>
-                );
-              })
+              lignesModules(data.modules, titreContenu)
             ) : (
               /* On DIT que le découpage n'est pas structuré plutôt que d'imprimer une section vide. */
               <View wrap={false}>
@@ -286,55 +438,26 @@ export function ProgrammeFormationPdf({
             )}
 
             {/* 5. Méthodes et moyens ; 6. Ressources (INDICATEUR 19) : omise, jamais vide. */}
-            <View style={{ flexDirection: "row", columnGap: 8 }} wrap={false}>
-              <V3.Carte style={{ flex: 1 }}>
-                <V3.TitreSection
-                  pastille="5."
-                  debut="Moyens pédagogiques et techniques"
-                  fond={C.framboise}
-                  petit
-                />
-                <V3.T>{data.methodesPedagogiques || "—"}</V3.T>
-                {data.moyensTechniques ? <V3.T>{data.moyensTechniques}</V3.T> : null}
-              </V3.Carte>
-              {ressources.length > 0 ? (
-                <V3.Carte style={{ flex: 1 }}>
-                  <V3.TitreSection
-                    pastille="6."
-                    debut="Ressources pédagogiques mises à disposition"
-                    fond={V3.PEP_VERT}
-                    petit
-                  />
-                  <V3.Puces items={ressources} />
-                </V3.Carte>
-              ) : null}
-            </View>
+            {moyensCourts ? (
+              <View style={{ flexDirection: "row", columnGap: 8 }} wrap={false}>
+                {cartesMoyens}
+              </View>
+            ) : (
+              cartesMoyens
+            )}
 
-            {/* Évaluation et sanction, puis la note légale : jamais séparées. */}
-            <View wrap={false}>
-              <V3.Carte teinte="safran" style={{ paddingVertical: 14 }}>
-                <V3.TitreSection
-                  pastille={`${numEvaluation}.`}
-                  debut="Modalités d'évaluation et sanction"
-                  fond={C.prune}
-                  petit
-                />
-                <View style={{ flexDirection: "row", columnGap: 12 }}>
-                  <View style={{ flex: 1 }}>
-                    <V3.T>{data.modalitesEvaluation}</V3.T>
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <V3.Champ libelle="Sanction de la formation" valeur={data.sanction} />
-                  </View>
-                </View>
-              </V3.Carte>
-              <V3.T style={V3.styles.note}>
-                Ce programme constitue l&apos;annexe pédagogique de la convention de formation
-                professionnelle (articles L.6353-1 et D.6353-1 du Code du travail : intitulé,
-                objectif, contenu, moyens, durée et modalités de déroulement, de suivi et de
-                sanction de l&apos;action).
-              </V3.T>
-            </View>
+            {/* Évaluation et sanction, puis la note légale : jamais séparées quand c'est court. */}
+            {evaluationCourte ? (
+              <View wrap={false}>
+                {carteEvaluation}
+                {note}
+              </View>
+            ) : (
+              <>
+                {carteEvaluation}
+                {note}
+              </>
+            )}
             {programmeCourt(data) ? V3.AplatDecor({ hauteur: 52 }) : null}
           </>
         ),

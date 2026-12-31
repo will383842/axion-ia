@@ -109,22 +109,22 @@ export async function exigerProgrammeLisible(
     .toEqual([]);
 
   // Aucun titre seul en bas de page : il est sur la page du texte qu'il annonce.
-  const pageDeTexte = (motif: string): number | undefined => pageDe[texte.indexOf(serre(motif))];
   const paires: Array<[string, string]> = [];
-  if (data.objectifs[0]) paires.push(["Objectifs pédagogiques", data.objectifs[0]]);
+  if (data.objectifs[0]) paires.push(["Objectifs pédagogiques", data.objectifs[0].slice(0, 20)]);
   modules.forEach((m, i) => {
     if (i === 0) paires.push(["Contenu de la formation", `Module 1 —`]);
     const premiere = m.sequences[0];
     // Le début suffit : une séquence longue peut elle-même se couper entre deux pages.
     if (premiere) paires.push([`Module ${i + 1} —`, premiere.slice(0, 20)]);
   });
-  expect
-    .soft(
-      paires
-        .filter(([titre, suite]) => pageDeTexte(titre) !== pageDeTexte(suite))
-        .map(([titre, suite]) => `${titre} p${pageDeTexte(titre)} / suite p${pageDeTexte(suite)}`),
-    )
-    .toEqual([]);
+  const seuls = paires.flatMap(([titre, suite]) => {
+    const t = texte.indexOf(serre(titre));
+    const s = texte.indexOf(serre(suite), t);
+    return t >= 0 && s >= 0 && pageDe[t] === pageDe[s]
+      ? []
+      : [`${titre} p${pageDe[t]} / suite p${pageDe[s]}`];
+  });
+  expect.soft(seuls).toEqual([]);
   return bilan;
 }
 

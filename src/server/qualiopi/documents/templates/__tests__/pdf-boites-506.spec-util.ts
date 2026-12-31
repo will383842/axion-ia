@@ -71,7 +71,12 @@ export function horsPage({ boites, largeur, hauteur }: Relecture): string[] {
     .map((t) => `p${t.page} ${t.texte}`);
 }
 
-export const serre = (texte: string): string => texte.normalize("NFKC").replace(/\s+/g, "");
+/**
+ * « → » est ramené à « ' » : aucune police du projet n'a ce signe, react-pdf l'imprime ainsi.
+ * Défaut antérieur à REFONTE-506, signalé au rapport, hors de ce lot (aucun texte changé ici).
+ */
+export const serre = (texte: string): string =>
+  texte.normalize("NFKC").replace(/[’→]/g, "'").replace(/\s+/g, "");
 
 /**
  * Texte du CORPS (sans en-tête réduit ni pied), sans espaces, dans l'ordre de dessin, avec la
