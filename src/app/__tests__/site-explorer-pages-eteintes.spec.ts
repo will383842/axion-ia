@@ -125,7 +125,8 @@ describe("pages privées qui répondent 404 exprès", () => {
         // Langue inconnue et base factice de construction : jamais le cas de l'explorateur.
         .replace(/if \(!hasLocale\(.*\)\) notFound\(\);/g, "")
         .replace(/if \(.*stub\.invalid.*\) notFound\(\);/g, "");
-      return /notFound\(\)|exigerEspaceOuvert\w*\(/.test(source);
+      // `DepotReclamationBloc` répond 404 à la place de la page quand son interrupteur est éteint.
+      return /notFound\(\)|exigerEspaceOuvert\w*\(|<DepotReclamationBloc\b/.test(source);
     });
     const parReglage = privees.filter(
       (p) => estEspaceClient(p) || REGLAGES_PAGES_PRIVEES.some((g) => g.concerne(p)),

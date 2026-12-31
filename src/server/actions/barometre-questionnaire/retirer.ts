@@ -12,6 +12,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
 import { hashIp } from "@/lib/security/ip-hash";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { retirerEnvoisRetenus } from "@/server/securite/envois-pieges";
 import {
   CAMPAGNE,
   CAMPAGNE_NON_VERIFIEE,
@@ -57,6 +58,7 @@ export async function retirerReponsesQuestionnaire(input: unknown): Promise<Retr
         campagne: { in: [CAMPAGNE, CAMPAGNE_NON_VERIFIEE] },
       },
     });
+    await retirerEnvoisRetenus(parsed.data.empreinte);
     return { ok: true, message: MESSAGE };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "barometre-questionnaire-retrait" } });

@@ -42,7 +42,8 @@ import { diagnose } from "@/lib/roi/diagnose";
 import { clientSectorLabel } from "@/content/sectors";
 import { HEADCOUNT_BANDS } from "@/content/roi/model/types";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 
 export type RoiReportState =
   // `submissionId` est rendu au client pour qu'il puisse, dans un SECOND temps,
@@ -79,9 +80,11 @@ export async function submitRoiReportAction(
 
   // Honeypot : succès silencieux. Un robot qui reçoit une erreur adapte son
   // remplissage ; un robot qui croit avoir réussi n'apprend rien.
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("rapport-roi", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("rapport-roi", leurre, formData)))
+      return { ok: false, error: MESSAGE_NON_GARDE };
     return { ok: true, submissionId: "" };
   }
 

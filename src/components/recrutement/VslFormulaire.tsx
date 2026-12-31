@@ -37,6 +37,7 @@ import {
   trackMetaSubmitApplication,
 } from "@/lib/analytics/meta-pixel";
 import { readAnalyticsConsent } from "@/components/analytics/CookieConsent";
+import { NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
 import { HoneypotField } from "@/components/forms/HoneypotField";
 import { PrimaryButton, TextField } from "@/components/forms/commercial-application/ui";
 import {
@@ -210,7 +211,7 @@ export function VslFormulaire({ capturer, completer }: VslFormulaireProps) {
     setEnvoi(true);
     const fbclid = lireFbclid();
     const fbp = lireCookieFbp();
-    const honeypot = new FormData(formRef.current ?? undefined).get("website");
+    const honeypot = new FormData(formRef.current ?? undefined).get(NOM_DU_LEURRE);
     try {
       const r = await capturer({
         prenom: etat.prenom.trim(),

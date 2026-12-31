@@ -26,7 +26,7 @@ export const estCorrigible = (code: string): code is RefusCorrigible =>
   (REFUS_CORRIGIBLES as readonly string[]).includes(code);
 
 /** Champs de service, jamais renvoyés : le jeton est déjà dans la page, le leurre ne l'est pas pour une personne. */
-const HORS_SAISIE = new Set(["invitationId", "jeton", "locale", "website"]);
+const HORS_SAISIE = new Set(["invitationId", "jeton", "locale", "website", "ax_reserve"]);
 
 /** Les textes saisis. La photo n'est pas renvoyée ; avec JavaScript, elle reste choisie dans la page. */
 export function saisieDe(formData: FormData): SaisieAvis {

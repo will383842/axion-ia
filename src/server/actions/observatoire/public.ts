@@ -35,6 +35,7 @@ import {
   BARRIERS_MAX_SELECTIONS,
   MATURITY_GE_POC,
 } from "@/content/observatoire/questions";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 
 export type SubmitBarometerState = { ok: true } | { ok: false; error: string };
 
@@ -77,13 +78,21 @@ export async function submitBarometerResponse(input: unknown): Promise<SubmitBar
     }
     const data = parsed.data;
 
-    // Honeypot : un bot remplit le champ caché → succès silencieux (pas d'écriture).
+    // Champ invisible ou délai trop court : rien dans les chiffres, l'envoi est gardé à part.
     if (data.website && data.website.trim().length > 0) {
-      return { ok: true };
+      // Gardé et marqué « à vérifier », jamais jeté.
+      return (await retenirEnvoiPiege("barometre", data.website, data, { anonyme: true }))
+        ? { ok: true }
+        : { ok: false, error: MESSAGE_NON_GARDE };
     }
-    // Horodatage : soumission trop rapide → bot probable → succès silencieux.
+    // Trop rapide : robot probable, ou horloge du navigateur en avance. Gardé, jamais jeté.
     if (typeof data.startedAt === "number" && Date.now() - data.startedAt < MIN_FILL_MS) {
-      return { ok: true };
+      return (await retenirEnvoiPiege("barometre", undefined, data, {
+        anonyme: true,
+        motif: "delai",
+      }))
+        ? { ok: true }
+        : { ok: false, error: MESSAGE_NON_GARDE };
     }
 
     // Rate-limit par IP.

@@ -6,6 +6,7 @@
 // RIEN NE PART — ni Server Action, ni `fetch`, ni balise. Turnstile n'est monté qu'au cochage.
 
 import * as React from "react";
+import { NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { ajouterALObservatoire } from "@/server/actions/score-ia-pme/ajouter-a-l-observatoire";
 import { CONSENT_VERSION } from "@/lib/score-ia-pme/constantes";
@@ -186,10 +187,15 @@ export function AjoutObservatoire({
       <input
         ref={honeypot}
         type="text"
-        name="website"
+        name={NOM_DU_LEURRE}
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
+        readOnly
+        data-lpignore="true"
+        data-1p-ignore
+        data-bwignore="true"
+        data-form-type="other"
         className="absolute -left-[9999px] h-0 w-0 opacity-0"
       />
       {erreurCase ? (

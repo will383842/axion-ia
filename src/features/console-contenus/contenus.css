@@ -373,6 +373,13 @@
 .cc-app .cc-art.cc-prevu::before {
   content: "◷ ";
 }
+/* Prévu dont le jour est passé : gris, quelle que soit la famille. */
+.cc-app .cc-art.cc-manque {
+  background: var(--cc-sable);
+  border: 2px solid var(--cc-gris-s);
+  color: var(--cc-fg2);
+  font-weight: 600;
+}
 .cc-app .cc-jour.cc-passe {
   background: #f6f2ec;
 }

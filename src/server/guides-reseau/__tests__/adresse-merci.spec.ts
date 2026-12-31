@@ -6,7 +6,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
-vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: async () => undefined }));
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: async () => true,
+}));
 vi.mock("@/server/guides-reseau/page-confirmation", () => ({
   confirmerPageGuide: async () => ({ ok: true }),
 }));

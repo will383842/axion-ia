@@ -19,7 +19,7 @@
  */
 
 import { constants } from "node:fs";
-import { mkdir, open, rename, rm, stat, unlink } from "node:fs/promises";
+import { mkdir, open, readdir, rename, rm, stat, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
@@ -28,7 +28,12 @@ import { prisma } from "@/lib/prisma";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
 import { analyserFichier } from "@/server/careers/clamav";
 import { consignerEvenement } from "@/features/admin-job-applications/journal";
-import { formatReel, tailleLisible, VIDEO_MORCEAU_OCTETS } from "@/lib/careers/videos";
+import {
+  formatReel,
+  tailleLisible,
+  VIDEO_MORCEAU_OCTETS,
+  VIDEO_NON_CONTROLEE,
+} from "@/lib/careers/videos";
 import { etatVideo } from "@/lib/careers/etats-candidat";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,6 +50,18 @@ export function cheminVideo(applicationId: string, videoId: string): string {
 }
 
 const partiel = (chemin: string) => `${chemin}.part`;
+
+/**
+ * Identifiants des vidéos dont le fichier complet est sur le disque, fichiers refusés et gardés
+ * compris. Ils occupent une place : rien n'est effacé pour en libérer une.
+ */
+export async function videosSurDisque(applicationId: string): Promise<string[]> {
+  const noms = await readdir(dossierVideos(applicationId)).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === "ENOENT") return [] as string[];
+    throw e;
+  });
+  return noms.filter((n) => UUID.test(n));
+}
 
 /**
  * Quand un envoi a-t-il bougé pour la dernière fois ? L'heure d'écriture du
@@ -151,12 +168,15 @@ export async function finaliserVideo(video: {
   return { ok: true };
 }
 
+/** Début du motif posé sur une vidéo infectée ; son fichier n'est pas effacé au retrait. */
+const REJET_ANTIVIRUS = "Refusée par l'antivirus";
+
 /** Analyses en cours dans CE processus — une vidéo n'est jamais analysée deux fois en même temps. */
 const enCours = new Set<string>();
 
 /**
  * Passe la vidéo à l'antivirus. Sain → `disponible` + ligne de journal + fiche
- * « à traiter ». Infecté → fichier EFFACÉ, `rejetee`, alerte Sentry. Antivirus
+ * « à traiter ». Infecté → fichier GARDÉ et bloqué, `rejetee`, alerte Sentry. Antivirus
  * indisponible → la vidéo RESTE en analyse (jamais montrée sans verdict) ;
  * `relancerAnalysesEnAttente` la reprendra.
  */
@@ -168,6 +188,10 @@ export async function analyserVideo(videoId: string): Promise<void> {
     if (!v || v.statut !== "analyse") return;
     const chemin = cheminVideo(v.applicationId, v.id);
     const verdict = await analyserFichier(chemin);
+    if (verdict.issue === "indisponible" && /size limit exceeded/i.test(verdict.raison)) {
+      await signalerNonControlee(v);
+      return;
+    }
     if (verdict.issue === "indisponible") {
       console.warn(
         `[videos] antivirus indisponible pour ${v.id} : ${verdict.raison} — reprise plus tard`,
@@ -175,13 +199,13 @@ export async function analyserVideo(videoId: string): Promise<void> {
       return;
     }
     if (verdict.issue === "infecte") {
-      await unlink(chemin).catch(() => {});
+      // Le fichier est gardé : la route de lecture ne sert qu'une vidéo `disponible`.
       await prisma.jobApplicationVideo.update({
         where: { id: v.id },
         data: {
           ...etatVideo("rejetee"),
           analyseLe: new Date(),
-          motifRejet: `Refusée par l'antivirus (${verdict.signature}).`,
+          motifRejet: `${REJET_ANTIVIRUS} (${verdict.signature}).`,
         },
       });
       capturerMessage(`[videos] fichier infecté refusé : ${verdict.signature}`, {
@@ -193,7 +217,7 @@ export async function analyserVideo(videoId: string): Promise<void> {
     await prisma.$transaction(async (tx) => {
       await tx.jobApplicationVideo.update({
         where: { id: v.id },
-        data: { ...etatVideo("disponible"), analyseLe: new Date() },
+        data: { ...etatVideo("disponible"), analyseLe: new Date(), motifRejet: null },
       });
       await tx.jobApplication.update({
         where: { id: v.applicationId },
@@ -219,9 +243,43 @@ export async function analyserVideo(videoId: string): Promise<void> {
 }
 
 /**
+ * La vidéo reste « en analyse » (jamais lisible, jamais effacée) ; la fiche le dit et passe « à
+ * traiter », une seule fois. Elle sera reprise si la limite de l'antivirus est relevée.
+ */
+async function signalerNonControlee(v: {
+  id: string;
+  applicationId: string;
+  nomOriginal: string;
+  taille: number;
+}): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const marquee = await tx.jobApplicationVideo.updateMany({
+      where: { id: v.id, motifRejet: null },
+      data: { motifRejet: VIDEO_NON_CONTROLEE },
+    });
+    if (marquee.count === 0) return;
+    await tx.jobApplication.update({
+      where: { id: v.applicationId },
+      data: { needsAttention: true },
+    });
+    await consignerEvenement(
+      {
+        applicationId: v.applicationId,
+        type: "piece_recue",
+        authorId: null,
+        authorName: "Le candidat (dépôt en ligne)",
+        summary: `Vidéo reçue, trop grosse pour l'antivirus : ${v.nomOriginal} (${tailleLisible(v.taille)})`,
+        meta: { videoId: v.id, antivirus: "non_controlee" },
+      },
+      tx,
+    );
+  });
+}
+
+/**
  * Reprend les vidéos restées en analyse plus de 2 minutes (redémarrage, antivirus
  * indisponible). Appelée à l'ouverture de la fiche et de la page du candidat :
- * pas de cron, parce que le worker n'a pas le volume des fichiers.
+ * aucune tâche planifiée ne les reprend.
  */
 export async function relancerAnalysesEnAttente(applicationId: string): Promise<void> {
   const attente = await prisma.jobApplicationVideo
@@ -251,10 +309,17 @@ export async function supprimerVideosCandidature(applicationId: string): Promise
   }
 }
 
-/** Efface UNE vidéo (le candidat la retire depuis sa page). */
-export async function supprimerVideo(v: { id: string; applicationId: string }): Promise<void> {
+/**
+ * Efface UNE vidéo (le candidat la retire depuis sa page). Infectée, elle quitte sa liste mais son
+ * fichier reste gardé avec le dossier, comme un CV infecté.
+ */
+export async function supprimerVideo(v: {
+  id: string;
+  applicationId: string;
+  motifRejet?: string | null;
+}): Promise<void> {
   const chemin = cheminVideo(v.applicationId, v.id);
-  await unlink(chemin).catch(() => {});
+  if (!v.motifRejet?.startsWith(REJET_ANTIVIRUS)) await unlink(chemin).catch(() => {});
   await unlink(partiel(chemin)).catch(() => {});
   await prisma.jobApplicationVideo.delete({ where: { id: v.id } }).catch(() => {});
 }

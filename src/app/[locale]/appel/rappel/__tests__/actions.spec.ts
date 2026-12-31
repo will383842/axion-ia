@@ -18,7 +18,7 @@ vi.mock("@/lib/rate-limit", () => ({
   reserverTentative: m.reserver,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "192.0.2.1" }));
-vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: m.leurre }));
+vi.mock("@/server/securite/envois-pieges", () => ({ retenirEnvoiPiege: m.leurre }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: (v: string) => `h(${v.length})` }));
 vi.mock("@/lib/pii-crypto", () => ({ encryptPii: (v: string) => `chiffre:${v}` }));
 vi.mock("@/server/notifications/apres-reponse", () => ({ notifyApresReponse: m.notifier }));
@@ -134,9 +134,19 @@ describe("demanderUnRappel", () => {
     expect(m.create).not.toHaveBeenCalled();
   });
 
-  it("leurre rempli : refus dit à la personne, rien d'enregistré", async () => {
+  it.each([LEURRE_RAPPEL, "rappel_website"])(
+    "leurre %s rempli : la demande est gardée à part, puis confirmée",
+    async (nom) => {
+      m.leurre.mockResolvedValue({ fichiersNonGardes: 0 });
+      expect(await envoyer(saisie({ [nom]: "x" }))).toBe("REDIRECT /fr/appel/rappel?envoye=1");
+      expect(m.leurre.mock.calls[0]).toMatchObject(["appel-rappel", "x", { nom: "Camille Test" }]);
+      expect(m.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it("leurre rempli et demande NON gardée : refus dit à la personne", async () => {
+    m.leurre.mockResolvedValue(false);
     expect(await envoyer(saisie({ [LEURRE_RAPPEL]: "x" }))).toBe(RETOUR);
-    expect(m.leurre).toHaveBeenCalled();
     expect(erreursRendues()).toHaveProperty(GENERAL_RAPPEL);
     expect(m.create).not.toHaveBeenCalled();
   });

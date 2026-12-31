@@ -77,6 +77,8 @@ export interface CommissionLue {
   readonly prixPublicHtCents: number | null;
   /** Dénomination de l'entreprise présentée (jamais un contact). */
   readonly entreprise: string | null;
+  /** Titre du challenge d'une prime sans explication détaillée : écrit à la place du nom d'entreprise. */
+  readonly primeTitre?: string;
   readonly factureClientNumero: string | null;
   readonly factureClientDate: Date | null;
   /** Date d'encaissement intégral du client (`paiementsIntegrauxParFacture`). */
@@ -257,6 +259,8 @@ export interface ContenuReleveV1 {
   readonly virements: VirementReleve[];
   /** Absente versement mensuel éteint (l'empreinte des relevés ne change pas). */
   readonly aVerser?: AVerserReleve;
+  /** Reprise notée, sans avoir émis à la coupure (HT, positif). Hors totaux ; absente à zéro. */
+  readonly aDeduireHtCents?: number;
   readonly sousTotaux: {
     readonly facturees: { readonly nb: number; readonly htCents: number };
     readonly versees: { readonly nb: number; readonly htCents: number };

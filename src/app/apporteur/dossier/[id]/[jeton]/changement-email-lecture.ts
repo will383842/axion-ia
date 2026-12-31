@@ -14,6 +14,7 @@ import {
   confirmationExpiree,
   echeanceConfirmation,
 } from "@/features/apporteurs-reseau/changement-email-regles";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export interface VueEmail {
   readonly adresseMasquee: string;
@@ -30,9 +31,7 @@ function heureLisible(d: Date, maintenant: Date): string {
   const h = d
     .toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" })
     .replace(":", " h ");
-  return jour(d) === jour(maintenant)
-    ? h
-    : `${d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" })}, ${h}`;
+  return jour(d) === jour(maintenant) ? h : `${jourEnLettres(jourParisDe(d), false)}, ${h}`;
 }
 
 function tableAbsente(err: unknown): boolean {

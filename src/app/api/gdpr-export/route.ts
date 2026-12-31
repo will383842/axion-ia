@@ -62,6 +62,7 @@ import {
   exporterReponsesEnvoyees,
   exporterReponsesRecues,
 } from "@/lib/rgpd-echanges";
+import { exporterEnvoisRetenusPour } from "@/server/securite/envois-pieges-lecture";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -275,6 +276,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // Tour France IA (2026-10-27) : la mini-demande avant la visio, chiffrée à IV aléatoire,
   // retrouvée par l'empreinte de l'adresse (`features/tour-de-france/rgpd.ts`).
   const demandesTour = await exporterDemandesTour(email);
+  // Envois de formulaire retenus par le contrôle invisible, gardés à part (journal, chiffrés).
+  const envoisRetenus = lookupHash
+    ? await ouAvertir("envoisRetenus", (async () => exporterEnvoisRetenusPour(lookupHash))())
+    : [];
 
   // Sprint Correctif S+1 (P0-S1-2) : KB data RGPD art. 15 (bookmarks).
   const kb = await exportKbDataForEmail(email);
@@ -858,6 +863,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     podcast: podcast.demandes,
     /** Demandes du Tour France IA (mini-demande faite avant la visio). */
     tourFranceIa: demandesTour,
+    envoisRetenus,
     /**
      * Rendez-vous réservés depuis /appel.
      *
