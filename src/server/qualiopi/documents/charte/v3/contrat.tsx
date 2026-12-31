@@ -373,11 +373,14 @@ function BandeauContrat({
   hauteur: number;
 }): React.ReactElement {
   const h = hauteur;
+  // Coin arrondi ; petit sur un bandeau bas, sinon le filet de l'en-tête des pages suivantes,
+  // peint dessous, paraît dans le coin.
+  const r = compact ? 5 : 14;
   return (
     <View style={{ position: "absolute", top: 0, left: 0, width: mm(210), height: mm(h) }}>
       <Svg width={mm(210)} height={mm(h)} viewBox={`0 0 210 ${h}`}>
         {defs()}
-        <Path d={`M0 0H210V${h}H14A14 14 0 0 1 0 ${h - 14}Z`} fill="url(#v3br)" />
+        <Path d={`M0 0H210V${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}Z`} fill="url(#v3br)" />
         {portail(compact ? 195 : 180, h, compact ? 0.23 : 0.42, true)}
         {portail(compact ? 176 : 153, h, compact ? 0.14 : 0.27, false)}
         <Path
