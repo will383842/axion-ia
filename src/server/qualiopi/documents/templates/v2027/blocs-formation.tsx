@@ -15,18 +15,27 @@
  */
 
 import React from "react";
-import { Image, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Image, StyleSheet, View } from "@react-pdf/renderer";
+import { GardeTitre } from "../../charte/v2/garde-titre";
+import { Text } from "../../charte/v2/texte";
+import { couperSansTiret } from "./composition-pieces";
 import type { PreuveSignature } from "@/server/qualiopi/documents/base-layout";
 import {
   CHARTE2_COULEURS as C,
   CHARTE2_ESPACES as E,
   CHARTE2_TYPO as T,
-  Carte,
   Encadre,
   Titre,
 } from "@/server/qualiopi/documents/charte/v2";
+import { Carte, type Air } from "./page-2027";
 
 const G = T.graisses;
+
+/** Longueur, en lettres courantes, d'une adresse qui tient sur une ligne du bloc de vérification. */
+const LARGEUR_ADRESSE = 64;
+
+/** Longueur au-delà de laquelle une valeur ne tient pas proprement dans une demi-largeur. */
+const VALEUR_COURTE = 40;
 
 const s = StyleSheet.create({
   paragraphe: {
@@ -35,13 +44,15 @@ const s = StyleSheet.create({
     color: C.texte,
     marginBottom: 4,
   },
+  ligneSignature: { marginBottom: 0 },
   phraseGrande: { fontSize: 12 },
+  phraseSeule: { marginBottom: 0 },
   note: {
     fontSize: T.legende.taille,
     lineHeight: T.corps.interligne,
     color: C.doux,
     fontStyle: "italic",
-    marginTop: 4,
+    marginTop: 2,
   },
   resultat: {
     flexDirection: "row",
@@ -56,8 +67,14 @@ const s = StyleSheet.create({
     color: C.doux,
   },
   resultatValeur: { flex: 1, fontSize: T.courant.taille, color: C.texte },
+  resultatSerre: { paddingVertical: 2 },
+  resultatMoyen: { paddingVertical: 2.5 },
+  resultatAere: { paddingVertical: 3 },
+  rangee: { flexDirection: "row" },
+  moitie: { flex: 1 },
+  entreMoities: { width: 12 },
   qr: { flexDirection: "row", alignItems: "flex-start" },
-  qrImage: { width: 90, height: 90, marginRight: 12 },
+  qrImage: { width: 48, height: 48, marginRight: 10 },
   qrTexte: { flex: 1 },
   qrToken: {
     fontSize: T.legende.taille,
@@ -65,11 +82,20 @@ const s = StyleSheet.create({
     color: C.texte,
     marginBottom: 2,
   },
-  qrUrl: { fontSize: T.legende.taille, color: C.briqueProfonde, marginBottom: 2 },
+  qrUrl: { fontSize: T.legende.taille, color: C.briqueProfonde },
   signature: { flexDirection: "row" },
+  signatureEmpilee: { flexDirection: "column" },
   signatureCadre: {
     flex: 1,
-    minHeight: 84,
+    minHeight: 48,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    borderWidth: 0.85,
+    borderColor: C.bordureForte,
+    borderRadius: E.rayonCarte,
+    backgroundColor: C.papier,
+  },
+  signatureCadreEmpile: {
     padding: 10,
     borderWidth: 0.85,
     borderColor: C.bordureForte,
@@ -79,26 +105,26 @@ const s = StyleSheet.create({
   duree: {
     backgroundColor: C.peche,
     borderRadius: E.rayonTotal,
-    paddingVertical: 11,
+    paddingVertical: 4,
     paddingHorizontal: 13,
-    marginBottom: E.ecartBlocs,
+    marginBottom: 4,
   },
+  dureeLigne: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   dureeLibelle: {
     fontSize: T.libelle.taille,
     fontWeight: G.grasse,
     color: C.briqueProfonde,
-    marginBottom: 3,
   },
   dureeValeur: { fontSize: T.montantTotal.taille, fontWeight: G.extra, color: C.texte },
-  dureeNote: { fontSize: T.legende.taille, color: C.texte, fontStyle: "italic", marginTop: 3 },
+  dureeNote: { fontSize: T.legende.taille, color: C.texte, fontStyle: "italic" },
   question: {
     fontSize: T.libelle.taille,
     color: C.doux,
     fontWeight: G.grasse,
     marginBottom: 2,
   },
-  reponse: { fontSize: T.courant.taille, color: C.texte, marginBottom: 8 },
-  niveauRow: { flexDirection: "row", marginBottom: 4 },
+  reponse: { fontSize: T.courant.taille, color: C.texte, marginBottom: 5 },
+  niveauRow: { flexDirection: "row", marginBottom: 2 },
   niveauObjectif: { fontSize: T.courant.taille, color: C.texte, flex: 1, paddingRight: 8 },
   niveauValeur: { fontSize: T.courant.taille, color: C.texte, width: 150 },
   preuveNom: { fontSize: T.courant.taille, color: C.texte, marginBottom: 4 },
@@ -151,16 +177,53 @@ export function CartePhrase({
   phrase,
   note,
   grande = false,
+  air = 2,
 }: {
+  air?: Air;
   phrase?: string;
   note?: string;
   grande?: boolean;
 }): React.ReactElement {
   return (
-    <Carte>
-      {phrase ? <Text style={[s.paragraphe, grande ? s.phraseGrande : {}]}>{phrase}</Text> : null}
+    <Carte cadreEntier dense air={air}>
+      {phrase ? (
+        <Text style={[s.paragraphe, grande ? s.phraseGrande : {}, note ? {} : s.phraseSeule]}>
+          {phrase}
+        </Text>
+      ) : null}
       {note ? <NoteLegale>{note}</NoteLegale> : null}
     </Carte>
+  );
+}
+
+/** Deux blocs côte à côte, lus de gauche à droite (l'ordre du texte est celui d'une colonne). */
+export function DeuxColonnes({
+  gauche,
+  droite,
+  poids = 1,
+  si,
+}: {
+  gauche: React.ReactNode;
+  droite: React.ReactNode;
+  /** Largeur de la colonne de droite, celle de gauche valant 1. */
+  poids?: number;
+  /** Valeurs des deux blocs : une seule trop longue et ils restent l'un sous l'autre. */
+  si?: ReadonlyArray<string | undefined>;
+}): React.ReactElement {
+  if (si?.some((v) => (v ?? "").length > VALEUR_COURTE)) {
+    return (
+      <>
+        {gauche}
+        {droite}
+      </>
+    );
+  }
+  return (
+    <View style={s.rangee}>
+      <View style={s.moitie}>{gauche}</View>
+      <View style={s.entreMoities} />
+      <View style={{ flex: poids }}>{droite}</View>
+    </View>
   );
 }
 
@@ -168,16 +231,27 @@ export function CartePhrase({
 export function LigneResultat({
   libelle,
   valeur,
+  air = 2,
 }: {
+  air?: Air;
   libelle: string;
   valeur: string;
 }): React.ReactElement {
   return (
-    <View style={s.resultat} wrap={false}>
+    <View style={[s.resultat, AIR_RESULTAT[air]]} wrap={false}>
       <Text style={s.resultatLibelle}>{libelle}</Text>
       <Text style={s.resultatValeur}>{valeur}</Text>
     </View>
   );
+}
+
+const AIR_RESULTAT = [s.resultatSerre, s.resultatMoyen, s.resultatAere] as const;
+
+/** Une adresse trop longue passe à la ligne après son dernier « / » : rien n'est ajouté ni coupé. */
+function adresseSurDeuxLignes(url: string): string {
+  const barre = url.lastIndexOf("/") + 1;
+  if (url.length <= 80 || barre === 0) return url;
+  return `${url.slice(0, barre)}\n${couperSansTiret(url.slice(barre), LARGEUR_ADRESSE)}`;
 }
 
 /** Bloc de vérification d'authenticité : QR (si fourni), jeton, adresse, phrase d'explication. */
@@ -186,22 +260,25 @@ export function BlocVerification({
   qrToken,
   url,
   explication,
+  air = 2,
 }: {
+  air?: Air;
   qrDataUrl?: string | undefined;
   qrToken: string;
   url: string;
   explication: string;
 }): React.ReactElement {
   return (
-    <Carte titre="Vérification d'authenticité" insecable>
+    <Carte cadreEntier titre="Vérification d'authenticité" insecable dense air={air}>
       <View style={s.qr}>
         {qrDataUrl ? (
           // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer n'a pas d'attribut alt
           <Image src={qrDataUrl} style={s.qrImage} />
         ) : null}
         <View style={s.qrTexte}>
-          <Text style={s.qrToken}>{`Token : ${qrToken}`}</Text>
-          <Text style={s.qrUrl}>{url}</Text>
+          {/* Une adresse ou un jeton plus larges que le bloc passent à la ligne, sans tiret ajouté. */}
+          <Text style={s.qrToken}>{`Token : ${couperSansTiret(qrToken, LARGEUR_ADRESSE)}`}</Text>
+          <Text style={s.qrUrl}>{adresseSurDeuxLignes(url)}</Text>
           <NoteLegale>{explication}</NoteLegale>
         </View>
       </View>
@@ -210,13 +287,21 @@ export function BlocVerification({
 }
 
 /** Carte « Signature et cachet » : un cadre de signature (lieu, date, signataire) et un cadre de cachet. */
-export function CarteSignatureCachet({ lignes }: { lignes: string[] }): React.ReactElement {
+export function CarteSignatureCachet({
+  lignes,
+  air = 2,
+}: {
+  lignes: string[];
+  air?: Air;
+}): React.ReactElement {
   return (
-    <Carte titre="Signature et cachet" insecable>
+    <Carte cadreEntier titre="Signature et cachet" insecable dense air={air}>
       <View style={s.signature}>
-        <View style={s.signatureCadre}>
+        <View style={[s.signatureCadre, { flex: 2.6 }]}>
           {lignes.map((ligne, i) => (
-            <Paragraphe key={i}>{ligne}</Paragraphe>
+            <Text key={i} style={[s.paragraphe, s.ligneSignature]}>
+              {ligne}
+            </Text>
           ))}
         </View>
         <View style={{ width: 10 }} />
@@ -255,8 +340,10 @@ export function BlocDuree({
 }): React.ReactElement {
   return (
     <View style={s.duree} wrap={false}>
-      <Text style={s.dureeLibelle}>{libelle}</Text>
-      <Text style={s.dureeValeur}>{valeur}</Text>
+      <View style={s.dureeLigne}>
+        <Text style={s.dureeLibelle}>{libelle}</Text>
+        <Text style={s.dureeValeur}>{valeur}</Text>
+      </View>
       <Text style={s.dureeNote}>{note}</Text>
     </View>
   );
@@ -271,10 +358,11 @@ export function Section({
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <View>
+    <>
+      <GardeTitre />
       <Titre niveau={2}>{title}</Titre>
       {children}
-    </View>
+    </>
   );
 }
 
@@ -378,13 +466,15 @@ export interface PartieSignature {
 
 /** Zone de 1 à 3 cadres de signature ; sans preuve : cadre vide à remplir au stylo (« Lu et approuvé »). */
 export function ZoneSignatures({ parties }: { parties: PartieSignature[] }): React.ReactElement {
+  // Signatures apposées : cadres l'un sous l'autre, pour que l'empreinte (64 caractères) tienne entière.
+  const empiles = parties.some((p) => p.signature !== undefined);
   return (
     <View wrap={false} style={{ marginTop: 10, marginBottom: E.ecartBlocs }}>
-      <View style={s.signature}>
+      <View style={empiles ? s.signatureEmpilee : s.signature}>
         {parties.map((p, i) => (
           <React.Fragment key={i}>
-            {i > 0 ? <View style={{ width: 10 }} /> : null}
-            <View style={s.signatureCadre}>
+            {i > 0 ? <View style={{ width: 10, height: 8 }} /> : null}
+            <View style={empiles ? s.signatureCadreEmpile : s.signatureCadre}>
               <Text style={s.titreSignature}>{p.titre}</Text>
               {p.signature ? (
                 <PreuveApposee preuve={p.signature} />

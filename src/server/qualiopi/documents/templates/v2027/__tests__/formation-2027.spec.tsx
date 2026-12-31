@@ -53,6 +53,7 @@ import * as charteFormationV2 from "../charte-documents-formation";
 import { QualiopiPage as QualiopiPageV2 } from "../cadre-v2";
 import { PDF_V2027 } from "../interrupteur";
 import { exigerTexteIdentique } from "./texte-identique";
+import { PageCharte as PageCharte2027 } from "../page-2027";
 
 beforeAll(() => {
   registerPdfTestFontsFallback();
@@ -317,6 +318,7 @@ const CAS: readonly Cas[] = [
 // ============================================================
 
 const TYPES_PAGE: ReadonlySet<unknown> = new Set([
+  PageCharte2027,
   QualiopiPageV1,
   PageCharteV1,
   QualiopiPageV2,
@@ -376,7 +378,7 @@ describe("P6a : le texte du corps est celui de la pièce actuelle", () => {
         // Le cadre retiré du texte ne doit pas masquer une dérive : mêmes propriétés de page
         // (docTitle, docNumber, estCopie, estSpecimen…), hors type de composant et enfants.
         const sansTypeNiEnfants = (doc: React.ReactElement) =>
-          proprietesDesPages(doc).map(({ type: _t, children: _c, ...reste }) => reste);
+          proprietesDesPages(doc).map(({ type: _t, children: _c, suite: _s, ...reste }) => reste);
         expect(sansTypeNiEnfants(cas.nouveau(identite))).toEqual(
           sansTypeNiEnfants(cas.ancien(identite)),
         );
@@ -468,6 +470,20 @@ describe("P6a : pièce composée charte-documents-formation", () => {
 });
 
 describe("P6a : sources v2027", () => {
+  const PIECES_P6A = new Set([
+    "convocation.tsx",
+    "programme-formation.tsx",
+    "livret-accueil.tsx",
+    "reglement-interieur.tsx",
+    "emargement.tsx",
+    "organisation-action.tsx",
+    "fiche-adaptation.tsx",
+    "autorisation-captation.tsx",
+    "charte-documents-formation.tsx",
+    "support-pdf.tsx",
+    "cadre-v2.tsx",
+    "blocs-formation.tsx",
+  ]);
   const dossier = path.resolve(__dirname, "..");
   const fichiers = fs
     .readdirSync(dossier)
@@ -501,7 +517,9 @@ describe("P6a : sources v2027", () => {
       );
       expect(code, `${f} : charte v1`).not.toMatch(/charte\/v1|CHARTE_(COULEURS|TYPO|RAYONS)/);
       expect(code, `${f} : hexadécimal`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-      expect(code, `${f} : montant`).not.toMatch(/€/);
+      // Le contrôle « montant » ne vise que les pièces de P6a : les lots suivants (conventions, devis,
+      // factures…) portent des mentions légales chiffrées (ex. indemnité de recouvrement de 40 €).
+      if (PIECES_P6A.has(f)) expect(code, `${f} : montant`).not.toMatch(/€/);
     }
   });
 

@@ -17,15 +17,10 @@
  */
 
 import React from "react";
-import { View, Document, Text, StyleSheet } from "@react-pdf/renderer";
-import {
-  PageCharte,
-  Carte,
-  LigneChamp,
-  ListePuces,
-  CHARTE2_COULEURS as C,
-  CHARTE2_TYPO as T,
-} from "../../charte/v2";
+import { View, Document, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
+import { ListePuces, CHARTE2_COULEURS as C, CHARTE2_TYPO as T } from "../../charte/v2";
+import { PageCharte, Carte, LigneChamp } from "./page-2027";
 import { NoteLegale, Paragraphe } from "./charte-documents-formation";
 import { formaterDuree } from "@/server/qualiopi/documents/programme-modules";
 import { titreModuleSansPrefixe } from "@/server/qualiopi/documents/programme-modules";
@@ -97,7 +92,7 @@ export function ProgrammeFormationPdf({
         {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
       >
         {/* 1. Identification de l'action */}
-        <Carte titre="1. Identification de l'action">
+        <Carte cadreEntier titre="1. Identification de l'action">
           <LigneChamp label="Intitulé" value={data.intitule} required />
           <LigneChamp label="Durée" value={dureeContractuelle} required />
           <LigneChamp label="Modalité" value={data.modalite} />
@@ -109,7 +104,7 @@ export function ProgrammeFormationPdf({
         </Carte>
 
         {/* 2. Public et prérequis */}
-        <Carte titre="2. Public visé et prérequis">
+        <Carte cadreEntier titre="2. Public visé et prérequis">
           <LigneChamp label="Public visé" value={data.publicVise} required />
           {/*
             « Aucun prérequis » est une INFORMATION, pas une absence de donnée :
@@ -133,7 +128,7 @@ export function ProgrammeFormationPdf({
         </Carte>
 
         {/* 3. Objectifs pédagogiques */}
-        <Carte titre="3. Objectifs pédagogiques">
+        <Carte cadreEntier titre="3. Objectifs pédagogiques">
           {data.objectifs.length > 0 ? (
             <ListePuces items={data.objectifs} />
           ) : (
@@ -142,7 +137,7 @@ export function ProgrammeFormationPdf({
         </Carte>
 
         {/* 4. Contenu — le cœur de la pièce */}
-        <Carte titre="4. Contenu de la formation">
+        <Carte cadreEntier titre="4. Contenu de la formation">
           {data.modules.length > 0 ? (
             data.modules.map((m, i) => {
               const duree = formaterDuree(m.dureeMin);
@@ -184,7 +179,7 @@ export function ProgrammeFormationPdf({
         </Carte>
 
         {/* 5. Méthodes et moyens */}
-        <Carte titre="5. Moyens pédagogiques et techniques">
+        <Carte cadreEntier titre="5. Moyens pédagogiques et techniques">
           <Paragraphe>{data.methodesPedagogiques || "—"}</Paragraphe>
           {data.moyensTechniques ? <Paragraphe>{data.moyensTechniques}</Paragraphe> : null}
         </Carte>
@@ -193,13 +188,13 @@ export function ProgrammeFormationPdf({
             Omise, jamais vide : une section « Ressources » suivie d'un tiret
             prouverait le contraire de ce qu'elle est censée prouver. */}
         {ressources.length > 0 ? (
-          <Carte titre="6. Ressources pédagogiques mises à disposition">
+          <Carte cadreEntier titre="6. Ressources pédagogiques mises à disposition">
             <ListePuces items={ressources} />
           </Carte>
         ) : null}
 
         {/* Évaluation et sanction */}
-        <Carte titre={`${numEvaluation}. Modalités d'évaluation et sanction`}>
+        <Carte cadreEntier titre={`${numEvaluation}. Modalités d'évaluation et sanction`}>
           <Paragraphe>{data.modalitesEvaluation}</Paragraphe>
           <LigneChamp label="Sanction de la formation" value={data.sanction} />
         </Carte>

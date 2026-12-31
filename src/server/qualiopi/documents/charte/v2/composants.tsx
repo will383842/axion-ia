@@ -18,7 +18,8 @@
  */
 
 import React from "react";
-import { Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Circle, Image, Page, Path, StyleSheet, Svg, View } from "@react-pdf/renderer";
+import { Text } from "./texte";
 import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import type { DataColumn } from "@/server/qualiopi/documents/base-layout";
@@ -36,6 +37,9 @@ import { lireLogo, type VarianteLogo } from "./logo";
 enregistrerPolicesV2();
 
 const G = T.graisses;
+/** Décor de couverture, au plus grand : haut d'un tiers de l'A4 (842 pt). */
+const LARGEUR_DECOR = 300;
+const HAUTEUR_DECOR = 280;
 const MARQUE_SANS_LOGO = "Axion-IA.com";
 
 // ============================================================
@@ -397,8 +401,15 @@ const s = StyleSheet.create({
     fontWeight: G.grasse,
     letterSpacing: T.surTitre.interlettrage,
     textTransform: "uppercase",
-    color: C.sableProfond,
+    color: C.safran,
     marginTop: 40,
+  },
+  couvertureOrganisme: {
+    fontSize: T.corps.taille,
+    lineHeight: T.corps.interligne,
+    fontWeight: G.moyenne,
+    color: C.mochaTexte,
+    marginTop: 6,
   },
   couvertureSousTitre: {
     fontSize: T.corps.taille,
@@ -408,12 +419,18 @@ const s = StyleSheet.create({
     marginBottom: 10,
   },
   couvertureNumero: { fontSize: T.libelle.taille, color: C.sableProfond, marginBottom: 14 },
-  couvertureFilet: {
-    height: E.filetEntete,
-    backgroundColor: C.brique,
-    marginTop: 18,
-    marginBottom: 6,
+  couvertureTrait: { width: 160, height: 11.2, marginTop: 10, marginBottom: 8 },
+  // Le décor n'occupe que la place LAISSÉE LIBRE (base nulle) : jamais sous un texte, jamais de page en plus.
+  couvertureDecorZone: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minHeight: 0,
+    position: "relative",
+    marginRight: -E.margeCote,
   },
+  // Largeur = celle du dessin : il ne grossit jamais, il rapetisse si la place manque.
+  couvertureDecor: { position: "absolute", top: 0, bottom: 0, right: 0, width: LARGEUR_DECOR },
 });
 
 // ============================================================
@@ -618,7 +635,9 @@ export function PageCharte({
         </View>
         <View style={s.enteteDroite}>
           {eyebrow ? <Text style={s.enteteSurTitre}>{eyebrow}</Text> : null}
-          <Text style={s.enteteDoc}>{`${docTitle} N° ${docNumber}`}</Text>
+          <Text style={s.enteteDoc}>
+            {docNumber === "" ? docTitle : `${docTitle} N° ${docNumber}`}
+          </Text>
         </View>
       </View>
       <Avis
@@ -647,6 +666,57 @@ export interface PageCouvertureProps {
   children?: React.ReactNode;
 }
 
+/** Arche de la page Équipe : dôme en haut, petits arrondis en bas. */
+function arche(x: number, y: number, largeur: number, hauteur: number): string {
+  const r = largeur / 2;
+  const c = 14;
+  const bas = y + hauteur;
+  return [
+    `M ${x} ${y + r}`,
+    `A ${r} ${r} 0 0 1 ${x + largeur} ${y + r}`,
+    `L ${x + largeur} ${bas - c}`,
+    `Q ${x + largeur} ${bas} ${x + largeur - c} ${bas}`,
+    `L ${x + c} ${bas}`,
+    `Q ${x} ${bas} ${x} ${bas - c}`,
+    "Z",
+  ].join(" ");
+}
+
+/** Arches et disque, coupés par le bord droit de la page. Aucun texte. */
+function DecorCouverture(): React.ReactElement {
+  return (
+    <View style={s.couvertureDecorZone}>
+      <View style={s.couvertureDecor}>
+        <Svg
+          width="100%"
+          height="100%"
+          viewBox={`0 0 ${LARGEUR_DECOR} ${HAUTEUR_DECOR}`}
+          preserveAspectRatio="xMaxYMax meet"
+        >
+          <Circle cx={170} cy={72} r={54} fill={C.braise} />
+          <Path d={arche(172, 40, 180, 236)} fill={C.pecheVive} stroke={C.mocha} strokeWidth={6} />
+          <Path d={arche(86, 118, 112, 158)} fill={C.safran} stroke={C.mocha} strokeWidth={6} />
+        </Svg>
+      </View>
+    </View>
+  );
+}
+
+/** Le trait ondulé « à la main » du site (charte, détail D1), en braise. */
+function TraitMain(): React.ReactElement {
+  return (
+    <Svg style={s.couvertureTrait} viewBox="0 0 200 14" preserveAspectRatio="none">
+      <Path
+        d="M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3"
+        fill="none"
+        stroke={C.braise}
+        strokeWidth={5}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
 /** Page de couverture : fond mocha, rectangle sombre officiel, titre en 800. Mêmes textes que la page courante. */
 export function PageCouverture({
   docTitle,
@@ -664,14 +734,17 @@ export function PageCouverture({
     <Page size="A4" style={s.pageCouverture}>
       <Bandeaux estCopie={estCopie} estSpecimen={estSpecimen} estEssai={estEssai} />
       <Logo variante="sombre" />
-      <Text style={s.organisme}>{identite.raisonSociale || "Axion-IA SAS"}</Text>
+      <Text style={s.couvertureOrganisme}>{identite.raisonSociale || "Axion-IA SAS"}</Text>
       {eyebrow ? <Text style={s.couvertureSurTitre}>{eyebrow}</Text> : null}
       <Text style={s.couvertureTitre}>{docTitle}</Text>
-      <Text style={s.couvertureNumero}>{`${docTitle} N° ${docNumber}`}</Text>
-      <View style={s.couvertureFilet} />
+      {docNumber === "" ? null : (
+        <Text style={s.couvertureNumero}>{`${docTitle} N° ${docNumber}`}</Text>
+      )}
+      <TraitMain />
       {sousTitre ? <Text style={s.couvertureSousTitre}>{sousTitre}</Text> : null}
       <Avis estSpecimen={estSpecimen} specimenMotif={specimenMotif} estEssai={estEssai} />
       {children}
+      <DecorCouverture />
       {Pied({ identite, sombre: true })}
     </Page>
   );

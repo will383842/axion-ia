@@ -10,10 +10,12 @@
  */
 
 import React from "react";
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
-import { CHARTE2_COULEURS as C } from "../../charte/v2";
+import { Document, Image, Page, View, StyleSheet } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
+import { CHARTE2_COULEURS as C, lireLogo } from "../../charte/v2";
 import { QualiopiPage, DocSection, pdfStyles } from "./cadre-v2";
-import { brandColor, QUALIOPI_BRAND_FONTS } from "@/server/qualiopi/brand/brand-tokens";
+import { SURTITRE_PIECES } from "./page-2027";
+import { QUALIOPI_BRAND_FONTS } from "@/server/qualiopi/brand/brand-tokens";
 import type { SupportRenderInput, SupportContenu, BlocContenu } from "../../../supports/types";
 import type { SupportPdfProps } from "../../../supports/templates/support-pdf";
 export type { SupportPdfProps };
@@ -25,7 +27,7 @@ export type { SupportPdfProps };
 const local = StyleSheet.create({
   typeTag: {
     fontSize: 8,
-    color: brandColor("primary-fg"),
+    color: C.fond,
     backgroundColor: C.briqueProfonde,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -35,23 +37,23 @@ const local = StyleSheet.create({
     fontFamily: QUALIOPI_BRAND_FONTS.mono,
   },
   typeTagFormateur: {
-    backgroundColor: brandColor("terracotta"),
+    backgroundColor: C.brique,
   },
   typeTagStagiaire: {
     backgroundColor: C.briqueProfonde,
   },
   typeTagEval: {
-    backgroundColor: brandColor("mocha"),
+    backgroundColor: C.mocha,
   },
   paragraph: {
     fontSize: 10,
-    color: brandColor("fg"),
+    color: C.texte,
     marginBottom: 4,
     lineHeight: 1.5,
   },
   bulletItem: {
     fontSize: 10,
-    color: brandColor("fg"),
+    color: C.texte,
     paddingLeft: 10,
     marginBottom: 3,
     lineHeight: 1.5,
@@ -66,30 +68,30 @@ const local = StyleSheet.create({
   },
   exerciceBox: {
     borderLeftWidth: 3,
-    borderLeftColor: brandColor("terracotta"),
+    borderLeftColor: C.brique,
     paddingLeft: 8,
     paddingVertical: 4,
     marginBottom: 6,
-    backgroundColor: brandColor("sand"),
+    backgroundColor: C.sable,
   },
   exerciceTitle: {
     fontSize: 10,
     fontFamily: QUALIOPI_BRAND_FONTS.serif,
     fontWeight: "bold",
-    color: brandColor("terracotta"),
+    color: C.brique,
     marginBottom: 3,
   },
   noteBox: {
     borderLeftWidth: 2,
-    borderLeftColor: brandColor("sage"),
+    borderLeftColor: C.brique,
     paddingLeft: 8,
     paddingVertical: 3,
     marginBottom: 4,
-    backgroundColor: brandColor("sage-soft"),
+    backgroundColor: C.sable,
   },
   noteText: {
     fontSize: 9,
-    color: brandColor("fg-soft"),
+    color: C.doux,
     lineHeight: 1.4,
     fontStyle: "italic",
   },
@@ -101,29 +103,30 @@ const local = StyleSheet.create({
   versionText: {
     marginLeft: 8,
     fontSize: 8,
-    color: brandColor("fg-muted"),
+    color: C.doux,
     fontFamily: QUALIOPI_BRAND_FONTS.mono,
   },
   grilleItem: {
     flexDirection: "row",
     paddingVertical: 5,
     borderBottomWidth: 1,
-    borderBottomColor: brandColor("border"),
+    borderBottomColor: C.sableProfond,
     marginBottom: 2,
   },
   grilleItemText: {
     fontSize: 10,
-    color: brandColor("fg"),
+    color: C.texte,
     flex: 1,
   },
 
   // ---- Couverture (page de garde premium) ----
+  coverLogo: { height: 44, marginBottom: 14, alignSelf: "flex-start" },
   coverPage: {
     paddingTop: 90,
     paddingHorizontal: 56,
     paddingBottom: 64,
     fontFamily: QUALIOPI_BRAND_FONTS.sans,
-    backgroundColor: brandColor("paper"),
+    backgroundColor: C.fond,
     position: "relative",
   },
   coverBand: {
@@ -132,7 +135,7 @@ const local = StyleSheet.create({
     left: 0,
     right: 0,
     height: 10,
-    backgroundColor: brandColor("terracotta"),
+    backgroundColor: C.brique,
   },
   coverEyebrow: {
     fontSize: 9,
@@ -140,20 +143,20 @@ const local = StyleSheet.create({
     fontWeight: "bold",
     letterSpacing: 2,
     textTransform: "uppercase",
-    color: brandColor("terracotta"),
+    color: C.brique,
     marginBottom: 6,
   },
   coverOrg: {
     fontSize: 13,
     fontFamily: QUALIOPI_BRAND_FONTS.serif,
     fontWeight: "bold",
-    color: brandColor("mocha"),
+    color: C.mocha,
     marginBottom: 48,
   },
   coverTypeLabel: {
     fontSize: 11,
     fontFamily: QUALIOPI_BRAND_FONTS.mono,
-    color: brandColor("terracotta-deep"),
+    color: C.briqueProfonde,
     letterSpacing: 1,
     marginBottom: 10,
   },
@@ -161,20 +164,20 @@ const local = StyleSheet.create({
     fontSize: 30,
     fontFamily: QUALIOPI_BRAND_FONTS.serif,
     fontWeight: "bold",
-    color: brandColor("mocha"),
+    color: C.mocha,
     lineHeight: 1.15,
     marginBottom: 20,
   },
   coverRule: {
     width: 80,
     height: 3,
-    backgroundColor: brandColor("terracotta"),
+    backgroundColor: C.brique,
     marginBottom: 24,
   },
   coverMetaBox: {
     marginTop: 8,
     borderTopWidth: 1,
-    borderTopColor: brandColor("border"),
+    borderTopColor: C.sableProfond,
     paddingTop: 16,
   },
   coverMetaRow: {
@@ -184,14 +187,14 @@ const local = StyleSheet.create({
   coverMetaLabel: {
     fontSize: 9,
     fontWeight: "bold",
-    color: brandColor("fg-muted"),
+    color: C.doux,
     width: 90,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   coverMetaValue: {
     fontSize: 10,
-    color: brandColor("fg"),
+    color: C.texte,
     flex: 1,
   },
   coverFooter: {
@@ -200,12 +203,12 @@ const local = StyleSheet.create({
     left: 56,
     right: 56,
     borderTopWidth: 1,
-    borderTopColor: brandColor("border"),
+    borderTopColor: C.sableProfond,
     paddingTop: 10,
   },
   coverFooterLine: {
     fontSize: 8,
-    color: brandColor("fg-muted"),
+    color: C.doux,
     marginTop: 1,
   },
 
@@ -215,18 +218,18 @@ const local = StyleSheet.create({
     alignItems: "flex-start",
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: brandColor("sand"),
+    borderBottomColor: C.sable,
     marginBottom: 2,
   },
   tocNum: {
     fontSize: 10,
     fontFamily: QUALIOPI_BRAND_FONTS.mono,
-    color: brandColor("terracotta-deep"),
+    color: C.briqueProfonde,
     width: 24,
   },
   tocLabel: {
     fontSize: 10,
-    color: brandColor("fg"),
+    color: C.texte,
     flex: 1,
   },
 });
@@ -395,10 +398,16 @@ function CoverPage({
     .filter(Boolean)
     .join("  ·  ");
 
+  const logo = lireLogo("clair");
+
   return (
     <Page size="A4" style={local.coverPage}>
       <View style={local.coverBand} fixed />
-      <Text style={local.coverEyebrow}>Organisme de formation</Text>
+      {logo ? (
+        // eslint-disable-next-line jsx-a11y/alt-text -- <Image> de @react-pdf : pas d'attribut alt
+        <Image src={logo.src} style={[local.coverLogo, { width: 44 * logo.proportion }]} />
+      ) : null}
+      <Text style={local.coverEyebrow}>{SURTITRE_PIECES}</Text>
       <Text style={local.coverOrg}>{identite.raisonSociale || "Axion-IA SAS"}</Text>
 
       <Text style={local.coverTypeLabel}>{typeLabelFr(data.type)}</Text>
@@ -469,7 +478,7 @@ export function SupportPdf({ data, identite }: SupportPdfProps): React.ReactElem
       <CoverPage data={data} identite={identite} />
 
       {/* Pages de contenu (en-tête + pied paginé de la charte) */}
-      <QualiopiPage docTitle={docTitle} docNumber={docNumber} identite={identite}>
+      <QualiopiPage docTitle={docTitle} docNumber={docNumber} identite={identite} suite>
         {/* Tag type + version */}
         <View style={local.metaRow}>
           <Text style={typeTagStyle(data.type)}>{typeLabelFr(data.type)}</Text>

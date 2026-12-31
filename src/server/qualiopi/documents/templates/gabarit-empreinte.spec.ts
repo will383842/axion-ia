@@ -586,12 +586,20 @@ describe("⛔ le module de style charte/v1 est gelé", () => {
 const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
   "src/server/qualiopi/documents/templates/v2027/composition-pieces.tsx":
     "177e4f3cfbb15a59c61665125918244859bf6cf1841d8bf34188c4a4b2d9cb31",
+  // REFONTE-471 (couverture : couleurs vives, trait, arches) : empreintes de `couleurs-marque.ts`,
+  // `composants.tsx` et `couleurs.ts` relevées ; 80 rendus devis et factures (en cours et archives),
+  // mêmes octets avant et après.
   "src/lib/brand/couleurs-marque.ts":
-    "11076f1d5617affb1e7ef23df69bdc2b77e91ade78ddff7be59bec4cf9301e0e",
+    "c19f3ba8c3731a20ccb321227ebc113f0faa025c165c979c78cc1cbdbb31be84",
+  // REFONTE-438 : réunion avec REFONTE-433 (texte sans coupure, en-tête sans numéro, couverture).
+  // Rendu des devis, factures et avoirs comparé au pixel avant et après (28 pièces, 62 pages) : identique.
   "src/server/qualiopi/documents/charte/v2/composants.tsx":
-    "e370c1a031c1ec92c98c2adeb958c26346fd2ec7641ac2b136461ff5ae2bfb4e",
+    "ff97eb4213c6f103752ae08ad4e4bee73f3538758a7b56136b426bfedaa508e3",
+  // Texte sans coupure (REFONTE-433), lu par `composants.tsx` : il fait partie du dessin.
+  "src/server/qualiopi/documents/charte/v2/texte.tsx":
+    "4e316f24ad5a37f4f64f2ce4555e489c539e8dd15b35ef3f31b169183495ce94",
   "src/server/qualiopi/documents/charte/v2/couleurs.ts":
-    "3f0def1de8db74088970128a900fda8587caacffce683130b0e0110d269f4656",
+    "e7acc58f92bdfde93fe80523d5395bc48856030ccd7643d14e357c5f91227f1d",
   "src/server/qualiopi/documents/charte/v2/typo.ts":
     "1f8ad353c3d899f6bc9ee088f9928fc5beaed79dd06480d958cb479eef4e3b09",
   // Relevée de nouveau le 30/12/2026 (REFONTE-454) : ajout de `faireSuivreLesCaracteres` (449) ;

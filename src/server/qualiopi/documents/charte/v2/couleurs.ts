@@ -40,6 +40,12 @@ export const CHARTE2_COULEURS = {
   doux: M["fg-soft"],
   /** Bordure forte (cadre de signature). */
   bordureForte: M["border-strong"],
+  /** Touches vives de la couverture (charte § 5.2). Safran : surtitre sur mocha et décor. */
+  safran: M["pep-safran"],
+  /** Braise : décor SEULEMENT (trait ondulé, disque), jamais une couleur de texte. */
+  braise: M["pep-braise"],
+  /** Pêche vive : décor. */
+  pecheVive: M["pep-peche"],
 } as const;
 
 export type JetonCharte2 = keyof typeof CHARTE2_COULEURS;
@@ -73,5 +79,6 @@ export const CHARTE2_COUPLES_TEXTE: ReadonlyArray<{
     fond: CHARTE2_COULEURS.fond,
   },
   { nom: "clair sur mocha", texte: CHARTE2_COULEURS.mochaTexte, fond: CHARTE2_COULEURS.mocha },
+  { nom: "safran sur mocha", texte: CHARTE2_COULEURS.safran, fond: CHARTE2_COULEURS.mocha },
   { nom: "sable sur mocha", texte: CHARTE2_COULEURS.sableProfond, fond: CHARTE2_COULEURS.mocha },
 ];

@@ -8,7 +8,8 @@
  */
 
 import React from "react";
-import { View, Document, Text, StyleSheet, Image } from "@react-pdf/renderer";
+import { View, Document, StyleSheet, Image } from "@react-pdf/renderer";
+import { Text } from "../../charte/v2/texte";
 import { QualiopiPage, DocSection, FieldRow, NdaFieldRow, BulletList, pdfStyles } from "./cadre-v2";
 import { LEGAL_MENTIONS, HANDICAP_PARTENAIRES } from "@/server/qualiopi/legal/legal-mentions";
 import { ASSISTANCE_DISTANCE } from "@/server/qualiopi/legal/assistance-distance";

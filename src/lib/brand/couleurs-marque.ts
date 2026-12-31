@@ -58,6 +58,10 @@ export const COULEURS_MARQUE = {
   "sage-soft": "#e6ebe2",
   border: "#e5ddc8",
   "border-strong": "#c8bda0",
+  // Touches vives (charte § 5.2), miroir de `--color-pep-*` : DÉCOR, jamais du texte sur fond clair.
+  "pep-safran": "#ffb000",
+  "pep-braise": "#ff5a1f",
+  "pep-peche": "#ffcfb0",
 } as const;
 
 export type JetonCouleurMarque = keyof typeof COULEURS_MARQUE;
