@@ -348,7 +348,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -440,7 +440,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -710,7 +710,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il si mon agenda de dirigeant impose un report de séance ?",
-            a: "Aucun problème. Les séances se calent sur votre agenda, pas l'inverse. Un report anticipé est sans frais. Très tardif : participation partielle aux frais de blocage consultant. Le programme s'adapte à la réalité d'un agenda dirigeant.",
+            a: "Aucun problème. Les séances se calent sur votre agenda, pas l'inverse. Les conditions de report et d'annulation figurent dans votre devis. Le programme s'adapte à la réalité d'un agenda dirigeant.",
           },
         ],
         guarantees:
@@ -802,7 +802,7 @@ export const NICE_COPY: VilleCopy = {
           },
           {
             q: "What if my executive agenda requires rescheduling a session?",
-            a: "No problem. Sessions fit your agenda, not the other way around. An early reschedule is free of charge. Very late notice (under 24h): partial participation in blocked consultant slot cost. The programme adapts to the reality of an executive's schedule.",
+            a: "No problem. Sessions fit your agenda, not the other way around. Rescheduling and cancellation terms are set out in your quote. The programme adapts to the reality of an executive's schedule.",
           },
         ],
         guarantees:
