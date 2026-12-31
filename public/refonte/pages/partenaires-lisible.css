@@ -1,0 +1,25 @@
+/* Encarts partenaires hors du blog : la règle de forme de ces pages (16 px au téléphone, 14 px sur ordinateur). */
+.p27
+  .pa-fin
+  :is(.pa-pub, .pa-mini, .pa-cap, .pa-cachet, .pa-nature, .pa-prime span, .pa-pts, .pa-btn),
+.p27 .sy-enc :is(.pa-pub, .pa-mini, .sy-tuiles li, .sy-gratuit, .sy-btn) {
+  font-size: 1rem;
+}
+@media (min-width: 768px) {
+  .p27 .pa-fin :is(.pa-pub, .pa-mini, .pa-cap, .pa-cachet),
+  .p27 .sy-enc :is(.pa-pub, .pa-mini) {
+    font-size: 0.875rem;
+  }
+}
+/* Styles que seule la feuille du blog donnait : puces, liens des conditions, accent de la carte de fin. */
+.p27 .pa-pts {
+  list-style: disc;
+}
+.p27 .pa-mini a {
+  text-decoration: underline;
+}
+.p27 .pa-fin .acc {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}

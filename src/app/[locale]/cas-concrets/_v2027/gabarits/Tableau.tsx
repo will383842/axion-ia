@@ -8,6 +8,7 @@ import {
   BlocAppel,
   BlocConditions,
   BlocDemonstration,
+  BlocFinParrainage,
   BlocGain,
   BlocMainEtFormation,
   BlocMoyen,
@@ -15,6 +16,7 @@ import {
   BlocProches,
   BlocQuestions,
   BlocSituation,
+  BlocSystemeIo,
   CadreCas,
   EnBref,
   Fil,
@@ -73,11 +75,13 @@ export function GabaritTableau({ cas, proches, dates, enrichi, situation }: Donn
       {apres ? null : demo}
       <BlocSituation cas={cas} enrichi={enrichi} scene />
       {apres ? demo : null}
+      <BlocSystemeIo cas={cas} enrichi={enrichi} />
       <BlocMoyen cas={cas} enrichi={enrichi} fond="peche" forme="colonnes" />
       <BlocConditions enrichi={enrichi} />
       <BlocPourQui cas={cas} enrichi={enrichi} />
       <BlocMainEtFormation cas={cas} enrichi={enrichi} fond="sable" />
       <BlocQuestions cas={cas} enrichi={enrichi} />
+      <BlocFinParrainage />
       <BlocProches
         situation={situation}
         cas={cas}
