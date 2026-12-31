@@ -414,15 +414,30 @@ réponses, même si l'expéditeur a une fiche, et, du dossier « Spam », les se
 messages pour dpo, handicap ou accessibilite. Reprise depuis le 7 décembre 2026, 200 lectures d'en-têtes au plus par
 passage. Il **n'envoie rien**, ne crée aucune fiche, ne lit ni corps ni pièce jointe, et ne modifie rien dans Zoho.
 
-**Ce qu'il n'inscrit pas.** Ces messages sont seulement comptés, par raison et par jour, pendant 30 jours :
+**Rangés d'office** (réception) : inscrits dans « Rangés automatiquement », hors pastille et hors « À traiter »,
+avec expéditeur, date et objet, jamais d'extrait :
 
-- envoyés par notre domaine ;
-- robots : adresse de type `noreply` ou `mailer-daemon`, ou en-têtes de réponse automatique. L'**objet seul**
-  n'exclut jamais un message (« Absence à la formation de jeudi » reste visible) ;
+- robots : adresse de type `noreply` ou `mailer-daemon`, ou en-têtes de réponse automatique. L'**objet seul** ne
+  suffit jamais (« Absence à la formation de jeudi » reste à traiter) ; rapports DMARC et TLS ;
 - lettres d'information (`List-Unsubscribe`, `List-Id`, `Precedence: bulk/list/junk`), sauf réponse « Re : » et
   candidature. Les marques posées par une liste de notre propre domaine sont ignorées ;
-- codes et liens de connexion envoyés par un robot ;
-- adresses mises à l'écart ; expéditeur illisible ; autres messages du « Spam ».
+- codes et liens de connexion automatiques : ni objet ni extrait.
+
+**Avis d'administration.** Depuis un domaine d'administration, d'OPCO, d'URSSAF, de banque ou de certification
+(`administration.ts`), un message reste à traiter, même envoyé par un automate ; l'écran l'étiquette
+« Administration » (hors Spam). Il n'est rangé que si son **objet** porte un code.
+
+**Masquage.** La ligne reste visible (expéditeur, date). Objet et extrait sont masqués dès qu'un code ou un lien de
+connexion est annoncé ; pour un expéditeur automatique, dès un nombre de 4 à 8 chiffres ou un mot de code, donc
+aussi certains numéros, montants et années. Le message se lit dans Zoho.
+
+**Ce qu'il n'inscrit pas.** Ces messages sont seulement comptés, par raison et par jour, pendant 30 jours : envoyés
+par notre domaine ; adresses mises à l'écart ; expéditeur illisible ; dans le « Spam », automates, lettres et
+publicités. Les messages déjà comptés avant ce changement ne sont pas relus.
+
+**Arrêt signalé.** Relevé à `true` : si la réception ou le Spam n'ont plus de passage réussi, ou restent bloqués,
+depuis plus de 3 heures, un message interne part, puis un au retour (`sonde-releve-non-ranges.ts`, passage horaire de
+`content-monitoring`, clé `settings` `emails-non-ranges.sonde`).
 
 **Boîtes réservées.** Un message pour dpo, handicap ou accessibilite est toujours inscrit, sans objet ni extrait,
 que son expéditeur soit une personne, un robot, de notre domaine ou illisible. En copie cachée, il est reconnu si ses

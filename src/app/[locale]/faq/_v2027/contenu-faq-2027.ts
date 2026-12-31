@@ -505,7 +505,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas de la régie",
         detail:
-          "On ne facture pas les heures passées mais un forfait sur un périmètre écrit. Si le périmètre change, cela fait l’objet d’un avenant discuté, jamais d’une ligne supplémentaire découverte sur la facture.",
+          "On ne facture pas les heures passées : le devis porte sur un périmètre écrit. Si le périmètre change, cela fait l’objet d’un avenant discuté, jamais d’une ligne supplémentaire découverte sur la facture.",
       },
       {
         titre: "Les devis ne sont pas TTC",
@@ -1380,12 +1380,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas de la maintenance d’infrastructure",
         detail:
-          "Le forfait couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les licences des modèles restent à votre nom.",
+          "Le contrat couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les licences des modèles restent à votre nom.",
       },
       {
         titre: "Une évolution n’est pas une correction",
         detail:
-          "Une nouvelle automatisation ou un périmètre élargi fait l’objet d’un devis complémentaire, en forfait fixe comme le projet initial. Vous savez ce que vous payez avant de lancer.",
+          "Une nouvelle automatisation ou un périmètre élargi fait l’objet d’un devis complémentaire, sur le même principe que le projet initial. Vous savez ce que vous payez avant de lancer.",
       },
     ],
     liees: [
@@ -3458,7 +3458,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "L’audit cartographie et priorise ; il ne fait pas monter vos équipes en compétence. C’est l’objet des formations IA en entreprise, souvent en suite d’audit.",
       },
       {
-        titre: "Ce n’est pas un forfait unique",
+        titre: "Ce n’est pas un format unique",
         detail:
           "Deux niveaux existent selon le périmètre : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Ils ne mobilisent pas le même travail.",
       },
@@ -3534,7 +3534,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [],
     nuances: [
       {
-        titre: "Ce n’est pas un forfait unique",
+        titre: "Ce n’est pas un format unique",
         detail:
           "Deux niveaux existent : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Un montant annoncé sans périmètre défini ne veut rien dire.",
       },
@@ -3845,12 +3845,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Sprints courts, démos régulières, validation métier à chaque étape",
       "Code et documentation livrés, équipes formées, prix sur devis après un échange",
     ],
-    chiffres: [
-      {
-        valeur: "3-5",
-        legende: "opérationnels en phase de test",
-      },
-    ],
+    chiffres: [],
     etapes: [
       {
         titre: "Cadrage et conception",
@@ -3860,7 +3855,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Recette et mise en production",
         detail:
-          "Tests utilisateurs par trois à cinq opérationnels, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
+          "Tests utilisateurs par ceux qui s’en serviront, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
       },
       {
         titre: "Évolution",
@@ -4138,7 +4133,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Développez-vous des applications IA sur mesure\u202f?",
     reponse: [
       "Oui, avec l’IA au cœur du produit et non greffée à la fin : agents autonomes capables d’agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n’est d’ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l’augmenter va plus vite et coûte moins cher. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n’est pas justifié.",
-      "Le développement se fait en forfait fixe sur un périmètre écrit, pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
+      "Le développement se fait sur un périmètre écrit, devis en main avant de commencer, pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
     ],
     points: [
       "IA-native : agents, automatisations et recherche sémantique intégrés dès la conception",
@@ -4166,7 +4161,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Développement par itérations",
         detail:
-          "Forfait fixe, livraisons intermédiaires visibles, retours intégrés au fil de l’eau. Les briques IA sont testées sur vos données réelles.",
+          "Livraisons intermédiaires visibles, retours intégrés au fil de l’eau. Les briques IA sont testées sur vos données réelles.",
       },
       {
         titre: "Mise en production et transfert",
@@ -4410,14 +4405,10 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     points: [
       "Ouvert à tous les postes d’encadrement, sur devis, après un échange",
       "On part des tâches réelles : reporting, comptes-rendus, mails, notes internes",
-      "3 à 5 méthodes pratiquées, utilisables dès le lendemain",
+      "Des méthodes pratiquées, utilisables dès le lendemain",
       "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
     ],
     chiffres: [
-      {
-        valeur: "3-5",
-        legende: "méthodes maîtrisées",
-      },
       {
         valeur: "2-15",
         legende: "participants en collectif",
@@ -4458,7 +4449,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Une journée de 7 à 8 h, une seule personne, jamais un groupe",
       "Sur votre poste réel, vos comptes et vos vrais documents",
       "ChatGPT, Claude et Gemini, extensions, transcripteurs, puis vos propres assistants",
-      "3 à 5 méthodes maîtrisées et un cahier de consignes qui reste le vôtre",
+      "Des méthodes maîtrisées et un cahier de consignes qui reste le vôtre",
     ],
     chiffres: [
       {
@@ -4468,10 +4459,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         valeur: "1",
         legende: "seule personne accompagnée",
-      },
-      {
-        valeur: "3-5",
-        legende: "méthodes maîtrisées",
       },
     ],
     etapes: [
@@ -4483,7 +4470,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Pratique sur vos cas",
         detail:
-          "3 à 5 cas concrets travaillés sur vos vrais documents, jusqu’à ce que la méthode soit acquise. On pratique, on ne se contente pas d’en parler.",
+          "Des cas concrets tirés de votre travail, traités sur vos vrais documents, jusqu’à ce que la méthode soit acquise. On pratique, on ne se contente pas d’en parler.",
       },
     ],
     nuances: [

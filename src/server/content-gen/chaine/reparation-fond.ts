@@ -112,7 +112,7 @@ const RENVOI =
   /(?<![\p{L}\p{N}])(?:voir|voyez|consultez|consulter|lisez|lire|découvrez|cliquez|retrouvez|rendez-vous\s+sur|ici|ci-dessous|ci-dessus|ci-contre|ce\s+lien|cette\s+page|ce\s+guide|cet\s+article|cette\s+étude|ce\s+rapport|notre\s+page|notre\s+guide|notre\s+article|en\s+savoir\s+plus)(?![\p{L}\p{N}])/iu;
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
-  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|(?:ce|cet|cette)(?!\s+(?:semaine|année|fois|mois|jour)(?![\p{L}]))|ces|la\s+première|le\s+premier|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
+  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|(?:ce|cet|cette)(?!\s+(?:semaine|année|fois|mois|jour)(?![\p{L}]))|ces|les\s+deux(?=\s*(?:[^\s\p{L}\p{N}]|$)|\s+(?:\p{L}+ent|ont|sont|vont|font|se|ne|y|en|aussi)(?![\p{L}])|\s+[ns]['’])|tou(?:s|tes)\s+deux|l(?:['’]|&apos;)\s*une?\s+et\s+l(?:['’]|&apos;)\s*autre|ces\s+derni(?:ers|ères)|la\s+première|le\s+premier|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
 /** « Condition : … » : ne vaut que pour la phrase qui la précède. */
 const CONDITION = /^[«"“(\s]*conditions?(?:\s|&nbsp;|&#160;)*:/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
@@ -360,6 +360,42 @@ function titresVides(html: string): number {
   return [...html.matchAll(/<\/h[2-6]>\s*(?=<h[2-6][\s>]|$)/gi)].length;
 }
 
+/** Listes sans aucune puce. */
+const listesVides = (html: string): number =>
+  [...html.matchAll(/<(ul|ol)(?:\s[^>]*)?>\s*<\/\1>/gi)].length;
+
+const APPORT = "<!--apport:[A-D]-->(?:(?!<!--apport:)[\\s\\S])*?<!--/apport-->";
+/** Un bloc apport, avec le paragraphe ou la puce qui ne contient que lui. */
+const BLOC_APPORT = new RegExp(`<(p|li)(?:\\s[^>]*)?>\\s*${APPORT}\\s*</\\1>|${APPORT}`, "g");
+
+/**
+ * Phrase visée SEULE dans son bloc apport : le bloc entier part (marqueurs compris). La passe de
+ * recensement ne fait rien ici : `nettoyer` y note la phrase. `controlerApports` juge ensuite.
+ */
+function retirerApportsSeuls(x: Contexte, html: string, section: Correction["section"]): string {
+  if (x.viser === undefined || x.candidats !== undefined) return html;
+  const editeurs = x.e.faits.map((f) => f.editeur);
+  const segments = segmenter(html);
+  const hypotheses = marquerBlocsExemple(segments, editeurs);
+  const sortie = html.replace(BLOC_APPORT, (bloc: string, _balise: unknown, position: number) => {
+    const texte = sansBalises(bloc);
+    if (phrasesDe(texte).length !== 1 || /<(?:ul|ol|table|h[1-6])[\s>]/i.test(bloc)) return bloc;
+    const motif = x.viser!(texte, section);
+    if (motif === null || !x.accepte.has(cleDe(section, texte))) return bloc;
+    const avant = html.slice(0, position);
+    const enTableau =
+      (avant.match(/<table(?=[\s>])/gi)?.length ?? 0) > (avant.match(/<\/table>/gi)?.length ?? 0);
+    const enExemple = segments.some((s, i) => hypotheses[i] && sansBalises(s).includes(texte));
+    if (enTableau || enExemple) return bloc;
+    if (/:\s*$/u.test(texte)) throw new Renoncer("la phrase annonce la suite du texte");
+    if (/:\s*$/u.test(sansBalises(avant))) throw new Renoncer("le texte qui précède l'annonce");
+    x.retraits.push({ section, motif, nature: "phrase", texte });
+    return "";
+  });
+  if (listesVides(sortie) > listesVides(html)) throw new Renoncer("une liste deviendrait vide");
+  return sortie;
+}
+
 function retirerPhrases(x: Contexte, article: ArticleRedige): ArticleRedige {
   const directAnswer = nettoyer(
     x,
@@ -373,8 +409,8 @@ function retirerPhrases(x: Contexte, article: ArticleRedige): ArticleRedige {
   }
   const { avant, sections } = decouperSections(article.bodyHtml);
   const bodyHtml =
-    nettoyerFragment(x, avant, "global") +
-    sections.map((s, i) => nettoyerFragment(x, s, i)).join("");
+    nettoyerFragment(x, retirerApportsSeuls(x, avant, "global"), "global") +
+    sections.map((s, i) => nettoyerFragment(x, retirerApportsSeuls(x, s, i), i)).join("");
   return { ...article, directAnswer, bodyHtml, faq: nettoyerFaq(x, article) };
 }
 
@@ -701,11 +737,19 @@ function chercherPartout(
   return { trouvees: [], cherche: null };
 }
 
-/** Un bloc `<!--apport:X-->` ne doit ni disparaître ni se vider : il compte à la porte (B07). */
+/** Types d'apport distincts exigés à la porte (B07, réglage `apportsMin` par défaut). */
+const APPORTS_DISTINCTS_MIN = 2;
+
+/**
+ * Un bloc `<!--apport:X-->` ne doit jamais se vider : il compte à la porte (B07). Un bloc retiré en
+ * entier n'est admis que s'il reste assez d'apports distincts non vides.
+ */
 function controlerApports(avant: ArticleRedige, apres: ArticleRedige): void {
   const a = extraireApports(avant.bodyHtml);
   const b = extraireApports(apres.bodyHtml);
-  if (a.length !== b.length || b.some((bloc, i) => estVide(bloc.html) && !estVide(a[i]!.html))) {
+  const vides = (blocs: typeof a) => blocs.filter((bloc) => estVide(bloc.html)).length;
+  const distincts = new Set(b.filter((bloc) => !estVide(bloc.html)).map((bloc) => bloc.type)).size;
+  if (vides(b) > vides(a) || (a.length !== b.length && distincts < APPORTS_DISTINCTS_MIN)) {
     throw new Renoncer("un bloc apport deviendrait vide");
   }
 }

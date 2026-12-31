@@ -214,6 +214,8 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // synthèse « Décryptage IA ». Le marqueur vient du seul chemin d'import
   // (consommateur, pas du pipeline de génération). Même cas qu'ArticleFaq.
   /^src\/server\/observatoire\/analysis\.ts$/,
+  // Son essai « compte sans crédit » : simule le routeur, aucun appel réel.
+  /^src\/server\/observatoire\/__tests__\/analysis-sans-credit\.spec\.ts$/,
   /^src\/features\/admin-blog\/actions\.ts$/,
   // admin-job-offers/actions.ts (PR #201) — CONSOMME `enqueueGoogleIndexingForUrls`
   // depuis src/server/content-gen/indexing pour pinger l'Indexing API sur les URLs

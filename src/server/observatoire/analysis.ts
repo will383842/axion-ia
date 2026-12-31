@@ -18,6 +18,8 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "../../../prisma/generated/client";
 import { generate as routerGenerate } from "../content-gen/providers/provider-router";
 import { parseLlmJson } from "../content-gen/shared/parse-llm-json";
+import { ProviderError } from "../content-gen/providers/IProvider";
+import { effacerPanneCredit, lirePanneCredit, noterPanneCredit } from "./synthese-sans-credit";
 import {
   readLatestSnapshot,
   countRealResponses,
@@ -182,6 +184,11 @@ export async function generateAndPersistAnalysis(
       return { ok: true, regenerated: false, basedOnTotal: existing.basedOnTotal };
     }
 
+    // Sans crédit : une tentative automatique par jour, pas une par passage (`force` essaie toujours).
+    if (!opts.force && (await lirePanneCredit())?.essaiDuJour) {
+      return { ok: false, reason: "quota" };
+    }
+
     const verifiedData = buildVerifiedDataBlock(snapshot);
     const userPrompt = `Rédige la synthèse d'analyse de l'Observatoire de l'IA 2026.\n\n${verifiedData}\n\nProduis UNIQUEMENT l'objet JSON décrit.`;
 
@@ -251,8 +258,18 @@ export async function generateAndPersistAnalysis(
       },
     });
 
+    await effacerPanneCredit();
     return { ok: true, regenerated: true, basedOnTotal: snapshot.totalResponses };
   } catch (e) {
+    if (e instanceof ProviderError && e.code === "quota_exhausted") {
+      // La version datée reste en ligne ; la panne n'est signalée qu'à son premier constat.
+      if (await noterPanneCredit()) {
+        capturerException(e, {
+          tags: { area: "observatoire", action: "generateAndPersistAnalysis" },
+        });
+      }
+      return { ok: false, reason: "quota" };
+    }
     capturerException(e, {
       tags: { area: "observatoire", action: "generateAndPersistAnalysis" },
     });

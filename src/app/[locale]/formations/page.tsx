@@ -947,7 +947,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Premières automatisations applicables",
-                      d: "Dès la 1ʳᵉ journée, les participants maîtrisent 3-5 automatisations applicables à leurs tâches, qui peuvent être mises en pratique tout de suite.",
+                      d: "Dès la 1ʳᵉ journée, les participants maîtrisent des automatisations applicables à leurs tâches, qui peuvent être mises en pratique tout de suite.",
                     },
                     {
                       t: "Adapté à toutes les tailles",
@@ -973,7 +973,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "First automations you can apply",
-                      d: "From day 1, participants master 3-5 automations applicable to their tasks, ready to be put into practice right away.",
+                      d: "From day 1, participants master automations applicable to their tasks, ready to be put into practice right away.",
                     },
                     {
                       t: "Fits all company sizes",

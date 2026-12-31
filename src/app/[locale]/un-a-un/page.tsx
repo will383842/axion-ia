@@ -811,8 +811,8 @@ export default async function UnAUnHubPage({ params }: Props) {
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
                 {isFr
-                  ? "Une journée entière consacrée à votre situation. Côté dirigeant : on prend de la hauteur — panorama IA de votre secteur préparé en amont, 5 à 10 leviers hiérarchisés, scénarios à 3 ans. Côté collaborateur : on pratique sur vos propres dossiers, et vous repartez avec 3 à 5 méthodes maîtrisées, utilisables dès le lendemain. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action. Un seul cap : du temps gagné et des décisions plus claires."
-                  : "A full day dedicated to your situation. Executive side: we take the high view — an AI landscape of your sector prepared in advance, 5 to 10 prioritised levers, 3-year scenarios. Team-member side: hands-on practice on your real files, and you leave with 3 to 5 mastered methods, usable the next day. Then your personalised deliverable (timing set in the quote): strategic framing note, or prompt playbook and action plan. One single goal: time saved and clearer decisions."}
+                  ? "Une journée entière consacrée à votre situation. Côté dirigeant : on prend de la hauteur — panorama IA de votre secteur préparé en amont, 5 à 10 leviers hiérarchisés, scénarios à 3 ans. Côté collaborateur : on pratique sur vos propres dossiers, et vous repartez avec des méthodes maîtrisées, utilisables dès le lendemain. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action. Un seul cap : du temps gagné et des décisions plus claires."
+                  : "A full day dedicated to your situation. Executive side: we take the high view — an AI landscape of your sector prepared in advance, 5 to 10 prioritised levers, 3-year scenarios. Team-member side: hands-on practice on your real files, and you leave with methods you have mastered, usable the next day. Then your personalised deliverable (timing set in the quote): strategic framing note, or prompt playbook and action plan. One single goal: time saved and clearer decisions."}
               </p>
             </div>
 
@@ -1012,7 +1012,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                       id: "benefice-jour",
                       question: "Qu'est-ce que je repars avec à la fin de la journée ?",
                       answer:
-                        "Côté collaborateur : 3 à 5 méthodes pratiquées sur vos propres dossiers pendant la journée, utilisables dès le lendemain. Côté dirigeant : une vision claire — le panorama IA de votre secteur et 5 à 10 leviers hiérarchisés. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action.",
+                        "Côté collaborateur : des méthodes pratiquées sur vos propres dossiers pendant la journée, utilisables dès le lendemain. Côté dirigeant : une vision claire — le panorama IA de votre secteur et 5 à 10 leviers hiérarchisés. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action.",
                     },
                     {
                       id: "rapport",

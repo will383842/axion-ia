@@ -3,7 +3,7 @@
  *
  * Sprint A · Phase 2 (Will 2026-05-25) — extrait depuis
  * `src/app/[locale]/sites-web-augmentes/page.tsx` (l.377-394). 4 pills :
- * Toute stack / RGPD natif / Chatbot RAG / Forfait fixe. Server-only, zéro
+ * Toute stack / RGPD natif / Chatbot RAG / Devis écrit. Server-only, zéro
  * JS, indépendant de toute ville.
  */
 
@@ -21,13 +21,13 @@ export function SitesWebTrustPills({ isFr }: SitesWebTrustPillsProps): ReactNode
         { icon: Globe, label: "Toute stack existante — on s'intègre" },
         { icon: ShieldCheck, label: "RGPD natif · hébergement EU" },
         { icon: Sparkles, label: "Chatbot RAG formé sur vos données" },
-        { icon: ArrowRight, label: "Forfait fixe · devis écrit" },
+        { icon: ArrowRight, label: "Devis écrit avant de commencer" },
       ]
     : [
         { icon: Globe, label: "Any existing stack — we integrate" },
         { icon: ShieldCheck, label: "GDPR native · EU hosting" },
         { icon: Sparkles, label: "RAG chatbot trained on your data" },
-        { icon: ArrowRight, label: "Fixed fee · written quote" },
+        { icon: ArrowRight, label: "Written quote before we start" },
       ];
 
   return (

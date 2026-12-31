@@ -3,7 +3,7 @@
  *
  * Fusion 2026-06-01 (Will) — calqué sur `AuditWhyNow` (template /audit) : 3
  * leviers de conversion courts et visuels, adaptés au web augmenté (concurrents
- * qui adoptent les agents, déploiement en semaines, forfait fixe).
+ * qui adoptent les agents, déploiement en semaines, devis écrit).
  *
  * FR canonique — EN = miroir (locale 301→FR).
  */
@@ -38,7 +38,7 @@ export function SitesWebWhyNow({ isFr }: SitesWebWhyNowProps): ReactNode {
     },
     {
       icon: BadgeCheck,
-      headline: isFr ? "Forfait fixe, pas un pari" : "Fixed fee, not a bet",
+      headline: isFr ? "Un devis, pas un pari" : "A quote, not a bet",
       sub: isFr ? "Devis écrit, vous possédez le code." : "Written quote, you own the code.",
     },
   ];

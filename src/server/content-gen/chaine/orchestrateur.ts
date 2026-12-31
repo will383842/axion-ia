@@ -75,6 +75,8 @@ import type { ExemplesRecents } from "./roles/exemples-recents";
 import { critiquerArticle, type ResultatExpert } from "./roles/expert-critique";
 import { secteurPourCritique } from "./roles/secteur-critique";
 import { editerForme } from "./roles/editeur-forme";
+import { dansTableauDHypotheses, retablirBlocs } from "./roles/fusion-edition";
+import { phrases } from "./roles/phrases-verifiables";
 import {
   controlerSeo,
   normaliserMarque,
@@ -998,6 +1000,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let verificationCibleeFaite = false;
   /** Article d'avant l'édition tant que ce que l'éditeur a touché n'est pas rejugé. */
   let avantEditionEnAttente: ArticleRedige | null = null;
+  /** Notes de la dernière édition (morceaux non gardés) : remplacées à chaque passage. */
+  let notesEdition: CorrectionARelire[] = [];
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -1185,18 +1189,119 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       return false;
     });
 
+  /** Les avis du vérificateur qui portent sur cette phrase (entière, ou un fragment d'elle). */
+  const avisDeLaPhrase = (phrase: string): CorrectionARelire[] => {
+    const cle = ` ${normaliserTitre(phrase)} `;
+    return avertissements.filter((a) => {
+      if (!estAvisANuancer(a)) return false;
+      return (a.verification?.affirmation ?? "")
+        .split(/(?<=[.!?])\s+/)
+        .map(normaliserTitre)
+        .some((m) => m !== "" && (` ${m} `.includes(cle) || cle.includes(` ${m} `)));
+    });
+  };
+
   /**
-   * Rejuge ce que l'éditeur a touché. Succès : les avis des phrases validées ou disparues sont levés,
-   * les autres phrases ciblées deviennent des doutes. Sinon : tous les avis restent.
+   * Suite d'une dernière vérification : une phrase ANCIENNE encore douteuse. Reprochée « à
+   * nuancer » : retirée par la réparation existante (borne de mots commune), à défaut doute. Jamais
+   * reprochée par le vérificateur complet : gardée, simple note. Ligne de tableau d'hypothèses :
+   * jamais retirée.
+   */
+  async function traiterAnciennes(
+    article: ArticleRedige,
+    doutes: ReadonlyArray<Correction>,
+    entree: EntreeRedaction,
+  ): Promise<ArticleRedige> {
+    const aRetirer: Array<{ correction: Correction; avis: CorrectionARelire }> = [];
+    for (const d of doutes) {
+      const phrase = d.verification?.affirmation ?? "";
+      const avis = avisDeLaPhrase(phrase);
+      const reproche = avis.find((a) => a.probleme.startsWith(`${CODE_A_NUANCER} :`));
+      if (reproche === undefined) {
+        for (const a of avis) {
+          const i = avertissements.indexOf(a);
+          if (i < 0 || !estDoute(a)) continue;
+          const { nature: _doute, ...note } = a;
+          avertissements[i] = note;
+          await journal("edite", `avertissement : phrase gardée, à vérifier : « ${phrase} »`);
+        }
+      } else if (!dansTableauDHypotheses(article, phrase)) {
+        aRetirer.push({
+          correction: {
+            section: d.section,
+            probleme: reproche.probleme,
+            attendu: reproche.attendu,
+            verification: { affirmation: phrase, motif: "a_nuancer" },
+          },
+          avis: reproche,
+        });
+      }
+    }
+    if (aRetirer.length === 0) return article;
+    const reparation = reparerDefautsDuVerificateur(
+      entree,
+      article,
+      aRetirer.map((r) => r.correction),
+      cumulRetraits,
+    );
+    // Retrait impossible : doute et relecture humaine, comme pour toute réparation.
+    for (const g of reparation.gardes) {
+      const motif = `Affirmation que les sources ne confirment pas (non retirée : ${g.motif})`;
+      noter(
+        avertissements,
+        { section: g.section, probleme: g.probleme, attendu: motif },
+        "verificateur",
+        true,
+        { motif, critere: "B02", ...(g.phrase !== undefined ? { phrase: g.phrase } : {}) },
+      );
+      fondNonCorrige = true;
+    }
+    if (!reparation.ok) {
+      await journal("edite", `réparation sans appel impossible : ${reparation.raison}`);
+      return article;
+    }
+    cumulRetraits = reparation.cumul;
+    phrasesRetirees = true;
+    for (const r of reparation.retraits) {
+      const geste = r.nature === "phrase" ? "phrase retirée" : "lien retiré, texte gardé";
+      const detail = `${geste} (${r.motif}) : « ${r.texte.slice(0, 280)} »`;
+      await journal("edite", `réparation sans appel, section ${String(r.section)} : ${detail}`);
+      avertissements.push({
+        section: r.section,
+        probleme: "phrase_retiree",
+        attendu: detail,
+        demandeePar: "verificateur",
+      });
+    }
+    // La phrase partie, son avis part avec elle.
+    const reste = ` ${normaliserTitre(corpsPourPorte(reparation.article).replace(/<[^>]*>/g, " "))} `;
+    for (const { correction, avis } of aRetirer) {
+      const i = avertissements.indexOf(avis);
+      const phrase = normaliserTitre(correction.verification?.affirmation ?? "");
+      if (i >= 0 && !reste.includes(` ${phrase} `)) avertissements.splice(i, 1);
+    }
+    for (const c of reparation.problemes.filter((p) => estCorrectionGrave(p))) {
+      noter(avertissements, c, "redacteur", true);
+      fondNonCorrige = true;
+    }
+    return reparation.article;
+  }
+
+  /**
+   * Rejuge ce que l'éditeur a touché. Succès : les avis des phrases validées ou disparues sont levés ;
+   * une phrase neuve douteuse rend sa place au bloc d'origine, une phrase ancienne suit
+   * `traiterAnciennes`, le reste devient un doute. Sinon : tous les avis restent. Rend l'article.
    */
   async function verifierApresEdition(
     avant: ArticleRedige,
     apres: ArticleRedige,
-    faits: ReadonlyArray<FaitSource>,
+    entree: EntreeRedaction,
     intertitresDuPlan: ReadonlyArray<string>,
-  ): Promise<void> {
+  ): Promise<ArticleRedige> {
+    const { faits } = entree;
+    const origine = articleMarqueNormalisee(avant);
     const { cibles, neuves, suivis } = ciblesApresEdition(
-      articleMarqueNormalisee(avant),
+      origine,
       apres,
       avertissements.filter(estAvisANuancer),
       faits,
@@ -1213,9 +1318,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         noterAvis(avertissements, d);
       }
     };
-    const garder = async (motif: string) => {
+    const garder = async (motif: string): Promise<ArticleRedige> => {
       ajouterDoutes(neuves.map(douteCible));
       await journal("edite", `avertissement : dernière vérification non faite (${motif})`);
+      return apres;
     };
     let validees: ReadonlyArray<string> = [];
     let doutes: ReadonlyArray<Correction> = [];
@@ -1237,20 +1343,50 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
     }
     const bonnes = new Set(validees.map(normaliserTitre));
+    const phraseDe = (d: Correction) => d.verification?.affirmation ?? "";
+    const nouvelles = new Set(neuves.map((c) => normaliserTitre(c.phrase)));
+    const estNeuve = (d: Correction) => nouvelles.has(normaliserTitre(phraseDe(d)));
+    // Phrase neuve douteuse : le bloc d'origine revient.
+    const retour = retablirBlocs(origine, apres, doutes.filter(estNeuve).map(phraseDe));
+    let article = retour.article;
+    const revenues = new Set(retour.retablies.map(normaliserTitre));
+    const revenu = (a: Correction) => {
+      // UNE phrase de l'affirmation revenue suffit : les autres peuvent être dans un autre bloc.
+      const visees = phrases(a.verification?.affirmation ?? "")
+        .map(normaliserTitre)
+        .filter(Boolean);
+      return retour.retablis.some((t) => visees.some((v) => normaliserTitre(t).includes(v)));
+    };
     const leves = new Set(
-      suivis.filter((s) => s.requises.every((r) => bonnes.has(r))).map((s) => s.avis),
+      suivis
+        .filter((s) => s.requises.every((r) => bonnes.has(r)) && !revenu(s.avis))
+        .map((s) => s.avis),
     );
     for (let i = avertissements.length - 1; i >= 0; i--) {
       if (leves.has(avertissements[i]!)) avertissements.splice(i, 1);
     }
-    ajouterDoutes(doutes);
-    nuancesDe.set(apres, avertissements.filter(estAvisANuancer));
+    for (const t of retour.retablis) {
+      await journal(
+        "edite",
+        `avertissement : phrase de l'éditeur non confirmée, texte d'origine repris : « ${t.slice(0, 280)} »`,
+      );
+    }
+    const anciennes = doutes.filter((d) => !estNeuve(d));
+    // Sans avis d'origine, rien ne porte déjà la phrase : le doute est posé comme avant.
+    const orphelines = anciennes.filter((d) => avisDeLaPhrase(phraseDe(d)).length === 0);
+    article = await traiterAnciennes(article, anciennes, entree);
+    ajouterDoutes([
+      ...doutes.filter((d) => estNeuve(d) && !revenues.has(normaliserTitre(phraseDe(d)))),
+      ...orphelines,
+    ]);
+    nuancesDe.set(article, avertissements.filter(estAvisANuancer));
     if (cibles.length > 0) {
       await journal(
         "edite",
         `dernière vérification : ${validees.length} phrase(s) confirmée(s), ${retenus(doutes).length} à relire`,
       );
     }
+    return article;
   }
 
   /** Posé dès que le dossier est établi sous l'objectif de sources. */
@@ -2196,6 +2332,43 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           article = articleMarqueNormalisee(edition.article);
           articleCourant = article;
         }
+        // Ce que la correction de forme n'a pas gardé se lit : simples notes, jamais bloquantes.
+        for (const n of notesEdition) {
+          const i = avertissements.indexOf(n);
+          if (i >= 0) avertissements.splice(i, 1);
+        }
+        notesEdition = [];
+        if (edition.verdict !== "illisible") {
+          const rejets = [
+            ...(edition.motifRejet
+              ? [
+                  {
+                    section: "global" as const,
+                    motif: edition.motifRejet,
+                    quoi: "Texte corrigé refusé en entier",
+                  },
+                ]
+              : []),
+            ...(edition.rejetsPartiels ?? []).map((r) => ({
+              ...r,
+              quoi: "Correction de forme non gardée en tout ou partie",
+            })),
+          ];
+          for (const r of rejets) {
+            const note: CorrectionARelire = {
+              section: r.section,
+              probleme: r.motif,
+              attendu: `${r.quoi} : texte d'origine conservé`,
+              demandeePar: "editeur",
+            };
+            notesEdition.push(note);
+            avertissements.push(note);
+            await journal(
+              "edite",
+              `avertissement : ${r.quoi.toLowerCase()} (${r.motif}, section ${String(r.section)})`,
+            );
+          }
+        }
         const renvoi =
           edition.verdict === "illisible"
             ? []
@@ -2249,7 +2422,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const avant: ArticleRedige = avantEditionEnAttente;
         avantEditionEnAttente = null;
         const plan = structure.planHn.map((p) => p.intitule);
-        await verifierApresEdition(avant, article, faits, plan);
+        const juge = article;
+        article = await verifierApresEdition(avant, article, entreeRedaction, plan);
+        if (article !== juge) {
+          articleCourant = article;
+          for (const j of jets) if (j.article === juge) j.article = article;
+        }
       }
       auPorte = false;
 

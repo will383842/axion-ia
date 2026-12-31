@@ -4,6 +4,8 @@
 // par SMTP) vers `sonde-livraison@axion-ia.com` (boîte Zoho), puis lit ses en-têtes et rend un verdict :
 //   · SPF, DKIM et DMARC passent-ils (`Authentication-Results`) ?
 //   · le `Message-ID` que nous avons posé est-il arrivé intact (le relais ne le réécrit pas) ?
+//   · notre `References` est-il gardé ? S'il l'est, les réponses restent rattachées même quand le
+//     `Message-ID` est réécrit : simple information, pas d'alerte.
 //   · combien de temps le message a-t-il mis ?
 // Le verdict est affiché sur l'écran « E-mails envoyés » (carte « Sonde de livraison »).
 //
@@ -57,6 +59,8 @@ const MARGE_RECHERCHE_MS = 5 * 60 * 1000;
 export interface ContexteVerdict {
   /** `Message-ID` rendu par notre transporteur à l'envoi. */
   readonly messageIdEnvoye?: string | null;
+  /** Identifiant posé par la sonde dans `References`. */
+  readonly referenceEnvoyee?: string | null;
   readonly envoyeLe?: Date | null;
   readonly recuLe?: Date | null;
 }
@@ -94,6 +98,15 @@ export function verdictSonde(entetes: Entetes, contexte: ContexteVerdict = {}): 
     messageIdIntact = attendu.some((a) => lus.includes(a));
   }
 
+  let referencesGardees: boolean | null = null;
+  const reference = contexte.referenceEnvoyee ? formesMessageId(contexte.referenceEnvoyee) : [];
+  if (reference.length > 0) {
+    const gardees = (entetes["references"] ?? [])
+      .flatMap((v) => v.split(/[\s<>,]+/))
+      .flatMap(formesMessageId);
+    referencesGardees = reference.some((r) => gardees.includes(r));
+  }
+
   const delaiMs =
     contexte.envoyeLe && contexte.recuLe
       ? Math.max(0, contexte.recuLe.getTime() - contexte.envoyeLe.getTime())
@@ -114,7 +127,20 @@ export function verdictSonde(entetes: Entetes, contexte: ContexteVerdict = {}): 
       );
     }
   }
-  if (messageIdIntact === false) problemes.push("Message-ID réécrit par le relais");
+  const informations: string[] = [];
+  if (messageIdIntact === false && referencesGardees === true) {
+    informations.push(
+      "Message-ID réécrit par le relais, mais References est gardé : les réponses restent rattachées",
+    );
+  } else if (messageIdIntact === false) {
+    problemes.push(
+      referencesGardees === false
+        ? "Message-ID réécrit par le relais, et References non gardé"
+        : "Message-ID réécrit par le relais",
+    );
+  } else if (referencesGardees === false) {
+    informations.push("References non gardé par le relais (le Message-ID n'est pas réécrit)");
+  }
   if (delaiMs !== null && delaiMs > DELAI_LENT_MS) {
     problemes.push(`acheminement lent (${Math.round(delaiMs / 60000)} min)`);
   }
@@ -125,8 +151,10 @@ export function verdictSonde(entetes: Entetes, contexte: ContexteVerdict = {}): 
     dkim,
     dmarc,
     messageIdIntact,
+    referencesGardees,
     delaiMs,
     problemes,
+    informations,
   };
 }
 
@@ -137,6 +165,8 @@ interface EtatEnAttente {
   readonly envoyeLe: string;
   readonly messageId: string;
   readonly jeton: string;
+  /** Absent d'un message parti avant que la sonde ne pose `References`. */
+  readonly references?: string;
 }
 
 const jourUtc = (d: Date): string => d.toISOString().slice(0, 10);
@@ -153,12 +183,18 @@ async function ecrireValeur(cle: string, value: object, description: string): Pr
 
 function lireEtat(v: Record<string, unknown> | null): EtatEnAttente | null {
   if (!v) return null;
-  const { jour, envoyeLe, messageId, jeton } = v;
+  const { jour, envoyeLe, messageId, jeton, references } = v;
   return typeof jour === "string" &&
     typeof envoyeLe === "string" &&
     typeof messageId === "string" &&
     typeof jeton === "string"
-    ? { jour, envoyeLe, messageId, jeton }
+    ? {
+        jour,
+        envoyeLe,
+        messageId,
+        jeton,
+        ...(typeof references === "string" ? { references } : {}),
+      }
     : null;
 }
 
@@ -196,6 +232,7 @@ export interface OptionsSonde {
     subject: string;
     html: string;
     text: string;
+    references: string;
   }) => Promise<{ messageId: string }>;
 }
 
@@ -278,11 +315,18 @@ async function envoyer(maintenant: Date, opts: OptionsSonde): Promise<CompteRend
     return { action: "trop-tard" };
   }
   const jeton = `${jourUtc(maintenant).replaceAll("-", "")}-${Math.random().toString(36).slice(2, 8)}`;
+  const references = `<sonde-${jeton}@axion-ia.com>`;
   // État PROVISOIRE avant l'envoi : si l'envoi réussit mais que l'écriture suivante échoue, le passage
   // suivant retrouve le jeton et cherche le message au lieu d'en renvoyer un autre.
   await ecrireValeur(
     CLE_ETAT,
-    { jour: jourUtc(maintenant), envoyeLe: maintenant.toISOString(), messageId: "", jeton },
+    {
+      jour: jourUtc(maintenant),
+      envoyeLe: maintenant.toISOString(),
+      messageId: "",
+      jeton,
+      references,
+    },
     "Sonde de livraison : envoi en cours, en attente de lecture.",
   );
   const envoi =
@@ -295,6 +339,7 @@ async function envoyer(maintenant: Date, opts: OptionsSonde): Promise<CompteRend
   try {
     ({ messageId } = await envoi({
       to: ADRESSE_SONDE,
+      references,
       subject: `Sonde de livraison Axion-IA.com ${jeton}`,
       text: "Message de contrôle automatique de la chaîne d'envoi. Aucune action n'est attendue.",
       html: "<p>Message de contrôle automatique de la chaîne d'envoi. Aucune action n'est attendue.</p>",
@@ -308,7 +353,7 @@ async function envoyer(maintenant: Date, opts: OptionsSonde): Promise<CompteRend
   // Une erreur d'écriture ici n'est PAS un envoi refusé : elle remonte au passage (action « erreur »).
   await ecrireValeur(
     CLE_ETAT,
-    { jour: jourUtc(maintenant), envoyeLe: maintenant.toISOString(), messageId, jeton },
+    { jour: jourUtc(maintenant), envoyeLe: maintenant.toISOString(), messageId, jeton, references },
     "Sonde de livraison : message de contrôle envoyé, en attente de lecture.",
   );
   return { action: "envoyee" };
@@ -381,6 +426,7 @@ async function chercher(
     }
     const brut = verdictSonde(entetes, {
       messageIdEnvoye: attente.messageId,
+      referenceEnvoyee: attente.references ?? null,
       envoyeLe,
       recuLe: trouve.receivedAt,
     });
