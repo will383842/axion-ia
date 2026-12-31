@@ -183,6 +183,12 @@ describe("contrôle vidéo", () => {
     if (r.statut === "indisponible") throw new Error("attendu");
     expect(r.casses).toBe(0);
   });
+  it("plan en 404 (aucune vidéo publiée) : dit comme tel, pas « injoignable »", async () => {
+    const lire = async (status: number) =>
+      sondeVideo({ fetcher: (async () => rep("", { status })) as never, hote: "axion-ia.com" });
+    expect(await lire(404)).toMatchObject({ motif: "plan vidéo en 404 : aucune vidéo publiée" });
+    expect(await lire(500)).toMatchObject({ motif: "sitemap vidéo injoignable" });
+  });
   it("une vidéo en 404 est signalée", async () => {
     const xml =
       "<urlset><url><video:video><video:content_loc>https://axion-ia.com/v/a.mp4</video:content_loc><video:thumbnail_loc>https://axion-ia.com/v/a.jpg</video:thumbnail_loc></video:video></url></urlset>";

@@ -253,7 +253,14 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
       key: "i",
       header: "Lu par Google le",
       align: "right",
-      cell: (s) => dateLue(s.derniereLecture),
+      cell: (s) =>
+        s.derniereLecture ? (
+          dateLue(s.derniereLecture)
+        ) : s.chemin.endsWith("/sitemap-videos.xml") ? (
+          <span>pas lu : ce plan répond 404 tant qu&apos;aucune vidéo n&apos;est publiée</span>
+        ) : (
+          "pas lu : Google ne donne aucune date"
+        ),
     },
   ];
   return (

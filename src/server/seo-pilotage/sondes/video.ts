@@ -34,6 +34,10 @@ export async function sondeVideo(deps: DepsVideo): Promise<SondeVideoResultat> {
     {},
     deps.delaiMs,
   );
+  // 404 VOULU : la route du plan le rend tant qu'aucune vidéo n'est publiée.
+  if (s.ok && s.res.status === 404) {
+    return { statut: "indisponible", motif: "plan vidéo en 404 : aucune vidéo publiée" };
+  }
   if (!s.ok || !s.res.ok) return { statut: "indisponible", motif: "sitemap vidéo injoignable" };
   const ressources = ressourcesVideo(await texteBorne(s.res)).slice(0, RESSOURCES_MAX);
   if (ressources.length === 0) {
