@@ -323,7 +323,7 @@ jobs:
           esac
 
           # La valeur vient d'un secret GitHub portant le MÊME nom que la
-          # variable Coolify. Aucune saisie libre n'entre ici.
+          # variable Coolify (seul repli : SENTRY_READ_TOKEN, voir `env`). Aucune saisie libre n'entre ici.
           valeur="${!CIBLE:-}"
           # ⚠️ Un secret posé par `… | gh secret set` porte le RETOUR À LA LIGNE du
           #    pipe (mesuré le 2026-09-02 : 94 caractères pour un jeton de 93). Posé
