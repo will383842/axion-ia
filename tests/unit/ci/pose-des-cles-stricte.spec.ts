@@ -138,8 +138,12 @@ function jouer(
     if (!condition(e.si, entrees)) continue;
     const env: Record<string, string> = {};
     for (const [k, v] of Object.entries(e.env)) {
-      const [source, nom] = v.split(".") as [string, string];
-      env[k] = (source === "inputs" ? entrees[nom] : coffre[nom]) ?? "";
+      // `a || b` : la première valeur non vide, comme dans une expression GitHub.
+      const valeurs = v.split("||").map((terme) => {
+        const [source, nom] = terme.trim().split(".") as [string, string];
+        return (source === "inputs" ? entrees[nom] : coffre[nom]) ?? "";
+      });
+      env[k] = valeurs.find((x) => x !== "") ?? "";
     }
     const r = spawnSync("bash", ["-e", "-c", e.code.replaceAll("/tmp/", `${dossier}/`)], {
       env: {
@@ -481,6 +485,16 @@ describe("clés du site ET du worker (relecture 522)", () => {
       expect(connue.ecritures.split("\n").map((l) => l.split(" ")[0])).toEqual(["PATCH", "PATCH"]);
     },
   );
+  it("🔴 SENTRY_READ_TOKEN : vient de SENTRY_AUTH_TOKEN seulement si le jeton de lecture manque", () => {
+    const cle = "SENTRY_READ_TOKEN";
+    const repli = jouer(cle, "OUI", { SENTRY_AUTH_TOKEN: VALEUR });
+    expect([repli.code, repli.site, repli.worker]).toEqual([0, VALEUR, VALEUR]);
+    expect(repli.sortie).not.toContain("SENTINELLE");
+    const lecture = jouer(cle, "OUI", { [cle]: VALEUR, SENTRY_AUTH_TOKEN: "autre" });
+    expect([lecture.site, lecture.worker]).toEqual([VALEUR, VALEUR]);
+    const rien = jouer(cle, "OUI", {});
+    expect([rien.code === 0, rien.ecritures]).toEqual([false, ""]);
+  });
   it("une clé du site absente du worker n'y est toujours pas créée", () => {
     const r = jouer("AUTH_SECRET", "OUI", { AUTH_SECRET: VALEUR });
     expect([r.site, r.worker]).toEqual([VALEUR, undefined]);

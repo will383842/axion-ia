@@ -124,6 +124,7 @@ on:
           - SEO_EQUIPE_PLAFOND_SEMAINE_USD
           - SEO_EQUIPE_PLAFOND_MENSUEL_USD
           # Jeton de lecture Sentry : lu par la console ET le worker (`sources-site`), créé sur les deux.
+          # Seule exception au « même nom » : sans secret SENTRY_READ_TOKEN, il vient de SENTRY_AUTH_TOKEN.
           - SENTRY_READ_TOKEN
           # Nom court de l'organisation Sentry : lu avec le jeton ci-dessus, mêmes lecteurs, créé sur les deux.
           - SENTRY_ORG_SLUG
@@ -310,7 +311,7 @@ jobs:
           SEO_EQUIPE_PLAFOND_JOUR_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_JOUR_USD }}
           SEO_EQUIPE_PLAFOND_SEMAINE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_SEMAINE_USD }}
           SEO_EQUIPE_PLAFOND_MENSUEL_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD }}
-          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG_SLUG: ${{ secrets.SENTRY_ORG_SLUG }}
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           PLAUSIBLE_API_KEY: ${{ secrets.PLAUSIBLE_API_KEY }}
@@ -329,7 +330,7 @@ jobs:
           esac
 
           # La valeur vient d'un secret GitHub portant le MÊME nom que la
-          # variable Coolify. Aucune saisie libre n'entre ici.
+          # variable Coolify (seul repli : SENTRY_READ_TOKEN, voir `env`). Aucune saisie libre n'entre ici.
           valeur="${!CIBLE:-}"
           # ⚠️ Un secret posé par `… | gh secret set` porte le RETOUR À LA LIGNE du
           #    pipe (mesuré le 2026-09-02 : 94 caractères pour un jeton de 93). Posé
@@ -480,7 +481,7 @@ jobs:
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
           PLAUSIBLE_API_KEY: ${{ secrets.PLAUSIBLE_API_KEY }}
           PLAUSIBLE_SITE_ID: ${{ secrets.PLAUSIBLE_SITE_ID }}
-          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG_SLUG: ${{ secrets.SENTRY_ORG_SLUG }}
           PLAUSIBLE_GOALS: ${{ secrets.PLAUSIBLE_GOALS }}
           PLAUSIBLE_GOAL_CONVERSION: ${{ secrets.PLAUSIBLE_GOAL_CONVERSION }}

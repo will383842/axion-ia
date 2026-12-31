@@ -229,16 +229,22 @@ describe("interrupteurs des tâches du pilotage SEO dans coolify-drapeau.yml", (
   );
 });
 
+// Secret GitHub qui porte la clé : celui du même nom, sauf le jeton Sentry (repli sur le jeton existant).
+const secretDe = (cle: string): string =>
+  cle === "SENTRY_READ_TOKEN"
+    ? "secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN"
+    : `secrets.${cle}`;
+
 describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {
   it.each(VARIABLES)("%s est dans la liste fermée, une seule fois", (cle) => {
     expect(variable.match(new RegExp(`^\\s+- ${cle}$`, "gm"))?.length).toBe(1);
   });
-  it.each(VARIABLES)("%s est lue depuis le secret GitHub du même nom", (cle) => {
-    expect(variable).toContain(`${cle}: \${{ secrets.${cle} }}`);
+  it.each(VARIABLES)("%s est lue depuis le secret GitHub prévu", (cle) => {
+    expect(variable).toContain(`${cle}: \${{ ${secretDe(cle)} }}`);
   });
   it.each(VARIABLES_WORKER)("%s est transmise au worker", (cle) => {
     const worker = variable.slice(variable.indexOf("- name: Poser sur le worker"));
-    expect(worker).toContain(`${cle}: \${{ secrets.${cle} }}`);
+    expect(worker).toContain(`${cle}: \${{ ${secretDe(cle)} }}`);
   });
   it.each(CLES_WORKER_SEULEMENT)("%s n'est jamais écrite sur l'application web", (cle) => {
     const poser = etape("Poser la variable");
@@ -254,7 +260,7 @@ describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {
   });
   it.each(CLES_WORKER_SEULEMENT)("%s est CRÉÉE sur le worker si elle y est absente", (cle) => {
     const worker = etape("Poser sur le worker");
-    expect(worker).toContain(`${cle}: \${{ secrets.${cle} }}`);
+    expect(worker).toContain(`${cle}: \${{ ${secretDe(cle)} }}`);
     expect(worker).toMatch(new RegExp(`${cle}[^\\n]*\\) methode=POST`));
     expect(worker).toContain('-X "$methode"');
     // Le POST est réservé à la liste fermée : les autres clés restent « rien à faire ».
