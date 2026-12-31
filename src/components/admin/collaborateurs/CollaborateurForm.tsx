@@ -936,8 +936,8 @@ export function CollaborateurForm({
             <p className="mt-2">{liste(f.skills).join(" · ")}</p>
           ) : null}
         </section>
-        <section aria-label="Indexation" className="rounded border p-4">
-          <h2 className="text-lg font-semibold">Indexation</h2>
+        <section aria-label="Fiche" className="rounded border p-4">
+          <h2 className="text-lg font-semibold">Fiche</h2>
           <AdminBadge tone={indexabilite.complete ? "success" : "warning"}>
             {indexabilite.complete ? "Complète" : "À compléter"}
           </AdminBadge>
