@@ -30,7 +30,10 @@ async function rendre(payload: Record<string, unknown>, locale: "fr" | "en" = "f
     { oppositionHref: "https://axion-ia.com/fr/opposition?jeton=exemple", lienEspace: null },
     async () => ({
       html: await render(element, { pretty: false }),
-      text: (await render(element, { plainText: true })).replaceAll(EMAIL_LEGAL.address, ""),
+      // L'année du pied de page suit le calendrier : figée pour l'instantané.
+      text: (await render(element, { plainText: true }))
+        .replaceAll(EMAIL_LEGAL.address, "")
+        .replace(/© \d{4}/g, "© 2026"),
     }),
   );
 }
