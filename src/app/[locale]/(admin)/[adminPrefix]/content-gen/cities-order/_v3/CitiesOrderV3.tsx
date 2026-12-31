@@ -51,6 +51,8 @@ import { palierLabel } from "@/server/content-gen/cities/population-tiers";
 
 export interface CitiesOrderRow {
   readonly villeSlug: string;
+  /** Nom affiché de la ville ; à défaut, son identifiant. */
+  readonly villeNom?: string;
   readonly rank: number;
   readonly pinned: boolean;
   readonly pinnedAt: Date | null;
@@ -69,6 +71,12 @@ interface Props {
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
+
+const nomDe = (r: CitiesOrderRow): string => r.villeNom ?? r.villeSlug;
+
+/** Texte comparable : sans accents, en minuscules, tirets lus comme des espaces. */
+const comparable = (t: string): string =>
+  t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/-/g, " ").trim();
 
 function formatPop(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} M`;
@@ -126,14 +134,14 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
 
   // Lignes filtrées affichées (préserve l'ordre rank)
   const visibleRows = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = comparable(search);
     return rows.filter((r) => {
       if (filterRegion && r.regionSlug !== filterRegion) return false;
       if (filterDept && r.deptCode !== filterDept) return false;
       if (filterTier && r.tier !== filterTier) return false;
       if (filterPinned === "pinned" && !r.pinned) return false;
       if (filterPinned === "unpinned" && r.pinned) return false;
-      if (q && !r.villeSlug.toLowerCase().includes(q)) return false;
+      if (q && !comparable(`${nomDe(r)} ${r.villeSlug}`).includes(q)) return false;
       return true;
     });
   }, [rows, search, filterRegion, filterDept, filterTier, filterPinned]);
@@ -197,6 +205,8 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
     async (slug: string, nextPinned: boolean) => {
       const previousRows = rows;
       const now = nextPinned ? new Date() : null;
+      const ligne = rows.find((r) => r.villeSlug === slug);
+      const nom = ligne ? nomDe(ligne) : slug;
       setRows(
         rows.map((r) => (r.villeSlug === slug ? { ...r, pinned: nextPinned, pinnedAt: now } : r)),
       );
@@ -204,7 +214,7 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
 
       try {
         await pinCity({ slug, pinned: nextPinned });
-        toast.success(nextPinned ? `${slug} : épinglée` : `${slug} : n'est plus épinglée`);
+        toast.success(nextPinned ? `${nom} : épinglée` : `${nom} : n'est plus épinglée`);
       } catch (err) {
         // Détail technique en console, message métier fixe à l'écran.
         setRows(previousRows);
@@ -251,11 +261,11 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
         >
           <input
             type="search"
-            placeholder="Rechercher slug…"
+            placeholder="Rechercher une ville…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="admin-input admin-input-sm"
-            aria-label="Recherche slug ville"
+            aria-label="Rechercher une ville"
           />
           <select
             value={filterRegion}
@@ -402,7 +412,7 @@ function SortableRow({ row, isPinning, onTogglePin, style }: SortableRowProps): 
         {...attributes}
         {...listeners}
         className="cursor-grab touch-none px-2 text-[color:var(--color-admin-fg-soft)]"
-        aria-label={`Déplacer ${row.villeSlug}`}
+        aria-label={`Déplacer ${nomDe(row)}`}
       >
         ⋮⋮
       </button>
@@ -410,7 +420,7 @@ function SortableRow({ row, isPinning, onTogglePin, style }: SortableRowProps): 
         #{row.rank}
       </span>
       <span className="flex-1 truncate font-medium text-[color:var(--color-admin-fg)]">
-        {row.villeSlug}
+        {nomDe(row)}
       </span>
       <AdminBadge tone={tierTone(row.tier)}>{row.tier}</AdminBadge>
       <span className="w-16 text-right text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-soft)]">
@@ -430,7 +440,7 @@ function SortableRow({ row, isPinning, onTogglePin, style }: SortableRowProps): 
             : "border-[color:var(--color-admin-border)] text-[color:var(--color-admin-fg-soft)]",
           isPinning ? "opacity-50" : "",
         )}
-        aria-label={row.pinned ? `Désépingler ${row.villeSlug}` : `Épingler ${row.villeSlug}`}
+        aria-label={row.pinned ? `Désépingler ${nomDe(row)}` : `Épingler ${nomDe(row)}`}
         aria-pressed={row.pinned}
       >
         {row.pinned ? "Épinglée" : "Épingler"}

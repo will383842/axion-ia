@@ -309,7 +309,7 @@ describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
     await user.click(screen.getByText("Enregistrer en brouillon"));
     await vi.waitFor(() => {
       expect(toastErrorMock).toHaveBeenCalledWith(
-        "La campagne n'a pas été créée. Votre saisie est gardée : réessayez.",
+        "La création n'a pas abouti. Votre saisie est gardée. Regardez la liste des campagnes avant de réessayer.",
       );
     });
     await user.click(screen.getByText("← Précédent"));

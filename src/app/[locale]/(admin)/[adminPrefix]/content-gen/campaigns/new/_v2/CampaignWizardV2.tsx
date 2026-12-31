@@ -465,7 +465,9 @@ export function CampaignWizardV2({
       // Détail technique en console — le toast porte un message métier fixe,
       // jamais err.message brut.
       console.error("[campaign-wizard] création de campagne en échec :", err);
-      toast.error("La campagne n'a pas été créée. Votre saisie est gardée : réessayez.");
+      toast.error(
+        "La création n'a pas abouti. Votre saisie est gardée. Regardez la liste des campagnes avant de réessayer.",
+      );
       update("submitting", false);
     }
   }

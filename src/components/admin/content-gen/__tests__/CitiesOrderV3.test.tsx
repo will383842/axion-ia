@@ -191,7 +191,7 @@ describe("CitiesOrderV3 — Sprint v7 Phase 2 commit 1", () => {
       />,
     );
 
-    const searchInput = screen.getByLabelText("Recherche slug ville");
+    const searchInput = screen.getByLabelText("Rechercher une ville");
     await user.type(searchInput, "ar");
 
     // 'par' contient 'ar' → paris ✓ ; 'marseille' contient 'ar' ✓
@@ -199,6 +199,31 @@ describe("CitiesOrderV3 — Sprint v7 Phase 2 commit 1", () => {
     expect(screen.getByText("marseille")).toBeTruthy();
     expect(screen.queryByText("lyon")).toBeNull();
     expect(screen.queryByText("nice")).toBeNull();
+  });
+
+  it("3 bis — affiche le nom de la ville et la trouve avec ou sans accent", async () => {
+    const user = userEvent.setup();
+    render(
+      <CitiesOrderV3
+        adminPrefix="admin"
+        initialRows={[
+          ...INITIAL_ROWS,
+          makeRow({ villeSlug: "saint-etienne", villeNom: "Saint-Étienne", rank: 6 }),
+        ]}
+        initialTotal={INITIAL_ROWS.length + 1}
+      />,
+    );
+
+    expect(screen.queryByText("saint-etienne")).toBeNull();
+    await user.type(screen.getByLabelText("Rechercher une ville"), "saint etienne");
+    expect(screen.getByText("Saint-Étienne")).toBeTruthy();
+    expect(screen.queryByText("paris")).toBeNull();
+
+    await user.click(screen.getByLabelText("Épingler Saint-Étienne"));
+    expect(pinCityMock).toHaveBeenCalledWith({ slug: "saint-etienne", pinned: true });
+    await vi.waitFor(() => {
+      expect(toastSuccessMock).toHaveBeenCalledWith("Saint-Étienne : épinglée");
+    });
   });
 
   it("4 — click épingler déclenche pinCity({slug, pinned: true}) + toast", async () => {
