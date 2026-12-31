@@ -14,6 +14,10 @@ export interface LigneAlerteSeo {
   readonly etat: EtatAlerte;
   readonly renvois: number;
   readonly derniereLe: string;
+  readonly quoi?: string;
+  readonly action?: string;
+  /** Close d'elle-même : un relevé suivant réussi ne la portait plus. */
+  readonly closeeLe?: string;
 }
 
 const ETATS: Readonly<
@@ -25,11 +29,16 @@ const ETATS: Readonly<
   fausse: { tone: "neutral", texte: "Fausse alerte" },
 };
 /** `derniereLe` = dernière DÉTECTION (elle avance aussi quand l'envoi est coupé ou tu 24 h). */
-const detectee = (iso: string): string => {
+const jourCourt = (iso: string): string | null => {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "date inconnue";
-  const jour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Europe/Paris" });
-  return `détectée le ${jour.format(d)}`;
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Europe/Paris" }).format(
+    d,
+  );
+};
+const detectee = (iso: string): string => {
+  const j = jourCourt(iso);
+  return j ? `détectée le ${j}` : "date inconnue";
 };
 /** En dessous de ce délai, le second appui d'un double clic ou d'un double toucher ne confirme pas. */
 const DELAI_SECOND_GESTE_MS = 500;
@@ -94,7 +103,10 @@ export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<Lig
       <ul className="space-y-3">
         {lignes.map((l) => {
           const etat = locaux[l.cle] ?? l.etat;
-          const e = ETATS[etat];
+          const e =
+            l.closeeLe && etat === "en_cours"
+              ? { tone: "success" as const, texte: "Close" }
+              : ETATS[etat];
           return (
             <li key={l.cle} className="rounded border p-3">
               <p className="flex flex-wrap items-center gap-2">
@@ -102,8 +114,18 @@ export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<Lig
                 <AdminBadge tone={e.tone}>{e.texte}</AdminBadge>
                 <span className="admin-meta-block">
                   {l.renvois} envoi{l.renvois > 1 ? "s" : ""} · {detectee(l.derniereLe)}
+                  {l.closeeLe && etat === "en_cours"
+                    ? ` · close le ${jourCourt(l.closeeLe) ?? "?"} (le relevé suivant ne la porte plus)`
+                    : ""}
                 </span>
               </p>
+              {l.quoi ? <p className="mt-1 text-sm break-words">{l.quoi}</p> : null}
+              {l.action ? (
+                <p className="mt-1 text-sm break-words">
+                  <span className="font-semibold">Quoi faire : </span>
+                  {l.action}
+                </p>
+              ) : null}
               <div className="mt-2 flex flex-wrap gap-2">
                 {ACTIONS.map((a) =>
                   aConfirmer?.cle === l.cle && aConfirmer.etat === a.etat ? (

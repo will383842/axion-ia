@@ -20,6 +20,8 @@ export const DELAI_REOUVERTURE_REGLEE_JOURS = 7;
 /** Une entrée non détectée depuis ce délai est oubliée (borne la taille du document). */
 export const DELAI_OUBLI_JOURS = 30;
 const JOUR_MS = 86_400_000;
+/** Longueur gardée pour le détail et l'action d'une alerte. */
+export const DETAIL_MAX = 800;
 
 export interface EtatUneAlerte {
   readonly etat: EtatAlerte;
@@ -28,7 +30,12 @@ export interface EtatUneAlerte {
   readonly renvois: number;
   /** Titre lisible de l'alerte (pour l'écran de la console). */
   readonly titre?: string;
+  /** Détail de l'alerte (page et motif) et quoi faire, repris du détecteur (pour l'écran). */
+  readonly quoi?: string;
+  readonly action?: string;
   readonly marqueLe?: string;
+  /** Close d'elle-même : un relevé suivant réussi ne la portait plus. */
+  readonly closeeLe?: string;
   /** Vrai : l'alerte n'était plus détectée à un passage depuis qu'elle est « réglée ». */
   readonly disparue?: boolean;
 }
@@ -58,7 +65,10 @@ export function lireEtats(brut: unknown): EtatsAlertes {
       derniereLe: x.derniereLe,
       renvois: typeof x.renvois === "number" ? x.renvois : 0,
       ...(typeof x.titre === "string" ? { titre: x.titre.slice(0, 200) } : {}),
+      ...(typeof x.quoi === "string" ? { quoi: x.quoi.slice(0, DETAIL_MAX) } : {}),
+      ...(typeof x.action === "string" ? { action: x.action.slice(0, DETAIL_MAX) } : {}),
       ...(typeof x.marqueLe === "string" ? { marqueLe: x.marqueLe } : {}),
+      ...(typeof x.closeeLe === "string" ? { closeeLe: x.closeeLe } : {}),
       ...(x.disparue === true ? { disparue: true } : {}),
     };
   }
@@ -120,9 +130,15 @@ export interface ResultatEtats {
   readonly etats: EtatsAlertes;
 }
 
-const nouvelle = (iso: string, titre: string): EtatUneAlerte => ({
+const textes = (a: Alerte): Pick<EtatUneAlerte, "titre" | "quoi" | "action"> => ({
+  titre: a.titre,
+  quoi: a.quoi.slice(0, DETAIL_MAX),
+  action: a.action.slice(0, DETAIL_MAX),
+});
+
+const nouvelle = (iso: string, a: Alerte): EtatUneAlerte => ({
   etat: "en_cours",
-  titre,
+  ...textes(a),
   premiereLe: iso,
   derniereLe: iso,
   renvois: 1,
@@ -131,11 +147,15 @@ const nouvelle = (iso: string, titre: string): EtatUneAlerte => ({
 /**
  * Applique les alertes détectées à ce passage. NE décide PAS de la fréquence d'envoi (l'anti-répétition de
  * 24 h reste dans Redis) : elle décide lesquelles ont le droit de partir et tient l'état à jour.
+ *
+ * `relue(cle)` dit que la source de cette alerte vient d'être relue en entier et avec succès : seule une
+ * alerte « en cours » peut alors se clore. Sans preuve (relevé absent, en échec, partiel), rien ne se clôt.
  */
 export function appliquerEtats(
   avant: EtatsAlertes,
   detectees: ReadonlyArray<Alerte>,
   maintenant: Date,
+  relue: (cle: string) => boolean = () => false,
 ): ResultatEtats {
   const iso = maintenant.toISOString();
   const alertes: Record<string, EtatUneAlerte> = { ...avant.alertes };
@@ -145,6 +165,7 @@ export function appliquerEtats(
   // Entrées non détectées à ce passage : « réglée » devient « disparue » ; les anciennes sont oubliées.
   for (const [cle, e] of Object.entries(alertes)) {
     if (presentes.has(cle)) continue;
+    if (e.etat === "en_cours" && !e.closeeLe && relue(cle)) alertes[cle] = { ...e, closeeLe: iso };
     if (e.etat === "reglee" && !e.disparue) alertes[cle] = { ...e, disparue: true };
     else if (maintenant.getTime() - Date.parse(e.derniereLe) > DELAI_OUBLI_JOURS * JOUR_MS) {
       delete alertes[cle];
@@ -154,26 +175,29 @@ export function appliquerEtats(
   for (const a of detectees) {
     const e = alertes[a.cle];
     if (!e) {
-      alertes[a.cle] = nouvelle(iso, a.titre);
+      alertes[a.cle] = nouvelle(iso, a);
       aEnvoyer.push(a);
       continue;
     }
     if (e.etat === "fausse") {
-      alertes[a.cle] = { ...e, titre: a.titre, derniereLe: iso };
+      alertes[a.cle] = { ...e, ...textes(a), derniereLe: iso };
       continue;
     }
     if (e.etat === "reglee") {
       const marque = e.marqueLe ? Date.parse(e.marqueLe) : Date.parse(e.derniereLe);
       const trop = maintenant.getTime() - marque > DELAI_REOUVERTURE_REGLEE_JOURS * JOUR_MS;
       if (e.disparue || trop) {
-        alertes[a.cle] = nouvelle(iso, a.titre);
+        alertes[a.cle] = nouvelle(iso, a);
         aEnvoyer.push(a);
       } else {
-        alertes[a.cle] = { ...e, titre: a.titre, derniereLe: iso };
+        alertes[a.cle] = { ...e, ...textes(a), derniereLe: iso };
       }
       continue;
     }
-    alertes[a.cle] = { ...e, titre: a.titre, derniereLe: iso, renvois: e.renvois + 1 };
+    // Une alerte close qui revient rouvre la même ligne (le nombre d'envois se cumule).
+    const { closeeLe: _close, ...ouverte } = e;
+    void _close;
+    alertes[a.cle] = { ...ouverte, ...textes(a), derniereLe: iso, renvois: e.renvois + 1 };
     aEnvoyer.push(a);
   }
   return { aEnvoyer, etats: { ...avant, alertes } };
@@ -193,8 +217,9 @@ export function marquerAlerte(
   const e = avant.alertes[cle];
   if (!e) return { ok: false, etats: avant, motif: "alerte_inconnue" };
   const iso = maintenant.toISOString();
-  const { disparue: _disparue, ...reste } = e;
+  const { disparue: _disparue, closeeLe: _close, ...reste } = e;
   void _disparue;
+  void _close;
   const dejaFausse = e.etat === "fausse";
   return {
     ok: true,

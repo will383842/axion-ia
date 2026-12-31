@@ -536,7 +536,9 @@ export function alertesRobotsIaRefuses(s: RefusRobotsIaLu | null, maintenant: Da
  */
 export interface FamilleTitresLue {
   readonly famille: string;
-  readonly defauts: Readonly<Record<string, { readonly nombre: number }>>;
+  readonly defauts: Readonly<
+    Record<string, { readonly nombre: number; readonly exemples?: ReadonlyArray<string> }>
+  >;
 }
 export interface TitresDescriptionsLus {
   readonly calculeLe: string;
@@ -559,6 +561,19 @@ const NATURES_INFO: ReadonlyArray<readonly [string, string]> = [
   ["annee_perimee", "titre(s) avec une année passée"],
   ["bourrage", "titre(s) ou H1 qui répètent le même mot"],
 ];
+
+/** Quelques pages en exemple, des chemins publics relevés par l'instantané (3 au plus). */
+function exemplesDe(
+  f: FamilleTitresLue,
+  natures: ReadonlyArray<readonly [string, string]>,
+): string {
+  const chemins = natures
+    .flatMap(([d]) => f.defauts[d]?.exemples ?? [])
+    .filter((c) => c.startsWith("/"))
+    .map((c) => c.replace(/[^A-Za-z0-9._~%:/-]/g, "_").slice(0, 120));
+  const uniques = [...new Set(chemins)].slice(0, 3);
+  return uniques.length > 0 ? ` Par exemple : ${uniques.join(", ")}.` : "";
+}
 
 const nomSur = (s: string): string => s.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60);
 
@@ -587,9 +602,9 @@ export function alertesTitresDescriptions(
       sortie.push({
         cle: `titres:${famille}:${graves.map(([d]) => d).join("+")}`,
         titre: `Titres ou descriptions à corriger (famille ${famille})`,
-        quoi: `${graves.map(([d, l]) => `${nombre(d)} ${l}`).join(", ")}.`,
+        quoi: `${graves.map(([d, l]) => `${nombre(d)} ${l}`).join(", ")}.${exemplesDe(f, graves)}`,
         action:
-          "Ouvrir la console du pilotage (Exploration, anomalies du site) : chaque page est listée. Corriger le gabarit commun plutôt que page par page.",
+          "Partir des pages citées en exemple (les doublons sont aussi listés dans « Site explorer », « Anomalies »). Corriger le gabarit commun plutôt que page par page.",
         repetitionS: REPETITION_TITRES_S,
       });
     }

@@ -52,6 +52,7 @@ import {
   telegramGravesActif,
   type EtatsAlertes,
 } from "./etat";
+import { alertesRevues } from "./couverture";
 import {
   alertesChute,
   alertesCollecte,
@@ -386,7 +387,10 @@ async function enregistrerAlertesValeur(
   });
 }
 
-async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alerte[]> {
+async function collecterAlertes(
+  d: DepsAlertes,
+  maintenant: Date,
+): Promise<{ toutes: Alerte[]; relue: (cle: string) => boolean }> {
   const env = d.env ?? process.env;
   const fetcher = d.fetcher ?? fetch;
   const pause = d.pause ?? (() => new Promise<void>((r) => setTimeout(r, PAUSE_ENTRE_ESSAIS_MS)));
@@ -668,7 +672,31 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
   const completJusquau =
     apparences && alerteFraicheActive(env) ? await lireCompletJusquau(d.prisma, maintenant) : null;
 
-  return [
+  const relue = alertesRevues(
+    {
+      pages,
+      sitemaps,
+      vuEnAttenteLe,
+      inspections,
+      courante: donnees?.courante ?? null,
+      precedente: donnees?.precedente ?? null,
+      statsExploration,
+      sortiesPlan,
+      sondeurRobots,
+      refusRobotsIa,
+      deriveCloudflare,
+      runs,
+      depense,
+      motifs,
+      titres,
+      hote,
+      rendu,
+      apercus,
+    },
+    maintenant,
+  );
+
+  const toutes: Alerte[] = [
     ...(types ?? []),
     ...alertesApparences(apparences, maintenant, completJusquau),
     ...alertesPagesEnPanne(pages),
@@ -702,6 +730,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     // R19 : gêne par page (Clarity) ; aucune lecture sans `CLARITY_LECTURE_ENABLED`.
     ...(await lireAlertesClarity(d.prisma, maintenant, env)),
   ];
+  return { toutes, relue };
 }
 
 /** États lus en base ; `null` = illisible (on ne filtre pas et on n'écrit rien : jamais écraser dans le doute). */
@@ -835,13 +864,13 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   if (buildStub(env)) return { issue: "saute", motif: "stub" };
   const maintenant = (deps.maintenant ?? (() => new Date()))();
 
-  const toutes = await collecterAlertes(deps, maintenant);
+  const { toutes, relue } = await collecterAlertes(deps, maintenant);
   // Le niveau « information » ne réveille personne : pas de courriel, pas de clé posée.
   const detectees = toutes.filter((a) => a.niveau !== "info");
 
   // États (P-mesure-5) : « réglée » et « fausse alerte » coupent les renvois.
   const etatsAvant = await lireEtatsStockes(deps.prisma);
-  const appliques = etatsAvant ? appliquerEtats(etatsAvant, detectees, maintenant) : null;
+  const appliques = etatsAvant ? appliquerEtats(etatsAvant, detectees, maintenant, relue) : null;
   const candidates = appliques ? appliques.aEnvoyer : detectees;
   if (detectees.length === 0) {
     if (appliques && etatsAvant) await ecrireEtats(deps.prisma, etatsAvant, appliques.etats);

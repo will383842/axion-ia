@@ -117,16 +117,26 @@ async function lireAlertesSeo() {
     const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ETATS_ALERTES } });
     const etats = lireEtatsSur(ligne?.value ?? null);
     if (!etats) return null;
-    return Object.entries(etats.alertes)
-      .map(([cle, e]) => ({
-        cle,
-        titre: e.titre ?? cle,
-        etat: e.etat,
-        renvois: e.renvois,
-        derniereLe: e.derniereLe,
-      }))
-      .sort((a, b) => b.derniereLe.localeCompare(a.derniereLe))
-      .slice(0, 30);
+    return (
+      Object.entries(etats.alertes)
+        .map(([cle, e]) => ({
+          cle,
+          titre: e.titre ?? cle,
+          etat: e.etat,
+          renvois: e.renvois,
+          derniereLe: e.derniereLe,
+          ...(e.quoi ? { quoi: e.quoi } : {}),
+          ...(e.action ? { action: e.action } : {}),
+          ...(e.closeeLe ? { closeeLe: e.closeeLe } : {}),
+        }))
+        // Les alertes encore ouvertes d'abord, puis les closes ; dans chaque groupe, les plus récentes.
+        .sort(
+          (a, b) =>
+            Number(Boolean(a.closeeLe)) - Number(Boolean(b.closeeLe)) ||
+            b.derniereLe.localeCompare(a.derniereLe),
+        )
+        .slice(0, 30)
+    );
   } catch {
     return null;
   }
