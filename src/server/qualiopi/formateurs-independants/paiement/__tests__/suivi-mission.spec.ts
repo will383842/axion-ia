@@ -134,6 +134,10 @@ beforeEach(() => {
   ]);
 });
 
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.invalid");
+});
+
 describe("passerSuiviMission", () => {
   it("sans date de bascule : coupé, rien n'est lu", async () => {
     bascule.mockResolvedValue(null);
@@ -322,6 +326,9 @@ describe("feuilles manquantes (M8) — F35, alertes J+10 et J+20", () => {
       jobId: `fi-feuilles-${T}-s1-2026-11`,
       payload: { valeurs: { N: "3" } },
     });
+    expect(e.payload.lien).toBe(
+      "https://exemple.invalid/fr/espace-formateur/sessions/s1#emargement",
+    );
     expect(e.payload.valeurs.jour).toMatch(/16 novembre, mardi 17 novembre/);
     // Déjà parti : le journal des envois le dit, rien ne repart.
     emailLogs.mockResolvedValue(1);

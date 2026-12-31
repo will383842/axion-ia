@@ -31,6 +31,7 @@
  * Module sans `server-only` : il tourne dans le worker `formation-crons`.
  */
 
+import { avecLien } from "./lien-espace";
 import type { Prisma } from "../../../../prisma/generated/client";
 
 import {
@@ -296,7 +297,12 @@ export function faitsVigilance(l: LecturePieces, maintenant: Date): FaitsCampagn
           origine: new Date(e.echeance.getTime() - 15 * JOUR_MS),
           envois: envoisDe(l, CAMPAGNE_VIGILANCE_ID, fiche.id, origineId),
         },
-        payload: { prenom: fiche.prenom, valeurs: {}, origineRelance: origineId },
+        payload: {
+          prenom: fiche.prenom,
+          ...avecLien("/dossier"),
+          valeurs: {},
+          origineRelance: origineId,
+        },
       },
     ];
   });
@@ -338,6 +344,7 @@ export function faitsVigilanceSeuil(l: LecturePieces, maintenant: Date): FaitsCa
         },
         payload: {
           prenom: fiche.prenom,
+          ...avecLien("/dossier"),
           valeurs: { montant: SEUIL_VIGILANCE_LIBELLE },
           origineRelance: origineId,
         },
@@ -371,6 +378,7 @@ export function faitsPieces(l: LecturePieces, maintenant: Date): FaitsCampagne[]
           },
           payload: {
             prenom: fiche.prenom,
+            ...avecLien("/dossier"),
             origineRelance: origineId,
             valeurs: {
               "la pièce": LIBELLE_PIECE_F41[type],

@@ -43,9 +43,9 @@ const tout: EtatPublication = {
 };
 
 describe("première ouverture", () => {
-  it("exactement les treize pages de la liste, aucune autre", async () => {
+  it("exactement les quatorze pages de la liste, aucune autre", async () => {
     expect(PAGES_APPORTEURS_ALLUMEES).toBe(true);
-    expect(PAGES_OUVERTES).toHaveLength(13);
+    expect(PAGES_OUVERTES).toHaveLength(14);
     expect((await pagesOuvertes()).map((p) => p.entree.slug).sort()).toEqual(
       [...PAGES_OUVERTES].sort(),
     );
