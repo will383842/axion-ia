@@ -5,11 +5,16 @@
 
 import { estLienAppelAction } from "../roles/commun";
 
-const LIEN = /<a\b[^>]*?\shref=(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi;
+const LIEN = /<a\b[^>]*?\shref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi;
 
-/** Chemin comparable d'un lien interne (« /x », « /fr/x/ » et l'adresse du site sont le même), sinon `null`. */
+/**
+ * Adresse comparable d'un lien interne (« /x », « /fr/x/ » et l'adresse du site sont la même), sinon
+ * `null`. L'ancre et la requête comptent : deux ancres d'une même page sont deux adresses.
+ */
 function cible(href: string): string | null {
-  const chemin = href.trim().replace(/^https?:\/\/(?:www\.)?axion-ia\.com(?=[/?#]|$)/i, "");
+  const chemin = href
+    .trim()
+    .replace(/^(?:https?:)?\/\/(?:www\.)?axion-ia\.com(?::\d+)?(?=[/?#]|$)/i, "");
   if (!chemin.startsWith("/") || chemin.startsWith("//")) return null;
   return chemin.replace(/^\/fr(?=\/|$)/, "").replace(/\/+(?=[?#]|$)/, "");
 }

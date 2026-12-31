@@ -8,13 +8,9 @@
  *  - résidus markdown dans le corps HTML (`**gras**`, `## titre` en tête de ligne) : retirés ;
  *  - plus de 8 H2 : les H2 au-delà du huitième deviennent des H3 (aucun contenu coupé) ;
  *  - phrase de coulisses (« Notre dossier n'en cite pas… ») sans nombre ni lien : retirée ;
- *  - même lien interne deux fois dans le corps : le premier reste, les suivants deviennent du texte
- *    (jamais un lien d'appel à l'action).
  */
 
 import { phrasesDe } from "../reparation-fond";
-import { estLienAppelAction } from "../roles/commun";
-import { normaliserLienInterne } from "../roles/pages-reelles";
 import type { ArticleRedige } from "../roles/redacteur";
 
 export const META_DESCRIPTION_MAX = 160;
@@ -73,22 +69,6 @@ function sansPhrasesInternes(texte: string): string {
   return gardees.length === 0 || gardees.length === toutes.length ? texte : gardees.join(" ");
 }
 
-const ANCRE = /<a\b[^>]*?\shref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi;
-
-/** La même adresse interne une seule fois en lien ; son texte reste partout. */
-function sansLiensRepetes(corps: string): string {
-  const vus = new Set<string>();
-  return corps.replace(ANCRE, (tout, _guillemet: string, href: string, texte: string) => {
-    const chemin = normaliserLienInterne(href);
-    if (chemin === null || estLienAppelAction(chemin)) return tout;
-    // Deux ancres différentes d'une page sont deux adresses.
-    const adresse = chemin + (/#.*$/.exec(href)?.[0] ?? "");
-    if (vus.has(adresse)) return texte;
-    vus.add(adresse);
-    return tout;
-  });
-}
-
 export function reparerMecaniquement(entree: EntreeMecanique): SortieMecanique {
   const reparations: string[] = [];
   let corps = entree.article.bodyHtml;
@@ -115,12 +95,6 @@ export function reparerMecaniquement(entree: EntreeMecanique): SortieMecanique {
     return `<${fermant}h3${fermant ? "" : attrs}>`;
   });
   if (trop) reparations.push("h2_en_trop_passes_en_h3");
-
-  const uniques = sansLiensRepetes(corps);
-  if (uniques !== corps) {
-    corps = uniques;
-    reparations.push("lien_interne_repete_retire");
-  }
 
   const avantCoulisses = corps;
   corps = corps.replace(

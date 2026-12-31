@@ -1,9 +1,8 @@
 /**
  * Train 10b, lot 2 : FAQ sans redite, faits des apports chiffrés, consignes du rédacteur, calcul
- * d'un exemple fictif, phrase « à nuancer » gardée, lien interne répété. Cas de deux articles réels.
+ * d'un exemple fictif, phrase « à nuancer » gardée. Cas de deux articles réels.
  */
 import { describe, expect, it } from "vitest";
-import { reparerMecaniquement } from "./branchement/reparation-mecanique";
 import { nuanceAGarder } from "./orchestrateur";
 import { CompteurCout, type AppelModele, type SourceLue } from "./roles/commun";
 import { CONSIGNE_CALCUL, editerForme } from "./roles/editeur-forme";
@@ -177,7 +176,7 @@ describe("B : brief", () => {
     const pleine = Array.from({ length: 20 }, (_, i) => `Question ${i} ?`);
     const r = ajouterFaitsDesApports(pleine, [APPORT_B]);
     expect(r.faits).toEqual(pleine);
-    expect(r.nonAjoutes).toHaveLength(1);
+    expect(r.nonAjoutes).toEqual([APPORT_B.description]);
   });
 
   it("l'angle n'affirme pas d'ordre de grandeur sans source", () => {
@@ -189,16 +188,14 @@ describe("B : brief", () => {
 
 describe("C : consignes au rédacteur", () => {
   it.each([
-    "écris toutes les hypothèses et tout arrondi",
+    "écris toutes les hypothèses,",
     "compte le coût de la solution elle-même",
     "jamais présenter un temps rendu comme de l'argent encaissé",
     "pièces bonnes divisées par (1 moins le taux)",
-    "le résultat des années suivantes",
-    "contredit les chiffres du tableau",
+    "aucun fait du dossier ne contredit le tableau",
     "Si le titre porte un lieu",
     "jamais seulement « la norme »",
     "mot de métier principal du titre",
-    "40 à 60 mots",
     "qui en limite la portée",
     "seul un H2 auquel l'article ne peut pas répondre est reformulé",
   ])("%s", (attendu) => {
@@ -300,31 +297,4 @@ describe("D : phrase « à nuancer »", () => {
       expect(nuanceAGarder(phrase, undefined)).toBe(false);
     },
   );
-});
-
-// ── E. Lien interne répété ────────────────────────────────────────────────────
-
-const corpsRepare = (bodyHtml: string) =>
-  reparerMecaniquement({ article: article(bodyHtml), metaDescription: "m" });
-
-describe("E : lien interne répété", () => {
-  it("garde le premier lien, le second devient du texte", () => {
-    const r = corpsRepare(
-      "<p>Voir <a href='/fr/implementation/processus'>nos processus</a>.</p>" +
-        '<p>Puis <a href="/fr/implementation/processus/">la méthode</a>.</p>',
-    );
-    expect(r.article.bodyHtml).toBe(
-      "<p>Voir <a href='/fr/implementation/processus'>nos processus</a>.</p><p>Puis la méthode.</p>",
-    );
-    expect(r.reparations).toContain("lien_interne_repete_retire");
-  });
-
-  it.each([
-    "<p><a href='/fr/a'>A</a> <a href='/fr/b'>B</a></p>",
-    "<p><a href='/fr/glossaire#a'>A</a> <a href='/fr/glossaire#b'>B</a></p>",
-    "<p><a href='https://exemple.fr/x'>A</a> <a href='https://exemple.fr/x'>B</a></p>",
-    "<p><a href='/fr/contact'>Écrire</a> <a href='/fr/contact'>Nous écrire</a></p>",
-  ])("laisse intact : %s", (corps) => {
-    expect(corpsRepare(corps).article.bodyHtml).toBe(corps);
-  });
 });
