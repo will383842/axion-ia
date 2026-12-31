@@ -1177,6 +1177,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           signeDesDeuxParties={signeDesDeuxParties}
           repriseParRelance={repriseParRelance}
           remisEnMainPropre={remisEnMainPropre}
+          pieceGeneree={devis.documentGenereId !== null}
           peutConclure={peutEngager(acces.role, "conclure_devis")}
           peutEcrire={acces.peutEcrire}
           dateValiditeIso={devis.dateValidite.toISOString()}

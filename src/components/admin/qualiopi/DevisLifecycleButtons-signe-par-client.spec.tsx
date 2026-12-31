@@ -53,6 +53,12 @@ describe("DevisLifecycleButtons — signé par le client", () => {
     expect(screen.queryByTestId("note-signe-par-client")).toBeNull();
   });
 
+  it("envoyé sans pièce générée : aucun lien de signature n'est annoncé", () => {
+    render(<DevisLifecycleButtons devisId="d" statut="envoye" pieceGeneree={false} />);
+    expect(screen.getByRole("button", RENVOYER)).toBeTruthy();
+    expect(screen.queryByTestId("avertissement-renvoi-lien")).toBeNull();
+  });
+
   it("🔴 envoyé À FORMULES signé des deux parties (reprise par relance) : ni note, ni accepter, ni refuser, ni renvoyer, ni corriger", () => {
     render(<DevisLifecycleButtons devisId="d" statut="envoye" clientASigne repriseParRelance />);
     expect(screen.queryByRole("button", ACCEPTER)).toBeNull();

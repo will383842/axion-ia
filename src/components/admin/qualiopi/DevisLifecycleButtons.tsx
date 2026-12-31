@@ -80,6 +80,8 @@ export interface DevisLifecycleButtonsProps {
    * e-mail et son avertissement sont masqués (le serveur le refuse aussi).
    */
   remisEnMainPropre?: boolean;
+  /** Une pièce (PDF) existe pour ce devis. Sans elle, il n'y a aucun lien de signature à annoncer. */
+  pieceGeneree?: boolean;
   /** L'utilisateur peut conclure un devis (`conclure_devis`) : sans cela, ni « Marquer accepté » ni « Transformer ». */
   peutConclure?: boolean;
   /** L'utilisateur peut écrire dans la console : sans cela, aucun bouton d'écriture n'est rendu. */
@@ -153,6 +155,7 @@ export function DevisLifecycleButtons({
   signeDesDeuxParties = false,
   repriseParRelance = false,
   remisEnMainPropre = false,
+  pieceGeneree = true,
   peutConclure = true,
   peutEcrire = true,
   dateValiditeIso,
@@ -704,7 +707,8 @@ export function DevisLifecycleButtons({
           !signeParClient &&
           !signeDesDeuxParties &&
           !repriseParRelance &&
-          !remisEnMainPropre && (
+          !remisEnMainPropre &&
+          pieceGeneree && (
             <p
               data-testid="avertissement-renvoi-lien"
               className="basis-full text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]"
