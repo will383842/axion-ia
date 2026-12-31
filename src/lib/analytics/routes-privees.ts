@@ -58,6 +58,28 @@ export function urlPorteUnSecret(pathname: string | null | undefined): boolean {
 }
 
 /**
+ * Paramètres qui portent un jeton ou une adresse e-mail (lien reçu par e-mail, aperçu signé,
+ * réservation préremplie). `t` sert aussi aux vidéos, en secondes : des chiffres seuls sont publics.
+ */
+const REQUETE_A_SECRET = /[?&](?:(?:token|jeton|apercu|email|j)=[^&]|t=(?!\d+(?:&|$))[^&])/i;
+
+/**
+ * Vrai si les paramètres de l'adresse portent un secret. Plausible reçoit une adresse sans
+ * paramètres et compte ces pages ; Clarity, Meta et LinkedIn lisent l'adresse entière.
+ */
+export function requetePorteUnSecret(search: string): boolean {
+  return REQUETE_A_SECRET.test(search);
+}
+
+/**
+ * Le script d'un tiers, inerte sur une adresse à jeton. Contrôle fait dans le script lui-même :
+ * pendant le rendu d'une navigation interne, `location` porte encore l'ancienne adresse.
+ */
+export function siAdresseSansJeton(script: string): string {
+  return `if(!${REQUETE_A_SECRET}.test(location.search)){${script}}`;
+}
+
+/**
  * Chemin d'une page de la CONSOLE ADMIN, dont l'URL porte le préfixe secret.
  *
  * ## Pourquoi la forme, et pas la valeur

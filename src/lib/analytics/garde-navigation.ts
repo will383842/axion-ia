@@ -4,7 +4,12 @@
  * chargement complet du document : l'adresse privée n'existe jamais là où ils tournent.
  */
 
-import { urlEstConsoleAdmin, urlPorteUnSecret } from "@/lib/analytics/routes-privees";
+import {
+  pagePrivee,
+  requetePorteUnSecret,
+  urlEstConsoleAdmin,
+  urlPorteUnSecret,
+} from "@/lib/analytics/routes-privees";
 
 interface Traceurs {
   clarity?: (commande: string) => void;
@@ -17,7 +22,8 @@ export function traceursTiersCharges(): boolean {
   return Boolean(w.clarity || w.fbq || w._linkedin_partner_id);
 }
 
-const privee = (chemin: string) => urlPorteUnSecret(chemin) || urlEstConsoleAdmin(chemin);
+const privee = ({ pathname, search }: URL | Location) =>
+  urlPorteUnSecret(pathname) || urlEstConsoleAdmin(pathname) || requetePorteUnSecret(search);
 
 function arreterEnregistrement(): void {
   try {
@@ -33,7 +39,7 @@ export interface EffetsNavigation {
   recharger(): void;
 }
 
-const NAVIGATEUR: EffetsNavigation = {
+export const NAVIGATEUR: EffetsNavigation = {
   aller: (url) => window.location.assign(url),
   remplacer: (url) => window.location.replace(url),
   recharger: () => window.location.reload(),
@@ -49,8 +55,9 @@ export function installerGardeNavigation(effets: EffetsNavigation = NAVIGATEUR):
         const cible = new URL(url, window.location.href);
         if (
           cible.origin === window.location.origin &&
-          cible.pathname !== window.location.pathname &&
-          privee(cible.pathname)
+          (cible.pathname !== window.location.pathname ||
+            cible.search !== window.location.search) &&
+          privee(cible)
         ) {
           arreterEnregistrement();
           partir(cible.href);
@@ -71,7 +78,7 @@ export function installerGardeNavigation(effets: EffetsNavigation = NAVIGATEUR):
 
   // En capture sur `window` : passe avant les écouteurs des scripts tiers.
   const retour = (e: PopStateEvent) => {
-    if (!traceursTiersCharges() || !privee(window.location.pathname)) return;
+    if (!traceursTiersCharges() || !privee(window.location)) return;
     e.stopImmediatePropagation();
     arreterEnregistrement();
     effets.recharger();
@@ -84,6 +91,17 @@ export function installerGardeNavigation(effets: EffetsNavigation = NAVIGATEUR):
     retirerReplace();
     retirerPush();
   };
+}
+
+/**
+ * Filet pour la console dont le préfixe n'annonce rien : sa coquille n'est connue qu'affichée.
+ * `avant` : l'adresse au passage précédent. Inchangée, rien à faire : chargement direct (pas de
+ * boucle), ou départ déjà lancé par la garde, qu'un rechargement annulerait.
+ */
+export function rechargerSiPrivee(avant: string | null): void {
+  const chemin = window.location.pathname;
+  if (avant === null || avant === chemin) return;
+  if (traceursTiersCharges() && pagePrivee(chemin)) NAVIGATEUR.recharger();
 }
 
 /**

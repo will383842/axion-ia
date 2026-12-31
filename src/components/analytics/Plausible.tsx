@@ -13,11 +13,11 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { pagePrivee, urlEstConsoleAdmin, urlPorteUnSecret } from "@/lib/analytics/routes-privees";
+import { urlEstConsoleAdmin, urlPorteUnSecret } from "@/lib/analytics/routes-privees";
 import {
   installerGardeNavigation,
   masquerProvenanceInterne,
-  traceursTiersCharges,
+  rechargerSiPrivee,
 } from "@/lib/analytics/garde-navigation";
 import { installerGardePlausible, surveillerClics } from "@/lib/analytics/mesure-plausible";
 import { trackEvent } from "@/lib/analytics/plausible-tracker";
@@ -37,19 +37,16 @@ export function Plausible() {
   const apiUrl = process.env.NEXT_PUBLIC_PLAUSIBLE_API_URL || "https://plausible.axion-ia.com";
   const pathname = usePathname();
   const vue = useRef<string | null>(null);
-  const arrivee = useRef<string | null>(pathname);
+  const adresse = useRef<string | null>(null);
 
   useEffect(() => installerGardeNavigation(), []);
   useEffect(() => {
     if (domain) installerGardePlausible();
   }, [domain]);
 
-  // Filet pour la console dont le préfixe n'annonce rien : sa coquille n'est connue qu'affichée.
-  // Jamais au chargement direct, donc pas de boucle.
   useEffect(() => {
-    if (pathname === arrivee.current) return;
-    arrivee.current = null;
-    if (traceursTiersCharges() && pagePrivee(window.location.pathname)) window.location.reload();
+    rechargerSiPrivee(adresse.current);
+    adresse.current = window.location.pathname;
   }, [pathname]);
 
   // Une page vue par changement de chemin ; une page privée traversée compte comme un départ.
@@ -58,12 +55,7 @@ export function Plausible() {
     const chemin = window.location.pathname;
     if (chemin === vue.current) return;
     vue.current = chemin;
-    const envoyer = () => trackEvent("pageview");
-    if ((document as { prerendering?: boolean }).prerendering) {
-      document.addEventListener("prerenderingchange", envoyer, { once: true });
-    } else {
-      envoyer();
-    }
+    trackEvent("pageview");
   }, [domain, pathname]);
 
   useEffect(() => {

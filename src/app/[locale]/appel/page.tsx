@@ -414,8 +414,8 @@ function parametresDuCreneau(
 }
 
 /**
- * Le clic sur une carte devient l'événement Plausible « Appel choix », SANS JS :
- * l'extension `tagged-events`, déjà chargée par `<Plausible />`, lit les classes
+ * Le clic sur une carte devient l'événement Plausible « Appel choix », sans JS
+ * dans la page : `surveillerClics` (`mesure-plausible.ts`) lit les classes
  * `plausible-event-*` du lien cliqué. Propriétés : `rdv` (la carte) et `depuis`
  * (l'emplacement, déjà nettoyé par `lireDepuis` : minuscules, chiffres, tirets).
  */

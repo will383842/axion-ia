@@ -2,7 +2,7 @@
  * Ce que la mesure d'audience envoie réellement : rien depuis la console ni depuis une page à
  * jeton, au chargement direct comme après une navigation interne.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
 let chemin = "/fr";
@@ -16,6 +16,8 @@ vi.mock("next/script", () => ({
 }));
 
 import { Plausible, trackEvent } from "../Plausible";
+import { NAVIGATEUR } from "@/lib/analytics/garde-navigation";
+import { installerGardePlausible } from "@/lib/analytics/mesure-plausible";
 
 type Appel = [string, { u?: string; props?: Record<string, string> }?];
 let envois: Appel[] = [];
@@ -158,6 +160,21 @@ describe("clics", () => {
     expect(envois[0]?.[1]?.props).toEqual({ depuis: "entete", url: "https://exemple.org/r" });
   });
 
+  it("carte de la page /appel : « Appel choix » avec le rendez-vous et l'emplacement", () => {
+    monter("/fr/appel");
+    envois = [];
+    clic(
+      '<a class="plausible-event-name=Appel+choix plausible-event-rdv=diagnostic plausible-event-depuis=accueil" href="/fr/appel/diagnostic">c</a>',
+    );
+    expect(envois).toHaveLength(1);
+    expect(envois[0]?.[0]).toBe("Appel choix");
+    expect(envois[0]?.[1]?.props).toEqual({
+      rdv: "diagnostic",
+      depuis: "accueil",
+      url: `${origine()}/fr/appel/diagnostic`,
+    });
+  });
+
   it("lien tagué vers une page à jeton : l'adresse de la cible ne part pas", () => {
     monter("/fr");
     envois = [];
@@ -179,5 +196,84 @@ describe("file d'attente avant le chargement du script", () => {
     aller("/fr/portail");
     trackEvent("Essai");
     expect(envois.map(([n]) => n)).toEqual(["Essai"]);
+  });
+});
+
+describe("préchargement et bloqueurs", () => {
+  it("page préparée d'avance : rien avant l'affichage, tout à l'affichage", () => {
+    const doc = document as unknown as { prerendering?: boolean };
+    Object.defineProperty(doc, "prerendering", { configurable: true, value: true });
+    monter("/fr/contact");
+    trackEvent("Page Referer Source");
+    expect(envois).toEqual([]);
+    Object.defineProperty(doc, "prerendering", { configurable: true, value: false });
+    document.dispatchEvent(new Event("prerenderingchange"));
+    expect(envois.map(([n]) => n)).toEqual(["pageview", "Page Referer Source"]);
+    document.dispatchEvent(new Event("prerenderingchange"));
+    expect(envois).toHaveLength(2);
+    Reflect.deleteProperty(doc, "prerendering");
+  });
+
+  it("`window.plausible` verrouillé par une extension : aucune erreur", () => {
+    const definir = Object.defineProperty;
+    let erreur: unknown = null;
+    Object.defineProperty = () => {
+      throw new TypeError("Cannot redefine property: plausible");
+    };
+    try {
+      installerGardePlausible();
+    } catch (e) {
+      erreur = e;
+    } finally {
+      Object.defineProperty = definir;
+    }
+    expect(erreur).toBeNull();
+  });
+
+  it("un accesseur posé par une extension ne passe pas pour le nôtre", () => {
+    const recus: Appel[] = [];
+    Object.defineProperty(window, "plausible", {
+      configurable: true,
+      get:
+        () =>
+        (...a: Appel) =>
+          recus.push(a),
+    });
+    monter("/fr/portail/acces/secret");
+    trackEvent("Essai");
+    expect(recus).toEqual([]);
+  });
+});
+
+describe("traceur tiers chargé, entrée sur la console", () => {
+  const w = window as unknown as { clarity?: unknown };
+  let recharger: MockInstance;
+  beforeEach(() => {
+    recharger = vi.spyOn(NAVIGATEUR, "recharger").mockImplementation(() => {});
+    vi.stubGlobal("clarity", vi.fn());
+  });
+  afterEach(() => {
+    recharger.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it("navigation retenue : la page affichée d'avance ne relance pas l'ancienne adresse", () => {
+    expect(w.clarity).toBeDefined();
+    const r = monter("/fr");
+    // La garde a retenu l'adresse : React affiche déjà la console, l'adresse est encore publique.
+    chemin = "/fr/kx7-admin";
+    document.body.insertAdjacentHTML("beforeend", '<div class="admin-layout-v2"></div>');
+    r.rerender(<Plausible />);
+    expect(recharger).not.toHaveBeenCalled();
+  });
+
+  it("console au préfixe discret, adresse déjà changée : un seul rechargement", () => {
+    const r = monter("/fr");
+    History.prototype.pushState.call(window.history, null, "", "/fr/zq81");
+    chemin = "/fr/zq81";
+    document.body.insertAdjacentHTML("beforeend", '<div class="admin-layout-v2"></div>');
+    r.rerender(<Plausible />);
+    r.rerender(<Plausible />);
+    expect(recharger).toHaveBeenCalledOnce();
   });
 });

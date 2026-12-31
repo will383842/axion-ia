@@ -57,6 +57,37 @@ describe("traceurs tiers déjà chargés", () => {
     expect(autre).not.toHaveBeenCalled();
   });
 
+  it("vers une adresse dont un paramètre est un jeton : chargement complet, une seule fois", () => {
+    w.fbq = vi.fn();
+    const effets = installer();
+    window.history.pushState(null, "", "/fr/apporteur-affaires/video/merci?j=secret");
+    expect(effets.aller).toHaveBeenCalledWith(
+      `${window.location.origin}/fr/apporteur-affaires/video/merci?j=secret`,
+    );
+    expect(window.location.search).toBe("");
+    // Même chemin, seul le jeton s'ajoute.
+    window.history.replaceState(null, "", "/fr?token=secret");
+    expect(effets.remplacer).toHaveBeenCalledOnce();
+  });
+
+  it("page à jeton affichée, même adresse réécrite par le routeur : pas de rechargement", () => {
+    History.prototype.replaceState.call(window.history, null, "", "/fr/appel/apporteur?j=secret");
+    w.fbq = vi.fn();
+    const effets = installer();
+    window.history.replaceState({ a: 1 }, "", "/fr/appel/apporteur?j=secret");
+    window.history.replaceState({ a: 1 }, "", "/fr/appel/apporteur?j=secret#haut");
+    expect(effets.remplacer).not.toHaveBeenCalled();
+  });
+
+  it("paramètres publics changés : navigation ordinaire", () => {
+    w.fbq = vi.fn();
+    const effets = installer();
+    window.history.pushState(null, "", "/fr/blog?page=2&utm_source=x");
+    window.history.pushState(null, "", "/fr/videos/demo?t=42");
+    expect(effets.aller).not.toHaveBeenCalled();
+    expect(window.location.search).toBe("?t=42");
+  });
+
   it("sans traceur, ou vers une page publique : navigation ordinaire", () => {
     const effets = installer();
     window.history.pushState(null, "", "/fr/portail");

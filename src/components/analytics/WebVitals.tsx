@@ -137,7 +137,7 @@ interface NavigatorWithExtras extends Navigator {
  * avec props ajustés pour pouvoir agréger en custom dashboard Plausible (filter
  * par metric, rating, page).
  *
- * ⚠️ AUDIT 2026-07-21 — ce chemin repose sur l'extension `tagged-events`, PAS sur
+ * ⚠️ AUDIT 2026-07-21 — ce chemin repose sur `window.plausible`, PAS sur
  * `.web-vitals.js` : cette dernière n'existe pas dans community-edition v3.0.1 et
  * a été retirée de l'URL du script (elle la faisait 404 en entier, cf.
  * `Plausible.tsx`). L'émission manuelle ci-dessous est donc inchangée et reste

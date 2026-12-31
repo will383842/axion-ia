@@ -35,14 +35,21 @@ type Plausible = (nom: string, options?: { u?: string }) => void;
  * Pose `window.plausible` en accesseur : tout appel passe par la garde (rien depuis la console ni
  * depuis une page à jeton, adresse donnée par nous), avant comme après le chargement du script,
  * qui écrit sa fonction par le même accesseur. La file `q` est celle que le script rejoue.
+ * Une page préparée d'avance (Speculation Rules) n'envoie rien tant qu'elle n'est pas affichée.
  * Ici et non dans `trackEvent` : ce dernier est recopié dans les paquets de chaque page.
  */
+let lecteur: (() => Plausible) | undefined;
+
 export function installerGardePlausible(): void {
-  if (Object.getOwnPropertyDescriptor(window, "plausible")?.get) return;
+  if (lecteur && Object.getOwnPropertyDescriptor(window, "plausible")?.get === lecteur) return;
   let reel = (window as unknown as { plausible?: Plausible }).plausible;
   const file: unknown[] = [];
-  const garde = Object.assign(
+  const garde: Plausible & { q: unknown[] } = Object.assign(
     (nom: string, options?: { u?: string }) => {
+      if ((document as { prerendering?: boolean }).prerendering) {
+        document.addEventListener("prerenderingchange", () => garde(nom, options), { once: true });
+        return;
+      }
       if (pagePrivee(window.location.pathname)) return;
       const complet = { ...options, u: options?.u ?? adresseMesuree() };
       if (reel) reel(nom, complet);
@@ -50,13 +57,19 @@ export function installerGardePlausible(): void {
     },
     { q: file },
   );
-  Object.defineProperty(window, "plausible", {
-    configurable: true,
-    get: () => garde,
-    set: (f: Plausible) => {
-      reel = f;
-    },
-  });
+  const lire = () => garde;
+  try {
+    Object.defineProperty(window, "plausible", {
+      configurable: true,
+      get: lire,
+      set: (f: Plausible) => {
+        reel = f;
+      },
+    });
+    lecteur = lire;
+  } catch {
+    // Verrouillé par une extension du navigateur : la mesure ne casse jamais la page.
+  }
 }
 
 const FICHIERS =

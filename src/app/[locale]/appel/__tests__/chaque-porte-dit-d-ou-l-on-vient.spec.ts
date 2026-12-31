@@ -113,8 +113,10 @@ describe("🔑 le clic sur chaque carte est mesuré dans Plausible, sans JS", ()
     expect(lien).toContain(`plausible-event-rdv=${choix}`);
   });
 
-  it("le script Plausible charge bien l'extension des événements balisés", () => {
-    expect(lire("src/components/analytics/Plausible.tsx")).toContain("tagged-events");
+  // L'envoi lui-même est essayé dans `Plausible-mesure.spec.tsx` (« Appel choix », avec `rdv`).
+  it("la mesure lit bien les classes des événements balisés", () => {
+    const composant = sansCommentaires(lire("src/components/analytics/Plausible.tsx"));
+    expect(composant).toContain("surveillerClics()");
   });
 });
 
