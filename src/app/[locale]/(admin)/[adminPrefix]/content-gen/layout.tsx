@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { auth } from "@/auth";
 import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
+import { lienConsole, lienReglage } from "@/features/console-contenus/liens";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { prisma } from "@/lib/prisma";
@@ -33,6 +34,13 @@ const ANOMALY_ALERT_KEYS = [
   "alert_reject_spike",
   "alert_pipeline_stall",
 ] as const;
+
+/**
+ * « Régler le budget » : le budget du jour et le suivi des dépenses se règlent dans la console
+ * contenus (Réglages › Rythme) ; les budgets du fournisseur et de la boucle qualité n'y sont pas,
+ * leur lien reste sur l'écran qui les porte.
+ */
+const ECRANS_DU_RYTHME: ReadonlySet<string> = new Set(["settings/policies", "costs"]);
 
 interface ContentGenLayoutProps {
   children: React.ReactNode;
@@ -94,7 +102,10 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
           {/* Le fil d'ariane disait « Content Generator » pendant que le titre
               de la page, 80 px plus bas, dit « Générateur de contenus ». Deux
               noms pour le même module, dans le même écran. */}
-          <Link href={base} className="hover:text-[color:var(--color-admin-fg)]">
+          <Link
+            href={lienConsole(adminPrefix, "accueil")}
+            className="hover:text-[color:var(--color-admin-fg)]"
+          >
             Générateur de contenus
           </Link>
           {alertCount > 0 && (
@@ -111,7 +122,10 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
           )}
         </nav>
         {peutLancerCampagne(session?.user?.role) ? (
-          <Link href={`${base}/campaigns/new`} className="admin-button-cta admin-button-xs">
+          <Link
+            href={lienConsole(adminPrefix, "campagnes", { nouvelle: 1 }, "nouvelle")}
+            className="admin-button-cta admin-button-xs"
+          >
             + Nouvelle campagne
           </Link>
         ) : null}
@@ -150,7 +164,12 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
           {costCapAt100
             ? " Workers en pause. Réactivation via reset cap ou 1er du mois."
             : " Le plafond sera atteint prochainement."}{" "}
-          <AdminButton href={`${base}/costs`} variant="ghost" size="sm" iconAfter={ArrowRight}>
+          <AdminButton
+            href={lienReglage(adminPrefix, "rythme")}
+            variant="ghost"
+            size="sm"
+            iconAfter={ArrowRight}
+          >
             Voir coûts
           </AdminButton>
         </div>
@@ -179,7 +198,16 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
             <TriangleAlert size={13} aria-hidden="true" className="shrink-0" />
             {b.message}
           </strong>{" "}
-          <AdminButton href={`${base}/${b.ecran}`} variant="ghost" size="sm" iconAfter={ArrowRight}>
+          <AdminButton
+            href={
+              ECRANS_DU_RYTHME.has(b.ecran)
+                ? lienReglage(adminPrefix, "rythme")
+                : `${base}/${b.ecran}`
+            }
+            variant="ghost"
+            size="sm"
+            iconAfter={ArrowRight}
+          >
             Régler le budget
           </AdminButton>
         </div>
@@ -201,8 +229,13 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
           </strong>{" "}
           {alertLabels.join(" · ")}
           {" · "}
-          <AdminButton href={`${base}/monitoring`} variant="ghost" size="sm" iconAfter={ArrowRight}>
-            Voir monitoring
+          <AdminButton
+            href={lienConsole(adminPrefix, "relire", undefined, "en-panne")}
+            variant="ghost"
+            size="sm"
+            iconAfter={ArrowRight}
+          >
+            Voir ce qui est en panne
           </AdminButton>
         </div>
       )}

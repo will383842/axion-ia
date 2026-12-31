@@ -68,6 +68,7 @@ import { AdminCommandPalette } from "./AdminCommandPalette";
 import { ConsoleToaster } from "@/components/admin/ui/ConsoleToaster";
 import { getDateDernierEchec, getFailedJobsCount } from "@/server/actions/content-gen/jobs";
 import { notificationEchecs } from "@/server/content-gen/shared/notification-echecs";
+import { lienConsole, lienReglage } from "@/features/console-contenus/liens";
 import { prisma } from "@/lib/prisma";
 
 // Refonte admin juin 2026 — police Inter pour TOUTE la console (lisibilité
@@ -548,7 +549,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         const costNotif: AdminNotificationItem = {
           id: "cost_cap_80",
           title: `Coût ${pct >= 100 ? "plafond atteint" : `${pct}% du plafond`}`,
-          href: `${adminBase}/content-gen/costs`,
+          href: lienReglage(adminPrefix, "rythme"),
           severity: pct >= 100 ? "destructive" : "warning",
           createdAt: row.updatedAt.toISOString(),
           ...(val.provider ? { description: `Provider : ${val.provider}` } : {}),
@@ -566,7 +567,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       const anomalyNotif: AdminNotificationItem = {
         id: row.key,
         title: labelMap[row.key] ?? row.key,
-        href: `${adminBase}/content-gen/jobs?status=failed`,
+        href: lienConsole(adminPrefix, "relire", undefined, "en-panne"),
         severity: "destructive",
         createdAt: row.updatedAt.toISOString(),
         ...(val.message ? { description: val.message } : {}),
@@ -580,7 +581,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       notificationItems.push(
         notificationEchecs({
           id: "failed_jobs",
-          href: `${adminBase}/content-gen/jobs?echecs=recents`,
+          href: lienConsole(adminPrefix, "relire", undefined, "en-panne"),
           nombre: failedJobsCount,
           dernierEchecAt,
           maintenant: new Date(),

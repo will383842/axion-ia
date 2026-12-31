@@ -19,7 +19,7 @@ const ADMIN_PREFIX = process.env.ADMIN_URL_PREFIX ?? "admin-dev-x7k2n9";
 
 test.describe("content-gen admin smoke", () => {
   test("dashboard route exists (redirect login si !session)", async ({ page }) => {
-    const response = await page.goto(`/fr/${ADMIN_PREFIX}/content-gen`);
+    const response = await page.goto(`/fr/${ADMIN_PREFIX}/content-gen?ancien=1`);
     expect(response?.status()).toBeLessThan(500); // 200 ou redirect
   });
 
@@ -34,7 +34,7 @@ test.describe("content-gen admin smoke", () => {
   });
 
   test("coverage list route exists", async ({ page }) => {
-    const response = await page.goto(`/fr/${ADMIN_PREFIX}/content-gen/coverage`);
+    const response = await page.goto(`/fr/${ADMIN_PREFIX}/content-gen/coverage?ancien=1`);
     expect(response?.status()).toBeLessThan(500);
   });
 

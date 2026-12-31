@@ -169,13 +169,17 @@ const PAGES_ADMIN = [
     path: `/fr/${ADMIN_PREFIX}/contacts/rendez-vous/calendrier`,
     label: "contacts · rendez-vous · calendrier",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen`, label: "/content-gen" },
+  // Les écrans devenus des renvois vers la console contenus se mesurent avec « ?ancien=1 ».
+  { path: `/fr/${ADMIN_PREFIX}/content-gen?ancien=1`, label: "/content-gen" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/author/manon`, label: "/content-gen/author/manon" },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/brand-voice-drift`,
     label: "content-gen · brand-voice-drift",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/campaigns/new`, label: "/content-gen/campaigns/new" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/campaigns/new?ancien=1`,
+    label: "/content-gen/campaigns/new",
+  },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/citations-backfill`,
     label: "content-gen · citations-backfill",
@@ -187,28 +191,43 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/content-gen/cities-order`, label: "/content-gen/cities-order" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/city-coverage`, label: "/content-gen/city-coverage" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/city-equity`, label: "/content-gen/city-equity" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/costs`, label: "/content-gen/costs" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/coverage`, label: "/content-gen/coverage" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/new`, label: "/content-gen/coverage/new" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/costs?ancien=1`, label: "/content-gen/costs" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/coverage?ancien=1`, label: "/content-gen/coverage" },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/presets`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/new?ancien=1`,
+    label: "/content-gen/coverage/new",
+  },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/presets?ancien=1`,
     label: "content-gen · coverage · presets",
   },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/embeddings`, label: "/content-gen/embeddings" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/external-links`, label: "/content-gen/external-links" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches`, label: "/content-gen/geo/batches" },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches/new`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches?ancien=1`,
+    label: "/content-gen/geo/batches",
+  },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches/new?ancien=1`,
     label: "content-gen · geo · batches · new",
   },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/geo/coverage-table`,
     label: "content-gen · geo · coverage-table",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/geo/history`, label: "/content-gen/geo/history" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/hero-images`, label: "/content-gen/hero-images" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/history?ancien=1`,
+    label: "/content-gen/geo/history",
+  },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/hero-images?ancien=1`,
+    label: "/content-gen/hero-images",
+  },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/jobs`, label: "/content-gen/jobs" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/kb-readonly`, label: "/content-gen/kb-readonly" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/kb-readonly?ancien=1`,
+    label: "/content-gen/kb-readonly",
+  },
   // Les anciens écrans analytics, keyword-strategy et keyword-tracking redirigent (308) vers
   // l'écran « Visibilité » : on mesure l'arrivée, onglet par onglet.
   ...["sante", "prospects", "google", "exploration", "ia-bing", "equipe", "depenses"].map(
@@ -230,24 +249,30 @@ const PAGES_ADMIN = [
     path: `/fr/${ADMIN_PREFIX}/content-gen/orchestrator/adhoc`,
     label: "content-gen · orchestrator · adhoc",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/publications`, label: "/content-gen/publications" },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/publications-status`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/publications?ancien=1`,
+    label: "/content-gen/publications",
+  },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/publications-status?ancien=1`,
     label: "content-gen · publications-status",
   },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/quality`, label: "/content-gen/quality" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/queue`, label: "/content-gen/queue" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/review-queue`, label: "/content-gen/review-queue" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss`, label: "/content-gen/rss" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/import`, label: "/content-gen/rss/import" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/new`, label: "/content-gen/rss/new" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/review-queue?ancien=1`,
+    label: "/content-gen/review-queue",
+  },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss?ancien=1`, label: "/content-gen/rss" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/import?ancien=1`, label: "/content-gen/rss/import" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/new?ancien=1`, label: "/content-gen/rss/new" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/settings`, label: "/content-gen/settings" },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/settings/audience-mix`,
     label: "content-gen · settings · audience-mix",
   },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/banned-phrases`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/banned-phrases?ancien=1`,
     label: "content-gen · settings · banned-phrases",
   },
   {
@@ -267,7 +292,7 @@ const PAGES_ADMIN = [
     label: "content-gen · settings · kb-ingest",
   },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/kill-switch`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/kill-switch?ancien=1`,
     label: "content-gen · settings · kill-switch",
   },
   {

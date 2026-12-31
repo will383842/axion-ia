@@ -9,14 +9,34 @@
  * Si l'une est absente, on émet quand même le message sans lien (best-effort).
  */
 
+import {
+  lienCampagne,
+  lienConsole,
+  lienConsoleAxion,
+  lienReglage,
+} from "@/features/console-contenus/liens";
 import { sendTelegram } from "@/lib/telegram";
 
-function adminUrl(path: string): string {
+const prefixe = (): string => process.env.ADMIN_URL_PREFIX ?? "admin";
+
+/** `chemin` : `/fr/<préfixe>/…`. Sans adresse du site, on dit au moins où aller. */
+function urlConsole(chemin: string): string {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-  const prefix = process.env.ADMIN_URL_PREFIX ?? "admin";
-  if (!site) return `(admin /${prefix}/content-gen${path})`;
-  return `${site}/fr/${prefix}/content-gen${path}`;
+  if (!site) return `(admin ${chemin.replace(/^\/fr/, "")})`;
+  return `${site}${chemin}`;
 }
+
+/** Écran technique resté sous `content-gen/`. */
+function adminUrl(path: string): string {
+  return urlConsole(`${lienConsoleAxion(prefixe())}/content-gen${path}`);
+}
+
+const urlCampagne = (id: string): string => urlConsole(lienCampagne(prefixe(), id));
+const urlCampagnes = (): string => urlConsole(lienConsole(prefixe(), "campagnes"));
+const urlPublies = (): string => urlConsole(lienConsole(prefixe(), "publies"));
+const urlEnPanne = (): string =>
+  urlConsole(lienConsole(prefixe(), "relire", undefined, "en-panne"));
+const urlWebVitals = (): string => urlConsole(`${lienConsoleAxion(prefixe())}/web-vitals`);
 
 /**
  * 1. Cost cap 80 % (warning par provider). Runbook : R02.
@@ -104,7 +124,7 @@ export async function alertProviderDown30min(
       body:
         `*[🔴 FOURNISSEUR IA HORS SERVICE]* ${provider} hors service depuis 30 min.\n` +
         `${fallbackSaturated ? "Secours saturé (limite de débit atteinte). " : ""}Pause de la génération recommandée.\n` +
-        `→ ${adminUrl("/coverage")}\n` +
+        `→ ${urlCampagnes()}\n` +
         `Runbook : \`R11\` (fournisseur hors service — escalade Will si > 30 min)`,
     });
   } catch {
@@ -150,7 +170,7 @@ export async function alertBatchFail(
       body:
         `*[⚠️ ÉCHECS EN SÉRIE]* ${failedCount} générations échouées sur le type « ${contentType} ».\n` +
         `Pause automatique recommandée.\n` +
-        `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs?status=failed")}\n` +
+        `→ ${campaignId ? urlCampagne(campaignId) : urlEnPanne()}\n` +
         `Runbooks : \`R05\` (workers arrêtés) · \`R11\` (fournisseur) · \`R12\` (qualité)`,
     });
   } catch {
@@ -171,7 +191,7 @@ export async function alertNewReview(contentType: string, pendingCount: number):
         // de Will ; en réalité la file `needs_review` est traitée automatiquement
         // (dédup sémantique + benefit-gate), aucune validation manuelle attendue.
         `*[ℹ️ REVUE AUTO]* ${pendingCount} contenu(s) « ${contentType} » en revue (traités automatiquement : dédup + qualité).\n` +
-        `→ ${adminUrl("/publications-status")}`,
+        `→ ${urlConsole(lienConsole(prefixe(), "relire"))}`,
     });
   } catch {
     // best-effort
@@ -198,7 +218,7 @@ export async function alertCampaignDone(
         `*[✓ DONE]* Campagne ${campaignName} (${totalCount} contenus).\n` +
         `Coût $${costUsd.toFixed(2)}. Score moyen ${avgScore.toFixed(0)}. ` +
         `${publishedCount} publiés, ${failedCount} failed.\n` +
-        `→ ${adminUrl(`/coverage/${campaignId}`)}`,
+        `→ ${urlCampagne(campaignId)}`,
     });
   } catch {
     // best-effort
@@ -255,7 +275,7 @@ export async function alertLcpDegraded(input: WebVitalBreachInput): Promise<void
       body:
         `*[⚠️ WEB_VITALS_DEGRADED]* LCP p75 = ${fmtVitalMs(input.p75)} ` +
         `(budget ${fmtVitalMs(input.budget)}, n=${input.count}) sur \`${input.url}\`.\n` +
-        `→ ${adminUrl("/web-vitals")}\n` +
+        `→ ${urlWebVitals()}\n` +
         `→ PSI : ${psiUrl(input.url)}\n` +
         `Runbook : \`R30\` (docs/runbooks/R30-lighthouse-weekly.md)`,
     });
@@ -275,7 +295,7 @@ export async function alertInpDegraded(input: WebVitalBreachInput): Promise<void
       body:
         `*[⚠️ WEB_VITALS_DEGRADED]* INP p75 = ${fmtVitalMs(input.p75)} ` +
         `(budget ${fmtVitalMs(input.budget)}, n=${input.count}) sur \`${input.url}\`.\n` +
-        `→ ${adminUrl("/web-vitals")}\n` +
+        `→ ${urlWebVitals()}\n` +
         `→ PSI : ${psiUrl(input.url)}\n` +
         `Runbook : \`R30\` (docs/runbooks/R30-lighthouse-weekly.md)`,
     });
@@ -294,7 +314,7 @@ export async function alertClsDegraded(input: WebVitalBreachInput): Promise<void
       body:
         `*[🔴 WEB_VITALS_DEGRADED]* CLS p75 = ${fmtCls(input.p75)} ` +
         `(budget ${fmtCls(input.budget)}, n=${input.count}) sur \`${input.url}\`.\n` +
-        `→ ${adminUrl("/web-vitals")}\n` +
+        `→ ${urlWebVitals()}\n` +
         `→ PSI : ${psiUrl(input.url)}\n` +
         `Runbook : \`R30\` (docs/runbooks/R30-lighthouse-weekly.md)`,
     });
@@ -324,7 +344,7 @@ export async function alertWebVitalsBulk(
         `*[⚠️ WEB_VITALS_DEGRADED bulk]* ${totalBreaches} breaches sur ${windowHours}h.\n` +
         `Top ${topBreaches.length} :\n` +
         lines.join("\n") +
-        `\n→ ${adminUrl("/web-vitals")}\n` +
+        `\n→ ${urlWebVitals()}\n` +
         `Runbook : \`R30\` (docs/runbooks/R30-lighthouse-weekly.md)`,
     });
   } catch {
@@ -378,7 +398,7 @@ export async function alertSoft404Detected(
         `*[⚠️ SOFT-404]* tier-1 \`${slug}\` détecté soft-404 — raison : ${reason}.\n` +
         `${affectedCount ? `${affectedCount} URLs affectées au total. ` : ""}` +
         `Vérifier contenu + canonical + cache.\n` +
-        `→ ${adminUrl("/publications-status")}\n` +
+        `→ ${urlPublies()}\n` +
         `Runbooks : \`R09\` (doctrine/dépublication) · \`R20\` (CF cache stale)`,
     });
   } catch {
@@ -509,7 +529,7 @@ export async function alertTier3Stagnant(
         `*[ℹ️ TIER-3 STAGNANT]* ${affectedCount} articles tier-3 > 90 j ` +
         `(le plus ancien : ${oldestAgeDays} j).\n` +
         `Purge auto programmée (R26).\n` +
-        `→ ${adminUrl("/publications-status?tier=tier_3_noindex_nofollow")}\n` +
+        `→ ${urlPublies()}\n` +
         `Runbook : \`R26\` (docs/runbooks/R26-retention-tier3-cleanup.md)`,
     });
   } catch {
@@ -536,7 +556,7 @@ export async function alertGenerationHalted(
         `${reason}\n` +
         `Message du provider : ${providerMessage.slice(0, 200)}\n` +
         `Les jobs en échec seront relancés automatiquement à la reprise.\n` +
-        `→ ${adminUrl("/settings/kill-switch")}\n` +
+        `→ ${urlConsole(lienConsole(prefixe(), "reglages"))}\n` +
         `Runbook : \`R01\` (kill-switch release) + \`R02\` (cost cap)`,
     });
   } catch {
@@ -581,7 +601,7 @@ export async function alertKeywordRankDrops(
         `*[⚠️ CHUTES DE POSITIONS]* ${totalDrops} keyword(s) en chute > 5 places sur 7 j.\n` +
         `Top ${topDrops.length} :\n` +
         lines.join("\n") +
-        `\n→ ${adminUrl("/keywords")}\n` +
+        `\n→ ${urlConsole(lienReglage(prefixe(), "mots-cles"))}\n` +
         `Action : vérifier contenu + concurrence sur ces requêtes.`,
     });
   } catch {
@@ -615,7 +635,7 @@ export async function alertPlan365Reportes(
           : `${resume.fileRelectureTotale} contenu(s) attendent une relecture, tous circuits confondus : ` +
             `le plan continue, mais pensez à vider la file.\n`) +
         `Aucun n'est perdu : raison et remise en jeu dans la console.\n` +
-        `→ ${adminUrl("/plan-365")}`,
+        `→ ${urlConsole(lienReglage(prefixe(), "rythme"))}`,
     });
   } catch {
     // best-effort
@@ -643,7 +663,7 @@ export async function alertReportsMax(
       body:
         constat +
         `La demande dépasse durablement le budget : revoir les volumes ou les plafonds (décision de Will).\n` +
-        `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs")}`,
+        `→ ${campaignId ? urlCampagne(campaignId) : adminUrl("/jobs")}`,
     });
   } catch {
     // best-effort
