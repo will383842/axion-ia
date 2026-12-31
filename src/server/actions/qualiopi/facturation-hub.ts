@@ -672,31 +672,33 @@ async function emettreFactureDevis(
   { data: { factureId: string; numero: string; chorusProRequis: boolean } } | { error: string }
 > {
   try {
-    // Lue AVANT la création : une erreur ici ne laisse aucune facture derrière elle.
-    const periodePrestation =
-      (await periodePrestationDevis(prisma, devis.id)) ??
-      (plan.estAcompte ? PERIODE_ACOMPTE_SANS_SESSION : undefined);
-    const result = await genererFactureLibre(
-      {
-        clientId: devis.clientId,
-        ...(periodePrestation !== undefined ? { periodePrestation } : {}),
-        activite: devis.activite,
-        lignes: plan.lignes,
-        devisId: devis.id,
-        ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+    const facture: Parameters<typeof genererFactureLibre>[0] = {
+      clientId: devis.clientId,
+      activite: devis.activite,
+      lignes: plan.lignes,
+      devisId: devis.id,
+      ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+    };
+    const result = await genererFactureLibre(facture, {
+      // Période lue DANS la transaction, après les verrous de `avant` (simples lectures, aucun
+      // verrou de plus) : une erreur annule tout, et `genererFactureLibre` la lit ensuite.
+      avant: async (tx) => {
+        const lignes = await avant(tx);
+        const periode =
+          (await periodePrestationDevis(tx, devis.id)) ??
+          (plan.estAcompte ? PERIODE_ACOMPTE_SANS_SESSION : undefined);
+        if (periode !== undefined) facture.periodePrestation = periode;
+        return lignes;
       },
-      {
-        avant,
-        ...(parsed.montantTtcConfirmeCents !== undefined
-          ? {
-              ttcConfirme: {
-                cents: parsed.montantTtcConfirmeCents,
-                refus: MONTANT_CHANGE,
-              },
-            }
-          : {}),
-      },
-    );
+      ...(parsed.montantTtcConfirmeCents !== undefined
+        ? {
+            ttcConfirme: {
+              cents: parsed.montantTtcConfirmeCents,
+              refus: MONTANT_CHANGE,
+            },
+          }
+        : {}),
+    });
     await logQualiopiActivity({
       action: plan.estAcompte ? "facturation.devis.facturer_acompte" : "facturation.devis.facturer",
       targetType: "Devis",
