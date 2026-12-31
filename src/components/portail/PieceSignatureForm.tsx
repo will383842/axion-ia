@@ -33,6 +33,7 @@ import { estEmailSimple } from "@/lib/email-simple";
 import { useEffect, useState, useTransition } from "react";
 import { SignaturePad } from "@/components/portail/SignaturePad";
 import { useErreurChamp } from "@/components/portail/useErreurChamp";
+import { numerosInsecables } from "@/components/portail/numeros-insecables";
 
 export interface LigneAffichee {
   designation: string;
@@ -463,8 +464,8 @@ export function PieceSignatureForm({
       <div className="mx-auto w-full max-w-2xl px-4 py-16">
         <h1 className="text-fg text-xl font-semibold">Votre signature est enregistrée</h1>
         <p className="text-fg-soft mt-3 text-sm">
-          {`Merci. Votre signature sur ${libelleDefini} ${numeroAffiche} a bien été enregistrée, horodatée et
-          rattachée au document que vous venez de lire.`}
+          {numerosInsecables(`Merci. Votre signature sur ${libelleDefini} ${numeroAffiche} a bien été enregistrée, horodatée et
+          rattachée au document que vous venez de lire.`)}
         </p>
         {formules !== undefined && (
           <p className="text-fg-soft mt-2 text-sm">
@@ -494,11 +495,11 @@ export function PieceSignatureForm({
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
       <h1 className="text-fg text-xl font-semibold">
         {`${pieceLibelle.charAt(0).toUpperCase()}${pieceLibelle.slice(1)} `}
-        <em className="not-italic">{numeroAffiche}</em>
+        <em className="whitespace-nowrap not-italic">{numeroAffiche}</em>
       </h1>
       {numeroPieceSecondaire !== null && (
         <p className="text-fg-soft mt-1 text-xs" data-testid="numero-piece">
-          {`Référence de la pièce : ${numeroPieceSecondaire}`}
+          {numerosInsecables(`Référence de la pièce : ${numeroPieceSecondaire}`)}
         </p>
       )}
       <p className="text-fg-soft mt-1 text-sm">
@@ -931,7 +932,7 @@ export function PieceSignatureForm({
             disabled={enCours}
             className="mt-1"
           />
-          <span>{attestation}</span>
+          <span>{numerosInsecables(attestation ?? "")}</span>
         </label>
 
         {/* CGV — à lire AVANT de signer un devis. Les liens sont HORS du <label> : cliquer
@@ -1011,7 +1012,7 @@ export function PieceSignatureForm({
             <div className="space-y-2 px-3 pt-1 pb-3">
               {mentionsEncadrantes.map((texte) => (
                 <p key={texte} className="text-fg-soft text-xs leading-relaxed">
-                  {texte}
+                  {numerosInsecables(texte)}
                 </p>
               ))}
             </div>

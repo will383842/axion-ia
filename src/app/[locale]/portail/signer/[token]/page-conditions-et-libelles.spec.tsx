@@ -73,7 +73,11 @@ import SignerDevisPage from "./page";
 
 async function rendu(): Promise<string> {
   const el = await SignerDevisPage({ params: Promise.resolve({ locale: "fr", token: "t" }) });
-  return renderToStaticMarkup(el as never);
+  // Les numéros de pièce sont gardés sur une ligne par un `<span>` : on le retire pour lire la phrase.
+  return renderToStaticMarkup(el as never).replace(
+    /<span class="whitespace-nowrap">([^<]*)<\/span>/g,
+    "$1",
+  );
 }
 
 const DEVIS = {
