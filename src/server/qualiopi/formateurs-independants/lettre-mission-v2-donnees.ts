@@ -314,6 +314,8 @@ export function assemblerLettreV2(f: FaitsLettreV2): LettreV2Assemblee {
       financeurEnAttente: f.session.financeurEnAttente,
       mentionExpresse: null,
       dateMission: PARIS_DATE.format(f.dateMission),
+      // REFONTE-486 — dessin accepté pour toute lettre émise désormais.
+      dessin: 3,
     },
   };
 }

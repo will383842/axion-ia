@@ -9,6 +9,7 @@ import "server-only";
  * `src/server/qualiopi/__tests__/ecrans-par-role.spec.ts`, qui appelle les pages une à une.
  */
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import { buildAdminNav, ADMIN_LIENS_EPINGLES } from "@/lib/admin-nav";
 import {
   estSuperAdmin,
@@ -26,6 +27,8 @@ type Regle = readonly [ecrans: RegExp, ouvert: Predicat];
 const reglesDe = (peutLireLesAlertes: Predicat): ReadonlyArray<Regle> => [
   [/^\/(rendez-vous|contacts\/appels|tunnels\/tour)(\/|\?|$)/, peutVoirLesAppels],
   [/^\/contacts\/candidatures(\/pilotage)?(\?|$)/, peutOuvrirDossierCandidat],
+  // Fiches des collaborateurs et demandes laissées sur leurs pages (gardeLectureEchanges).
+  [/^\/collaborateurs(\/|\?|$)/, peutVoirLesEchanges],
   // « Société » et ses rubriques ; « Fichiers » reste ouvert à tous.
   [/^\/societe(\/(?!fichiers)[a-z-]+)?(\?|$)/, peutLireLaSociete],
   [/^\/annonces(\/|\?|$)/, peutOuvrirRubriqueApporteurs],

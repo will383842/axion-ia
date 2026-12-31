@@ -115,6 +115,8 @@ export type TypeGabaritSignable =
  * | `convention` | 12 | 26/11 — même règle (§ 4). **v11 archivée** |
  * | `convention` | 13 | 11/12 — § 3 : paragraphe « Journée IA » réécrit (`TEXTE_GARANTIE_JOURNEE_IA` : seuil FIXE de gains par an, `SEUIL_REMBOURSEMENT_EUR`, au lieu d'un multiple du prix ; titre « Remboursement de la Journée IA »). Les archives v9 à v12 impriment l'ancien paragraphe, figé dans `archives/garantie-journee-ia-figee.ts`. **v12 archivée** |
  * | `contrat_formation` | 3 | 18/11 — même refonte, aucun texte changé. **v2 archivée** |
+ * | `convention` | 14 | 30/12 — REFONTE-486 : dessin accepté (charte v3). **v13 archivée** |
+ * | `convention_tripartite` | 11 | 30/12 — même dessin. **v10 archivée** |
  * | les autres | 1 | texte inchangé depuis l'origine |
  *
  * 🔑 DEPUIS LE 30/09, UNE VERSION REMPLACÉE S'ARCHIVE (`./archives/`). Avant,
@@ -203,12 +205,14 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     archives v9 à v12 lisent l'ancien paragraphe figé (`archives/garantie-journee-ia-figee.ts`),
     jamais la constante vivante.
   */
-  convention: 13,
+  /* v14 — 30/12/2026, REFONTE-486 : dessin accepté (charte v3) ; v13 archivée. */
+  convention: 14,
   /* v7 — 18/11/2026, refonte au style de la charte 2027 (texte inchangé) ; v6 archivée. */
   /* v8 — 26/11/2026, même règle de l'acompte acquis que la bipartite (section 4) ; v7 archivée. */
   /* v9 — 26/11/2026, même règle de l'acompte (§ 4), mot pour mot ; v8 archivée. */
   /* v10 — 26/11/2026, même règle de report sans frais (§ 4) ; v9 archivée. */
-  convention_tripartite: 10,
+  /* v11 — 30/12/2026, REFONTE-486 : même dessin ; v10 archivée. */
+  convention_tripartite: 11,
   /* v3 — 18/11/2026, refonte au style de la charte 2027 (texte inchangé) ; v2 archivée. */
   contrat_formation: 3,
   contrat_sous_traitance: 2,

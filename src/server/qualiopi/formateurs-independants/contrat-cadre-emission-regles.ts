@@ -246,6 +246,8 @@ export function donneesContratCadreIndependant(
       ...(certificateur !== "" ? { certificateur } : {}),
     },
     dateContrat,
+    // REFONTE-486 — dessin accepté pour toute pièce émise désormais.
+    dessin: 3,
   };
 }
 

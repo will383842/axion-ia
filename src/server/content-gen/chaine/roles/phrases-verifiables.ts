@@ -4,13 +4,13 @@
  */
 
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { decouperEnPhrases } from "./abreviations";
 import { nombresDe } from "./nombres";
 import { masquerNormes } from "./noms-de-normes";
 import { formeOffre, PHRASE_PRIX_OFFRE } from "./offre-maison";
 
 export const phrases = (t: string) =>
-  t
-    .split(/(?<=[.!?])\s+/)
+  decouperEnPhrases(t, /(?<=[.!?])\s+/)
     .map((p) => p.trim())
     .filter(Boolean);
 

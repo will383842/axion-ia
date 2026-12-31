@@ -6,6 +6,7 @@
  * de la page et le tiers de ceux de la question du modèle. Sous ces seuils, le sujet n'est pas sûr.
  */
 import { nombresDe } from "./nombres";
+import { estAutonome } from "./question-autonome";
 import { motsSignificatifs, normaliserTitre } from "./structure-hn";
 
 const COMMUNS_MIN = 2;
@@ -123,8 +124,11 @@ export function questionDeLaPage(
   if (meilleure === null) return null;
   const { page } = meilleure;
   if (!ajoute(question, page)) return { page, retenue: question };
-  // Le texte de la page remplace : seulement s'il est lui-même une question.
-  return page.endsWith("?") && normaliserTitre(page).length >= 15 && !RESTE_DE_MENU.test(page)
+  // Le texte de la page remplace : seulement une question, compréhensible seule.
+  return page.endsWith("?") &&
+    normaliserTitre(page).length >= 15 &&
+    !RESTE_DE_MENU.test(page) &&
+    estAutonome(page)
     ? { page, retenue: page }
     : null;
 }

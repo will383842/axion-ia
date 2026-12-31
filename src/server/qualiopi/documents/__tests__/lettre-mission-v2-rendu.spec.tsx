@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Rendu PDF réel : sous jsdom, react-pdf prend sa version navigateur, qui ne lit pas le logo.
 /**
  * Lot S5 — la lettre v2 se REND (PDF réel), signée ou non, avec des données
  * assemblées par le module pur — et ne contient aucun mot interdit.
