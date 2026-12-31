@@ -12,6 +12,7 @@ export function FilAriane({
   classe = "p27-fil",
   iconeAccueil,
   pageCourante,
+  sansJsonLd = false,
 }: {
   /** `nomVisible` : libellé affiché quand il diffère de `nom`, qui reste celui du BreadcrumbList. */
   items: ReadonlyArray<{ nom: string; nomVisible?: string; href: string }>;
@@ -21,6 +22,8 @@ export function FilAriane({
   iconeAccueil?: ReactNode;
   /** Page courante SANS adresse publique (page privée) : affichée en dernier, jamais dans le BreadcrumbList ; tous les `items` sont alors des liens. */
   pageCourante?: string;
+  /** Aperçu de la console : fil visible seul. */
+  sansJsonLd?: boolean;
 }) {
   const dernier = pageCourante ? -1 : items.length - 1;
   return (
@@ -42,14 +45,16 @@ export function FilAriane({
           {pageCourante ? <li aria-current="page">{pageCourante}</li> : null}
         </ol>
       </nav>
-      <JsonLd
-        graphe={[
-          buildBreadcrumbJsonLd({
-            locale: "fr",
-            items: items.map((i) => ({ name: i.nom, href: i.href })),
-          }),
-        ]}
-      />
+      {sansJsonLd ? null : (
+        <JsonLd
+          graphe={[
+            buildBreadcrumbJsonLd({
+              locale: "fr",
+              items: items.map((i) => ({ name: i.nom, href: i.href })),
+            }),
+          ]}
+        />
+      )}
     </>
   );
 }

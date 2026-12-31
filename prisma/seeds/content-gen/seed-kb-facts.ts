@@ -29,6 +29,8 @@ import {
   verifierDoctrineFiche,
   type ViolationFiche,
 } from "../../../src/lib/knowledge/banned-words";
+import { descriptionCourte, titreCourt } from "../../../src/lib/knowledge/visuel-fiche";
+import { TITRES_FICHES } from "../../../src/server/content-gen/kb/titres-fiches";
 
 import { fusionnerThemeKb } from "./fusion-kb-theme";
 
@@ -125,6 +127,28 @@ export const ALL_KB_FACTS: readonly KbFact[] = [
   // pas d'erreur). Les facts taggés `audits`/`implementations` restent bindés.
   ...KB_VILLES_ALL,
 ];
+
+/**
+ * Fiches que ce seed n'enregistre NI ne publie (ni création, ni mise à jour). Elles restent dans
+ * `ALL_KB_FACTS`, donc dans les fiches gardées de la réconciliation : aucune n'est archivée pour autant.
+ */
+export const FICHES_NON_ENREGISTREES: ReadonlySet<string> = new Set(["form-087", "form-088"]);
+
+/**
+ * Titre et description d'une fiche : ceux écrits à la main (`titres-fiches.ts`). Sans entrée, repli sur le
+ * texte du fait : première phrase entière si elle tient, sinon coupe au dernier mot, jamais au milieu.
+ */
+export function titreEtDescription(
+  id: string,
+  factText: string,
+): { titre: string; description: string } {
+  const fiche = TITRES_FICHES[id];
+  if (!fiche) return { titre: titreCourt(factText), description: descriptionCourte(factText) };
+  return {
+    titre: resolvePriceTokens(fiche.titre, "fr"),
+    description: resolvePriceTokens(fiche.description, "fr"),
+  };
+}
 
 /**
  * Embeddings KB activés uniquement si une vraie clé Voyage est présente.
@@ -250,7 +274,7 @@ export async function upsertFact(prisma: PrismaClient, fact: KbFact): Promise<Pl
   if (plan.retiree) return plan;
 
   const translationSlug = `${entrySlug}-fr`;
-  const title = factText.slice(0, 120).replace(/[.…]$/, "") + "…";
+  const { titre: title, description } = titreEtDescription(fact.id, factText);
   const bodyHtml = `<p>${factText}</p><p><em>Source : <a href="${fact.sourceUrl}" rel="noopener noreferrer">${fact.source}</a></em></p>`;
   const bodyText = `${factText} Source : ${fact.source}.`;
 
@@ -260,8 +284,9 @@ export async function upsertFact(prisma: PrismaClient, fact: KbFact): Promise<Pl
       title,
       body: bodyHtml,
       bodyText,
-      excerpt: factText.slice(0, 300),
-      metaTitle: title.slice(0, 70),
+      excerpt: description,
+      metaTitle: title,
+      metaDescription: description,
       qualityScore: fact.confidence,
       wordCount: bodyText.split(/\s+/).length,
     },
@@ -272,8 +297,9 @@ export async function upsertFact(prisma: PrismaClient, fact: KbFact): Promise<Pl
       title,
       body: bodyHtml,
       bodyText,
-      excerpt: factText.slice(0, 300),
-      metaTitle: title.slice(0, 70),
+      excerpt: description,
+      metaTitle: title,
+      metaDescription: description,
       qualityScore: fact.confidence,
       wordCount: bodyText.split(/\s+/).length,
     },
@@ -286,7 +312,7 @@ export async function upsertFact(prisma: PrismaClient, fact: KbFact): Promise<Pl
   if (embeddingsEnabled && !bloquee) {
     await upsertEmbedding(prisma, translation.id, {
       title,
-      excerpt: factText.slice(0, 300),
+      excerpt: description,
       bodyText,
     });
   }
@@ -458,6 +484,7 @@ export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
   );
 
   for (const fact of ALL_KB_FACTS) {
+    if (FICHES_NON_ENREGISTREES.has(fact.id)) continue;
     const plan = await upsertFact(prisma, fact);
     upserted++;
     if (plan.raison) bloquees++;

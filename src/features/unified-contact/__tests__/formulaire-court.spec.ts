@@ -55,6 +55,10 @@ describe("schéma du formulaire court", () => {
     const r = unifiedContactSchemaCourt.safeParse({ ...base, type: "formation" });
     expect(r.success && r.data.type).toBe("formation");
   });
+  it("accepte « un projet » : type « autre », sous-type « client »", () => {
+    const r = unifiedContactSchemaCourt.safeParse({ ...base, type: "autre", subType: "client" });
+    expect(r.success && [r.data.type, r.data.subType]).toEqual(["autre", "client"]);
+  });
 });
 
 describe("branchement dans traiter.ts", () => {

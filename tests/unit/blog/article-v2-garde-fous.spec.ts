@@ -33,9 +33,8 @@ describe("composants article-v2 : serveur seulement", () => {
     }
   });
 
-  it("ne restent que l'actualité et le guide pilier ; les huit gabarits du blog sont dans _v2027", () => {
+  it("ne reste que le guide pilier ; les huit gabarits du blog sont dans _v2027", () => {
     expect(fichiers("src/components/article-v2/gabarits", /\.tsx$/).sort()).toEqual([
-      "src/components/article-v2/gabarits/GabaritActualite.tsx",
       "src/components/article-v2/gabarits/GabaritGuidePilier.tsx",
     ]);
     for (const code of GABARITS_ARTICLE) {
@@ -46,8 +45,8 @@ describe("composants article-v2 : serveur seulement", () => {
         fs.existsSync(path.join(RACINE, `public/refonte/pages/blog-gabarit-${code}.css`)),
       ).toBe(true);
     }
-    // socle + compléments + actualité + guide pilier
-    expect(FEUILLES).toHaveLength(4);
+    // socle + compléments + guide pilier
+    expect(FEUILLES).toHaveLength(3);
   });
 
   it("aucun hexadécimal (sources et feuilles)", () => {
@@ -116,7 +115,7 @@ describe("feuilles de style : toute règle est bornée à [data-gabarit]", () =>
   });
 
   it("la feuille du socle est importée par les gabarits qui restent, jamais par une page", () => {
-    for (const g of ["GabaritActualite", "GabaritGuidePilier"]) {
+    for (const g of ["GabaritGuidePilier"]) {
       expect(lire(`src/components/article-v2/gabarits/${g}.tsx`)).toContain(
         '"@/styles/article-v2/socle.css"',
       );
@@ -153,8 +152,8 @@ function aplatir(o: Json, prefixe = ""): string[] {
 
 describe("messages des gabarits", () => {
   it("un couple fr/en par code, mêmes clés", () => {
-    // commun + l'actualité (PR M-A1) + le guide pilier (PR M-GU1), pages autonomes
-    expect(CODES_MESSAGES_GABARITS).toEqual(["commun", "actualite", "guide-pilier"]);
+    // commun + le guide pilier (PR M-GU1), page autonome
+    expect(CODES_MESSAGES_GABARITS).toEqual(["commun", "guide-pilier"]);
     for (const code of CODES_MESSAGES_GABARITS) {
       const fr = JSON.parse(lire(`src/messages/gabarits/${code}.fr.json`)) as Json;
       const en = JSON.parse(lire(`src/messages/gabarits/${code}.en.json`)) as Json;

@@ -54,8 +54,21 @@ const SUITE_GUIDE = [
  * Guide pilier v2027 : corps serveur. Mêmes données, mêmes fabriques de JSON-LD (HowTo si étapes fiables, sinon
  * Article), même assainissement du corps HTML que l'ancienne page ; seuls l'habillage et l'ordre des blocs
  * changent (maquette `maquette-guide.html`).
+ *
+ * `apercu` (console, aperçu de relecture) : même rendu, sans JSON-LD, lien markdown, articles voisins,
+ * infographies ni inscription à la lettre. `sansDates` : guide pas encore publié, aucune date affichée.
  */
-export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView; slug: string }) {
+export async function CorpsGuide2027({
+  guide,
+  slug,
+  apercu = false,
+  sansDates = false,
+}: {
+  guide: GuideArticleView;
+  slug: string;
+  apercu?: boolean;
+  sansDates?: boolean;
+}) {
   const imageGuide = champsImageJsonLd({
     src: guide.featuredImage,
     alt: guide.featuredImageAlt,
@@ -118,12 +131,19 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
   const { restantes, jsonLd: faqCorps } = faqPageUnique(guide.faqItems, html, updatedIso);
   const questions = itemsPourJsonLd(restantes).map((i) => ({ q: i.question, r: i.answer }));
 
-  const [liees, adjacentes, questionsAssociees] = await Promise.all([
-    findRelatedArticles({ currentSlug: slug, currentTitle: guide.title, locale: "fr", limit: 3 }),
-    loadAdjacentArticlesByType(slug, "fr", "guides"),
-    // Mêmes chargeurs que l'ancienne page : vraies questions d'autres articles, termes lus dans le texte.
-    loadPeopleAlsoAsk(slug, "fr"),
-  ]);
+  const [liees, adjacentes, questionsAssociees] = apercu
+    ? [[], { prev: null, next: null }, []]
+    : await Promise.all([
+        findRelatedArticles({
+          currentSlug: slug,
+          currentTitle: guide.title,
+          locale: "fr",
+          limit: 3,
+        }),
+        loadAdjacentArticlesByType(slug, "fr", "guides"),
+        // Mêmes chargeurs que l'ancienne page : vraies questions d'autres articles, termes lus dans le texte.
+        loadPeopleAlsoAsk(slug, "fr"),
+      ]);
   const termes = termesPourTexte(`${guide.title}\n${guide.body}`);
 
   const photoOk =
@@ -150,7 +170,7 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
   return (
     <CadrePage2027 cle="guide">
       <Feuilles2027 />
-      {paliersIndexable(guide.tier) ? (
+      {!apercu && paliersIndexable(guide.tier) ? (
         <link
           rel="alternate"
           type="text/markdown"
@@ -158,29 +178,32 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
           title={`${guide.title} (markdown)`}
         />
       ) : null}
-      <JsonLd
-        graphe={[
-          jsonLd,
-          faqCorps,
-          liees.length > 0
-            ? {
-                "@context": "https://schema.org",
-                "@type": "ItemList",
-                name: "À lire aussi",
-                itemListElement: liees.map((r, i) => ({
-                  "@type": "ListItem",
-                  position: i + 1,
-                  url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
-                  name: r.title,
-                })),
-              }
-            : null,
-        ]}
-      />
+      {apercu ? null : (
+        <JsonLd
+          graphe={[
+            jsonLd,
+            faqCorps,
+            liees.length > 0
+              ? {
+                  "@context": "https://schema.org",
+                  "@type": "ItemList",
+                  name: "À lire aussi",
+                  itemListElement: liees.map((r, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+                    name: r.title,
+                  })),
+                }
+              : null,
+          ]}
+        />
+      )}
       <article>
         <header className="p27-sec p27-sec--peche ac-top" aria-labelledby="hero-heading">
           <div className="p27-in">
             <FilAriane
+              sansJsonLd={apercu}
               items={[
                 { nom: "Accueil", href: "/" },
                 { nom: "Guides", href: "/guides" },
@@ -204,13 +227,15 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
                   {byline.nom}
                 </Link>
               </span>
-              <span>
-                Publié le{" "}
-                <time dateTime={guide.publishedAt.toISOString()}>
-                  {dateLongue(guide.publishedAt)}
-                </time>
-              </span>
-              {montreMaj ? (
+              {sansDates ? null : (
+                <span>
+                  Publié le{" "}
+                  <time dateTime={guide.publishedAt.toISOString()}>
+                    {dateLongue(guide.publishedAt)}
+                  </time>
+                </span>
+              )}
+              {!sansDates && montreMaj ? (
                 <span>
                   Mis à jour le{" "}
                   <time dateTime={guide.updatedAt.toISOString()}>
@@ -330,7 +355,12 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
       {questions.length > 0 ? (
         <Section fond="sable" id="faq" etiquette="t-faq">
           <Titre niveau={2} texte={{ avant: "Vos ", accent: "questions" }} id="t-faq" />
-          <Faq id="faq-guide" questions={questions} jsonLd={faqCorps === null} premiereOuverte />
+          <Faq
+            id="faq-guide"
+            questions={questions}
+            jsonLd={!apercu && faqCorps === null}
+            premiereOuverte
+          />
         </Section>
       ) : null}
 
@@ -450,9 +480,13 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
         </Section>
       ) : null}
 
-      <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale="fr" />
+      {apercu ? null : (
+        <>
+          <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale="fr" />
 
-      <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
+          <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
+        </>
+      )}
 
       <LiensCommerciaux contexte="guide" slug={slug} depuis="guide" />
 
