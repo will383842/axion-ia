@@ -55,6 +55,37 @@ const DOMAINES: readonly string[] = [
   "revolut.com",
 ];
 
+/** Services qui envoient des codes : pour le masquage SEULEMENT, ils ne changent ni rangement ni étiquette. */
+const SERVICES: readonly string[] = [
+  "google.com",
+  "microsoft.com",
+  "apple.com",
+  "amazon.com",
+  "amazon.fr",
+  "paypal.com",
+  "paypal.fr",
+  "stripe.com",
+  "github.com",
+  "ovh.com",
+  "ovhcloud.com",
+  "cloudflare.com",
+  "linkedin.com",
+  "facebookmail.com",
+  "zoho.com",
+  "zoho.eu",
+  "docusign.net",
+  "docusign.com",
+  "yousign.com",
+  "yousign.app",
+];
+
+const duDomaine = (hote: string, liste: readonly string[]): boolean =>
+  liste.some((d) => hote === d || hote.endsWith(`.${d}`));
+
+export function estServiceConnu(adresse: string): boolean {
+  return duDomaine(adresse.slice(adresse.lastIndexOf("@") + 1).toLowerCase(), SERVICES);
+}
+
 /** Les greffes des tribunaux ont chacun leur domaine (« greffe-tc-<ville>.fr »). */
 const GREFFE = /(?:^|\.)greffe-[a-z0-9-]+\.fr$/;
 
@@ -63,5 +94,5 @@ export function estAdministration(adresse: string): boolean {
   if (arobase < 0) return false;
   const hote = adresse.slice(arobase + 1).toLowerCase();
   if (GREFFE.test(hote)) return true;
-  return DOMAINES.some((d) => hote === d || hote.endsWith(`.${d}`));
+  return duDomaine(hote, DOMAINES);
 }

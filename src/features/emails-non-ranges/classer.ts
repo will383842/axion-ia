@@ -17,7 +17,7 @@ import {
   type Entetes,
 } from "@/lib/commercial-application/reponse-entrante";
 import type { MessageZoho } from "@/server/zoho-mail/client";
-import { estAdministration } from "./administration";
+import { estAdministration, estServiceConnu } from "./administration";
 import type { Categorie, Dossier, MotifAutomatique, RaisonExclusion } from "./categories";
 import { CATEGORIE_SANS_TEXTE } from "./valeurs";
 
@@ -69,7 +69,7 @@ function enClair(brut: string | null | undefined): string {
 }
 
 const URLS =
-  /\b[a-z][a-z0-9+.-]*:\s?\/\/\s?\S+|\bwww\.\S+|(?<![@\w.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\/\S*/gi;
+  /\b[a-z][a-z0-9+.-]*:\s?\/\/\s?\S+|\bwww\.\S+|(?<![@\w.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/|[?#](?=\S))\S*/gi;
 
 /** Le texte sans aucune adresse web : un lien peut porter un jeton d'accès. */
 export function sansUrl(brut: string | null | undefined): string {
@@ -133,18 +133,49 @@ function ressembleAUnCode(brut: string): boolean {
   return INDICES_DE_CODE.some((r) => r.test(t));
 }
 
+// Banque ou service connu écrivant sans en-tête : ce qui est daté, chiffré en argent ou annoncé n'est pas un code.
+const HORS_CODES: readonly RegExp[] = [
+  /\bcodes? (?:postal|ape|naf|promo|du travail|de conduite|civil|penal)\b(?:\s*(?:est\b|:))?\s*(?:\d{4,5}[a-z]?\b)?/g,
+  /\b(?:dossier|facture|client)\b(?:\s+(?:n ?[°o]\.?|numero))?\s*[:#]?\s*(?=[a-z-]*\d)[a-z0-9-]+/g,
+  /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2}))\b/g,
+  /(?<![a-z0-9-])\d{1,3}(?:[ .]?\d{3})*(?:[.,]\d{1,2})? ?(?:k?€|euros?\b|eur\b)/g,
+  /(?<![\d-])(?:19|20)\d{2}(?![\d-])/g,
+];
+
+function ressembleAUnCodeAnnonceExclu(brut: string): boolean {
+  const t = normaliser(sansUrl(brut).normalize("NFKD"));
+  return ressembleAUnCode(HORS_CODES.reduce((reste, r) => reste.replace(r, " | "), t));
+}
+
+/** Un champ fait d'un seul nombre de 4 à 8 chiffres : masqué quel que soit l'expéditeur. */
+const NOMBRE_SEUL = /^(?:(?:re|tr|fwd?) ?: ?)*(?:\d[ .-]?){3,7}\d ?[.!]?$/i;
+/** Formes courtes d'un robot : un champ d'un seul mot en capitales, ou un nombre de 3 chiffres hors montant. */
+const MOT_EN_CAPITALES_SEUL = /^(?:(?:[Rr][Ee]|[Tt][Rr]|[Ff][Ww][Dd]?) ?: ?)*[A-Z]{5,10} ?[.!]?$/;
+const TROIS_CHIFFRES = /(?<![\w.,/-]|\d )\d{3}(?![\w/-]|[.,]\d| \d| ?(?:%|€|\$|euros?\b|eur\b))/i;
+
+/** L'objet et le résumé sans citation, en clair : chacun est jugé seul. */
+function champs(m: MessageATrier): readonly string[] {
+  const resume = enClair(m.summary);
+  return [enClair(m.subject), extraitCourt(resume) ?? resume].map((c) =>
+    sansUrl(c).normalize("NFKD"),
+  );
+}
+
 function porteUnCode(m: MessageATrier): boolean {
   return contientCodeOuLienDeConnexion(`${m.subject}\n${m.summary}`);
 }
 
-/** Objets d'un message de code. « Code entreprise : 1234567 » ou un lien vers un espace n'en sont pas. */
+/**
+ * Objets d'un message de code. « Code entreprise : 1234567 », « code de sécurité sociale », « code de
+ * validation du dossier » ou un lien vers un espace n'en sont pas.
+ */
 const OBJETS_DE_CODE: readonly RegExp[] = [
-  /\b(?:code|lien)s? (?:de |d')(?:verification|connexion|confirmation|securite|validation|acces|activation|authentification)\b/,
+  /\b(?:code|lien)s? (?:de |d')(?:verification|connexion|confirmation|securite|validation|acces|activation|authentification)\b(?!\s+(?:sociale|(?:du|de la|de votre|des) (?:dossier|demande|formation|action|convention|facture))\b)/,
   /\b(?:verification|security|login|access|confirmation) code\b/,
   /\busage unique\b|\bone[- ]time\b|\bmagic link\b|\bsign[- ]?in link\b/,
   /\breinitialis\w*\b[^.]{0,40}\bmot de passe\b|\breset\b[^.]{0,20}\bpassword\b/,
   /\bmot de passe (?:provisoire|temporaire|oublie)\b/,
-  /\b(?:votre|your) code\b(?!\s+(?:postal|ape|naf|promo|entreprise|client|du travail|de conduite))/,
+  /\b(?:votre|your) code\b(?!\s+(?:postal|ape|naf|promo|entreprise|client|du travail|de conduite|de securite sociale))/,
   /\b(?:code|otp|pin|passcode)\b\s*(?::|est\b|is\b)?\s*(?:\d[\s-]?){3,7}\d(?!\d)/,
   /(?<!\d)(?:\d[\s-]?){3,7}\d\s+(?:est|is)\b[^.]{0,30}\bcode\b/,
 ];
@@ -414,10 +445,12 @@ export function classer(
   const avis = administration && !objetPorteUnCode(m);
   // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
   const rapport = !reserve && entetes !== null && estRapportAutomatique(m, entetes);
-  const automate =
+  // Un robot : par son adresse ou ses en-têtes. Un automate compte en plus les lettres.
+  const robot =
     (adresse !== null &&
       (estRobot(adresse) || ADRESSE_DE_SERVICE.test(adresse.slice(0, adresse.lastIndexOf("@"))))) ||
-    (entetes !== null && (estAutomatique(entetes) || estNewsletter(entetes)));
+    (entetes !== null && estAutomatique(entetes));
+  const automate = robot || (entetes !== null && estNewsletter(entetes));
   const automatique = code ? "code-connexion" : "message-automatique";
   let rangement: MotifAutomatique | null = null;
   if (rapport) rangement = "rapport-automatique";
@@ -443,7 +476,14 @@ export function classer(
     };
   }
   // Un rapport de messagerie, prouvé deux fois, porte des identifiants qui ne sont pas des codes.
-  const doute = automate && !rapport && ressembleAUnCode(`${m.subject}\n${m.summary}`);
+  const textes = champs(m);
+  const connu = administration || (adresse !== null && estServiceConnu(adresse));
+  const doute =
+    !rapport &&
+    (textes.some((t) => NOMBRE_SEUL.test(t)) ||
+      (automate && ressembleAUnCode(`${m.subject}\n${m.summary}`)) ||
+      (robot && textes.some((t) => MOT_EN_CAPITALES_SEUL.test(t) || TROIS_CHIFFRES.test(t))) ||
+      (connu && [m.subject, m.summary].some(ressembleAUnCodeAnnonceExclu)));
   const masquer = code || doute || reserve || entetes === null;
   const objet = sansUrl(m.subject);
   return {
