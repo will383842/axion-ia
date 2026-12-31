@@ -427,6 +427,22 @@ export function FormulaireReservation({
         </div>
       ) : null}
 
+      {/* Refus « Vous êtes… » (ancien dessin, servi seulement si la nouvelle page est éteinte). */}
+      {e(CHAMPS.profil) ? (
+        <div
+          role="alert"
+          className="border-terracotta bg-terracotta-soft rounded-xl border px-4 py-3"
+        >
+          <p className="text-terracotta-deep text-sm font-semibold">{e(CHAMPS.profil)}</p>
+          <a
+            href={`/${locale}/appel`}
+            className="text-terracotta-deep mt-1.5 inline-block text-sm font-semibold underline underline-offset-2"
+          >
+            Réserver un appel
+          </a>
+        </div>
+      ) : null}
+
       {/* RÉCAPITULATIF DU CRÉNEAU — en tête, parce que c'est la première chose
           qu'on vérifie en arrivant, et qu'il doit être lisible sans défiler.
 

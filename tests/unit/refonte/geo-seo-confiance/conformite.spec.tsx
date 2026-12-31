@@ -32,8 +32,11 @@ import { analyser, mesurer, pagesDuLot, type Mesure } from "./pages";
 const DESCRIPTION_HORS_LOT = new Set(["/livres", "/glossaire/jailbreak"]);
 /** Fiches lues en base : titre et description viennent de la fiche elle-même, pas du gabarit. */
 const LUES_EN_BASE = new Set(["/connaissances/fiche-1", "/actualites/breve-1"]);
-/** Une fiche de connaissance importée met sa première phrase en « En bref », les suivantes en « points clés ». */
-const BREF_D_UNE_PHRASE = new Set(["/connaissances/fiche-1"]);
+/**
+ * Une fiche de connaissance importée met sa première phrase en « En bref », les suivantes en « points clés ».
+ * `/appel` (31/12/2026) : page allégée, une seule phrase d'introduction au texte fixé.
+ */
+const BREF_D_UNE_PHRASE = new Set(["/connaissances/fiche-1", "/appel"]);
 /** Une page noindex ne porte ni `speakable`, ni « En bref » réécrit pour ce lot. */
 const NOINDEX = new Set(["/avis", "/avis/charte", "/avis/deposer", "/livres", "/livres/le-second"]);
 /** `speakable` déjà présent avant ce lot, dans un fichier hors du lot (`avis/deposer/_v2027/CorpsDeposer.tsx`). */

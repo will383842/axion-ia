@@ -244,3 +244,47 @@ describe("formulaire privé : longueur des questions texte court", () => {
     expect(limite("question_1")).toBe("2000");
   });
 });
+
+describe("« Vous êtes… » : la page publique seulement", () => {
+  /** La vraie page publique `/appel`, rendue avec ses paramètres. */
+  const publique = async (sp: Record<string, string> = {}) =>
+    renderToStaticMarkup(
+      <>
+        {await AppelPage({
+          params: Promise.resolve({ locale: "fr" }),
+          searchParams: Promise.resolve(sp),
+        })}
+      </>,
+    ).replace(/<style[\s\S]*?<\/style>/g, "");
+
+  it("publique : question affichée, calendrier fermé, liens de créneau avec `profil=client` et le suivi", async () => {
+    etat.creneaux = true;
+    const h = await publique({ utm_source: "linkedin" });
+    expect(h).toContain('<nav class="profils"');
+    expect(h).toContain('class="carte panneau-creneaux"');
+    const lien = h.match(/class="hre" href="([^"]+)"/)![1]!;
+    expect(lien).toContain("profil=client");
+    expect(lien).toContain("utm_source=linkedin");
+  });
+
+  it("`?creneau=indisponible` : calendrier ouvert par le serveur et message annoncé", async () => {
+    etat.creneaux = true;
+    const h = await publique({ rdv: "diagnostic", creneau: "indisponible" });
+    expect(h).toContain('class="carte panneau-creneaux ouvert"');
+    expect(h).toContain("Ce créneau n’est plus disponible. Choisissez-en un autre.");
+    expect(h).toContain('role="status"');
+  });
+
+  it.each(PRIVES)(
+    "$choix (privé) : ni question ni profil, calendrier visible d'office",
+    async (c) => {
+      etat.creneaux = true;
+      const h = await html(c.route!);
+      expect(h).not.toContain('class="profils"');
+      expect(h).not.toContain("panneau");
+      expect(h).not.toContain("profil=");
+      expect(h).toContain('<section class="carte" aria-labelledby="t-creneaux" id="creneaux">');
+      expect(h).toContain('class="hre"');
+    },
+  );
+});

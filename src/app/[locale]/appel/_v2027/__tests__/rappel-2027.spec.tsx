@@ -24,7 +24,6 @@ const appel = (jours: CalendlyAvailabilityDay[] | null, allume: boolean) =>
         porte: "rendez-vous",
         jours,
         parametresCreneau: parametresDeLaPorte("rendez-vous", "accueil", SUIVI),
-        suiteDesPortes: "",
         locale: "fr",
         ...(allume ? { actionRappel: action } : {}),
       })}
@@ -67,19 +66,14 @@ describe("On vous rappelle", () => {
     }
   });
 
-  it("sans créneau : les étapes décrivent le rappel, sans e-mail ni rappels de rendez-vous", () => {
-    const etapes = (h: string) => h.match(/<ol class="how"[\s\S]*?<\/ol>/)?.[0] ?? "";
-    const intro = (h: string) => h.match(/<p class="lede"[\s\S]*?<\/p>/)?.[0] ?? "";
+  it("sans créneau : l'introduction ne promet aucun créneau, et aucune étape n'annonce d'e-mail", () => {
+    const intro = (h: string) => h.match(/<p class="lede[^"]*"[\s\S]*?<\/p>/)?.[0] ?? "";
     for (const jours of [[], null]) {
-      const e = etapes(appel(jours, true));
-      expect(e).toContain("Nous vous rappelons");
-      expect(e).not.toMatch(/e-mail|Deux rappels|visio/i);
-      expect(intro(appel(jours, true))).not.toContain("créneau");
-    }
-    // Des créneaux affichés, ou le formulaire éteint : les étapes de la réservation restent.
-    for (const h of [appel(JOURS, true), appel(JOURS, false), appel([], false)]) {
-      expect(etapes(h)).toContain("Vous recevez un e-mail de confirmation");
-      expect(intro(h)).toContain("Vous choisissez votre créneau en ligne.");
+      const h = appel(jours, true);
+      expect(intro(h)).not.toBe("");
+      expect(intro(h)).not.toContain("créneau");
+      // Les étapes « Ce qui va se passer » ne sont plus sur l'écran 1 (page allégée).
+      expect(h).not.toContain('class="how"');
     }
   });
 

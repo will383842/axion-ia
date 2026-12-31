@@ -32,12 +32,6 @@
 .p27 .rdm .fil-ar li+li::before{content:"›";margin:0 .5em}
 .p27 .rdm .mention{display:inline-flex;align-items:center;gap:12px;margin:16px 0 0;padding:10px 18px 10px 10px;border-radius:20px;background:var(--paper);border:1px solid var(--sand-deep);box-shadow:var(--shadow);font-weight:800;font-size:1rem;line-height:1.35;color:var(--mocha);max-width:100%}
 .p27 .rdm .mention svg{flex:none;width:36px;height:36px;padding:7px;border-radius:50%;background:var(--terra);color:var(--color-paper)}
-.p27 .rdm .aig .q-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.p27 .rdm .aig svg{display:none}
-.p27 .rdm .aig{grid-column:1/-1;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:0 26px;align-items:center;font-size:1rem;color:var(--fg-soft)}
-.p27 .rdm .aig a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 0;text-decoration:none;color:var(--fg-soft);font-weight:600}
-.p27 .rdm .aig a b{color:var(--terra-deep);font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.p27 .rdm .aig a:hover b{text-decoration-thickness:2px}
 .p27 .rdm .steps{list-style:none;margin:0 0 18px;padding:0;display:flex;align-items:flex-start;max-width:520px}
 .p27 .rdm .steps li{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:800 1rem/1.2 var(--font);color:var(--fg-muted)}
 .p27 .rdm .steps li+li::before{content:"";position:absolute;top:19px;right:50%;width:100%;height:4px;border-radius:2px;background:var(--sand-deep)}
@@ -52,33 +46,10 @@
 .p27 .rdm .steps li.fin i{background:var(--ok);border-color:var(--ok);color:var(--color-paper)}
 .p27 .rdm .corps{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:26px 0 52px}
 .p27 .rdm .corps>*,.p27 .rdm .mise>*{min-width:0}
-.p27 .rdm .aig svg{flex:none;width:22px;height:22px;color:var(--terra)}
 .p27 .rdm svg{flex:none}
 @media(min-width:900px){.p27 .rdm .corps{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 40px;padding:40px 0 76px;align-items:start}
 .p27 .rdm .corps>.cote{position:sticky;top:calc(var(--header-h,72px) + 24px);align-self:start}
 }
-.p27 .rdm .portes{display:grid;gap:14px;border:0;padding:0;margin:0;grid-template-columns:1fr 1fr}
-@media(min-width:900px){.p27 .rdm .portes{grid-column:1/-1;gap:20px}
-}
-.p27 .rdm .porte{position:relative;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg);background:var(--paper);border:2px solid var(--sand-deep);border-radius:26px;padding:22px 22px 20px;min-height:176px;overflow:hidden;transition:border-color .2s,box-shadow .25s,transform .25s var(--ease),background .2s}
-.p27 .rdm .porte::before{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:var(--sand);opacity:.7;transition:background .25s}
-.p27 .rdm .porte .ico{position:relative;flex:none;width:60px;height:60px;border-radius:20px;background:var(--sand);color:var(--terra-deep);display:grid;place-items:center;margin-bottom:6px;transition:background .25s,color .25s,transform .3s var(--ease)}
-.p27 .rdm .porte .ico svg{width:34px;height:34px}
-.p27 .rdm .porte.p2 .ico{background:var(--mocha);color:var(--safran)}
-.p27 .rdm .porte b{position:relative;display:block;font:800 1.375rem/1.15 var(--font);letter-spacing:-.025em}
-.p27 .rdm .porte .t{position:relative;display:block;color:var(--fg-soft);font-size:1.0625rem;line-height:1.4}
-.p27 .rdm .porte .t-c{display:none}
-.p27 .rdm .porte .tag{position:relative;margin-top:auto;padding-top:8px;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:1rem;color:var(--terra-deep)}
-.p27 .rdm .porte .tag svg{width:18px;height:18px}
-.p27 .rdm .porte .ok{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;background:var(--terra);color:var(--color-paper);display:none;place-items:center}
-.p27 .rdm .porte .ok svg{width:18px;height:18px}
-.p27 .rdm .porte:hover{border-color:var(--terra);transform:translateY(-2px);box-shadow:var(--shadow-card)}
-.p27 .rdm .porte:hover .ico{transform:rotate(-4deg) scale(1.05)}
-.p27 .rdm .porte[aria-current]{border-color:var(--terra);background:linear-gradient(160deg,var(--color-paper) 0,var(--soft) 140%);box-shadow:var(--shadow-card)}
-.p27 .rdm .porte[aria-current]::before{background:var(--color-rdv-brique-pale)}
-.p27 .rdm .porte[aria-current] .ico{background:var(--terra);color:var(--color-paper)}
-.p27 .rdm .porte.p2[aria-current=true] .ico{background:var(--mocha);color:var(--safran)}
-.p27 .rdm .porte[aria-current] .ok{display:grid}
 .p27 .rdm .cote{display:grid;gap:18px}
 .p27 .rdm .how{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:e}
 .p27 .rdm .how li{position:relative;display:flex;gap:16px;align-items:flex-start;padding:0 0 22px;counter-increment:e}
@@ -244,41 +215,21 @@
 .p27 .rdm .faq summary::after{content:"+";margin-left:auto;font-size:1.5rem;color:var(--terra);transition:transform .25s var(--ease)}
 .p27 .rdm .faq details[open] summary::after{content:"−"}
 .p27 .rdm .faq p{margin:0;padding:0 20px 18px;color:var(--fg-soft)}
-.p27 .rdm .juste a{padding:12px 2px}
-.p27 .rdm .juste{margin-top:18px;font-weight:700}
-@media(min-width:600px) and (max-width:899px){.p27 .rdm .porte{min-height:200px}
+@media(min-width:600px) and (max-width:899px){
 .p27 .rdm .cote{grid-template-columns:1fr 1fr;align-items:start}
 .p27 .rdm .cote .how{grid-column:1/-1}
 .p27 .rdm .mise .cote{grid-template-columns:1fr}
 }
 .p27 .rdm .m-c{display:none}
-@media(max-width:599px){.p27 .rdm .fil-ar,.p27 .rdm .hero .lede,.p27 .rdm .tz,.p27 .rdm .porte .t-l,.p27 .rdm .cbande,.p27 .rdm .f .aide-t,.p27 .rdm .lien-pre,.p27 .rdm .faq .juste,.p27 .rdm .how .d-l,.p27 .rdm .mention .m-l-x{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0!important;padding:0!important;border:0}
-.p27 .rdm .faq .juste{position:static!important;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;margin:18px 0 0!important}
+@media(max-width:599px){.p27 .rdm .fil-ar,.p27 .rdm .hero .lede:not(.lede-vue),.p27 .rdm .tz:not(.tz-vue),.p27 .rdm .cbande,.p27 .rdm .f .aide-t,.p27 .rdm .how .d-l,.p27 .rdm .mention .m-l-x{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0!important;padding:0!important;border:0}
 .p27 .rdm .hero{padding-top:8px}
 .p27 .rdm .hero::after{margin-top:10px;height:6px}
 .p27 .rdm .hero .steps{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
-.p27 .rdm .porte{min-height:128px!important}
 .p27 .rdm .h1{font-size:clamp(2.25rem,9.6vw,2.75rem);margin-top:4px}
 .p27 .rdm .h1.m{font-size:clamp(1.9rem,8vw,2.3rem)}
 .p27 .rdm .mention{margin-top:12px;padding:8px 14px 8px 8px;border-radius:18px;font-size:1rem}
 .p27 .rdm .mention svg{width:32px;height:32px;padding:6px}
-.p27 .rdm .aig{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:8px 0 0;padding:0}
-.p27 .rdm .aig svg{display:none}
-.p27 .rdm .aig a{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:48px;padding:2px 0;font-size:1rem;line-height:1.25}
-.p27 .rdm .aig .q-c{display:block;color:var(--fg-muted);font-weight:600}
-.p27 .rdm .aig a+a::before{display:none}
-.p27 .rdm .aig .q-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.p27 .rdm .aig a b{text-decoration:none}
 .p27 .rdm .corps{padding:16px 0 36px;gap:14px}
-.p27 .rdm .portes{gap:10px}
-.p27 .rdm .porte{min-height:148px;padding:14px 12px 12px;border-radius:22px;text-align:left;gap:4px}
-.p27 .rdm .porte::before{width:90px;height:90px;right:-24px;top:-24px}
-.p27 .rdm .porte .ico{width:52px;height:52px;border-radius:18px;margin-bottom:4px}
-.p27 .rdm .porte .ico svg{width:30px;height:30px}
-.p27 .rdm .porte b{font-size:1.125rem;line-height:1.15}
-.p27 .rdm .porte .t-c{display:block;font-size:1rem;line-height:1.3;color:var(--fg-soft);font-weight:600}
-.p27 .rdm .porte .tag{display:none}
-.p27 .rdm .porte .ok{top:8px;right:8px;width:26px;height:26px}
 .p27 .rdm .carte{padding:20px 16px 20px;border-radius:24px}
 .p27 .rdm .h2{font-size:1.5rem}
 .p27 .rdm .jours{display:flex;gap:12px;margin:16px -16px 0;padding:4px 16px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -365,17 +316,9 @@
 .p27 .rdm .faq summary{min-height:84px;align-items:flex-start;flex-wrap:wrap;position:relative;padding:16px 48px 16px 20px;line-height:1.3}
 .p27 .rdm .faq summary::after{position:absolute;right:16px;top:12px}
 .p27 .rdm .faq p{padding:0 20px 16px}
-.p27 .rdm .faq .juste{display:flex;flex-direction:column;gap:8px}
-.p27 .rdm .faq .juste .sep{display:none}
-.p27 .rdm .faq .juste a::first-letter{text-transform:uppercase}
-.p27 .rdm .faq .juste a{font-size:1rem;line-height:1.3;display:block;min-height:48px;padding:14px 16px;background:var(--paper);border:1px solid var(--sand-deep);border-radius:16px;text-decoration:none;font-weight:800}
 .p27 .rdm .maj{font-size:1rem}
 }
 @media(max-width:359px){.p27 .rdm .h1{font-size:2.1rem}
-.p27 .rdm .porte b{font-size:1.0625rem}
-}
-/* Sous 380 px, avec la police web le texte des portes passe à une ligne de plus que sous la police de repli (jusqu'à 198 px contre 177 au runner de CI) : un plancher de hauteur évite que le contenu descende de 20 px au chargement de la police. */
-@media(max-width:379px){.p27 .rdm .porte{min-height:199px!important}
 }
 .p27 .rdm .nb{white-space:nowrap}
 @media(max-width:599px){.p27 .rdm .conf .deco{display:none}
@@ -430,5 +373,37 @@
  .p27 .rdm .suivants .jours{margin-top:12px}
 }
 /* CLS à 340-359 px : la carte « mention » (Manrope 800) passe de 3 à 4 lignes quand la police web remplace le repli
-   (calé sur les graisses 400 et 600). On réserve la hauteur finale pour que « Nous rejoindre » ne bouge pas. */
+   (calé sur les graisses 400 et 600). On réserve la hauteur finale pour que la suite ne bouge pas. */
 @media(max-width:359px){.p27 .rdm .mention{min-height:104px}}
+
+/* ---- « Vous êtes… » (page publique) : liens d'ancre et `:target`, sans script ---- */
+.p27 .rdm .profils{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px;scroll-margin-top:calc(var(--header-h,72px) + 16px)}
+.p27 .rdm .profils h2{grid-column:1/-1;font:800 1.375rem/1.2 var(--font);letter-spacing:-.02em;margin:0}
+.p27 .rdm .profils a{min-height:56px;text-decoration:none}
+.p27 .rdm .profils a.profil-client{grid-column:1/-1;display:grid;gap:4px;justify-items:start;padding:16px 20px;border-radius:22px;background:var(--terra);color:var(--color-paper);box-shadow:var(--shadow-card)}
+.p27 .rdm .profils a.profil-client:hover{background:var(--terra-deep)}
+.p27 .rdm .profil-client b{font:800 1.375rem/1.2 var(--font);letter-spacing:-.02em}
+.p27 .rdm .profil-client .appel{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.p27 .rdm .profil-client .appel svg{width:20px;height:20px}
+.p27 .rdm .profils a.profil{display:flex;align-items:center;justify-content:center;padding:8px 12px;border:2px solid var(--terra);border-radius:18px;background:var(--paper);color:var(--terra-deep);font-weight:800;font-size:1rem;line-height:1.25;text-align:center}
+.p27 .rdm .profils a.profil:hover{background:var(--soft)}
+.p27 .rdm .corps.corps-pub{grid-template-columns:minmax(0,1fr)}
+.p27 .rdm .panneau,.p27 .rdm .panneau-creneaux{display:none;scroll-margin-top:calc(var(--header-h,72px) + 16px)}
+.p27 .rdm .panneau:target,.p27 .rdm .panneau-creneaux:target,.p27 .rdm .panneau-creneaux.ouvert{display:block}
+/* À PART : sans `:has()` (Firefox 115 à 120), toute la liste qui le contient est rejetée. */
+.p27 .rdm .panneau-creneaux:has(:target){display:block}
+/* Calendrier ouvert par le serveur (créneau périmé) : un autre choix le referme. */
+.p27 .rdm:has(.panneau:target) .panneau-creneaux.ouvert,.p27 .rdm:has(#profils:target) .panneau-creneaux.ouvert{display:none}
+.p27 .rdm .panneau p{margin:12px 0 0}
+.p27 .rdm .panneau .panneau-liens{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.p27 .rdm .choix.c1{grid-template-columns:minmax(0,1fr)}
+@media(max-width:599px){
+.p27 .rdm .profils{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.p27 .rdm .profils h2,.p27 .rdm .profil-client b{font-size:1.1875rem}
+.p27 .rdm .profils a.profil-client{padding:14px 16px}
+.p27 .rdm .choix.c1 .opt span{flex-direction:row;justify-content:flex-start;min-height:56px;text-align:left}
+}
+/* Très petit téléphone : le titre du grand bouton tient sur 2 ou 3 lignes selon la police (repli ou web). On réserve 3 lignes pour que rien ne bouge au chargement de la police. */
+@media(max-width:359px){.p27 .rdm .profil-client b{min-height:3.6em}}
+/* Introduction : la police web et son repli ne coupent pas les lignes au même endroit (2 ou 3 à 360 px). Trois lignes réservées au téléphone. */
+@media(max-width:599px){.p27 .rdm .hero .lede.lede-vue{min-height:4.65em}}
