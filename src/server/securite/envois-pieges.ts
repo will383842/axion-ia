@@ -253,12 +253,16 @@ export async function retenirEnvoiPiege(
   }
 }
 
-/** Retrait par code (RGPD art. 7.3) : retire aussi l'envoi gardé portant cette empreinte. */
+/**
+ * Retrait par code (RGPD art. 7.3) : l'envoi gardé portant cette empreinte est VIDÉ (réponses et
+ * empreinte), la ligne reste, datée.
+ */
 export async function retirerEnvoisRetenus(codeRetraitHash: string): Promise<void> {
-  await prisma.activityLog.deleteMany({
+  await prisma.activityLog.updateMany({
     where: {
       action: ACTION_ENVOI_GARDE,
       changes: { path: ["codeRetraitHash"], equals: codeRetraitHash },
     },
+    data: { changes: { retireLe: new Date().toISOString() } },
   });
 }

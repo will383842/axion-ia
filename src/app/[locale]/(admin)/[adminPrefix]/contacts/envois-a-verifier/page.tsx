@@ -108,7 +108,9 @@ export default async function EnvoisAVerifierPage({
               <p className={discret}>
                 {AUTRES_MOTIFS[e.forme] ?? `Champ invisible rempli avec ${enClair(e.forme)}.`}
               </p>
-              {e.efface ? (
+              {e.retire ? (
+                <p className={texte}>Réponses retirées par la personne, avec son code.</p>
+              ) : e.efface ? (
                 <p className={texte}>Contenu masqué : la personne a demandé l&apos;effacement.</p>
               ) : !e.contenu ? (
                 <p className={texte}>Contenu illisible.</p>

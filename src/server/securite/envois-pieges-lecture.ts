@@ -15,6 +15,8 @@ export interface EnvoiGarde {
   /** `null` : illisible, ou la personne a demandé l'effacement (`efface`). */
   readonly contenu: ContenuGarde | null;
   readonly efface: boolean;
+  /** Retiré par la personne avec son code : la ligne reste, vide. */
+  readonly retire: boolean;
 }
 
 export interface Declenchement {
@@ -44,6 +46,7 @@ interface Changes {
   robot?: boolean;
   empreinte?: string | null;
   contenu?: string;
+  retireLe?: string;
 }
 
 function contenuDe(chiffre: string | undefined): ContenuGarde | null {
@@ -117,6 +120,7 @@ export async function lireEnvoisPieges(pageDemandee = 1): Promise<EnvoisPieges> 
         robot: c.robot === true,
         contenu: efface ? null : contenuDe(c.contenu),
         efface,
+        retire: Boolean(c.retireLe),
       };
     }),
     page,

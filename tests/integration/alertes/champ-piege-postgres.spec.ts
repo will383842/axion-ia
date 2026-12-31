@@ -115,6 +115,6 @@ describe.skipIf(!jetable)("champ piège — envois gardés (Postgres)", () => {
     expect((await lireEnvoisPieges()).envois).toHaveLength(1);
     await retirerEnvoisRetenus("c".repeat(64));
     lu = await lireEnvoisPieges();
-    expect(lu.envois).toHaveLength(0);
+    expect(lu.envois[0]).toMatchObject({ retire: true, contenu: null });
   }, 60_000);
 });

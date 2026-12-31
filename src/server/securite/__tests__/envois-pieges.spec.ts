@@ -1,16 +1,16 @@
 /** Un envoi qui remplit le champ piège est GARDÉ et marqué, jamais jeté. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { creer, limite, ranger, prevenir, supprimer } = vi.hoisted(() => ({
+const { creer, limite, ranger, prevenir, vider } = vi.hoisted(() => ({
   creer: vi.fn(),
   limite: vi.fn(),
   ranger: vi.fn(),
   prevenir: vi.fn(),
-  supprimer: vi.fn(),
+  vider: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { activityLog: { create: creer, deleteMany: supprimer } },
+  prisma: { activityLog: { create: creer, updateMany: vider } },
 }));
 vi.mock("@/lib/client-ip", async (original) => ({
   ...(await original<typeof import("@/lib/client-ip-core")>()),
@@ -51,7 +51,7 @@ const fichier = (nom: string) => new File(["x"], nom);
 
 beforeEach(() => {
   creer.mockReset().mockResolvedValue({ id: "ligne-1" });
-  supprimer.mockReset().mockResolvedValue({ count: 1 });
+  vider.mockReset().mockResolvedValue({ count: 1 });
   ranger.mockReset().mockResolvedValue("/stockage/x/cv.pdf");
   limite.mockReset().mockResolvedValue({ allowed: true });
   prevenir.mockReset();
@@ -159,10 +159,11 @@ describe("retenirEnvoiPiege", () => {
     expect(limite.mock.calls[0]![0]).not.toContain("203.0.113.7");
   });
 
-  it("retrait par code : retire l'envoi gardé portant cette empreinte, et lui seul", async () => {
+  it("retrait par code : vide l'envoi gardé portant cette empreinte, et lui seul", async () => {
     await retirerEnvoisRetenus("ab");
-    expect(supprimer).toHaveBeenCalledWith({
+    expect(vider).toHaveBeenCalledWith({
       where: { action: ACTION_ENVOI_GARDE, changes: { path: ["codeRetraitHash"], equals: "ab" } },
+      data: { changes: { retireLe: expect.any(String) } },
     });
   });
 
