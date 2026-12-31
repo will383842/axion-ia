@@ -1132,7 +1132,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           >
             {devis.documentGenereId === null
               ? "Aucune pièce n'a été générée pour ce devis : le client ne peut pas signer en ligne. Réviser le devis pour le réémettre."
-              : "Le client n'a pas encore signé. Le lien de signature lui a été envoyé avec le devis ; renvoyer l'email émet un nouveau lien et invalide l'ancien IMMÉDIATEMENT, avant même la validation de l'e-mail en corbeille : si l'e-mail est refusé ou supprimé, le client n'a plus de lien valable (il faudra alors renvoyer à nouveau)."}
+              : "Le client n'a pas encore signé. Le lien de signature lui a été envoyé avec le devis. Renvoyer l'e-mail crée un nouveau lien. Avec validation, l'ancien reste valable jusqu'au départ réel ; sans validation, il est remplacé au clic, et rendu si rien n'est parti."}
           </p>
         ) : null}
       </section>

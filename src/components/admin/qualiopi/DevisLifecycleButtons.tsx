@@ -709,9 +709,9 @@ export function DevisLifecycleButtons({
               data-testid="avertissement-renvoi-lien"
               className="basis-full text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]"
             >
-              Renvoyer par email désactive dès maintenant l&apos;ancien lien de signature, avant
-              l&apos;approbation de l&apos;e-mail en corbeille : s&apos;il est refusé ou supprimé,
-              le client n&apos;a plus de lien valable.
+              Renvoyer par email crée un nouveau lien de signature. Avec validation, l&apos;ancien
+              reste valable jusqu&apos;au départ réel ; sans validation, il est remplacé au clic, et
+              rendu si rien n&apos;est parti.
             </p>
           )}
 
