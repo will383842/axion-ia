@@ -707,7 +707,7 @@ export function Carte({
 }
 
 /** Au-delà, un champ libre n'est plus une valeur mais un texte. */
-const CHAMP_LONG = 500;
+const CHAMP_LONG = 250;
 /** Au-delà, une puce cochée peut dépasser la place restante : elle devient sécable. */
 const PUCE_LONGUE = 1_500;
 
@@ -822,6 +822,9 @@ export function CarteSignatures({
   );
 }
 
+/** Hauteur du tracé sur une pièce d'une page, en points. */
+const TRACE_SERRE = 16;
+
 const DEBUT_EMPREINTE = "Empreinte : ";
 
 /**
@@ -831,7 +834,7 @@ const DEBUT_EMPREINTE = "Empreinte : ";
 function couperEmpreinte(texte: string, parLigne: number): string {
   const empreinte = texte.slice(DEBUT_EMPREINTE.length);
   const morceaux = empreinte.match(new RegExp(`.{1,${parLigne}}`, "g")) ?? [];
-  return [DEBUT_EMPREINTE.trimEnd(), ...morceaux].join("\n");
+  return `${DEBUT_EMPREINTE}${morceaux.join("\n")}`;
 }
 
 /** Cadres de signature plus hauts que ceux du devis (on signe aussi à la main), ou serrés. */
@@ -851,6 +854,12 @@ function agrandirCadres(
   const element = noeud as React.ReactElement<Record<string, unknown>>;
   const enfants = element.props["children"] as React.ReactNode;
   const style = element.props["style"];
+  // Pièce d'une page, signée : le tracé est tenu plus bas, sans quoi la lettre en faisait deux.
+  if (serre && element.type === Image) {
+    return React.cloneElement(element, {
+      style: [style, { height: TRACE_SERRE, marginBottom: 1 }],
+    });
+  }
   const nouveau =
     style === base.sigBox
       ? [base.sigBox, { minHeight: hauteur, ...(serre ? { paddingVertical: mm(1) } : {}) }]

@@ -359,3 +359,53 @@ describe("REFONTE-507, point D — la carte « Objet » ne se coupe pas, la page
     expect(fautes).toEqual([]);
   }, 900_000);
 });
+
+/** Hauteur, en part de page, du dernier texte de corps de chaque page. */
+const remplissage = (r: Rendu): number[] =>
+  r.pages.map((p) => Math.max(...p.filter((t) => t.y < 775).map((t) => t.y)) / 841.89);
+
+describe("REFONTE-507, point D — contrat-cadre : pas de page à moitié vide", () => {
+  for (const c of [CONTRAT_486, CONTRAT_ORGANISME_486]) {
+    it(`${c.nature} : chaque page avant la dernière est remplie, l'annexe 1 garde sa tête`, async () => {
+      const r = await rendre(ContratCadrePdf, {
+        data: { ...c, dessin: 3 },
+        identite: IDENTITE_486,
+      });
+      expect(
+        remplissage(r)
+          .slice(0, -1)
+          .map((v, i) => (v < 0.72 ? `p. ${i + 1} : ${Math.round(v * 100)} %` : ""))
+          .filter(Boolean),
+      ).toEqual([]);
+      // Chaque page qui porte une ligne d'un tableau en porte la tête.
+      for (const page of r.pages) {
+        const t = page.map((x) => x.str);
+        if (t.includes("comme une annulation par Axion")) expect(t).toContain("Montant ou règle");
+      }
+    }, 120_000);
+  }
+});
+
+describe("REFONTE-507, point D — lettre de mission", () => {
+  const signatures = { axionia: preuve("Camille Martin"), formateur: preuve("Claire Fontaine") };
+  for (const [nom, data] of [
+    ["une date", lettre486({ jours: 1 })],
+    ["une date, signée", { ...lettre486({ jours: 1 }), signatures }],
+    ["une date, sans mandat", { ...lettre486({ jours: 1 }), autofacturation: false }],
+    ["deux dates", lettre486()],
+  ] as const) {
+    it(`${nom} : une page, de l'air entre les blocs`, async () => {
+      const r = await rendre(LettreMissionV2Pdf, { data, identite: IDENTITE_486 });
+      expect(r.pages.length).toBe(1);
+      expect(defauts(r, mm(19))).toEqual([]);
+      // Deux blocs qui se suivent sont plus écartés que deux lignes d'un même bloc.
+      const y = (debut: string) => r.pages[0]!.find((t) => t.str.startsWith(debut))!.y;
+      const avant = Math.max(...r.pages[0]!.filter((t) => t.y < y("7. ") - 2).map((t) => t.y));
+      // La section 7 tient sur deux lignes au moins : son pas de ligne sert de mesure.
+      const pas = Math.min(
+        ...r.pages[0]!.filter((t) => t.y > y("7. ") + 2).map((t) => t.y - y("7. ")),
+      );
+      expect((y("7. ") - avant) / pas).toBeGreaterThan(1.15);
+    }, 120_000);
+  }
+});

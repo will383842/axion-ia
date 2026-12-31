@@ -113,20 +113,24 @@ function pluriel(n: number, mot: string): string {
   return `${n} ${mot}${n > 1 ? "s" : ""}`;
 }
 
-/** Corps de 10,5 pt (charte), interligne resserré : la lettre tient sur une page. */
-const texte = { fontSize: 10.5, lineHeight: 1.2, marginBottom: 1.5 };
+/** Corps de 10,5 pt (charte) ; l'air va ENTRE les blocs, l'interligne reste serré. */
+const texte = { fontSize: 10.5, lineHeight: 1.12, marginBottom: 3.2 };
+/** Exemplaire SIGNÉ : les cadres portent tracé et empreinte ; un corps de 10 pt le garde sur une page. */
+const texteSigne = { fontSize: 10, lineHeight: 1.1, marginBottom: 2 };
 const fort = { fontWeight: 800 as const };
 
 /** Une section : son titre ouvre la première ligne, aucune ligne perdue. */
 function Section({
   titre,
+  style,
   children,
 }: {
   titre: string;
+  style: typeof texte;
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <Text style={texte}>
+    <Text style={style}>
       <Text style={[fort, { color: C3.brique }]}>{titre}. </Text>
       {children}
     </Text>
@@ -166,6 +170,7 @@ export function LettreMissionV2Pdf({
   if (data.dessin !== 3) return <LettreMissionPremierDessin data={data} identite={identite} />;
   const p = data.partie;
   const tarifDemi = data.tarifJourneeHtCents / 2;
+  const corps = Object.values(data.signatures ?? {}).some(Boolean) ? texteSigne : texte;
   const nomSignataire = p.forme === "organisme" ? p.denomination : p.nomPrenom;
   return (
     <Document>
@@ -184,7 +189,7 @@ export function LettreMissionV2Pdf({
         docNumber={data.numero}
         identite={identite}
       >
-        <Text style={[fort, texte]}>Les parties</Text>
+        <Text style={[fort, corps]}>Les parties</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
           <Partie
             label="Axion"
@@ -211,7 +216,7 @@ export function LettreMissionV2Pdf({
           />
         </View>
 
-        <Section titre="1. La formation">
+        <Section style={corps} titre="1. La formation">
           {data.formation.intitule} · référence {data.formation.reference} · client :{" "}
           {data.formation.client} · {pluriel(data.formation.stagiaires, "stagiaire")} prévu
           {data.formation.stagiaires > 1 ? "s" : ""}. Le programme et les compétences visées sont
@@ -221,7 +226,7 @@ export function LettreMissionV2Pdf({
             : ""}
         </Section>
 
-        <Text style={[texte, fort, { color: C3.brique }]}>2. Dates et lieu</Text>
+        <Text style={[corps, fort, { color: C3.brique }]}>2. Dates et lieu</Text>
         <View style={{ marginBottom: 2 }}>
           <Tableau
             columns={[
@@ -237,25 +242,25 @@ export function LettreMissionV2Pdf({
               lieu: j.lieu,
             }))}
           />
-          <Text style={texte}>
+          <Text style={corps}>
             Total : {pluriel(data.journees, "journée")} et{" "}
             {pluriel(data.demiJournees, "demi-journée")}.
           </Text>
         </View>
 
         <View>
-          <Section titre="3. Honoraires">
+          <Section style={corps} titre="3. Honoraires">
             {formaterEurosCents(data.tarifJourneeHtCents)} HT par journée × {data.journees} +{" "}
             {formaterEurosCents(tarifDemi)} HT par demi-journée × {data.demiJournees} ={" "}
             {formaterEurosCents(data.honorairesHtCents)} HT.
           </Section>
-          <Text style={texte}>
+          <Text style={corps}>
             Déplacement :{" "}
             {data.deplacement === null
               ? "compris dans les honoraires."
               : `forfait de ${formaterEurosCents(data.deplacement.forfaitParJourHtCents)} HT par journée de déplacement × ${data.deplacement.joursDeplacement} = ${formaterEurosCents(data.deplacement.totalHtCents)} HT.`}
           </Text>
-          <Text style={texte}>
+          <Text style={corps}>
             Total de la mission : {formaterEurosCents(data.totalHtCents)} HT. TVA :{" "}
             {data.mentionTva}.
           </Text>
@@ -263,7 +268,7 @@ export function LettreMissionV2Pdf({
 
         <View>
           {/* REFONTE-507 — le titre vaut pour les DEUX branches : sans mandat, il disparaissait. */}
-          <Section titre="4. Facture et paiement">
+          <Section style={corps} titre="4. Facture et paiement">
             {data.autofacturation ? (
               <>
                 Axion établit la facture à votre nom (autofacture) dès que tout est complet : les
@@ -279,7 +284,7 @@ export function LettreMissionV2Pdf({
               </>
             )}
           </Section>
-          <Text style={texte}>
+          <Text style={corps}>
             <Text style={{ fontWeight: "bold" }}>
               Le virement part au plus tard 30 jours après la date de la facture
             </Text>
@@ -289,26 +294,26 @@ export function LettreMissionV2Pdf({
               ? " Une facture et un virement par mois de journées réalisées."
               : ""}
           </Text>
-          <Text style={texte}>
+          <Text style={corps}>
             À partir de 5 000 € hors taxes d&apos;honoraires avec nous, le règlement attend aussi
             votre attestation de vigilance URSSAF : le délai de paiement est suspendu tant
             qu&apos;elle manque (article 18.2 du contrat-cadre).
           </Text>
         </View>
 
-        <Section titre="5. Feuilles de présence">
+        <Section style={corps} titre="5. Feuilles de présence">
           Elles sont signées par demi-journée, dans l&apos;outil d&apos;Axion ou sur papier, puis
           remises à Axion.
         </Section>
 
         <View>
-          <Section titre="6. Annulation">
+          <Section style={corps} titre="6. Annulation">
             Si Axion annule moins de 72 heures avant la première journée annulée, la moitié des
             honoraires des journées annulées vous est due, hors forfait de déplacement. Rien
             n&apos;est dû pour une annulation à 72 heures ou plus.
           </Section>
           {data.financeurEnAttente ? (
-            <Text style={texte}>
+            <Text style={corps}>
               Cette formation attend l&apos;accord de son financeur. Un refus notifié avant votre
               acceptation n&apos;ouvre aucun droit. Un refus notifié après votre acceptation est
               traité comme une annulation par Axion.
@@ -316,7 +321,7 @@ export function LettreMissionV2Pdf({
           ) : null}
         </View>
 
-        <Section titre="7. Si vous êtes empêché">
+        <Section style={corps} titre="7. Si vous êtes empêché">
           Prévenez Axion dès que possible, depuis votre espace. Aucune pénalité n&apos;est due. Vous
           pouvez proposer une personne de qualification équivalente pour vous remplacer ; Axion
           accepte ou non.
@@ -328,7 +333,7 @@ export function LettreMissionV2Pdf({
         {/* La fin de la lettre reste d'un bloc : jamais une page qui ne porte que les cadres. Sauf
             mention expresse très longue : un bloc plus haut que la page serait rogné. */}
         <View wrap={(data.mentionExpresse ?? "").length > 1_000}>
-          <Section titre="8. Tout le reste est dans le contrat-cadre">
+          <Section style={corps} titre="8. Tout le reste est dans le contrat-cadre">
             Vous animez la formation avec vos propres méthodes, dans le respect du programme joint.
             La confidentialité, les données personnelles, les prises de vue, la propriété de vos
             supports, la non-sollicitation, la responsabilité et la fin des relations suivent le
@@ -336,13 +341,13 @@ export function LettreMissionV2Pdf({
           </Section>
 
           <View>
-            <Section titre="9. Ordre des documents">
+            <Section style={corps} titre="9. Ordre des documents">
               En cas de contradiction entre cette lettre et le contrat-cadre, le contrat-cadre
               l&apos;emporte, sauf mention expresse ci-dessous. Les données propres à la mission
               (formation, dates, lieu, journées et demi-journées, honoraires, forfait de
               déplacement) sont celles de cette lettre.
             </Section>
-            <Text style={texte}>Mention expresse : {data.mentionExpresse ?? "Aucune"}.</Text>
+            <Text style={corps}>Mention expresse : {data.mentionExpresse ?? "Aucune"}.</Text>
           </View>
 
           {/* « Fait à <ville>, le … » si la ville est connue ; sinon « Le … » seul. */}
