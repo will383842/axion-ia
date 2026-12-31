@@ -56,7 +56,11 @@ const RETRAITS_ADMIS = new Set(["organisme"]);
  * Livret, section 1 (REFONTE-503), seule différence de texte : « Nous dispensons des formations
  * professionnelles dans… » devient « Nous formons vos équipes dans… ».
  */
-const LIVRET_503 = { retraits: ["dispensons", "professionnelles"], ajouts: ["formons", "équipes"] };
+// REFONTE-511 : « Email » et « email » deviennent « E-mail » et « e-mail ».
+const LIVRET_503 = {
+  retraits: ["dispensons", "professionnelles", "email"],
+  ajouts: ["formons", "équipes", "e", "mail"],
+};
 
 describe("REFONTE-493 : mêmes mots qu'avant", () => {
   for (const cas of CAS_493) {
