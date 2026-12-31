@@ -63,6 +63,11 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "Il renvoie toute question de cette nature à la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "etapes": [
@@ -76,7 +81,7 @@
           },
           {
             "titre": "Laisser la main",
-            "texte": "Les questions sur le prix ou le programme partent chez Axion-IA.com, qui y répond."
+            "texte": "Les questions sur les conditions ou le programme partent chez Axion-IA.com, qui y répond."
           },
           {
             "titre": "Reprendre votre métier",

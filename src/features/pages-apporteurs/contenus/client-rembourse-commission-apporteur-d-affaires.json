@@ -264,7 +264,7 @@
     },
     {
       "question": "Quand un apporteur d'affaires reçoit-il son argent après le paiement du client ?",
-      "reponse": "Dans le délai écrit dans votre contrat, à compter de l'encaissement par Axion-IA.com. La société établit la facture à votre nom, et vos pièces doivent être à jour.",
+      "reponse": "Au plus tard à l'échéance écrite dans votre contrat, après l'encaissement par Axion-IA.com. La société établit la facture à votre nom, et vos pièces doivent être à jour.",
       "sources": [
         {
           "type": "site",

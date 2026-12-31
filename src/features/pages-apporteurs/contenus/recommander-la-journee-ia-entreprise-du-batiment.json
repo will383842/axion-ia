@@ -201,13 +201,18 @@
         "sources": [
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
           },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "promesse sur les prix, les délais, les résultats"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "colonnes": [
@@ -223,7 +228,7 @@
             "points": [
               "La rentabilité d'un chantier.",
               "Les embauches au bureau.",
-              "Le prix de la journée."
+              "La discussion sur le prix de la journée."
             ],
             "croix": true
           }

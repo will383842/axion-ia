@@ -5,7 +5,7 @@
   "h1": "Quel message envoyer à un dirigeant avant de le présenter ?",
   "h1Accent": "message",
   "accroche": "Quelques mots sincères suffisent souvent à faire se rencontrer deux personnes.",
-  "reponse": "L'apporteur d'affaires écrit en quelques lignes pourquoi il pense à ce dirigeant, ce qu'est La Journée IA, et demande son accord pour transmettre son nom. Le prix et les conditions restent l'affaire d'Axion-IA.com.",
+  "reponse": "L'apporteur d'affaires écrit pourquoi il pense à ce dirigeant, ce qu'est La Journée IA, et demande son accord pour transmettre son nom. Le prix affiché se cite hors taxes ; le reste revient à Axion-IA.com.",
   "fil": "Modèles de message au dirigeant",
   "misAJour": "2026-12-30",
   "illustration": {
@@ -28,8 +28,8 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
           }
         ],
         "paragraphes": [
@@ -55,8 +55,8 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
           }
         ],
         "points": [
@@ -332,8 +332,8 @@
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     },

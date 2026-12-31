@@ -264,7 +264,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   },
   {
     q: "Puis-je en parler sur mes réseaux ?",
-    r: "Oui, en vous présentant comme apporteur d’affaires indépendant, sans annoncer de prix ni de promesse, sans utiliser notre logo comme avatar et sans envoi en masse. Le prix et les conditions, c’est nous qui les présentons.",
+    r: "Oui, en vous présentant comme apporteur d’affaires indépendant, sans promesse, sans utiliser notre logo comme avatar et sans envoi en masse. Vous pouvez citer le prix tel que la page de l’offre l’affiche, avec ses conditions, en précisant qu’il est hors taxes. Les conditions, c’est nous qui les présentons.",
   },
 ];
 

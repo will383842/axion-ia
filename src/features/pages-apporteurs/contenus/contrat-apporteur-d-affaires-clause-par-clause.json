@@ -313,13 +313,19 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "paragraphes": [
           "Vous faites connaître La Journée IA : une journée dans l'entreprise pour regarder le travail et former les équipes. L'article 22 prévoit la remise de documents de présentation.",
-          "L'article 8.3 limite votre parole sur l'offre : vous ne discutez ni prix, ni remise, ni délai, ni contenu. Axion-IA.com s'en charge."
+          "L'article 8.3 limite votre parole sur l'offre : remise, délai et contenu reviennent à Axion-IA.com. L'article 8.3 bis vous permet, si vous le souhaitez, de dire le prix public hors taxes, sans le discuter.",
+          "Il vous permet aussi de reprendre en entier la phrase publiée sur le remboursement de La Journée IA. C'est l'engagement d'Axion-IA.com, pas le vôtre."
         ]
       }
     },

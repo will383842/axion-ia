@@ -50,7 +50,7 @@ function monde() {
     })),
     fermees: [`${BASE}${chemin("fermee")}`],
     prochaine: { nom: "vague-2", slugs: ["x"], sautees: [], decision: m.decision },
-    contrat: "2.11",
+    contrat: "2.13",
   });
   const fetchFactice = (async (u: string, init?: RequestInit) => {
     if (new URL(u).pathname !== ROUTE_PAGES) return repondre(s, u);
