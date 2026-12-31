@@ -2672,8 +2672,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           sansReserve: !reserveDeLaChaine && porteSansReserve(sortie),
         });
       };
-      // Lot porte : défauts non graves (échecs corrigeables seuls, note ≥ 85, plafond de coût tenu).
-      // Les seuils 70/85 et les critères durs ou dérogeables restent stricts.
+      // Lot porte : défauts non graves (échecs corrigeables seuls, note ≥ 75, plafond de coût tenu).
+      // Les seuils 70/75 et les critères durs ou dérogeables restent stricts.
       const tolerables =
         noteValide(sortie.note) &&
         sortie.note >= SEUIL_PUBLICATION_DEPART &&
@@ -3599,7 +3599,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       };
 
       // C37e : mêmes « tolérables » que la voie principale (lot porte) : défauts corrigeables seuls,
-      // note ≥ 85, plafond de coût tenu. Les défauts graves, durs ou dérogeables gardent le refus.
+      // note ≥ 75, plafond de coût tenu. Les défauts graves, durs ou dérogeables gardent le refus.
       const tolerables =
         noteValide(sortie.note) &&
         sortie.note >= SEUIL_PUBLICATION_DEPART &&
