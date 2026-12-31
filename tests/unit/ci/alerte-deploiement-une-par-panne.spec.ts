@@ -227,7 +227,8 @@ describe("une alerte figée ou ratée ne retarde ni n'arrête une mise en ligne"
       expect(job(nom), nom).toContain("continue-on-error: true");
       expect(job(nom), nom).not.toMatch(/^    concurrency:/m);
     }
-    expect(job("alerte_blocage")).toContain("timeout-minutes: 5");
+    // Au-dessus de la somme des délais d'étapes (6 min) : ce sont eux qui coupent.
+    expect(job("alerte_blocage")).toContain("\n    timeout-minutes: 8\n");
   });
 
   it("toute étape d'alerte a 1 ou 2 minutes ; les extraits de dépôt coupent un débit nul", () => {
