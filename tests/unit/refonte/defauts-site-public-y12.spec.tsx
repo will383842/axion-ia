@@ -40,7 +40,10 @@ vi.mock("@/lib/refonte/choix", () => ({
   pageNouvelle: async () => true,
   avecApercu: (_id: string, meta: unknown) => meta,
 }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: async () => ({ allowed: true }),
+  reserverTentative: async () => ({ allowed: true, rendre: async () => undefined }),
+}));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: vi.fn() }));
 vi.mock("@/server/calendly/alertes-reservation", () => ({

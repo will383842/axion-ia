@@ -58,6 +58,12 @@ import { creerJeton, empreinteJeton } from "@/server/guides-reseau/lien-page-gui
 import { TEXTE_CASE_PAGE_GUIDE, TEXTE_CASE_PAGE_GUIDE_INFOS } from "@/content/guides-reseau";
 import { TEXTES_PAGE_GUIDE } from "../textes";
 
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 const T_NEUTRE = TEXTES_PAGE_GUIDE.lienNeutre;
 
 const SECRET_LIEN = "L".repeat(40);
@@ -153,7 +159,7 @@ describe("page allumée", () => {
     expect(html).toContain('name="email"');
     expect(html).toContain('type="checkbox"');
     expect(html).toContain("required");
-    expect(html).toContain('name="website"');
+    expect(html).toContain('name="ax_reserve"');
     expect(html).toContain(echapper(TEXTE_CASE_PAGE_GUIDE));
     expect(html).toContain("/fr/politique-confidentialite");
   });
@@ -423,7 +429,7 @@ describe("route d'envoi allumée", () => {
     const r = await POST(envoi({ ...champs, j: JETON, website: "http://spam.example.test" }));
     expect(r.status).toBe(303);
     expect(new URL(r.headers.get("location")!).pathname).toBe("/guide-reseau/merci");
-    expect(etat.honeypot).toBe(1);
+    expect(retenirEnvoiPiege).toHaveBeenCalledTimes(1);
     expect(etat.appels).toHaveLength(0);
   });
 

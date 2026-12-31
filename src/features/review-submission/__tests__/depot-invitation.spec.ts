@@ -54,6 +54,11 @@ vi.mock("@/server/reviews/lien-google", () => ({ lireLienGoogle: async () => nul
 import { signerInvitation } from "@/lib/reviews/jeton-invitation";
 import { deposerAvisInvitation } from "../depot-invitation";
 
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 const ID = randomUUID();
 const maintenant = () => Math.floor(Date.now() / 1000);
 const jetonValable = () => signerInvitation(ID, maintenant() + 3600)!;

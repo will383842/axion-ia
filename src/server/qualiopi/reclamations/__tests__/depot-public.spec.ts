@@ -23,7 +23,7 @@ const h = vi.hoisted(() => ({
   deposer: vi.fn(async () => ({ id: "rec-1", numero: "AXI-REC-2026-007", accuse: "envoye" })),
   rateLimit: vi.fn(),
   findFirst: vi.fn(),
-  honeypot: vi.fn(async () => undefined),
+  retenir: vi.fn(async () => true),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -37,7 +37,10 @@ vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: vi.fn((e: string) => `empreinte-${e}`),
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.9") }));
-vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: h.honeypot }));
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: h.retenir,
+}));
 vi.mock("@/server/qualiopi/portail/cookie", () => ({
   getPortailToken: vi.fn(async () => h.cookie),
 }));
@@ -142,13 +145,13 @@ describe("dépôt public — anti-abus", () => {
     expect(h.deposer).not.toHaveBeenCalled();
   });
 
-  it("leurre rempli : succès silencieux, rien n'est enregistré", async () => {
+  it("champ piège : envoi gardé à part, aucune réclamation créée", async () => {
     const r = await deposerReclamationPubliqueAction(
       INITIAL,
       formulaire({ website: "https://spam.example" }),
     );
     expect(r).toEqual({ etat: "recue", numero: null });
-    expect(h.honeypot).toHaveBeenCalledOnce();
+    expect(h.retenir).toHaveBeenCalledOnce();
     expect(h.deposer).not.toHaveBeenCalled();
   });
 
@@ -162,6 +165,18 @@ describe("dépôt public — anti-abus", () => {
   ])("refuse : %s, sans rien déposer", async (_cas, champs) => {
     const r = await deposerReclamationPubliqueAction(INITIAL, formulaire(champs));
     expect(r.etat).toBe("erreur");
+    expect(h.deposer).not.toHaveBeenCalled();
+  });
+});
+
+describe("dépôt public — réclamation retenue mais NON gardée", () => {
+  it("un refus lisible, jamais « reçue »", async () => {
+    h.retenir.mockResolvedValueOnce(false);
+    const r = await deposerReclamationPubliqueAction(
+      INITIAL,
+      formulaire({ ax_reserve: "exemple.invalid" }),
+    );
+    expect(r).toEqual({ etat: "erreur", message: "non gardé" });
     expect(h.deposer).not.toHaveBeenCalled();
   });
 });

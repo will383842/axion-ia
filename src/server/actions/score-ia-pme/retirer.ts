@@ -12,6 +12,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
 import { hashIp } from "@/lib/security/ip-hash";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { retirerEnvoisRetenus } from "@/server/securite/envois-pieges";
 import {
   RATE_LIMIT_PREFIX,
   SOURCE_SCORE,
@@ -54,6 +55,7 @@ export async function retirerReponsesScore(input: unknown): Promise<RetraitState
         source: { in: [SOURCE_SCORE, SOURCE_SCORE_NON_VERIFIEE] },
       },
     });
+    await retirerEnvoisRetenus(parsed.data.empreinte);
     return { ok: true, message: MESSAGE };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "score-ia-pme", action: "retirer" } });

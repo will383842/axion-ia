@@ -20,8 +20,9 @@
 // formulaire qui affiche le leurre, construit un FormData vide, et oublie
 // d'appeler cette fonction.
 
-/** Doit rester identique au `name` rendu par `HoneypotField` (vérifié par test). */
-export const NOM_DU_LEURRE = "website";
+import { NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
+
+export { NOM_DU_LEURRE };
 
 /**
  * Recopie la valeur du leurre, lue dans le formulaire du DOM, dans le FormData

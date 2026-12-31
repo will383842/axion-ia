@@ -38,8 +38,8 @@
 //
 // ── CE QUE FAIT CE MODULE, ET CE QU'IL NE FAIT PAS ──────────────────────────
 //
-// Il NE DÉSARME PAS le piège : l'appelant sort exactement comme avant, avec le
-// même succès silencieux côté visiteur.
+// Il NE DÉSARME PAS le piège : côté visiteur, même succès. Depuis le 30/12/2026
+// l'envoi n'est plus jeté : `server/securite/envois-pieges.ts` le garde, marqué.
 //
 // Il écrit désormais DEUX traces, et les deux ont leur raison d'être :
 //   · `console.warn`, immédiat, lisible en direct pendant qu'on débogue ;
@@ -85,7 +85,7 @@ import { prisma } from "@/lib/prisma";
 export const ACTION_HONEYPOT = "securite.honeypot.declenche";
 
 /** Ce qu'on retient de la valeur, sans jamais la publier telle quelle. */
-function formeDe(valeur: string): string {
+export function formeDe(valeur: string): string {
   const v = valeur.trim();
   if (v === "") return "vide";
   if (/^https?:\/\//i.test(v)) return "url";
@@ -95,11 +95,14 @@ function formeDe(valeur: string): string {
   return `texte(${v.length})`;
 }
 
+/** La date sans l'heure (minuit UTC). */
+export function jourSeul(d: Date): Date {
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+}
+
 /**
- * Signale qu'un formulaire a été rejeté par le champ leurre.
- *
- * À appeler JUSTE AVANT le `return` de succès silencieux — jamais à la place :
- * le comportement visible par l'appelant ne change pas.
+ * Signale qu'un formulaire a déclenché le champ piège. Appelée par `retenirEnvoiPiege`
+ * (`@/server/securite/envois-pieges`), qui GARDE aussi l'envoi : les formulaires passent par elle.
  *
  * ⚠️ NE LÈVE JAMAIS. Un registre indisponible ne doit pas faire tomber la
  *    réponse d'un formulaire public : le visiteur verrait une erreur là où le
@@ -109,20 +112,20 @@ function formeDe(valeur: string): string {
  *
  * @param formulaire  Nom du formulaire, pour retrouver la source (« newsletter »).
  * @param valeur      Contenu du leurre. N'est PAS journalisé : seule sa forme l'est.
+ * @param anonyme     Formulaire promis anonyme : la trace ne porte ni adresse IP ni heure.
  */
 export async function signalerHoneypot(
   formulaire: string,
   valeur: FormDataEntryValue | null,
+  { anonyme = false }: { anonyme?: boolean } = {},
 ): Promise<void> {
   const brut = typeof valeur === "string" ? valeur : "(fichier)";
   const forme = formeDe(brut);
 
   console.warn(
-    `[honeypot] ${formulaire} : soumission rejetée, champ leurre rempli ` +
-      `(forme : ${forme}). Le visiteur a reçu un succès silencieux et ` +
-      `RIEN n'a été enregistré. Si ces lignes se multiplient ou portent une ` +
-      `forme plausible, c'est un remplissage automatique qui attrape des ` +
-      `humains — durcir HoneypotField, ne pas retirer le piège.`,
+    `[honeypot] ${formulaire} : champ piège rempli (forme : ${forme}). L'envoi est ` +
+      `à vérifier en console. Une forme plausible désigne un remplissage ` +
+      `automatique qui attrape des humains.`,
   );
 
   try {
@@ -131,7 +134,9 @@ export async function signalerHoneypot(
         action: ACTION_HONEYPOT,
         targetType: "FormulairePublic",
         changes: { formulaire, forme },
-        ipAddress: await getClientIp(),
+        ipAddress: anonyme ? null : await getClientIp(),
+        // Anonyme : le jour seul, pour ne pas recouper avec les journaux d'accès.
+        ...(anonyme ? { createdAt: jourSeul(new Date()) } : {}),
       },
     });
   } catch {

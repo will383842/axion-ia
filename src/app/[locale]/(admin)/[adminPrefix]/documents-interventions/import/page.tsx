@@ -33,6 +33,7 @@ interface Summary {
   unchanged?: number;
   unmappedFolders?: string[];
   errors?: string[];
+  sansControle?: string[];
 }
 
 export default async function ImportKitPage({
@@ -151,6 +152,16 @@ export default async function ImportKitPage({
                         className="inline-block shrink-0 align-[-0.125em]"
                       />{" "}
                       Dossiers non reconnus (ignorés) : {s.unmappedFolders.join(", ")}
+                    </p>
+                  ) : null}
+                  {s.sansControle && s.sansControle.length > 0 ? (
+                    <p className="text-mocha mt-1 text-xs font-medium">
+                      <TriangleAlert
+                        size={14}
+                        aria-hidden="true"
+                        className="inline-block shrink-0 align-[-0.125em]"
+                      />{" "}
+                      Entrés sans contrôle de l&apos;antivirus : {s.sansControle.join(", ")}
                     </p>
                   ) : null}
                   {s.errors && s.errors.length > 0 ? (
