@@ -23,8 +23,8 @@ const ENTREES: ReadonlyArray<{ page: PageEspace; libelle: string; picto: NomPict
   { page: "compte", libelle: "Compte", picto: "user" },
 ];
 
-/** Feuilles du châssis, dans l'ordre : la commune des espaces connectés, puis celle de l'espace client. */
-const FEUILLES = ["espaces-connectes", "espace-client"] as const;
+/** Feuilles du châssis, dans l’ordre : espaces connectés, cadre à barre (commun avec le stagiaire), espace client. */
+const FEUILLES = ["espaces-connectes", "chassis-barre", "espace-client"] as const;
 
 const LIENS_LEGAUX: ReadonlyArray<{
   href: string;
@@ -95,7 +95,7 @@ export function ChassisClient({
       {/* Règle commune du trait ondulé sous le mot en italique des titres. */}
       <FeuilleNav2027 />
       <div className="esp">
-        <div className="sh sh-cli">
+        <div className="sh sh-barre sh-cli">
           <a className="skip" href="#contenu">
             Aller au contenu
           </a>

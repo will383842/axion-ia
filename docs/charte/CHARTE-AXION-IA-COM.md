@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.9, 30/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.10, 31/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -4361,6 +4361,7 @@ Les formats des plateformes changent : les revérifier au moment de créer un ga
 ### 13.8 Console et espaces (client, collaborateur, stagiaire)
 
 - **Couleurs de la charte**, **design plus sobre admis** : socle seul (ivoire, sable, blanc, mocha, texte), orange brique comme **seule couleur d'action**, couleurs de rôle avec forme pour les étiquettes. Système détaillé : `docs/admin-design-system.md` du site.
+- **Espaces connectés : barre à gauche sur ordinateur, pas d'en-tête en haut** (Will, 29/12/2026). Au téléphone : barre haute compacte et onglets en bas. Code : `public/refonte/pages/chassis-barre.css` (espaces client et stagiaire).
 - Pas de détails du § 8 (sauf D18 dans un parcours). Rayons 8 à 12 px admis. Texte 14 px au moins, tableaux 13 px au moins.
 - Le bleu d'information et l'anneau de focus bleu de `admin.css` sont à remplacer (chantier à part).
 - **Mini-grille** : une seule couleur d'action ; états vide, chargement, erreur, succès écrits ; focus visible ; « Axion-IA.com » dans les textes visibles.
@@ -4517,7 +4518,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.9 du 30/12/2026.
+- **Version en vigueur** : 3.10 du 31/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4538,6 +4539,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.7     | 19/12/2026 | Articles : retour des photos Unsplash dans les nouveaux articles (décision de la direction du 19/12/2026, remplace la règle v3.4) ; exception à l'interdit des photos de banque d'images limitée aux articles ; illustration de rubrique en repli et pour l'image de partage (§ 10).                                                                                                                                           |
 | 3.8     | 23/12/2026 | § 2 et exemple du bloc B2 : l’équipe d’Axion-IA.com suit le dossier ; plus de « un seul interlocuteur » (AU28).                                                                                                                                                                                                                                                                                                                |
 | 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur) ; accords internes (logo d’e-mail, « Réserver un appel » en signature, Grenoble, trait de la signature manuelle). |
+| 3.10    | 31/12/2026 | § 13.8 : espaces connectés, barre à gauche sur ordinateur, pas d'en-tête en haut (Will, 29/12/2026).                                                                                                                                                                                                                                                                                                                           |
 
 ---
 

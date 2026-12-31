@@ -202,12 +202,12 @@ const NUMERO_ATTESTATION = "AXI-ATT-DEMO-001";
 /**
  * Le nom accessible des DEUX navigations de l'espace (apparence 2027,
  * `ChassisStagiaire` de `portail/_v2027/pieces.tsx`) :
- *   · `<nav class="nav-d">`, en haut, à l'ordinateur ;
+ *   · `<nav class="nav-d">`, dans la barre latérale de gauche, à l'ordinateur ;
  *   · `<nav class="tabs-m">`, les onglets du bas, au téléphone.
  *
  * Les deux portent la MÊME étiquette et sont TOUJOURS dans le DOM : seule la
- * feuille `espaces-connectes.css` masque l'une ou l'autre (`display:none`, bascule
- * à 1 024 px). Le rôle de Playwright ignore ce qui est masqué, il en reste donc
+ * feuille `chassis-barre.css` masque l'une ou l'autre (`display:none`, bascule
+ * à 861 px). Le rôle de Playwright ignore ce qui est masqué, il en reste donc
  * exactement une à chaque largeur. `getByLabel`, lui, en prendrait deux.
  * Pour savoir LAQUELLE est affichée, on lit la classe.
  */
@@ -820,8 +820,8 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
     // témoin négatif invalide. On observe donc le MÊME sélecteur passer de 1 à 0
     // dans la MÊME exécution, en ne changeant QUE la largeur de la fenêtre.
     //
-    // ⚠️ Pourquoi la largeur suffit : la bascule de `espaces-connectes.css` est une
-    // requête de média CSS pure (`min-width: 1024px`). Redimensionner suffit à la
+    // ⚠️ Pourquoi la largeur suffit : la bascule de `chassis-barre.css` est une
+    // requête de média CSS pure (`min-width: 861px`). Redimensionner suffit à la
     // réévaluer : aucun rechargement, donc aucune perte du cookie ni de l'état.
     //
     // ⚠️ CE QUE `setViewportSize` NE FAIT PAS : il ne change que la LARGEUR. Ni
@@ -838,13 +838,13 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
     const ongletsDuBas = page.locator(".tabs-m");
     await expect(
       navigationHaute,
-      "à la largeur de bureau (1 280 px, projet `chromium`) la navigation haute `.nav-d` doit " +
+      "à la largeur de bureau (1 280 px, projet `chromium`) la barre latérale `.nav-d` doit " +
         "être VISIBLE : c'est le contre-témoin de l'assertion négative qui suit. Sans elle, sa " +
         "disparition à 360 px serait celle d'un élément qui n'a jamais été là.",
     ).toBeVisible({ timeout: 30_000 });
     await expect(
       ongletsDuBas,
-      "les onglets du bas `.tabs-m` sont affichés à 1 280 px, en double de la navigation haute.",
+      "les onglets du bas `.tabs-m` sont affichés à 1 280 px, en double de la barre latérale.",
     ).toBeHidden({ timeout: 30_000 });
     await expect(
       page.getByRole("navigation", { name: NAV_ESPACE, exact: true }),
@@ -852,12 +852,32 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
         "la navigation haute est ANONYME pour un lecteur d'écran.",
     ).toHaveCount(1, { timeout: 30_000 });
 
+    // REFONTE-516 : à 1 024 px la navigation est une barre LATÉRALE (à gauche, toute la hauteur), mêmes entrées,
+    // une seule active, et la sortie est à portée.
+    const sortie = page.getByRole("button", { name: "Se déconnecter" });
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(navigationHaute, "barre latérale à 1 024 px").toBeVisible();
+    await expect(ongletsDuBas).toBeHidden();
+    const laterale = await page.locator(".esp header.hd").boundingBox();
+    expect(Math.round(laterale?.x ?? -1), "la barre est collée à gauche").toBe(0);
+    expect(Math.round(laterale?.width ?? 0)).toBeLessThan(300);
+    expect(Math.round(laterale?.height ?? 0)).toBeGreaterThanOrEqual(760);
+    for (const libelle of ONGLETS)
+      await expect(navigationHaute.getByRole("link", { name: new RegExp(libelle) })).toBeVisible();
+    await expect(navigationHaute.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(sortie, "sortie atteignable à 1 024 px").toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 780 });
+    await expect(navigationHaute, "onglets du bas à 390 px").toBeHidden();
+    await expect(ongletsDuBas).toBeVisible();
+    await expect(ongletsDuBas.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(sortie, "sortie atteignable à 390 px").toBeInViewport();
+
     await page.setViewportSize(TELEPHONE);
 
     await expect(
       navigationHaute,
       "la navigation haute est encore affichée à 360 px : elle mange la largeur d'un téléphone " +
-        "alors que `espaces-connectes.css` la masque sous 1 024 px. Elle était bien visible juste " +
+        "alors que `chassis-barre.css` la masque sous 861 px. Elle était bien visible juste " +
         "avant le redimensionnement : ce n'est donc pas un DOM vide qui rendrait ceci vert.",
     ).toBeHidden({ timeout: 30_000 });
     await expect(navigationHaute, "masquée, pas retirée du DOM").toHaveCount(1);
@@ -875,7 +895,7 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
         "d'accessibilité et les deux se disputent le pouce.",
     ).toHaveCount(1, { timeout: 30_000 });
 
-    // La barre du bas est `position:sticky; bottom:0` (`.tabs-m`) : elle
+    // La barre du bas est `position:fixed; bottom:0` (`.tabs-m`) : elle
     // doit occuper toute la largeur UTILE et être ancrée au bas de la fenêtre.
     // C'est ce qui la distingue d'une navigation haute rétrécie — et c'est
     // l'affordance que le pouce attend.

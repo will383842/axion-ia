@@ -10,7 +10,7 @@ import Link from "next/link";
 import type { EspaceStagiaire } from "@/server/qualiopi/portail/portail-service";
 
 import { libellePiece, libelleSupport, plageFormation } from "../_affichage";
-import { EnTete, Etat, Ico, LienEcrire } from "./pieces";
+import { EnTete, Etat, FeuilleDate, Ico, LienEcrire } from "./pieces";
 
 const dateCourte = (d: Date) =>
   new Intl.DateTimeFormat("fr-FR", {
@@ -85,12 +85,10 @@ export function AFaire2027({
   const cote = (
     <div className="cote">
       {prochaine ? (
-        <div className="card">
+        <div className="card seance">
           <p className="surt">Votre formation</p>
           <div className="row">
-            <span className="pic sd">
-              <Ico n="cal" />
-            </span>
+            <FeuilleDate date={prochaine.dateDebut} />
             <div className="grow">
               <h3>{prochaine.titre}</h3>
               <p className="m">{plageFormation(prochaine.dateDebut, prochaine.dateFin)}</p>
@@ -156,7 +154,7 @@ export function AFaire2027({
             {actions.map((a) => (
               <section className="card ouvert" key={a.id} aria-label={a.titre}>
                 <div className="row">
-                  <span className="pic">
+                  <span className="pic t-or">
                     <Ico n="pen" />
                   </span>
                   <div className="grow">
@@ -224,9 +222,7 @@ export function Formations2027({
               <li className="card" key={`${f.titre}-${i}`}>
                 <div className="item">
                   <div className="row grow">
-                    <span className="pic sd">
-                      <Ico n="cal" />
-                    </span>
+                    <FeuilleDate date={f.dateDebut} />
                     <div className="grow">
                       <h2>{f.titre}</h2>
                       <p className="m">{plageFormation(f.dateDebut, f.dateFin)}</p>
@@ -320,6 +316,9 @@ export function Documents2027({
             {espace.attestations.map((a) => (
               <li className="card" key={a.numero}>
                 <div className="item">
+                  <span className="pic t-vert">
+                    <Ico n="shield" />
+                  </span>
                   <div className="grow">
                     <b>{libellePiece(a.type)}</b>
                     <span className="mono">{a.numero}</span>
@@ -360,6 +359,9 @@ export function Documents2027({
                 {g.pieces.map((p) => (
                   <li className="card" key={p.numero}>
                     <div className="item">
+                      <span className="pic t-mandarine">
+                        <Ico n="doc" />
+                      </span>
                       <div className="grow">
                         <b>{libellePiece(p.type)}</b>
                         <span className="mono">Remis le {dateCourte(p.remiseLe)}</span>
@@ -423,7 +425,7 @@ export function Supports2027({
             <li className="card" key={s.id}>
               <div className="item">
                 <div className="row grow">
-                  <span className="pic">
+                  <span className="pic t-vert">
                     <Ico n="book" />
                   </span>
                   <div className="grow">
@@ -473,9 +475,9 @@ export function Compte2027({
       <EnTete scene="compte" titre={{ avant: "Mon ", accent: "compte" }} phrase={nom} />
       <div className="grid2">
         <div>
-          <section className="card" aria-labelledby="c-adapt">
+          <section className="card t-prune teinte" aria-labelledby="c-adapt">
             <div className="row">
-              <span className="pic">
+              <span className="pic t-prune">
                 <Ico n="access" />
               </span>
               <div className="grow">
@@ -492,9 +494,9 @@ export function Compte2027({
             </p>
           </section>
         </div>
-        <section className="card" aria-labelledby="c-donnees">
+        <section className="card t-vert teinte" aria-labelledby="c-donnees">
           <div className="row">
-            <span className="pic sd">
+            <span className="pic t-vert">
               <Ico n="shield" />
             </span>
             <div className="grow">
