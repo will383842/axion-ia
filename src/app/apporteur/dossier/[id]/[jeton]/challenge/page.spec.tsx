@@ -14,6 +14,9 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
+  redirect: (vers: string) => {
+    throw new Error(`NEXT_REDIRECT ${vers}`);
+  },
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -83,10 +86,15 @@ describe("accès", () => {
   it("noindex", () =>
     expect(metadata.robots).toMatchObject({ index: false, follow: false, nocache: true }));
 
+  it("mode restreint : retour à l'accueil du dossier, rien de la page n'est lu", async () => {
+    h.dossier = { ...(h.dossier as object), restreint: true };
+    await expect(rendre()).rejects.toThrow(/^NEXT_REDIRECT \/apporteur\/dossier\//);
+    expect(h.lire).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["interrupteur éteint", () => (h.challenges = false)],
     ["lien invalide", () => (h.dossier = null)],
-    ["mode restreint", () => (h.dossier = { ...(h.dossier as object), restreint: true })],
     [
       "dossier non signé",
       () => (h.dossier = { ...(h.dossier as object), statut: "dossier_en_cours" }),

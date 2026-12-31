@@ -249,6 +249,7 @@ async function prevenirPieceRefuseeApresSignature(
         piecesARetransmettre: [ligne],
         gabaritRepli: GABARIT_REPLI_PIECES,
         dossierUrl: urlDossier(apporteurId, a.versionLien) ?? "",
+        ...(type === "rib" ? { compteBancaire: true } : {}),
         preview: "Une pièce de votre dossier est à remplacer : déposez la nouvelle version.",
         texteLibre:
           type === "rib"

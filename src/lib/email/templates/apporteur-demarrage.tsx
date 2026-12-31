@@ -65,6 +65,8 @@ const PCT_PARRAINAGE = PARRAINAGE_BPS / 100;
 export type MotifRefus = "deja-connue" | "pas-disponible" | "hors-champ";
 
 interface Payload {
+  /** La pièce redemandée est le RIB : le bouton mène à « Mon compte bancaire ». */
+  compteBancaire?: unknown;
   /** « Contrat signé », « Commande signée » : le contrat promet le 10 du mois suivant. Facultatif. */
   auDix?: boolean;
   /** « Contrat signé » : `true` seulement si la règle par rendez-vous s'applique (`regleDe`). Absent : ancien texte. */
@@ -398,6 +400,7 @@ export const COPY_DEMARRAGE = {
     suite:
       "Votre lien personnel ouvre votre dossier : déposez simplement les documents indiqués, sans rien resigner.",
     cta: "Déposer mes documents",
+    ctaCompte: "Ouvrir mon compte bancaire",
   },
   refuse: {
     subject: "Votre dossier d'apporteur d'affaires",
@@ -709,6 +712,10 @@ function TexteLibre({ paragraphes }: { paragraphes: string[] }): ReactElement {
   );
 }
 
+/** Le lien d'espace suivi de la rubrique que le bouton annonce (`/entreprises#declarer`, `#depot`…). */
+const vers = (url: string, rubrique: string): string =>
+  `${url.replace(/#.*$/, "").replace(/\/+$/, "")}${rubrique}`;
+
 // ── Contrat signé ────────────────────────────────────────────────────────
 
 export const apporteurContratSigneSubject = (_locale: Locale): string =>
@@ -729,7 +736,9 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
-      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+      {...(url
+        ? { cta: { label: t.cta, href: vers(url, "/entreprises#declarer") }, ctaSecret: true }
+        : {})}
     >
       <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
       {libres ? (
@@ -772,7 +781,6 @@ export function ApporteurContratSigneEmail({ locale, payload }: Props) {
         ) : (
           t.ficheLien
         )}
-        .
       </Text>
       {p.pageEquipeProposee === true ? (
         <Text style={emailStyles.paragraphStyle}>{t.pageEquipe}</Text>
@@ -1126,7 +1134,16 @@ export function ApporteurPiecesARenvoyerEmail({ locale, payload }: Props) {
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
-      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+      {...(url
+        ? {
+            cta: {
+              // Le RIB se change dans « Mon compte bancaire », pas au dépôt des pièces.
+              label: p.compteBancaire === true ? t.ctaCompte : t.cta,
+              href: vers(url, p.compteBancaire === true ? "#compte" : "#depot"),
+            },
+            ctaSecret: true,
+          }
+        : {})}
     >
       {libres ? (
         <>
@@ -1220,7 +1237,7 @@ export function ApporteurVigilanceEmail({ locale, payload }: Props) {
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
-      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+      {...(url ? { cta: { label: t.cta, href: vers(url, "#depot") }, ctaSecret: true } : {})}
     >
       <Text style={emailStyles.paragraphStyle}>{bonjour(prenomDe(p))}</Text>
       <Text style={emailStyles.paragraphStyle}>
@@ -1709,7 +1726,7 @@ export function ApporteurKbisADeposerEmail({ locale, payload }: Props) {
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux
       signature="fondateur-court"
-      {...(url ? { cta: { label: t.cta, href: url }, ctaSecret: true } : {})}
+      {...(url ? { cta: { label: t.cta, href: vers(url, "#depot") }, ctaSecret: true } : {})}
       {...(apres.length > 0 ? { apresCta: <TexteLibre paragraphes={apres} /> } : {})}
     >
       <TexteLibre paragraphes={avecSalutation(bonjour(prenom), avant)} />

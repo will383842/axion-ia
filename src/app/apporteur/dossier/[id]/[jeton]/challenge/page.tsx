@@ -9,7 +9,7 @@
 //   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { reglementsAAccepter } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
@@ -62,9 +62,11 @@ export default async function ChallengePage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  // Résilié ou retiré avec de l'argent en jeu : le lien marche, l'accueil dit ce qui reste ouvert.
+  if (dossier?.restreint) redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const affiche = await lireAffichePourEspace();
