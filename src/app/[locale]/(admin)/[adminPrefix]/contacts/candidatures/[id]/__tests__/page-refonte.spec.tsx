@@ -59,7 +59,11 @@ vi.mock("@/server/qualiopi/formateurs-independants/suivi-invitations", () => ({
   resumeInvitationDeLaFiche: async () => null,
 }));
 vi.mock("@/server/careers/videos-candidat", () => ({ relancerAnalysesEnAttente: async () => 0 }));
-vi.mock("@/server/auth/habilitations", () => ({ peutEngager: () => false }));
+vi.mock("@/server/auth/habilitations", async (importOriginal) => ({
+  // La règle d'accès à la fiche reste la vraie.
+  ...(await importOriginal<typeof import("@/server/auth/habilitations")>()),
+  peutEngager: () => false,
+}));
 vi.mock("@/env", () => ({ env: { CALENDLY_APPORTEUR_URL: undefined } }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {

@@ -516,6 +516,18 @@ describe("F2 — devis expiré et date écrite par le client", () => {
     });
   });
 
+  it.each(["2026-11-10T00:00:00Z", "2026-11-10T10:00:00Z"])(
+    "validité %s : écrit le dernier jour = dans les temps, le lendemain = après",
+    async (validite) => {
+      h.prisma.devis.findUnique.mockResolvedValue(devis({ dateValidite: new Date(validite) }));
+      await verserScanDevisSigneAction(formulaire({ dateEcriteParClient: "2026-11-10" }));
+      expect(journalVerse().changes).toMatchObject({ dateEcriteApresValidite: false });
+      h.log.mockClear();
+      await verserScanDevisSigneAction(formulaire({ dateEcriteParClient: "2026-11-11" }));
+      expect(journalVerse().changes).toMatchObject({ dateEcriteApresValidite: true });
+    },
+  );
+
   it("signeAt_jamais_remplace_par_date_ecrite", async () => {
     await verserScanDevisSigneAction(formulaire({ dateEcriteParClient: "2026-11-12" }));
     const appel = h.signer.mock.calls[0]![0] as Record<string, unknown>;

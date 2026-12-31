@@ -45,6 +45,20 @@ describe("ValiditeBrouillon", () => {
     expect(screen.getByRole("button", { name: "Enregistrer la date" })).toBeTruthy();
   });
 
+  it("ancienne date enregistrée à 23 h 59 UTC : champ pré-rempli sur le jour imprimé", () => {
+    render(
+      <ValiditeBrouillon
+        devisId={ID}
+        statut="brouillon"
+        dateValidite="2026-12-15T23:59:59.000Z"
+        majLe={MAJ}
+      />,
+    );
+    expect((screen.getByLabelText("Valable jusqu'au") as HTMLInputElement).value).toBe(
+      "2026-12-15",
+    );
+  });
+
   it("n'apparaît pas pour un devis qui n'est pas un brouillon", () => {
     const { container } = rendre("envoye");
     expect(container.innerHTML).toBe("");

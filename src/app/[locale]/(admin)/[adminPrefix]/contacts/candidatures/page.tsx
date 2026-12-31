@@ -18,6 +18,9 @@ import { ajouterCandidatFormateurAction } from "@/features/admin-job-application
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
 import { listApplicationsAction } from "@/features/admin-job-applications/actions";
 import { getOffresAvecCandidatures } from "@/features/admin-job-applications/reads";
@@ -53,6 +56,11 @@ export default async function ApplicationsListPage({ params, searchParams }: Pag
   const sp = await searchParams;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  // Même règle que `requireAdminRead()`, vérifiée AVANT tout appel de données.
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutOuvrirDossierCandidat);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
 
   // Bookmark historique « Apporteurs d'affaires » (retiré 2026-09-23) : ses
   // lignes vivent dans `/contacts/commercial`, jamais ici.

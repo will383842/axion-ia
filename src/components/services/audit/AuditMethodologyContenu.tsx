@@ -86,8 +86,8 @@ export function AuditMethodologyContenu({ isFr }: { readonly isFr: boolean }): R
       icon: Rocket,
       title: isFr ? "On met en œuvre, par étapes" : "We implement, step by step",
       desc: isFr
-        ? "Si vous le voulez, on ne s'arrête pas au PDF : on construit. On déploie les solutions par paliers, dans l'ordre des priorités, en s'intégrant à vos outils existants — sans tout casser, en visant des résultats utiles dès les premières semaines."
-        : "If you want, we don't stop at the PDF: we build. We roll out solutions in stages, in priority order, fitting into your existing tools — no big bang, aiming for useful results within the first weeks.",
+        ? "Si vous le voulez, on ne s'arrête pas au PDF : on construit. On déploie les solutions par paliers, dans l'ordre des priorités, en s'intégrant à vos outils existants — sans tout casser, en visant d'abord les résultats les plus utiles."
+        : "If you want, we don't stop at the PDF: we build. We roll out solutions in stages, in priority order, fitting into your existing tools — no big bang, aiming for the most useful results first.",
       deliverable: isFr ? "Solutions intégrées, par priorité" : "Solutions integrated, by priority",
     },
     {

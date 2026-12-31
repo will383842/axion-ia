@@ -170,6 +170,7 @@ export function VueMesCommissionsV10({
   const feuille = tete && "quand" in tete ? feuilleDuVersement(vue, maintenant) : null;
   const carteVirement = (v: (typeof virements)[number]) => (
     <ChiffreProchainVersement
+      auDix={!!vue.versementMensuel?.auDix}
       key={v.numero}
       v={v}
       contexte={contexte}
@@ -306,6 +307,7 @@ export function VueMesCommissionsV10({
                   dedans.map(carteVirement)
                 ) : premier ? (
                   <ChiffreProchainVersement
+                    auDix={!!vue.versementMensuel?.auDix}
                     v={premier}
                     contexte={contexte}
                     titre={null}
@@ -324,6 +326,7 @@ export function VueMesCommissionsV10({
                           .slice(1)
                           .map((v) => (
                             <ChiffreProchainVersement
+                              auDix={!!vue.versementMensuel?.auDix}
                               key={v.numero}
                               v={v}
                               contexte={contexte}
@@ -394,6 +397,7 @@ export function VueMesCommissionsV10({
           ) : (
             virements.map((v, i) => (
               <ChiffreProchainVersement
+                auDix={!!vue.versementMensuel?.auDix}
                 key={v.numero}
                 v={v}
                 contexte={contexte}

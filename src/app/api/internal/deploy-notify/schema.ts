@@ -31,4 +31,8 @@ export const BodySchema = z.object({
     .optional()
     .catch(undefined),
   prsTronque: z.boolean().optional().catch(undefined),
+  /** Panne déjà annoncée : journaliser sans notifier. Mal formé = on notifie. */
+  silencieux: z.boolean().optional().catch(undefined),
+  /** Premier succès après une panne : envoyé en attendant la réponse, comme un échec. */
+  retour: z.boolean().optional().catch(undefined),
 });

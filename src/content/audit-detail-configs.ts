@@ -208,9 +208,9 @@ const FLASH_BENEFITS: ReadonlyArray<AuditBenefit> = [
     titleFr: "Plan d'action écrit",
     titleEn: "Written action plan",
     bodyFr:
-      "Rapport de synthèse : outils recommandés avec leur coût mensuel, 3 à 5 quick-wins classés par impact et par facilité, ordre de grandeur du temps libéré chaque mois. De quoi trancher seul·e ce que vous lancez en premier.",
+      "Rapport de synthèse : outils recommandés avec leur coût mensuel, les premières actions à lancer, classées par impact et par facilité, ordre de grandeur du temps libéré chaque mois. De quoi trancher seul·e ce que vous lancez en premier.",
     bodyEn:
-      "Synthesis report: recommended tools with their monthly cost, 3 to 5 quick-wins ranked by impact and ease, order of magnitude of the time freed each month. Enough to decide on your own what to start first.",
+      "Synthesis report: recommended tools with their monthly cost, the first actions to launch, ranked by impact and ease, order of magnitude of the time freed each month. Enough to decide on your own what to start first.",
   },
   {
     icon: ShieldCheck,
@@ -226,8 +226,8 @@ const FLASH_BENEFITS: ReadonlyArray<AuditBenefit> = [
 const FLASH_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
   {
     time: "Jour J",
-    titleFr: "Point téléphonique de 15 min",
-    titleEn: "15-min phone check-in",
+    titleFr: "Point téléphonique",
+    titleEn: "Phone check-in",
     descriptionFr: "Vous nous décrivez votre contexte, on cale la zone d'usage prioritaire.",
     descriptionEn: "You describe your context, we lock the priority use area.",
   },
@@ -241,13 +241,13 @@ const FLASH_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
       "1 full day 9 a.m.-5 p.m. on your premises: field observation, AI demos on your real cases with your team, mapping of the whole activity.",
   },
   {
-    time: "J+7 max",
+    time: "Après l'audit",
     titleFr: "Remise du rapport de synthèse",
     titleEn: "Synthesis report handover",
     descriptionFr:
-      "PDF 8-15 pages : cartographie, outils recommandés et leur coût, prompts testés, 3 à 5 quick-wins classés, ordre de grandeur du temps libéré chaque mois.",
+      "PDF 8-15 pages : cartographie, outils recommandés et leur coût, prompts testés, premières actions classées, ordre de grandeur du temps libéré chaque mois.",
     descriptionEn:
-      "8-15 page PDF: mapping, recommended tools and their cost, tested prompts, 3 to 5 ranked quick-wins, order of magnitude of the time freed each month.",
+      "8-15 page PDF: mapping, recommended tools and their cost, tested prompts, first actions ranked, order of magnitude of the time freed each month.",
   },
 ];
 
@@ -261,8 +261,8 @@ const FLASH_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Qu'est-ce qu'on nous remet exactement, et sous quelle forme ?",
     qEn: "What exactly do we receive, and in what form?",
-    aFr: "Un rapport écrit de 8 à 15 pages, en PDF, structuré en quatre parties : la cartographie de votre activité (chronophages classés par temps passé estimé), les outils recommandés avec leur coût mensuel et leur cadre RGPD, les prompts testés devant vous pendant la journée, et 3 à 5 quick-wins classés par impact et par facilité de mise en œuvre. Chaque quick-win porte un ordre de grandeur du temps libéré chaque mois si vous le mettez en place — une estimation de travail, pas un engagement de résultat. Le document est rédigé pour être exécuté par vous, sans nous.",
-    aEn: "A written 8 to 15 page PDF report, in four parts: the map of your activity (time-sinks ranked by estimated time spent), the recommended tools with their monthly cost and GDPR framing, the prompts tested in front of you during the day, and 3 to 5 quick-wins ranked by impact and ease of implementation. Each quick-win carries an order of magnitude of the time freed each month if you implement it — a working estimate, not a commitment on results. The document is written to be executed by you, without us.",
+    aFr: "Un rapport écrit de 8 à 15 pages, en PDF, structuré en quatre parties : la cartographie de votre activité (chronophages classés par temps passé estimé), les outils recommandés avec leur coût mensuel et leur cadre RGPD, les prompts testés devant vous pendant la journée, et les premières actions à lancer, classées par impact et par facilité de mise en œuvre. Chaque quick-win porte un ordre de grandeur du temps libéré chaque mois si vous le mettez en place — une estimation de travail, pas un engagement de résultat. Le document est rédigé pour être exécuté par vous, sans nous.",
+    aEn: "A written 8 to 15 page PDF report, in four parts: the map of your activity (time-sinks ranked by estimated time spent), the recommended tools with their monthly cost and GDPR framing, the prompts tested in front of you during the day, and the first actions to launch, ranked by impact and ease of implementation. Each quick-win carries an order of magnitude of the time freed each month if you implement it — a working estimate, not a commitment on results. The document is written to be executed by you, without us.",
   },
   {
     qFr: "Pour qui est-ce vraiment fait ?",
@@ -341,21 +341,21 @@ const CIBLE_BENEFITS: ReadonlyArray<AuditBenefit> = [
 
 const CIBLE_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
   {
-    time: "Semaine 1",
+    time: "Phase 1",
     titleFr: "Cadrage + interviews terrain",
     titleEn: "Framing + field interviews",
-    descriptionFr: "3-5 interviews collaborateurs du département cible + collecte documents.",
-    descriptionEn: "3-5 interviews with target department staff + document collection.",
+    descriptionFr: "Entretiens avec les collaborateurs du département cible + collecte documents.",
+    descriptionEn: "Interviews with target department staff + document collection.",
   },
   {
-    time: "Semaine 2",
+    time: "Phase 2",
     titleFr: "Cartographie & scoring",
     titleEn: "Mapping & scoring",
     descriptionFr: "Cartographie processus, scoring opportunités IA, benchmark outils.",
     descriptionEn: "Process mapping, AI opportunity scoring, tool benchmark.",
   },
   {
-    time: "Semaine 3",
+    time: "Phase 3",
     titleFr: "Restitution + plan d'exécution",
     titleEn: "Restitution + execution plan",
     descriptionFr:
@@ -381,14 +381,14 @@ const CIBLE_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Combien de temps prend l'audit complet ?",
     qEn: "How long does the full audit take?",
-    aFr: "3 à 4 semaines selon la complexité. Semaine 1 : cadrage + interviews. Semaine 2 : cartographie + scoring. Semaine 3 : restitution + plan. Possible compression à 2 semaines pour Solo. Démarrage sous 2-3 semaines après signature.",
-    aEn: "3 to 4 weeks depending on complexity. Week 1: framing + interviews. Week 2: mapping + scoring. Week 3: restitution + plan. Compression to 2 weeks possible for Solo. Start within 2-3 weeks after signing.",
+    aFr: "Cela dépend de la complexité du département, des documents disponibles et de la disponibilité des personnes à interviewer. La mission suit trois temps : cadrage et entretiens, puis cartographie et scoring, puis restitution et plan. Le calendrier, démarrage compris, se fixe avec vous, au devis.",
+    aEn: "It depends on how complex the department is, which documents exist and when the people to interview are free. The mission runs in three steps: framing and interviews, then mapping and scoring, then restitution and plan. The schedule, start date included, is agreed with you in the quote.",
   },
   {
     qFr: "Qui mobilisez-vous chez nous ?",
     qEn: "Who do you mobilise on our side?",
-    aFr: "3 à 8 interviews de 45 min selon la taille du département : 1 sponsor exécutif, 2-3 managers, 2-4 opérationnels. Plus documents (procédures, volumétrie, KPI actuels). Charge totale interne : 6-10 h cumulées sur 3 semaines.",
-    aEn: "3 to 8 45-min interviews depending on department size: 1 exec sponsor, 2-3 managers, 2-4 operators. Plus documents (procedures, volumes, current KPIs). Total internal load: 6-10 h over 3 weeks.",
+    aFr: "3 à 8 interviews de 45 min selon la taille du département : 1 sponsor exécutif, 2-3 managers, 2-4 opérationnels. Plus documents (procédures, volumétrie, KPI actuels). Charge totale interne : 6-10 h cumulées sur la durée de la mission.",
+    aEn: "3 to 8 45-min interviews depending on department size: 1 exec sponsor, 2-3 managers, 2-4 operators. Plus documents (procedures, volumes, current KPIs). Total internal load: 6-10 h over the whole mission.",
   },
 ];
 
@@ -402,9 +402,9 @@ const CIBLE_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_CIBLE_SOLO, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_CIBLE_SOLO, "en", { compact: true }),
     bodyFr:
-      "1 sous-fonction d'un département (ex. : 1 typologie de mails du support). 100 % à distance, 2 semaines, rapport 10-15 pages : carte des processus, fiches d'opportunité, tableau de scoring et plan chiffré. Restitution en visio.",
+      "1 sous-fonction d'un département (ex. : 1 typologie de mails du support). 100 % à distance, rapport 10-15 pages : carte des processus, fiches d'opportunité, tableau de scoring et plan chiffré. Restitution en visio.",
     bodyEn:
-      "1 sub-function of a department (e.g.: 1 mail category of support). 100 % remote, 2 weeks, 10-15 page report: process map, opportunity sheets, scoring table and costed plan. Remote restitution.",
+      "1 sub-function of a department (e.g.: 1 mail category of support). 100 % remote, 10-15 page report: process map, opportunity sheets, scoring table and costed plan. Remote restitution.",
     ctaType: "contact",
     contactObject: "audit-cible-solo",
   },
@@ -417,9 +417,9 @@ const CIBLE_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_CIBLE_STANDARD, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_CIBLE_STANDARD, "en", { compact: true }),
     bodyFr:
-      "1 département complet (marketing, RH, ops, finance, juridique, support). Mix site (2-3 jours) + visio. 3 semaines, rapport 20-25 pages et plan d'exécution 3-12 mois, remis en atelier de restitution de 2 h avec vos équipes.",
+      "1 département complet (marketing, RH, ops, finance, juridique, support). Mix site + visio. Rapport 20-25 pages et plan d'exécution 3-12 mois, remis en atelier de restitution de 2 h avec vos équipes.",
     bodyEn:
-      "1 full department (marketing, HR, ops, finance, legal, support). Mix on-site (2-3 days) + remote. 3 weeks, 20-25 page report and 3-12 month execution plan, handed over in a 2 h restitution workshop with your teams.",
+      "1 full department (marketing, HR, ops, finance, legal, support). Mix on-site + remote. 20-25 page report and 3-12 month execution plan, handed over in a 2 h restitution workshop with your teams.",
     ctaType: "contact",
     contactObject: "audit-cible-standard",
     isFeatured: true,
@@ -433,9 +433,9 @@ const CIBLE_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_CIBLE_AVANCE, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_CIBLE_AVANCE, "en", { compact: true }),
     bodyFr:
-      "Département avec intégrations techniques (CRM, ERP, outils legacy) ou multi-équipes. 4 semaines, rapport 30-40 pages, intégrations cartographiées et prérequis techniques listés — de quoi consulter un intégrateur sur une base précise.",
+      "Département avec intégrations techniques (CRM, ERP, outils legacy) ou multi-équipes. Rapport 30-40 pages, intégrations cartographiées et prérequis techniques listés — de quoi consulter un intégrateur sur une base précise.",
     bodyEn:
-      "Department with technical integrations (CRM, ERP, legacy tools) or multi-team. 4 weeks, 30-40 page report, mapped integrations and listed technical prerequisites — enough to consult an integrator on a precise basis.",
+      "Department with technical integrations (CRM, ERP, legacy tools) or multi-team. 30-40 page report, mapped integrations and listed technical prerequisites — enough to consult an integrator on a precise basis.",
     ctaType: "contact",
     contactObject: "audit-cible-avance",
   },
@@ -466,12 +466,12 @@ const PME_BENEFITS: ReadonlyArray<AuditBenefit> = [
   },
   {
     icon: Lightbulb,
-    titleFr: "Quick-wins déployables sous 30 jours",
-    titleEn: "Quick-wins deployable within 30 days",
+    titleFr: "Quick-wins à déployer en premier",
+    titleEn: "Quick-wins to deploy first",
     bodyFr:
-      "3 à 5 quick-wins activables immédiatement par vos équipes (ou par nous), pendant que la stratégie long terme se met en place. Chacun est livré avec sa marche à suivre, son coût et l'indicateur à relever — vous mesurez l'effet sur vos propres chiffres, sans attendre la fin de la roadmap.",
+      "Des quick-wins activables immédiatement par vos équipes (ou par nous), pendant que la stratégie long terme se met en place. Chacun est livré avec sa marche à suivre, son coût et l'indicateur à relever — vous mesurez l'effet sur vos propres chiffres, sans attendre la fin de la roadmap.",
     bodyEn:
-      "3 to 5 quick-wins activable immediately by your teams (or by us), while the long-term strategy ramps up. Each comes with its steps, its cost and the indicator to track — you measure the effect on your own figures, without waiting for the end of the roadmap.",
+      "Quick-wins activable immediately by your teams (or by us), while the long-term strategy ramps up. Each comes with its steps, its cost and the indicator to track — you measure the effect on your own figures, without waiting for the end of the roadmap.",
   },
   {
     icon: ShieldCheck,
@@ -486,21 +486,21 @@ const PME_BENEFITS: ReadonlyArray<AuditBenefit> = [
 
 const PME_SCHEDULE: ReadonlyArray<AuditScheduleItem> = [
   {
-    time: "Semaines 1-2",
+    time: "Phase 1",
     titleFr: "Cadrage + 8-12 interviews",
     titleEn: "Framing + 8-12 interviews",
     descriptionFr: "Cadrage exécutif + interviews managers de 2-4 départements.",
     descriptionEn: "Executive framing + manager interviews across 2-4 departments.",
   },
   {
-    time: "Semaines 3-4",
+    time: "Phase 2",
     titleFr: "Cartographie + benchmark + scoring",
     titleEn: "Mapping + benchmark + scoring",
     descriptionFr: "Cartographie processus, benchmark concurrents, scoring opportunités.",
     descriptionEn: "Process mapping, competitor benchmark, opportunity scoring.",
   },
   {
-    time: "Semaines 5-6",
+    time: "Phase 3",
     titleFr: "Plan d'exécution + restitution à la direction",
     titleEn: "Execution plan + restitution to management",
     descriptionFr:
@@ -514,20 +514,20 @@ const PME_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: `Quelle différence entre quelques services et toute l'entreprise ?`,
     qEn: `What's the difference between a few departments and the whole company?`,
-    aFr: "Quelques services : 2 services majeurs cartographiés, 8 interviews, plan 25-30 pages, 5 semaines. Toute l'entreprise : 3-4 services, 15 interviews, plan 40-60 pages, 6 semaines, restitution à la direction dédiée. La complexité organisationnelle croît avec le nombre de services.",
-    aEn: "A few departments: 2 major services mapped, 8 interviews, 25-30 page plan, 5 weeks. The whole company: 3-4 services, 15 interviews, 40-60 page plan, 6 weeks, dedicated restitution to management. Organisational complexity grows with the number of departments.",
+    aFr: "Quelques services : 2 services majeurs cartographiés, 8 interviews, plan 25-30 pages. Toute l'entreprise : 3-4 services, 15 interviews, plan 40-60 pages, restitution à la direction dédiée. La complexité organisationnelle croît avec le nombre de services.",
+    aEn: "A few departments: 2 major services mapped, 8 interviews, 25-30 page plan. The whole company: 3-4 services, 15 interviews, 40-60 page plan, dedicated restitution to management. Organisational complexity grows with the number of departments.",
   },
   {
     qFr: "Que contient le plan remis, et qui peut s'en servir ?",
     qEn: "What does the delivered plan contain, and who can use it?",
-    aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution à la direction. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et 3 à 5 quick-wins activables sous 30 jours. La direction, les managers et le DPO y trouvent chacun leur lecture.",
-    aEn: "The delivered plan is a 25 to 60 page document, walked through in a restitution to management. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick-wins activable within 30 days. Leadership, managers and the DPO each find their own reading.",
+    aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution à la direction. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et des quick-wins à activer en priorité. La direction, les managers et le DPO y trouvent chacun leur lecture.",
+    aEn: "The delivered plan is a 25 to 60 page document, walked through in a restitution to management. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and quick-wins to activate first. Leadership, managers and the DPO each find their own reading.",
   },
   {
     qFr: "Quelle charge interne pendant l'audit ?",
     qEn: "What's the internal load during the audit?",
-    aFr: "8 à 15 h cumulées sur 5-6 semaines selon votre taille : 1 sponsor exécutif (3 h), 4-6 managers (8 h), 4-8 opérationnels (4 h). Pas de gel d'activité — interviews planifiées au fil de l'eau.",
-    aEn: "8 to 15 h cumulative over 5-6 weeks depending on your size: 1 exec sponsor (3 h), 4-6 managers (8 h), 4-8 operators (4 h). No activity freeze — interviews scheduled progressively.",
+    aFr: "8 à 15 h cumulées sur la mission, selon votre taille : 1 sponsor exécutif (3 h), 4-6 managers (8 h), 4-8 opérationnels (4 h). Pas de gel d'activité — interviews planifiées au fil de l'eau.",
+    aEn: "8 to 15 h cumulative over the mission, depending on your size: 1 exec sponsor (3 h), 4-6 managers (8 h), 4-8 operators (4 h). No activity freeze — interviews scheduled progressively.",
   },
   {
     qFr: "Et après l'audit, comment passer à l'action ?",
@@ -547,9 +547,9 @@ const PME_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_PME_20_50, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_PME_20_50, "en", { compact: true }),
     bodyFr:
-      "PME en croissance, 1er audit IA d'envergure. 2 services majeurs cartographiés, 8 interviews, plan 25-30 pages, 5 semaines.",
+      "PME en croissance, 1er audit IA d'envergure. 2 services majeurs cartographiés, 8 interviews, plan 25-30 pages.",
     bodyEn:
-      "Growing SME, 1st serious AI audit. 2 major services mapped, 8 interviews, 25-30 page plan, 5 weeks.",
+      "Growing SME, 1st serious AI audit. 2 major services mapped, 8 interviews, 25-30 page plan.",
     ctaType: "contact",
     contactObject: "audit-strategique-pme-20-50",
   },
@@ -562,9 +562,9 @@ const PME_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_PME_50_250, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_PME_50_250, "en", { compact: true }),
     bodyFr:
-      "PME structurée multi-services, ambition IA forte. 3-4 services, 15 interviews, plan 40-60 pages, 6 semaines, restitution à la direction dédiée.",
+      "PME structurée multi-services, ambition IA forte. 3-4 services, 15 interviews, plan 40-60 pages, restitution à la direction dédiée.",
     bodyEn:
-      "Structured multi-department SME, strong AI ambition. 3-4 services, 15 interviews, 40-60 page plan, 6 weeks, dedicated restitution to management.",
+      "Structured multi-department SME, strong AI ambition. 3-4 services, 15 interviews, 40-60 page plan, dedicated restitution to management.",
     ctaType: "contact",
     contactObject: "audit-strategique-pme-50-250",
     isFeatured: true,
@@ -592,18 +592,18 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       audienceFr: "Entreprises · artisans · commerçants · indépendants",
       audienceEn: "Businesses · artisans · retailers · freelancers",
       deliverableFr:
-        "Rapport 8-15 pages : cartographie, outils chiffrés, prompts testés, 3-5 quick-wins classés",
+        "Rapport 8-15 pages : cartographie, outils chiffrés, prompts testés, premières actions classées",
       deliverableEn:
-        "8-15 page report: mapping, costed tools, tested prompts, 3-5 ranked quick-wins",
+        "8-15 page report: mapping, costed tools, tested prompts, first actions ranked",
     },
-    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos propres cas, et vous recevez un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, 3 à 5 quick-wins classés par impact. De quoi décider seul·e par quoi commencer.`,
-    promiseEn: `Complete AI audit for a small business, artisan or retailer. One full day on site: we map your entire activity, test AI live on your real cases, and you receive a written 8 to 15 page report — costed tools, tested prompts, 3 to 5 quick-wins ranked by impact. Enough to decide on your own where to start.`,
+    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos propres cas, et vous recevez un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, premières actions classées par impact. De quoi décider seul·e par quoi commencer.`,
+    promiseEn: `Complete AI audit for a small business, artisan or retailer. One full day on site: we map your entire activity, test AI live on your real cases, and you receive a written 8 to 15 page report — costed tools, tested prompts, first actions ranked by impact. Enough to decide on your own where to start.`,
     chipsFr: ["Rapport écrit de 8 à 15 pages", "Prompts testés remis", "Confidentialité totale"],
     chipsEn: ["8-15 page written report", "Tested prompts handed over", "Total confidentiality"],
     benefits: FLASH_BENEFITS,
     schedule: FLASH_SCHEDULE,
-    scheduleEyebrowFr: "Déroulé type · 7 jours",
-    scheduleEyebrowEn: "Standard flow · 7 days",
+    scheduleEyebrowFr: "Déroulé type · 3 temps",
+    scheduleEyebrowEn: "Standard flow · 3 steps",
     scheduleDescriptionFr:
       "De la prise de contact au livrable, voici comment se déroule un audit sur place.",
     scheduleDescriptionEn:
@@ -649,8 +649,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
           "The prompts tried live during the day on your own cases, recorded as they are in the report, ready to copy-paste into your tools. Usable the very next day, without calling us back.",
       },
       {
-        titleFr: "3 à 5 quick-wins classés",
-        titleEn: "3 to 5 ranked quick-wins",
+        titleFr: "Les premières actions, classées",
+        titleEn: "First actions, ranked",
         descFr:
           "Des actions concrètes activables immédiatement, classées par impact et par facilité de mise en œuvre, chacune avec sa marche à suivre et son coût d'outillage. Vous savez par laquelle commencer lundi matin.",
         descEn:
@@ -662,13 +662,13 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     tier: "audit-cible",
     titleFr: "Audit Ciblé",
     titleEn: "Targeted audit",
-    titleEmFr: "1 département · 3 semaines",
-    titleEmEn: "1 department · 3 weeks",
+    titleEmFr: "1 département · plan chiffré",
+    titleEmEn: "1 department · costed plan",
     infoCard: {
       scopeFr: "1 département ciblé",
       scopeEn: "1 targeted department",
-      durationFr: "3 à 4 semaines",
-      durationEn: "3 to 4 weeks",
+      durationFr: "Selon le périmètre",
+      durationEn: "Depends on scope",
       formatFr: "À distance ou mix site + visio",
       formatEn: "Remote or mix on-site + remote",
       audienceFr: "PME · 1 département (marketing, RH, ops, finance, juridique, support)",
@@ -694,18 +694,18 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     chipsEn: ["Process map handed over", "Opportunity scoring table", "Costed 3-12 month plan"],
     benefits: CIBLE_BENEFITS,
     schedule: CIBLE_SCHEDULE,
-    scheduleEyebrowFr: "Déroulé type · 3 semaines",
-    scheduleEyebrowEn: "Standard flow · 3 weeks",
+    scheduleEyebrowFr: "Déroulé type · 3 temps",
+    scheduleEyebrowEn: "Standard flow · 3 steps",
     scheduleDescriptionFr:
-      "Une mission ciblée se déroule en 3 phases sur 3 à 4 semaines selon la complexité du département.",
+      "Une mission ciblée se déroule en 3 phases ; la complexité du département règle le calendrier, fixé avec vous au devis.",
     scheduleDescriptionEn:
-      "A targeted mission unfolds in 3 phases over 3 to 4 weeks depending on department complexity.",
+      "A targeted mission unfolds in 3 phases; department complexity shapes the schedule, agreed with you in the quote.",
     subTiers: CIBLE_SUB_TIERS,
     faq: CIBLE_FAQ,
     ctaPrimaryLabelFr: "Choisir un format Ciblé",
     ctaPrimaryLabelEn: "Choose a Targeted format",
-    heroMetaFr: "3 à 4 semaines · 1 département · rapport et plan chiffré remis en atelier",
-    heroMetaEn: "3 to 4 weeks · 1 department · report and costed plan handed over in a workshop",
+    heroMetaFr: "1 département · 3 phases · rapport et plan chiffré remis en atelier",
+    heroMetaEn: "1 department · 3 phases · report and costed plan handed over in a workshop",
     forWhomFr: [
       "PME dont un département concentre l'essentiel des tâches répétitives",
       "Directions marketing, RH, opérations, finance, juridique ou support",
@@ -752,16 +752,16 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     infoCard: {
       scopeFr: "Multi-départements (2 à 4 services)",
       scopeEn: "Multi-department (2 to 4 services)",
-      durationFr: "5 à 6 semaines",
-      durationEn: "5 to 6 weeks",
+      durationFr: "Selon le périmètre",
+      durationEn: "Depends on scope",
       formatFr: "Mix site + visio · restitution à la direction",
       formatEn: "Mix on-site + remote · management read-out",
       audienceFr: "PME · plusieurs services concernés",
       audienceEn: "SMEs · several departments concerned",
       deliverableFr:
-        "Plan 25-60 pages : cartographie, fiches d'opportunité, roadmap chiffrée 12-24 mois, quick-wins sous 30 jours — remis en restitution à la direction (3 h)",
+        "Plan 25-60 pages : cartographie, fiches d'opportunité, roadmap chiffrée 12-24 mois, quick-wins prioritaires — remis en restitution à la direction (3 h)",
       deliverableEn:
-        "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, quick-wins within 30 days — handed over in a 3 h restitution to management",
+        "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, priority quick-wins — handed over in a 3 h restitution to management",
     },
     h1Fr: "Audit stratégique IA pour PME :",
     h1EmFr: "décider avec un plan chiffré",
@@ -769,8 +769,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
     reponseDirecteFr:
       "L’audit stratégique IA s’adresse aux PME dont plusieurs services peuvent gagner du temps avec l’IA. Nos collaborateurs auditent ces services, repèrent les opportunités et remettent un plan d’action chiffré, phase par phase, présenté à votre comité de direction. Sur devis écrit.",
-    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses. Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution à la direction, prêt à servir de dossier d'arbitrage. 2 périmètres : quelques services ou toute l'entreprise, sur devis.`,
-    promiseEn: `Full multi-department AI audit for ambitious SMEs. Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in a restitution to management, ready to serve as an arbitration file. 2 scopes: a few departments or the whole company, on request.`,
+    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses. Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et des quick-wins à activer en priorité — le tout remis et déroulé en restitution à la direction, prêt à servir de dossier d'arbitrage. 2 périmètres : quelques services ou toute l'entreprise, sur devis.`,
+    promiseEn: `Full multi-department AI audit for ambitious SMEs. Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and quick-wins to activate first — all handed over and walked through in a restitution to management, ready to serve as an arbitration file. 2 scopes: a few departments or the whole company, on request.`,
     chipsFr: [
       "2-4 services cartographiés",
       "Roadmap chiffrée 12-24 mois",
@@ -783,12 +783,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     ],
     benefits: PME_BENEFITS,
     schedule: PME_SCHEDULE,
-    scheduleEyebrowFr: "Déroulé type · 5-6 semaines",
-    scheduleEyebrowEn: "Standard flow · 5-6 weeks",
+    scheduleEyebrowFr: "Déroulé type · 3 temps",
+    scheduleEyebrowEn: "Standard flow · 3 steps",
     scheduleDescriptionFr:
-      "Une mission stratégique PME se déroule en 3 phases sur 5 à 6 semaines selon le périmètre.",
+      "Une mission stratégique PME se déroule en 3 phases, dont le calendrier dépend du périmètre et se fixe avec vous.",
     scheduleDescriptionEn:
-      "A strategic SME mission unfolds in 3 phases over 5 to 6 weeks depending on the scope.",
+      "A strategic SME mission unfolds in 3 phases, with a schedule that depends on scope and is agreed with you.",
     subTiers: PME_SUB_TIERS,
     faq: PME_FAQ,
     ctaPrimaryLabelFr: "Choisir un format Stratégique PME",
@@ -800,8 +800,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       altEn:
         "Strategic AI audit for SMEs — multi-department mapping, quantified ROI and a 12-24 month roadmap to turn AI into a measurable growth lever.",
     },
-    heroMetaFr: "5-6 semaines · 2-4 services · restitution à la direction",
-    heroMetaEn: "5-6 weeks · 2-4 departments · management read-out",
+    heroMetaFr: "2-4 services · 3 phases · restitution à la direction",
+    heroMetaEn: "2-4 departments · 3 phases · management read-out",
     forWhomFr: [
       "PME dont plusieurs services sont concernés",
       "Plusieurs services concernés par l'IA",
@@ -830,12 +830,12 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
           "Phased execution plan, with internal workload, decision points and tracking indicators. It goes to the board as is: the document on which the next two years' AI budget is settled.",
       },
       {
-        titleFr: "Quick-wins activables sous 30 jours",
-        titleEn: "Quick-wins activable within 30 days",
+        titleFr: "Quick-wins à activer en premier",
+        titleEn: "Quick-wins to activate first",
         descFr:
-          "3 à 5 actions à lancer immédiatement pendant que la stratégie long terme se met en place. Chacune arrive avec sa marche à suivre, son coût et l'indicateur à relever pour en mesurer l'effet sur vos propres chiffres.",
+          "Les premières actions à lancer pendant que la stratégie long terme se met en place. Chacune arrive avec sa marche à suivre, son coût et l'indicateur à relever pour en mesurer l'effet sur vos propres chiffres.",
         descEn:
-          "3 to 5 actions to launch immediately while the long-term strategy ramps up. Each comes with its steps, its cost and the indicator to track so you can measure the effect on your own figures.",
+          "The first actions to launch while the long-term strategy ramps up. Each comes with its steps, its cost and the indicator to track so you can measure the effect on your own figures.",
       },
     ],
   },

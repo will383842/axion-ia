@@ -170,7 +170,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Que reçois-je après la journée ?",
-    r: "Un livrable écrit et nominatif. Pour un dirigeant : une note de cadrage, avec le panorama IA de son secteur, 5 à 10 leviers classés par impact et par urgence, et des scénarios à trois ans. Pour un collaborateur : un cahier de consignes (3 à 5 méthodes testées sur ses dossiers) et un plan d’action.",
+    r: "Un livrable écrit et nominatif. Pour un dirigeant : une note de cadrage, avec le panorama IA de son secteur, 5 à 10 leviers classés par impact et par urgence, et des scénarios à trois ans. Pour un collaborateur : un cahier de consignes (les méthodes testées sur ses dossiers) et un plan d’action.",
   },
   {
     q: "Coaching IA, Journée IA ou formation : que choisir ?",

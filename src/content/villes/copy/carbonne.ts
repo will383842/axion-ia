@@ -35,8 +35,8 @@ export const CARBONNE_COPY: VilleCopy = {
       en: "Audit IA à Carbonne : diagnostic 4 heures adapté aux TPE artisans, commerçants du centre-bourg, PME du négoce BTP, agroalimentaire et exploitants agricoles du Volvestre. Audit sur place dès {{price:audit-flash|flat}}, livrable écrit avec 3 cas d'usage prioritaires.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Carbonne : ateliers pratiques chez vous, format adapté à l'artisan, au commerce, à la PME industrielle ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent les outils déployés en autonomie.",
-      en: "Interventions IA sur site à Carbonne : ateliers pratiques chez vous, format adapté à l'artisan, au commerce, à la PME industrielle ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent les outils déployés en autonomie.",
+      fr: "Interventions IA sur site à Carbonne : ateliers pratiques dans vos locaux, format adapté à l'artisan, au commerce, à la PME industrielle ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent les outils déployés en autonomie.",
+      en: "Interventions IA sur site à Carbonne : ateliers pratiques dans vos locaux, format adapté à l'artisan, au commerce, à la PME industrielle ou à l'exploitant agricole. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent les outils déployés en autonomie.",
     },
     implementation: {
       fr: "Implémentation IA à Carbonne : automatisation devis-relances négoce, gestion stocks matériaux, OCR factures fournisseurs agroalimentaires, classification documents techniques, agents conversationnels SAV. Code custom (pas de no-code), hébergement Europe, RGPD by design. Dès {{price:impl-poc|entry}}.",

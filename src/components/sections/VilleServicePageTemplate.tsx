@@ -260,7 +260,7 @@ async function buildPageMetadataAncien(
       })
     : isFr
       ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis écrit, calendrier en temps réel, vous gardez la main sur vos données.`
-      : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
+      : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Written quote, real-time calendar, you keep control of your data.`;
 
   const result = await buildProductMetadata({
     locale,

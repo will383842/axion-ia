@@ -49,6 +49,7 @@
  * lien_non_testable      : FORME site vivant qui refuse les robots, page lue à la collecte : à ouvrir à la main
  * texte_incomplet        : FORME texte très court ou sans fin ; doute, relecture humaine obligatoire
  * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
+ * phrase_interne_retiree : FORME geste mécanique : phrase de coulisses retirée avant la porte
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
  * -- Critères de la porte (B01-B17, `porte-qualite/criteres/`)
@@ -150,6 +151,8 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "cta_multiple",
   // Avis laissé par la réparation mécanique (`reparation-fond.ts`) : le défaut n'est plus dans le texte.
   "phrase_retiree",
+  // Geste mécanique (`branchement/reparation-mecanique.ts`) : phrase de coulisses retirée.
+  "phrase_interne_retiree",
   // Texte très court ou sans fin : déposé avec un doute (relecture obligatoire), jamais jeté.
   "texte_incomplet",
   // Avis du vérificateur : lien d'une source du dossier qui refuse les robots.

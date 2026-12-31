@@ -7,7 +7,7 @@ import { AdminPageShell, AdminPageHeader, AdminCard, AdminStatCard } from "@/com
 import { AlertTriangle, AlertCircle, Info, Hash } from "lucide-react";
 
 interface Alert {
-  source: "sentry" | "uptimerobot" | "coolify" | "backups";
+  source: "sentry" | "uptimerobot" | "coolify" | "miseenligne" | "backups";
   severity: "critical" | "warning" | "info";
   title: string;
   detail: string;
@@ -25,6 +25,10 @@ interface Props {
   allAlerts: ReadonlyArray<Alert>;
   counts: { critical: number; warning: number; info: number };
   unconfigured: ReadonlyArray<UnconfiguredSource>;
+  /** Sources branchées dont la lecture a échoué. */
+  sansReponse: ReadonlyArray<string>;
+  /** Ce qui n'a pas été lu. */
+  limite?: string | null;
 }
 
 function severityPill(severity: Alert["severity"]) {
@@ -44,6 +48,8 @@ function sourceLabel(source: Alert["source"]): string {
       return "UptimeRobot";
     case "coolify":
       return "Coolify";
+    case "miseenligne":
+      return "Mise en ligne";
     case "backups":
       return "Sauvegardes";
   }
@@ -85,12 +91,14 @@ export function AlertsV2({
   allAlerts,
   counts,
   unconfigured,
+  sansReponse,
+  limite,
 }: Props): React.ReactElement {
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Alertes ops"
-        description="Toutes les alertes au même endroit (Sentry, UptimeRobot, Coolify). Les e-mails Sentry continuent d'arriver ; cette page les rassemble, à consulter quand vous le souhaitez."
+        description="Toutes les alertes au même endroit (Sentry, UptimeRobot, mises en ligne, Coolify, sauvegardes). Les e-mails Sentry continuent d'arriver ; cette page les rassemble, à consulter quand vous le souhaitez."
         actions={
           <Link href={`/fr/${adminPrefix}`} className="admin-link">
             ← Retour au tableau de bord
@@ -131,12 +139,28 @@ export function AlertsV2({
         </AdminCard>
       )}
 
+      {sansReponse.length > 0 && (
+        <AdminCard className="mb-[var(--space-admin-5)]">
+          <h2 className="admin-h2">Sources sans réponse</h2>
+          <ul className="admin-meta-block">
+            {sansReponse.map((nom) => (
+              <li key={nom}>{nom} n&apos;a pas répondu.</li>
+            ))}
+          </ul>
+        </AdminCard>
+      )}
+
+      {limite && <p className="admin-meta-block mb-[var(--space-admin-5)]">{limite}</p>}
+
       {allAlerts.length === 0 ? (
         <AdminCard>
           <h2 className="admin-h2">Aucune alerte active</h2>
           <p className="admin-meta-block">
-            Aucun problème dans les sources branchées, sur la fenêtre récente (24h Sentry, 7j
-            Coolify, statut courant UptimeRobot).
+            {sansReponse.length === 0
+              ? "Aucun problème dans les sources branchées"
+              : "Aucun problème dans les sources qui ont répondu"}
+            , sur la fenêtre récente (24h Sentry, 7j mises en ligne et Coolify, statut courant
+            UptimeRobot).
           </p>
         </AdminCard>
       ) : (

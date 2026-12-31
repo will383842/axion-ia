@@ -57,8 +57,21 @@ const net = (t: string) =>
     .replace(/ ([,.)])/g, "$1")
     .replace(/\( /g, "(")
     .replace(/\s+/g, " ");
-const contrat = (C: typeof ContratCadrePdf) =>
-  net(collectPdfTextNormalized(React.createElement(C, { data: INDEPENDANT, identite: IDENTITE })));
+const contrat = (C: typeof ContratCadrePdf, dessin?: 3) =>
+  net(
+    collectPdfTextNormalized(
+      React.createElement(C, {
+        data: dessin === undefined ? INDEPENDANT : { ...INDEPENDANT, dessin },
+        identite: IDENTITE,
+      }),
+    ),
+  );
+
+/** REFONTE-507 — les contrôles mot pour mot jouent sur les DEUX dessins : l'archive et l'émis. */
+const DESSINS = [
+  ["premier dessin (sans repère)", undefined],
+  ["dessin accepté (dessin: 3)", 3],
+] as const;
 
 const ARTICLE_18_2 =
   "Vous nous transmettez une attestation de vigilance URSSAF dès que le cumul de vos honoraires avec nous approche 5 000 € hors taxes, puis tous les six mois. À partir de ce seuil, le règlement de vos honoraires attend cette attestation : le délai de paiement est suspendu, et non dépassé, tant qu'elle manque (article 16.7).";
@@ -85,8 +98,8 @@ describe("registre : v4 et v3 arrêtées, les anciennes figées", () => {
   });
 });
 
-describe("contrat-cadre v4 — le texte de Will, sans contradiction", () => {
-  const v4 = contrat(ContratCadrePdf);
+describe.each(DESSINS)("contrat-cadre v4 — le texte de Will, %s", (_nom, dessin) => {
+  const v4 = contrat(ContratCadrePdf, dessin);
   const v3 = contrat(ContratCadreV3 as typeof ContratCadrePdf);
 
   it("porte sa version", () => {
@@ -177,19 +190,26 @@ describe("lettre de mission v3 — le paiement", () => {
     dateMission: new Date("2026-10-14T08:00:00Z"),
   });
   if (!a.ok) throw new Error(a.motif);
-  const lettre = (C: typeof LettreMissionV2Pdf) =>
-    net(collectPdfTextNormalized(React.createElement(C, { data: a.data, identite: IDENTITE })));
+  // `assemblerLettreV2` pose `dessin: 3` ; sans lui, la lettre est celle du premier dessin.
+  const { dessin: _dessin, ...sansRepere } = a.data;
+  const lettre = (C: typeof LettreMissionV2Pdf, data: typeof a.data = a.data) =>
+    net(collectPdfTextNormalized(React.createElement(C, { data, identite: IDENTITE })));
 
-  it("v3 : la règle de paiement, mot pour mot", () => {
-    const t = lettre(LettreMissionV2Pdf);
-    expect(t).toContain(FACTURE_LETTRE);
-    expect(t).toContain(PAIEMENT_LETTRE);
-    expect(t).toMatch(/le délai de paiement est suspendu tant qu.elle manque/);
-    expect(t).not.toMatch(/délai court à partir de leur remise/);
-  });
+  describe.each([
+    ["premier dessin (sans repère)", sansRepere],
+    ["dessin accepté (dessin: 3)", a.data],
+  ])("%s", (_nom, data) => {
+    it("v3 : la règle de paiement, mot pour mot", () => {
+      const t = lettre(LettreMissionV2Pdf, data);
+      expect(t).toContain(FACTURE_LETTRE);
+      expect(t).toContain(PAIEMENT_LETTRE);
+      expect(t).toMatch(/le délai de paiement est suspendu tant qu.elle manque/);
+      expect(t).not.toMatch(/délai court à partir de leur remise/);
+    });
 
-  it("v3 : plus aucune date de paiement fixe (la date de la facture n'est pas connue à l'émission)", () => {
-    expect(lettre(LettreMissionV2Pdf)).not.toMatch(/au plus tard le \d\d\/\d\d\/\d{4}/);
+    it("v3 : plus aucune date de paiement fixe (la date de la facture n'est pas connue à l'émission)", () => {
+      expect(lettre(LettreMissionV2Pdf, data)).not.toMatch(/au plus tard le \d\d\/\d\d\/\d{4}/);
+    });
   });
 
   it("v2 figée : intacte", () => {

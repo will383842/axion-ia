@@ -251,6 +251,8 @@ interface AdminSidebarNavProps {
    * zéro. Zéro aussi pour un rôle qui ne voit pas les appels.
    */
   rendezVousAFaireCount?: number;
+  /** Le rôle connecté n'ouvre pas « Rendez-vous » : le lien épinglé n'est pas proposé. */
+  rendezVousFerme?: boolean;
   /** Contenus « à relire » (pastille de l'entrée « Générateur de contenus ») : rien si 0. */
   contenusARelireCount?: number;
   /**
@@ -309,6 +311,7 @@ export function AdminSidebarNav({
   qualiopiCounts,
   staleJobOffersCount = 0,
   rendezVousAFaireCount = 0,
+  rendezVousFerme = false,
   contenusARelireCount = 0,
   apporteursCounts,
   formateursCounts,
@@ -1135,32 +1138,34 @@ export function AdminSidebarNav({
               L'Agenda dit « où suis-je libre ? » ; cet écran dit « qui
               j'appelle, et comment je le rejoins ? » : une carte par appel à
               venir, avec le bouton de visio. */}
-          <Link
-            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.rendezVous}`}
-            title="Ouvrir les rendez-vous à venir"
-            className={cn(
-              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
-              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
-              "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
-              "transition-opacity hover:opacity-80",
-              collapsed && "justify-center",
-            )}
-          >
-            <CalendarClock className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
-            {!collapsed && <span className="flex-1 text-sm font-medium">Rendez-vous</span>}
-            {rendezVousAFaireCount > 0 ? (
-              <span
-                className={cn(
-                  "rounded-full px-[6px] py-[1px] text-[10px] font-bold tabular-nums",
-                  encreDeBadge("warn"),
-                )}
-                style={{ backgroundColor: "var(--color-admin-rail-badge-warn)" }}
-                aria-label={`${rendezVousAFaireCount} rendez-vous attendent leur point`}
-              >
-                {rendezVousAFaireCount > 99 ? "99+" : rendezVousAFaireCount}
-              </span>
-            ) : null}
-          </Link>
+          {rendezVousFerme ? null : (
+            <Link
+              href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.rendezVous}`}
+              title="Ouvrir les rendez-vous à venir"
+              className={cn(
+                "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
+                "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
+                "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
+                "transition-opacity hover:opacity-80",
+                collapsed && "justify-center",
+              )}
+            >
+              <CalendarClock className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
+              {!collapsed && <span className="flex-1 text-sm font-medium">Rendez-vous</span>}
+              {rendezVousAFaireCount > 0 ? (
+                <span
+                  className={cn(
+                    "rounded-full px-[6px] py-[1px] text-[10px] font-bold tabular-nums",
+                    encreDeBadge("warn"),
+                  )}
+                  style={{ backgroundColor: "var(--color-admin-rail-badge-warn)" }}
+                  aria-label={`${rendezVousAFaireCount} rendez-vous attendent leur point`}
+                >
+                  {rendezVousAFaireCount > 99 ? "99+" : rendezVousAFaireCount}
+                </span>
+              ) : null}
+            </Link>
+          )}
 
           {/* Agenda — épinglé le 2026-08-26 (sous la console éditoriale à l'époque ; demande Will du
               2026-08-26), et pour la même raison que les deux liens au-dessus :

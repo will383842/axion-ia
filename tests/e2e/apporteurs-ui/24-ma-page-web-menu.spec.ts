@@ -119,7 +119,7 @@ test("24.c ordinateur : « Ma page web » est la deuxième entrée, vers ma-page
   await expect(l).toHaveAttribute("href", /\/ma-page$/);
   await expect(l).toHaveAttribute("aria-current", "page");
   const taille = await l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-  expect(taille).toBeGreaterThanOrEqual(17);
+  expect(taille).toBeGreaterThanOrEqual(16); // menu d'ordinateur : 16 px, comme les autres menus
   await capturerEcran(page, "menu-ma-page-web", "ma-page");
   await page.goto(adresse(), { waitUntil: "domcontentloaded" });
   await expect(page.locator("main h1")).toBeVisible({ timeout: 120_000 });

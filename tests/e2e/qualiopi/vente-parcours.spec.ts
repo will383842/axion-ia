@@ -129,7 +129,8 @@ test.describe("Wizard nouvelle vente — client → devis → checklist", () => 
     await page.getByLabel("Montant HT (€)").fill("1900");
     await page.getByRole("button", { name: "Créer le devis (brouillon)" }).click();
     // Le numéro séquentiel prouve que l'action serveur a réellement écrit.
-    await expect(page.getByText(/Devis AXI-DEV-\d{4}-\d+/)).toBeVisible({ timeout: 20_000 });
+    // Motif ancré : le message de réussite, désormais affiché, porte aussi le numéro.
+    await expect(page.getByText(/^Devis AXI-DEV-\d{4}-\d+$/)).toBeVisible({ timeout: 20_000 });
     await page.getByRole("button", { name: "Suivant" }).click();
 
     // ── Étape 4 — checklist du dossier ──────────────────────────────────────

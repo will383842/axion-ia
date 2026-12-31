@@ -57,7 +57,7 @@ export const PUTEAUX_COPY: VilleCopy = {
           "Puteaux superpose des directions de grands groupes (Société Générale dans les tours Chassagne, Alicante et Granite ; TotalEnergies, Engie, EDF, AXA IM, Allianz à La Défense) et un tissu dense de TPE/PME — finance, assurance, énergie et services — ce qui appelle des sites web et SaaS IA aussi exigeants côté compliance que côté time-to-market.",
           "Le secteur dominant local — services financiers, assurance, conseil aux entreprises — impose des plateformes IA traçables : portails clients sécurisés, RAG documentaire sur contrats et notes réglementaires, agents de qualification, le tout auditable et hébergé en UE.",
           "Au pied des tours, 641 commerces de détail et un écosystème d'agences digitales font de l'e-commerce et du mobile un besoin quotidien : boutiques en ligne multi-CMS, prise de commande, click-and-collect, le tout enrichi de recommandation et de recherche sémantique IA.",
-          "Axion IA intervient partout en France, dans vos locaux, y compris à Puteaux, chez vous comme dans les tours de La Défense, et pour Courbevoie, Nanterre, Suresnes et Neuilly-sur-Seine.",
+          "Axion IA intervient partout en France, dans votre entreprise, y compris à Puteaux, jusque dans les tours de La Défense, et pour Courbevoie, Nanterre, Suresnes et Neuilly-sur-Seine.",
         ],
         methodology: [
           {

@@ -103,17 +103,19 @@ export async function GET(
 
     const contexte = await lireContexteCarte(dossier.id);
     const a = apparenceCarte(contexte, new URL(requete.url).searchParams.get("accord"));
-    const carte = await rendreCartePdf(
-      modeleCarte(identiteCarteDe(dossier), {
-        palette: a.cle,
-        accord: a.accord,
-        pageEnLigne: contexte.pageEnLigne,
-        urlQr: urlCarte(code),
-      }),
-      "complet",
+    const carte = modeleCarte(identiteCarteDe(dossier), {
+      palette: a.cle,
+      accord: a.accord,
+      pageEnLigne: contexte.pageEnLigne,
+      urlQr: urlCarte(code),
+    });
+    // Chez l'imprimeur : avec le fond perdu. Chez soi : au format fini, prête à couper.
+    ajouter("imprimeur", DOCUMENTS_KIT.carte.fichier, await rendreCartePdf(carte, "complet"));
+    ajouter(
+      "chez-moi",
+      DOCUMENTS_KIT.carte.fichier,
+      await rendreCartePdf(carte, "complet", "fini"),
     );
-    ajouter("imprimeur", DOCUMENTS_KIT.carte.fichier, carte);
-    ajouter("chez-moi", DOCUMENTS_KIT.carte.fichier, carte);
 
     const modele = {
       nom: nomFlyer(dossier.prenom, dossier.nom),

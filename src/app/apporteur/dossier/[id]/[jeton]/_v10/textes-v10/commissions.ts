@@ -85,6 +85,7 @@ export const TEXTES_VERSEMENT_AU_DIX = {
   ),
   versementAVenir: `À venir, ${LIBELLE_VERSEMENT_AU_DIX}.`,
   versementGrille: `Le versement se fait ${LIBELLE_VERSEMENT_AU_DIX}.`,
+  virementGroupe: `Versement ${LIBELLE_VERSEMENT_AU_DIX}.`,
 } as const;
 
 export const TEXTES_COMMISSIONS_V10 = {

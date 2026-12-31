@@ -50,6 +50,8 @@ export const TEXTES_ACCUEIL_V10 = {
   bienvenue: (prenom: string) => `Bienvenue ${prenom}`,
   raccourcisPremierJourTitre: "Pour commencer",
   imprimerFicheJourneeIa: "Imprimer la fiche Journée IA",
+  imprimerFlyerJourneeIa: "Imprimer le flyer La Journée IA",
+  flyerJourneeIa: "Flyer La Journée IA",
   declarerPremiere: "Déclarer ma première entreprise",
   activiteVideTitre: "Mon activité",
   activiteVideIllustration: "Courbe en pointillé : votre activité apparaîtra ici.",

@@ -162,7 +162,7 @@ export const FICHE_POITIERS: FicheLocale = {
     tissu:
       "Poitiers réunit 2 662 établissements employeurs privés pour 29 528 salariés, selon le dernier relevé annuel de l’Urssaf, daté de 2025. Le commerce arrive en tête par le nombre d’établissements (617), mais ce sont l’enseignement, la santé et l’action sociale privés qui emploient le plus : 6 052 salariés répartis sur 291 sites, au-dessus du commerce (5 876). Les autres services comptent 423 établissements, l’hébergement-restauration 267, la finance et l’assurance 181 pour 1 718 salariés. La construction, avec 111 établissements, en emploie 1 522. Les transports pèsent 2 060 salariés pour 58 établissements, l’agroalimentaire 355 dans 40 : un tissu de proximité, très tourné vers les services.",
     ecosysteme:
-      "L’Université de Poitiers indique sur son site s’implanter principalement dans le Grand Poitiers, sur les campus du centre-ville, de Poitiers-Est et du Futuroscope. Ce dernier site accueille la Technopole du Futuroscope, où l’université, l’ISAE-ENSMA et le CNRS ont lancé un campus aéronautique et transport. L’ISAE-ENSMA est l’École nationale supérieure de mécanique et d’aérotechnique. Nous n’avons pas de lien avec ces établissements.",
+      "L’Université de Poitiers indique sur son site s’implanter principalement dans le Grand Poitiers, sur les campus du centre-ville, de Poitiers-Est et du Futuroscope. Ce dernier site accueille la Technopole du Futuroscope, où l’université, l’ISAE-ENSMA et le CNRS ont lancé un campus aéronautique et transport. L’ISAE-ENSMA est l’École nationale supérieure de mécanique et d’aérotechnique.",
     zone: "Dans la Communauté urbaine du Grand Poitiers (40 communes, 197 408 habitants), Poitiers côtoie Buxerolles, Migné-Auxances, Biard, Ligugé ou Chasseneuil-du-Poitou : le bassin d’emploi dépasse la seule commune. À Buxerolles comme à Ligugé, la journée se tient chez le client, après un premier échange gratuit.",
   },
   faqLocale: [
@@ -176,7 +176,7 @@ export const FICHE_POITIERS: FicheLocale = {
     },
     {
       q: "Travaillez-vous avec le campus du Futuroscope ?",
-      a: "Non, aucun partenariat ne nous lie à l’Université de Poitiers, à l’ISAE-ENSMA ni à la Technopole du Futuroscope. Même pour une entreprise voisine du campus aéronautique et transport, le principe reste le même : un audit de vos usages, puis une formation pratique construite à partir de vos propres documents et de vos outils actuels.",
+      a: "Non, nous ne sommes partenaires ni de l’Université de Poitiers, ni de l’ISAE-ENSMA, ni de la Technopole du Futuroscope. Même pour une entreprise voisine du campus aéronautique et transport, le principe reste le même : un audit de vos usages, puis une formation pratique construite à partir de vos propres documents et de vos outils actuels.",
     },
   ],
   identite: {

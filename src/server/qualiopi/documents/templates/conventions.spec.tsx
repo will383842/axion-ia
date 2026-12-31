@@ -1,3 +1,6 @@
+// @vitest-environment node
+// Le bandeau porte le logo en image : le rendu se fait, comme en production, sous Node.
+
 /**
  * Tests unitaires — 5 templates PDF Qualiopi (T7).
  *

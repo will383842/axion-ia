@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState + onglets FR/EN + Tiptap bind.
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import {
   upsertHelpArticleAction,
@@ -44,6 +45,13 @@ interface Props {
 export function HelpForm({ categories, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertHelpArticleAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const router = useRouter();
+  const adminPrefix = useParams<{ adminPrefix?: string }>()?.adminPrefix;
+  // Après une création : on ouvre la fiche créée. Une modification reste sur place.
+  const idCree = state.ok && state.created && !initial?.id ? state.id : null;
+  useEffect(() => {
+    if (idCree && adminPrefix) router.push(`/fr/${adminPrefix}/help/${idCree}`);
+  }, [idCree, adminPrefix, router]);
   const idRefus = useId();
   useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   const { actif: activeLocale, setActif: setActiveLocale, panneau } = useOngletsLangue(state);

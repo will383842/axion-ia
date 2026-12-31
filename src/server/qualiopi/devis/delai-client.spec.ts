@@ -215,6 +215,9 @@ describe("bornesDelaiClient", () => {
       defaut: "2026-07-14",
     });
   });
+  it("ancienne date à 23 h 59 UTC : bornées au jour imprimé, pas au lendemain de Paris", () => {
+    expect(bornesDelaiClient(MAINTENANT, new Date("2026-07-14T23:59:59Z"))?.max).toBe("2026-07-14");
+  });
   it("nulles si la validité se termine aujourd'hui", () => {
     expect(bornesDelaiClient(MAINTENANT, new Date("2026-07-10T21:59:59Z"))).toBeNull();
   });

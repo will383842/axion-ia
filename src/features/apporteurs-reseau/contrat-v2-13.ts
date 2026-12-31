@@ -300,4 +300,20 @@ export function construireContrat2_13(base: string): string {
   }, base);
 }
 
-export const CONTRAT_V2_13_MARKDOWN = construireContrat2_13(CONTRAT_V2_12_MARKDOWN);
+/**
+ * Audit d'argent n° 5 : la ligne « 3 jours ou plus » de l'annexe 1, au CONTRAT 2.13 seulement. Hors de
+ * `OPERATIONS_2_13` : l'avenant n° 4 ne change pas. Le calcul donne déjà ce montant (grille v3).
+ */
+export const LIGNE_FORMATION_LONGUE_2_13 =
+  "| Formation de 3 jours ou plus | 3 jours ou plus | sur devis | 1 000 € HT, au prorata en cas de remise |";
+const DERNIERE_LIGNE_A1_2 = "| Formation par secteur | 2 jours | 3 900 € | 1 000 € |";
+
+function avecFormationLongue(texte: string): string {
+  const morceaux = texte.split(DERNIERE_LIGNE_A1_2);
+  if (morceaux.length !== 2) throw new Error("contrat 2.13 : tableau A1.2 introuvable ou ambigu");
+  return morceaux.join(`${DERNIERE_LIGNE_A1_2}\n${LIGNE_FORMATION_LONGUE_2_13}`);
+}
+
+export const CONTRAT_V2_13_MARKDOWN = avecFormationLongue(
+  construireContrat2_13(CONTRAT_V2_12_MARKDOWN),
+);

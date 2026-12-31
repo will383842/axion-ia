@@ -505,7 +505,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas de la régie",
         detail:
-          "On ne facture pas les heures passées mais un forfait sur un périmètre écrit. Si le périmètre change, cela fait l’objet d’un avenant discuté, jamais d’une ligne supplémentaire découverte sur la facture.",
+          "On ne facture pas les heures passées : le devis porte sur un périmètre écrit. Si le périmètre change, cela fait l’objet d’un avenant discuté, jamais d’une ligne supplémentaire découverte sur la facture.",
       },
       {
         titre: "Les devis ne sont pas TTC",
@@ -576,8 +576,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Quel est le délai pour mettre en place l’IA en entreprise\u202f?",
     reponse: [
+      "Cela dépend surtout du périmètre retenu, de l’accès à vos données et des outils déjà en place. Brancher un assistant sur votre site demande bien moins de travail qu’une IA intégrée en profondeur à vos systèmes. Le calendrier se fixe avec vous, au devis écrit, après l’échange de cadrage.",
       "La mission se termine à la mise en production : aucun suivi n’est prévu après la livraison.",
-      "Le périmètre fait varier ce délai dans les deux sens.",
       "Rien n’oblige à attendre la fin pour voir quelque chose : on travaille par sprints courts avec des démos régulières, donc vous validez à chaque étape au lieu de découvrir le résultat au dernier jour. Et si votre besoin est d’abord de faire monter vos équipes, une formation collective les rend opérationnelles dès le lendemain.",
     ],
     points: ["Livraison à la mise en production, sans suivi après la livraison"],
@@ -1380,12 +1380,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas de la maintenance d’infrastructure",
         detail:
-          "Le forfait couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les licences des modèles restent à votre nom.",
+          "Le contrat couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L’hébergement et les licences des modèles restent à votre nom.",
       },
       {
         titre: "Une évolution n’est pas une correction",
         detail:
-          "Une nouvelle automatisation ou un périmètre élargi fait l’objet d’un devis complémentaire, en forfait fixe comme le projet initial. Vous savez ce que vous payez avant de lancer.",
+          "Une nouvelle automatisation ou un périmètre élargi fait l’objet d’un devis complémentaire, sur le même principe que le projet initial. Vous savez ce que vous payez avant de lancer.",
       },
     ],
     liees: [
@@ -1674,7 +1674,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Sur devis n’est pas un prix opaque",
         detail:
-          "Un devis Axion-IA.com est détaillé et ferme : périmètre écrit, livrables, délais. Il vaut 30 jours et ne bouge pas en cours de mission.",
+          "Un devis Axion-IA.com est détaillé : périmètre écrit, livrables et calendrier convenu avec vous. Il vaut 30 jours et ne bouge pas en cours de mission.",
       },
       {
         titre: "Les montants sont hors taxes",
@@ -2308,7 +2308,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment se déroule une mission avec Axion-IA.com\u00a0?",
     reponse: [
       "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, mettre en place, mesurer.",
-      "Identifier, c’est une journée sur site : nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
+      "Identifier, c’est une journée sur site : nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins à lancer en premier, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
     ],
     points: [
       "Quatre temps séparés, un livrable concret à chaque étape",
@@ -3458,7 +3458,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
           "L’audit cartographie et priorise ; il ne fait pas monter vos équipes en compétence. C’est l’objet des formations IA en entreprise, souvent en suite d’audit.",
       },
       {
-        titre: "Ce n’est pas un forfait unique",
+        titre: "Ce n’est pas un format unique",
         detail:
           "Deux niveaux existent selon le périmètre : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Ils ne mobilisent pas le même travail.",
       },
@@ -3534,7 +3534,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     etapes: [],
     nuances: [
       {
-        titre: "Ce n’est pas un forfait unique",
+        titre: "Ce n’est pas un format unique",
         detail:
           "Deux niveaux existent : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services. Un montant annoncé sans périmètre défini ne veut rien dire.",
       },
@@ -3845,12 +3845,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Sprints courts, démos régulières, validation métier à chaque étape",
       "Code et documentation livrés, équipes formées, prix sur devis après un échange",
     ],
-    chiffres: [
-      {
-        valeur: "3-5",
-        legende: "opérationnels en phase de test",
-      },
-    ],
+    chiffres: [],
     etapes: [
       {
         titre: "Cadrage et conception",
@@ -3860,7 +3855,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Recette et mise en production",
         detail:
-          "Tests utilisateurs par trois à cinq opérationnels, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
+          "Tests utilisateurs par ceux qui s’en serviront, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
       },
       {
         titre: "Évolution",
@@ -3896,7 +3891,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Comment mettre concrètement l’IA en place dans mon entreprise\u202f?",
     reponse: [
-      "Par étapes, et en commençant petit. Un audit IA identifie d’abord les cas d’usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur en quelques semaines et évite les grands programmes coûteux qui n’aboutissent jamais.",
+      "Par étapes, et en commençant petit. Un audit IA identifie d’abord les cas d’usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur sur un premier cas et évite les grands programmes coûteux qui n’aboutissent jamais.",
       "L’IA se greffe sur vos outils existants (CRM, ERP, messagerie, agenda) via leurs API ou des connecteurs. Vous ne refondez pas votre système d’information, et vos équipes continuent de travailler là où elles ont l’habitude.",
       "Rien n’oblige à aller au bout : la démarche est volontairement découplée du contrat long. Vous pouvez vous arrêter après l’audit, après la première mise en place ou après la mesure, et le plan chiffré reste exploitable même si vous internalisez la suite. Beaucoup d’entreprises déploient elles-mêmes les gains rapides identifiés en début de parcours, puis reviennent pour les chantiers plus lourds.",
     ],
@@ -3917,7 +3912,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Identifier",
         detail:
-          "Une journée sur site pour prendre la vue d’ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains rapides déployables sous trente jours.",
+          "Une journée sur site pour prendre la vue d’ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains à aller chercher en premier.",
       },
       {
         titre: "Auditer",
@@ -4138,7 +4133,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Développez-vous des applications IA sur mesure\u202f?",
     reponse: [
       "Oui, avec l’IA au cœur du produit et non greffée à la fin : agents autonomes capables d’agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n’est d’ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l’augmenter va plus vite et coûte moins cher. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n’est pas justifié.",
-      "Le développement se fait en forfait fixe sur un périmètre écrit, pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
+      "Le développement se fait sur un périmètre écrit, devis en main avant de commencer, pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
     ],
     points: [
       "IA-native : agents, automatisations et recherche sémantique intégrés dès la conception",
@@ -4166,7 +4161,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Développement par itérations",
         detail:
-          "Forfait fixe, livraisons intermédiaires visibles, retours intégrés au fil de l’eau. Les briques IA sont testées sur vos données réelles.",
+          "Livraisons intermédiaires visibles, retours intégrés au fil de l’eau. Les briques IA sont testées sur vos données réelles.",
       },
       {
         titre: "Mise en production et transfert",
@@ -4410,14 +4405,10 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     points: [
       "Ouvert à tous les postes d’encadrement, sur devis, après un échange",
       "On part des tâches réelles : reporting, comptes-rendus, mails, notes internes",
-      "3 à 5 méthodes pratiquées, utilisables dès le lendemain",
+      "Des méthodes pratiquées, utilisables dès le lendemain",
       "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
     ],
     chiffres: [
-      {
-        valeur: "3-5",
-        legende: "méthodes maîtrisées",
-      },
       {
         valeur: "2-15",
         legende: "participants en collectif",
@@ -4458,7 +4449,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Une journée de 7 à 8 h, une seule personne, jamais un groupe",
       "Sur votre poste réel, vos comptes et vos vrais documents",
       "ChatGPT, Claude et Gemini, extensions, transcripteurs, puis vos propres assistants",
-      "3 à 5 méthodes maîtrisées et un cahier de consignes qui reste le vôtre",
+      "Des méthodes maîtrisées et un cahier de consignes qui reste le vôtre",
     ],
     chiffres: [
       {
@@ -4468,10 +4459,6 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         valeur: "1",
         legende: "seule personne accompagnée",
-      },
-      {
-        valeur: "3-5",
-        legende: "méthodes maîtrisées",
       },
     ],
     etapes: [
@@ -4483,7 +4470,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Pratique sur vos cas",
         detail:
-          "3 à 5 cas concrets travaillés sur vos vrais documents, jusqu’à ce que la méthode soit acquise. On pratique, on ne se contente pas d’en parler.",
+          "Des cas concrets tirés de votre travail, traités sur vos vrais documents, jusqu’à ce que la méthode soit acquise. On pratique, on ne se contente pas d’en parler.",
       },
     ],
     nuances: [
