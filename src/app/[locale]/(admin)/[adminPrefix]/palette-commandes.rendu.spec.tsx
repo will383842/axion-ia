@@ -3,6 +3,8 @@
  * La recherche de la console (Ctrl K) s'affichait transparente : `Command.Dialog` la posait sur
  * <body>, hors de `.admin-layout-v2`, seul endroit où les jetons `--*-admin-*` existent.
  */
+import { readFileSync } from "node:fs";
+
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -81,5 +83,10 @@ describe("AdminCommandPalette — fenêtre", () => {
     await waitFor(() => expect(document.querySelector("[cmdk-dialog]")).not.toBeNull());
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     await waitFor(() => expect(document.querySelector("[cmdk-dialog]")).toBeNull());
+  });
+
+  it("une fenêtre ouverte par-dessus la recherche garde ses clics (règle de style)", () => {
+    const css = readFileSync("src/app/admin.css", "utf8");
+    expect(css).toMatch(/\.admin-layout-v2 dialog:modal \{\s*pointer-events: auto;/);
   });
 });

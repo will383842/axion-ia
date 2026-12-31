@@ -2566,6 +2566,11 @@ a.admin-card-inline {
     background: color-mix(in srgb, var(--color-admin-fg) 40%, transparent);
     z-index: 59;
   }
+  /* La recherche ouverte coupe les clics sur <body> : une fenêtre qui s'ouvre par-dessus (session
+     expirée) en héritait et ses boutons ne répondaient plus à la souris. */
+  .admin-layout-v2 dialog:modal {
+    pointer-events: auto;
+  }
 }
 .admin-cmdk-dialog {
   position: fixed;
