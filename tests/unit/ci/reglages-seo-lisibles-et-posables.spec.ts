@@ -241,15 +241,21 @@ describe("ce qui se pose se relit", () => {
   });
 });
 
+// Secret GitHub qui porte la clé : celui du même nom, sauf le jeton Sentry (repli sur le jeton existant).
+const secretDe = (cle: string): string =>
+  cle === "SENTRY_READ_TOKEN"
+    ? "secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN"
+    : `secrets.${cle}`;
+
 describe("pose des clés SEO", () => {
   const web = script(poser, "Poser la variable");
   const verifier = script(poser, "Vérifier que la variable est bien là (par son NOM)");
   const worker = script(poser, "Poser sur le worker (si la variable y existe)");
   const VALEUR = "SENTINELLE-abcdef";
 
-  it.each(NOUVELLES_CLES)("%s : liste fermée, une seule fois, secret GitHub du même nom", (cle) => {
+  it.each(NOUVELLES_CLES)("%s : liste fermée, une seule fois, secret GitHub prévu", (cle) => {
     expect(clesPosables.filter((k) => k === cle)).toHaveLength(1);
-    const attendu = `          ${cle}: \${{ secrets.${cle} }}\n`;
+    const attendu = `          ${cle}: \${{ ${secretDe(cle)} }}\n`;
     // Clé réservée au worker : l'étape de contrôle (sans accès à Coolify) et celle du worker, jamais le site.
     expect(poser.split(attendu).length - 1).toBe(2);
     const site = poser.slice(poser.indexOf("- name: Poser la variable"));
