@@ -271,10 +271,10 @@ describe("enregistrement", () => {
     await passer(client);
     await passer(client, plus(T0, 15));
     await passer(client, plus(T0, 30));
-    expect(await lignes()).toHaveLength(1);
+    expect((await lignes()).map((l) => l.rangeMotif).sort()).toEqual(["lettre-information", null]);
     expect(lus).toHaveLength(2);
     const cr = await chargerCompteRendu();
-    expect(exclusionsTrenteJours(cr, "reception", T0)).toEqual({ newsletter: 1 });
+    expect(exclusionsTrenteJours(cr, "reception", T0)).toEqual({});
     expect(cr.reception?.passeLe).toBe(plus(T0, 30).toISOString());
   });
 
@@ -367,9 +367,10 @@ describe("enregistrement", () => {
   });
 
   it("deux passages simultanés : ni ligne en double, ni exclusion comptée deux fois", async () => {
-    const entetes = { "list-id": ["<x>"] };
     const { client } = boite([
-      ...Array.from({ length: 5 }, (_, i) => msg(`simultane-${i}`, { entetes })),
+      ...Array.from({ length: 5 }, (_, i) =>
+        msg(`simultane-${i}`, { fromAddress: `s${i}@axion-ia.com` }),
+      ),
       msg("simultane-humain"),
     ]);
     for (let i = 0; i < 5; i++) {
@@ -396,7 +397,7 @@ describe("enregistrement", () => {
       expect(second.reception).toMatchObject({ devance: true });
       expect(await lignes()).toHaveLength(1);
       const cr = await chargerCompteRendu();
-      expect(exclusionsTrenteJours(cr, "reception", T0)).toEqual({ newsletter: 5 });
+      expect(exclusionsTrenteJours(cr, "reception", T0)).toEqual({ "notre-domaine": 5 });
     }
   });
 
@@ -459,7 +460,7 @@ describe("boîtes réservées : jamais écartées ni seulement comptées", () =>
     });
   });
 
-  it("en-têtes illisibles : un automate est compté après 5 échecs et 24 h, le curseur repart", async () => {
+  it("en-têtes illisibles : un automate est rangé sans texte après 5 échecs et 24 h, le curseur repart", async () => {
     const { client } = boite([
       msg("x", { fromAddress: "noreply@exemple-fictif.fr", entetes: "panne" }),
     ]);
@@ -470,9 +471,11 @@ describe("boîtes réservées : jamais écartées ni seulement comptées", () =>
       });
     }
     const t = plus(T0, 24 * 60 + 1);
-    expect((await passer(client, t)).reception).toMatchObject({ exclus: { robot: 1 } });
+    expect((await passer(client, t)).reception).toMatchObject({ enregistres: 1, exclus: {} });
     expect(await curseur()).toBe(plus(t, -45).toISOString());
-    expect(await lignes()).toEqual([]);
+    expect(await lignes()).toMatchObject([
+      { rangeMotif: "message-automatique", objetChiffre: null, extraitChiffre: null },
+    ]);
   });
 
   it.each([
@@ -903,11 +906,10 @@ describe("reprise et curseur", () => {
     expect(lus).toEqual(ms.slice(0, 200).map((m) => m.messageId));
     expect(await curseur()).toBe(ms[200]!.receivedAt.toISOString());
     for (let i = 1; i <= 4; i++) await passer(client, plus(T0, 15 * i));
-    expect(await lignes()).toHaveLength(400);
+    const toutes = await lignes();
+    expect(toutes).toHaveLength(450);
+    expect(toutes.filter((l) => l.rangeMotif === "lettre-information")).toHaveLength(50);
     expect(new Set(lus).size).toBe(lus.length);
-    expect(exclusionsTrenteJours(await chargerCompteRendu(), "reception", T0)).toEqual({
-      newsletter: 50,
-    });
   });
 
   it("un curseur qui n'avance plus est dit", async () => {
@@ -1211,11 +1213,12 @@ describe("relecture quotidienne de la réception (30 jours)", () => {
     for (let j = 1; j <= 3; j++) await passer(client, plus(T0, j * JOUR));
     expect(relectures).toHaveLength(3);
     expect(lus).toHaveLength(3);
-    expect(await lignes()).toHaveLength(1);
-    expect(exclusionsTrenteJours(await chargerCompteRendu(), "reception", T0)).toEqual({
-      newsletter: 1,
-      robot: 1,
-    });
+    expect((await lignes()).map((l) => l.rangeMotif).sort()).toEqual([
+      "lettre-information",
+      "message-automatique",
+      null,
+    ]);
+    expect(exclusionsTrenteJours(await chargerCompteRendu(), "reception", T0)).toEqual({});
   });
 
   it("coût borné : une liste par jour, 200 en-têtes par passage ; la suite au plus tôt une heure après", async () => {
@@ -1402,25 +1405,28 @@ describe("rapports DMARC", () => {
     expect(await lignes()).toMatchObject([{ objetChiffre: null, extraitChiffre: null }]);
   });
 
-  it("objet et boîte dmarc@ : compté comme message automatique, aucune ligne ; Spam compris", async () => {
+  it("objet et boîte dmarc@ : rangé comme rapport ; dans le Spam, seulement compté", async () => {
     const { client } = boite(
       [rapport("dmarcreport"), rapport("fournisseur", { subject: `[Preview] ${OBJET}` })],
       [rapport("indesirable")],
     );
     const r = await passer(client);
-    expect(r.reception).toMatchObject({ enregistres: 0, exclus: { robot: 2 } });
+    expect(r.reception).toMatchObject({ enregistres: 2, exclus: {} });
     expect(r.spam).toMatchObject({ enregistres: 0, exclus: { robot: 1 } });
-    expect(await lignes()).toEqual([]);
+    expect((await lignes()).map((l) => l.rangeMotif)).toEqual([
+      "rapport-automatique",
+      "rapport-automatique",
+    ]);
   });
 
   it.each([
     ["TLS", { "tls-report-domain": ["axion-ia.com"] }],
     ["fichier compressé", { "content-type": ['application/gzip; name="r.xml.gz"'] }],
     ["multipart/report", { "content-type": ["multipart/report; report-type=feedback-report"] }],
-  ])("objet et en-tête de rapport (%s), autre boîte : aucune ligne", async (_cas, entetes) => {
+  ])("objet et en-tête de rapport (%s), autre boîte : rangé", async (_cas, entetes) => {
     const { client } = boite([rapport("ailleurs", { toAddress: "contact@axion-ia.com", entetes })]);
-    expect((await passer(client)).reception).toMatchObject({ exclus: { robot: 1 } });
-    expect(await lignes()).toEqual([]);
+    await passer(client);
+    expect(await lignes()).toMatchObject([{ rangeMotif: "rapport-automatique" }]);
   });
 
   it("ni l'objet seul, ni la boîte dmarc@ seule, ni une réponse : un message humain reste inscrit", async () => {

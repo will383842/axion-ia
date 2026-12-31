@@ -41,6 +41,6 @@ export function conditionOnglet(onglet: Onglet): Prisma.EmailNonRangeWhereInput 
  */
 export function ordreOnglet(onglet: Onglet): Prisma.EmailNonRangeOrderByWithRelationInput[] {
   if (onglet === "traites") return [{ traiteLe: "desc" }, { id: "asc" }];
-  if (onglet === "ranges") return [{ rangeLe: "desc" }, { id: "asc" }];
+  if (onglet === "ranges") return [{ rangeLe: "desc" }, { recuLe: "desc" }, { id: "asc" }];
   return [{ recuLe: onglet === "spam" ? "desc" : "asc" }, { id: "asc" }];
 }

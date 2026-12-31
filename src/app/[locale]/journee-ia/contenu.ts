@@ -285,7 +285,7 @@ export const CONTENU = {
     surtitre: "L’équipe",
     titre: "Qui est derrière la Journée IA\u202f?",
     phrase:
-      "Les intervenants d’Axion-IA.com qui viennent chez vous sont nommés dans votre devis, avec leurs qualités.",
+      "Les intervenants d’Axion-IA.com qui viennent dans votre entreprise sont nommés dans votre devis, avec leurs qualités.",
     citation: `«\u202fDans chaque entreprise, du temps file sans bruit. Nous le trouvons et nous le chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
     auteur: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Le parcours de Williams Jullin",
@@ -392,7 +392,7 @@ export const CONTENU = {
     titre: "Un échange gratuit et facultatif\u202f: pour commencer",
     etapes: [
       "Un échange gratuit et facultatif\u202f: une première tâche chiffrée",
-      "Journée IA, chez vous",
+      "Journée IA, dans votre entreprise",
       "Mise en place, seulement si vous le décidez",
     ],
     plusieurs: "Vous décidez à plusieurs\u202f? Venez à plusieurs.",

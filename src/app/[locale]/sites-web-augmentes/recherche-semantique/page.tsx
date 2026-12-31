@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "AI semantic search for your site · Axion-IA.com",
     description: isFr
       ? "Un client tape « robe pour un mariage en été » : votre site comprend et propose les bons produits. Recherche intelligente pour votre site e-commerce."
-      : "Replace your site's keyword search with AI semantic search: it understands intent, finds the right content, converts better. Fixed fee.",
+      : "Replace your site's keyword search with AI semantic search: it understands intent, finds the right content, converts better. On written quote.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });
   // Refonte 2027 : mêmes title, description et canonique ; seulement `noindex` en aperçu admin.

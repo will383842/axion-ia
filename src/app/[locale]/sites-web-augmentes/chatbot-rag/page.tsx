@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "RAG chatbot on your site · Axion-IA.com",
     description: isFr
       ? "Un assistant IA répond à vos visiteurs avec vos documents. Il cite ses sources et passe la main à une personne s’il ne sait pas. Ajouté à votre site."
-      : "Graft an AI chatbot grounded in your content onto your site: sourced answers, zero invention, human handover, EU-hosted. Fixed fee.",
+      : "Graft an AI chatbot grounded in your content onto your site: sourced answers, zero invention, human handover, EU-hosted. Written quote first.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });
   // Refonte 2027 : mêmes title, description et canonique ; seulement `noindex` en aperçu admin.

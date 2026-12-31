@@ -11,7 +11,7 @@
 import { empreintesConnues } from "@/features/admin-emails/zoho-envoyes/personnes-connues";
 import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import type { MotifRangement } from "./categories";
+import type { MotifRangement, MotifRetrait } from "./categories";
 import { estLigneDeRapport } from "./classer";
 import { identifiantsRanges } from "./rapprochement";
 import { CATEGORIE_SANS_TEXTE } from "./valeurs";
@@ -30,8 +30,8 @@ function dechiffrer(chiffre: string): string | null {
 
 export async function retirerLignesRangees(
   maintenant: Date,
-): Promise<Record<MotifRangement, number>> {
-  const retires: Record<MotifRangement, number> = {
+): Promise<Record<MotifRetrait, number>> {
+  const retires: Record<MotifRetrait, number> = {
     "message-range": 0,
     "fiche-creee": 0,
     "rapport-automatique": 0,

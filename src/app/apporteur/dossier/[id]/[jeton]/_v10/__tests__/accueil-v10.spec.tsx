@@ -700,6 +700,21 @@ describe("Accueil V10 : le contenu", () => {
     expect(texte(html)).toContain("Imprimer");
   });
 
+  it("flyer 2027 à la place de l'affiche : son PDF et sa vignette ; sans téléphone, l'affiche", async () => {
+    vi.stubEnv("APPORTEUR_FLYERS_PRIX_ENABLED", "true");
+    h.dossier = { ...SIGNE, telephone: "06 00 00 00 00" };
+    let html = principal(await rendre());
+    expect(html).toContain(`href="${BASE}/supports/flyer/journee-ia/pdf"`);
+    expect(html).not.toContain("/supports/fiche/journee-ia/pdf");
+    expect(html).toContain('src="data:image/webp;base64,');
+    expect(texte(html)).toContain("Flyer La Journée IA");
+    h.dossier = { ...SIGNE, telephone: null };
+    html = principal(await rendre());
+    expect(html).toContain(`href="${BASE}/supports/fiche/journee-ia/pdf"`);
+    expect(html).not.toContain("/supports/flyer/");
+    vi.unstubAllEnvs();
+  });
+
   it("fiches éteintes : ni fiche, ni « Imprimer »", async () => {
     process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "false";
     const html = principal(await rendre());
