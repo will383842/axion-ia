@@ -1784,7 +1784,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is the 1-to-1 AI coaching for executives?",
       answer:
-        "Axion-IA.com 1-to-1 coaching is individual support for CEOs, managing directors, HRDs or department heads. Session after session, you learn to integrate AI into your own daily practice: meeting preparation, data analysis, strategic writing, automated sector monitoring. The goal: save 5 to 10 hours per week and make better decisions faster.",
+        "Axion-IA.com 1-to-1 coaching is individual support for CEOs, managing directors, HRDs or department heads. Session after session, you learn to integrate AI into your own daily practice: meeting preparation, data analysis, strategic writing, automated sector monitoring. The goal: save time every week and make better decisions faster.",
     },
   },
   // ── Batch perfection FAQ 2026-05-31 — extension couverture intentions ──────────
@@ -2000,7 +2000,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Cas d'usage priorisés, chacun avec ROI et temps gagné estimés",
         "Outils et architecture recommandés, cadrés RGPD et souveraineté",
         "Feuille de route séquencée, selon le niveau et le périmètre",
-        "Annexes selon le format : prompts testés, quick-wins, roadmap, gouvernance",
+        "Annexes selon le format : prompts testés, premières actions, roadmap, gouvernance",
       ],
       facts: [{ figure: "5", label: "blocs dans le rapport" }],
       nuances: [
@@ -2490,7 +2490,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Identifier",
           detail:
-            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, démonstrations sur vos données anonymisées, quick-wins à lancer en premier. Livrable : la cartographie terrain.",
+            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, démonstrations sur vos données anonymisées, premières actions à lancer. Livrable : la cartographie terrain.",
         },
         {
           title: "Auditer",

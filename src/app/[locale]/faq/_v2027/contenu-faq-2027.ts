@@ -1824,7 +1824,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Cas d’usage priorisés, chacun avec ROI et temps gagné estimés",
       "Outils et architecture recommandés, cadrés RGPD et souveraineté",
       "Feuille de route séquencée",
-      "Annexes selon le format : consignes testées, quick-wins, roadmap, gouvernance",
+      "Annexes selon le format : consignes testées, premières actions, roadmap, gouvernance",
     ],
     chiffres: [
       {
@@ -2308,7 +2308,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment se déroule une mission avec Axion-IA.com\u00a0?",
     reponse: [
       "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, mettre en place, mesurer.",
-      "Identifier, c’est une journée sur site : nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins à lancer en premier, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
+      "Identifier, c’est une journée sur site : nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, les premières actions à lancer, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
     ],
     points: [
       "Quatre temps séparés, un livrable concret à chaque étape",
