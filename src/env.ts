@@ -310,6 +310,9 @@ export const env = createEnv({
     // Liste « ne pas démarcher » vers le CRM : ÉTEINT par défaut (exige aussi les drapeaux maître
     // et réseau).
     CRM_SYNC_RESEAU_ABSTENTION_ENABLED: z.enum(["true", "false"]).optional(),
+    // Apporteurs à ne pas démarcher, envoyés au CRM : ÉTEINT par défaut (exige le drapeau maître
+    // seulement, indépendant des deux drapeaux « réseau » et « ne pas démarcher »).
+    CRM_SYNC_RESEAU_APPORTEURS_EXCLUS_ENABLED: z.enum(["true", "false"]).optional(),
     // Historique d'attribution vers le CRM : ÉTEINT par défaut (exige la chaîne des déclarations).
     // La date est contrôlée à l'usage (`dateHistoriqueDepuis`).
     CRM_SYNC_RESEAU_HISTORIQUE_ENABLED: z.enum(["true", "false"]).optional(),
@@ -1104,6 +1107,8 @@ export const env = createEnv({
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,
     CRM_SYNC_RESEAU_DEMENTIS_ENABLED: process.env.CRM_SYNC_RESEAU_DEMENTIS_ENABLED,
     CRM_SYNC_RESEAU_ABSTENTION_ENABLED: process.env.CRM_SYNC_RESEAU_ABSTENTION_ENABLED,
+    CRM_SYNC_RESEAU_APPORTEURS_EXCLUS_ENABLED:
+      process.env.CRM_SYNC_RESEAU_APPORTEURS_EXCLUS_ENABLED,
     CRM_SYNC_RESEAU_HISTORIQUE_ENABLED: process.env.CRM_SYNC_RESEAU_HISTORIQUE_ENABLED,
     CRM_RESEAU_HISTORIQUE_DEPUIS: process.env.CRM_RESEAU_HISTORIQUE_DEPUIS,
     CRM_SYNC_EXCLUSIONS_SHA256: process.env.CRM_SYNC_EXCLUSIONS_SHA256,

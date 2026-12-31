@@ -281,6 +281,13 @@ const LECTURES_DES_ABSTENTIONS = [
     },
     select: { id: true, resilieAt: true },
   })`,
+  // Apporteurs à ne pas démarcher : une lecture par pages, trois colonnes (jamais de nom ni de coordonnée).
+  `.apporteurReseau.findMany({
+        select: { id: true, siren: true, effaceLe: true },
+        orderBy: { id: "asc" },
+        take: PAGE_APPORTEURS,
+        ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+      })`,
 ];
 
 /** Ce qui sort de la septième exception (vide = conforme). */
@@ -827,7 +834,7 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(sqlBrut.test("await prisma.$queryRaw`SELECT 1`")).toBe(true);
   });
 
-  it("l'exception « ne pas démarcher » : quatre lectures, colonnes fermées", () => {
+  it("l'exception « ne pas démarcher » : cinq lectures, colonnes fermées", () => {
     const source = sansCommentaires(lire(FICHIER_DES_ABSTENTIONS));
     expect(lectureDuDossier().test(source)).toBe(true);
     expect(horsExceptionAbstentions(source)).toEqual([]);
@@ -835,6 +842,7 @@ describe("le dossier client ne part pas au CRM", () => {
       source.replace("protegeeJusquAt: true,", "protegeeJusquAt: true, personneNom: true,"),
       source.replace('statut: "hors_champ", ', ""),
       source.replace("resilieAt: true }", "resilieAt: true, nom: true }"),
+      source.replace("siren: true, effaceLe: true", "siren: true, effaceLe: true, email: true"),
       `${source}\nawait prisma.presentationEntreprise.findMany({ select: SELECT_PRESENTATION });`,
       `${source}\nawait prisma.presentationCoordonnees.findMany({});`,
     ])

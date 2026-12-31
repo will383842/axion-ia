@@ -25,7 +25,10 @@
 
 import { createHash } from "node:crypto";
 
-import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
+import {
+  idsApporteursHorsEssai,
+  idsDossiersEssai,
+} from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import {
   AVANT_2_6,
   memePerimetre,
@@ -42,7 +45,12 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 
 import { alertCrmSync } from "./alerts";
-import { crmSyncSecret, crmSyncUrl, isCrmSyncReseauAbstentionEnabled } from "./config";
+import {
+  crmSyncSecret,
+  crmSyncUrl,
+  isCrmSyncReseauAbstentionEnabled,
+  isCrmSyncReseauApporteursExclusEnabled,
+} from "./config";
 import { signBody } from "./emit";
 import { lireBorne } from "./reseau-apporteur";
 import { balayerTransmissionsReseau } from "./reseau-transmission";
@@ -113,7 +121,8 @@ export function finDeLaLevee(e: EntreeAbstention): string | null {
   return veille.toISOString().slice(0, 10);
 }
 
-export type LigneAbstention = ({ siren: string } | { siret: string }) & { fin_le: string };
+/** `fin_le` absente = sans fin (apporteur d'affaires : jamais démarché). */
+export type LigneAbstention = ({ siren: string } | { siret: string }) & { fin_le?: string };
 
 const estUnJour = (v: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
@@ -121,12 +130,19 @@ const estUnJour = (v: string) => {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 };
 
-/** Une ligne par clé (la fin la plus tardive), triée. Les lignes fausses sont écartées et comptées. */
-export function corpsAbstention(fins: readonly { cle: string; finLe: string }[]): {
+/**
+ * Une ligne par clé (la fin la plus tardive), triée. Les lignes fausses sont écartées et comptées.
+ * `sirensExclus` : ces SIREN partent SANS fin, quelle que soit la fin (ou la levée) d'une autre origine.
+ */
+export function corpsAbstention(
+  fins: readonly { cle: string; finLe: string }[],
+  sirensExclus: readonly string[] = [],
+): {
   entreprises: LigneAbstention[];
   ecartees: number;
 } {
-  const parCle = new Map<string, string>();
+  const parCle = new Map<string, string | null>();
+  for (const siren of sirensExclus) parCle.set(siren, null);
   let ecartees = 0;
   for (const { cle, finLe } of fins) {
     if (!/^(\d{9}|\d{14})$/.test(cle) || !estUnJour(finLe)) {
@@ -134,11 +150,14 @@ export function corpsAbstention(fins: readonly { cle: string; finLe: string }[])
       continue;
     }
     const lue = parCle.get(cle);
+    // `null` : sans fin, l'emporte toujours.
+    if (lue === null) continue;
     if (!lue || finLe > lue) parCle.set(cle, finLe);
   }
-  const entreprises = [...parCle.keys()].sort().map((cle) => {
-    const fin_le = parCle.get(cle)!;
-    return cle.length === 9 ? { siren: cle, fin_le } : { siret: cle, fin_le };
+  const entreprises = [...parCle.keys()].sort().map((cle): LigneAbstention => {
+    const fin_le = parCle.get(cle);
+    const sujet = cle.length === 9 ? { siren: cle } : { siret: cle };
+    return fin_le ? { ...sujet, fin_le } : sujet;
   });
   return { entreprises, ecartees };
 }
@@ -152,7 +171,26 @@ export interface BilanAbstentions {
   ecartees: number;
   /** Code de l'arrêt du passage, ou `null`. */
   arret: string | null;
+  /** Comptage des apporteurs, seulement si leur envoi est allumé. */
+  apporteurs?: ComptageApporteurs;
 }
+
+/**
+ * Nombres seulement. `lus` = `envoyees` (doublons compris) + `sansSiren` + `sirenMalForme` + `essais`
+ * + `effaces`. `recues` : somme des « recues » rendues par le CRM, pour tout le corps (lignes
+ * d'abstention comprises si les deux réglages sont allumés).
+ */
+export interface ComptageApporteurs {
+  lus: number;
+  envoyees: number;
+  sansSiren: number;
+  sirenMalForme: number;
+  essais: number;
+  effaces: number;
+  recues: number;
+}
+
+const PAGE_APPORTEURS = 500;
 
 export interface Presentation {
   id: string;
@@ -367,6 +405,49 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
   return fins;
 }
 
+/**
+ * Les SIREN de TOUS les apporteurs, quel que soit leur statut, sauf dossiers d'essai et fiches
+ * effacées. Lecture par pages, colonnes minimales. Une lecture en échec lève : jamais de liste partielle.
+ */
+async function lireSirensApporteurs(): Promise<{ sirens: string[]; comptage: ComptageApporteurs }> {
+  const comptage: ComptageApporteurs = {
+    lus: 0,
+    envoyees: 0,
+    sansSiren: 0,
+    sirenMalForme: 0,
+    essais: 0,
+    effaces: 0,
+    recues: 0,
+  };
+  const sirens: string[] = [];
+  let curseur: string | undefined;
+  for (;;) {
+    const page: { id: string; siren: string | null; effaceLe: Date | null }[] =
+      await prisma.apporteurReseau.findMany({
+        select: { id: true, siren: true, effaceLe: true },
+        orderBy: { id: "asc" },
+        take: PAGE_APPORTEURS,
+        ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+      });
+    const vivants = page.filter((a) => !a.effaceLe);
+    const essais = await idsDossiersEssai(vivants.map((a) => a.id));
+    for (const a of page) {
+      comptage.lus += 1;
+      if (a.effaceLe) comptage.effaces += 1;
+      else if (essais.has(a.id)) comptage.essais += 1;
+      else if (a.siren === null || a.siren === "") comptage.sansSiren += 1;
+      else if (!/^\d{9}$/.test(a.siren)) comptage.sirenMalForme += 1;
+      else {
+        comptage.envoyees += 1;
+        sirens.push(a.siren);
+      }
+    }
+    if (page.length < PAGE_APPORTEURS) break;
+    curseur = page[page.length - 1]!.id;
+  }
+  return { sirens, comptage };
+}
+
 interface Etat {
   empreinte: string | null;
   envoyeLe: number;
@@ -403,12 +484,24 @@ async function ecrireEtat(etat: Etat): Promise<void> {
 
 const empreinte = (texte: string) => createHash("sha256").update(texte, "utf8").digest("hex");
 
-/** `"ok"`, `"422"`, ou le code qui arrête le passage. */
+/** `issue` : `"ok"`, `"422"`, ou le code qui arrête le passage. `recues` : nombre rendu par le CRM. */
 async function envoyer(
   url: string,
   secret: string,
   corps: string,
   lignes: number,
+): Promise<{ issue: string; recues: number }> {
+  let recues = 0;
+  const issue = await envoyerBrut(url, secret, corps, lignes, (n) => (recues = n));
+  return { issue, recues };
+}
+
+async function envoyerBrut(
+  url: string,
+  secret: string,
+  corps: string,
+  lignes: number,
+  rendre: (recues: number) => void,
 ): Promise<string> {
   try {
     const horodatage = Math.floor(Date.now() / 1000).toString();
@@ -430,7 +523,11 @@ async function envoyer(
       return String(reponse.status);
     }
     const lu = JSON.parse((await lireBorne(reponse)) ?? "") as { recues?: unknown } | null;
-    return lu?.recues === lignes ? "ok" : "200_non_conforme";
+    if (lu?.recues === lignes) {
+      rendre(lignes);
+      return "ok";
+    }
+    return "200_non_conforme";
   } catch (e) {
     if (e instanceof SyntaxError) return "200_non_conforme";
     return (e as { name?: unknown } | null)?.name === "TimeoutError" ? "delai" : "reseau";
@@ -472,8 +569,10 @@ async function balayerAbstentions(maintenant: Date): Promise<BilanAbstentions> {
     ecartees: 0,
     arret: null,
   };
-  // Drapeaux AVANT toute lecture.
-  if (!isCrmSyncReseauAbstentionEnabled()) return bilan;
+  // Drapeaux AVANT toute lecture : les deux éteints, rien n'est lu ni envoyé.
+  const ancien = isCrmSyncReseauAbstentionEnabled();
+  const exclus = isCrmSyncReseauApporteursExclusEnabled();
+  if (!ancien && !exclus) return bilan;
 
   try {
     const url = adresse();
@@ -484,8 +583,12 @@ async function balayerAbstentions(maintenant: Date): Promise<BilanAbstentions> {
       return bilan;
     }
 
-    const { entreprises, ecartees } = corpsAbstention(await lireFins(maintenant));
+    // Toutes les lectures avant le premier envoi : un échec ne laisse partir aucune liste partielle.
+    const fins = ancien ? await lireFins(maintenant) : [];
+    const lus = exclus ? await lireSirensApporteurs() : null;
+    const { entreprises, ecartees } = corpsAbstention(fins, lus?.sirens);
     bilan.ecartees = ecartees;
+    if (lus) bilan.apporteurs = lus.comptage;
     const etat = await lireEtat();
     // Rien à envoyer : la série d'échecs est close (empreinte et refus gardés).
     const clore = async () => {
@@ -527,8 +630,9 @@ async function balayerAbstentions(maintenant: Date): Promise<BilanAbstentions> {
         bilan.arret = "budget";
         break;
       }
-      const issue = await envoyer(url, secret, corps, lignes);
+      const { issue, recues } = await envoyer(url, secret, corps, lignes);
       bilan.envoyes += 1;
+      if (bilan.apporteurs) bilan.apporteurs.recues += recues;
       if (issue === "ok") {
         bilan.acquittes += 1;
       } else if (issue === "422") {
