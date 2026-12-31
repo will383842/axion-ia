@@ -1,8 +1,6 @@
 À CORRIGER
 
-Relecture de `origin/ci/sentry-cle-existante` (comparée à `origin/main`) : sécurité et exactitude.
-
-## Défauts
+## Défauts (`origin/ci/sentry-cle-existante` comparée à `origin/main`)
 
 1. **Essai rouge, oublié dans la PR** : `tests/unit/ci/pose-des-cles-stricte.spec.ts:141-142`. Son analyseur
    découpe la valeur `env` sur le premier point (`v.split(".")`). Avec `secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN`,
@@ -37,7 +35,5 @@ Relecture de `origin/ci/sentry-cle-existante` (comparée à `origin/main`) : sé
 ## Essais (branche relue, extraite par `git archive` : `.github/` est en lecture seule dans le bac à sable)
 
 `pnpm vitest run` sur les 4 fichiers demandés : **Test Files 1 failed | 3 passed (4) ; Tests 3 failed | 623 passed (626)**.
-Échecs, tous dans `pose-des-cles-stricte.spec.ts` (défaut 1) : « « OUI » écrit, aux bons endroits seulement » ;
-« 🔴 le journal est le même quelle que soit la valeur, pour toutes les clés » ;
-« 🔴 SENTRY_READ_TOKEN : créée sur le worker si elle y manque, mise à jour sinon ».
+Échecs, tous dans `pose-des-cles-stricte.spec.ts` (défaut 1) : « « OUI » écrit, aux bons endroits seulement » ; « 🔴 le journal est le même quelle que soit la valeur, pour toutes les clés » ; « 🔴 SENTRY_READ_TOKEN : créée sur le worker si elle y manque, mise à jour sinon ».
 Témoin : le même fichier sur `origin/main` donne 94/94. `pnpm-lock.yaml` est identique entre les deux branches.
