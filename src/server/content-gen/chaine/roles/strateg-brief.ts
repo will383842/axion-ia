@@ -80,15 +80,29 @@ export const NOTE_TERRAIN_MIN_CARACTERES = 40;
 /** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
 export const PREFIXE_REFERENCE_PLAN365 = "plan365:v1:";
 export const QUESTIONS_FAQ_MIN = 6;
-/** Sous ce nombre, le rédacteur rend une FAQ vide (`filtrerFaq`) ; on en vise une de plus. */
-const FAQ_PREVUE_MIN = 4;
+/** Sous ce nombre, le rédacteur rend une FAQ vide (`filtrerFaq`) ; on en vise davantage. */
+const FAQ_PREVUE_MIN = 3;
 const FAQ_PREVUE_VISEE = 5;
+/** Référence d'une question écartée faute d'origine, reprise en FAQ seulement. */
+export const REFERENCE_FAQ_SEULE = "proposée sans page d'origine (FAQ seulement)";
+const QUESTIONS_BRIEF_MAX = 20;
+
+/** Articles et verbe « être » : « Quelle est la différence… ? » redit « Quelle différence… ? ». */
+const MOTS_DE_LIAISON: ReadonlySet<string> = new Set(
+  "le la les l un une des du de d est sont ce t il elle".split(" "),
+);
+/** Clé de comparaison de deux questions : une quasi-répétition donne la même. Module pur. */
+export const cleQuestion = (q: string): string =>
+  normaliserTitre(q)
+    .split(/[\s-]+/)
+    .filter((m) => m !== "" && !MOTS_DE_LIAISON.has(m))
+    .join(" ");
 
 /**
- * Complète la FAQ prévue avec les autres questions du brief (même traitées par un H2), dans leur
- * ordre, sans doublon ni la question principale. Celles que le modèle avait mises en FAQ alors qu'un
- * H2 les traite (`traitees`) ne reviennent que s'il en manque pour atteindre la visée. Si le brief ne
- * permet pas d'atteindre le minimum, rien n'est ajouté.
+ * Complète la FAQ prévue avec les autres questions du brief qu'aucun H2 ne traite, dans leur ordre,
+ * sans doublon ni la question principale. Une question déjà traitée par un H2 (`traitees`) est le
+ * dernier recours : UNE au plus, seulement s'il en manque pour atteindre le minimum. Si le brief ne
+ * permet pas d'atteindre le minimum, rien n'est ajouté au choix du modèle.
  */
 function completerFaqPrevue(
   faqPrevue: number[],
@@ -99,23 +113,71 @@ function completerFaqPrevue(
 ): void {
   const reprises = faqPrevue.filter((i) => traitees.has(i));
   faqPrevue.splice(0, faqPrevue.length, ...faqPrevue.filter((i) => !traitees.has(i)));
-  const vues = new Set(
-    [principale, ...faqPrevue].map((i) => normaliserTitre(questions[i]?.question ?? "")),
+  const cle = (i: number) => cleQuestion(questions[i]?.question ?? "");
+  const vues = new Set([cle(principale)]);
+  // Deux questions du modèle qui se redisent n'en font qu'une.
+  faqPrevue.splice(
+    0,
+    faqPrevue.length,
+    ...faqPrevue.filter((i) => {
+      if (i === principale) return true;
+      if (vues.has(cle(i))) return false;
+      vues.add(cle(i));
+      return true;
+    }),
   );
   let distinctes = vues.size - 1;
   const ajouts: number[] = [];
   const prendre = (i: number, liste: number[]) => {
-    const cle = normaliserTitre(questions[i]?.question ?? "");
-    if (ecartees.has(i) || distinctes >= FAQ_PREVUE_VISEE || vues.has(cle)) return;
-    vues.add(cle);
+    if (ecartees.has(i) || distinctes >= FAQ_PREVUE_VISEE || vues.has(cle(i))) return false;
+    vues.add(cle(i));
     liste.push(i);
     distinctes += 1;
+    return true;
   };
-  // Le choix du modèle d'abord : gardé même si le minimum n'est pas atteint.
   // La question principale, si le modèle l'a mise en FAQ, y reste sans compter dans la visée.
-  reprises.forEach((i) => (i === principale ? void faqPrevue.push(i) : prendre(i, faqPrevue)));
-  questions.forEach((_, i) => prendre(i, ajouts));
+  if (reprises.includes(principale)) faqPrevue.push(principale);
+  questions.forEach((_, i) => {
+    if (!traitees.has(i)) prendre(i, ajouts);
+  });
+  // Dernier recours : UNE reprise d'un H2, le choix du modèle d'abord (gardé même si le minimum
+  // n'est pas atteint), sinon la première du brief.
+  if (
+    distinctes < FAQ_PREVUE_MIN &&
+    !reprises.some((i) => i !== principale && prendre(i, faqPrevue))
+  )
+    questions.some((_, i) => i !== principale && traitees.has(i) && prendre(i, ajouts));
   if (distinctes >= FAQ_PREVUE_MIN) faqPrevue.push(...ajouts);
+}
+
+/** Un apport B chiffré et sourcé : son sujet doit être parmi les faits à collecter. */
+const INDICE_DE_SOURCE =
+  /https?:\/\/|\.gouv\.fr|(?<![\p{L}])(?:selon|d['’]après|source|étude|enquête|baromètre|rapport|publié|publiée|INSEE|DARES|Bpifrance|Banque de France|Eurostat|URSSAF|DGCCRF|France Num)(?![\p{L}])/iu;
+/** Chiffre d'une donnée : ni une année, ni un numéro de norme. */
+const aUnChiffre = (t: string) =>
+  /\d/.test(
+    t.replace(/(?<![\p{L}])(?:ISO|EN|NF)[ -]?\d+(?:[-:]\d+)*|(?<!\d)(?:19|20)\d\d(?!\d)/gu, ""),
+  );
+const FAITS_MAX = 20;
+
+export function ajouterFaitsDesApports(
+  faits: ReadonlyArray<string>,
+  apports: ReadonlyArray<{ readonly type: string; readonly description: string }>,
+): { faits: string[]; nonAjoutes: string[] } {
+  const sortie = [...faits];
+  const nonAjoutes: string[] = [];
+  for (const a of apports) {
+    if (a.type !== "B" || !aUnChiffre(a.description) || !INDICE_DE_SOURCE.test(a.description))
+      continue;
+    const sujet = new Set(motsSignificatifs(a.description));
+    const present = sortie.some(
+      (f) => motsSignificatifs(f).filter((m) => sujet.has(m)).length >= Math.ceil(sujet.size / 2),
+    );
+    if (present) continue;
+    if (sortie.length >= FAITS_MAX) nonAjoutes.push(a.description);
+    else sortie.push(tronquerProprement(`Quelle source datée confirme : ${a.description}`, 300));
+  }
+  return { faits: sortie, nonAjoutes };
 }
 /** Mots qui ne disent rien du sujet (sans accents). */
 const MOTS_GENERIQUES: ReadonlySet<string> = new Set(
@@ -741,8 +803,8 @@ export const SYSTEM_STRATEG = [
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
   CONSIGNE_PDF,
-  "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). L'angle dit ce que le dirigeant y gagne et prend parti. Écris une lacune par page concurrente lue (ce qu'elle ne dit pas) dans lacunesConcurrents. Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
-  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles ; d'abord des questions nouvelles, qui ne reprennent ni un H2 ni une réponse du plan (relève-en assez dans les pages lues), et seulement s'il en manque pour atteindre 5, des questions des H2 (la réponse, courte, sous un autre angle, ne répète pas la section) ; moins si tu n'en as pas assez, sans jamais en inventer.",
+  "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). L'angle dit ce que le dirigeant y gagne et prend parti. Il n'affirme aucun ordre de grandeur sans source (« le coût vient rarement de… ») : pose-le comme un point à vérifier. Écris une lacune par page concurrente lue (ce qu'elle ne dit pas) dans lacunesConcurrents. Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
+  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). Dans questions, donne au moins cinq questions de lecteur qui ne sont PAS des intertitres du plan. faqPrevue : 5 à 8 questions réelles ; d'abord des questions nouvelles, qui ne reprennent ni un H2 ni une réponse du plan (relève-en assez dans les pages lues), et seulement s'il en manque pour atteindre 3, UNE question d'un H2 (la réponse, courte, sous un autre angle, ne répète pas la section) ; moins si tu n'en as pas assez, sans jamais en inventer.",
   "Questions de la FAQ : des questions que le lecteur se pose sur CE sujet, jamais sur la création d'un site ni adressées à un vendeur.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé (seulement s'il aide à décider), C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Exemple chiffré (apport A) : prévois deux cas dans un même tableau, départ et proposé (ou bon et mauvais), avec prix, coût et marge, et écris-le dans le blocAttendu de la section.",
@@ -1505,21 +1567,58 @@ function valider(
     );
   const horsDuSujet = autres((q) => horsSujet(q, termes));
   const incomprises = autres((q) => !estAutonome(q));
+  // Une quasi-répétition d'un intertitre, ou d'une question qu'un H2 traite, est traitée elle aussi.
+  const desH2 = new Set([
+    ...planRemappe.map((p) => cleQuestion(p.intitule)),
+    ...[...traitees].map((i) => cleQuestion(gardees[i]?.question ?? "")),
+  ]);
+  gardees.forEach((q, i) => {
+    if (i !== principale && desH2.has(cleQuestion(q.question))) traitees.add(i);
+  });
+  // Avant de reprendre un H2 : une question écartée au seul motif « sans origine », dans le sujet et
+  // compréhensible seule. Elle ne prétend à aucune origine et ne sert qu'en FAQ.
+  const distinctesHorsH2 = () =>
+    new Set(
+      gardees.flatMap((q, i) =>
+        i !== principale && !traitees.has(i) && !horsDuSujet.has(i) && !incomprises.has(i)
+          ? [cleQuestion(q.question)]
+          : [],
+      ),
+    ).size;
+  const vuesBrief = new Set([...gardees.map((q) => cleQuestion(q.question)), ...desH2]);
+  for (const q of questionsEcartees) {
+    if (distinctesHorsH2() >= FAQ_PREVUE_VISEE || gardees.length >= QUESTIONS_BRIEF_MAX) break;
+    const cle = cleQuestion(q.question);
+    if (q.motif !== "sans_origine_reelle" || vuesBrief.has(cle)) continue;
+    if (horsSujet(q.question, termes) || !estAutonome(q.question)) continue;
+    vuesBrief.add(cle);
+    gardees.push({
+      question: q.question,
+      origine: "autre-source",
+      reference: REFERENCE_FAQ_SEULE,
+    });
+    avertissements.push(`faq : question sans origine reprise en FAQ seulement : « ${q.question} »`);
+  }
   const prevoirFaq = (ecartees: ReadonlySet<number>) => {
     const faq = faqDuModele.filter((i) => !ecartees.has(i));
     const couvertes = new Set<number>([...traitees, ...faq]);
     const nonCouvertes = gardees
       .map((_, i) => i)
-      .filter((i) => i !== principale && !couvertes.has(i) && !ecartees.has(i));
+      .filter(
+        (i) =>
+          i !== principale &&
+          !couvertes.has(i) &&
+          !ecartees.has(i) &&
+          gardees[i]!.reference !== REFERENCE_FAQ_SEULE,
+      );
     faq.push(...nonCouvertes);
     completerFaqPrevue(faq, gardees, principale, traitees, ecartees);
     return { faq, nonCouvertes: nonCouvertes.length };
   };
   // Sous le minimum : les hors sujet reviennent d'abord, les incompréhensibles en dernier recours.
   const sousLeMinimum = (faq: ReadonlyArray<number>) =>
-    new Set(
-      faq.filter((i) => i !== principale).map((i) => normaliserTitre(gardees[i]?.question ?? "")),
-    ).size < FAQ_PREVUE_MIN;
+    new Set(faq.filter((i) => i !== principale).map((i) => cleQuestion(gardees[i]?.question ?? "")))
+      .size < FAQ_PREVUE_MIN;
   let ecartees = new Set<number>([...horsDuSujet, ...incomprises]);
   let prevue = prevoirFaq(ecartees);
   for (const repli of [incomprises, new Set<number>()]) {
@@ -1624,6 +1723,10 @@ function valider(
     };
   }
 
+  const collecte = ajouterFaitsDesApports(s.faitsACollecter ?? [], apports);
+  for (const a of collecte.nonAjoutes)
+    avertissements.push(`faitsACollecter plein : sujet d'un apport B non ajouté (${a})`);
+
   // Appel à l'action et liens : jamais /appel, jamais de réservation.
   const appelAction = s.appelAction ?? "diagnostic";
 
@@ -1694,7 +1797,7 @@ function valider(
     ecartFormat,
     questionPrincipale: principale,
     questionsEcartees,
-    faitsACollecter: s.faitsACollecter ?? [],
+    faitsACollecter: collecte.faits,
     planHn: planRemappe,
     faqPrevue,
     apportsReserves: apports,

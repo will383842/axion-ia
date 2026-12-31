@@ -18,7 +18,7 @@ describe("consignes au rédacteur", () => {
     "« si votre atelier… » ou « vérifiez si… »",
     "un effet au conditionnel ou lié à une condition",
     "Toute source nommée porte son lien du dossier, FAQ comprise",
-    "Seulement s'il en restait alors moins de 5, garde-la",
+    "Seulement s'il en restait alors moins de 3, garde-la, une seule au plus",
     "la réponse est courte, sous un autre angle",
     "ni le mot « seul »",
     "ce qu'Axion-IA.com prend ensuite en charge",
@@ -30,8 +30,8 @@ describe("consignes au rédacteur", () => {
   it("vise le minimum de FAQ que compte le contrôle (G2), sans consigne contraire", () => {
     const { faqMin, faqMax } = SEUILS_GEO;
     expect(PROMPT_REDACTEUR_SYSTEME).toContain(`${faqMin} à ${faqMax} questions`);
-    expect(PROMPT_REDACTEUR_SYSTEME).toContain(`moins de ${faqMin}, garde-la`);
-    expect(SYSTEM_STRATEG).toContain(`pour atteindre ${faqMin}`);
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("moins de 3, garde-la");
+    expect(SYSTEM_STRATEG).toContain("pour atteindre 3, UNE question");
     expect(PROMPT_REDACTEUR_SYSTEME).not.toContain("tant qu'il en reste 4");
   });
 
