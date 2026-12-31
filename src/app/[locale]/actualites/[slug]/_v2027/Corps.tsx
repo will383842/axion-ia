@@ -3,7 +3,9 @@ import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-document
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import Link from "next/link";
+import { Fragment } from "react";
 import type { Prisma } from "../../../../../../prisma/generated/client";
+import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -51,7 +53,13 @@ import {
   typoFr,
 } from "../../_v2027/commun";
 import { MENTION_IA_2027 } from "../../_v2027/contenu-2027";
-import { extraireEnBref } from "../../_v2027/corps-habille";
+import { CarteAction2027, EncartMilieu2027 } from "../../_v2027/action";
+import {
+  extraireEnBref,
+  marquerSectionsCles,
+  placesAction,
+  segmenter,
+} from "../../_v2027/corps-habille";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
 export type TraductionActualite = Prisma.ArticleTranslationGetPayload<{
@@ -184,6 +192,8 @@ export async function CorpsActualite2027({
   // Habillage APRÈS la FAQ et le JSON-LD : « En bref » monte dans la carte « L'essentiel ».
   const enBref = corpsPrefixe === null ? null : extraireEnBref(corpsPrefixe);
   const html = enBref?.html ?? null;
+  const segments = html === null ? [] : segmenter(html);
+  const [milieu] = placesAction(segments);
 
   const newsJsonLd = buildNewsArticleJsonLd({
     title: t.title,
@@ -385,11 +395,37 @@ export async function CorpsActualite2027({
                     ) : null}
                   </section>
                 ) : null}
-                <div className="ac-art">
-                  {html ? (
-                    <div dangerouslySetInnerHTML={{ __html: html }} />
+                {toc.length >= 2 ? (
+                  <details className="ac-som ac-som-tel">
+                    <summary>Dans cette brève</summary>
+                    <ol>
+                      {toc.map((h) => (
+                        <li key={h.id}>
+                          <a href={`#${h.id}`}>{h.text}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                ) : null}
+                <div className="ac-texte">
+                  {html === null ? (
+                    <div className="ac-art">
+                      {paragraphes.map((p, i) => (
+                        <p key={`p-${i}`}>{p}</p>
+                      ))}
+                    </div>
                   ) : (
-                    paragraphes.map((p, i) => <p key={`p-${i}`}>{p}</p>)
+                    segments.map((s, i) => (
+                      <Fragment key={i}>
+                        {s.html.trim() ? (
+                          <div
+                            className="ac-art"
+                            dangerouslySetInnerHTML={{ __html: marquerSectionsCles(s.html) }}
+                          />
+                        ) : null}
+                        {i === milieu ? <EncartMilieu2027 depuis="actualite-milieu" /> : null}
+                      </Fragment>
+                    ))
                   )}
                 </div>
                 {sourceName ? (
@@ -419,8 +455,27 @@ export async function CorpsActualite2027({
                   </Link>
                   .
                 </p>
+                <PartageArticle
+                  url={`${SITE_URL}/fr/actualites/${slug}`}
+                  titre={t.title}
+                  auteurNom={byline.nom}
+                  auteurLinkedin={byline.linkedinUrl}
+                />
               </div>
-              <aside className="ac-aside" aria-label="Source et sommaire">
+              <aside className="ac-aside" aria-label="Sommaire et sources">
+                <CarteAction2027 depuis="actualite-colonne" />
+                {toc.length >= 2 ? (
+                  <nav className="ac-som" aria-labelledby="t-som">
+                    <b id="t-som">Dans cette brève</b>
+                    <ol>
+                      {toc.map((h) => (
+                        <li key={h.id}>
+                          <a href={`#${h.id}`}>{h.text}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+                ) : null}
                 {sources.length > 0 ? (
                   <div className="ac-boite">
                     <b>Sources citées</b>
@@ -434,18 +489,6 @@ export async function CorpsActualite2027({
                       ))}
                     </ul>
                   </div>
-                ) : null}
-                {toc.length >= 2 ? (
-                  <nav className="ac-som" aria-labelledby="t-som">
-                    <b id="t-som">Dans cette brève</b>
-                    <ol>
-                      {toc.map((h) => (
-                        <li key={h.id}>
-                          <a href={`#${h.id}`}>{h.text}</a>
-                        </li>
-                      ))}
-                    </ol>
-                  </nav>
                 ) : null}
               </aside>
             </div>
