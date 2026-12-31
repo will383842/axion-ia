@@ -20,6 +20,8 @@ import type {
 /** Libellé de chaque famille de `inventaire/familles.ts` (un essai refuse une famille sans libellé). */
 export const FAMILLES: Readonly<Record<string, string>> = {
   au_plan: "Pages du plan du site, à indexer",
+  lien_personnel: "Pages à lien personnel, hors de Google",
+  espace_ou_service: "Espaces connectés et pages de service, hors de Google",
   fichier_technique: "Fichiers techniques (images, scripts, icônes…)",
   api: "Adresses de service (api), fermées aux robots",
   departement_sans_contenu: "Départements sans collaborateur ni contenu",
