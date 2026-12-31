@@ -69,6 +69,7 @@ import { ConvocationPdf as ConvocationPdfV2 } from "./convocation.v2";
 import { ProgrammeFormationPdf as ProgrammeFormationPdfV2 } from "./programme-formation.v2";
 import { ConvocationPdf as ConvocationPdfV3 } from "./convocation.v3";
 import { ProgrammeFormationPdf as ProgrammeFormationPdfV3 } from "./programme-formation.v3";
+import { ConvocationPdf as ConvocationPdfV4 } from "./convocation.v4";
 import { EmargementPdf as EmargementPdfV1 } from "./emargement.v1";
 import { AttestationPdf as AttestationPdfV1 } from "./attestation.v1";
 import { AttestationPartiellePdf as AttestationPartiellePdfV1 } from "./attestation-partielle.v1";
@@ -227,6 +228,7 @@ export const GABARITS_ARCHIVES_FORMATION: Readonly<
     1: { fichier: "convocation.v1.tsx", Composant: ConvocationPdfV1 as unknown as ComposantPiece },
     2: { fichier: "convocation.v2.tsx", Composant: ConvocationPdfV2 as unknown as ComposantPiece },
     3: { fichier: "convocation.v3.tsx", Composant: ConvocationPdfV3 as unknown as ComposantPiece },
+    4: { fichier: "convocation.v4.tsx", Composant: ConvocationPdfV4 as unknown as ComposantPiece },
   },
   attestation: {
     1: { fichier: "attestation.v1.tsx", Composant: AttestationPdfV1 as unknown as ComposantPiece },

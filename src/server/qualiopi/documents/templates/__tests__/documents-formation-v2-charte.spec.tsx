@@ -202,7 +202,7 @@ describe("registre des versions", () => {
   it("versions courantes attendues ; toute version antérieure est archivée", () => {
     for (const [type, version] of Object.entries(GABARIT_VERSIONS_FORMATION)) {
       expect(version, type).toBe(
-        type === "convocation" || type === "programme" ? 4 : type === "emargement" ? 2 : 3,
+        type === "convocation" ? 5 : type === "programme" ? 4 : type === "emargement" ? 2 : 3,
       );
       for (let v = 1; v < version; v += 1) {
         expect(gabaritArchiveFormation(type as TypeGabaritFormation, v), type).not.toBeNull();

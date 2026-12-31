@@ -1,8 +1,8 @@
 // @vitest-environment node
 
 /**
- * REFONTE-511 — la feuille d'émargement (v1) et le programme de formation (v3) d'AVANT le dessin
- * charte v3 se re-rendent OCTET POUR OCTET depuis leur archive. Les empreintes ont été relevées par
+ * REFONTE-511 — la feuille d'émargement (v1), le programme de formation (v3) et la convocation (v4)
+ * d'AVANT REFONTE-511 se re-rendent OCTET POUR OCTET depuis leur archive. Les empreintes ont été relevées par
  * ce même test sur les gabarits en service, avant toute retouche, horloge figée.
  *
  * ⛔ Si une empreinte rougit, NE PAS la mettre à jour : c'est le rendu d'une pièce déjà émise qui
@@ -52,12 +52,25 @@ const PROGRAMME: Readonly<Record<string, string>> = {
   "long-specimen": "5f4fb74281c2e06c642e68812911d669d50b0afeba6c653ec764e936327d64ec",
 };
 
+const CONVOCATION: Readonly<Record<string, string>> = {
+  presentiel: "b31ff9c8f856bf867cbbe0aceff2e128d3004e57f43904f1b80d2c42900ade6e",
+  distanciel: "d3c3c8853be65d6c73a518ce11db200af96eb8aa91c265b7ab7c930bdad08f45",
+  "long-specimen": "7e59f676a6c39e70ab8199e1fdee20ac6d67ae4a797237f70528d81a577de41c",
+  essai: "07e434669fb902d82a94a0ea340e8142fe71cd29fea46a6f2e9ea7dc5ed6a00d",
+};
+
 describe("REFONTE-511 : les versions archivées se rejouent à l'octet près", () => {
   for (const [nom, empreinte] of Object.entries(EMARGEMENT)) {
     it(`feuille d'émargement v1 — ${nom}`, async () => {
       const cas = CAS_511.find((c) => c.piece === "emargement" && c.nom === nom)!;
       const C = gabaritArchiveFormation("emargement", 1);
       expect(await sha(element511(C, cas))).toBe(empreinte);
+    }, 60_000);
+  }
+  for (const cas of CAS_493.filter((c) => c.piece === "convocation")) {
+    it(`convocation v4 — ${cas.nom}`, async () => {
+      const C = gabaritArchiveFormation("convocation", 4);
+      expect(await sha(element493(C, cas))).toBe(CONVOCATION[cas.nom]);
     }, 60_000);
   }
   for (const cas of CAS_493.filter((c) => c.piece === "programme")) {

@@ -144,7 +144,7 @@ describe("le dispositif d'assistance à distance est imprimé", () => {
           "Zoom, depuis le navigateur (rien à installer), testé avant la session : caméra, micro, son.",
         );
         expect(texte).toContain("Un ordinateur avec caméra et micro fonctionnels.");
-        expect(texte).toContain("Une connexion internet stable (≥ 5 Mbit/s recommandé).");
+        expect(texte).toContain("Une connexion internet stable (5 Mbit/s ou plus recommandé).");
       });
 
       it("importe l'équipement que publient les fiches (MATERIEL_DISTANCIEL)", () => {
