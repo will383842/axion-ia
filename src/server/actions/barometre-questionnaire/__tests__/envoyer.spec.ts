@@ -30,6 +30,11 @@ vi.mock("@/lib/barometre-questionnaire/constantes", async (original) => ({
 
 import { envoyerReponsesBarometre } from "../envoyer";
 
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 const IP = "203.0.113.9";
 const lent = { startedAt: Date.now() - 60_000 };
 

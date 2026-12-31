@@ -62,7 +62,8 @@ import { arriveeActive, type Arrivee } from "@/lib/arrivee";
 import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 import { REFERRER_CITY_COOKIE_NAME } from "@/lib/pseo-referrer";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { ENTITE_MESSAGE } from "@/lib/contact/accuse-attendu";
 import { normaliserTelephone } from "@/lib/telephone";
 import { isR2Configured } from "@/lib/r2-storage";
@@ -256,10 +257,14 @@ export async function traiterContactUnifie(
   }
 
   // 2. Honeypot — bot silent success
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("contact", leurre);
-    return { ok: true, submissionId: "" };
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("contact", leurre, formData)))
+      return { ok: false, error: MESSAGE_NON_GARDE };
+    // Les pièces annoncées ne partiront pas (aucune demande à laquelle les rattacher) : c'est dit.
+    const { nombre } = lireAnnoncePiecesJointes(formData);
+    return { ok: true, submissionId: "", ...(nombre > 0 ? { piecesNonRecues: nombre } : {}) };
   }
 
   // 3. Cloudflare Turnstile — SOFT-FAIL (décision Will 2026-07-01 : zéro

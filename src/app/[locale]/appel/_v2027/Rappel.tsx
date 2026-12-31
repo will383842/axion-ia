@@ -70,6 +70,11 @@ export function FormulaireRappel2027({
           tabIndex={-1}
           autoComplete="off"
           defaultValue=""
+          readOnly
+          data-lpignore="true"
+          data-1p-ignore
+          data-bwignore="true"
+          data-form-type="other"
         />
       </div>
       <div className="lg2">

@@ -76,7 +76,7 @@ describe("reporterLeurre — le leurre voyage jusqu'à l'action serveur", () => 
     const composant = codeSeul(
       readFileSync(path.join(SRC, "components", "forms", "HoneypotField.tsx"), "utf8"),
     );
-    expect(/name="([^"]+)"/.exec(composant)?.[1]).toBe(NOM_DU_LEURRE);
+    expect(composant).toContain("name={NOM_DU_LEURRE}");
   });
 
   it("🔴 leurre rempli → la valeur est dans le FormData envoyé", () => {

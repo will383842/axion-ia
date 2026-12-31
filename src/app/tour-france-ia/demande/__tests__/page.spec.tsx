@@ -64,7 +64,7 @@ describe("la page de la demande", () => {
     expect(champ("ville").maxLength).toBe(80);
     expect(container.querySelectorAll("datalist#tdf-villes option").length).toBeGreaterThan(100);
     // Le leurre, et le bouton.
-    expect(container.querySelector('input[name="website"]')).not.toBeNull();
+    expect(container.querySelector('input[name="ax_reserve"]')).not.toBeNull();
     expect(container.querySelector('button[type="submit"]')?.textContent).toBe(
       "Choisir mon créneau de visio",
     );
