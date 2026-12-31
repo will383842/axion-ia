@@ -267,6 +267,11 @@ comparer_scripts "${@:3}"
 CERTIFICAT="$(certificat_servi)"
 dire "Certificat de l'origine pour coolify, jours restants" "$(jours_restants "$CERTIFICAT")"
 dire "Certificat de l'origine pour coolify, renouvellement prévu" "$(renouvellement "$CERTIFICAT")"
+dire "Reprise ou avoir partiel de client en attente sur une commission facturée et non virée" \
+  "$(oui_non "$ATTENTE" "au moins un" aucun)" inconnu
+dire "Facture d'apporteur émise et non virée" "$(oui_non "$A_VIRER" "au moins une" aucune)" inconnu
+dire "Challenge portant une décision d'annonce" "$(oui_non "$ANNONCE" "au moins un" aucun)" inconnu
+dire "Prime en attente de validation" "$(oui_non "$PRIME" "au moins une" aucune)" inconnu
 echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]

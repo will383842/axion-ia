@@ -2,8 +2,9 @@
 // aucun onglet commun. Garde de rôle explicite (la session seule ne suffit pas).
 
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutOuvrirLesAvis } from "@/server/auth/habilitations";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
 import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { listerAvisCollaborateurs } from "@/features/admin-avis-collaborateurs/actions";
@@ -31,10 +32,11 @@ interface PageProps {
 export default async function AvisCollaborateursPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
   const sp = await searchParams;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  const role = (session.user as { role?: string }).role;
-  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutOuvrirLesAvis);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
+  const role = acces.role;
 
   const statut = STATUTS.some(([c]) => c === sp.statut) ? sp.statut : "pending";
   const page = sp.page ? Math.max(1, parseInt(sp.page, 10) || 1) : 1;

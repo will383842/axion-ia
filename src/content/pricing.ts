@@ -840,8 +840,6 @@ export const IMPLEMENTATION_TIERS: ReadonlyArray<PricingTier> = [
     labelFr: "IA custom d'entreprise",
     labelEn: "Custom enterprise AI",
     onQuote: true,
-    durationFr: "4 à 12 semaines",
-    durationEn: "4 to 12 weeks",
     descriptionFr:
       "Implémentation IA sur mesure pour organisations à plusieurs sites : modèles fine-tuned, intégration profonde, équipe dédiée.",
     descriptionEn:
@@ -864,10 +862,10 @@ export const MAINTENANCE_TIERS: ReadonlyArray<PricingTier> = [
     priceFlat: 290,
     recurrenceFr: "/mois",
     recurrenceEn: "/month",
-    durationFr: "4 h/mois forfait",
-    durationEn: "4 h/month flat",
-    descriptionFr: "Contrat de maintenance optionnel, sur devis. Forfait 4 h/mois.",
-    descriptionEn: "Optional maintenance contract, on quote. 4 h/month flat.",
+    durationFr: "4 h/mois",
+    durationEn: "4 h/month",
+    descriptionFr: "Contrat de maintenance optionnel de 4 h par mois, sur devis.",
+    descriptionEn: "Optional maintenance contract of 4 h a month, on quote.",
   },
 ];
 
@@ -887,9 +885,9 @@ export const CODAGE_TIERS: ReadonlyArray<PricingTier> = [
     priceMin: 2000,
     priceMax: 30000,
     descriptionFr:
-      "Développement web sur mesure avec IA intégrée — du chatbot RAG à la plateforme SaaS complète. Forfait fixe, devis ferme avant démarrage.",
+      "Développement web sur mesure avec IA intégrée — du chatbot RAG à la plateforme SaaS complète. Devis écrit avant de commencer.",
     descriptionEn:
-      "Custom web development with integrated AI — from RAG chatbot to full SaaS platform. Fixed fee, firm quote before kick-off.",
+      "Custom web development with integrated AI — from RAG chatbot to full SaaS platform. Written quote before we start.",
     audienceSizes: ["tpe", "pme", "eti", "grande-entreprise"],
   },
 ];

@@ -321,8 +321,8 @@ describe("ConventionTripartitePdf — contenu", () => {
   it("garde une numérotation continue après l'ajout des sections", () => {
     // Renuméroter une liste référencée par rang casse ses renvois. Ici aucun
     // renvoi n'existe, mais la numérotation doit rester lisible bout en bout.
-    expect(text).toContain("10. Documents annexés");
-    expect(text).toContain("11. Signatures");
+    expect(text).toContain("10 Documents annexés"); // le numéro est dans un galet
+    expect(text).toContain("11 Signatures");
   });
 });
 

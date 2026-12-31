@@ -258,6 +258,10 @@ describe("ce que le contrôle affiche", () => {
       ...DU_SERVEUR.map((f) => `Script du serveur ${f}, identique à celui de main : oui`),
       "Certificat de l'origine pour coolify, jours restants : 26",
       "Certificat de l'origine pour coolify, renouvellement prévu : http",
+      "Reprise ou avoir partiel de client en attente sur une commission facturée et non virée : aucun",
+      "Facture d'apporteur émise et non virée : aucune",
+      "Challenge portant une décision d'annonce : aucun",
+      "Prime en attente de validation : aucune",
       NOTE,
     ]);
     expect(r.code).toBe(0);

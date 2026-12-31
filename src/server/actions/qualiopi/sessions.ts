@@ -266,7 +266,7 @@ export async function createSessionAction(
     })
   ) {
     return {
-      error: `Impossible de créer une session : la formation doit être publiée et active (statut actuel : ${formation.statut} / ${formation.statutGeneration})`,
+      error: "Impossible de créer une session : la formation doit d'abord être publiée et active.",
     };
   }
 
@@ -303,7 +303,7 @@ export async function createSessionAction(
     // idempotent si la session est recréée après une erreur.
     if (devisLie.statut !== "accepte" && devisLie.statut !== "transforme_convention") {
       return {
-        error: `Seul un devis accepté peut être rattaché à une session (statut actuel : ${devisLie.statut}).`,
+        error: "Seul un devis accepté peut être rattaché à une session.",
       };
     }
   }

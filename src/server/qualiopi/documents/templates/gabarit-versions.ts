@@ -115,6 +115,8 @@ export type TypeGabaritSignable =
  * | `convention` | 12 | 26/11 — même règle (§ 4). **v11 archivée** |
  * | `convention` | 13 | 11/12 — § 3 : paragraphe « Journée IA » réécrit (`TEXTE_GARANTIE_JOURNEE_IA` : seuil FIXE de gains par an, `SEUIL_REMBOURSEMENT_EUR`, au lieu d'un multiple du prix ; titre « Remboursement de la Journée IA »). Les archives v9 à v12 impriment l'ancien paragraphe, figé dans `archives/garantie-journee-ia-figee.ts`. **v12 archivée** |
  * | `contrat_formation` | 3 | 18/11 — même refonte, aucun texte changé. **v2 archivée** |
+ * | `convention` | 14 | 30/12 — REFONTE-486 : dessin accepté (charte v3). **v13 archivée** |
+ * | `convention_tripartite` | 11 | 30/12 — même dessin. **v10 archivée** |
  * | les autres | 1 | texte inchangé depuis l'origine |
  *
  * 🔑 DEPUIS LE 30/09, UNE VERSION REMPLACÉE S'ARCHIVE (`./archives/`). Avant,
@@ -203,12 +205,14 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     archives v9 à v12 lisent l'ancien paragraphe figé (`archives/garantie-journee-ia-figee.ts`),
     jamais la constante vivante.
   */
-  convention: 13,
+  /* v14 — 30/12/2026, REFONTE-486 : dessin accepté (charte v3) ; v13 archivée. */
+  convention: 14,
   /* v7 — 18/11/2026, refonte au style de la charte 2027 (texte inchangé) ; v6 archivée. */
   /* v8 — 26/11/2026, même règle de l'acompte acquis que la bipartite (section 4) ; v7 archivée. */
   /* v9 — 26/11/2026, même règle de l'acompte (§ 4), mot pour mot ; v8 archivée. */
   /* v10 — 26/11/2026, même règle de report sans frais (§ 4) ; v9 archivée. */
-  convention_tripartite: 10,
+  /* v11 — 30/12/2026, REFONTE-486 : même dessin ; v10 archivée. */
+  convention_tripartite: 11,
   /* v3 — 18/11/2026, refonte au style de la charte 2027 (texte inchangé) ; v2 archivée. */
   contrat_formation: 3,
   contrat_sous_traitance: 2,
@@ -321,17 +325,20 @@ export function versionGabaritInstantane(snapshot: unknown): number {
  * | `programme` | 2 | 18/11 — refonte au style de la charte 2027 (`charte/v1`). Aucun texte changé. **v1 archivée** |
  * | `convocation` | 2 | 18/11 — idem. Distinct de `versionTexte` (v1/v2 du TEXTE de la convocation) : cette version-ci suit le gabarit. **v1 archivée** |
  * | `convocation` | 3 | 28/12 — information du stagiaire (RGPD, art. 13 et 14) : ce que son employeur peut consulter dans l'espace client, dans « Vos informations ». **v2 archivée** |
+ * | `programme` | 3 | 30/12 — dessin accepté (charte v3, REFONTE-493). Aucun texte changé ; « Organisme de formation » en tête remplacé par le slogan. **v2 archivée** |
+ * | `convocation` | 4 | 30/12 — même dessin, pour le texte v2 (`versionTexte: 2`) ; le texte v1 garde sa mise en page. **v3 archivée** |
  * | `attestation` | 2 | 18/11 — idem. **v1 archivée** |
  * | `attestation_partielle` | 2 | 18/11 — idem. **v1 archivée** |
  * | `certificat` | 2 | 18/11 — idem. **v1 archivée** |
+ * | `attestation`, `attestation_partielle`, `certificat` | 3 | 30/12 — nouveau dessin « attestation et certificat » (`charte/v3`, REFONTE-483). Aucun texte retiré ; ajout du slogan, du cachet de durée et du titre de la page de détail. **v2 archivées** |
  */
 export type TypeGabaritFormation =
   "programme" | "convocation" | "attestation" | "attestation_partielle" | "certificat";
 
 export const GABARIT_VERSIONS_FORMATION: Record<TypeGabaritFormation, number> = {
-  programme: 2,
-  convocation: 3,
-  attestation: 2,
-  attestation_partielle: 2,
-  certificat: 2,
+  programme: 3,
+  convocation: 4,
+  attestation: 3,
+  attestation_partielle: 3,
+  certificat: 3,
 };

@@ -65,7 +65,7 @@ export const CASE_STUDIES: ReadonlyArray<CaseStudy> = [
     fr: {
       title: "Industriel · -32% temps administratif comptable",
       breadcrumbName: "Industrie · −32 % admin",
-      excerpt: "Implémentation IA sur les flux comptables et fournisseurs en 6 semaines.",
+      excerpt: "Implémentation IA sur les flux comptables et fournisseurs.",
       context:
         "PME industrielle 80 personnes, 2 sites. Flux fournisseurs manuel : 4 ETP affectés au tri, validation et saisie de 1500 factures/mois.",
       problem:
@@ -82,7 +82,7 @@ export const CASE_STUDIES: ReadonlyArray<CaseStudy> = [
     en: {
       title: "Industrial · -32% accounting admin time",
       breadcrumbName: "Industry · −32% admin",
-      excerpt: "AI implementation on supplier accounting flows in 6 weeks.",
+      excerpt: "AI implementation on supplier accounting flows.",
       context:
         "80-person industrial SME, 2 sites. Manual supplier flow: 4 FTEs allocated to sorting, validation and entry of 1500 invoices/month.",
       problem: "Average processing time 11 days, error rate 2.3%, team burnout on month-end peaks.",
@@ -146,7 +146,7 @@ export const CASE_STUDIES: ReadonlyArray<CaseStudy> = [
     fr: {
       title: "Retail · -45 % temps de traitement SAV",
       breadcrumbName: "Retail · −45 % SAV",
-      excerpt: "Triage IA des tickets clients sur 6 semaines.",
+      excerpt: "Triage IA des tickets clients.",
       context:
         "Enseigne de prêt-à-porter, 35 magasins, ~ 800 tickets SAV/jour entre boutiques et e-commerce.",
       problem:
@@ -162,7 +162,7 @@ export const CASE_STUDIES: ReadonlyArray<CaseStudy> = [
     en: {
       title: "Retail · -45% customer-service handling time",
       breadcrumbName: "Retail · −45% CS",
-      excerpt: "AI ticket triage in 6 weeks.",
+      excerpt: "AI triage of customer tickets.",
       context:
         "Apparel retailer, 35 stores, ~800 customer-service tickets/day across stores and e-commerce.",
       problem: "Average response 38h, imprecise manual classification, too-frequent escalation.",

@@ -479,3 +479,101 @@ describe("la sonde est écartée de TOUS les relevés du client Zoho", () => {
     expect(r.messages.map((m) => m.messageId)).toEqual(["1", "2", "3"]);
   });
 });
+
+describe("ce que le relais garde de References", () => {
+  const entetes = (messageId: string, references?: string) =>
+    normaliserEntetes({
+      "Message-ID": messageId,
+      ...(references ? { References: references } : {}),
+      "Authentication-Results": "mx; spf=pass; dkim=pass; dmarc=pass",
+    });
+  const contexte = {
+    messageIdEnvoye: "<abc@axion-ia.com>",
+    referenceEnvoyee: "<sonde-j1@axion-ia.com>",
+  };
+
+  it("Message-ID réécrit mais References gardé : une information, pas une alerte", () => {
+    const v = verdictSonde(
+      entetes("<autre@zeptomail.eu>", "<sonde-j1@axion-ia.com> <autre2@x>"),
+      contexte,
+    );
+    expect(v.messageIdIntact).toBe(false);
+    expect(v.referencesGardees).toBe(true);
+    expect(v.ok).toBe(true);
+    expect(v.problemes).toEqual([]);
+    expect(v.informations?.join(" ")).toMatch(/Message-ID réécrit.*References est gardé/);
+  });
+
+  it("Message-ID réécrit et References perdu : à corriger, les deux sont nommés", () => {
+    const v = verdictSonde(entetes("<autre@zeptomail.eu>"), contexte);
+    expect(v.referencesGardees).toBe(false);
+    expect(v.ok).toBe(false);
+    expect(v.problemes).toEqual(["Message-ID réécrit par le relais, et References non gardé"]);
+  });
+
+  it("Message-ID intact, References perdu : dit, sans alerte", () => {
+    const v = verdictSonde(entetes("<abc@axion-ia.com>"), contexte);
+    expect(v.ok).toBe(true);
+    expect(v.informations?.join(" ")).toMatch(/References non gardé/);
+  });
+
+  it("sonde partie sans References (état d'avant) : non vérifiable, comme avant", () => {
+    const v = verdictSonde(entetes("<autre@zeptomail.eu>"), {
+      messageIdEnvoye: "<abc@axion-ia.com>",
+    });
+    expect(v.referencesGardees).toBeNull();
+    expect(v.problemes).toEqual(["Message-ID réécrit par le relais"]);
+  });
+});
+
+describe("la sonde envoie un References qu'elle relit", () => {
+  it("envoi avec References, puis verdict bon quand le relais ne réécrit que le Message-ID", async () => {
+    const base = prismaMemoire();
+    h.prisma = base;
+    h.alertes.length = 0;
+    process.env["DATABASE_URL"] = "postgresql://u:p@db.local/x";
+    process.env["SONDE_LIVRAISON_ENABLED"] = "true";
+    reinitialiserJournauxSonde();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    let reference: string | undefined;
+    let jeton = "";
+    const client: ClientSonde = {
+      listerMessagesRecus: vi.fn(async () => ({
+        complet: true,
+        messages: [
+          {
+            messageId: "z1",
+            folderId: "f1",
+            fromAddress: "contact@axion-ia.com",
+            subject: `Sonde de livraison Axion-IA.com ${jeton}`,
+            summary: "",
+            receivedAt: new Date(T0.getTime() + 15_000),
+          },
+        ],
+      })),
+      listerMessagesIndesirables: vi.fn(async () => ({ complet: true, messages: [] })),
+      lireEntetes: vi.fn(async () =>
+        normaliserEntetes({
+          "Message-ID": "<reecrit@zeptomail.eu>",
+          References: reference ?? "",
+          "Authentication-Results": "mx; spf=pass; dkim=pass; dmarc=pass",
+        }),
+      ),
+    };
+    await passerSondeLivraison({
+      maintenant: T0,
+      client,
+      envoyer: async (p) => {
+        reference = p.references;
+        return { messageId: "<abc@axion-ia.com>" };
+      },
+    });
+    jeton = (base.store.get(CLE_ETAT) as { jeton: string }).jeton;
+    expect(reference).toBe(`<sonde-${jeton}@axion-ia.com>`);
+    const r = await passerSondeLivraison({ maintenant: new Date(T0.getTime() + 600_000), client });
+    expect(r.action).toBe("verdict-ok");
+    expect(h.alertes).toEqual([]);
+    delete process.env["SONDE_LIVRAISON_ENABLED"];
+    vi.restoreAllMocks();
+  });
+});

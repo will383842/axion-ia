@@ -27,6 +27,10 @@ import {
   typePieceDuLien,
   verifierTokenDocument,
 } from "@/server/qualiopi/documents/signature/token-document";
+import {
+  estConvention,
+  programmeDeLaConvention,
+} from "@/server/qualiopi/documents/signature/annexe-programme";
 import { lireDevisASigner } from "@/server/qualiopi/documents/signature/devis-signature-queries";
 import { circuitPour } from "@/server/qualiopi/documents/signature/parties-requises";
 import {
@@ -296,12 +300,15 @@ export default async function SignerDevisPage({ params }: PageProps) {
       remplaceeParNumero: true,
       // Remplacée mais entièrement signée : l'exemplaire promis reste dû.
       statutSignature: true,
+      // Annexe « programme » d'une convention : celui de SA session, au nom de SON client.
+      sessionId: true,
+      clientId: true,
       // Contrat-cadre v3 (lot L7c) : la version du gabarit dit si un code est exigé.
       metadata: true,
       client: { select: { raisonSociale: true } },
       trainee: { select: { prenom: true, nom: true } },
       sousTraitant: { select: { nom: true } },
-      session: { select: { client: { select: { raisonSociale: true } } } },
+      session: { select: { clientId: true, client: { select: { raisonSociale: true } } } },
     },
   });
   if (piece === null) notFound();
@@ -499,6 +506,21 @@ export default async function SignerDevisPage({ params }: PageProps) {
     (piece.trainee !== null ? `${piece.trainee.prenom} ${piece.trainee.nom}`.trim() : null) ??
     null;
 
+  // ── Les annexes d'une convention (programme, règlement intérieur, CGV) ──
+  // Sans programme enregistré, pas de lien : jamais de lien mort, et rien n'est produit ici.
+  // La ligne reste, pour que la liste ne soit jamais incomplète sans le dire.
+  // Une lecture ratée ne doit jamais empêcher de signer : même ligne, sans lien.
+  const programme = await programmeDeLaConvention(piece).catch(() => {
+    console.error("[signature] programme de la convention illisible");
+    return null;
+  });
+  const annexes = estConvention(piece.type)
+    ? {
+        programmeHref: programme !== null ? `/${locale}/portail/signer/${token}/programme` : null,
+        accordOpco: piece.type === "convention_tripartite",
+      }
+    : null;
+
   const avecCode = codeRequis(piece.type, piece.metadata, verif.partie);
   // Devis À FORMULES : signature « simple renforcée » (lot 4 bis) — code reçu par e-mail + déclaration.
   const renforcee = offreAffichee !== null && verif.partie === "client";
@@ -556,6 +578,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
           }
         : {})}
       pdfUrl={pdfUrl}
+      {...(annexes !== null ? { annexes } : {})}
       // 🔴 Lot 3quater — c'était `mentions.join(" ")`. La structure existait
       // dans la donnée (`mentionCompleteDocument` rend un TABLEAU) et se
       // perdait ici, en un pavé compact au-dessus du bouton de signature.

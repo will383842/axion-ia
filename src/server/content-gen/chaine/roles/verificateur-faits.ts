@@ -19,6 +19,7 @@
 
 import { z } from "zod";
 import { IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
+import { motifsAutorite } from "../../fact-check/autorites-sans-source";
 import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
@@ -60,6 +61,7 @@ import {
 
 export { CODE_NON_EXAMINEE };
 import { CODE_A_NUANCER, nuanceToleree, sansFamilleSensible } from "./nuance-sans-risque";
+import { phraseSurLExemple } from "./phrase-sur-l-exemple";
 import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
@@ -188,6 +190,7 @@ export const SYSTEM_VERIFICATEUR = [
   "Pour chaque affirmation : affirmation (copie EXACTE d'une phrase de l'article, sans rien ajouter ni reformuler, jamais de commentaire entre parenthèses ; ton commentaire éventuel va dans remarque, un texte court), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
   "Examine aussi chaque phrase vérifiable de la FAQ, une par une.",
+  "Ne relève pas une définition de métier d'usage courant (« Une bavure est… »), sauf si elle est fausse.",
   "Le bloc identite-maison donne l'identité de l'éditeur : cette identité est connue, ne la relève pas. En revanche, tout chiffre, résultat, client, classement ou superlatif sur l'entreprise reste à vérifier.",
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…","remarque":"La source précise une exception."}]}.',
@@ -274,6 +277,33 @@ const sansRisque = (phrase: string) => {
   );
 };
 
+/** « Un/Une X[, ou Y,] est / désigne / reste… » */
+const FORME_DEFINITION =
+  /^(?:Un|Une)\s+[^,.;:!?]+(?:,\s*ou\s+[^,.;:!?]+,)?\s+(?:est|désigne|reste)\s/u;
+
+/**
+ * Vocabulaire FERMÉ d'une remarque qui dit seulement « pas de source au dossier ». Tout autre mot
+ * (« faux », « inexact », « erroné », « contredit »…) garde la ligne bloquante.
+ */
+const MOTS_D_ABSENCE: ReadonlySet<string> = new Set(
+  (
+    "a absent absente affirmation article au aucun aucune ce cette confirme confirmée couvre dans de " +
+    "des disponible dossier du elle en est figure figurent fourni fournie il l la le les mentionnée " +
+    "n ne ni non pas pour présent présente preuve preuves retrouvée source sources sourcée trouvée " +
+    "trouve un une vérifiable vérifiée y à étayée définition phrase"
+  ).split(" "),
+);
+
+export function neDitQueLAbsenceDeSource(remarque: string): boolean {
+  if (/[^\p{L}\s.,;:'’"«»()-]/u.test(remarque)) return false;
+  const vus = remarque.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return (
+    vus.every((m) => MOTS_D_ABSENCE.has(m)) &&
+    vus.some((m) => /^(?:sources?|sourcée|dossier)$/.test(m)) &&
+    vus.some((m) => /^(?:aucune?|pas|non|absente?|ne|n)$/.test(m))
+  );
+}
+
 /** Les phrases de l'article qui contiennent cette affirmation (mots entiers). */
 function phrasesPorteuses(e: EntreeVerification, affirmation: string): string[] {
   const blocs = [
@@ -293,6 +323,9 @@ function neDitQueLIdentite(e: EntreeVerification, affirmation: string): boolean 
   const porteuses = phrasesPorteuses(e, affirmation);
   return porteuses.length > 0 && porteuses.every(estIdentite);
 }
+
+/** Au-delà, une cellule est une phrase, pas un libellé. */
+const MOTS_MAX_ETIQUETTE = 4;
 
 export async function verifierFaits(
   e: EntreeVerification,
@@ -374,6 +407,24 @@ export async function verifierFaits(
       )
     );
   };
+  /**
+   * Définition de métier écartée faute de source seulement : phrase ENTIÈRE, sans chiffre, loi,
+   * obligation ni nom propre (`sansRisque`).
+   */
+  const definitionSansSource = (affirmation: string, remarque: string | null | undefined) => {
+    const porteuses = phrasesPorteuses(e, affirmation);
+    return (
+      !!remarque &&
+      neDitQueLAbsenceDeSource(remarque) &&
+      porteuses.length > 0 &&
+      porteuses.every(
+        (p) =>
+          normaliserTitre(p) === normaliserTitre(affirmation) &&
+          FORME_DEFINITION.test(uneLigne(p)) &&
+          sansRisque(p),
+      )
+    );
+  };
   const contient = (texte: string, cherche: string) => ` ${texte} `.includes(` ${cherche} `);
   /** Phrase d'hypothèse, ou fragment (mots entiers) d'UNE d'elles absent du reste de l'article. */
   const estHypothese = (affirmation: string) => {
@@ -389,6 +440,45 @@ export async function verifierFaits(
   const dites = new Map<LigneVerification, (typeof lu.valeur.affirmations)[number]>();
   /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
   const tolerees = new Set<LigneVerification>();
+  /** Libellés de tableau : rien à retirer ni à corriger, simple note. */
+  const etiquettes = new Set<LigneVerification>();
+  const cellules = new Set(
+    [...e.bodyHtml.matchAll(/<(t[hd])(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) =>
+      normaliserTitre(sansBalises(m[2] ?? "")),
+    ),
+  );
+  const estEtiquette = (affirmation: string) => {
+    const n = normaliserTitre(affirmation);
+    return (
+      n !== "" &&
+      n.split(" ").length <= MOTS_MAX_ETIQUETTE &&
+      cellules.has(n) &&
+      !/\p{Nd}/u.test(affirmation) &&
+      nombresDe(affirmation).length === 0 &&
+      // Organisme par son sigle, hors tailles d'entreprise.
+      !/(?<!\p{L})(?!TPE|PME|ETI)\p{Lu}{3,}/u.test(affirmation) &&
+      motifsAutorite(affirmation).length === 0 &&
+      naturesSensibles(affirmation).length === 0
+    );
+  };
+  /** Parmi elles, les phrases sur l'exemple chiffré : rien n'est demandé à l'éditeur. */
+  const surExemple = new Set<LigneVerification>();
+  const surLExemple = (a: { affirmation: string; remarque?: string | null | undefined }) => {
+    const porteuses = phrasesPorteuses(e, a.affirmation);
+    return (
+      (!a.remarque || neDitQueLAbsenceDeSource(a.remarque)) &&
+      porteuses.length > 0 &&
+      porteuses.every(
+        (p) =>
+          normaliserTitre(p) === normaliserTitre(a.affirmation) &&
+          phraseSurLExemple(
+            e.bodyHtml,
+            p,
+            e.faits.map((f) => f.editeur),
+          ),
+      )
+    );
+  };
   const tableau: LigneVerification[] = lu.valeur.affirmations
     .filter((a) => !estHypothese(a.affirmation))
     // Proposition de la maison, mot pour mot : un fait du code, pas une affirmation à sourcer.
@@ -425,7 +515,10 @@ export async function verifierFaits(
       // Confirmée par le modèle, sans risque, mais sans source retrouvée : note, jamais retrait.
       const noteSeule =
         a.verdict === "confirme" && verdict === "a_retirer" && notable(a.affirmation);
-      if (noteSeule) verdict = "a_nuancer";
+      const definition =
+        a.verdict === "a_retirer" && definitionSansSource(a.affirmation, a.remarque);
+      const etiquette = a.verdict !== "confirme" && estEtiquette(a.affirmation);
+      if (noteSeule || definition || etiquette) verdict = "a_nuancer";
       const ligne: LigneVerification = {
         affirmation: a.affirmation,
         section: a.section,
@@ -434,13 +527,19 @@ export async function verifierFaits(
         motif,
       };
       dites.set(ligne, a);
-      if (noteSeule) tolerees.add(ligne);
+      if (noteSeule || definition || etiquette) tolerees.add(ligne);
+      if (etiquette) etiquettes.add(ligne);
       if (
         verdict === "a_nuancer" &&
         motif === "jugement_modele" &&
         nuanceToleree(e, a.affirmation, a.remarque)
       )
         tolerees.add(ligne);
+      // Phrase sur le calcul de sa section : pas un fait à sourcer, simple note.
+      if (verdict === "a_nuancer" && motif === "jugement_modele" && surLExemple(a)) {
+        tolerees.add(ligne);
+        surExemple.add(ligne);
+      }
       return ligne;
     })
     .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
@@ -565,6 +664,15 @@ export async function verifierFaits(
     };
   };
   const nuances: Correction[] = aNuancer.map((l) => {
+    if (etiquettes.has(l)) {
+      return {
+        section: l.section,
+        probleme: `etiquette_de_tableau : « ${l.affirmation} »`,
+        attendu:
+          "Libellé d'une cellule de tableau, non confirmé par le vérificateur : rien à corriger",
+        verification: { affirmation: l.affirmation, motif: "etiquette_de_tableau" },
+      };
+    }
     const anodine = tolerees.has(l);
     return {
       section: l.section,
@@ -575,7 +683,7 @@ export async function verifierFaits(
       verification: {
         affirmation: l.affirmation,
         motif: anodine ? CODE_A_NUANCER : MOTIF_NUANCE_SENSIBLE,
-        nuance: nuanceDe(l),
+        ...(surExemple.has(l) ? {} : { nuance: nuanceDe(l) }),
       },
     };
   });

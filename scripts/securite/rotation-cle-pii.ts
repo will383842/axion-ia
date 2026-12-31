@@ -465,7 +465,7 @@ export function verifierPhaseB(rapportEssai: RapportRotation): string | null {
 }
 
 /** Refus d'un argument ou de la garde : son message ne cite que la ligne de commande et le registre, il peut donc être affiché. */
-class RefusArgument extends Error {
+export class RefusArgument extends Error {
   override name = "RefusArgument";
 }
 
@@ -517,8 +517,11 @@ function lireArguments(args: readonly string[]) {
   return { table, appliquer, controle, accepte, verdict };
 }
 
-/** Refus décidés AVANT toute connexion à la base. Aucun message ne contient une clé. */
-function verifierCles(appliquer: boolean, accepte: boolean): void {
+/**
+ * Refus décidés AVANT toute connexion à la base. Aucun message ne contient une clé.
+ * Repris par `rotation-cle-r2.ts` (fichiers hors base), avec `accepte = true`.
+ */
+export function verifierCles(appliquer: boolean, accepte: boolean): void {
   const courante = process.env["PII_ENCRYPTION_KEY"] ?? "";
   if (!CLE_HEXA.test(courante))
     throw new RefusArgument(

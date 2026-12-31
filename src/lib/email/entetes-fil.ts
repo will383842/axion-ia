@@ -41,9 +41,13 @@ export function composerEnTetesFil(
   dernierRecu: string | null | undefined,
 ): EnTetesFil {
   const parent = identifiantEntete(dernierRecu);
+  const messageId = messageIdReponse(replyId);
   return {
-    messageId: messageIdReponse(replyId),
-    ...(parent ? { inReplyTo: parent, references: parent } : {}),
+    messageId,
+    ...(parent ? { inReplyTo: parent } : {}),
+    // Notre identifiant EN TÊTE de `References` : si le relais réécrit le `Message-ID`, le client
+    // de la personne le recopie quand même en répondant, et la réponse reste rattachée.
+    references: parent ? `${messageId} ${parent}` : messageId,
     fromName: NOM_EXPEDITEUR_REPONSE,
   };
 }

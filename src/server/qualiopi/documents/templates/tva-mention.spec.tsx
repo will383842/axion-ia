@@ -169,6 +169,16 @@ describe("Mention TVA — garde-fou au niveau des sources", () => {
       "archives",
       "contrat-cadre.v3.tsx",
     ),
+    // REFONTE-486 : la v4 au premier dessin, figée mot pour mot (le même article 14.1).
+    path.join(
+      "src",
+      "server",
+      "qualiopi",
+      "documents",
+      "templates",
+      "archives",
+      "contrat-cadre.v4-premier-dessin.tsx",
+    ),
   ];
 
   function fichiersDeRendu(): string[] {

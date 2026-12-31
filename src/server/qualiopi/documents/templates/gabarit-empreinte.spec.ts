@@ -144,8 +144,9 @@ const EMPREINTES: Readonly<
     // v13 — 11/12/2026 : le paragraphe Journée IA (`TEXTE_GARANTIE_JOURNEE_IA`, constante vivante)
     // passe à la règle des 10 000 € HT par an ; le SOURCE est inchangé (même empreinte), mais le
     // texte RENDU change : incrément, v12 archivée, archives v9 à v12 figées sur l'ancien paragraphe.
-    sha: "ff4ae3be526a35f5360e37178656d29914ac5f8fd07050ceac3e4e099e4c3205",
-    version: 13,
+    // v14 — 30/12/2026 : dessin accepté (charte v3, REFONTE-486) ; v13 archivée.
+    sha: "d98c4ca5a3c4de83c97b634a6ca7fbcf0eb0a4257ac7bd907eee081523009901",
+    version: 14,
   },
   convention_tripartite: {
     // v7 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v6 archivée.
@@ -154,8 +155,9 @@ const EMPREINTES: Readonly<
     // v9 — 26/11/2026 : même règle de l'acompte et même clause réciproque (§ 4), mot pour mot ;
     // v8 archivée.
     // v10 — 26/11/2026 : même règle de report sans frais (§ 4), mot pour mot ; v9 archivée.
-    sha: "8c1f63fab6ba031dd249a8837d34f927844c80c733b94c35687464a36408d15f",
-    version: 10,
+    // v11 — 30/12/2026 : même dessin ; v10 archivée.
+    sha: "5063d4fb4fcd436a35228ab54132fb6e8345e4615114235e5a4fb5721881960c",
+    version: 11,
   },
   contrat_formation: {
     // v3 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v2 archivée.
@@ -415,6 +417,17 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // 11/12/2026 : copie conforme du gabarit courant d'avant la règle des 10 000 € (v13), mention
   // légale et paragraphe Journée IA figés.
   "convention.v12.tsx": "4e82712ade135a59758787ca63229afe20ce6dfc40ac067c19067571b2a06b7e",
+  "convention.v13.tsx": "25c09a294af171e6602d5afffe55c19b70aa38a7f2c059f3cdfbe1d9f1c3fd23",
+  "convention-tripartite.v10.tsx":
+    "a7d7c9152efa7ded6a5c4cc46f097004fc1c466be78ed79784b7e2c134cc6771",
+  // REFONTE-486 : contrat-cadre v4 et lettre v3 gardent leur numéro ; la photo sans `dessin`
+  // se rejoue avec ces copies du premier dessin.
+  "contrat-cadre.v4-premier-dessin.tsx":
+    "2c8a6ec6e91f2ba9f9f2f0c802301b445e726c5c9eeaf683aed2b19bfed4eba6",
+  "lettre-mission-v2.v3-premier-dessin.tsx":
+    "d36f90c00185f0e8696396628264afc469c8b0be8202d28ad68d96f8ca41f10e",
+  "garantie-journee-ia-figee-v13.ts":
+    "64bd24a28535859fa8e1da4b6ce2523952e85f27b56870f775975acf94bfcfd7",
   "convention-tripartite.v9.tsx":
     "434bb7584074d52abb58151cc783fbcd9a6b58ddf3efdc8d690ccefbbc45ef21",
   "convention-tripartite.v8.tsx":
@@ -437,6 +450,16 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
     "1835ed08d7fda3ff9a19754ea6efcdafb9cae18302f81333a7bb45aca8c74aa8",
   "certificat-realisation.v1.tsx":
     "e6db1484b612ac9cf972b6e6f47e3552bcfd621d3ae3b13f7a73b7ea1ad5a107",
+  // 30/12/2026 (REFONTE-483) : copies conformes des gabarits v2 d'avant le dessin « attestation et
+  // certificat » (charte v3).
+  "attestation.v2.tsx": "88b0b2a2a71b602b6b844d4014d6aa855395a8594e5430eae6779bcce9471d5f",
+  "attestation-partielle.v2.tsx":
+    "49761977fec64913f1d1d83e0f79e6bfd6583ea335c64170f1345898524ed092",
+  "certificat-realisation.v2.tsx":
+    "0d2bd1ef48d2364a9de2695cc2f5745a40abb7c6f7d1f7cff9bb5f7410ccf8d0",
+  // 30/12/2026 : programme v2 et convocation v3, d'avant le dessin charte v3 (REFONTE-493).
+  "programme-formation.v2.tsx": "21637ac32b6e3b484cba889ee6eb016993246f1825bc15f7b5233fadbc14d3ee",
+  "convocation.v3.tsx": "18b5c8e97a64111097a2ca0773bc60d77b17869820b426248c784d2aabbce93c",
   "mentions-figees.ts": "6f570713a14786affb5a2a2bc2dd73f61e0ff1546dcf9ab896917ff03eb6f199",
   // 11/12/2026 : ancien paragraphe Journée IA des conventions v9 à v12, en toutes lettres.
   "garantie-journee-ia-figee.ts":
@@ -479,6 +502,11 @@ describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
         ...inscritsFormation,
         "mentions-figees.ts",
         "garantie-journee-ia-figee.ts",
+        "garantie-journee-ia-figee-v13.ts",
+        // Versions arrêtées dont le numéro est imprimé : le premier dessin se choisit par la
+        // photo (`dessin` absent), pas par le registre.
+        "contrat-cadre.v4-premier-dessin.tsx",
+        "lettre-mission-v2.v3-premier-dessin.tsx",
       ].sort(),
     ).toEqual(Object.keys(EMPREINTES_ARCHIVES).sort());
   });
@@ -596,10 +624,12 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
   "src/server/qualiopi/documents/charte/v2/index.ts":
     "d0db4d9b6b492ec19d73087a106bdfa7f66fdc1e63d39cc8164140d7689050eb",
   // 30/12/2026 (REFONTE-481) : dessin des devis v9 et factures v5 (charte v3).
+  // Relevés de nouveau le 31/12/2026 (REFONTE-500 et 505) : options facultatives de l'autofacture
+  // (`serre`, `emetteur`) ; devis, factures et avoirs : mêmes octets qu'avec les sources de `main`.
   "src/server/qualiopi/documents/charte/v3/bandeau.tsx":
-    "0a8fbe23ae42d891a9df5c6b919c2e7bcdf9d583342d013deb6dd7cfa20e31a8",
+    "666a96418be1f34f31153aabb09e62a4f661ca191233e5249cc4e5bbcc015dfa",
   "src/server/qualiopi/documents/charte/v3/composants.tsx":
-    "483970c32ff35987230b7e0601e94daf156f9cedb401a6949d1e831a3dc255f1",
+    "fb962cf827c99d057b9d2fd632a3c79b3f3cb4e6eeb54a932b25d97ccd1b7584",
   "src/server/qualiopi/documents/charte/v3/couleurs.ts":
     "cbd514c124919b81929f170f95267a9269830c3e53c1c246324f48c94c3f401f",
   "src/server/qualiopi/documents/charte/v3/typo.ts":

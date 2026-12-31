@@ -95,7 +95,7 @@ export function ImplementationFaq({
           id: "q-prix",
           question: "How does it work, budget-wise?",
           answer:
-            "Always fixed-fee: a written quote before any kick-off, with no overrun. The amount depends on scope — from a simple automation to several connected automations or custom AI for larger SMEs. We scope it together in a first chat, no commitment.",
+            "Always on written quote, before any kick-off, with no overrun. The amount depends on scope — from a simple automation to several connected automations or custom AI for larger SMEs. We scope it together in a first chat, no commitment.",
         },
         {
           id: "q-proprio",
@@ -113,7 +113,7 @@ export function ImplementationFaq({
           id: "q-delai",
           question: "How long before it runs at my place?",
           answer:
-            "Between 2 and 6 weeks depending on complexity, from quote signature. Simple automation (invoice reading, web chatbot): 2 weeks. Larger project (sales assistant connected to your CRM): 4 to 6 weeks.",
+            "It depends on complexity: a simple automation (invoice reading, web chatbot) goes faster than a sales assistant connected to your CRM. The timeline is set with you in the quote.",
         },
         {
           id: "q-donnees",

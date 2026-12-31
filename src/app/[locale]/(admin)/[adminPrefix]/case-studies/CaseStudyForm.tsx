@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState + state pour modules multi-select + tabs FR/EN.
 
-import { useActionState, useId, useState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import {
   upsertCaseStudyAction,
@@ -46,6 +47,13 @@ const ALL_MODULES = ["intervention", "implementation", "audit"] as const;
 export function CaseStudyForm({ initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertCaseStudyAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const router = useRouter();
+  const adminPrefix = useParams<{ adminPrefix?: string }>()?.adminPrefix;
+  // Après une création : on ouvre la fiche créée. Une modification reste sur place.
+  const idCree = state.ok && state.created && !initial?.id ? state.id : null;
+  useEffect(() => {
+    if (idCree && adminPrefix) router.push(`/fr/${adminPrefix}/case-studies/${idCree}`);
+  }, [idCree, adminPrefix, router]);
   const idRefus = useId();
   useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   const { actif: activeLocale, setActif: setActiveLocale, panneau } = useOngletsLangue(state);

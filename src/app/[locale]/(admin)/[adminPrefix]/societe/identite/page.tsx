@@ -11,9 +11,10 @@
 // l'information utile avant d'envoyer un dossier à un service achats.
 
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutLireLaSociete } from "@/server/auth/habilitations";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { SocieteTabs } from "@/components/admin/societe-documents/SocieteTabs";
 import { adminPath } from "@/lib/admin-path";
@@ -26,8 +27,6 @@ export const metadata: Metadata = {
   title: "Société — Identité | Axion-IA Admin",
   robots: { index: false, follow: false },
 };
-
-const ROLES_LECTURE = new Set(["super_admin", "admin", "editor"]);
 
 interface Champ {
   label: string;
@@ -68,10 +67,9 @@ export default async function SocieteIdentitePage({
 }): Promise<React.ReactElement> {
   const { locale, adminPrefix } = await params;
 
-  const session = await auth();
-  const role = (session?.user as { role?: string } | undefined)?.role;
-  if (!session?.user || !ROLES_LECTURE.has(role ?? "")) {
-    redirect(`/${locale}/${adminPrefix}/login`);
+  const acces = await gardeRole(`/${locale}/${adminPrefix}/login`, peutLireLaSociete);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
 
   const [legal, of] = await Promise.all([resolveLegalIdentity(), getOrganismeIdentite()]);

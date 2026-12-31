@@ -143,7 +143,7 @@ export default async function CharteEditorialePage({ params }: Props) {
           id: "signaler-erreur",
           question: "Comment signaler une erreur dans un contenu ?",
           answer:
-            "Via notre page corrections : nous nous engageons à corriger sous 48 h ouvrées toute erreur factuelle, chiffre obsolète, citation mal attribuée ou lien cassé, et à dater l'amendement visiblement sur la page concernée.",
+            "Via notre page corrections : nous nous engageons à corriger toute erreur factuelle avérée, chiffre obsolète, citation mal attribuée ou lien cassé, et à dater l'amendement visiblement sur la page concernée.",
         },
         {
           id: "independance",
@@ -169,7 +169,7 @@ export default async function CharteEditorialePage({ params }: Props) {
           id: "signaler-erreur",
           question: "How do I report an error in your content?",
           answer:
-            "Via our corrections page: we commit to fixing any factual error, outdated figure, misattributed citation or broken link within 48 business hours, and to dating the amendment visibly on the relevant page.",
+            "Via our corrections page: we commit to fixing any confirmed factual error, outdated figure, misattributed citation or broken link, and to dating the amendment visibly on the relevant page.",
         },
         {
           id: "independance",
@@ -229,8 +229,8 @@ export default async function CharteEditorialePage({ params }: Props) {
           </p>
           <p>
             {isFr
-              ? "Nous écrivons en priorité pour les dirigeants de PME et de TPE qui doivent trancher en quelques semaines sur une initiative IA (adoption, audit, implémentation, formation). Notre objectif éditorial est l'aide à la décision étayée — pas la notoriété, pas l'engagement temps-passé."
-              : "We write primarily for owners and managers of small and medium-sized businesses who must decide on an AI initiative within weeks (adoption, audit, implementation, training). Our editorial goal is decision support — not brand awareness, not time-on-site."}
+              ? "Nous écrivons en priorité pour les dirigeants de PME et de TPE qui doivent trancher sur une initiative IA (adoption, audit, implémentation, formation). Notre objectif éditorial est l'aide à la décision étayée — pas la notoriété, pas l'engagement temps-passé."
+              : "We write primarily for owners and managers of small and medium-sized businesses who must decide on an AI initiative (adoption, audit, implementation, training). Our editorial goal is decision support — not brand awareness, not time-on-site."}
           </p>
         </Container>
       </Section>
@@ -338,8 +338,8 @@ export default async function CharteEditorialePage({ params }: Props) {
         <Container className="text-fg max-w-3xl space-y-5 text-lg leading-relaxed">
           <p>
             {isFr
-              ? "Si vous repérez une erreur factuelle, un chiffre obsolète, une citation mal attribuée ou un lien cassé, signalez-le-nous. Nous nous engageons à corriger sous 48 h ouvrées et à dater l'amendement visible sur la page de l'article (mention « Mis à jour le YYYY-MM-DD »)."
-              : 'If you spot a factual error, an outdated figure, a misattributed citation, or a broken link, please flag it to us. We commit to correcting within 48 business hours and to dating the amendment visibly on the article page ("Updated YYYY-MM-DD" mention).'}
+              ? "Si vous repérez une erreur factuelle, un chiffre obsolète, une citation mal attribuée ou un lien cassé, signalez-le-nous. Nous nous engageons à corriger ce qui doit l'être et à dater l'amendement visible sur la page de l'article (mention « Mis à jour le YYYY-MM-DD »)."
+              : 'If you spot a factual error, an outdated figure, a misattributed citation, or a broken link, please flag it to us. We commit to correcting what needs correcting and to dating the amendment visibly on the article page ("Updated YYYY-MM-DD" mention).'}
           </p>
           <p>
             <Link
