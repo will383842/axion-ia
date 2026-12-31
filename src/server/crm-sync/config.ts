@@ -241,6 +241,15 @@ export function isCrmSyncReseauAbstentionEnabled(): boolean {
 }
 
 /**
+ * Les apporteurs à ne pas démarcher (`reseau-abstention.ts`) : le SIREN de tous, sans fin. FERMÉ par
+ * défaut. Soumis au drapeau MAÎTRE seulement : indépendant de `CRM_SYNC_RESEAU_ENABLED` et de
+ * `CRM_SYNC_RESEAU_ABSTENTION_ENABLED`.
+ */
+export function isCrmSyncReseauApporteursExclusEnabled(): boolean {
+  return isCrmSyncEnabled() && process.env.CRM_SYNC_RESEAU_APPORTEURS_EXCLUS_ENABLED === "true";
+}
+
+/**
  * L'envoi des COMPLÉMENTS validés (`reseau-complement.ts`). FERMÉ par défaut. Soumis au drapeau
  * MAÎTRE, à celui du réseau apporteurs et à `APPORTEUR_COMPLETER_ENVOI_ENABLED`.
  */
