@@ -80,10 +80,11 @@ export const WILLIAMS = {
   fonction: "Fondateur & CEO",
   role: "Architecte IA — formation, audit, implémentation",
   societe: BRAND.legalName,
-  telephone: "+33743331201",
+  /** Seul numéro à utiliser (décision de Williams, 30/12/2026). */
+  telephone: "+33743613873",
   email: "williamsjullin@axion-ia.com",
   siteWeb: BRAND.url,
-  whatsapp: "https://wa.me/33743331201",
+  whatsapp: "https://wa.me/33743613873",
   /**
    * Adresse du siège, recopiée du Kbis (RCS Grenoble à jour au 30/07/2026) et
    * de l'avis de situation SIRENE du 02/08/2026, qui concordent.

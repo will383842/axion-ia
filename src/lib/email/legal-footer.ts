@@ -107,9 +107,9 @@ export const EMAIL_LEGAL = {
    * partagé avec `CONTACT_PUBLIC.email` des données structurées.
    */
   contactEmail: COORDONNEES_PUBLIQUES.contactEmail,
-  /** Téléphone du fondateur, tel qu'imprimé sur la carte. Bloc signature. */
-  phone: "+33 7 43 33 12 01",
-  phoneTel: "+33743331201",
+  /** Téléphone du fondateur (décision de Williams, 30/12/2026 : seul numéro à utiliser). Bloc signature. */
+  phone: "+33 7 43 61 38 73",
+  phoneTel: "+33743613873",
 } as const;
 
 /**
