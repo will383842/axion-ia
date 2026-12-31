@@ -71,7 +71,7 @@ describe("l'e-mail « Votre guide »", () => {
   it("non abonnée : ni bouton de réinscription, ni lien « Se désabonner » de la lettre", async () => {
     const r = await renderEmailTemplate("guide-ia-envoi", "fr", { downloadToken: "d".repeat(64) });
     expect(r.html).not.toContain("/confirmation/newsletter");
-    expect(r.html).not.toContain("/fr/desabonnement?token=");
+    expect(r.html).not.toContain("/api/unsubscribe?token=");
     expect(r.text).not.toContain("Recevoir à nouveau la lettre");
     expect(r.subject).toBe("Votre guide IA entreprise (PDF, 40 pages)");
     expect(r.famille).toBe("B");
@@ -82,7 +82,7 @@ describe("l'e-mail « Votre guide »", () => {
       downloadToken: "d".repeat(64),
       unsubscribeToken: "u".repeat(64),
     });
-    expect(r.html).toContain(`/fr/desabonnement?token=${"u".repeat(64)}`);
+    expect(r.html).toContain(`/api/unsubscribe?token=${"u".repeat(64)}`);
     expect(r.text).toContain("Se désabonner");
     expect(r.text).toContain("Vous recevrez aussi la lettre d'Axion-IA.com.");
     expect(r.text).toContain("1 à 2 e-mails par mois, à chaque nouveauté utile.");
