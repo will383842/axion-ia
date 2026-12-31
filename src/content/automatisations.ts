@@ -1,6 +1,6 @@
 // Catalogue d'automatisations IA classées par fonction d'entreprise.
 // Page /implementation : 8 cartes en entrée, chaque slug a sa page dédiée.
-// Promesse forte : forfait fixe, pas de maintenance mensuelle imposée,
+// Promesse forte : devis écrit, pas de maintenance mensuelle imposée,
 // bénéfice ressenti dès la livraison. Langage non-technique pour visiteurs
 // non-informés (artisan → PME). Source design lock : titleEm
 // terracotta italique, FR canonique, EN miroir.
@@ -59,7 +59,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos clients obtiennent une réponse jour et nuit. Vos avis montent. Vos équipes ne croulent plus sous les mails.",
       intro:
-        "Le service client est la fonction où l'IA donne le résultat le plus visible en premier : moins d'attente, plus d'avis positifs, des équipes soulagées. Voici ce qu'on peut installer dans votre entreprise, en forfait fixe.",
+        "Le service client est la fonction où l'IA donne le résultat le plus visible en premier : moins d'attente, plus d'avis positifs, des équipes soulagées. Voici ce qu'on peut installer dans votre entreprise, sur devis écrit.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -110,7 +110,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Cette liste n'est pas exhaustive. Si vous avez une idée précise — un cas que vous voyez chez un concurrent, un agacement quotidien chez vos équipes, une demande récurrente de vos clients — décrivez-la. On revient avec un devis ferme sous 48h ouvrées.",
       metaTitle: "Automatisations IA service client · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA service client à installer en forfait fixe : chatbot 24/7, tri des mails, standard téléphonique, suivi satisfaction, relance avis, réponse aux avis, centre d'aide.",
+        "7 automatisations IA service client, sur devis après un échange : chatbot 24/7, tri des mails, standard téléphonique, suivi satisfaction, relance avis, réponse aux avis, centre d'aide.",
     },
     en: {
       eyebrow: "Customer Service & Relations",
@@ -121,7 +121,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your customers get answers day and night. Your reviews climb. Your teams stop drowning in emails.",
       intro:
-        "Customer service is the area where AI delivers the most visible result first: less waiting, more positive reviews, relieved teams. Here is what we install for you, on a fixed fee.",
+        "Customer service is the area where AI delivers the most visible result first: less waiting, more positive reviews, relieved teams. Here is what we install for you, on written quote.",
       itemsTitle: "What we install",
       items: [
         {
@@ -171,7 +171,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "This list is not exhaustive. If you have a specific idea — something you saw at a competitor, a daily annoyance for your teams, a recurring customer request — describe it. We come back with a firm quote within 48 business hours.",
       metaTitle: "AI customer service automations · Axion-IA.com",
       metaDescription:
-        "7 AI customer service automations on a fixed-fee basis: 24/7 chatbot, email triage, phone receptionist, satisfaction tracking, review requests, review replies, help center.",
+        "7 AI customer service automations, quoted after a first call: 24/7 chatbot, email triage, phone receptionist, satisfaction tracking, review requests, review replies, help center.",
     },
   },
   {
@@ -187,7 +187,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos commerciaux ne perdent plus leur temps. Vos devis partent plus vite. Vos prospects vous trouvent au lieu de l'inverse.",
       intro:
-        "La fonction commerciale est celle où l'IA fait gagner le plus d'argent visible : plus de devis envoyés, mieux ciblés, mieux relancés. On installe ces automatisations en forfait fixe, sans commission.",
+        "La fonction commerciale est celle où l'IA fait gagner le plus d'argent visible : plus de devis envoyés, mieux ciblés, mieux relancés. Vous avez le devis écrit avant de commencer, sans commission.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -237,7 +237,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Vente complexe, cycle long, plusieurs interlocuteurs, secteur réglementé — chaque entreprise a son tempo. Décrivez votre processus de vente actuel, on revient avec une proposition d'automatisation chiffrée sous 48h ouvrées.",
       metaTitle: "Automatisations IA ventes & prospection · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA ventes : génération devis 30s, prospection LinkedIn, scoring leads, relances, recherche prospects, assistant RDV, priorisation pipeline. Forfait fixe.",
+        "7 automatisations IA ventes : génération devis 30s, prospection LinkedIn, scoring leads, relances, recherche prospects, assistant RDV, priorisation pipeline. Sur devis.",
     },
     en: {
       eyebrow: "Sales & Prospecting",
@@ -248,7 +248,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your salespeople stop wasting time. Your quotes go out faster. Your prospects find you instead of the other way around.",
       intro:
-        "Sales is where AI generates the most visible revenue: more quotes sent, better targeted, better followed up. We install these automations on a fixed fee, no commission.",
+        "Sales is where AI generates the most visible revenue: more quotes sent, better targeted, better followed up. You get a written quote before we start, no commission.",
       itemsTitle: "What we install",
       items: [
         {
@@ -296,7 +296,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Complex sale, long cycle, multiple stakeholders, regulated industry — every business has its rhythm. Describe your current sales process, we come back with a costed proposal within 48 business hours.",
       metaTitle: "AI sales & prospecting automations · Axion-IA.com",
       metaDescription:
-        "7 AI sales automations: 30s quote generation, LinkedIn prospecting, lead scoring, follow-ups, prospect research, meeting assistant, pipeline prioritization. Fixed fee.",
+        "7 AI sales automations: 30s quote generation, LinkedIn prospecting, lead scoring, follow-ups, prospect research, meeting assistant, pipeline prioritization. On quote.",
     },
   },
   {
@@ -312,7 +312,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos posts partent tous seuls. Votre site remonte sur Google. Sans graphiste, sans rédacteur.",
       intro:
-        "Le marketing est l'usage IA où l'on voit le résultat dans les 7 jours : plus de présence en ligne, plus de visibilité, moins de coûts d'agence. Forfait fixe, vous restez propriétaire de tout ce qu'on installe.",
+        "Le marketing est l'usage IA où l'on voit le résultat dans les 7 jours : plus de présence en ligne, plus de visibilité, moins de coûts d'agence. Vous restez propriétaire de tout ce qu'on installe.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -362,7 +362,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Stratégie de contenu sur un secteur précis, automatisation d'un événement annuel, gestion d'une communauté multi-langue — toute idée se chiffre. Décrivez le besoin, on revient sous 48h.",
       metaTitle: "Automatisations IA marketing & communication · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA marketing : posts réseaux sociaux, newsletter, articles SEO, visuels produits, DM Instagram, ads, personnalisation site. Forfait fixe.",
+        "7 automatisations IA marketing : posts réseaux sociaux, newsletter, articles SEO, visuels produits, DM Instagram, ads, personnalisation site. Devis écrit avant de commencer.",
     },
     en: {
       eyebrow: "Marketing & Communications",
@@ -373,7 +373,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your posts go out by themselves. Your site climbs on Google. No designer, no copywriter.",
       intro:
-        "Marketing is where AI shows results within 7 days: more online presence, more visibility, fewer agency costs. Fixed fee, you own everything we install.",
+        "Marketing is where AI shows results within 7 days: more online presence, more visibility, fewer agency costs. You own everything we install.",
       itemsTitle: "What we install",
       items: [
         {
@@ -422,7 +422,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Content strategy in a specific sector, annual event automation, multi-language community management — any idea can be quoted. Describe the need, we come back within 48h.",
       metaTitle: "AI marketing & communication automations · Axion-IA.com",
       metaDescription:
-        "7 AI marketing automations: social posts, newsletter, SEO articles, product visuals, Instagram DMs, ads, site personalization. Fixed fee.",
+        "7 AI marketing automations: social posts, newsletter, SEO articles, product visuals, Instagram DMs, ads, site personalization. Written quote before we start.",
     },
   },
   {
@@ -438,7 +438,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos équipes administratives passent moins de temps sur les tâches répétitives. Les erreurs de saisie disparaissent. Le classement se fait tout seul.",
       intro:
-        "Le back-office est l'usage IA le moins glamour mais le plus rentable : c'est là que vos équipes perdent le plus de temps sur des tâches répétitives. On automatise au forfait.",
+        "Le back-office est l'usage IA le moins glamour mais le plus rentable : c'est là que vos équipes perdent le plus de temps sur des tâches répétitives. On automatise après un devis écrit.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -488,7 +488,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Toute tâche administrative répétitive est automatisable : déclarations sociales, notes de frais, relances clients, états de stock. Décrivez le processus actuel et le volume mensuel, on revient avec un devis sous 48h.",
       metaTitle: "Automatisations IA : tâches administratives · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA back-office : saisie factures, tri mails, contrats, extraction PDF, rapprochement bancaire, comptes-rendus, bons de commande. Forfait fixe.",
+        "7 automatisations IA back-office : saisie factures, tri mails, contrats, extraction PDF, rapprochement bancaire, comptes-rendus, bons de commande. Sur devis, après un échange.",
     },
     en: {
       eyebrow: "Back-office & Admin",
@@ -499,7 +499,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your admin teams spend less time on repetitive tasks. Data entry errors disappear. Filing happens by itself.",
       intro:
-        "Back-office is the least glamorous but most profitable AI use: this is where your teams waste the most time on repetitive tasks. Fixed-fee automation.",
+        "Back-office is the least glamorous but most profitable AI use: this is where your teams waste the most time on repetitive tasks. We automate on written quote.",
       itemsTitle: "What we install",
       items: [
         {
@@ -548,7 +548,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Any repetitive admin task can be automated: payroll filings, expenses, customer reminders, inventory reports. Describe the current process and monthly volume, we come back with a quote within 48h.",
       metaTitle: "AI back-office & admin automations · Axion-IA.com",
       metaDescription:
-        "7 AI back-office automations: invoice entry, email sorting, contracts, PDF extraction, bank reconciliation, meeting minutes, purchase orders. Fixed fee.",
+        "7 AI back-office automations: invoice entry, email sorting, contracts, PDF extraction, bank reconciliation, meeting minutes, purchase orders. Quoted after a first call.",
     },
   },
   {
@@ -564,7 +564,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos candidatures arrivent résumées, prêtes à lire. Vos nouveaux arrivants trouvent les réponses sans solliciter vos équipes. Vos équipes ne posent plus 50 fois la même question.",
       intro:
-        "L'IA appliquée aux RH fait gagner du temps sur le recrutement, l'onboarding et le quotidien des équipes. Tout au forfait.",
+        "L'IA appliquée aux RH fait gagner du temps sur le recrutement, l'onboarding et le quotidien des équipes. Chaque projet part d'un devis écrit.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -614,7 +614,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Politique de mobilité interne, suivi des habilitations, formation continue à la carte — chaque organisation a ses priorités RH. Décrivez le besoin, on revient sous 48h.",
       metaTitle: "Automatisations IA ressources humaines · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA RH : résumé des CV, réponses aux candidats, chatbot procédures, fiches de poste, onboarding, plannings, entretiens. Forfait fixe.",
+        "7 automatisations IA RH : résumé des CV, réponses aux candidats, chatbot procédures, fiches de poste, onboarding, plannings, entretiens. Sur devis.",
     },
     en: {
       eyebrow: "HR & Training",
@@ -625,7 +625,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Applications arrive summarised, ready to read. New hires find answers without asking your teams. Teams stop asking the same question 50 times.",
       intro:
-        "AI applied to HR saves time on hiring, onboarding and daily team operations. All on fixed fees.",
+        "AI applied to HR saves time on hiring, onboarding and daily team operations. Every project starts with a written quote.",
       itemsTitle: "What we install",
       items: [
         {
@@ -674,7 +674,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Internal mobility policy, certification tracking, on-demand learning — every organization has its HR priorities. Describe the need, we come back within 48h.",
       metaTitle: "AI HR automations · Axion-IA.com",
       metaDescription:
-        "7 AI HR automations: CV summaries, candidate replies, procedure chatbot, job descriptions, onboarding, scheduling, reviews. Fixed fee.",
+        "7 AI HR automations: CV summaries, candidate replies, procedure chatbot, job descriptions, onboarding, scheduling, reviews. On quote.",
     },
   },
   {
@@ -741,7 +741,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Analyse de cohorte, segmentation marketing, scoring de risque — tout indicateur que vous regardez aujourd'hui à la main peut être automatisé. Décrivez ce que vous suivez en Excel, on revient avec un devis sous 48h.",
       metaTitle: "Automatisations IA données & pilotage · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA pilotage : tableaux de bord, analyse client, détection churn, retours clients, veille, prévisions, anomalies. Forfait fixe.",
+        "7 automatisations IA pilotage : tableaux de bord, analyse client, détection churn, retours clients, veille, prévisions, anomalies. Devis écrit avant de commencer.",
     },
     en: {
       eyebrow: "Data & Decision-making",
@@ -803,7 +803,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Cohort analysis, marketing segmentation, risk scoring — any indicator you watch by hand today can be automated. Describe what you track in Excel, we come back with a quote within 48h.",
       metaTitle: "AI data & analytics automations · Axion-IA.com",
       metaDescription:
-        "7 AI analytics automations: dashboards, customer analysis, churn detection, feedback, intel, forecasting, anomalies. Fixed fee.",
+        "7 AI analytics automations: dashboards, customer analysis, churn detection, feedback, intel, forecasting, anomalies. Written quote before we start.",
     },
   },
   {
@@ -870,7 +870,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Tout métier a ses tâches répétitives ou ses moments de friction. Décrivez votre journée type ou votre processus opérationnel le plus pénible, on revient avec une proposition chiffrée sous 48h.",
       metaTitle: "Automatisations IA métier & production · Axion-IA.com",
       metaDescription:
-        "7 automatisations IA métier : chiffrage chantier, menus restau, juridique, diagnostic, tournées, rapports, inventaire. Forfait fixe.",
+        "7 automatisations IA métier : chiffrage chantier, menus restau, juridique, diagnostic, tournées, rapports, inventaire. Sur devis, après un échange.",
     },
     en: {
       eyebrow: "Operations & Core Business",
@@ -930,7 +930,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Every craft has its repetitive tasks and friction moments. Describe a typical day or your most painful operational process, we come back with a costed proposal within 48h.",
       metaTitle: "AI operations & core-business automations · Axion-IA.com",
       metaDescription:
-        "7 AI operations automations: construction quotes, restaurant menus, legal, diagnosis, routes, reports, inventory. Fixed fee.",
+        "7 AI operations automations: construction quotes, restaurant menus, legal, diagnosis, routes, reports, inventory. Quoted after a first call.",
     },
   },
   {
@@ -991,7 +991,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Onboarding multi-sites, change management, animation de communauté interne — tout besoin de fluidification se chiffre. Décrivez le besoin, on revient sous 48h.",
       metaTitle: "Automatisations IA communication interne · Axion-IA.com",
       metaDescription:
-        "6 automatisations IA communication interne : chatbot RH/IT, résumé réunions, traduction, recherche docs, procédures qualité, newsletter interne. Forfait fixe.",
+        "6 automatisations IA communication interne : chatbot RH/IT, résumé réunions, traduction, recherche docs, procédures qualité, newsletter interne. Sur devis.",
     },
     en: {
       eyebrow: "Internal Communication",
@@ -1047,7 +1047,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         "Multi-site onboarding, change management, internal community — any smoothing need can be quoted. Describe the need, we come back within 48h.",
       metaTitle: "AI internal communication automations · Axion-IA.com",
       metaDescription:
-        "6 AI internal communication automations: HR/IT chatbot, meeting summaries, translation, doc search, quality procedures, internal newsletter. Fixed fee.",
+        "6 AI internal communication automations: HR/IT chatbot, meeting summaries, translation, doc search, quality procedures, internal newsletter. On quote.",
     },
   },
 ];

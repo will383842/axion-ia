@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "Build an AI-native SaaS platform · Axion-IA.com",
     description: isFr
       ? "Une plateforme SaaS sur mesure où l’IA n’est pas ajoutée après coup. Elle est pensée dès la conception, sur vos données métier. Parlez-nous de votre produit."
-      : "A bespoke SaaS platform designed around AI from day one, on your business data, EU-hosted. Code and ownership yours. Fixed fee.",
+      : "A bespoke SaaS platform designed around AI from day one, on your business data, EU-hosted. Code and ownership yours. Quoted after a first call.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });
   // Refonte 2027 : mêmes title, description et canonique ; seulement `noindex` en aperçu admin.

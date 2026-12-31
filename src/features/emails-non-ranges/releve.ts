@@ -13,7 +13,8 @@
 //   1. liste du plus ancien au plus récent depuis le curseur moins 2 h ; premier passage : 7 décembre 2026 ;
 //      un message de moins de 45 minutes attend, pour laisser passer les autres relevés ;
 //   2. messages déjà rangés ou déjà inscrits ; exclusions d'après l'expéditeur ; adresses mises à l'écart ;
-//   3. en-têtes, 200 lectures au plus par passage ; tri (`classer.ts`) ; chiffrement ; écriture ;
+//   3. en-têtes, 200 lectures au plus par passage ; tri (`classer.ts`) ; chiffrement ; écriture. Messages
+//      automatiques et lettres de la réception : inscrits déjà rangés ;
 //   4. curseur, identifiants déjà réglés (ni relus ni recomptés) et compte rendu, ensemble ; si un autre
 //      passage a écrit entre-temps, celui-ci n'écrit ni curseur ni nombres : les siens feraient double compte.
 // Puis le retrait automatique (`retrait.ts`).
@@ -64,7 +65,14 @@ import {
   type ClientZohoMailContact,
   type MessageZoho,
 } from "@/server/zoho-mail/client";
-import type { Categorie, Dossier, MotifRangement, RaisonExclusion, Situation } from "./categories";
+import type {
+  Categorie,
+  Dossier,
+  MotifRangement,
+  MotifRetrait,
+  RaisonExclusion,
+  Situation,
+} from "./categories";
 import { chiffrerTexteOuNull } from "./chiffrer-texte";
 import {
   ADRESSE_ILLISIBLE,
@@ -161,7 +169,7 @@ export interface BilanPassage {
     "eteint" | "build" | "config-absente" | "cle-absente" | "table-absente" | "base-illisible";
   readonly reception?: BilanDossier;
   readonly spam?: BilanDossier;
-  readonly retires?: Record<MotifRangement, number>;
+  readonly retires?: Record<MotifRetrait, number>;
 }
 
 let configAbsenteDite = false;
@@ -301,6 +309,7 @@ async function enregistrer(
     destinataire: g.destinataire,
     situation,
     aPieceJointe: m.aPieceJointe === true,
+    ...(g.rangement ? { rangeLe: new Date(), rangeMotif: g.rangement } : {}),
     ...(effaceLe ? masque() : {}),
   };
   if (essai) return "enregistre";
@@ -361,6 +370,15 @@ function masque(): { nomChiffre: null; adresseChiffree: string } {
   return { nomChiffre: null, adresseChiffree: chiffrer(ADRESSE_EFFACEE)! };
 }
 
+/** Rangements sans geste humain ni dossier : une demande réservée les annule. */
+const RANGEMENTS_REVERSIBLES: ReadonlySet<string | null> = new Set<MotifRangement>([
+  "fiche-creee",
+  "rapport-automatique",
+  "message-automatique",
+  "lettre-information",
+  "code-connexion",
+]);
+
 /**
  * La copie réservée d'un message déjà inscrit : la ligne perd son texte et suit les règles des boîtes
  * réservées. Retirée pour une fiche créée ou comme rapport, ou écartée par un effacement sans avoir été traitée : elle revient.
@@ -378,9 +396,7 @@ async function passerEnReservee(
   const efface = async (): Promise<boolean> =>
     (await effacements([fromEmailHash])).has(fromEmailHash);
   const effaceAvant = await efface();
-  const retiree =
-    ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement) ||
-    ligne.rangeMotif === ("rapport-automatique" satisfies MotifRangement);
+  const retiree = RANGEMENTS_REVERSIBLES.has(ligne.rangeMotif);
   // Personne effacée, demande ouverte : visible dès CETTE écriture. Si la base coupe avant la suivante, la ligne
   // est déjà réservée et ne repasse plus ici : écartée, la demande resterait cachée.
   const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || retiree);
@@ -575,9 +591,13 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     empreinte: string,
     raison: RaisonExclusion | null,
   ): Promise<void> => {
-    if (raison && !pourBoiteReservee(m, entetes)) return exclure(m, raison);
-    const tri = classer(m, entetes);
+    // Un expéditeur automatique n'écarte plus à lui seul : `classer` range le message (réception) ou le compte.
+    const automate = raison === "robot" || raison === "code-connexion";
+    if (raison && !automate && !pourBoiteReservee(m, entetes)) return exclure(m, raison);
+    const tri = classer(m, entetes, dossier);
     if ("exclu" in tri) return exclure(m, tri.exclu);
+    // Spam : un avis d'administration qui ressemble à une publicité reste compté.
+    if (automate && dossier === "spam" && !aRetenirDuSpam(m)) return exclure(m, "spam-autre");
     const issue = await enregistrer(
       dossier,
       m,

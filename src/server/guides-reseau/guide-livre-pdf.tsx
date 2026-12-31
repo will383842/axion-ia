@@ -3,10 +3,10 @@
  * importé par aucune route (le branchement est le lot L2). Texte seulement venant du corps ; deux « images » : le logo
  * de la marque (PNG du dépôt) et des dessins vectoriels (`<Svg>`). Date de création FIXE (rendu reproductible).
  *
- * Mise en page : couverture pleine page terracotta avec motif déterministe tiré du code du guide, promesse et résumé,
- * « En chiffres » (absente si vide), sommaire numéroté en DEUX PASSES, un chapitre = une page d'ouverture (« 01 » en
- * 96 pt), encadrés, diagnostic, modèles, check-list, plan de trente jours, FAQ, glossaire sur deux colonnes, en-tête et
- * pied paginés, 4e de couverture avec le lien de contact existant.
+ * Mise en page (dessin 2027) : couverture ivoire et bas « nuit » avec arches et feuille au motif déterministe tiré du
+ * code du guide, promesse et résumé, « En chiffres » (absente si vide), sommaire numéroté en DEUX PASSES, un chapitre =
+ * une page d'ouverture (numéro 58 pt), étapes en cartes, encadrés teintés, diagnostic, modèles, check-list, plan de
+ * trente jours, FAQ, glossaire sur deux colonnes, en-tête et pied paginés, 4e de couverture avec le lien de contact.
  *
  * Coupure des mots : réglée sur CHAQUE texte par le composant local `<T>`, jamais globalement (un réglage global de
  * @react-pdf toucherait aussi les factures et les documents Qualiopi).
@@ -14,39 +14,52 @@
  * Chargé À L'APPEL (polices et moteur de rendu ne s'importent jamais au build). NE PAS "use client".
  */
 import React from "react";
-import path from "node:path";
 import { createHash } from "node:crypto";
 import {
   Document,
   Page,
   Text,
   View,
-  Image,
   Link,
   Svg,
   Path,
   Rect,
+  G,
   StyleSheet,
 } from "@react-pdf/renderer";
 import { IDENTITE_LEGALE, COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
-import { COULEURS_MARQUE as C } from "@/lib/brand/couleurs-marque";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+import {
+  C,
+  Logo,
+  SANS,
+  SERIF,
+  couperAuMot,
+  defsDecor,
+  enregistrerPolicesDecor,
+  mm,
+  portail,
+  vague,
+} from "@/lib/pdf/decor-2027";
 // Plomberie PDF (polices Fraunces / Manrope / Inconsolata enregistrées à l'import, nettoyage d'espaces) empruntée à
 // `registre-pdf` : AUCUN import direct du domaine Qualiopi ici (garde `qualiopi:isolation-check`).
-import { txt, enBuffer } from "@/features/conformite-rgpd/registre-pdf";
+import { txt as nettoyer, enBuffer } from "@/features/conformite-rgpd/registre-pdf";
 import { LIEN_CONTACT } from "./guide-pdf";
 import type { LivreAffichable, EncadreLivre, ChapitreLivre } from "./contenu-livre";
 
-const SERIF = "Fraunces";
-const SANS = "Manrope";
 const MONO = "Inconsolata";
-const MARGE = 50;
+const MARGE = mm(16);
 const LARGEUR_PAGE = 595.28;
-const LOGO = path.join(process.cwd(), "public", "logo-axion-ia-rectangle-sombre.png");
-
-const TERRA = C.terracotta; // #b23f16
 const TERRA_CLAIR = "#e9a487";
-const CREME = C.bg;
-const MOCHA = C.mocha;
+/** Couleur des cellules claires du motif (valeur d'origine, gardée : le motif reste celui d'avant). */
+const CREME = "#faf8f3";
+const TERRA = C.brique;
+
+/** Ponctuation double : jamais seule en début de ligne (espace insécable, mêmes mots). */
+const txt = (v: string): string =>
+  nettoyer(v)
+    .replace(/ ([?!:;»])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0");
 
 /** Pas de coupure de mot en fin de ligne (« con-tact »). Réglage LOCAL, posé par `<T>`. */
 const SANS_COUPURE = (mot: string): string[] => [mot];
@@ -58,308 +71,343 @@ function T(props: React.ComponentProps<typeof Text>) {
 
 const s = StyleSheet.create({
   // Couverture
-  pageCouv: { backgroundColor: TERRA, fontFamily: SANS, color: CREME },
-  motif: { position: "absolute", top: 0, left: 0 },
-  corpsCouv: { marginTop: 424, paddingHorizontal: MARGE },
-  surtitre: {
-    fontFamily: SANS,
-    fontWeight: 500,
-    fontSize: 10,
-    letterSpacing: 2,
-    color: CREME,
-    marginBottom: 18,
+  pageCouv: { backgroundColor: C.fond, fontFamily: SANS, color: C.texte },
+  fondPage: { position: "absolute", top: 0, left: 0 },
+  marque: {
+    position: "absolute",
+    top: mm(16),
+    left: mm(18),
+    flexDirection: "row",
+    alignItems: "center",
   },
+  slogan: {
+    marginLeft: mm(6),
+    width: mm(70),
+    fontSize: 11,
+    fontWeight: 700,
+    lineHeight: 1.35,
+    color: C.brique,
+  },
+  corpsCouv: { position: "absolute", top: mm(43), left: mm(18), width: mm(176) },
+  surtitre: { fontSize: 13, fontWeight: 800, color: C.framboise, marginBottom: mm(2) },
   sousTitreCouv: {
-    fontFamily: SERIF,
-    fontStyle: "italic",
-    fontSize: 15,
+    fontSize: 13,
+    fontWeight: 700,
     lineHeight: 1.4,
-    color: CREME,
-    opacity: 0.92,
-    marginTop: 18,
-    maxWidth: 400,
+    color: C.doux,
+    marginTop: mm(1),
+    maxWidth: mm(158),
   },
-  basCouv: { position: "absolute", left: MARGE, right: MARGE, bottom: 44 },
-  filetCouv: { height: 1, backgroundColor: CREME, opacity: 0.6, marginBottom: 16 },
-  ligneBas: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  groupeLogo: { flexDirection: "row", alignItems: "center" },
-  // Logo rectangle officiel, version sombre (pied et couverture sur aplat terracotta).
-  logoRond: { width: 108, height: 46, marginRight: 12 },
-  logoImg: { width: 108, height: 46 },
-  texteBas: { fontFamily: SANS, fontWeight: 500, fontSize: 10, color: CREME },
+  basCouv: {
+    position: "absolute",
+    left: mm(18),
+    right: mm(18),
+    bottom: mm(7),
+    borderTopWidth: 0.85,
+    borderTopColor: C.clair,
+    paddingTop: mm(2),
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    fontSize: 8,
+    lineHeight: 1.45,
+    color: C.clair,
+  },
   // Pages intérieures
   page: {
-    backgroundColor: C.bg,
+    backgroundColor: C.fond,
     fontFamily: SANS,
-    color: C.fg,
-    paddingTop: 60,
-    paddingBottom: 60,
+    fontSize: 10.5,
+    lineHeight: 1.36,
+    color: C.texte,
+    paddingTop: mm(30.5),
+    paddingBottom: mm(20),
     paddingHorizontal: MARGE,
   },
-  entete: {
+  enteteTitre: { fontSize: 9.5, fontWeight: 800, lineHeight: 1.35 },
+  enteteSlogan: { fontSize: 8.5, fontWeight: 700, lineHeight: 1.35, color: C.brique },
+  pied: {
     position: "absolute",
-    top: 28,
+    bottom: mm(7),
     left: MARGE,
     right: MARGE,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: C["border-strong"],
+    borderTopWidth: 0.85,
+    borderTopColor: C.filet,
+    paddingTop: mm(2),
     flexDirection: "row",
     justifyContent: "space-between",
-    fontSize: 8.5,
-    color: C["fg-soft"],
+    alignItems: "flex-end",
+    fontSize: 8,
+    lineHeight: 1.45,
+    color: C.doux,
   },
-  piedPage: {
-    position: "absolute",
-    bottom: 28,
-    left: MARGE,
-    right: MARGE,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    fontSize: 8.5,
-    color: C["fg-soft"],
+  // ⚠️ `lineHeight: 0` voulu : un `<Text render>` à interligne non nul disparaît (react-pdf 4).
+  piedNumero: {
+    width: mm(72),
+    textAlign: "right",
+    fontWeight: 800,
+    color: C.texte,
+    lineHeight: 0,
+    paddingBottom: 3,
   },
-  surtitrePage: {
-    fontFamily: SANS,
-    fontWeight: "bold",
-    fontSize: 9,
-    letterSpacing: 1.5,
-    color: C["terracotta-deep"],
-    marginBottom: 6,
+  surtitrePage: { fontSize: 10, fontWeight: 800, color: C.framboise, marginBottom: mm(1) },
+  titrePage: {
+    fontSize: 25,
+    fontWeight: 800,
+    letterSpacing: -0.8,
+    lineHeight: 1.15,
+    marginBottom: mm(5),
   },
-  titrePage: { fontFamily: SERIF, fontSize: 28, lineHeight: 1.15, color: C.fg, marginBottom: 18 },
-  sousTitrePage: { fontFamily: SERIF, fontSize: 15, lineHeight: 1.2, color: C.fg, marginBottom: 6 },
-  promesse: { fontFamily: SERIF, fontSize: 16, lineHeight: 1.45, color: C.fg, marginBottom: 22 },
-  etiquette: {
-    fontFamily: SANS,
-    fontWeight: "bold",
-    fontSize: 9,
-    letterSpacing: 1.5,
-    color: C["terracotta-deep"],
-    marginBottom: 6,
+  accent: {
+    fontFamily: SERIF,
+    fontStyle: "italic",
+    fontWeight: 400,
+    letterSpacing: 0,
+    color: C.brique,
   },
-  corps: { fontSize: 9.6, lineHeight: 1.5, color: C.fg, marginBottom: 7 },
-  corpsPetit: { fontSize: 9.2, lineHeight: 1.42, color: C.fg },
+  promesse: {
+    fontSize: 12,
+    fontWeight: 700,
+    lineHeight: 1.45,
+    color: C.briqueProfonde,
+    marginBottom: mm(5),
+  },
+  etiquette: { fontSize: 11, fontWeight: 800, color: C.texte, marginBottom: mm(1.5) },
+  corps: { marginBottom: mm(1.8) },
+  corpsPetit: { fontSize: 10, lineHeight: 1.34 },
   cartePourQui: {
-    backgroundColor: C.sand,
-    borderLeftWidth: 4,
-    borderLeftColor: TERRA,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginBottom: 22,
+    backgroundColor: C.pecheClaire,
+    borderRadius: mm(4.5),
+    paddingVertical: mm(4),
+    paddingHorizontal: mm(5),
+    marginBottom: mm(5),
   },
-  puce: { flexDirection: "row", marginBottom: 6 },
+  puce: { flexDirection: "row", marginBottom: mm(1.4) },
   pastille: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: TERRA,
-    marginTop: 4.5,
-    marginRight: 10,
+    width: mm(2.1),
+    height: mm(2.1),
+    borderRadius: mm(1.05),
+    backgroundColor: C.braise,
+    marginTop: mm(1.6),
+    marginRight: mm(2.6),
   },
-  puceTexte: { flex: 1, fontSize: 10, lineHeight: 1.5, color: C.fg },
+  puceTexte: { flex: 1 },
   // Chiffres
-  grilleChiffres: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -8 },
-  carteChiffre: {
-    width: "50%",
-    paddingHorizontal: 8,
-    marginBottom: 16,
-  },
+  grilleChiffres: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -mm(2) },
+  carteChiffre: { width: "50%", paddingHorizontal: mm(2), marginBottom: mm(4) },
   carteChiffreFond: {
-    backgroundColor: C.paper,
-    borderTopWidth: 3,
-    borderTopColor: TERRA,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    minHeight: 150,
+    backgroundColor: C.papier,
+    borderWidth: 0.85,
+    borderColor: C.filet,
+    borderRadius: mm(4.5),
+    padding: mm(5),
+    minHeight: mm(52),
   },
   chiffreValeur: {
-    fontFamily: SERIF,
-    fontWeight: "bold",
-    fontSize: 40,
-    lineHeight: 1.05,
-    color: TERRA,
+    fontSize: 34,
+    fontWeight: 800,
+    letterSpacing: -1,
+    lineHeight: 1.1,
+    color: C.framboise,
   },
-  chiffreLibelle: { fontSize: 10, lineHeight: 1.45, color: C.fg, marginTop: 8 },
-  chiffreSource: { fontSize: 7.5, lineHeight: 1.4, color: C["fg-soft"], marginTop: 8 },
+  chiffreLibelle: { fontSize: 10.5, lineHeight: 1.42, marginTop: mm(2) },
+  chiffreSource: { fontSize: 8, lineHeight: 1.4, color: C.doux, marginTop: mm(2) },
   // Sommaire
-  ligneSommaire: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    paddingVertical: 8,
+  ligneSommaire: { flexDirection: "row", alignItems: "flex-end", paddingVertical: mm(2.4) },
+  numSommaire: {
+    width: mm(13),
+    fontSize: 17,
+    fontWeight: 800,
+    lineHeight: 1.1,
+    color: C.framboise,
   },
-  numSommaire: { width: 38, fontFamily: SERIF, fontSize: 17, color: TERRA },
-  titreSommaireLigne: { flexShrink: 1, fontSize: 11.5, lineHeight: 1.3, color: C.fg },
-  titreSommairePartie: {
-    flexShrink: 1,
-    fontSize: 10.5,
-    lineHeight: 1.3,
-    color: C["fg-soft"],
-  },
+  titreSommaireLigne: { flexShrink: 1, fontSize: 12, fontWeight: 700, lineHeight: 1.3 },
+  titreSommairePartie: { flexShrink: 1, fontSize: 11, lineHeight: 1.3, color: C.doux },
   conduite: {
     flexGrow: 1,
     height: 9,
     marginHorizontal: 6,
     borderBottomWidth: 1,
-    borderBottomColor: C["border-strong"],
+    borderBottomColor: C.filet,
     borderBottomStyle: "dotted",
   },
-  pageSommaire: { width: 26, textAlign: "right", fontSize: 11, color: C.fg },
+  pageSommaire: { width: 26, textAlign: "right", fontSize: 11, fontWeight: 800 },
   // Chapitres
-  ouvertureChapitre: { marginBottom: 14 },
-  grandNum: { fontFamily: SERIF, fontWeight: "bold", fontSize: 96, lineHeight: 0.95, color: TERRA },
-  titreChapitre: { fontFamily: SERIF, fontSize: 26, lineHeight: 1.15, color: C.fg, marginTop: 4 },
+  ouvertureChapitre: { marginBottom: mm(4) },
+  ligneChapitre: { flexDirection: "row", alignItems: "center" },
+  grandNum: {
+    fontSize: 58,
+    fontWeight: 800,
+    letterSpacing: -3,
+    lineHeight: 1,
+    color: C.framboise,
+    marginRight: mm(6),
+  },
+  titreChapitre: {
+    flex: 1,
+    fontSize: 25,
+    fontWeight: 800,
+    letterSpacing: -0.8,
+    lineHeight: 1.15,
+  },
   introChapitre: {
-    fontFamily: SERIF,
-    fontStyle: "italic",
     fontSize: 12,
+    fontWeight: 700,
     lineHeight: 1.45,
-    color: C["fg-soft"],
-    marginTop: 10,
+    color: C.briqueProfonde,
+    marginTop: mm(2.4),
   },
-  filetChapitre: { width: 56, height: 3, backgroundColor: TERRA, marginTop: 14 },
-  etapes: { marginBottom: 12, marginTop: 2 },
-  etape: { flexDirection: "row", marginBottom: 7 },
+  etapes: { marginTop: mm(1.5), marginBottom: mm(2) },
+  rangeeEtapes: { flexDirection: "row", columnGap: mm(3), marginBottom: mm(3) },
+  etape: {
+    flex: 1,
+    flexDirection: "row",
+    borderRadius: mm(4.5),
+    paddingVertical: mm(3),
+    paddingHorizontal: mm(4),
+  },
   etapeNum: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: TERRA,
-    color: CREME,
-    fontFamily: SANS,
-    fontWeight: "bold",
-    fontSize: 9.5,
+    width: mm(8),
+    height: mm(8),
+    borderRadius: mm(4),
+    color: C.papier,
+    fontWeight: 800,
+    fontSize: 11,
+    lineHeight: 1.2,
     textAlign: "center",
-    paddingTop: 4.5,
-    marginRight: 10,
-    marginTop: 1,
+    paddingTop: mm(1.6),
+    marginRight: mm(3),
   },
-  etapeTitre: { fontWeight: "bold", fontSize: 10, lineHeight: 1.4, color: C.fg },
-  etapeTexte: { fontSize: 9.5, lineHeight: 1.45, color: C.fg },
+  etapeTitre: { fontWeight: 800, lineHeight: 1.3 },
+  etapeTexte: { fontSize: 10, lineHeight: 1.32 },
   // Encadrés
   encadre: {
-    marginTop: 2,
-    marginBottom: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderLeftWidth: 4,
+    marginTop: mm(1),
+    marginBottom: mm(2.4),
+    borderRadius: mm(4.5),
+    paddingVertical: mm(2.6),
+    paddingHorizontal: mm(5),
   },
-  encadreEtiquette: { fontWeight: "bold", fontSize: 9, lineHeight: 1.3, marginBottom: 6 },
-  encadreTexte: { fontSize: 9.6, lineHeight: 1.45, color: C.fg },
-  encadreModeleTexte: { fontFamily: MONO, fontSize: 9.5, lineHeight: 1.3, color: C.fg },
-  ligneAttention: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
+  encadreEtiquette: { fontWeight: 800, fontSize: 11, lineHeight: 1.3, marginBottom: mm(1.4) },
+  encadreTexte: { fontSize: 10.5, lineHeight: 1.34 },
+  encadreModeleTexte: { fontFamily: MONO, fontSize: 10, lineHeight: 1.3 },
+  ligneAttention: { flexDirection: "row", alignItems: "center", marginBottom: mm(1.4) },
   aRetenir: {
-    backgroundColor: C["sand-deep"],
-    borderLeftWidth: 4,
-    borderLeftColor: TERRA,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginTop: 4,
+    backgroundColor: C.pecheClaire,
+    borderRadius: mm(4.5),
+    paddingVertical: mm(4),
+    paddingHorizontal: mm(5),
+    marginTop: mm(1),
   },
   // Pages pratiques
-  titreSection: { fontFamily: SERIF, fontSize: 22, lineHeight: 1.2, color: C.fg, marginBottom: 6 },
-  introSection: { fontSize: 10, lineHeight: 1.5, color: C["fg-soft"], marginBottom: 12 },
-  carte: {
-    backgroundColor: C.paper,
-    borderWidth: 1,
-    borderColor: C.border,
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    marginBottom: 8,
+  titreSection: {
+    fontSize: 20,
+    fontWeight: 800,
+    letterSpacing: -0.6,
+    lineHeight: 1.2,
+    marginBottom: mm(2),
   },
-  carteTitre: { fontFamily: SERIF, fontSize: 14, lineHeight: 1.2, color: C.fg, marginBottom: 5 },
+  introSection: { color: C.doux, marginBottom: mm(3) },
+  carte: {
+    backgroundColor: C.papier,
+    borderWidth: 0.85,
+    borderColor: C.filet,
+    borderRadius: mm(4.5),
+    paddingVertical: mm(2.4),
+    paddingHorizontal: mm(5),
+    marginBottom: mm(2.2),
+  },
+  carteTitre: { fontSize: 13, fontWeight: 800, lineHeight: 1.25, marginBottom: mm(1) },
   sousEtiquette: {
-    fontWeight: "bold",
-    fontSize: 8.5,
-    letterSpacing: 1,
-    color: TERRA,
-    marginTop: 5,
-    marginBottom: 2,
+    fontWeight: 800,
+    fontSize: 9,
+    color: C.brique,
+    marginTop: mm(1.1),
+    marginBottom: mm(0.4),
   },
   boiteModele: {
-    backgroundColor: "#ecebe7",
-    paddingVertical: 9,
-    paddingHorizontal: 11,
-    marginTop: 5,
+    backgroundColor: C.fond,
+    borderRadius: mm(3),
+    paddingVertical: mm(2),
+    paddingHorizontal: mm(3.5),
+    marginTop: mm(1.6),
   },
   // Diagnostic
-  lignesDiag: { borderTopWidth: 1, borderTopColor: C["border-strong"], marginTop: 4 },
+  lignesDiag: { borderTopWidth: 1, borderTopColor: C.filet, marginTop: mm(1) },
   ligneDiag: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 7,
+    paddingVertical: mm(2),
     borderBottomWidth: 1,
-    borderBottomColor: C.border,
+    borderBottomColor: C.filet,
   },
-  numDiag: { width: 24, fontFamily: SERIF, fontSize: 12, color: TERRA },
-  questionDiag: { flex: 1, fontSize: 10, lineHeight: 1.4, paddingRight: 10 },
+  numDiag: { width: mm(9), fontSize: 12, fontWeight: 800, color: C.framboise },
+  questionDiag: { flex: 1, fontSize: 10.5, lineHeight: 1.4, paddingRight: 10 },
   colDiag: { width: 40, alignItems: "center" },
-  enteteColDiag: { fontWeight: "bold", fontSize: 8.5, letterSpacing: 1, color: C["fg-soft"] },
-  palier: { flexDirection: "row", marginBottom: 8 },
-  palierSeuil: {
-    width: 120,
-    fontWeight: "bold",
-    fontSize: 10,
-    lineHeight: 1.4,
-    color: C["terracotta-deep"],
-    paddingRight: 10,
-  },
-  palierTexte: { flex: 1, fontSize: 10, lineHeight: 1.45 },
+  enteteColDiag: { fontWeight: 800, fontSize: 9, color: C.doux },
+  palier: { flexDirection: "row", marginBottom: mm(2) },
+  palierSeuil: { width: mm(42), fontWeight: 800, color: C.briqueProfonde, paddingRight: 10 },
+  palierTexte: { flex: 1 },
   // Check-list, erreurs, plan
-  ligneCase: { flexDirection: "row", marginBottom: 7 },
-  caseSvg: { marginRight: 10, marginTop: 2 },
+  ligneCase: { flexDirection: "row", marginBottom: mm(2) },
+  caseSvg: { marginRight: 10, marginTop: 2.5 },
   semaine: {
-    backgroundColor: C.paper,
-    borderTopWidth: 3,
-    borderTopColor: TERRA,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 10,
+    backgroundColor: C.papier,
+    borderWidth: 0.85,
+    borderColor: C.filet,
+    borderRadius: mm(4.5),
+    paddingVertical: mm(3),
+    paddingHorizontal: mm(5),
+    marginBottom: mm(3),
   },
-  semaineTitre: {
-    fontFamily: SERIF,
-    fontWeight: "bold",
-    fontSize: 13,
-    color: TERRA,
-    marginBottom: 2,
-  },
-  semaineObjectif: { fontWeight: "bold", fontSize: 10, lineHeight: 1.4, marginBottom: 5 },
-  erreur: { flexDirection: "row", marginBottom: 9 },
+  semaineTitre: { fontWeight: 800, fontSize: 13, color: C.framboise, marginBottom: 2 },
+  semaineObjectif: { fontWeight: 700, lineHeight: 1.4, marginBottom: mm(1.6) },
+  erreur: { flexDirection: "row", marginBottom: mm(3) },
   // FAQ, glossaire
-  question: {
-    fontFamily: SERIF,
-    fontWeight: "bold",
-    fontSize: 11.5,
-    lineHeight: 1.3,
-    marginBottom: 3,
-  },
-  deuxColonnes: { flexDirection: "row", marginHorizontal: -8 },
-  colonne: { width: "50%", paddingHorizontal: 8 },
-  terme: { fontWeight: "bold", fontSize: 10, color: TERRA, marginBottom: 1 },
-  definition: { fontSize: 9.5, lineHeight: 1.45, marginBottom: 9 },
+  question: { fontWeight: 800, fontSize: 11.5, lineHeight: 1.3, marginBottom: 3 },
+  deuxColonnes: { flexDirection: "row", marginHorizontal: -mm(3) },
+  colonne: { width: "50%", paddingHorizontal: mm(3) },
+  terme: { fontWeight: 800, color: C.brique, marginBottom: 1 },
+  definition: { fontSize: 10, lineHeight: 1.34, marginBottom: mm(3) },
   conclusion: {
-    fontFamily: SERIF,
-    fontStyle: "italic",
-    fontSize: 13,
+    fontSize: 12,
     lineHeight: 1.5,
-    color: C.fg,
+    backgroundColor: C.pecheClaire,
+    borderRadius: mm(4.5),
+    paddingVertical: mm(4),
+    paddingHorizontal: mm(5),
   },
   // 4e de couverture
-  pageDos: { backgroundColor: TERRA, fontFamily: SANS, color: CREME, paddingHorizontal: MARGE },
-  titreDos: { fontFamily: SERIF, fontWeight: "bold", fontSize: 26, color: CREME, marginBottom: 12 },
-  texteDos: { fontSize: 12, lineHeight: 1.6, color: CREME, marginBottom: 20, maxWidth: 400 },
+  pageDos: { backgroundColor: C.prune, fontFamily: SANS, color: C.clair, fontSize: 10.5 },
+  contenuDos: { position: "absolute", top: mm(26), left: mm(18), width: mm(150) },
+  titreDos: {
+    fontSize: 26,
+    fontWeight: 800,
+    letterSpacing: -0.8,
+    lineHeight: 1.2,
+    color: C.clair,
+    marginBottom: mm(3),
+  },
+  texteDos: {
+    fontSize: 12,
+    lineHeight: 1.55,
+    color: C.clair,
+    marginBottom: mm(6),
+    maxWidth: mm(140),
+  },
   boutonLien: {
     alignSelf: "flex-start",
-    backgroundColor: CREME,
-    color: C["terracotta-deep"],
-    fontWeight: "bold",
+    backgroundColor: C.safran,
+    color: C.texte,
+    borderRadius: mm(3.5),
+    fontWeight: 800,
     fontSize: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 22,
+    paddingVertical: mm(3.5),
+    paddingHorizontal: mm(7),
     textDecoration: "none",
-    marginBottom: 10,
+    marginBottom: mm(3),
   },
-  urlDos: { fontSize: 10, color: CREME, marginBottom: 6 },
+  urlDos: { fontSize: 10, color: C.clair, marginBottom: 6 },
 });
 
 const DATE_FIXE = new Date("2026-01-01T00:00:00Z");
@@ -436,24 +484,63 @@ export function cellulesMotif(code: string): CelluleMotif[] {
   return cellules;
 }
 
-function MotifCouverture({ code }: { code: string }) {
+/** Bas « nuit », arches et feuille : le motif propre au guide est dessiné DANS la feuille. */
+function FondCouverture({ code }: { code: string }) {
   const cellules = cellulesMotif(code);
+  const echelle = 52 / LARGEUR_PAGE;
   return (
-    <Svg width={LARGEUR_PAGE} height={MOTIF.hauteur} style={s.motif}>
-      {cellules.map((c, i) =>
-        c.rempli ? (
-          <Path key={i} d={c.d} fill={c.couleur} opacity={c.opacite} />
-        ) : (
-          <Path
-            key={i}
-            d={c.d}
-            fill="none"
-            stroke={c.couleur}
-            strokeWidth={2.2}
-            opacity={c.opacite}
-          />
-        ),
-      )}
+    <Svg width={mm(210)} height={mm(297)} viewBox="0 0 210 297" style={s.fondPage}>
+      {defsDecor()}
+      <Path d="M0 158A24 24 0 0 1 24 134H210V297H0Z" fill="url(#d7nuit)" />
+      {portail(158, 275, 1.04, true)}
+      <G transform="rotate(-5 72 214)">
+        <Rect x={38} y={164} width={66} height={88} rx={4} fill={C.fond} />
+        <Rect x={45} y={172} width={30} height={5} rx={2.5} fill={C.brique} />
+        <Rect x={45} y={181} width={19} height={2.6} rx={1.3} fill={C.filet} />
+        <G transform={`translate(45 190) scale(${echelle})`}>
+          {cellules.map((c, i) => {
+            const couleur = c.couleur === TERRA_CLAIR ? C.mandarine : C.framboise;
+            return c.rempli ? (
+              <Path key={i} d={c.d} fill={couleur} opacity={c.opacite + 0.3} />
+            ) : (
+              <Path
+                key={i}
+                d={c.d}
+                fill="none"
+                stroke={couleur}
+                strokeWidth={3.5}
+                opacity={c.opacite + 0.3}
+              />
+            );
+          })}
+        </G>
+        <Rect x={66} y={232} width={31} height={13} rx={4} fill={C.safran} />
+        <Rect x={71} y={237.2} width={21} height={2.8} rx={1.4} fill={C.texte} />
+        <Path d="M50 232.6a6.4 6.4 0 1 0 0.01 0Z" fill={C.vert} />
+        <Path
+          d="M47 239.2l2.2 2.2 4.2-4.6"
+          fill="none"
+          stroke={C.papier}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </G>
+      {vague(118, 150, C.clair, 1.2)}
+      {vague(124, 157, C.safran, 1.2)}
+      <Path d="M24 259a3 3 0 1 0 0.01 0Z" fill={C.safran} />
+      <Rect
+        x={108.5}
+        y={250.5}
+        width={7}
+        height={7}
+        rx={1}
+        fill={C.brique}
+        stroke={C.clair}
+        strokeWidth={0.7}
+      />
+      <Path d="M24 152l6 2-5 4z" fill={C.anis} stroke={C.clair} strokeWidth={0.7} />
+      <Rect x={0} y={273} width={210} height={24} fill={C.nuit} />
     </Svg>
   );
 }
@@ -488,19 +575,59 @@ function Repere({ id, collecte }: { id: string; collecte: Collecte }) {
   );
 }
 
+/** En-tête (logo, partie, titre, slogan, arches sur un filet brique) et pied paginé des pages intérieures. */
 function Cadre({ titre, partie }: { titre: string; partie: string }) {
-  const court = txt(titre).length > 56 ? `${txt(titre).slice(0, 55).trimEnd()}…` : txt(titre);
+  const coupe = (t: string) => (t.length > 58 ? `${t.slice(0, 57).trimEnd()}…` : t);
   return (
     <>
-      <View style={s.entete} fixed>
-        <T>{court}</T>
-        <T>{txt(partie)}</T>
+      <View style={{ position: "absolute", top: 0, left: 0, width: mm(210), height: mm(27) }} fixed>
+        <Svg width={mm(210)} height={mm(27)} viewBox="0 0 210 27">
+          {defsDecor()}
+          <Rect x={0} y={25} width={210} height={1.3} fill="url(#d7br)" />
+          {portail(186, 25, 0.17, true)}
+          {portail(171.5, 25, 0.12, false)}
+        </Svg>
+        <View style={{ position: "absolute", left: MARGE, top: mm(7) }}>
+          <Logo largeur={mm(28)} />
+        </View>
+        <View style={{ position: "absolute", left: mm(49), top: mm(6), width: mm(112) }}>
+          <T style={s.enteteTitre}>{`Guide pratique · ${coupe(txt(partie))}`}</T>
+          <T style={s.enteteTitre}>{coupe(txt(titre))}</T>
+          <T style={s.enteteSlogan}>{SLOGAN_AXION_COURT}</T>
+        </View>
       </View>
-      <View style={s.piedPage} fixed>
-        <T>Axion IA · axion-ia.com</T>
-        <T render={({ pageNumber, totalPages }) => `page ${pageNumber} / ${totalPages}`} />
+      <View style={s.pied} fixed>
+        <View>
+          <T>{`${IDENTITE_LEGALE.legalName} · Partout en France`}</T>
+          <T>{`${COORDONNEES_PUBLIQUES.contactEmail} · axion-ia.com`}</T>
+        </View>
+        <Text
+          style={s.piedNumero}
+          render={({ pageNumber, totalPages }) =>
+            `Axion-IA.com · ${IDENTITE_LEGALE.legalName} · Page ${pageNumber} / ${totalPages}`
+          }
+          fixed
+        />
       </View>
     </>
+  );
+}
+
+/** Titre avec un mot en Fraunces italique (mêmes mots, même ordre). */
+function TitreAccent({
+  style,
+  texte,
+}: {
+  style: ReturnType<typeof StyleSheet.create>[string];
+  texte: string;
+}) {
+  const [avant, mot, apres] = couperAuMot(texte);
+  return (
+    <T style={style}>
+      {avant}
+      {mot === "" ? null : <Text style={s.accent}>{mot}</Text>}
+      {apres}
+    </T>
   );
 }
 
@@ -553,7 +680,7 @@ function TitrePartie({
     <View wrap={false}>
       <Repere id={id} collecte={collecte} />
       <T style={s.surtitrePage}>{etiquette}</T>
-      <T style={s.titreSection}>{titre}</T>
+      <TitreAccent style={s.titreSection} texte={titre} />
       {intro ? <T style={s.introSection}>{txt(intro)}</T> : <View style={{ height: 8 }} />}
       {children}
     </View>
@@ -580,20 +707,45 @@ function Partie(props: {
   );
 }
 
+/**
+ * Glossaire sur deux colonnes, sécable ENTRE deux définitions, jamais au milieu d'une. Le premier
+ * bloc (la tête de chaque colonne) part avec le titre ; le reste passe à la page suivante au besoin.
+ */
+function blocsGlossaire(glossaire: LivreAffichable["glossaire"]): React.ReactNode[] {
+  if (glossaire.length === 0) return [];
+  const moitie = Math.ceil(glossaire.length / 2);
+  const colonnes = [glossaire.slice(0, moitie), glossaire.slice(moitie)];
+  const rangee = (cle: string, debut: number, fin: number | undefined, insecable: boolean) => (
+    <View key={cle} style={s.deuxColonnes} wrap={!insecable}>
+      {colonnes.map((colonne, col) => (
+        <View key={col} style={s.colonne}>
+          {colonne.slice(debut, fin).map((g, i) => (
+            <View key={i} wrap={false}>
+              <T style={s.terme}>{txt(g.terme)}</T>
+              <T style={s.definition}>{txt(g.definition)}</T>
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+  return [rangee("tete", 0, 1, true), rangee("suite", 1, undefined, false)];
+}
+
 const SORTES_ENCADRE: Record<
   EncadreLivre["type"],
-  { libelle: string; fond: string; bord: string; texte: string }
+  { libelle: string; fond: string; texte: string }
 > = {
-  exemple: { libelle: "Exemple", fond: C.sand, bord: TERRA, texte: C["terracotta-deep"] },
-  attention: { libelle: "Attention", fond: C.paper, bord: MOCHA, texte: MOCHA },
-  astuce: { libelle: "Astuce", fond: C["sage-soft"], bord: C.sage, texte: "#3f4a38" },
-  modele: { libelle: "Modèle à copier", fond: "#ecebe7", bord: C["fg-soft"], texte: C.fg },
+  exemple: { libelle: "Exemple", fond: C.safran, texte: C.texte },
+  attention: { libelle: "Attention", fond: C.rose, texte: C.framboise },
+  astuce: { libelle: "Astuce", fond: C.anis, texte: C.texte },
+  modele: { libelle: "Modèle à copier", fond: C.papier, texte: C.brique },
 };
 
 function Triangle() {
   return (
     <Svg width={15} height={13} style={{ marginRight: 7 }}>
-      <Path d="M7.5 0.5 L14.5 12.5 L0.5 12.5 Z" fill={MOCHA} />
+      <Path d="M7.5 0.5 L14.5 12.5 L0.5 12.5 Z" fill={C.framboise} />
       <Rect x={6.8} y={4.4} width={1.4} height={4.4} fill={CREME} />
       <Rect x={6.8} y={9.6} width={1.4} height={1.4} fill={CREME} />
     </Svg>
@@ -610,17 +762,7 @@ function Encadre({ e }: { e: EncadreLivre }) {
       style={{
         ...s.encadre,
         backgroundColor: k.fond,
-        borderLeftColor: k.bord,
-        ...(attention
-          ? {
-              borderTopWidth: 1,
-              borderBottomWidth: 1,
-              borderRightWidth: 1,
-              borderTopColor: C["border-strong"],
-              borderBottomColor: C["border-strong"],
-              borderRightColor: C["border-strong"],
-            }
-          : {}),
+        ...(modele ? { borderWidth: 0.85, borderColor: C.filet } : {}),
       }}
       wrap={modele}
       minPresenceAhead={modele ? 120 : 0}
@@ -634,6 +776,44 @@ function Encadre({ e }: { e: EncadreLivre }) {
         <T style={[s.encadreEtiquette, { color: k.texte }]}>{etiquette}</T>
       )}
       <T style={modele ? s.encadreModeleTexte : s.encadreTexte}>{txt(e.texte)}</T>
+    </View>
+  );
+}
+
+const TEINTES_ETAPES: ReadonlyArray<readonly [string, string]> = [
+  [C.pecheClaire, C.brique],
+  [C.rose, C.framboise],
+  [C.anis, C.vert],
+  [C.pecheClaire, C.prune],
+];
+
+/** « Pas à pas » : cartes teintées, deux par rangée ; une rangée ne se coupe pas. */
+function Etapes({ etapes }: { etapes: ChapitreLivre["etapes"] }) {
+  const rangees: number[][] = [];
+  etapes.forEach((_, i) => (i % 2 === 0 ? rangees.push([i]) : rangees.at(-1)!.push(i)));
+  const carte = (i: number) => {
+    const [fond, plein] = TEINTES_ETAPES[i % TEINTES_ETAPES.length]!;
+    return (
+      <View key={i} style={[s.etape, { backgroundColor: fond }]}>
+        <T style={[s.etapeNum, { backgroundColor: plein }]}>{String(i + 1)}</T>
+        <View style={{ flex: 1 }}>
+          <T style={s.etapeTitre}>{txt(etapes[i]!.titre)}</T>
+          <T style={s.etapeTexte}>{txt(etapes[i]!.texte)}</T>
+        </View>
+      </View>
+    );
+  };
+  return (
+    <View style={s.etapes}>
+      {rangees.map((r, n) => (
+        <View key={n} wrap={false}>
+          {n === 0 ? <T style={s.etiquette}>Pas à pas</T> : null}
+          <View style={s.rangeeEtapes}>
+            {r.map(carte)}
+            {r.length === 1 ? <View style={{ flex: 1 }} /> : null}
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
@@ -655,20 +835,7 @@ function CorpsChapitre({ ch }: { ch: ChapitreLivre }) {
           <T style={s.corps} orphans={3} widows={3}>
             {txt(p)}
           </T>
-          {j === posEtapes && ch.etapes.length > 0 && (
-            <View style={s.etapes}>
-              <T style={s.etiquette}>Pas à pas</T>
-              {ch.etapes.map((et, i) => (
-                <View key={i} style={s.etape} wrap={false}>
-                  <T style={s.etapeNum}>{String(i + 1)}</T>
-                  <View style={{ flex: 1 }}>
-                    <T style={s.etapeTitre}>{txt(et.titre)}</T>
-                    <T style={s.etapeTexte}>{txt(et.texte)}</T>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
+          {j === posEtapes && ch.etapes.length > 0 && <Etapes etapes={ch.etapes} />}
           {(apres.get(j) ?? []).map((e, i) => (
             <Encadre key={i} e={e} />
           ))}
@@ -736,37 +903,43 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
       creationDate={DATE_FIXE}
       modificationDate={DATE_FIXE}
     >
-      {/* Couverture : pleine page terracotta, ni en-tête ni pied */}
+      {/* Couverture : ni en-tête ni pied paginé */}
       <Page size="A4" style={s.pageCouv}>
-        <MotifCouverture code={code} />
+        <FondCouverture code={code} />
+        <View style={s.marque}>
+          <Logo largeur={mm(45)} />
+          <T style={s.slogan}>{SLOGAN_AXION_COURT}</T>
+        </View>
         <View style={s.corpsCouv}>
-          <T style={s.surtitre}>Guide pratique · Collection Axion IA</T>
-          <T
+          <T style={s.surtitre}>Guide pratique · Collection Axion-IA.com</T>
+          <TitreAccent
             style={{
-              fontFamily: SERIF,
-              fontWeight: "bold",
+              fontWeight: 800,
+              letterSpacing: -1.5,
               fontSize: taillePoliceTitre(titre),
               maxLines: 4,
-              lineHeight: 1.08,
-              color: CREME,
+              lineHeight: 1.05,
+              marginBottom: mm(1.5),
             }}
-          >
-            {titre}
-          </T>
+            texte={titre}
+          />
+          <Svg width={mm(80)} height={mm(4)} viewBox="0 0 80 4">
+            <Path
+              d="M1 2.6Q20 0.4 40 2.2T79 2"
+              fill="none"
+              stroke={C.braise}
+              strokeWidth={1}
+              strokeLinecap="round"
+            />
+          </Svg>
           {livre.sousTitre !== "" && <T style={s.sousTitreCouv}>{txt(livre.sousTitre)}</T>}
         </View>
         <View style={s.basCouv}>
-          <View style={s.filetCouv} />
-          <View style={s.ligneBas}>
-            <View style={s.groupeLogo}>
-              <View style={s.logoRond}>
-                {/* eslint-disable-next-line jsx-a11y/alt-text -- <Image> de @react-pdf, pas un <img> HTML */}
-                <Image src={LOGO} style={s.logoImg} />
-              </View>
-              <T style={s.texteBas}>Axion IA · Édition {txt(livre.edition)}</T>
-            </View>
-            <T style={s.texteBas}>Partout en France</T>
+          <View>
+            <T>{`${IDENTITE_LEGALE.legalName} · Partout en France`}</T>
+            <T>{`${COORDONNEES_PUBLIQUES.contactEmail} · axion-ia.com`}</T>
           </View>
+          <T style={{ fontWeight: 800 }}>Axion-IA.com · Édition {txt(livre.edition)}</T>
         </View>
       </Page>
 
@@ -775,7 +948,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
         <Page size="A4" style={s.page}>
           <Cadre titre={titre} partie={partieDe("Promesse et résumé")} />
           <T style={s.surtitrePage}>Avant de commencer</T>
-          <T style={s.titrePage}>Ce que ce guide vous apporte</T>
+          <TitreAccent style={s.titrePage} texte="Ce que ce guide vous apporte" />
           {livre.promesse !== "" && <T style={s.promesse}>{txt(livre.promesse)}</T>}
           {livre.pourQui !== "" && (
             <View style={s.cartePourQui} wrap={false}>
@@ -838,7 +1011,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
           <Cadre titre={titre} partie="Faites le point" />
           <Repere id="diagnostic" collecte={collecte} />
           <T style={s.surtitrePage}>Diagnostic</T>
-          <T style={s.titrePage}>Faites le point</T>
+          <TitreAccent style={s.titrePage} texte="Faites le point" />
           {livre.diagnostic.consigne !== "" && (
             <T style={s.introSection}>{txt(livre.diagnostic.consigne)}</T>
           )}
@@ -917,10 +1090,11 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
           <Cadre titre={titre} partie={`${num(i)} · ${txt(ch.titre)}`} />
           <View style={s.ouvertureChapitre}>
             <Repere id={`ch${i}`} collecte={collecte} />
-            <T style={s.grandNum}>{num(i)}</T>
-            <T style={s.titreChapitre}>{txt(ch.titre)}</T>
+            <View style={s.ligneChapitre} wrap={false}>
+              <T style={s.grandNum}>{num(i)}</T>
+              <TitreAccent style={s.titreChapitre} texte={txt(ch.titre)} />
+            </View>
             {ch.intro !== "" && <T style={s.introChapitre}>{txt(ch.intro)}</T>}
-            <View style={s.filetChapitre} />
           </View>
           <CorpsChapitre ch={ch} />
         </Page>
@@ -944,7 +1118,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             titre="Des exemples dans votre métier"
             intro="Des situations fictives et anonymes, pour vous reconnaître et vous inspirer."
             elements={livre.exemplesMetiers.map((m, i) => (
-              <View key={i} style={s.carte}>
+              <View key={i} style={s.carte} wrap={false}>
                 <T style={s.carteTitre}>{txt(m.metier)}</T>
                 <T style={s.sousEtiquette}>La situation</T>
                 <T style={s.corpsPetit}>{txt(m.situation)}</T>
@@ -962,7 +1136,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             titre="Modèles à copier"
             intro="Copiez, remplacez ce qui est entre crochets, puis relisez toujours le résultat."
             elements={livre.modeles.map((m, i) => (
-              <View key={i} style={s.carte}>
+              <View key={i} style={s.carte} wrap={false}>
                 <T style={s.carteTitre}>{txt(m.titre)}</T>
                 <T style={s.sousEtiquette}>
                   {m.type === "prompt"
@@ -1031,7 +1205,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             etiquette="Vos questions"
             titre="Questions fréquentes"
             elements={livre.faq.map((f, i) => (
-              <View key={i} style={{ marginBottom: 10 }}>
+              <View key={i} style={{ marginBottom: 10 }} wrap={false}>
                 <T style={s.question}>{txt(f.question)}</T>
                 <T style={s.corpsPetit}>{txt(f.reponse)}</T>
               </View>
@@ -1042,28 +1216,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             collecte={collecte}
             etiquette="Les mots utiles"
             titre="Glossaire"
-            elements={
-              livre.glossaire.length === 0
-                ? []
-                : [
-                    <View key="g" style={s.deuxColonnes} wrap={false}>
-                      {[0, 1].map((col) => (
-                        <View key={col} style={s.colonne}>
-                          {livre.glossaire
-                            .filter(
-                              (_, i) => (i < Math.ceil(livre.glossaire.length / 2) ? 0 : 1) === col,
-                            )
-                            .map((g, i) => (
-                              <View key={i}>
-                                <T style={s.terme}>{txt(g.terme)}</T>
-                                <T style={s.definition}>{txt(g.definition)}</T>
-                              </View>
-                            ))}
-                        </View>
-                      ))}
-                    </View>,
-                  ]
-            }
+            elements={blocsGlossaire(livre.glossaire)}
           />
           <Partie
             id="conclusion"
@@ -1083,16 +1236,29 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
         </Page>
       )}
 
-      {/* 4e de couverture : ni en-tête ni pied */}
+      {/* 4e de couverture : ni en-tête ni pied paginé */}
       <Page size="A4" style={s.pageDos}>
-        <View style={{ marginTop: 110 }}>
+        <Svg width={mm(210)} height={mm(297)} viewBox="0 0 210 297" style={s.fondPage}>
+          {defsDecor()}
+          <Rect x={0} y={0} width={210} height={297} fill="url(#d7nuit)" />
+          {portail(164, 273, 0.6, true)}
+          {portail(122, 273, 0.38, false)}
+          <Rect x={0} y={273} width={210} height={24} fill={C.nuit} />
+        </Svg>
+        <View style={s.contenuDos}>
+          <View style={{ marginBottom: mm(8) }}>
+            <Logo largeur={mm(40)} />
+            <T style={[s.enteteSlogan, { color: C.clair, fontSize: 11, marginTop: mm(3) }]}>
+              {SLOGAN_AXION_COURT}
+            </T>
+          </View>
           {livre.resume.length > 0 && (
-            <View style={{ marginBottom: 34 }}>
-              <T style={[s.surtitre, { marginBottom: 12 }]}>Dans ce guide</T>
+            <View style={{ marginBottom: mm(8) }}>
+              <T style={[s.etiquette, { color: C.clair }]}>Dans ce guide</T>
               {livre.resume.map((r, i) => (
                 <View key={i} style={s.puce}>
-                  <View style={[s.pastille, { backgroundColor: TERRA_CLAIR }]} />
-                  <T style={[s.puceTexte, { color: CREME }]}>{txt(r)}</T>
+                  <View style={[s.pastille, { backgroundColor: C.safran }]} />
+                  <T style={s.puceTexte}>{txt(r)}</T>
                 </View>
               ))}
             </View>
@@ -1103,27 +1269,16 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             répondons avec plaisir, partout en France.
           </T>
           <Link src={LIEN_CONTACT} style={s.boutonLien}>
-            Contacter Axion IA
+            Contacter Axion-IA.com
           </Link>
           <T style={s.urlDos}>{LIEN_CONTACT}</T>
         </View>
         <View style={s.basCouv}>
-          <View style={s.filetCouv} />
-          <View style={s.ligneBas}>
-            <View style={s.groupeLogo}>
-              <View style={s.logoRond}>
-                {/* eslint-disable-next-line jsx-a11y/alt-text -- <Image> de @react-pdf, pas un <img> HTML */}
-                <Image src={LOGO} style={s.logoImg} />
-              </View>
-              <View>
-                <T style={s.texteBas}>{entite}</T>
-                <T style={[s.texteBas, { fontWeight: "normal", fontSize: 9 }]}>
-                  {COORDONNEES_PUBLIQUES.contactEmail}
-                </T>
-              </View>
-            </View>
-            <T style={s.texteBas}>Partout en France</T>
+          <View>
+            <T style={{ fontWeight: 800 }}>{entite}</T>
+            <T>{COORDONNEES_PUBLIQUES.contactEmail}</T>
           </View>
+          <T>Partout en France</T>
         </View>
       </Page>
     </Document>
@@ -1147,6 +1302,7 @@ export async function rendreLivrePdfDetail(
   livre: LivreAffichable,
   code: string,
 ): Promise<RenduLivre> {
+  enregistrerPolicesDecor();
   const collecte1: Collecte = {};
   const passe1 = await enBuffer(
     <LivrePdf livre={livre} code={code} numeros={null} collecte={collecte1} />,
