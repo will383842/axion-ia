@@ -258,11 +258,6 @@ dire "Contrat apporteur, version suivante déjà signée ou proposée" "$SUIVANT
 dire "Commission à verser dont la facture payée n'a pas ses encaissements" \
   "$(oui_non "$ENCAISSEMENT" "au moins une" aucune)" inconnu
 dire "Apporteur signé sans fichier de contrat" "$(oui_non "$SANS_CONTRAT" "au moins un" aucun)" inconnu
-dire "Reprise ou avoir partiel de client en attente sur une commission facturée et non virée" \
-  "$(oui_non "$ATTENTE" "au moins un" aucun)" inconnu
-dire "Facture d'apporteur émise et non virée" "$(oui_non "$A_VIRER" "au moins une" aucune)" inconnu
-dire "Challenge portant une décision d'annonce" "$(oui_non "$ANNONCE" "au moins un" aucun)" inconnu
-dire "Prime en attente de validation" "$(oui_non "$PRIME" "au moins une" aucune)" inconnu
 comparer_scripts "${@:3}"
 CERTIFICAT="$(certificat_servi)"
 dire "Certificat de l'origine pour coolify, jours restants" "$(jours_restants "$CERTIFICAT")"
