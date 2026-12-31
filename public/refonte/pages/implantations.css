@@ -5,6 +5,12 @@
  * site. Aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 16 px ; cibles tactiles ≥ 44 px ; dimensions
  * réservées (CLS 0). Le contenu est entier sans JavaScript. Source : maquettes 37-implantations (16/12/2026).
  */
+/*
+ * Largeurs en « em » et non en « ch » (2026-12-31, décalages à l'arrivée de la police). « ch » suit la largeur du « 0 »
+ * de la police affichée : 0,674 em pour Manrope en graisse 800, environ 0,552 em pour la police de repli. Le bloc
+ * était donc plus étroit avant la police, prenait une ligne de plus, puis remontait. Équivalences Manrope (chasse du
+ * « 0 ») : 400 = 0,61 em ; 500 = 0,626 ; 600 = 0,642 ; 700 = 0,658 ; 800 = 0,674. Rendu final inchangé.
+ */
 .p27 .im-pg {
   position: relative;
   overflow-x: clip;
@@ -13,7 +19,7 @@
   font-size: var(--fs-h1-long);
   text-wrap: balance;
   overflow-wrap: anywhere;
-  max-width: 24ch;
+  max-width: 16.176em;
 }
 .p27 .im-pg .p27-fil a {
   display: inline-flex;
@@ -35,7 +41,7 @@
   font-weight: 700;
 }
 .p27 .im-appui {
-  max-width: 62ch;
+  max-width: 37.82em;
   margin: var(--s-2) 0;
   font-size: var(--fs-body);
   line-height: 1.6;
@@ -210,6 +216,18 @@
 .p27 .im-chiffres strong {
   font: 800 var(--fs-h3) / 1.1 var(--font-sans);
 }
+/* « En bref » : titre à gauche, texte à droite, comme les bandes de la fiche locale */
+@media (min-width: 1200px) {
+  .p27 .im-loc .im-bref-g {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 3vw, 48px);
+    align-items: start;
+  }
+  .p27 .im-loc .im-bref-g > .p27-h {
+    margin-bottom: 0;
+  }
+}
 .p27 .im-bref p {
   max-width: 62ch;
   margin: 0 0 var(--s-2);
@@ -319,7 +337,7 @@
 }
 .p27 .im-hub .imh-hero .p27-h--1 {
   margin: var(--s-3) 0 0;
-  max-width: 15ch;
+  max-width: 10.11em;
   font-size: var(--fs-h1);
   text-wrap: balance;
   overflow-wrap: normal;
@@ -334,6 +352,7 @@
 .p27 .im-hub .imh-hero .imh-st {
   color: var(--color-fg);
   font-weight: 500;
+  max-width: 21.284em;
 }
 .p27 .im-hub .imh-act {
   display: flex;
@@ -1014,7 +1033,7 @@
 }
 /* téléphone et tablette (REFONTE-476) : le visuel passe sous le titre, avant le paragraphe. L'ordre du HTML ne change
    pas : seul l'affichage déplace une image non focalisable ; le lien vers la galerie reste en dernier. */
-@media (max-width: 899px) {
+@media (max-width: 899.98px) {
   .p27 .im-loc .im-hero-l {
     display: flex;
     flex-direction: column;
@@ -1381,22 +1400,25 @@
   min-width: 0;
   margin: 0;
 }
-.p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul > li,
-.p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul > li {
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul > li {
   padding: var(--s-1) var(--s-3) var(--s-2);
   border: 1px solid var(--color-sand-deep);
   border-radius: var(--radius-card);
   background: var(--color-paper);
 }
-.p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul > li a {
-  display: flex;
-}
+/* « Sources » repliées : même interligne entre toutes les lignes, y compris celles sur deux lignes */
 .p27 .im-loc #fiche-locale section[aria-labelledby="ville-sources"] ul {
+  display: grid;
   gap: 0;
+  margin-block: var(--s-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .im-loc #fiche-locale section[aria-labelledby="ville-sources"] li a {
+  padding-block: 10px;
 }
 @media (min-width: 640px) {
-  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul,
-  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-accompagnements"] ul {
+  .p27 .im-loc #fiche-locale section[aria-labelledby="ville-ecosysteme"] ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1434,4 +1456,19 @@
     letter-spacing: -0.01em;
     hyphens: none;
   }
+}
+
+/*
+ * Premier écran : repli calibré lettre à lettre (faces de `titres-repli.css`), pour qu'aucune ligne ne change quand
+ * « Manrope 2027 » arrive. Sans Arial ni Liberation Sans, « Manrope Fallback » s'applique comme avant.
+ */
+.p27 .im-loc .im-hero,
+.p27 .im-hub .imh-hero {
+  --font-sans:
+    "Manrope 2027", "Manrope Repli Titres", "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    system-ui, sans-serif;
+  font-family: var(--font-sans);
+  --font-serif:
+    var(--font-fraunces), "Fraunces Repli Titres", "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype",
+    Cambria, Georgia, serif;
 }

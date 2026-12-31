@@ -16,9 +16,9 @@
 //     l'appelant, côté serveur, qui le constate (`lireLivret() !== null`) et le dit par
 //     `livretDisponible`.
 
-import { dateFrancaise } from "./signature-regles";
 import { dateEffetAvenant } from "./regle-attribution";
 import { numeroDeVersionCible } from "./avenant/noms-pieces";
+import { jourEnLettres, jourParisDe } from "./challenge-regles";
 
 /** Ce qu'il faut savoir du dossier pour décider des lignes à montrer. */
 export interface ContexteDocuments {
@@ -283,7 +283,7 @@ export function avenant28Affiche(
   const effet = avenant.statut === "enregistre" ? dateEffetAvenant(avenant) : null;
   return {
     statut: avenant.statut,
-    titre: `Avenant 2.8 (accepté le ${dateFrancaise(avenant.accepteAt)})`,
+    titre: `Avenant 2.8 (accepté le ${jourEnLettres(jourParisDe(avenant.accepteAt), true)})`,
     description: "La version 2.8 de votre contrat, avec la preuve de votre acceptation.",
     action: e.lienPdf ? "Ouvrir l'avenant (PDF)" : null,
     href: e.lienPdf,
@@ -308,7 +308,7 @@ export function avenantAffiche(
   if (numero === 1) return vue;
   return {
     ...vue,
-    titre: `Avenant n° ${numero}, version ${avenant.versionCible} (accepté le ${dateFrancaise(avenant.accepteAt as Date)})`,
+    titre: `Avenant n° ${numero}, version ${avenant.versionCible} (accepté le ${jourEnLettres(jourParisDe(avenant.accepteAt as Date), true)})`,
     description: `La version ${avenant.versionCible} de votre contrat, avec la preuve de votre acceptation.`,
   };
 }

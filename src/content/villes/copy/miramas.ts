@@ -49,7 +49,7 @@ export const MIRAMAS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Miramas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Miramas des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
         whyHere: [
           "Carrefour logistique de l'ouest provençal : la plateforme Clésud (280 ha, 720 000 m² d'entrepôts, opérateurs comme ID Logistics, Alinéa ou Rexel) raccordée à la 2e gare de triage de France et à 25 min du port de Fos. Pour ces acteurs supply chain et e-commerce, on construit des portails B2B, des suivis de commande temps réel et des agents IA qui traitent documents de transport et demandes clients.",
           "Nœud ferroviaire majeur avec le centre de maintenance TGV (CMR Miramas, plus de 800 emplois) et la triple desserte autoroutière A7/A54/A55 : pour ces environnements industriels et la pétrochimie-sidérurgie périphérique de Fos, on greffe vision par ordinateur pour le contrôle qualité, recherche sémantique dans la documentation technique et tableaux de bord de maintenance prédictive branchés sur vos GMAO.",
@@ -60,7 +60,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           {
             step: "Cadrage à Miramas",
             detail:
-              "Atelier sur site — centre-ville, parcs d'activités du Grand-Miramas, entrepôts de la plateforme Clésud ou exploitation de la Crau : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, parcs d'activités du Grand-Miramas, entrepôts de la plateforme Clésud ou exploitation de la Crau : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
           },
         ],
         pricing: [
@@ -98,7 +98,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail client ou plateforme métier sur mesure pour les opérateurs logistiques de Clésud et les industriels du bassin Fos-Miramas, IA intégrée, branchée sur votre SI (TMS, WMS, ERP, CRM) et vos flux ferroviaires ou portuaires.",
           },
@@ -132,10 +132,10 @@ export const MIRAMAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site marchand en pleine saison ou un portail logistique Fos-Miramas en activité 24/7. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil repris en interne par vos équipes ou transférable à tout prestataire local de la région PACA.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site marchand en pleine saison ou un portail logistique Fos-Miramas en activité 24/7. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil repris en interne par vos équipes ou transférable à tout prestataire local de la région PACA.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Miramas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Miramas des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour ce territoire charnière de l'ouest provençal entre Marseille et Avignon, où la plateforme logistique Clésud (280 ha, 720 000 m² d'entrepôts, ID Logistics, Maisons du Monde, Gifi), la 2e gare de triage de France, le centre de maintenance TGV (CMR), l'agriculture de la Crau et le Village de marques McArthurGlen Provence (2,5 M de visiteurs/an) côtoient un dense réseau de TPE du commerce et de l'artisanat. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Miramas, itérations à distance.",
         whyHere: [
           "Carrefour logistique de l'ouest provençal : la plateforme Clésud (280 ha, 720 000 m² d'entrepôts, opérateurs comme ID Logistics, Alinéa ou Rexel) raccordée à la 2e gare de triage de France et à 25 min du port de Fos. Pour ces acteurs supply chain et e-commerce, on construit des portails B2B, des suivis de commande temps réel et des agents IA qui traitent documents de transport et demandes clients.",
           "Nœud ferroviaire majeur avec le centre de maintenance TGV (CMR Miramas, plus de 800 emplois) et la triple desserte autoroutière A7/A54/A55 : pour ces environnements industriels et la pétrochimie-sidérurgie périphérique de Fos, on greffe vision par ordinateur pour le contrôle qualité, recherche sémantique dans la documentation technique et tableaux de bord de maintenance prédictive branchés sur vos GMAO.",
@@ -146,7 +146,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           {
             step: "Cadrage à Miramas",
             detail:
-              "Atelier sur site — centre-ville, parcs d'activités du Grand-Miramas, entrepôts de la plateforme Clésud ou exploitation de la Crau : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, parcs d'activités du Grand-Miramas, entrepôts de la plateforme Clésud ou exploitation de la Crau : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux métier. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), conformes RGPD et AI Act. Vos équipes pilotent l'outil en autonomie depuis Miramas, sans verrou ni abonnement imposé, avec passation documentée et transfert possible à un prestataire régional.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const MIRAMAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site marchand en pleine saison ou un portail logistique Fos-Miramas en activité 24/7. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil repris en interne par vos équipes ou transférable à tout prestataire local de la région PACA.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site marchand en pleine saison ou un portail logistique Fos-Miramas en activité 24/7. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil repris en interne par vos équipes ou transférable à tout prestataire local de la région PACA.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const MIRAMAS_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les industriels pétrochimie/sidérurgie ?",
-      a: "Oui, nous accompagnons les industriels du bassin Fos (pétrochimie, sidérurgie, chimie) sur leurs cas IA : prédiction maintenance équipements, contrôle qualité par vision, optimisation énergétique, classification rapports HSE. Conformité industrielle et confidentialité garanties.",
+      a: "Oui, nous accompagnons les industriels du bassin Fos (pétrochimie, sidérurgie, chimie) sur leurs cas IA : prédiction maintenance équipements, contrôle qualité par vision, optimisation énergétique, classification rapports HSE. Conformité industrielle.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs et maraîchers de la Crau ?",

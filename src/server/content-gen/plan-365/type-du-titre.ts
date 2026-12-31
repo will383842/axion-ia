@@ -57,26 +57,35 @@ const RAPPEL =
 
 const FORME: Readonly<Record<ModeleTitre, string>> = {
   guide:
-    "FORME : GUIDE PAS À PAS. Le cœur de l'article est une suite d'étapes numérotées dans un <ol> (une <li> par étape, verbe d'action en tête), précédée d'un court contexte et suivie d'un point de vigilance.",
+    "FORME : GUIDE PAS À PAS. Le cœur de l'article est une suite d'étapes, chacune étant une section <h2>Étape 1 : verbe d'action…</h2> (puis Étape 2, Étape 3…, 3 au moins, numérotation continue d'un bout à l'autre), précédée d'un court contexte et suivie d'un point de vigilance. Ces intertitres d'étape remplacent, pour ces sections, la règle des intertitres en question.",
   "guide-pilier":
     "FORME : DOSSIER PILIER. Un dossier en chapitres (un <h2> par chapitre), avec des étapes numérotées dans un <ol> là où l'on agit, et un récapitulatif en fin de dossier.",
   analyse: "FORME : ANALYSE. Aucune contrainte de forme en plus : suis la progression habituelle.",
   comparatif:
-    "FORME : COMPARATIF. Inclure au moins un <table> avec un <thead> et au moins 3 lignes (en-tête compris), comparant les options sur des critères clairs. Aucun prix en dur dans le tableau : renvoie vers les pages de tarifs ou parle d'ordre de grandeur sans chiffre.",
+    "FORME : COMPARATIF. Inclure au moins un <table> avec un <thead> et au moins 3 lignes (en-tête compris), comparant les options sur des critères clairs, puis une courte section <h2>Quand choisir A, quand choisir B</h2> (A et B remplacés par les options comparées). Aucun prix en dur dans le tableau : renvoie vers les pages de tarifs ou parle d'ordre de grandeur sans chiffre.",
   faq: "FORME : QUESTIONS-RÉPONSES. Les <h2> sont formulés en questions, chacune avec la réponse d'abord (une à deux phrases directes), puis le détail utile.",
   definition:
     "FORME : DÉFINITION. Ouvre sur la définition en une ou deux phrases, puis explique ce que l'entreprise peut en faire concrètement.",
   chiffres:
     "FORME : CHIFFRES. N'utilise que des chiffres vérifiés et sourcés (source nommée à côté de chaque chiffre) ; s'il n'y en a pas, raisonne sans chiffre plutôt que d'en poser un.",
   selection:
-    "FORME : SÉLECTION. Commence par la liste des critères de choix, puis présente les options une à une au regard de ces critères.",
+    "FORME : SÉLECTION. Commence par la liste des critères de choix, puis présente les options une à une au regard de ces critères, chacune sous un <h2> qui la nomme (jamais une question).",
   actualite:
     "FORME : ACTUALITÉ. Pose le fait daté, cite la source, puis dis l'impact concret pour une PME.",
 };
 
-function consigne(m: ModeleTitre, cible: "plan" | "corps"): string {
+/** Écrit par la tranche qui TERMINE l'article (le reste de la forme peut n'ouvrir que la première). */
+const FIN_DE_FORME: Readonly<Partial<Record<ModeleTitre, string>>> = {
+  selection:
+    "Termine par une section <h2>Le tableau récapitulatif des options</h2> suivie directement d'un <table> (<thead>, une ligne par option, les critères en colonnes), sans aucun prix en dur.",
+  definition:
+    "Termine par une section <h2>Les termes liés à connaître</h2> : une liste <ul> des notions voisines réellement employées dans l'article, sans en inventer.",
+};
+
+function consigne(m: ModeleTitre, cible: "plan" | "corps", termine = true): string {
   const ou = cible === "plan" ? "le plan (les <h2> et leurs briefs)" : "le corps HTML";
-  return `## Forme imposée par le type du titre (${m})\n${FORME[m]}\nElle s'applique à ${ou}. ${RAPPEL}\n\n`;
+  const forme = termine && FIN_DE_FORME[m] ? `${FORME[m]} ${FIN_DE_FORME[m]}` : FORME[m];
+  return `## Forme imposée par le type du titre (${m})\n${forme}\nElle s'applique à ${ou}. ${RAPPEL}\n\n`;
 }
 
 export function consigneFormePlan(m: ModeleTitre): string {
@@ -89,9 +98,8 @@ export interface TrancheCorps {
   isLast: boolean;
 }
 
-/** Modèles dont la forme porte un élément principal UNIQUE : tranche qui l'écrit (guide : début ; comparatif : fin, après les options). */
+/** Modèles dont la forme porte un élément principal UNIQUE : tranche qui l'écrit (comparatif : fin, après les options). */
 const ELEMENT_UNIQUE: Readonly<Partial<Record<ModeleTitre, keyof TrancheCorps>>> = {
-  guide: "isFirst",
   comparatif: "isLast",
 };
 /** Modèles dont la forme est une règle d'ouverture : seule la première tranche la porte. */
@@ -103,12 +111,14 @@ const SUITE =
 /**
  * Consigne de forme du corps. Sans `tranche` ou en un seul appel (première ET dernière) : complète.
  * Corps en plusieurs tranches : l'ouverture seulement en tranche 1, l'élément principal unique
- * (<table> du comparatif, <ol> du guide) dans une seule tranche, version courte ailleurs.
+ * (<table> du comparatif) dans une seule tranche, version courte ailleurs. Les étapes du guide
+ * courent sur toutes les tranches : chacune reçoit la consigne complète.
  */
 export function consigneFormeCorps(m: ModeleTitre, tranche?: TrancheCorps): string {
   if (!tranche || (tranche.isFirst && tranche.isLast)) return consigne(m, "corps");
   const cle = ELEMENT_UNIQUE[m];
   const porteComplet = cle ? tranche[cle] : OUVERTURE_SEULE.has(m) ? tranche.isFirst : true;
-  if (porteComplet) return consigne(m, "corps");
-  return `## Forme imposée par le type du titre (${m})\n${SUITE} ${RAPPEL}\n\n`;
+  if (porteComplet) return consigne(m, "corps", tranche.isLast);
+  const fin = tranche.isLast && FIN_DE_FORME[m] ? ` ${FIN_DE_FORME[m]}` : "";
+  return `## Forme imposée par le type du titre (${m})\n${SUITE}${fin} ${RAPPEL}\n\n`;
 }

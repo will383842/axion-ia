@@ -53,6 +53,11 @@ vi.mock("@/lib/admin-path", () => ({ adminPath: () => "/admin/avis/collaborateur
 import { signerInvitation } from "@/lib/reviews/jeton-invitation";
 import { deposerAvisCollaborateur } from "../depot";
 
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 const ID = randomUUID();
 const maintenant = () => Math.floor(Date.now() / 1000);
 const jetonValable = () => signerInvitation(ID, maintenant() + 3600)!;

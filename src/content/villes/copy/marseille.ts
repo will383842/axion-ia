@@ -41,8 +41,8 @@ export const MARSEILLE_COPY: VilleCopy = {
       en: "Individual AI coaching in Marseille: 1-to-1 sessions on site at your offices (Euroméditerranée, Joliette, Château-Gombert) or by video. Executives, managers and entrepreneurs at Marseille SMEs — maritime, logistics, health, services — who want to build AI competence at their own pace on their own business cases.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes en ligne IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes en ligne IA sur mesure à Marseille : conception de plateformes IA-native pour PME maritimes (suivi conteneurs, tracking AIS), PME logistiques du Grand Port, scale-ups d'Euroméditerranée, agences tourisme du Vieux-Port. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
@@ -86,7 +86,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           {
             step: "Préparation",
             detail:
-              "Brief de cadrage à distance : signature du Confidentialité assurée, accès aux quelques documents clés (organigramme, processus métier, indicateurs, logiciels utilisés). Identification des périmètres sensibles (portuaire, logistique, médical) pour adapter la confidentialité.",
+              "Brief de cadrage à distance : accès aux quelques documents clés (organigramme, processus métier, indicateurs, logiciels utilisés). Identification des périmètres sensibles (portuaire, logistique, médical) pour adapter la confidentialité.",
           },
           {
             step: "Kick-off sur site",
@@ -146,7 +146,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données portuaires ou médicales restent-elles confidentielles ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée chez vous pour les données sensibles (dossiers médicaux, contrats shipper).",
+            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, aucune extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée dans vos locaux pour les données sensibles (dossiers médicaux, contrats shipper).",
           },
           {
             q: "Comment se déroule la restitution finale à Marseille ?",
@@ -345,7 +345,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -437,7 +437,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -519,7 +519,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). RGPD strict, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -531,7 +531,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Forfait fixe sur SOW : aucune dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Modèles, données et runbook restent chez vous, transférables à tout intégrateur méditerranéen ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
+          "Forfait fixe sur SOW : aucune dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Modèles, données et runbook restent dans votre entreprise, transférables à tout intégrateur méditerranéen ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
         hero: "Axion-IA.com's AI implementation in Marseille brings your use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory Marseille kick-off. Priority sectors: transport/logistics, health/biotech, B2B services.",
@@ -713,7 +713,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Première session pilote. Programme multi-sessions : devis forfaitaire fixe à la signature, aucune dérive. Confidentialité totale dès le démarrage, vos cas business, données et documents traités en session ne quittent jamais notre périmètre. Tout ce que vous construisez en session (prompts, workflows, fiches méthode adaptées à votre secteur maritime, logistique ou santé) vous appartient en propriété exclusive. Après la dernière session, vous êtes autonome.",
+          "Première session pilote. Programme multi-sessions : devis forfaitaire fixe à la signature, aucune dérive. Dès le démarrage, vos cas business, données et documents traités en session ne quittent jamais notre périmètre. Tout ce que vous construisez en session (prompts, workflows, fiches méthode adaptées à votre secteur maritime, logistique ou santé) vous appartient en propriété exclusive. Après la dernière session, vous êtes autonome.",
       },
       en: {
         hero: "Axion-IA.com's 1-to-1 AI coaching in Marseille is a tailored individual programme designed for executives, managers and entrepreneurs in the Marseille business ecosystem — Euroméditerranée maritime SMEs, Joliette logistics SMEs, Centrale Méditerranée and AMU leadership, Luminy health professionals. Sessions in person at your offices or by video depending on your schedule. Entry price from {{price:intervention-dirigeants|compact}} excl. VAT. You progress at your own pace, on your own real business cases.",
@@ -810,9 +810,9 @@ export const MARSEILLE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Marseille des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Marseille, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Marseille des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Marseille, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS marseillais : opérateurs maritimes & logistiques du Grand Port (filiales CMA CGM), deeptech Château-Gombert (photonique, défense), biotech Luminy, services Euroméditerranée.",
+          "Projets web et logiciels en ligne marseillais : opérateurs maritimes & logistiques du Grand Port (filiales CMA CGM), deeptech Château-Gombert (photonique, défense), biotech Luminy, services Euroméditerranée.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Plateformes logistiques & portuaires : tracking, automatisations métier et agents branchés sur vos outils — hébergement UE, RGPD strict.",
@@ -821,7 +821,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Marseille",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -841,7 +841,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -859,7 +859,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour la logistique, le maritime et l'industrie, IA intégrée, branchée sur votre SI (TMS, ERP, datalake).",
           },
@@ -873,7 +873,7 @@ export const MARSEILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Marseille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Marseille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez les plateformes logistiques et portuaires ?",
@@ -893,12 +893,12 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région marseillaise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région marseillaise ou repris en interne.",
       },
       en: {
-        hero: "In Marseille, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Marseille kick-off, remote iterations.",
+        hero: "In Marseille, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Marseille kick-off, remote iterations.",
         whyHere: [
-          "Marseille web & SaaS projects: maritime & logistics operators of the Grand Port (CMA CGM subsidiaries), Château-Gombert deeptech (photonics, defence), Luminy biotech, Euroméditerranée services.",
+          "Marseille web and online software projects: maritime & logistics operators of the Grand Port (CMA CGM subsidiaries), Château-Gombert deeptech (photonics, defence), Luminy biotech, Euroméditerranée services.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Logistics & port platforms: tracking, business automations and agents wired to your tools — EU hosting, strict GDPR.",
@@ -907,7 +907,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           {
             step: "Scoping in Marseille",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -979,7 +979,7 @@ export const MARSEILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Marseille-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Marseille-area provider or taken in-house.",
       },
     },
   },

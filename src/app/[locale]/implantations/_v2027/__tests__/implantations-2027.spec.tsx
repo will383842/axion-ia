@@ -548,6 +548,20 @@ describe("visuel du premier écran au téléphone (REFONTE-476)", () => {
     expect(img).toContain("min(304px, calc(100vw - 32px))"); // 19 rem, la largeur affichée
     expect(img).toContain("min-resolution: 2.5dppx");
     expect(img).toContain('loading="eager"');
+    expect(img).toMatch(/fetchPriority="high"/i);
+  });
+
+  it("la photo du haut n'est préchargée qu'une fois, à la même taille que l'image", () => {
+    const img = /<img[^>]*class="im-photo"[^>]*>/.exec(avecPhoto.html)![0];
+    const liens = (avecPhoto.html.match(/<link rel="preload" as="image"[^>]*>/g) ?? []).filter(
+      (l) => l.includes(`villes-hero%2F${avecPhoto.v.slug}.avif`),
+    );
+    expect(liens).toHaveLength(1);
+    const attribut = (balise: string, nom: string) =>
+      new RegExp(`${nom}="([^"]*)"`, "i").exec(balise)?.[1];
+    expect(attribut(liens[0]!, "imageSrcSet")).toBe(attribut(img, "srcSet"));
+    expect(attribut(liens[0]!, "imageSizes")).toBe(attribut(img, "sizes"));
+    expect(liens[0]).toMatch(/fetchPriority="high"/i);
   });
 
   it("image en échec : ni texte alternatif ni icône à l'écran, l'alt reste dans le HTML", () => {
@@ -558,7 +572,7 @@ describe("visuel du premier écran au téléphone (REFONTE-476)", () => {
 
   it("sous 900 px la feuille ne masque plus le visuel et le place avant le paragraphe", () => {
     expect(css).not.toMatch(/\.im-hero-v[^{}]*\{[^}]*display:\s*none/);
-    const telephone = css.slice(css.indexOf("@media (max-width: 899px)"));
+    const telephone = css.slice(css.indexOf("@media (max-width: 899.98px)"));
     const photo = /\.im-hero-v > \.im-photo \{[^}]*order: 1;[^}]*\}/.exec(telephone)![0];
     // REFONTE-478 : visuel carré montré entier, jamais rogné ; on limite sa largeur.
     expect(photo).toMatch(/aspect-ratio: 1;/);

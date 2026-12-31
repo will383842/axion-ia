@@ -16,6 +16,7 @@
 // Composant SERVEUR : aucun JavaScript envoyé au navigateur.
 
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -56,6 +57,9 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
   const codeEmail = typeof brut === "string" ? brut.slice(0, 20) : undefined;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
+  // Accès limité, sur son propre lien : l'accueil montre déjà ses documents. Rien de plus n'est ouvert.
+  if (dossier?.restreint && espaceV10Pour(dossier.id))
+    redirect(`/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}#documents`);
   const etat = dossier && !dossier.restreint ? etatDeLaPage(dossier.statut) : "neutre";
   if (!dossier || etat === "neutre") {
     if (espaceV10Actif())
@@ -66,6 +70,7 @@ export default async function MesDocumentsPage({ params, searchParams }: PagePro
           pastille="Réservé"
           titre={DOCUMENTS_RESERVES.titre}
           ligne={DOCUMENTS_RESERVES.texte}
+          lienMort={!dossier || !dossier.restreint}
         />
       );
     return (

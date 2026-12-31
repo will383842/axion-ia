@@ -53,9 +53,9 @@ export const TORCY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Torcy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de Marne-la-Vallée, où le tertiaire de services, les prestataires informatiques, le commerce du centre commercial Bay 2 et l'artisanat du bâtiment structurent un bassin d'emploi dense, à 35 min de Paris-Gare de Lyon par le RER A et 10 min de Marne-la-Vallée - Chessy. Que vous soyez une TPE du commerce de l'Arche Guédon, un éditeur logiciel ou une PME de services, on greffe l'IA sur l'existant ou on construit du sur-mesure, du commerce de proximité jusqu'au portail métier branché sur votre SI. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Torcy, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Torcy des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de Marne-la-Vallée, où le tertiaire de services, les prestataires informatiques, le commerce du centre commercial Bay 2 et l'artisanat du bâtiment structurent un bassin d'emploi dense, à 35 min de Paris-Gare de Lyon par le RER A et 10 min de Marne-la-Vallée - Chessy. Que vous soyez une TPE du commerce de l'Arche Guédon, un éditeur logiciel ou une PME de services, on greffe l'IA sur l'existant ou on construit du sur-mesure, du commerce de proximité jusqu'au portail métier branché sur votre SI. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Torcy, itérations à distance.",
         whyHere: [
-          "Pôle tertiaire et informatique de l'est francilien : services aux entreprises, éditeurs et prestataires numériques dominent le tissu local autour des quartiers d'affaires de Marne-la-Vallée — terrain idéal pour des portails clients, des plateformes SaaS métier et des assistants de développement greffés sur votre SI, du CRM jusqu'à l'ERP, sans réécrire l'existant.",
+          "Pôle tertiaire et informatique de l'est francilien : services aux entreprises, éditeurs et prestataires numériques dominent le tissu local autour des quartiers d'affaires de Marne-la-Vallée — terrain idéal pour des portails clients, des plateformes en ligne métier et des assistants de développement greffés sur votre SI, du CRM jusqu'à l'ERP, sans réécrire l'existant.",
           "Commerce de zone d'activités et chalandise du centre commercial Bay 2, nourries par le RER A et la proximité de Marne-la-Vallée - Chessy : on construit des vitrines e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) avec recherche sémantique et chatbot pour capter une clientèle franchement mobile-first venue de Noisiel, Lognes et Bussy-Saint-Georges.",
           "Artisanat du bâtiment soutenu par la croissance urbaine de la ville nouvelle et les chantiers autour de l'Arche Guédon : sites de génération de devis automatisés, formulaires intelligents et agents de qualification de leads, branchés sur vos outils de gestion existants sans refonte lourde, pour transformer chaque demande en intervention planifiée.",
           "Flux touristique, sportif et résidentiel de l'agglomération de Marne-la-Vallée, de la base de loisirs de Vaires-Torcy au pôle de Chessy : nos chatbots RAG sont multilingues par défaut, calibrés pour la restauration, l'hôtellerie et les commerces de proximité qui croisent une clientèle visiteuse internationale et une demande locale fidèle.",
@@ -64,7 +64,7 @@ export const TORCY_COPY: VilleCopy = {
           {
             step: "Cadrage à Torcy",
             detail:
-              "Atelier sur site (centre-ville, zones d'activités proches de l'Arche Guédon, centre commercial Bay 2) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, zones d'activités proches de l'Arche Guédon, centre commercial Bay 2) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const TORCY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const TORCY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les éditeurs et prestataires informatiques de Marne-la-Vallée, IA intégrée et branchée sur votre SI (CRM, ERP, outils de support et de facturation).",
           },
@@ -128,7 +128,7 @@ export const TORCY_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller les prestataires informatiques locaux ?",
-            a: "Oui. Pour les éditeurs et prestataires numériques de Marne-la-Vallée, on construit des plateformes SaaS IA-native, des portails clients et des assistants de développement, branchés sur votre SI existant et livrés avec le code source dans votre infrastructure. On accélère vos cycles de dev sans vous enfermer dans un outil propriétaire.",
+            a: "Oui. Pour les éditeurs et prestataires numériques de Marne-la-Vallée, on construit des plateformes en ligne IA-native, des portails clients et des assistants de développement, branchés sur votre SI existant et livrés avec le code source dans votre infrastructure. On accélère vos cycles de dev sans vous enfermer dans un outil propriétaire.",
           },
           {
             q: "Pouvez-vous gérer le multilingue pour la clientèle touristique de Marne-la-Vallée ?",
@@ -136,12 +136,12 @@ export const TORCY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, pour ne jamais couper le chiffre d'affaires d'un commerce du secteur Bay 2 ou d'un prestataire en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique, intégralement transférable à tout prestataire de l'est francilien ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, pour ne jamais couper le chiffre d'affaires d'un commerce du secteur Bay 2 ou d'un prestataire en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique, intégralement transférable à tout prestataire de l'est francilien ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Torcy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de Marne-la-Vallée, où le tertiaire de services, les prestataires informatiques, le commerce du centre commercial Bay 2 et l'artisanat du bâtiment structurent un bassin d'emploi dense, à 35 min de Paris-Gare de Lyon par le RER A et 10 min de Marne-la-Vallée - Chessy. Que vous soyez une TPE du commerce de l'Arche Guédon, un éditeur logiciel ou une PME de services, on greffe l'IA sur l'existant ou on construit du sur-mesure, du commerce de proximité jusqu'au portail métier branché sur votre SI. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Torcy, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Torcy des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de Marne-la-Vallée, où le tertiaire de services, les prestataires informatiques, le commerce du centre commercial Bay 2 et l'artisanat du bâtiment structurent un bassin d'emploi dense, à 35 min de Paris-Gare de Lyon par le RER A et 10 min de Marne-la-Vallée - Chessy. Que vous soyez une TPE du commerce de l'Arche Guédon, un éditeur logiciel ou une PME de services, on greffe l'IA sur l'existant ou on construit du sur-mesure, du commerce de proximité jusqu'au portail métier branché sur votre SI. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Torcy, itérations à distance.",
         whyHere: [
-          "Pôle tertiaire et informatique de l'est francilien : services aux entreprises, éditeurs et prestataires numériques dominent le tissu local autour des quartiers d'affaires de Marne-la-Vallée — terrain idéal pour des portails clients, des plateformes SaaS métier et des assistants de développement greffés sur votre SI, du CRM jusqu'à l'ERP, sans réécrire l'existant.",
+          "Pôle tertiaire et informatique de l'est francilien : services aux entreprises, éditeurs et prestataires numériques dominent le tissu local autour des quartiers d'affaires de Marne-la-Vallée — terrain idéal pour des portails clients, des plateformes en ligne métier et des assistants de développement greffés sur votre SI, du CRM jusqu'à l'ERP, sans réécrire l'existant.",
           "Commerce de zone d'activités et chalandise du centre commercial Bay 2, nourries par le RER A et la proximité de Marne-la-Vallée - Chessy : on construit des vitrines e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) avec recherche sémantique et chatbot pour capter une clientèle franchement mobile-first venue de Noisiel, Lognes et Bussy-Saint-Georges.",
           "Artisanat du bâtiment soutenu par la croissance urbaine de la ville nouvelle et les chantiers autour de l'Arche Guédon : sites de génération de devis automatisés, formulaires intelligents et agents de qualification de leads, branchés sur vos outils de gestion existants sans refonte lourde, pour transformer chaque demande en intervention planifiée.",
           "Flux touristique, sportif et résidentiel de l'agglomération de Marne-la-Vallée, de la base de loisirs de Vaires-Torcy au pôle de Chessy : nos chatbots RAG sont multilingues par défaut, calibrés pour la restauration, l'hôtellerie et les commerces de proximité qui croisent une clientèle visiteuse internationale et une demande locale fidèle.",
@@ -150,7 +150,7 @@ export const TORCY_COPY: VilleCopy = {
           {
             step: "Cadrage à Torcy",
             detail:
-              "Atelier sur site (centre-ville, zones d'activités proches de l'Arche Guédon, centre commercial Bay 2) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, zones d'activités proches de l'Arche Guédon, centre commercial Bay 2) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const TORCY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Torcy, avec documentation, passation et formation, sans verrou technique ni abonnement imposé par Axion-IA.com ; tout reste transférable à un prestataire de l'est francilien si vous le souhaitez.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const TORCY_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous outiller les prestataires informatiques locaux ?",
-            a: "Oui. Pour les éditeurs et prestataires numériques de Marne-la-Vallée, on construit des plateformes SaaS IA-native, des portails clients et des assistants de développement, branchés sur votre SI existant et livrés avec le code source dans votre infrastructure. On accélère vos cycles de dev sans vous enfermer dans un outil propriétaire.",
+            a: "Oui. Pour les éditeurs et prestataires numériques de Marne-la-Vallée, on construit des plateformes en ligne IA-native, des portails clients et des assistants de développement, branchés sur votre SI existant et livrés avec le code source dans votre infrastructure. On accélère vos cycles de dev sans vous enfermer dans un outil propriétaire.",
           },
           {
             q: "Pouvez-vous gérer le multilingue pour la clientèle touristique de Marne-la-Vallée ?",
@@ -222,7 +222,7 @@ export const TORCY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, pour ne jamais couper le chiffre d'affaires d'un commerce du secteur Bay 2 ou d'un prestataire en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique, intégralement transférable à tout prestataire de l'est francilien ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, pour ne jamais couper le chiffre d'affaires d'un commerce du secteur Bay 2 ou d'un prestataire en pleine activité. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique, intégralement transférable à tout prestataire de l'est francilien ou repris en interne par vos équipes.",
       },
     },
   },

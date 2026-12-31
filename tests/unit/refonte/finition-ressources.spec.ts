@@ -53,6 +53,16 @@ describe("Blog : feuille de la page liste", () => {
     expect(hors).toEqual([]);
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
   });
+  it("chaque ligne de texte d'une carte a sa rangée (le crédit photo s'écrivait par-dessus la date)", () => {
+    const rangee = (classe: string): number =>
+      Number(
+        new RegExp(`\\.b-card \\.${classe} \\{[^}]*grid-row: (\\d+);`).exec(css)?.[1] ?? Number.NaN,
+      );
+    const rangees = ["b-kick", "b-ct", "b-chapo", "b-meta", "bl-credit"].map(rangee);
+    expect(rangees).toEqual([1, 2, 3, 4, 5]);
+    // Une rangée de plus pour l'image, en haut de la carte.
+    expect(css).toContain(`grid-row: span ${rangees.length + 1};`);
+  });
   it("ne vise que la grille de la page liste, jamais le gabarit d'article", () => {
     const selecteurs = [...css.matchAll(/([^{}@]+)\{/g)]
       .map((m) => (m[1] ?? "").trim())

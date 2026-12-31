@@ -53,18 +53,18 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes logicielles avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
         whyHere: [
           "Commune résidentielle tournée vers les services et les professions libérales, avec un centre-bourg actif et des cabinets installés autour de la Maison de santé : nous construisons des sites vitrines et des portails de prise de rendez-vous en ligne avec devis instantané, agenda synchronisé et assistant client, taillés pour les praticiens, agences et prestataires du nord nantais qui consultent surtout au téléphone.",
           "Artisanat du bâtiment dense sur les zones d'activités de la Pelousière et de la Bérangerais : on greffe sur l'existant un assistant de chiffrage, un suivi de chantier photo et des relances automatiques de devis, sans imposer de refonte ni changer vos logiciels métiers, pour une filière artisanale très représentée dans la commune.",
-          "Proximité immédiate de Nantes, de Carquefou et de leurs pôles d'innovation (centre nantais à une vingtaine de minutes via le tram-train de la Babinière, gare à ~10 km) : nous livrons des plateformes SaaS IA-native et des boutiques e-commerce compétitives, branchées sur votre CRM ou ERP, à hauteur des PME tertiaires et industrielles du nord de l'agglomération.",
+          "Proximité immédiate de Nantes, de Carquefou et de leurs pôles d'innovation (centre nantais à une vingtaine de minutes via le tram-train de la Babinière, gare à ~10 km) : nous livrons des plateformes en ligne IA-native et des boutiques e-commerce compétitives, branchées sur votre CRM ou ERP, à hauteur des PME tertiaires et industrielles du nord de l'agglomération.",
           "Clientèle locale de proximité et patientèle attachées à leurs données, le long de l'Erdre comme dans les lotissements résidentiels : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos fiches clients, vos prises de rendez-vous et vos historiques restent maîtrisés, sans transit hors UE ni dépendance à un prestataire unique.",
         ],
         methodology: [
           {
             step: "Cadrage à La Chapelle-sur-Erdre",
             detail:
-              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP) pour les acteurs structurants de la métropole nantaise — négoce de matériaux, services aux entreprises, industrie de Carquefou et de la couronne nord.",
           },
@@ -136,21 +136,21 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, ou repris en interne, avec documentation et passation.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, ou repris en interne, avec documentation et passation.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Chapelle-sur-Erdre des sites web, applications et plateformes logicielles avec l'IA intégrée : UX/UI sur mesure mobile-first, prise de rendez-vous en ligne, devis instantané, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle de près de 20 000 habitants au nord de la métropole nantaise, bordée par l'Erdre navigable et reliée au centre de Nantes par le tram-train depuis la halte de la Babinière, où le tissu mêle TPE de services, commerces du centre-bourg, artisans du bâtiment des zones de la Pelousière et de la Bérangerais, et professions libérales. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Chapelle-sur-Erdre, itérations à distance.",
         whyHere: [
           "Commune résidentielle tournée vers les services et les professions libérales, avec un centre-bourg actif et des cabinets installés autour de la Maison de santé : nous construisons des sites vitrines et des portails de prise de rendez-vous en ligne avec devis instantané, agenda synchronisé et assistant client, taillés pour les praticiens, agences et prestataires du nord nantais qui consultent surtout au téléphone.",
           "Artisanat du bâtiment dense sur les zones d'activités de la Pelousière et de la Bérangerais : on greffe sur l'existant un assistant de chiffrage, un suivi de chantier photo et des relances automatiques de devis, sans imposer de refonte ni changer vos logiciels métiers, pour une filière artisanale très représentée dans la commune.",
-          "Proximité immédiate de Nantes, de Carquefou et de leurs pôles d'innovation (centre nantais à une vingtaine de minutes via le tram-train de la Babinière, gare à ~10 km) : nous livrons des plateformes SaaS IA-native et des boutiques e-commerce compétitives, branchées sur votre CRM ou ERP, à hauteur des PME tertiaires et industrielles du nord de l'agglomération.",
+          "Proximité immédiate de Nantes, de Carquefou et de leurs pôles d'innovation (centre nantais à une vingtaine de minutes via le tram-train de la Babinière, gare à ~10 km) : nous livrons des plateformes en ligne IA-native et des boutiques e-commerce compétitives, branchées sur votre CRM ou ERP, à hauteur des PME tertiaires et industrielles du nord de l'agglomération.",
           "Clientèle locale de proximité et patientèle attachées à leurs données, le long de l'Erdre comme dans les lotissements résidentiels : toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos fiches clients, vos prises de rendez-vous et vos historiques restent maîtrisés, sans transit hors UE ni dépendance à un prestataire unique.",
         ],
         methodology: [
           {
             step: "Cadrage à La Chapelle-sur-Erdre",
             detail:
-              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (centre-bourg, bords de l'Erdre ou zones d'activités de la Pelousière et de la Bérangerais) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis La Chapelle-sur-Erdre, sans verrou ni abonnement imposé, avec une documentation et une passation pour reprendre la main quand vous le souhaitez.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const LA_CHAPELLE_SUR_ERDRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, ou repris en interne, avec documentation et passation.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, redirections et référencement local préservés. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout le projet est transférable à un prestataire local des Pays de la Loire ou de la métropole nantaise, ou repris en interne, avec documentation et passation.",
       },
     },
   },

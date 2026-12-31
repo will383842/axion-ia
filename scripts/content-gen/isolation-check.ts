@@ -187,7 +187,7 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/app\/\[locale\]\/\(admin\)\/\[adminPrefix\]\/web-vitals\/page\.tsx$/,
   /^src\/app\/\[locale\]\/centre-aide\/\[slug\]\/page\.tsx$/,
   /^src\/app\/\[locale\]\/guides\/\[slug\]\/page\.tsx$/,
-  /^src\/components\/content-gen\/Tombstone\.tsx$/,
+  /^src\/components\/content-gen\/Tombstone(?:2027)?\.tsx$/,
   // Aperçu de relecture (iframe de la console) : page sous `[locale]` pour avoir la mise en page
   // publique. Elle lit le job par son jeton signé ; le rendu vit dans `components/admin/content-gen/`.
   /^src\/app\/\[locale\]\/apercu-contenu\/\[jobId\]\/page\.tsx$/,
@@ -214,6 +214,8 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // synthèse « Décryptage IA ». Le marqueur vient du seul chemin d'import
   // (consommateur, pas du pipeline de génération). Même cas qu'ArticleFaq.
   /^src\/server\/observatoire\/analysis\.ts$/,
+  // Son essai « compte sans crédit » : simule le routeur, aucun appel réel.
+  /^src\/server\/observatoire\/__tests__\/analysis-sans-credit\.spec\.ts$/,
   /^src\/features\/admin-blog\/actions\.ts$/,
   // admin-job-offers/actions.ts (PR #201) — CONSOMME `enqueueGoogleIndexingForUrls`
   // depuis src/server/content-gen/indexing pour pinger l'Indexing API sur les URLs
@@ -712,14 +714,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // ArticleTransparencyBlock.tsx`), lu en texte pour compter ses étiquettes. Aucun import,
   // aucun code du pipeline : même cas que `services-ssot.spec.ts` ci-dessus. Nominatif.
   /^tests\/unit\/seo\/un-seul-mis-a-jour-par-article\.spec\.ts$/,
-  // Gabarits d'articles, socle S1 (2026-11) : les gabarits restants (actualité, guide pilier) CONSOMMENT les
-  // briques d'article déjà publiques (`@/components/content-gen/Article*`, `@/server/
-  // content-gen/blog/*`) et ses tests les lisent. Le marqueur vient de ces seuls chemins
-  // d'import ; aucun code du pipeline éditorial n'est exécuté ni modifié. Nominatif.
-  /^src\/components\/article-v2\/(HerosArticle|PhotoArticle|types|gabarits\/Gabarit(?:Actualite|GuidePilier))\.tsx?$/,
   // S2 : table des photos de repli, indexée par le type `GabaritArticle` (import de type seul).
   /^src\/lib\/blog\/photos-repli\.ts$/,
-  /^tests\/unit\/blog\/(gabarits-(socle|aiguillage-page)|article-v2-(composants|garde-fous)|gabarit-(actualite|guide-pilier)|charger-releve)\.spec\.tsx?$/,
+  /^tests\/unit\/blog\/(gabarits-(socle|aiguillage-page)|article-v2-garde-fous|charger-releve)\.spec\.tsx?$/,
 ];
 
 /**
@@ -757,6 +754,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/fiche/__tests__/apercu-comme-le-site.spec.tsx",
   "src/features/console-contenus/fiche/__tests__/lire-fiche.spec.ts",
   "src/features/console-contenus/fiche/actions.ts",
+  "src/features/console-contenus/fiche/donnees-apercu.ts",
   "src/features/console-contenus/fiche/lire-fiche.ts",
   "src/features/console-contenus/fiche/vue-depuis-job.ts",
   "src/features/console-contenus/reglages/Pause.tsx",
@@ -786,7 +784,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/app/_llms/blog.ts",
   "src/app/api/markdown/[type]/[slug]/route.ts",
   "src/app/sitemap-images-blog.xml/route.ts",
-  "src/components/article-v2/CorpsArticle.tsx",
   "src/components/content-gen/faq-page-unique.ts",
   // Bibliothèques partagées du site : réutilisent des fonctions de lecture ou de filtrage du domaine. DETTE : `src/lib/` dépend ici du serveur.
   "src/lib/blog/titre-page-ville.ts",
@@ -877,6 +874,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/lib/knowledge/__tests__/kb-fact-retirees.spec.ts",
   "src/lib/knowledge/extrait-affichable.test.ts",
   "src/lib/knowledge/titre-affichable.test.ts",
+  "tests/unit/blog/article-retire-2027.spec.tsx",
   "tests/unit/blog/dates-lisibles.spec.tsx",
   "tests/unit/blog/faq-page-unique.spec.tsx",
   "tests/unit/blog/gabarits-v2-faq-et-alt.spec.tsx",

@@ -49,7 +49,7 @@ export const OMBREE_D_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ombrée d'Anjou et dans l'Anjou bleu ?",
-      a: "Oui, Axion-IA.com intervient à Ombrée d'Anjou et sur tout l'Anjou bleu (Les Hauts-d'Anjou, Segré-en-Anjou Bleu, Châteaubriant). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Ombrée d'Anjou et sur tout l'Anjou bleu (Les Hauts-d'Anjou, Segré-en-Anjou Bleu, Châteaubriant). Nos consultants se déplacent sur site.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Ombrée d'Anjou  ?",

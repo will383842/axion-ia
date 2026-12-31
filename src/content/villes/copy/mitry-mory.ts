@@ -30,8 +30,8 @@ export const MITRY_MORY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Mitry-Mory : diagnostic pour TPE artisanales, PME logistiques et industrielles de la zone Mitry-Compans et de l'axe Roissy. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, sans no-code.",
-      en: "Audit IA à Mitry-Mory : diagnostic pour TPE artisanales, PME logistiques et industrielles de la zone Mitry-Compans et de l'axe Roissy. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, sans no-code.",
+      fr: "Audit IA à Mitry-Mory : diagnostic pour TPE artisanales, PME logistiques et industrielles de la zone Mitry-Compans et de l'axe Roissy. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, sans outil à assembler.",
+      en: "Audit IA à Mitry-Mory : diagnostic pour TPE artisanales, PME logistiques et industrielles de la zone Mitry-Compans et de l'axe Roissy. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, sans outil à assembler.",
     },
     interventions: {
       fr: "Interventions IA sur site à Mitry-Mory : ateliers adaptés à la logistique, l'entreposage, l'imprimerie et l'industrie chimique. Équipes autonomes sur outils IA métier, déplacement Paris/Roissy.",
@@ -49,7 +49,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Mitry-Mory des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
+        hero: "Axion-IA.com conçoit et augmente à Mitry-Mory des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
         whyHere: [
           "Logistique et entreposage dominants sur la zone Mitry-Compans (Air Liquide, Darty, et plus de 250 entreprises pour 6 500 emplois) : on construit des portails B2B, des espaces clients et des suivis de commande augmentés à l'IA, avec OCR des bons de livraison et recherche sémantique sur vos catalogues et vos stocks WMS.",
           "Industrie chimique et sites classés Seveso sur la zone (Gazechim, CCMP, Univar, Messer Gaz) soumis au PPRT Mitry-Mory/Compans : nos interfaces gèrent la documentation technique, les fiches de données de sécurité et les parcours réglementés, avec un chatbot RAG ancré sur vos procédures ICPE internes plutôt que sur le web ouvert.",
@@ -60,7 +60,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           {
             step: "Cadrage à Mitry-Mory",
             detail:
-              "Atelier sur site (zone Mitry-Compans, parc d'activités de Villette-aux-Aulnes ou centre-ville près de la gare RER B) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (zone Mitry-Compans, parc d'activités de Villette-aux-Aulnes ou centre-ville près de la gare RER B) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -98,7 +98,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants de l'axe Roissy CDG — transport, distribution, chimie de spécialité — IA intégrée, branchée sur votre SI (WMS, ERP, CRM) et conforme aux contraintes ICPE.",
           },
@@ -132,10 +132,10 @@ export const MITRY_MORY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site en pleine activité d'entreposage ou de production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site en pleine activité d'entreposage ou de production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Mitry-Mory des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
+        hero: "Axion-IA.com conçoit et augmente à Mitry-Mory des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
         whyHere: [
           "Logistique et entreposage dominants sur la zone Mitry-Compans (Air Liquide, Darty, et plus de 250 entreprises pour 6 500 emplois) : on construit des portails B2B, des espaces clients et des suivis de commande augmentés à l'IA, avec OCR des bons de livraison et recherche sémantique sur vos catalogues et vos stocks WMS.",
           "Industrie chimique et sites classés Seveso sur la zone (Gazechim, CCMP, Univar, Messer Gaz) soumis au PPRT Mitry-Mory/Compans : nos interfaces gèrent la documentation technique, les fiches de données de sécurité et les parcours réglementés, avec un chatbot RAG ancré sur vos procédures ICPE internes plutôt que sur le web ouvert.",
@@ -146,7 +146,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           {
             step: "Cadrage à Mitry-Mory",
             detail:
-              "Atelier sur site (zone Mitry-Compans, parc d'activités de Villette-aux-Aulnes ou centre-ville près de la gare RER B) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (zone Mitry-Compans, parc d'activités de Villette-aux-Aulnes ou centre-ville près de la gare RER B) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Mitry-Compans, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site en pleine activité d'entreposage ou de production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site en pleine activité d'entreposage ou de production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
       },
     },
   },
@@ -226,7 +226,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mitry-Mory et dans la zone Mitry-Compans ?",
-      a: "Oui, nous intervenons à Mitry-Mory et dans toute la communauté d'agglomération Roissy Pays de France (Villeparisis, Claye-Souilly, Tremblay-en-France, Compans, Le Mesnil-Amelot, Gressy). Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, nous intervenons à Mitry-Mory et dans toute la communauté d'agglomération Roissy Pays de France (Villeparisis, Claye-Souilly, Tremblay-en-France, Compans, Le Mesnil-Amelot, Gressy). Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Quels sont vos tarifs à Mitry-Mory ?",
@@ -238,7 +238,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention IA à Mitry-Mory ?",
-      a: "Nous planifions une intervention sur site sous 5 jours ouvrés après confirmation, en visio sous 48 h. Devis et calendrier fournis en 48 h.",
+      a: "Nous planifions une intervention sur site après confirmation, ou en visio. Devis et calendrier écrits.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Mitry-Mory ?",

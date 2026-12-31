@@ -34,6 +34,9 @@ interface TemplateFormProps {
   readonly action: (formData: FormData) => Promise<void> | void;
   /** Slot pour afficher une bannière d'erreur (error UI) au bas du formulaire. */
   readonly errorSlot?: React.ReactNode;
+  /** Envoi géré côté client (saisie gardée après un refus). */
+  readonly formRef?: React.Ref<HTMLFormElement>;
+  readonly onSubmit?: React.FormEventHandler<HTMLFormElement>;
 }
 
 // `landing_ville` exclu : CLI-only, hors REGISTRY content-gen (generators/index.ts)
@@ -60,7 +63,7 @@ const EXPANSION_MODES: ReadonlyArray<ExpansionMode> = [
   "from_csv",
 ];
 
-export function TemplateForm({ initial, action, errorSlot }: TemplateFormProps) {
+export function TemplateForm({ initial, action, errorSlot, formRef, onSubmit }: TemplateFormProps) {
   /**
    * 🔴 ÉDITER UN MODÈLE « PAGE VILLE » LUI CHANGEAIT SON TYPE, EN SILENCE.
    *
@@ -84,7 +87,7 @@ export function TemplateForm({ initial, action, errorSlot }: TemplateFormProps) 
       : CONTENT_TYPES;
 
   return (
-    <form action={action} className="admin-card">
+    <form ref={formRef} action={action} onSubmit={onSubmit} className="admin-card">
       {initial?.id ? <input type="hidden" name="id" value={initial.id} /> : null}
 
       <div className="admin-filters-grid">

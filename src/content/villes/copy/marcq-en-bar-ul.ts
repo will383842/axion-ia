@@ -46,18 +46,18 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Marcq-en-Barœul : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, consultants, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à Marcq-en-Barœul : sites vitrines et portails B2B pour cabinets, agences et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés pour le référencement local.",
-      en: "Sites web & SaaS IA à Marcq-en-Barœul : sites vitrines et portails B2B pour cabinets, agences et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés pour le référencement local.",
+      fr: "Sites web et logiciels en ligne IA à Marcq-en-Barœul : sites vitrines et portails B2B pour cabinets, agences et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés pour le référencement local.",
+      en: "Sites web et logiciels en ligne IA à Marcq-en-Barœul : sites vitrines et portails B2B pour cabinets, agences et commerces, dotés d'assistants intelligents, prise de rendez-vous automatisée et contenus optimisés pour le référencement local.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Marcq-en-Barœul, ville-siège de Promod (prêt-à-porter féminin, ~394 magasins dans 7 pays, fondée en 1975 par Francis-Charles Pollet) et terrain d'ancrage de Keolis Lille Métropole au Parc Europe, le besoin n'est pas un site vitrine de plus : c'est de l'e-commerce et du logiciel métier qui tiennent la charge multi-pays et la mobilité. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS et agents intelligents — pour les marques de mode et de retail, les acteurs de la mobilité partagée, les sièges tertiaires des Parcs Europe et Europe Jean Monnet et le dense réseau de TPE/PME marcquoises. Code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
+        hero: "À Marcq-en-Barœul, ville-siège de Promod (prêt-à-porter féminin, ~394 magasins dans 7 pays, fondée en 1975 par Francis-Charles Pollet) et terrain d'ancrage de Keolis Lille Métropole au Parc Europe, le besoin n'est pas un site vitrine de plus : c'est de l'e-commerce et du logiciel métier qui tiennent la charge multi-pays et la mobilité. Axion-IA.com conçoit ici des sites web et plateformes en ligne augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS et agents intelligents — pour les marques de mode et de retail, les acteurs de la mobilité partagée, les sièges tertiaires des Parcs Europe et Europe Jean Monnet et le dense réseau de TPE/PME marcquoises. Code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Capitale locale de la mode omnicanale : avec le siège de Promod Chemin du Verseau, Marcq-en-Barœul concentre un savoir-faire retail/e-commerce féminin diffusé dans 7 pays — nous y déployons fiches produits générées et traduites par IA, recommandation d'articles, recherche sémantique catalogue et automatisation du SAV mode (retours, tailles, disponibilités).",
-          "Mobilité et services au Parc Europe : Keolis Lille Métropole, exploitant des transports de la MEL, y occupe ~5 300 m² pour 350+ salariés — un terrain naturel pour des portails voyageurs, des SaaS d'information temps réel et des agents conversationnels d'aide à l'usager.",
-          "Sièges et services dans les parcs d'activité nommés : Parc Europe Jean Monnet (9,32 ha, 61 entreprises dont OTIS, APAVE Nord-Ouest, Adecco France) et Parc de la Marque (5,95 ha, géré par la MEL) hébergent des directions qui ont besoin de portails B2B, extranets clients et SaaS internes plutôt que de sites vitrines.",
+          "Mobilité et services au Parc Europe : Keolis Lille Métropole, exploitant des transports de la MEL, y occupe ~5 300 m² pour 350+ salariés — un terrain naturel pour des portails voyageurs, des logiciels en ligne d'information temps réel et des agents conversationnels d'aide à l'usager.",
+          "Sièges et services dans les parcs d'activité nommés : Parc Europe Jean Monnet (9,32 ha, 61 entreprises dont OTIS, APAVE Nord-Ouest, Adecco France) et Parc de la Marque (5,95 ha, géré par la MEL) hébergent des directions qui ont besoin de portails B2B, extranets clients et logiciels en ligne internes plutôt que de sites vitrines.",
           "~3 472 entreprises et 9 parcs paysagers, à dominante agroalimentaire, banque et professions libérales : ce tissu marcquois génère un volume élevé de devis, fiches, prises de rendez-vous et reporting que nous absorbons par des sites et applications dotés d'IA, sans surcoût de personnel.",
         ],
         methodology: [
@@ -69,7 +69,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Architecture & choix CMS",
             detail:
-              "Selon votre métier : e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Medusa) pour les marques de mode et retail à logique catalogue, ou stack SaaS sur mesure pour les portails voyageurs Keolis-like, extranets B2B des parcs d'activité et SaaS métier des PME tertiaires.",
+              "Selon votre métier : e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Medusa) pour les marques de mode et retail à logique catalogue, ou stack en ligne sur mesure pour les portails voyageurs Keolis-like, extranets B2B des parcs d'activité et logiciels métier en ligne des PME tertiaires.",
           },
           {
             step: "Design UX/UI & mobile",
@@ -84,7 +84,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & autonomie",
             detail:
-              "Tests sur vos vraies données, mise en production sur hébergement Europe RGPD — point d'attention à ~10 km de la frontière belge — formation de votre équipe et remise de la documentation. Vous gardez la main : code, contenus et modèles restent chez vous, repris par tout intégrateur de la MEL.",
+              "Tests sur vos vraies données, mise en production sur hébergement Europe RGPD — point d'attention à ~10 km de la frontière belge — formation de votre équipe et remise de la documentation. Vous gardez la main : code, contenus et modèles restent dans votre entreprise, repris par tout intégrateur de la MEL.",
           },
         ],
         pricing: [
@@ -102,9 +102,9 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-pays",
+            price: "Logiciel en ligne IA-native multi-pays",
             detail:
-              "Pour les structures de mobilité (type Keolis Lille Métropole) et les retailers diffusant dans plusieurs pays : application SaaS sur mesure, information voyageur ou catalogue temps réel, RAG sur votre documentation, intégrations ERP/CRM/PIM et gouvernance des données.",
+              "Pour les structures de mobilité (type Keolis Lille Métropole) et les retailers diffusant dans plusieurs pays : application en ligne sur mesure, information voyageur ou catalogue temps réel, RAG sur votre documentation, intégrations ERP/CRM/PIM et gouvernance des données.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -120,7 +120,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les acteurs de la mobilité et les bureaux du Parc Europe ?",
-            a: "Oui. Le Parc Europe accueille notamment Keolis Lille Métropole (transports de la MEL, 350+ salariés) : pour ce type d'acteur, nous développons des portails voyageurs, des SaaS d'information temps réel et des agents conversationnels d'aide à l'usager. Pour les sièges et services du Parc Europe Jean Monnet (OTIS, APAVE Nord-Ouest, Adecco France et autres), nous concevons plutôt des extranets, portails B2B et SaaS internes.",
+            a: "Oui. Le Parc Europe accueille notamment Keolis Lille Métropole (transports de la MEL, 350+ salariés) : pour ce type d'acteur, nous développons des portails voyageurs, des logiciels en ligne d'information temps réel et des agents conversationnels d'aide à l'usager. Pour les sièges et services du Parc Europe Jean Monnet (OTIS, APAVE Nord-Ouest, Adecco France et autres), nous concevons plutôt des extranets, portails B2B et logiciels en ligne internes.",
           },
           {
             q: "Revendiquez-vous l'UX/UI, le mobile et l'IA sur le même projet ?",
@@ -131,19 +131,19 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
             a: "Sur des infrastructures en Europe, RGPD par défaut. La frontière belge à ~10 km de Marcq-en-Barœul rend ce point d'attention concret : pour les boutiques e-commerce traitant des données clients et paiements multi-pays, nous cadrons l'hébergement, les flux transfrontaliers et le registre de traitement dès la conception. Vous restez propriétaire de vos données et de votre code.",
           },
           {
-            q: "Quel délai pour un devis sur un site ou un SaaS à Marcq-en-Barœul ?",
-            a: "Un devis est établi à partir de 24-48 h selon la complexité du projet. La proximité de Lille permet un premier rendez-vous rapide sur site — au siège, dans un bureau du Parc Europe ou en commerce — pour cadrer le périmètre, le CMS ou la stack SaaS, et le niveau d'IA avant chiffrage.",
+            q: "Quel délai pour un devis sur un site ou un logiciel en ligne à Marcq-en-Barœul ?",
+            a: "Un devis est établi à partir de 24-48 h selon la complexité du projet. La proximité de Lille permet un premier rendez-vous rapide sur site — au siège, dans un bureau du Parc Europe ou en commerce — pour cadrer le périmètre, le CMS ou la stack en ligne, et le niveau d'IA avant chiffrage.",
           },
         ],
         guarantees:
-          "Code sur mesure et propriété intégrale : vos sources, vos contenus, vos modèles IA et votre design system restent chez vous, repris par n'importe quel intégrateur de la Métropole Européenne de Lille — aucun lock-in éditeur ni dépendance contractuelle à Axion-IA.com. Hébergement Europe RGPD par défaut, point cadré dès la conception compte tenu de la proximité immédiate de la frontière belge pour les boutiques e-commerce multi-pays. UX/UI, mobile, e-commerce multi-CMS et IA livrés par une seule équipe. Devis établi à partir de 24-48 h selon la complexité.",
+          "Code sur mesure et propriété intégrale : vos sources, vos contenus, vos modèles IA et votre design system restent dans votre entreprise, repris par n'importe quel intégrateur de la Métropole Européenne de Lille — aucun lock-in éditeur ni dépendance contractuelle à Axion-IA.com. Hébergement Europe RGPD par défaut, point cadré dès la conception compte tenu de la proximité immédiate de la frontière belge pour les boutiques e-commerce multi-pays. UX/UI, mobile, e-commerce multi-CMS et IA livrés par une seule équipe. Devis établi selon la complexité.",
       },
       en: {
         hero: "In Marcq-en-Barœul, home town to the headquarters of Promod (women's ready-to-wear, ~394 stores across 7 countries, founded in 1975 by Francis-Charles Pollet) and a base for Keolis Lille Métropole at Parc Europe, the need is not yet another brochure site: it is e-commerce and business software that hold up under multi-country load and mobility demands. Axion-IA.com designs sites and AI-augmented SaaS platforms here — UX/UI, mobile, multi-CMS e-commerce and intelligent agents — for fashion and retail brands, shared-mobility players, the tertiary HQs of Parc Europe and Parc Europe Jean Monnet, and the dense fabric of Marcq micro-businesses and SMEs. Custom code, EU GDPR hosting, no vendor lock-in.",
         whyHere: [
           "Local capital of omnichannel fashion: with Promod's HQ on Chemin du Verseau, Marcq-en-Barœul concentrates retail and women's e-commerce know-how distributed across 7 countries — we deploy AI-generated and translated product sheets, item recommendation, semantic catalogue search and automated fashion after-sales (returns, sizing, availability).",
-          "Mobility and services at Parc Europe: Keolis Lille Métropole, operator of MEL public transport, occupies ~5,300 m² for 350+ staff — a natural ground for traveller portals, real-time information SaaS and conversational user-help agents.",
-          "HQs and services in the named business parks: Parc Europe Jean Monnet (9.32 ha, 61 companies including OTIS, APAVE Nord-Ouest, Adecco France) and Parc de la Marque (5.95 ha, managed by the MEL) host divisions that need B2B portals, client extranets and internal SaaS rather than brochure sites.",
+          "Mobility and services at Parc Europe: Keolis Lille Métropole, operator of MEL public transport, occupies ~5,300 m² for 350+ staff — a natural ground for traveller portals, real-time information online software and conversational user-help agents.",
+          "HQs and services in the named business parks: Parc Europe Jean Monnet (9.32 ha, 61 companies including OTIS, APAVE Nord-Ouest, Adecco France) and Parc de la Marque (5.95 ha, managed by the MEL) host divisions that need B2B portals, client extranets and internal online software rather than brochure sites.",
           "~3,472 businesses and 9 landscaped parks, dominated by agri-food, banking and liberal professions: this Marcq fabric generates a high volume of quotes, listings, bookings and reporting that we absorb through AI-powered sites and apps, with no added headcount.",
         ],
         methodology: [
@@ -190,7 +190,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native multi-country SaaS",
             detail:
-              "For mobility players (Keolis Lille Métropole type) and retailers distributing across several countries: custom SaaS app, real-time traveller info or catalogue, RAG over your documentation, ERP/CRM/PIM integrations and data governance.",
+              "For mobility players (Keolis Lille Métropole type) and retailers distributing across several countries: custom online software app, real-time traveller info or catalogue, RAG over your documentation, ERP/CRM/PIM integrations and data governance.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -206,7 +206,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             q: "Do you work with mobility players and the Parc Europe offices?",
-            a: "Yes. Parc Europe hosts Keolis Lille Métropole (MEL transport, 350+ staff): for such a player we develop traveller portals, real-time information SaaS and conversational user-help agents. For the HQs and services of Parc Europe Jean Monnet (OTIS, APAVE Nord-Ouest, Adecco France and others), we rather design extranets, B2B portals and internal SaaS.",
+            a: "Yes. Parc Europe hosts Keolis Lille Métropole (MEL transport, 350+ staff): for such a player we develop traveller portals, real-time information online software and conversational user-help agents. For the HQs and services of Parc Europe Jean Monnet (OTIS, APAVE Nord-Ouest, Adecco France and others), we rather design extranets, B2B portals and internal SaaS.",
           },
           {
             q: "Do you claim UX/UI, mobile and AI on the same project?",
@@ -222,7 +222,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code and full ownership: your sources, content, AI models and design system stay with you, resumable by any integrator of the European Metropolis of Lille — no vendor lock-in or contractual dependency on Axion-IA.com. EU GDPR hosting by default, framed from the design stage given the immediate proximity of the Belgian border for multi-country e-commerce stores. UX/UI, mobile, multi-CMS e-commerce and AI delivered by a single team. Quote issued from 24-48 h depending on complexity.",
+          "Custom code and full ownership: your sources, content, AI models and design system stay with you, resumable by any integrator of the European Metropolis of Lille — no vendor lock-in or contractual dependency on Axion-IA.com. EU GDPR hosting by default, framed from the design stage given the immediate proximity of the Belgian border for multi-country e-commerce stores. UX/UI, mobile, multi-CMS e-commerce and AI delivered by a single team. Quote issued depending on complexity.",
       },
     },
   },
@@ -246,7 +246,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Marcq-en-Barœul ?",
-      a: "Sous 5 jours ouvrés après validation. La proximité de Lille permet un premier rendez-vous rapide sur site, suivi d'un audit puis d'un plan d'action chiffré.",
+      a: "La date est convenue avec vous après validation. La proximité de Lille permet un premier rendez-vous rapide sur site, suivi d'un audit puis d'un plan d'action chiffré.",
     },
     {
       q: "Faut-il une implantation locale d'Axion-IA.com pour intervenir ?",

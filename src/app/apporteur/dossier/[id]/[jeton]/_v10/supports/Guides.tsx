@@ -3,6 +3,8 @@
 
 import {
   CLES_GUIDES,
+  ETAPE_COUVERTURE,
+  ETAPE_COUVERTURE_KIT,
   GUIDE_FACEBOOK,
   GUIDE_MEDIAS,
   GUIDE_SE_DEVELOPPER,
@@ -17,12 +19,14 @@ import {
   lirePublications,
   type FilPublications,
 } from "@/features/apporteurs-reseau/supports/guides/publications";
+import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
 
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { BoutonCopierKit } from "../../_vues/BoutonCopierKit";
 import { Bloc } from "../blocs/Bloc";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { Icone } from "../icones";
+import { dateEspace } from "../textes-v10/challenge";
 
 const LIEN =
   "bg-paper border-border text-fg inline-flex min-h-[56px] items-center gap-3 rounded-full border px-5 text-[18px] font-bold";
@@ -60,8 +64,6 @@ export const TEXTES_GUIDES = {
   },
 } as const;
 
-const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
-
 function lienGuide(ctx: ContexteEspace, cle: CleGuide): string {
   return `${lienOnglet(ctx, "/supports")}?guide=${cle}`;
 }
@@ -92,7 +94,14 @@ export function BlocGuides({ ctx }: { ctx: ContexteEspace }): React.JSX.Element 
   );
 }
 
-function Sections({ sections }: { sections: readonly SectionGuide[] }) {
+function Sections({
+  sections,
+  couvertureDansLeKit = null,
+}: {
+  sections: readonly SectionGuide[];
+  /** Adresse du kit réseaux quand la couverture y est ; `null` : le texte d'origine. */
+  couvertureDansLeKit?: string | null;
+}) {
   return (
     <>
       {sections.map((s) => (
@@ -106,7 +115,19 @@ function Sections({ sections }: { sections: readonly SectionGuide[] }) {
           {s.etapes ? (
             <ol className="mt-3 list-decimal space-y-2 pl-6 text-[18px] leading-relaxed">
               {s.etapes.map((e) => (
-                <li key={e}>{e}</li>
+                <li key={e}>
+                  {e === ETAPE_COUVERTURE && couvertureDansLeKit ? (
+                    <>
+                      {ETAPE_COUVERTURE_KIT.avant}
+                      <a href={couvertureDansLeKit} className="font-bold underline">
+                        {ETAPE_COUVERTURE_KIT.lien}
+                      </a>
+                      {ETAPE_COUVERTURE_KIT.apres}
+                    </>
+                  ) : (
+                    e
+                  )}
+                </li>
               ))}
             </ol>
           ) : null}
@@ -159,7 +180,7 @@ function Publications({ fil }: { fil: FilPublications }) {
               <h3 className="text-fg text-[20px] font-extrabold">
                 {T.titre(NOM_RESEAU[p.reseau])}
               </h3>
-              {p.publieLe ? <p className="text-[18px]">{DATE.format(p.publieLe)}</p> : null}
+              {p.publieLe ? <p className="text-[18px]">{dateEspace(p.publieLe)}</p> : null}
               <p className="mt-3 flex flex-wrap gap-3">
                 <a href={p.lien} target="_blank" rel="noopener noreferrer" className={LIEN}>
                   {T.voir}
@@ -217,7 +238,10 @@ export async function VueGuide({
       {cle === "facebook-page" ? (
         <>
           <p className="mt-4 text-[18px] leading-relaxed">{GUIDE_FACEBOOK.intro}</p>
-          <Sections sections={GUIDE_FACEBOOK.sections} />
+          <Sections
+            sections={GUIDE_FACEBOOK.sections}
+            couvertureDansLeKit={outilsUnifiesActifs() ? kit : null}
+          />
           <Liens
             liens={[
               ...(outils ? [{ href: outils, texte: T.outils }] : []),

@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   findFirst: vi.fn(),
   fluxTelechargementR2: vi.fn(),
   activityLogCreate: vi.fn(),
+  marqueInfecte: vi.fn(),
 }));
 
 vi.stubEnv("ADMIN_URL_PREFIX", "prefixe-factice-test");
@@ -19,7 +20,7 @@ vi.mock("@/auth", () => ({ auth: h.auth }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     submissionAttachment: { findFirst: h.findFirst },
-    activityLog: { create: h.activityLogCreate },
+    activityLog: { create: h.activityLogCreate, findFirst: h.marqueInfecte },
   },
 }));
 vi.mock("@/lib/r2-storage", () => ({ fluxTelechargementR2: h.fluxTelechargementR2 }));
@@ -41,6 +42,7 @@ beforeEach(() => {
     cleStockage: "contact/pieces-jointes/2026/x/y.pdf",
   });
   h.fluxTelechargementR2.mockResolvedValue(new Blob(["%PDF-1.7"]).stream());
+  h.marqueInfecte.mockResolvedValue(null);
 });
 
 describe("route de téléchargement d'une pièce jointe", () => {
@@ -91,5 +93,13 @@ describe("route de téléchargement d'une pièce jointe", () => {
     expect(r.headers.get("cache-control")).toBe("private, no-store");
     expect(h.activityLogCreate).toHaveBeenCalledTimes(1);
     expect(await r.text()).toBe("%PDF-1.7");
+  });
+
+  it("ne sert jamais une pièce notée infectée par l'analyse des anciens fichiers", async () => {
+    h.auth.mockResolvedValue({ user: { id: "u1", role: "admin" } });
+    h.marqueInfecte.mockResolvedValue({ id: "marque" });
+    const r = await appel();
+    expect(r.status).toBe(409);
+    expect(h.fluxTelechargementR2).not.toHaveBeenCalled();
   });
 });

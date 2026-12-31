@@ -414,15 +414,30 @@ réponses, même si l'expéditeur a une fiche, et, du dossier « Spam », les se
 messages pour dpo, handicap ou accessibilite. Reprise depuis le 7 décembre 2026, 200 lectures d'en-têtes au plus par
 passage. Il **n'envoie rien**, ne crée aucune fiche, ne lit ni corps ni pièce jointe, et ne modifie rien dans Zoho.
 
-**Ce qu'il n'inscrit pas.** Ces messages sont seulement comptés, par raison et par jour, pendant 30 jours :
+**Rangés d'office** (réception) : inscrits dans « Rangés automatiquement », hors pastille et hors « À traiter »,
+avec expéditeur, date et objet, jamais d'extrait :
 
-- envoyés par notre domaine ;
-- robots : adresse de type `noreply` ou `mailer-daemon`, ou en-têtes de réponse automatique. L'**objet seul**
-  n'exclut jamais un message (« Absence à la formation de jeudi » reste visible) ;
+- robots : adresse de type `noreply` ou `mailer-daemon`, ou en-têtes de réponse automatique. L'**objet seul** ne
+  suffit jamais (« Absence à la formation de jeudi » reste à traiter) ; rapports DMARC et TLS ;
 - lettres d'information (`List-Unsubscribe`, `List-Id`, `Precedence: bulk/list/junk`), sauf réponse « Re : » et
   candidature. Les marques posées par une liste de notre propre domaine sont ignorées ;
-- codes et liens de connexion envoyés par un robot ;
-- adresses mises à l'écart ; expéditeur illisible ; autres messages du « Spam ».
+- codes et liens de connexion automatiques : ni objet ni extrait.
+
+**Avis d'administration.** Depuis un domaine d'administration, d'OPCO, d'URSSAF, de banque ou de certification
+(`administration.ts`), un message reste à traiter, même envoyé par un automate ; l'écran l'étiquette
+« Administration » (hors Spam). Il n'est rangé que si son **objet** porte un code.
+
+**Masquage.** La ligne reste visible (expéditeur, date). Objet et extrait sont masqués dès qu'un code ou un lien de
+connexion est annoncé ; pour un expéditeur automatique, dès un nombre de 4 à 8 chiffres ou un mot de code, donc
+aussi certains numéros, montants et années. Le message se lit dans Zoho.
+
+**Ce qu'il n'inscrit pas.** Ces messages sont seulement comptés, par raison et par jour, pendant 30 jours : envoyés
+par notre domaine ; adresses mises à l'écart ; expéditeur illisible ; dans le « Spam », automates, lettres et
+publicités. Les messages déjà comptés avant ce changement ne sont pas relus.
+
+**Arrêt signalé.** Relevé à `true` : si la réception ou le Spam n'ont plus de passage réussi, ou restent bloqués,
+depuis plus de 3 heures, un message interne part, puis un au retour (`sonde-releve-non-ranges.ts`, passage horaire de
+`content-monitoring`, clé `settings` `emails-non-ranges.sonde`).
 
 **Boîtes réservées.** Un message pour dpo, handicap ou accessibilite est toujours inscrit, sans objet ni extrait,
 que son expéditeur soit une personne, un robot, de notre domaine ou illisible. En copie cachée, il est reconnu si ses
@@ -528,3 +543,19 @@ Pose : `gh workflow run coolify-drapeau.yml -f cle=CV_ANTIVIRUS_OUVERTURE -f val
 Lu par le **site et le worker** (cible `les-deux` dans `coolify-drapeau.yml`, scope RUN), **allumé par défaut**, même absent : seule la valeur exacte `false` met les messages en pause. Le journal, lui, continue dans tous les cas.
 
 Pose : `gh workflow run coolify-drapeau.yml -f cle=SECURITE_ALERTES_ENABLED -f valeur=true -f cible=les-deux -f redeploy=true`. Poser `false` exige en plus `-f confirmer_extinction=true`.
+
+## `ANALYSE_ANCIENS_FICHIERS_ENABLED` — analyse des fichiers déjà reçus
+
+Lu par le **worker** seulement (cible `worker`), **éteint par défaut** : valeur exactement `true` pour allumer.
+
+Allumé, la tâche horaire passe une fois à l'antivirus les fichiers reçus avant son premier passage (dossier des candidatures, vidéos comprises, pièces des messages de contact, pièces enregistrées des apporteurs et des formateurs), au plus 100 par passage et 5 minutes. Elle n'efface, ne déplace et ne modifie aucun fichier : elle note sain, infecté (bloqué) ou à revoir. Un fichier au-delà de `ANTIVIRUS_TAILLE_SURE_MO` (200 par défaut) n'est pas noté sain. Le compte rendu se lit sur la page « Sécurité » de la console. Éteindre arrête l'analyse ; les fichiers notés infectés restent bloqués.
+
+Pose : `gh workflow run coolify-drapeau.yml -f cle=ANALYSE_ANCIENS_FICHIERS_ENABLED -f valeur=true -f cible=worker -f redeploy=true`. Retour arrière : la même commande avec `valeur=false`.
+
+## `ANTIVIRUS_TAILLE_SURE_MO` — taille maximale d'un fichier tenu pour contrôlé
+
+Lu par le **site et le worker** (cible `les-deux` dans `coolify-drapeau.yml`, scope RUN), en Mo, **200 si absent ou vide**. Au-delà, un fichier n'est jamais dit sain : il reste gardé, sans verdict.
+
+Valeur : un entier de 1 à 200, ou vide pour revenir à 200 : le workflow ne permet que d'abaisser. Pour relever, relever d'abord les réglages de taille de l'antivirus lui-même, puis le défaut et la borne du workflow.
+
+Pose : `gh workflow run coolify-drapeau.yml -f cle=ANTIVIRUS_TAILLE_SURE_MO -f valeur=200 -f cible=les-deux -f redeploy=true`.

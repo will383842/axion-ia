@@ -46,11 +46,13 @@ import {
   CHAMP_DEPUIS,
   CHAMP_RDV,
   CHAMPS,
+  lireProfil,
 } from "@/server/calendly/formulaire-reservation";
 import { soumettreLaReservation } from "./actions";
 import { provenanceAccepteeDuVisiteur, suiviSelonAccord } from "@/lib/arrivee-accord";
 import { signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
 import {
+  avecParametre,
   avecUtmContent,
   lireChoixRendezVous,
   lireDepuis,
@@ -150,9 +152,11 @@ export default async function ReserverPage({ params, searchParams }: Props) {
   const lienAJeton =
     choix !== "projet" && choix !== "diagnostic" && sp[PARAM_JETON_VSL] !== undefined;
   const retourNu = lienDuCalendrier(locale, choix, depuis, suivi);
+  const publique = choix === "projet" || choix === "diagnostic";
   const calendrier = lienAJeton
     ? `${retourNu}${retourNu.includes("?") ? "&" : "?"}${PARAM_JETON_VSL}=${encodeURIComponent(sp[PARAM_JETON_VSL] ?? "")}`
-    : retourNu;
+    : // Page publique : `#creneaux` amène droit au calendrier.
+      `${retourNu}${publique ? "#creneaux" : ""}`;
 
   // Le drapeau d'abord : tant qu'il est éteint, cette route n'existe pas pour
   // le visiteur, et les créneaux continuent de pointer vers Calendly.
@@ -167,7 +171,14 @@ export default async function ReserverPage({ params, searchParams }: Props) {
   // 🔑 Le jugement vient d'une fonction partagée avec l'action : si la page
   // acceptait un créneau que l'action refuse, le visiteur remplirait un
   // formulaire condamné d'avance et ne l'apprendrait qu'après avoir tout saisi.
-  if (!creneauExploitable(debutBrut, new Date())) redirect(calendrier);
+  if (!creneauExploitable(debutBrut, new Date())) {
+    // Public, créneau fourni mais refusé : le calendrier le dit, au lieu de se rouvrir sans un mot.
+    redirect(
+      publique && debutBrut
+        ? `${avecParametre(retourNu, "creneau=indisponible")}#creneaux`
+        : calendrier,
+    );
+  }
 
   // Les questions et l'event_type DU BON TYPE ; diagnostic introuvable chez
   // Calendly → type appel, sans bruit (`choix-rendez-vous.ts`).
@@ -200,6 +211,8 @@ export default async function ReserverPage({ params, searchParams }: Props) {
   // Un refus à montrer. Dessin 2027 : le message n'est pas en haut de page, on l'amène à l'écran ; la clé
   // neuve rejoue le geste à CHAQUE refus (sans elle, le second refus ne bougeait plus rien).
   const enErreur = reprise && Object.keys(reprise.erreurs).length > 0;
+  // « Vous êtes… » (publics) : porté par le lien du créneau, sinon par la saisie reprise après un refus.
+  const profil = publique ? lireProfil(sp[CHAMPS.profil] ?? reprise?.valeurs[CHAMPS.profil]) : null;
   const remonterAuRefus2027 = enErreur ? (
     <RemonterAuMessage
       key={randomUUID()}
@@ -254,6 +267,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
           locale,
           champLocale: CHAMP_LOCALE,
           champLeurre: CHAMP_LEURRE,
+          profil,
           retourAuCalendrier: adresseDeLaPorte(locale, porte, depuis, suivi),
           champsCaches: {
             ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
@@ -425,6 +439,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
             champLeurre={CHAMP_LEURRE}
             retourAuCalendrier={calendrier}
             champsCaches={{
+              ...(profil ? { [CHAMPS.profil]: profil } : {}),
               ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
               ...(depuis ? { [CHAMP_DEPUIS]: depuis } : {}),
               ...suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi)),

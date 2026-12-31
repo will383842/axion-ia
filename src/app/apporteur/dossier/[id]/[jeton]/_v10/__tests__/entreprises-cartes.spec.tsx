@@ -223,7 +223,7 @@ describe("la carte", () => {
 
   it("« Réservée jusqu'au <date> » et « Protégée jusqu'au <date> » ; sans jours restants lus, aucun décompte", async () => {
     const t = texte(await vue());
-    expect(t).toContain("Réservée jusqu'au 1 février 2027");
+    expect(t).toContain("Réservée jusqu'au 1ᵉʳ février 2027");
     expect(t).toContain("Protégée jusqu'au 14 avril 2027");
     expect(t).not.toMatch(/encore \d|plus que|jours? restants?/i);
   });

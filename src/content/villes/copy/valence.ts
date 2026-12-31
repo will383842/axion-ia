@@ -53,11 +53,11 @@ export const VALENCE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Valence (26), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu réel de la préfecture drômoise : industriels de la mécatronique et de l'aéronautique dans la lignée de Crouzet, du hub avionique hélicoptères de Thales et de SKF Aerospace ; transformateurs agroalimentaires (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard) ; entreprises numériques et R&D de l'écoparc Rovaltain–Valence TGV à Alixan. Code sur mesure, UX/UI et mobile inclus, e-commerce multi-CMS, chatbot RAG et recherche sémantique — hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
+        hero: "À Valence (26), Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour le tissu réel de la préfecture drômoise : industriels de la mécatronique et de l'aéronautique dans la lignée de Crouzet, du hub avionique hélicoptères de Thales et de SKF Aerospace ; transformateurs agroalimentaires (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard) ; entreprises numériques et R&D de l'écoparc Rovaltain–Valence TGV à Alixan. Code sur mesure, UX/UI et mobile inclus, e-commerce multi-CMS, chatbot RAG et recherche sémantique — hébergement en Union européenne, conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Valence concentre une industrie mécatronique et aéronautique exportatrice (Crouzet, Thales avionique hélicoptères, SKF Aerospace) qui a besoin de catalogues techniques multilingues, de portails de pièces et de configurateurs B2B — typiquement là où une couche IA (recherche sémantique sur références, génération de fiches) fait gagner du temps commercial.",
           "La filière agroalimentaire du bassin (≈27 % des entreprises agro de la Drôme : Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard, plus de nombreux producteurs en vente directe) demande des sites e-commerce avec fiches produits assistées, traçabilité affichée et tunnels de commande B2B/B2C que nous savons construire sur Shopify, WooCommerce ou headless.",
-          "L'écoparc Rovaltain–Valence TGV (≈150 entreprises, pépinière de 1 000 m² à Alixan) et la French Tech Alpes Valence-Romans (Le Moulin Digital, Valence Romans Innov) regroupent des scale-ups et éditeurs pour qui nous développons des plateformes SaaS IA-native, pas de simples sites vitrines.",
+          "L'écoparc Rovaltain–Valence TGV (≈150 entreprises, pépinière de 1 000 m² à Alixan) et la French Tech Alpes Valence-Romans (Le Moulin Digital, Valence Romans Innov) regroupent des scale-ups et éditeurs pour qui nous développons des plateformes en ligne IA-native, pas de simples sites vitrines.",
           "Le vivier d'ingénieurs de l'Esisar (informatique, réseaux, cybersécurité, laboratoire LCIS) impose un niveau d'exigence technique et de sécurité élevé : nos livrables sont audités, documentés et repris en interne, sans dépendance Axion-IA.com.",
         ],
         methodology: [
@@ -69,7 +69,7 @@ export const VALENCE_COPY: VilleCopy = {
           {
             step: "Kick-off à Valence",
             detail:
-              "Première venue dans vos locaux à Valence, sur le Plateau des Couleures, à Briffaut ou à l'écoparc Rovaltain (Alixan) pour observer vos outils existants (ERP, PIM, CRM) et les données réelles qui alimenteront le site ou le SaaS.",
+              "Première venue dans vos locaux à Valence, sur le Plateau des Couleures, à Briffaut ou à l'écoparc Rovaltain (Alixan) pour observer vos outils existants (ERP, PIM, CRM) et les données réelles qui alimenteront le site ou le logiciel en ligne.",
           },
           {
             step: "Maquettes UX/UI et architecture",
@@ -102,7 +102,7 @@ export const VALENCE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
               "Pour ETI mécatroniques et aéronautiques (lignée Crouzet, Thales, SKF Aerospace) et scale-ups de Rovaltain : portail de pièces, configurateur produit, agents conversationnels B2B, architecture sécurisée et multilingue.",
           },
@@ -123,8 +123,8 @@ export const VALENCE_COPY: VilleCopy = {
             a: "Oui, pour les TPE et PME dans la lignée de Crouzet, de l'avionique hélicoptères de Thales et de SKF Aerospace : portails de pièces, catalogues techniques multilingues, configurateurs et recherche sémantique sur vos références. La couche IA s'appuie sur vos propres données, hébergées en UE.",
           },
           {
-            q: "Pouvez-vous développer une plateforme SaaS pour une scale-up de Rovaltain ou de la French Tech Valence-Romans ?",
-            a: "Oui. Pour les entreprises de l'écoparc Rovaltain–Valence TGV et de l'écosystème French Tech Alpes Valence-Romans, nous construisons des plateformes SaaS IA-native — chatbot RAG, agents, recherche sémantique — en code custom, avec une architecture pensée pour la sécurité et la reprise en interne.",
+            q: "Pouvez-vous développer une plateforme en ligne pour une scale-up de Rovaltain ou de la French Tech Valence-Romans ?",
+            a: "Oui. Pour les entreprises de l'écoparc Rovaltain–Valence TGV et de l'écosystème French Tech Alpes Valence-Romans, nous construisons des plateformes en ligne IA-native — chatbot RAG, agents, recherche sémantique — en code custom, avec une architecture pensée pour la sécurité et la reprise en interne.",
           },
           {
             q: "Faites-vous l'UX/UI et le mobile, ou seulement le développement ?",
@@ -136,10 +136,10 @@ export const VALENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transparent à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande. Code, contenus et modèles IA restent intégralement votre propriété et sont repris par vos équipes ou par tout intégrateur de la French Tech Valence-Romans, sans dépendance Axion-IA.com imposée. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et briques IA sous un seul interlocuteur, avec une exigence de sécurité adaptée aux secteurs industriels et réglementés du bassin valentinois.",
+          "Devis transparent selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande. Code, contenus et modèles IA restent intégralement votre propriété et sont repris par vos équipes ou par tout intégrateur de la French Tech Valence-Romans, sans dépendance Axion-IA.com imposée. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et briques IA sous un seul interlocuteur, avec une exigence de sécurité adaptée aux secteurs industriels et réglementés du bassin valentinois.",
       },
       en: {
-        hero: "In Valence (Drôme), Axion-IA.com builds AI-augmented websites and SaaS platforms for the city's real economic fabric: mechatronics and aerospace manufacturers in the wake of Crouzet, Thales' helicopter avionics hub and SKF Aerospace; food-processing companies (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard); and digital and R&D firms at the Rovaltain–Valence TGV ecopark in Alixan. Custom code, UX/UI and mobile included, multi-CMS e-commerce, RAG chatbot and semantic search — hosted in the European Union, GDPR-compliant, no vendor lock-in.",
+        hero: "In Valence (Drôme), Axion-IA.com builds AI-augmented websites and online software platforms for the city's real economic fabric: mechatronics and aerospace manufacturers in the wake of Crouzet, Thales' helicopter avionics hub and SKF Aerospace; food-processing companies (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard); and digital and R&D firms at the Rovaltain–Valence TGV ecopark in Alixan. Custom code, UX/UI and mobile included, multi-CMS e-commerce, RAG chatbot and semantic search — hosted in the European Union, GDPR-compliant, no vendor lock-in.",
         whyHere: [
           "Valence concentrates an exporting mechatronics and aerospace industry (Crouzet, Thales helicopter avionics, SKF Aerospace) that needs multilingual technical catalogues, parts portals and B2B configurators — exactly where an AI layer (semantic search on references, spec-sheet generation) saves sales time.",
           "The local food-processing sector (≈27% of the Drôme's agri-food companies: Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard, plus many direct-sale producers) needs e-commerce sites with AI-assisted product sheets, displayed traceability and B2B/B2C checkout flows that we build on Shopify, WooCommerce or headless.",
@@ -155,7 +155,7 @@ export const VALENCE_COPY: VilleCopy = {
           {
             step: "Kick-off in Valence",
             detail:
-              "First visit to your offices in Valence, at the Plateau des Couleures, Briffaut or the Rovaltain ecopark (Alixan) to observe your existing tools (ERP, PIM, CRM) and the real data that will feed the site or SaaS.",
+              "First visit to your offices in Valence, at the Plateau des Couleures, Briffaut or the Rovaltain ecopark (Alixan) to observe your existing tools (ERP, PIM, CRM) and the real data that will feed the site or online software.",
           },
           {
             step: "UX/UI mockups and architecture",
@@ -222,7 +222,7 @@ export const VALENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Transparent quote from 24-48 h depending on complexity. EU hosting by default, GDPR and AI Act compliance, DPO on request. Code, content and AI models remain entirely your property and are taken over by your teams or any French Tech Valence-Romans integrator, with no imposed Axion-IA.com dependency. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks under a single point of contact, with security requirements suited to the industrial and regulated sectors of the Valence area.",
+          "Transparent quote depending on complexity. EU hosting by default, GDPR and AI Act compliance, DPO on request. Code, content and AI models remain entirely your property and are taken over by your teams or any French Tech Valence-Romans integrator, with no imposed Axion-IA.com dependency. We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks under a single point of contact, with security requirements suited to the industrial and regulated sectors of the Valence area.",
       },
     },
   },

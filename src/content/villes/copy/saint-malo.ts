@@ -53,9 +53,9 @@ export const SAINT_MALO_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Saint-Malo des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, réservation et e-commerce, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le tissu malouin — hôtellerie-restauration d'Intra-Muros, opérateurs du port (Brittany Ferries, Condor, Compagnie Corsaire), startups de la pépinière L'Odyssée sur Atalante Saint-Malo et agro-industrie du bassin Roullier/Timac Agro. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Malo, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Malo des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, réservation et e-commerce, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le tissu malouin — hôtellerie-restauration d'Intra-Muros, opérateurs du port (Brittany Ferries, Condor, Compagnie Corsaire), startups de la pépinière L'Odyssée sur Atalante Saint-Malo et agro-industrie du bassin Roullier/Timac Agro. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Malo, itérations à distance.",
         whyHere: [
-          "Sites & SaaS calibrés pour la saisonnalité corsaire : pics extrêmes du village de la Route du Rhum (~1,5 M de visiteurs en 2022) et du festival Étonnants Voyageurs (~50 000 visiteurs) — réservation en ligne, file d'attente et e-commerce qui tiennent la charge.",
+          "Sites & logiciels en ligne calibrés pour la saisonnalité corsaire : pics extrêmes du village de la Route du Rhum (~1,5 M de visiteurs en 2022) et du festival Étonnants Voyageurs (~50 000 visiteurs) — réservation en ligne, file d'attente et e-commerce qui tiennent la charge.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — multilingue FR/EN/anglo-normand pour les flux ferries Jersey, Guernesey et Poole, pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin sur PMS hôtelier, moteur de réservation ou CMS) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois pour TPE touristiques et startups de l'écosystème French Tech Rennes St-Malo.",
           "Données agro-industrielles et clients sensibles : hébergement UE strict et chaîne IA souveraine RGPD — un vrai atout pour les PME du bassin Roullier/Timac Agro et les acteurs portuaires gérant des flux transmanche.",
@@ -64,7 +64,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
           {
             step: "Cadrage à Saint-Malo",
             detail:
-              "Atelier sur site, d'Intra-Muros aux zones d'activités d'Atalante Saint-Malo : objectifs, parcours utilisateurs, pics saisonniers, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, d'Intra-Muros aux zones d'activités d'Atalante Saint-Malo : objectifs, parcours utilisateurs, pics saisonniers, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire du pays malouin ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : transférable à tout prestataire du pays malouin ou repris en interne.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'agro-industrie du bassin Roullier/Timac Agro ou un opérateur portuaire, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -120,11 +120,11 @@ export const SAINT_MALO_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Saint-Malo — research, wireframes, design system, maquettes Figma, prototype — pour un site, une boutique e-commerce ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, y compris en multilingue FR/EN pour les flux ferries transmanche.",
+            a: "Oui. On conçoit l'expérience complète à Saint-Malo — research, wireframes, design system, maquettes Figma, prototype — pour un site, une boutique e-commerce ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, y compris en multilingue FR/EN pour les flux ferries transmanche.",
           },
           {
             q: "Travaillez-vous avec les startups de l'écosystème French Tech Rennes St-Malo ?",
-            a: "Oui. La pépinière technologique L'Odyssée sur le parc Atalante Saint-Malo et le réseau Le Poool (46 startups recensées sur le territoire malouin en avril 2025) font partie de nos cibles : MVP SaaS, plateforme IA-native, design system. On greffe l'IA ou on construit le produit, selon le meilleur ROI.",
+            a: "Oui. La pépinière technologique L'Odyssée sur le parc Atalante Saint-Malo et le réseau Le Poool (46 startups recensées sur le territoire malouin en avril 2025) font partie de nos cibles : MVP de logiciel en ligne, plateforme IA-native, design system. On greffe l'IA ou on construit le produit, selon le meilleur ROI.",
           },
           {
             q: "Mes données agro-industrielles ou clients restent-elles en Europe ?",
@@ -136,10 +136,10 @@ export const SAINT_MALO_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime, planifiée hors haute saison touristique malouine. Montée en charge testée sur scénario de pointe (Route du Rhum, Étonnants Voyageurs). Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du pays malouin ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime, planifiée hors haute saison touristique malouine. Montée en charge testée sur scénario de pointe (Route du Rhum, Étonnants Voyageurs). Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du pays malouin ou repris en interne.",
       },
       en: {
-        hero: "In Saint-Malo, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, booking and e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Built for the Malo fabric — Intra-Muros hospitality, port operators (Brittany Ferries, Condor, Compagnie Corsaire), startups at the L'Odyssée incubator on Atalante Saint-Malo and the Roullier/Timac Agro agri-industrial cluster. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Saint-Malo kick-off, remote iterations.",
+        hero: "In Saint-Malo, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, booking and e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Built for the Malo fabric — Intra-Muros hospitality, port operators (Brittany Ferries, Condor, Compagnie Corsaire), startups at the L'Odyssée incubator on Atalante Saint-Malo and the Roullier/Timac Agro agri-industrial cluster. Quote depending on complexity, EU hosting, code and data yours. On-site Saint-Malo kick-off, remote iterations.",
         whyHere: [
           "Sites & SaaS calibrated for corsair seasonality: extreme peaks of the Route du Rhum village (~1.5 M visitors in 2022) and the Étonnants Voyageurs festival (~50,000 visitors) — online booking, queueing and e-commerce that hold under load.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — multilingual FR/EN for the Jersey, Guernsey and Poole ferry flows, not just the AI brick.",
@@ -150,7 +150,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
           {
             step: "Scoping in Saint-Malo",
             detail:
-              "On-site workshop, from Intra-Muros to the Atalante Saint-Malo business park: goals, user journeys, seasonal peaks, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop, from Intra-Muros to the Atalante Saint-Malo business park: goals, user journeys, seasonal peaks, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -210,7 +210,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
           },
           {
             q: "Do you work with startups of the French Tech Rennes St-Malo ecosystem?",
-            a: "Yes. The L'Odyssée tech incubator on the Atalante Saint-Malo park and the Le Poool network (46 startups recorded on Malo territory in April 2025) are among our targets: SaaS MVP, AI-native platform, design system. We graft AI or build the product, whichever offers the best ROI.",
+            a: "Yes. The L'Odyssée tech incubator on the Atalante Saint-Malo park and the Le Poool network (46 startups recorded on Malo territory in April 2025) are among our targets: online software MVP, AI-native platform, design system. We graft AI or build the product, whichever offers the best ROI.",
           },
           {
             q: "Does my agri-industrial or customer data stay in Europe?",
@@ -222,7 +222,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live with no downtime, scheduled outside the Malo high tourist season. Load tested on a peak scenario (Route du Rhum, Étonnants Voyageurs). Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting available), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in the Malo area or taken over in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live with no downtime, scheduled outside the Malo high tourist season. Load tested on a peak scenario (Route du Rhum, Étonnants Voyageurs). Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting available), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in the Malo area or taken over in-house.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Malo ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Malo ?",

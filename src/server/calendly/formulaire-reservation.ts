@@ -31,8 +31,13 @@
  */
 
 import type { DemandeReservation, FormatDemande } from "./reservation";
+import { estUnChoixPublic, type ChoixRendezVous } from "./types-reservables";
 import { MAX_INVITES } from "./reservation";
-import type { QuestionEventType } from "./questions";
+import {
+  estQuestionSiteWeb,
+  remplaceeParLeChampEntreprise,
+  type QuestionEventType,
+} from "./questions";
 import { FORMES_ACCEPTEES, normaliserTelephone, telephoneEstLisible } from "@/lib/telephone";
 
 /** Les champs fixes du formulaire. Les questions ajoutent `q0`, `q1`, … */
@@ -50,15 +55,59 @@ export const CHAMPS = {
   entreprise: "entreprise",
   unMot: "un_mot",
   porte: "porte",
+  // « Vous êtes… » (rendez-vous publics) : liste fermée, jugée par `jugerProfil`, jamais transmise à Calendly.
+  profil: "profil",
 } as const;
 
 /** Les deux portes du nouveau parcours. Toute autre valeur postée est ignorée, jamais recopiée. */
 export const PORTES = ["rendez-vous", "demande-diagnostic"] as const;
 export type Porte = (typeof PORTES)[number];
 
+/** Les réponses à « Vous êtes… » (`client` seul ouvre le calendrier). */
+export const PROFILS_RESERVATION = ["client", "candidat", "partenaire", "presse", "autre"] as const;
+export type ProfilReservation = (typeof PROFILS_RESERVATION)[number];
+
+/**
+ * Avant cette date, un envoi public SANS profil passe encore (onglets ouverts, anciens liens).
+ * ⚠️ L'ancien dessin (interrupteur 2027 éteint) ne pose pas la question : ne pas y revenir après cette
+ * date sans l'y ajouter.
+ */
+export const PROFIL_OBLIGATOIRE_DES = new Date("2027-01-08T00:00:00Z");
+
+/** Le profil s'il est dans la liste fermée, sinon `null` : une valeur libre n'est jamais recopiée. */
+export function lireProfil(brut: unknown): ProfilReservation | null {
+  const v = typeof brut === "string" ? brut.trim() : "";
+  return PROFILS_RESERVATION.find((p) => p === v) ?? null;
+}
+
+export type VerdictProfil =
+  | { readonly verdict: "passe" }
+  | { readonly verdict: "tolere" }
+  | { readonly verdict: "refus-absent" }
+  | { readonly verdict: "refus-autre"; readonly profil: Exclude<ProfilReservation, "client"> };
+
+/**
+ * Qui peut réserver ? Fonction PURE, appelée par l'action du formulaire seulement : un report
+ * (`report.ts`) appelle `reserverCreneau` sans profil et doit passer.
+ */
+export function jugerProfil(
+  choix: ChoixRendezVous,
+  brut: unknown,
+  maintenant: Date,
+): VerdictProfil {
+  if (!estUnChoixPublic(choix)) return { verdict: "passe" };
+  const profil = lireProfil(brut);
+  if (profil === "client") return { verdict: "passe" };
+  if (profil) return { verdict: "refus-autre", profil };
+  return maintenant.getTime() < PROFIL_OBLIGATOIRE_DES.getTime()
+    ? { verdict: "tolere" }
+    : { verdict: "refus-absent" };
+}
+
 /** Longueurs maximales des champs facultatifs (« un mot » : décision de Williams, 500 caractères). */
 export const ENTREPRISE_MAX = 120;
 export const UN_MOT_MAX = 500;
+export const SITE_WEB_MAX = 300;
 
 /** Caractères de commande (hors saut de ligne et tabulation) : jamais conservés. */
 const CARACTERES_DE_COMMANDE =
@@ -331,12 +380,27 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
       `Calendly accepte ${MAX_INVITES} invités au maximum, vous en avez indiqué ${invites.length}. Retirez-en ${invites.length - MAX_INVITES}.`;
   }
 
+  // Le champ fixe « Entreprise ou organisation » se lit AVANT les questions : il répond à celle du nom.
+  const entreprise = lire(fd, CHAMPS.entreprise).replace(CARACTERES_DE_COMMANDE, "").trim();
+  const entrepriseUneLigne = entreprise.replace(/\s+/g, " ");
+
   // -- Questions de l'event-type
   const reponses: Array<{ question: string; reponse: string; position: number }> = [];
   for (const q of o.questions) {
     const valeur = lire(fd, q.champ);
     valeurs[q.champ] = valeur;
     if (valeur === "") {
+      if (remplaceeParLeChampEntreprise(q)) {
+        if (entrepriseUneLigne !== "") {
+          reponses.push({ question: q.libelle, reponse: entrepriseUneLigne, position: q.position });
+          continue;
+        }
+        // Question non posée (parcours public) : l'erreur se montre sur le champ fixe, pas sur un champ absent.
+        if (q.requise && !fd.has(q.champ)) {
+          erreurs[CHAMPS.entreprise] = "Cette réponse est nécessaire.";
+          continue;
+        }
+      }
       if (q.requise) erreurs[q.champ] = "Cette réponse est nécessaire.";
       // Une question facultative sans réponse ne part PAS : envoyer une chaîne
       // vide écrirait « (vide) » dans le récapitulatif reçu par Will.
@@ -344,6 +408,10 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
     }
     if (valeur.length > 10_000) {
       erreurs[q.champ] = "Réponse trop longue.";
+      continue;
+    }
+    if (estQuestionSiteWeb(q.libelle) && valeur.length > SITE_WEB_MAX) {
+      erreurs[q.champ] = `Adresse trop longue (${SITE_WEB_MAX} caractères maximum).`;
       continue;
     }
     // 🔑 Un menu déroulant se valide contre ses choix : le HTML d'un `<select>`
@@ -361,8 +429,6 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
   // 🔑 Absents = comme avant : rien n'est exigé, rien n'est ajouté à la demande. Présents, ils sont
   // validés comme tout le reste. Rien n'est tronqué en silence : un « mot » trop long est REFUSÉ avec
   // son compte, comme la liste d'invités.
-  const entreprise = lire(fd, CHAMPS.entreprise).replace(CARACTERES_DE_COMMANDE, "").trim();
-  const entrepriseUneLigne = entreprise.replace(/\s+/g, " ");
   if (entreprise !== "") valeurs[CHAMPS.entreprise] = entrepriseUneLigne;
   if (entrepriseUneLigne.length > ENTREPRISE_MAX)
     erreurs[CHAMPS.entreprise] = `Nom trop long (${ENTREPRISE_MAX} caractères maximum).`;
@@ -381,6 +447,9 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
   const porteBrute = lire(fd, CHAMPS.porte);
   const porte: Porte | null = PORTES.find((p) => p === porteBrute) ?? null;
   if (porte) valeurs[CHAMPS.porte] = porte;
+  // Le profil n'est gardé que pour re-remplir le formulaire ; son jugement est celui de `jugerProfil`.
+  const profil = lireProfil(lire(fd, CHAMPS.profil));
+  if (profil) valeurs[CHAMPS.profil] = profil;
 
   // -- Consentement
   const consent = lire(fd, CHAMPS.consent);

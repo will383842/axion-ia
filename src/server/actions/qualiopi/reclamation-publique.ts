@@ -39,7 +39,8 @@ import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { getClientIp } from "@/lib/client-ip";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { cleLimiteAdresse } from "@/server/qualiopi/reclamations/depot-public";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { getPortailToken } from "@/server/qualiopi/portail/cookie";
@@ -91,9 +92,11 @@ export async function deposerReclamationPubliqueAction(
   }
 
   // 3. Leurre : succès silencieux, rien n'est enregistré.
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("reclamation", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("reclamation", leurre, formData)))
+      return { etat: "erreur", message: MESSAGE_NON_GARDE };
     return { etat: "recue", numero: null };
   }
 

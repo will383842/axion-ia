@@ -2,7 +2,7 @@
  * Signature des articles : une seule personne, Williams Jullin, partout où un article est rendu.
  * Le test échoue si le nom de l'ancienne signature réapparaît dans le code de rendu d'un article.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { auteurArticleJsonLd, AUTEUR_ARTICLE } from "../auteur-article";
@@ -23,14 +23,12 @@ const FICHIERS_RENDU_ARTICLE = [
   "src/app/[locale]/blog/apercu-gabarit/[gabarit]/exemple-article.ts",
   "src/app/[locale]/blog/_v2027/CorpsArticle.tsx",
   "src/app/[locale]/actualites/[slug]/page.tsx",
+  "src/app/[locale]/actualites/[slug]/_v2027/Corps.tsx",
   "src/app/[locale]/guides/[slug]/page.tsx",
   "src/app/[locale]/blog/feed.xml/route.ts",
   "src/lib/blog/auteur-article.ts",
   "src/lib/blog/auteur-article-byline.ts",
-  ...readdirSync(join(RACINE, "src/components/article-v2/gabarits"))
-    .filter((f) => f.endsWith(".tsx"))
-    .map((f) => `src/components/article-v2/gabarits/${f}`),
-  "src/components/article-v2/types.ts",
+  "src/app/[locale]/guides/[slug]/_v2027/Corps.tsx",
 ];
 
 describe("signature des articles", () => {

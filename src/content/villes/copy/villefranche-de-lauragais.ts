@@ -9,9 +9,9 @@ export const VILLEFRANCHE_DE_LAURAGAIS_COPY: VilleCopy = {
   pitchEn:
     "Villefranche-de-Lauragais (31), bastide médiévale et sous-préfecture du Lauragais, plus de 5 000 habitants. Tissu TPE artisans, PME agroalimentaires et de services, commerces de centre-ville, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du Lauragais.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais d'outil à assembler.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villefranche-de-Lauragais (31). Nous accompagnons TPE artisans, PME agroalimentaires, commerçants et professions libérales du Lauragais. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais d'outil à assembler.",
   seoHook: "TPE & PME Hte-Garonne",
   ecosystemFr:
     "Villefranche-de-Lauragais est une bastide du XIIIe siècle, sous-préfecture du Lauragais sur l'axe Toulouse-Carcassonne (A61). TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, exploitations céréalières. Marché traditionnel du vendredi.",
@@ -61,7 +61,7 @@ export const VILLEFRANCHE_DE_LAURAGAIS_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com gère-t-il la conformité RGPD à Villefranche-de-Lauragais ?",
-      a: "Tous nos déploiements à Villefranche-de-Lauragais intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas de no-code opaque.",
+      a: "Tous nos déploiements à Villefranche-de-Lauragais intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas d'outil à assembler opaque.",
     },
     {
       q: "L'IA peut-elle aider une exploitation céréalière du Lauragais ?",

@@ -46,17 +46,17 @@ export const COLOMIERS_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Colomiers : sessions dans votre atelier, bureau d'études, commerce ou en visio. Pour gérants de TPE, artisans et dirigeants de PME columérines.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Colomiers : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, catalogues techniques et configurateurs connectés à vos process.",
-      en: "Sites web augmentés à Colomiers : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, catalogues techniques et configurateurs connectés à vos process.",
+      fr: "Sites web augmentés à Colomiers : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, catalogues techniques et configurateurs connectés à vos process.",
+      en: "Sites web augmentés à Colomiers : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, catalogues techniques et configurateurs connectés à vos process.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Colomiers (31), 2e ville de l'ouest toulousain en bordure des sites Airbus de Blagnac et Saint-Martin-du-Touch, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très typé : sous-traitance aéronautique de rang 1 (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) répartie sur le Parc Aéronautique et la ZAC des Ramassiers, services numériques de grande échelle (Sopra Steria, site « Les Ailes de l'Europe »), logistique (Carrefour Supply Chain, Daher) à la ZI En Jacca, plus des centaines de TPE et commerces du Perget et du centre-ville. Portails fournisseurs, configurateurs de pièces, catalogues techniques, recherche sémantique RAG — code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
+        hero: "À Colomiers (31), 2e ville de l'ouest toulousain en bordure des sites Airbus de Blagnac et Saint-Martin-du-Touch, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu très typé : sous-traitance aéronautique de rang 1 (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) répartie sur le Parc Aéronautique et la ZAC des Ramassiers, services numériques de grande échelle (Sopra Steria, site « Les Ailes de l'Europe »), logistique (Carrefour Supply Chain, Daher) à la ZI En Jacca, plus des centaines de TPE et commerces du Perget et du centre-ville. Portails fournisseurs, configurateurs de pièces, catalogues techniques, recherche sémantique RAG — code sur mesure, hébergement Europe RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Colomiers est un nœud de la chaîne fournisseurs Airbus : les industriels du Parc Aéronautique et de la ZAC des Ramassiers (Safran Nacelles, Safran Cabin France, Daher, Goodrich) ont besoin de portails clients/fournisseurs, de configurateurs de pièces et de traçabilité documentaire EN 9100 — des plateformes métier, pas des sites vitrines.",
-          "La présence de Sopra Steria (« Les Ailes de l'Europe », ZAC des Ramassiers ; ~4 200 collaborateurs sur le bassin toulousain) crée un écosystème de prestataires et d'éditeurs numériques columérins pour lesquels nous construisons des SaaS internes, des copilotes et des agents RAG branchés sur leurs référentiels.",
+          "La présence de Sopra Steria (« Les Ailes de l'Europe », ZAC des Ramassiers ; ~4 200 collaborateurs sur le bassin toulousain) crée un écosystème de prestataires et d'éditeurs numériques columérins pour lesquels nous construisons des logiciels en ligne internes, des copilotes et des agents RAG branchés sur leurs référentiels.",
           "La ZI En Jacca concentre logistique et BTP (Carrefour Supply Chain, Razel-Bec, ~595 entreprises référencées) : nous y déployons des portails de suivi de flux, devis en ligne et tableaux de bord opérationnels connectés aux ERP et WMS existants.",
           "Le centre-ville, la zone du Perget et le Centre Commercial Plein Centre regroupent ~300 commerces et de nombreuses TPE artisanales : sites e-commerce multi-CMS, prise de rendez-vous et chatbots de qualification commercialement utiles, livrés vite et tenables sans équipe technique interne.",
         ],
@@ -84,7 +84,7 @@ export const COLOMIERS_COPY: VilleCopy = {
           {
             step: "Transfert & autonomie",
             detail:
-              "Mise en production, formation de vos équipes columérines à l'administration du site/SaaS, remise de la documentation runbook. Vous gardez le code et la main — transférable à tout intégrateur du bassin toulousain ou repris en interne.",
+              "Mise en production, formation de vos équipes columérines à l'administration du site ou logiciel en ligne, remise de la documentation runbook. Vous gardez le code et la main — transférable à tout intégrateur du bassin toulousain ou repris en interne.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const COLOMIERS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS multi-modules + intégrations",
+            price: "Logiciel en ligne multi-modules + intégrations",
             detail:
               "Pour les acteurs logistiques et industriels d'En Jacca et du Parc Aéronautique (type Daher, Carrefour Supply Chain) : suivi de flux, traçabilité EN 9100, agents IA branchés sur ERP/PLM/WMS, gouvernance des accès.",
           },
@@ -110,7 +110,7 @@ export const COLOMIERS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les grands donneurs d'ordre et leurs filiales columérines (écosystème Safran, Daher, Sopra Steria) : socle SaaS cascadé multi-sites, intégrations PLM/ERP avancées, équipe Axion-IA.com dédiée en régie.",
+              "Pour les grands donneurs d'ordre et leurs filiales columérines (écosystème Safran, Daher, Sopra Steria) : socle en ligne cascadé multi-sites, intégrations PLM/ERP avancées, équipe Axion-IA.com dédiée en régie.",
           },
         ],
         faq: [
@@ -120,7 +120,7 @@ export const COLOMIERS_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous intégrer une plateforme à nos systèmes industriels et logistiques existants ?",
-            a: "Oui. Nos SaaS se branchent sur vos ERP, PLM, WMS et CRM en place — y compris les outils logistiques des acteurs d'En Jacca (Carrefour Supply Chain, Daher). On valide les intégrations au cadrage sur site à Colomiers, puis on recette sur vos données réelles avant mise en ligne.",
+            a: "Oui. Nos logiciels en ligne se branchent sur vos ERP, PLM, WMS et CRM en place — y compris les outils logistiques des acteurs d'En Jacca (Carrefour Supply Chain, Daher). On valide les intégrations au cadrage sur site à Colomiers, puis on recette sur vos données réelles avant mise en ligne.",
           },
           {
             q: "Faites-vous de l'e-commerce et des sites vitrines pour les commerces et TPE columérins ?",
@@ -136,13 +136,13 @@ export const COLOMIERS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Code sur mesure, propriété intégrale du client, hébergement en Europe conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : votre site ou SaaS est transférable à tout intégrateur du bassin toulousain ou repris en interne après formation de vos équipes columériennes. UX/UI et version mobile soignées, e-commerce multi-CMS supporté, briques IA justifiées et choisies avec vous. Kick-off toujours en présentiel à Colomiers.",
+          "Devis selon la complexité. Code sur mesure, propriété intégrale du client, hébergement en Europe conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : votre site ou logiciel en ligne est transférable à tout intégrateur du bassin toulousain ou repris en interne après formation de vos équipes columériennes. UX/UI et version mobile soignées, e-commerce multi-CMS supporté, briques IA justifiées et choisies avec vous. Kick-off toujours en présentiel à Colomiers.",
       },
       en: {
-        hero: "In Colomiers (31), the second city of western Toulouse on the doorstep of the Airbus sites in Blagnac and Saint-Martin-du-Touch, Axion-IA.com builds AI-augmented websites and SaaS platforms for a very specific fabric: tier-1 aerospace subcontracting (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) spread across the Parc Aéronautique and the ZAC des Ramassiers, large-scale digital services (Sopra Steria, the 'Les Ailes de l'Europe' site), logistics (Carrefour Supply Chain, Daher) in the En Jacca industrial zone, plus hundreds of micro-businesses and shops in Le Perget and the town centre. Supplier portals, part configurators, technical catalogues, RAG semantic search — custom code, EU GDPR hosting, zero vendor lock-in.",
+        hero: "In Colomiers (31), the second city of western Toulouse on the doorstep of the Airbus sites in Blagnac and Saint-Martin-du-Touch, Axion-IA.com builds AI-augmented websites and online software platforms for a very specific fabric: tier-1 aerospace subcontracting (Safran Nacelles, Safran Cabin France, Goodrich Aerospace, Daher) spread across the Parc Aéronautique and the ZAC des Ramassiers, large-scale digital services (Sopra Steria, the 'Les Ailes de l'Europe' site), logistics (Carrefour Supply Chain, Daher) in the En Jacca industrial zone, plus hundreds of micro-businesses and shops in Le Perget and the town centre. Supplier portals, part configurators, technical catalogues, RAG semantic search — custom code, EU GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Colomiers is a node in the Airbus supplier chain: the industrial firms of the Parc Aéronautique and ZAC des Ramassiers (Safran Nacelles, Safran Cabin France, Daher, Goodrich) need client/supplier portals, part configurators and EN 9100 document traceability — business platforms, not brochure sites.",
-          "The presence of Sopra Steria ('Les Ailes de l'Europe', ZAC des Ramassiers; ~4,200 staff across the Toulouse basin) creates an ecosystem of Colomiers digital providers and software publishers for which we build internal SaaS, copilots and RAG agents wired into their data repositories.",
+          "The presence of Sopra Steria ('Les Ailes de l'Europe', ZAC des Ramassiers; ~4,200 staff across the Toulouse basin) creates an ecosystem of Colomiers digital providers and software publishers for which we build internal online software, copilots and RAG agents wired into their data repositories.",
           "The En Jacca industrial zone concentrates logistics and construction (Carrefour Supply Chain, Razel-Bec, ~595 registered companies): we deploy flow-tracking portals, online quoting and operational dashboards connected to existing ERP and WMS systems there.",
           "The town centre, the Perget zone and the Plein Centre shopping mall gather ~300 shops and many craft micro-businesses: multi-CMS e-commerce sites, booking and commercially useful qualification chatbots, delivered fast and maintainable without an in-house tech team.",
         ],
@@ -222,7 +222,7 @@ export const COLOMIERS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. Custom code, full client ownership, EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: your site or SaaS is transferable to any Toulouse-basin integrator or taken in-house after training your Colomiers teams. Polished UX/UI and mobile version, multi-CMS e-commerce supported, AI building blocks justified and chosen with you. Kick-off always in person in Colomiers.",
+          "Quote depending on complexity. Custom code, full client ownership, EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: your site or SaaS is transferable to any Toulouse-basin integrator or taken in-house after training your Colomiers teams. Polished UX/UI and mobile version, multi-CMS e-commerce supported, AI building blocks justified and chosen with you. Kick-off always in person in Colomiers.",
       },
     },
   },

@@ -65,7 +65,7 @@ export const ACHICOURT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Achicourt ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
+      a: "Nous convenons de la date avec vous après un premier échange. Nos consultants se déplacent sur site.",
     },
   ],
 };

@@ -53,18 +53,18 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Saint-Quentin concentre une industrie manufacturière exportatrice rare pour une ville de l'Aisne : Yamaha Motor Manufacturing Europe (ex-MBK), dernière usine française de motos et scooters, qui a démarré en mars 2024 une ligne de moteurs de vélo électrique ; le pôle cosmétique L'Oréal avec Soprocos (gamme dermatologique CeraVe produite pour l'Europe, 70 M€ d'investissement) et Fapagau en parfumerie à Gauchy ; Le Creuset et ses fonderies culinaires ; Tereos dans l'agro-sucrier. Ce tissu s'appuie désormais sur EuraTechnologies Saint-Quentin, incubateur dédié à l'industrie, à la robotique et au numérique (« robonumérique ») avenue Archimède. Axion-IA.com conçoit pour ces industriels, e-commerçants et startups robonumériques des sites web et plateformes SaaS augmentés par l'IA, hébergés en Union européenne et conformes RGPD.",
+        hero: "Saint-Quentin concentre une industrie manufacturière exportatrice rare pour une ville de l'Aisne : Yamaha Motor Manufacturing Europe (ex-MBK), dernière usine française de motos et scooters, qui a démarré en mars 2024 une ligne de moteurs de vélo électrique ; le pôle cosmétique L'Oréal avec Soprocos (gamme dermatologique CeraVe produite pour l'Europe, 70 M€ d'investissement) et Fapagau en parfumerie à Gauchy ; Le Creuset et ses fonderies culinaires ; Tereos dans l'agro-sucrier. Ce tissu s'appuie désormais sur EuraTechnologies Saint-Quentin, incubateur dédié à l'industrie, à la robotique et au numérique (« robonumérique ») avenue Archimède. Axion-IA.com conçoit pour ces industriels, e-commerçants et startups robonumériques des sites web et plateformes en ligne augmentés par l'IA, hébergés en Union européenne et conformes RGPD.",
         whyHere: [
           "Industrie 2-roues et mobilité électrique : autour de Yamaha Motor Manufacturing Europe (ex-MBK) gravitent sous-traitants mécaniques, équipementiers et logisticiens. Nous construisons leurs portails B2B, catalogues de pièces et configurateurs en ligne, avec recherche sémantique sur références techniques et chatbot RAG branché sur leurs fiches produits et délais.",
           "Pôle cosmétique et dermatologie L'Oréal (Soprocos / CeraVe, Fapagau parfumerie à Gauchy) : pour les façonniers, fournisseurs d'emballage et prestataires qui orbitent autour de ces sites, nous développons des plateformes de commande, des espaces fournisseurs et des sites e-commerce multi-CMS (Shopify, WooCommerce, headless) avec contenu produit assisté par IA et traçabilité conforme.",
-          "Écosystème robonumérique EuraTechnologies Saint-Quentin (avenue Archimède, créé en 2019 avec l'agglomération CASQ, orienté industrie / robotique / SpaceTech) : les startups des programmes Start et Scale ont besoin de produits SaaS IA-native — agents conversationnels, dashboards, API. Nous codons ces plateformes sur mesure, sans verrou éditeur.",
+          "Écosystème robonumérique EuraTechnologies Saint-Quentin (avenue Archimède, créé en 2019 avec l'agglomération CASQ, orienté industrie / robotique / SpaceTech) : les startups des programmes Start et Scale ont besoin de produits en ligne IA-native — agents conversationnels, dashboards, API. Nous codons ces plateformes sur mesure, sans verrou éditeur.",
           "Industrie agro et culinaire (Tereos, Le Creuset, boulangerie Neuhauser) et logistique de l'axe Paris-Nord (Houtch, Citra, Faurecia, plateformes de la ZAC du Bois de la Chocque) : nous équipons ces acteurs et les commerces du centre autour de la basilique de sites rapides, mobiles et optimisés pour la recherche locale et B2B, avec demande de devis et suivi automatisés.",
         ],
         methodology: [
           {
             step: "Cadrage à distance",
             detail:
-              "Brief confidentiel pour comprendre votre activité saint-quentinoise — sous-traitant Yamaha/MBK, fournisseur du pôle L'Oréal/Soprocos, startup EuraTechnologies, commerce du centre — vos outils actuels (ERP, CRM, PIM, CMS) et l'objectif du site ou du SaaS : génération de leads, e-commerce, portail client ou produit interne.",
+              "Brief confidentiel pour comprendre votre activité saint-quentinoise — sous-traitant Yamaha/MBK, fournisseur du pôle L'Oréal/Soprocos, startup EuraTechnologies, commerce du centre — vos outils actuels (ERP, CRM, PIM, CMS) et l'objectif du site ou du logiciel en ligne : génération de leads, e-commerce, portail client ou produit interne.",
           },
           {
             step: "Atelier de lancement à Saint-Quentin",
@@ -79,7 +79,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS : e-commerce multi-CMS ou code custom headless, chatbot RAG sur vos documents, recherche sémantique, génération de contenu produit assistée, connexion à votre ERP/CRM. Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception.",
+              "Développement du site ou de la plateforme en ligne : e-commerce multi-CMS ou code custom headless, chatbot RAG sur vos documents, recherche sémantique, génération de contenu produit assistée, connexion à votre ERP/CRM. Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception.",
           },
           {
             step: "Recette, formation et mise en ligne",
@@ -102,15 +102,15 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
               "Pour les ETI industrielles et agro de l'agglomération (mobilité 2-roues, cosmétique, Tereos, Le Creuset) : plateforme IA-native sur mesure, intégrations ERP/PIM/LIMS, agents conversationnels et gouvernance des données.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme multi-sites et SaaS",
+            price: "Programme multi-sites et logiciels en ligne",
             detail:
-              "Pour les grands sites implantés à Saint-Quentin et Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau) : programme combinant refonte multi-sites, portails fournisseurs et plateformes SaaS internes, avec équipe Axion-IA.com dédiée.",
+              "Pour les grands sites implantés à Saint-Quentin et Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau) : programme combinant refonte multi-sites, portails fournisseurs et plateformes en ligne internes, avec équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -123,8 +123,8 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
             a: "Oui. Le site Soprocos produit la gamme CeraVe pour l'Europe et Fapagau renforce la parfumerie à Gauchy ; autour gravitent façonniers, fournisseurs d'emballage et prestataires. Nous développons pour eux des sites e-commerce multi-CMS et des espaces fournisseurs avec contenu produit assisté par IA, dans le respect des exigences de traçabilité et de conformité.",
           },
           {
-            q: "Concevez-vous des plateformes SaaS pour les startups d'EuraTechnologies Saint-Quentin ?",
-            a: "Oui. Le campus EuraTechnologies avenue Archimède, créé en 2019 avec l'agglomération du Saint-Quentinois, est spécialisé dans l'industrie, la robotique et le numérique. Pour les startups des programmes Start et Scale, nous codons des plateformes SaaS IA-native sur mesure — agents conversationnels, dashboards, API — sans verrou éditeur.",
+            q: "Concevez-vous des plateformes en ligne pour les startups d'EuraTechnologies Saint-Quentin ?",
+            a: "Oui. Le campus EuraTechnologies avenue Archimède, créé en 2019 avec l'agglomération du Saint-Quentinois, est spécialisé dans l'industrie, la robotique et le numérique. Pour les startups des programmes Start et Scale, nous codons des plateformes en ligne IA-native sur mesure — agents conversationnels, dashboards, API — sans verrou éditeur.",
           },
           {
             q: "Faites-vous du design UX/UI, du mobile et de l'e-commerce, ou seulement de l'IA ?",
@@ -136,21 +136,21 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne et conformité RGPD et AI Act intégrées dès la conception. Budget de performance respecté : sites rapides sur mobile (Web Vitals maîtrisés), pensés pour la recherche locale et B2B. Devis remis à partir de 24 à 48 h selon la complexité. Vous restez propriétaire de votre code, de vos données et de vos contenus, transférables à tout prestataire des Hauts-de-France ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
+          "Hébergement en Union européenne et conformité RGPD et AI Act intégrées dès la conception. Budget de performance respecté : sites rapides sur mobile (Web Vitals maîtrisés), pensés pour la recherche locale et B2B. Devis remis selon la complexité. Vous restez propriétaire de votre code, de vos données et de vos contenus, transférables à tout prestataire des Hauts-de-France ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle imposée.",
       },
       en: {
         hero: "Saint-Quentin concentrates an export-driven manufacturing base rare for a town in the Aisne: Yamaha Motor Manufacturing Europe (former MBK), France's last motorcycle and scooter plant, which started an electric-bike motor line in March 2024; the L'Oréal cosmetics hub with Soprocos (the CeraVe dermatological range produced for Europe, a €70m investment) and Fapagau perfumery in Gauchy; Le Creuset and its cookware foundries; Tereos in sugar and agri-industry. This fabric now leans on EuraTechnologies Saint-Quentin, an incubator dedicated to industry, robotics and digital (\"robonumérique\") on avenue Archimède. Axion-IA.com designs AI-augmented websites and SaaS platforms for these manufacturers, e-merchants and robonumeric startups, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           "Two-wheeler and electric-mobility industry: around Yamaha Motor Manufacturing Europe (former MBK) orbit mechanical subcontractors, equipment suppliers and logistics firms. We build their B2B portals, parts catalogues and online configurators, with semantic search over technical references and a RAG chatbot wired to their product sheets and lead times.",
           "L'Oréal cosmetics and dermatology hub (Soprocos / CeraVe, Fapagau perfumery in Gauchy): for the contract manufacturers, packaging suppliers and service providers orbiting these sites, we build ordering platforms, supplier spaces and multi-CMS e-commerce sites (Shopify, WooCommerce, headless) with AI-assisted product content and compliant traceability.",
-          "EuraTechnologies Saint-Quentin robonumeric ecosystem (avenue Archimède, created in 2019 with the CASQ agglomeration, focused on industry / robotics / SpaceTech): startups in the Start and Scale programs need AI-native SaaS products — conversational agents, dashboards, APIs. We code these platforms bespoke, with no vendor lock-in.",
+          "EuraTechnologies Saint-Quentin robonumeric ecosystem (avenue Archimède, created in 2019 with the CASQ agglomeration, focused on industry / robotics / SpaceTech): startups in the Start and Scale programs need AI-native online software products — conversational agents, dashboards, APIs. We code these platforms bespoke, with no vendor lock-in.",
           "Agri and cookware industry (Tereos, Le Creuset, Neuhauser bakery) and Paris-Nord logistics (Houtch, Citra, Faurecia, ZAC du Bois de la Chocque platforms): we equip these players and the city-centre shops around the basilica with fast, mobile sites optimised for local and B2B search, with automated quote requests and follow-up.",
         ],
         methodology: [
           {
             step: "Remote framing",
             detail:
-              "Confidential brief to understand your Saint-Quentin business — Yamaha/MBK subcontractor, supplier to the L'Oréal/Soprocos hub, EuraTechnologies startup, city-centre shop — your current tools (ERP, CRM, PIM, CMS) and the goal of the site or SaaS: lead generation, e-commerce, client portal or internal product.",
+              "Confidential brief to understand your Saint-Quentin business — Yamaha/MBK subcontractor, supplier to the L'Oréal/Soprocos hub, EuraTechnologies startup, city-centre shop — your current tools (ERP, CRM, PIM, CMS) and the goal of the site or online software: lead generation, e-commerce, client portal or internal product.",
           },
           {
             step: "Kick-off in Saint-Quentin",
@@ -196,7 +196,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site and SaaS program",
             detail:
-              "For the large sites in Saint-Quentin and Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau): a program combining multi-site redesign, supplier portals and internal SaaS platforms, with a dedicated Axion-IA.com team.",
+              "For the large sites in Saint-Quentin and Gauchy (Yamaha Motor Manufacturing Europe, L'Oréal Soprocos/Fapagau): a program combining multi-site redesign, supplier portals and internal online software platforms, with a dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -242,7 +242,7 @@ export const SAINT_QUENTIN_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Quentin ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Quentin ?",

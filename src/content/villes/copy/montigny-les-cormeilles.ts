@@ -11,9 +11,9 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Montigny-lès-Cormeilles (22 457 habitants, Val-d'Oise), commune située à 25 km au nord-ouest de Paris et membre de la communauté d'agglomération Val Parisis depuis 2016. Desservie par deux gares SNCF (Montigny-Beauchamp sur le RER C et Transilien H, La Frette-Montigny sur le Transilien J), la ville offre un cadre d'intervention rapide depuis Paris. Notre cabinet national y mène audits IA et automatisations en code custom pour les dirigeants locaux.",
   directAnswerFr:
-    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais d'outil à assembler) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais d'outil à assembler) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "RER C, Transilien H & J — agglomération Val Parisis",
   ecosystemFr:
     "Montigny-lès-Cormeilles s'inscrit dans la communauté d'agglomération Val Parisis créée en 2016, sur 4,07 km² entre 61 et 168 mètres d'altitude. Le tissu local est porté par environ 10 469 actifs résidents (15-64 ans) et un revenu médian de 21 970 €. La commune borde Cormeilles-en-Parisis, La Frette-sur-Seine, Franconville, Herblay-sur-Seine, Pierrelaye, Beauchamp et Le Plessis-Bouchard — un bassin de TPE et PME du commerce, du BTP et du transport propice à l'IA.",
@@ -51,7 +51,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Montigny-lès-Cormeilles des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 22 457 habitants du Val-d'Oise, dans l'agglomération Val Parisis, où le tissu mêle TPE et PME du commerce de détail, du BTP, du transport et de la restauration, autour de zones structurantes comme la ZAC La Tuilerie (11,16 ha, enseignes type Leroy Merlin) et la ZAE RD 14. Avec la transformation de l'entrée de ville lancée en 2024 (~2 M€ d'aides d'État, près de 900 logements et rez-de-chaussée commerciaux d'ici 2030), les besoins de présence en ligne et de boutiques connectées explosent. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montigny-lès-Cormeilles, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montigny-lès-Cormeilles des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 22 457 habitants du Val-d'Oise, dans l'agglomération Val Parisis, où le tissu mêle TPE et PME du commerce de détail, du BTP, du transport et de la restauration, autour de zones structurantes comme la ZAC La Tuilerie (11,16 ha, enseignes type Leroy Merlin) et la ZAE RD 14. Avec la transformation de l'entrée de ville lancée en 2024 (~2 M€ d'aides d'État, près de 900 logements et rez-de-chaussée commerciaux d'ici 2030), les besoins de présence en ligne et de boutiques connectées explosent. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montigny-lès-Cormeilles, itérations à distance.",
         whyHere: [
           "Commerce de détail dense en cœur de ville et sur la ZAC La Tuilerie (11,16 ha, 64 entreprises, enseignes de bricolage et d'équipement type Leroy Merlin) : nous construisons des vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) et des parcours d'achat mobile-first calibrés pour des clientèles de proximité et le click-and-collect.",
           "Transport terrestre et logistique structurants dans le bassin Val Parisis, à 25 km de Paris et 35 km de Roissy-CDG, avec la ZAE RD 14 (8,77 ha, 88 établissements le long de la RD14) : nous automatisons devis, planning et suivi de tournées par des agents IA branchés sur vos outils existants, du formulaire de transport à l'ERP.",
@@ -62,7 +62,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           {
             step: "Cadrage à Montigny-lès-Cormeilles",
             detail:
-              "Atelier sur site (cœur de ville, ZAC La Tuilerie, ZAE RD 14 et Les Taignies, accès gares Montigny-Beauchamp et La Frette-Montigny) : on cadre objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville, ZAC La Tuilerie, ZAE RD 14 et Les Taignies, accès gares Montigny-Beauchamp et La Frette-Montigny) : on cadre objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
           },
         ],
         pricing: [
@@ -100,7 +100,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants du transport, de la logistique ou du BTP local (zones RD 14 et Les Taignies), IA intégrée, branchée sur votre SI (CRM, ERP, outils de tournées).",
           },
@@ -122,7 +122,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous automatiser les devis et plannings d'un transporteur ou d'un artisan de la RD 14 ?",
-            a: "Oui. Pour le transport, la logistique et le BTP du Val Parisis, notamment les établissements de la ZAE RD 14 (8,77 ha, 88 entreprises) et de la ZAE Les Taignies, on greffe des agents IA qui génèrent devis et bons, planifient les tournées ou les interventions et relancent les clients, branchés sur vos outils existants — sans no-code, en code maîtrisé et hébergé en UE.",
+            a: "Oui. Pour le transport, la logistique et le BTP du Val Parisis, notamment les établissements de la ZAE RD 14 (8,77 ha, 88 entreprises) et de la ZAE Les Taignies, on greffe des agents IA qui génèrent devis et bons, planifient les tournées ou les interventions et relancent les clients, branchés sur vos outils existants — sans outil à assembler, en code maîtrisé et hébergé en UE.",
           },
           {
             q: "Mon commerce de la ZAC La Tuilerie va déménager avec la transformation de l'entrée de ville : pouvez-vous accompagner ce changement en ligne ?",
@@ -134,10 +134,10 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre figé par écrit. Mise en ligne sans downtime quand on augmente l'existant, bascule planifiée hors heures d'affluence pour un commerce de la ZAC La Tuilerie ou un artisan en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, périmètre figé par écrit. Mise en ligne sans downtime quand on augmente l'existant, bascule planifiée hors heures d'affluence pour un commerce de la ZAC La Tuilerie ou un artisan en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Montigny-lès-Cormeilles des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 22 457 habitants du Val-d'Oise, dans l'agglomération Val Parisis, où le tissu mêle TPE et PME du commerce de détail, du BTP, du transport et de la restauration, autour de zones structurantes comme la ZAC La Tuilerie (11,16 ha, enseignes type Leroy Merlin) et la ZAE RD 14. Avec la transformation de l'entrée de ville lancée en 2024 (~2 M€ d'aides d'État, près de 900 logements et rez-de-chaussée commerciaux d'ici 2030), les besoins de présence en ligne et de boutiques connectées explosent. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montigny-lès-Cormeilles, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montigny-lès-Cormeilles des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 22 457 habitants du Val-d'Oise, dans l'agglomération Val Parisis, où le tissu mêle TPE et PME du commerce de détail, du BTP, du transport et de la restauration, autour de zones structurantes comme la ZAC La Tuilerie (11,16 ha, enseignes type Leroy Merlin) et la ZAE RD 14. Avec la transformation de l'entrée de ville lancée en 2024 (~2 M€ d'aides d'État, près de 900 logements et rez-de-chaussée commerciaux d'ici 2030), les besoins de présence en ligne et de boutiques connectées explosent. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montigny-lès-Cormeilles, itérations à distance.",
         whyHere: [
           "Commerce de détail dense en cœur de ville et sur la ZAC La Tuilerie (11,16 ha, 64 entreprises, enseignes de bricolage et d'équipement type Leroy Merlin) : nous construisons des vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) et des parcours d'achat mobile-first calibrés pour des clientèles de proximité et le click-and-collect.",
           "Transport terrestre et logistique structurants dans le bassin Val Parisis, à 25 km de Paris et 35 km de Roissy-CDG, avec la ZAE RD 14 (8,77 ha, 88 établissements le long de la RD14) : nous automatisons devis, planning et suivi de tournées par des agents IA branchés sur vos outils existants, du formulaire de transport à l'ERP.",
@@ -148,7 +148,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           {
             step: "Cadrage à Montigny-lès-Cormeilles",
             detail:
-              "Atelier sur site (cœur de ville, ZAC La Tuilerie, ZAE RD 14 et Les Taignies, accès gares Montigny-Beauchamp et La Frette-Montigny) : on cadre objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville, ZAC La Tuilerie, ZAE RD 14 et Les Taignies, accès gares Montigny-Beauchamp et La Frette-Montigny) : on cadre objectifs, parcours utilisateurs, audit de la stack, des contenus et des outils métier. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
           },
         ],
         pricing: [
@@ -208,7 +208,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous automatiser les devis et plannings d'un transporteur ou d'un artisan de la RD 14 ?",
-            a: "Oui. Pour le transport, la logistique et le BTP du Val Parisis, notamment les établissements de la ZAE RD 14 (8,77 ha, 88 entreprises) et de la ZAE Les Taignies, on greffe des agents IA qui génèrent devis et bons, planifient les tournées ou les interventions et relancent les clients, branchés sur vos outils existants — sans no-code, en code maîtrisé et hébergé en UE.",
+            a: "Oui. Pour le transport, la logistique et le BTP du Val Parisis, notamment les établissements de la ZAE RD 14 (8,77 ha, 88 entreprises) et de la ZAE Les Taignies, on greffe des agents IA qui génèrent devis et bons, planifient les tournées ou les interventions et relancent les clients, branchés sur vos outils existants — sans outil à assembler, en code maîtrisé et hébergé en UE.",
           },
           {
             q: "Mon commerce de la ZAC La Tuilerie va déménager avec la transformation de l'entrée de ville : pouvez-vous accompagner ce changement en ligne ?",
@@ -220,7 +220,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre figé par écrit. Mise en ligne sans downtime quand on augmente l'existant, bascule planifiée hors heures d'affluence pour un commerce de la ZAC La Tuilerie ou un artisan en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, périmètre figé par écrit. Mise en ligne sans downtime quand on augmente l'existant, bascule planifiée hors heures d'affluence pour un commerce de la ZAC La Tuilerie ou un artisan en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou, transférable à tout prestataire local d'Île-de-France ou repris en interne.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer un projet IA à Montigny-lès-Cormeilles ?",
-      a: "Nous intervenons à Montigny-lès-Cormeilles dans un délai de 5 jours ouvrés après validation. L'Audit sur place se déroule sur une demi-journée, l'implémentation s'étale typiquement sur 4 à 8 semaines.",
+      a: "Nous intervenons à Montigny-lès-Cormeilles après validation. L'Audit sur place se déroule sur une demi-journée, l'implémentation s'étale typiquement sur 4 à 8 semaines.",
     },
     {
       q: "Intervenez-vous dans les communes voisines de Montigny-lès-Cormeilles ?",

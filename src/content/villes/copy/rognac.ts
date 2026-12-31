@@ -65,7 +65,7 @@ export const ROGNAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Rognac ?",
-      a: "Nos consultants interviennent sur site à Rognac sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+      a: "Nos consultants interviennent sur site à Rognac. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -10,9 +10,9 @@ export const BRECH_COPY: VilleCopy = {
     "Brech (56), commune du pays d'Auray aux portes du sanctuaire de Sainte-Anne-d'Auray, s'appuie sur un tissu économique mêlant tourisme religieux, artisanat, agriculture et services de proximité. TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales composent son économie. Axion-IA.com accompagne tout le tissu professionnel local du pays d'Auray.",
   seoHook: "tourisme, artisanat & agriculture",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure.",
   ecosystemFr:
     "Brech est une commune résidentielle et rurale du pays d'Auray, connue pour sa proximité avec le pèlerinage de Sainte-Anne-d'Auray, premier lieu de pèlerinage breton. L'économie locale repose sur le tourisme religieux et culturel, l'agriculture (élevage, maraîchage), l'artisanat BTP, les services aux particuliers et le commerce. La proximité d'Auray et du golfe du Morbihan renforce l'attractivité économique du secteur.",
   ecosystemEn:
@@ -65,7 +65,7 @@ export const BRECH_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Brech ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Brech ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention. Nos consultants interviennent sur site à Brech ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

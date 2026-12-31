@@ -49,7 +49,7 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mûrs-Erigné et dans le sud angevin ?",
-      a: "Oui, Axion-IA.com intervient à Mûrs-Erigné et dans tout le sud d'Angers Loire Métropole (Les Ponts-de-Cé, Bouchemaine, Brissac Loire Aubance). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Mûrs-Erigné et dans tout le sud d'Angers Loire Métropole (Les Ponts-de-Cé, Bouchemaine, Brissac Loire Aubance). Nos consultants se déplacent sur site.",
     },
     {
       q: "Combien coûte un audit IA à Mûrs-Erigné  ?",

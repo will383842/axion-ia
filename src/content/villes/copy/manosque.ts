@@ -46,14 +46,14 @@ export const MANOSQUE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Manosque : sessions dans votre commerce, atelier, hôtel ou en visio. Pour gérants de TPE, artisans et dirigeants de PME manosquines.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Manosque : plateformes et outils SaaS IA sur mesure — boutiques en ligne cosmétiques, réservation touristique multilingue, portails clients connectés à vos process.",
-      en: "Sites web augmentés à Manosque : plateformes et outils SaaS IA sur mesure — boutiques en ligne cosmétiques, réservation touristique multilingue, portails clients connectés à vos process.",
+      fr: "Sites web augmentés à Manosque : plateformes et outils en ligne IA sur mesure — boutiques en ligne cosmétiques, réservation touristique multilingue, portails clients connectés à vos process.",
+      en: "Sites web augmentés à Manosque : plateformes et outils en ligne IA sur mesure — boutiques en ligne cosmétiques, réservation touristique multilingue, portails clients connectés à vos process.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Manosque des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Manosque des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
         whyHere: [
           "Filière cosmétique et lavande tirée par le siège mondial de L'Occitane en Provence, premier employeur privé du bassin : un terrain idéal pour des boutiques e-commerce sur mesure multi-CMS (Shopify, WooCommerce, PrestaShop, Magento), des fiches produits enrichies par recherche sémantique et des parcours d'achat multilingues calibrés pour une clientèle internationale exigeante.",
           "Tourisme provençal et thermalisme du bassin (Gréoux-les-Bains, pays de Forcalquier, montagne de Lure, plateau de Valensole) : nos chatbots RAG et moteurs de réservation directe sont multilingues par défaut et conçus mobile-first, adaptés à l'hôtellerie, aux gîtes, aux producteurs de lavande et aux artisans d'art de la Haute-Provence qui captent une clientèle saisonnière.",
@@ -64,7 +64,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Cadrage à Manosque",
             detail:
-              "Atelier sur site (cœur de ville ancien autour de la porte Saunerie, zone d'activité de Saint-Maurice, abords de Cadarache) : objectifs, parcours utilisateurs, audit de la stack et des contenus, saisonnalité touristique. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville ancien autour de la porte Saunerie, zone d'activité de Saint-Maurice, abords de Cadarache) : objectifs, parcours utilisateurs, audit de la stack et des contenus, saisonnalité touristique. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -74,7 +74,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -84,7 +84,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants et les prestataires de l'écosystème Cadarache-ITER ou des sites industriels Géosel-Géométhane, IA intégrée, branchée sur votre SI (CRM, ERP, GED).",
           },
@@ -136,10 +136,10 @@ export const MANOSQUE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de la lavande de Valensole. Web Vitals, accessibilité et conformité AI Act contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à tout prestataire web local de la région Provence-Alpes-Côte d'Azur ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de la lavande de Valensole. Web Vitals, accessibilité et conformité AI Act contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à tout prestataire web local de la région Provence-Alpes-Côte d'Azur ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Manosque des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Manosque des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
         whyHere: [
           "Filière cosmétique et lavande tirée par le siège mondial de L'Occitane en Provence, premier employeur privé du bassin : un terrain idéal pour des boutiques e-commerce sur mesure multi-CMS (Shopify, WooCommerce, PrestaShop, Magento), des fiches produits enrichies par recherche sémantique et des parcours d'achat multilingues calibrés pour une clientèle internationale exigeante.",
           "Tourisme provençal et thermalisme du bassin (Gréoux-les-Bains, pays de Forcalquier, montagne de Lure, plateau de Valensole) : nos chatbots RAG et moteurs de réservation directe sont multilingues par défaut et conçus mobile-first, adaptés à l'hôtellerie, aux gîtes, aux producteurs de lavande et aux artisans d'art de la Haute-Provence qui captent une clientèle saisonnière.",
@@ -150,7 +150,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Cadrage à Manosque",
             detail:
-              "Atelier sur site (cœur de ville ancien autour de la porte Saunerie, zone d'activité de Saint-Maurice, abords de Cadarache) : objectifs, parcours utilisateurs, audit de la stack et des contenus, saisonnalité touristique. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville ancien autour de la porte Saunerie, zone d'activité de Saint-Maurice, abords de Cadarache) : objectifs, parcours utilisateurs, audit de la stack et des contenus, saisonnalité touristique. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -160,7 +160,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce cosmétique, réservation touristique directe, chatbot RAG multilingue, recherche sémantique, agents et automatisations B2B pour les prestataires de Cadarache. Démos hebdomadaires en visio, code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -170,7 +170,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et transfert de compétences à vos équipes de la zone de Saint-Maurice. Vous pilotez l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de la lavande de Valensole. Web Vitals, accessibilité et conformité AI Act contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à tout prestataire web local de la région Provence-Alpes-Côte d'Azur ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de la lavande de Valensole. Web Vitals, accessibilité et conformité AI Act contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à tout prestataire web local de la région Provence-Alpes-Côte d'Azur ou repris en interne par vos équipes.",
       },
     },
   },

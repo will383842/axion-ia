@@ -137,7 +137,7 @@ export async function CalendlyInlineWidget({
       <div
         role="status"
         aria-live="polite"
-        className="border-border bg-sand mx-auto flex max-w-2xl flex-col items-center gap-4 rounded-2xl border-2 border-dashed px-8 py-12 text-center"
+        className="border-sand-deep bg-sand mx-auto flex max-w-2xl flex-col items-center gap-4 rounded-2xl border-2 border-dashed px-8 py-12 text-center"
       >
         <p className="text-fg text-base leading-relaxed">
           {isFr

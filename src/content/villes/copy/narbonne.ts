@@ -49,18 +49,18 @@ export const NARBONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA à Narbonne (11), pour un tissu où le e-commerce et la donnée pèsent déjà lourd : le Groupe Narbonne (ex-Narbonne Accessoires), né dans la ville en 1971, vend en ligne depuis 2002 et anime 69 magasins depuis sa plateforme logistique de 30 000 m² à Lézignan-Corbières. Nous bâtissons des plateformes IA-native — chatbot RAG sur catalogue, recherche sémantique, configurateurs, agents conversationnels multilingues œnotourisme — pour les domaines et caves AOC du Narbonnais (Corbières, Minervois, La Clape, Fitou, réseau Val d'Orbieu), les acteurs de la transition énergétique de Port-La-Nouvelle (éolien flottant, hydrogène Croix-Sud) et les commerces et hôteliers du cœur antique. Code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes logicielles augmentés par l'IA à Narbonne (11), pour un tissu où le e-commerce et la donnée pèsent déjà lourd : le Groupe Narbonne (ex-Narbonne Accessoires), né dans la ville en 1971, vend en ligne depuis 2002 et anime 69 magasins depuis sa plateforme logistique de 30 000 m² à Lézignan-Corbières. Nous bâtissons des plateformes IA-native — chatbot RAG sur catalogue, recherche sémantique, configurateurs, agents conversationnels multilingues œnotourisme — pour les domaines et caves AOC du Narbonnais (Corbières, Minervois, La Clape, Fitou, réseau Val d'Orbieu), les acteurs de la transition énergétique de Port-La-Nouvelle (éolien flottant, hydrogène Croix-Sud) et les commerces et hôteliers du cœur antique. Code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Berceau du e-commerce d'accessoires de loisirs avec le Groupe Narbonne (vente en ligne dès 2002, ~14 M€ de CA web, 69 magasins) : la ville a une culture vente-à-distance rare, terrain idéal pour des boutiques headless, des configurateurs produits et des moteurs de recherche IA sur gros catalogues.",
           "Premier vignoble de France en volume autour de Narbonne (Corbières, Minervois, La Clape, Fitou ; groupe coopératif Val d'Orbieu) : nous construisons des sites de vente directe, des portails B2B négoce/export multilingues et des agents conversationnels d'œnotourisme connectés aux stocks par appellation.",
           "Cluster énergies marines et hydrogène du Grand Narbonne : Port-La-Nouvelle (extension 600 M€, parcs éoliens flottants EFGL, Eolmed et EFLO 250 MW) et la station hydrogène renouvelable de la ZI Croix-Sud (Qair/Hyd'Occ) génèrent un besoin de portails techniques, dataviz et plateformes de suivi industriel.",
-          "Économie tertiaire et touristique dominante (>8 emplois sur 10, commerce 1er secteur, NARBO VIA, Canal du Midi UNESCO, Narbonne-Plage, Gruissan) : sites vitrines performants, réservation multilingue et SaaS métier pour commerces, hôteliers-restaurateurs et opérateurs patrimoine.",
+          "Économie tertiaire et touristique dominante (>8 emplois sur 10, commerce 1er secteur, NARBO VIA, Canal du Midi UNESCO, Narbonne-Plage, Gruissan) : sites vitrines performants, réservation multilingue et logiciel métier en ligne pour commerces, hôteliers-restaurateurs et opérateurs patrimoine.",
         ],
         methodology: [
           {
             step: "Cadrage produit",
             detail:
-              "Échange à distance pour cerner votre modèle — boutique e-commerce type Groupe Narbonne, portail négoce/export viticole, plateforme de suivi industriel pour la filière énergies de Port-La-Nouvelle, ou SaaS métier. On fige périmètre, intégrations (ERP, PIM, CRM, paiement) et exigences RGPD.",
+              "Échange à distance pour cerner votre modèle — boutique e-commerce type Groupe Narbonne, portail négoce/export viticole, plateforme de suivi industriel pour la filière énergies de Port-La-Nouvelle, ou logiciel métier en ligne. On fige périmètre, intégrations (ERP, PIM, CRM, paiement) et exigences RGPD.",
           },
           {
             step: "Kick-off à Narbonne",
@@ -88,11 +88,11 @@ export const NARBONNE_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou boutique IA essentielle",
             detail:
-              "Pour domaines viticoles, artisans, commerces du cœur de ville et hôteliers du littoral (Narbonne-Plage, Gruissan) : site vitrine multilingue rapide, vente directe simple, chatbot de réservation/contact. Devis à partir de 24-48 h selon la complexité.",
+              "Pour domaines viticoles, artisans, commerces du cœur de ville et hôteliers du littoral (Narbonne-Plage, Gruissan) : site vitrine multilingue rapide, vente directe simple, chatbot de réservation/contact. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce ou SaaS métier",
+            price: "Plateforme e-commerce ou logiciel métier en ligne",
             detail:
               "Pour négociants et caves coopératives (Corbières, Minervois, La Clape, réseau Val d'Orbieu), distributeurs et e-commerçants type accessoires loisirs : boutique headless, portail B2B export, recherche IA sur gros catalogue, intégration ERP/PIM.",
           },
@@ -100,7 +100,7 @@ export const NARBONNE_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Plateforme IA-native sur mesure",
             detail:
-              "Pour les acteurs structurés du Grand Narbonne (logistique fret A9/A61, groupes de distribution, opérateurs énergies Port-La-Nouvelle) : SaaS métier, dataviz industrielle, agents IA, intégrations avancées et gouvernance données.",
+              "Pour les acteurs structurés du Grand Narbonne (logistique fret A9/A61, groupes de distribution, opérateurs énergies Port-La-Nouvelle) : logiciel métier en ligne, dataviz industrielle, agents IA, intégrations avancées et gouvernance données.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -115,7 +115,7 @@ export const NARBONNE_COPY: VilleCopy = {
             a: "Oui, c'est un terrain fort de la ville. Narbonne a vu naître le Groupe Narbonne (vente en ligne dès 2002, 69 magasins, plateforme logistique 30 000 m² à Lézignan-Corbières). Nous concevons des boutiques headless, des configurateurs produits, une recherche sémantique IA sur gros catalogue et des chatbots de support — avec intégration à votre PIM/ERP et hébergement UE/RGPD.",
           },
           {
-            q: "Pouvez-vous créer un site et un SaaS pour un domaine viticole ou un négociant AOC du Narbonnais ?",
+            q: "Pouvez-vous créer un site et un logiciel en ligne pour un domaine viticole ou un négociant AOC du Narbonnais ?",
             a: "Oui. Pour les domaines, caves coopératives et négoce (Corbières, Minervois, La Clape, Fitou, réseau Val d'Orbieu), nous construisons des sites de vente directe, des portails B2B export multilingues (FR/EN/DE/ES/NL), des agents conversationnels d'œnotourisme connectés aux stocks par appellation et des outils d'automatisation des fiches techniques cuvées.",
           },
           {
@@ -132,10 +132,10 @@ export const NARBONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Code sur mesure livré dans les délais convenus à la signature, hébergement en Union européenne conforme RGPD, DPO sur demande. Vous restez propriétaire du code, des modèles et de la documentation : votre site ou plateforme SaaS est portable, reprenable par vos équipes ou tout intégrateur d'Occitanie — aucun lock-in éditeur. Nous revendiquons l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et l'IA, sans dépendance contractuelle continue obligatoire.",
+          "Devis selon la complexité. Code sur mesure livré dans les délais convenus à la signature, hébergement en Union européenne conforme RGPD, DPO sur demande. Vous restez propriétaire du code, des modèles et de la documentation : votre site ou plateforme en ligne est portable, reprenable par vos équipes ou tout intégrateur d'Occitanie — aucun lock-in éditeur. Nous revendiquons l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et l'IA, sans dépendance contractuelle continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Narbonne (11), for an economy where e-commerce and data already weigh heavily: Groupe Narbonne (formerly Narbonne Accessoires), founded in the city in 1971, has sold online since 2002 and runs 69 stores from its 30,000 m² logistics platform in Lézignan-Corbières. We build AI-native platforms — RAG chatbot over your catalogue, semantic search, configurators, multilingual wine-tourism conversational agents — for the Narbonne area's AOC estates and cooperatives (Corbières, Minervois, La Clape, Fitou, the Val d'Orbieu network), the energy-transition players of Port-La-Nouvelle (floating offshore wind, Croix-Sud hydrogen) and the shops and hoteliers of the antique town centre. Custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Narbonne (11), for an economy where e-commerce and data already weigh heavily: Groupe Narbonne (formerly Narbonne Accessoires), founded in the city in 1971, has sold online since 2002 and runs 69 stores from its 30,000 m² logistics platform in Lézignan-Corbières. We build AI-native platforms — RAG chatbot over your catalogue, semantic search, configurators, multilingual wine-tourism conversational agents — for the Narbonne area's AOC estates and cooperatives (Corbières, Minervois, La Clape, Fitou, the Val d'Orbieu network), the energy-transition players of Port-La-Nouvelle (floating offshore wind, Croix-Sud hydrogen) and the shops and hoteliers of the antique town centre. Custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Cradle of leisure-accessory e-commerce with Groupe Narbonne (online sales since 2002, ~€14M web revenue, 69 stores): the city has a rare distance-selling culture, an ideal ground for headless shops, product configurators and AI search engines over large catalogues.",
           "France's largest vineyard by volume around Narbonne (Corbières, Minervois, La Clape, Fitou; Val d'Orbieu cooperative group): we build direct-sales sites, multilingual B2B trade/export portals and wine-tourism conversational agents connected to stock by appellation.",
@@ -174,7 +174,7 @@ export const NARBONNE_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Showcase site or essential AI shop",
             detail:
-              "For wine estates, craftspeople, town-centre shops and coastal hoteliers (Narbonne-Plage, Gruissan): fast multilingual showcase site, simple direct sales, booking/contact chatbot. Quote from 24-48 h depending on complexity.",
+              "For wine estates, craftspeople, town-centre shops and coastal hoteliers (Narbonne-Plage, Gruissan): fast multilingual showcase site, simple direct sales, booking/contact chatbot. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
@@ -218,7 +218,7 @@ export const NARBONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. Custom code delivered within the timeline agreed at signature, hosting in the European Union under GDPR, DPO on request. You own the code, models and documentation: your site or SaaS platform is portable, transferable to your teams or any Occitanie integrator — no vendor lock-in. We deliver UX/UI, responsive mobile, multi-CMS e-commerce and AI, with no mandatory ongoing contractual dependency.",
+          "Quote depending on complexity. Custom code delivered within the timeline agreed at signature, hosting in the European Union under GDPR, DPO on request. You own the code, models and documentation: your site or SaaS platform is portable, transferable to your teams or any Occitanie integrator — no vendor lock-in. We deliver UX/UI, responsive mobile, multi-CMS e-commerce and AI, with no mandatory ongoing contractual dependency.",
       },
     },
   },

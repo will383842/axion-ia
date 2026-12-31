@@ -9,7 +9,10 @@
  * (`scripts/export-villecopy-db-to-ts.ts`) réintroduirait les phrases. Appliqué dans `index.ts` (fichiers)
  * et `resolve-with-copy.ts` (base), à l'endroit où les jetons de prix sont déjà résolus.
  *
- * Fonction PURE et stable (la repasser ne change rien). Les champs anglais ne sont pas touchés.
+ * Champs anglais (`en`, `…En`) : un texte resté en français reçoit le nettoyage français ; un texte
+ * anglais ne perd que ses DÉLAIS de devis, de réponse ou d'intervention (REFONTE-508).
+ *
+ * Fonction PURE et stable (la repasser ne change rien).
  * Verrouillé par `__tests__/villes-sans-promesses-non-prouvees.spec.ts`.
  */
 
@@ -577,9 +580,63 @@ export function nettoyerTexteVille(brut: string): string {
   return sortie === texte ? texte : majuscule(sortie);
 }
 
+// ─── Champs anglais (REFONTE-508) ────────────────────────────────────────────
+
+const MOTS_FRANCAIS =
+  /(?<![\p{L}'’-])(?:de|des|les|pour|avec|sur|et|à|le|la|une|un|vos|aux|du|dans|nous|est|sont|en)(?![\p{L}'’-])/giu;
+const MOTS_ANGLAIS = /\b(?:the|and|with|for|your|we|our|of|to|on|is|are|an|or|in)\b/giu;
+
+/** Champ « anglais » resté en français (copie du français, ou jamais traduit). */
+export function estResteEnFrancais(texte: string): boolean {
+  const t = texte.replace(/logiciels? en ligne/giu, "");
+  return (t.match(MOTS_FRANCAIS)?.length ?? 0) > (t.match(MOTS_ANGLAIS)?.length ?? 0);
+}
+
+const TIMELINE_EN =
+  "The timeline is stated in the quote and depends on the complexity of the project.";
+const H2448_EN = String.raw`(?:starting )?(?:from|within) 24(?:\s?[-–]\s?| to )48\s?(?:h\b|hours)`;
+const A_24_48_EN = new RegExp(H2448_EN, "iu");
+
+/** Retire d'une phrase anglaise le délai de devis, de réponse ou d'intervention. */
+function sansDelaiAnglais(phrase: string): string {
+  if (/\?\s*$/u.test(phrase)) return phrase;
+  if (/\bfew weeks\b/iu.test(phrase) && /\b(?:months?|years?)\b/iu.test(phrase)) return TIMELINE_EN;
+  let p = phrase
+    .replace(/,?\s*\b(?:in|within) a few weeks\b/giu, "")
+    .replace(/(\bsimple use case) over a few weeks\b/giu, "$1")
+    .replace(/\bwithin a few working days\b/giu, "on a date agreed together");
+  if (A_24_48_EN.test(p)) {
+    if (/\b(?:turnaround|lead time|allow)\b|for a simple project/iu.test(p)) return TIMELINE_EN;
+    p = p
+      .replace(/\barrives(?= (?:from|within) 24)/giu, "is issued")
+      .replace(new RegExp(String.raw`,?\s*(?<![\p{L}])${H2448_EN}`, "giu"), "")
+      .trim();
+    // Il ne reste qu'un début ou une fin de phrase.
+    if (/^depending\b/iu.test(p) || p.split(/\s+/u).length < 4) return TIMELINE_EN;
+  }
+  return p;
+}
+
+function nettoyerTexteAnglais(texte: string): string {
+  if (estResteEnFrancais(texte)) return nettoyerTexteVille(texte);
+  const phrases = texte.split(/(?<=[.!?])\s+/u);
+  const sorties = phrases.map(sansDelaiAnglais);
+  if (sorties.every((p, i) => p === phrases[i])) return texte;
+  return sorties.filter((p, i) => p !== TIMELINE_EN || sorties.indexOf(p) === i).join(" ");
+}
+
+function nettoyerAnglais(valeur: unknown): unknown {
+  if (typeof valeur === "string") return nettoyerTexteAnglais(valeur);
+  if (Array.isArray(valeur)) return valeur.map(nettoyerAnglais);
+  if (valeur === null || typeof valeur !== "object") return valeur;
+  const sortie: Record<string, unknown> = {};
+  for (const [cle, v] of Object.entries(valeur)) sortie[cle] = nettoyerAnglais(v);
+  return sortie;
+}
+
 /**
- * Applique le nettoyage à toutes les chaînes FRANÇAISES d'une copie de ville. Les champs anglais
- * (`en`, `…En`) passent inchangés ; une « raison » vidée disparaît de `whyHere`.
+ * Applique le nettoyage à toutes les chaînes d'une copie de ville. Les champs anglais
+ * (`en`, `…En`) passent par `nettoyerAnglais` ; une « raison » vidée disparaît de `whyHere`.
  */
 export function nettoyerCopieVille<T>(valeur: T): T {
   if (typeof valeur === "string") return nettoyerTexteVille(valeur) as unknown as T;
@@ -595,7 +652,7 @@ export function nettoyerCopieVille<T>(valeur: T): T {
     return { ...(valeur as object), q: nettoyerTexteVille(q), a: PAS_DE_CAS_CLIENT } as T;
   const sortie: Record<string, unknown> = {};
   for (const [cle, v] of Object.entries(valeur as Record<string, unknown>)) {
-    if (cle === "en" || /En$/u.test(cle)) sortie[cle] = v;
+    if (cle === "en" || /En$/u.test(cle)) sortie[cle] = nettoyerAnglais(v);
     // Réponse de FAQ laissée vide par le retrait d'un montant (« tarifs publics » seul).
     else if (cle === "a" && typeof v === "string" && !v.trim()) sortie[cle] = DEVIS;
     else if (cle === "whyHere" && Array.isArray(v))

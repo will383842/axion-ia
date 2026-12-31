@@ -53,7 +53,7 @@ export const PERONNE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Peronne ?",
-      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site apres validation.",
     },
     {
       q: "Quels services IA pour les acteurs du tourisme memoriel en Somme ?",

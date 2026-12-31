@@ -42,6 +42,8 @@ vi.mock("@/lib/prisma", () => {
           delaiPaiementJours: null,
         }),
       },
+      // La période de réalisation se lit hors transaction, avant la création (REFONTE-515).
+      trainingSession: { findMany: async () => [] },
       factureFormation,
       $transaction: (travail: (tx: unknown) => unknown) => {
         h.transaction();
@@ -88,7 +90,7 @@ vi.mock("@/server/qualiopi/financements/transmission-remboursement-opco", () => 
 
 import { offreFictive } from "@/server/qualiopi/devis/offre-fixtures.spec-util";
 import { genererFactureLibre } from "@/server/qualiopi/financements/facture-libre";
-import { genererFactureDepuisDevisAction } from "./facturation-hub";
+import { apercuFactureDepuisDevisAction, genererFactureDepuisDevisAction } from "./facturation-hub";
 
 type Facture = {
   id: string;
@@ -193,9 +195,28 @@ const lignesCreees = () =>
   }>;
 const totalCree = () => h.create.mock.calls[0]![0].data.montantHtCents as number;
 
-const solder = () => genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
-const acompte = (p: number) =>
-  genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: p });
+/** Comme l'écran : aperçu, puis émission avec les montants affichés. Un refus reste le même. */
+async function confirmer(entree: { devisId: string; acomptePercent?: number }) {
+  const demande = {
+    nature: entree.acomptePercent === undefined ? "solde" : "acompte",
+    ...entree,
+  };
+  const apercu = await apercuFactureDepuisDevisAction(demande);
+  // L'aperçu passe par les mêmes verrous : les compteurs ne portent que sur l'émission.
+  h.transaction.mockClear();
+  h.executeRaw.mockClear();
+  h.queryRaw.mockClear();
+  const montants =
+    "data" in apercu ? apercu.data : { htCents: 0, ttcCents: 0, dejaFactureHtCents: 0 };
+  return genererFactureDepuisDevisAction({
+    ...demande,
+    montantHtConfirmeCents: montants.htCents,
+    montantTtcConfirmeCents: montants.ttcCents,
+    dejaFactureConfirmeCents: montants.dejaFactureHtCents,
+  });
+}
+const solder = () => confirmer({ devisId: DEVIS_ID });
+const acompte = (p: number) => confirmer({ devisId: DEVIS_ID, acomptePercent: p });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -405,7 +426,9 @@ describe("particulier : plafond légal de 30 %", () => {
 
   it("acompte de 20 % réduit de moitié par avoir → 21 % refusé, 20 % accepté", async () => {
     enBase([facture("a", 20000, { avoirs: [avoir(10000)] })], particulier);
-    expect(await acompte(21)).toMatchObject({ error: expect.stringContaining("L6353-6") });
+    expect(await acompte(21)).toMatchObject({
+      error: expect.stringMatching(/L6353-6.*déjà facturé 100,00\s€ HT \+ 210,00\s€ HT/),
+    });
     expect(await acompte(20)).toHaveProperty("data");
     expect(totalCree()).toBe(20000);
   });
@@ -647,9 +670,18 @@ describe("crochet de relecture sous verrou", () => {
     const erreur = Object.assign(new Error("Transaction already closed: timeout"), {
       code: "P2028",
     });
+    // Posé après l'aperçu : c'est l'émission que l'erreur doit toucher.
+    const demande = { devisId: DEVIS_ID, nature: "solde" };
+    const apercu = await apercuFactureDepuisDevisAction(demande);
+    if (!("data" in apercu)) throw new Error("aperçu refusé");
     if (ou === "transaction") h.executeRaw.mockRejectedValueOnce(erreur);
     else h.create.mockRejectedValueOnce(erreur);
-    const r = await solder();
+    const r = await genererFactureDepuisDevisAction({
+      ...demande,
+      montantHtConfirmeCents: apercu.data.htCents,
+      montantTtcConfirmeCents: apercu.data.ttcCents,
+      dejaFactureConfirmeCents: apercu.data.dejaFactureHtCents,
+    });
     expect(r).toMatchObject({ error: expect.stringContaining("réessayez") });
     expect((r as { error: string }).error).not.toContain("Transaction already closed");
   });
@@ -671,5 +703,35 @@ describe("crochet de relecture sous verrou", () => {
     });
     expect(h.create).toHaveBeenCalledTimes(1);
     expect(h.transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("montants confirmés : le HT ET le TTC doivent être ceux de la facture", () => {
+  it.each<[string, number, number, number]>([
+    ["le TTC diffère", 0, 1, 0],
+    ["le HT diffère", 1, 0, 0],
+    ["le déjà facturé diffère", 0, 0, 1],
+  ])("%s → rien créé", async (_nom, ecartHt, ecartTtc, ecartDeja) => {
+    enBase([payee("a", 30000)]);
+    const r = await genererFactureDepuisDevisAction({
+      devisId: DEVIS_ID,
+      nature: "solde",
+      montantHtConfirmeCents: 70000 + ecartHt,
+      montantTtcConfirmeCents: 84000 + ecartTtc,
+      dejaFactureConfirmeCents: 30000 + ecartDeja,
+    });
+    expect(r).toMatchObject({
+      error: expect.stringMatching(/(a|ont) changé depuis la confirmation/),
+    });
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("aperçu : « totalité » seulement si rien n'a été facturé", async () => {
+    enBase([payee("a", 30000)]);
+    const apres = await apercuFactureDepuisDevisAction({ devisId: DEVIS_ID, nature: "solde" });
+    expect(apres).toMatchObject({ data: { totalite: false, pourcentage: 70 } });
+    enBase([]);
+    const avant = await apercuFactureDepuisDevisAction({ devisId: DEVIS_ID, nature: "solde" });
+    expect(avant).toMatchObject({ data: { totalite: true, pourcentage: 100 } });
   });
 });

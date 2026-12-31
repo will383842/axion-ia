@@ -1,6 +1,11 @@
 /** Textes de « Vos challenges » sur l'Accueil V10 (lots 5-E5 et 5-E6). Aucun montant ni date écrits ici. */
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
+
 /** L'espace apporteur écrit « 1ᵉʳ », jamais « 1er » (garde des mots interdits). */
 export const premierDuMois = (t: string) => t.replace(/\b1er\b/g, "1ᵉʳ");
+
+/** Une date de l'espace, au jour de Paris : la fonction de date existante, « 1ᵉʳ » au premier du mois. */
+export const dateEspace = (d: Date): string => premierDuMois(jourEnLettres(jourParisDe(d), true));
 
 export const TEXTES_CHALLENGE_V10 = {
   titre: "Vos challenges",
@@ -38,6 +43,7 @@ export const TEXTES_CHALLENGE_V10 = {
   total: (montant: string) => `Prime en tout : ${montant} HT`,
   refusee: "Prime non retenue. Une question ? Écrivez-nous.",
   enVerification: "Prime en cours de vérification",
+  montantPeutChanger: "Le montant peut changer si un client est remboursé.",
   indisponible: "Mise à jour en cours. Revenez un peu plus tard.",
   releveTitre: (genre: "journees" | "formations" | "ventes", periode: string, n: number) =>
     premierDuMois(
@@ -64,7 +70,7 @@ export const TEXTES_CHALLENGE_V10 = {
   corrigee: "Montant corrigé par Axion-IA.com. Une question ? Écrivez-nous.",
   suspendue: "Versement suspendu pour le moment. Le détail est dans « Mes commissions ».",
   surSaFacture:
-    "Pour le versement, envoyez-nous votre facture une fois la prime validée. Voyez « Mes commissions ».",
+    "Pour le versement, voyez « Mes commissions » : nous y disons si nous attendons une facture de vous.",
   suspenduLe: (le: string) => premierDuMois(`Challenge suspendu le ${le}`),
   prixMinimum: "Une Journée facturée sous le prix minimum du règlement ne compte pas.",
   communTitre: "Pour tous ces challenges",

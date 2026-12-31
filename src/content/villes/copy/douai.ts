@@ -46,25 +46,25 @@ export const DOUAI_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Douai : sessions dans votre atelier, entrepôt, commerce ou en visio. Pour gérants de TPE, artisans et dirigeants de PME douaisiennes.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Douai : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
-      en: "Sites web augmentés à Douai : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
+      fr: "Sites web augmentés à Douai : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
+      en: "Sites web augmentés à Douai : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, suivi logistique et catalogues techniques connectés à vos process.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Douai, l'économie tourne autour du pôle électrique Renault « Ampere ElectriCity » — l'usine de Lambres-lez-Douai (~2 800 salariés) qui sort la R5 E-TECH, la Mégane E-TECH, la Scénic E-TECH Electric et l'Alpine A290 (156 000 véhicules en 2025), épaulée par la plateforme logistique Goodman de 25 000 m² du parc de l'Ermitage. Autour gravitent une chaîne de sous-traitance automobile, les ~297 entreprises de la ZI de Douai-Dorignies (INEO, Eurofins, Veolia, Logista) sur les échangeurs A1/A21, la sous-traitance ferroviaire du bassin Alstom et les TPE de la cité judiciaire. Axion-IA.com conçoit à Douai des sites web et plateformes SaaS augmentés par l'IA pour cette industrie : portails fournisseurs, suivi logistique, catalogues techniques et outils métier connectés à vos process.",
+        hero: "À Douai, l'économie tourne autour du pôle électrique Renault « Ampere ElectriCity » — l'usine de Lambres-lez-Douai (~2 800 salariés) qui sort la R5 E-TECH, la Mégane E-TECH, la Scénic E-TECH Electric et l'Alpine A290 (156 000 véhicules en 2025), épaulée par la plateforme logistique Goodman de 25 000 m² du parc de l'Ermitage. Autour gravitent une chaîne de sous-traitance automobile, les ~297 entreprises de la ZI de Douai-Dorignies (INEO, Eurofins, Veolia, Logista) sur les échangeurs A1/A21, la sous-traitance ferroviaire du bassin Alstom et les TPE de la cité judiciaire. Axion-IA.com conçoit à Douai des sites web et plateformes en ligne augmentés par l'IA pour cette industrie : portails fournisseurs, suivi logistique, catalogues techniques et outils métier connectés à vos process.",
         whyHere: [
           "Le pôle VE Renault « Ampere ElectriCity » (Douai-Maubeuge-Ruitz) irrigue une chaîne de sous-traitance automobile qui a besoin de portails fournisseurs, de suivi de cadence et de catalogues de pièces en ligne fiables — pas de site vitrine générique.",
-          "Les ~297 entreprises de la ZI de Douai-Dorignies (INEO Hauts-de-France, Eurofins, Veolia, Logista), sur les échangeurs A1/A21, gèrent des flux B2B qui se pilotent mieux avec des plateformes SaaS sur mesure qu'avec des tableurs.",
+          "Les ~297 entreprises de la ZI de Douai-Dorignies (INEO Hauts-de-France, Eurofins, Veolia, Logista), sur les échangeurs A1/A21, gèrent des flux B2B qui se pilotent mieux avec des plateformes en ligne sur mesure qu'avec des tableurs.",
           "La logistique douaisienne — plateforme Goodman de 25 000 m² de l'Ermitage 2 (Lambres-lez-Douai), entrepôts du parc de l'Ermitage et futures ZAC Lambres/Cuincy/Courchelettes — réclame des outils de suivi de livraison, de réservation de quai et de traçabilité reliés à vos WMS.",
-          "IMT Nord Europe (ex-Mines Douai, CERI Systèmes Numériques) fournit un vivier d'ingénieurs et de spin-offs deep-tech : nous construisons les interfaces web et les SaaS IA qui industrialisent leurs prototypes, hébergés en UE.",
+          "IMT Nord Europe (ex-Mines Douai, CERI Systèmes Numériques) fournit un vivier d'ingénieurs et de spin-offs deep-tech : nous construisons les interfaces web et les logiciels en ligne IA qui industrialisent leurs prototypes, hébergés en UE.",
         ],
         methodology: [
           {
             step: "Cadrage à Douai",
             detail:
-              "Kick-off dans vos locaux à Douai ou dans la ZI de Douai-Dorignies : on observe vos flux réels (commandes Renault, suivi logistique Ermitage, devis fournisseurs) et on définit le périmètre du site ou du SaaS, pas une maquette hors-sol.",
+              "Kick-off dans vos locaux à Douai ou dans la ZI de Douai-Dorignies : on observe vos flux réels (commandes Renault, suivi logistique Ermitage, devis fournisseurs) et on définit le périmètre du site ou du logiciel en ligne, pas une maquette hors-sol.",
           },
           {
             step: "Architecture & maquettes",
@@ -92,7 +92,7 @@ export const DOUAI_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce augmenté",
             detail:
-              "Pour les artisans, commerces et TPE de services du Douaisis : site rapide, prise de rendez-vous, devis en ligne, chatbot IA — base CMS multi-éditeur. Devis à partir de 24-48 h selon la complexité.",
+              "Pour les artisans, commerces et TPE de services du Douaisis : site rapide, prise de rendez-vous, devis en ligne, chatbot IA — base CMS multi-éditeur. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -102,21 +102,21 @@ export const DOUAI_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
-              "Pour les ETI industrielles et logistiques du bassin douaisien : application SaaS multi-utilisateurs, recherche sémantique, agents IA, intégration aux systèmes de production et WMS.",
+              "Pour les ETI industrielles et logistiques du bassin douaisien : application en ligne multi-utilisateurs, recherche sémantique, agents IA, intégration aux systèmes de production et WMS.",
           },
           {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les grands donneurs d'ordre et opérateurs présents à Douai (écosystème Renault Ampere, logistique 25 000 m² Ermitage) : programme web/SaaS multi-sites, gouvernance, design system, intégrations avancées.",
+              "Pour les grands donneurs d'ordre et opérateurs présents à Douai (écosystème Renault Ampere, logistique 25 000 m² Ermitage) : programme web multi-sites, gouvernance, design system, intégrations avancées.",
           },
         ],
         faq: [
           {
             q: "Concevez-vous des portails fournisseurs pour la sous-traitance automobile autour de l'usine Renault de Douai ?",
-            a: "Oui. La sous-traitance du pôle Renault « Ampere ElectriCity » (Douai-Maubeuge-Ruitz) a des besoins précis : portail fournisseur, suivi de cadence, catalogue de pièces et échange de documents qualité. Nous construisons ces plateformes SaaS sur mesure et les connectons à vos ERP, avec hébergement UE/RGPD.",
+            a: "Oui. La sous-traitance du pôle Renault « Ampere ElectriCity » (Douai-Maubeuge-Ruitz) a des besoins précis : portail fournisseur, suivi de cadence, catalogue de pièces et échange de documents qualité. Nous construisons ces plateformes en ligne sur mesure et les connectons à vos ERP, avec hébergement UE/RGPD.",
           },
           {
             q: "Pouvez-vous relier un site de suivi logistique aux entrepôts de l'Ermitage à Lambres-lez-Douai ?",
@@ -136,7 +136,7 @@ export const DOUAI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini au cadrage à Douai. Devis à partir de 24-48 h selon la complexité, tarifs clairs sans devis opaque. Hébergement en UE par défaut et conformité RGPD, DPO sur demande. Code et plateforme vous appartiennent : zéro lock-in éditeur, transférable à tout intégrateur des Hauts-de-France ou repris par vos équipes après formation et remise de la documentation. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA — pas une seule de ces briques en moins.",
+          "Engagement contractuel sur le périmètre défini au cadrage à Douai. Devis selon la complexité, tarifs clairs sans devis opaque. Hébergement en UE par défaut et conformité RGPD, DPO sur demande. Code et plateforme vous appartiennent : zéro lock-in éditeur, transférable à tout intégrateur des Hauts-de-France ou repris par vos équipes après formation et remise de la documentation. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA — pas une seule de ces briques en moins.",
       },
       en: {
         hero: "In Douai, the economy revolves around Renault's electric hub \"Ampere ElectriCity\" — the Lambres-lez-Douai plant (~2,800 staff) building the R5 E-TECH, Mégane E-TECH, Scénic E-TECH Electric and Alpine A290 (156,000 vehicles in 2025), backed by Goodman's 25,000 m² logistics platform at the Ermitage park. Around it gravitate an automotive supplier chain, the ~297 companies of the Douai-Dorignies industrial zone (INEO, Eurofins, Veolia, Logista) on the A1/A21 junctions, the rail-supply chain of the Alstom basin and the micro-businesses of the judicial city. In Douai, Axion-IA.com designs AI-augmented websites and SaaS platforms for this industry: supplier portals, logistics tracking, technical catalogues and business tools connected to your processes.",
@@ -178,7 +178,7 @@ export const DOUAI_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "AI-augmented brochure or e-commerce site",
             detail:
-              "For Douaisis artisans, shops and service micro-businesses: fast site, booking, online quotes, AI chatbot — multi-CMS base. Quote from 24-48 h depending on complexity.",
+              "For Douaisis artisans, shops and service micro-businesses: fast site, booking, online quotes, AI chatbot — multi-CMS base. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
@@ -222,7 +222,7 @@ export const DOUAI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope defined at the Douai framing. Quote from 24-48 h depending on complexity, clear pricing with no opaque quote game. EU hosting by default and GDPR compliance, DPO on request. The code and platform are yours: zero vendor lock-in, transferable to any Hauts-de-France integrator or taken over by your teams after training and documentation handover. We claim UX/UI, mobile, multi-CMS e-commerce and AI — not one of these bricks missing.",
+          "Contractual commitment on the scope defined at the Douai framing. Quote depending on complexity, clear pricing with no opaque quote game. EU hosting by default and GDPR compliance, DPO on request. The code and platform are yours: zero vendor lock-in, transferable to any Hauts-de-France integrator or taken over by your teams after training and documentation handover. We claim UX/UI, mobile, multi-CMS e-commerce and AI — not one of these bricks missing.",
       },
     },
   },

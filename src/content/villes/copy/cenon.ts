@@ -50,18 +50,18 @@ export const CENON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes logicielles dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
         whyHere: [
           "Économie de proximité connectée au cœur bordelais : avec les tramways A et E, la gare TER Cenon et le Rocher de Palmer comme point de repère, vos clients arbitrent entre vous et les enseignes du centre. Un site rapide, mobile-first et une réservation directe en ligne, dopés par une recherche sémantique, deviennent décisifs pour capter une demande locale qui consulte d'abord sur smartphone.",
           "Forte densité d'artisans BTP et de travaux spécialisés sur les Hauts de Garonne, entre Cenon, Lormont et Floirac : on greffe l'IA sur l'existant — génération de devis, suivi de chantier, relances clients, automatisations métier — via widget, API ou plugin sur votre CMS, sans imposer de refonte lourde ni d'abonnement à une TPE.",
           "Restauration et commerces de détail au pied des stations de tramway et autour du Parc Palmer : nos chatbots RAG multilingues et nos vitrines e-commerce multi-CMS sont calibrés pour la prise de commande, le clic-and-collect, le menu en ligne et la fidélisation d'une clientèle de quartier comme de passage venue assister à un concert au Rocher de Palmer.",
-          "Tissu de services aux entreprises tertiaires fédéré par le Club d'Entreprises de Cenon (plus de 200 membres) et irrigué par la rocade A630 (sorties 25 et 26) : on construit des plateformes SaaS, portails clients et agents sur mesure, hébergés en UE et conformes RGPD, branchés sur vos outils métier (CRM, ERP, caisse) sans verrou propriétaire.",
+          "Tissu de services aux entreprises tertiaires fédéré par le Club d'Entreprises de Cenon (plus de 200 membres) et irrigué par la rocade A630 (sorties 25 et 26) : on construit des plateformes en ligne, portails clients et agents sur mesure, hébergés en UE et conformes RGPD, branchés sur vos outils métier (CRM, ERP, caisse) sans verrou propriétaire.",
         ],
         methodology: [
           {
             step: "Cadrage à Cenon",
             detail:
-              "Atelier sur site — centre-ville, quartier de la gare TER, abords du Parc Palmer et du Rocher de Palmer, ou zones d'activité des Hauts de Garonne : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, quartier de la gare TER, abords du Parc Palmer et du Rocher de Palmer, ou zones d'activité des Hauts de Garonne : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -99,7 +99,7 @@ export const CENON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs tertiaires, logistiques et des industries culturelles et créatives (ICC) de Bordeaux Métropole, IA intégrée, branchée sur votre SI (CRM, ERP, caisse, billetterie).",
           },
@@ -121,11 +121,11 @@ export const CENON_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les artisans BTP et les TPE des Hauts de Garonne ?",
-            a: "Oui. Pour les artisans BTP et travaux spécialisés de Cenon, Lormont et Floirac, on greffe l'IA sur l'existant sans refonte lourde : génération de devis, suivi de chantier, relances clients, traitement de documents et automatisations, livrés via widget, API ou plugin sur votre CMS. Format adapté TPE, code custom branché sur vos outils (agenda, ERP), sans no-code générique ni abonnement imposé.",
+            a: "Oui. Pour les artisans BTP et travaux spécialisés de Cenon, Lormont et Floirac, on greffe l'IA sur l'existant sans refonte lourde : génération de devis, suivi de chantier, relances clients, traitement de documents et automatisations, livrés via widget, API ou plugin sur votre CMS. Format adapté TPE, code custom branché sur vos outils (agenda, ERP), sans outil à assembler générique ni abonnement imposé.",
           },
           {
             q: "Pouvez-vous accompagner les acteurs tertiaires et les ICC du Rocher de Palmer ?",
-            a: "Oui. Pour les services aux entreprises, les acteurs tertiaires fédérés par le Club d'Entreprises de Cenon (plus de 200 sociétés) et les industries culturelles et créatives hébergées au Forum du Rocher de Palmer, on construit des plateformes SaaS, portails clients, agents et automatisations sur mesure, branchés sur votre SI (CRM, ERP, billetterie), hébergés en UE et sans verrou propriétaire.",
+            a: "Oui. Pour les services aux entreprises, les acteurs tertiaires fédérés par le Club d'Entreprises de Cenon (plus de 200 sociétés) et les industries culturelles et créatives hébergées au Forum du Rocher de Palmer, on construit des plateformes en ligne, portails clients, agents et automatisations sur mesure, branchés sur votre SI (CRM, ERP, billetterie), hébergés en UE et sans verrou propriétaire.",
           },
           {
             q: "Mes données restent-elles hébergées en Europe et le devis est-il ferme ?",
@@ -133,21 +133,21 @@ export const CENON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cenon des sites web, boutiques en ligne, applications et plateformes logicielles dopées à l'IA : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la rive droite de la Garonne, dans les Hauts de Garonne (Cenon, Lormont, Floirac), où un tissu dense de TPE — commerce de détail, restauration, artisans BTP et services aux entreprises — gravite autour de Bordeaux Métropole, à 10 minutes du centre bordelais par le tramway A. Le Club d'Entreprises de Cenon, qui réunit plus de 200 sociétés au Rocher de Palmer, illustre ce dynamisme local. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cenon, itérations à distance.",
         whyHere: [
           "Économie de proximité connectée au cœur bordelais : avec les tramways A et E, la gare TER Cenon et le Rocher de Palmer comme point de repère, vos clients arbitrent entre vous et les enseignes du centre. Un site rapide, mobile-first et une réservation directe en ligne, dopés par une recherche sémantique, deviennent décisifs pour capter une demande locale qui consulte d'abord sur smartphone.",
           "Forte densité d'artisans BTP et de travaux spécialisés sur les Hauts de Garonne, entre Cenon, Lormont et Floirac : on greffe l'IA sur l'existant — génération de devis, suivi de chantier, relances clients, automatisations métier — via widget, API ou plugin sur votre CMS, sans imposer de refonte lourde ni d'abonnement à une TPE.",
           "Restauration et commerces de détail au pied des stations de tramway et autour du Parc Palmer : nos chatbots RAG multilingues et nos vitrines e-commerce multi-CMS sont calibrés pour la prise de commande, le clic-and-collect, le menu en ligne et la fidélisation d'une clientèle de quartier comme de passage venue assister à un concert au Rocher de Palmer.",
-          "Tissu de services aux entreprises tertiaires fédéré par le Club d'Entreprises de Cenon (plus de 200 membres) et irrigué par la rocade A630 (sorties 25 et 26) : on construit des plateformes SaaS, portails clients et agents sur mesure, hébergés en UE et conformes RGPD, branchés sur vos outils métier (CRM, ERP, caisse) sans verrou propriétaire.",
+          "Tissu de services aux entreprises tertiaires fédéré par le Club d'Entreprises de Cenon (plus de 200 membres) et irrigué par la rocade A630 (sorties 25 et 26) : on construit des plateformes en ligne, portails clients et agents sur mesure, hébergés en UE et conformes RGPD, branchés sur vos outils métier (CRM, ERP, caisse) sans verrou propriétaire.",
         ],
         methodology: [
           {
             step: "Cadrage à Cenon",
             detail:
-              "Atelier sur site — centre-ville, quartier de la gare TER, abords du Parc Palmer et du Rocher de Palmer, ou zones d'activité des Hauts de Garonne : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, quartier de la gare TER, abords du Parc Palmer et du Rocher de Palmer, ou zones d'activité des Hauts de Garonne : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -207,11 +207,11 @@ export const CENON_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les artisans BTP et les TPE des Hauts de Garonne ?",
-            a: "Oui. Pour les artisans BTP et travaux spécialisés de Cenon, Lormont et Floirac, on greffe l'IA sur l'existant sans refonte lourde : génération de devis, suivi de chantier, relances clients, traitement de documents et automatisations, livrés via widget, API ou plugin sur votre CMS. Format adapté TPE, code custom branché sur vos outils (agenda, ERP), sans no-code générique ni abonnement imposé.",
+            a: "Oui. Pour les artisans BTP et travaux spécialisés de Cenon, Lormont et Floirac, on greffe l'IA sur l'existant sans refonte lourde : génération de devis, suivi de chantier, relances clients, traitement de documents et automatisations, livrés via widget, API ou plugin sur votre CMS. Format adapté TPE, code custom branché sur vos outils (agenda, ERP), sans outil à assembler générique ni abonnement imposé.",
           },
           {
             q: "Pouvez-vous accompagner les acteurs tertiaires et les ICC du Rocher de Palmer ?",
-            a: "Oui. Pour les services aux entreprises, les acteurs tertiaires fédérés par le Club d'Entreprises de Cenon (plus de 200 sociétés) et les industries culturelles et créatives hébergées au Forum du Rocher de Palmer, on construit des plateformes SaaS, portails clients, agents et automatisations sur mesure, branchés sur votre SI (CRM, ERP, billetterie), hébergés en UE et sans verrou propriétaire.",
+            a: "Oui. Pour les services aux entreprises, les acteurs tertiaires fédérés par le Club d'Entreprises de Cenon (plus de 200 sociétés) et les industries culturelles et créatives hébergées au Forum du Rocher de Palmer, on construit des plateformes en ligne, portails clients, agents et automatisations sur mesure, branchés sur votre SI (CRM, ERP, billetterie), hébergés en UE et sans verrou propriétaire.",
           },
           {
             q: "Mes données restent-elles hébergées en Europe et le devis est-il ferme ?",
@@ -219,7 +219,7 @@ export const CENON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même pour un commerce ou un restaurant cenonnais en pleine activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement ni verrou propriétaire imposé. L'ensemble est transférable à tout prestataire de Bordeaux Métropole ou repris en interne par vos équipes, à tout moment et sans dépendance à Axion-IA.com.",
       },
     },
   },
@@ -239,7 +239,7 @@ export const CENON_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention sur site à Cenon ?",
-      a: "Délai standard : 5 jours ouvrés après validation du périmètre. Une intervention urgente en agglomération bordelaise reste possible sous 48-72h selon la disponibilité consultant.",
+      a: "Nous convenons de la date avec vous après un premier échange. Une intervention urgente en agglomération bordelaise reste possible selon la disponibilité consultant.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Cenon ?",
@@ -247,7 +247,7 @@ export const CENON_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les artisans BTP et commerçants indépendants de Cenon ?",
-      a: "Oui, formats adaptés TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Pas de no-code générique : code custom intégré à vos outils existants (caisse, ERP, agenda).",
+      a: "Oui, formats adaptés TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Pas d'outil à assembler générique : code custom intégré à vos outils existants (caisse, ERP, agenda).",
     },
   ],
 };

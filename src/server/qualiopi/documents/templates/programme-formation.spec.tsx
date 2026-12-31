@@ -1,3 +1,6 @@
+// @vitest-environment node
+// Le bandeau porte le logo en image : le rendu se fait, comme en production, sous Node.
+
 /**
  * Tests CONTENU — Programme de l'action de formation.
  *
@@ -92,8 +95,8 @@ describe("ProgrammeFormationPdf — contenu", () => {
   const text = rendre();
 
   it("numérote les modules et rend leurs séquences", () => {
-    expect(text).toContain("Module 1 — Comprendre l'IA générative");
-    expect(text).toContain("Module 2 — Passer à la pratique");
+    expect(text).toContain("Module 1 Comprendre l'IA générative");
+    expect(text).toContain("Module 2 Passer à la pratique");
     expect(text).toContain("Ce que l'IA sait faire");
   });
 
@@ -105,7 +108,7 @@ describe("ProgrammeFormationPdf — contenu", () => {
         { titre: "Module 1 — L'IA dans le métier immobilier", dureeMin: null, sequences: [] },
       ],
     });
-    expect(t).toContain("Module 1 — L'IA dans le métier immobilier");
+    expect(t).toContain("Module 1 L'IA dans le métier immobilier");
     expect(t).not.toContain("Module 1 — Module 1");
   });
 

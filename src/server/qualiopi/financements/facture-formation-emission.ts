@@ -60,6 +60,11 @@ import {
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
+import { periodeFigeePieceOrigine } from "@/server/qualiopi/financements/periode-piece-origine";
+import {
+  PERIODE_ACOMPTE_SANS_SESSION,
+  periodePrestationDevis,
+} from "@/server/qualiopi/financements/periode-prestation-devis";
 import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { designationFormation } from "@/server/qualiopi/financements/designation-facture";
 import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
@@ -69,6 +74,7 @@ import { versionGabaritDeLaPieceOrigine } from "@/server/qualiopi/documents/vers
 import type { FactureData } from "@/server/qualiopi/documents/templates/facture";
 import { lireAvoirOrigine } from "@/server/qualiopi/financements/avoir-instantane-origine";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
+import { estAcompteDeDevis } from "@/server/qualiopi/financements/facture-libre-pur";
 import { avecVerrouFactureSession } from "@/server/qualiopi/financements/verrou-facture-session";
 import {
   SELECT_REMPLACANTE,
@@ -807,6 +813,9 @@ export async function genererPdfFactureFormation(
       emiseAt: true,
       echeanceAt: true,
       sessionId: true,
+      // Facture faite depuis un devis : pas de `sessionId`, la période se lit sur ses sessions.
+      devisId: true,
+      devis: { select: { numero: true } },
       // 🔴 2026-08-25, cahier D4-3 — la REGENERATION doit rendre la meme piece
       // que l'emission. Sans ces deux champs, un PDF regenere reimprimerait les
       // trois mentions du Code de commerce ENTRE PROFESSIONNELS sur la facture
@@ -982,17 +991,32 @@ export async function genererPdfFactureFormation(
   // omet alors le bloc, ce qui est correct. On n'invente aucun IBAN.
   const rib = await resolveRibFacture();
 
+  // La période figée à l'émission prime : une session annulée ou déplacée ensuite ne change pas
+  // une pièce déjà émise (`periode-piece-origine.ts`).
+  const periodeFigee = await periodeFigeePieceOrigine(facture);
+
   // Date de RÉALISATION de la prestation (art. 242 nonies A ann. II CGI) —
   // `sessionId` était DÉJÀ sélectionné ici sans jamais être lu, cf.
   // `periode-prestation.ts` pour ce que ce silence produisait sur la pièce.
-  const sessionFacture =
-    facture.sessionId !== null && facture.sessionId !== undefined
-      ? await prisma.trainingSession.findUnique({
-          where: { id: facture.sessionId },
-          select: { dateDebut: true, dateFin: true },
-        })
-      : null;
-  const periodePrestation = periodePrestationSession(sessionFacture);
+  let periodePrestation = periodeFigee;
+  if (periodePrestation === undefined) {
+    const sessionFacture =
+      facture.sessionId !== null && facture.sessionId !== undefined
+        ? await prisma.trainingSession.findUnique({
+            where: { id: facture.sessionId },
+            select: { dateDebut: true, dateFin: true },
+          })
+        : null;
+    periodePrestation = periodePrestationSession(sessionFacture);
+    // Devis : même règle qu'à l'émission (`emettreFactureDevis`).
+    if (facture.sessionId == null && facture.devisId != null) {
+      periodePrestation =
+        (await periodePrestationDevis(prisma, facture.devisId)) ??
+        (estAcompteDeDevis(lignes, facture.devis?.numero)
+          ? PERIODE_ACOMPTE_SANS_SESSION
+          : undefined);
+    }
+  }
 
   const factureData: FactureData = {
     numero: facture.numero,

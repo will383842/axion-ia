@@ -59,7 +59,7 @@ export const SEYSSINS_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les commerces et PME tertiaires ?",
-      a: "Pour les commerces et PME tertiaires à Seyssins, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations workflow, CRM augmentés), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les commerces et PME tertiaires à Seyssins, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents conversationnels, automatisations workflow, CRM augmentés), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure.",
     },
     {
       q: "Comment se déroule une intervention ?",

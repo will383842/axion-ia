@@ -95,11 +95,9 @@ describe("Ma page web", () => {
     h.dossier = dossier({ statut: "dossier_en_cours" });
     await expect(rendre()).rejects.toMatchObject({ adresse: `/apporteur/dossier/${ID}/jeton` });
   });
-  it.each([["mode restreint", { restreint: true }]])("%s : écran neutre", async (_n, over) => {
-    h.dossier = dossier(over);
-    const html = await rendre();
-    expect(html).not.toContain("Ma page web");
-    expect(html).not.toContain("Envoyer ma page web pour relecture");
+  it("mode restreint : retour à l'accueil du dossier", async () => {
+    h.dossier = dossier({ restreint: true });
+    await expect(rendre()).rejects.toMatchObject({ adresse: `/apporteur/dossier/${ID}/jeton` });
   });
   it("lien faux : écran neutre", async () => {
     h.dossier = null;
@@ -151,5 +149,17 @@ describe("Ma page web : changer de compte bancaire", () => {
     vi.stubEnv("APPORTEUR_CHANGEMENT_IBAN_ENABLED", iban);
     expect(await lien()).toBe(`${BASE}${suite}`);
     vi.unstubAllEnvs();
+  });
+});
+
+describe("recette N3 : nouvel espace au téléphone", () => {
+  it("le formulaire est sous la règle des 18 px (`data-page-b`) ; éteint, rien n'est ajouté", async () => {
+    expect(await rendre()).not.toContain("data-page-b");
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    try {
+      expect(await rendre()).toContain('data-page-b=""');
+    } finally {
+      delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+    }
   });
 });

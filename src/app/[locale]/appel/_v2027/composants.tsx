@@ -9,16 +9,14 @@ import type { CalendlyAvailabilityDay } from "@/server/calendly/availability";
 import { urlDuFormulaire } from "@/server/calendly/formulaire-reservation";
 
 import {
-  AIGUILLAGE,
-  CHEMIN_APPEL,
-  CHEMIN_PORTE_DIAGNOSTIC,
+  AIGUILLE,
   ETAPES_AVANT,
   ETAPES_FIL,
   INDISPONIBLE,
   RAPPEL,
-  MENTION_RESERVE,
   PICTO_ETAPE_3,
   PORTES,
+  PROFILS,
   SIGNATURE_EQUIPE_APPUI,
   type Porte,
 } from "./contenu-2027";
@@ -139,14 +137,8 @@ export function FilEtapes({
   );
 }
 
-/** La mention d'accès (avec son picto) : en haut, avant les portes (décision de Williams, 16/12). */
-export function Mention({
-  picto = "i-entreprise",
-  texte = MENTION_RESERVE,
-}: {
-  picto?: string;
-  texte?: string;
-}) {
+/** La pastille sous le titre (rendez-vous privés : lieu et durée). */
+export function Mention({ picto, texte }: { picto: string; texte: string }) {
   return (
     <p className="mention">
       <Ico nom={picto} />
@@ -155,60 +147,57 @@ export function Mention({
   );
 }
 
-/** L'aiguillage vers les autres demandes : une ligne, un picto par lien (libellé court au téléphone). */
-export function Aiguillage() {
+/**
+ * Les profils qui ne sont pas clients : une ligne discrète sous le calendrier, en liens texte, sans script.
+ * « Journaliste » va droit à la page presse ; les autres ciblent leur panneau (CSS `:target`), qui masque le calendrier.
+ * Aucune classe de statistiques sur ces liens.
+ */
+export function AutresProfils() {
   return (
-    <nav className="aig" aria-label="Vous cherchez autre chose ?">
-      {AIGUILLAGE.map((a) => (
-        <Link key={a.href} href={a.href} prefetch={false}>
-          <Ico nom={a.picto} />
-          <span className="q-l">{a.question}</span>
-          <span className="q-c" aria-hidden="true">
-            {a.court}
-          </span>{" "}
-          <b>{a.lien}</b>
-        </Link>
-      ))}
+    <nav className="autres" aria-labelledby="t-autres">
+      <p id="t-autres">{AIGUILLE.pasEntreprise}</p>
+      {PROFILS.map((p) =>
+        p.profil === "client" ? null : "href" in p ? (
+          <Link key={p.profil} href={p.href} prefetch={false}>
+            {p.libelle}
+          </Link>
+        ) : (
+          <a key={p.profil} href={`#${p.ancre}`}>
+            {p.libelle}
+          </a>
+        ),
+      )}
     </nav>
   );
 }
 
-/** Les deux portes : se distinguent au premier coup d'œil (picto, titre, phrase). Adresses : `/appel` et sa variante. */
-export function Portes({ courante, suite }: { courante: Porte; suite: string }) {
-  const hrefs: Record<Porte, string> = {
-    "rendez-vous": `/fr${CHEMIN_APPEL}${suite}`,
-    "demande-diagnostic": `/fr${CHEMIN_PORTE_DIAGNOSTIC}${suite}`,
-  };
-  const pictos: Record<Porte, string> = {
-    "rendez-vous": "i-agenda",
-    "demande-diagnostic": "i-loupe",
-  };
+/** La réponse à un choix qui n'ouvre pas le calendrier : ni créneau, ni rappel. */
+export function PanneauProfil({
+  profil,
+}: {
+  profil: Exclude<(typeof PROFILS)[number], { profil: "client" | "presse" }>;
+}) {
+  const titre = `t-${profil.ancre}`;
   return (
-    <nav className="portes" aria-label="Choisissez comment commencer">
-      {(["rendez-vous", "demande-diagnostic"] as const).map((p) => (
-        <Link
-          key={p}
-          href={hrefs[p]}
-          prefetch={false}
-          className={p === "rendez-vous" ? "porte p1" : "porte p2"}
-          data-porte={p}
-          aria-current={p === courante ? "page" : undefined}
-        >
-          <span className="ico">
-            <Ico nom={pictos[p]} />
-          </span>
-          <b>{PORTES[p].carte}</b>
-          <span className="t t-l">{PORTES[p].carteTexte}</span>
-          <span className="t t-c">{PORTES[p].carteCourt}</span>
-          <span className="tag">
-            <Ico nom="i-coche" /> {PORTES[p].carteMicro}
-          </span>
-          <span className="ok">
-            <Ico nom="i-coche" />
-          </span>
-        </Link>
-      ))}
-    </nav>
+    <section className="carte panneau" id={profil.ancre} tabIndex={-1} aria-labelledby={titre}>
+      <h2 className="h2" id={titre}>
+        {profil.libelle}
+      </h2>
+      <p>{AIGUILLE.reserve}</p>
+      <p>{profil.texte}</p>
+      <p className="panneau-liens">
+        {profil.liens.map((l, i) => (
+          <Link key={l.href} className={i === 0 ? "btn-p" : "btn-s"} href={l.href} prefetch={false}>
+            {l.libelle}
+          </Link>
+        ))}
+      </p>
+      <p>
+        <a className="retour" href="#creneaux">
+          {AIGUILLE.retour}
+        </a>
+      </p>
+    </section>
   );
 }
 
@@ -317,6 +306,7 @@ export function CarteCreneaux({
   parametres,
   locale,
   sansCreneau,
+  panneau,
   children,
 }: {
   surtitre: string;
@@ -327,21 +317,40 @@ export function CarteCreneaux({
   locale: string;
   /** Ce qui remplace « Nous écrire » quand aucun créneau ne s'affiche (« On vous rappelle »). */
   sansCreneau?: ReactNode;
+  /** Page PUBLIQUE seulement : carte ouverte d'office, masquée quand le panneau d'un autre profil est ciblé. */
+  panneau?: {
+    readonly pourQui: string;
+    readonly heure: string;
+    readonly indisponible?: string | undefined;
+  };
   children?: ReactNode;
 }) {
   const avecCreneaux = jours !== null && jours.length > 0;
   return (
-    <section className="carte" aria-labelledby="t-creneaux" id="creneaux">
+    <section
+      className={panneau ? "carte panneau-creneaux" : "carte"}
+      aria-labelledby="t-creneaux"
+      id="creneaux"
+      {...(panneau ? { tabIndex: -1 } : {})}
+    >
       <div className="cbande">
         <Ico nom="i-agenda" />
         {surtitre}
       </div>
+      {panneau ? <p className="pour-qui">{panneau.pourQui}</p> : null}
       <h2 className="h2" id="t-creneaux">
         {avecCreneaux || !sansCreneau ? "Choisissez un créneau" : RAPPEL.titre}
       </h2>
+      {panneau?.indisponible ? (
+        <p className="bandeau e" role="status">
+          {panneau.indisponible}
+        </p>
+      ) : null}
       {avecCreneaux ? (
         <>
-          <p className="tz">{duree ? `${duree} · heure de Paris` : "Heure de Paris"}</p>
+          <p className={panneau ? "tz tz-vue" : "tz"}>
+            {panneau?.heure ?? (duree ? `${duree} · heure de Paris` : "Heure de Paris")}
+          </p>
           <Creneaux jours={jours} parametres={parametres} locale={locale} />
         </>
       ) : (

@@ -53,7 +53,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Châteauroux, le numérique se construit autour de l'ancienne base OTAN devenue plateforme logistique et aéronautique : l'aéroport Châteauroux-Centre « Marcel Dassault » (fret charter, 25 hectares de stockage pour une cinquantaine d'avions, pôle MRO Dale Aviation, Vallair, Satys, Egide), le parc d'Ozans labellisé site industriel clés en main France 2030 (Soprema Steel, DCB Logistics), Safran Seats à Issoudun et le BPO relation client d'Armatis. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels — pour les TPE et PME logistiques, aéronautiques, agroalimentaires et de services du Berry, avec un hébergement en Union européenne conforme RGPD.",
+        hero: "À Châteauroux, le numérique se construit autour de l'ancienne base OTAN devenue plateforme logistique et aéronautique : l'aéroport Châteauroux-Centre « Marcel Dassault » (fret charter, 25 hectares de stockage pour une cinquantaine d'avions, pôle MRO Dale Aviation, Vallair, Satys, Egide), le parc d'Ozans labellisé site industriel clés en main France 2030 (Soprema Steel, DCB Logistics), Safran Seats à Issoudun et le BPO relation client d'Armatis. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels — pour les TPE et PME logistiques, aéronautiques, agroalimentaires et de services du Berry, avec un hébergement en Union européenne conforme RGPD.",
         whyHere: [
           "Logistique et fret aérien comme socle : autour de l'aéroport Châteauroux-Centre et de la plateforme d'Ozans (Soprema Steel, DCB Logistics), nous bâtissons des portails de suivi d'expéditions, des espaces clients transporteurs et des tableaux de bord de flux d'entrepôt connectés à vos outils.",
           "Maintenance aéronautique et sous-traitance industrielle : pour les acteurs MRO du site (peinture, navigabilité, stockage long-courrier) et les sous-traitants de la filière Safran Seats Issoudun, nous développons des applications de gestion documentaire technique, de traçabilité et de planification d'atelier.",
@@ -92,7 +92,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou boutique de proximité",
             detail:
-              "Pour artisans, commerçants et producteurs castelroussins du Berry : site vitrine mobile-first ou petite boutique e-commerce, prise de contact et devis automatisés, SEO local Châteauroux. Devis à partir de 24-48 h selon la complexité.",
+              "Pour artisans, commerçants et producteurs castelroussins du Berry : site vitrine mobile-first ou petite boutique e-commerce, prise de contact et devis automatisés, SEO local Châteauroux. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -102,13 +102,13 @@ export const CHATEAUROUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Application SaaS sur mesure",
+            price: "Application en ligne sur mesure",
             detail:
-              "Pour ETI de la filière aéronautique et industrielle (sous-traitance MRO, écosystème Safran Seats Issoudun) ou agroalimentaire : application SaaS multi-utilisateurs, gestion documentaire technique, traçabilité et recherche sémantique.",
+              "Pour ETI de la filière aéronautique et industrielle (sous-traitance MRO, écosystème Safran Seats Issoudun) ou agroalimentaire : application en ligne multi-utilisateurs, gestion documentaire technique, traçabilité et recherche sémantique.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour grands comptes et opérateurs de la plateforme aéroportuaire et logistique : architecture multi-sites, gouvernance des données, agents IA à l'échelle, intégrations aux systèmes de fret, de stockage d'aéronefs et de relation client.",
           },
@@ -136,7 +136,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne et conformité RGPD par défaut. Vous restez propriétaire du code source et de vos données, sans verrou éditeur : votre site ou plateforme est maintenable en interne ou par tout prestataire de l'Indre après notre mission. Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis au cadrage. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont calibrés pour votre secteur castelroussin — logistique, aéronautique, agroalimentaire ou relation client — jamais un gabarit générique recyclé.",
+          "Hébergement en Union européenne et conformité RGPD par défaut. Vous restez propriétaire du code source et de vos données, sans verrou éditeur : votre site ou plateforme est maintenable en interne ou par tout prestataire de l'Indre après notre mission. Devis selon la complexité, périmètre et livrables définis au cadrage. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont calibrés pour votre secteur castelroussin — logistique, aéronautique, agroalimentaire ou relation client — jamais un gabarit générique recyclé.",
       },
       en: {
         hero: 'In Châteauroux, digital is built around the former NATO base turned logistics and aviation platform: Châteauroux-Centre "Marcel Dassault" airport (charter freight, 25 hectares of aircraft storage for around fifty planes, MRO hub with Dale Aviation, Vallair, Satys, Egide), the Ozans business park labelled a France 2030 turnkey industrial site (Soprema Steel, DCB Logistics), Safran Seats in Issoudun and the Armatis customer-relations BPO. Axion-IA.com designs AI-augmented websites and SaaS platforms — UX/UI, mobile, multi-CMS e-commerce, conversational agents — for logistics, aviation, agri-food and service SMEs across the Berry region, hosted in the European Union and GDPR-compliant.',
@@ -178,7 +178,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Showcase site or local store",
             detail:
-              "For Châteauroux craftspeople, merchants and Berry producers: mobile-first showcase site or small e-commerce store, automated contact and quotes, local SEO for Châteauroux. Quote within 24-48 h depending on complexity.",
+              "For Châteauroux craftspeople, merchants and Berry producers: mobile-first showcase site or small e-commerce store, automated contact and quotes, local SEO for Châteauroux. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
@@ -222,7 +222,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "European Union hosting and GDPR compliance by default. You retain ownership of the source code and your data, with no vendor lock-in: your site or platform can be maintained in-house or by any Indre provider after our mission. Quote within 24-48 h depending on complexity, with scope and deliverables defined at kick-off. UX/UI, mobile version, multi-CMS e-commerce and AI components are calibrated for your Châteauroux sector — logistics, aviation, agri-food or customer relations — never a recycled generic template.",
+          "European Union hosting and GDPR compliance by default. You retain ownership of the source code and your data, with no vendor lock-in: your site or platform can be maintained in-house or by any Indre provider after our mission. Quote depending on complexity, with scope and deliverables defined at kick-off. UX/UI, mobile version, multi-CMS e-commerce and AI components are calibrated for your Châteauroux sector — logistics, aviation, agri-food or customer relations — never a recycled generic template.",
       },
     },
   },

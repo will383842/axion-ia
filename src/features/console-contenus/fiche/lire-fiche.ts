@@ -27,7 +27,11 @@ import { familleDe, type Famille } from "../famille";
 import type { CleFiche } from "../liens";
 import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
 import { notesLisibles, pointsEnDoute, type PointEnDoute } from "../relire/points-en-doute";
-import { corpsAvecSommaire, preparerHtml, preparerTexte, vueDepuisJob } from "./vue-depuis-job";
+import type { TraductionActualite } from "@/app/[locale]/actualites/[slug]/_v2027/Corps";
+import { chargerActualitePubliee } from "@/app/[locale]/actualites/[slug]/charger";
+import { loadGuideForView, type GuideArticleView } from "@/server/content-gen/guides/loader";
+import { actualiteDepuisJob, guideDepuisJob, routeDuJob } from "./donnees-apercu";
+import { corpsAvecSommaire, preparerHtml, preparerTexte } from "./vue-depuis-job";
 
 interface ApercuCommun {
   readonly titre: string;
@@ -39,6 +43,9 @@ interface ApercuCommun {
   readonly chapo: string | null;
   readonly tldr: string | null;
   readonly gabarit: GabaritArticle;
+  /** Données de la page publique quand ce contenu est servi par /actualites ou /guides. */
+  readonly actualite?: TraductionActualite;
+  readonly guide?: GuideArticleView;
 }
 
 export interface FichePubliee extends ApercuCommun {
@@ -154,8 +161,13 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
     templateVariant: article.templateVariant,
     slug,
   });
+  // Mêmes chargeurs que les pages publiques : vraie source, vraies dates, vraie image.
+  const actualite = route === "actualites" ? await chargerActualitePubliee(slug) : null;
+  const guide = route === "guides" ? await loadGuideForView(slug, "fr") : null;
   return {
     genre: "a",
+    ...(actualite ? { actualite } : {}),
+    ...(guide ? { guide } : {}),
     titre: view.title,
     famille: familleDe({
       isNews: article.isNews,
@@ -186,6 +198,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
       contentType: true,
       anchorVilleSlug: true,
       inputPayload: true,
+      templateId: true,
       createdAt: true,
       outputJsonRaw: true,
       errorMessage: true,
@@ -193,9 +206,12 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     },
   });
   if (!job) return null;
-  const vue = vueDepuisJob(job.outputJsonRaw, job);
+  const donnees = routeDuJob(job);
+  const { vue, route } = donnees;
   return {
     genre: "j",
+    ...(route === "actualites" ? { actualite: actualiteDepuisJob(job, donnees) } : {}),
+    ...(route === "guides" ? { guide: guideDepuisJob(job, donnees) } : {}),
     jobId: job.id,
     relectureId: job.reviewQueue?.id ?? null,
     titre: vue.titre,

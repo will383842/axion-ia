@@ -397,9 +397,13 @@ describe("défauts de la recette", () => {
       </PieceASigner2027>,
     );
 
-  it("D1 : le menu de l'espace stagiaire passe sous l'en-tête à l'ordinateur", () => {
-    expect(css).toContain(".esp .sh-stag .hd-in{flex-wrap:wrap");
-    expect(css).toMatch(/\.sh-stag \.nav-d\{order:3;flex:1 0 100%/);
+  // REFONTE-516 (Will, 29/12) : le menu en haut a disparu ; il est à gauche à l'ordinateur (`chassis-barre.css`).
+  it("D1 : à l'ordinateur, le menu de l'espace stagiaire est une barre latérale, hors de l'en-tête du haut", () => {
+    const barre = lire("public/refonte/pages/chassis-barre.css");
+    expect(barre).toContain(".esp .sh.sh-barre{display:grid;grid-template-columns:240px");
+    expect(barre).toContain(".esp .sh-barre .nav-d{display:grid");
+    expect(css).not.toContain(".sh-stag .hd-in");
+    expect(css).not.toContain(".sh-stag .nav-d");
   });
 
   it("D2 : la remise à zéro des marges épargne les formulaires repris", () => {

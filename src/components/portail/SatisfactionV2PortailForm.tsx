@@ -18,6 +18,7 @@ import {
   MISE_EN_PRATIQUE,
 } from "@/server/qualiopi/pedagogie/questionnaire-contenu";
 
+import { insecables } from "./insecables";
 import { BoutsEchelle, SigneNote } from "./EchelleNote";
 import {
   CLE_AMENAGEMENTS_UTILES,
@@ -158,7 +159,9 @@ export function SatisfactionV2PortailForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <p className="text-fg-soft mb-2 text-sm">{aQuestion("noteGlobale")?.libelle}</p>
+        <p className="text-fg-soft mb-2 text-sm">
+          {insecables(aQuestion("noteGlobale")?.libelle ?? "")}
+        </p>
         <Etoiles
           valeur={note}
           onChange={(v) => {
@@ -173,7 +176,7 @@ export function SatisfactionV2PortailForm({
 
       {aspects.map((q) => (
         <div key={q.id}>
-          <p className="text-fg-soft mb-2 text-sm">{q.libelle}</p>
+          <p className="text-fg-soft mb-2 text-sm">{insecables(q.libelle)}</p>
           <Etoiles
             valeur={notes[q.id] ?? null}
             onChange={(v) => setNotes((n) => ({ ...n, [q.id]: v }))}
@@ -189,7 +192,7 @@ export function SatisfactionV2PortailForm({
             htmlFor={`pratique-${questionnaireId}`}
             className="text-fg-soft mb-1 block text-sm"
           >
-            {aQuestion("miseEnPratique")?.libelle}
+            {insecables(aQuestion("miseEnPratique")?.libelle ?? "")}
           </label>
           <select
             id={`pratique-${questionnaireId}`}
@@ -210,7 +213,9 @@ export function SatisfactionV2PortailForm({
 
       {objectifs.length > 0 ? (
         <div className="space-y-3">
-          <p className="text-fg text-sm font-medium">{aQuestion("acquisParObjectif")?.libelle}</p>
+          <p className="text-fg text-sm font-medium">
+            {insecables(aQuestion("acquisParObjectif")?.libelle ?? "")}
+          </p>
           {objectifs.map((objectif, i) => (
             <fieldset key={objectif} className="space-y-1">
               <legend className="text-fg-soft text-sm">{objectif}</legend>
@@ -238,7 +243,7 @@ export function SatisfactionV2PortailForm({
       {type === "satisfaction_froid" ? (
         <div>
           <label htmlFor={`frein-${questionnaireId}`} className="text-fg-soft mb-1 block text-sm">
-            {aQuestion("frein")?.libelle} (facultatif)
+            {insecables(aQuestion("frein")?.libelle ?? "")} (facultatif)
           </label>
           <textarea
             id={`frein-${questionnaireId}`}

@@ -11,6 +11,10 @@
  *  - les taux décimaux s'écrivent à la française (seule différence de texte voulue) ;
  *  - aucune mention de certification, d'OPCO, de financement ni de logiciel d'IA n'est ajoutée ;
  *  - le rendu PDF aboutit, sans dépasser l'ancien de plus d'une page.
+ *
+ * REFONTE-486 : la mise en page de la charte 2027 des conventions est désormais archivée (v13 et
+ * tripartite v10) ; la comparaison porte sur ces archives. Le passage des archives au dessin accepté
+ * est prouvé par `pieces-486-texte-inchange.spec.tsx`.
  */
 
 import React from "react";
@@ -28,7 +32,11 @@ import { registerPdfTestFontsFallback } from "../../register-pdf-test-fonts";
 import type { OrganismeIdentite } from "../../organisme";
 import { ConventionPdf } from "../convention";
 import { ConventionTripartitePdf } from "../convention-tripartite";
-import { ContratFormationPdf } from "../contrat-formation";
+// REFONTE-513 : la v3 (charte 2027) est archivée ; le passage v3 → v4 est comparé par
+// `pieces-513-texte-inchange.spec.tsx`.
+import { ContratFormationPdf } from "../archives/contrat-formation.v3";
+import { ConventionPdf as ConventionV13 } from "../archives/convention.v13";
+import { ConventionTripartitePdf as TripartiteV10 } from "../archives/convention-tripartite.v10";
 import { ConventionPdf as ConventionV6 } from "../archives/convention.v6";
 import { ConventionTripartitePdf as TripartiteV6 } from "../archives/convention-tripartite.v6";
 import { ContratFormationPdf as ContratV2 } from "../archives/contrat-formation.v2";
@@ -126,7 +134,7 @@ interface Cas {
 const CAS: readonly Cas[] = [
   {
     nom: "convention",
-    Nouveau: ConventionPdf,
+    Nouveau: ConventionV13,
     Ancien: ConventionV6,
     // v8 : clause financeur, 5 bis et ligne Qualiopi seulement si la certification est obtenue.
     data: { ...CONVENTION, certificationObtenue: true },
@@ -135,7 +143,7 @@ const CAS: readonly Cas[] = [
   },
   {
     nom: "convention, effectifs nommés, écart, sans acompte, condition suspensive OPCO",
-    Nouveau: ConventionPdf,
+    Nouveau: ConventionV13,
     Ancien: ConventionV6,
     data: {
       ...CONVENTION,
@@ -151,7 +159,7 @@ const CAS: readonly Cas[] = [
   },
   {
     nom: "convention, régime de TVA et numéro Qualiopi saisis",
-    Nouveau: ConventionPdf,
+    Nouveau: ConventionV13,
     Ancien: ConventionV6,
     // v8 : clause financeur, 5 bis et ligne Qualiopi seulement si la certification est obtenue.
     data: { ...CONVENTION, certificationObtenue: true },
@@ -160,7 +168,7 @@ const CAS: readonly Cas[] = [
   },
   {
     nom: "convention tripartite",
-    Nouveau: ConventionTripartitePdf,
+    Nouveau: TripartiteV10,
     Ancien: TripartiteV6,
     data: TRIPARTITE,
     identite: IDENTITE,
@@ -168,7 +176,7 @@ const CAS: readonly Cas[] = [
   },
   {
     nom: "convention tripartite avec condition suspensive OPCO",
-    Nouveau: ConventionTripartitePdf,
+    Nouveau: TripartiteV10,
     Ancien: TripartiteV6,
     data: { ...TRIPARTITE, conditionSuspensiveOpco: CLAUSE_OPCO, montantPrisEnCharge: null },
     identite: IDENTITE_SANS_NDA,
@@ -248,7 +256,8 @@ function sectionAnnulation(
     (document.props as { children: React.ReactNode }).children,
   )[0] as React.ReactElement<{ children: React.ReactNode }>;
   const texte = collectPdfTextNormalized(page.props.children);
-  return /4\. Conditions d'annulation.*?(?=5\. [A-ZÉ])/su.exec(texte)?.[0] ?? "";
+  // Au dessin accepté, le numéro est dans un galet : « 4 Conditions », sans point.
+  return /4\.? Conditions d'annulation.*?(?=5\.? [A-ZÉ])/su.exec(texte)?.[0] ?? "";
 }
 
 describe("conventions et contrat — le texte du corps ne change pas d'un caractère", () => {

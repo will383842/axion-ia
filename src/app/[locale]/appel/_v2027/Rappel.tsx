@@ -70,6 +70,11 @@ export function FormulaireRappel2027({
           tabIndex={-1}
           autoComplete="off"
           defaultValue=""
+          readOnly
+          data-lpignore="true"
+          data-1p-ignore
+          data-bwignore="true"
+          data-form-type="other"
         />
       </div>
       <div className="lg2">
@@ -207,7 +212,7 @@ export function CorpsRappel2027({
         <div className="etape2">
           <div className="tete2">
             <div>
-              <a className="retour" href={`/${locale}/appel`}>
+              <a className="retour" href={`/${locale}/appel#creneaux`}>
                 <Ico nom="i-gauche" taille={20} /> {RAPPEL.retour}
               </a>
               <TitreRdv texte={envoye ? RAPPEL.h1Envoye : RAPPEL.h1} id="hero-heading" court />

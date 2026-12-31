@@ -5,6 +5,7 @@
 import {
   LOGO_SIGNATURE,
   mention,
+  MODE_EMPLOI,
   signatureHtml,
   signatureTexte,
   type Accord,
@@ -179,6 +180,13 @@ export function VueOutilsUnifiesV10({
           copie={T.copie}
           refus={T.refus}
         />
+        <details className="group">
+          <summary className="focus-visible:outline-terracotta flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-3 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+            {TEXTES_OUTILS.ouColler}
+            <Chevron />
+          </summary>
+          <p className="pt-2 text-[18px] leading-relaxed">{MODE_EMPLOI.signature}</p>
+        </details>
       </Bloc>
 
       <Bloc fond="blanc">

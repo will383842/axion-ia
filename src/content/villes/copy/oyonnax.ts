@@ -9,9 +9,9 @@ export const OYONNAX_COPY: VilleCopy = {
   pitchEn:
     "Oyonnax (01), deuxième ville de l'Ain avec 22 480 habitants (Oyonnaxiens), située dans la vallée jurassienne et cœur historique de la Plastics Vallée. Tissu économique dominé par les TPE et PME de la plasturgie (héritage de la fabrique de peignes médiévale devenue capitale française du plastique), avec une concentration unique de sous-traitants injection, moulistes, ateliers d'usinage, négoce de matières premières et entreprises de décoration plastique. Axion-IA.com y accompagne les structures locales et celles de la communauté d'agglomération du Haut-Bugey.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oyonnax (01) auprès des TPE et PME de la Plastics Vallée. Nous accompagnons en priorité les ateliers d'injection plastique, les moulistes, les sous-traitants mécaniques, les négoces et les commerces du Haut-Bugey, ainsi que les PME industrielles en croissance. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais de no-code), conformité RGPD by design. Nous nous déplaçons chez vous, partout en France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oyonnax (01) auprès des TPE et PME de la Plastics Vallée. Nous accompagnons en priorité les ateliers d'injection plastique, les moulistes, les sous-traitants mécaniques, les négoces et les commerces du Haut-Bugey, ainsi que les PME industrielles en croissance. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais d'outil à assembler), conformité RGPD by design. Nous nous déplaçons dans votre entreprise, partout en France.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oyonnax (01) auprès des TPE et PME de la Plastics Vallée. Nous accompagnons en priorité les ateliers d'injection plastique, les moulistes, les sous-traitants mécaniques, les négoces et les commerces du Haut-Bugey, ainsi que les PME industrielles en croissance. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais de no-code), conformité RGPD by design. Nous nous déplaçons chez vous, partout en France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oyonnax (01) auprès des TPE et PME de la Plastics Vallée. Nous accompagnons en priorité les ateliers d'injection plastique, les moulistes, les sous-traitants mécaniques, les négoces et les commerces du Haut-Bugey, ainsi que les PME industrielles en croissance. Audit sur place dès {{price:audit-flash|flat}}, code custom (jamais d'outil à assembler), conformité RGPD by design. Nous nous déplaçons dans votre entreprise, partout en France.",
   seoHook: "plasturgie & sous-traitance industrielle",
   ecosystemFr:
     "L'écosystème d'Oyonnax est unique en France : surnommée la « ville du plastique » et historiquement « cité du peigne », elle a évolué du travail du bois et de la corne (Moyen-Âge) vers l'injection plastique au XXe siècle. La vallée concentre aujourd'hui plus de 600 entreprises de la filière, majoritairement des TPE et PME familiales (moulistes, ateliers d'injection, finition, décoration, négoce matières), structurées autour du pôle de compétitivité Plastipolis et du lycée Arbez-Carme. La ville fut aussi la première en France à recevoir un transport d'électricité à longue distance (1889), témoin d'une culture industrielle innovante. Tissu complété par le commerce de centre-ville, l'artisanat BTP et les professions de santé.",
@@ -39,8 +39,8 @@ export const OYONNAX_COPY: VilleCopy = {
       en: "Interventions IA sur site à Oyonnax : ateliers pratiques en atelier de production, format adapté à la PME plasturgiste, au mouliste, au commerce ou à l'artisan. Intervention dès {{price:intervention-4h|flat}}. Vos collaborateurs maîtrisent les outils déployés en autonomie.",
     },
     implementation: {
-      fr: "Implémentation IA à Oyonnax : vision par ordinateur pour contrôle qualité injection, OCR factures fournisseurs matières, classification documents techniques, agents conversationnels SAV. Code custom (jamais de no-code), hébergement Europe, conformité RGPD. Dès {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Oyonnax : vision par ordinateur pour contrôle qualité injection, OCR factures fournisseurs matières, classification documents techniques, agents conversationnels SAV. Code custom (jamais de no-code), hébergement Europe, conformité RGPD. Dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Oyonnax : vision par ordinateur pour contrôle qualité injection, OCR factures fournisseurs matières, classification documents techniques, agents conversationnels SAV. Code custom (jamais d'outil à assembler), hébergement Europe, conformité RGPD. Dès {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Oyonnax : vision par ordinateur pour contrôle qualité injection, OCR factures fournisseurs matières, classification documents techniques, agents conversationnels SAV. Code custom (jamais d'outil à assembler), hébergement Europe, conformité RGPD. Dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Oyonnax : sessions dirigeants TPE plasturgiques, gérants PME industrielles, artisans et commerçants du Haut-Bugey. Format adapté aux structures familiales de la Plastics Vallée.",
@@ -50,7 +50,7 @@ export const OYONNAX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Oyonnax des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de la Plastics Vallée, où plus de 600 entreprises de la filière — moulistes, ateliers d'injection, finition, décoration, négoce de matières — forment un tissu dense de TPE et PME familiales du Haut-Bugey, des géants historiques comme Grosfillex à Arbent jusqu'aux ateliers de Bellignat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Oyonnax, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Oyonnax des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de la Plastics Vallée, où plus de 600 entreprises de la filière — moulistes, ateliers d'injection, finition, décoration, négoce de matières — forment un tissu dense de TPE et PME familiales du Haut-Bugey, des géants historiques comme Grosfillex à Arbent jusqu'aux ateliers de Bellignat. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Oyonnax, itérations à distance.",
         whyHere: [
           "Capitale française de la plasturgie, héritière de la « cité du peigne » : moulistes, sous-traitants injection et ateliers d'usinage de précision ont besoin de portails B2B, de configurateurs de pièces et de catalogues techniques en ligne. On construit ces parcours sur mesure, avec recherche sémantique sur vos fiches matières, références et cahiers des charges, et une UX mobile-first utilisable jusqu'au pied de la presse.",
           "Filière structurée autour du pôle de compétitivité Plastipolis et du lycée Arbez-Carme, vivier d'export et de donneurs d'ordre exigeants : on déploie des chatbots RAG multilingues (français, anglais, allemand, italien) et des espaces clients pour fluidifier devis, suivi de commandes et SAV, en reliant l'outil à votre ERP ou GPAO sans rupture.",
@@ -61,7 +61,7 @@ export const OYONNAX_COPY: VilleCopy = {
           {
             step: "Cadrage à Oyonnax",
             detail:
-              "Atelier sur site — centre-ville, zones d'activité d'Arbent et Bellignat, cœur de la Plastics Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et du catalogue technique. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, zones d'activité d'Arbent et Bellignat, cœur de la Plastics Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et du catalogue technique. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const OYONNAX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes de la Plastics Vallée pilotent l'outil en autonomie, sans verrou technique, sans abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes de la Plastics Vallée pilotent l'outil en autonomie, sans verrou technique, sans abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -99,7 +99,7 @@ export const OYONNAX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail fournisseurs sur mesure pour les acteurs structurants de la vallée (décoration plastique, machines spéciales, négoce), IA intégrée, branchée sur votre SI : ERP, GPAO, CRM, MES.",
           },
@@ -133,10 +133,10 @@ export const OYONNAX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans couper vos prises de commande. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout moment à un prestataire local d'Auvergne-Rhône-Alpes ou reprise en interne par vos équipes du Haut-Bugey.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans couper vos prises de commande. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout moment à un prestataire local d'Auvergne-Rhône-Alpes ou reprise en interne par vos équipes du Haut-Bugey.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Oyonnax des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de la Plastics Vallée, où plus de 600 entreprises de la filière — moulistes, ateliers d'injection, finition, décoration, négoce de matières — forment un tissu dense de TPE et PME familiales du Haut-Bugey, des géants historiques comme Grosfillex à Arbent jusqu'aux ateliers de Bellignat. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Oyonnax, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Oyonnax des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur de la Plastics Vallée, où plus de 600 entreprises de la filière — moulistes, ateliers d'injection, finition, décoration, négoce de matières — forment un tissu dense de TPE et PME familiales du Haut-Bugey, des géants historiques comme Grosfillex à Arbent jusqu'aux ateliers de Bellignat. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Oyonnax, itérations à distance.",
         whyHere: [
           "Capitale française de la plasturgie, héritière de la « cité du peigne » : moulistes, sous-traitants injection et ateliers d'usinage de précision ont besoin de portails B2B, de configurateurs de pièces et de catalogues techniques en ligne. On construit ces parcours sur mesure, avec recherche sémantique sur vos fiches matières, références et cahiers des charges, et une UX mobile-first utilisable jusqu'au pied de la presse.",
           "Filière structurée autour du pôle de compétitivité Plastipolis et du lycée Arbez-Carme, vivier d'export et de donneurs d'ordre exigeants : on déploie des chatbots RAG multilingues (français, anglais, allemand, italien) et des espaces clients pour fluidifier devis, suivi de commandes et SAV, en reliant l'outil à votre ERP ou GPAO sans rupture.",
@@ -147,7 +147,7 @@ export const OYONNAX_COPY: VilleCopy = {
           {
             step: "Cadrage à Oyonnax",
             detail:
-              "Atelier sur site — centre-ville, zones d'activité d'Arbent et Bellignat, cœur de la Plastics Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et du catalogue technique. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, zones d'activité d'Arbent et Bellignat, cœur de la Plastics Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et du catalogue technique. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -167,7 +167,7 @@ export const OYONNAX_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes de la Plastics Vallée pilotent l'outil en autonomie, sans verrou technique, sans abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes de la Plastics Vallée pilotent l'outil en autonomie, sans verrou technique, sans abonnement imposé, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -219,7 +219,7 @@ export const OYONNAX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans couper vos prises de commande. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout moment à un prestataire local d'Auvergne-Rhône-Alpes ou reprise en interne par vos équipes du Haut-Bugey.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans couper vos prises de commande. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout moment à un prestataire local d'Auvergne-Rhône-Alpes ou reprise en interne par vos équipes du Haut-Bugey.",
       },
     },
   },
@@ -235,7 +235,7 @@ export const OYONNAX_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Oyonnax ?",
-      a: "Première intervention sous 5 à 10 jours ouvrés après validation. Pour les implémentations en milieu industriel (contrôle qualité, prédiction de pannes), le planning est défini lors de l'audit. Pas de file d'attente bidon.",
+      a: "Première intervention après validation. Pour les implémentations en milieu industriel (contrôle qualité, prédiction de pannes), le planning est défini lors de l'audit. Pas de file d'attente bidon.",
     },
     {
       q: "L'IA peut-elle aider une PME plasturgiste à Oyonnax ?",

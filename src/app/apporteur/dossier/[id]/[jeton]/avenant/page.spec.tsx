@@ -12,6 +12,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
+  redirect: (vers: string) => {
+    throw new Error(`NEXT_REDIRECT ${vers}`);
+  },
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -89,13 +92,14 @@ describe("la page d'acceptation de l'avenant", () => {
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });
 
+  it("dossier retiré (restreint) : retour à l'accueil du dossier, rien à accepter", async () => {
+    h.dossier = dossierSigne({ restreint: true });
+    avenantPropose();
+    await expect(Page(params())).rejects.toThrow(/^NEXT_REDIRECT/);
+  });
+
   it.each([
     ["lien invalide", () => void (h.dossier = null), () => avenantPropose()],
-    [
-      "dossier retiré (restreint)",
-      () => void (h.dossier = dossierSigne({ restreint: true })),
-      () => avenantPropose(),
-    ],
     [
       "dossier non signé",
       () => void (h.dossier = dossierSigne({ statut: "dossier_en_cours" })),
@@ -219,7 +223,7 @@ describe("la page d'acceptation de l'avenant", () => {
     const t = texte(html);
     expect(t).toContain("Votre acceptation est enregistrée");
     // Date d'effet fixée : seule celle-ci est annoncée, sans renvoi contradictoire à un e-mail.
-    expect(t).toContain("Elle prend effet le 1 décembre 2026");
+    expect(t).toContain("Elle prend effet le 1er décembre 2026");
     expect(t).not.toContain("vous indiquera par e-mail");
     expect(html).not.toContain('data-testid="acceptation"');
   });

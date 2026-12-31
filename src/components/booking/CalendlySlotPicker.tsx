@@ -300,7 +300,7 @@ export function CalendlySlotPicker({
   return (
     <div
       data-axion-cal=""
-      className={`border-border bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg ${
+      className={`border-sand-deep bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg ${
         hauteurLibreMobile ? "md:h-[var(--axion-cal-h)]" : ""
       }`}
       style={box}
@@ -309,7 +309,7 @@ export function CalendlySlotPicker({
           `parseKey`) — aucune donnée visiteur n'y transite. */}
       <style dangerouslySetInnerHTML={{ __html: styleUnJourALaFois(days.map((d) => d.dateKey)) }} />
 
-      <div className="border-border border-b px-5 py-3.5 text-center sm:px-6">
+      <div className="border-sand-deep border-b px-5 py-3.5 text-center sm:px-6">
         <p className="text-fg text-lg font-semibold tracking-tight">
           {isFr ? "Choisissez votre créneau" : "Choose your slot"}
         </p>
@@ -350,7 +350,7 @@ export function CalendlySlotPicker({
             moins, d'où la marge de 4 px sur les très petits écrans. La marge de 16 px revient à 386 px :
             308 (cases) + 32 (marge) + 2 (bordures) + 44 (page et cadre autour). À partir de `md`, la colonne (17rem) est
             trop étroite pour des cases de 44 px : elles gardent leur taille d'avant. */}
-        <div className="border-border shrink-0 px-1 py-4 min-[386px]:px-4 md:min-h-0 md:overflow-y-auto md:border-r">
+        <div className="border-sand-deep shrink-0 px-1 py-4 min-[386px]:px-4 md:min-h-0 md:overflow-y-auto md:border-r">
           {months.map((month) => (
             <div key={`${month.y}-${month.m}`} className="mb-5 last:mb-0">
               <p className="text-fg mb-3 text-center text-lg font-semibold first-letter:uppercase">

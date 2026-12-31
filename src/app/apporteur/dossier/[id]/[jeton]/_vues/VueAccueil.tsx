@@ -99,23 +99,12 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { LienInerte } from "./LienInerte";
 import { PieceEtat } from "./PieceEtat";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 /** « 24 décembre 2026 », heure de Paris : comme dans l'e-mail « de nouveau disponible ». */
-const dateLongue = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const dateLongue = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
-const jourParis = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const jourParis = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", {
@@ -526,7 +515,12 @@ export async function VueAccueil({
           titre={TEXTES.restreintTitre}
           ligne={TEXTES.restreintLigne}
         />
-        <ul className="mt-5 grid gap-3">
+        {/* `#depot` (e-mails) : posée dès que le dossier porte des pièces (toujours, pour un dossier signé). */}
+        <ul
+          {...(dossier.pieces.length > 0
+            ? { id: "depot", className: "mt-5 grid scroll-mt-20 gap-3" }
+            : { className: "mt-5 grid gap-3" })}
+        >
           {piecesOffertes.map((t) => {
             const p = dossier.pieces.find((x) => x.type === t) ?? null;
             return (
@@ -589,8 +583,9 @@ export async function VueAccueil({
         />
         {demandees.length > 0 ? (
           <section
+            id="depot"
             aria-label={seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
-            className="mt-5"
+            className="mt-5 scroll-mt-20"
           >
             <h2 className="font-serif text-[22px] font-medium">
               {seulKbis ? TEXTES.kbisTitre : TEXTES.piecesDemandeesTitre}
@@ -721,6 +716,8 @@ export async function VueAccueil({
     const blocRefusees =
       refusees.length > 0 || ribRefuse ? (
         <section id="pieces-refusees" className="mt-6 grid scroll-mt-20 gap-3">
+          {/* `#depot` (e-mails) : une pièce refusée passe avant les attestations. */}
+          {refusees.length > 0 ? <span id="depot" className="block scroll-mt-20" /> : null}
           <h2 className="font-serif text-[22px] font-medium">{ACCUEIL.piecesRefuseesTitre}</h2>
           {ribRefuse ? (
             <p className="text-[18px]">
@@ -819,7 +816,10 @@ export async function VueAccueil({
           {blocRefusees}
           {/* Le dépôt des attestations : la cible du lien « À faire maintenant ». */}
           {vigilance ? (
-            <section id="depot" className="mt-6 grid scroll-mt-20 gap-3">
+            <section
+              {...(refusees.length > 0 ? {} : { id: "depot" })}
+              className="mt-6 grid scroll-mt-20 gap-3"
+            >
               <ul className="grid gap-3">
                 {PIECES_VIGILANCE.map((t) => {
                   const p = dossier.pieces.find((x) => x.type === t) ?? null;
@@ -957,7 +957,11 @@ export async function VueAccueil({
         {blocRefusees}
         {/* 1. Les alertes, en haut, là où elles étaient déjà : préavis, vigilance et dépôt. */}
         {vigilance || fin ? (
-          <section className="mt-4 grid gap-3">
+          <section
+            {...(vigilance && refusees.length === 0 && dossier.pieces.length > 0
+              ? { id: "depot", className: "mt-4 grid scroll-mt-20 gap-3" }
+              : { className: "mt-4 grid gap-3" })}
+          >
             {fin ? (
               <p className="bg-paper border-border rounded-2xl border p-4 text-[18px]">
                 {TEXTES.finDeContratLigne(fin.dernierJourCourt, fin.preavis)}

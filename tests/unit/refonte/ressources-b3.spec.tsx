@@ -281,6 +281,8 @@ describe("rendu serveur : guides", () => {
       keyTakeaway: "Commencer petit.",
       expertQuote: null,
     };
+    // Texte du site seul : la publicité partenaire (« offerts ») a ses essais dans guide-2027.
+    vi.stubEnv("PARRAINAGE_BLOC", "off");
     const html = renderToStaticMarkup(await CorpsGuide2027({ guide: g as never, slug: g.slug }));
     expect(h1(html)).toEqual(["Premiers pas avec l’IA en entreprise : le guide"]);
     expect(html).toContain("data-en-bref");
@@ -293,8 +295,12 @@ describe("rendu serveur : guides", () => {
     expect(html).toContain('href="/fr/guides/precedent"');
     expect(html).toContain('"@type":"Article"');
     expect(html).not.toContain("/fr/fr/");
-    expect((html.match(/Réserver un appel/g) ?? []).length).toBe(1);
+    // Deux boutons, jamais sur le même écran : la carte d'action en colonne et le dernier écran.
+    expect((html.match(/Réserver un appel/g) ?? []).length).toBe(2);
+    expect((html.match(/class="ac-action"/g) ?? []).length).toBe(1);
+    expect(html).not.toContain('class="ac-action ac-action--milieu"');
     expect(trouverInterdits(texte(html))).toEqual([]);
+    vi.unstubAllEnvs();
   });
   it("guide en étapes : le HowTo, une liste numérotée, un lien de sommaire par étape", async () => {
     const { CorpsGuide2027 } = await import(`@/app/[locale]/guides/[slug]/_v2027/Corps`);
@@ -317,6 +323,92 @@ describe("rendu serveur : guides", () => {
     expect(html).toContain('href="#step-2"');
     expect(html).toContain('"@type":"HowTo"');
     expect(h1(html)).toHaveLength(1);
+  });
+});
+
+describe("guide : protections reprises de l'ancien gabarit", () => {
+  const PHOTO = "https://images.unsplash.com/photo-1523?ixid=1&w=1080&auto=format";
+  const rendu = async (extra: Record<string, unknown>) => {
+    const { CorpsGuide2027 } = await import(`@/app/[locale]/guides/[slug]/_v2027/Corps`);
+    const g = {
+      slug: "guide-1",
+      title: "Guide numéro 1 : un titre",
+      excerpt: "Un extrait du guide.",
+      publishedAt: new Date("2026-11-10T09:00:00Z"),
+      updatedAt: new Date("2026-11-10T09:00:00Z"),
+      readingTimeMinutes: 6,
+      featuredImage: null,
+      featuredImageAlt: null,
+      photographerName: null,
+      photographerUrl: null,
+      body: "<h2>Choisir</h2><p>Une tâche.</p>",
+      tier: "tier_1_indexable" as const,
+      steps: [],
+      hasStructuredSteps: false,
+      faqItems: [],
+      citations: [],
+      keyTakeaway: null,
+      expertQuote: null,
+      ...extra,
+    };
+    return renderToStaticMarkup(await CorpsGuide2027({ guide: g as never, slug: g.slug }));
+  };
+
+  it("signé par Williams Jullin, avec le lien vers sa fiche", async () => {
+    const html = await rendu({});
+    expect(html).toContain('href="/fr/equipe/williams"');
+    expect(html).toContain("Williams Jullin");
+    expect(html).not.toMatch(/manon|plume ia/i);
+  });
+
+  it("« Mis à jour le » une seule fois, et seulement si le jour suit la publication", async () => {
+    const publishedAt = new Date("2026-11-10T09:00:00Z");
+    const maj = await rendu({ publishedAt, updatedAt: new Date("2026-12-15T09:00:00Z") });
+    expect((maj.match(/Mis à jour le/g) ?? []).length).toBe(1);
+    const meme = await rendu({ publishedAt, updatedAt: new Date("2026-11-10T18:00:00Z") });
+    expect(meme).not.toContain("Mis à jour le");
+  });
+
+  it("photo Unsplash sans crédit : jamais montrée ; créditée : montrée avec son auteur", async () => {
+    const sans = await rendu({ featuredImage: PHOTO });
+    expect(sans).not.toContain("images.unsplash.com");
+    expect(sans).toContain("/api/og/article/");
+    const avec = await rendu({
+      featuredImage: PHOTO,
+      photographerName: "Jane Doe",
+      photographerUrl: "https://unsplash.com/@jane",
+    });
+    expect(avec).toContain("images.unsplash.com");
+    expect(avec).toContain("Jane Doe");
+  });
+
+  it("un seul FAQPage, même quand le corps porte déjà la question", async () => {
+    const html = await rendu({
+      body: "<h2>FAQ</h2><h3>Par où commencer ?</h3><p>Par une tâche répétitive précise.</p>",
+      faqItems: [{ question: "Par où commencer ?", answer: "Par une tâche répétitive précise." }],
+    });
+    expect((html.match(/"@type":"FAQPage"/g) ?? []).length).toBe(1);
+  });
+
+  it("tableaux défilants : région nommée, atteignable au clavier, et la feuille chargée les fait défiler", async () => {
+    const html = await rendu({ body: "<table><tbody><tr><td>1</td></tr></tbody></table>" });
+    expect(html).toMatch(
+      /class="ac-art">(?:<div>)?<div class="table-scroll" role="region" tabindex="0" aria-labelledby="[^"]+"><table/,
+    );
+    expect(html).toContain("/refonte/pages/actualites-connaissances.css");
+    expect(lire("public/refonte/pages/actualites-connaissances.css")).toMatch(
+      /\.p27 \.ac-art table \{[^}]*overflow-x: auto;/,
+    );
+  });
+
+  it("boutons de partage lisibles : texte foncé souligné, sans fond au survol", async () => {
+    const html = await rendu({});
+    expect(html).toContain('class="p27-partage"');
+    const socle = lire("public/refonte/socle-2027.css");
+    expect(socle).toMatch(
+      /\.p27 \.p27-partage a \{[^}]*color: var\(--color-terracotta-deep\);[^}]*text-decoration: underline;/,
+    );
+    expect(socle).not.toMatch(/\.p27-partage a:hover[^{]*\{[^}]*background/);
   });
 });
 

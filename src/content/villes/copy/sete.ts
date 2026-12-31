@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SETE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
+    "Axion-IA.com intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas d'outil à assembler) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
   pitchEn:
-    "Axion-IA.com intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
+    "Axion-IA.com intervient à Sète (45 337 habitants, Hérault), ville singulière enclavée entre la Méditerranée et l'étang de Thau, à 37 km de Montpellier. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas d'outil à assembler) pour le tissu portuaire (pêche, conchyliculture, transports maritimes), le tourisme et la restauration, et les activités viticoles environnantes, dans une agglomération (Sète Agglopôle Méditerranée, 95 662 habitants) reliée à Marseillan par un lido de 12 km.",
   directAnswerFr:
-    "À Sète, Axion-IA.com accompagne en priorité les TPE puis les PME de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, dans vos locaux. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
+    "À Sète, Axion-IA.com accompagne en priorité les TPE puis les PME de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, dans vos locaux. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans outil à assembler.",
   directAnswerEn:
-    "À Sète, Axion-IA.com accompagne en priorité les TPE puis les PME de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, dans vos locaux. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans no-code.",
+    "À Sète, Axion-IA.com accompagne en priorité les TPE puis les PME de l'agglopôle : pêcheurs, conchyliculteurs de l'étang de Thau, transitaires du port (commerce, pêche, plaisance), hôteliers-restaurateurs du front de mer, viticulteurs et agences immobilières. Nous intervenons partout en France, dans vos locaux. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché et sans outil à assembler.",
   seoHook: "port de Sète & conchyliculture de Thau",
   ecosystemFr:
     "Le tissu économique sétois s'articule autour du port (commerce, pêche, plaisance), de la conchyliculture sur l'étang de Thau (huîtres et moules de Bouzigues), du tourisme balnéaire (lido de 12 km vers Marseillan), de la restauration de spécialités locales et de la viticulture. Sète Agglopôle Méditerranée fédère une unité urbaine de 95 662 habitants. Les communes membres incluent Frontignan, Marseillan, Bouzigues, Loupian, Mèze et Balaruc-les-Bains. Cette diversité TPE/PME maritime, agricole et touristique constitue un terrain unique pour des solutions IA codées sur mesure.",
@@ -50,12 +50,12 @@ export const SETE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Sète, premier port d'Occitanie et 2e port de commerce et de pêche français en Méditerranée (~5,8 Mt de marchandises en 2024, 10 terminaux). Nous codons sur mesure pour le tissu maritime et conchylicole de l'étang de Thau — transitaires et opérateurs du port Sète-Frontignan Sud de France, ostréiculteurs et mytiliculteurs de Bouzigues (Médithau, Tarbouriech, Le Corsaire de Thau), mareyeurs de la criée, ainsi que l'agroalimentaire (Saipol), le tourisme balnéaire et la viticulture de Sète Agglopôle Méditerranée. Hébergement UE/RGPD, e-commerce multi-CMS, UX/UI et mobile inclus, zéro no-code, zéro lock-in.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Sète, premier port d'Occitanie et 2e port de commerce et de pêche français en Méditerranée (~5,8 Mt de marchandises en 2024, 10 terminaux). Nous codons sur mesure pour le tissu maritime et conchylicole de l'étang de Thau — transitaires et opérateurs du port Sète-Frontignan Sud de France, ostréiculteurs et mytiliculteurs de Bouzigues (Médithau, Tarbouriech, Le Corsaire de Thau), mareyeurs de la criée, ainsi que l'agroalimentaire (Saipol), le tourisme balnéaire et la viticulture de Sète Agglopôle Méditerranée. Hébergement UE/RGPD, e-commerce multi-CMS, UX/UI et mobile inclus, zéro outil à assembler, zéro lock-in.",
         whyHere: [
           "L'économie sétoise est avant tout maritime et conchylicole : la filière huîtres-moules de Thau (~380-450 entreprises, ~2 000 emplois, ~7 000 t d'huîtres/an) a un besoin direct de portails de vente directe, de traçabilité sanitaire et de réservation dégustation — d'autant plus depuis la crise Norovirus de fin 2025, qui a rendu la traçabilité lot par lot critique pour des producteurs comme Médithau (bio) ou Tarbouriech.",
           "Le port de Sète-Frontignan Sud de France et ses 10 terminaux (frigorifique, bétail, rouliers, vracs, conteneurs, véhicules) concentrent transitaires, agents maritimes et logisticiens multimodaux (rail, route, canal Rhône-Sète) : autant de PME qui ont besoin d'outils web de suivi d'expédition, de portails clients et d'automatisation documentaire douanière.",
           "La criée de Sète — 14 chalutiers, 80+ espèces, criée à la descente jusqu'à 800 lots/heure, première criée informatisée d'Europe dès 1967 — et les mareyeurs qui en dépendent forment un terrain naturel pour des plateformes de mise en marché du poisson frais et des sites e-commerce B2B de la marée.",
-          "Sète mise sur l'économie bleue numérique via l'agence BLUE et ses accélérateurs Blue Thau Lab, Célimer (plateforme Ifremer) et la pépinière Gigamed, adossés à l'écosystème montpelliérain à 37 km : un vivier de jeunes structures aquatech et touristiques qui cherchent une plateforme SaaS IA-native plutôt qu'un site vitrine.",
+          "Sète mise sur l'économie bleue numérique via l'agence BLUE et ses accélérateurs Blue Thau Lab, Célimer (plateforme Ifremer) et la pépinière Gigamed, adossés à l'écosystème montpelliérain à 37 km : un vivier de jeunes structures aquatech et touristiques qui cherchent une plateforme en ligne IA-native plutôt qu'un site vitrine.",
         ],
         methodology: [
           {
@@ -71,7 +71,7 @@ export const SETE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first calibrées pour vos usages : tunnel e-commerce de vente directe (huîtres, moules, poisson de la criée), espace client transitaire, moteur de réservation dégustation, ou catalogue export multilingue. Choix CMS ou code custom selon le besoin, jamais de no-code verrouillé.",
+              "Maquettes mobile-first calibrées pour vos usages : tunnel e-commerce de vente directe (huîtres, moules, poisson de la criée), espace client transitaire, moteur de réservation dégustation, ou catalogue export multilingue. Choix CMS ou code custom selon le besoin, jamais d'outil à assembler verrouillé.",
           },
           {
             step: "Développement et briques IA",
@@ -99,7 +99,7 @@ export const SETE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-sites",
+            price: "Logiciel en ligne IA-native multi-sites",
             detail:
               "Pour acteurs agroalimentaires et industriels du bassin (type Saipol, opérateurs portuaires multi-terminaux) : application web métier intégrée à vos ERP/WMS, recherche sémantique, automatisation documentaire, gouvernance des données.",
           },
@@ -117,7 +117,7 @@ export const SETE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les transitaires et opérateurs du port de Sète-Frontignan ?",
-            a: "Oui. Le port Sète-Frontignan Sud de France et ses 10 terminaux (frigorifique, bétail, rouliers, vracs, conteneurs) génèrent un besoin d'outils web : portail client de suivi d'expédition, automatisation des documents douaniers et de transit, espaces de réservation de créneaux. Nous codons ces plateformes sur mesure, connectées à vos systèmes existants, sans no-code.",
+            a: "Oui. Le port Sète-Frontignan Sud de France et ses 10 terminaux (frigorifique, bétail, rouliers, vracs, conteneurs) génèrent un besoin d'outils web : portail client de suivi d'expédition, automatisation des documents douaniers et de transit, espaces de réservation de créneaux. Nous codons ces plateformes sur mesure, connectées à vos systèmes existants, sans outil à assembler.",
           },
           {
             q: "Quels délais pour un devis à Sète ?",
@@ -133,15 +133,15 @@ export const SETE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement des données en UE par défaut, conformité RGPD et registre des traitements, DPA signé avant démarrage. Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis avant signature. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS autant que l'IA — du tunnel de vente directe d'huîtres de Thau à la plateforme de suivi d'expédition portuaire. Code, CMS et modèles restent intégralement chez vous, transférables à tout intégrateur d'Occitanie : zéro no-code verrouillé, zéro lock-in Axion-IA.com.",
+          "Hébergement des données en UE par défaut, conformité RGPD et registre des traitements, DPA signé avant démarrage. Devis selon la complexité, périmètre et livrables définis avant signature. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS autant que l'IA — du tunnel de vente directe d'huîtres de Thau à la plateforme de suivi d'expédition portuaire. Code, CMS et modèles restent intégralement dans votre entreprise, transférables à tout intégrateur d'Occitanie : zéro outil à assembler verrouillé, zéro lock-in Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Sète, Occitanie's leading port and France's 2nd Mediterranean commercial and fishing port (~5.8 Mt of cargo in 2024, 10 terminals). We build custom code for the maritime and shellfish-farming fabric of the Thau lagoon — freight forwarders and operators of the Sète-Frontignan Sud de France port, Bouzigues oyster and mussel growers (Médithau, Tarbouriech, Le Corsaire de Thau), fish-auction wholesalers, plus agribusiness (Saipol), seaside tourism and the wine sector of Sète Agglopôle Méditerranée. EU/GDPR hosting, multi-CMS e-commerce, UX/UI and mobile included, no no-code, no lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Sète, Occitanie's leading port and France's 2nd Mediterranean commercial and fishing port (~5.8 Mt of cargo in 2024, 10 terminals). We build custom code for the maritime and shellfish-farming fabric of the Thau lagoon — freight forwarders and operators of the Sète-Frontignan Sud de France port, Bouzigues oyster and mussel growers (Médithau, Tarbouriech, Le Corsaire de Thau), fish-auction wholesalers, plus agribusiness (Saipol), seaside tourism and the wine sector of Sète Agglopôle Méditerranée. EU/GDPR hosting, multi-CMS e-commerce, UX/UI and mobile included, no no-code, no lock-in.",
         whyHere: [
           "Sète's economy is above all maritime and shellfish-based: the Thau oyster-mussel sector (~380-450 firms, ~2,000 jobs, ~7,000 t of oysters/year) directly needs direct-sale portals, health traceability and tasting bookings — all the more since the late-2025 Norovirus crisis made lot-by-lot traceability critical for growers such as Médithau (organic) or Tarbouriech.",
           "The Sète-Frontignan Sud de France port and its 10 terminals (refrigerated, cattle, ro-ro, bulk, container, vehicles) concentrate freight forwarders, shipping agents and multimodal logisticians (rail, road, Rhône-Sète canal): SMEs that need web tools for shipment tracking, client portals and customs document automation.",
           "The Sète fish auction — 14 trawlers, 80+ species, descending auction up to 800 lots/hour, Europe's first computerized auction back in 1967 — and its dependent wholesalers form a natural ground for fresh-fish marketplace platforms and B2B seafood e-commerce sites.",
-          "Sète is betting on a digital blue economy through the BLUE agency and its accelerators Blue Thau Lab, Célimer (Ifremer platform) and the Gigamed nursery, backed by the Montpellier ecosystem 37 km away: a pool of young aquatech and tourism ventures seeking an AI-native SaaS platform rather than a brochure site.",
+          "Sète is betting on a digital blue economy through the BLUE agency and its accelerators Blue Thau Lab, Célimer (Ifremer platform) and the Gigamed nursery, backed by the Montpellier ecosystem 37 km away: a pool of young aquatech and tourism ventures seeking an AI-native online software platform rather than a brochure site.",
         ],
         methodology: [
           {
@@ -219,7 +219,7 @@ export const SETE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Data hosted in the EU by default, GDPR compliance and processing register, DPA signed before kick-off. Quote from 24-48 h depending on complexity, scope and deliverables defined before signature. We claim UX/UI, mobile and multi-CMS e-commerce as much as AI — from a Thau oyster direct-sale funnel to a port shipment-tracking platform. Code, CMS and models stay entirely with you, transferable to any Occitanie integrator: no locked no-code, no Axion-IA.com lock-in.",
+          "Data hosted in the EU by default, GDPR compliance and processing register, DPA signed before kick-off. Quote depending on complexity, scope and deliverables defined before signature. We claim UX/UI, mobile and multi-CMS e-commerce as much as AI — from a Thau oyster direct-sale funnel to a port shipment-tracking platform. Code, CMS and models stay entirely with you, transferable to any Occitanie integrator: no locked no-code, no Axion-IA.com lock-in.",
       },
     },
   },
@@ -231,7 +231,7 @@ export const SETE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Sète ?",
-      a: "Williams intervient à Sète sous 5 à 7 jours ouvrés après brief. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines selon le périmètre.",
+      a: "Notre équipe intervient à Sète après brief. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines selon le périmètre.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes autour de Sète ?",

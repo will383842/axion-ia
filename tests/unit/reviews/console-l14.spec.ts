@@ -35,7 +35,7 @@ describe("garde-fous de la console (lecture du code)", () => {
   const lire = (f: string) => readFileSync(`${racine}/${f}`, "utf8");
 
   it("l'effacement et les actions manuelles sont réservés au super_admin", () => {
-    expect(lire("effacement/page.tsx")).toMatch(/role !== "super_admin"\) notFound/);
+    expect(lire("effacement/page.tsx")).toMatch(/gardeRole\([^)]*estSuperAdmin\)/);
     expect(lire("sans-demande/actions.ts")).toMatch(/role !== "super_admin"/);
   });
   it("aucun écran n'écrit de suppression de lignes d'avis", () => {

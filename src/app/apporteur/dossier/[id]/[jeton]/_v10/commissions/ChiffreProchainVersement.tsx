@@ -1,4 +1,5 @@
 import type { VirementAVenirVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { lienTelechargement } from "@/lib/content-disposition";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
@@ -10,6 +11,7 @@ import {
   euros,
   TEXTES_ANCIENS as A,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_VERSEMENT_AU_DIX as D,
 } from "../textes-v10/commissions";
 import { Signe } from "./Repli";
 
@@ -25,7 +27,10 @@ export function ChiffreProchainVersement({
   titre,
   sansMontant = false,
   detailReplie = false,
+  auDix = false,
 }: {
+  /** Contrat 2.13 : « au plus tard le 10 du mois qui suit », au lieu de 30 jours. */
+  auDix?: boolean;
   v: VirementAVenirVue;
   contexte: ContexteEspace;
   principal?: boolean;
@@ -50,7 +55,7 @@ export function ChiffreProchainVersement({
   const regle = v.versement ? null : v.prime ? (
     <p className="text-[18px]">{T.virementPrime}</p>
   ) : dateMax && echeancePassee(dateMax) ? null : (
-    <p className="text-[18px]">{T.virementGroupe}</p>
+    <p className="text-[18px]">{auDix ? D.virementGroupe : T.virementGroupe}</p>
   );
   return (
     <Carte {...(principal ? { className: "bg-terracotta-soft" } : {})}>
@@ -103,7 +108,7 @@ export function ChiffreProchainVersement({
         <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
       ) : (
         <a
-          href={href}
+          href={lienTelechargement(href)}
           target="_blank"
           rel="noopener"
           className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"

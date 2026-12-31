@@ -201,11 +201,11 @@ describe("mention IA", () => {
     expect(Object.keys(r.sortie as object).filter((k) => /ia|disclaim|mention/i.test(k))).toEqual(
       [],
     );
-    for (const g of ["GabaritActualite", "GabaritGuidePilier"]) {
-      const src = readFileSync(`src/components/article-v2/gabarits/${g}.tsx`, "utf8");
-      expect(src).toMatch(/<AiContentDisclaimer locale=\{loc\} \/>/);
-      expect(src).not.toMatch(/derogation/i);
-    }
+    const guide = readFileSync("src/app/[locale]/guides/[slug]/_v2027/Corps.tsx", "utf8");
+    expect(guide).toContain("<strong>Rédaction.</strong> {MENTION_GUIDE_2027}");
+    const breve = readFileSync("src/app/[locale]/actualites/[slug]/_v2027/Corps.tsx", "utf8");
+    expect(breve).toContain("<strong>Rédaction.</strong> {MENTION_IA_2027}");
+    for (const src of [guide, breve]) expect(src).not.toMatch(/derogation/i);
   });
 });
 

@@ -18,6 +18,7 @@ import { regimeTvaDepuisConfig, TAUX_TVA_STANDARD } from "@/server/qualiopi/lega
 import { calculerEncoursDuCents } from "@/server/qualiopi/crm/clients";
 import { estFactureOuverte } from "@/server/qualiopi/financements/statuts-facture";
 import { resteReclamableCents } from "@/server/qualiopi/financements/facture-vivante";
+import { factureEnRetard } from "@/server/qualiopi/financements/retard-facture";
 
 /** Ce que la lecture de l'en-tête demande au contexte de la fiche (structurel : `features/` ne remonte pas vers `components/`). */
 export interface ContexteEnTete {
@@ -349,20 +350,12 @@ export function prochainRendezVous(
   return r === undefined ? null : { debutPrevu: r.debutPrevu!, titre: r.titre };
 }
 
-/**
- * Factures en retard : le statut `en_retard` est posé par une tâche planifiée, donc une facture
- * ouverte dont l'échéance (jour de Paris) est passée compte aussi.
- */
+/** Factures en retard : la règle partagée (jour de Paris), pas le statut stocké. */
 export function nbFacturesEnRetard(
   factures: ReadonlyArray<FactureEnTete>,
   aujourdhui: Date,
 ): number {
-  return factures.filter(
-    (f) =>
-      estReclamee(f) &&
-      (f.statut === "en_retard" ||
-        (f.echeanceAt !== null && aujourdhuiParis(f.echeanceAt).getTime() < aujourdhui.getTime())),
-  ).length;
+  return factures.filter((f) => factureEnRetard(f, aujourdhui)).length;
 }
 
 export function plusProcheEcheance(factures: ReadonlyArray<FactureEnTete>): Date | null {

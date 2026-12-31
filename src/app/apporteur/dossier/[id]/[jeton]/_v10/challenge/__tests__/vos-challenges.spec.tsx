@@ -274,12 +274,33 @@ describe("les états écrits", () => {
     expect(texte(await html())).toContain("Cette prime ne se cumule pas");
   });
 
-  it("deux niveaux, une seule prime : « Prime enregistrée » une fois, au plus haut", async () => {
+  it("deux niveaux, une seule prime : prime constatée, pas encore validée : « en cours de vérification » au plus haut", async () => {
     h.lignes = [JANVIER];
     releves({
       "c-jan": ligne({
         marches: [marche(), marche({ marche: 2, seuil: 4, montantHtCents: 33300 })],
         prime: { etat: "enregistree", montantHtCents: 33300 },
+        totalEnregistreHtCents: 33300,
+      }),
+    });
+    const t = texte(await html());
+    expect(t.match(/Prime en cours de vérification/g)).toHaveLength(1);
+    expect(t.match(/Niveau atteint/g)).toHaveLength(1);
+    expect(t.indexOf("Niveau atteint")).toBeLessThan(t.indexOf("Prime en cours de vérification"));
+    expect(t.match(/À verser au plus tard le 21 avril 2027/g)).toHaveLength(1);
+    expect(t).toContain("Prime en tout : 333 € HT");
+    // La date interne de validation n'est jamais montrée.
+    expect(t).not.toContain("9 mars");
+    expect(t).not.toContain("Prime enregistrée");
+    expect(t).toContain("Le montant peut changer si un client est remboursé.");
+  });
+
+  it("deux niveaux, une seule prime : « Prime enregistrée » une fois, au plus haut", async () => {
+    h.lignes = [JANVIER];
+    releves({
+      "c-jan": ligne({
+        marches: [marche(), marche({ marche: 2, seuil: 4, montantHtCents: 33300 })],
+        prime: { etat: "validee", montantHtCents: 33300 },
         totalEnregistreHtCents: 33300,
       }),
     });
@@ -291,6 +312,8 @@ describe("les états écrits", () => {
     expect(t).toContain("Prime en tout : 333 € HT");
     // La date interne de validation n'est jamais montrée.
     expect(t).not.toContain("9 mars");
+    expect(t).not.toContain("en cours de vérification");
+    expect(t).not.toContain("Le montant peut changer");
   });
 
   it("versée, non retenue (sans motif), en vérification", async () => {
@@ -688,7 +711,7 @@ describe("prime : ce que la carte doit dire", () => {
       surSaFacture: true,
     });
     expect(t).toContain("Versement suspendu pour le moment.");
-    expect(t).toContain("envoyez-nous votre facture une fois la prime validée");
+    expect(t).toContain("nous y disons si nous attendons une facture de vous");
   });
 
   it("M4 : challenge suspendu, la date est écrite et la prime versée reste dite", async () => {

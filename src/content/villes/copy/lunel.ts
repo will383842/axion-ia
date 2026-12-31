@@ -11,9 +11,9 @@ export const LUNEL_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne à Lunel, sous-préfecture de l'Hérault entre Montpellier et Nîmes, les TPE et PME du Pays de Lunel. Notre cabinet national se déplace pour auditer, former et déployer des outils IA sur mesure auprès des commerces, des hypermarchés, des artisans du bâtiment, des exploitants agricoles et des sociétés de transport. Les sept zones d'activité lunelloises et leurs 450 entreprises constituent notre cœur de cible.",
   directAnswerFr:
-    "Axion-IA.com intervient à Lunel auprès des TPE et PME du commerce (30,3 % des établissements), de la construction (18,2 %), des services spécialisés (15 %), des transports terrestres et de l'agriculture résiduelle. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Nous nous déplaçons chez vous. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com intervient à Lunel auprès des TPE et PME du commerce (30,3 % des établissements), de la construction (18,2 %), des services spécialisés (15 %), des transports terrestres et de l'agriculture résiduelle. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Nous nous déplaçons dans votre entreprise. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
   directAnswerEn:
-    "Axion-IA.com intervient à Lunel auprès des TPE et PME du commerce (30,3 % des établissements), de la construction (18,2 %), des services spécialisés (15 %), des transports terrestres et de l'agriculture résiduelle. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Nous nous déplaçons chez vous. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA.com intervient à Lunel auprès des TPE et PME du commerce (30,3 % des établissements), de la construction (18,2 %), des services spécialisés (15 %), des transports terrestres et de l'agriculture résiduelle. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Nous nous déplaçons dans votre entreprise. Tarifs publics dès {{price:intervention-4h|flat}} pour une intervention essentielle.",
   seoHook: "commerce, construction & agriculture",
   ecosystemFr:
     "Lunel concentre son économie autour du commerce-transport-hébergement (30,3 % des établissements), de la construction (18,2 %) et des services spécialisés (15 %). Sept zones d'activité commerciales et artisanales s'étendent sur 53 hectares et accueillent environ 450 entreprises. Les hypermarchés Arpel et Preal dominent la distribution locale, tandis que LRM exploite les ressources en granulats et argile. L'agriculture, en repli (582 ha en 2020), reste un employeur de niche.",
@@ -52,7 +52,7 @@ export const LUNEL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Lunel des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Pays de Lunel, sous-préfecture de l'Hérault entre Montpellier et Nîmes, où le tissu est fait de TPE et PME du commerce, de la construction, du transport et de l'agriculture, réparties sur sept zones d'activité commerciales et artisanales d'environ 53 hectares. Hypermarchés Arpel et Preal en tête de la distribution locale, LRM sur les granulats : on s'adresse à cette économie concrète. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lunel, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lunel des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Pays de Lunel, sous-préfecture de l'Hérault entre Montpellier et Nîmes, où le tissu est fait de TPE et PME du commerce, de la construction, du transport et de l'agriculture, réparties sur sept zones d'activité commerciales et artisanales d'environ 53 hectares. Hypermarchés Arpel et Preal en tête de la distribution locale, LRM sur les granulats : on s'adresse à cette économie concrète. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lunel, itérations à distance.",
         whyHere: [
           "Économie très commerçante : 30,3 % des établissements relèvent du commerce-transport-hébergement, avec les hypermarchés Arpel et Preal en tête de la distribution lunelloise. On bâtit des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et des vitrines locales, avec click-and-collect et recherche sémantique pour le commerce de centre-ville autour des arènes comme pour les enseignes de zone.",
           "Sept zones d'activité étalées sur environ 53 hectares regroupent près de 450 entreprises, dominées par les TPE et PME : on greffe l'IA sur l'existant (widget, plugin, API) sans refonte coûteuse, ou on livre un site mobile-first sur mesure aux artisans du bâtiment, aux transporteurs terrestres et aux PME de services le long de la RN113 vers Montpellier.",
@@ -63,7 +63,7 @@ export const LUNEL_COPY: VilleCopy = {
           {
             step: "Cadrage à Lunel",
             detail:
-              "Atelier sur site dans le cœur de ville autour des arènes, sur l'une des sept zones d'activité ou près de la gare TER : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale du Pays de Lunel. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site dans le cœur de ville autour des arènes, sur l'une des sept zones d'activité ou près de la gare TER : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale du Pays de Lunel. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -83,7 +83,7 @@ export const LUNEL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
           },
         ],
         pricing: [
@@ -101,7 +101,7 @@ export const LUNEL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants du Pays de Lunel (distribution type Arpel/Preal, matériaux et granulats type LRM, transport terrestre), IA intégrée et branchée sur votre SI (CRM, ERP, gestion de stock).",
           },
@@ -135,10 +135,10 @@ export const LUNEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution documentée et transférable à tout prestataire d'Occitanie ou reprise en interne par vos équipes lunelloises, sans coût caché ni dépendance plateforme tierce.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution documentée et transférable à tout prestataire d'Occitanie ou reprise en interne par vos équipes lunelloises, sans coût caché ni dépendance plateforme tierce.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Lunel des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Pays de Lunel, sous-préfecture de l'Hérault entre Montpellier et Nîmes, où le tissu est fait de TPE et PME du commerce, de la construction, du transport et de l'agriculture, réparties sur sept zones d'activité commerciales et artisanales d'environ 53 hectares. Hypermarchés Arpel et Preal en tête de la distribution locale, LRM sur les granulats : on s'adresse à cette économie concrète. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lunel, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lunel des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Pays de Lunel, sous-préfecture de l'Hérault entre Montpellier et Nîmes, où le tissu est fait de TPE et PME du commerce, de la construction, du transport et de l'agriculture, réparties sur sept zones d'activité commerciales et artisanales d'environ 53 hectares. Hypermarchés Arpel et Preal en tête de la distribution locale, LRM sur les granulats : on s'adresse à cette économie concrète. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lunel, itérations à distance.",
         whyHere: [
           "Économie très commerçante : 30,3 % des établissements relèvent du commerce-transport-hébergement, avec les hypermarchés Arpel et Preal en tête de la distribution lunelloise. On bâtit des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et des vitrines locales, avec click-and-collect et recherche sémantique pour le commerce de centre-ville autour des arènes comme pour les enseignes de zone.",
           "Sept zones d'activité étalées sur environ 53 hectares regroupent près de 450 entreprises, dominées par les TPE et PME : on greffe l'IA sur l'existant (widget, plugin, API) sans refonte coûteuse, ou on livre un site mobile-first sur mesure aux artisans du bâtiment, aux transporteurs terrestres et aux PME de services le long de la RN113 vers Montpellier.",
@@ -149,7 +149,7 @@ export const LUNEL_COPY: VilleCopy = {
           {
             step: "Cadrage à Lunel",
             detail:
-              "Atelier sur site dans le cœur de ville autour des arènes, sur l'une des sept zones d'activité ou près de la gare TER : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale du Pays de Lunel. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site dans le cœur de ville autour des arènes, sur l'une des sept zones d'activité ou près de la gare TER : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité commerciale du Pays de Lunel. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -169,7 +169,7 @@ export const LUNEL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible, conformes RGPD et AI Act. Vos équipes lunelloises pilotent l'outil en autonomie, sans verrou ni abonnement imposé, avec passation et documentation pour reprise en interne ou par un prestataire régional.",
           },
         ],
         pricing: [
@@ -221,7 +221,7 @@ export const LUNEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution documentée et transférable à tout prestataire d'Occitanie ou reprise en interne par vos équipes lunelloises, sans coût caché ni dépendance plateforme tierce.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution documentée et transférable à tout prestataire d'Occitanie ou reprise en interne par vos équipes lunelloises, sans coût caché ni dépendance plateforme tierce.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const LUNEL_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Lunel ?",
-      a: "Williams intervient sur site à Lunel sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes (audit, formation) peuvent démarrer plus rapidement.",
+      a: "Notre équipe intervient sur site à Lunel après validation du devis. Les missions courtes (audit, formation) peuvent démarrer plus rapidement.",
     },
     {
       q: "Quelles communes autour de Lunel sont couvertes ?",

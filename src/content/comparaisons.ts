@@ -55,13 +55,13 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
       title: "IA toute prête ou IA sur mesure : que choisir ?",
       excerpt:
         "Le SaaS IA générique couvre l'essentiel des besoins standards. Un accompagnement sur mesure répond aux besoins spécifiques au métier.",
-      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Une entreprise française de l'IA comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, passez à un accompagnement sur mesure quand un besoin spécifique justifie un projet > 5 k€.",
+      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Ces logiciels se paient en général par un abonnement mensuel par utilisateur. Une entreprise française de l'IA comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Le budget est ponctuel, sur devis après un échange. Règle simple : commencez par le SaaS générique, passez à un accompagnement sur mesure quand un besoin propre à votre métier le justifie.",
     },
     en: {
       title: "AI consultancy vs generic SaaS: when to pick what?",
       excerpt:
         "Generic AI SaaS covers most standard needs. Consultancy addresses the domain-specific ones.",
-      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. A French AI company like Axion-IA.com addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
+      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. These tools are usually paid for through a monthly subscription per user. A French AI company like Axion-IA.com addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. The budget is one-off, quoted after a conversation. Simple rule: start with generic SaaS, move to consultancy when a need specific to your business justifies it.",
     },
   },
   {
@@ -74,13 +74,14 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
     fr: {
       title: "IA qui lit vos documents ou IA réentraînée : que choisir ?",
       excerpt:
-        "Le RAG couvre la plupart des cas. Le fine-tuning n'est justifié qu'au-delà de 10 k exemples métier.",
-      body: "Le RAG (Retrieval-Augmented Generation) ancre les réponses IA sur vos documents via recherche vectorielle. Avantages : déploiement en 2-4 semaines, ~3-5 k€, mises à jour instantanées. Couvre la plupart des besoins B2B. Le fine-tuning spécialise un modèle sur vos données. Avantages : latence ultra-faible, style propriétaire, fonctionne offline. Inconvénients : 8-50 k€, 6-12 semaines, drift de qualité au fil des évolutions du modèle de base, mises à jour douloureuses. Règle : choisir le fine-tuning UNIQUEMENT si (1) volume de données métier > 10 k exemples, (2) latence sub-100 ms requise, (3) contraintes de souveraineté empêchant l'usage d'API externe.",
+        "Le RAG couvre la plupart des cas. Le fine-tuning ne se justifie que dans des cas précis, par exemple avec des exemples métier de l'ordre de dix mille ou plus.",
+      body: "Le RAG (Retrieval-Augmented Generation) ancre les réponses IA sur vos documents via recherche vectorielle. Avantages : mise en place plus légère et moins coûteuse, mises à jour instantanées. Couvre la plupart des besoins B2B. Le fine-tuning spécialise un modèle sur vos données. Avantages : latence ultra-faible, style propriétaire, fonctionne offline. Inconvénients : un chantier plus long et plus coûteux, drift de qualité au fil des évolutions du modèle de base, mises à jour douloureuses. Règle : choisir le fine-tuning UNIQUEMENT dans l'un de ces cas : (1) un volume de données métier de l'ordre de dix mille exemples ou plus, (2) une réponse attendue en une centaine de millisecondes environ, (3) des contraintes de souveraineté empêchant l'usage d'une API externe.",
     },
     en: {
       title: "Fine-tuning vs RAG: the technical decision in 2026",
-      excerpt: "RAG covers most cases. Fine-tuning is only justified beyond 10k domain examples.",
-      body: "RAG (Retrieval-Augmented Generation) grounds AI answers on your documents via vector search. Pros: 2-4 week deployment, ~€3-5k, instant updates. Covers most B2B needs. Fine-tuning specialises a model on your data. Pros: ultra-low latency, proprietary style, works offline. Cons: €8-50k, 6-12 weeks, quality drift as base model evolves, painful updates. Rule: choose fine-tuning ONLY if (1) domain data volume > 10k examples, (2) sub-100ms latency required, (3) sovereignty constraints preventing external API usage.",
+      excerpt:
+        "RAG covers most cases. Fine-tuning is only justified in specific ones, for example with domain examples in the order of ten thousand or more.",
+      body: "RAG (Retrieval-Augmented Generation) grounds AI answers on your documents via vector search. Pros: lighter and cheaper to set up, instant updates. Covers most B2B needs. Fine-tuning specialises a model on your data. Pros: ultra-low latency, proprietary style, works offline. Cons: a longer and more expensive build, quality drift as base model evolves, painful updates. Rule: choose fine-tuning ONLY in one of these cases: (1) domain data in the order of ten thousand examples or more, (2) answers expected within roughly a hundred milliseconds, (3) sovereignty constraints preventing external API usage.",
     },
   },
   {
@@ -89,17 +90,18 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
     descriptionMeta:
       "Confier vos projets IA à un prestataire ou recruter une équipe interne ? Cela dépend de la régularité de vos projets et de la clarté de votre plan.",
     reponseDirecte:
-      "Pour faire de l’IA dans votre entreprise, deux voies : confier vos projets à un prestataire ou recruter une équipe interne. Le prestataire convient tant que vos projets sont occasionnels ; une équipe interne devient rentable quand vos besoins sont réguliers et planifiés sur la durée. Sans plan clair, la souplesse d’un prestataire l’emporte.",
+      "Pour faire de l’IA dans votre entreprise, deux voies : confier vos projets à un prestataire ou recruter une équipe interne. Le prestataire convient tant que vos projets sont occasionnels ; une équipe interne se justifie quand vos besoins sont réguliers et planifiés sur la durée. Sans plan clair, la souplesse d’un prestataire l’emporte.",
     fr: {
       title: "Internaliser ou externaliser l’IA : que choisir ?",
       excerpt:
-        "Externaliser sous 200 k€ de projets/an. Recruter au-dessus de 500 k€/an avec roadmap claire.",
-      body: "Sous 200 k€ de projets IA/an, externaliser via cabinet est plus rentable : pas de coût fixe RH (data scientist 80-150 k€/an chargés), accès à plusieurs spécialisations (LLM, vision, RAG, agents), démarrage rapide. Entre 200-500 k€/an, mixer : 1 lead IA en interne pilotant cabinets externes au cas par cas. Au-dessus de 500 k€/an avec roadmap > 12 mois, recruter une équipe interne (2-4 personnes) devient rentable. Critère décisif : la prédictibilité du backlog. Sans roadmap claire à 6 mois, la flexibilité du cabinet bat l'équipe interne, même au-dessus du seuil.",
+        "Externaliser tant que vos projets sont peu nombreux dans l'année. Recruter quand ils se suivent toute l'année, avec un plan clair.",
+      body: "Avec quelques projets d'IA par an, externaliser via un cabinet est en général le choix le plus simple : pas de coût fixe RH (le salaire d'un spécialiste à l'année), accès à plusieurs spécialisations (LLM, vision, RAG, agents), démarrage rapide. Quand les projets deviennent plus fréquents sans remplir l'année, mixer : un référent IA en interne pilotant des cabinets externes au cas par cas. Avec plusieurs projets toute l'année et une roadmap de plus de 12 mois, recruter une équipe interne se justifie. Critère décisif : la prédictibilité du backlog. Sans roadmap claire à 6 mois, la flexibilité du cabinet bat l'équipe interne, même quand les projets sont nombreux.",
     },
     en: {
-      title: "In-house vs outsourcing AI: profitability thresholds",
-      excerpt: "Outsource below €200k projects/year. Hire above €500k/year with a clear roadmap.",
-      body: "Below €200k AI projects/year, outsourcing via a consultancy is more profitable: no fixed HR cost (€80-150k/year loaded data scientist), access to multiple specialisations (LLM, vision, RAG, agents), fast start. Between €200-500k/year, mix: 1 internal AI lead piloting external consultancies case-by-case. Above €500k/year with > 12 month roadmap, hiring an internal team (2-4 people) becomes profitable. Decisive criterion: backlog predictability. Without a clear 6-month roadmap, consultancy flexibility beats the internal team, even above the threshold.",
+      title: "In-house or outsourced AI: which should you choose?",
+      excerpt:
+        "Outsource while you only have a few projects a year. Hire when they run all year, with a clear roadmap.",
+      body: "With a few AI projects a year, outsourcing via a consultancy is usually the simplest choice: no fixed HR cost (a specialist's yearly salary), access to multiple specialisations (LLM, vision, RAG, agents), fast start. When projects become more frequent without filling the year, mix: one internal AI lead steering external consultancies case by case. With several projects all year round and a roadmap of more than 12 months, hiring an internal team makes sense. Decisive criterion: backlog predictability. Without a clear 6-month roadmap, consultancy flexibility beats the internal team, even when projects are numerous.",
     },
   },
 ];
@@ -120,8 +122,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
     optionA: { fr: "Cabinet IA", en: "AI consultancy" },
     optionB: { fr: "SaaS générique", en: "Generic SaaS" },
     directAnswer: {
-      fr: "Commencez par le SaaS IA générique, qui couvre l'essentiel des besoins productivité standards pour 20-30 €/user/mois ; escaladez vers un accompagnement sur mesure uniquement quand un besoin spécifique métier justifie un projet de plus de 5 k€.",
-      en: "Start with generic AI SaaS, which covers most standard productivity needs for €20-30/user/month; escalate to tailor-made support only when a domain-specific need justifies a project above €5k.",
+      fr: "Commencez par le SaaS IA générique, qui couvre l'essentiel des besoins productivité standards, avec un abonnement mensuel par utilisateur ; passez à un accompagnement sur mesure uniquement quand un besoin propre à votre métier le justifie.",
+      en: "Start with generic AI SaaS, which covers most standard productivity needs, for a monthly subscription per user; move to tailor-made support only when a need specific to your business justifies it.",
     },
     criteria: [
       {
@@ -137,8 +139,14 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       },
       {
         label: { fr: "Coût", en: "Cost" },
-        optionA: { fr: "5-50 k€ ponctuel par projet", en: "€5-50k one-off per project" },
-        optionB: { fr: "20-30 €/user/mois", en: "€20-30/user/month" },
+        optionA: {
+          fr: "Budget ponctuel, sur devis après un échange",
+          en: "One-off budget, quoted after a conversation",
+        },
+        optionB: {
+          fr: "Abonnement mensuel par utilisateur",
+          en: "Monthly subscription per user",
+        },
       },
       {
         label: { fr: "Cas d'usage", en: "Use cases" },
@@ -154,12 +162,21 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       {
         label: { fr: "Modèle de facturation", en: "Billing model" },
         optionA: { fr: "Ponctuel par projet", en: "One-off per project" },
-        optionB: { fr: "Abonnement par utilisateur", en: "Per-user subscription" },
+        optionB: {
+          fr: "Récurrent, tant que les comptes restent ouverts",
+          en: "Recurring, for as long as the accounts stay open",
+        },
       },
       {
-        label: { fr: "ROI", en: "ROI" },
-        optionA: { fr: "Mesurable sur 6-12 mois", en: "Measurable over 6-12 months" },
-        optionB: { fr: "Immédiat sur besoins standards", en: "Immediate on standard needs" },
+        label: { fr: "Retour attendu", en: "Expected return" },
+        optionA: {
+          fr: "À estimer avant de lancer le projet",
+          en: "To be estimated before the project starts",
+        },
+        optionB: {
+          fr: "À juger à l'usage, sur vos tâches courantes",
+          en: "To be judged in use, on your everyday tasks",
+        },
       },
       {
         label: { fr: "Exemples", en: "Examples" },
@@ -180,18 +197,18 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "Your needs are standard productivity tasks (writing, summaries, translation, generic document analysis)",
         },
         choose: {
-          fr: "Le SaaS IA générique, à 20-30 €/user/mois, qui couvre l'essentiel de ces besoins",
-          en: "Generic AI SaaS, at €20-30/user/month, which covers most of these needs",
+          fr: "Le SaaS IA générique, en abonnement mensuel par utilisateur, qui couvre l'essentiel de ces besoins",
+          en: "Generic AI SaaS, on a monthly per-user subscription, which covers most of these needs",
         },
       },
       {
         when: {
-          fr: "Un besoin spécifique métier justifie un projet de plus de 5 k€",
-          en: "A domain-specific need justifies a project above €5k",
+          fr: "Un besoin propre à votre métier justifie un projet à part",
+          en: "A need specific to your business justifies a project of its own",
         },
         choose: {
-          fr: "Un accompagnement sur mesure, projet ponctuel 5-50 k€ avec ROI mesurable sur 6-12 mois",
-          en: "Tailor-made support, a €5-50k one-off project with measurable ROI over 6-12 months",
+          fr: "Un accompagnement sur mesure : un projet ponctuel, sur devis après un échange",
+          en: "Tailor-made support: a one-off project, quoted after a conversation",
         },
       },
       {
@@ -200,8 +217,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "You are starting out and have not yet identified a need specific to your business",
         },
         choose: {
-          fr: "Commencez par le SaaS générique, puis escaladez au cabinet quand un besoin dépasse 5 k€",
-          en: "Start with generic SaaS, then escalate to a consultancy when a need exceeds €5k",
+          fr: "Commencez par le SaaS générique, puis faites appel au cabinet quand un besoin propre à votre métier le justifie",
+          en: "Start with generic SaaS, then call on a consultancy when a need specific to your business justifies it",
         },
       },
     ],
@@ -212,8 +229,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "Is a generic AI SaaS enough for my company?",
         },
         answer: {
-          fr: "Il suffit pour les besoins productivité standards, qu'il couvre en grande partie (rédaction, résumés, traduction, analyse de documents génériques) pour 20-30 €/user/mois. Il ne couvre pas les besoins spécifiques métier comme l'intégration à vos process internes ou le RAG sur vos documents propriétaires.",
-          en: "It is enough for standard productivity needs, which it covers for the most part (writing, summaries, translation, generic document analysis) for €20-30/user/month. It does not cover the domain-specific needs such as integration with your internal processes or RAG on your proprietary documents.",
+          fr: "Il suffit pour les besoins productivité standards, qu'il couvre en grande partie (rédaction, résumés, traduction, analyse de documents génériques), avec un abonnement mensuel par utilisateur. Il ne couvre pas les besoins spécifiques métier comme l'intégration à vos process internes ou le RAG sur vos documents propriétaires.",
+          en: "It is enough for standard productivity needs, which it covers for the most part (writing, summaries, translation, generic document analysis), for a monthly subscription per user. It does not cover the domain-specific needs such as integration with your internal processes or RAG on your proprietary documents.",
         },
       },
       {
@@ -222,8 +239,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "When should you move from a generic SaaS to an AI consultancy?",
         },
         answer: {
-          fr: "La règle simple : commencez par le SaaS générique et escaladez vers un cabinet quand un besoin spécifique justifie un projet de plus de 5 k€, par exemple des agents adaptés à votre stack outil ou l'intégration à vos process internes.",
-          en: "The simple rule: start with generic SaaS and escalate to a consultancy when a specific need justifies a project above €5k, for example agents adapted to your tool stack or integration with your internal processes.",
+          fr: "La règle simple : commencez par le SaaS générique et faites appel à un cabinet quand un besoin propre à votre métier le justifie, par exemple des agents adaptés à votre stack outil ou l'intégration à vos process internes.",
+          en: "The simple rule: start with generic SaaS and call on a consultancy when a need specific to your business justifies it, for example agents adapted to your tool stack or integration with your internal processes.",
         },
       },
       {
@@ -232,8 +249,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "How much does a tailor-made AI project cost?",
         },
         answer: {
-          fr: "Un projet est un coût ponctuel de 5 à 50 k€, avec un ROI mesurable sur 6 à 12 mois, contre un abonnement récurrent de 20-30 €/user/mois pour un SaaS générique.",
-          en: "A project is a one-off cost of €5-50k, with measurable ROI over 6-12 months, versus a recurring subscription of €20-30/user/month for a generic SaaS.",
+          fr: "Un projet sur mesure est un budget ponctuel, sur devis après un échange. Un SaaS générique se paie par un abonnement mensuel par utilisateur.",
+          en: "A tailor-made project is a one-off budget, quoted after a conversation. A generic SaaS is paid for through a monthly subscription per user.",
         },
       },
       {
@@ -253,19 +270,25 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
     optionA: { fr: "Fine-tuning", en: "Fine-tuning" },
     optionB: { fr: "RAG", en: "RAG" },
     directAnswer: {
-      fr: "Optez pour le RAG par défaut : il couvre la plupart des besoins B2B, se déploie en 2-4 semaines pour ~3-5 k€ avec mises à jour instantanées. Ne choisissez le fine-tuning que si vos données métier dépassent 10 k exemples, qu'une latence sub-100 ms est requise, ou que des contraintes de souveraineté interdisent toute API externe.",
-      en: "Default to RAG: it covers most B2B needs, deploys in 2-4 weeks for ~€3-5k with instant updates. Only choose fine-tuning if your domain data exceeds 10k examples, sub-100ms latency is required, or sovereignty constraints rule out any external API.",
+      fr: "Optez pour le RAG par défaut : il couvre la plupart des besoins B2B, se met en place plus vite et coûte moins cher, avec des mises à jour instantanées. Ne choisissez le fine-tuning que si vos données métier sont de l'ordre de dix mille exemples ou plus, si la réponse doit arriver en une centaine de millisecondes environ, ou si des contraintes de souveraineté interdisent toute API externe.",
+      en: "Default to RAG: it covers most B2B needs, is quicker and cheaper to set up, with instant updates. Only choose fine-tuning if your domain data is in the order of ten thousand examples or more, answers must arrive within roughly a hundred milliseconds, or sovereignty constraints rule out any external API.",
     },
     criteria: [
       {
         label: { fr: "Coût", en: "Cost" },
-        optionA: { fr: "8-50 k€", en: "€8-50k" },
-        optionB: { fr: "~3-5 k€", en: "~€3-5k" },
+        optionA: {
+          fr: "Plus élevé, sur devis après un échange",
+          en: "Higher, quoted after a conversation",
+        },
+        optionB: {
+          fr: "Plus bas, sur devis après un échange",
+          en: "Lower, quoted after a conversation",
+        },
       },
       {
         label: { fr: "Délai de déploiement", en: "Deployment time" },
-        optionA: { fr: "6-12 semaines", en: "6-12 weeks" },
-        optionB: { fr: "2-4 semaines", en: "2-4 weeks" },
+        optionA: { fr: "Chantier long", en: "Long build" },
+        optionB: { fr: "Mise en place plus légère", en: "Lighter set-up" },
       },
       {
         label: { fr: "Mises à jour", en: "Updates" },
@@ -291,8 +314,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       {
         label: { fr: "Seuil de bascule", en: "Switch threshold" },
         optionA: {
-          fr: "Plus de 10 k exemples, sub-100 ms, ou souveraineté",
-          en: "Over 10k examples, sub-100ms, or sovereignty",
+          fr: "Très grand volume d'exemples, réponse quasi instantanée ou souveraineté",
+          en: "Very large example set, near-instant answers or sovereignty",
         },
         optionB: { fr: "Choix par défaut", en: "Default choice" },
       },
@@ -304,18 +327,18 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "You are starting a B2B AI project grounded on your documents, tight budget and timeline, frequently changing content",
         },
         choose: {
-          fr: "RAG — 2-4 semaines, ~3-5 k€, mises à jour instantanées, couvre la plupart des besoins B2B",
-          en: "RAG — 2-4 weeks, ~€3-5k, instant updates, covers most B2B needs",
+          fr: "RAG — mise en place plus légère et moins coûteuse, mises à jour instantanées, couvre la plupart des besoins B2B",
+          en: "RAG — lighter and cheaper set-up, instant updates, covers most B2B needs",
         },
       },
       {
         when: {
-          fr: "Vous dépassez 10 k exemples de données métier ET avez besoin d'une latence sub-100 ms ou d'un fonctionnement offline",
-          en: "You exceed 10k domain-data examples AND need sub-100ms latency or offline operation",
+          fr: "Vous avez des exemples métier de l'ordre de dix mille ou plus ET besoin d'une réponse en une centaine de millisecondes environ ou d'un fonctionnement offline",
+          en: "You have domain examples in the order of ten thousand or more AND need answers within roughly a hundred milliseconds or offline operation",
         },
         choose: {
-          fr: "Fine-tuning — latence ultra-faible et style propriétaire justifient le coût de 8-50 k€ et les 6-12 semaines",
-          en: "Fine-tuning — ultra-low latency and proprietary style justify the €8-50k cost and 6-12 weeks",
+          fr: "Fine-tuning — latence ultra-faible et style propriétaire peuvent justifier un chantier plus long et plus coûteux",
+          en: "Fine-tuning — ultra-low latency and proprietary style can justify a longer and more expensive build",
         },
       },
       {
@@ -336,8 +359,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "RAG or fine-tuning: which should be the default choice?",
         },
         answer: {
-          fr: "Le RAG est le choix par défaut : il couvre la plupart des besoins B2B, se déploie en 2-4 semaines pour ~3-5 k€ et offre des mises à jour instantanées. Réservez le fine-tuning aux cas qui remplissent au moins un des trois critères de bascule.",
-          en: "RAG is the default choice: it covers most B2B needs, deploys in 2-4 weeks for ~€3-5k and offers instant updates. Reserve fine-tuning for cases meeting at least one of the three switch criteria.",
+          fr: "Le RAG est le choix par défaut : il couvre la plupart des besoins B2B, se met en place avec moins de travail préparatoire et à moindre coût, et offre des mises à jour instantanées. Réservez le fine-tuning aux cas qui remplissent au moins un des trois critères de bascule.",
+          en: "RAG is the default choice: it covers most B2B needs, needs less preparatory work and costs less, and offers instant updates. Reserve fine-tuning for cases meeting at least one of the three switch criteria.",
         },
       },
       {
@@ -346,8 +369,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "How much does fine-tuning cost compared to RAG?",
         },
         answer: {
-          fr: "Le fine-tuning coûte entre 8 et 50 k€ pour 6-12 semaines, contre ~3-5 k€ et 2-4 semaines pour un RAG. L'écart de coût et de délai explique pourquoi le RAG reste le point de départ recommandé.",
-          en: "Fine-tuning costs €8-50k over 6-12 weeks, versus ~€3-5k and 2-4 weeks for RAG. This cost and timeline gap is why RAG remains the recommended starting point.",
+          fr: "Le fine-tuning demande un chantier plus long et plus coûteux ; le RAG, une mise en place plus légère et moins coûteuse. Les deux se chiffrent sur devis, après un échange. Cet écart de coût et de durée explique pourquoi le RAG reste le point de départ recommandé.",
+          en: "Fine-tuning takes a longer and more expensive build; RAG a lighter and cheaper set-up. Both are quoted after a conversation. This cost and timeline gap is why RAG remains the recommended starting point.",
         },
       },
       {
@@ -356,8 +379,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "When is fine-tuning actually justified?",
         },
         answer: {
-          fr: "Uniquement si l'un des trois critères est rempli : volume de données métier supérieur à 10 k exemples, latence sub-100 ms requise, ou contraintes de souveraineté empêchant l'usage d'une API externe. En dehors de ces cas, le RAG suffit.",
-          en: "Only if one of three criteria is met: domain data volume above 10k examples, sub-100ms latency required, or sovereignty constraints preventing external API usage. Outside these cases, RAG is sufficient.",
+          fr: "Uniquement si l'un des trois critères est rempli : des données métier de l'ordre de dix mille exemples ou plus, une réponse attendue en une centaine de millisecondes environ, ou des contraintes de souveraineté empêchant l'usage d'une API externe. En dehors de ces cas, le RAG suffit.",
+          en: "Only if one of three criteria is met: domain data in the order of ten thousand examples or more, answers expected within roughly a hundred milliseconds, or sovereignty constraints preventing external API usage. Outside these cases, RAG is sufficient.",
         },
       },
       {
@@ -377,26 +400,29 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
     optionA: { fr: "Internalisation", en: "In-house" },
     optionB: { fr: "Externalisation", en: "Outsourcing" },
     directAnswer: {
-      fr: "Sous 200 k€ de projets IA/an, externaliser via cabinet est plus rentable ; au-dessus de 500 k€/an avec une roadmap supérieure à 12 mois, une équipe interne (2-4 personnes) devient rentable. Entre les deux, mixez 1 lead interne pilotant des cabinets. Critère décisif : sans roadmap claire à 6 mois, la flexibilité du cabinet l'emporte, même au-dessus du seuil.",
-      en: "Below €200k AI projects/year, outsourcing via a consultancy is more profitable; above €500k/year with a 12-month-plus roadmap, an internal team (2-4 people) becomes profitable. In between, mix 1 internal lead piloting consultancies. Decisive criterion: without a clear 6-month roadmap, consultancy flexibility wins, even above the threshold.",
+      fr: "Avec quelques projets d'IA par an, externalisez via un cabinet ; avec plusieurs projets toute l'année et une roadmap de plus de 12 mois, une équipe interne se justifie. Entre les deux, un référent interne pilote des cabinets. Critère décisif : sans roadmap claire à 6 mois, la flexibilité du cabinet l'emporte, même quand les projets sont nombreux.",
+      en: "With a few AI projects a year, outsource to a consultancy; with several projects all year round and a roadmap of more than 12 months, an internal team makes sense. In between, one internal lead steers consultancies. Decisive criterion: without a clear 6-month roadmap, consultancy flexibility wins, even when projects are numerous.",
     },
     criteria: [
       {
-        label: { fr: "Seuil de rentabilité", en: "Profitability threshold" },
-        optionA: { fr: "Plus de 500 k€/an de projets IA", en: "Over €500k/year AI projects" },
-        optionB: { fr: "Moins de 200 k€/an de projets IA", en: "Under €200k/year AI projects" },
+        label: { fr: "Rythme des projets", en: "Project frequency" },
+        optionA: {
+          fr: "Plusieurs projets d'IA toute l'année",
+          en: "Several AI projects all year round",
+        },
+        optionB: { fr: "Quelques projets d'IA par an", en: "A few AI projects a year" },
       },
       {
         label: { fr: "Coût fixe RH", en: "Fixed HR cost" },
         optionA: {
-          fr: "Data scientist 80-150 k€/an chargés",
-          en: "Loaded data scientist €80-150k/year",
+          fr: "Salaire d'un spécialiste à l'année, charges comprises",
+          en: "A specialist's yearly salary, employer costs included",
         },
         optionB: { fr: "Aucun coût fixe RH", en: "No fixed HR cost" },
       },
       {
         label: { fr: "Démarrage", en: "Start-up time" },
-        optionA: { fr: "Recrutement d'une équipe (2-4 pers.)", en: "Hiring a team (2-4 people)" },
+        optionA: { fr: "Recrutement d'une équipe", en: "Hiring a team" },
         optionB: { fr: "Démarrage rapide", en: "Fast start" },
       },
       {
@@ -427,44 +453,44 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
     verdicts: [
       {
         when: {
-          fr: "Vos projets IA dépassent 500 k€/an avec une roadmap claire à plus de 12 mois",
-          en: "Your AI projects exceed €500k/year with a clear roadmap beyond 12 months",
+          fr: "Vos projets IA se suivent toute l'année avec une roadmap claire à plus de 12 mois",
+          en: "Your AI projects run all year with a clear roadmap beyond 12 months",
         },
         choose: {
-          fr: "Internalisation : recrutez une équipe interne de 2-4 personnes",
-          en: "Internalisation: hire an internal team of 2-4 people",
+          fr: "Internalisation : recrutez une équipe interne",
+          en: "Internalisation: hire an internal team",
         },
       },
       {
         when: {
-          fr: "Vos projets IA restent sous 200 k€/an, ou votre backlog n'a pas de roadmap claire à 6 mois",
-          en: "Your AI projects stay below €200k/year, or your backlog lacks a clear 6-month roadmap",
+          fr: "Vous n'avez que quelques projets IA par an, ou votre backlog n'a pas de roadmap claire à 6 mois",
+          en: "You only have a few AI projects a year, or your backlog lacks a clear 6-month roadmap",
         },
         choose: {
-          fr: "Externalisation : la flexibilité du cabinet l'emporte, même au-dessus du seuil",
-          en: "Outsourcing: consultancy flexibility wins, even above the threshold",
+          fr: "Externalisation : la flexibilité d'un cabinet est alors le choix le plus sûr",
+          en: "Outsourcing: the flexibility of a consultancy is then the safer choice",
         },
       },
       {
         when: {
-          fr: "Vos projets IA se situent entre 200 et 500 k€/an",
-          en: "Your AI projects sit between €200k and €500k/year",
+          fr: "Vos projets IA deviennent fréquents, avec un plan à 6 mois, sans encore remplir l'année",
+          en: "Your AI projects are becoming frequent, with a 6-month plan, without yet filling the year",
         },
         choose: {
-          fr: "Modèle mixte : 1 lead IA interne pilotant des cabinets au cas par cas",
-          en: "Mixed model: 1 internal AI lead piloting consultancies case-by-case",
+          fr: "Modèle mixte : un référent IA interne pilotant des cabinets au cas par cas",
+          en: "Mixed model: one internal AI lead steering consultancies case by case",
         },
       },
     ],
     faq: [
       {
         question: {
-          fr: "À partir de quel budget faut-il internaliser l'IA ?",
-          en: "From what budget should you internalise AI?",
+          fr: "À partir de quel rythme de projets faut-il internaliser l'IA ?",
+          en: "At what pace of projects should you bring AI in-house?",
         },
         answer: {
-          fr: "Au-dessus de 500 k€/an de projets IA avec une roadmap supérieure à 12 mois, recruter une équipe interne de 2 à 4 personnes devient rentable. En dessous de 200 k€/an, l'externalisation via un cabinet reste plus avantageuse.",
-          en: "Above €500k/year in AI projects with a roadmap longer than 12 months, hiring an internal team of 2 to 4 people becomes profitable. Below €200k/year, outsourcing via a consultancy remains more advantageous.",
+          fr: "Quand vous avez plusieurs projets d'IA toute l'année et une roadmap de plus de 12 mois, recruter une équipe interne se justifie. Avec quelques projets par an, l'externalisation via un cabinet reste en général préférable.",
+          en: "When you have several AI projects all year round and a roadmap longer than 12 months, hiring an internal team makes sense. With only a few projects a year, outsourcing to a consultancy is usually the better option.",
         },
       },
       {
@@ -473,8 +499,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "How much does an in-house data scientist cost?",
         },
         answer: {
-          fr: "Un data scientist représente un coût fixe RH de 80 à 150 k€/an chargés. Ce coût fixe est l'une des raisons pour lesquelles l'externalisation est plus rentable sous 200 k€/an de projets.",
-          en: "A data scientist represents a fixed HR cost of €80-150k/year loaded. This fixed cost is one reason outsourcing is more profitable below €200k/year in projects.",
+          fr: "Un data scientist représente un coût fixe : le salaire d'un spécialiste à l'année, charges comprises. C'est l'une des raisons de préférer l'externalisation quand vous n'avez que quelques projets par an.",
+          en: "A data scientist is a fixed cost: a specialist's yearly salary, employer costs included. That is one reason to prefer outsourcing when you only have a few projects a year.",
         },
       },
       {
@@ -483,8 +509,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "What is the decisive criterion between internalising and outsourcing?",
         },
         answer: {
-          fr: "Le critère décisif est la prédictibilité du backlog. Sans roadmap claire à 6 mois, la flexibilité du cabinet bat l'équipe interne, même au-dessus du seuil de 500 k€/an.",
-          en: "The decisive criterion is backlog predictability. Without a clear 6-month roadmap, consultancy flexibility beats the internal team, even above the €500k/year threshold.",
+          fr: "Le critère décisif est la prédictibilité du backlog. Sans roadmap claire à 6 mois, la flexibilité du cabinet bat l'équipe interne, même quand les projets sont nombreux.",
+          en: "The decisive criterion is backlog predictability. Without a clear 6-month roadmap, consultancy flexibility beats the internal team, even when projects are numerous.",
         },
       },
       {
@@ -493,8 +519,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "Is there a middle-ground model between in-house and outsourcing?",
         },
         answer: {
-          fr: "Oui : entre 200 et 500 k€/an de projets IA, le modèle mixte consiste à avoir 1 lead IA en interne pilotant des cabinets externes au cas par cas.",
-          en: "Yes: between €200k and €500k/year in AI projects, the mixed model means having 1 internal AI lead piloting external consultancies case-by-case.",
+          fr: "Oui : quand les projets IA deviennent fréquents sans remplir l'année, le modèle mixte consiste à avoir un référent IA en interne qui pilote des cabinets externes au cas par cas.",
+          en: "Yes: when AI projects become frequent without filling the year, the mixed model means having one internal AI lead who steers external consultancies case by case.",
         },
       },
     ],

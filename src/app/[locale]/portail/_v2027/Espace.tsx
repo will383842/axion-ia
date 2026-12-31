@@ -9,15 +9,9 @@ import Link from "next/link";
 
 import type { EspaceStagiaire } from "@/server/qualiopi/portail/portail-service";
 
-import { EnTete, Etat, Ico, LienEcrire } from "./pieces";
+import { libellePiece, libelleSupport, plageFormation } from "../_affichage";
+import { EnTete, Etat, FeuilleDate, Ico, LienEcrire } from "./pieces";
 
-const date = (d: Date) =>
-  new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  }).format(d);
 const dateCourte = (d: Date) =>
   new Intl.DateTimeFormat("fr-FR", {
     day: "2-digit",
@@ -25,11 +19,6 @@ const dateCourte = (d: Date) =>
     year: "numeric",
     timeZone: "Europe/Paris",
   }).format(d);
-
-export function plage(debut: Date, fin: Date | null): string {
-  if (!fin || debut.getTime() === fin.getTime()) return date(debut);
-  return `Du ${date(debut)} au ${date(fin)}`;
-}
 
 /** Jour calendaire à Paris, comparable comme un texte (« 2027-03-11 »). */
 const jourParis = (d: Date) =>
@@ -96,15 +85,13 @@ export function AFaire2027({
   const cote = (
     <div className="cote">
       {prochaine ? (
-        <div className="card">
+        <div className="card seance">
           <p className="surt">Votre formation</p>
           <div className="row">
-            <span className="pic sd">
-              <Ico n="cal" />
-            </span>
+            <FeuilleDate date={prochaine.dateDebut} />
             <div className="grow">
               <h3>{prochaine.titre}</h3>
-              <p className="m">{plage(prochaine.dateDebut, prochaine.dateFin)}</p>
+              <p className="m">{plageFormation(prochaine.dateDebut, prochaine.dateFin)}</p>
               <p style={{ marginTop: 10 }}>
                 <Link
                   className="lnk"
@@ -167,7 +154,7 @@ export function AFaire2027({
             {actions.map((a) => (
               <section className="card ouvert" key={a.id} aria-label={a.titre}>
                 <div className="row">
-                  <span className="pic">
+                  <span className="pic t-or">
                     <Ico n="pen" />
                   </span>
                   <div className="grow">
@@ -227,7 +214,7 @@ export function Formations2027({
               f.statut === "presente" && moment(f, maintenant) === "finie"
                 ? TERMINEE
                 : (ETATS[f.statut] ?? {
-                    libelle: f.statut,
+                    libelle: "Inscription",
                     ton: "neu" as const,
                     icone: "info" as const,
                   });
@@ -235,12 +222,10 @@ export function Formations2027({
               <li className="card" key={`${f.titre}-${i}`}>
                 <div className="item">
                   <div className="row grow">
-                    <span className="pic sd">
-                      <Ico n="cal" />
-                    </span>
+                    <FeuilleDate date={f.dateDebut} />
                     <div className="grow">
                       <h2>{f.titre}</h2>
-                      <p className="m">{plage(f.dateDebut, f.dateFin)}</p>
+                      <p className="m">{plageFormation(f.dateDebut, f.dateFin)}</p>
                     </div>
                   </div>
                   <span className={`tag ${e.ton}`}>
@@ -258,18 +243,6 @@ export function Formations2027({
 }
 
 /* ───────────── Mes documents ───────────── */
-
-const LIBELLES_ATTESTATION: Record<string, string> = {
-  attestation: "Attestation de formation",
-  attestation_partielle: "Attestation de suivi partiel",
-  certificat_realisation: "Certificat de réalisation",
-};
-const LIBELLES_PIECE: Record<string, string> = {
-  programme: "Programme de la formation",
-  reglement_interieur: "Règlement intérieur",
-  livret_accueil: "Livret d’accueil",
-  convocation: "Convocation",
-};
 
 function Segment({
   locale,
@@ -343,8 +316,11 @@ export function Documents2027({
             {espace.attestations.map((a) => (
               <li className="card" key={a.numero}>
                 <div className="item">
+                  <span className="pic t-vert">
+                    <Ico n="shield" />
+                  </span>
                   <div className="grow">
-                    <b>{LIBELLES_ATTESTATION[a.type] ?? a.type}</b>
+                    <b>{libellePiece(a.type)}</b>
                     <span className="mono">{a.numero}</span>
                   </div>
                   <div className="acts">
@@ -383,8 +359,11 @@ export function Documents2027({
                 {g.pieces.map((p) => (
                   <li className="card" key={p.numero}>
                     <div className="item">
+                      <span className="pic t-mandarine">
+                        <Ico n="doc" />
+                      </span>
                       <div className="grow">
-                        <b>{LIBELLES_PIECE[p.type] ?? p.type}</b>
+                        <b>{libellePiece(p.type)}</b>
                         <span className="mono">Remis le {dateCourte(p.remiseLe)}</span>
                       </div>
                       <div className="acts">{p.pdfUrl ? <Dl href={lienPiece(p)} /> : null}</div>
@@ -406,13 +385,6 @@ export function Documents2027({
 }
 
 /* ───────────── Mes supports ───────────── */
-
-const LIBELLES_SUPPORT: Record<string, string> = {
-  livret_stagiaire: "Livret du stagiaire",
-  memo: "Mémo",
-  exercices: "Exercices",
-  slides_stagiaire: "Support de présentation",
-};
 
 export interface SupportAffiche {
   id: string;
@@ -453,12 +425,12 @@ export function Supports2027({
             <li className="card" key={s.id}>
               <div className="item">
                 <div className="row grow">
-                  <span className="pic">
+                  <span className="pic t-vert">
                     <Ico n="book" />
                   </span>
                   <div className="grow">
                     <b style={{ display: "block", fontWeight: 800, color: "var(--mocha)" }}>
-                      {LIBELLES_SUPPORT[s.type] ?? s.titre}
+                      {libelleSupport(s.type)}
                     </b>
                     <span className="m" style={{ color: "var(--fg-soft)", fontSize: ".9375rem" }}>
                       {s.sessionTitre} · version {s.version} · mis à disposition le{" "}
@@ -503,9 +475,9 @@ export function Compte2027({
       <EnTete scene="compte" titre={{ avant: "Mon ", accent: "compte" }} phrase={nom} />
       <div className="grid2">
         <div>
-          <section className="card" aria-labelledby="c-adapt">
+          <section className="card t-prune teinte" aria-labelledby="c-adapt">
             <div className="row">
-              <span className="pic">
+              <span className="pic t-prune">
                 <Ico n="access" />
               </span>
               <div className="grow">
@@ -522,9 +494,9 @@ export function Compte2027({
             </p>
           </section>
         </div>
-        <section className="card" aria-labelledby="c-donnees">
+        <section className="card t-vert teinte" aria-labelledby="c-donnees">
           <div className="row">
-            <span className="pic sd">
+            <span className="pic t-vert">
               <Ico n="shield" />
             </span>
             <div className="grow">

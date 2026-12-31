@@ -70,7 +70,7 @@ export function PaymentReceiptEmail({
       famille="A"
       preview={t.preview(p.amountTtc)}
       title={t.title}
-      cta={{ label: t.cta, href: `${baseUrl}/${locale}/mes-donnees/booking/${p.bookingId}` }}
+      cta={{ label: t.cta, href: `${baseUrl}/${locale}/contact` }}
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>

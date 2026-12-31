@@ -190,7 +190,7 @@ describe("le message complet du salon « Clients »", () => {
         cancelUrl: "https://calendly.com/cancellations/xyz",
       },
     } as EvenementClient);
-    expect(texte.split("\n")[0]).toBe("🔥 NOUVEAU CLIENT — Diagnostic IA réservé");
+    expect(texte.split("\n")[0]).toBe("🔥 NOUVEAU CLIENT — Appel réservé");
     for (const attendu of [
       "Début : 20 oct. 2026, 10:00",
       "Format : Visio",

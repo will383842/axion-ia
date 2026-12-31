@@ -30,6 +30,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     devis: { findUnique: (...a: unknown[]) => mockDevisFindUnique(...a) },
     documentSignature: { findMany: (...a: unknown[]) => mockSignatureFindMany(...a) },
+    // La période de réalisation se lit hors transaction, avant la création (REFONTE-515).
+    trainingSession: { findMany: async () => [] },
   },
 }));
 
@@ -91,12 +93,22 @@ beforeEach(() => {
   mockLog.mockResolvedValue(undefined);
 });
 
+/** Ce que l'écran envoie : la nature et les montants confirmés (l'écriture est simulée ici). */
+const emettre = (entree: { devisId: string; acomptePercent?: number; palierRang?: number }) =>
+  genererFactureDepuisDevisAction({
+    nature: entree.acomptePercent === undefined ? "solde" : "acompte",
+    montantHtConfirmeCents: 0,
+    montantTtcConfirmeCents: 0,
+    dejaFactureConfirmeCents: 0,
+    ...entree,
+  });
+
 describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => {
   it("AUTORISE quand le contrat est signé depuis plus de dix jours", async () => {
     mockDevisFindUnique.mockResolvedValue(devisParticulier(ilYA(200)));
     mockSignatureFindMany.mockResolvedValue([{ signeAt: ilYA(11), revokedAt: null }]);
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect(r).toEqual({
       data: { factureId: "fac-1", numero: "AXI-FAC-2026-001", chorusProRequis: false },
@@ -112,7 +124,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
     mockDevisFindUnique.mockResolvedValue(devisParticulier(ilYA(200)));
     mockSignatureFindMany.mockResolvedValue([{ signeAt: ilYA(2), revokedAt: null }]);
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect("error" in r).toBe(true);
     if ("error" in r) {
@@ -134,7 +146,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
       { signeAt: ilYA(3), revokedAt: null },
     ]);
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect("error" in r).toBe(true);
     expect(mockGenererFactureLibre).not.toHaveBeenCalled();
@@ -149,7 +161,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
       { signeAt: ilYA(2), revokedAt: null },
     ]);
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect("error" in r).toBe(true);
     expect(mockGenererFactureLibre).not.toHaveBeenCalled();
@@ -162,7 +174,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
     mockDevisFindUnique.mockResolvedValue(devisParticulier(ilYA(30)));
     mockSignatureFindMany.mockResolvedValue([]);
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect("data" in r).toBe(true);
     expect(mockGenererFactureLibre).toHaveBeenCalledTimes(1);
@@ -171,7 +183,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
   it("REPLI : refuse quand l'acceptation du devis date de moins de dix jours", async () => {
     mockDevisFindUnique.mockResolvedValue(devisParticulier(ilYA(4)));
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect("error" in r).toBe(true);
     if ("error" in r) expect(r.error).toContain("à titre de repli");
@@ -183,7 +195,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
     // devant un contrôle. Autoriser « faute de savoir » en ferait un passe-droit.
     mockDevisFindUnique.mockResolvedValue(devisParticulier(null));
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect("error" in r).toBe(true);
     if ("error" in r) expect(r.error).toContain("incalculable");
@@ -195,7 +207,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
     // ancien du même client ferait expirer le délai d'un tout autre engagement.
     mockDevisFindUnique.mockResolvedValue(devisParticulier(ilYA(30)));
 
-    await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    await emettre({ devisId: DEVIS_ID });
 
     expect(mockSignatureFindMany).toHaveBeenCalledWith({
       where: { documentGenere: { type: "contrat", session: { devisId: DEVIS_ID } } },
@@ -212,7 +224,7 @@ describe("garde L6353-6 — la date retenue est celle du CONTRAT signé", () => 
       client: { type: "entreprise" },
     });
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID });
+    const r = await emettre({ devisId: DEVIS_ID });
 
     expect("data" in r).toBe(true);
     expect(mockSignatureFindMany).not.toHaveBeenCalled();
@@ -230,7 +242,7 @@ describe("T11 — CGV avant signature : la rétractation de 10 jours reste rése
       client: { type: "entreprise" },
     });
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 50 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 50 });
 
     expect("data" in r).toBe(true);
     if ("error" in r) throw new Error(r.error);
@@ -246,7 +258,7 @@ describe("T11 — CGV avant signature : la rétractation de 10 jours reste rése
     mockDevisFindUnique.mockResolvedValue(devisParticulier(ilYA(200)));
     mockSignatureFindMany.mockResolvedValue([{ signeAt: ilYA(30), revokedAt: null }]);
 
-    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 50 });
+    const r = await emettre({ devisId: DEVIS_ID, acomptePercent: 50 });
 
     expect("error" in r).toBe(true);
     expect(mockGenererFactureLibre).not.toHaveBeenCalled();

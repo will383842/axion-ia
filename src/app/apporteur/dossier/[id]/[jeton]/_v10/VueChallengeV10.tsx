@@ -195,6 +195,8 @@ function Challenge({
     !!ligne &&
     ligne.totalEnregistreHtCents !== null &&
     PRIME_ENREGISTREE.has(ligne.prime?.etat ?? "");
+  // Constatée mais pas encore validée : elle ne se dit pas « enregistrée ».
+  const aValider = enregistree && ligne?.prime?.etat === "enregistree";
   const sansDate = !c || c.recompenses === null || c.recompenses.length > 0;
   // Même source que la carte : la date est sur le niveau atteint le plus haut ; `versement` ne la porte que
   // pour un montant corrigé ou un challenge suspendu.
@@ -248,7 +250,7 @@ function Challenge({
       ? montantEnLettres(vue.niveaux?.at(-1)?.montantHtCents ?? vue.primeHtCents)
       : null;
   const [etat, ton]: [string, TonPastille] = enregistree
-    ? [verseeLe ? V.versee : T.primeEnregistree, "vert"]
+    ? [verseeLe ? V.versee : aValider ? T.enVerification : T.primeEnregistree, "vert"]
     : c?.arreteLe
       ? [T.arrete(jourEnLettres(c.arreteLe, true)), "neutre"]
       : vue.suspendu
@@ -265,6 +267,7 @@ function Challenge({
   const cases =
     m && !vue.niveaux && m.seuil.dessiner && (publiee || enregistree) ? m.seuil.nombre : 0;
   const alertes = [
+    aValider ? T.montantPeutChanger : null,
     enregistree && c?.arreteLe ? T.arrete(jourEnLettres(c.arreteLe, true)) : null,
     ligne?.prime?.etat === "non_retenue" ? T.refusee : null,
     ligne?.prime?.etat === "en_verification" && !avenant ? T.enVerification : null,
@@ -287,7 +290,8 @@ function Challenge({
   // Les niveaux sont montrés un par un : la phrase ne les redit pas.
   const pour = m
     ? niveaux.length > 0
-      ? `${m.hero.pour.avant.replace(/^en tout, /, "")} ${m.hero.pour.pastille} ${m.hero.pour.apres.split(" Les niveaux :")[0]}`
+      ? // Plusieurs niveaux : aucun nombre, la phrase vaut pour tous.
+        `Pour les ${LIBELLE_PRODUIT_PLURIEL[vue.produit]} ${m.hero.pour.apres.split(" Les niveaux :")[0]}`
       : `${m.hero.pour.avant} ${m.hero.pour.pastille} ${m.hero.pour.apres}`
     : null;
 
@@ -300,7 +304,7 @@ function Challenge({
         niveau={apresTete === undefined ? 2 : 1}
       >
         <div className="grid w-full min-w-0 gap-3">
-          <Pastille mot={etat} ton={ton} icone={enregistree ? "coche" : "horloge"} />
+          <Pastille mot={etat} ton={ton} icone={enregistree && !aValider ? "coche" : "horloge"} />
           {vue.suspendu || premiersPas || etapesPassees ? (
             <p>
               {premierDuMois(
@@ -436,6 +440,8 @@ function Challenge({
           <>
             <a
               href={`${base}/challenge/affiche/${vue.id}`}
+              target="_blank"
+              rel="noopener"
               className={`${LIEN} text-terracotta-deep`}
             >
               {V.affiche}

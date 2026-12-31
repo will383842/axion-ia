@@ -99,7 +99,7 @@ export function CalendlyConsentGate({ url, fallbackUrl, isFr, height }: Calendly
 
   return (
     <div
-      className="border-border bg-sand mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-5 rounded-2xl border px-6 py-10 text-center shadow-lg"
+      className="border-sand-deep bg-sand mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-5 rounded-2xl border px-6 py-10 text-center shadow-lg"
       style={box}
     >
       <p className="text-fg text-lg font-semibold tracking-tight">
@@ -148,7 +148,7 @@ export function CalendlyConsentGate({ url, fallbackUrl, isFr, height }: Calendly
           target="_blank"
           rel="noopener noreferrer"
           data-cta="appel_calendly_new_tab"
-          className="border-border-strong text-fg bg-paper hover:border-fg focus-visible:ring-primary inline-flex h-12 items-center gap-2 rounded-full border px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="border-sand-deep text-fg bg-paper hover:border-fg focus-visible:ring-terracotta inline-flex h-12 items-center gap-2 rounded-full border px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           {isFr ? "Ouvrir Calendly dans un nouvel onglet ↗" : "Open Calendly in a new tab ↗"}
         </a>

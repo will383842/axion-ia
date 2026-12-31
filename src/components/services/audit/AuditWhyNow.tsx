@@ -31,7 +31,7 @@ export function AuditWhyNow({ isFr }: AuditWhyNowProps): ReactNode {
     },
     {
       icon: Zap,
-      headline: isFr ? "Des gains en quelques semaines" : "Gains within weeks",
+      headline: isFr ? "Des gains repérés tâche par tâche" : "Gains spotted task by task",
       sub: isFr ? "Les premières automatisations sont rapides." : "First automations are quick.",
     },
     {

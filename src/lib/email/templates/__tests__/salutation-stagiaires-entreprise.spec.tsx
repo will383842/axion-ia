@@ -86,7 +86,7 @@ describe("salutation des e-mails aux stagiaires", () => {
       { ...ancienne, prenom: "Camille" },
       "en",
     );
-    expect(text).toContain("Hello Camille, keep this link");
+    expect(text).toContain("Hello Camille, here is your personal link");
   });
 
   it("copie de la convocation à l'entreprise : pas de salut, le stagiaire reste nommé", async () => {
@@ -126,5 +126,25 @@ describe("salutation des e-mails à l'entreprise", () => {
   it("présence : le participant reste désigné par son nom dans le corps", async () => {
     const { text } = await rendre("qualiopi-presence-entreprise", ancienne);
     expect(text).toContain("Camille Martin n'a pas confirmé sa présence");
+  });
+});
+
+describe("salutation en tête du corps (REFONTE-514)", () => {
+  it.each(STAGIAIRE)("%s %j : « Bonjour » ouvre le premier paragraphe", async (nom, variante) => {
+    for (const rang of [1, 2]) {
+      const { html } = await renderEmailTemplate(nom, "fr", {
+        ...COMMUNE,
+        ...variante,
+        prenom: "Camille",
+        rang,
+      });
+      const paragraphes = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((p) =>
+        p[1]!.replace(/<!--[\s\S]*?-->|<[^>]*>/g, "").trim(),
+      );
+      const salut = paragraphes.findIndex((p) => p.startsWith("Bonjour Camille, "));
+      expect(salut).toBeGreaterThanOrEqual(0);
+      // Rien du corps avant la salutation : au plus le surtitre ou le titre, jamais une phrase.
+      expect(paragraphes.slice(0, salut).filter((p) => /\.\s*$/.test(p))).toEqual([]);
+    }
   });
 });

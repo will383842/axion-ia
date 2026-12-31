@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, it, expect, vi } from "vitest";
+import { beforeAll, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -274,7 +274,12 @@ describe("page E-mails à valider — rendu visuel", () => {
     ligne({ id: "t3", statut: "refuse", refuseAt: new Date("2026-11-17T10:00:00Z") }),
   ];
 
-  async function rendrePage(enAttente: unknown[]) {
+  // Le premier import de la page transforme tout son graphe de modules (près de 10 s à froid, sur une
+  // machine chargée) : fait ici, avec son propre délai, et non dans le délai de 5 s de l'essai.
+  let enAttente: unknown[] = [];
+  let Page: (typeof import("../page"))["default"];
+
+  beforeAll(async () => {
     vi.resetModules();
     vi.doMock("@/auth", () => ({ auth: async () => ({ user: { id: "u" } }) }));
     vi.doMock("@/lib/prisma", () => ({
@@ -294,7 +299,11 @@ describe("page E-mails à valider — rendu visuel", () => {
       ...(await orig<object>()),
       lireDetailsDevis: async () => new Map(),
     }));
-    const { default: Page } = await import("../page");
+    ({ default: Page } = await import("../page"));
+  }, 60_000);
+
+  async function rendrePage(attente: unknown[]) {
+    enAttente = attente;
     return render(await Page({ params: Promise.resolve({ locale: "fr", adminPrefix: "a" }) }));
   }
 

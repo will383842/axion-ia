@@ -30,7 +30,7 @@ export const PARIS_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Paris : nous identifions ce qui peut être automatisé chez vous et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      fr: "Audit IA opérationnel à Paris : nous identifions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
       en: "Operational AI audit in Paris: we identify what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
@@ -46,8 +46,8 @@ export const PARIS_COPY: VilleCopy = {
       en: "Individual AI coaching in Paris: 1-to-1 sessions on site at your Paris office or by video. Executives, managers and entrepreneurs across all 20 arrondissements and La Défense who want to build AI competence at their own pace, on their own business cases.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes en ligne IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes en ligne IA sur mesure à Paris : conception et déploiement de plateformes IA-native (chatbot RAG, search sémantique, agents conversationnels) pour PME tech parisiennes, scale-ups du Sentier et Station F, ou refonte IA pour PME franciliennes. Code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
@@ -82,7 +82,7 @@ export const PARIS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. L'audit IA est établi sur devis, pour les TPE et PME parisiennes comme pour les associations et les collectivités.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. L'audit IA est établi sur devis, pour les TPE et PME parisiennes comme pour les associations et les collectivités.",
         whyHere: [
           "Paris est notre premier pôle d'intervention : la majorité de nos audits y sont déclenchés.",
           "Tissu B2B parisien dense : cabinets d'expertise comptable, family offices, asset managers, conseil 8e/9e/16e, scale-ups Sentier-République, maisons de mode Marais.",
@@ -153,11 +153,11 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre d'un audit chez une PME parisienne ?",
-            a: "Nous ne donnons pas de chiffre avant d'avoir vu votre travail. Le livrable liste les tâches à automatiser chez vous (lecture de factures, comptes-rendus, qualification de leads, par exemple), le gain estimé pour chacune et l'ordre des priorités. Vous savez ainsi par quoi commencer, et pourquoi.",
+            a: "Nous ne donnons pas de chiffre avant d'avoir vu votre travail. Le livrable liste les tâches à automatiser dans votre entreprise (lecture de factures, comptes-rendus, qualification de leads, par exemple), le gain estimé pour chacune et l'ordre des priorités. Vous savez ainsi par quoi commencer, et pourquoi.",
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, pas d'extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée chez vous si la souveraineté est requise.",
+            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, pas d'extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée dans vos locaux si la souveraineté est requise.",
           },
           {
             q: "Comment se déroule la restitution finale ?",
@@ -353,7 +353,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -444,7 +444,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -460,7 +460,7 @@ export const PARIS_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction.",
           "Recette finale toujours en présentiel à Paris : passation de pouvoir, formation des équipes installées sur leur poste, documentation runbook remise.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques parisiens : cabinets d'expertise (lecture de factures), conseil 8e/9e (qualification de leads), scale-ups SaaS Sentier (agents support), maisons de mode Marais (génération de copy produit).",
+          "Cas typiques parisiens : cabinets d'expertise (lecture de factures), conseil 8e/9e (qualification de leads), scale-ups du logiciel en ligne Sentier (agents support), maisons de mode Marais (génération de copy produit).",
         ],
         methodology: [
           {
@@ -525,7 +525,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). RGPD strict, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -537,7 +537,7 @@ export const PARIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Votre runbook, vos modèles, vos données : tout reste chez vous, transférable à tout prestataire externe ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
+          "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Votre runbook, vos modèles, vos données : tout reste dans votre entreprise, transférable à tout prestataire externe ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
         hero: "Axion-IA.com's AI implementation in Paris brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory Paris kick-off.",
@@ -701,7 +701,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "Dans quels secteurs intervenez-vous en 1-to-1 à Paris ?",
-            a: "Tous les secteurs B2B parisiens : finance (asset management, banque, conseil), tech (SaaS, édition logicielle), mode et luxe, retail, services aux entreprises, juridique, communication. Le 1-to-1 s'adapte à n'importe quel métier car on part de vos propres documents et processus.",
+            a: "Tous les secteurs B2B parisiens : finance (asset management, banque, conseil), tech (logiciel en ligne, édition logicielle), mode et luxe, retail, services aux entreprises, juridique, communication. Le 1-to-1 s'adapte à n'importe quel métier car on part de vos propres documents et processus.",
           },
           {
             q: "Comment la confidentialité est-elle garantie ?",
@@ -709,7 +709,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             q: "En quoi est-ce différent d'un audit IA ou d'une implémentation ?",
-            a: "L'audit IA cartographie ce qui peut être automatisé chez vous et produit un livrable PDF chiffré ROI. L'implémentation met des cas IA en production dans vos outils. Le 1-to-1 est différent : c'est vous qui montez en compétence personnellement, sur vos propres cas, pour devenir autonome. Les trois formats sont complémentaires, pas substituables.",
+            a: "L'audit IA cartographie ce qui peut être automatisé dans votre entreprise et produit un livrable PDF chiffré ROI. L'implémentation met des cas IA en production dans vos outils. Le 1-to-1 est différent : c'est vous qui montez en compétence personnellement, sur vos propres cas, pour devenir autonome. Les trois formats sont complémentaires, pas substituables.",
           },
         ],
         guarantees:
@@ -805,9 +805,9 @@ export const PARIS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Paris des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Paris, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Paris des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Paris, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS parisiens : éditeurs de logiciel, scale-ups du Sentier, conseil 8e/9e, e-commerce et mode du Marais.",
+          "Projets web et logiciels en ligne parisiens : éditeurs de logiciel, scale-ups du Sentier, conseil 8e/9e, e-commerce et mode du Marais.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "De la TPE qui greffe un chatbot à la PME qui refond sa plateforme métier : on s'adapte à votre échelle.",
@@ -816,7 +816,7 @@ export const PARIS_COPY: VilleCopy = {
           {
             step: "Cadrage à Paris",
             detail:
-              "Atelier sur site : objectifs, parcours, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -836,7 +836,7 @@ export const PARIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -854,7 +854,7 @@ export const PARIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure, IA intégrée dès la conception, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -868,7 +868,7 @@ export const PARIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous l'UX/UI et le design, ou seulement l'IA ?",
-            a: "Les deux. On conçoit l'expérience complète à Paris — recherche utilisateur, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Les deux. On conçoit l'expérience complète à Paris — recherche utilisateur, wireframes, design system, maquettes Figma, prototype — pour un site, une application ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Peut-on augmenter un site parisien existant sans le refondre ?",
@@ -888,10 +888,10 @@ export const PARIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité du projet) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité du projet) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
       },
       en: {
-        hero: "In Paris, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Paris kick-off, remote iterations.",
+        hero: "In Paris, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Paris kick-off, remote iterations.",
         whyHere: [
           "Paris web & SaaS projects: software vendors, Sentier scale-ups, 8th/9th consulting, Marais e-commerce and fashion.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -902,7 +902,7 @@ export const PARIS_COPY: VilleCopy = {
           {
             step: "Scoping in Paris",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -974,7 +974,7 @@ export const PARIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on project complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-region provider or taken in-house.",
+          "Firm quote on a fixed package (depending on project complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Paris-region provider or taken in-house.",
       },
     },
   },
@@ -990,7 +990,7 @@ export const PARIS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs sont prioritaires à Paris ?",
-      a: "Nos déploiements parisiens couvrent en priorité la finance (cabinets d'expertise, family offices, asset managers), le conseil (cabinets stratégie, audit, juridique), la tech (scale-ups B2B SaaS, éditeurs logiciels), et le luxe (maisons de mode, cosmétique). Tout secteur B2B est éligible à un audit.",
+      a: "Nos déploiements parisiens couvrent en priorité la finance (cabinets d'expertise, family offices, asset managers), le conseil (cabinets stratégie, audit, juridique), la tech (scale-ups du logiciel en ligne B2B, éditeurs logiciels), et le luxe (maisons de mode, cosmétique). Tout secteur B2B est éligible à un audit.",
     },
     {
       q: "Pouvez-vous intervenir sur site dans nos bureaux parisiens ?",

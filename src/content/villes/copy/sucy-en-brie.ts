@@ -53,7 +53,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sucy-en-Brie (94370) combine deux réalités économiques rarement réunies : un site de fabrication de luxe nommé — la Manufacture Cartier Lunettes (Kering Eyewear, ~250 salariés, rue Benjamin Franklin à l'Écoparc) — et le plus grand parc d'activités d'Île-de-France, le SEGRO Parc des Petits Carreaux (70 ha, ~150 entreprises, ~3 000 emplois, géré par Sofibus), partagé avec Bonneuil-sur-Marne. Autour, six parcs d'activités (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) abritent un tissu B2B d'industrie légère, logistique et services. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro enfermement éditeur.",
+        hero: "Sucy-en-Brie (94370) combine deux réalités économiques rarement réunies : un site de fabrication de luxe nommé — la Manufacture Cartier Lunettes (Kering Eyewear, ~250 salariés, rue Benjamin Franklin à l'Écoparc) — et le plus grand parc d'activités d'Île-de-France, le SEGRO Parc des Petits Carreaux (70 ha, ~150 entreprises, ~3 000 emplois, géré par Sofibus), partagé avec Bonneuil-sur-Marne. Autour, six parcs d'activités (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) abritent un tissu B2B d'industrie légère, logistique et services. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes en ligne augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro enfermement éditeur.",
         whyHere: [
           "Industrie de précision et luxe : la Manufacture Cartier Lunettes (Kering Eyewear) fabrique à l'Écoparc montures optiques, solaires et acétate. Pour ce type de site, nous construisons des portails B2B de catalogue produit, des configurateurs et des outils de documentation technique enrichis par l'IA, intégrés aux systèmes internes sans dépendance à un éditeur.",
           "Logistique et industrie légère au SEGRO Parc des Petits Carreaux : avec Air Liquide Santé, Kärcher ou Ducros parmi les ~150 entreprises du parc, les besoins web tournent autour de portails fournisseurs, suivi de commandes et recherche documentaire — des plateformes que nous rendons IA-native (search sémantique, chatbot RAG sur vos référentiels).",
@@ -102,13 +102,13 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour les sites industriels et logistiques du SEGRO Parc des Petits Carreaux (Air Liquide Santé, Kärcher, Ducros) : portails fournisseurs/commandes, search sémantique sur documentation technique, agents conversationnels intégrés à vos ERP/PIM.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-déploiement",
+            price: "Programme web multi-déploiement",
             detail:
               "Pour les sites de groupes implantés à Sucy-en-Brie comme la Manufacture Cartier Lunettes (Kering Eyewear, Écoparc) : configurateurs produit, portails B2B catalogue, documentation technique augmentée par l'IA, gouvernance et hébergement souverain UE.",
           },
@@ -136,7 +136,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini à la signature. Hébergement en Union européenne, conformité RGPD par défaut, DPO sur demande. Aucun enfermement éditeur : le code, les contenus et les données restent intégralement à vous, transférables à tout prestataire du Val-de-Marne ou repris en interne. Devis remis à partir de 24-48 h selon la complexité, scope et prix clairs sans frais cachés. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'intégration IA sur mesure pour les entreprises de Sucy-en-Brie, de l'Écoparc aux Petits Carreaux.",
+          "Engagement contractuel sur le périmètre défini à la signature. Hébergement en Union européenne, conformité RGPD par défaut, DPO sur demande. Aucun enfermement éditeur : le code, les contenus et les données restent intégralement à vous, transférables à tout prestataire du Val-de-Marne ou repris en interne. Devis remis selon la complexité, scope et prix clairs sans frais cachés. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'intégration IA sur mesure pour les entreprises de Sucy-en-Brie, de l'Écoparc aux Petits Carreaux.",
       },
       en: {
         hero: "Sucy-en-Brie (94370) combines two rarely co-located economic realities: a named luxury manufacturing site — the Manufacture Cartier Lunettes (Kering Eyewear, ~250 staff, rue Benjamin Franklin at the Écoparc) — and the largest business park in the Île-de-France region, the SEGRO Parc des Petits Carreaux (70 ha, ~150 companies, ~3,000 jobs, managed by Sofibus), shared with Bonneuil-sur-Marne. Around them, six activity parks (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) host a B2B fabric of light industry, logistics and services. Axion-IA.com builds AI-augmented websites and SaaS platforms for these companies — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope defined at signature. Hosting in the European Union, GDPR compliance by default, DPO on request. No vendor lock-in: code, content and data remain entirely yours, transferable to any Val-de-Marne provider or taken in-house. Quote delivered from 24-48 h depending on complexity, clear scope and price with no hidden fees. We claim UX/UI, mobile-first, multi-CMS e-commerce and custom AI integration for Sucy-en-Brie companies, from the Écoparc to Petits Carreaux.",
+          "Contractual commitment on the scope defined at signature. Hosting in the European Union, GDPR compliance by default, DPO on request. No vendor lock-in: code, content and data remain entirely yours, transferable to any Val-de-Marne provider or taken in-house. Quote delivered depending on complexity, clear scope and price with no hidden fees. We claim UX/UI, mobile-first, multi-CMS e-commerce and custom AI integration for Sucy-en-Brie companies, from the Écoparc to Petits Carreaux.",
       },
     },
   },

@@ -84,7 +84,9 @@
 }
 .cc-app .cc-nv select,
 .cc-app .cc-nv input[type="number"],
-.cc-app .cc-nv input[type="date"] {
+.cc-app .cc-nv input[type="date"],
+/* La zone des titres vit aussi hors de `.cc-nv` (récapitulatif, bloc « Lancer ») : classe seule. */
+.cc-app textarea.cc-titres-zone {
   min-height: 44px;
   font-size: 14px;
   border: 2px solid var(--cc-gris-s);

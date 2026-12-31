@@ -48,8 +48,8 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: "Individual AI coaching in Villeurbanne: 1-to-1 sessions for executives, tech founders and researcher-entrepreneurs from campus Doua and Carré de Soie. Programme tailored to your role, your sector and your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME tech villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Villeurbanne tech SMEs — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME tech villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and AI online software for Villeurbanne tech SMEs — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -386,7 +386,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -478,7 +478,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -560,7 +560,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             q: "Mes données IT ou R&D restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Pour les secteurs techniques sensibles (R&D, propriété industrielle, données clients), nous appliquons les contraintes souveraineté et conformité dès la conception.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Pour les secteurs techniques sensibles (R&D, propriété industrielle, données clients), nous appliquons les contraintes souveraineté et conformité dès la conception.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -750,11 +750,11 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             q: "Peut-on démarrer rapidement à Villeurbanne ?",
-            a: "Oui. Un premier échange de cadrage peut se tenir dans les jours suivant votre demande. Le programme démarre dès que le brief initial est validé et la confidentialité assurée.",
+            a: "Oui. Un premier échange de cadrage peut se tenir dans les jours suivant votre demande. Le programme démarre dès que le brief initial est validé.",
           },
         ],
         guarantees:
-          "Programme calibré à votre rythme et vos objectifs — pas de contenu recyclé générique. Confidentialité garantie (Confidentialité stricte). Outils opérationnels après chaque session : vous repartez avec des habitudes et une stack IA installée.",
+          "Programme calibré à votre rythme et vos objectifs — pas de contenu recyclé générique. Confidentialité stricte. Outils opérationnels après chaque session : vous repartez avec des habitudes et une stack IA installée.",
       },
       en: {
         hero: "Axion-IA.com's individual AI coaching in Villeurbanne (69100) targets executives, tech founders, researcher-entrepreneurs and IT managers who want to accelerate their AI skills at their own pace. 1-to-1 sessions on site or hybrid, tailored to your role, your Villeurbanne sector (IT, engineering, R&D, industry) and your real use cases.",
@@ -851,9 +851,9 @@ export const VILLEURBANNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Villeurbanne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villeurbanne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Villeurbanne des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villeurbanne, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS villeurbannais : campus LyonTech-La Doua (INSA, CPE, UCBL, CNRS, Inria), intégrateurs IT & PME tech, industrie (FORVIA MATERI'ACT), startups du Carré de Soie — distinctement de Lyon.",
+          "Projets web et logiciels en ligne villeurbannais : campus LyonTech-La Doua (INSA, CPE, UCBL, CNRS, Inria), intégrateurs IT & PME tech, industrie (FORVIA MATERI'ACT), startups du Carré de Soie — distinctement de Lyon.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Écosystème tech & recherche : plateformes IA-native, RAG, agents — on parle le langage technique de La Doua. Hébergement UE souverain, RGPD strict.",
@@ -862,7 +862,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Villeurbanne",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -882,7 +882,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -900,7 +900,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, deeptech ou portail client sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -914,7 +914,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Villeurbanne — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Villeurbanne — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous travaillez avec l'écosystème tech & recherche de La Doua ?",
@@ -934,12 +934,12 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région lyonnaise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région lyonnaise ou repris en interne.",
       },
       en: {
-        hero: "In Villeurbanne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Villeurbanne kick-off, remote iterations.",
+        hero: "In Villeurbanne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Villeurbanne kick-off, remote iterations.",
         whyHere: [
-          "Villeurbanne web & SaaS projects: LyonTech-La Doua campus (INSA, CPE, UCBL, CNRS, Inria), IT integrators & tech SMEs, industry (FORVIA MATERI'ACT), Carré de Soie startups — distinctly from Lyon.",
+          "Villeurbanne web and online software projects: LyonTech-La Doua campus (INSA, CPE, UCBL, CNRS, Inria), IT integrators & tech SMEs, industry (FORVIA MATERI'ACT), Carré de Soie startups — distinctly from Lyon.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Tech & research ecosystem: AI-native platforms, RAG, agents — we speak the technical language of La Doua. Sovereign EU hosting, strict GDPR.",
@@ -948,7 +948,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           {
             step: "Scoping in Villeurbanne",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -1020,7 +1020,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Lyon-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Lyon-area provider or taken in-house.",
       },
     },
   },

@@ -9,9 +9,9 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
   pitchEn:
     "Morsang-sur-Orge (91), 21 667 habitants, commune résidentielle dense de l'Essonne située à 23 km au sud de Paris, à 7 km à l'ouest d'Évry et à 7 km au sud d'Orly. Tissu économique fortement tertiaire (64 %) avec deux zones d'activités principales (Buisson foireux et route de Corbeil), densité 4 936 hab/km². Desservie depuis décembre 2023 par le tramway T12 vers Massy-Palaiseau et Évry-Courcouronnes. Axion-IA.com accompagne les TPE, PME de services et artisans de la rive ouest de l'Orge.",
   directAnswerFr:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Morsang-sur-Orge (Essonne) auprès des TPE, PME de services tertiaires, professions libérales et artisans. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Conformité RGPD intégrée, pas de no-code, pas de dépendance SaaS opaque.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Morsang-sur-Orge (Essonne) auprès des TPE, PME de services tertiaires, professions libérales et artisans. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Conformité RGPD intégrée, pas d'outil à assembler, pas de dépendance à un logiciel en ligne opaque.",
   directAnswerEn:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Morsang-sur-Orge (Essonne) auprès des TPE, PME de services tertiaires, professions libérales et artisans. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Conformité RGPD intégrée, pas de no-code, pas de dépendance SaaS opaque.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Morsang-sur-Orge (Essonne) auprès des TPE, PME de services tertiaires, professions libérales et artisans. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Nous intervenons partout en France, dans vos locaux. Conformité RGPD intégrée, pas d'outil à assembler, pas de dépendance à un logiciel en ligne opaque.",
   seoHook: "services tertiaires & professions libérales",
   ecosystemFr:
     "Morsang-sur-Orge est une commune dense de l'Essonne, intégrée à l'unité urbaine de Paris. Économie résidentielle et tertiaire : 64 % des établissements relèvent du secteur tertiaire en 2010, 15 % de l'administration publique. Deux zones d'activités (Buisson foireux et route de Corbeil) accueillent TPE de services, commerces, artisans BTP et professions libérales. La proximité d'Évry (préfecture, université Paris-Saclay) et d'Orly (zone aéroportuaire) structure un bassin d'emploi mixte. Le tramway T12 (depuis 2023) renforce la connexion vers le pôle Massy-Saclay.",
@@ -50,7 +50,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Morsang-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune dense de l'Essonne (21 667 habitants, 4 936 hab/km²), dont l'économie est fortement tertiaire (64 % des établissements) et faite de professions libérales, de PME de services et d'artisans répartis sur les zones du Buisson foireux et de la route de Corbeil, entre le parc Jean-Vilar et la rive ouest de l'Orge. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Morsang-sur-Orge, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Morsang-sur-Orge des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune dense de l'Essonne (21 667 habitants, 4 936 hab/km²), dont l'économie est fortement tertiaire (64 % des établissements) et faite de professions libérales, de PME de services et d'artisans répartis sur les zones du Buisson foireux et de la route de Corbeil, entre le parc Jean-Vilar et la rive ouest de l'Orge. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Morsang-sur-Orge, itérations à distance.",
         whyHere: [
           "Tissu très majoritairement tertiaire (64 % des établissements : conseil, finance, assurance), auquel s'ajoutent 15 % d'administration publique et de services collectifs : un terrain idéal pour des portails clients, des espaces de prise de rendez-vous en ligne et des parcours de service augmentés à l'IA autour du centre-ville et du complexe culturel Le Parc, plutôt que des refontes lourdes et coûteuses.",
           "Forte densité de professions libérales (santé, juridique) sur la rive ouest de l'Orge, à proximité du pôle hospitalo-universitaire d'Évry et de Paris-Saclay : nos chatbots RAG et nos agents automatisent la prise de RDV, la réponse aux patients ou clients et la génération de comptes-rendus, ancrés sur vos propres documents, avec une UX mobile-first soignée.",
@@ -61,7 +61,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Cadrage à Morsang-sur-Orge",
             detail:
-              "Atelier sur site (cabinet, commerce ou local des zones du Buisson foireux ou de la route de Corbeil, ou près du parc Jean-Vilar) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cabinet, commerce ou local des zones du Buisson foireux ou de la route de Corbeil, ou près du parc Jean-Vilar) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
           },
         ],
         pricing: [
@@ -99,7 +99,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Portail client ou plateforme métier sur mesure pour les acteurs structurants du tertiaire essonnien (conseil, finance, assurance), IA intégrée, branchée sur votre SI (CRM, ERP, outils de facturation), avec recherche sémantique et agents.",
           },
@@ -117,7 +117,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Mes données patients ou clients restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Un point clé pour les professions libérales de santé et du juridique de Morsang-sur-Orge, nombreuses sur la rive ouest de l'Orge : vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance SaaS opaque.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Un point clé pour les professions libérales de santé et du juridique de Morsang-sur-Orge, nombreuses sur la rive ouest de l'Orge : vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance à un logiciel en ligne opaque.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -133,10 +133,10 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée ni de régie. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Le tout documenté, repris en interne par vos équipes ou transférable à tout prestataire local de l'Essonne — Savigny-sur-Orge, Évry-Courcouronnes, Massy — sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée ni de régie. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Le tout documenté, repris en interne par vos équipes ou transférable à tout prestataire local de l'Essonne — Savigny-sur-Orge, Évry-Courcouronnes, Massy — sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Morsang-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune dense de l'Essonne (21 667 habitants, 4 936 hab/km²), dont l'économie est fortement tertiaire (64 % des établissements) et faite de professions libérales, de PME de services et d'artisans répartis sur les zones du Buisson foireux et de la route de Corbeil, entre le parc Jean-Vilar et la rive ouest de l'Orge. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Morsang-sur-Orge, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Morsang-sur-Orge des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune dense de l'Essonne (21 667 habitants, 4 936 hab/km²), dont l'économie est fortement tertiaire (64 % des établissements) et faite de professions libérales, de PME de services et d'artisans répartis sur les zones du Buisson foireux et de la route de Corbeil, entre le parc Jean-Vilar et la rive ouest de l'Orge. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Morsang-sur-Orge, itérations à distance.",
         whyHere: [
           "Tissu très majoritairement tertiaire (64 % des établissements : conseil, finance, assurance), auquel s'ajoutent 15 % d'administration publique et de services collectifs : un terrain idéal pour des portails clients, des espaces de prise de rendez-vous en ligne et des parcours de service augmentés à l'IA autour du centre-ville et du complexe culturel Le Parc, plutôt que des refontes lourdes et coûteuses.",
           "Forte densité de professions libérales (santé, juridique) sur la rive ouest de l'Orge, à proximité du pôle hospitalo-universitaire d'Évry et de Paris-Saclay : nos chatbots RAG et nos agents automatisent la prise de RDV, la réponse aux patients ou clients et la génération de comptes-rendus, ancrés sur vos propres documents, avec une UX mobile-first soignée.",
@@ -147,7 +147,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Cadrage à Morsang-sur-Orge",
             detail:
-              "Atelier sur site (cabinet, commerce ou local des zones du Buisson foireux ou de la route de Corbeil, ou près du parc Jean-Vilar) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cabinet, commerce ou local des zones du Buisson foireux ou de la route de Corbeil, ou près du parc Jean-Vilar) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -167,7 +167,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible), documentation et passation incluses. Vos équipes pilotent l'outil en autonomie depuis Morsang-sur-Orge, sans verrou propriétaire ni abonnement imposé, transférable à tout prestataire de l'Essonne.",
           },
         ],
         pricing: [
@@ -203,7 +203,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Mes données patients ou clients restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Un point clé pour les professions libérales de santé et du juridique de Morsang-sur-Orge, nombreuses sur la rive ouest de l'Orge : vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance SaaS opaque.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Un point clé pour les professions libérales de santé et du juridique de Morsang-sur-Orge, nombreuses sur la rive ouest de l'Orge : vous gardez la propriété complète de vos données et modèles, sans verrou ni dépendance à un logiciel en ligne opaque.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -219,7 +219,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée ni de régie. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Le tout documenté, repris en interne par vos équipes ou transférable à tout prestataire local de l'Essonne — Savigny-sur-Orge, Évry-Courcouronnes, Massy — sans dépendance à Axion-IA.com.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée ni de régie. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Le tout documenté, repris en interne par vos équipes ou transférable à tout prestataire local de l'Essonne — Savigny-sur-Orge, Évry-Courcouronnes, Massy — sans dépendance à Axion-IA.com.",
       },
     },
   },
@@ -227,7 +227,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une intervention IA à Morsang-sur-Orge ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site, livré sous 5 jours ouvrés), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics consultables.",
+      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics consultables.",
     },
     {
       q: "Intervenez-vous à Morsang-sur-Orge ?",
@@ -243,7 +243,7 @@ export const MORSANG_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Morsang-sur-Orge ?",
-      a: "Conformité RGPD intégrée dès la conception : hébergement UE, anonymisation, registre des traitements, DPA fourni. Code custom auditable, pas de dépendance SaaS US opaque. Conforme AI Act EU applicable 2026.",
+      a: "Conformité RGPD intégrée dès la conception : hébergement UE, anonymisation, registre des traitements, DPA fourni. Code custom auditable, pas de dépendance à un logiciel en ligne américain opaque. Conforme AI Act EU applicable 2026.",
     },
     {
       q: "Quel est le délai d'intervention à Morsang-sur-Orge ?",

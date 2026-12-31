@@ -8,54 +8,79 @@ export type Porte = "rendez-vous" | "demande-diagnostic";
 
 export const CHEMIN_APPEL = "/appel";
 export const CHEMIN_PORTE_DIAGNOSTIC = "/appel/demande-diagnostic";
-export const DATE_MAJ_ISO = "2026-12-19";
-export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-31";
+export const DATE_MAJ_LISIBLE = "31 décembre 2026";
 
-export const MENTION_RESERVE =
-  "Pour les entreprises, associations et collectivités qui souhaitent travailler avec\u00a0nous.";
-
-/** Ligne d'aiguillage : les adresses existent déjà (vérifiées par le test des liens). */
-export const AIGUILLAGE = [
+/**
+ * « Vous êtes… » : les cinq réponses, dans l'ordre affiché. `client` ouvre le calendrier ; `presse` mène
+ * droit au formulaire presse ; les autres ouvrent un panneau. « partenaire », jamais « apporteur d'affaires ».
+ */
+export const PROFILS = [
   {
-    question: "Vous cherchez un emploi ou une mission ?",
-    court: "Emploi ?",
-    lien: "Nous rejoindre",
-    href: "/fr/carrieres",
-    picto: "i-emploi",
+    profil: "client",
+    ancre: "creneaux",
+    libelle: "Une entreprise, une association ou une collectivité",
+    picto: "i-entreprise",
+    texte: "Vous voulez travailler avec nous, quelle que soit votre taille.",
+    appel: "Voir les créneaux",
   },
   {
-    question: "Journaliste ?",
-    court: "Presse ?",
-    lien: "Contact presse",
-    href: "/fr/presse",
+    profil: "presse",
+    libelle: "Journaliste",
     picto: "i-presse",
+    // Le choix mène droit au formulaire de demande presse, sans panneau. `liens` : refus à l'écran 2.
+    href: "/fr/presse#presse-form",
+    liens: [
+      { libelle: "Espace presse", href: "/fr/presse" },
+      { libelle: "Nous écrire", href: "/fr/contact?type=presse" },
+    ],
   },
   {
-    question: "Déjà partenaire ?",
-    court: "Déjà partenaire ?",
-    lien: "Votre espace",
-    href: "/apporteur/dossier/retrouver",
+    profil: "candidat",
+    ancre: "candidat",
+    libelle: "Candidat à un emploi ou une mission",
+    picto: "i-emploi",
+    texte: "Merci de votre intérêt. Nos offres et la candidature sont ici.",
+    liens: [{ libelle: "Nous rejoindre", href: "/fr/carrieres" }],
+  },
+  {
+    profil: "partenaire",
+    ancre: "partenaire",
+    libelle: "Partenaire ou futur partenaire",
     picto: "i-lien",
+    texte: "Merci. Choisissez votre situation.",
+    liens: [
+      { libelle: "Déjà partenaire", href: "/apporteur/dossier/retrouver" },
+      { libelle: "Futur partenaire", href: "/fr/devenir-commercial-ia" },
+    ],
   },
   {
-    question: "Autre demande ?",
-    court: "Autre ?",
-    lien: "Nous écrire",
-    href: "/fr/contact",
+    profil: "autre",
+    ancre: "autre",
+    libelle: "Autre proposition",
     picto: "i-stylo",
+    texte: "Présentez-nous votre proposition par écrit.",
+    liens: [{ libelle: "Nous écrire", href: "/fr/contact?type=autre" }],
   },
 ] as const;
+
+/** Les textes communs à la question et à ses réponses. */
+export const AIGUILLE = {
+  question: "Vous êtes…",
+  reserve: "Ce calendrier est réservé aux organisations qui veulent travailler avec nous.",
+  retour: "Revenir au calendrier",
+  pourQui: "Pour les entreprises, associations et collectivités, quelle que soit leur taille.",
+  pasEntreprise: "Votre demande est différente ?",
+  heure: "Heure de Paris. Vous pourrez ajouter un mot à l’étape suivante.",
+  indisponible: "Ce créneau n’est plus disponible. Choisissez-en un autre.",
+  changer: "Vous pouvez changer votre réponse ci-dessous.",
+} as const;
 
 export const PORTES = {
   "rendez-vous": {
     h1: { avant: "Réserver ", accent: "un appel", apres: "" },
     h1Texte: "Réserver un appel",
-    appui:
-      "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge.",
-    carte: "Réserver un appel",
-    carteTexte: "En visio ou par téléphone, pour parler de votre projet.",
-    carteCourt: "En visio ou par téléphone",
-    carteMicro: "Gratuit et sans engagement",
+    appui: "Un échange gratuit et sans engagement, en visio ou par téléphone.",
     surtitreCoordonnees: "Appel",
     h1Coordonnees: { avant: "Vos ", accent: "coordonnées", apres: "" },
     h1CoordonneesTexte: "Vos coordonnées",
@@ -70,10 +95,6 @@ export const PORTES = {
     h1Texte: "Décrivez d’abord votre besoin",
     appui:
       "Dites-nous d’abord ce qui vous occupe, puis un échange gratuit et sans engagement, en visio ou par téléphone.",
-    carte: "Décrire d’abord mon besoin",
-    carteTexte: "Dites-nous d’abord ce qui vous occupe : nous préparons l’échange à partir de là.",
-    carteCourt: "Dites-nous d’abord",
-    carteMicro: "Puis un échange gratuit et sans engagement",
     surtitreCoordonnees: "Votre besoin",
     h1Coordonnees: { avant: "Votre ", accent: "besoin", apres: " et vos coordonnées" },
     h1CoordonneesTexte: "Votre besoin et vos coordonnées",
@@ -101,27 +122,6 @@ export const ETAPES_AVANT = [
   },
 ] as const;
 export const PICTO_ETAPE_3 = "il-echange";
-/** Aucun créneau et formulaire « On vous rappelle » : ni e-mail ni rappels de rendez-vous ne partent, on ne les promet pas. */
-export const ETAPES_RAPPEL = [
-  {
-    titre: "Vous laissez votre numéro",
-    court: "Votre numéro",
-    texte: "Choisissez le moment qui vous convient.",
-    picto: "il-lire",
-  },
-  {
-    titre: "Nous vous rappelons",
-    court: "Nous vous rappelons",
-    texte: "Au numéro que vous avez laissé.",
-    picto: "il-cloche",
-  },
-  {
-    titre: "Vous échangez avec l’équipe",
-    court: "Votre échange",
-    texte: "Au téléphone, vous parlez de votre projet.",
-    picto: PICTO_ETAPE_3,
-  },
-] as const;
 /** Pied du ticket « Votre créneau » (identique pour les deux portes). */
 export const PIED_TICKET = "Un échange gratuit et sans engagement";
 
@@ -134,10 +134,8 @@ export const NOM_FIL = "Réserver un appel";
 export const TITRE_META = "Appel gratuit : par où commencer avec l’IA";
 export const DESCRIPTION_META =
   "Réserver un appel avec Axion-IA.com : un échange gratuit et sans engagement, en visio ou par téléphone. Choisissez un créneau, c’est réservé.";
-/** Sans créneau affiché, l'introduction s'arrête là : aucun créneau à choisir. */
-export const EN_BREF_SANS_CRENEAU =
-  "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge.";
-export const EN_BREF = `${EN_BREF_SANS_CRENEAU} Vous choisissez votre créneau en ligne.`;
+/** L'introduction visible sous le titre (reprise par la description structurée). */
+export const EN_BREF = PORTES["rendez-vous"].appui;
 
 export const INDISPONIBLE = {
   titre: "Les créneaux ne s’affichent pas pour le moment.",
@@ -182,10 +180,6 @@ export const FAQ = [
     r: "Oui. Le premier échange avec Axion-IA.com est gratuit et sans engagement. Vous parlez de votre projet avec un membre de l’équipe, en visio ou par téléphone, et vous décidez ensuite de la suite à donner.",
   },
   {
-    q: "Réserver un appel ou décrire d’abord mon besoin : lequel choisir ?",
-    r: "Réserver un appel, c’est un échange simple pour parler de votre projet. Décrire d’abord votre besoin prépare l’échange : vous nous dites ce qui vous occupe. Dans les deux cas, l’échange est gratuit et sans engagement.",
-  },
-  {
     q: "Faut-il choisir la visio ou le téléphone ?",
     r: "Vous choisissez au moment de réserver. En visio, vous recevez un lien de connexion dans l’e-mail de confirmation. Par téléphone, nous vous appelons au numéro que vous avez indiqué, à l’heure de l’échange.",
   },
@@ -197,16 +191,6 @@ export const FAQ = [
     q: "Puis-je déplacer ou annuler l’échange ?",
     r: "Oui, d’un clic. L’e-mail de confirmation contient un lien pour déplacer le rendez-vous et un lien pour l’annuler. Vous pouvez aussi nous écrire par le formulaire de contact.",
   },
-  {
-    q: "À quoi sert mon numéro de téléphone ?",
-    r: "Il sert à vous appeler à l’heure de l’échange, ou à vous joindre si la visio ne démarre pas.",
-  },
-] as const;
-
-export const PIED_FAQ = [
-  { href: "/fr/journee-ia", libelle: "Voir la Journée IA" },
-  { href: "/fr/equipe", libelle: "rencontrer l’équipe" },
-  { href: "/fr/contact", libelle: "écrire à Axion-IA.com" },
 ] as const;
 
 /** Écran 2 : formulaire. */
@@ -229,7 +213,6 @@ export const FORMULAIRE = {
     libelle: "Politique de confidentialité",
     href: "/fr/politique-confidentialite",
   },
-  reperes: ["Échange gratuit", "Sans engagement", "Visio ou téléphone"],
   titreEtapes: "Ce qui va se passer",
 } as const;
 

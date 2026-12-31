@@ -145,7 +145,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "avec vos documents",
       answer:
         "Cet assistant IA répond aux visiteurs de votre site avec vos propres documents : pages, fiches produit, FAQ. Chaque réponse indique sa source. Quand il ne sait pas, il le dit et passe la main à une personne. Vous choisissez avec nous, au démarrage, les contenus qu’il peut lire.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change pour vous",
       benefits: [
@@ -225,12 +225,12 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           id: "delai",
           question: "Combien de temps pour le mettre en ligne ?",
           answer:
-            "Quelques semaines selon le volume de contenus et le niveau d'intégration. On vous donne un périmètre et un délai fermes sous 48 h.",
+            "Cela dépend du volume de contenus, du niveau d'intégration et des accès à vos outils. Le périmètre et le calendrier se fixent avec vous, au devis écrit.",
         },
       ],
       ctaBlockTitle: "Un chatbot fiable, ancré sur vos contenus",
       ctaBlockDescription:
-        "Décrivez votre site et vos contenus : on revient sous 48 h avec un périmètre précis, un forfait fixe et un délai garanti.",
+        "Décrivez votre site et vos contenus : vous recevez un périmètre précis et un devis écrit, où le calendrier se fixe avec vous.",
       why: {
         title: "Le problème d'un",
         titleEm: "chatbot classique",
@@ -256,7 +256,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "without making things up",
       answer:
         "We graft onto your site a conversational assistant grounded in your real content: it answers visitors with sourced replies, knows how to say « I don't know » and hands over to a human outside its scope. EU-hosted, your data stays yours.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes for you",
       benefits: [
@@ -333,12 +333,12 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           id: "delai",
           question: "How long to go live?",
           answer:
-            "A few weeks depending on content volume and integration depth. We give a firm scope and timeline within 48 h.",
+            "It depends on content volume, integration depth and access to your tools. The scope and schedule are agreed with you in the written quote.",
         },
       ],
       ctaBlockTitle: "A reliable chatbot, grounded in your content",
       ctaBlockDescription:
-        "Describe your site and content: we come back within 48 h with a precise scope, fixed fee and guaranteed timeline.",
+        "Describe your site and content: you receive a precise scope and a written quote, with the schedule agreed together.",
       why: {
         title: "The problem with a",
         titleEm: "classic chatbot",
@@ -412,7 +412,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "qui comprend vraiment vos clients",
       answer:
         "Votre site remplace sa recherche par mots exacts par une recherche intelligente : elle comprend ce que le visiteur veut dire et trouve le bon produit ou le bon contenu, même s’il l’a formulé autrement. Nous l’ajoutons à votre site ou à votre boutique en ligne actuelle.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -490,7 +490,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Une recherche qui convertit",
       ctaBlockDescription:
-        "Décrivez votre site ou e-commerce : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site ou e-commerce : nous vous proposons un périmètre et un devis écrit, et le calendrier se fixe avec vous.",
       why: {
         title: "Le problème de la",
         titleEm: "recherche par mot-clé",
@@ -516,7 +516,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "truly understands",
       answer:
         "We replace your site's exact-keyword search with semantic search: it understands visitor intent and finds the right content or product, even phrased differently. Result: fewer bounces, more conversions.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -592,7 +592,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Search that converts",
       ctaBlockDescription:
-        "Describe your site or store: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your site or store: we propose a scope and a written quote, and agree the schedule with you.",
       why: {
         title: "The problem with",
         titleEm: "keyword search",
@@ -650,14 +650,13 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           prefixEn: "3",
           labelFr: "En ligne vite",
           labelEn: "Live fast",
-          detailFr: "Quelques semaines, pas un projet de refonte de plusieurs mois.",
-          detailEn: "A few weeks, not a multi-month rebuild.",
+          detailFr: "Une brique ciblée, pas un chantier de refonte.",
+          detailEn: "One targeted brick, not a full rebuild.",
         },
       ],
       ariaFr:
-        "Schéma : on garde votre site existant, on y greffe la brique IA utile, en ligne en quelques semaines sans refonte.",
-      ariaEn:
-        "Diagram: we keep your existing site, graft the useful AI brick, live in weeks with no rebuild.",
+        "Schéma : on garde votre site existant, on y greffe la brique IA utile, sans refonte.",
+      ariaEn: "Diagram: we keep your existing site, graft the useful AI brick, with no rebuild.",
     },
     fr: {
       eyebrow: "Augmentation · sans refonte",
@@ -665,7 +664,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "on garde votre site",
       answer:
         "Pas besoin de refaire votre site pour profiter de l’IA. Nous greffons ce qui vous sert (un assistant qui répond à vos clients, une recherche qui les comprend, des tâches automatiques) sur votre site actuel, quelle que soit sa technologie, sans casser ce qui marche déjà.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -677,7 +676,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         {
           title: "Vite en ligne",
           description:
-            "Quelques semaines au lieu d'un projet de refonte de plusieurs mois. Vous mesurez l'impact rapidement.",
+            "Une brique ajoutée à l'existant au lieu d'un projet de refonte. Vous mesurez son effet sur un périmètre clair.",
         },
         {
           title: "Sur n'importe quelle technologie",
@@ -685,7 +684,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
             "WordPress, Shopify, Webflow, Next.js, Laravel… on s'adapte à votre stack, sans vous imposer la nôtre.",
         },
         {
-          title: "Forfait fixe, code à vous",
+          title: "Devis écrit, code à vous",
           description: "Périmètre clair, prix ferme, pas de régie. Le code livré vous appartient.",
         },
       ],
@@ -711,7 +710,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       metricsTitle: "Ce qu'on observe",
       metrics: [
         { number: "0", suffix: "refonte", label: "On garde votre site" },
-        { number: "≈ sem.", suffix: "", label: "Mise en ligne rapide" },
+        { number: "API", suffix: "", label: "Branchée sur votre existant" },
         { number: "UE", suffix: "", label: "Hébergement conforme RGPD" },
       ],
       faqTitle: "Questions fréquentes",
@@ -738,12 +737,12 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           id: "delai",
           question: "Combien de temps ?",
           answer:
-            "Quelques semaines selon la brique. Périmètre et délai fermes sous 48 h après votre description.",
+            "La brique choisie, vos outils en place et les accès aux données font le calendrier. Il se fixe avec vous, au devis écrit.",
         },
       ],
       ctaBlockTitle: "Profitez de l'IA sans refaire votre site",
       ctaBlockDescription:
-        "Décrivez votre site et votre besoin : on revient sous 48 h avec la brique la plus utile, un forfait fixe et un délai.",
+        "Décrivez votre site et votre besoin : nous vous indiquons la brique la plus utile, puis un devis écrit précise le périmètre et le calendrier.",
       why: {
         title: "Refondre,",
         titleEm: "le faux réflexe",
@@ -768,8 +767,8 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       title: "Add AI to your site",
       titleEm: "without redoing it all",
       answer:
-        "You don't need to rebuild your site to benefit from AI. We graft the useful brick (grounded chatbot, semantic search, automation) onto your existing site, whatever your technology — in a few weeks, without breaking what already works.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+        "You don't need to rebuild your site to benefit from AI. We graft the useful brick (grounded chatbot, semantic search, automation) onto your existing site, whatever your technology, without breaking what already works.",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -780,14 +779,15 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         },
         {
           title: "Live fast",
-          description: "A few weeks instead of a multi-month rebuild. You measure impact quickly.",
+          description:
+            "A brick added to what you have instead of a rebuild. You measure its effect on a clear scope.",
         },
         {
           title: "On any technology",
           description: "WordPress, Shopify, Webflow, Next.js, Laravel… we adapt to your stack.",
         },
         {
-          title: "Fixed fee, code yours",
+          title: "Written quote, code yours",
           description: "Clear scope, firm price, no time-and-materials. Delivered code is yours.",
         },
       ],
@@ -810,7 +810,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       metricsTitle: "What we observe",
       metrics: [
         { number: "0", suffix: "rebuild", label: "We keep your site" },
-        { number: "≈ wks", suffix: "", label: "Fast go-live" },
+        { number: "API", suffix: "", label: "Plugged into what you have" },
         { number: "EU", suffix: "", label: "GDPR-compliant hosting" },
       ],
       faqTitle: "Frequently asked",
@@ -836,12 +836,13 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         {
           id: "delai",
           question: "How long?",
-          answer: "A few weeks depending on the brick. Firm scope and timeline within 48 h.",
+          answer:
+            "The brick you pick, your current tools and data access drive the schedule. It is agreed with you in the written quote.",
         },
       ],
       ctaBlockTitle: "Benefit from AI without redoing your site",
       ctaBlockDescription:
-        "Describe your site and need: we come back within 48 h with the most useful brick, a fixed fee and a timeline.",
+        "Describe your site and need: we point to the most useful brick, then a written quote sets out scope and schedule.",
       why: {
         title: "Rebuilding,",
         titleEm: "the false reflex",
@@ -915,7 +916,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "avec l’IA intégrée dès le départ",
       answer:
         "Quand l’IA est au cœur de votre produit, on ne la greffe pas : on construit la plateforme autour d’elle, sur mesure, dès la conception. Elle est branchée sur vos données métier. Cette page s’adresse à ceux qui créent un produit ; pour ajouter l’IA à un site existant, voyez le hub.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -994,7 +995,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Construisez votre plateforme IA-native",
       ctaBlockDescription:
-        "Décrivez votre produit : on revient sous 48 h avec un premier jalon cadré, un forfait fixe et un délai garanti.",
+        "Décrivez votre produit : nous cadrons avec vous un premier jalon, avec son devis écrit et son calendrier.",
       why: {
         title: "Greffer ne suffit pas",
         titleEm: "toujours",
@@ -1020,7 +1021,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "AI-native platform",
       answer:
         "When AI is at the heart of your product, we don't graft it: we build a bespoke platform designed around it from day one. Wired to your business data, EU-hosted, code and ownership fully yours.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -1097,7 +1098,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Build your AI-native platform",
       ctaBlockDescription:
-        "Describe your product: we come back within 48 h with a scoped first milestone, a fixed fee and a guaranteed timeline.",
+        "Describe your product: we scope a first milestone with you, with its written quote and schedule.",
       why: {
         title: "Grafting isn't",
         titleEm: "always enough",
@@ -1170,7 +1171,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "les bons articles, au bon moment",
       answer:
         "Nous ajoutons à votre site ou à votre boutique en ligne un moteur de recommandation IA : il comprend ce que cherche chaque visiteur et lui suggère les produits qui vont avec. Vous n’avez plus à choisir à la main les produits à mettre en avant. Nous le branchons sur votre site actuel, sans cookie tiers.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -1240,7 +1241,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Des recommandations qui augmentent le panier",
       ctaBlockDescription:
-        "Décrivez votre site ou boutique : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site ou boutique : vous recevez un périmètre et un devis écrit, et nous arrêtons ensemble le calendrier.",
       why: {
         title: "Les reco « bestsellers »",
         titleEm: "ne marchent plus",
@@ -1266,7 +1267,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "that sell",
       answer:
         "We add to your site or store an AI recommendation engine that understands each visitor's intent and suggests the right complementary products — automatic cross-sell and up-sell. Result: a higher average cart, with no manual effort.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -1336,7 +1337,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Recommendations that lift the cart",
       ctaBlockDescription:
-        "Describe your site or store: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Tell us about your site or store: you get a written scope and quote, with a schedule set together.",
       why: {
         title: "Bestseller recommendations",
         titleEm: "no longer work",
@@ -1410,7 +1411,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "avec vos articles",
       answer:
         "Votre site est sur WordPress ? Nous y ajoutons un assistant IA qui répond à vos visiteurs avec vos propres contenus : articles, pages, FAQ. Il cite ses sources. Nous ne touchons ni à votre thème ni à vos extensions : votre site reste tel qu’il est, avec un assistant en plus.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -1484,7 +1485,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Un chatbot IA sur votre WordPress",
       ctaBlockDescription:
-        "Décrivez votre site WordPress : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site WordPress : nous délimitons le périmètre dans un devis écrit, avec le calendrier choisi ensemble.",
       why: {
         title: "Refondre un WordPress qui marche,",
         titleEm: "inutile",
@@ -1509,8 +1510,8 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       title: "An AI chatbot on your",
       titleEm: "WordPress",
       answer:
-        "Your site runs on WordPress? We graft an AI chatbot grounded in your real content (posts, pages, FAQ), without touching your theme or plugins. Sourced answers, EU hosting, live in a few weeks.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+        "Your site runs on WordPress? We graft an AI chatbot grounded in your real content (posts, pages, FAQ), without touching your theme or plugins. Sourced answers, EU hosting.",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -1583,7 +1584,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "An AI chatbot on your WordPress",
       ctaBlockDescription:
-        "Describe your WordPress site: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your WordPress site: a written quote sets the scope, with a schedule chosen together.",
       why: {
         title: "Rebuilding a WordPress that works,",
         titleEm: "pointless",
@@ -1655,7 +1656,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "sur mesure",
       answer:
         "Vous avez une idée de produit où l’IA est centrale ? Nous concevons et développons votre plateforme en ligne sur mesure, avec l’IA pensée dès le départ. Elle est livrée par étapes que vous testez avant de passer à la suivante : vous voyez le produit avancer, sans attendre la fin.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -1729,7 +1730,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Donnez vie à votre SaaS IA",
       ctaBlockDescription:
-        "Décrivez votre idée de produit : on revient sous 48 h avec un premier jalon cadré, un forfait fixe et un délai garanti.",
+        "Décrivez votre idée de produit : nous proposons un premier jalon resserré, chiffré par écrit, dont le calendrier se fixe avec vous.",
       why: {
         title: "Un SaaS IA bricolé",
         titleEm: "ne tient pas",
@@ -1755,7 +1756,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "bespoke",
       answer:
         "Have a product idea where AI is central? We design and develop your bespoke SaaS, built around AI from day one, delivered by testable milestones. Code and ownership fully yours, EU-hosted.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -1828,7 +1829,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Bring your AI SaaS to life",
       ctaBlockDescription:
-        "Describe your product idea: we come back within 48 h with a scoped first milestone, a fixed fee and a guaranteed timeline.",
+        "Describe your product idea: we propose a tight first milestone with a written quote, and agree its schedule with you.",
       why: {
         title: "A patched-together AI SaaS",
         titleEm: "won't hold",
@@ -1902,7 +1903,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "un assistant qui répond à vos clients",
       answer:
         "Votre boutique est sur Shopify ? Nous y ajoutons un assistant d’achat IA qui répond aux questions de vos clients à partir de vos fiches produit, et qui leur propose les articles qui vont avec. Votre thème et vos apps ne sont pas touchés. Vous avez moins de questions à traiter.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -1976,7 +1977,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Un vendeur IA sur votre Shopify",
       ctaBlockDescription:
-        "Décrivez votre boutique Shopify : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre boutique Shopify : le périmètre et le calendrier sont posés avec vous dans un devis écrit.",
       why: {
         title: "Refondre une boutique qui vend,",
         titleEm: "risqué",
@@ -2002,7 +2003,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "Shopify with AI",
       answer:
         "Your store runs on Shopify? We graft an AI shopping assistant (grounded in your product sheets) and relevant recommendations, without touching your theme or apps. Fewer support questions, a higher average cart.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -2071,7 +2072,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "An AI seller on your Shopify",
       ctaBlockDescription:
-        "Describe your Shopify store: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your Shopify store: scope and schedule are set out with you in a written quote.",
       why: {
         title: "Rebuilding a store that sells,",
         titleEm: "risky",
@@ -2144,7 +2145,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "chaque visiteur voit le bon message",
       answer:
         "Personnaliser son site avec l’IA, c’est montrer à chaque visiteur les contenus et les boutons qui répondent à ce qu’il cherche, au moment où il le cherche. Nous l’ajoutons à votre site actuel, sans cookie tiers ni pistage publicitaire. Vos visiteurs voient un message pertinent, pas le même pour tous.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -2218,7 +2219,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Un site qui parle à chaque visiteur",
       ctaBlockDescription:
-        "Décrivez votre site et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site et vos objectifs : nous traduisons cela en périmètre et en devis écrit, avec un calendrier convenu ensemble.",
       why: {
         title: "Une page identique pour tous,",
         titleEm: "une occasion ratée",
@@ -2244,7 +2245,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "to each visitor",
       answer:
         "We make your site able to adapt its content and calls to action to each visitor's intent, understood in real time — without third-party cookies or ad tracking. A relevant message at the right moment, so more conversions, GDPR-compliant.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -2317,7 +2318,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "A site that speaks to each visitor",
       ctaBlockDescription:
-        "Describe your site and goals: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your site and goals: we turn them into a scope and a written quote, with a schedule agreed together.",
       why: {
         title: "One identical page for all,",
         titleEm: "a missed chance",
@@ -2392,7 +2393,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "convertit",
       answer:
         "On conçoit l'expérience de votre site, application ou plateforme SaaS de bout en bout : recherche utilisateur, parcours, wireframes, design system, maquettes Figma et prototype testable. Une interface claire et fidèle à votre marque, validée avant le développement — du sur-mesure, pas un thème plaqué.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -2467,7 +2468,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Une interface pensée pour vos utilisateurs",
       ctaBlockDescription:
-        "Décrivez votre projet et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre projet et vos objectifs : le devis écrit reprend le périmètre, et le calendrier se décide avec vous.",
       why: {
         title: "Un beau site ne suffit pas,",
         titleEm: "il doit convertir",
@@ -2493,7 +2494,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "converts",
       answer:
         "We design the experience of your website, app or SaaS platform end to end: user research, journeys, wireframes, design system, Figma mockups and testable prototype. A clear interface true to your brand, validated before development — bespoke, not a slapped-on theme.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -2567,7 +2568,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "An interface designed for your users",
       ctaBlockDescription:
-        "Describe your project and goals: we come back within 48 h with a scope, a fixed package and a timeline.",
+        "Describe your project and goals: the written quote covers the scope, and you decide the schedule with us.",
       why: {
         title: "A pretty site is not enough,",
         titleEm: "it must convert",
@@ -2640,7 +2641,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "un assistant et des fiches produit",
       answer:
         "Nous ajoutons l’IA à votre boutique WooCommerce sans la refondre ni la migrer vers une plateforme louée : un assistant d’achat qui répond à vos clients depuis votre catalogue, des fiches produit préparées, une recherche qui comprend la demande. Votre boutique reste sur WooCommerce.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -2715,7 +2716,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Votre WooCommerce, plus intelligent",
       ctaBlockDescription:
-        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre boutique et vos objectifs : vous obtenez un périmètre et un devis écrit, avec un calendrier fixé ensemble.",
       why: {
         title: "Louer une plateforme,",
         titleEm: "c'est louer vos données",
@@ -2741,7 +2742,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "augmented by AI",
       answer:
         "We graft AI onto your WooCommerce store without rebuilding it or migrating to a rented platform: buying assistant grounded in your catalogue, cross-sell recommendations, product sheet generation, semantic search, cart recovery. Everything stays self-hosted — you keep ownership of your store, data and code.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -2816,7 +2817,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Your WooCommerce, smarter",
       ctaBlockDescription:
-        "Describe your store and goals: we come back within 48 h with a scope, a fixed package and a timeline.",
+        "Describe your store and goals: you get a scope and a written quote, with the schedule set together.",
       why: {
         title: "Renting a platform",
         titleEm: "means renting your data",
@@ -2891,7 +2892,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "des fiches générées et traduites",
       answer:
         "Nous développons pour votre boutique PrestaShop un module sur mesure qui ajoute l’IA : des fiches produit générées et traduites, une recherche qui comprend la demande du client, des recommandations et un assistant d’achat. Pensé pour les boutiques en plusieurs langues, sans quitter PrestaShop.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -2965,7 +2966,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Votre PrestaShop, plus intelligent",
       ctaBlockDescription:
-        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Parlez-nous de votre boutique et de vos objectifs : nous préparons un devis écrit, périmètre et calendrier convenus avec vous.",
       why: {
         title: "L'open-source,",
         titleEm: "c'est garder la main",
@@ -2991,7 +2992,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "augmented by AI",
       answer:
         "We develop a bespoke PrestaShop module to graft AI onto your open-source store: semantic product search, recommendations, sheet generation and translation, buying assistant. Ideal for multilingual and international stores, without leaving the PrestaShop ecosystem or losing control of your code.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -3065,7 +3066,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Your PrestaShop, smarter",
       ctaBlockDescription:
-        "Describe your store and goals: we come back within 48 h with a scope, a fixed package and a timeline.",
+        "Tell us about your store and goals: we prepare a written quote, scope and schedule agreed with you.",
       why: {
         title: "Open-source means",
         titleEm: "staying in control",
@@ -3139,7 +3140,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "vos clients trouvent le bon produit",
       answer:
         "Pour une boutique Magento ou Adobe Commerce avec un gros catalogue, nous ajoutons l’IA : une recherche qui comprend la demande du client, des conseils adaptés à chaque compte professionnel, des fiches produit enrichies. Elle se branche sur votre Magento, votre ERP et votre PIM, sans toucher à votre architecture.",
-      ctaPrimary: "Décrire mon projet · devis sous 24-48 h",
+      ctaPrimary: "Décrire mon projet · recevoir un devis",
       ctaSecondary: "Voir le hub Sites web & SaaS",
       benefitsTitle: "Ce que ça change",
       benefits: [
@@ -3214,7 +3215,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Votre Magento, plus intelligent à l'échelle",
       ctaBlockDescription:
-        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Présentez-nous votre boutique et ce que vous visez : le périmètre figure au devis écrit, et nous fixons le calendrier ensemble.",
       why: {
         title: "Un gros catalogue,",
         titleEm: "une recherche dépassée",
@@ -3240,7 +3241,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       titleEm: "augmented by AI",
       answer:
         "We graft AI onto your Magento / Adobe Commerce store at large-catalogue and B2B scale: semantic search across tens of thousands of SKUs, per-account and per-segment recommendations, bulk catalogue enrichment, buying assistant. Integrated with your Magento API, ERP and PIM — without questioning your architecture.",
-      ctaPrimary: "Describe my project · quote in 24-48 h",
+      ctaPrimary: "Describe my project · get a quote",
       ctaSecondary: "See the Websites & SaaS hub",
       benefitsTitle: "What it changes",
       benefits: [
@@ -3314,7 +3315,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Your Magento, smarter at scale",
       ctaBlockDescription:
-        "Describe your store and goals: we come back within 48 h with a scope, a fixed package and a timeline.",
+        "Show us your store and what you are aiming for: the scope is in the written quote, and we set the schedule together.",
       why: {
         title: "A large catalogue,",
         titleEm: "an outdated search",

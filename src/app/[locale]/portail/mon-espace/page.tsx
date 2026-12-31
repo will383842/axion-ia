@@ -32,6 +32,7 @@ import { DELAI_REPONSE_JOURS_OUVRES } from "@/server/qualiopi/reclamations/echea
 
 import { LienDepotReclamation } from "@/components/qualiopi/LienDepotReclamation";
 import { pageNouvelle } from "@/lib/refonte/choix";
+import { plageFormation } from "../_affichage";
 import { CoquilleStagiaire } from "./_coquille";
 import { questionnairesEnAttente } from "./_chargement";
 
@@ -195,7 +196,7 @@ export default async function MonEspaceAccueilPage({ params }: PageProps) {
                         {prochaine.titre}
                       </p>
                       <p className="text-fg-muted mt-1 text-sm">
-                        {formatPlage(prochaine.dateDebut, prochaine.dateFin)}
+                        {plageFormation(prochaine.dateDebut, prochaine.dateFin)}
                       </p>
                       <p className="text-terracotta mt-3 text-sm font-medium group-hover:underline">
                         Voir le détail →
@@ -247,11 +248,4 @@ function ToutEstAJour({ aProchaine }: { aProchaine: boolean }) {
       </p>
     </div>
   );
-}
-
-function formatPlage(debut: Date, fin: Date | null): string {
-  const f = (d: Date) =>
-    new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(d);
-  if (!fin || debut.getTime() === fin.getTime()) return f(debut);
-  return `Du ${f(debut)} au ${f(fin)}`;
 }

@@ -205,7 +205,7 @@ const INTERVENTIONS_FR: VilleServiceCopyLocale = {
     },
     {
       q: "Que se passe-t-il en cas d'annulation ?",
-      a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+      a: "Les conditions de report et d'annulation figurent dans votre devis.",
     },
   ],
   guarantees:
@@ -286,7 +286,7 @@ const IMPLEMENTATION_FR: VilleServiceCopyLocale = {
     },
     {
       q: "Mes données opérationnelles restent-elles chez moi ?",
-      a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Aucune donnée métier hébergée chez Axion-IA.com.",
+      a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez. Aucune donnée métier hébergée chez Axion-IA.com.",
     },
     {
       q: "Quels modèles IA utilisez-vous ?",
@@ -392,9 +392,9 @@ const UN_A_UN_FR: VilleServiceCopyLocale = {
 
 // === SITES WEB AUGMENTÉS ===
 const SITESWEB_FR: VilleServiceCopyLocale = {
-  hero: "Axion-IA.com conçoit et augmente à Saint-Denis des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Denis, itérations à distance.",
+  hero: "Axion-IA.com conçoit et augmente à Saint-Denis des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Denis, itérations à distance.",
   whyHere: [
-    "Projets web & SaaS dyonisiens : cluster audiovisuel & créatif (studios, sociétés de production — Plaine Saint-Denis), logistique, BTP Grand Paris, ESS, hub Pleyel, grandes directions de Plaine Commune.",
+    "Projets web et logiciels en ligne dyonisiens : cluster audiovisuel & créatif (studios, sociétés de production — Plaine Saint-Denis), logistique, BTP Grand Paris, ESS, hub Pleyel, grandes directions de Plaine Commune.",
     "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
     "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
     "Audiovisuel & créatif : plateformes média, gestion de production, recherche dans les contenus, agents — un terrain naturel à la Plaine Saint-Denis. Hébergement UE, RGPD strict.",
@@ -403,7 +403,7 @@ const SITESWEB_FR: VilleServiceCopyLocale = {
     {
       step: "Cadrage à Saint-Denis",
       detail:
-        "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+        "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
     },
     {
       step: "Conception UX/UI",
@@ -423,7 +423,7 @@ const SITESWEB_FR: VilleServiceCopyLocale = {
     {
       step: "Livraison + autonomie",
       detail:
-        "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+        "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
     },
   ],
   pricing: [
@@ -441,7 +441,7 @@ const SITESWEB_FR: VilleServiceCopyLocale = {
     },
     {
       sizeLabel: "ETI",
-      price: "Plateforme SaaS IA-native",
+      price: "Plateforme en ligne IA-native",
       detail:
         "Plateforme métier, média ou portail logistique sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, TMS, datalake).",
     },
@@ -455,7 +455,7 @@ const SITESWEB_FR: VilleServiceCopyLocale = {
   faq: [
     {
       q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-      a: "Oui. On conçoit l'expérience complète à Saint-Denis — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+      a: "Oui. On conçoit l'expérience complète à Saint-Denis — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
     },
     {
       q: "Vous travaillez pour l'audiovisuel, le créatif et la logistique ?",
@@ -475,7 +475,7 @@ const SITESWEB_FR: VilleServiceCopyLocale = {
     },
   ],
   guarantees:
-    "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
+    "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
 };
 
 // === EXPORT ===
@@ -505,8 +505,8 @@ export const SAINT_DENIS_COPY: VilleCopy = {
       en: "Coaching IA individuel 1-to-1 à Saint-Denis : accompagnement dirigeant ou manager sur vos cas d'usage réels — logistique, audiovisuel, BTP, ESS, services publics. Sessions sur site dans la Plaine ou à distance, rythme ajusté à votre agenda.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Design system Axion-IA.com, hébergement européen.",
-      en: "Plateformes web et SaaS IA sur mesure pour les entreprises dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Design system Axion-IA.com, hébergement européen.",
+      en: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises dyonisiennes — site vitrine pour studios audiovisuels et acteurs ESS de la Plaine Saint-Denis, espace client interactif pour prestataires logistiques et BTP, dashboard métier connecté à votre WMS/ERP ou outil de gestion chantier. Design system Axion-IA.com, hébergement européen.",
     },
   },
 

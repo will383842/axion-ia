@@ -33,11 +33,7 @@ import {
   texteLisibleAppel,
 } from "@/features/apporteurs-reseau/avenant-page/texte-option-appel";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
-import {
-  dateFrancaise,
-  dateHeureParis,
-  etatDeLaPage,
-} from "@/features/apporteurs-reseau/signature-regles";
+import { dateHeureParis, etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { prisma } from "@/lib/prisma";
 
 import { Bandeau } from "../_v10/dernieres/Bandeau";
@@ -55,6 +51,7 @@ import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantAppelAction, refuserAvenantAppelAction } from "./actions";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export const dynamic = "force-dynamic";
 
@@ -175,7 +172,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     );
   }
   if (ligne.statut === "retire") {
-    const fin = T.finLigne(ligne.retireAt ? dateFrancaise(ligne.retireAt) : "—");
+    const fin = T.finLigne(ligne.retireAt ? jourEnLettres(jourParisDe(ligne.retireAt), true) : "—");
     if (styleB)
       return (
         <EtatAvenantV10
@@ -199,7 +196,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
       lireNotifieAt(ligne.preuve) ?? (await constaterNotificationAppel(ligne.id).catch(() => null));
     const jour = ligne.accepteAt ? dateHeureParis(ligne.accepteAt) : null;
     const suite = notifie
-      ? T.accepteEnVigueur(jour, dateFrancaise(notifie))
+      ? T.accepteEnVigueur(jour, jourEnLettres(jourParisDe(notifie), true))
       : T.accepteAttente(jour);
     if (styleB)
       return (
@@ -287,7 +284,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
           <dl className="grid gap-2">
             <div className="flex flex-wrap gap-x-2">
               <dt className="font-semibold">{T.proposeLe}</dt>
-              <dd>{dateFrancaise(ligne.proposeAt)}</dd>
+              <dd>{jourEnLettres(jourParisDe(ligne.proposeAt), true)}</dd>
             </div>
             <div className="min-w-0">
               <dt className="font-semibold">{T.empreinte}</dt>
@@ -372,7 +369,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
         <dl className="bg-paper border-border mt-3 grid gap-2 rounded-2xl border p-4 text-[15px]">
           <div className="flex flex-wrap gap-x-2">
             <dt className="text-fg-soft font-semibold">{T.proposeLe}</dt>
-            <dd className="text-fg">{dateFrancaise(ligne.proposeAt)}</dd>
+            <dd className="text-fg">{jourEnLettres(jourParisDe(ligne.proposeAt), true)}</dd>
           </div>
           <div className="min-w-0">
             <dt className="text-fg-soft font-semibold">{T.empreinte}</dt>

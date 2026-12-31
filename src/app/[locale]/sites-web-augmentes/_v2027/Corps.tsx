@@ -10,6 +10,12 @@ import { inversionInsecable } from "@/components/typo/inversion-insecable";
 import Image from "next/image";
 import { preload } from "react-dom";
 import Link from "next/link";
+import {
+  NOM_OFFRE,
+  lienVille,
+  villesIndexables,
+} from "@/components/pages-2027/maillage/villes-par-ville";
+import { VILLE_DU_SIEGE } from "@/content/villes/villes-indexees";
 import type { ReactNode } from "react";
 
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
@@ -37,7 +43,6 @@ import {
   HUB_LIENS_FIN,
   HUB_PAGE_BLANCHE,
   HUB_TRIO,
-  HUB_VILLES,
   MICRO_APPEL,
   PAGES,
   PLATEFORMES,
@@ -114,11 +119,14 @@ function Tete({
 }
 
 function H1({ h1 }: { h1: { avant: string; accent: string; apres: string } }) {
+  // La ponctuation qui suit le mot d'accent reste collée à lui : jamais seule en début de ligne.
+  const ponctuation = /^[?!:;.,]/.exec(h1.apres)?.[0] ?? "";
   return (
     <h1 className="h1" id="hero-heading">
       {h1.avant}
       <span className="soul">
         <em className="acc">{h1.accent}</em>
+        {ponctuation}
         <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
           <path
             d="M3 9C30 3 60 12 100 6S170 4 197 8"
@@ -129,7 +137,7 @@ function H1({ h1 }: { h1: { avant: string; accent: string; apres: string } }) {
           />
         </svg>
       </span>
-      {h1.apres}
+      {h1.apres.slice(ponctuation.length)}
     </h1>
   );
 }
@@ -500,11 +508,19 @@ export function CorpsHub2027({ carte }: { carte: ReactNode }) {
             <details className="plie sw-detail">
               <summary className="s-bt">Les villes</summary>
               <div className="sw-villes">
-                {HUB_VILLES.map((v) => (
-                  <Link key={v.slug} href={`/fr${CHEMIN_HUB}/par-ville/${v.slug}`} prefetch={false}>
-                    {v.nom}
-                  </Link>
-                ))}
+                {villesIndexables()
+                  // Le texte du hub ne nomme jamais la ville du siège (essai existant).
+                  .filter((v) => v.slug !== VILLE_DU_SIEGE)
+                  .map((v) => (
+                    <Link
+                      key={v.slug}
+                      href={lienVille("sites-web-augmentes", v).href}
+                      prefetch={false}
+                    >
+                      <span className="sr-only">{NOM_OFFRE["sites-web-augmentes"]}, </span>
+                      {v.nameFr}
+                    </Link>
+                  ))}
                 <Link href="/fr/implantations" prefetch={false}>
                   Toutes les implantations
                 </Link>
@@ -635,7 +651,10 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
           id="t-faq"
           texte={
             p.variante === "plateforme"
-              ? { avant: "Questions sur l’assistant pour ", accent: p.nom }
+              ? {
+                  avant: "Questions sur l’assistant pour ",
+                  accent: p.slug === "sans-refonte" ? "tout autre site" : p.nom,
+                }
               : { avant: "Questions sur ", accent: p.nom }
           }
         />

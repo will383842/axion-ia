@@ -27,13 +27,13 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
     ? [
         {
           id: "s1",
-          name: "Audit de votre existant · 2 h",
+          name: "Audit de votre existant",
           text: "On analyse votre site, votre stack technique et vos données (FAQ, catalogue, docs). On identifie les 2-3 briques IA à plus fort ROI.",
         },
         {
           id: "s2",
           name: "Devis écrit rapide",
-          text: "Périmètre exact, modules choisis, prix fixe, délai précisé au devis. Pas d'ambiguïté avant la signature.",
+          text: "Périmètre exact, modules choisis, devis écrit, délai précisé au devis. Pas d'ambiguïté avant la signature.",
         },
         {
           id: "s3",
@@ -54,13 +54,13 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
     : [
         {
           id: "s1",
-          name: "Audit of your existing setup · 2 h",
+          name: "Audit of your existing setup",
           text: "We analyse your site, tech stack and data (FAQ, catalogue, docs). We identify the 2-3 highest-ROI AI bricks.",
         },
         {
           id: "s2",
           name: "Fast written quote",
-          text: "Exact scope, chosen modules, fixed price, timeline set out in the quote. No ambiguity before signing.",
+          text: "Exact scope, chosen modules, written quote, timeline set out in the quote. No ambiguity before signing.",
         },
         {
           id: "s3",
@@ -88,7 +88,6 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
     description: isFr
       ? "Les 5 étapes d'Axion-IA.com pour intégrer l'IA dans votre site web existant ou construire une plateforme IA-native."
       : "Axion-IA.com's 5 steps to integrate AI into your existing website or build an AI-native platform.",
-    totalTime: "P6W",
     steps: steps.map((s) => ({ name: s.name, text: s.text })),
   });
 

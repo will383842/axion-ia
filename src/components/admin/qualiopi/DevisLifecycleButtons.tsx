@@ -39,7 +39,7 @@ import { marquerRemisEnMainPropreAction } from "@/server/actions/qualiopi/devis-
 import { useConfirmation } from "@/components/admin/ui/useConfirmation";
 import { envoyerDevisEmailAction } from "@/server/actions/qualiopi/facturation-emails";
 import { prolongerValiditeDevisAction } from "@/server/actions/qualiopi/devis-prolonger-validite";
-import { formatDateParis } from "@/components/admin/qualiopi/devis-validite";
+import { formatJourValidite } from "@/components/admin/qualiopi/devis-validite";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -80,6 +80,8 @@ export interface DevisLifecycleButtonsProps {
    * e-mail et son avertissement sont masqués (le serveur le refuse aussi).
    */
   remisEnMainPropre?: boolean;
+  /** Une pièce (PDF) existe pour ce devis. Sans elle, il n'y a aucun lien de signature à annoncer. */
+  pieceGeneree?: boolean;
   /** L'utilisateur peut conclure un devis (`conclure_devis`) : sans cela, ni « Marquer accepté » ni « Transformer ». */
   peutConclure?: boolean;
   /** L'utilisateur peut écrire dans la console : sans cela, aucun bouton d'écriture n'est rendu. */
@@ -116,16 +118,8 @@ function minNouvelleDate(dateValiditeIso: string | undefined): string {
   if (!dateValiditeIso) return demain;
   const actuelle = new Date(dateValiditeIso);
   if (Number.isNaN(actuelle.getTime())) return demain;
-  const [y, mo, d] = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Paris",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  })
-    .format(actuelle)
-    .split("-")
-    .map(Number) as [number, number, number];
-  const lendemain = new Date(Date.UTC(y, mo - 1, d) + JOUR_MS).toISOString().slice(0, 10);
+  // Lendemain du jour IMPRIMÉ (jour UTC de la date enregistrée).
+  const lendemain = new Date(actuelle.getTime() + JOUR_MS).toISOString().slice(0, 10);
   return lendemain > demain ? lendemain : demain;
 }
 
@@ -161,6 +155,7 @@ export function DevisLifecycleButtons({
   signeDesDeuxParties = false,
   repriseParRelance = false,
   remisEnMainPropre = false,
+  pieceGeneree = true,
   peutConclure = true,
   peutEcrire = true,
   dateValiditeIso,
@@ -293,7 +288,7 @@ export function DevisLifecycleButtons({
   function handleProlonger() {
     if (!dateValiditeIso || nouvelleDate === "") return;
     const nouvelle = jourLisible(nouvelleDate);
-    const ancienne = formatDateParis(new Date(dateValiditeIso));
+    const ancienne = formatJourValidite(new Date(dateValiditeIso));
     const expire = statut === "expire";
     demander(
       {
@@ -366,7 +361,7 @@ export function DevisLifecycleButtons({
   }
 
   function handleAcceptExpire() {
-    const depassee = dateValiditeIso ? formatDateParis(new Date(dateValiditeIso)) : "";
+    const depassee = dateValiditeIso ? formatJourValidite(new Date(dateValiditeIso)) : "";
     demander(
       {
         titre: "Marquer accepté un devis expiré ?",
@@ -712,14 +707,15 @@ export function DevisLifecycleButtons({
           !signeParClient &&
           !signeDesDeuxParties &&
           !repriseParRelance &&
-          !remisEnMainPropre && (
+          !remisEnMainPropre &&
+          pieceGeneree && (
             <p
               data-testid="avertissement-renvoi-lien"
               className="basis-full text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]"
             >
-              Renvoyer par email désactive dès maintenant l&apos;ancien lien de signature, avant
-              l&apos;approbation de l&apos;e-mail en corbeille : s&apos;il est refusé ou supprimé,
-              le client n&apos;a plus de lien valable.
+              Renvoyer par email crée un nouveau lien de signature. Avec validation, l&apos;ancien
+              reste valable jusqu&apos;au départ réel ; sans validation, il est remplacé au clic, et
+              rendu si rien n&apos;est parti.
             </p>
           )}
 

@@ -516,10 +516,10 @@ export function buildAdminNav(
   } = {},
 ): ReadonlyArray<AdminNavItem> {
   const complet = buildAdminNavSocle(adminPrefix);
-  const socle =
-    options.emailsNonRanges === false
-      ? complet.filter((i) => i.href !== `/fr/${adminPrefix}/contacts/emails-non-ranges`)
-      : complet;
+  const masques = new Set([
+    ...(options.emailsNonRanges === false ? [`/fr/${adminPrefix}/contacts/emails-non-ranges`] : []),
+  ]);
+  const socle = complet.filter((i) => !masques.has(i.href));
   const items = options.apporteursV10
     ? apporteursEnSeptEntrees(socle, adminPrefix, options.apporteursV10)
     : socle;
@@ -804,6 +804,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       href: `${base}/contacts/emails-non-ranges`,
       label: "E-mails non rangés",
       icon: "MailWarning",
+      group: "contacts",
+      navLevel: 0,
+    },
+    // Envois de formulaire retenus par le champ piège : gardés à part, sans pastille (2026-12-30).
+    {
+      href: `${base}/contacts/envois-a-verifier`,
+      label: "Envois à vérifier",
+      icon: "ShieldQuestion",
       group: "contacts",
       navLevel: 0,
     },
@@ -2004,6 +2012,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "ops",
     },
     { href: `${base}/alerts`, label: "Alertes ops", icon: "AlertTriangle", group: "ops" },
+    { href: `${base}/securite`, label: "Sécurité", icon: "ShieldCheck", group: "ops" },
     // Provenance des candidatures commerciales (2026-08-23). Rangée en « ops »
     // et non en « contacts » : c'est un tableau de pilotage d'acquisition, pas
     // un écran de traitement — on y décide où remettre de l'argent, on n'y

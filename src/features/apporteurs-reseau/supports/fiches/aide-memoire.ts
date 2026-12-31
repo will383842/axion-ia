@@ -7,11 +7,13 @@ import type { AideMemoireTextes } from "../types";
  * S11 : l'aide-mémoire de l'apporteur (vocabulaire apporteur permis : jamais remis à un client). Le parcours
  * décrit ce que fait le CODE (déclaration d'entreprise, règle d'attribution par rendez-vous) ; la durée de la
  * réservation et celle de la protection viennent de `RESERVATION_PROVISOIRE_JOURS` et `PROTECTION_MOIS`.
- * Les intitulés « Déclarer une entreprise » et « Vos déclarations » sont ceux de l'espace (`textes-declaration`).
+ * Les intitulés « Déclarer une entreprise » et « Mes entreprises » sont ceux de l'espace (bouton et menu). `flyersAPrix` : les flyers qui impriment un prix
+ * sont allumés ; le client lit alors le prix, la consigne le dit.
  */
 export function ficheAideMemoire(
   dateFiche: string,
   depart: DepartSixMois = "contrat",
+  flyersAPrix = false,
 ): AideMemoireTextes {
   const jours = RESERVATION_PROVISOIRE_JOURS;
   // Le 3e pas du parcours suit le contrat signé par la personne.
@@ -37,8 +39,19 @@ export function ficheAideMemoire(
     },
     nePasDire: {
       titre: "Ce que vous ne dites pas",
-      liste: ["Le prix", "Le remboursement", "Les détails de la mission"],
-      note: "Axion-IA.com les présente au dirigeant. Vous n’avez rien à chiffrer ni à négocier.",
+      ...(flyersAPrix
+        ? {
+            liste: [
+              "Un autre prix que celui du flyer",
+              "Une promesse de remboursement",
+              "Les détails de la mission",
+            ],
+            note: "Le prix est celui du flyer : n’en annoncez aucun autre. Pour le remboursement, renvoyez aux conditions écrites, sans le promettre.",
+          }
+        : {
+            liste: ["Le prix", "Le remboursement", "Les détails de la mission"],
+            note: "Axion-IA.com les présente au dirigeant. Vous n’avez rien à chiffrer ni à négocier.",
+          }),
     },
     motJuste: {
       titre: "Le mot juste",
@@ -65,7 +78,7 @@ export function ficheAideMemoire(
         },
       ],
       astuces: [
-        "Vous voyez l’avancement de chaque déclaration dans votre espace, rubrique « Vos déclarations ».",
+        "Vous voyez l’avancement de chaque déclaration dans votre espace, rubrique « Mes entreprises ».",
       ],
     },
     pied: { gauche: "Axion-IA.com · AXION IA SAS", droite: `Aide-mémoire du ${dateFiche}` },

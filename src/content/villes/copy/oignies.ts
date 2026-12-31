@@ -65,7 +65,7 @@ export const OIGNIES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission à Oignies ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

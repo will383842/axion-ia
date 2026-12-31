@@ -52,6 +52,8 @@ export const FAITS_MAX = 1500;
 const ACTION = "presentation_entreprise.manquement";
 /** Trace écrite avec chaque avoir qui RÉDUIT une ligne facturée pas encore versée. */
 const AVOIR_PARTIEL = "commission_apporteur.avoir_partiel";
+/** Trace écrite sur la ligne retenue par un manquement constaté : elle seule prouve l'origine de l'avoir. */
+const ACTION_RETENUE_MANQUEMENT = "commission_apporteur.retenue";
 const DESIGNATION_PARTIELLE = "Réduction d'une commission d'apport avant son versement (art. 4.5)";
 const imputationPartielle = (numero: string) => `déduit du virement de l'autofacture N° ${numero}`;
 /** Libellé de période d'un avoir issu de la suite d'un appel non retenu : neutre, il ne dit pas pourquoi. */
@@ -610,7 +612,7 @@ export async function constaterManquement(e: {
         touchee = true;
         if (r.avoir) piecesDe.set(l.apporteurId, [...(piecesDe.get(l.apporteurId) ?? []), r.avoir]);
         if (r.avertissement) bilan.avertissements.push(r.avertissement);
-        await tracer("commission_apporteur.retenue", "commission_apporteur", l.id, acteur, {
+        await tracer(ACTION_RETENUE_MANQUEMENT, "commission_apporteur", l.id, acteur, {
           autofacture: l.autofactureNumero,
           montantCents: l.montantCents,
           motif,
@@ -666,11 +668,35 @@ export async function constaterManquement(e: {
  */
 /** Marque au journal : la pièce de cet avoir est présente au stockage (vérifiée une fois). */
 const PIECE_VERIFIEE = "commission_apporteur.avoir_piece_verifiee";
+/** En deçà de cet âge (pièce figée), l'émission peut encore être en cours : la reprise n'y touche pas. */
+const DELAI_REPRISE_AVOIR_MS = 15 * 60_000;
+
+/**
+ * UNE seule reprise à la fois par numéro d'avoir : verrou Postgres non bloquant, tenu jusqu'à la fin de
+ * `reprise`. Une reprise simultanée ne l'obtient pas et ne fait rien ; il tombe seul si le processus meurt.
+ */
+async function sousVerrouDeLAvoir(numero: string, reprise: () => Promise<void>): Promise<void> {
+  await prisma.$transaction(
+    async (tx) => {
+      const [verrou] = await tx.$queryRaw<
+        { pris: boolean }[]
+      >`SELECT pg_try_advisory_xact_lock(hashtext(${`reprise-avoir:${numero}`})) AS pris`;
+      if (verrou?.pris) await reprise();
+    },
+    // Le rendu et le dépôt du PDF dépassent les 5 s accordées par défaut.
+    { maxWait: 10_000, timeout: 10 * 60_000 },
+  );
+}
 
 /**
  * RATTRAPAGE (passage horaire) : un avoir de neutralisation dont le PDF n'a pas pu être établi
  * (numéro écrit, pièce absente du stockage) est RÉGÉNÉRÉ à ses dates d'origine, puis envoyé à
- * l'apporteur. S'il échoue encore, Williams est alerté (une fois par numéro). Seuls les avoirs
+ * l'apporteur. Date d'émission et facture rectifiée sont lues sur la PIÈCE FIGÉE, jamais sur la
+ * commission (la libération puis la réimputation les y changent) ; sans elles, aucun PDF n'est établi.
+ * Seule exception : l'avoir de NEUTRALISATION figé au rattrapage, sans facture rectifiée (voir plus bas).
+ * Un avoir figé depuis 15 minutes ou moins est laissé à son émission, et un verrou par numéro interdit
+ * deux reprises simultanées.
+ * S'il échoue encore, Williams est alerté (une fois par numéro). Seuls les avoirs
  * pas encore confirmés présents sont vérifiés ; une panne du stockage n'arrête pas l'étape.
  * Rend le nombre d'avoirs régénérés.
  */
@@ -716,69 +742,113 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
     if (verifiees.has(l.id)) continue;
     const numero = l.avoirNumero!;
     try {
-      if (await existsInR2(`apporteurs/autofactures/${l.apporteurId}/${numero}.pdf`)) {
+      await sousVerrouDeLAvoir(numero, async () => {
+        if (await existsInR2(`apporteurs/autofactures/${l.apporteurId}/${numero}.pdf`)) {
+          await tracer(PIECE_VERIFIEE, "commission_apporteur", l.id, null, { avoir: numero });
+          return;
+        }
+        // Dates d'ORIGINE, lues sur les pièces figées : l'avoir, et l'autofacture qu'il rectifie.
+        const figee = await prisma.pieceAutofactureApporteur.findUnique({
+          where: { numero },
+          select: {
+            emiseAt: true,
+            factureRectifiee: true,
+            regimeTva: true,
+            numeroTva: true,
+            totalHtCents: true,
+          },
+        });
+        // Émission trop récente : le passage suivant la reprendra, sans alerte d'ici là.
+        if (figee && maintenant.getTime() - figee.emiseAt.getTime() <= DELAI_REPRISE_AVOIR_MS)
+          return;
+        const partiel = partiels.has(l.id);
+        const origineId = l.palier?.startsWith(PREFIXE_PALIER_REPRISE)
+          ? l.palier.slice(PREFIXE_PALIER_REPRISE.length)
+          : null;
+        const origine = origineId
+          ? await prisma.commissionApporteur.findUnique({
+              where: { id: origineId },
+              select: { autofactureNumero: true, autofactureEmiseAt: true },
+            })
+          : null;
+        // Pièce figée au rattrapage : elle ne dit pas la facture rectifiée. Un avoir de neutralisation naît
+        // soldé, jamais libéré ni réimputé : sa ligne la porte encore. On la croit si la ligne d'origine dit
+        // la même, et si la date figée est bien celle de l'émission. Un avoir partiel, lui, a pu être réimputé.
+        const retrouvee =
+          !partiel &&
+          !!figee &&
+          !!l.autofactureNumero &&
+          l.autofactureNumero === origine?.autofactureNumero &&
+          l.autofactureEmiseAt?.getTime() === figee.emiseAt.getTime()
+            ? l.autofactureNumero
+            : null;
+        const facture = figee?.factureRectifiee ?? retrouvee;
+        if (!figee || !facture) {
+          await alerterAvoirSansPiece(l.apporteurId, numero, maintenant, "incomplete");
+          return;
+        }
+        const figeeFacture = await prisma.pieceAutofactureApporteur.findUnique({
+          where: { numero: facture },
+          select: { emiseAt: true, origine: true },
+        });
+        // Une facture figée après coup peut porter une date de repli (`majAt`) : la ligne d'origine fait foi.
+        const dateSure =
+          !!figeeFacture && !["rattrapage", "reprise_migration"].includes(figeeFacture.origine);
+        if (!dateSure && origine?.autofactureNumero !== facture) {
+          await alerterAvoirSansPiece(l.apporteurId, numero, maintenant, "incomplete");
+          return;
+        }
+        const dateFacture = dateSure ? figeeFacture.emiseAt : origine?.autofactureEmiseAt;
+        // Le motif du manquement (libellé et e-mail) n'est repris que s'il est PROUVÉ par la trace écrite à
+        // l'émission, jamais re-déduit d'un état qui a pu changer depuis : `retenir` sert aussi à l'avoir du
+        // client, à la reprise d'une prime et à l'appel non retenu, qui gardent un libellé NEUTRE. Lecture
+        // impossible : l'avoir est sauté pour ce passage (repris au suivant).
+        const manquement = origineId && !partiel ? await avoirNeDUnManquement(origineId) : false;
+        if (manquement === null) return;
+        const jourAvoir = figee.emiseAt;
+        const pdf = await genererPdfAutofacture({
+          apporteurId: l.apporteurId,
+          numero,
+          periodeLibelle: partiel
+            ? `réduction après l'avoir du client au ${dateFr(jourAvoir)} (art. 4.5)`
+            : manquement
+              ? `annulation pour manquement au ${dateFr(jourAvoir)} (art. 4.5 bis)`
+              : libelleAvoirNeutre(jourAvoir),
+          commissionIds: [l.id],
+          // Montant FIGÉ (vide sur une pièce figée au rattrapage) : s'il ne retombe pas sur la ligne,
+          // le générateur refuse la pièce.
+          totalCents: figee.totalHtCents ?? Math.abs(l.montantCents ?? 0),
+          maintenant: figee.emiseAt,
+          regime: { regimeTva: figee.regimeTva, numeroTva: figee.numeroTva },
+          avoir: {
+            factureInitiale: facture,
+            dateFactureInitiale: dateFacture ? dateFr(dateFacture) : null,
+            ...(partiel
+              ? {
+                  imputation: imputationPartielle(facture),
+                  designation: DESIGNATION_PARTIELLE,
+                }
+              : {
+                  imputation: `annule la ligne retenue de l'autofacture N° ${facture}`,
+                }),
+          },
+        });
+        if (!pdf) {
+          await alerterAvoirSansPiece(l.apporteurId, numero, maintenant, "non_etabli");
+          return;
+        }
+        n += 1;
         await tracer(PIECE_VERIFIEE, "commission_apporteur", l.id, null, { avoir: numero });
-        continue;
-      }
-      // Dates d'ORIGINE : l'émission de l'avoir, et celle de l'autofacture de la ligne retenue.
-      const origineId = l.palier?.startsWith(PREFIXE_PALIER_REPRISE)
-        ? l.palier.slice(PREFIXE_PALIER_REPRISE.length)
-        : null;
-      const origine = origineId
-        ? await prisma.commissionApporteur.findUnique({
-            where: { id: origineId },
-            select: { autofactureEmiseAt: true, presentationId: true },
-          })
-        : null;
-      // Un avoir né d'un appel non retenu garde son libellé NEUTRE à la régénération : l'origine est lue sur la trace
-      // écrite à l'émission, jamais re-déduite d'un état qui a pu changer depuis. Lecture impossible : l'avoir est
-      // sauté pour ce passage (repris au suivant), jamais refait avec le libellé du manquement.
-      const partiel = partiels.has(l.id);
-      const neutre = origineId && !partiel ? await avoirNeDeAppelNonRetenu(origineId) : false;
-      if (neutre === null) continue;
-      const jourAvoir = l.autofactureEmiseAt ?? maintenant;
-      const pdf = await genererPdfAutofacture({
-        apporteurId: l.apporteurId,
-        numero,
-        periodeLibelle: partiel
-          ? `réduction après l'avoir du client au ${dateFr(jourAvoir)} (art. 4.5)`
-          : neutre
-            ? libelleAvoirNeutre(jourAvoir)
-            : `annulation pour manquement au ${dateFr(jourAvoir)} (art. 4.5 bis)`,
-        commissionIds: [l.id],
-        totalCents: Math.abs(l.montantCents ?? 0),
-        maintenant: l.autofactureEmiseAt ?? maintenant,
-        avoir: {
-          factureInitiale: l.autofactureNumero ?? "non retrouvée",
-          dateFactureInitiale: origine?.autofactureEmiseAt
-            ? dateFr(origine.autofactureEmiseAt)
-            : null,
-          ...(partiel
-            ? {
-                imputation: imputationPartielle(l.autofactureNumero ?? ""),
-                designation: DESIGNATION_PARTIELLE,
-              }
-            : {
-                imputation: `annule la ligne retenue de l'autofacture N° ${l.autofactureNumero ?? ""}`,
-              }),
-        },
+        // Sans manquement prouvé, aucun e-mail : le gabarit parlerait d'un manquement qui n'a pas eu lieu.
+        if (manquement)
+          await prevenir(
+            l.apporteurId,
+            l.presentationId ?? l.apporteurId,
+            { avoirSeul: true },
+            `apporteur-manquement-avoir-${numero}`,
+            [{ r2Key: pdf.r2Key, filename: pdf.filename }],
+          );
       });
-      if (!pdf) {
-        await alerterAvoirSansPiece(l.apporteurId, numero, maintenant);
-        continue;
-      }
-      n += 1;
-      await tracer(PIECE_VERIFIEE, "commission_apporteur", l.id, null, { avoir: numero });
-      // Un avoir d'appel non retenu n'envoie aucun e-mail, comme à l'émission : le gabarit du manquement parlerait d'un
-      // manquement qui n'a pas eu lieu.
-      if (!neutre && !partiel)
-        await prevenir(
-          l.apporteurId,
-          l.presentationId ?? l.apporteurId,
-          { avoirSeul: true },
-          `apporteur-manquement-avoir-${numero}`,
-          [{ r2Key: pdf.r2Key, filename: pdf.filename }],
-        );
     } catch (err) {
       signalerErreurReseau(`manquement : rattrapage de l'avoir ${numero}`, err);
     }
@@ -787,30 +857,38 @@ export async function regenererAvoirsSansPiece(maintenant: Date = new Date()): P
 }
 
 /**
- * L'avoir dont la ligne retenue a pour identifiant `origineId` vient-il de la suite d'un appel non retenu ? Réponse
- * donnée par la trace écrite à l'émission (`ACTION_RETENUE_APPEL_NON_RETENU`, portée par la ligne d'origine).
- * Rend `null` quand la trace ne peut pas être lue : l'appelant saute l'avoir pour ce passage.
+ * L'avoir dont la ligne retenue a pour identifiant `origineId` vient-il d'un manquement constaté ? Réponse donnée par
+ * les traces écrites à l'émission sur la ligne d'origine : celle du manquement, et aucune d'un appel non retenu.
+ * Rend `null` quand elles ne peuvent pas être lues : l'appelant saute l'avoir pour ce passage.
  */
-async function avoirNeDeAppelNonRetenu(origineId: string): Promise<boolean | null> {
+async function avoirNeDUnManquement(origineId: string): Promise<boolean | null> {
   try {
-    const trace = await prisma.activityLog.findFirst({
-      where: {
-        action: ACTION_RETENUE_APPEL_NON_RETENU,
-        targetType: "commission_apporteur",
-        targetId: origineId,
-      },
-      select: { id: true },
-    });
-    return trace !== null;
+    const trace = (action: string) =>
+      prisma.activityLog.findFirst({
+        where: { action, targetType: "commission_apporteur", targetId: origineId },
+        select: { id: true },
+      });
+    if ((await trace(ACTION_RETENUE_APPEL_NON_RETENU)) !== null) return false;
+    return (await trace(ACTION_RETENUE_MANQUEMENT)) !== null;
   } catch (err) {
     signalerErreurReseau("manquement : origine d'un avoir à régénérer (lecture)", err);
     return null;
   }
 }
 
-async function alerterAvoirSansPiece(apporteurId: string, numero: string, maintenant: Date) {
+/** Une alerte par numéro d'avoir, lue par l'équipe : ce qui bloque, et ce qu'il faut faire. */
+async function alerterAvoirSansPiece(
+  apporteurId: string,
+  numero: string,
+  maintenant: Date,
+  raison: "non_etabli" | "incomplete",
+) {
   const jobId = `apporteur-avoir-sans-piece-${numero}`;
   if (await dejaEnvoye(jobId)) return;
+  const suite =
+    raison === "incomplete"
+      ? "Il manque dans nos données la facture qu'il corrige ou sa date d'origine : par prudence, aucun PDF n'est créé tant que cette information manque. Transmettez ce numéro à la personne qui s'occupe du site."
+      : "À vérifier : le nom, l'adresse et le SIREN sur la fiche de l'apporteur. Un nouvel essai a lieu à chaque heure ; si la fiche est complète, la panne vient du site : transmettez ce numéro à la personne qui s'en occupe.";
   await enqueueEmail(
     "qualiopi-alerte-interne",
     destinataireAlertesInternes(),
@@ -818,11 +896,11 @@ async function alerterAvoirSansPiece(apporteurId: string, numero: string, mainte
     {
       niveau: "important",
       code: "apporteur_avoir_sans_piece",
-      titre: `Avoir ${numero} sans pièce`,
-      message: `L'avoir ${numero} (manquement, art. 4.5 bis) est enregistré mais son PDF ne peut toujours pas être établi (identité de facturation ou stockage). Nouvel essai à chaque passage horaire.`,
+      titre: `Avoir ${numero} : PDF non créé`,
+      message: `L'avoir ${numero} est enregistré, mais son PDF n'existe pas encore : l'apporteur ne l'a pas reçu. ${suite} Cette alerte n'est envoyée qu'une fois.`,
       cibleType: "ApporteurReseau",
       cibleId: apporteurId,
-      createdAt: maintenant.toLocaleDateString("fr-FR"),
+      createdAt: maintenant.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }),
     },
     { jobId, entityType: "ApporteurReseau", entityId: apporteurId },
   );

@@ -9,9 +9,9 @@ export const AVRILLE_COPY: VilleCopy = {
   pitchEn:
     "Avrillé (49), commune résidentielle prisée au nord d'Angers, accueille plus de 15 000 habitants et un tissu économique dynamique de TPE, PME tertiaires et commerces. Axion-IA.com couvre les activités professionnelles du bassin : services, conseil, santé, commerce et artisanat.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Avrillé (49). Nous accompagnons les TPE, PME et professions libérales avrillaises dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Avrillé (49). Nous accompagnons les TPE, PME et professions libérales avrillaises dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Avrillé (49). Nous accompagnons les TPE, PME et professions libérales avrillaises dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Avrillé (49). Nous accompagnons les TPE, PME et professions libérales avrillaises dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict, tarifs publics.",
   seoHook: "services aux & professions santé",
   ecosystemFr:
     "Avrillé bénéficie de sa proximité avec Angers tout en conservant un cadre résidentiel attractif. Zones d'activités tertiaires, pôle santé, commerces de centre-ville et grandes enseignes. PME conseil, professions libérales et services à la personne constituent l'ossature économique.",
@@ -49,7 +49,7 @@ export const AVRILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Avrillé et dans le nord angevin ?",
-      a: "Oui, Axion-IA.com intervient à Avrillé et dans tout le nord d'Angers Loire Métropole (Cantenay-Épinard, Saint-Lambert-la-Potherie, Montreuil-Juigné). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Avrillé et dans tout le nord d'Angers Loire Métropole (Cantenay-Épinard, Saint-Lambert-la-Potherie, Montreuil-Juigné). Nos consultants se déplacent sur site.",
     },
     {
       q: "Tarifs audit IA à Avrillé  : quel budget prévoir ?",

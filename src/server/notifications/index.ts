@@ -204,7 +204,9 @@ async function dispatchChannels(
           sendTelegramRaw({
             text: formattedText,
             silent: severity === "info",
-            sansApercuLien: telegramGroupFor(category) === "questionnaire-audit",
+            // Aucun salon ne garde l'aperçu : le lien mène à la console, protégée, et Telegram
+            // affichait un cadre « Page introuvable » sous chaque alerte.
+            sansApercuLien: true,
             chatId: target.chatId,
             botToken: target.botToken,
           })

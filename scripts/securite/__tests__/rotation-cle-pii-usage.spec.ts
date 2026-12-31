@@ -329,7 +329,11 @@ describe("le client Prisma du script ne journalise rien", () => {
 describe("Dockerfile.worker porte le script et ce dont il dépend", () => {
   const lire = (f: string) => readFileSync(resolve(process.cwd(), f), "utf8");
   const runner = lire("Dockerfile.worker").split("AS runner")[1]!;
-  const SCRIPTS = ["scripts/securite/rotation-cle-pii.ts", "scripts/securite/rotation-cle-json.ts"];
+  const SCRIPTS = [
+    "scripts/securite/rotation-cle-pii.ts",
+    "scripts/securite/rotation-cle-json.ts",
+    "scripts/securite/rotation-cle-r2.ts",
+  ];
 
   it.each(["node_modules", "src", "prisma", "package.json", "tsconfig.json", ...SCRIPTS])(
     "%s est copié dans l'image",
@@ -363,5 +367,6 @@ describe("Dockerfile.worker porte le script et ce dont il dépend", () => {
   it("l'image du site ne le copie pas", () => {
     expect(lire("Dockerfile")).not.toContain("rotation-cle-pii");
     expect(lire("Dockerfile")).not.toContain("rotation-cle-json");
+    expect(lire("Dockerfile")).not.toContain("rotation-cle-r2");
   });
 });

@@ -13,7 +13,8 @@
 //   1. liste du plus ancien au plus récent depuis le curseur moins 2 h ; premier passage : 7 décembre 2026 ;
 //      un message de moins de 45 minutes attend, pour laisser passer les autres relevés ;
 //   2. messages déjà rangés ou déjà inscrits ; exclusions d'après l'expéditeur ; adresses mises à l'écart ;
-//   3. en-têtes, 200 lectures au plus par passage ; tri (`classer.ts`) ; chiffrement ; écriture ;
+//   3. en-têtes, 200 lectures au plus par passage ; tri (`classer.ts`) ; chiffrement ; écriture. Messages
+//      automatiques et lettres de la réception : inscrits déjà rangés ;
 //   4. curseur, identifiants déjà réglés (ni relus ni recomptés) et compte rendu, ensemble ; si un autre
 //      passage a écrit entre-temps, celui-ci n'écrit ni curseur ni nombres : les siens feraient double compte.
 // Puis le retrait automatique (`retrait.ts`).
@@ -24,9 +25,12 @@
 //   autres sont examinés, APRÈS les messages ordinaires et sur le même plafond d'en-têtes. Coût : 10 pages de
 //   liste au plus ; inachevée, elle est reprise au plus tôt une heure après. Elle ne retient pas le curseur.
 //
-// ── Changement de la règle du Spam ─────────────────────────────────────────
-//   Ce que l'ancienne règle avait seulement compté est relu UNE fois : le curseur du Spam repart du début. Les
-//   lignes déjà inscrites sont reconnues (aucun doublon) et les nombres du Spam sont recomptés depuis zéro.
+// ── Changement de règle d'un dossier (Spam, puis réception) ────────────────
+//   Ce que l'ancienne règle avait seulement compté est relu UNE fois : le curseur du dossier repart du début. Les
+//   lignes déjà inscrites sont reconnues (aucun doublon, aucune touchée) et les nombres du dossier sont recomptés
+//   depuis zéro. Même plafond par passage : en réception, les messages neufs passent après la relecture.
+//
+// Une fois aussi, les lignes de personnes que l'ancienne règle avait rangées d'office (`repechage.ts`).
 //
 // Un message illisible 5 fois pendant 24 h est inscrit sans objet ni extrait : jamais abandonné. S'il devait être
 // exclu d'après son expéditeur, il est alors compté.
@@ -64,7 +68,14 @@ import {
   type ClientZohoMailContact,
   type MessageZoho,
 } from "@/server/zoho-mail/client";
-import type { Categorie, Dossier, MotifRangement, RaisonExclusion, Situation } from "./categories";
+import type {
+  Categorie,
+  Dossier,
+  MotifRangement,
+  MotifRetrait,
+  RaisonExclusion,
+  Situation,
+} from "./categories";
 import { chiffrerTexteOuNull } from "./chiffrer-texte";
 import {
   ADRESSE_ILLISIBLE,
@@ -85,6 +96,7 @@ import {
 } from "./compte-rendu";
 import { CLE_COMPTE_RENDU, chargerCompteRendu } from "./compte-rendu-lecture";
 import { estRangeAilleurs, identifiantsRanges } from "./rapprochement";
+import { CLE_REPECHAGE, repecherLignesRangees } from "./repechage";
 import { retirerLignesRangees } from "./retrait";
 import { ADRESSE_EFFACEE, CATEGORIE_SANS_TEXTE } from "./valeurs";
 
@@ -102,6 +114,7 @@ export const CLES_ETAT = {
   reception: "emails-non-ranges.curseur",
   spam: "emails-non-ranges.curseur-spam",
   compteRendu: CLE_COMPTE_RENDU,
+  repechage: CLE_REPECHAGE,
 } as const;
 
 /** Début de la reprise : 7 décembre 2026, minuit à Paris. */
@@ -123,8 +136,8 @@ const RELECTURE_REPRISE_MS = 60 * 60 * 1000;
 /** Garde-fou sur la taille du réglage : au-delà, les plus anciens identifiants sont oubliés. */
 const VUS_MAX = 10_000;
 
-/** Numéro de la règle du Spam, gardé avec son curseur. Un état sans ce numéro est relu depuis le début. */
-const REGLE_SPAM = 2;
+/** Numéro de la règle d'un dossier, gardé avec son curseur. Un état sans ce numéro est relu depuis le début. */
+const REGLES: Readonly<Record<Dossier, number>> = { reception: 2, spam: 3 };
 
 /** Le client Zoho, réduit à ce que ce relevé a le droit d'appeler : ni contenu, ni dossier « Envoyés ». */
 export type ClientReleve = Pick<ClientZohoMail, "listerMessagesRecus" | "lireEntetes"> &
@@ -161,7 +174,9 @@ export interface BilanPassage {
     "eteint" | "build" | "config-absente" | "cle-absente" | "table-absente" | "base-illisible";
   readonly reception?: BilanDossier;
   readonly spam?: BilanDossier;
-  readonly retires?: Record<MotifRangement, number>;
+  readonly retires?: Record<MotifRetrait, number>;
+  /** Lignes remises à traiter par le rattrapage, au passage où il a lieu. */
+  readonly repechees?: number;
 }
 
 let configAbsenteDite = false;
@@ -178,7 +193,7 @@ interface Etat {
   readonly depuis: Date | null;
   /** Prochaine relecture de 30 jours, au plus tôt (réception seulement). */
   readonly relectureApres: Date | null;
-  /** Règle du Spam sous laquelle le curseur a avancé. */
+  /** Règle sous laquelle le curseur a avancé. */
   readonly regle: unknown;
   /**
    * Identifiants déjà réglés (inscrits, rangés, exclus) : ni relus ni recomptés. Spam : ceux du recouvrement.
@@ -301,6 +316,7 @@ async function enregistrer(
     destinataire: g.destinataire,
     situation,
     aPieceJointe: m.aPieceJointe === true,
+    ...(g.rangement ? { rangeLe: new Date(), rangeMotif: g.rangement } : {}),
     ...(effaceLe ? masque() : {}),
   };
   if (essai) return "enregistre";
@@ -361,6 +377,15 @@ function masque(): { nomChiffre: null; adresseChiffree: string } {
   return { nomChiffre: null, adresseChiffree: chiffrer(ADRESSE_EFFACEE)! };
 }
 
+/** Rangements sans geste humain ni dossier : une demande réservée les annule. */
+const RANGEMENTS_REVERSIBLES: ReadonlySet<string | null> = new Set<MotifRangement>([
+  "fiche-creee",
+  "rapport-automatique",
+  "message-automatique",
+  "lettre-information",
+  "code-connexion",
+]);
+
 /**
  * La copie réservée d'un message déjà inscrit : la ligne perd son texte et suit les règles des boîtes
  * réservées. Retirée pour une fiche créée ou comme rapport, ou écartée par un effacement sans avoir été traitée : elle revient.
@@ -378,9 +403,7 @@ async function passerEnReservee(
   const efface = async (): Promise<boolean> =>
     (await effacements([fromEmailHash])).has(fromEmailHash);
   const effaceAvant = await efface();
-  const retiree =
-    ligne.rangeMotif === ("fiche-creee" satisfies MotifRangement) ||
-    ligne.rangeMotif === ("rapport-automatique" satisfies MotifRangement);
+  const retiree = RANGEMENTS_REVERSIBLES.has(ligne.rangeMotif);
   // Personne effacée, demande ouverte : visible dès CETTE écriture. Si la base coupe avant la suivante, la ligne
   // est déjà réservée et ne repasse plus ici : écartée, la demande resterait cachée.
   const aRouvrir = effaceAvant && !ligne.traiteLe && (!ligne.rangeLe || retiree);
@@ -495,7 +518,7 @@ async function relireReception(p: Passage, etat: Etat, depuis: Date): Promise<Re
 async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossier> {
   const { client, maintenant, essai } = p;
   const lu = await lireEtat(dossier);
-  const aRelire = dossier === "spam" && lu.depuis !== null && lu.regle !== REGLE_SPAM;
+  const aRelire = lu.depuis !== null && lu.regle !== REGLES[dossier];
   const etat: Etat = aRelire ? { ...lu, depuis: null, vus: new Set() } : lu;
   const depuis = new Date(
     Math.max(DEBUT_REPRISE.getTime(), etat.depuis ? etat.depuis.getTime() - CHEVAUCHEMENT_MS : 0),
@@ -575,9 +598,13 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     empreinte: string,
     raison: RaisonExclusion | null,
   ): Promise<void> => {
-    if (raison && !pourBoiteReservee(m, entetes)) return exclure(m, raison);
-    const tri = classer(m, entetes);
+    // Un expéditeur automatique n'écarte plus à lui seul : `classer` range le message (réception) ou le compte.
+    const automate = raison === "robot" || raison === "code-connexion";
+    if (raison && !automate && !pourBoiteReservee(m, entetes)) return exclure(m, raison);
+    const tri = classer(m, entetes, dossier);
     if ("exclu" in tri) return exclure(m, tri.exclu);
+    // Spam : un avis d'administration qui ressemble à une publicité reste compté.
+    if (automate && dossier === "spam" && !aRetenirDuSpam(m)) return exclure(m, "spam-autre");
     const issue = await enregistrer(
       dossier,
       m,
@@ -732,7 +759,7 @@ async function releverDossier(p: Passage, dossier: Dossier): Promise<BilanDossie
     depuis: curseur.toISOString(),
     relectureApres: prochaine()?.toISOString() ?? null,
     vus: [...vus].filter(aGarder).slice(-VUS_MAX),
-    ...(dossier === "spam" ? { regle: REGLE_SPAM } : {}),
+    regle: REGLES[dossier],
     echecs: Object.fromEntries(
       Object.entries(echecs).filter(([, { a }]) => Date.parse(a) >= oubliEchecs),
     ),
@@ -817,14 +844,29 @@ export async function passerEmailsNonRanges(
     const reception = await releverDossier(passage, "reception");
     const spam = await releverDossier(passage, "spam");
     let retires: BilanPassage["retires"];
+    let repechees: number | undefined;
     if (!essai) {
+      if (!reception.injoignable) {
+        try {
+          repechees = await repecherLignesRangees(client, maintenant, passage.finMs);
+        } catch (e) {
+          if (estTableOuColonneAbsente(e)) throw e;
+          dire(`rattrapage interrompu (${nomErreurNeutre(e)}) : repris au passage suivant.`);
+        }
+      }
       try {
         retires = await retirerLignesRangees(maintenant);
       } catch (e) {
         dire(`retrait automatique interrompu (${nomErreurNeutre(e)}) : repris au passage suivant.`);
       }
     }
-    return { mode, reception, spam, ...(retires ? { retires } : {}) };
+    return {
+      mode,
+      reception,
+      spam,
+      ...(retires ? { retires } : {}),
+      ...(repechees === undefined ? {} : { repechees }),
+    };
   } catch (e) {
     if (estTableOuColonneAbsente(e)) {
       dire("table absente (migration pas encore jouée) : passage reporté.");

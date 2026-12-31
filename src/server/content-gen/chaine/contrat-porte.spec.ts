@@ -61,7 +61,7 @@ const brut = (
 
 describe("constantes du contrat", () => {
   it("reprend les valeurs de la conception", () => {
-    expect(SEUIL_PUBLICATION_DEPART).toBe(85);
+    expect(SEUIL_PUBLICATION_DEPART).toBe(75);
     expect(SEUIL_BLOQUE).toBe(70);
     expect(MAX_REECRITURES).toBe(1);
     expect(PLAFOND_COUT_USD).toBe(1.5);
@@ -573,7 +573,7 @@ describe("cas limites des compteurs, notes et sections", () => {
 
   it("publiable avec une note sous le seuil de départ n'est pas publiable", () => {
     expect(publicationAutorisee({ etat: "ok", sortie: sortie("publiable", [], 40) })).toBe(false);
-    expect(publicationAutorisee({ etat: "ok", sortie: sortie("publiable", [], 85) })).toBe(true);
+    expect(publicationAutorisee({ etat: "ok", sortie: sortie("publiable", [], 75) })).toBe(true);
   });
 });
 
@@ -594,7 +594,7 @@ describe("tour 3 : cohérence note / verdict / B04 / B17", () => {
     expect(refusDepuisVerdict(s, ctx)).toEqual([]);
   });
 
-  it("verdict publiable avec une note sous 85 : jamais relecture humaine, refus enregistré", () => {
+  it("verdict publiable avec une note sous 75 : jamais relecture humaine, refus enregistré", () => {
     const s = sortie("publiable", [], 40);
     expect(actionApresVerdict(s, debut).action).not.toBe("relecture_humaine");
     expect(refusDepuisVerdict(s, ctx).map((r) => r.code)).toEqual(["autre"]);

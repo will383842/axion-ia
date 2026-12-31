@@ -6,6 +6,12 @@
  */
 
 import { motifsAutorite } from "./autorites-sans-source";
+import {
+  lirePhraseDansTableau,
+  lireTableau,
+  sansColonnesCitees,
+  type TableauLu,
+} from "./lecture-tableau";
 import { naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
 import { marquerBlocsHypotheses, nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
 
@@ -111,22 +117,38 @@ const quantitesDuTableau = (html: string): number[] =>
     .filter((n): n is string => n !== undefined)
     .map((n) => Number(n.replace(/ /g, "")));
 
-/** Toutes les phrases chiffrées de `texte` parlent-elles d'un cas du tableau, et de rien d'autre ? */
-function parleDesCas(texte: string, exemple: string, quantites: ReadonlyArray<number>): boolean {
+/**
+ * Toutes les phrases chiffrées de `texte` parlent-elles d'un cas du tableau, et de rien d'autre ?
+ * Une phrase lue dans le tableau (ligne et colonne) n'a pas à nommer une série, et peut dire « gain » ;
+ * une phrase qui contredit le tableau est refusée.
+ */
+function parleDesCas(
+  texte: string,
+  exemple: string,
+  quantites: ReadonlyArray<number>,
+  tableau: TableauLu | null,
+): boolean {
   const lu = exemple.toLowerCase();
   return texte
     .split(/(?<=[.!?…])\s+/u)
     .filter((phrase) => nombresComptes(phrase).some((n) => n.notable))
-    .every(
-      (phrase) =>
+    .every((phrase) => {
+      const lecture = tableau === null ? "autre" : lirePhraseDansTableau(phrase, tableau);
+      // Une lecture juste : « avec l'IA » est le nom d'une colonne, pas un résultat prêté à l'outil.
+      const sujet =
+        tableau !== null && lecture === "juste" ? sansColonnesCitees(phrase, tableau) : phrase;
+      return (
+        lecture !== "faux" &&
         !GENERALITE.test(phrase) &&
-        !VERBE_DE_GAIN.test(phrase) &&
-        !SUJET_OUTIL.test(phrase) &&
+        !SUJET_OUTIL.test(sujet) &&
         !NOM_D_OFFRE.test(phrase) &&
         (phrase.match(PERIODICITE) ?? []).every((p) => lu.includes(p.toLowerCase())) &&
-        (CAS.test(phrase) ||
-          nombresComptes(phrase).some((n) => n.unite === "" && quantites.includes(n.nombre))),
-    );
+        (lecture === "juste" ||
+          (!VERBE_DE_GAIN.test(phrase) &&
+            (CAS.test(phrase) ||
+              nombresComptes(phrase).some((n) => n.unite === "" && quantites.includes(n.nombre)))))
+      );
+    });
 }
 
 type Compte = ReturnType<typeof nombresComptes>[number];
@@ -192,9 +214,8 @@ function commenteLeTableau(
     .map((s) => texteDe(s).normalize("NFKC"));
   const exemple = sources.flatMap((s) => nombresComptes(s));
   const ecrit = sources.join(" ");
-  if (!parleDesCas(texte, ecrit, quantitesDuTableau(segments.slice(debut, k).join("")))) {
-    return false;
-  }
+  const html = segments.slice(debut, k).join("");
+  if (!parleDesCas(texte, ecrit, quantitesDuTableau(html), lireTableau(html))) return false;
   const nombres = nombresComptes(texte).filter((n) => n.notable);
   return (
     nombres.length > 0 &&

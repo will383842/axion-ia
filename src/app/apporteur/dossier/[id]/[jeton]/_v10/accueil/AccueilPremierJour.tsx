@@ -82,6 +82,7 @@ export function AccueilPremierJour({
   fiche,
   carte,
   affiche,
+  flyer = false,
   carteBienDemarrer = null,
   premiersPas = null,
   sansActiviteVide = false,
@@ -93,13 +94,18 @@ export function AccueilPremierJour({
   carte: boolean;
   /** L'affiche Journée IA est allumée : sinon son PDF répond « introuvable ». */
   affiche: boolean;
+  /** Le flyer 2027 remplace l'affiche pour cette personne. */
+  flyer?: boolean;
   carteBienDemarrer?: ReactNode;
   /** La carte « Premiers pas » de la personne (lot 5-E7) ; absente tant qu'elle n'a pas commencé. */
   premiersPas?: ReactNode;
   /** Un versement est déjà montré : on ne dit pas que l'activité « apparaîtra ». */
   sansActiviteVide?: boolean;
 }) {
-  const hrefFiche = lienDocument(contexte, "/supports/fiche/journee-ia/pdf");
+  const hrefFiche = lienDocument(
+    contexte,
+    flyer ? "/supports/flyer/journee-ia/pdf" : "/supports/fiche/journee-ia/pdf",
+  );
   const hrefCarte = lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1");
   const hrefDeclarer = lienDocument(contexte, "/entreprises#declarer");
   const hrefGuide = lienDocument(contexte, "/guide");
@@ -112,7 +118,7 @@ export function AccueilPremierJour({
   if (fiche && affiche)
     raccourcisSecondaires.push({
       cle: "fiche",
-      libelle: T.imprimerFicheJourneeIa,
+      libelle: flyer ? T.imprimerFlyerJourneeIa : T.imprimerFicheJourneeIa,
       icone: "imprimer",
       href: hrefFiche,
     });

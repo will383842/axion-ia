@@ -22,7 +22,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { CalendlyInlineWidget } from "@/components/booking/CalendlyInlineWidget";
-import { reservationDirecteActive } from "@/server/calendly/formulaire-reservation";
+import { CHAMPS, reservationDirecteActive } from "@/server/calendly/formulaire-reservation";
 import { CalendlyEventCapture } from "@/components/booking/CalendlyEventCapture";
 import { ArriveeReservationMesure } from "@/components/lp/ArriveeReservationMesure";
 import { ArrowLeft, ArrowRight, Clock, Shield, CheckCircle, Calendar, Target } from "lucide-react";
@@ -234,6 +234,7 @@ export default async function AppelPage({ params, searchParams }: Props) {
       resolu,
       depuis,
       suivi,
+      creneauIndisponible: sp["creneau"] === "indisponible",
     });
   }
 
@@ -409,13 +410,14 @@ function parametresDuCreneau(
 ): string {
   return (
     parametresDuChoix(choix, depuis, suivi) +
+    (estUnChoixPublic(choix) ? `&${CHAMPS.profil}=client` : "") +
     (jeton ? `&${PARAM_JETON_VSL}=${encodeURIComponent(jeton)}` : "")
   );
 }
 
 /**
- * Le clic sur une carte devient l'événement Plausible « Appel choix », SANS JS :
- * l'extension `tagged-events`, déjà chargée par `<Plausible />`, lit les classes
+ * Le clic sur une carte devient l'événement Plausible « Appel choix », sans JS
+ * dans la page : `surveillerClics` (`mesure-plausible.ts`) lit les classes
  * `plausible-event-*` du lien cliqué. Propriétés : `rdv` (la carte) et `depuis`
  * (l'emplacement, déjà nettoyé par `lireDepuis` : minuscules, chiffres, tirets).
  */

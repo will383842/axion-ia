@@ -700,6 +700,21 @@ describe("Accueil V10 : le contenu", () => {
     expect(texte(html)).toContain("Imprimer");
   });
 
+  it("flyer 2027 à la place de l'affiche : son PDF et sa vignette ; sans téléphone, l'affiche", async () => {
+    vi.stubEnv("APPORTEUR_FLYERS_PRIX_ENABLED", "true");
+    h.dossier = { ...SIGNE, telephone: "06 00 00 00 00" };
+    let html = principal(await rendre());
+    expect(html).toContain(`href="${BASE}/supports/flyer/journee-ia/pdf"`);
+    expect(html).not.toContain("/supports/fiche/journee-ia/pdf");
+    expect(html).toContain('src="data:image/webp;base64,');
+    expect(texte(html)).toContain("Flyer La Journée IA");
+    h.dossier = { ...SIGNE, telephone: null };
+    html = principal(await rendre());
+    expect(html).toContain(`href="${BASE}/supports/fiche/journee-ia/pdf"`);
+    expect(html).not.toContain("/supports/flyer/");
+    vi.unstubAllEnvs();
+  });
+
   it("fiches éteintes : ni fiche, ni « Imprimer »", async () => {
     process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "false";
     const html = principal(await rendre());
@@ -738,8 +753,11 @@ describe("Accueil V10 : le contenu", () => {
     h.vigilance = true;
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     const html = principal(await rendre());
-    expect(html).not.toContain('id="depot"');
-    expect(html).not.toContain('id="compte"');
+    // Les ancres des e-mails : deux liens masqués (`:target`) vers « Mes documents », rien d'autre.
+    for (const ancre of ["depot", "compte"]) {
+      expect(html.match(new RegExp(`id="${ancre}"`, "g"))).toHaveLength(1);
+      expect(html).toMatch(new RegExp(`<a id="${ancre}" href="${BASE}/documents#${ancre}"`));
+    }
     expect(html).not.toContain('id="depot-mock"');
     expect(lignesAFaire(html).join()).toContain(`${BASE}/documents#depot`);
   });
@@ -820,7 +838,7 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
     h.declarations = [
       { ...decl("v", "validee", "Entreprise Validée"), jusquAu: new Date("2027-03-01T10:00:00Z") },
     ];
-    expect(texte(principal(await rendre()))).toContain("Protégée, à vous jusqu'au 1 mars 2027");
+    expect(texte(principal(await rendre()))).toContain("Protégée, à vous jusqu'au 1ᵉʳ mars 2027");
   });
 
   it("les terminées, expirées et non disponibles sortent des « en cours »", async () => {
@@ -1507,5 +1525,28 @@ describe("recette finale : une seule consigne par prime, et une carte à sa haut
     h.declarations = TROIS;
     vos.lire.mockResolvedValue([REGLEMENT_A_ACCEPTER]);
     expect(carte(await rendre())).toContain("h-full");
+  });
+});
+
+describe("recette N6 : la commission est née, la facture pas encore faite", () => {
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+  });
+  afterEach(() => {
+    h.vueArgent = null;
+  });
+
+  it("le montant dû et « facture en préparation », sans date ni « aucun virement »", async () => {
+    h.vueArgent = {
+      entreprises: [{ commissions: [{ etat: "due", montantCents: 50_000 }] }],
+      horsEntreprise: [{ etat: "versee", montantCents: 70_000 }],
+      virements: [],
+      pieces: [],
+      tronque: false,
+    } as never;
+    const t = texte(principal(await rendre()));
+    expect(t).toMatch(/500,00\s€ HT/);
+    expect(t).toContain("Montant dû : facture en préparation.");
+    expect(t).not.toContain("Aucun virement prévu");
   });
 });

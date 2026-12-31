@@ -49,7 +49,7 @@ export const SENS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Sens (89) et du Sénonais. Le tissu local — industrie du câble (site Prysmian Group à Gron), plasturgie et emballage (Plast'n Bio, Solodem, Plastikpack, nouvelle usine Allemandou), logistique multimodale (port fluvial de Gron sur l'Yonne, embranchement ferré ligne Paris-Lyon, zones de Salcy et des Vauguillettes au carrefour A5/A6/A19) — partage un même besoin : des portails B2B, catalogues techniques et back-offices reliés à l'IA. Nous construisons du sur-mesure : sites vitrines, e-commerce multi-CMS, applications métier, chatbot RAG sur vos documentations, le tout hébergé en UE et conforme RGPD.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les entreprises de Sens (89) et du Sénonais. Le tissu local — industrie du câble (site Prysmian Group à Gron), plasturgie et emballage (Plast'n Bio, Solodem, Plastikpack, nouvelle usine Allemandou), logistique multimodale (port fluvial de Gron sur l'Yonne, embranchement ferré ligne Paris-Lyon, zones de Salcy et des Vauguillettes au carrefour A5/A6/A19) — partage un même besoin : des portails B2B, catalogues techniques et back-offices reliés à l'IA. Nous construisons du sur-mesure : sites vitrines, e-commerce multi-CMS, applications métier, chatbot RAG sur vos documentations, le tout hébergé en UE et conforme RGPD.",
         whyHere: [
           "Filière industrielle câble et équipements : le site Prysmian Group de Gron (câbles moyenne et haute tension) et les entreprises de la zone des Vauguillettes (126 ha, ~164 sociétés, équipements pétroliers, câblage, dont Senaxes en impression 3D) ont besoin de catalogues techniques en ligne, configurateurs produits et portails revendeurs pilotés par l'IA.",
           "Plasturgie et emballage : Plast'n Bio (plastiques bio-sourcés), Solodem (emballage carton/papier), Plastikpack à Gron et la nouvelle usine de plasturgie portée par les frères Allemandou (11 M€) sont des cibles e-commerce B2B et fiches produits multi-références où le search sémantique et la génération de descriptifs font gagner un temps réel.",
@@ -75,7 +75,7 @@ export const SENS_COPY: VilleCopy = {
           {
             step: "Branchement IA et données",
             detail:
-              "On indexe vos PDF techniques, vos catalogues et vos procédures pour alimenter un assistant fiable (RAG). Démos sur vos vraies données — fiches câble, nomenclatures emballage, plannings d'expédition du port de Gron — pas de slides théoriques. Hébergement UE, données chez vous.",
+              "On indexe vos PDF techniques, vos catalogues et vos procédures pour alimenter un assistant fiable (RAG). Démos sur vos vraies données — fiches câble, nomenclatures emballage, plannings d'expédition du port de Gron — pas de slides théoriques. Hébergement UE, données sous votre contrôle.",
           },
           {
             step: "Recette, mise en ligne et autonomie",
@@ -104,9 +104,9 @@ export const SENS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "SaaS IA-native et gouvernance",
+            price: "Logiciel en ligne IA-native et gouvernance",
             detail:
-              "Pour groupes et grands sites du Sénonais (type Prysmian Group à Gron) : plateforme SaaS sur mesure, agents conversationnels, gouvernance des données, déploiement multi-sites, code et infrastructure entièrement maîtrisés en interne.",
+              "Pour groupes et grands sites du Sénonais (type Prysmian Group à Gron) : plateforme en ligne sur mesure, agents conversationnels, gouvernance des données, déploiement multi-sites, code et infrastructure entièrement maîtrisés en interne.",
           },
         ],
         faq: [
@@ -120,7 +120,7 @@ export const SENS_COPY: VilleCopy = {
           },
           {
             q: "Sur quels CMS travaillez-vous, et suis-je dépendant d'Axion-IA.com ensuite ?",
-            a: "On travaille en multi-CMS — WordPress/WooCommerce, Shopify, PrestaShop — ou en code custom Next.js selon vos besoins. Vous gardez la main : à la livraison, votre équipe sénonaise pilote le CMS, les contenus et les prompts IA. Documentation remise, code et données chez vous, aucune dépendance contractuelle imposée.",
+            a: "On travaille en multi-CMS — WordPress/WooCommerce, Shopify, PrestaShop — ou en code custom Next.js selon vos besoins. Vous gardez la main : à la livraison, votre équipe sénonaise pilote le CMS, les contenus et les prompts IA. Documentation remise, code et données dans votre entreprise, aucune dépendance contractuelle imposée.",
           },
           {
             q: "Devez-vous vous déplacer à Sens et sous quel délai obtient-on un devis ?",
@@ -132,10 +132,10 @@ export const SENS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : votre site et vos briques IA sont exécutables par tout intégrateur de l'Yonne ou repris en interne, sans verrou éditeur ni dépendance Axion-IA.com. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
+          "Devis remis selon la complexité. Hébergement en UE, conformité RGPD, données et code portables : votre site et vos briques IA sont exécutables par tout intégrateur de l'Yonne ou repris en interne, sans verrou éditeur ni dépendance Axion-IA.com. On revendique l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et IA — adapté au tissu réel du Sénonais (câble, plasturgie, emballage, logistique multimodale, commerce de centre-ville). Votre équipe garde la maîtrise complète du CMS et des contenus après la mise en ligne.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Sens (89) and the Sénonais area. The local fabric — cable industry (Prysmian Group site in Gron), plastics and packaging (Plast'n Bio, Solodem, Plastikpack, the new Allemandou factory), multimodal logistics (Gron river port on the Yonne, rail siding on the Paris-Lyon line, the Salcy and Vauguillettes zones at the A5/A6/A19 crossroads) — shares one need: B2B portals, technical catalogues and back-offices wired to AI. We build bespoke: showcase sites, multi-CMS e-commerce, business apps, RAG chatbots on your documentation, all hosted in the EU and GDPR-compliant.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms for businesses in Sens (89) and the Sénonais area. The local fabric — cable industry (Prysmian Group site in Gron), plastics and packaging (Plast'n Bio, Solodem, Plastikpack, the new Allemandou factory), multimodal logistics (Gron river port on the Yonne, rail siding on the Paris-Lyon line, the Salcy and Vauguillettes zones at the A5/A6/A19 crossroads) — shares one need: B2B portals, technical catalogues and back-offices wired to AI. We build bespoke: showcase sites, multi-CMS e-commerce, business apps, RAG chatbots on your documentation, all hosted in the EU and GDPR-compliant.",
         whyHere: [
           "Cable and equipment industry: the Prysmian Group site in Gron (medium and high voltage cables) and the companies of the Vauguillettes zone (126 ha, ~164 firms, petroleum equipment, cabling, including Senaxes in 3D printing) need online technical catalogues, product configurators and reseller portals driven by AI.",
           "Plastics and packaging: Plast'n Bio (bio-sourced plastics), Solodem (cardboard/paper packaging), Plastikpack in Gron and the new plastics factory backed by the Allemandou brothers (€11M) are B2B e-commerce and multi-reference product-sheet targets where semantic search and description generation save real time.",
@@ -238,7 +238,7 @@ export const SENS_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Sens ?",
-      a: "Nous nous engageons à intervenir sur site à Sens dans un délai de 5 à 8 jours ouvrés après prise de contact.",
+      a: "Nous nous engageons à intervenir sur site à Sens après prise de contact.",
     },
     {
       q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Sens ?",

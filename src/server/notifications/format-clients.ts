@@ -106,7 +106,7 @@ export function typeRdv(p: { eventName?: string; typeRendezVous?: string }): str
 
 /**
  * Le TYPE de demande, en clair — « Audit IA », « Formation IA »,
- * « Diagnostic IA réservé ». Une nature de demande, JAMAIS une donnée de la
+ * « Appel réservé ». Une nature de demande, JAMAIS une donnée de la
  * personne : c'est le libellé sans aucune donnée personnelle.
  */
 export function libelleTypeDemande(event: EvenementClient): string {

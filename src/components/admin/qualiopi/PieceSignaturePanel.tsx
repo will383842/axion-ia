@@ -49,6 +49,8 @@ export interface SignatureApposeeVue {
 export interface PieceSignaturePanelProps {
   documentGenereId: string;
   numero: string;
+  /** Type de la pièce : sur un devis, notre partie se nomme « Axion-IA.com ». */
+  pieceType: string;
   pieceLibelle: string;
   /** Parties requises, DANS L'ORDRE du SSOT. */
   parties: readonly PartieSignataire[];
@@ -107,6 +109,7 @@ export interface PieceSignaturePanelProps {
 export function PieceSignaturePanel({
   documentGenereId,
   numero,
+  pieceType,
   pieceLibelle,
   parties,
   signatures,
@@ -191,7 +194,7 @@ export function PieceSignaturePanel({
         <ul className="mt-[var(--space-admin-3)] space-y-[var(--space-admin-2)]">
           {signatures.map((s) => (
             <li key={s.id} className="text-[length:var(--text-admin-sm)]">
-              <span className={labelCls}>{nomPartie(s.partie)}</span>
+              <span className={labelCls}>{nomPartie(s.partie, pieceType)}</span>
               <span className="block">
                 {s.signataireNom}
                 {s.signataireQualite !== null ? ` — ${s.signataireQualite}` : ""}
@@ -240,7 +243,7 @@ export function PieceSignaturePanel({
                   disabled={enCours}
                   className="rounded-[var(--radius-admin-sm)] bg-[color:var(--color-admin-accent)] px-[var(--space-admin-3)] py-[var(--space-admin-1)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-paper)] disabled:opacity-40"
                 >
-                  {enCours ? "Envoi…" : `Envoyer ${complementPartie(p)}`}
+                  {enCours ? "Envoi…" : `Envoyer ${complementPartie(p, pieceType)}`}
                 </button>
                 <button
                   type="button"
@@ -305,7 +308,9 @@ export function PieceSignaturePanel({
       {/* Lien émis — affiché UNE fois, non cliquable */}
       {lien !== null && (
         <div className="mt-[var(--space-admin-3)] rounded-[var(--radius-admin-sm)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-3)]">
-          <p className={labelCls}>{`Lien ${complementPartie(lien.partie)} — à transmettre`}</p>
+          <p
+            className={labelCls}
+          >{`Lien ${complementPartie(lien.partie, pieceType)} — à transmettre`}</p>
           <input
             aria-label="Lien de signature (lecture seule)"
             readOnly

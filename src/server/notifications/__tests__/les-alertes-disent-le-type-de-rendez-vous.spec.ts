@@ -28,9 +28,9 @@ function titre(payload: Parameters<typeof reservation>[0]): string {
 }
 
 describe("CALENDLY_INVITEE_CREATED — un titre par type", () => {
-  it("diagnostic : « Diagnostic IA réservé »", () => {
+  it("diagnostic : « Appel réservé »", () => {
     expect(titre({ eventName: "Diagnostic IA", typeRendezVous: "diagnostic" })).toContain(
-      "Diagnostic IA réservé",
+      "Appel réservé",
     );
   });
 
@@ -74,7 +74,7 @@ describe("CALENDLY_INVITEE_CREATED — un titre par type", () => {
   it("type absent (payload d'avant) : le NOM classe — slug premier-contact = échange projet", () => {
     expect(titre({ eventName: "premier-contact" })).toContain("Échange projet réservé");
     expect(titre({ eventName: "Rencontre au salon GOFAB" })).toContain("Salon GOFAB réservé");
-    expect(titre({ eventName: "diagnostic-ia" })).toContain("Diagnostic IA réservé");
+    expect(titre({ eventName: "diagnostic-ia" })).toContain("Appel réservé");
   });
 
   it("type inconnu ou hors liste : repli sur le nom, jamais une valeur brute", () => {

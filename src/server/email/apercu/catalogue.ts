@@ -1086,13 +1086,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   // Annonce d'un challenge (fiches A2 et A3) : envoyée par l'étape du worker, éteinte par défaut
   // (`APPORTEUR_CHALLENGES_ANNONCE_ENABLED`).
-  // Accueil (lot 11-C1) : livré au worker avant son émetteur (lot 11-C2, interrupteur éteint).
+  // Accueil (lots 11-C1 et 11-C2) : étape `etapes-accueil/accueil.ts` du passage quotidien, éteinte.
   "apporteur-accueil": {
     categorie: "recrutement",
     quand:
       "Une fois, au passage du matin, une semaine après la contresignature (interrupteur éteint par défaut)",
     destinataire: "l'apporteur dont le contrat vient d'être contresigné",
-    source: null,
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-challenge-annonce": {
     categorie: "recrutement",

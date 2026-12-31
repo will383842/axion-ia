@@ -93,7 +93,7 @@ describe("vCard — contenu", () => {
   it("porte le téléphone et l'e-mail imprimés sur la carte", () => {
     // Ces deux valeurs figurent en clair sur la carte papier : si elles
     // divergent ici, la fiche enregistrée contredit la carte en main.
-    expect(field(lines, "TEL")).toBe("+33743331201");
+    expect(field(lines, "TEL")).toBe("+33743613873");
     expect(field(lines, "EMAIL")).toBe("williamsjullin@axion-ia.com");
   });
 

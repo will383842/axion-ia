@@ -53,7 +53,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Mantes-la-Jolie (78), l'économie ne tient pas qu'à la collégiale Notre-Dame et à la Seine : elle se joue dans la ZAC Mantes Innovaparc de Buchelay (58 ha, vouée à terme à 2 500 emplois), à l'Écopôle Seine Aval dédié aux éco-industries, et autour d'un noyau industriel de précision — Safran Electronics & Defense à Mantes-la-Ville, Sulzer Pompes France, les implantations Airbus Defence and Space, Renault et Ciments Calcia. Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : portails B2B pour sous-traitants aéronautiques et automobiles, espaces de devis et de suivi commandes, catalogues techniques recherchables — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "À Mantes-la-Jolie (78), l'économie ne tient pas qu'à la collégiale Notre-Dame et à la Seine : elle se joue dans la ZAC Mantes Innovaparc de Buchelay (58 ha, vouée à terme à 2 500 emplois), à l'Écopôle Seine Aval dédié aux éco-industries, et autour d'un noyau industriel de précision — Safran Electronics & Defense à Mantes-la-Ville, Sulzer Pompes France, les implantations Airbus Defence and Space, Renault et Ciments Calcia. Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA : portails B2B pour sous-traitants aéronautiques et automobiles, espaces de devis et de suivi commandes, catalogues techniques recherchables — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le Mantois est un bassin de mécanique et d'aéronautique de précision : Safran Electronics & Defense (~320 salariés à Mantes-la-Ville) et les implantations Airbus Defence and Space ou Sulzer Pompes France exigent des portails fournisseurs et des catalogues techniques B2B robustes — pas de simple vitrine, des plateformes qui gèrent références, plans et appels d'offres.",
           "La ZAC Mantes Innovaparc (Buchelay) et l'Écopôle Seine Aval, aménagés par l'EPAMSA, attirent PME et artisans (centre Actinéos, Quatuor Park) qui ont besoin d'un site rapide, mobile et bien référencé pour exister face à des donneurs d'ordre situés à La Défense et à Paris.",
@@ -64,7 +64,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
           {
             step: "Cadrage à Mantes-la-Jolie",
             detail:
-              "Kick-off sur site à Mantes-la-Jolie, à Buchelay (Innovaparc) ou dans vos locaux du Mantois : on cartographie vos parcours réels — demande de devis d'un sous-traitant aéronautique, suivi d'expédition fluviale, prise de rendez-vous commerce — et on fixe le périmètre du site ou de la plateforme SaaS.",
+              "Kick-off sur site à Mantes-la-Jolie, à Buchelay (Innovaparc) ou dans vos locaux du Mantois : on cartographie vos parcours réels — demande de devis d'un sous-traitant aéronautique, suivi d'expédition fluviale, prise de rendez-vous commerce — et on fixe le périmètre du site ou de la plateforme en ligne.",
           },
           {
             step: "Conception UX/UI et arborescence",
@@ -92,17 +92,17 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce augmenté",
             detail:
-              "Pour artisans, commerces (ZAC Buchelay 3000, centre-ville) et indépendants du Mantois : site mobile-first, prise de rendez-vous ou boutique en ligne, recherche assistée par IA. Devis à partir de 24-48 h selon la complexité.",
+              "Pour artisans, commerces (ZAC Buchelay 3000, centre-ville) et indépendants du Mantois : site mobile-first, prise de rendez-vous ou boutique en ligne, recherche assistée par IA. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
             price: "Portail B2B ou plateforme métier",
             detail:
-              "Pour PME industrielles et logisticiens de Mantes Innovaparc et du port de Limay-Porcheville : espace client, suivi commandes, catalogue technique recherchable, devis automatisés. Chiffrage à partir de 24-48 h selon la complexité.",
+              "Pour PME industrielles et logisticiens de Mantes Innovaparc et du port de Limay-Porcheville : espace client, suivi commandes, catalogue technique recherchable, devis automatisés. Chiffrage selon la complexité.",
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour sous-traitants aéronautiques et mécaniciens de précision (écosystème Safran, Airbus, Sulzer) : portail fournisseurs, recherche sémantique sur références et plans, agents conversationnels sur documentation technique. Code custom, hébergement souverain UE.",
           },
@@ -115,8 +115,8 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA.com conçoit-il des sites web et plateformes SaaS à Mantes-la-Jolie ?",
-            a: "Oui. Nous concevons sites vitrines, e-commerce et plateformes SaaS augmentées par l'IA à Mantes-la-Jolie et dans le Mantois (Buchelay, Limay, Mantes-la-Ville, Magnanville, Rosny-sur-Seine). Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA, avec un kick-off sur site.",
+            q: "Axion-IA.com conçoit-il des sites web et plateformes en ligne à Mantes-la-Jolie ?",
+            a: "Oui. Nous concevons sites vitrines, e-commerce et plateformes en ligne augmentées par l'IA à Mantes-la-Jolie et dans le Mantois (Buchelay, Limay, Mantes-la-Ville, Magnanville, Rosny-sur-Seine). Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA, avec un kick-off sur site.",
           },
           {
             q: "Pouvez-vous créer un portail fournisseurs pour un sous-traitant aéronautique ou automobile du Mantois ?",
@@ -124,7 +124,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
           },
           {
             q: "Quel CMS choisissez-vous pour une entreprise de Mantes Innovaparc ?",
-            a: "Cela dépend de votre besoin : WordPress pour une vitrine évolutive, Shopify ou WooCommerce pour le commerce, ou une stack sur mesure pour une plateforme SaaS métier. Pour une PME de la ZAC Mantes Innovaparc, on privilégie ce qui reste maintenable par votre équipe, sans verrou éditeur.",
+            a: "Cela dépend de votre besoin : WordPress pour une vitrine évolutive, Shopify ou WooCommerce pour le commerce, ou une stack sur mesure pour une plateforme en ligne métier. Pour une PME de la ZAC Mantes Innovaparc, on privilégie ce qui reste maintenable par votre équipe, sans verrou éditeur.",
           },
           {
             q: "Mes données et plans techniques restent-ils confidentiels et hébergés en Europe ?",
@@ -136,7 +136,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis établi à partir de 24-48 h selon la complexité, sans engagement. Hébergement en Union européenne conforme RGPD par défaut. Vous restez propriétaire du code, des contenus et des accès : aucun verrou éditeur, site et plateforme transférables à tout prestataire des Yvelines ou repris en interne. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA, avec un kick-off sur site à Mantes-la-Jolie et la formation de votre équipe pour la rendre autonome après la mise en ligne.",
+          "Devis établi selon la complexité, sans engagement. Hébergement en Union européenne conforme RGPD par défaut. Vous restez propriétaire du code, des contenus et des accès : aucun verrou éditeur, site et plateforme transférables à tout prestataire des Yvelines ou repris en interne. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA, avec un kick-off sur site à Mantes-la-Jolie et la formation de votre équipe pour la rendre autonome après la mise en ligne.",
       },
       en: {
         hero: "In Mantes-la-Jolie (78), the economy isn't only the Notre-Dame collegiate church and the Seine: it plays out in the Mantes Innovaparc business park in Buchelay (58 ha, ultimately targeting 2,500 jobs), at the Écopôle Seine Aval dedicated to eco-industries, and around a precision-engineering core — Safran Electronics & Defense in Mantes-la-Ville, Sulzer Pompes France, and the Airbus Defence and Space, Renault and Ciments Calcia sites. Axion-IA.com builds AI-augmented websites and SaaS platforms for this fabric: B2B portals for aerospace and automotive subcontractors, quoting and order-tracking areas, searchable technical catalogues — custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
@@ -178,13 +178,13 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Augmented brochure or e-commerce site",
             detail:
-              "For Mantois craftspeople, retailers (Buchelay 3000 ZAC, town centre) and freelancers: mobile-first site, online booking or store, AI-assisted search. Quote from 24-48 h depending on complexity.",
+              "For Mantois craftspeople, retailers (Buchelay 3000 ZAC, town centre) and freelancers: mobile-first site, online booking or store, AI-assisted search. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
             price: "B2B portal or business platform",
             detail:
-              "For industrial SMEs and logistics firms in Mantes Innovaparc and the Limay-Porcheville port: client area, order tracking, searchable technical catalogue, automated quotes. Costing from 24-48 h depending on complexity.",
+              "For industrial SMEs and logistics firms in Mantes Innovaparc and the Limay-Porcheville port: client area, order tracking, searchable technical catalogue, automated quotes. Costing depending on complexity.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -222,7 +222,7 @@ export const MANTES_LA_JOLIE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24-48 h depending on complexity, no commitment. EU GDPR-compliant hosting by default. You keep ownership of the code, content and access: no vendor lock-in, site and platform transferable to any Yvelines provider or brought in-house. We cover UX/UI, mobile, multi-CMS e-commerce and AI integration, with an on-site kick-off in Mantes-la-Jolie and training so your team stays autonomous after go-live.",
+          "Quote issued depending on complexity, no commitment. EU GDPR-compliant hosting by default. You keep ownership of the code, content and access: no vendor lock-in, site and platform transferable to any Yvelines provider or brought in-house. We cover UX/UI, mobile, multi-CMS e-commerce and AI integration, with an on-site kick-off in Mantes-la-Jolie and training so your team stays autonomous after go-live.",
       },
     },
   },

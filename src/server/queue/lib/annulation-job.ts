@@ -9,13 +9,9 @@
  * depuis un autre conteneur. Ces fonctions-ci relisent la ligne (clé primaire).
  */
 import { prisma } from "@/lib/prisma";
+import { JobAnnuleError } from "./signal-job";
 
-export class JobAnnuleError extends Error {
-  constructor(jobId: string) {
-    super(`Job ${jobId} annulé ou relancé : cette exécution s'arrête.`);
-    this.name = "JobAnnuleError";
-  }
-}
+export { JobAnnuleError };
 
 export type Etat = "a_nous" | "annule" | "relance";
 

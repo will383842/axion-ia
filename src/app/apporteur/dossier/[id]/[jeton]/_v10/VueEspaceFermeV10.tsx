@@ -11,7 +11,7 @@ import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commi
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
-import { dateFrancaise, libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
+import { libelleMotif } from "@/features/apporteurs-reseau/signature-regles";
 
 import { LienDiscret } from "../_communs/LienDiscret";
 import { LiensLegaux } from "../_communs/LiensLegaux";
@@ -35,6 +35,7 @@ import { TEXTES_CADRE } from "./textes-v10/cadre";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { TEXTES_FIN_V10 as T } from "./textes-v10/fin";
 import { lireFin, type FaitsFin } from "./fin/lireFin";
+import { dateEspace } from "./textes-v10/challenge";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -172,7 +173,7 @@ function Versement({ faits }: { faits: FaitsFin }) {
     <>
       {faits.resilieLe ? (
         <p className="w-full">
-          <Pastille mot={T.termine.depuis(dateFrancaise(faits.resilieLe))} ton="safran" />
+          <Pastille mot={T.termine.depuis(dateEspace(faits.resilieLe))} ton="safran" />
         </p>
       ) : null}
       {v?.genre === "montant" ? (
@@ -188,10 +189,7 @@ function Versement({ faits }: { faits: FaitsFin }) {
           {v.date ? (
             <DateCalendrier
               entete={T.termine.auPlusTard}
-              jour={v.date.toLocaleDateString("fr-FR", {
-                day: "numeric",
-                timeZone: "Europe/Paris",
-              })}
+              jour={dateEspace(v.date).split(" ")[0]!}
               mois={mois(v.date)}
             />
           ) : (
@@ -238,7 +236,7 @@ function Documents({
             <>
               {dossier.signeParSocieteAt ? (
                 <p className="text-fg-soft text-[18px]">
-                  {T.documents.signe(dateFrancaise(dossier.signeParSocieteAt))}
+                  {T.documents.signe(dateEspace(dossier.signeParSocieteAt))}
                 </p>
               ) : null}
               <a href={`${base}/contrat?dl=1`} className={LIEN}>
@@ -300,7 +298,7 @@ async function VueSoldee({
                   {p.genre === "avoir" ? T.solde.avoir(p.numero) : T.solde.facture(p.numero)}
                 </p>
                 {p.le ? (
-                  <p className="text-fg-soft text-[18px]">{T.solde.le(dateFrancaise(p.le))}</p>
+                  <p className="text-fg-soft text-[18px]">{T.solde.le(dateEspace(p.le))}</p>
                 ) : null}
                 <a href={`${base}/factures/${encodeURIComponent(p.numero)}?dl=1`} className={LIEN}>
                   {T.solde.telecharger}

@@ -59,7 +59,8 @@ const PAGES: PageV2027[] = [
     url: "/fr/implementation",
     cle: "mise-en-place",
     marqueur: "mise-en-place",
-    feuilles: ["mise-en-place"],
+    // `maillage` : liens « par ville » de l'offre (`VillesOffre2027`).
+    feuilles: ["maillage", "mise-en-place"],
   },
   {
     nom: "cas d'usage (trier les e-mails)",

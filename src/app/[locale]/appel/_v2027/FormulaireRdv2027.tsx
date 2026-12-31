@@ -13,14 +13,18 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 
-import { CHAMPS } from "@/server/calendly/formulaire-reservation";
-import type { Erreurs, Valeurs } from "@/server/calendly/formulaire-reservation";
+import { CHAMPS, ENTREPRISE_MAX, SITE_WEB_MAX } from "@/server/calendly/formulaire-reservation";
+import type { Erreurs, ProfilReservation, Valeurs } from "@/server/calendly/formulaire-reservation";
 import { UN_MOT_MAX } from "@/server/calendly/formulaire-reservation";
-import type { QuestionEventType } from "@/server/calendly/questions";
+import {
+  estQuestionSiteWeb,
+  remplaceeParLeChampEntreprise,
+  type QuestionEventType,
+} from "@/server/calendly/questions";
 import { MAX_INVITES, type FormatDemande } from "@/server/calendly/reservation";
 
 import { Ico } from "./composants";
-import { FORMULAIRE, PRIVE, type Porte } from "./contenu-2027";
+import { AIGUILLE, FORMULAIRE, PORTES, PRIVE, PROFILS, type Porte } from "./contenu-2027";
 import { ID_RECAP_RDV, ID_REFUS_RDV } from "@/components/booking/ids-refus";
 
 const FORMATS: Readonly<Record<FormatDemande, { titre: string; picto: string }>> = {
@@ -54,6 +58,8 @@ export interface PropsFormulaireRdv2027 {
   readonly debutIso: string;
   /** Rendez-vous public seulement ; un rendez-vous privé n'a pas de porte et n'en envoie pas. */
   readonly porte?: Porte;
+  /** Rendez-vous public seulement : la réponse à « Vous êtes… ». `client` = champ caché, sinon la question. */
+  readonly profil?: ProfilReservation | null | undefined;
   /**
    * Rendez-vous PRIVÉ : les champs de l'ancien formulaire, ni plus ni moins (questions facultatives, invités, case
    * d'accord ; ni entreprise, ni « un mot », ni porte), et le lien de secours que citent les messages de l'action.
@@ -139,6 +145,7 @@ export function Champ({
 export function FormulaireRdv2027({
   debutIso,
   porte,
+  profil,
   prive,
   questions,
   formats,
@@ -159,11 +166,22 @@ export function FormulaireRdv2027({
     return ids.length > 0 ? ids.join(" ") : undefined;
   };
   const nbErreurs = Object.keys(erreurs).length;
+  // Après un refus, les pages de la réponse donnée ; sans réponse, la page de réservation.
+  const repondu = PROFILS.find((p) => p.profil === profil);
+  const liensDuRefus =
+    repondu && repondu.profil !== "client"
+      ? repondu.liens
+      : [{ libelle: PORTES["rendez-vous"].h1Texte, href: `/${locale}/appel` }];
   const formatsOffres = formats.length > 0 ? formats : (["visio", "telephone"] as const);
-  // Seules les questions OBLIGATOIRES de l'événement sont posées : une question facultative vide ne part pas
-  // (le serveur l'ignore), et la maquette n'en montre aucune. Une question obligatoire est toujours rendue.
+  // Parcours public : les questions OBLIGATOIRES de l'événement sont posées, plus le site web facultatif. Le nom
+  // de l'entreprise n'est jamais redemandé : le champ fixe le remplace, et le serveur le transmet à Calendly.
   // Rendez-vous privé : toutes sont posées, comme avant (la ville du Tour peut être facultative et préremplie).
-  const questionsPosees = prive ? questions : questions.filter((q) => q.requise);
+  const questionsPosees = prive
+    ? questions
+    : questions.filter((q) => q.requise && !remplaceeParLeChampEntreprise(q));
+  const siteWeb = prive
+    ? undefined
+    : questions.find((q) => !q.requise && q.type === "string" && estQuestionSiteWeb(q.libelle));
 
   // Un message sur ces adresses, ou une saisie conservée, ne reste jamais replié.
   const invitesOuverts = v(CHAMPS.invites).trim() !== "" || e(CHAMPS.invites) !== undefined;
@@ -280,6 +298,54 @@ export function FormulaireRdv2027({
         </div>
       ) : null}
 
+      {prive ? null : profil === "client" ? (
+        <input type="hidden" name={CHAMPS.profil} value={profil} />
+      ) : (
+        <fieldset className={e(CHAMPS.profil) ? "f err" : "f"} id={CHAMPS.profil}>
+          <legend>
+            {AIGUILLE.question}
+            <span className="rd-requis" aria-hidden="true">
+              {" "}
+              *
+            </span>
+          </legend>
+          {e(CHAMPS.profil) ? (
+            <div role="alert" className="bandeau e">
+              <Ico nom="i-alerte" />
+              <div>
+                <p id={`${CHAMPS.profil}-erreur`}>
+                  <strong>{e(CHAMPS.profil)}</strong> {AIGUILLE.changer}
+                </p>
+                <div className="alt">
+                  {liensDuRefus.map((l) => (
+                    <a key={l.href} href={l.href}>
+                      {l.libelle}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : null}
+          <div className="choix c1">
+            {PROFILS.map((p) => (
+              <label key={p.profil} className="opt">
+                <input
+                  type="radio"
+                  name={CHAMPS.profil}
+                  value={p.profil}
+                  defaultChecked={profil === p.profil}
+                  required
+                  aria-describedby={decrit(CHAMPS.profil)}
+                />
+                <span>
+                  <Ico nom={p.picto} /> {p.libelle}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       {formatsOffres.length === 1 ? (
         <input type="hidden" name={CHAMPS.format} value={formatsOffres[0]} />
       ) : (
@@ -386,7 +452,7 @@ export function FormulaireRdv2027({
                 type={q.type === "phone_number" ? "tel" : "text"}
                 inputMode={q.type === "phone_number" ? "tel" : undefined}
                 defaultValue={v(q.champ)}
-                maxLength={2_000}
+                maxLength={estQuestionSiteWeb(q.libelle) ? SITE_WEB_MAX : 2_000}
                 placeholder=" "
                 required={q.requise}
                 aria-invalid={e(q.champ) ? true : undefined}
@@ -432,7 +498,7 @@ export function FormulaireRdv2027({
               autoComplete="organization"
               autoCapitalize="sentences"
               enterKeyHint="next"
-              maxLength={120}
+              maxLength={ENTREPRISE_MAX}
               placeholder=" "
               required
               aria-invalid={e(CHAMPS.entreprise) ? true : undefined}
@@ -441,6 +507,31 @@ export function FormulaireRdv2027({
           </Champ>
         )}
       </div>
+      {siteWeb ? (
+        <Champ
+          nom={siteWeb.champ}
+          label={siteWeb.libelle.replace(/\s*\(facultatif\)/i, "")}
+          picto="i-note"
+          requis={false}
+          facultatif
+          erreur={e(siteWeb.champ)}
+        >
+          <input
+            id={siteWeb.champ}
+            name={siteWeb.champ}
+            type="text"
+            inputMode="url"
+            defaultValue={v(siteWeb.champ)}
+            autoComplete="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={SITE_WEB_MAX}
+            placeholder=" "
+            aria-invalid={e(siteWeb.champ) ? true : undefined}
+            aria-describedby={decrit(siteWeb.champ)}
+          />
+        </Champ>
+      ) : null}
       <div className="lg2">
         {prive ? null : champEmail}
         {champTelephone}

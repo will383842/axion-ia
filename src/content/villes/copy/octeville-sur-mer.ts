@@ -57,7 +57,7 @@ export const OCTEVILLE_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Octeville-sur-Mer ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site apres validation.",
     },
     {
       q: "Accompagnez-vous les commercants d'Octeville-sur-Mer ?",

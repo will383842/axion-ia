@@ -57,6 +57,8 @@ import { ConventionPdf as ConventionPdfV10 } from "./convention.v10";
 import { ConventionPdf as ConventionPdfV11 } from "./convention.v11";
 import { ConventionPdf as ConventionPdfV12 } from "./convention.v12";
 import { ConventionTripartitePdf as ConventionTripartitePdfV9 } from "./convention-tripartite.v9";
+import { ConventionPdf as ConventionPdfV13 } from "./convention.v13";
+import { ConventionTripartitePdf as ConventionTripartitePdfV10 } from "./convention-tripartite.v10";
 import { ConventionTripartitePdf as ConventionTripartitePdfV8 } from "./convention-tripartite.v8";
 import { ConventionTripartitePdf as ConventionTripartitePdfV7 } from "./convention-tripartite.v7";
 import { ConventionTripartitePdf as ConventionTripartitePdfV6 } from "./convention-tripartite.v6";
@@ -64,13 +66,27 @@ import { ReleveConnexionPdf as ReleveConnexionPdfV1 } from "./releve-connexion.v
 import { ProgrammeFormationPdf as ProgrammeFormationPdfV1 } from "./programme-formation.v1";
 import { ConvocationPdf as ConvocationPdfV1 } from "./convocation.v1";
 import { ConvocationPdf as ConvocationPdfV2 } from "./convocation.v2";
+import { ProgrammeFormationPdf as ProgrammeFormationPdfV2 } from "./programme-formation.v2";
+import { ConvocationPdf as ConvocationPdfV3 } from "./convocation.v3";
+import { ProgrammeFormationPdf as ProgrammeFormationPdfV3 } from "./programme-formation.v3";
+import { ConvocationPdf as ConvocationPdfV4 } from "./convocation.v4";
+import { EmargementPdf as EmargementPdfV1 } from "./emargement.v1";
 import { AttestationPdf as AttestationPdfV1 } from "./attestation.v1";
 import { AttestationPartiellePdf as AttestationPartiellePdfV1 } from "./attestation-partielle.v1";
 import { CertificatRealisationPdf as CertificatRealisationPdfV1 } from "./certificat-realisation.v1";
+import { AttestationPdf as AttestationPdfV2 } from "./attestation.v2";
+import { AttestationPartiellePdf as AttestationPartiellePdfV2 } from "./attestation-partielle.v2";
+import { CertificatRealisationPdf as CertificatRealisationPdfV2 } from "./certificat-realisation.v2";
 import { FacturePdf as FacturePdfV1 } from "./facture.v1";
 import { FacturePdf as FacturePdfV2 } from "./facture.v2";
 import { FacturePdf as FacturePdfV3 } from "./facture.v3";
 import { FacturePdf as FacturePdfV4 } from "./facture.v4";
+
+import { ContratFormationPdf as ContratFormationPdfV3 } from "./contrat-formation.v3";
+import { ContratTravailPdf as ContratTravailPdfV2 } from "./contrat-travail.v2";
+import { ReleveConnexionPdf as ReleveConnexionPdfV2 } from "./releve-connexion.v2";
+import { AutorisationCaptationPdf as AutorisationCaptationPdfV1 } from "./autorisation-captation.v1";
+import { MandatOpcoPdf as MandatOpcoPdfV1 } from "./mandat-opco.v1";
 
 export type ComposantPiece = React.ComponentType<{ data: never; identite?: never }>;
 
@@ -103,6 +119,10 @@ export const GABARITS_ARCHIVES: Readonly<
     12: {
       fichier: "convention.v12.tsx",
       Composant: ConventionPdfV12 as unknown as ComposantPiece,
+    },
+    13: {
+      fichier: "convention.v13.tsx",
+      Composant: ConventionPdfV13 as unknown as ComposantPiece,
     },
   },
   convention_tripartite: {
@@ -138,6 +158,10 @@ export const GABARITS_ARCHIVES: Readonly<
       fichier: "convention-tripartite.v9.tsx",
       Composant: ConventionTripartitePdfV9 as unknown as ComposantPiece,
     },
+    10: {
+      fichier: "convention-tripartite.v10.tsx",
+      Composant: ConventionTripartitePdfV10 as unknown as ComposantPiece,
+    },
   },
   devis: {
     1: { fichier: "devis.v1.tsx", Composant: DevisPdfV1 as unknown as ComposantPiece },
@@ -158,11 +182,37 @@ export const GABARITS_ARCHIVES: Readonly<
       fichier: "contrat-formation.v2.tsx",
       Composant: ContratFormationPdfV2 as unknown as ComposantPiece,
     },
+    3: {
+      fichier: "contrat-formation.v3.tsx",
+      Composant: ContratFormationPdfV3 as unknown as ComposantPiece,
+    },
+  },
+  contrat_travail: {
+    2: {
+      fichier: "contrat-travail.v2.tsx",
+      Composant: ContratTravailPdfV2 as unknown as ComposantPiece,
+    },
+  },
+  autorisation_captation: {
+    1: {
+      fichier: "autorisation-captation.v1.tsx",
+      Composant: AutorisationCaptationPdfV1 as unknown as ComposantPiece,
+    },
+  },
+  mandat_opco: {
+    1: {
+      fichier: "mandat-opco.v1.tsx",
+      Composant: MandatOpcoPdfV1 as unknown as ComposantPiece,
+    },
   },
   releve_connexion: {
     1: {
       fichier: "releve-connexion.v1.tsx",
       Composant: ReleveConnexionPdfV1 as unknown as ComposantPiece,
+    },
+    2: {
+      fichier: "releve-connexion.v2.tsx",
+      Composant: ReleveConnexionPdfV2 as unknown as ComposantPiece,
     },
   },
   facture: {
@@ -179,9 +229,12 @@ export function gabaritArchive(type: TypeGabaritSignable, version: number): Comp
 }
 
 /**
- * Pièces de formation NON signables (programme, convocation, attestations, certificat) :
- * leur v1 est conservée ici pour re-rendre à l'identique une pièce émise avant le passage à la
- * charte 2027 (et la v2 de la convocation, d'avant l'information sur l'espace client). Même règle que ci-dessus : une archive ne se modifie jamais.
+ * Pièces de formation NON signables (programme, convocation, attestations, certificat, feuille
+ * d'émargement) :
+ * leurs versions remplacées sont conservées ici pour re-rendre à l'identique une pièce émise avant
+ * le passage à la charte 2027 (la v2 des attestations, du certificat et du programme, d'avant le
+ * dessin charte v3 ; les v2 et v3 de la convocation, d'avant l'information sur l'espace client puis
+ * d'avant ce dessin). Même règle que ci-dessus : une archive ne se modifie jamais.
  */
 export const GABARITS_ARCHIVES_FORMATION: Readonly<
   Record<TypeGabaritFormation, Readonly<Record<number, GabaritArchive>>>
@@ -191,24 +244,46 @@ export const GABARITS_ARCHIVES_FORMATION: Readonly<
       fichier: "programme-formation.v1.tsx",
       Composant: ProgrammeFormationPdfV1 as unknown as ComposantPiece,
     },
+    2: {
+      fichier: "programme-formation.v2.tsx",
+      Composant: ProgrammeFormationPdfV2 as unknown as ComposantPiece,
+    },
+    3: {
+      fichier: "programme-formation.v3.tsx",
+      Composant: ProgrammeFormationPdfV3 as unknown as ComposantPiece,
+    },
+  },
+  emargement: {
+    1: { fichier: "emargement.v1.tsx", Composant: EmargementPdfV1 as unknown as ComposantPiece },
   },
   convocation: {
     1: { fichier: "convocation.v1.tsx", Composant: ConvocationPdfV1 as unknown as ComposantPiece },
     2: { fichier: "convocation.v2.tsx", Composant: ConvocationPdfV2 as unknown as ComposantPiece },
+    3: { fichier: "convocation.v3.tsx", Composant: ConvocationPdfV3 as unknown as ComposantPiece },
+    4: { fichier: "convocation.v4.tsx", Composant: ConvocationPdfV4 as unknown as ComposantPiece },
   },
   attestation: {
     1: { fichier: "attestation.v1.tsx", Composant: AttestationPdfV1 as unknown as ComposantPiece },
+    2: { fichier: "attestation.v2.tsx", Composant: AttestationPdfV2 as unknown as ComposantPiece },
   },
   attestation_partielle: {
     1: {
       fichier: "attestation-partielle.v1.tsx",
       Composant: AttestationPartiellePdfV1 as unknown as ComposantPiece,
     },
+    2: {
+      fichier: "attestation-partielle.v2.tsx",
+      Composant: AttestationPartiellePdfV2 as unknown as ComposantPiece,
+    },
   },
   certificat: {
     1: {
       fichier: "certificat-realisation.v1.tsx",
       Composant: CertificatRealisationPdfV1 as unknown as ComposantPiece,
+    },
+    2: {
+      fichier: "certificat-realisation.v2.tsx",
+      Composant: CertificatRealisationPdfV2 as unknown as ComposantPiece,
     },
   },
 };

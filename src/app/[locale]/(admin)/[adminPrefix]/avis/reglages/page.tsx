@@ -1,9 +1,10 @@
 // Réglages des avis : bouton général marche/arrêt + lien d'avis Google.
 // Réservé au rôle super_admin.
 
-import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { estSuperAdmin } from "@/server/auth/habilitations";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { lireAffichageAvis, lireLienAvisGoogle } from "@/server/reviews/interrupteur";
 import { lireNotificationRefus } from "@/server/reviews/notification-refus";
@@ -26,9 +27,10 @@ interface PageProps {
 
 export default async function ReglagesAvisPage({ params }: PageProps) {
   const { adminPrefix } = await params;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  if ((session.user as { role?: string }).role !== "super_admin") notFound();
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, estSuperAdmin);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
 
   const [actif, lien, stats, refusNotifie, publication] = await Promise.all([
     lireAffichageAvis(),

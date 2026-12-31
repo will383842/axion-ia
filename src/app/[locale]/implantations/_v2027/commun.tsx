@@ -21,7 +21,13 @@ export const CLE_FEUILLE = "implantations";
 export const adresse = (href: string): string => `/fr${href === "/" ? "" : href}`;
 
 export function Feuille() {
-  return <FeuillePage2027 cle={CLE_FEUILLE} />;
+  // `titres-repli` : repli calibré lettre à lettre (`@font-face` seuls), utilisé par le premier écran.
+  return (
+    <>
+      <FeuillePage2027 cle="titres-repli" />
+      <FeuillePage2027 cle={CLE_FEUILLE} />
+    </>
+  );
 }
 
 /** Fil d'Ariane visible. Le BreadcrumbList est émis avec le reste du JSON-LD de la page (un seul exemplaire). */

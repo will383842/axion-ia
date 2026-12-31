@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { rappelActif } from "@/lib/appel/rappel";
 import { signalerCreneauxIllisibles } from "@/lib/http/cache-court-appel";
+import { CHAMPS } from "@/server/calendly/formulaire-reservation";
 import { fetchAvailableSlots } from "@/server/calendly/availability";
 import {
   parametresDuChoix,
@@ -36,6 +37,7 @@ export function parametresDeLaPorte(
 ): string {
   return (
     parametresDuChoix("diagnostic", depuis, suivi) +
+    `&${CHAMPS.profil}=client` +
     (porte === "demande-diagnostic" ? `&porte=${RDV_PORTE_DIAGNOSTIC}` : "")
   );
 }
@@ -48,9 +50,12 @@ export function adresseDeLaPorte(
   suivi: SuiviArrivee,
 ): string {
   const suite = parametresDuRetour(depuis, suivi);
-  return porte === "demande-diagnostic"
-    ? `/${locale}/appel/${RDV_PORTE_DIAGNOSTIC}${suite ? `?${suite}` : ""}`
-    : `/${locale}/appel${suite ? `?${suite}` : ""}`;
+  const page =
+    porte === "demande-diagnostic"
+      ? `/${locale}/appel/${RDV_PORTE_DIAGNOSTIC}`
+      : `/${locale}/appel`;
+  // `#creneaux` amène droit au calendrier.
+  return `${page}${suite ? `?${suite}` : ""}#creneaux`;
 }
 
 export async function rendreAppel2027({
@@ -59,23 +64,24 @@ export async function rendreAppel2027({
   resolu,
   depuis,
   suivi,
+  creneauIndisponible,
 }: {
   locale: string;
   porte: Porte;
   resolu: ChoixResolu;
   depuis: string | null;
   suivi: SuiviArrivee;
+  creneauIndisponible?: boolean;
 }): Promise<ReactNode> {
   const dispo = resolu.url ? await fetchAvailableSlots({ schedulingUrl: resolu.url }) : null;
   // Page sans calendrier : elle ne doit pas devenir la copie servie à tout le monde.
   if (!dispo?.ok) signalerCreneauxIllisibles();
-  const suite = parametresDuRetour(depuis, suivi);
   return (
     <CorpsAppel2027
       porte={porte}
       jours={dispo && dispo.ok ? dispo.days : null}
       parametresCreneau={parametresDeLaPorte(porte, depuis, suivi)}
-      suiteDesPortes={suite ? `?${suite}` : ""}
+      creneauIndisponible={creneauIndisponible}
       locale={locale}
       actionRappel={
         rappelActif() ? (await import("../rappel/actions")).demanderUnRappel : undefined

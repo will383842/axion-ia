@@ -61,7 +61,7 @@ export const TERRASSON_LAVILLEDIEU_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Terrasson ?",
-      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Nous convenons de la date avec vous après un premier échange. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous du coaching IA pour le tourisme en Périgord ?",

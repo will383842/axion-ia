@@ -9,6 +9,7 @@
 
 import { Prisma, type ProviderKey } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
+import { JobAnnuleError, signalDuJob } from "@/server/queue/lib/signal-job";
 import { ProviderError } from "./IProvider";
 
 type Garde = () => Promise<unknown>;
@@ -26,6 +27,8 @@ export function inscrirePlafondJob(jobId: string, garde: Garde): () => void {
 /** Attend la garde du job, s'il y en a une. Lève ce que la garde lève (plafond, lecture en échec). */
 export async function verifierPlafondJob(jobId: string | undefined): Promise<void> {
   if (!jobId) return;
+  // Avant la garde : après une relance, la garde inscrite sous cette clé est celle de la relance.
+  if (signalDuJob(jobId)?.aborted) throw new JobAnnuleError(jobId);
   const garde = gardes.get(jobId);
   if (garde) await garde();
 }

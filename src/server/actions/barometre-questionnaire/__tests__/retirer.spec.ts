@@ -14,6 +14,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { barometreQuestionnaireReponse: { deleteMany: deleteMock } },
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: rlMock }));
+const { retirerGardes } = vi.hoisted(() => ({ retirerGardes: vi.fn() }));
+vi.mock("@/server/securite/envois-pieges", () => ({ retirerEnvoisRetenus: retirerGardes }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: tsMock }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -104,5 +106,12 @@ describe("retirerReponsesQuestionnaire", () => {
     deleteMock.mockRejectedValue(new Error("down"));
     const r = await retirerReponsesQuestionnaire({ empreinte: HASH_OK, turnstileToken: "j" });
     expect(r.ok).toBe(false);
+  });
+
+  it("retire aussi l'envoi gardé à part portant ce code", async () => {
+    retirerGardes.mockReset();
+    deleteMock.mockResolvedValue({ count: 0 });
+    await retirerReponsesQuestionnaire({ empreinte: HASH_OK, turnstileToken: "j" });
+    expect(retirerGardes).toHaveBeenCalledWith(HASH_OK);
   });
 });

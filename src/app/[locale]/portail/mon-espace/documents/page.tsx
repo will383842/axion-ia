@@ -20,20 +20,8 @@ import { lirePedagogie } from "@/server/qualiopi/pedagogie/interrupteur";
 
 import { pageNouvelle } from "@/lib/refonte/choix";
 
+import { libellePiece } from "../../_affichage";
 import { CoquilleStagiaire } from "../_coquille";
-
-const LIBELLES_ATTESTATION: Record<string, string> = {
-  attestation: "Attestation de formation",
-  attestation_partielle: "Attestation de suivi partiel",
-  certificat_realisation: "Certificat de réalisation",
-};
-
-const LIBELLES_PIECE: Record<string, string> = {
-  programme: "Programme de la formation",
-  reglement_interieur: "Règlement intérieur",
-  livret_accueil: "Livret d’accueil",
-  convocation: "Convocation",
-};
 
 function formatDateCourte(d: Date): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -125,7 +113,7 @@ export default async function MesDocumentsPage({ params }: PageProps) {
                     >
                       <div className="min-w-0">
                         <p className="text-mocha font-serif text-base font-semibold">
-                          {LIBELLES_ATTESTATION[a.type] ?? a.type}
+                          {libellePiece(a.type)}
                         </p>
                         <p className="text-fg-muted mt-0.5 font-mono text-xs">{a.numero}</p>
                       </div>
@@ -191,7 +179,7 @@ export default async function MesDocumentsPage({ params }: PageProps) {
                         >
                           <div className="min-w-0">
                             <p className="text-mocha font-serif text-base font-semibold">
-                              {LIBELLES_PIECE[p.type] ?? p.type}
+                              {libellePiece(p.type)}
                             </p>
                             <p className="text-fg-muted mt-0.5 text-xs">
                               Remis le {formatDateCourte(p.remiseLe)}

@@ -53,9 +53,17 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const cas = casReserveSupports({ active, exemple, dossier });
   if (!dossier || cas) {
     const r = SUPPORTS_RESERVE[cas ?? "lien"];
-    if (espaceV10Actif() && cas === "non-signe")
+    if (espaceV10Actif())
       return (
-        <EcranReserve id={id} jeton={jeton} pastille={r.pastille} titre={r.titre} ligne={r.texte} />
+        <EcranReserve
+          id={id}
+          jeton={jeton}
+          pastille={r.pastille}
+          titre={r.titre}
+          ligne={r.texte}
+          lienMort={cas === "lien"}
+          aide={cas === "restreint"}
+        />
       );
     return (
       <Coquille>
@@ -66,13 +74,15 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const etat = await lirePersonneKit(dossier.id, dossier.prenom);
   const personne = etat.etat === "pret" || etat.etat === "sans-page" ? etat.personne : null;
-  const kit = personne ? kitDe(personne) : null;
+  // Même interrupteur que le choix des couleurs : « Mes outils de communication » allumé.
+  const outilsAllumes = espaceV10Pour(dossier.id) && outilsUnifiesActifs();
+  const kit = personne ? kitDe(personne, null, { titreDuGuide: outilsAllumes }) : null;
   const pageFaite = await lirePageEnLigne(dossier);
   const requete = await searchParams;
   const demande = requete.reseau;
   const reseau = Array.isArray(demande) ? demande[0] : demande;
   // [11-A1] Choix des couleurs : nouvel espace et seul moteur allumé seulement.
-  const choixOuvert = espaceV10Pour(dossier.id) && outilsUnifiesActifs();
+  const choixOuvert = outilsAllumes;
   const couleurs = choixOuvert ? lireCouleurs(requete.couleurs) : null;
   const ctx = {
     mode: "apporteur",

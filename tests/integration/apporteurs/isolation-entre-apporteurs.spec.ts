@@ -1158,7 +1158,9 @@ describe("isolation A/B : routes de l'espace", () => {
           vi.useRealTimers();
         });
 
-        it("jeton de A sur l'id d'un dossier expiré, ou son propre jeton : réponse d'un dossier absent", async () => {
+        // PDF nommés dans l'e-mail de bienvenue : avec SON jeton, l'accueil du dossier (il propose un lien neuf).
+        const versSonAccueil = ["guide", "livret", "fiche-commissions"].includes(route.nom);
+        it("jeton de A sur l'id d'un dossier expiré : réponse d'un dossier absent ; son propre jeton : rien n'est servi", async () => {
           const absent = await observer(
             await route.appel(ref(randomUUID(), A.jeton, enfantA(X)), route.requete),
           );
@@ -1169,8 +1171,12 @@ describe("isolation A/B : routes de l'espace", () => {
             await route.appel(ref(X.id, X.jeton, enfantA(X)), route.requete),
           );
           expect(parA).toEqual(absent);
-          expect(parLuiMeme).toEqual(absent);
           expect(absent.statut).toBe(404);
+          if (versSonAccueil) {
+            expect(parLuiMeme.statut).toBe(307);
+            expect(parLuiMeme.entetes["location"]).toBe(BASE(X));
+            expect(parLuiMeme.corps).toBe("");
+          } else expect(parLuiMeme).toEqual(absent);
           expect(parLuiMeme.corps).not.toContain(X.id);
         });
       });

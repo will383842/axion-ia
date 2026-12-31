@@ -27,6 +27,10 @@ import {
   typePieceDuLien,
   verifierTokenDocument,
 } from "@/server/qualiopi/documents/signature/token-document";
+import {
+  estConvention,
+  programmeDeLaConvention,
+} from "@/server/qualiopi/documents/signature/annexe-programme";
 import { lireDevisASigner } from "@/server/qualiopi/documents/signature/devis-signature-queries";
 import { circuitPour } from "@/server/qualiopi/documents/signature/parties-requises";
 import {
@@ -52,10 +56,12 @@ import { sha256Offre } from "@/server/qualiopi/devis/offre-calculs";
 import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import type { OffreAffichee } from "@/server/qualiopi/devis/choix-affichage";
 import { codeRequis } from "@/server/qualiopi/documents/signature/contrat-cadre-signature";
+import { numerosInsecables } from "@/components/portail/numeros-insecables";
 import { PieceSignatureForm } from "@/components/portail/PieceSignatureForm";
 import { lienTelechargement } from "@/lib/content-disposition";
 import { prisma } from "@/lib/prisma";
 import { estEmailSimple } from "@/lib/email-simple";
+import { telephoneAffiche } from "@/lib/telephone-affiche";
 import { pageNouvelle } from "@/lib/refonte/choix";
 type Ecrans2027 = typeof import("../../_v2027/Ecrans");
 
@@ -141,6 +147,8 @@ function Message({
   // Pas de lien `mailto:` pour une adresse qui n'a pas une forme simple (injection de paramètres).
   const email = estEmailSimple(emailBrut) ? emailBrut : "";
   const telephone = contact?.telephone.trim() ?? "";
+  // Lu « 07 43 61 38 73 » ; le lien `tel:` garde le numéro d'origine.
+  const telephoneLu = telephoneAffiche(telephone);
   if (nouveau) {
     return (
       <nouveau.MessageSigner2027
@@ -159,7 +167,7 @@ function Message({
             <p className="micro">
               {email !== "" ? <a href={`mailto:${email}`}>{email}</a> : null}
               {email !== "" && telephone !== "" ? " · " : ""}
-              {telephone !== "" ? <a href={hrefTel(telephone)}>{telephone}</a> : null}
+              {telephone !== "" ? <a href={hrefTel(telephone)}>{telephoneLu}</a> : null}
             </p>
           ) : undefined
         }
@@ -169,7 +177,7 @@ function Message({
   return (
     <div className="mx-auto w-full max-w-md px-4 py-16">
       <h1 className="text-fg text-lg font-semibold">{titre}</h1>
-      <p className="text-fg-soft mt-2 text-sm">{detail}</p>
+      <p className="text-fg-soft mt-2 text-sm">{numerosInsecables(detail)}</p>
       {pdfHref !== undefined && (
         <p className="mt-4 text-sm">
           <a
@@ -194,7 +202,7 @@ function Message({
           )}
           {telephone !== "" && (
             <a href={hrefTel(telephone)} className="underline underline-offset-4">
-              {telephone}
+              {telephoneLu}
             </a>
           )}
         </p>
@@ -296,12 +304,15 @@ export default async function SignerDevisPage({ params }: PageProps) {
       remplaceeParNumero: true,
       // Remplacée mais entièrement signée : l'exemplaire promis reste dû.
       statutSignature: true,
+      // Annexe « programme » d'une convention : celui de SA session, au nom de SON client.
+      sessionId: true,
+      clientId: true,
       // Contrat-cadre v3 (lot L7c) : la version du gabarit dit si un code est exigé.
       metadata: true,
       client: { select: { raisonSociale: true } },
       trainee: { select: { prenom: true, nom: true } },
       sousTraitant: { select: { nom: true } },
-      session: { select: { client: { select: { raisonSociale: true } } } },
+      session: { select: { clientId: true, client: { select: { raisonSociale: true } } } },
     },
   });
   if (piece === null) notFound();
@@ -499,6 +510,21 @@ export default async function SignerDevisPage({ params }: PageProps) {
     (piece.trainee !== null ? `${piece.trainee.prenom} ${piece.trainee.nom}`.trim() : null) ??
     null;
 
+  // ── Les annexes d'une convention (programme, règlement intérieur, CGV) ──
+  // Sans programme enregistré, pas de lien : jamais de lien mort, et rien n'est produit ici.
+  // La ligne reste, pour que la liste ne soit jamais incomplète sans le dire.
+  // Une lecture ratée ne doit jamais empêcher de signer : même ligne, sans lien.
+  const programme = await programmeDeLaConvention(piece).catch(() => {
+    console.error("[signature] programme de la convention illisible");
+    return null;
+  });
+  const annexes = estConvention(piece.type)
+    ? {
+        programmeHref: programme !== null ? `/${locale}/portail/signer/${token}/programme` : null,
+        accordOpco: piece.type === "convention_tripartite",
+      }
+    : null;
+
   const avecCode = codeRequis(piece.type, piece.metadata, verif.partie);
   // Devis À FORMULES : signature « simple renforcée » (lot 4 bis) — code reçu par e-mail + déclaration.
   const renforcee = offreAffichee !== null && verif.partie === "client";
@@ -556,6 +582,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
           }
         : {})}
       pdfUrl={pdfUrl}
+      {...(annexes !== null ? { annexes } : {})}
       // 🔴 Lot 3quater — c'était `mentions.join(" ")`. La structure existait
       // dans la donnée (`mentionCompleteDocument` rend un TABLEAU) et se
       // perdait ici, en un pavé compact au-dessus du bouton de signature.

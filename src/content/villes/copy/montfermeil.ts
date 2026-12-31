@@ -11,7 +11,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
   pitchEn:
     "Montfermeil (93), commune de 28 703 habitants (2023) sur 5,45 km² en Seine-Saint-Denis, à 15 km à l'est de Paris sur le flanc sud du plateau forestier de Bondy. Membre de l'Établissement public territorial Grand Paris Grand Est et de la Métropole du Grand Paris depuis 2016. Desservie par trois stations du tramway T4 (Notre-Dame-des-Anges, Arboretum, Hôpital de Montfermeil), future station Clichy-Montfermeil sur la ligne 16 du Grand Paris Express. Patrimoine : pèlerinage de Notre-Dame-des-Anges, lieu emblématique des Misérables de Victor Hugo (Jean Valjean et Cosette à l'auberge des Thénardier). Tissu local : commerces de proximité, services à la personne, santé et action sociale, artisans BTP, professions libérales. Axion-IA.com y intervient pour TPE et PME montfermeilloises.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, dans vos locaux. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas no-code, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, dans vos locaux. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas d'outil à assembler, tarifs publics.",
   directAnswerEn:
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, dans vos locaux. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas no-code, tarifs publics.",
   seoHook: "commerce, santé & action sociale Grand Paris Est",
@@ -40,8 +40,8 @@ export const MONTFERMEIL_COPY: VilleCopy = {
       en: "Interventions IA sur site à Montfermeil : ateliers adaptés au format de votre TPE/PME — commerce, atelier artisan, cabinet libéral, structure santé ou action sociale. Équipes formées et autonomes après une journée. Accès facile T4 (3 stations).",
     },
     implementation: {
-      fr: "Implémentation IA à Montfermeil : code custom pour automatisation gestion administrative, devis artisans BTP, chatbot client commerçants, classification documents santé/action sociale, workflow services à la personne. Pas no-code, propriété du code livré.",
-      en: "Implémentation IA à Montfermeil : code custom pour automatisation gestion administrative, devis artisans BTP, chatbot client commerçants, classification documents santé/action sociale, workflow services à la personne. Pas no-code, propriété du code livré.",
+      fr: "Implémentation IA à Montfermeil : code custom pour automatisation gestion administrative, devis artisans BTP, chatbot client commerçants, classification documents santé/action sociale, workflow services à la personne. Pas d'outil à assembler, propriété du code livré.",
+      en: "Implémentation IA à Montfermeil : code custom pour automatisation gestion administrative, devis artisans BTP, chatbot client commerçants, classification documents santé/action sociale, workflow services à la personne. Pas d'outil à assembler, propriété du code livré.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Montfermeil : sessions sur site, en cabinet, en commerce ou visio pour gérants TPE, artisans, professions libérales, dirigeants PME santé/action sociale/construction. Format souple compatible amplitudes commerce.",
@@ -51,18 +51,18 @@ export const MONTFERMEIL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Les sites web et plateformes SaaS augmentés par l'IA d'Axion-IA.com à Montfermeil (93) sont conçus pour le tissu réel de la commune : structures de santé et médico-social autour du Groupe Hospitalier Intercommunal Le Raincy-Montfermeil et du Centre de Long Séjour des Ormes (Énéal, Groupe SOS Seniors), acteurs de la culture et de la création gravitant autour des Ateliers Médicis, commerces de proximité de la ZAC du centre-ville (rue Henri Barbusse, îlots Tuilerie et Barbusse) et artisans du BTP portés par la rénovation urbaine du Plateau. Nous livrons des interfaces accessibles, des sites mobile-first et des SaaS IA-native (chatbot RAG, recherche sémantique, prise de rendez-vous intelligente) — code custom, hébergement Union européenne conforme RGPD, zéro dépendance éditeur.",
+        hero: "Les sites web et plateformes en ligne augmentés par l'IA d'Axion-IA.com à Montfermeil (93) sont conçus pour le tissu réel de la commune : structures de santé et médico-social autour du Groupe Hospitalier Intercommunal Le Raincy-Montfermeil et du Centre de Long Séjour des Ormes (Énéal, Groupe SOS Seniors), acteurs de la culture et de la création gravitant autour des Ateliers Médicis, commerces de proximité de la ZAC du centre-ville (rue Henri Barbusse, îlots Tuilerie et Barbusse) et artisans du BTP portés par la rénovation urbaine du Plateau. Nous livrons des interfaces accessibles, des sites mobile-first et des logiciels en ligne IA-native (chatbot RAG, recherche sémantique, prise de rendez-vous intelligente) — code custom, hébergement Union européenne conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
-          "Premier employeur de la ville, le Groupe Hospitalier Intercommunal Le Raincy-Montfermeil (~2 000 salariés, rue du Général Leclerc) et le secteur médico-social local (Centre de Long Séjour des Ormes, EHPAD et soins de réadaptation) génèrent des besoins web et SaaS très spécifiques : portails patients, prise de rendez-vous, classification de documents, support multilingue — tous soumis à un cadre RGPD et données de santé strict que nous intégrons dès la conception.",
+          "Premier employeur de la ville, le Groupe Hospitalier Intercommunal Le Raincy-Montfermeil (~2 000 salariés, rue du Général Leclerc) et le secteur médico-social local (Centre de Long Séjour des Ormes, EHPAD et soins de réadaptation) génèrent des besoins web et logiciels en ligne très spécifiques : portails patients, prise de rendez-vous, classification de documents, support multilingue — tous soumis à un cadre RGPD et données de santé strict que nous intégrons dès la conception.",
           "La revitalisation du centre-ville (ZAC ~6,2 ha, rue Henri Barbusse, îlots Tuilerie et Barbusse, commerces réimplantés au pied des immeubles des Bosquets) crée une vague de commerçants et artisans qui ont besoin de vitrines e-commerce, de fiches Google à jour et de réservation en ligne — pas de templates génériques mais des sites ancrés dans le commerce de proximité montfermeillois.",
           "Le pôle culture et création autour des Ateliers Médicis (nouveau bâtiment de 5 000 m² livré en 2026, résidences d'artistes, programmation) appelle des plateformes éditoriales, billetterie, médiation numérique et catalogues en ligne que nous concevons en sites IA-native plutôt qu'en assemblage de plugins.",
-          "La rénovation urbaine ANRU du Plateau (hôtel d'entreprises, nouvelles écoles, stade Henri-Vidal) et l'arrivée de la gare Clichy-Montfermeil sur la ligne 16 du Grand Paris Express (~35 000 voyageurs/jour attendus) accélèrent l'installation de TPE et PME : nous accompagnons cette dynamique avec des sites et SaaS prêts à monter en charge.",
+          "La rénovation urbaine ANRU du Plateau (hôtel d'entreprises, nouvelles écoles, stade Henri-Vidal) et l'arrivée de la gare Clichy-Montfermeil sur la ligne 16 du Grand Paris Express (~35 000 voyageurs/jour attendus) accélèrent l'installation de TPE et PME : nous accompagnons cette dynamique avec des sites et logiciels en ligne prêts à monter en charge.",
         ],
         methodology: [
           {
             step: "Cadrage à Montfermeil",
             detail:
-              "Premier atelier sur place, à Montfermeil — au cabinet, en commerce rue Henri Barbusse, en structure médico-sociale ou dans l'hôtel d'entreprises du Plateau. Nous observons vos outils réels (logiciel métier santé, caisse commerce, gestion de résidences) et cadrons le périmètre du site ou du SaaS, avec les contraintes RGPD et données de santé posées d'emblée.",
+              "Premier atelier sur place, à Montfermeil — au cabinet, en commerce rue Henri Barbusse, en structure médico-sociale ou dans l'hôtel d'entreprises du Plateau. Nous observons vos outils réels (logiciel métier santé, caisse commerce, gestion de résidences) et cadrons le périmètre du site ou du logiciel en ligne, avec les contraintes RGPD et données de santé posées d'emblée.",
           },
           {
             step: "Conception UX/UI et contenus",
@@ -100,15 +100,15 @@ export const MONTFERMEIL_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et intégrations avancées",
+            price: "Logiciel en ligne IA-native et intégrations avancées",
             detail:
-              "Pour les ETI et groupements implantés dans l'EPT Grand Paris Grand Est : SaaS IA-native (RAG, search sémantique, agents), intégrations CRM/ERP/SIH, gouvernance des données de santé et action sociale, montée en charge anticipant la dynamique ligne 16.",
+              "Pour les ETI et groupements implantés dans l'EPT Grand Paris Grand Est : logiciel en ligne IA-native (RAG, search sémantique, agents), intégrations CRM/ERP/SIH, gouvernance des données de santé et action sociale, montée en charge anticipant la dynamique ligne 16.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web et SaaS multi-sites",
+            price: "Programme web et logiciels en ligne multi-sites",
             detail:
-              "Pour grandes structures publiques et privées du territoire — type établissement hospitalier ou opérateur médico-social multi-sites : refonte de portails, design system, plateforme SaaS centralisée, conformité RGPD/données de santé renforcée, équipe Axion-IA.com dédiée.",
+              "Pour grandes structures publiques et privées du territoire — type établissement hospitalier ou opérateur médico-social multi-sites : refonte de portails, design system, plateforme en ligne centralisée, conformité RGPD/données de santé renforcée, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -134,12 +134,12 @@ export const MONTFERMEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous gardez la pleine propriété, transférable à tout prestataire ou repris en interne — aucun verrou éditeur, aucune dépendance Axion-IA.com. Hébergement en Union européenne, conformité RGPD native et exigences données de santé prises en compte pour les acteurs médico-sociaux montfermeillois (GHI Le Raincy-Montfermeil, Centre des Ormes). Devis sous 24 à 48 h selon la complexité, tarifs et périmètre cadrés avant signature. Sites mobile-first, accessibles et soignés sur les performances. Vos référents internes sont formés pour rester autonomes après la mise en ligne.",
+          "Code custom dont vous gardez la pleine propriété, transférable à tout prestataire ou repris en interne — aucun verrou éditeur, aucune dépendance Axion-IA.com. Hébergement en Union européenne, conformité RGPD native et exigences données de santé prises en compte pour les acteurs médico-sociaux montfermeillois (GHI Le Raincy-Montfermeil, Centre des Ormes). Devis selon la complexité, tarifs et périmètre cadrés avant signature. Sites mobile-first, accessibles et soignés sur les performances. Vos référents internes sont formés pour rester autonomes après la mise en ligne.",
       },
       en: {
-        hero: "Axion-IA.com's AI-augmented websites and SaaS platforms in Montfermeil (93) are built for the town's real fabric: healthcare and medico-social organisations around the Groupe Hospitalier Intercommunal Le Raincy-Montfermeil and the Centre de Long Séjour des Ormes (Énéal, Groupe SOS Seniors), culture and creation players gravitating around the Ateliers Médicis, local shops of the town-centre ZAC (rue Henri Barbusse, Tuilerie and Barbusse blocks) and BTP craftspeople driven by the Plateau urban renewal. We deliver accessible interfaces, mobile-first sites and AI-native SaaS (RAG chatbot, semantic search, smart booking) — custom code, European Union hosting, GDPR-compliant, zero vendor lock-in. We work at your premises in Montfermeil, as everywhere in France.",
+        hero: "Axion-IA.com's AI-augmented websites and online software platforms in Montfermeil (93) are built for the town's real fabric: healthcare and medico-social organisations around the Groupe Hospitalier Intercommunal Le Raincy-Montfermeil and the Centre de Long Séjour des Ormes (Énéal, Groupe SOS Seniors), culture and creation players gravitating around the Ateliers Médicis, local shops of the town-centre ZAC (rue Henri Barbusse, Tuilerie and Barbusse blocks) and BTP craftspeople driven by the Plateau urban renewal. We deliver accessible interfaces, mobile-first sites and AI-native SaaS (RAG chatbot, semantic search, smart booking) — custom code, European Union hosting, GDPR-compliant, zero vendor lock-in. We work at your premises in Montfermeil, as everywhere in France.",
         whyHere: [
-          "The town's leading employer, the Groupe Hospitalier Intercommunal Le Raincy-Montfermeil (~2,000 staff, rue du Général Leclerc), and the local medico-social sector (Centre de Long Séjour des Ormes, nursing home and rehabilitation care) generate very specific web and SaaS needs: patient portals, booking, document classification, multilingual support — all under a strict GDPR and health-data framework we build in from the start.",
+          "The town's leading employer, the Groupe Hospitalier Intercommunal Le Raincy-Montfermeil (~2,000 staff, rue du Général Leclerc), and the local medico-social sector (Centre de Long Séjour des Ormes, nursing home and rehabilitation care) generate very specific web and online software needs: patient portals, booking, document classification, multilingual support — all under a strict GDPR and health-data framework we build in from the start.",
           "The town-centre revitalisation (ZAC ~6.2 ha, rue Henri Barbusse, Tuilerie and Barbusse blocks, shops re-installed at the foot of the Bosquets buildings) creates a wave of retailers and craftspeople needing e-commerce storefronts, up-to-date Google listings and online booking — not generic templates but sites grounded in Montfermeil's local trade.",
           "The culture and creation hub around the Ateliers Médicis (new 5,000 sq m building delivered in 2026, artist residencies, programming) calls for editorial platforms, ticketing, digital mediation and online catalogues that we build as AI-native sites rather than plugin assemblies.",
           "The ANRU urban renewal of the Plateau (business incubator, new schools, Henri-Vidal stadium) and the arrival of the Clichy-Montfermeil station on Line 16 of the Grand Paris Express (~35,000 travellers/day expected) accelerate TPE and SME set-up: we support this momentum with sites and SaaS ready to scale.",
@@ -236,7 +236,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Montfermeil ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
+      a: "Nous convenons de la date avec vous après un premier échange. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
     },
     {
       q: "Accompagnez-vous les structures de santé et d'action sociale de Montfermeil ?",

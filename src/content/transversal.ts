@@ -498,7 +498,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "5", label: "plateformes no-code couvertes" },
         { figure: "0", label: "dépendance verrouillée" },
-        { figure: "2-4 sem", label: "si greffe dans du no-code" },
       ],
       nuances: [
         {
@@ -509,7 +508,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas plus long à livrer",
           detail:
-            "Une greffe IA dans une stack no-code existante passe en production en 2 à 4 semaines. Une automatisation custom ciblée tient dans le même ordre de grandeur : le sur-mesure n'est pas synonyme de projet interminable.",
+            "Une greffe IA dans une stack no-code existante passe en production sans refonte. Une automatisation custom ciblée reste elle aussi un projet à périmètre court : le sur-mesure n'est pas synonyme de chantier interminable.",
         },
         {
           title: "Ce n'est pas un aller sans retour",
@@ -531,18 +530,18 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe la facturation ?",
       answer:
-        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Un report sans frais est possible une fois, sur demande écrite, au plus tard 15 jours ouvrés avant la date prévue.",
       keyPoints: [
         "Devis détaillé valable 30 jours : la commande est ferme à la signature",
         "Règlement par virement bancaire, aucun contrat récurrent ni engagement de durée",
         "Devis établis hors taxes — la TVA française à 20 % s'ajoute sur la facture",
         "Devis personnalisé après le premier échange gratuit",
-        "Prestation reportable une fois sans frais en cas d'imprévu",
+        "Un report sans frais est possible une fois, sur demande écrite, au plus tard 15 jours ouvrés avant la date prévue",
       ],
       facts: [
         { figure: "30 j", label: "de validité du devis" },
         { figure: "20 %", label: "de TVA en sus" },
-        { figure: "1", label: "report sans frais possible" },
+        { figure: "1", label: "report sans frais, demandé 15 jours ouvrés avant" },
       ],
       steps: [
         {
@@ -553,7 +552,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Devis détaillé après un échange",
           detail:
-            "Périmètre écrit, livrables, délais et prix ferme. Le devis reste valable 30 jours : vous décidez sans pression de calendrier.",
+            "Périmètre écrit, livrables, calendrier et prix figurent au devis. Il reste valable 30 jours : vous décidez sans pression de calendrier.",
         },
         {
           title: "Signature et règlement",
@@ -575,7 +574,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas de la régie",
           detail:
-            "On ne facture pas les heures passées mais un forfait sur un périmètre écrit. Si le périmètre change, cela fait l'objet d'un avenant discuté, jamais d'une ligne supplémentaire découverte sur la facture.",
+            "On ne facture pas les heures passées : le devis porte sur un périmètre écrit. Si le périmètre change, cela fait l'objet d'un avenant discuté, jamais d'une ligne supplémentaire découverte sur la facture.",
         },
         {
           title: "Les devis ne sont pas TTC",
@@ -672,7 +671,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Where do I start with AI in my company?",
       answer:
-        "The recommended first step is a discovery session (half-day or full day) to identify 3 to 5 AI candidate processes in your real context. Axion-IA.com arrives on site with its AI models and works on your data to demonstrate concrete gains before any commitment.",
+        "The recommended first step is a discovery session (half-day or full day) to identify the first candidate processes for AI in your real context. Axion-IA.com arrives on site with its AI models and works on your data to demonstrate concrete gains before any commitment.",
     },
   },
   {
@@ -686,49 +685,47 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quel est le délai pour implémenter l'IA en entreprise ?",
       answer:
-        "Comptez 6 à 8 semaines pour un projet d'implémentation IA complet, à compter de la signature du devis : 1 semaine de cadrage, 2 à 4 semaines de prototype, 1 à 2 semaines de tests et 1 semaine de déploiement. La mission se termine à la mise en production : aucun suivi n'est prévu après la livraison.\n\nLe périmètre fait varier ce délai dans les deux sens. Une automatisation simple — lecture de factures, chatbot branché sur votre site — tourne en environ 2 semaines. À l'inverse, une IA sur mesure profondément intégrée à vos systèmes s'étale sur 4 à 12 semaines. Le devis, lui, part après l'échange de cadrage.\n\nRien n'oblige à attendre la fin pour voir quelque chose : on travaille par sprints courts avec des démos régulières, donc vous validez à chaque étape au lieu de découvrir le résultat au dernier jour. Et si votre besoin est d'abord de faire monter vos équipes, une formation collective les rend opérationnelles dès le lendemain.",
+        "Cela dépend de trois choses : le périmètre retenu, l'accès à vos données et les outils déjà en place. Brancher un chatbot sur votre site ou automatiser la lecture de factures demande bien moins de travail qu'une IA sur mesure profondément intégrée à vos systèmes. Le calendrier se fixe avec vous, au devis écrit, après l'échange de cadrage.\n\nLa mission suit toujours les mêmes étapes : cadrage, prototype, tests et recette, puis déploiement. Elle se termine à la mise en production : aucun suivi n'est prévu après la livraison. Des sprints courts avec démos régulières vous permettent de valider en cours de route. Et si votre besoin est d'abord de faire monter vos équipes, commencez par une formation collective : elles pratiquent sur leurs propres cas.",
       keyPoints: [
-        "6 à 8 semaines pour un projet complet, à partir de la signature du devis",
-        "1 sem. de cadrage, 2 à 4 sem. de prototype, 1 à 2 sem. de tests, 1 sem. de déploiement",
-        "Environ 2 semaines pour une automatisation simple et ciblée",
+        "Le calendrier dépend du périmètre, de l'accès aux données et des outils en place",
+        "Il se fixe avec vous, dans le devis écrit",
+        "Quatre étapes : cadrage, prototype, tests, déploiement",
         "Livraison à la mise en production, sans suivi après la livraison",
       ],
       facts: [
-        { figure: "6-8 sem", label: "pour un projet complet" },
-        { figure: "2 sem", label: "pour une automatisation simple" },
+        { figure: "4", label: "étapes, du cadrage au déploiement" },
+        { figure: "3", label: "éléments qui règlent le calendrier" },
       ],
       steps: [
         {
           title: "Cadrage",
           detail:
-            "Ateliers métier, choix d'architecture, backlog priorisé et spécifications claires. Environ une semaine, avant la première ligne de code.",
+            "Ateliers métier, choix d'architecture, backlog priorisé et spécifications claires, avant la première ligne de code.",
         },
         {
           title: "Prototype",
           detail:
-            "2 à 4 semaines de sprints courts avec démos régulières. La solution prend forme sur vos vraies données, sans effet tunnel.",
+            "Sprints courts avec démos régulières. La solution prend forme sur vos vraies données, sans effet tunnel.",
         },
         {
           title: "Tests et recette",
           detail:
-            "1 à 2 semaines de vérifications et de corrections, avec validation métier avant tout passage en production.",
+            "Vérifications et corrections, avec validation métier avant tout passage en production.",
         },
         {
           title: "Déploiement",
-          detail:
-            "Une semaine de mise en production sur vos outils, formation des équipes, puis livraison.",
+          detail: "Mise en production sur vos outils, formation des équipes, puis livraison.",
         },
       ],
       nuances: [
         {
-          title: "Le compteur part de la signature",
-          detail:
-            "Ces semaines démarrent quand le devis est signé, pas au premier contact. Avant, il y a l'échange de cadrage puis le chiffrage.",
+          title: "Le calendrier figure au devis",
+          detail: "Il est écrit avant tout démarrage, après l'échange de cadrage et le chiffrage.",
         },
         {
           title: "Ce n'est pas un délai unique pour tous les projets",
           detail:
-            "Une automatisation ciblée sort en environ 2 semaines ; une IA sur mesure profondément intégrée demande 4 à 12 semaines. C'est le périmètre qui commande, pas un forfait de durée.",
+            "Une automatisation ciblée va plus vite qu'une IA sur mesure profondément intégrée. C'est le périmètre qui commande, pas une durée choisie d'avance.",
         },
         {
           title: "Une formation ne suit pas ce calendrier",
@@ -740,7 +737,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How long does it take to implement AI in a company?",
       answer:
-        "An Axion-IA.com AI implementation project takes 6 to 8 weeks: 1 week scoping, 2 to 4 weeks prototype, 1 to 2 weeks testing, 1 week deployment. Delivery ends at go-live, with no follow-up afterwards. For training alone, teams are operational from the next day.",
+        "It depends on the scope, access to your data and the tools you already use. Plugging a chatbot into your site or automating invoice reading takes far less work than a custom AI deeply integrated into your systems. The schedule is agreed with you in the written quote. Every project goes through scoping, prototype, testing and deployment, and ends at go-live, with no follow-up afterwards. Training alone needs no development phase.",
     },
   },
   {
@@ -1068,7 +1065,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is a company AI audit?",
       answer:
-        "An Axion-IA.com AI audit is a 1 to 5-day diagnostic that maps your existing processes, identifies 8 to 15 AI opportunities scored by ROI/complexity, costs each opportunity (effort + cost + timeline) and delivers a prioritised implementation plan. The deliverable is a 25 to 40-page PDF with a debrief workshop.",
+        "An Axion-IA.com AI audit is a diagnostic, sized to your scope, that maps your existing processes, identifies 8 to 15 AI opportunities scored by ROI/complexity, costs each opportunity (effort + cost + timeline) and delivers a prioritised implementation plan. The deliverable is a 25 to 40-page PDF with a debrief workshop.",
     },
   },
   {
@@ -1088,7 +1085,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les formations de 2 jours sont scindables en deux journées espacées",
       ],
       facts: [
-        { figure: "J+1", label: "premiers usages en autonomie" },
         { figure: "5", label: "premières actions listées" },
         { figure: "1", label: "grille d'évaluation individuelle, commentée en salle" },
       ],
@@ -1218,7 +1214,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How do you choose an AI partner?",
       answer:
-        "4 key criteria: (1) does the provider work on site with your real data (not just slides)? (2) does it deliver a costed, measurable ROI? (3) does it master multiple AI models (not a reseller of a single tool)? (4) does it deliver documented work your teams can run on their own? Axion-IA.com meets all 4 criteria.",
+        "4 key criteria: (1) does the provider work on site with your real data (not just slides)? (2) does it put a figure on the expected return? (3) does it master multiple AI models (not a reseller of a single tool)? (4) does it deliver documented work your teams can run on their own? Axion-IA.com meets all 4 criteria.",
     },
   },
   {
@@ -1394,12 +1390,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'implémentation IA est-elle adaptée aux TPE ?",
       answer:
-        "Oui, et c'est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit ciblé couvre un service et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée en forfait fixe, avec un devis ferme — pas de régie, pas de dépassement.",
+        "Oui, et c'est souvent plus simple dans une petite structure : moins de couches de validation, un dirigeant qui décide vite, des processus qu'on tient encore en tête. Le seul vrai prérequis, c'est d'avoir une tâche répétitive ou un agacement quotidien à traiter.\n\nTrois formats servent de porte d'entrée. La formation collective, sur une journée sur site, fait monter l'équipe en compétence sur ses propres cas. L'audit ciblé couvre un service et priorise ce qui rapporte le plus vite. Le Pilote IA, lui, teste l'IA sur un seul processus ciblé et prouve la valeur avant tout déploiement large.\n\nAucune compétence technique n'est requise pour démarrer, et il n'y a ni équipe data ni culture IA préalable à constituer : on part de vos outils actuels et de vos vraies tâches. Chaque prestation est chiffrée sur devis, après un échange — pas de régie, pas de dépassement.",
       keyPoints: [
         "Trois portes d'entrée : formation collective, audit ciblé, Pilote IA",
         "Le Pilote IA teste un seul processus avant tout déploiement large",
         "Aucune compétence technique ni équipe data requise pour démarrer",
-        "Forfait fixe, devis ferme après un échange",
+        "Devis écrit avant de commencer",
       ],
       facts: [
         { figure: "3", label: "formats d'entrée" },
@@ -1414,7 +1410,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le budget se cadre en un échange",
           detail:
-            "L'audit ciblé comme le Pilote IA sont chiffrés sur devis, après un premier échange. Chaque mission fait l'objet d'un devis ferme en forfait fixe ; seule la Journée IA a un prix affiché ({{price:journee-ia|flat}}).",
+            "L'audit ciblé comme le Pilote IA sont chiffrés sur devis, après un premier échange. Chaque mission fait l'objet d'un devis ferme ; seule la Journée IA a un prix affiché ({{price:journee-ia|flat}}).",
         },
         {
           title: "Un pilote n'est pas un déploiement",
@@ -1523,12 +1519,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas de la maintenance d'infrastructure",
           detail:
-            "Le forfait couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L'hébergement et les licences des modèles restent à votre nom.",
+            "Le contrat couvre les corrections, les montées de version et les optimisations de ce qui a été livré. L'hébergement et les licences des modèles restent à votre nom.",
         },
         {
           title: "Une évolution n'est pas une correction",
           detail:
-            "Une nouvelle automatisation ou un périmètre élargi fait l'objet d'un devis complémentaire, en forfait fixe comme le projet initial. Vous savez ce que vous payez avant de lancer.",
+            "Une nouvelle automatisation ou un périmètre élargi fait l'objet d'un devis complémentaire, sur le même principe que le projet initial. Vous savez ce que vous payez avant de lancer.",
         },
       ],
     },
@@ -1694,8 +1690,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "WordPress, Webflow, Shopify, Next.js et toute stack exposant une API",
       ],
       facts: [
-        { figure: "2-3 sem", label: "pour un chatbot ancré" },
-        { figure: "1-2 sem", label: "pour la recherche sémantique" },
         { figure: "24 h/24", label: "de disponibilité" },
         { figure: "0", label: "refonte nécessaire" },
       ],
@@ -1713,7 +1707,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas la même chose qu'une plateforme IA-native",
           detail:
-            "Greffer l'IA sur un site existant va vite. Concevoir une plateforme où l'IA est présente dès l'architecture, c'est un autre chantier — 6 à 12 semaines — qu'on ne recommande que si l'existant est bloquant.",
+            "Greffer l'IA sur un site existant va vite. Concevoir une plateforme où l'IA est présente dès l'architecture, c'est un autre chantier, nettement plus lourd, qu'on ne recommande que si l'existant est bloquant.",
         },
       ],
     },
@@ -1745,7 +1739,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "7-8 h", label: "en tête-à-tête" },
         { figure: "5-10", label: "leviers hiérarchisés" },
-        { figure: "7 j", label: "pour la note de cadrage" },
         { figure: "3 ans", label: "d'horizon travaillé" },
       ],
       steps: [
@@ -1791,7 +1784,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is the 1-to-1 AI coaching for executives?",
       answer:
-        "Axion-IA.com 1-to-1 coaching is individual support for CEOs, managing directors, HRDs or department heads. In 3 to 5 sessions, you learn to integrate AI into your own daily practice: meeting preparation, data analysis, strategic writing, automated sector monitoring. The goal: save 5 to 10 hours per week and make better decisions faster.",
+        "Axion-IA.com 1-to-1 coaching is individual support for CEOs, managing directors, HRDs or department heads. Session after session, you learn to integrate AI into your own daily practice: meeting preparation, data analysis, strategic writing, automated sector monitoring. The goal: save time every week and make better decisions faster.",
     },
   },
   // ── Batch perfection FAQ 2026-05-31 — extension couverture intentions ──────────
@@ -1824,7 +1817,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Sur devis n'est pas un prix opaque",
           detail:
-            "Un devis Axion-IA.com est détaillé et ferme : périmètre écrit, livrables, délais. Il vaut 30 jours et ne bouge pas en cours de mission.",
+            "Un devis Axion-IA.com est détaillé : périmètre écrit, livrables et calendrier convenu avec vous. Il vaut 30 jours et ne bouge pas en cours de mission.",
         },
         {
           title: "Les montants sont hors taxes",
@@ -1900,7 +1893,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "1 j", label: "pour démarrer" },
         { figure: "2-15", label: "participants par groupe" },
-        { figure: "7 j", label: "pour le livrable écrit" },
       ],
       steps: [
         {
@@ -1945,7 +1937,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What budget should I plan to get started with AI?",
       answer:
-        "You can start without a big budget. A first AI audit or a targeted session is priced on quote, with ROI often reached within weeks (hours saved, tasks automated). A custom implementation (agents, automations, domain AI) is priced by scope. The right approach: start small on a high-impact case, prove ROI, then scale.",
+        "You can start without a big budget. A first AI audit or a targeted session is priced on quote, measured in hours saved and tasks automated. A custom implementation (agents, automations, domain AI) is priced by scope. The right approach: start small on a high-impact case, prove ROI, then scale.",
     },
   },
   {
@@ -2008,7 +2000,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Cas d'usage priorisés, chacun avec ROI et temps gagné estimés",
         "Outils et architecture recommandés, cadrés RGPD et souveraineté",
         "Feuille de route séquencée, selon le niveau et le périmètre",
-        "Annexes selon le format : prompts testés, quick-wins, roadmap, gouvernance",
+        "Annexes selon le format : prompts testés, premières actions, roadmap, gouvernance",
       ],
       facts: [{ figure: "5", label: "blocs dans le rapport" }],
       nuances: [
@@ -2049,10 +2041,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Point de contrôle humain conservé sur les décisions sensibles",
         "On part d'un irritant précis, pas d'un projet « IA » général",
       ],
-      facts: [
-        { figure: "8", label: "fonctions d'entreprise couvertes" },
-        { figure: "2 sem", label: "pour une automatisation simple" },
-      ],
+      facts: [{ figure: "8", label: "fonctions d'entreprise couvertes" }],
       nuances: [
         {
           title: "Ce n'est pas remplacer un poste",
@@ -2184,7 +2173,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les actions sensibles restent soumises à validation humaine",
       ],
       facts: [
-        { figure: "4-8 sem", label: "premier agent en production" },
         { figure: "100 %", label: "décisions traçables" },
         { figure: "24/7", label: "agent actif sans pause" },
       ],
@@ -2489,34 +2477,30 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se déroule une mission avec Axion-IA.com ?",
       answer:
-        "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un premier échange gratuit, en visio ou par téléphone, pour cerner le besoin, puis un devis. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.\n\nIdentifier, c'est une journée sur site : nous prenons la vue d'ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c'est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d'un document de 25 à 40 pages et d'un atelier de restitution. Implémenter, c'est six à huit semaines du cadrage technique à la mise en production. Mesurer, c'est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.\n\nLa méthode est découplée du contrat long : vous pouvez vous arrêter à la fin de n'importe quelle étape, et le même intervenant senior vous suit du cadrage à la livraison.",
+        "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un premier échange gratuit, en visio ou par téléphone, pour cerner le besoin, puis un devis. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.\n\nIdentifier, c'est une journée sur site : nous prenons la vue d'ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, les premières actions à lancer, et une cartographie terrain en sortie. Auditer, c'est chiffrer chaque opportunité et remettre un plan priorisé, sous forme d'un document de 25 à 40 pages et d'un atelier de restitution. Implémenter, c'est mener la solution du cadrage technique à la mise en production, au rythme fixé avec vous. Mesurer, c'est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.\n\nLa méthode est découplée du contrat long : vous pouvez vous arrêter à la fin de n'importe quelle étape, et le même intervenant senior vous suit du cadrage à la livraison.",
       keyPoints: [
         "Quatre temps séparés, un livrable concret à chaque étape",
         "Premier échange gratuit, puis un devis",
-        "Journée sur site, audit de 5 jours, mise en production en 6-8 semaines",
+        "Journée sur site, audit approfondi, mise en production au calendrier convenu",
         "Chaque étape peut être la dernière : aucun engagement de durée imposé",
         "Le même intervenant senior du cadrage jusqu'à la livraison",
       ],
-      facts: [
-        { figure: "1 jour", label: "sur site pour identifier" },
-        { figure: "5 j", label: "d'audit" },
-        { figure: "6-8 sem.", label: "jusqu'à la production" },
-      ],
+      facts: [{ figure: "1 jour", label: "sur site pour identifier" }],
       steps: [
         {
           title: "Identifier",
           detail:
-            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, démonstrations sur vos données anonymisées, quick-wins déployables sous 30 jours. Livrable : la cartographie terrain.",
+            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, démonstrations sur vos données anonymisées, premières actions à lancer. Livrable : la cartographie terrain.",
         },
         {
           title: "Auditer",
           detail:
-            "Cinq jours pour chiffrer chaque opportunité et la classer par ROI et complexité. Livrable : un plan priorisé de 25 à 40 pages, restitué en atelier avec vos équipes.",
+            "Chaque opportunité est chiffrée puis classée par ROI et complexité. Livrable : un plan priorisé de 25 à 40 pages, restitué en atelier avec vos équipes.",
         },
         {
           title: "Implémenter",
           detail:
-            "Six à huit semaines : cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif. Livrable : la solution en production.",
+            "Cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif. Livrable : la solution en production.",
         },
         {
           title: "Mesurer",
@@ -2545,7 +2529,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How does a mission with Axion-IA.com unfold?",
       answer:
-        "A mission follows four simple steps: a first conversation to scope your need, an audit identifying high-ROI use cases, delivery (session, intervention or custom implementation), then the indicators to measure the gains yourself. You stay in control at every step, deliverables are concrete, and the goal remains measurable ROI — not a demo with no result.",
+        "A mission follows four simple steps: a first conversation to scope your need, an audit identifying high-ROI use cases, delivery (session, intervention or custom implementation), then the indicators to measure the gains yourself. You stay in control at every step, deliverables are concrete, and the goal remains a return you can check yourself — not a demo with no result.",
     },
   },
   // ── Batch perfection FAQ 2026-05-31 #2 — secteurs, cas d'usage, comparatifs ────
@@ -2696,10 +2680,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Information de chantier remise en ordre : mails, PDF, photos, versions de plans",
         "Le gain est sur le temps de bureau, pour rendre les équipes au terrain",
       ],
-      facts: [
-        { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
-        { figure: "6-8 sem.", label: "pour une implémentation" },
-      ],
+      facts: [{ figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" }],
       steps: [
         {
           title: "Mesurer le temps de bureau",
@@ -2719,7 +2700,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Brancher, puis former",
           detail:
-            "L'outillage se greffe sur votre logiciel de devis et votre messagerie existants. Une implémentation se déroule en 6 à 8 semaines.",
+            "L'outillage se greffe sur votre logiciel de devis et votre messagerie existants. Le calendrier de mise en place se fixe avec vous, au devis.",
         },
       ],
       nuances: [
@@ -2830,10 +2811,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Documents volumineux synthétisés, premiers jets de notes et de livrables",
         "Confidentialité posée en prérequis de conception, pas en option",
       ],
-      facts: [
-        { figure: "2-3", label: "cas d'usage pour démarrer" },
-        { figure: "6-8 sem.", label: "pour une implémentation" },
-      ],
+      facts: [{ figure: "2-3", label: "cas d'usage pour démarrer" }],
       steps: [
         {
           title: "Choisir un flux, pas le cabinet entier",
@@ -2895,10 +2873,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Reporting de production produit sans ressaisie",
         "Les gains rapides du bureau financent les chantiers data plus lourds",
       ],
-      facts: [
-        { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
-        { figure: "6-8 sem.", label: "pour une implémentation" },
-      ],
+      facts: [{ figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" }],
       steps: [
         {
           title: "Commencer par la connaissance",
@@ -2918,7 +2893,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Étendre vers la donnée machine",
           detail:
-            "Prévisions de demande et qualité viennent après, une fois les données assainies et l'équipe convaincue. Une implémentation se déroule en 6 à 8 semaines.",
+            "Prévisions de demande et qualité viennent après, une fois les données assainies et l'équipe convaincue. Chaque chantier a son calendrier, arrêté au devis.",
         },
       ],
       nuances: [
@@ -3030,7 +3005,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Aucune conformité comptable ou fiscale automatique : votre comptable garde le contrôle",
       ],
       facts: [
-        { figure: "5-8 sem", label: "mise en production" },
         { figure: "0", label: "ressaisie des pièces lues" },
         { figure: "2", label: "flux : production et lecture" },
       ],
@@ -3102,7 +3076,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "24/7", label: "réponses disponibles" },
         { figure: "100 %", label: "réponses sourcées" },
-        { figure: "4-8 sem", label: "mise en service" },
       ],
       steps: [
         {
@@ -3170,7 +3143,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Validation humaine conservée sur les sorties sensibles",
       ],
       facts: [
-        { figure: "5-8 sem", label: "mise en production" },
         { figure: "0", label: "ressaisie des pièces lues" },
         { figure: "2", label: "flux : production et lecture" },
       ],
@@ -3235,11 +3207,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Traçabilité des sources et relecture humaine des conclusions",
         "On automatise d'abord un indicateur, puis on étend",
       ],
-      facts: [
-        { figure: "4-8 sem", label: "premier flux en production" },
-        { figure: "3-6", label: "flux enchaînés par projet" },
-        { figure: "J+3", label: "temps gagné observable" },
-      ],
+      facts: [{ figure: "3-6", label: "flux enchaînés par projet" }],
       steps: [
         {
           title: "Cadrage des indicateurs",
@@ -3701,7 +3669,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "L'audit cartographie et priorise ; il ne fait pas monter vos équipes en compétence. C'est l'objet des formations collectives ou du coaching 1-to-1, souvent en suite d'audit.",
         },
         {
-          title: "Ce n'est pas un forfait unique",
+          title: "Ce n'est pas un format unique",
           detail:
             "Deux niveaux existent selon le périmètre : ciblé, pour un service, ou stratégique, pour plusieurs. Un service et plusieurs services regardés ensemble ne mobilisent pas le même travail.",
         },
@@ -3774,7 +3742,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [{ figure: "2", label: "niveaux d'audit, sur devis" }],
       nuances: [
         {
-          title: "Ce n'est pas un forfait unique",
+          title: "Ce n'est pas un format unique",
           detail:
             "Deux niveaux existent : l'audit ciblé, pour un service, et l'audit stratégique, pour plusieurs. Un montant annoncé sans périmètre défini ne veut rien dire.",
         },
@@ -4094,19 +4062,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'une implémentation IA sur mesure ?",
       answer:
-        "C'est la conception et le déploiement d'une solution IA calée sur vos processus, et non sur ceux d'un logiciel du marché : automatisation d'un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.\n\nLe déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Comptez six à huit semaines pour la majorité des cas. Pas d'effet tunnel : vous voyez la solution prendre forme à chaque sprint.\n\nÀ la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Aucun contrat récurrent n'est imposé et la maintenance reste optionnelle. C'est le même intervenant senior qui cadre le besoin et qui livre la solution, sans passage de relais entre un avant-vente et une équipe de production.",
+        "C'est la conception et le déploiement d'une solution IA calée sur vos processus, et non sur ceux d'un logiciel du marché : automatisation d'un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.\n\nLe déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Le calendrier dépend du périmètre et de vos outils ; il est fixé avec vous au devis. Pas d'effet tunnel : vous voyez la solution prendre forme à chaque sprint.\n\nÀ la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Aucun contrat récurrent n'est imposé et la maintenance reste optionnelle. C'est le même intervenant senior qui cadre le besoin et qui livre la solution, sans passage de relais entre un avant-vente et une équipe de production.",
       keyPoints: [
         "Une solution calée sur vos processus, pas un outil générique adapté",
         "Sprints courts, démos régulières, validation métier à chaque étape",
-        "Six à huit semaines pour la majorité des cas",
+        "Un calendrier fixé au devis, selon le périmètre",
         "Code et documentation livrés, équipes formées, aucun contrat récurrent imposé",
         "Le même intervenant senior du cadrage à la livraison",
       ],
-      facts: [
-        { figure: "6-8 sem", label: "du cadrage à la production" },
-        { figure: "1 sem", label: "de cadrage technique" },
-        { figure: "3-5", label: "opérationnels en phase de test" },
-      ],
+      facts: [],
       steps: [
         {
           title: "Cadrage et conception",
@@ -4116,12 +4080,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Développement itératif",
           detail:
-            "On construit par sprints courts, avec une démo et une validation métier à chaque étape. Deux à quatre semaines suffisent en général pour une première version utilisable.",
+            "On construit par sprints courts, avec une démo et une validation métier à chaque étape. Une première version utilisable arrive avant la solution complète, et vous la testez sur vos vrais cas.",
         },
         {
           title: "Recette et mise en production",
           detail:
-            "Tests utilisateurs par trois à cinq opérationnels, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
+            "Tests utilisateurs par ceux qui s'en serviront, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
         },
         {
           title: "Évolution",
@@ -4160,7 +4124,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment intégrer concrètement l'IA dans mon entreprise ?",
       answer:
-        "Par étapes, et en commençant petit. Un audit IA identifie d'abord les cas d'usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur en quelques semaines et évite les grands programmes coûteux qui n'aboutissent jamais.\n\nL'IA se greffe sur vos outils existants — CRM, ERP, messagerie, agenda — via leurs API ou des connecteurs. Vous ne refondez pas votre système d'information, et vos équipes continuent de travailler là où elles ont l'habitude.\n\nRien n'oblige à aller au bout : la démarche est volontairement découplée du contrat long. Vous pouvez vous arrêter après l'audit, après la première implémentation ou après la mesure, et le plan chiffré reste exploitable même si vous internalisez la suite. Beaucoup d'entreprises déploient elles-mêmes les gains rapides identifiés en début de parcours, puis reviennent pour les chantiers plus lourds.",
+        "Par étapes, et en commençant petit. Un audit IA identifie d'abord les cas d'usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur sur un premier cas et évite les grands programmes coûteux qui n'aboutissent jamais.\n\nL'IA se greffe sur vos outils existants — CRM, ERP, messagerie, agenda — via leurs API ou des connecteurs. Vous ne refondez pas votre système d'information, et vos équipes continuent de travailler là où elles ont l'habitude.\n\nRien n'oblige à aller au bout : la démarche est volontairement découplée du contrat long. Vous pouvez vous arrêter après l'audit, après la première implémentation ou après la mesure, et le plan chiffré reste exploitable même si vous internalisez la suite. Beaucoup d'entreprises déploient elles-mêmes les gains rapides identifiés en début de parcours, puis reviennent pour les chantiers plus lourds.",
       keyPoints: [
         "Un cas d'usage à la fois, choisi pour son retour et sa faisabilité",
         "Greffe sur vos outils existants, sans refonte du système d'information",
@@ -4168,27 +4132,22 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Gains mesurés sur des indicateurs convenus avant le déploiement",
         "Arrêt possible à la fin de chaque étape, sans lock-in technique ni commercial",
       ],
-      facts: [
-        { figure: "4", label: "étapes de la méthode" },
-        { figure: "5 j", label: "pour l'audit IA" },
-        { figure: "6-8 sem", label: "jusqu'à la production" },
-        { figure: "30 j", label: "pour déployer un gain rapide" },
-      ],
+      facts: [{ figure: "4", label: "étapes de la méthode" }],
       steps: [
         {
           title: "Identifier",
           detail:
-            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains rapides déployables sous trente jours.",
+            "Une journée sur site pour prendre la vue d'ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains à aller chercher en premier.",
         },
         {
           title: "Auditer",
           detail:
-            "Cinq jours pour chiffrer chaque opportunité, la scorer sur le retour et la complexité, et vous remettre un plan priorisé que vos équipes peuvent exécuter.",
+            "Chaque opportunité est chiffrée et notée sur le retour et la complexité, puis vous recevez un plan priorisé que vos équipes peuvent exécuter.",
         },
         {
           title: "Implémenter",
           detail:
-            "Six à huit semaines pour passer du plan à une solution qui tourne dans vos outils : cadrage technique, prototype itératif, tests, déploiement progressif.",
+            "Du plan à une solution qui tourne dans vos outils : cadrage technique, prototype itératif, tests, déploiement progressif.",
         },
         {
           title: "Mesurer",
@@ -4236,7 +4195,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Échanges et corpus hébergés dans l'UE par défaut",
       ],
       facts: [
-        { figure: "4-8 sem", label: "mise en service" },
         { figure: "24/7", label: "réponses disponibles" },
         { figure: "100 %", label: "réponses sourcées" },
       ],
@@ -4302,7 +4260,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les exceptions remontent à vous, le reste roule",
       ],
       facts: [
-        { figure: "4-8 sem", label: "premier flux en production" },
         { figure: "3-6", label: "flux enchaînés par projet" },
         { figure: "100 %", label: "flux tracés bout en bout" },
       ],
@@ -4363,18 +4320,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Axion-IA.com crée-t-il des sites web augmentés à l'IA ?",
       answer:
-        "Oui : les sites web et plateformes SaaS augmentés à l'IA font partie des cinq prestations du catalogue. On conçoit des sites où l'IA est intégrée dès la conception plutôt qu'ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l'inverse.\n\nUne plateforme complète sur mesure avec IA intégrée se construit en 6 à 12 semaines, en forfait fixe : pas de régie, pas de dépassement. Ordre de grandeur publié pour le développement web : {{price:codage-web|full}} ; au-delà, le chiffrage se fait au périmètre après cadrage. Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l'ensemble — code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
+        "Oui : les sites web et plateformes SaaS augmentés à l'IA font partie des cinq prestations du catalogue. On conçoit des sites où l'IA est intégrée dès la conception plutôt qu'ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l'inverse.\n\nUne plateforme complète sur mesure avec IA intégrée démarre par un devis écrit, qui fixe avec vous le calendrier : pas de régie, pas de dépassement. Ordre de grandeur publié pour le développement web : {{price:codage-web|full}} ; au-delà, le chiffrage se fait au périmètre après cadrage. Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l'ensemble — code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
       keyPoints: [
         "L'IA intégrée dès la conception, pas greffée en fin de projet",
-        "6 à 12 semaines pour une plateforme complète, en forfait fixe",
+        "Plateforme complète : devis écrit et calendrier convenus avant de commencer",
         "Stack choisie selon vos objectifs, pas selon nos habitudes",
         "Hébergement en Union européenne, conforme RGPD",
         "Code, données et configurations livrés dans votre infrastructure",
       ],
-      facts: [
-        { figure: "6-12", label: "semaines pour une plateforme" },
-        { figure: "2-3", label: "semaines pour un chatbot" },
-      ],
+      facts: [],
       steps: [
         {
           title: "Cadrage et arbitrage",
@@ -4387,7 +4341,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Parcours, contenus, données disponibles, contraintes de sécurité et de RGPD. La stack est choisie ici, en fonction de vos objectifs et de votre environnement.",
         },
         {
-          title: "Développement au forfait",
+          title: "Développement sur devis",
           detail:
             "Périmètre écrit, prix ferme, livraisons intermédiaires visibles. Les briques IA sont branchées sur vos contenus réels, pas sur un jeu de démonstration.",
         },
@@ -4431,18 +4385,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Développez-vous des applications ou SaaS augmentés à l'IA sur mesure ?",
       answer:
-        "Oui, avec l'IA au cœur du produit et non greffée à la fin : agents autonomes capables d'agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n'est d'ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l'augmenter va plus vite et coûte moins cher. Si elle a plus de cinq ans, résiste aux évolutions ou n'expose aucune API, repartir sur une base IA-native est souvent plus rentable à dix-huit mois. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n'est pas justifié.\n\nLe développement se fait en forfait fixe sur un périmètre écrit — pas de régie. Comptez 6 à 12 semaines pour une plateforme complète, puis la livraison à la mise en production ; une maintenance optionnelle existe : {{price:maintenance-standard|full}}. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
+        "Oui, avec l'IA au cœur du produit et non greffée à la fin : agents autonomes capables d'agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n'est d'ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l'augmenter va plus vite et coûte moins cher. Si elle a plus de cinq ans, résiste aux évolutions ou n'expose aucune API, repartir sur une base IA-native est souvent plus rentable à dix-huit mois. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n'est pas justifié.\n\nLe développement se fait sur un périmètre écrit — pas de régie. La durée d'une plateforme complète tient à son périmètre ; le calendrier figure au devis, et la livraison se fait à la mise en production ; une maintenance optionnelle existe : {{price:maintenance-standard|full}}. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
       keyPoints: [
         "IA-native : agents, automatisations et recherche sémantique intégrés dès la conception",
         "Arbitrage honnête entre augmenter l'existant et repartir d'une base neuve",
-        "6 à 12 semaines en forfait fixe, sur un périmètre écrit",
+        "Calendrier convenu sur un périmètre écrit",
         "Livraison à la mise en production, maintenance optionnelle sur devis",
         "Hébergement UE, code et données livrés chez vous",
       ],
-      facts: [
-        { figure: "6-12", label: "semaines de développement" },
-        { figure: "4 h", label: "par mois de maintenance" },
-      ],
+      facts: [{ figure: "4 h", label: "par mois de maintenance" }],
       steps: [
         {
           title: "Cadrage et arbitrage",
@@ -4457,7 +4408,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Développement par itérations",
           detail:
-            "Forfait fixe, livraisons intermédiaires visibles, retours intégrés au fil de l'eau. Les briques IA sont testées sur vos données réelles.",
+            "Livraisons intermédiaires visibles, retours intégrés au fil de l'eau. Les briques IA sont testées sur vos données réelles.",
         },
         {
           title: "Mise en production et transfert",
@@ -4511,7 +4462,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "4", label: "briques les plus courantes" },
         { figure: "24/7", label: "de disponibilité" },
-        { figure: "2-3", label: "semaines pour un chatbot" },
       ],
       nuances: [
         {
@@ -4548,18 +4498,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Peut-on intégrer l'IA à mon site ou ma plateforme existante ?",
       answer:
-        "Oui, dans la grande majorité des cas, et sans refonte. Les briques IA se greffent sur votre site par une API, un widget JavaScript ou un plugin : assistant ancré sur vos contenus, recherche sémantique, génération de contenu, automatisation des formulaires et du traitement des demandes. Ni le design ni la structure ne sont touchés, et il n'y a pas d'interruption de service dès lors que votre CMS expose une API ou un flux de contenu — WordPress, Webflow, Shopify, PrestaShop, Next.js, Laravel, Django ou Symfony conviennent, comme la plupart des stacks modernes.\n\nLes délais sont courts : deux à trois semaines pour un assistant greffé sur un site existant, à partir de {{price:codage-web|compact}} ; une à deux semaines pour une recherche sémantique si le contenu est déjà structuré. La bonne méthode consiste à démarrer par une seule brique, mesurer ce qu'elle change vraiment, puis étendre le périmètre. Le seul vrai obstacle est une plateforme fermée, sans API ni export exploitable : dans ce cas, on vous le dit dès le premier échange.",
+        "Oui, dans la grande majorité des cas, et sans refonte. Les briques IA se greffent sur votre site par une API, un widget JavaScript ou un plugin : assistant ancré sur vos contenus, recherche sémantique, génération de contenu, automatisation des formulaires et du traitement des demandes. Ni le design ni la structure ne sont touchés, et il n'y a pas d'interruption de service dès lors que votre CMS expose une API ou un flux de contenu — WordPress, Webflow, Shopify, PrestaShop, Next.js, Laravel, Django ou Symfony conviennent, comme la plupart des stacks modernes.\n\nUn assistant greffé sur un site existant démarre à {{price:codage-web|compact}}. Une recherche sémantique va d'autant plus vite que le contenu est déjà structuré, et le calendrier se fixe avec vous, au devis. La bonne méthode consiste à démarrer par une seule brique, mesurer ce qu'elle change vraiment, puis étendre le périmètre. Le seul vrai obstacle est une plateforme fermée, sans API ni export exploitable : dans ce cas, on vous le dit dès le premier échange.",
       keyPoints: [
         "Greffe par API, widget JavaScript ou plugin — sans toucher au design",
         "Compatible avec la plupart des CMS et stacks exposant une API",
-        "Deux à trois semaines pour un assistant, une à deux pour la recherche sémantique",
+        "Calendrier fixé au devis, selon la brique et l'état de vos contenus",
         "On démarre par une brique, on mesure, puis on étend",
         "Une plateforme fermée sans API reste le seul vrai obstacle",
       ],
-      facts: [
-        { figure: "2-3", label: "semaines pour un assistant" },
-        { figure: "1-2", label: "semaines pour la recherche" },
-      ],
+      facts: [],
       steps: [
         {
           title: "Vérification technique",
@@ -4712,19 +4659,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Le coaching IA est-il adapté aux cadres et aux managers ?",
       answer:
-        "Oui, et c'est souvent le profil sur lequel le retour est le plus visible. La journée 1-to-1 s'adresse à n'importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d'équipe — et se tient sur devis. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.\n\nLa particularité d'un manager, c'est le double bénéfice : ce qu'il gagne pour lui, et ce qu'il devient capable de transmettre à son équipe. Vous repartez de la journée avec 3 à 5 méthodes pratiquées, utilisables dès le lendemain, puis votre cahier de prompts et un plan d'action. Quand plusieurs managers sont concernés, une journée collective en groupe de 2 à 15 participants est souvent plus efficace qu'un 1-to-1 répété : {{price:formation-generale-1j|flat}} pour le groupe.",
+        "Oui, et c'est souvent le profil sur lequel le retour est le plus visible. La journée 1-to-1 s'adresse à n'importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d'équipe — et se tient sur devis. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.\n\nLa particularité d'un manager, c'est le double bénéfice : ce qu'il gagne pour lui, et ce qu'il devient capable de transmettre à son équipe. Vous repartez de la journée avec des méthodes pratiquées, utilisables dès le lendemain, puis votre cahier de prompts et un plan d'action. Quand plusieurs managers sont concernés, une journée collective en groupe de 2 à 15 participants est souvent plus efficace qu'un 1-to-1 répété : {{price:formation-generale-1j|flat}} pour le groupe.",
       keyPoints: [
         "Ouvert à tous les postes d'encadrement, au tarif collaborateur",
         "On part des tâches réelles : reporting, comptes-rendus, mails, notes internes",
-        "3 à 5 méthodes pratiquées, utilisables dès le lendemain",
+        "Des méthodes pratiquées, utilisables dès le lendemain",
         "Cahier de prompts et plan d'action",
         "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
       ],
-      facts: [
-        { figure: "3-5", label: "méthodes maîtrisées" },
-        { figure: "7 j", label: "pour le livrable écrit" },
-        { figure: "2-15", label: "participants en collectif" },
-      ],
+      facts: [{ figure: "2-15", label: "participants en collectif" }],
       nuances: [
         {
           title: "Ce n'est pas du coaching de management",
@@ -4770,19 +4713,17 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Un coaching IA pour prendre en main les outils, c'est possible ?",
       answer:
-        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit. La journée se tient sur site, à distance ou en hybride.",
+        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec des méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit. La journée se tient sur site, à distance ou en hybride.",
       keyPoints: [
         "Une journée de 7 à 8 h, une seule personne — jamais un groupe",
         "Sur votre poste réel, vos comptes et vos vrais documents",
         "ChatGPT, Claude et Gemini, extensions, transcripteurs, puis vos propres assistants",
-        "3 à 5 méthodes maîtrisées et un cahier de prompts qui reste le vôtre",
+        "Des méthodes maîtrisées et un cahier de prompts qui reste le vôtre",
         "Livrable écrit",
       ],
       facts: [
         { figure: "7-8 h", label: "en tête-à-tête" },
         { figure: "1", label: "seule personne accompagnée" },
-        { figure: "3-5", label: "méthodes maîtrisées" },
-        { figure: "7 j", label: "pour le livrable écrit" },
       ],
       steps: [
         {
@@ -4798,7 +4739,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Pratique sur vos cas",
           detail:
-            "3 à 5 cas concrets travaillés sur vos vrais documents, jusqu'à ce que la méthode soit acquise. On pratique, on ne se contente pas d'en parler.",
+            "Des cas concrets tirés de votre travail, traités sur vos vrais documents, jusqu'à ce que la méthode soit acquise. On pratique, on ne se contente pas d'en parler.",
         },
         {
           title: "Plan d'action et suite",
@@ -4827,7 +4768,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Un coaching IA pour prendre en main les outils, c'est possible ?",
       answer:
-        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit. La journée se tient sur site, à distance ou en hybride.",
+        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec des méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit. La journée se tient sur site, à distance ou en hybride.",
     },
   },
 ];
@@ -4871,7 +4812,7 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     en: {
       title: "How to prepare an AI session?",
       excerpt: "List the data, participants and objectives to clarify before the day.",
-      body: "A successful Axion-IA.com session relies on 4 preparations: (1) list 3-5 candidate processes for AI, (2) invite 1 decision-maker + 2-3 operational staff, (3) prepare an anonymised data sample (invoices, emails, meeting notes) for demos, (4) block a full day with no parallel meetings. No software installation is required — the consultant arrives with their own equipment and AI models.",
+      body: "A successful Axion-IA.com session relies on 4 preparations: (1) list the processes you would like AI to help with, (2) invite 1 decision-maker + 2-3 operational staff, (3) prepare an anonymised data sample (invoices, emails, meeting notes) for demos, (4) block a full day with no parallel meetings. No software installation is required — the consultant arrives with their own equipment and AI models.",
     },
   },
   {
@@ -4880,13 +4821,13 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     fr: {
       title: "Quel est le périmètre d'un audit IA Axion-IA.com ?",
       excerpt:
-        "Le périmètre d'un audit IA Axion-IA.com : cartographie des process, 8-15 opportunités IA scorées et chiffrées, plan d'implémentation priorisé sur 5 jours.",
-      body: "L'audit IA Axion-IA.com couvre 5 jours d'analyse : (1) cartographie de vos process actuels via interviews ; (2) identification de 8-15 opportunités IA scorées ROI/complexité ; (3) chiffrage individuel chaque opportunité (effort + coût + délai) ; (4) plan d'implémentation priorisé ; (5) recommandations gouvernance données + sourcing modèles. Livrable : document PDF 25-40 pages + atelier de restitution 2 h.",
+        "Le périmètre d'un audit IA Axion-IA.com : cartographie des process, 8-15 opportunités IA scorées et chiffrées, plan d'implémentation priorisé.",
+      body: "L'audit IA Axion-IA.com comprend : (1) cartographie de vos process actuels via interviews ; (2) identification de 8-15 opportunités IA scorées ROI/complexité ; (3) chiffrage individuel chaque opportunité (effort + coût + délai) ; (4) plan d'implémentation priorisé ; (5) recommandations gouvernance données + sourcing modèles. Livrable : document PDF 25-40 pages + atelier de restitution 2 h.",
     },
     en: {
       title: "What is the scope of an Axion-IA.com AI audit?",
       excerpt: "Complete mapping, per-opportunity costing, prioritised implementation plan.",
-      body: "The Axion-IA.com AI audit covers 5 days of analysis: (1) mapping your current processes via interviews; (2) identifying 8-15 AI opportunities scored ROI/complexity; (3) individual costing of each opportunity (effort + cost + timeline); (4) prioritised implementation plan; (5) data governance + model sourcing recommendations. Deliverable: 25-40 page PDF + 2h debrief workshop.",
+      body: "The Axion-IA.com AI audit includes: (1) mapping your current processes via interviews; (2) identifying 8-15 AI opportunities scored ROI/complexity; (3) individual costing of each opportunity (effort + cost + timeline); (4) prioritised implementation plan; (5) data governance + model sourcing recommendations. Deliverable: 25-40 page PDF + 2h debrief workshop.",
     },
   },
   {
@@ -4895,12 +4836,12 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     fr: {
       title: "Quelles sont les phases d'un projet d'implémentation ?",
       excerpt: "4 phases clés : cadrage, prototype, tests, déploiement.",
-      body: "Un projet d'implémentation IA Axion-IA.com suit 4 phases : (1) cadrage technique 1 semaine — choix du modèle, architecture, données ; (2) prototype 2-4 semaines — version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs 1-2 semaines — validation par 3-5 opérationnels ; (4) déploiement production 1 semaine — mise en service progressive. Total 6-8 semaines pour la majorité des cas.",
+      body: "Un projet d'implémentation IA Axion-IA.com suit 4 phases : (1) cadrage technique — choix du modèle, architecture, données ; (2) prototype — version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs — validation par ceux qui s'en serviront ; (4) déploiement production — mise en service progressive. Le calendrier de chaque phase est fixé avec vous, au devis.",
     },
     en: {
       title: "What are the phases of an implementation project?",
       excerpt: "4 key phases: scoping, prototype, testing, deployment.",
-      body: "An Axion-IA.com AI implementation project follows 4 phases: (1) technical scoping 1 week — model choice, architecture, data; (2) prototype 2-4 weeks — functional version on real data; (3) user testing 1-2 weeks — validation by 3-5 operational staff; (4) production deployment 1 week — progressive go-live. Total 6-8 weeks for most cases.",
+      body: "An Axion-IA.com AI implementation project follows 4 phases: (1) technical scoping — model choice, architecture, data; (2) prototype — functional version on real data; (3) user testing — validation by the people who will use it; (4) production deployment — progressive go-live. The schedule of each phase is agreed with you in the quote.",
     },
   },
   {
@@ -4909,12 +4850,12 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     fr: {
       title: "Comment fonctionne la facturation et la TVA ?",
       excerpt: "Virement bancaire, TVA française 20 %, devis fixe.",
-      body: "Axion-IA.com est une SAS française et applique la TVA française. Pour les clients professionnels de l'UE disposant d'un n° de TVA intracommunautaire valide : autoliquidation, facture sans TVA (art. 196 directive 2006/112/CE). Pour les clients français et les clients UE sans n° de TVA : TVA française à 20 %. Pour les clients hors UE : facture sans TVA (hors-champ). Paiement par virement, devis fixe, aucune mensualité. La facture est livrée en PDF signé sous 48 h après prestation.",
+      body: "Axion-IA.com est une SAS française et applique la TVA française. Pour les clients professionnels de l'UE disposant d'un n° de TVA intracommunautaire valide : autoliquidation, facture sans TVA (art. 196 directive 2006/112/CE). Pour les clients français et les clients UE sans n° de TVA : TVA française à 20 %. Pour les clients hors UE : facture sans TVA (hors-champ). Paiement par virement, devis fixe, aucune mensualité. La facture vous est envoyée en PDF signé une fois la prestation réalisée.",
     },
     en: {
       title: "How does billing and VAT work?",
       excerpt: "Bank transfer, French 20% VAT, fixed quote.",
-      body: "Axion-IA.com is a French company (SAS) and applies French VAT. For EU business clients with a valid intra-community VAT number: reverse charge, invoice without VAT. For French clients and EU clients without a VAT number: French VAT at 20%. For non-EU clients: invoice without VAT (out of scope). Payment by bank transfer, fixed quote, no recurring contract. Signed PDF invoice delivered within 48h of service.",
+      body: "Axion-IA.com is a French company (SAS) and applies French VAT. For EU business clients with a valid intra-community VAT number: reverse charge, invoice without VAT. For French clients and EU clients without a VAT number: French VAT at 20%. For non-EU clients: invoice without VAT (out of scope). Payment by bank transfer, fixed quote, no recurring contract. A signed PDF invoice is sent once the service is delivered.",
     },
   },
   {
@@ -4937,12 +4878,12 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     fr: {
       title: "Y a-t-il un support après livraison ?",
       excerpt: "Aucun support inclus après la livraison ; maintenance optionnelle sur devis.",
-      body: `Aucun support n'est inclus après la livraison : la mission s'arrête à la mise en production, avec le code et la documentation. Un contrat de maintenance optionnel est disponible ${PRIX_PUBLICS_AFFICHES ? `à ${formatPrice(maintenanceStandard, "fr")}` : "sur devis"} (4 h/mois forfait).`,
+      body: `Aucun support n'est inclus après la livraison : la mission s'arrête à la mise en production, avec le code et la documentation. Un contrat de maintenance optionnel est disponible ${PRIX_PUBLICS_AFFICHES ? `à ${formatPrice(maintenanceStandard, "fr")}` : "sur devis"} (4 h/mois).`,
     },
     en: {
       title: "Is there support after delivery?",
       excerpt: "No support included after delivery; optional maintenance on quote.",
-      body: `No support is included after delivery: the project ends at go-live, with the code and documentation. An optional maintenance contract is available ${PRIX_PUBLICS_AFFICHES ? `at ${formatPrice(maintenanceStandard, "en")}` : "on request"} (4h/month flat fee).`,
+      body: `No support is included after delivery: the project ends at go-live, with the code and documentation. An optional maintenance contract is available ${PRIX_PUBLICS_AFFICHES ? `at ${formatPrice(maintenanceStandard, "en")}` : "on request"} (4h/month).`,
     },
   },
 ];

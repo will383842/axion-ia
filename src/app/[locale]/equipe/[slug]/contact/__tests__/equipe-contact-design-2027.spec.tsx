@@ -51,7 +51,7 @@ vi.mock("@/lib/equipe/repli-fiche", () => ({
   ficheEnPause: async () => false,
 }));
 
-import Page from "../page";
+import Page, { generateMetadata } from "../page";
 
 const jeton = "1a2b3c4d" + "5".repeat(24);
 const css = readFileSync(
@@ -107,7 +107,7 @@ describe("« Écrire à », habillage 2027", () => {
   it("les champs, leurs noms et leur ordre ne changent pas ; la mise en page les retrouve", () => {
     const noms = [...c.querySelectorAll("form [name]")].map((e) => e.getAttribute("name"));
     expect(noms).toEqual([
-      "website",
+      "ax_reserve",
       "nom",
       "entreprise",
       "siret",
@@ -134,6 +134,21 @@ describe("« Écrire à », habillage 2027", () => {
     expect(p.querySelector(".eqc-tete")?.textContent).not.toContain(phrase);
     expect(p.querySelector(".eqc-form")?.firstElementChild?.textContent).toBe(phrase);
     expect(p.querySelector(".eqc-lieu")?.textContent).toBe("Rhône");
+  });
+
+  it("image de partage : celle de la fiche si publiée, aucune adresse dédiée si provisoire", async () => {
+    const lire = async () =>
+      JSON.stringify(
+        await generateMetadata({ params: Promise.resolve({ locale: "fr", slug: "camille-lyon" }) }),
+      );
+    expect(await lire()).toContain("/api/og/equipe/camille-lyon");
+    resoudre.mockResolvedValueOnce({
+      type: "provisoire",
+      fiche: { prenom: "Camille", ville: null, departementCode: "69" },
+    });
+    const provisoire = await lire();
+    expect(provisoire).toContain("/fr/equipe/camille-lyon/contact");
+    expect(provisoire).not.toContain("/api/og/equipe/");
   });
 
   it("feuille : règles sous .eqc, jetons seuls, ni rose ni bleu", () => {

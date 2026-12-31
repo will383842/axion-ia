@@ -33,6 +33,7 @@ const h = vi.hoisted(() => {
     trainingSession: { findUnique: vi.fn(async () => null) },
     documentGenere: {
       findUnique: (...a: unknown[]) => m.origine(...a),
+      findFirst: vi.fn(async () => null),
       create: (a: { data: Record<string, unknown> }) => m.cree(a),
       update: vi.fn(async () => ({})),
       count: vi.fn(async () => 0),

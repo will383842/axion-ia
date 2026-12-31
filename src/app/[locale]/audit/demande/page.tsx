@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       locale === "fr"
         ? "Demandez un audit IA personnalisé : 6 questions sur votre entreprise. Un collaborateur d’Axion-IA.com vous répond avec un devis. Sans relance ni engagement."
-        : "Form to request an Axion-IA.com AI audit — level (Targeted / Strategic), size, sector, location, scope. Personalised quote in 24-48 business hours, by scope.",
+        : "Form to request an Axion-IA.com AI audit — level (Targeted / Strategic), size, sector, location, scope. Personalised written quote, by scope.",
     alternates: { fr: "/audit/demande", en: "/audit/request" },
   });
 }
@@ -75,7 +75,7 @@ export default async function AuditRequest({ params }: Props) {
     },
     {
       icon: Clock,
-      label: isFr ? "Devis sous 24-48 h ouvrées" : "Quote in 24-48 business hours",
+      label: isFr ? "Devis écrit selon votre périmètre" : "Written quote sized to your scope",
     },
     {
       icon: Mail,
@@ -111,7 +111,7 @@ export default async function AuditRequest({ params }: Props) {
           <p className="text-fg-soft mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
             {isFr
               ? "Ce formulaire permet de demander un audit IA personnalisé. Vous répondez à 6 questions sur votre entreprise : taille, secteur, lieu, périmètre. Un collaborateur d’Axion-IA.com vous répond avec un devis écrit, sans relance ni engagement. Le point de départ habituel reste la Journée IA, dans vos locaux."
-              : "6 questions to frame your project. Personalised quote from 24-48 business hours depending on complexity · Small → enterprise · France & worldwide."}
+              : "6 questions to frame your project. Personalised written quote depending on complexity · Small → enterprise · France & worldwide."}
           </p>
 
           {/* Bandeau réassurance — 4 pills */}

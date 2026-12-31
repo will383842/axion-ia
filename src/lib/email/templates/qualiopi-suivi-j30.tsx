@@ -58,12 +58,10 @@ export function QualiopiSuiviJ30Email({
       signature
     >
       <Text style={emailStyles.paragraphStyle}>
-        Il y a maintenant un mois que vous avez suivi la formation{" "}
-        <strong>{p.titreFormation}</strong> (fin le {p.dateFinFormation}).
+        {salutation({ prenom: p.prenom }, "fr")} il y a maintenant un mois que vous avez suivi la
+        formation <strong>{p.titreFormation}</strong> (fin le {p.dateFinFormation}).
       </Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {salutation({ prenom: p.prenom }, "fr")} avez-vous pu mettre en pratique les acquis ?
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>Avez-vous pu mettre en pratique les acquis ?</Text>
       <Text style={emailStyles.paragraphStyle}>
         Retrouvez également vos documents (attestation, supports) dans votre espace stagiaire.
       </Text>

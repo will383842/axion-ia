@@ -24,14 +24,9 @@ import { ACCUEIL } from "./textes-accueil";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 import { SectionRelevesVue } from "./SectionRelevesVue";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
-const date = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const date = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;

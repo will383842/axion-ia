@@ -1,5 +1,8 @@
 /** Textes de l'Accueil V10 (écran E-02, aguerri). Tous les textes visibles vivent ici. */
 export const TEXTES_ACCUEIL_V10 = {
+  /** Liens montrés par les ancres `#depot` et `#compte` des e-mails (`AncresDuDepot`). */
+  ancreDepot: "Déposer mes documents",
+  ancreCompte: "Mon compte bancaire",
   phraseHeros: "Voici ce qui compte aujourd'hui pour vos entreprises.",
   declarer: "Déclarer une entreprise",
   aVotreRythme: "À votre rythme.",
@@ -9,6 +12,7 @@ export const TEXTES_ACCUEIL_V10 = {
   activitePeriode: "Les six derniers mois de versements",
   prochainVersement: "Prochain versement",
   versementEnVerification: "En vérification",
+  duFactureEnPreparation: "Montant dû : facture en préparation.",
   // Jamais un jour ferme : « au plus tard », avec la même règle que « Mes commissions ».
   versementAuPlusTardLe: (date: string) => `au plus tard le ${date}`,
   voirActivite: "Voir mon activité",
@@ -50,6 +54,8 @@ export const TEXTES_ACCUEIL_V10 = {
   bienvenue: (prenom: string) => `Bienvenue ${prenom}`,
   raccourcisPremierJourTitre: "Pour commencer",
   imprimerFicheJourneeIa: "Imprimer la fiche Journée IA",
+  imprimerFlyerJourneeIa: "Imprimer le flyer La Journée IA",
+  flyerJourneeIa: "Flyer La Journée IA",
   declarerPremiere: "Déclarer ma première entreprise",
   activiteVideTitre: "Mon activité",
   activiteVideIllustration: "Courbe en pointillé : votre activité apparaîtra ici.",

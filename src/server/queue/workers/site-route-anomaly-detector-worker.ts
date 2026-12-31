@@ -79,7 +79,7 @@ const EN_LIGNE = {
 // ⚠️ Les deux filtres suivants écrivent le cas « nul » à part : en SQL, `<>` et `NOT IN` écartent aussi les
 // lignes vides, et la règle ne verrait plus aucune page ordinaire.
 
-/** Image de partage : une page hors index n'est pas jugée. */
+/** Image de partage, titres, descriptions et H1 en double : une page hors index n'est pas jugée. */
 const DANS_L_INDEX = { OR: [{ isIndexable: true }, { isIndexable: null }] };
 
 /**
@@ -164,6 +164,23 @@ export async function detecterAnomalies(debut: Date = new Date()): Promise<void>
     og_image_tierce: 0,
   };
 
+  // 0) Les fichiers à télécharger ne sont plus jugés : leurs anomalies anciennes sont closes ici. La clôture des
+  // règles ne suffit pas : leur dernière lecture, parfois en erreur, n'est plus jamais refaite.
+  try {
+    const { count } = await prisma.siteRouteAnomaly.updateMany({
+      where: { resolvedAt: null, siteRoute: { pathPattern: { endsWith: FIN_TELECHARGEMENT } } },
+      data: { resolvedAt: new Date() },
+    });
+    closes += count;
+  } catch (err) {
+    echecs.push("fichiers à télécharger");
+    console.error(
+      `[site-route-anomaly-detector] clôture des fichiers en échec : ${
+        err instanceof Error ? err.message : String(err)
+      }`,
+    );
+  }
+
   // 1) 404 : pages avec httpStatus=404
   await regle("404", async () => {
     const notFoundRoutes = await prisma.siteRoute.findMany({
@@ -189,12 +206,13 @@ export async function detecterAnomalies(debut: Date = new Date()): Promise<void>
       SELECT meta_title, COUNT(*) as count
       FROM site_routes
       WHERE meta_title IS NOT NULL AND visibility = 'public' AND removed_at IS NULL
+        AND is_indexable IS NOT FALSE
       GROUP BY meta_title
       HAVING COUNT(*) > 1
     `;
     for (const dup of dupTitles) {
       const routes = await prisma.siteRoute.findMany({
-        where: { metaTitle: dup.meta_title, ...EN_LIGNE },
+        where: { metaTitle: dup.meta_title, ...EN_LIGNE, ...DANS_L_INDEX },
         select: { id: true, pathPattern: true },
       });
       for (const route of routes) {
@@ -217,12 +235,13 @@ export async function detecterAnomalies(debut: Date = new Date()): Promise<void>
       SELECT meta_description, COUNT(*) as count
       FROM site_routes
       WHERE meta_description IS NOT NULL AND visibility = 'public' AND removed_at IS NULL
+        AND is_indexable IS NOT FALSE
       GROUP BY meta_description
       HAVING COUNT(*) > 1
     `;
     for (const dup of dupDescs) {
       const routes = await prisma.siteRoute.findMany({
-        where: { metaDescription: dup.meta_description, ...EN_LIGNE },
+        where: { metaDescription: dup.meta_description, ...EN_LIGNE, ...DANS_L_INDEX },
         select: { id: true, pathPattern: true },
       });
       for (const route of routes) {
@@ -245,12 +264,13 @@ export async function detecterAnomalies(debut: Date = new Date()): Promise<void>
       SELECT h1, COUNT(*) as count
       FROM site_routes
       WHERE h1 IS NOT NULL AND visibility = 'public' AND removed_at IS NULL
+        AND is_indexable IS NOT FALSE
       GROUP BY h1
       HAVING COUNT(*) > 1
     `;
     for (const dup of dupH1s) {
       const routes = await prisma.siteRoute.findMany({
-        where: { h1: dup.h1, ...EN_LIGNE },
+        where: { h1: dup.h1, ...EN_LIGNE, ...DANS_L_INDEX },
         select: { id: true, pathPattern: true },
       });
       for (const route of routes) {

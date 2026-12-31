@@ -45,12 +45,27 @@ export const PARTIE_COMPLEMENT: Record<DocumentPartieSignataire, string> = {
   axionia: "à l'organisme de formation",
 };
 
-/** Nom d'une partie. Une valeur inconnue est CITÉE, jamais maquillée. */
-export function nomPartie(partie: string): string {
-  return PARTIE_NOM[partie as DocumentPartieSignataire] ?? `« ${partie} »`;
+/**
+ * Sur un DEVIS, notre partie porte le nom de la société, pas « Organisme de formation »
+ * (un devis peut ne vendre aucune formation). Les autres pièces gardent les tables ci-dessus.
+ */
+const PARTIE_NOM_DEVIS: Partial<Record<string, string>> = { axionia: "Axion-IA.com" };
+const PARTIE_COMPLEMENT_DEVIS: Partial<Record<string, string>> = { axionia: "à Axion-IA.com" };
+
+/** Nom d'une partie, selon la pièce. Une valeur inconnue est CITÉE, jamais maquillée. */
+export function nomPartie(partie: string, typePiece: string): string {
+  return (
+    (typePiece === "devis" ? PARTIE_NOM_DEVIS[partie] : undefined) ??
+    PARTIE_NOM[partie as DocumentPartieSignataire] ??
+    `« ${partie} »`
+  );
 }
 
 /** Complément d'une partie, pour « Envoyer … », « Lien pour … ». */
-export function complementPartie(partie: string): string {
-  return PARTIE_COMPLEMENT[partie as DocumentPartieSignataire] ?? `à « ${partie} »`;
+export function complementPartie(partie: string, typePiece: string): string {
+  return (
+    (typePiece === "devis" ? PARTIE_COMPLEMENT_DEVIS[partie] : undefined) ??
+    PARTIE_COMPLEMENT[partie as DocumentPartieSignataire] ??
+    `à « ${partie} »`
+  );
 }

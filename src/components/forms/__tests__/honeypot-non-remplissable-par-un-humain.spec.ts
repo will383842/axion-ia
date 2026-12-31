@@ -25,12 +25,17 @@ import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
+
 const RACINE = process.cwd();
 const COMPOSANT = path.resolve(RACINE, "src", "components", "forms", "HoneypotField.tsx");
 const source = readFileSync(COMPOSANT, "utf8");
 
-/** Le nom du champ piège, lu dans le composant qui le rend. */
-const nomDuPiege = /name="([^"]+)"/.exec(source)?.[1];
+/** Le nom du champ piège, tel que le composant le rend. */
+const nomDuPiege = NOM_DU_LEURRE;
+
+/** Ce qu'un gestionnaire ou le remplissage automatique sait reconnaître. */
+const NOM_RECONNAISSABLE = /web|site|url|mail|nom|name|tel|phone|adress|company|societe|user|pass/i;
 
 function fichiersTs(dir: string): string[] {
   const out: string[] = [];
@@ -43,8 +48,15 @@ function fichiersTs(dir: string): string[] {
 }
 
 describe("🔴 honeypot — infranchissable pour un robot, intouchable pour un humain", () => {
-  it("le composant déclare bien un champ piège nommé", () => {
-    expect(nomDuPiege).toBeTruthy();
+  it("🔴 le champ porte un nom que rien ne reconnaît, et le composant le rend", () => {
+    expect(source).toContain("name={NOM_DU_LEURRE}");
+    expect(nomDuPiege).not.toMatch(NOM_RECONNAISSABLE);
+  });
+
+  it("🔴 ni les lecteurs d'écran ni le clavier ne l'atteignent", () => {
+    expect(source).toContain('aria-hidden="true"');
+    expect(source).toContain("tabIndex={-1}");
+    expect(source).not.toMatch(/<label/);
   });
 
   it("🔴 le champ est en lecture seule — aucun gestionnaire ne peut l'écrire", () => {
@@ -56,6 +68,7 @@ describe("🔴 honeypot — infranchissable pour un robot, intouchable pour un h
   it("🔴 le champ porte les marqueurs d'ignorance des gestionnaires de mots de passe", () => {
     expect(source).toContain("data-lpignore");
     expect(source).toContain("data-1p-ignore");
+    expect(source).toContain("data-bwignore");
   });
 
   it("🔴 les actions serveur qui répondent SUCCÈS à ce champ sont bien plusieurs", () => {
@@ -64,7 +77,7 @@ describe("🔴 honeypot — infranchissable pour un robot, intouchable pour un h
     // vides de sens. Le nombre exact n'a pas d'importance ; qu'il soit
     // pluriel, si.
     const lecteurs = fichiersTs(path.resolve(RACINE, "src", "features")).filter((f) =>
-      readFileSync(f, "utf8").includes(`formData.get("${nomDuPiege}")`),
+      readFileSync(f, "utf8").includes("lireLeurre("),
     );
     expect(lecteurs.length).toBeGreaterThanOrEqual(5);
   });

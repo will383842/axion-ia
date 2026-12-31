@@ -122,13 +122,24 @@ describe("hub rendu", () => {
     expect(src).not.toMatch(/from "@\/components\/carte-france/);
   });
 
-  it("13 liens vers les pages filles, 10 villes, et les liens du corps de l'ancienne page gardés", async () => {
+  it("13 liens vers les pages filles, les villes, et les liens du corps de l'ancienne page gardés", async () => {
     const html = await rendreHub();
     const hrefs = new Set([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!));
     for (const slug of SLUGS_GABARIT)
       expect(hrefs, slug).toContain(`/fr/sites-web-augmentes/${slug}`);
-    for (const v of contenu.HUB_VILLES)
-      expect(hrefs).toContain(`/fr/sites-web-augmentes/par-ville/${v.slug}`);
+    for (const v of [
+      "paris",
+      "lyon",
+      "marseille",
+      "toulouse",
+      "bordeaux",
+      "nantes",
+      "lille",
+      "strasbourg",
+      "rennes",
+      "saint-etienne",
+    ])
+      expect(hrefs).toContain(`/fr/sites-web-augmentes/par-ville/${v}`);
     for (const h of [
       "/fr/formations",
       "/fr/un-a-un",
@@ -190,6 +201,20 @@ describe.each(SLUGS_GABARIT)("gabarit : %s", (slug) => {
     expect(html).toContain(`/fr/contact?type=sites-web&amp;subType=${slug}`);
     // Régression de la relecture : la liste des voisines porte deux classes séparées.
     if (/sw-plat/.test(html)) expect(html).not.toContain("sw-platsw-plat-s");
+  });
+});
+
+describe("page « sans refonte » : titres", () => {
+  it("garde la virgule collée au mot d'accent, sans changer le texte du h1", async () => {
+    const html = await rendrePage("sans-refonte");
+    expect(html).toMatch(/<em class="acc">sans refonte<\/em>,<svg/);
+    const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1]?.replace(/<[^>]+>/g, "");
+    expect(h1).toBe("Ajouter l’IA à son site sans refonte, quel qu’il soit");
+  });
+  it("ne titre pas les questions « pour Autre site »", async () => {
+    const html = await rendrePage("sans-refonte");
+    const h2 = /<h2[^>]*id="t-faq"[^>]*>([\s\S]*?)<\/h2>/.exec(html)?.[1]?.replace(/<[^>]+>/g, "");
+    expect(h2).toBe("Questions sur l’assistant pour tout autre site");
   });
 });
 

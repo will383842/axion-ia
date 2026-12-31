@@ -947,7 +947,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Premières automatisations applicables",
-                      d: "Dès la 1ʳᵉ journée, les participants maîtrisent 3-5 automatisations applicables à leurs tâches, qui peuvent être mises en pratique tout de suite.",
+                      d: "Dès la 1ʳᵉ journée, les participants maîtrisent des automatisations applicables à leurs tâches, qui peuvent être mises en pratique tout de suite.",
                     },
                     {
                       t: "Adapté à toutes les tailles",
@@ -973,7 +973,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "First automations you can apply",
-                      d: "From day 1, participants master 3-5 automations applicable to their tasks, ready to be put into practice right away.",
+                      d: "From day 1, participants master automations applicable to their tasks, ready to be put into practice right away.",
                     },
                     {
                       t: "Fits all company sizes",
@@ -1488,7 +1488,7 @@ export default async function FormationsHub({ params }: Props) {
                       id: "prix-formation-ia",
                       question: "How much does corporate AI training cost?",
                       answer:
-                        "Pricing is quoted per group (2-15 participants) — never per person. It depends on the training (general, role-specific or industry-specific), its duration (4 h to 2 days) and the format, on site or remote. The quote arrives within 48 business hours, with no commitment.",
+                        "Pricing is quoted per group (2-15 participants) — never per person. It depends on the training (general, role-specific or industry-specific), its duration (4 h to 2 days) and the format, on site or remote. You get a written quote, with no commitment.",
                     },
                     {
                       id: "headcount",

@@ -10,9 +10,9 @@ export const PLOEMEUR_COPY: VilleCopy = {
     "Ploemeur (56), 4e commune du Morbihan peuplée de 18 872 habitants, conjugue façade littorale atlantique, plages familiales, nautisme et économie résidentielle au sein de Lorient Agglomération. TPE et PME locales, artisans, commerçants, professionnels du nautisme, hôteliers et professions libérales y prospèrent. Axion-IA.com répond aux besoins de toutes les entreprises du pays de Lorient.",
   seoHook: "littoral, nautisme & tourisme pays de Lorient",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploemeur (56). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants, professionnels du nautisme, hôteliers et professions libérales du pays de Lorient. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploemeur (56). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants, professionnels du nautisme, hôteliers et professions libérales du pays de Lorient. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploemeur (56). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants, professionnels du nautisme, hôteliers et professions libérales du pays de Lorient. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploemeur (56). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants, professionnels du nautisme, hôteliers et professions libérales du pays de Lorient. Audit sur place sur mesure.",
   ecosystemFr:
     "Ploemeur, 4e commune du Morbihan et 14e de Bretagne, fait partie de Lorient Agglomération. Son économie repose sur le tourisme balnéaire (plages du Fort-Bloqué, Kerroc'h, Lomener), le nautisme (port de Lomener, plaisance), les TPE/PME résidentielles, l'artisanat, le commerce de proximité, l'hôtellerie-restauration et les professions libérales rayonnant sur le bassin lorientais.",
   ecosystemEn:
@@ -30,8 +30,8 @@ export const PLOEMEUR_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Ploemeur : diagnostic adapté aux TPE/PME, hôteliers, restaurateurs, professionnels du nautisme et commerçants du pays de Lorient. ROI chiffré, Audit sur place {{price:audit-flash|flat}}, démarrage sous 5 jours.",
-      en: "Audit IA à Ploemeur : diagnostic adapté aux TPE/PME, hôteliers, restaurateurs, professionnels du nautisme et commerçants du pays de Lorient. ROI chiffré, Audit sur place {{price:audit-flash|flat}}, démarrage sous 5 jours.",
+      fr: "Audit IA à Ploemeur : diagnostic adapté aux TPE/PME, hôteliers, restaurateurs, professionnels du nautisme et commerçants du pays de Lorient. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Ploemeur : diagnostic adapté aux TPE/PME, hôteliers, restaurateurs, professionnels du nautisme et commerçants du pays de Lorient. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Ploemeur : formations adaptées aux équipes TPE/PME, hôteliers, restaurateurs, professionnels nautiques et artisans locaux. Vos collaborateurs repartent autonomes sur les outils IA configurés métier.",
@@ -65,7 +65,7 @@ export const PLOEMEUR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Ploemeur ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Ploemeur ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention. Nos consultants interviennent sur site à Ploemeur ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

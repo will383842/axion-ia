@@ -12,8 +12,10 @@
  */
 
 import React from "react";
-import { Document } from "@react-pdf/renderer";
+import { Document, View } from "@react-pdf/renderer";
 import { PageCharte, Carte, LigneChamp, ListePuces } from "../charte/v1";
+import * as V3 from "../charte/v3/formation";
+import { CHARTE3_COULEURS as V3C } from "../charte/v3/couleurs";
 import { NoteLegale, Paragraphe } from "./charte-documents-formation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
@@ -135,6 +137,9 @@ export function ConvocationPdf({
   const v2 = data.versionTexte === 2;
   const siteBase = identite.site.replace(/\/+$/, "");
 
+  // REFONTE-493 : le texte v2 est au dessin charte v3 ; le texte v1 garde sa mise en page.
+  if (v2) return ConvocationDessin({ data, identite, isDistanciel, siteBase });
+
   return (
     <Document>
       <PageCharte
@@ -219,7 +224,7 @@ export function ConvocationPdf({
             <ListePuces
               items={[
                 `${majuscule(DISTANCIEL_ORDINATEUR)} fonctionnels.`,
-                `${majuscule(DISTANCIEL_CONNEXION)} (≥ 5 Mbit/s recommandé).`,
+                `${majuscule(DISTANCIEL_CONNEXION)} (5 Mbit/s ou plus recommandé).`,
                 `${DISTANCIEL_VISIO} : caméra, micro, son.`,
                 "Un espace calme et éclairé.",
               ]}
@@ -362,6 +367,307 @@ export function ConvocationPdf({
             deux mentions contradictoires, dont une fausse. L'en-tête suffit. */}
         {identite.nda ? <NoteLegale>{LEGAL_MENTIONS.declarationActivite}</NoteLegale> : null}
       </PageCharte>
+    </Document>
+  );
+}
+
+// ============================================================
+// Dessin charte v3 (texte v2) — mêmes mots que la version précédente
+// ============================================================
+
+const DOCUMENTS_JOINTS = [
+  "Convocation",
+  "Programme de formation détaillé",
+  "Règlement intérieur des stagiaires",
+  "Livret d'accueil stagiaire",
+];
+
+function Tuile({
+  libelle,
+  valeur,
+  fond,
+  texte,
+  large = false,
+  enColonne = false,
+}: {
+  libelle: string;
+  valeur: string;
+  fond: string;
+  texte: string;
+  large?: boolean;
+  /** Empilée : sa hauteur est celle de son texte. */
+  enColonne?: boolean;
+}): React.ReactElement {
+  return (
+    <View
+      style={{
+        ...(enColonne ? {} : { flex: large ? 2.1 : 1 }),
+        backgroundColor: fond,
+        borderRadius: 12,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+      }}
+    >
+      <V3.T style={[V3.styles.libelle, { color: texte }]}>{libelle}</V3.T>
+      <V3.T style={[V3.styles.valeur, { fontSize: large ? 12.5 : 16, color: texte }]}>
+        {valeur}
+      </V3.T>
+    </View>
+  );
+}
+
+function ConvocationDessin({
+  data,
+  identite,
+  isDistanciel,
+  siteBase,
+}: {
+  data: ConvocationData;
+  identite: OrganismeIdentite;
+  isDistanciel: boolean;
+  siteBase: string;
+}): React.ReactElement {
+  // Corps de 10 pt, celui du gabarit en service, pour tenir le présentiel en deux pages.
+  const corps = { fontSize: 10, lineHeight: 1.38 };
+  // Des horaires longs (saisie libre) : les tuiles s'empilent et se coupent, au lieu de se superposer.
+  const tuilesCourtes = V3.court(data.horaires);
+  const texte = [V3.styles.texte, corps];
+  const serre = { paddingVertical: 6, marginBottom: 6 };
+  return (
+    <Document>
+      {V3.PageFormation({
+        docTitle: "Convocation à la formation",
+        titre: { debut: "Convocation à la", mot: "formation" },
+        numero: data.numero,
+        identite,
+        cachetHeures: data.dureeHeures,
+        hauteurBandeau: 164,
+        ...(data.estCopie !== undefined ? { estCopie: data.estCopie } : {}),
+        children: (
+          <>
+            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}>
+              <V3.Coche fond={V3.PEP_VERT} taille={15} />
+              <V3.T style={[V3.styles.texte, V3.styles.gras, { marginLeft: 8, marginBottom: 0 }]}>
+                Document à conserver — merci de le présenter le jour de la formation.
+              </V3.T>
+            </View>
+
+            <V3.Carte style={serre} titre="Informations sur la session">
+              <V3.T style={V3.styles.libelle}>Formation</V3.T>
+              <V3.T
+                style={{
+                  fontSize: 18,
+                  fontWeight: 800,
+                  color: V3C.brique,
+                  lineHeight: 1.25,
+                  marginBottom: 8,
+                }}
+              >
+                {data.intituleFormation}
+              </V3.T>
+              <View
+                style={{
+                  flexDirection: tuilesCourtes ? "row" : "column",
+                  columnGap: 8,
+                  rowGap: tuilesCourtes ? 0 : 8,
+                  marginBottom: 8,
+                }}
+                wrap={!tuilesCourtes}
+              >
+                <Tuile
+                  enColonne={!tuilesCourtes}
+                  libelle="Date de début"
+                  valeur={data.dateDebut}
+                  fond={V3C.framboise}
+                  texte={V3C.papier}
+                />
+                <Tuile
+                  enColonne={!tuilesCourtes}
+                  libelle="Date de fin"
+                  valeur={data.dateFin}
+                  fond={V3C.briqueProfonde}
+                  texte={V3C.papier}
+                />
+                <Tuile
+                  enColonne={!tuilesCourtes}
+                  libelle="Horaires"
+                  valeur={`${data.horaires} (heure de Paris)`}
+                  fond={V3C.safran}
+                  texte={V3C.texte}
+                  large
+                />
+              </View>
+              <V3.Grille>
+                <V3.Champ
+                  libelle="Durée totale"
+                  valeur={`${data.dureeHeures} heure${data.dureeHeures > 1 ? "s" : ""}`}
+                />
+                <V3.Champ libelle="Modalité" valeur={data.modalite} />
+                {data.modalite !== "distanciel" && data.lieu ? (
+                  <V3.Champ libelle="Lieu" valeur={data.lieu} />
+                ) : null}
+                {isDistanciel && data.outilVisio ? (
+                  <V3.Champ libelle="Outil de visioconférence" valeur={data.outilVisio} />
+                ) : null}
+                {isDistanciel && data.mentionLienVisio ? (
+                  <V3.Champ libelle="Lien de connexion" valeur={data.mentionLienVisio} />
+                ) : null}
+                {isDistanciel && data.idReunion ? (
+                  <V3.Champ libelle="ID de réunion" valeur={data.idReunion} />
+                ) : null}
+                <V3.Champ libelle="Formateur / Formatrice" valeur={data.nomFormateur} />
+                <V3.Champ libelle="Contact" valeur={data.contactEmail} />
+                {data.contactTelephone ? (
+                  <V3.Champ libelle="Téléphone contact" valeur={data.contactTelephone} />
+                ) : null}
+              </V3.Grille>
+              {/* Toute la largeur : un lien réel dépasse une colonne. */}
+              {isDistanciel && data.lienVisio ? (
+                <V3.Champ libelle="Lien visioconférence" valeur={data.lienVisio} />
+              ) : null}
+            </V3.Carte>
+
+            <V3.Carte style={serre} titre="Vos informations" teinte="peche">
+              <View style={{ flexDirection: "row", columnGap: 12 }}>
+                <View style={{ flex: 1.4 }}>
+                  <V3.T style={V3.styles.libelle}>Nom et prénom</V3.T>
+                  <V3.T
+                    style={{ fontSize: 18, fontWeight: 800, color: V3C.brique, lineHeight: 1.25 }}
+                  >
+                    {data.nomStagiaire}
+                  </V3.T>
+                  <V3.TraitFeutre largeur={60} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  {data.entreprise ? (
+                    <V3.Champ libelle="Entreprise / Structure" valeur={data.entreprise} />
+                  ) : null}
+                  {data.financement ? (
+                    <V3.Champ libelle="Financement" valeur={libelleFinancement(data.financement)} />
+                  ) : null}
+                  {data.numeroOrdrePriseEnCharge ? (
+                    <V3.Champ
+                      libelle="N° prise en charge OPCO"
+                      valeur={data.numeroOrdrePriseEnCharge}
+                    />
+                  ) : null}
+                </View>
+              </View>
+              <V3.T style={V3.styles.note}>{ESPACE_CLIENT_CONVOCATION}</V3.T>
+            </V3.Carte>
+
+            {data.modalite !== "distanciel" && data.materielAPrevoir ? (
+              <V3.Carte style={serre} teinte="safran">
+                <View style={{ flexDirection: "row", alignItems: "center", columnGap: 12 }}>
+                  <V3.T style={[V3.styles.carteTitre, { marginBottom: 0 }]}>
+                    Matériel à prévoir sur place
+                  </V3.T>
+                  <V3.T style={[...texte, { flex: 1, marginBottom: 0 }]}>
+                    {data.materielAPrevoir}
+                  </V3.T>
+                </View>
+              </V3.Carte>
+            ) : null}
+
+            {isDistanciel ? (
+              <V3.Carte style={serre} titre="Équipement requis (distanciel)" teinte="safranClair">
+                <V3.T style={texte}>
+                  Pour participer dans de bonnes conditions, veuillez disposer de :
+                </V3.T>
+                <V3.Puces
+                  style={corps}
+                  items={[
+                    `${majuscule(DISTANCIEL_ORDINATEUR)} fonctionnels.`,
+                    `${majuscule(DISTANCIEL_CONNEXION)} (5 Mbit/s ou plus, recommandé).`,
+                    `${DISTANCIEL_VISIO} : caméra, micro, son.`,
+                    "Un espace calme et éclairé.",
+                  ]}
+                />
+              </V3.Carte>
+            ) : null}
+
+            {isDistanciel ? (
+              <V3.Carte style={serre} titre="Assistance à distance">
+                <V3.Puces
+                  style={corps}
+                  items={[ASSISTANCE_PENDANT_SESSION, ASSISTANCE_HORS_SESSION]}
+                />
+                <V3.T style={[...texte, V3.styles.gras]}>Si la visioconférence tombe</V3.T>
+                <V3.Puces style={corps} items={[...ASSISTANCE_COUPURE]} />
+              </V3.Carte>
+            ) : null}
+
+            <V3.Carte style={serre} titre="Documents joints à cette convocation">
+              <V3.T style={texte}>
+                Les documents suivants sont joints en PDF au courriel qui accompagne cette
+                convocation. Ils restent disponibles dans votre espace stagiaire, par le lien
+                personnel du même courriel :
+              </V3.T>
+              <V3.Coches items={DOCUMENTS_JOINTS} colonnes={2} />
+              <V3.T style={texte}>
+                Le questionnaire de positionnement (à remplir avant la formation) se trouve dans
+                votre espace stagiaire. Si une pièce jointe ne s'ouvre pas, signalez-le au contact
+                indiqué ci-dessus : elle vous sera adressée par un autre moyen.
+              </V3.T>
+            </V3.Carte>
+
+            <V3.Carte style={serre} titre="Déroulement de la formation">
+              <V3.Puces
+                style={corps}
+                items={[
+                  phraseEffectifEtModalite(data.seminaire),
+                  "Émargement : vous signez votre présence pendant chaque demi-journée, en salle comme en visioconférence, avec le lien personnel de signature qui vous est adressé par courriel.",
+                  siteBase
+                    ? `Une difficulté, une réclamation ? Vous pouvez la déposer à tout moment : ${siteBase}/reclamations`
+                    : "Une difficulté, une réclamation ? Vous pouvez la déposer à tout moment : la procédure est publiée sur notre site, rubrique « Réclamations ».",
+                ]}
+              />
+            </V3.Carte>
+
+            <V3.Carte style={serre} titre="Situation de handicap — référent dédié" teinte="anis">
+              <V3.T style={texte}>
+                Si vous êtes en situation de handicap et nécessitez un aménagement, contactez notre
+                référent handicap au plus tôt avant la session :
+              </V3.T>
+              <V3.Grille>
+                {identite.referentHandicapNom ? (
+                  <V3.Champ libelle="Référent handicap" valeur={identite.referentHandicapNom} />
+                ) : null}
+                {identite.referentHandicapEmail ? (
+                  <V3.Champ libelle="Email" valeur={identite.referentHandicapEmail} />
+                ) : null}
+                {identite.referentHandicapTelephone ? (
+                  <V3.Champ libelle="Téléphone" valeur={identite.referentHandicapTelephone} />
+                ) : null}
+              </V3.Grille>
+              <V3.T style={V3.styles.note}>{LEGAL_MENTIONS.referentHandicap}</V3.T>
+            </V3.Carte>
+
+            <V3.Carte style={serre} titre={TITRE_ENCART_VIOLENCES} teinte="rose">
+              {ENCART_VIOLENCES.map((paragraphe) => (
+                <V3.T key={paragraphe.slice(0, 12)} style={texte}>
+                  {paragraphe}
+                </V3.T>
+              ))}
+            </V3.Carte>
+
+            {/* La mention de déclaration ne part jamais seule sur une page. */}
+            <View wrap={false}>
+              <V3.Carte style={serre} titre="Absence ou retard" teinte="peche">
+                <V3.T style={texte}>
+                  Tout retard ou absence devra être signalé dès que possible auprès du contact
+                  indiqué ci-dessus. En cas d'annulation tardive, les conditions prévues aux
+                  Conditions Générales de Vente (CGV) s'appliquent.
+                </V3.T>
+              </V3.Carte>
+
+              {identite.nda ? (
+                <V3.T style={V3.styles.note}>{LEGAL_MENTIONS.declarationActivite}</V3.T>
+              ) : null}
+            </View>
+          </>
+        ),
+      })}
     </Document>
   );
 }

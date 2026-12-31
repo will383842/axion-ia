@@ -2055,3 +2055,7 @@
 .p27 .cc-sit-t .p27-h--2 + .cc-vecu {
   margin-top: var(--s-4);
 }
+/* Bande qui porte un encart partenaire entre deux blocs : l’encart a déjà ses marges. */
+.p27 .pa-bande {
+  padding-block: var(--s-4);
+}

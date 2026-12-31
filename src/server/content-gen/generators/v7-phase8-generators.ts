@@ -160,7 +160,8 @@ const HOW_TO_X_IN_Y_CONFIG = buildConfig(
   "How-to localisé",
   `## Focus HOW TO X IN Y
 Tutoriel pas-à-pas (5-8 étapes) pour réaliser X dans le contexte Y (secteur ou métier ; une ville seulement si la page est locale).
-Chaque étape = h3 + paragraphe court + tip pratique. FAQ × 8. Mention
+Chaque étape = une section <h2>Étape 1 : verbe d'action…</h2> (puis Étape 2, Étape 3…) + paragraphe
+court + tip pratique ; ces intertitres d'étape remplacent, pour elles, la règle des titres en question. FAQ × 8. Mention
 intervention Axion-IA en alternative pro.`,
   // GEO-081 — était `/interventions/essentielle`, qui enchaînait DEUX
   // redirections (301 vers la variante préfixée, puis 308 vers `/formations`).
@@ -187,7 +188,9 @@ const CALCULATOR_ROI_CONFIG = buildConfig(
   "Calculateur ROI IA",
   `## Focus CALCULATOR ROI
 Page explique méthodologie de calcul ROI IA pour un use case (gain temps ×
-salaire moyen × volume mensuel - coût IA). Tableau de 3-5 scenarios. FAQ × 6
+salaire moyen × volume mensuel - coût IA). La méthode se déroule en sections <h2>Étape 1 : verbe
+d'action…</h2> (puis Étape 2, Étape 3…, 3 au moins) ; ces intertitres remplacent, pour elles, la
+règle des titres en question. Tableau de 3-5 scenarios. FAQ × 6
 sur l'interprétation. Renvoie le lecteur vers les outils réels du site, avec un lien interne
 vers /fr/simulateur (simulateur) et /fr/roi (page ROI). N'annonce AUCUN outil à venir
 et ne mentionne aucun calendrier ni jargon interne.`,

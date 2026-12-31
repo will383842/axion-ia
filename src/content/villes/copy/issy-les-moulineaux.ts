@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Issy-les-Moulineaux, commune des Hauts-de-Seine de 67 669 habitants limitrophe du 15ᵉ arrondissement de Paris, concentre l'un des plus denses pôles tertiaires d'Île-de-France avec le quartier d'affaires Val de Seine. Axion-IA.com accompagne les TPE et PME isséennes — éditeurs SaaS, agences, cabinets — dans l'intégration concrète de l'IA opérationnelle. Nous nous déplaçons chez vous pour des missions ciblées : audit sur place, automatisation des tâches administratives, implémentation code custom, accompagnement individuel des dirigeants.",
+    "Issy-les-Moulineaux, commune des Hauts-de-Seine de 67 669 habitants limitrophe du 15ᵉ arrondissement de Paris, concentre l'un des plus denses pôles tertiaires d'Île-de-France avec le quartier d'affaires Val de Seine. Axion-IA.com accompagne les TPE et PME isséennes — éditeurs de logiciels en ligne, agences, cabinets — dans l'intégration concrète de l'IA opérationnelle. Nous nous déplaçons dans votre entreprise pour des missions ciblées : audit sur place, automatisation des tâches administratives, implémentation code custom, accompagnement individuel des dirigeants.",
   pitchEn:
-    "Issy-les-Moulineaux, commune des Hauts-de-Seine de 67 669 habitants limitrophe du 15ᵉ arrondissement de Paris, concentre l'un des plus denses pôles tertiaires d'Île-de-France avec le quartier d'affaires Val de Seine. Axion-IA.com accompagne les TPE et PME isséennes — éditeurs SaaS, agences, cabinets — dans l'intégration concrète de l'IA opérationnelle. Nous nous déplaçons chez vous pour des missions ciblées : audit sur place, automatisation des tâches administratives, implémentation code custom, accompagnement individuel des dirigeants.",
+    "Issy-les-Moulineaux, commune des Hauts-de-Seine de 67 669 habitants limitrophe du 15ᵉ arrondissement de Paris, concentre l'un des plus denses pôles tertiaires d'Île-de-France avec le quartier d'affaires Val de Seine. Axion-IA.com accompagne les TPE et PME isséennes — éditeurs de logiciels en ligne, agences, cabinets — dans l'intégration concrète de l'IA opérationnelle. Nous nous déplaçons dans votre entreprise pour des missions ciblées : audit sur place, automatisation des tâches administratives, implémentation code custom, accompagnement individuel des dirigeants.",
   directAnswerFr:
-    "À Issy-les-Moulineaux, Axion-IA.com accompagne en priorité les TPE et PME du quartier d'affaires Val de Seine, où sont implantés notamment le siège mondial d'Orange (bâtiment Bridge) et de nombreux éditeurs et cabinets. Nos interventions sur site couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les missions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
+    "À Issy-les-Moulineaux, Axion-IA.com accompagne en priorité les TPE et PME du quartier d'affaires Val de Seine, où sont implantés notamment le siège mondial d'Orange (bâtiment Bridge) et de nombreux éditeurs et cabinets. Nos interventions sur site couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les missions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais avec des outils à assembler. Nous nous déplaçons dans votre entreprise, partout en France.",
   directAnswerEn:
-    "À Issy-les-Moulineaux, Axion-IA.com accompagne en priorité les TPE et PME du quartier d'affaires Val de Seine, où sont implantés notamment le siège mondial d'Orange (bâtiment Bridge) et de nombreux éditeurs et cabinets. Nos interventions sur site couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les missions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
+    "À Issy-les-Moulineaux, Axion-IA.com accompagne en priorité les TPE et PME du quartier d'affaires Val de Seine, où sont implantés notamment le siège mondial d'Orange (bâtiment Bridge) et de nombreux éditeurs et cabinets. Nos interventions sur site couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les missions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais avec des outils à assembler. Nous nous déplaçons dans votre entreprise, partout en France.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Issy-les-Moulineaux abrite le quartier d'affaires Val de Seine, l'un des principaux pôles tertiaires d'Île-de-France, qui accueille le siège mondial d'Orange (bâtiment Bridge) et de nombreux acteurs de la programmation informatique, des télécommunications et des médias. La commune appartient à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest, et bénéficie de la desserte du métro ligne 12 (deux stations), du RER C (Issy et Issy-Val-de-Seine) et du tramway T2 (quatre arrêts).",
@@ -52,9 +52,9 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Issy-les-Moulineaux concentre dans le quartier d'affaires du Val de Seine l'un des tissus SaaS et médias les plus denses d'Île-de-France : siège mondial d'Orange (bâtiment Bridge, au pied de la gare Issy Val de Seine), sièges France de Microsoft et de Cisco, Canal+, Coca-Cola Europacific Partners, Sodexo, Nestlé, et un écosystème IA municipal pionnier (IssyGPT, lancé fin 2023 avec Prisme.ai). Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA — chatbot RAG, recherche sémantique, agents conversationnels, copilotes métier — pour les éditeurs logiciels, agences médias, cabinets et studios isséens, en code custom, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "Issy-les-Moulineaux concentre dans le quartier d'affaires du Val de Seine l'un des tissus du logiciel en ligne et médias les plus denses d'Île-de-France : siège mondial d'Orange (bâtiment Bridge, au pied de la gare Issy Val de Seine), sièges France de Microsoft et de Cisco, Canal+, Coca-Cola Europacific Partners, Sodexo, Nestlé, et un écosystème IA municipal pionnier (IssyGPT, lancé fin 2023 avec Prisme.ai). Axion-IA.com conçoit ici des sites web et plateformes en ligne augmentés par l'IA — chatbot RAG, recherche sémantique, agents conversationnels, copilotes métier — pour les éditeurs logiciels, agences médias, cabinets et studios isséens, en code custom, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
-          "Le Val de Seine est un pôle d'édition logicielle et de télécoms à part : autour du siège mondial Orange (Bridge) et des sièges Microsoft France et Cisco gravite un dense réseau d'éditeurs SaaS et d'agences pour qui une plateforme IA-native (chatbot RAG sur documentation produit, search sémantique, agents support) est un avantage direct.",
+          "Le Val de Seine est un pôle d'édition logicielle et de télécoms à part : autour du siège mondial Orange (Bridge) et des sièges Microsoft France et Cisco gravite un dense réseau d'éditeurs de logiciels en ligne et d'agences pour qui une plateforme IA-native (chatbot RAG sur documentation produit, search sémantique, agents support) est un avantage direct.",
           "Issy est l'une des rares villes françaises avec une IA citoyenne en production — IssyGPT, conçu avec Prisme.ai, ~20 000 requêtes la première année. Les structures locales attendent le même niveau d'IA conversationnelle sur leurs propres sites : nous le livrons en code custom plutôt qu'en assemblage low-code.",
           "L'implantation de Linagora (Villa Good Tech) et de la communauté OpenLLM France crée à Issy une demande forte de souveraineté : plateformes auto-hébergeables, modèles open-source (Mistral, Llama), hébergement UE strict — exactement notre posture par défaut, sans lock-in éditeur.",
           "Cluster médias, gaming et données : studios Virtual Regatta et Urban Expe, festival VivaIssy, projet IssyGrid (Bouygues, Enedis, Schneider Electric, Microsoft). Ces acteurs ont des besoins de portails de contenu, d'espaces communautaires et de tableaux de bord data que nous concevons en sites IA-native multi-CMS.",
@@ -63,7 +63,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
           {
             step: "Cadrage produit",
             detail:
-              "Échange de cadrage à distance pour cerner votre cible (éditeur SaaS du Val de Seine, agence médias, cabinet, studio), vos parcours utilisateurs et vos contraintes — souveraineté, RGPD, intégration au SI existant (CRM, ERP, outils éditoriaux).",
+              "Échange de cadrage à distance pour cerner votre cible (éditeur de logiciels en ligne du Val de Seine, agence médias, cabinet, studio), vos parcours utilisateurs et vos contraintes — souveraineté, RGPD, intégration au SI existant (CRM, ERP, outils éditoriaux).",
           },
           {
             step: "Kick-off à Issy-les-Moulineaux",
@@ -91,13 +91,13 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine IA-augmenté",
             detail:
-              "Pour indépendants, studios (type Virtual Regatta, Urban Expe à petite échelle) et cabinets isséens : site vitrine performant avec chatbot RAG sur votre offre et formulaire qualifié par IA. Devis à partir de 24-48 h selon la complexité.",
+              "Pour indépendants, studios (type Virtual Regatta, Urban Expe à petite échelle) et cabinets isséens : site vitrine performant avec chatbot RAG sur votre offre et formulaire qualifié par IA. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme SaaS ou portail IA-native",
+            price: "Plateforme en ligne ou portail IA-native",
             detail:
-              "Pour éditeurs logiciels et agences médias du Val de Seine : portail produit ou plateforme SaaS avec search sémantique, espace utilisateur, agents support, e-commerce multi-CMS le cas échéant. Intégration CRM/ERP existant.",
+              "Pour éditeurs logiciels et agences médias du Val de Seine : portail produit ou plateforme en ligne avec search sémantique, espace utilisateur, agents support, e-commerce multi-CMS le cas échéant. Intégration CRM/ERP existant.",
           },
           {
             sizeLabel: "ETI",
@@ -114,8 +114,8 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pouvez-vous intégrer un chatbot IA dans le SaaS de notre éditeur basé au Val de Seine ?",
-            a: "Oui. Nous concevons des chatbots RAG et agents conversationnels indexés sur votre documentation produit et vos données, intégrés directement à votre application SaaS. C'est l'un des cas les plus fréquents chez les éditeurs logiciels du Val de Seine, où côtoient les sièges Orange, Microsoft France et Cisco. Code custom, hébergement UE, aucun verrou éditeur.",
+            q: "Pouvez-vous intégrer un chatbot IA dans le logiciel en ligne de notre éditeur basé au Val de Seine ?",
+            a: "Oui. Nous concevons des chatbots RAG et agents conversationnels indexés sur votre documentation produit et vos données, intégrés directement à votre application en ligne. C'est l'un des cas les plus fréquents chez les éditeurs logiciels du Val de Seine, où côtoient les sièges Orange, Microsoft France et Cisco. Code custom, hébergement UE, aucun verrou éditeur.",
           },
           {
             q: "Issy a déjà IssyGPT — proposez-vous le même type d'IA conversationnelle pour notre site ?",
@@ -135,12 +135,12 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Conformité RGPD et AI Act, hébergement UE par défaut. Code custom et plateforme entièrement portables : vous restez propriétaire du code, des modèles et de l'hébergement, sans contrat de maintenance obligatoire ni verrou éditeur — reprise possible par vos équipes ou tout intégrateur. Performance contrôlée sur les Web Vitals en recette. Nous revendiquons l'ensemble du périmètre : UX/UI desktop et mobile, e-commerce multi-CMS, et IA-native (chatbot RAG, search sémantique, agents, copilotes).",
+          "Devis selon la complexité. Conformité RGPD et AI Act, hébergement UE par défaut. Code custom et plateforme entièrement portables : vous restez propriétaire du code, des modèles et de l'hébergement, sans contrat de maintenance obligatoire ni verrou éditeur — reprise possible par vos équipes ou tout intégrateur. Performance contrôlée sur les Web Vitals en recette. Nous revendiquons l'ensemble du périmètre : UX/UI desktop et mobile, e-commerce multi-CMS, et IA-native (chatbot RAG, search sémantique, agents, copilotes).",
       },
       en: {
-        hero: "In the Val de Seine business district, Issy-les-Moulineaux concentrates one of Île-de-France's densest SaaS and media fabrics: Orange's global headquarters (the Bridge building, at the foot of Issy Val de Seine station), the French headquarters of Microsoft and Cisco, Canal+, Coca-Cola Europacific Partners, Sodexo, Nestlé, and a pioneering municipal AI ecosystem (IssyGPT, launched late 2023 with Prisme.ai). Axion-IA.com designs AI-augmented websites and SaaS platforms here — RAG chatbots, semantic search, conversational agents, domain copilots — for Issy's software publishers, media agencies, firms and studios, in custom code, EU/GDPR hosting, with no vendor lock-in.",
+        hero: "In the Val de Seine business district, Issy-les-Moulineaux concentrates one of Île-de-France's densest online software and media fabrics: Orange's global headquarters (the Bridge building, at the foot of Issy Val de Seine station), the French headquarters of Microsoft and Cisco, Canal+, Coca-Cola Europacific Partners, Sodexo, Nestlé, and a pioneering municipal AI ecosystem (IssyGPT, launched late 2023 with Prisme.ai). Axion-IA.com designs AI-augmented websites and SaaS platforms here — RAG chatbots, semantic search, conversational agents, domain copilots — for Issy's software publishers, media agencies, firms and studios, in custom code, EU/GDPR hosting, with no vendor lock-in.",
         whyHere: [
-          "Val de Seine is a software-publishing and telecoms hub like no other: around Orange's global HQ (Bridge) and the Microsoft France and Cisco headquarters revolves a dense network of SaaS publishers and agencies for whom an AI-native platform (RAG chatbot on product docs, semantic search, support agents) is a direct edge.",
+          "Val de Seine is a software-publishing and telecoms hub like no other: around Orange's global HQ (Bridge) and the Microsoft France and Cisco headquarters revolves a dense network of online software publishers and agencies for whom an AI-native platform (RAG chatbot on product docs, semantic search, support agents) is a direct edge.",
           "Issy is one of the rare French cities with a citizen AI in production — IssyGPT, built with Prisme.ai, ~20,000 requests in its first year. Local organisations expect the same level of conversational AI on their own sites: we deliver it in custom code rather than low-code assembly.",
           "The presence of Linagora (Villa Good Tech) and the OpenLLM France community drives strong sovereignty demand in Issy: self-hostable platforms, open-source models (Mistral, Llama), strict EU hosting — exactly our default stance, with no vendor lock-in.",
           "Media, gaming and data cluster: Virtual Regatta and Urban Expe studios, the VivaIssy festival, the IssyGrid project (Bouygues, Enedis, Schneider Electric, Microsoft). These players need content portals, community spaces and data dashboards that we build as AI-native, multi-CMS sites.",
@@ -149,7 +149,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
           {
             step: "Product framing",
             detail:
-              "Remote framing exchange to pin down your target (Val de Seine SaaS publisher, media agency, firm, studio), user journeys and constraints — sovereignty, GDPR, integration with your existing systems (CRM, ERP, editorial tools).",
+              "Remote framing exchange to pin down your target (Val de Seine online software publisher, media agency, firm, studio), user journeys and constraints — sovereignty, GDPR, integration with your existing systems (CRM, ERP, editorial tools).",
           },
           {
             step: "Kick-off in Issy-les-Moulineaux",
@@ -177,13 +177,13 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "AI-augmented showcase site",
             detail:
-              "For Issy freelancers, studios (such as Virtual Regatta, Urban Expe at small scale) and firms: a fast showcase site with a RAG chatbot on your offering and an AI-qualified form. Quote from 24-48 h depending on complexity.",
+              "For Issy freelancers, studios (such as Virtual Regatta, Urban Expe at small scale) and firms: a fast showcase site with a RAG chatbot on your offering and an AI-qualified form. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
             price: "SaaS platform or AI-native portal",
             detail:
-              "For Val de Seine software publishers and media agencies: a product portal or SaaS platform with semantic search, user area, support agents, multi-CMS e-commerce where relevant. Integration with your existing CRM/ERP.",
+              "For Val de Seine software publishers and media agencies: a product portal or online software platform with semantic search, user area, support agents, multi-CMS e-commerce where relevant. Integration with your existing CRM/ERP.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -200,7 +200,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Can you embed an AI chatbot in our SaaS product based in Val de Seine?",
+            q: "Can you embed an AI chatbot in our online software product based in Val de Seine?",
             a: "Yes. We build RAG chatbots and conversational agents indexed on your product documentation and data, integrated directly into your SaaS application. It's one of the most frequent cases among Val de Seine software publishers, alongside the Orange, Microsoft France and Cisco headquarters. Custom code, EU hosting, no vendor lock-in.",
           },
           {
@@ -221,7 +221,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. GDPR and AI Act compliance, EU hosting by default. Custom code and platform fully portable: you remain owner of the code, models and hosting, with no mandatory maintenance contract and no vendor lock-in — takeover possible by your teams or any integrator. Performance controlled on Web Vitals at acceptance. We claim the full scope: desktop and mobile UX/UI, multi-CMS e-commerce, and AI-native (RAG chatbot, semantic search, agents, copilots).",
+          "Quote depending on complexity. GDPR and AI Act compliance, EU hosting by default. Custom code and platform fully portable: you remain owner of the code, models and hosting, with no mandatory maintenance contract and no vendor lock-in — takeover possible by your teams or any integrator. Performance controlled on Web Vitals at acceptance. We claim the full scope: desktop and mobile UX/UI, multi-CMS e-commerce, and AI-native (RAG chatbot, semantic search, agents, copilots).",
       },
     },
   },
@@ -237,7 +237,7 @@ export const ISSY_LES_MOULINEAUX_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit à Issy-les-Moulineaux ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
+      a: "Notre équipe intervient après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines d'Issy-les-Moulineaux couvrez-vous ?",

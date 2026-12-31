@@ -177,3 +177,17 @@ describe("adresses de remplacement", () => {
     expect(JSON.stringify(r)).not.toContain("message.invalid");
   });
 });
+
+describe("étiquette « Administration »", () => {
+  it.each([
+    ["reception", "autre", "enc:noreply@urssaf.fr", "Administration"],
+    ["spam", "autre", "enc:noreply@urssaf.fr", "Autre"],
+    ["reception", "candidature", "enc:noreply@urssaf.fr", "Candidature"],
+    ["reception", "autre", "enc:camille@exemple-fictif.fr", "Autre"],
+  ])("%s, %s, %s : %s", async (dossier, categorie, adresseChiffree, attendue) => {
+    m.findMany.mockResolvedValue([ligne({ dossier, categorie, adresseChiffree })]);
+    expect(await lireEmailsNonRanges(demande, "admin")).toMatchObject({
+      lignes: [{ categorie: attendue }],
+    });
+  });
+});

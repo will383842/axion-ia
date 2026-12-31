@@ -53,12 +53,12 @@ export const CARCASSONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Carcassonne n'est pas une ville web comme une autre : sa Cité médiévale classée UNESCO est le 3e monument national le plus visité de France (près de 800 000 entrées au seul Château comtal), son aéroport de Salvaza déverse une clientèle britannique, irlandaise et belge via Ryanair, et son tissu mêle un maroquinier de luxe d'envergure (Algo / Groupe AS, ~1 100 salariés, ateliers de la Manufacture et de la Malleterie) aux domaines viticoles AOC Minervois, Corbières, Cabardès et Malepère qui encerclent la ville. Axion-IA.com conçoit et déploie ici des sites web et plateformes SaaS augmentés par l'IA pour ces réalités précises : réservation et boutique multilingues pour le tourisme patrimonial, vente de vin en ligne pour les domaines, vitrines premium pour l'artisanat de luxe — code sur mesure, hébergement UE/RGPD, zéro verrou éditeur.",
+        hero: "Carcassonne n'est pas une ville web comme une autre : sa Cité médiévale classée UNESCO est le 3e monument national le plus visité de France (près de 800 000 entrées au seul Château comtal), son aéroport de Salvaza déverse une clientèle britannique, irlandaise et belge via Ryanair, et son tissu mêle un maroquinier de luxe d'envergure (Algo / Groupe AS, ~1 100 salariés, ateliers de la Manufacture et de la Malleterie) aux domaines viticoles AOC Minervois, Corbières, Cabardès et Malepère qui encerclent la ville. Axion-IA.com conçoit et déploie ici des sites web et plateformes logicielles augmentés par l'IA pour ces réalités précises : réservation et boutique multilingues pour le tourisme patrimonial, vente de vin en ligne pour les domaines, vitrines premium pour l'artisanat de luxe — code sur mesure, hébergement UE/RGPD, zéro verrou éditeur.",
         whyHere: [
           "Le tourisme patrimonial international structure la demande : avec une Cité UNESCO 3e monument national de France, plus de 4 millions de visiteurs sur le territoire et un aéroport Salvaza 100% Ryanair (London Stansted, Manchester, Bruxelles-Charleroi, Dublin), hôtels, gîtes et sites de visite ont besoin de moteurs de réservation et de boutiques multilingues FR/EN/ES pilotés par l'IA.",
           "La filière vin encercle la ville — AOC Minervois, Corbières, Cabardès, Malepère : nous construisons des boutiques de vente de vin en ligne avec recommandation IA, conformité expédition d'alcool et oenotourisme (réservation de dégustations), sans alourdir le travail au domaine.",
-          "Carcassonne abrite un savoir-faire de maroquinerie de luxe rare (Algo / Groupe AS, client Maison Goyard, ateliers La Manufacture et La Malleterie, ZA de Béragne à Trèbes) : pour ce type d'acteur et ses sous-traitants, nous livrons des vitrines premium, des portails B2B et des SaaS internes de suivi de production augmentés par l'IA.",
-          "Le tissu local est dominé par les TPE/PME (sur ~4 365 entreprises, ~2 078 TPE et ~224 PME) et l'économie de services : nos sites et SaaS sont calibrés pour des budgets d'indépendants, de commerçants et de domaines familiaux, pas pour des DSI de grands comptes.",
+          "Carcassonne abrite un savoir-faire de maroquinerie de luxe rare (Algo / Groupe AS, client Maison Goyard, ateliers La Manufacture et La Malleterie, ZA de Béragne à Trèbes) : pour ce type d'acteur et ses sous-traitants, nous livrons des vitrines premium, des portails B2B et des logiciels en ligne internes de suivi de production augmentés par l'IA.",
+          "Le tissu local est dominé par les TPE/PME (sur ~4 365 entreprises, ~2 078 TPE et ~224 PME) et l'économie de services : nos sites et logiciels en ligne sont calibrés pour des budgets d'indépendants, de commerçants et de domaines familiaux, pas pour des DSI de grands comptes.",
         ],
         methodology: [
           {
@@ -69,7 +69,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first (la majorité du trafic touristique et oenotouristique est mobile), choix de la stack — CMS e-commerce ou plateforme SaaS sur mesure — et cadrage RGPD avec hébergement UE. Pour la vente de vin, prise en compte des contraintes d'expédition d'alcool et de vérification d'âge.",
+              "Maquettes mobile-first (la majorité du trafic touristique et oenotouristique est mobile), choix de la stack — CMS e-commerce ou plateforme en ligne sur mesure — et cadrage RGPD avec hébergement UE. Pour la vente de vin, prise en compte des contraintes d'expédition d'alcool et de vérification d'âge.",
           },
           {
             step: "Intégration de l'IA",
@@ -96,9 +96,9 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Boutique e-commerce ou SaaS métier",
+            price: "Boutique e-commerce ou logiciel métier en ligne",
             detail:
-              "Pour un domaine viticole AOC vendant en ligne, un hôtel à plusieurs établissements ou un atelier d'artisanat : boutique multi-CMS avec recommandation IA, gestion des stocks et expédition, ou SaaS de réservation/CRM sur mesure.",
+              "Pour un domaine viticole AOC vendant en ligne, un hôtel à plusieurs établissements ou un atelier d'artisanat : boutique multi-CMS avec recommandation IA, gestion des stocks et expédition, ou logiciel en ligne de réservation/CRM sur mesure.",
           },
           {
             sizeLabel: "ETI",
@@ -108,7 +108,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS multi-sites",
+            price: "Programme web multi-sites",
             detail:
               "Pour un groupe hôtelier, une coopérative agricole (type Arterris) ou un opérateur patrimonial à présence régionale : architecture multi-sites, gouvernance IA centralisée, équipe Axion-IA.com dédiée.",
           },
@@ -124,7 +124,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec l'artisanat et la maroquinerie de luxe locale ?",
-            a: "Oui. Carcassonne abrite un savoir-faire rare avec Algo / Groupe AS (ateliers La Manufacture et La Malleterie). Pour ce type d'acteur et ses sous-traitants, nous concevons des vitrines premium, des portails B2B confidentiels et des SaaS internes de suivi de production augmentés par l'IA, avec exigence de discrétion et hébergement UE.",
+            a: "Oui. Carcassonne abrite un savoir-faire rare avec Algo / Groupe AS (ateliers La Manufacture et La Malleterie). Pour ce type d'acteur et ses sous-traitants, nous concevons des vitrines premium, des portails B2B confidentiels et des logiciels en ligne internes de suivi de production augmentés par l'IA, avec exigence de discrétion et hébergement UE.",
           },
           {
             q: "Mon site sera-t-il rapide et bien référencé ?",
@@ -136,14 +136,14 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, à tarifs publics. Conception UX/UI et mobile-first, e-commerce multi-CMS et SaaS sur mesure augmentés par l'IA. Hébergement en Union européenne et conformité RGPD par défaut. Aucun verrou éditeur : code, comptes et données restent à votre nom, transférables à tout intégrateur audois ou toulousain. Vos équipes sont formées et autonomes après la mise en ligne.",
+          "Devis selon la complexité, à tarifs publics. Conception UX/UI et mobile-first, e-commerce multi-CMS et logiciel en ligne sur mesure augmentés par l'IA. Hébergement en Union européenne et conformité RGPD par défaut. Aucun verrou éditeur : code, comptes et données restent à votre nom, transférables à tout intégrateur audois ou toulousain. Vos équipes sont formées et autonomes après la mise en ligne.",
       },
       en: {
         hero: "Carcassonne is no ordinary city for the web: its UNESCO-listed medieval Cité is the 3rd most visited national monument in France (close to 800,000 entries to the Château comtal alone), its Salvaza airport pours in British, Irish and Belgian visitors via Ryanair, and its economy blends a sizeable luxury leather-goods maker (Algo / Groupe AS, ~1,100 staff, the Manufacture and Malleterie workshops) with the AOC Minervois, Corbières, Cabardès and Malepère wine estates that ring the city. Axion-IA.com designs and ships AI-augmented websites and SaaS platforms for these exact realities: multilingual booking and shop fronts for heritage tourism, online wine sales for estates, premium showcases for luxury craft — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "International heritage tourism drives demand: with a UNESCO Cité ranked France's 3rd national monument, over 4 million visitors across the area and a Ryanair-only Salvaza airport (London Stansted, Manchester, Brussels-Charleroi, Dublin), hotels, gîtes and visitor sites need AI-driven booking engines and multilingual FR/EN/ES shops.",
           "The wine sector rings the city — AOC Minervois, Corbières, Cabardès, Malepère: we build online wine shops with AI recommendation, alcohol-shipping compliance and wine-tourism booking (tastings), without adding workload at the estate.",
-          "Carcassonne is home to rare luxury leather-goods know-how (Algo / Groupe AS, client Maison Goyard, La Manufacture and La Malleterie workshops, Béragne business park in Trèbes): for such players and their subcontractors we deliver premium showcases, B2B portals and AI-augmented internal production-tracking SaaS.",
+          "Carcassonne is home to rare luxury leather-goods know-how (Algo / Groupe AS, client Maison Goyard, La Manufacture and La Malleterie workshops, Béragne business park in Trèbes): for such players and their subcontractors we deliver premium showcases, B2B portals and AI-augmented internal production-tracking online software.",
           "The local fabric is TPE/SME-dominated (of ~4,365 businesses, ~2,078 micro-firms and ~224 SMEs) and service-driven: our sites and SaaS are sized for freelancers, shopkeepers and family estates, not large-account IT departments.",
         ],
         methodology: [
@@ -222,7 +222,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, at public rates. UX/UI and mobile-first design, multi-CMS e-commerce and custom AI-augmented SaaS. EU hosting and GDPR compliance by default. No vendor lock-in: code, accounts and data stay in your name, transferable to any integrator in the Aude or Toulouse. Your teams are trained and autonomous after go-live.",
+          "Quote depending on complexity, at public rates. UX/UI and mobile-first design, multi-CMS e-commerce and custom AI-augmented SaaS. EU hosting and GDPR compliance by default. No vendor lock-in: code, accounts and data stay in your name, transferable to any integrator in the Aude or Toulouse. Your teams are trained and autonomous after go-live.",
       },
     },
   },

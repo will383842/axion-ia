@@ -45,7 +45,11 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { urlPorteUnSecret } from "@/lib/analytics/routes-privees";
+import {
+  pageEstConsoleAdmin,
+  siAdresseSansJeton,
+  urlPorteUnSecret,
+} from "@/lib/analytics/routes-privees";
 import { useAnalyticsConsent } from "./CookieConsent";
 import { isRouteSansScriptsTiers } from "@/lib/analytics/ad-landing-routes";
 
@@ -56,14 +60,14 @@ export function LinkedInInsight() {
   if (!partnerId) return null;
   if (isRouteSansScriptsTiers(pathname)) return null;
   if (consent !== "accepted") return null;
-  if (urlPorteUnSecret(pathname)) return null;
+  if (urlPorteUnSecret(pathname) || pageEstConsoleAdmin(pathname)) return null;
 
   return (
     <Script
       id="linkedin-insight"
       strategy="afterInteractive"
       dangerouslySetInnerHTML={{
-        __html: `(function(w,d,id){
+        __html: siAdresseSansJeton(`(function(w,d,id){
   w._linkedin_partner_id=id;
   w._linkedin_data_partner_ids=w._linkedin_data_partner_ids||[];
   w._linkedin_data_partner_ids.push(id);
@@ -73,7 +77,7 @@ export function LinkedInInsight() {
   b.type="text/javascript";b.async=true;
   b.src="https://snap.licdn.com/li.lms-analytics/insight.min.js";
   s.parentNode.insertBefore(b,s);
-})(window, document, "${partnerId}");`,
+})(window, document, "${partnerId}");`),
       }}
     />
   );

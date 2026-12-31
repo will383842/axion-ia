@@ -51,7 +51,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Savigny-le-Temple, l'un des plus grands pôles d'activités de la ville nouvelle de Sénart (Grand Paris Sud). Notre terrain : les entrepôts du P.A. du Bois des Saints-Pères (ID Logistics France), les industriels agroalimentaires (site de transformation du lait des Maîtres Laitiers du Cotentin, Domalait Production), les sites cosmétique-pharma de Fareva au 1 rue des Sources, et les enseignes du P.A. de Savigny-le-Temple (~224 entreprises : Decathlon, Lidl, La Poste, GRDF). Nous construisons des portails clients, des plateformes métier et des applications IA-native en code custom, hébergées en UE et conformes RGPD — pas de no-code, pas de lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour les entreprises de Savigny-le-Temple, l'un des plus grands pôles d'activités de la ville nouvelle de Sénart (Grand Paris Sud). Notre terrain : les entrepôts du P.A. du Bois des Saints-Pères (ID Logistics France), les industriels agroalimentaires (site de transformation du lait des Maîtres Laitiers du Cotentin, Domalait Production), les sites cosmétique-pharma de Fareva au 1 rue des Sources, et les enseignes du P.A. de Savigny-le-Temple (~224 entreprises : Decathlon, Lidl, La Poste, GRDF). Nous construisons des portails clients, des plateformes métier et des applications IA-native en code custom, hébergées en UE et conformes RGPD — pas d'outil à assembler, pas de lock-in éditeur.",
         whyHere: [
           "Filière dominante : la logistique (~93 établissements transport/entreposage à Savigny-le-Temple). Pour les exploitants type ID Logistics du Bois des Saints-Pères, nous développons des portails WMS/TMS sur mesure, du suivi de commandes temps réel et des assistants IA de recherche documentaire (bons de transport, litiges, douane).",
           "Pôle agroalimentaire : pour des acteurs comme le site de transformation du lait des Maîtres Laitiers du Cotentin ou Domalait Production (découpe et conditionnement de fromage), nous construisons des plateformes de traçabilité lots/DLC, de prise de commande B2B restauration-GMS et des chatbots de support client connectés à l'ERP.",
@@ -100,9 +100,9 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure multi-modules",
+            price: "Logiciel en ligne sur mesure multi-modules",
             detail:
-              "Pour ETI industrielles et logistiques de Sénart : application SaaS IA-native, traçabilité lots/DLC agroalimentaire ou conformité cosmétique-pharma (façon Fareva), gouvernance des données et tableaux de bord.",
+              "Pour ETI industrielles et logistiques de Sénart : application en ligne IA-native, traçabilité lots/DLC agroalimentaire ou conformité cosmétique-pharma (façon Fareva), gouvernance des données et tableaux de bord.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -134,10 +134,10 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA.com. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis à partir de 24-48 h selon la complexité, sans engagement.",
+          "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA.com. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis selon la complexité, sans engagement.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and online software platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
         whyHere: [
           "Dominant sector: logistics (~93 transport/warehousing establishments in Savigny-le-Temple). For operators like ID Logistics at the Bois des Saints-Pères, we develop custom WMS/TMS client portals, real-time order tracking and AI document-search assistants (transport notes, disputes, customs).",
           "Agri-food hub: for players such as the Maîtres Laitiers du Cotentin milk-processing site or Domalait Production (cheese cutting and packaging), we build lot/use-by traceability platforms, B2B ordering for catering and retail, and ERP-connected support chatbots.",
@@ -188,7 +188,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Custom multi-module SaaS",
             detail:
-              "For Sénart industrial and logistics mid-caps: AI-native SaaS application, agri-food lot/use-by traceability or cosmetics-pharma compliance (Fareva-style), data governance and dashboards.",
+              "For Sénart industrial and logistics mid-caps: AI-native online software application, agri-food lot/use-by traceability or cosmetics-pharma compliance (Fareva-style), data governance and dashboards.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -232,7 +232,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour intervenir à Savigny-le-Temple ?",
-      a: "Nous intervenons sous 5 à 10 jours ouvrés à Savigny-le-Temple.",
+      a: "Nous intervenons à Savigny-le-Temple.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Savigny-le-Temple ?",
@@ -240,7 +240,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Savigny-le-Temple ?",
-      a: "Chaque mission inclut une cartographie des traitements, un choix d'hébergement UE et une documentation prête pour audit CNIL. Notre code custom (pas de no-code) facilite la maintenance et l'audit.",
+      a: "Chaque mission inclut une cartographie des traitements, un choix d'hébergement UE et une documentation prête pour audit CNIL. Notre code custom (pas d'outil à assembler) facilite la maintenance et l'audit.",
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité à Savigny-le-Temple ?",

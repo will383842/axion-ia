@@ -68,7 +68,7 @@ export const GRENOBLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "Avant d'investir, sachez ce que l'IA peut changer chez vous, à Grenoble. Sur devis, après un premier échange gratuit. Nous étudions vos tâches, qu'il s'agisse de dossiers clients dans un cabinet, de commandes dans un commerce, de planning dans un atelier ou de notes techniques dans un laboratoire.",
+        hero: "Avant d'investir, sachez ce que l'IA peut changer dans votre entreprise, à Grenoble. Sur devis, après un premier échange gratuit. Nous étudions vos tâches, qu'il s'agisse de dossiers clients dans un cabinet, de commandes dans un commerce, de planning dans un atelier ou de notes techniques dans un laboratoire.",
         whyHere: [
           "L'économie grenobloise mêle recherche, industrie, énergie et services : un audit doit partir de votre métier, pas d'un modèle tout fait.",
           "Les gains visés sont concrets : de meilleures marges, des charges de personnel plus légères, plus de chiffre d'affaires, de productivité et de rentabilité. Ce sont des buts à vérifier, pas des résultats acquis.",
@@ -332,7 +332,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -421,7 +421,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -495,7 +495,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             q: "Qui s'occupe de la solution après la mission ?",
-            a: "Les personnes formées chez vous, avec le mode d'emploi remis. Un suivi par nos soins peut être proposé à part, sans obligation.",
+            a: "Les personnes formées dans votre entreprise, avec le mode d'emploi remis. Un suivi par nos soins peut être proposé à part, sans obligation.",
           },
           {
             q: "Où nos données sont-elles traitées ?",
@@ -823,7 +823,7 @@ export const GRENOBLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail: "Une application en ligne propre à votre métier, reliée à vos logiciels.",
           },
           {
@@ -961,7 +961,7 @@ export const GRENOBLE_COPY: VilleCopy = {
     },
     {
       q: "Qu'apporte Axion-IA.com à une PME grenobloise ?",
-      a: "Un travail tourné vers vos résultats : marges, charges de personnel, chiffre d'affaires, productivité et rentabilité. Ce sont les buts visés, que nous traduisons en tâches précises à tester chez vous.",
+      a: "Un travail tourné vers vos résultats : marges, charges de personnel, chiffre d'affaires, productivité et rentabilité. Ce sont les buts visés, que nous traduisons en tâches précises à tester dans votre entreprise.",
     },
     {
       q: "Les interventions se font-elles sur place ou en visio ?",

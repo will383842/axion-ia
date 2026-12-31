@@ -67,6 +67,7 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
           pastille="Réservé"
           titre={GRILLE_RESERVEE.titre}
           ligne={GRILLE_RESERVEE.texte}
+          lienMort={!dossier}
         />
       );
     return (

@@ -45,7 +45,7 @@ export const METZ_COPY: VilleCopy = {
       en: "Individual AI coaching in Metz: 1-to-1 coaching for Eurométropole executives and managers looking to integrate AI into their daily practice and lead their organisation's transformation.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises messines — site vitrine pour industrie automobile, banque et numérique, espace client transfrontalier FR/DE/LU, dashboard métier connecté à votre CRM/ERP et systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises messines — site vitrine pour industrie automobile, banque et numérique, espace client transfrontalier FR/DE/LU, dashboard métier connecté à votre CRM/ERP et systèmes industriels. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Metz SMEs — showcase site for automotive industry, banking and digital, cross-border FR/DE/LU customer space, business dashboard connected to your CRM/ERP and industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
@@ -352,7 +352,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -444,7 +444,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -525,7 +525,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles ou bancaires restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié). Pour les secteurs réglementés messins (automobile, banque, secteur public), nous appliquons les contraintes souveraineté et conformité dès la conception.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié). Pour les secteurs réglementés messins (automobile, banque, secteur public), nous appliquons les contraintes souveraineté et conformité dès la conception.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -718,7 +718,7 @@ export const METZ_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Session inaugurale en présentiel à Metz garantie dès la réservation. Confidentialité totale — vos données, vos stratégies, vos documents restent chez vous. Outils configurés opérationnels dès la première séance.",
+          "Session inaugurale en présentiel à Metz garantie dès la réservation. Vos données, vos stratégies, vos documents restent sous votre contrôle. Outils configurés opérationnels dès la première séance.",
       },
       en: {
         hero: "Axion-IA.com's individual AI coaching in Metz is a bespoke 1-to-1 program for executives, managers and experts across the Eurométropole. Hybrid format — inaugural in-person session at your Metz offices or a Technopôle workspace, then structured remote follow-up. You progress at your own pace on your real professional challenges.",
@@ -815,9 +815,9 @@ export const METZ_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Metz des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Metz, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Metz des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Metz, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS messins : marché transfrontalier Luxembourg (~110 000 frontaliers lorrains), recherche IA (LORIA/Inria, Georgia Tech Lorraine), industrie auto (Stellantis Trémery), banque, PME mosellanes.",
+          "Projets web et logiciels en ligne messins : marché transfrontalier Luxembourg (~110 000 frontaliers lorrains), recherche IA (LORIA/Inria, Georgia Tech Lorraine), industrie auto (Stellantis Trémery), banque, PME mosellanes.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Marché transfrontalier Luxembourg : sites & plateformes multilingues (FR/DE/EN), hreflang propre, traduction IA — un atout fort à Metz pour capter les frontaliers et le marché luxembourgeois.",
@@ -826,7 +826,7 @@ export const METZ_COPY: VilleCopy = {
           {
             step: "Cadrage à Metz",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -846,7 +846,7 @@ export const METZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -864,7 +864,7 @@ export const METZ_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou portail client sur mesure, multilingue, IA intégrée, branchée sur votre SI (CRM, ERP, datalake).",
           },
@@ -878,7 +878,7 @@ export const METZ_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Metz — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Metz — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez le multilingue pour le marché transfrontalier luxembourgeois ?",
@@ -898,12 +898,12 @@ export const METZ_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région messine ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région messine ou repris en interne.",
       },
       en: {
-        hero: "In Metz, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Metz kick-off, remote iterations.",
+        hero: "In Metz, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Metz kick-off, remote iterations.",
         whyHere: [
-          "Metz web & SaaS projects: Luxembourg cross-border market (~110,000 commuters), AI research (LORIA/Inria, Georgia Tech Lorraine), automotive industry (Stellantis Trémery), banking, Moselle SMEs.",
+          "Metz web and online software projects: Luxembourg cross-border market (~110,000 commuters), AI research (LORIA/Inria, Georgia Tech Lorraine), automotive industry (Stellantis Trémery), banking, Moselle SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Luxembourg cross-border market: multilingual sites and platforms (FR/DE/EN), clean hreflang, AI translation — a strong asset in Metz to reach commuters and the Luxembourg market.",
@@ -912,7 +912,7 @@ export const METZ_COPY: VilleCopy = {
           {
             step: "Scoping in Metz",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -984,7 +984,7 @@ export const METZ_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Metz-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Metz-area provider or taken in-house.",
       },
     },
   },

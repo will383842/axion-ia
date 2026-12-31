@@ -11,6 +11,7 @@ import { CalendarDays } from "lucide-react";
 
 import { pageNouvelle } from "@/lib/refonte/choix";
 
+import { plageFormation } from "../../_affichage";
 import { CoquilleStagiaire } from "../_coquille";
 
 /**
@@ -30,14 +31,6 @@ const TONS: Record<"attente" | "actif" | "neutre", string> = {
   actif: "bg-sage-soft text-sage",
   neutre: "bg-sand text-fg-muted",
 };
-
-function formatDate(d: Date): string {
-  return new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(d);
-}
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -69,7 +62,7 @@ export default async function MesFormationsPage({ params }: PageProps) {
             ) : (
               <ul className="space-y-4">
                 {espace.formations.map((f, i) => {
-                  const etat = ETATS[f.statut] ?? { label: f.statut, ton: "neutre" as const };
+                  const etat = ETATS[f.statut] ?? { label: "Inscription", ton: "neutre" as const };
                   return (
                     <li
                       key={`${f.titre}-${i}`}
@@ -87,9 +80,7 @@ export default async function MesFormationsPage({ params }: PageProps) {
                       </div>
                       <p className="text-fg-soft mt-3 flex items-center gap-2 text-sm">
                         <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
-                        {f.dateFin && f.dateFin.getTime() !== f.dateDebut.getTime()
-                          ? `Du ${formatDate(f.dateDebut)} au ${formatDate(f.dateFin)}`
-                          : formatDate(f.dateDebut)}
+                        {plageFormation(f.dateDebut, f.dateFin)}
                       </p>
                     </li>
                   );

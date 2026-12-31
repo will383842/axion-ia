@@ -63,6 +63,16 @@ export function choisirExemples(ecartes: ReadonlyArray<EcartFait>): EcartFait[] 
   return [...premiers, ...ecartes.filter((e) => !premiers.includes(e))].slice(0, EXEMPLES_MAX);
 }
 
+/** TOUS les faits écartés, une ligne chacun (énoncé court, raison, adresse) : pour la trace de l'essai. */
+export function listerEcarts(ecartes: ReadonlyArray<EcartFait>): string {
+  if (ecartes.length === 0) return "";
+  const lignes = ecartes.map(
+    (e) =>
+      `- ${e.raison} : « ${couper(e.enonce, ENONCE_MAX)} »${e.url ? ` [${adresse(e.url)}]` : ""}`,
+  );
+  return ["faits écartés :", ...lignes].join("\n");
+}
+
 export function resumerCollecte(c: {
   readonly retenus: number;
   readonly ecartes: ReadonlyArray<EcartFait>;

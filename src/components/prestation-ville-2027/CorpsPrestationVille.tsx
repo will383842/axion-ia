@@ -15,6 +15,8 @@ import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
+import { Maillage2027 } from "@/components/pages-2027/maillage/Maillage2027";
+import { lienVille, villesVoisines } from "@/components/pages-2027/maillage/villes-par-ville";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
@@ -80,6 +82,7 @@ export function CorpsPrestationVille2027({
     : "/journee-ia";
   const appel = `/fr${RDV.href}`;
   const pageVille = lienPageVille(ville);
+  const voisines = villesVoisines(ville).map((v) => lienVille(famille, v));
   const depuisBarre = `pv-${famille}-${ville.slug}`.slice(0, 60);
   return (
     <CadrePage2027 cle="prestation-ville">
@@ -248,6 +251,12 @@ export function CorpsPrestationVille2027({
             </ul>
           </Section>
         ) : null}
+
+        <Maillage2027
+          id="pv-voisines"
+          liens={voisines}
+          titreLiens="La même prestation dans les villes proches"
+        />
 
         <BandeauNuit
           etiquette="pv-appel"

@@ -150,9 +150,12 @@ export function urlLienGuide(baseUrl: string, downloadToken: string): string {
   return `${baseUrl.replace(/\/+$/, "")}/api/guide-ia/telecharger?t=${encodeURIComponent(downloadToken)}`;
 }
 
-/** URL de désinscription de la lettre — la page porte le bouton (un POST), comme ailleurs. */
-export function urlDesinscriptionLettre(baseUrl: string, locale: Locale, token: string): string {
-  return `${baseUrl.replace(/\/+$/, "")}/${locale}/desabonnement?token=${encodeURIComponent(token)}`;
+/**
+ * URL de désinscription de la lettre. Elle passe par la route, seule à lire le jeton de
+ * l'adresse : elle ne désabonne pas, elle mène à la page qui porte le bouton (un POST).
+ */
+export function urlDesinscriptionLettre(baseUrl: string, token: string): string {
+  return `${baseUrl.replace(/\/+$/, "")}/api/unsubscribe?token=${encodeURIComponent(token)}`;
 }
 
 /** Lien de désinscription de la page « Recevoir le guide » : porte d'opposition (page + bouton). */
@@ -259,7 +262,7 @@ export function GuideIaEnvoiEmail({
           <Text style={emailStyles.paragraphStyle}>
             {t.lettreInscrite}{" "}
             <Link
-              href={urlDesinscriptionLettre(baseUrl, locale, p.unsubscribeToken)}
+              href={urlDesinscriptionLettre(baseUrl, p.unsubscribeToken)}
               style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
             >
               {t.desinscription}

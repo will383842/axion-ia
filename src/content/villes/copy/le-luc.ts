@@ -63,7 +63,7 @@ export const LE_LUC_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission au Luc ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants interviennent sur site.",
+      a: "Nous convenons de la date avec vous après un premier échange. Nos consultants interviennent sur site.",
     },
   ],
 };

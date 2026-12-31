@@ -265,12 +265,20 @@ export function NuitB({ depuis, titre }: { depuis: string; titre: TexteAccent })
   );
 }
 
-export function QuestionsB({ items }: { items: ReadonlyArray<{ q: string; r: string }> }) {
+export function QuestionsB({
+  items,
+  ancres = false,
+}: {
+  items: ReadonlyArray<{ q: string; r: string }>;
+  /** Pose `id="faq-q-N"` sur chaque question (grille du gabarit Questions-réponses). */
+  ancres?: boolean | undefined;
+}) {
   return (
     <div className="b-faq">
       {items.map((x, i) => (
         <details
           key={x.q}
+          {...(ancres ? { id: `faq-q-${i + 1}` } : {})}
           data-m
           className="b-q"
           open={i === 0 || undefined}

@@ -22,6 +22,7 @@ import {
   TEXTES_COMMISSIONS as TEXTES_ANCIENS_BRUTS,
   type DonneesEtat,
 } from "../../mes-commissions/textes";
+import { dateEspace } from "./challenge";
 
 type EtatCommission = Parameters<typeof texteEtatAncien>[0];
 
@@ -85,6 +86,7 @@ export const TEXTES_VERSEMENT_AU_DIX = {
   ),
   versementAVenir: `À venir, ${LIBELLE_VERSEMENT_AU_DIX}.`,
   versementGrille: `Le versement se fait ${LIBELLE_VERSEMENT_AU_DIX}.`,
+  virementGroupe: `Versement ${LIBELLE_VERSEMENT_AU_DIX}.`,
 } as const;
 
 export const TEXTES_COMMISSIONS_V10 = {
@@ -229,13 +231,7 @@ export const echeancePassee = (le: Date, maintenant: Date = new Date()): boolean
 };
 
 /** Mise en forme seulement (aucun calcul) : les mêmes que l'ancienne page. */
-export const dateLongue = (d: Date): string =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+export const dateLongue = (d: Date): string => dateEspace(d);
 
 export const euros = (cents: number): string =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;

@@ -45,7 +45,7 @@ export function NewsletterConfirmOptinEmail({
   const t = COPY[locale];
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const confirmHref = `${baseUrl}/${locale}/confirmation/newsletter?token=${p.confirmToken}`;
-  const unsubHref = `${baseUrl}/${locale}/desabonnement?token=${p.unsubscribeToken}`;
+  const unsubHref = `${baseUrl}/api/unsubscribe?token=${encodeURIComponent(p.unsubscribeToken)}`;
   return (
     <EmailLayout
       famille="A"

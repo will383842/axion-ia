@@ -46,7 +46,7 @@ const COPY = {
   fr: {
     title: "Votre convention de formation à signer",
     body: (titre: string, client: string) =>
-      `La convention de formation professionnelle relative à « ${titre} »${client ? `, établie avec ${client},` : ""} est prête à être signée.`,
+      `La convention de formation relative à « ${titre} »${client ? `, établie avec ${client},` : ""} est prête à être signée.`,
     lecture:
       "Le lien ci-dessous ouvre la convention : vous pouvez la lire intégralement avant de signer, puis apposer votre signature en ligne.",
     preview:
@@ -55,7 +55,7 @@ const COPY = {
     perso: "Ce lien vous est personnel et vaut signature : merci de ne pas le transférer.",
     ref: (n: string) => `Référence du document : ${n}`,
     questions:
-      "Pour toute question sur le contenu ou les modalités, répondez simplement à cet email : nous sommes à votre écoute.",
+      "Pour toute question sur le contenu ou les modalités, répondez simplement à cet e-mail : nous sommes à votre écoute.",
     close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {

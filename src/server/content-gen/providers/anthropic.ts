@@ -30,6 +30,12 @@ import {
   MARQUE_JSON_TRONQUE,
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
+import { estAnnulationJob } from "../chaine/est-annulation-job";
+import {
+  fetchSaufArret,
+  leverSiExecutionAbandonnee,
+  type SuiviEnvois,
+} from "@/server/queue/lib/signal-job";
 import { assertCostCapAvailable, erreurSiCoupeParPlafond, trackCost } from "../lib/cost-tracker";
 import { exigerReservationSiPlafonne } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
@@ -335,12 +341,12 @@ export function extraireJsonTolerant(texte: string): string | null {
   return null;
 }
 
-function getClient(cleExplicite?: string): Anthropic {
+function getClient(cleExplicite?: string, suivi: SuiviEnvois = { parti: false }): Anthropic {
   const apiKey = cleExplicite ?? process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     throw new ProviderError("ANTHROPIC_API_KEY not set", "auth_failed", "anthropic", false);
   }
-  return new Anthropic({ apiKey, timeout: DEFAULT_TIMEOUT_MS });
+  return new Anthropic({ apiKey, timeout: DEFAULT_TIMEOUT_MS, fetch: fetchSaufArret(suivi) });
 }
 
 export const anthropicProvider: IProvider = {
@@ -425,6 +431,7 @@ export const anthropicProvider: IProvider = {
     // Vrai dès qu'UNE requête a été envoyée à l'API (toutes clés confondues). Faux =
     // rien n'a pu être facturé (clé absente, toutes les clés déjà épuisées…).
     let requeteEnvoyee = false;
+    const suivi: SuiviEnvois = { parti: false };
 
     // Les modèles Claude 4.7+ (Opus 4.7/4.8, Sonnet 5, Fable 5, Mythos 5) REFUSENT
     // les paramètres d'échantillonnage : envoyer `temperature` déclenche un
@@ -465,8 +472,10 @@ export const anthropicProvider: IProvider = {
       // doit pas faire croire que la clé 2 (flux coupé, donc facturé) n'a rien coûté.
       refuseAvantFlux = false;
       let enFlux = false;
+      // Avant chaque clé (hors du `try`) : rien ne part après le délai maximal.
+      leverSiExecutionAbandonnee();
       try {
-        const client = getClient(cle);
+        const client = getClient(cle, suivi);
         requeteEnvoyee = true;
         const stream = await client.messages.create({
           model,
@@ -511,6 +520,11 @@ export const anthropicProvider: IProvider = {
           }
         }
       } catch (err) {
+        if (suivi.refus) {
+          // Refus de notre `fetch` : si aucun envoi réel n'était parti, rien n'est à compter.
+          if (!suivi.parti) requeteEnvoyee = false;
+          throw suivi.refus;
+        }
         const mappee = err instanceof ProviderError ? err : mapAnthropicError(err);
         if (enFlux) (mappee as { enFlux?: boolean }).enFlux = true;
         else if (err instanceof Anthropic.APIError && typeof err.status === "number") {
@@ -534,12 +548,14 @@ export const anthropicProvider: IProvider = {
             try {
               await appel();
             } catch (err) {
+              if (estAnnulationJob(err)) throw err;
               throw err instanceof ProviderError ? err : mapAnthropicError(err);
             }
           },
           cheminBlog ? { maxAttempts: 1 } : {},
         );
       } catch (err) {
+        if (estAnnulationJob(err)) throw err;
         throw annoterDrapeaux(err instanceof ProviderError ? err : mapAnthropicError(err));
       }
 

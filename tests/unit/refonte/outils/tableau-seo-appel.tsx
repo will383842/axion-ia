@@ -70,7 +70,6 @@ export function tableauSeoAppel(): string {
           porte,
           jours,
           parametresCreneau: "rdv=diagnostic",
-          suiteDesPortes: "",
           locale: "fr",
         })}
       </>,

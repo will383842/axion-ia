@@ -33,6 +33,7 @@ import { estEmailSimple } from "@/lib/email-simple";
 import { useEffect, useState, useTransition } from "react";
 import { SignaturePad } from "@/components/portail/SignaturePad";
 import { useErreurChamp } from "@/components/portail/useErreurChamp";
+import { numerosInsecables } from "@/components/portail/numeros-insecables";
 
 export interface LigneAffichee {
   designation: string;
@@ -233,6 +234,12 @@ export interface PieceSignatureFormProps {
    * l'attestation, conditionne le bouton. Absente, l'écran est celui de toujours.
    */
   cgv?: CgvAffichees;
+  /**
+   * Présente = la pièce est une convention : ses annexes se lisent avant de signer.
+   * `programmeHref` nul : programme absent ou illisible, la ligne reste, sans lien.
+   * `accordOpco` : convention tripartite, dont le document annexe aussi l'accord de l'OPCO.
+   */
+  annexes?: { programmeHref: string | null; accordOpco: boolean };
   /** Présente = devis À FORMULES : le client choisit sa formule avant de signer. */
   formules?: OffreFormulesProps;
   /**
@@ -295,6 +302,7 @@ export function PieceSignatureForm({
   pdfUrl,
   mentions,
   cgv,
+  annexes,
   formules,
   declaration,
   signerAction,
@@ -456,8 +464,8 @@ export function PieceSignatureForm({
       <div className="mx-auto w-full max-w-2xl px-4 py-16">
         <h1 className="text-fg text-xl font-semibold">Votre signature est enregistrée</h1>
         <p className="text-fg-soft mt-3 text-sm">
-          {`Merci. Votre signature sur ${libelleDefini} ${numeroAffiche} a bien été enregistrée, horodatée et
-          rattachée au document que vous venez de lire.`}
+          {numerosInsecables(`Merci. Votre signature sur ${libelleDefini} ${numeroAffiche} a bien été enregistrée, horodatée et
+          rattachée au document que vous venez de lire.`)}
         </p>
         {formules !== undefined && (
           <p className="text-fg-soft mt-2 text-sm">
@@ -487,11 +495,11 @@ export function PieceSignatureForm({
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
       <h1 className="text-fg text-xl font-semibold">
         {`${pieceLibelle.charAt(0).toUpperCase()}${pieceLibelle.slice(1)} `}
-        <em className="not-italic">{numeroAffiche}</em>
+        <em className="whitespace-nowrap not-italic">{numeroAffiche}</em>
       </h1>
       {numeroPieceSecondaire !== null && (
         <p className="text-fg-soft mt-1 text-xs" data-testid="numero-piece">
-          {`Référence de la pièce : ${numeroPieceSecondaire}`}
+          {numerosInsecables(`Référence de la pièce : ${numeroPieceSecondaire}`)}
         </p>
       )}
       <p className="text-fg-soft mt-1 text-sm">
@@ -626,6 +634,47 @@ export function PieceSignatureForm({
               C&apos;est ce document exact, et son empreinte, que votre signature scelle.
             </span>
           </p>
+        )}
+
+        {annexes !== undefined && (
+          <div className="border-border mt-5 rounded border p-4">
+            <h3 className="text-fg text-sm font-semibold">Les pièces jointes à cette convention</h3>
+            <ul className="mt-1 text-sm">
+              {[
+                annexes.programmeHref !== null
+                  ? { libelle: "Programme de la formation", href: annexes.programmeHref }
+                  : {
+                      libelle: "Programme de la formation : demandez-le-nous avant de signer.",
+                      href: null,
+                    },
+                { libelle: "Règlement intérieur", href: "/fr/reglement-interieur" },
+                { libelle: "Conditions générales", href: "/fr/conditions-generales" },
+                // Même intitulé que la section « Documents annexés » de la convention tripartite.
+                // Sans le numéro : la page ne relit pas celui qui est imprimé dans le PDF.
+                ...(annexes.accordOpco
+                  ? [{ libelle: "Accord de prise en charge OPCO", href: null }]
+                  : []),
+              ].map(({ libelle, href }) =>
+                href === null ? (
+                  <li key={libelle} className="flex min-h-11 items-center">
+                    {libelle}
+                  </li>
+                ) : (
+                  <li key={libelle}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                      {libelle}
+                      <span className="sr-only"> (nouvel onglet)</span>
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
         )}
       </section>
 
@@ -883,7 +932,7 @@ export function PieceSignatureForm({
             disabled={enCours}
             className="mt-1"
           />
-          <span>{attestation}</span>
+          <span>{numerosInsecables(attestation ?? "")}</span>
         </label>
 
         {/* CGV — à lire AVANT de signer un devis. Les liens sont HORS du <label> : cliquer
@@ -963,7 +1012,7 @@ export function PieceSignatureForm({
             <div className="space-y-2 px-3 pt-1 pb-3">
               {mentionsEncadrantes.map((texte) => (
                 <p key={texte} className="text-fg-soft text-xs leading-relaxed">
-                  {texte}
+                  {numerosInsecables(texte)}
                 </p>
               ))}
             </div>

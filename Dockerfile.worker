@@ -77,6 +77,7 @@ COPY --from=builder --chown=worker:nodejs /app/tsconfig.json ./
 # client Prisma généré et Node ; ils se lancent à la main (`docker exec`), jamais par le worker.
 COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-pii.ts ./scripts/securite/rotation-cle-pii.ts
 COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-json.ts ./scripts/securite/rotation-cle-json.ts
+COPY --from=builder --chown=worker:nodejs /app/scripts/securite/rotation-cle-r2.ts ./scripts/securite/rotation-cle-r2.ts
 
 # 🔴 POLICES DE MARQUE — le worker GÉNÈRE DES PDF, il lui faut les .ttf.
 #

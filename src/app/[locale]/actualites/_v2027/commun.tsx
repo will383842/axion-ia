@@ -25,6 +25,22 @@ export function typoFr(t: string): string {
   return t.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 }
 
+/** « CYBER », « PRESSE » : un sigle tiré de l'adresse, qui ne dit pas au lecteur où il va. */
+const SIGLE_SEUL = /^[A-Z0-9-]{2,16}$/;
+
+/** Titre affiché d'une source : une adresse brute ou un sigle seul laisse la place à l'éditeur, sinon au domaine. */
+export function libelleSource(c: { title: string; url: string; publisher?: string }): string {
+  const sigle = SIGLE_SEUL.test(c.title.trim());
+  if (!sigle && !/^\s*http/i.test(c.title)) return c.title;
+  const editeur = c.publisher?.trim();
+  if (editeur && !SIGLE_SEUL.test(editeur)) return editeur;
+  try {
+    return new URL(c.url).hostname.replace(/^www\./, "");
+  } catch {
+    return c.title;
+  }
+}
+
 /** « 15 décembre 2026 » (UTC : la même date au build et à la requête). */
 export function dateLongue(d: Date | string): string {
   return new Date(d).toLocaleDateString("fr-FR", {

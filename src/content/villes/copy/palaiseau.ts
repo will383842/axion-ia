@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const PALAISEAU_COPY: VilleCopy = {
   pitchFr:
-    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA.com y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
+    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA.com y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans outil à assembler.",
   pitchEn:
-    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA.com y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
+    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA.com y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans outil à assembler.",
   directAnswerFr:
-    "À Palaiseau, Axion-IA.com intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
+    "À Palaiseau, Axion-IA.com intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais avec des outils à assembler. Nous nous déplaçons dans votre entreprise, partout en France.",
   directAnswerEn:
-    "À Palaiseau, Axion-IA.com intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
+    "À Palaiseau, Axion-IA.com intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais avec des outils à assembler. Nous nous déplaçons dans votre entreprise, partout en France.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Palaiseau est au cœur du cluster Paris-Saclay, l'un des principaux pôles scientifiques européens. La commune héberge l'École polytechnique, Télécom Paris, l'ENSTA Paris, ainsi que des centres de recherche d'Onera, du CEA et de Danone. Elle appartient à la communauté d'agglomération Paris-Saclay (créée en 2016 par fusion de deux intercommunalités) et est desservie par le RER B, le RER C et de nombreuses lignes de bus, avec des extensions prévues via le Grand Paris Express.",
@@ -40,8 +40,8 @@ export const PALAISEAU_COPY: VilleCopy = {
       en: "Intervenir à Palaiseau pour automatiser les flux administratifs, le reporting et les intégrations API des startups deeptech et PME du plateau de Saclay.",
     },
     implementation: {
-      fr: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME locales — sans no-code.",
-      en: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME locales — sans no-code.",
+      fr: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME locales — sans outil à assembler.",
+      en: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME locales — sans outil à assembler.",
     },
     unAUn: {
       fr: "Accompagner en un-à-un les dirigeants de TPE et PME palaisiennes — sessions personnalisées dans vos locaux, à proximité des grandes écoles et centres de recherche.",
@@ -51,9 +51,9 @@ export const PALAISEAU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Palaiseau, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu unique en France : les spin-offs deeptech sorties de l'incubateur X-Tech du Drahi – X Novation Center, les jeunes pousses de l'École polytechnique, de Télécom Paris et de l'ENSTA, et les équipes R&D des centres implantés sur le plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). Nous construisons des produits IA-native — chatbots RAG sur corpus scientifique, moteurs de recherche sémantique, portails de valorisation de brevets, interfaces de pilotage de données expérimentales — en code custom, hébergés en Union européenne, sans verrou éditeur ni no-code.",
+        hero: "À Palaiseau, Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour un tissu unique en France : les spin-offs deeptech sorties de l'incubateur X-Tech du Drahi – X Novation Center, les jeunes pousses de l'École polytechnique, de Télécom Paris et de l'ENSTA, et les équipes R&D des centres implantés sur le plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). Nous construisons des produits IA-native — chatbots RAG sur corpus scientifique, moteurs de recherche sémantique, portails de valorisation de brevets, interfaces de pilotage de données expérimentales — en code custom, hébergés en Union européenne, sans verrou éditeur ni outils à assembler.",
         whyHere: [
-          "Palaiseau concentre un vivier rare de startups deeptech : l'accélérateur X-UP et l'incubateur X-Tech du Drahi – X Novation Center hébergent une trentaine de jeunes pousses qui ont besoin de sites vitrines crédibles et de SaaS solides pour lever et vendre.",
+          "Palaiseau concentre un vivier rare de startups deeptech : l'accélérateur X-UP et l'incubateur X-Tech du Drahi – X Novation Center hébergent une trentaine de jeunes pousses qui ont besoin de sites vitrines crédibles et de logiciels en ligne solides pour lever et vendre.",
           "Le secteur dominant est la recherche appliquée — photovoltaïque (IPVF), nanotechnologies (C2N, CEA-List Nano-INNOV), instrumentation (Horiba), systèmes embarqués : nous savons transformer un corpus scientifique dense en search sémantique, chatbot documentaire et portail technique exploitables.",
           "Les équipes des grands centres R&D du plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research) pilotent des projets data qui réclament des interfaces web sur mesure et des intégrations API — pas des templates génériques.",
           "L'écosystème se densifie avec la ZAC du Quartier de l'École polytechnique (EPA Paris-Saclay) et la future gare Palaiseau de la ligne 18 du Grand Paris Express : les structures locales préparent leur visibilité web pour cette montée en puissance.",
@@ -67,7 +67,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettage des écrans (mobile-first) et choix de l'architecture : site vitrine deeptech, application SaaS, e-commerce ou portail documentaire. On arbitre le socle technique (Next.js, CMS headless ou e-commerce multi-CMS) selon votre équipe et votre roadmap, pas selon une stack imposée.",
+              "Maquettage des écrans (mobile-first) et choix de l'architecture : site vitrine deeptech, application en ligne, e-commerce ou portail documentaire. On arbitre le socle technique (Next.js, CMS headless ou e-commerce multi-CMS) selon votre équipe et votre roadmap, pas selon une stack imposée.",
           },
           {
             step: "Intégration IA sur vos données",
@@ -88,15 +88,15 @@ export const PALAISEAU_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Site vitrine ou MVP SaaS",
+            price: "Site vitrine ou MVP de logiciel en ligne",
             detail:
-              "Pour les indépendants, micro-structures et startups en amorçage de l'incubateur X-Tech : site vitrine deeptech crédible ou premier produit SaaS avec une brique IA (chatbot, search) pour convaincre investisseurs et premiers clients.",
+              "Pour les indépendants, micro-structures et startups en amorçage de l'incubateur X-Tech : site vitrine deeptech crédible ou premier produit en ligne avec une brique IA (chatbot, search) pour convaincre investisseurs et premiers clients.",
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
-              "Pour les spin-offs de l'École polytechnique / Télécom Paris en croissance et les PME numériques du plateau : application SaaS multi-utilisateurs, e-commerce multi-CMS ou portail métier avec RAG sur votre corpus scientifique et intégrations API.",
+              "Pour les spin-offs de l'École polytechnique / Télécom Paris en croissance et les PME numériques du plateau : application en ligne multi-utilisateurs, e-commerce multi-CMS ou portail métier avec RAG sur votre corpus scientifique et intégrations API.",
           },
           {
             sizeLabel: "ETI",
@@ -114,19 +114,19 @@ export const PALAISEAU_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les startups de l'incubateur X-Tech et de l'accélérateur X-UP de Polytechnique ?",
-            a: "Oui. Les jeunes pousses deeptech du Drahi – X Novation Center sont précisément notre cœur de cible à Palaiseau. Nous livrons des sites vitrines crédibles et des MVP SaaS avec brique IA en code custom, pensés pour convaincre un jury de levée ou un premier client industriel, sans no-code.",
+            a: "Oui. Les jeunes pousses deeptech du Drahi – X Novation Center sont précisément notre cœur de cible à Palaiseau. Nous livrons des sites vitrines crédibles et des MVP de logiciel en ligne avec brique IA en code custom, pensés pour convaincre un jury de levée ou un premier client industriel, sans outil à assembler.",
           },
           {
             q: "Pouvez-vous construire une recherche sémantique ou un chatbot sur un corpus scientifique ?",
             a: "Oui, c'est un cas fréquent sur le plateau de Saclay. Pour les équipes proches du C2N, de Nano-INNOV (CEA-List), de l'IPVF ou des centres R&D, nous développons des chatbots RAG et des moteurs de recherche sémantique branchés sur vos publications, brevets et rapports — avec gestion fine de la confidentialité et hébergement Union européenne.",
           },
           {
-            q: "Quel délai pour démarrer un projet de site ou de SaaS à Palaiseau ?",
+            q: "Quel délai pour démarrer un projet de site ou de logiciels en ligne à Palaiseau ?",
             a: "Un devis est établi à partir de 24 à 48 h selon la complexité, après un premier échange. Le kick-off a ensuite lieu sur site à Palaiseau pour cadrer données, parcours utilisateurs et architecture avant tout développement.",
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
-            a: "Nous couvrons l'ensemble : conception UX/UI, sites responsive mobile-first, e-commerce multi-CMS et plateformes SaaS, avec l'IA intégrée nativement (chatbot, search, agents). C'est utile pour les spin-offs qui ont besoin d'un produit complet, pas seulement d'une démo technologique.",
+            a: "Nous couvrons l'ensemble : conception UX/UI, sites responsive mobile-first, e-commerce multi-CMS et plateformes en ligne, avec l'IA intégrée nativement (chatbot, search, agents). C'est utile pour les spin-offs qui ont besoin d'un produit complet, pas seulement d'une démo technologique.",
           },
           {
             q: "Mes données de recherche et mon code restent-ils confidentiels et chez moi ?",
@@ -134,10 +134,10 @@ export const PALAISEAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis établi à partir de 24 à 48 h selon la complexité, kick-off sur site à Palaiseau. Code custom intégralement transféré, hébergement Union européenne conforme RGPD et AI Act (minimisation, journalisation, droit à l'effacement), aucun verrou éditeur ni dépendance contractuelle. Vos équipes — qu'il s'agisse d'une startup X-Tech, d'une spin-off de l'École polytechnique ou d'un centre R&D du plateau — gardent la maîtrise pleine du code, des modèles et des contenus, et le projet reste portable vers tout intégrateur du cluster Paris-Saclay.",
+          "Devis établi selon la complexité, kick-off sur site à Palaiseau. Code custom intégralement transféré, hébergement Union européenne conforme RGPD et AI Act (minimisation, journalisation, droit à l'effacement), aucun verrou éditeur ni dépendance contractuelle. Vos équipes — qu'il s'agisse d'une startup X-Tech, d'une spin-off de l'École polytechnique ou d'un centre R&D du plateau — gardent la maîtrise pleine du code, des modèles et des contenus, et le projet reste portable vers tout intégrateur du cluster Paris-Saclay.",
       },
       en: {
-        hero: "In Palaiseau, Axion-IA.com builds AI-augmented websites and SaaS platforms for a fabric found nowhere else in France: the deeptech spin-offs from the X-Tech incubator at the Drahi – X Novation Center, the startups out of École polytechnique, Télécom Paris and ENSTA, and the R&D teams of the centres on the plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). We ship AI-native products — RAG chatbots on scientific corpora, semantic search engines, patent valorisation portals, experimental-data dashboards — in custom code, hosted in the European Union, with no vendor lock-in and no no-code.",
+        hero: "In Palaiseau, Axion-IA.com builds AI-augmented websites and online software platforms for a fabric found nowhere else in France: the deeptech spin-offs from the X-Tech incubator at the Drahi – X Novation Center, the startups out of École polytechnique, Télécom Paris and ENSTA, and the R&D teams of the centres on the plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). We ship AI-native products — RAG chatbots on scientific corpora, semantic search engines, patent valorisation portals, experimental-data dashboards — in custom code, hosted in the European Union, with no vendor lock-in and no no-code.",
         whyHere: [
           "Palaiseau concentrates a rare pool of deeptech startups: the X-UP accelerator and X-Tech incubator at the Drahi – X Novation Center host about thirty young ventures that need credible showcase sites and solid SaaS to raise funds and sell.",
           "The dominant sector is applied research — photovoltaics (IPVF), nanotechnologies (C2N, CEA-List Nano-INNOV), instrumentation (Horiba), embedded systems: we turn dense scientific corpora into usable semantic search, documentary chatbots and technical portals.",
@@ -182,7 +182,7 @@ export const PALAISEAU_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Bespoke SaaS platform",
             detail:
-              "For growing École polytechnique / Télécom Paris spin-offs and digital SMEs on the plateau: multi-user SaaS application, multi-CMS e-commerce or business portal with RAG on your scientific corpus and API integrations.",
+              "For growing École polytechnique / Télécom Paris spin-offs and digital SMEs on the plateau: multi-user online software application, multi-CMS e-commerce or business portal with RAG on your scientific corpus and API integrations.",
           },
           {
             sizeLabel: "ETI",
@@ -208,7 +208,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           },
           {
             q: "How long before a website or SaaS project starts in Palaiseau?",
-            a: "A quote is issued from 24 to 48 h depending on complexity, after a first exchange. The kick-off then takes place on site in Palaiseau to frame data, user journeys and architecture before any development.",
+            a: "A quote is issued depending on complexity, after a first exchange. The kick-off then takes place on site in Palaiseau to frame data, user journeys and architecture before any development.",
           },
           {
             q: "Do you handle UX/UI, mobile and e-commerce, or only the AI?",
@@ -220,7 +220,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24 to 48 h depending on complexity, kick-off on site in Palaiseau. Custom code fully transferred, European Union GDPR- and AI Act-compliant hosting (minimisation, logging, right to erasure), no vendor lock-in or contractual dependency. Your teams — whether an X-Tech startup, an École polytechnique spin-off or a plateau R&D centre — keep full control of the code, models and content, and the project stays portable to any integrator in the Paris-Saclay cluster.",
+          "Quote issued depending on complexity, kick-off on site in Palaiseau. Custom code fully transferred, European Union GDPR- and AI Act-compliant hosting (minimisation, logging, right to erasure), no vendor lock-in or contractual dependency. Your teams — whether an X-Tech startup, an École polytechnique spin-off or a plateau R&D centre — keep full control of the code, models and content, and the project stays portable to any integrator in the Paris-Saclay cluster.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const PALAISEAU_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit à Palaiseau ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
+      a: "Notre équipe intervient après validation du brief. Rapport d'audit sur place remis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Palaiseau couvrez-vous également ?",

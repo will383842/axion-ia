@@ -53,10 +53,10 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Ris-Orangis (91), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très concret : transporteurs et logisticiens des Z.A. de l'Orme Pomponne et des Terres Saint-Lazare (L4 Logistics, Bansard International, ULS Transports, Lidl), back-offices data comme l'établissement PMU du Bois de l'Hôtel-Dieu, commerces et artisans du BTP du sud francilien, équipements culturels et associatifs autour du Plan. Portails de suivi de fret, espaces clients B2B, sites métiers dopés au RAG, chatbots et search sémantique — code sur mesure, hébergement Union européenne RGPD, zéro verrou éditeur. UX/UI, mobile et e-commerce multi-CMS inclus.",
+        hero: "À Ris-Orangis (91), Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique très concret : transporteurs et logisticiens des Z.A. de l'Orme Pomponne et des Terres Saint-Lazare (L4 Logistics, Bansard International, ULS Transports, Lidl), back-offices data comme l'établissement PMU du Bois de l'Hôtel-Dieu, commerces et artisans du BTP du sud francilien, équipements culturels et associatifs autour du Plan. Portails de suivi de fret, espaces clients B2B, sites métiers dopés au RAG, chatbots et search sémantique — code sur mesure, hébergement Union européenne RGPD, zéro verrou éditeur. UX/UI, mobile et e-commerce multi-CMS inclus.",
         whyHere: [
           "Ris-Orangis est d'abord un nœud logistique de la grande couronne sud, le long de la Seine et de l'A6 : les Z.A. de l'Orme Pomponne (L4 Logistics, Bansard International) et des Terres Saint-Lazare concentrent transport, entreposage et négoce — d'où une forte demande de portails de suivi de fret, d'espaces transporteurs et d'EDI augmentés par l'IA.",
-          "La présence d'un back-office data d'envergure comme l'établissement PMU (Chemin du Bois de l'Hôtel-Dieu) ancre localement la culture du traitement de flux et de la donnée à grande échelle, terrain naturel pour des plateformes SaaS IA-native et des interfaces analytiques.",
+          "La présence d'un back-office data d'envergure comme l'établissement PMU (Chemin du Bois de l'Hôtel-Dieu) ancre localement la culture du traitement de flux et de la donnée à grande échelle, terrain naturel pour des plateformes en ligne IA-native et des interfaces analytiques.",
           "Le tissu TPE/PME dominant (commerce, BTP second œuvre, services aux entreprises — 1er secteur en créations d'entreprises en 2024) a besoin de sites métiers simples mais intelligents : devis automatisés, prise de rendez-vous, suivi client, visibilité locale sur Grand Paris Sud.",
           "Les acteurs culturels et de l'événementiel — au premier rang desquels Le Plan, SMAC labellisée (830 + 150 places, studios, label) près de la gare Orangis-Bois de l'Épine — et les opérations d'aménagement Docks de Ris et Le Plateau appellent des sites billetterie, agenda et portails riverains performants.",
         ],
@@ -102,7 +102,7 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour les acteurs logistiques et data structurants du bassin (profils proches d'un back-office PMU ou d'un commissionnaire comme Bansard International) : application web sur mesure, agents conversationnels, intégrations ERP/EDI, gouvernance des données.",
           },
@@ -128,7 +128,7 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
           },
           {
             q: "Proposez-vous de l'e-commerce et du multi-CMS, ou seulement du sur-mesure ?",
-            a: "Les deux. Nous faisons de l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) pour les commerces et négociants, et du code 100 % sur mesure pour les plateformes SaaS IA-native. UX/UI, version mobile et accessibilité sont systématiquement inclus, jamais en option.",
+            a: "Les deux. Nous faisons de l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) pour les commerces et négociants, et du code 100 % sur mesure pour les plateformes en ligne IA-native. UX/UI, version mobile et accessibilité sont systématiquement inclus, jamais en option.",
           },
           {
             q: "Sous quel délai démarrez-vous un projet à Ris-Orangis ?",
@@ -136,13 +136,13 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code et données vous appartiennent : aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com, sites repris par n'importe quel prestataire francilien ou en interne. Hébergement Union européenne RGPD par défaut, sauvegardes et plan de reprise documentés. UX/UI, version mobile et accessibilité inclus dans chaque projet. Devis à partir de 24 à 48 h selon la complexité ; performances Web Vitals contrôlées avant mise en ligne.",
+          "Code et données vous appartiennent : aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com, sites repris par n'importe quel prestataire francilien ou en interne. Hébergement Union européenne RGPD par défaut, sauvegardes et plan de reprise documentés. UX/UI, version mobile et accessibilité inclus dans chaque projet. Devis selon la complexité ; performances Web Vitals contrôlées avant mise en ligne.",
       },
       en: {
-        hero: "In Ris-Orangis (91), Axion-IA.com builds AI-augmented websites and SaaS platforms for a very concrete local economy: hauliers and logistics operators in the Orme Pomponne and Terres Saint-Lazare business zones (L4 Logistics, Bansard International, ULS Transports, Lidl), data back-offices such as the PMU site at Bois de l'Hôtel-Dieu, retailers and construction trades across the southern Paris region, and cultural venues around Le Plan. Freight-tracking portals, B2B customer areas, RAG-powered business sites, chatbots and semantic search — custom code, European Union GDPR hosting, zero vendor lock-in. UX/UI, mobile and multi-CMS e-commerce included.",
+        hero: "In Ris-Orangis (91), Axion-IA.com builds AI-augmented websites and online software platforms for a very concrete local economy: hauliers and logistics operators in the Orme Pomponne and Terres Saint-Lazare business zones (L4 Logistics, Bansard International, ULS Transports, Lidl), data back-offices such as the PMU site at Bois de l'Hôtel-Dieu, retailers and construction trades across the southern Paris region, and cultural venues around Le Plan. Freight-tracking portals, B2B customer areas, RAG-powered business sites, chatbots and semantic search — custom code, European Union GDPR hosting, zero vendor lock-in. UX/UI, mobile and multi-CMS e-commerce included.",
         whyHere: [
           "Ris-Orangis is first and foremost a logistics hub of the southern Paris outer ring, along the Seine and the A6: the Orme Pomponne (L4 Logistics, Bansard International) and Terres Saint-Lazare zones concentrate transport, warehousing and trade — driving strong demand for freight-tracking portals, haulier areas and AI-augmented EDI.",
-          "The presence of a large-scale data back-office such as the PMU establishment (Chemin du Bois de l'Hôtel-Dieu) anchors a local culture of high-volume flow and data processing, a natural ground for AI-native SaaS platforms and analytical interfaces.",
+          "The presence of a large-scale data back-office such as the PMU establishment (Chemin du Bois de l'Hôtel-Dieu) anchors a local culture of high-volume flow and data processing, a natural ground for AI-native online software platforms and analytical interfaces.",
           "The dominant TPE/PME fabric (retail, construction trades, business services — the top sector for new business registrations in 2024) needs simple but smart business sites: automated quotes, online booking, customer tracking, local visibility across Grand Paris Sud.",
           "Cultural and events players — chief among them Le Plan, a state-labelled SMAC (830 + 150 seats, studios, label) near Orangis-Bois de l'Épine station — and the Docks de Ris and Le Plateau urban projects call for high-performance ticketing, listings and resident-facing portals.",
         ],

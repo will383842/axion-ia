@@ -1,11 +1,14 @@
 /**
  * Lot 6-D — le menu ne propose à aucun rôle une page de la rubrique qui lui est refusée.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav } from "@/lib/admin-nav";
+import { ecransFermes } from "@/server/auth/ecrans-par-role";
 import { peutOuvrirRubriqueApporteurs, ROLES_ADMIN } from "@/server/auth/habilitations";
+
+vi.mock("@/auth", () => ({ auth: async () => null }));
 
 const CLES = [
   "APPORTEUR_CONSOLE_V10_ENABLED",
@@ -62,6 +65,38 @@ describe.each(ROLES_ADMIN)("menu des apporteurs, rôle %s", (role) => {
         (i) => !dansLaRubrique(i),
       ),
     );
+  });
+});
+
+/** Comme le layout : le menu construit, puis les écrans que leur page refuse au rôle. */
+function affiche(role: string): string[] {
+  const fermes = ecransFermes("p", role, () => true);
+  return menu(role)
+    .map((i) => i.href)
+    .filter((h) => !fermes.has(h));
+}
+
+const RESERVEES = [
+  "apporteurs",
+  "apporteurs/entreprises",
+  "apporteurs/commissions",
+  "apporteurs/releves",
+  "contacts/commercial",
+  "tunnels/apporteurs",
+  "qr-codes/cartes-apporteurs",
+];
+const RESERVEES_V10 = ["apporteurs/a-traiter", "apporteurs/retours"];
+
+describe.each([false, true])("menu affiché, console V10 %s", (allumee) => {
+  it.each(ROLES_ADMIN)("rôle %s : chaque adresse présente ou retirée", (role) => {
+    if (allumee) for (const c of CLES) process.env[c] = "true";
+    const hrefs = affiche(role);
+    const ouverte = role !== "editor" && role !== "reader";
+    for (const chemin of [...RESERVEES, ...(allumee ? RESERVEES_V10 : [])]) {
+      expect(hrefs.includes(`${BASE}/${chemin}`), chemin).toBe(ouverte);
+    }
+    expect(hrefs).toContain(`${BASE}/apporteurs/challenges`);
+    expect(hrefs.includes(`${BASE}/apporteurs/pilotage`)).toBe(allumee);
   });
 });
 

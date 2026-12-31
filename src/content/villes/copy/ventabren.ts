@@ -65,7 +65,7 @@ export const VENTABREN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ventabren ?",
-      a: "Nos consultants interviennent sur site à Ventabren sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+      a: "Nos consultants interviennent sur site à Ventabren. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

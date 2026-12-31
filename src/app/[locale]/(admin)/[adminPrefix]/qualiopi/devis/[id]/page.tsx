@@ -61,6 +61,7 @@ import {
   motifEcheancierRompu,
   totalHtLignesDevis,
 } from "@/server/qualiopi/devis/palier-suivant";
+import { facturesDesSessions, sessionsDuDevis } from "@/server/qualiopi/sessions/reaffectation";
 import { FacturerDevisButtons } from "@/components/admin/qualiopi/FacturerDevisButtons";
 import { getDevis } from "@/server/qualiopi/crm/devis";
 import { bandeauEtatFonds } from "@/server/qualiopi/financements/etat-fonds-opco";
@@ -73,6 +74,7 @@ import { libelleReglementDevis } from "@/server/qualiopi/devis/libelles-reglemen
 import { prisma } from "@/lib/prisma";
 import {
   factureEteinteSansPaiement,
+  factureVivante,
   htCompteSurDevisCents,
   SELECT_FACTURE_LIEE_DEVIS,
 } from "@/server/qualiopi/financements/facture-vivante";
@@ -89,6 +91,7 @@ import {
   formatDateParis,
   validiteBrouillonModifiable,
   devisAEstimationTiersFigee,
+  formatJourValidite,
 } from "@/components/admin/qualiopi/devis-validite";
 import { SiretEtablissementDevis } from "@/components/admin/qualiopi/SiretEtablissementDevis";
 import { lireSiretsDevis } from "@/features/apporteurs-reseau/etablissement-presentation";
@@ -112,6 +115,7 @@ import {
   libelleSignaturePapier,
 } from "@/components/admin/qualiopi/DevisScanPapierEntree";
 import { peutSignerPourOrganisme } from "@/server/qualiopi/documents/signature/garde-engagement";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 export const dynamic = "force-dynamic";
 
@@ -251,6 +255,12 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   // Même filtre que l'action : une facture non payée annulée par avoir ne compte plus.
   const comptees = facturesLiees.filter((f) => !factureEteinteSansPaiement(f));
   const dejaFactureHtCents = comptees.reduce((acc, f) => acc + htCompteSurDevisCents(f), 0);
+  // Parts facturées depuis les sessions : le bouton dit alors « solde », pas « totalité ».
+  // Libellé seul : une lecture en panne ne bloque rien, l'action recompte de son côté.
+  const partsDejaFacturees = await sessionsDuDevis(prisma, devis.id)
+    .then((ids) => (ids.length === 0 ? [] : facturesDesSessions(prisma, ids)))
+    .then((parts) => parts.some(factureVivante))
+    .catch(() => false);
 
   // Devis à formules : palier d'échéancier suivant (pré-remplit le bloc de facturation).
   // Inerte interrupteur éteint ou sans offre/formule retenue : le bloc reste celui d'avant.
@@ -486,7 +496,8 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   });
 
   const isExpired =
-    (devis.statut === "brouillon" || devis.statut === "envoye") && devis.dateValidite < new Date();
+    (devis.statut === "brouillon" || devis.statut === "envoye") &&
+    !devisDansSaValidite(devis.dateValidite, new Date());
   // Affichage du bloc « Validité » : le statut `expire` porte aussi la mention « (expiré) ».
   const validiteAfficheeExpiree = isExpired || devis.statut === "expire";
   // Date imprimée sur le PDF scellé (chaîne brute de la photo) : si elle diffère de la date en
@@ -558,7 +569,8 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   }
   // Pour un devis expiré, `isExpired` est faux : la validité dépassée se lit sur la date elle-même.
   const validiteDepasseeScan =
-    (devis.statut === "envoye" || devis.statut === "expire") && devis.dateValidite < new Date();
+    (devis.statut === "envoye" || devis.statut === "expire") &&
+    !devisDansSaValidite(devis.dateValidite, new Date());
   const ligneSignature = (s: (typeof signatures)[number]) => (
     <li
       key={s.id}
@@ -773,7 +785,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
                   : infoValueCls
               }
             >
-              {formatDate(devis.dateValidite)}
+              {formatJourValidite(devis.dateValidite)}
               {validiteAfficheeExpiree && (
                 <span className="ml-[var(--space-admin-1)] text-[length:var(--text-admin-xs)]">
                   (expiré)
@@ -1120,7 +1132,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           >
             {devis.documentGenereId === null
               ? "Aucune pièce n'a été générée pour ce devis : le client ne peut pas signer en ligne. Réviser le devis pour le réémettre."
-              : "Le client n'a pas encore signé. Le lien de signature lui a été envoyé avec le devis ; renvoyer l'email émet un nouveau lien et invalide l'ancien IMMÉDIATEMENT, avant même la validation de l'e-mail en corbeille : si l'e-mail est refusé ou supprimé, le client n'a plus de lien valable (il faudra alors renvoyer à nouveau)."}
+              : "Le client n'a pas encore signé. Le lien de signature lui a été envoyé avec le devis. Renvoyer l'e-mail crée un nouveau lien. Avec validation, l'ancien reste valable jusqu'au départ réel ; sans validation, il est remplacé au clic, et rendu si rien n'est parti."}
           </p>
         ) : null}
       </section>
@@ -1142,7 +1154,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
             devisId={devis.id}
             signataireNom={signataireNomFiche}
             organismeNom={identiteOrganisme.raisonSociale}
-            validiteDepassee={validiteDepasseeScan ? formatDate(devis.dateValidite) : null}
+            validiteDepassee={validiteDepasseeScan ? formatJourValidite(devis.dateValidite) : null}
             verserAction={verserScanDevisSigneAction}
           />
         </section>
@@ -1165,6 +1177,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           signeDesDeuxParties={signeDesDeuxParties}
           repriseParRelance={repriseParRelance}
           remisEnMainPropre={remisEnMainPropre}
+          pieceGeneree={devis.documentGenereId !== null}
           peutConclure={peutEngager(acces.role, "conclure_devis")}
           peutEcrire={acces.peutEcrire}
           dateValiditeIso={devis.dateValidite.toISOString()}
@@ -1269,6 +1282,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
               ? { palierSuivant: lecturePalier.palier }
               : {})}
             {...(palierIndisponible !== null ? { palierIndisponible } : {})}
+            partsDejaFacturees={partsDejaFacturees}
           />
         </section>
       )}

@@ -61,7 +61,7 @@ export const PARAY_VIEILLE_POSTE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Paray-Vieille-Poste  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis écrit après un premier échange.",
     },
     {
       q: "Intervenez-vous aussi à Orly et Thiais ?",
