@@ -58,6 +58,7 @@ import {
 } from "./roles/commun";
 import { MARQUE_DESACCORD } from "./desaccord";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
+import { avecReperes } from "./roles/reperes-droit";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import {
   ligneJournalConnaissances,
@@ -86,6 +87,8 @@ import {
 } from "./roles/seo-article";
 import {
   creerControleChiffres,
+  sujetDe,
+  texteDeLArticle,
   redigerArticle,
   reecrireSections,
   type ArticleRedige,
@@ -1378,7 +1381,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       verificationCibleeFaite = true;
       try {
         ({ validees, doutes } = await verifierPhrasesCiblees(
-          { ...apres, faits },
+          avecReperes({ ...apres, faits }, [...sujetDe(entree), ...texteDeLArticle(apres)]),
           cibles,
           ports.appel,
           compteur,
@@ -2684,8 +2687,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           sansReserve: !reserveDeLaChaine && porteSansReserve(sortie),
         });
       };
-      // Lot porte : défauts non graves (échecs corrigeables seuls, note ≥ 85, plafond de coût tenu).
-      // Les seuils 70/85 et les critères durs ou dérogeables restent stricts.
+      // Lot porte : défauts non graves (échecs corrigeables seuls, note ≥ 75, plafond de coût tenu).
+      // Les seuils 70/75 et les critères durs ou dérogeables restent stricts.
       const tolerables =
         noteValide(sortie.note) &&
         sortie.note >= SEUIL_PUBLICATION_DEPART &&
@@ -3619,7 +3622,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       };
 
       // C37e : mêmes « tolérables » que la voie principale (lot porte) : défauts corrigeables seuls,
-      // note ≥ 85, plafond de coût tenu. Les défauts graves, durs ou dérogeables gardent le refus.
+      // note ≥ 75, plafond de coût tenu. Les défauts graves, durs ou dérogeables gardent le refus.
       const tolerables =
         noteValide(sortie.note) &&
         sortie.note >= SEUIL_PUBLICATION_DEPART &&

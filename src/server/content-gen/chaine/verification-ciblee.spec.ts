@@ -477,6 +477,24 @@ describe("E4 : après l'éditeur", () => {
     });
   });
 
+  it("la vérification ciblée reçoit les repères de droit du texte", async () => {
+    const suite = " L'AI Act s'applique aussi à ce registre.";
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article: art(FAUSSE, suite),
+      problemes: [],
+    } as never);
+    editer(art(JUSTE, suite));
+    const { p } = ports();
+    let vu = "";
+    const appel: AppelModele = async (req) => {
+      if (req.outils === undefined) vu = req.user;
+      return p.appel(req);
+    };
+    await lancer({ ...p, appel });
+    expect(vu).toContain("https://eur-lex.europa.eu/eli/reg/2026/1744/oj");
+  });
+
   it("l'éditeur ne corrige pas : réserve", async () => {
     editer(art(FAUSSE));
     reponseCiblee = douter;

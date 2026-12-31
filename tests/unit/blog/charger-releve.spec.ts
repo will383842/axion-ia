@@ -54,6 +54,12 @@ describe("chargerReleve", () => {
     expect(snap).not.toHaveBeenCalled();
   });
 
+  it("titre du plan demandé en « chiffres » (blog_from_title) : aucun relevé lu, donc Analyse", async () => {
+    job.mockResolvedValue({ contentType: "blog_from_title", startedAt: APRES, createdAt: APRES });
+    expect(await chargerReleve("j1")).toBeNull();
+    expect(histo).not.toHaveBeenCalled();
+  });
+
   const JOB = { contentType: "barometer_insight", startedAt: APRES, createdAt: APRES };
   const HISTO = {
     computedAt: AVANT,

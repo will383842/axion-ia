@@ -301,6 +301,18 @@ export default async function BlogArticle({ params }: Props) {
     if (isFr) {
       const tombstone = await findArticleTombstone(slug);
       if (tombstone) {
+        // Refonte 2027 : même message, mêmes signaux « noindex », dessin 2027.
+        if (await pageNouvelle("blog-article", locale)) {
+          const { Tombstone2027 } = await import("@/components/content-gen/Tombstone2027");
+          return (
+            <Tombstone2027
+              title={tombstone.title}
+              reason={tombstone.reason}
+              backHref="/blog"
+              backLabel="Voir tous les articles"
+            />
+          );
+        }
         return (
           <Tombstone
             title={tombstone.title}

@@ -92,7 +92,7 @@ export const SYSTEM_EDITEUR = [
 
 /** Ajoutée à la consigne seulement s'il y a des phrases à ramener : exception à « sans changer le fond ». */
 const CONSIGNE_NUANCES =
-  "Exception à « ne change pas le fond » : ramène chaque phrase du bloc « phrases-a-ramener-a-la-source » à ce que dit l'extrait ou le dossier fourni avec elle, sans rien ajouter, en gardant ses nombres, ses années et ses liens. Si rien ne la soutient et qu'elle n'a ni nombre ni lien, supprime-la.";
+  "Exception à « ne change pas le fond » : ramène chaque phrase du bloc « phrases-a-ramener-a-la-source » à ce que dit l'extrait ou le dossier fourni avec elle, sans rien ajouter, en gardant ses nombres et ses liens. Tu peux en retirer une année que la source ne soutient pas (jamais celle d'un nom de norme), sans ajouter aucun nombre. Si rien ne la soutient et qu'elle n'a ni nombre ni lien, supprime-la.";
 
 /** Ajoutée seulement si l'avis vise le calcul d'un exemple fictif : la fusion l'admet alors. */
 export const CONSIGNE_CALCUL =
