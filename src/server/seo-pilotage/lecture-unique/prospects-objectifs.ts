@@ -13,6 +13,8 @@ import {
   type JourObjectif,
   type LigneObjectifArrivee,
 } from "../sources-site";
+import { phraseEchecLecture } from "../sources-site/cause-lecture";
+import { codeCauseEchec, phraseCause } from "../ecran/cause-echec";
 
 export const PEREMPTION_OBJECTIFS_JOURS = 2;
 const MS_JOUR = 86_400_000;
@@ -42,14 +44,22 @@ export type ProspectsObjectifs =
       readonly tronque: boolean;
       readonly objectifs: ReadonlyArray<ObjectifProspects>;
     }
-  | { readonly etat: "indisponible"; readonly raison: string };
+  | {
+      readonly etat: "indisponible";
+      readonly raison: string;
+      /** La raison exacte de l'échec, en une phrase fixe. */
+      readonly detail?: string;
+    };
 
 export function construireProspectsObjectifs(
   instantane: unknown,
   maintenant: Date,
 ): ProspectsObjectifs {
   const r = objectifsDeLInstantane(instantane);
-  if (r.statut === "indisponible") return { etat: "indisponible", raison: r.raison };
+  if (r.statut === "indisponible") {
+    const detail = phraseEchecLecture("detail" in r ? r.detail : undefined);
+    return { etat: "indisponible", raison: r.raison, ...(detail ? { detail } : {}) };
+  }
   const calcule =
     instantane && typeof instantane === "object"
       ? (instantane as { calculeLe?: unknown }).calculeLe
@@ -96,7 +106,13 @@ export async function lireProspectsObjectifs(
     });
     if (!ligne) return { etat: "indisponible", raison: "instantane_absent" };
     return construireProspectsObjectifs(ligne.value, maintenant);
-  } catch {
-    return null;
+  } catch (err) {
+    // Cause de la lecture en base, prise dans la liste fermée des causes d'échec.
+    const brut = err instanceof Error ? err.message : String(err);
+    return {
+      etat: "indisponible",
+      raison: "lecture_base",
+      detail: `${phraseCause(codeCauseEchec(brut))}.`,
+    };
   }
 }

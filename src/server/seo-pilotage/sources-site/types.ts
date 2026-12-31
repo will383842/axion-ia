@@ -82,7 +82,10 @@ export type ResultatObjectifs =
       /** Vrai si la liste est incomplète (limite de lignes atteinte ou pages en surnombre). */
       readonly tronque: boolean;
     }
-  | Indisponible;
+  | (Indisponible & {
+      /** Code fermé de l'échec (`cause-lecture.ts`). */
+      readonly detail?: string;
+    });
 
 export interface LigneErreursPage {
   readonly chemin: string;

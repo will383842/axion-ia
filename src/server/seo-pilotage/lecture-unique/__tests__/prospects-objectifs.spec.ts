@@ -97,7 +97,26 @@ describe("construireProspectsObjectifs", () => {
 });
 
 describe("lireProspectsObjectifs", () => {
-  it("base illisible → null ; pas de ligne → indisponible", async () => {
+  it("échec de lecture : la raison exacte est rendue, jamais le texte brut", async () => {
+    const releve = {
+      contentGenConfig: {
+        findUnique: async () => ({
+          value: {
+            objectifs28j: {
+              statut: "indisponible",
+              raison: "plausible_injoignable",
+              detail: "http_401",
+            },
+          },
+        }),
+      },
+    };
+    expect(await lireProspectsObjectifs(releve as never, MAINTENANT)).toMatchObject({
+      detail: "La clé de lecture est refusée (401).",
+    });
+  });
+
+  it("base illisible → indisponible avec sa cause ; pas de ligne → indisponible", async () => {
     const ko = {
       contentGenConfig: {
         findUnique: async () => {
@@ -105,7 +124,11 @@ describe("lireProspectsObjectifs", () => {
         },
       },
     };
-    expect(await lireProspectsObjectifs(ko as never, MAINTENANT)).toBeNull();
+    expect(await lireProspectsObjectifs(ko as never, MAINTENANT)).toMatchObject({
+      etat: "indisponible",
+      raison: "lecture_base",
+      detail: expect.stringContaining("cause non reconnue"),
+    });
     const vide = { contentGenConfig: { findUnique: async () => null } };
     expect(await lireProspectsObjectifs(vide as never, MAINTENANT)).toEqual({
       etat: "indisponible",

@@ -16,6 +16,7 @@ import type {
   ResultatPagesArrivee,
   ResultatPlausible,
 } from "./types";
+import { codeEchecLecture } from "./cause-lecture";
 
 type Env = Readonly<Record<string, string | undefined>>;
 type Fetcheur = (url: string, init: RequestInit) => Promise<Response>;
@@ -440,9 +441,13 @@ export async function lireObjectifs28j(
       filters: filtres,
       pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
     });
-  } catch {
-    // Motif fixe : ni la clé, ni l'URL, ni le corps de la réponse.
-    return { statut: "indisponible", raison: "plausible_injoignable" };
+  } catch (err) {
+    // Motif et détail fixes : ni la clé, ni l'URL, ni le corps de la réponse.
+    return {
+      statut: "indisponible",
+      raison: "plausible_injoignable",
+      detail: codeEchecLecture(err),
+    };
   }
   let jours: JourObjectif[] | null = null;
   try {

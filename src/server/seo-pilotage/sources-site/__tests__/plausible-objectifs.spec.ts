@@ -145,7 +145,10 @@ describe("lireObjectifs28j", () => {
   it("requête 1 en échec → indisponible (motif fixe, sans la clé) ; requête 2 en échec → jours null, jamais 0", async () => {
     const ko = vi.fn().mockResolvedValue(reponse({}, false));
     const r1 = await lireObjectifs28j(ENV, ko);
-    expect(r1).toEqual({ statut: "indisponible", raison: "plausible_injoignable" });
+    expect(r1).toMatchObject({ statut: "indisponible", raison: "plausible_injoignable" });
+    // La raison exacte est gardée, en code fermé.
+    expect(r1).toHaveProperty("detail", expect.stringMatching(/^http_\d{3}$/));
+    expect(JSON.stringify(r1)).not.toContain("secret");
     const appel = vi
       .fn()
       .mockResolvedValueOnce(

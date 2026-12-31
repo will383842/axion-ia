@@ -22,6 +22,7 @@ const MOTIFS: Readonly<Record<string, string>> = {
     "Le relevé des objectifs est éteint ou n'a pas encore tourné : il se rallume depuis les réglages du pilotage.",
   instantane_absent: "Aucun relevé des sources du site n'a encore été fait.",
   plausible_injoignable: "La mesure d'audience n'a pas répondu au dernier relevé.",
+  lecture_base: "Le relevé n'a pas pu être lu en base :",
 };
 
 const jourCourt = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -111,6 +112,7 @@ export function ProspectsObjectifsBloc({
         <h2 className="text-base font-semibold">{titre}</h2>
         <p className="admin-meta-block">
           <AdminFeu etat="indisponible" /> {MOTIFS[donnees.raison] ?? "Donnée indisponible."}
+          {donnees.detail ? ` ${donnees.detail}` : ""}
         </p>
       </AdminCard>
     );
