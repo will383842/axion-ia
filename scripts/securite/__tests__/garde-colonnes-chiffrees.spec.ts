@@ -235,6 +235,7 @@ const INDIRECTS: Readonly<Record<string, Indirect>> = {
     appels: 1,
     colonnes: ["reviewInvitation.emailEnc"],
   },
+  "src/server/securite/envois-pieges.ts": { appels: 1, colonnes: ["activityLog.changes"] },
   "src/server/visio/morceaux.ts": { appels: 1, colonnes: ["R2 : morceaux de son des visios"] },
   "src/server/visio/temoin-cle.ts": { appels: 1, colonnes: ["setting.value"] },
 };
