@@ -52,7 +52,10 @@ describe("la charte de marque est réservée aux apporteurs signés", () => {
     const corps = await r.text();
     expect(corps).not.toContain("Charte");
     // Jamais une page morte : les deux mêmes sorties dans tous les cas.
-    expect(corps).toContain(`href="/apporteur/dossier/${id}/jeton-valide"`);
+    // « ./ », depuis `…/<id>/<jeton>/charte`, est l'accueil de ce lien.
+    expect(corps).toContain('href="./"');
+    expect(corps).not.toContain(id);
+    expect(corps).not.toContain("jeton-valide");
     expect(corps).toContain('href="/apporteur/dossier/retrouver"');
   });
 

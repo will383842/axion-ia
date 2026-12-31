@@ -22,13 +22,11 @@ const ENTETES_PRIVES = {
   "Referrer-Policy": "same-origin",
 } as const;
 
-/** La même page dans tous les cas. `encodeURIComponent` ne laisse passer ni guillemet ni chevron. */
-function pageIntrouvable(id: string, jeton: string): string {
-  const accueil = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}`;
-  const lien = (href: string, texte: string) =>
-    `<p><a href="${href}" style="display:inline-block;padding:14px 0">${texte}</a></p>`;
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page introuvable — Axion-IA.com</title></head><body style="font-family:system-ui,sans-serif;font-size:18px;margin:0;padding:24px"><main><h1>Page introuvable.</h1>${lien(accueil, "Retour à mon espace")}${lien("/apporteur/dossier/retrouver", "Retrouver mon espace")}</main></body></html>`;
-}
+// Corps CONSTANT : ni identifiant ni jeton recopiés, la réponse est la même au caractère près dans tous
+// les cas. « ./ » désigne l'accueil du lien qui a servi à demander la charte.
+const SORTIE = (href: string, texte: string) =>
+  `<p><a href="${href}" style="display:inline-block;padding:14px 0;color:inherit">${texte}</a></p>`;
+const PAGE_INTROUVABLE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page introuvable — Axion-IA.com</title></head><body style="font-family:system-ui,sans-serif;font-size:18px;margin:0;padding:24px"><main><h1>Page introuvable.</h1>${SORTIE("./", "Retour à mon espace")}${SORTIE("/apporteur/dossier/retrouver", "Retrouver mon espace")}</main></body></html>`;
 
 export async function GET(
   _requete: Request,
@@ -56,7 +54,7 @@ export async function GET(
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
-    return new Response(pageIntrouvable(id, jeton), {
+    return new Response(PAGE_INTROUVABLE, {
       status: 404,
       headers: { "Content-Type": "text/html; charset=utf-8", ...ENTETES_PRIVES },
     });
