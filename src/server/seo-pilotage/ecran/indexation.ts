@@ -15,6 +15,7 @@ import { decoderEntites } from "../coherence-plan/analyser";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import { canoniqueDivergente, lireEnrichisBrut, type ResumeEnrichi } from "../inspection/enrichis";
 import { diagnostiquer, type CauseGoogle, type Recette } from "../diagnostic";
+import { declarationsLegacy, lecteurDeRedirections } from "../redirections-declarees/declarations";
 import type {
   GscSitemap,
   GscSitemapsEtat,
@@ -117,6 +118,27 @@ export function classerCouverture(
 type Lecteur = Pick<PrismaClient, "gscInspection"> &
   Partial<Pick<PrismaClient, "contentGenConfig">>;
 
+/**
+ * Ancienne adresse sans `/fr/` qui redirige : il n'y a rien à corriger sur elle. Trois preuves, sinon
+ * elle reste au diagnostic : redirection déclarée par le site, motif « Page avec redirection » chez
+ * Google, ou même page connue sous `/fr`.
+ */
+function lecteurAnciennesRedirigees(
+  connus: ReadonlySet<string>,
+): (chemin: string, couverture: string | null) => boolean {
+  const declaree = lecteurDeRedirections();
+  const legacy = new Set(declarationsLegacy().sondables.map((d) => d.source));
+  return (chemin, couverture) => {
+    if (/^\/fr(\/|$)/.test(chemin)) return false;
+    return (
+      declaree(chemin) ||
+      legacy.has(chemin) ||
+      (couverture !== null && codeMotif(couverture) === "redirection") ||
+      connus.has(chemin === "/" ? "/fr" : `/fr${chemin}`)
+    );
+  };
+}
+
 async function lireFamilles(prisma: Lecteur): Promise<FamillesEcran | null> {
   try {
     const ligne = await prisma.contentGenConfig?.findUnique({
@@ -177,6 +199,7 @@ export async function lireIndexation(o: {
   const types = new Map<string, { total: number; non: number }>();
   const divergentes: IndexationEcran["canoniquesDivergentes"] = [];
   const diagnostics: NonNullable<IndexationEcran["diagnostics"]> = [];
+  const ancienneRedirigee = lecteurAnciennesRedirigees(new Set(lignes.map((l) => l.chemin)));
   for (const l of lignes) {
     const cle = classerCouverture(l.verdict, l.couverture);
     const g = groupes.get(cle) ?? { nombre: 0, exemples: [] };
@@ -187,7 +210,11 @@ export async function lireIndexation(o: {
     t.total++;
     if (cle === "explore_non_indexe" || cle === "detecte_non_indexe") t.non++;
     types.set(typePageDepuisChemin(l.chemin), t);
-    if (cle !== "indexe" && diagnostics.length < LIMITE_DIAGNOSTICS) {
+    if (
+      cle !== "indexe" &&
+      diagnostics.length < LIMITE_DIAGNOSTICS &&
+      !ancienneRedirigee(l.chemin, l.couverture)
+    ) {
       const d = diagnostiquer({
         chemin: l.chemin,
         couverture: l.couverture,
