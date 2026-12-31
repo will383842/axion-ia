@@ -34,6 +34,7 @@ import {
   normaliserLienInterne,
   retirerLiensHorsListe,
 } from "./pages-reelles";
+import { completerFaitsDesApports } from "./faits-des-apports";
 import { estAnnulationJob } from "../est-annulation-job";
 import { questionDeLaPage } from "./question-de-page";
 import { estAutonome } from "./question-autonome";
@@ -85,10 +86,10 @@ const FAQ_PREVUE_MIN = 4;
 const FAQ_PREVUE_VISEE = 5;
 
 /**
- * Complète la FAQ prévue avec les autres questions du brief (même traitées par un H2), dans leur
- * ordre, sans doublon ni la question principale. Celles que le modèle avait mises en FAQ alors qu'un
- * H2 les traite (`traitees`) ne reviennent que s'il en manque pour atteindre la visée. Si le brief ne
- * permet pas d'atteindre le minimum, rien n'est ajouté.
+ * Complète la FAQ prévue avec les autres questions du brief, dans leur ordre, sans doublon ni la
+ * question principale. Une question déjà attribuée à un H2 (`traitees`) n'y revient que si la FAQ
+ * passerait sous son minimum (le choix du modèle d'abord). Si le brief ne permet pas d'atteindre ce
+ * minimum, rien n'est ajouté au choix du modèle.
  */
 function completerFaqPrevue(
   faqPrevue: number[],
@@ -103,19 +104,28 @@ function completerFaqPrevue(
     [principale, ...faqPrevue].map((i) => normaliserTitre(questions[i]?.question ?? "")),
   );
   let distinctes = vues.size - 1;
-  const ajouts: number[] = [];
-  const prendre = (i: number, liste: number[]) => {
+  const prendre = (i: number, liste: number[], jusqua: number) => {
     const cle = normaliserTitre(questions[i]?.question ?? "");
-    if (ecartees.has(i) || distinctes >= FAQ_PREVUE_VISEE || vues.has(cle)) return;
+    if (ecartees.has(i) || distinctes >= jusqua || vues.has(cle)) return;
     vues.add(cle);
     liste.push(i);
     distinctes += 1;
   };
-  // Le choix du modèle d'abord : gardé même si le minimum n'est pas atteint.
-  // La question principale, si le modèle l'a mise en FAQ, y reste sans compter dans la visée.
-  reprises.forEach((i) => (i === principale ? void faqPrevue.push(i) : prendre(i, faqPrevue)));
-  questions.forEach((_, i) => prendre(i, ajouts));
-  if (distinctes >= FAQ_PREVUE_MIN) faqPrevue.push(...ajouts);
+  const libres: number[] = [];
+  questions.forEach((_, i) => {
+    if (!traitees.has(i)) prendre(i, libres, FAQ_PREVUE_VISEE);
+  });
+  // Sous le minimum seulement : les questions déjà traitées par un H2 reviennent.
+  const choisies: number[] = [];
+  reprises.forEach((i) =>
+    i === principale ? void choisies.push(i) : prendre(i, choisies, FAQ_PREVUE_MIN),
+  );
+  const repli: number[] = [];
+  questions.forEach((_, i) => prendre(i, repli, FAQ_PREVUE_MIN));
+  // La principale traitée par un H2 ne reste que sous le minimum. Le choix du modèle est gardé même
+  // si ce minimum n'est pas atteint.
+  faqPrevue.push(...choisies.filter((i) => i !== principale || distinctes < FAQ_PREVUE_MIN));
+  if (distinctes >= FAQ_PREVUE_MIN) faqPrevue.push(...libres, ...repli);
 }
 /** Mots qui ne disent rien du sujet (sans accents). */
 const MOTS_GENERIQUES: ReadonlySet<string> = new Set(
@@ -1624,6 +1634,12 @@ function valider(
     };
   }
 
+  // Un apport B chiffré et sourcé n'a de valeur que si le collecteur va chercher ce chiffre.
+  const faitsACollecter = completerFaitsDesApports(s.faitsACollecter ?? [], apports);
+  if (faitsACollecter.pleine) {
+    avertissements.push("fait_apport_b_non_ajoute : liste des faits à collecter pleine");
+  }
+
   // Appel à l'action et liens : jamais /appel, jamais de réservation.
   const appelAction = s.appelAction ?? "diagnostic";
 
@@ -1694,7 +1710,7 @@ function valider(
     ecartFormat,
     questionPrincipale: principale,
     questionsEcartees,
-    faitsACollecter: s.faitsACollecter ?? [],
+    faitsACollecter: faitsACollecter.liste,
     planHn: planRemappe,
     faqPrevue,
     apportsReserves: apports,

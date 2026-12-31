@@ -2249,10 +2249,10 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
     return r.structure;
   };
 
-  it("3 retenues et d'autres questions au brief : complétée à 5, dans leur ordre", async () => {
+  it("3 retenues hors H2 : une question d'un H2 ne revient que jusqu'au minimum (4)", async () => {
     // Index 1 à 4 couverts par le plan ; 5 et 6 en FAQ, plus un doublon de la question 5.
     const s = await jouer([...autres.slice(0, 6), autres[4]!], [5, 6, 7]);
-    expect(s.faqPrevue).toEqual([5, 6, 7, 1, 2, 3]);
+    expect(s.faqPrevue).toEqual([5, 6, 7, 1, 2]);
   });
 
   it("brief avec juste 4 autres questions : les 4 sont prévues", async () => {
@@ -2271,7 +2271,7 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
     const s = await jouer(autres, [1, 2, 3, 4, 5, 6], [1]);
     expect(s.faqPrevue).toEqual([2, 3, 4, 5, 6]);
     const t = await jouer(autres, []);
-    expect(t.faqPrevue).toEqual([5, 6, 1, 2, 3]);
+    expect(t.faqPrevue).toEqual([5, 6, 1, 2]);
   });
 });
 

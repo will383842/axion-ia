@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele, type SourceLue } from "./roles/commun";
 import { SYSTEM_COLLECTEUR, collecterFaits } from "./roles/collecteur-faits";
 import { completerExtrait } from "./roles/ecritures-anglaises";
+import { completerFaitsDesApports } from "./roles/faits-des-apports";
 
 const MAINTENANT = new Date("2026-12-28T10:00:00Z");
 const URL_PAGE = "https://standards.example/page";
@@ -151,5 +152,30 @@ describe("lot 1 : faits écartés lisibles dans la trace", () => {
     expect(r.detailEcarts).toMatch(
       /^faits écartés :\n- enonce_hors_extrait : « Il y a 45 cas\..{80,110}… » \[standards\.example\/page\]$/,
     );
+  });
+});
+
+describe("lot 2 : apport B chiffré et sourcé", () => {
+  const b = "Selon l'Insee, 14 % des PME utilisent l'intelligence artificielle";
+  const completer = (faits: string[], description = b, type = "B") =>
+    completerFaitsDesApports(faits, [{ type, description }]);
+
+  it("ajoute son sujet aux faits à collecter", () => {
+    expect(completer(["Quel est le délai légal ?"]).liste[1]).toContain(b);
+  });
+  it("n'ajoute rien sans chiffre, sans source, hors type B ou si le sujet y est déjà", () => {
+    for (const [description, type] of [
+      ["Selon l'Insee, les PME adoptent l'intelligence artificielle", "B"],
+      ["14 % des PME utilisent l'intelligence artificielle", "B"],
+      [b, "A"],
+    ] as const) {
+      expect(completer([], description, type).liste).toEqual([]);
+    }
+    const deja = ["Quelle part des PME utilisent l'intelligence artificielle selon l'Insee ?"];
+    expect(completer(deja).liste).toEqual(deja);
+  });
+  it("liste pleine : rien n'est retiré, l'avertissement est demandé", () => {
+    const pleine = Array.from({ length: 20 }, (_, i) => `Question ${String(i)} ?`);
+    expect(completer(pleine)).toEqual({ liste: pleine, pleine: true });
   });
 });
