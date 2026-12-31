@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FinParrainage } from "@/components/partenaires/EncartsParrainage";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -32,7 +33,14 @@ export function titreFiche2027(terme: string): string {
 }
 
 /** Fiche d'un terme, v2027 : corps serveur, définition citable en tête, trois temps, termes liés complets. */
-export function CorpsFiche2027({ slug }: { slug: string }) {
+export function CorpsFiche2027({
+  slug,
+  maintenant = new Date(),
+}: {
+  slug: string;
+  /** Date de référence des primes partenaires (essais). */
+  maintenant?: Date;
+}) {
   const term = getGlossaryTermBySlug(slug);
   if (!term) return null;
   const related = getRelatedGlossaryTerms(slug, 5);
@@ -122,6 +130,8 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
             </ul>
           </>
         ) : null}
+        {/* Carte de fin seule : la fiche est trop courte pour Systeme.io (moins de 900 px de texte). */}
+        <FinParrainage maintenant={maintenant} cible />
       </Section>
 
       {related.length > 0 ? (

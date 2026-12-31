@@ -304,3 +304,21 @@ export function placerEncartsActualite(
   }
   return null;
 }
+
+/**
+ * Coupe un corps HTML d'un seul tenant pour poser Systeme.io (fiches de connaissance) : `[avant, après]`, avec les
+ * règles de `placerEncartsActualite`. `null` : page trop courte, la carte de fin suffit. Le HTML n'est pas réécrit.
+ */
+export function couperPourSysteme(html: string): [string, string] | null {
+  const segments: SegmentCorps[] = morceauxDuCorps(html).map((m) => ({
+    html: m.html,
+    titre: m.type !== "flux",
+    coupable: true,
+  }));
+  // `segments[0]` est l'introduction, même vide.
+  if (segments[0]?.titre !== false) segments.unshift({ html: "", titre: false, coupable: true });
+  const i = placerEncartsActualite(segments);
+  if (i === null) return null;
+  const joindre = (s: ReadonlyArray<SegmentCorps>): string => s.map((x) => x.html).join("");
+  return [joindre(segments.slice(0, i + 1)), joindre(segments.slice(i + 1))];
+}
