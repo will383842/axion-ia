@@ -993,7 +993,7 @@ export async function genererPdfFactureFormation(
 
   // La période figée à l'émission prime : une session annulée ou déplacée ensuite ne change pas
   // une pièce déjà émise (`periode-piece-origine.ts`).
-  const periodeFigee = await periodeFigeePieceOrigine(facture.numero);
+  const periodeFigee = await periodeFigeePieceOrigine(facture);
 
   // Date de RÉALISATION de la prestation (art. 242 nonies A ann. II CGI) —
   // `sessionId` était DÉJÀ sélectionné ici sans jamais être lu, cf.

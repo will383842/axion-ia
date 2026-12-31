@@ -4,7 +4,9 @@
  *
  * Une pièce émise ne change pas parce que la session est annulée ou déplacée ensuite. La pièce
  * d'origine est le PREMIER PDF `facture` portant ce numéro : `FactureFormation.documentId` désigne
- * le dernier, qui peut déjà être une régénération recalculée.
+ * le dernier, qui peut déjà être une régénération recalculée. Une pièce annulée ne compte pas, ni
+ * une pièce d'un autre dossier : avant la réservation du numéro (août 2026), un PDF orphelin pouvait
+ * porter le numéro d'une autre facture. On exige donc la même session ou le même destinataire.
  *
  * `undefined` sans instantané ou sans période : l'appelant calcule, rien n'est inventé ici.
  */
@@ -16,11 +18,25 @@ function objet(v: unknown): Record<string, unknown> | null {
     : null;
 }
 
-export async function periodeFigeePieceOrigine(factureNumero: string): Promise<string | undefined> {
+export async function periodeFigeePieceOrigine(facture: {
+  numero: string;
+  destinataireNom: string;
+  sessionId: string | null;
+}): Promise<string | undefined> {
   const origine = await prisma.documentGenere.findFirst({
     where: {
       type: "facture",
-      metadata: { path: ["renderData", "data", "numero"], equals: factureNumero },
+      annuleeAt: null,
+      metadata: { path: ["renderData", "data", "numero"], equals: facture.numero },
+      OR: [
+        ...(facture.sessionId !== null ? [{ sessionId: facture.sessionId }] : []),
+        {
+          metadata: {
+            path: ["renderData", "data", "client", "raisonSociale"],
+            equals: facture.destinataireNom,
+          },
+        },
+      ],
     },
     orderBy: { createdAt: "asc" },
     select: { metadata: true },

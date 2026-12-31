@@ -684,6 +684,8 @@ async function emettreFactureDevis(
       // verrou de plus) : une erreur annule tout, et `genererFactureLibre` la lit ensuite.
       avant: async (tx) => {
         const lignes = await avant(tx);
+        // Transaction rejouée (conflit de numéro) : rien ne reste de la première lecture.
+        delete facture.periodePrestation;
         const periode =
           (await periodePrestationDevis(tx, devis.id)) ??
           (plan.estAcompte ? PERIODE_ACOMPTE_SANS_SESSION : undefined);

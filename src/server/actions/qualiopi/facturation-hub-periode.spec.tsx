@@ -165,7 +165,7 @@ async function periodeEmise(acomptePercent?: number): Promise<string | undefined
   return (h.creees.at(-1) as { periodePrestation?: string }).periodePrestation;
 }
 
-async function regenerer(lignes: unknown[]) {
+async function regenerer(lignes: unknown[], sessionId: string | null = null) {
   h.factureFind.mockResolvedValue({
     id: "fac-1",
     numero: "AXI-FACT-2030-001",
@@ -182,7 +182,7 @@ async function regenerer(lignes: unknown[]) {
     documentId: null,
     emiseAt: new Date("2030-02-01T10:00:00Z"),
     echeanceAt: new Date("2030-03-01T10:00:00Z"),
-    sessionId: null,
+    sessionId,
     devisId: DEVIS_ID,
     devis: { numero: NUMERO_DEVIS },
     destinataire: "entreprise",
@@ -320,17 +320,31 @@ describe("régénération : la période figée à l'émission prime (REFONTE-520
     expect((await regenerer(LIGNE_TOTALE)).periodePrestation).toBe(figee);
   });
 
-  it("lit la PREMIÈRE pièce `facture` portant ce numéro", async () => {
-    await regenerer(LIGNE_TOTALE);
-    expect(h.documentOrigine).toHaveBeenCalledWith({
-      where: {
-        type: "facture",
-        metadata: { path: ["renderData", "data", "numero"], equals: "AXI-FACT-2030-001" },
-      },
-      orderBy: { createdAt: "asc" },
-      select: { metadata: true },
-    });
-  });
+  const memeDestinataire = {
+    metadata: {
+      path: ["renderData", "data", "client", "raisonSociale"],
+      equals: "Entreprise fictive",
+    },
+  };
+  it.each([
+    ["facture de session", "ses-1", [{ sessionId: "ses-1" }, memeDestinataire]],
+    ["facture sans session", null, [memeDestinataire]],
+  ])(
+    "%s : PREMIÈRE pièce non annulée de ce numéro ET de ce dossier",
+    async (_nom, sessionId, dossier) => {
+      await regenerer(LIGNE_TOTALE, sessionId);
+      expect(h.documentOrigine).toHaveBeenCalledWith({
+        where: {
+          type: "facture",
+          annuleeAt: null,
+          metadata: { path: ["renderData", "data", "numero"], equals: "AXI-FACT-2030-001" },
+          OR: dossier,
+        },
+        orderBy: { createdAt: "asc" },
+        select: { metadata: true },
+      });
+    },
+  );
 
   it.each([
     ["aucun instantané", null],
@@ -352,6 +366,21 @@ describe("émission : période lue dans la transaction, après le verrou (REFONT
       return 0;
     }) as never);
     expect(await periodeEmise()).toBe("06/05/2030");
+  });
+
+  it("transaction rejouée : la période de la première lecture ne reste pas", async () => {
+    h.sessions = [session("a", "2030-03-04", "2030-03-04")];
+    h.genererFactureLibre.mockImplementationOnce(
+      async (input: object, options: { avant: (tx: unknown) => Promise<unknown> }) => {
+        const { prisma } = await import("@/lib/prisma");
+        await options.avant(prisma);
+        h.sessions = [];
+        await options.avant(prisma);
+        h.creees.push({ ...input });
+        return { factureId: "f", numero: "N", chorusProRequis: false };
+      },
+    );
+    expect(await periodeEmise()).toBeUndefined();
   });
 });
 
