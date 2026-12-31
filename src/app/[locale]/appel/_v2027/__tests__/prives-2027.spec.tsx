@@ -58,11 +58,13 @@ vi.mock("@/server/calendly/availability", () => ({
       : { ok: false, reason: "not_configured" },
 }));
 
+import { SITE_WEB_MAX } from "@/server/calendly/formulaire-reservation";
 import { TYPES_RESERVABLES } from "@/server/calendly/types-reservables";
 import AppelPage from "../../page";
 import RendezVousPage, { generateMetadata } from "../../[type]/page";
 import { titreEnParties } from "../CorpsPrive";
 import { PRIVE } from "../contenu-2027";
+import { FormulaireRdv2027 } from "../FormulaireRdv2027";
 import {
   textesDe,
   trouverInterdits,
@@ -209,5 +211,36 @@ describe("rendez-vous privés au gabarit v2027", () => {
       expect(avant + accent + apres).toBe(c.titre);
     }
     expect(trouverInterdits(textesDe(PRIVE).join(" . "))).toEqual([]);
+  });
+});
+
+describe("formulaire privé : longueur des questions texte court", () => {
+  it("le site web s'arrête à la limite du serveur, les autres champs gardent 2 000", () => {
+    const question = (libelle: string, position: number) => ({
+      libelle,
+      type: "string" as const,
+      position,
+      requise: false,
+      choix: [],
+      autreAutorise: false,
+      champ: `question_${position}`,
+    });
+    const h = renderToStaticMarkup(
+      <FormulaireRdv2027
+        debutIso="2027-01-07T08:30:00.000Z"
+        prive={{ replidUrl: "https://calendly.test/tour" }}
+        questions={[question("Votre site web", 0), question("Nom de l'entreprise", 1)]}
+        formats={["visio"]}
+        action={async () => {}}
+        locale="fr"
+        champLocale="locale"
+        champLeurre="leurre"
+        retourAuCalendrier="/fr/appel/tour-france-ia"
+      />,
+    );
+    const limite = (champ: string) =>
+      h.match(new RegExp(`<input[^>]*id="${champ}"[^>]*>`))?.[0].match(/maxLength="(\d+)"/i)?.[1];
+    expect(limite("question_0")).toBe(String(SITE_WEB_MAX));
+    expect(limite("question_1")).toBe("2000");
   });
 });
