@@ -16,6 +16,7 @@ import {
   type Correction,
 } from "./commun";
 import type { FaitSource } from "./collecteur-faits";
+import { dossierDePreuves } from "./dossier-de-preuves";
 import { marquerBlocsExemple } from "./chiffres-admis";
 import { CODE_A_NUANCER, porteFamilleSensible } from "./nuance-sans-risque";
 import { exemptionsDuVerificateur } from "./lecture-verification";
@@ -318,11 +319,7 @@ export async function verifierPhrasesCiblees(
           })
           .join("\n\n"),
       ),
-      encadrerDonnees(
-        "dossier-de-preuves",
-        e.faits.map((f) => `- ${f.enonce} [${f.url}] « ${f.extrait} »`).join("\n") ||
-          "(aucun fait)",
-      ),
+      encadrerDonnees("dossier-de-preuves", dossierDePreuves(e.faits)),
     ].join("\n\n"),
     maxTokens: MAX_TOKENS_CIBLEE,
     schemaJson: schemaJsonDe(sortieSchema),
