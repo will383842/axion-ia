@@ -8,6 +8,12 @@
  * empilées, barre d'appel fixe en bas ; ORDINATEUR (≥ 1024 px) = héros en deux colonnes, trois cartes d'étapes, tâches
  * et autres prestations sur quatre colonnes, aucune barre fixe.
  */
+/*
+ * Largeurs en « em » et non en « ch » (2026-12-31, décalages à l'arrivée de la police). « ch » suit la largeur du « 0 »
+ * de la police affichée : 0,674 em pour Manrope en graisse 800, environ 0,552 em pour la police de repli. Le bloc
+ * était donc plus étroit avant la police, prenait une ligne de plus, puis remontait. Équivalences Manrope (chasse du
+ * « 0 ») : 400 = 0,61 em ; 500 = 0,626 ; 600 = 0,642 ; 700 = 0,658 ; 800 = 0,674. Rendu final inchangé.
+ */
 .p27 .pv-pg {
   position: relative;
   overflow-x: clip;
@@ -26,7 +32,7 @@
   font-size: var(--fs-h1-long);
   text-wrap: balance;
   overflow-wrap: anywhere;
-  max-width: 24ch;
+  max-width: 16.176em;
 }
 .p27 .pv-chip {
   display: inline-block;
@@ -40,7 +46,7 @@
   font-weight: 700;
 }
 .p27 .pv-appui {
-  max-width: 56ch;
+  max-width: 34.16em;
   margin: var(--s-2) 0;
   font-size: var(--fs-body);
   line-height: 1.6;
@@ -418,7 +424,7 @@
     width: auto;
   }
   .p27 .pv-pg .p27-h--1 {
-    max-width: 16ch;
+    max-width: 10.784em;
   }
   .p27 .pv-carte {
     flex: 0 0 27.5rem;
@@ -457,4 +463,9 @@
   .p27 .pv-autres {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* Titres de section : « 16ch » du socle, exprimé en « em » (voir en tête). */
+.p27 .pv-pg .p27-sec:not(.p27-nuit) .p27-h--2:not(.p27-h--large) {
+  max-width: 10.784em;
 }

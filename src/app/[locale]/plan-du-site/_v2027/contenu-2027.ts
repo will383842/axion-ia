@@ -74,6 +74,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
     liens: [
       { href: "/fr/journee-ia", nom: "La Journée IA" },
       { href: "/fr/audit", nom: "Audit IA" },
+      { href: "/fr/prix-audit-ia", nom: "Le prix d’un audit IA" },
       { href: "/fr/formations", nom: "Formations IA" },
       { href: "/fr/implementation", nom: "Mise en place de l’IA" },
       { href: "/fr/un-a-un", nom: "Coaching IA" },
@@ -102,6 +103,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
     liens: [
       { href: "/fr/guide-ia", nom: "Guide IA entreprise" },
       { href: "/fr/roi", nom: "Simulateur de gains" },
+      { href: "/fr/diagnostic", nom: "Test de maturité IA" },
       { href: "/fr/faq", nom: "Questions fréquentes" },
       { href: "/fr/faq/ai-act-2026", nom: "Former vos équipes à bien utiliser l’IA" },
       { href: "/fr/blog", nom: "Blog" },

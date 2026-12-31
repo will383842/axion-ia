@@ -267,7 +267,7 @@ export function ApporteurEchangeEmail({
           ))}
         </Section>
 
-        <ActionsSecondaires p={pc} c={commun} encadre />
+        <ActionsSecondaires sansPointFinal p={pc} c={commun} encadre />
         <Text style={emailStyles.paragraphStyle}>{c.question}</Text>
         <Text style={emailStyles.paragraphStyle}>{formuleFinale(t.signature)}</Text>
       </EmailLayout>
@@ -287,7 +287,7 @@ export function ApporteurEchangeEmail({
         <LigneLieu lieu={p.lieu} format={format} c={commun} />
       )}
       <Text style={emailStyles.paragraphStyle}>{c.rienAPreparer}</Text>
-      <ActionsSecondaires p={pc} c={commun} encadre={false} />
+      <ActionsSecondaires sansPointFinal p={pc} c={commun} encadre={false} />
       <Text style={emailStyles.paragraphStyle}>{formuleFinale(t.signature)}</Text>
     </EmailLayout>
   );

@@ -15,6 +15,7 @@
  * Aucun appel réseau dans les tests : l'appel HTTP et le registre sont injectables.
  */
 
+import { leverSiExecutionAbandonnee } from "@/server/queue/lib/signal-job";
 import { createHash } from "node:crypto";
 import { computeCost } from "../providers/anthropic";
 import { assertPlafondsClaude, MODELES, type AccordBlogClaude } from "../providers/blog-claude";
@@ -133,6 +134,8 @@ async function appelUnique(
   const solder = deps.solder ?? solderReservation;
   const model = MODELES.court;
 
+  // Après le délai maximal, rien n'est réservé.
+  leverSiExecutionAbandonnee();
   let accord: AccordBlogClaude;
   try {
     accord = await reserver(

@@ -20,13 +20,17 @@
  *    Il n'écrit plus aucun statut ; un appel déjà parti au
  *    fournisseur peut toutefois se terminer et être facturé.
  *
+ * Les appels payants lisent le même signal (`signal-job.ts`) : aucun ne part après le délai.
+ *
  * Aucun changement de forme des jobs BullMQ : ce module ne touche pas aux
  * payloads, il enveloppe seulement l'exécution (compatible app/worker dans
  * les deux sens, cf. AGENTS.md).
  */
 
-import { AsyncLocalStorage } from "node:async_hooks";
 import { UnrecoverableError } from "bullmq";
+import { contexteDuJob, contexteJob } from "./signal-job";
+
+export { signalDuJob } from "./signal-job";
 
 export const DELAI_JOB_DEFAUT_MS = 20 * 60_000;
 const DELAI_JOB_MIN_MS = 60_000;
@@ -53,26 +57,6 @@ export class DelaiJobDepasseError extends UnrecoverableError {
   }
 }
 
-/**
- * Contexte du job, porté par la chaîne asynchrone de son travail : aucune table
- * partagée à tenir à jour ni à vider.
- */
-const contexte = new AsyncLocalStorage<{
-  jobId: string;
-  controller: AbortController;
-  delaiMs: number;
-}>();
-
-function contexteDuJob(jobId: string) {
-  const e = contexte.getStore();
-  return e?.jobId === jobId ? e : undefined;
-}
-
-/** Signal d'annulation du job en cours (undefined hors délai géré). */
-export function signalDuJob(jobId: string): AbortSignal | undefined {
-  return contexteDuJob(jobId)?.controller.signal;
-}
-
 /** Message d'échec à enregistrer si le délai du job est dépassé, sinon null. */
 export function messageDelaiDepasse(jobId: string): string | null {
   const e = contexteDuJob(jobId);
@@ -94,7 +78,7 @@ export async function executerAvecDelai<T>(
   const controller = new AbortController();
   let minuteur: ReturnType<typeof setTimeout> | undefined;
   // Si le travail abandonné échoue plus tard, Promise.race l'a déjà pris en charge.
-  const travailEnCours = contexte.run({ jobId, controller, delaiMs }, () =>
+  const travailEnCours = contexteJob.run({ jobId, controller, delaiMs }, () =>
     travail(controller.signal),
   );
   const depasse = new Promise<never>((_, rejeter) => {

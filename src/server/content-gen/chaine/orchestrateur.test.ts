@@ -19,6 +19,7 @@ import {
   type PortsChaine,
 } from "./orchestrateur";
 import { JobAnnuleError } from "@/server/queue/lib/annulation-job";
+import { contexteJob, executionAbandonnee } from "@/server/queue/lib/signal-job";
 import { PlafondAtteintError } from "./roles/commun";
 import { strategeBrief } from "./roles/strateg-brief";
 import { collecterFaits } from "./roles/collecteur-faits";
@@ -1222,6 +1223,53 @@ describe("questionsFactuellesDepot", () => {
 });
 
 // ─── R4 : points de reprise après l'écriture et le verdict ───────────────────
+
+describe("lancerContenu : arrêt après le délai maximal", () => {
+  it.each([
+    ["délai dépassé : le texte rédigé, pas encore mémorisé, est gardé", true, 1],
+    ["annulation seule : rien n'est écrit", false, 0],
+  ])("%s", async (_cas, delai, attendu) => {
+    const controller = new AbortController();
+    vi.mocked(critiquerArticle).mockImplementation(async () => {
+      if (delai) controller.abort();
+      throw new JobAnnuleError("c1");
+    });
+    const memoriser = vi.fn(async () => undefined);
+    const { p } = ports(async () => porteOk);
+    await expect(
+      contexteJob.run({ jobId: "c1", controller, delaiMs: 1 }, () =>
+        lancerContenu(besoin, { ...p, executionAbandonnee, memoriserArticle: memoriser }),
+      ),
+    ).rejects.toMatchObject({ name: "JobAnnuleError" });
+    expect(memoriser).toHaveBeenCalledTimes(attendu);
+  });
+
+  it("forme réparée puis délai dépassé à la porte : le texte mémorisé (et son verdict) n'est pas réécrit", async () => {
+    const controller = new AbortController();
+    const memoriser = vi.fn(async () => undefined);
+    const reparer = vi.fn((e: { article: object; metaDescription: string }) => ({
+      article: { ...e.article },
+      metaDescription: e.metaDescription,
+      reparations: ["essai"],
+    }));
+    const { p } = ports(async () => {
+      controller.abort();
+      throw new JobAnnuleError("c1");
+    });
+    await expect(
+      contexteJob.run({ jobId: "c1", controller, delaiMs: 1 }, () =>
+        lancerContenu(besoin, {
+          ...p,
+          executionAbandonnee,
+          memoriserArticle: memoriser,
+          reparerAvantPorte: reparer as unknown as NonNullable<PortsChaine["reparerAvantPorte"]>,
+        }),
+      ),
+    ).rejects.toMatchObject({ name: "JobAnnuleError" });
+    expect(reparer).toHaveBeenCalledTimes(1);
+    expect(memoriser).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("lancerContenu : reprise après écriture (R4)", () => {
   const b17: ResultatCritere = { id: "B17", etat: "echec", preuve: "p", raison: "r" };

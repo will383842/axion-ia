@@ -235,6 +235,8 @@ export function placerDansSegments(p: {
   systemeInterdit?: boolean;
   /** Indice du premier morceau de la FAQ : Systeme.io ne s'insère qu'avant lui. */
   systemeAvant?: number;
+  /** Introduction vide : la place 0 serait avant le début du texte, elle est exclue pour Systeme.io. */
+  pasDeSystemeEnTete?: boolean;
 }): PlacementEncarts {
   const segments = p.segments.map((s) => s.html);
   const n = segments.length - 1; // sections : segments[1..n]
@@ -263,6 +265,7 @@ export function placerDansSegments(p: {
     const places = ordre.filter(
       (i) =>
         i < (p.systemeAvant ?? Infinity) &&
+        !(i === 0 && p.pasDeSystemeEnTete === true && (segments[0] ?? "").trim() === "") &&
         coupable(i) &&
         hauteurEntre(i, n) >= ECART_MIN_SYSTEME_PX,
     );
@@ -281,4 +284,44 @@ export function placerDansSegments(p: {
   }
 
   return { segments, finomApres, systemeApres, finCible: finomApres === null };
+}
+
+/**
+ * Place de Systeme.io dans une actualité : indice du segment APRÈS lequel l'insérer, toujours juste avant
+ * une section, avec au moins une section lue avant et `ECART_MIN_SYSTEME_PX` avant la carte de fin.
+ * `pris` : places des encarts d'action, qu'il ne doit pas suivre directement. `null` : aucune place dans
+ * le texte (la page le pose alors après « À lire aussi »). Segments : `segments[0]` est l'introduction.
+ */
+export function placerEncartsActualite(
+  segments: ReadonlyArray<SegmentCorps>,
+  pris: ReadonlyArray<number> = [],
+): number | null {
+  for (let i = 1; i < segments.length - 1; i += 1) {
+    if (!segments[i]!.coupable || !segments[i + 1]!.titre || pris.includes(i)) continue;
+    if (!segments.slice(1, i + 1).some((s) => s.titre)) continue;
+    const reste = segments
+      .slice(i + 1)
+      .map((s) => s.html)
+      .join("");
+    if (hauteurEstimee(reste) >= ECART_MIN_SYSTEME_PX) return i;
+  }
+  return null;
+}
+
+/**
+ * Coupe un corps HTML d'un seul tenant pour poser Systeme.io (fiches de connaissance) : `[avant, après]`, avec les
+ * règles de `placerEncartsActualite`. `null` : page trop courte, la carte de fin suffit. Le HTML n'est pas réécrit.
+ */
+export function couperPourSysteme(html: string): [string, string] | null {
+  const segments: SegmentCorps[] = morceauxDuCorps(html).map((m) => ({
+    html: m.html,
+    titre: m.type !== "flux",
+    coupable: true,
+  }));
+  // `segments[0]` est l'introduction, même vide.
+  if (segments[0]?.titre !== false) segments.unshift({ html: "", titre: false, coupable: true });
+  const i = placerEncartsActualite(segments);
+  if (i === null) return null;
+  const joindre = (s: ReadonlyArray<SegmentCorps>): string => s.map((x) => x.html).join("");
+  return [joindre(segments.slice(0, i + 1)), joindre(segments.slice(i + 1))];
 }

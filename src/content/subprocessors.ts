@@ -899,7 +899,7 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     transferFramework: "scc",
     category: "content_gen_ai",
     activationStatus: "pending_activation",
-    documentationUrl: "https://www.anthropic.com/legal/commercial-dpa",
+    documentationUrl: "https://www.anthropic.com/legal/data-processing-addendum",
   },
   {
     name: "Perplexity AI, Inc.",

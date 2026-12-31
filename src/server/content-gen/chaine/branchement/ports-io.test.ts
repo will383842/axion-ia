@@ -39,6 +39,7 @@ import {
   repriseDepuisJson,
   testerLienExterne,
 } from "./ports-io";
+import { contexteJob } from "@/server/queue/lib/signal-job";
 
 const requete = { role: "strateg", modele: "m", system: "s", user: "u", maxTokens: 1 } as never;
 
@@ -435,5 +436,59 @@ describe("creerPortsChaine : un dossier de preuves VIDE se relit (pas de seconde
       },
     ]);
     expect(enveloppe).toEqual({ version: 1 });
+  });
+});
+
+describe("points de reprise : écriture tardive après le délai maximal", () => {
+  const JETON = new Date("2026-12-31T08:00:00Z");
+  const brief = {
+    verdict: "brief_pret",
+    brief: { motCle: "kw", intention: "information" },
+    structure: { angleUnique: "a" },
+    relectureHumaineObligatoire: false,
+  } as never;
+
+  async function ecrireTout(startedAt: Date | null, abandonnee: boolean) {
+    const ecritures = vi.fn(async () => ({ id: "b1", count: 1 }));
+    Object.assign(prisma, {
+      contentGenJob: { findUnique: vi.fn(async () => ({ status: "queued", startedAt })) },
+      contenuBrief: {
+        findFirst: vi.fn(async () => ({ id: "b1", brief: { version: 1 } })),
+        update: ecritures,
+        create: ecritures,
+        updateMany: ecritures,
+      },
+      contenuFait: {
+        updateMany: ecritures,
+        createMany: ecritures,
+      },
+      $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
+    });
+    vi.mocked(chargerCarteRequetes).mockResolvedValue({
+      carte: new Map(),
+      proprietaire: () => null,
+    } as never);
+    const ports = await creerPortsChaine("j", "blog_article");
+    const controller = new AbortController();
+    if (abandonnee) controller.abort();
+    await contexteJob.run({ jobId: "j", controller, delaiMs: 1, jeton: JETON }, async () => {
+      await ports.memoriserBrief!("j", brief);
+      await ports.memoriserArticle!("j", {} as never, 0);
+      await ports.memoriserVerdict!("j", {} as never);
+      await ports.memoriserDepotSecours!("j", {} as never);
+      await ports.memoriserFaits!("j", []);
+      await ports.journaliser({ etat: "abandonne", coutUsd: 0, parRole: {} } as never);
+    });
+    return ecritures;
+  }
+
+  it("délai dépassé et relance : rien n'est écrit par-dessus", async () => {
+    expect(await ecrireTout(null, true)).not.toHaveBeenCalled();
+  });
+  it("délai dépassé sans relance : le travail payé est enregistré", async () => {
+    expect((await ecrireTout(JETON, true)).mock.calls.length).toBeGreaterThanOrEqual(6);
+  });
+  it("exécution en cours (jeton relu différent, signal non levé) : écrit comme avant", async () => {
+    expect((await ecrireTout(null, false)).mock.calls.length).toBeGreaterThanOrEqual(6);
   });
 });

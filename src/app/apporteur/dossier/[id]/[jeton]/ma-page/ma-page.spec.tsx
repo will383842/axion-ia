@@ -95,11 +95,9 @@ describe("Ma page web", () => {
     h.dossier = dossier({ statut: "dossier_en_cours" });
     await expect(rendre()).rejects.toMatchObject({ adresse: `/apporteur/dossier/${ID}/jeton` });
   });
-  it.each([["mode restreint", { restreint: true }]])("%s : écran neutre", async (_n, over) => {
-    h.dossier = dossier(over);
-    const html = await rendre();
-    expect(html).not.toContain("Ma page web");
-    expect(html).not.toContain("Envoyer ma page web pour relecture");
+  it("mode restreint : retour à l'accueil du dossier", async () => {
+    h.dossier = dossier({ restreint: true });
+    await expect(rendre()).rejects.toMatchObject({ adresse: `/apporteur/dossier/${ID}/jeton` });
   });
   it("lien faux : écran neutre", async () => {
     h.dossier = null;

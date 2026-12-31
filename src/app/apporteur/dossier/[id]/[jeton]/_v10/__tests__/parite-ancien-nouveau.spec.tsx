@@ -322,7 +322,12 @@ function elements(racine: Element | null, base: string): Set<string> {
   const sortie = new Set<string>();
   if (!racine) return sortie;
   for (const a of racine.querySelectorAll("a[href]")) {
-    const href = a.getAttribute("href")!.split(base).join("~");
+    // « Télécharger » du nouvel espace porte `?dl=1` : c'est la même route de pièce.
+    const href = a
+      .getAttribute("href")!
+      .split(base)
+      .join("~")
+      .replace(/(\/(?:factures|releves)\/[^?#]+)\?dl=1$/, "$1");
     if (href !== "#contenu") sortie.add(`lien | ${href}`);
   }
   for (const b of racine.querySelectorAll('button, summary, input[type="submit"]')) {

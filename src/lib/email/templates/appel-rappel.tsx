@@ -939,10 +939,13 @@ export function ActionsSecondaires({
   p,
   c,
   encadre,
+  sansPointFinal = false,
 }: {
   p: PayloadAppel;
   c: Copie;
   encadre: boolean;
+  /** La phrase finit sur le lien : un point collé à l'adresse la casserait en version texte. */
+  sansPointFinal?: boolean;
 }) {
   if (!p.cancelUrl && !p.rescheduleUrl) return null;
   const corps = (
@@ -959,7 +962,7 @@ export function ActionsSecondaires({
           {c.annuler}
         </Link>
       ) : null}
-      .
+      {sansPointFinal ? null : "."}
     </Text>
   );
   // Le filet n'a de sens qu'après un corps structuré (confirmation). À J-1 et

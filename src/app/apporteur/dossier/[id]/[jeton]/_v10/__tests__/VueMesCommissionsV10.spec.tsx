@@ -483,8 +483,11 @@ describe("résilié (coquille simple)", () => {
 describe("résilié : avoirs, relevés, retour, sans la grille (lot 3-B, R4)", () => {
   const releves = [{ numero: "REL-2026-11", periode: "2026-11", rang: 0 }] as never[];
   // La coquille simple n'a ni menu ni « #contenu » : toute la page est lue.
+  // « Télécharger » du nouvel espace porte `?dl=1` : c'est la même route de pièce.
   const liens = (h: string) =>
-    [...h.matchAll(/href="(\/apporteur\/dossier\/[^"]*)"/g)].map((m) => m[1]);
+    [...h.matchAll(/href="(\/apporteur\/dossier\/[^"]*)"/g)].map((m) =>
+      m[1]!.replace(/\?dl=1$/, ""),
+    );
   const jeux = { ...JEUX, mixte: JEU_MIXTE, vide: VIDE };
 
   it.each(Object.entries(jeux))("%s : aucun lien de l'ancienne vue ne manque", (_n, vue) => {
@@ -503,14 +506,14 @@ describe("résilié : avoirs, relevés, retour, sans la grille (lot 3-B, R4)", (
     expect(attendus).toContain(`${BASE}/releves/REL-2026-11`);
     // La grille est réservée aux apporteurs du réseau : le résilié n'y est plus envoyé.
     for (const l of attendus.filter((l) => l !== `${BASE}/commissions`))
-      expect(apres).toContain(`href="${l}"`);
+      expect(liens(apres)).toContain(l);
     expect(apres).not.toContain(`href="${BASE}/commissions"`);
     expect(apres).not.toContain(`href="${BASE}/factures"`);
   });
 
   it("l'avoir est listé et téléchargeable, la page reste en lecture seule", () => {
     const h = v10(JEUX["D-APP-07"], { sousContrat: false, releves });
-    expect(h).toContain(`href="${BASE}/factures/AXI-AV-2026-0002"`);
+    expect(h).toContain(`href="${BASE}/factures/AXI-AV-2026-0002?dl=1"`);
     expect(texte(h)).toContain("Retour à mon espace");
     expect(h).not.toMatch(/<form|<button/);
   });

@@ -8,6 +8,9 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
   useParams: () => ({}),
+  redirect: (adresse: string) => {
+    throw new Error(`REDIRECT ${adresse}`);
+  },
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   etatLienDossier: vi.fn(async () => "invalide"),
@@ -101,10 +104,10 @@ describe("documents/page.tsx", () => {
       'data-v10="mon-compte"',
     );
   });
-  it("mode restreint, interrupteur allumé : l'ancienne coquille, sans V10", async () => {
+  it("mode restreint, interrupteur allumé : ses documents sont sur l'accueil", async () => {
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
     h.dossier = { ...signe, restreint: true };
-    expect(renderToStaticMarkup(await DocumentsPage({ params }))).not.toContain("data-v10");
+    await expect(DocumentsPage({ params })).rejects.toThrow(`REDIRECT ${BASE}#documents`);
   });
 });
 

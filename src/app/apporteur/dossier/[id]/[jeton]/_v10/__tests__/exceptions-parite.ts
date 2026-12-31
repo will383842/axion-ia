@@ -416,6 +416,13 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "Le challenge est rangé sous « Mes commissions », comme dans les maquettes.",
   },
   {
+    manque: "documents | page | introuvable",
+    ligne: "FORME",
+    depuis: "2026-12-31",
+    dossiers: ["resilie", "suspendu"],
+    note: "Accès limité : « Mes documents » renvoie à l'accueil, où ses documents sont déjà.",
+  },
+  {
     manque: "demandes | page | ouverte en trop",
     ligne: "FORME",
     depuis: "2026-12-30",

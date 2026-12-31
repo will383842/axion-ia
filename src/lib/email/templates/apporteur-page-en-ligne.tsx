@@ -44,7 +44,7 @@ export const COPY_PAGE_EN_LIGNE = {
     "Vous pouvez signaler une correction depuis votre espace, rubrique « Ma page web ».",
   retraitIntro: "Vous pouvez retirer votre page à tout moment, sans motif : ",
   retraitLien: "Retirer ma page web",
-  retraitApres: ". Elle est alors retirée du site sans délai.",
+  retraitApres: "Elle est alors retirée du site sans délai.",
   retraitSansLien:
     "Vous pouvez retirer votre page à tout moment, sans motif, depuis votre espace, rubrique « Ma page web ». Elle est alors retirée du site sans délai.",
   qr: "Le lien de votre page et son QR code sont dans votre espace, rubrique « Ma page web ». Vous pouvez les utiliser si vous le souhaitez, sur votre carte de visite, dans votre signature d'e-mail ou auprès des dirigeants que vous rencontrez.",
@@ -141,6 +141,7 @@ export function ApporteurPageEnLigneEmail({ locale, payload }: Props) {
             >
               {c.retraitLien}
             </Link>
+            <br />
             {c.retraitApres}
           </Text>
         </>

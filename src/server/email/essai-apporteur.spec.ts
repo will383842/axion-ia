@@ -45,7 +45,13 @@ vi.mock("@/server/queue/queues", () => ({
   },
 }));
 
-import { adresseEssaiApporteur, ESSAIS_APPORTEUR } from "./essai-apporteur";
+import {
+  ACCUEIL_ESSAI,
+  adresseEssaiApporteur,
+  ESSAIS_APPORTEUR,
+  lienEssai,
+  neutraliserEssai,
+} from "./essai-apporteur";
 import { envoyerEssaisApporteurAction } from "./essai-apporteur-actions";
 
 const ADRESSE = "essai@exemple.invalid";
@@ -162,5 +168,64 @@ describe("envoi des essais", () => {
     d.enfile.mockResolvedValue({ enqueued: false });
     expect((await lancer()).ok).toBe(false);
     expect(d.redis.size).toBe(0);
+  });
+});
+
+describe("liens d'un essai : liste fermée, aucun jeton ne sort", () => {
+  const SITE = new URL(ACCUEIL_ESSAI).origin;
+  const JETON = "S3cretJeton-abcdefghijklmnopqrstuvwxyz012345678";
+  const ID = "11111111-1111-4111-8111-111111111111";
+
+  it.each([
+    "/fr/appel",
+    "/fr/appel/apporteur",
+    "/fr/mentions-legales",
+    "/fr/politique-confidentialite",
+    "/fr/avis",
+    "/fr/avis/deposer",
+  ])("garde %s, sans paramètre ni ancre", (chemin) => {
+    expect(lienEssai(`${SITE}${chemin}?j=${JETON}&amp;depuis=email#a`)).toBe(`${SITE}${chemin}`);
+  });
+
+  it("garde les réseaux sociaux de la maison, sans paramètre", () => {
+    expect(lienEssai("https://www.linkedin.com/in/williamsjullin/?t=x")).toBe(
+      "https://www.linkedin.com/in/williamsjullin/",
+    );
+    expect(lienEssai("https://x.com/AxionIAFrance?t=x")).toBe("https://x.com/AxionIAFrance");
+  });
+
+  it.each([
+    `/apporteur/dossier/${ID}/${JETON}`,
+    `/apporteur/dossier/${ID}/${JETON}/documents`,
+    `/apporteur/dossier/compte/${ID}/${JETON}`,
+    `/apporteur/dossier/demande-contrat/${ID}/${JETON}`,
+    `/fr/avis/collaborateur/${ID}/${JETON}`,
+    `/fr/equipe/retrait/${JETON}`,
+    `/fr/appel/reporter?t=${JETON}`,
+    `/fr/appel/apporteur/${JETON}`,
+    `/fr/appel/apporteur/../../apporteur/dossier/${ID}/${JETON}`,
+    `/api/unsubscribe?token=${JETON}`,
+    `/fr/admin-xyz/apporteurs/${ID}`,
+  ])("envoie %s à l'accueil", (chemin) => {
+    expect(lienEssai(`${SITE}${chemin}`)).toBe(ACCUEIL_ESSAI);
+  });
+
+  it("refuse un autre hôte, un identifiant dans l'adresse et une adresse illisible", () => {
+    expect(lienEssai(`https://exemple.invalid/fr/appel?t=${JETON}`)).toBe(ACCUEIL_ESSAI);
+    expect(lienEssai(`https://${JETON}@${new URL(SITE).host}/fr/appel`)).toBe(ACCUEIL_ESSAI);
+    expect(lienEssai("https://")).toBe(ACCUEIL_ESSAI);
+  });
+
+  it("HTML, adresse recopiée et version texte : le jeton disparaît partout", () => {
+    const secret = `${SITE}/apporteur/dossier/${ID}/${JETON}`;
+    const r = neutraliserEssai({
+      subject: "Objet",
+      html: `<body><a href="${secret}">Ouvrir</a><a href='${SITE}/api/unsubscribe?token=${JETON}'>Stop</a><p>${secret}.</p></body>`,
+      text: `Ouvrir : ${secret}.\nRéserver [${SITE}/fr/appel/apporteur?j=${JETON}]`,
+    });
+    expect(`${r.html}${r.text}`).not.toContain(JETON);
+    expect(`${r.html}${r.text}`).not.toContain(ID);
+    expect(r.text).toContain(`[${SITE}/fr/appel/apporteur]`);
+    expect(r.html).toContain("<body><p");
   });
 });

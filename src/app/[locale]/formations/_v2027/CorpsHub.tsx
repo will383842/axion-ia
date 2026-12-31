@@ -6,6 +6,7 @@ import {
   getFormationsV2ByCategorie,
   getSeminairesV2,
 } from "@/content/formations/catalog-v2";
+import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
@@ -296,6 +297,7 @@ export async function CorpsFormations2027() {
         </p>
       </Section>
 
+      <VillesOffre2027 famille="interventions" />
       <ImagesGalerieService
         fiches={fichesGalerie}
         titre={{ avant: "La formation IA en entreprise, ", accent: "en images" }}

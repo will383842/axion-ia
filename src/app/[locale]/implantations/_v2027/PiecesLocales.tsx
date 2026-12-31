@@ -79,8 +79,9 @@ const TAILLES_PHOTO = [
 /**
  * Image de la ville, la même que sur l'ancienne page. Au téléphone elle est affichée sous le titre (REFONTE-476),
  * entière et limitée à 19 rem (REFONTE-478) : la taille demandée suit cette largeur, et le chargement est immédiat
- * puisqu'elle est dans le premier écran. Pas de `priority` : la priorité de chargement reste celle d'une image, elle ne
- * passe pas devant la feuille de style ni les polices du titre.
+ * puisqu'elle est dans le premier écran. `fetchPriority="high"` (2026-12-31, LCP 3,1 s au téléphone) : c'est le plus
+ * grand élément du premier écran, rendu une seule fois par page. React en déduit un seul préchargement, avec le même
+ * `srcset` et le même `sizes` : aucun double téléchargement. Pas de `priority` ni de `preload` de next/image.
  */
 export function PhotoVille({ slug, nom }: { slug: string; nom: string }) {
   return (
@@ -92,6 +93,7 @@ export function PhotoVille({ slug, nom }: { slug: string; nom: string }) {
       height={1200}
       sizes={TAILLES_PHOTO}
       loading="eager"
+      fetchPriority="high"
     />
   );
 }

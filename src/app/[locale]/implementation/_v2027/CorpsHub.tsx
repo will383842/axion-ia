@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -222,6 +223,7 @@ export async function CorpsHub2027() {
         fiches={fichesGalerie}
         titre={{ avant: "La mise en place ", accent: "en images" }}
       />
+      <VillesOffre2027 famille="implementation" />
       <AppelFinal titre={HUB.h2Fin} depuis="mise-en-place-fin" liens={HUB.liensFin} />
       <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_HUB} questions={FAQ_RETROUVEE_HUB} />
       <Maj />

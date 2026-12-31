@@ -126,6 +126,15 @@ describe("rendu de la fiche", () => {
     jsonLd: [],
   };
 
+  it("des h3 sans h2 au-dessus passent en h2 dessiné comme un h3 ; les suivants ne bougent pas", async () => {
+    const corpsHtml = "<h3>Vos missions</h3><p>A</p><h2>Les conditions</h2><h3>Le lieu</h3>";
+    const html = renderToStaticMarkup(await CorpsOffre2027({ d: { ...d, corpsHtml } }));
+    const article = /<article class="cof-corps">([\s\S]*?)<\/article>/.exec(html)![1];
+    expect(article).toBe(
+      '<h2 class="cof-h3">Vos missions</h2><p>A</p><h2>Les conditions</h2><h3>Le lieu</h3>',
+    );
+  });
+
   it("un seul H1, aucun « · », « : » ou « ? » qui puisse commencer une ligne", async () => {
     const html = renderToStaticMarkup(await CorpsOffre2027({ d }));
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);

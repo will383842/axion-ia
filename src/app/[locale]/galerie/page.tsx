@@ -127,6 +127,7 @@ export async function generateMetadata({
       languages,
     },
     openGraph: {
+      url: canonicalUrl,
       title,
       description,
       images: [

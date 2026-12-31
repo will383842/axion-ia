@@ -236,9 +236,10 @@ export default async function GabaritsEmailPage({
           </h2>
           <p className="text-fg-soft mt-1 mb-3 text-sm">
             {ESSAIS_APPORTEUR.map((e) => e.libelle).join(", ")}. Personnes et sommes inventées,
-            objet « [ESSAI] », tous les liens mènent à la page d&apos;accueil, aucune pièce jointe.
-            Ils partent à la seule adresse d&apos;essai réglée sur le serveur, au plus un lot toutes
-            les dix minutes.
+            objet « [ESSAI] ». Les liens vers les pages publiques (réservation, avis, mentions
+            légales, réseaux sociaux) restent ; les boutons qui ouvrent un espace personnel mènent à
+            la page d&apos;accueil. Aucune pièce jointe. Ils partent à la seule adresse d&apos;essai
+            réglée sur le serveur, au plus un lot toutes les dix minutes.
           </p>
           <BoutonEssaiApporteur />
         </section>
