@@ -729,6 +729,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "scripts/seed-articles-manuels.ts",
   // Console contenus (`/contenus`) : seconde interface du même pipeline, elle appelle ses actions, ses lectures et ses composants.
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/article/[cle]/page.tsx",
+  "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/[id]/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/rythme/page.tsx",
@@ -737,6 +738,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/accueil/lire-accueil.ts",
   "src/features/console-contenus/calendrier-donnees.ts",
   "src/features/console-contenus/calendrier-io.ts",
+  "src/features/console-contenus/campagne/FicheCampagne.tsx",
+  "src/features/console-contenus/campagne/actions.ts",
+  "src/features/console-contenus/campagne/libelles.ts",
+  "src/features/console-contenus/campagne/lire-articles.ts",
   "src/features/console-contenus/campagnes/Cartes.tsx",
   "src/features/console-contenus/campagnes/Lancer.tsx",
   "src/features/console-contenus/campagnes/Recap.tsx",

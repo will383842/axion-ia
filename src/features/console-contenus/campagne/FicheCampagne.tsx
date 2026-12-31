@@ -97,7 +97,7 @@ function Entete({ adminPrefix, campagne: c, stats }: PropsFiche) {
     c.totalTargetCount > 0
       ? Math.min(100, Math.round((c.publishedCount / c.totalTargetCount) * 100))
       : 0;
-  const inconnu = "indisponible";
+  const inconnu = <span className="cc-fc-inconnu">indisponible</span>;
   return (
     <>
       <div className="cc-tete">
@@ -262,7 +262,7 @@ function Ajouter({ adminPrefix, campagne: c, ajout }: PropsFiche) {
       <h2 id="fc-ajout">Ajouter des articles</h2>
       {/* Simple lecture : affiche les montants, n'écrit rien. */}
       <form method="get" action={lienCampagne(adminPrefix, c.id)} className="cc-camp-actions">
-        <label className="cc-nv-choix">
+        <label className="cc-fc-saisie">
           Combien ?
           <input
             type="number"
@@ -327,7 +327,7 @@ function DateDebut({ adminPrefix, campagne: c, date, maintenant }: PropsFiche) {
       <h2 id="fc-date">Date de début</h2>
       <p>Prévue le {jour(c.startDate)}.</p>
       <form method="get" action={lienCampagne(adminPrefix, c.id)} className="cc-camp-actions">
-        <label className="cc-nv-choix">
+        <label className="cc-fc-saisie">
           Nouveau jour
           <input
             type="date"
