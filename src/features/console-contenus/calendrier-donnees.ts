@@ -75,12 +75,12 @@ function familleDuSujet(s: SujetPlan365): Famille {
 
 /**
  * Les titres de la liste prioritaire (2027) portent tous le même jour cible : ce n'est pas une date
- * prévue, seulement « dû dès que le rythme part ». Tant que le rythme est éteint, le calendrier les
- * montre « sans date ». Une date déplacée à la main (`jourOrigine` posé) reste une vraie date.
+ * prévue, ils partent dans l'ordre de la liste. Le calendrier les montre donc « sans date », que le
+ * rythme soit allumé ou non. Une date déplacée à la main (`jourOrigine` posé) reste une vraie date.
  * AFFICHAGE seulement : le worker, lui, lit toujours `jourCible`.
  */
-export function estSansDate(s: SujetPlan365, rythmeAllume: boolean): boolean {
-  return !rythmeAllume && s.prioritaire === true && s.jourOrigine === undefined;
+export function estSansDate(s: SujetPlan365): boolean {
+  return s.prioritaire === true && s.jourOrigine === undefined;
 }
 
 /** L'élément du calendrier d'un sujet du plan ; `null` : rien à montrer. */

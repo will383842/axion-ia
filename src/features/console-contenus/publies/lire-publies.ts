@@ -3,24 +3,26 @@
 // `familleDe`, qui a besoin du type et de la ville d'ancrage : ils sont sur le job de génération
 // (`generatedByJobId`), lu en une seconde requête bornée.
 //
-// Visites du mois et demandes de contact venues d'un article : aucune lecture existante ne les
-// fournit (ni `pilotage-lecture-mensuelle.ts`, qui n'écrit que, ni `src/server/editorial/`).
-// Pas d'encart, donc, et aucune requête inventée.
+// Visites du mois : voir `visites.ts`. Demandes de contact venues d'un article : aucune lecture
+// existante ne les fournit, et aucune requête n'est inventée.
 
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { aujourdhuiParis, debutSemaineLundi, familleDe, type Famille } from "../contrat";
+import { lireVisitesArticles, visitesDe, type VisitesArticles } from "./visites";
 
 export const LIGNES_PAR_PAGE = 50;
 /** Fenêtre lue quand un filtre de famille est actif (la famille se calcule hors base). */
 export const FENETRE_FILTRE = 1000;
 
-export type FiltrePublies = "tout" | Famille;
+/** « retires » : les articles archivés, qui ont été en ligne et ne le sont plus. */
+export type FiltrePublies = "tout" | Famille | "retires";
 export const FILTRES_PUBLIES: ReadonlyArray<FiltrePublies> = [
   "tout",
   "guide",
   "ville",
   "actualite",
+  "retires",
 ];
 
 export interface LignePubliee {
@@ -29,15 +31,17 @@ export interface LignePubliee {
   readonly slug: string | null;
   readonly famille: Famille;
   readonly publishedAt: Date;
-  readonly vues: number;
+  /** Visites du mois ; `null` : mesure indisponible. */
+  readonly visites: number | null;
 }
 
 export interface DonneesPublies {
   readonly enLigne: number;
   readonly cetteSemaine: number;
-  readonly vues: number;
-  /** Au moins une visite comptée quelque part : un 0 est alors un vrai zéro. */
-  readonly mesurees: boolean;
+  /** Visites du mois des articles en ligne (de la campagne filtrée, le cas échéant) ; `null` : indisponibles. */
+  readonly visites: number | null;
+  /** Écart en % avec la même durée du mois précédent ; `null` : pas de comparaison possible. */
+  readonly evolution: number | null;
   readonly total: number;
   readonly page: number;
   readonly pages: number;
@@ -75,8 +79,8 @@ export function lirePage(brut: string | string[] | undefined): number {
 const INDISPONIBLE = (page: number): DonneesPublies => ({
   enLigne: 0,
   cetteSemaine: 0,
-  vues: 0,
-  mesurees: false,
+  visites: null,
+  evolution: null,
   total: 0,
   page,
   pages: 1,
@@ -89,7 +93,6 @@ const INDISPONIBLE = (page: number): DonneesPublies => ({
 interface ArticleBrut {
   id: string;
   publishedAt: Date | null;
-  viewsCount: number;
   isNews: boolean;
   generatedByJobId: string | null;
   translations: ReadonlyArray<{ title: string; slug: string }>;
@@ -98,13 +101,15 @@ interface ArticleBrut {
 const SELECTION = {
   id: true,
   publishedAt: true,
-  viewsCount: true,
   isNews: true,
   generatedByJobId: true,
   translations: { where: { locale: "fr" as const }, select: { title: true, slug: true }, take: 1 },
 };
 
-async function enLignes(articles: ReadonlyArray<ArticleBrut>): Promise<LignePubliee[]> {
+async function enLignes(
+  articles: ReadonlyArray<ArticleBrut>,
+  mesure: VisitesArticles | null,
+): Promise<LignePubliee[]> {
   const idsJobs = [
     ...new Set(articles.map((a) => a.generatedByJobId).filter((x): x is string => !!x)),
   ];
@@ -131,7 +136,7 @@ async function enLignes(articles: ReadonlyArray<ArticleBrut>): Promise<LignePubl
         anchorVilleSlug: job?.anchorVilleSlug ?? null,
       }),
       publishedAt: a.publishedAt,
-      vues: a.viewsCount,
+      visites: mesure ? visitesDe(mesure.mois, a.translations[0]?.slug ?? null) : null,
     });
   }
   return lignes;
@@ -152,7 +157,7 @@ export async function lirePublies(
 
   try {
     let campagne: DonneesPublies["campagne"] = null;
-    let where: typeof tous & { generatedByJobId?: { in: string[] } } = tous;
+    let restriction: { generatedByJobId?: { in: string[] } } = {};
     if (campagneId !== undefined) {
       const trouvee = ID_CAMPAGNE.test(campagneId)
         ? await prisma.coverageCampaign.findUnique({
@@ -168,45 +173,56 @@ export async function lirePublies(
         where: { campaignId: campagneId },
         select: { id: true },
       });
-      where = { ...tous, generatedByJobId: { in: jobs.map((j) => j.id) } };
+      restriction = { generatedByJobId: { in: jobs.map((j) => j.id) } };
     }
+    const where = { ...tous, ...restriction };
 
-    const [enLigne, somme, recents, mesure] = await Promise.all([
+    const [enLigne, recents, mesure] = await Promise.all([
       prisma.article.count({ where }),
-      prisma.article.aggregate({ where, _sum: { viewsCount: true } }),
       prisma.article.findMany({
         where: { ...where, publishedAt: { gte: debutLarge } },
         select: { publishedAt: true },
         take: 2000,
       }),
-      // Tous articles confondus : la mesure existe (ou non) pour le site, pas pour un filtre.
-      prisma.article.findFirst({ where: { viewsCount: { gt: 0 } }, select: { id: true } }),
+      lireVisitesArticles(aujourdhuiParis(maintenant)),
     ]);
-    const mesurees = mesure !== null;
     const cetteSemaine = recents.filter(
       (a) => a.publishedAt && aujourdhuiParis(a.publishedAt) >= lundi,
     ).length;
-    const vues = somme._sum.viewsCount ?? 0;
 
-    if (filtre === "tout") {
-      const pages = Math.max(1, Math.ceil(enLigne / LIGNES_PAR_PAGE));
+    let visites: number | null = null;
+    let evolution: number | null = null;
+    if (mesure) {
+      const enLigneTous = await prisma.article.findMany({
+        where,
+        select: { translations: SELECTION.translations },
+      });
+      const total = (periode: ReadonlyMap<string, number>) =>
+        enLigneTous.reduce((n, a) => n + visitesDe(periode, a.translations[0]?.slug ?? null), 0);
+      visites = total(mesure.mois);
+      const avant = total(mesure.precedent);
+      if (avant > 0) evolution = Math.round(((total(mesure.compare) - avant) / avant) * 100);
+    }
+    const chiffres = { enLigne, cetteSemaine, visites, evolution };
+
+    if (filtre === "tout" || filtre === "retires") {
+      const lus = filtre === "tout" ? where : { ...where, status: "archived" as const };
+      const nombre = filtre === "tout" ? enLigne : await prisma.article.count({ where: lus });
+      const pages = Math.max(1, Math.ceil(nombre / LIGNES_PAR_PAGE));
       const page = Math.min(pageDemandee, pages);
       const articles = await prisma.article.findMany({
-        where,
+        where: lus,
         select: SELECTION,
         orderBy: { publishedAt: "desc" },
         skip: (page - 1) * LIGNES_PAR_PAGE,
         take: LIGNES_PAR_PAGE,
       });
       return {
-        enLigne,
-        cetteSemaine,
-        vues,
-        mesurees,
-        total: enLigne,
+        ...chiffres,
+        total: nombre,
         page,
         pages,
-        lignes: await enLignes(articles),
+        lignes: await enLignes(articles, mesure),
         indisponible: false,
         limite: false,
         campagne,
@@ -219,14 +235,11 @@ export async function lirePublies(
       orderBy: { publishedAt: "desc" },
       take: FENETRE_FILTRE,
     });
-    const filtrees = (await enLignes(articles)).filter((l) => l.famille === filtre);
+    const filtrees = (await enLignes(articles, mesure)).filter((l) => l.famille === filtre);
     const pages = Math.max(1, Math.ceil(filtrees.length / LIGNES_PAR_PAGE));
     const page = Math.min(pageDemandee, pages);
     return {
-      enLigne,
-      cetteSemaine,
-      vues,
-      mesurees,
+      ...chiffres,
       total: filtrees.length,
       page,
       pages,
