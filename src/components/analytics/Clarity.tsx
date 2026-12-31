@@ -24,7 +24,11 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { urlPorteUnSecret } from "@/lib/analytics/routes-privees";
+import {
+  pageEstConsoleAdmin,
+  siAdresseSansJeton,
+  urlPorteUnSecret,
+} from "@/lib/analytics/routes-privees";
 import { useAnalyticsConsent } from "./CookieConsent";
 import { isRouteSansScriptsTiers } from "@/lib/analytics/ad-landing-routes";
 import { estSurfaceConsole } from "@/lib/analytics/surface-console";
@@ -55,18 +59,18 @@ export function Clarity() {
   // portail, cela signifie le jeton d'émargement en clair plus la feuille
   // nominative. Le consentement ne couvre pas ça : le stagiaire consent à la
   // mesure d'audience, pas à la diffusion de son moyen d'authentification.
-  if (urlPorteUnSecret(pathname)) return null;
+  if (urlPorteUnSecret(pathname) || pageEstConsoleAdmin(pathname)) return null;
 
   return (
     <Script
       id="ms-clarity"
       strategy="afterInteractive"
       dangerouslySetInnerHTML={{
-        __html: `(function(c,l,a,r,i,t,y){
+        __html: siAdresseSansJeton(`(function(c,l,a,r,i,t,y){
   c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
   t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
   y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-})(window, document, "clarity", "script", "${projectId}");`,
+})(window, document, "clarity", "script", "${projectId}");`),
       }}
     />
   );

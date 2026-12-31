@@ -710,7 +710,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       metricsTitle: "Ce qu'on observe",
       metrics: [
         { number: "0", suffix: "refonte", label: "On garde votre site" },
-        { number: "≈ sem.", suffix: "", label: "Mise en ligne rapide" },
+        { number: "API", suffix: "", label: "Branchée sur votre existant" },
         { number: "UE", suffix: "", label: "Hébergement conforme RGPD" },
       ],
       faqTitle: "Questions fréquentes",
@@ -810,7 +810,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       metricsTitle: "What we observe",
       metrics: [
         { number: "0", suffix: "rebuild", label: "We keep your site" },
-        { number: "≈ wks", suffix: "", label: "Fast go-live" },
+        { number: "API", suffix: "", label: "Plugged into what you have" },
         { number: "EU", suffix: "", label: "GDPR-compliant hosting" },
       ],
       faqTitle: "Frequently asked",

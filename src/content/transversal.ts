@@ -498,7 +498,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "5", label: "plateformes no-code couvertes" },
         { figure: "0", label: "dépendance verrouillée" },
-        { figure: "2-4 sem", label: "si greffe dans du no-code" },
       ],
       nuances: [
         {
@@ -686,7 +685,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quel est le délai pour implémenter l'IA en entreprise ?",
       answer:
-        "Cela dépend de trois choses : le périmètre retenu, l'accès à vos données et les outils déjà en place. Brancher un chatbot sur votre site ou automatiser la lecture de factures demande bien moins de travail qu'une IA sur mesure profondément intégrée à vos systèmes. Le calendrier se fixe avec vous, au devis écrit, après l'échange de cadrage.\n\nLa mission suit toujours les mêmes étapes : cadrage, prototype, tests et recette, puis déploiement. Elle se termine à la mise en production : aucun suivi n'est prévu après la livraison. Des sprints courts avec démos régulières vous permettent de valider en cours de route. Et si votre besoin est d'abord de faire monter vos équipes, une formation collective ne demande aucune phase de développement.",
+        "Cela dépend de trois choses : le périmètre retenu, l'accès à vos données et les outils déjà en place. Brancher un chatbot sur votre site ou automatiser la lecture de factures demande bien moins de travail qu'une IA sur mesure profondément intégrée à vos systèmes. Le calendrier se fixe avec vous, au devis écrit, après l'échange de cadrage.\n\nLa mission suit toujours les mêmes étapes : cadrage, prototype, tests et recette, puis déploiement. Elle se termine à la mise en production : aucun suivi n'est prévu après la livraison. Des sprints courts avec démos régulières vous permettent de valider en cours de route. Et si votre besoin est d'abord de faire monter vos équipes, commencez par une formation collective : elles pratiquent sur leurs propres cas.",
       keyPoints: [
         "Le calendrier dépend du périmètre, de l'accès aux données et des outils en place",
         "Il se fixe avec vous, dans le devis écrit",
@@ -1086,7 +1085,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les formations de 2 jours sont scindables en deux journées espacées",
       ],
       facts: [
-        { figure: "J+1", label: "premiers usages en autonomie" },
         { figure: "5", label: "premières actions listées" },
         { figure: "1", label: "grille d'évaluation individuelle, commentée en salle" },
       ],
@@ -1692,8 +1690,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "WordPress, Webflow, Shopify, Next.js et toute stack exposant une API",
       ],
       facts: [
-        { figure: "2-3 sem", label: "pour un chatbot ancré" },
-        { figure: "1-2 sem", label: "pour la recherche sémantique" },
         { figure: "24 h/24", label: "de disponibilité" },
         { figure: "0", label: "refonte nécessaire" },
       ],
@@ -1743,7 +1739,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "7-8 h", label: "en tête-à-tête" },
         { figure: "5-10", label: "leviers hiérarchisés" },
-        { figure: "7 j", label: "pour la note de cadrage" },
         { figure: "3 ans", label: "d'horizon travaillé" },
       ],
       steps: [
@@ -1898,7 +1893,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "1 j", label: "pour démarrer" },
         { figure: "2-15", label: "participants par groupe" },
-        { figure: "7 j", label: "pour le livrable écrit" },
       ],
       steps: [
         {
@@ -2047,10 +2041,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Point de contrôle humain conservé sur les décisions sensibles",
         "On part d'un irritant précis, pas d'un projet « IA » général",
       ],
-      facts: [
-        { figure: "8", label: "fonctions d'entreprise couvertes" },
-        { figure: "2 sem", label: "pour une automatisation simple" },
-      ],
+      facts: [{ figure: "8", label: "fonctions d'entreprise couvertes" }],
       nuances: [
         {
           title: "Ce n'est pas remplacer un poste",
@@ -2182,7 +2173,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les actions sensibles restent soumises à validation humaine",
       ],
       facts: [
-        { figure: "4-8 sem", label: "premier agent en production" },
         { figure: "100 %", label: "décisions traçables" },
         { figure: "24/7", label: "agent actif sans pause" },
       ],
@@ -2495,11 +2485,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Chaque étape peut être la dernière : aucun engagement de durée imposé",
         "Le même intervenant senior du cadrage jusqu'à la livraison",
       ],
-      facts: [
-        { figure: "1 jour", label: "sur site pour identifier" },
-        { figure: "5 j", label: "d'audit" },
-        { figure: "6-8 sem.", label: "jusqu'à la production" },
-      ],
+      facts: [{ figure: "1 jour", label: "sur site pour identifier" }],
       steps: [
         {
           title: "Identifier",
@@ -2694,10 +2680,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Information de chantier remise en ordre : mails, PDF, photos, versions de plans",
         "Le gain est sur le temps de bureau, pour rendre les équipes au terrain",
       ],
-      facts: [
-        { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
-        { figure: "6-8 sem.", label: "pour une implémentation" },
-      ],
+      facts: [{ figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" }],
       steps: [
         {
           title: "Mesurer le temps de bureau",
@@ -2828,10 +2811,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Documents volumineux synthétisés, premiers jets de notes et de livrables",
         "Confidentialité posée en prérequis de conception, pas en option",
       ],
-      facts: [
-        { figure: "2-3", label: "cas d'usage pour démarrer" },
-        { figure: "6-8 sem.", label: "pour une implémentation" },
-      ],
+      facts: [{ figure: "2-3", label: "cas d'usage pour démarrer" }],
       steps: [
         {
           title: "Choisir un flux, pas le cabinet entier",
@@ -2893,10 +2873,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Reporting de production produit sans ressaisie",
         "Les gains rapides du bureau financent les chantiers data plus lourds",
       ],
-      facts: [
-        { figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" },
-        { figure: "6-8 sem.", label: "pour une implémentation" },
-      ],
+      facts: [{ figure: "1 journée", label: "pour voir où votre entreprise peut gagner plus" }],
       steps: [
         {
           title: "Commencer par la connaissance",
@@ -3028,7 +3005,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Aucune conformité comptable ou fiscale automatique : votre comptable garde le contrôle",
       ],
       facts: [
-        { figure: "5-8 sem", label: "mise en production" },
         { figure: "0", label: "ressaisie des pièces lues" },
         { figure: "2", label: "flux : production et lecture" },
       ],
@@ -3100,7 +3076,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "24/7", label: "réponses disponibles" },
         { figure: "100 %", label: "réponses sourcées" },
-        { figure: "4-8 sem", label: "mise en service" },
       ],
       steps: [
         {
@@ -3168,7 +3143,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Validation humaine conservée sur les sorties sensibles",
       ],
       facts: [
-        { figure: "5-8 sem", label: "mise en production" },
         { figure: "0", label: "ressaisie des pièces lues" },
         { figure: "2", label: "flux : production et lecture" },
       ],
@@ -3233,11 +3207,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Traçabilité des sources et relecture humaine des conclusions",
         "On automatise d'abord un indicateur, puis on étend",
       ],
-      facts: [
-        { figure: "4-8 sem", label: "premier flux en production" },
-        { figure: "3-6", label: "flux enchaînés par projet" },
-        { figure: "J+3", label: "temps gagné observable" },
-      ],
+      facts: [{ figure: "3-6", label: "flux enchaînés par projet" }],
       steps: [
         {
           title: "Cadrage des indicateurs",
@@ -4100,10 +4070,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Code et documentation livrés, équipes formées, aucun contrat récurrent imposé",
         "Le même intervenant senior du cadrage à la livraison",
       ],
-      facts: [
-        { figure: "6-8 sem", label: "du cadrage à la production" },
-        { figure: "1 sem", label: "de cadrage technique" },
-      ],
+      facts: [],
       steps: [
         {
           title: "Cadrage et conception",
@@ -4165,12 +4132,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Gains mesurés sur des indicateurs convenus avant le déploiement",
         "Arrêt possible à la fin de chaque étape, sans lock-in technique ni commercial",
       ],
-      facts: [
-        { figure: "4", label: "étapes de la méthode" },
-        { figure: "5 j", label: "pour l'audit IA" },
-        { figure: "6-8 sem", label: "jusqu'à la production" },
-        { figure: "30 j", label: "pour déployer un gain rapide" },
-      ],
+      facts: [{ figure: "4", label: "étapes de la méthode" }],
       steps: [
         {
           title: "Identifier",
@@ -4233,7 +4195,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Échanges et corpus hébergés dans l'UE par défaut",
       ],
       facts: [
-        { figure: "4-8 sem", label: "mise en service" },
         { figure: "24/7", label: "réponses disponibles" },
         { figure: "100 %", label: "réponses sourcées" },
       ],
@@ -4299,7 +4260,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Les exceptions remontent à vous, le reste roule",
       ],
       facts: [
-        { figure: "4-8 sem", label: "premier flux en production" },
         { figure: "3-6", label: "flux enchaînés par projet" },
         { figure: "100 %", label: "flux tracés bout en bout" },
       ],
@@ -4707,10 +4667,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Cahier de prompts et plan d'action",
         "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
       ],
-      facts: [
-        { figure: "7 j", label: "pour le livrable écrit" },
-        { figure: "2-15", label: "participants en collectif" },
-      ],
+      facts: [{ figure: "2-15", label: "participants en collectif" }],
       nuances: [
         {
           title: "Ce n'est pas du coaching de management",
@@ -4767,7 +4724,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "7-8 h", label: "en tête-à-tête" },
         { figure: "1", label: "seule personne accompagnée" },
-        { figure: "7 j", label: "pour le livrable écrit" },
       ],
       steps: [
         {

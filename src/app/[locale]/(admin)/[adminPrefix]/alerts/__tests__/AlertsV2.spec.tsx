@@ -38,3 +38,30 @@ describe("Alertes ops avec une source branchée en erreur", () => {
     expect(html).not.toContain("Aucun problème dans les sources branchées");
   });
 });
+
+describe("Alertes ops dont une partie n'a pas été lue", () => {
+  const html = renderToStaticMarkup(
+    <AlertsV2
+      adminPrefix="x"
+      allAlerts={[
+        {
+          source: "miseenligne",
+          severity: "critical",
+          title: "Mise en ligne en échec",
+          detail: "d",
+          url: null,
+          createdAt: null,
+        },
+      ]}
+      counts={{ critical: 1, warning: 0, info: 0 }}
+      unconfigured={[]}
+      sansReponse={[]}
+      limite="Seuls les 10 derniers passages en échec sont lus."
+    />,
+  );
+
+  it("le dit et nomme la source", () => {
+    expect(html).toContain("Seuls les 10 derniers passages en échec sont lus.");
+    expect(html).toContain("Mise en ligne");
+  });
+});

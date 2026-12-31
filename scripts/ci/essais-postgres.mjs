@@ -58,6 +58,7 @@ export const AVEC_REDIS = [
   "tests/integration/signature-recette/",
   "tests/integration/contact-double-envoi-file.spec.ts",
   "tests/integration/equipe/reprise-information.spec.ts",
+  "tests/integration/apporteurs/suite-accueil-postgres.spec.ts",
 ];
 
 /** Variables qui désignent la base jetable d'un essai : sans elles, il s'ignore. */

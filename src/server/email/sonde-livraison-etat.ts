@@ -12,13 +12,20 @@ export const CLE_DERNIER = "sonde.livraison.dernier";
 export type ResultatAuth = "pass" | "fail" | "autre" | "absent";
 
 export type VerdictSonde = {
-  /** Vrai seulement si SPF, DKIM et DMARC passent, le `Message-ID` n'est pas réécrit et le délai est correct. */
+  /**
+   * Vrai seulement si SPF, DKIM et DMARC passent, le délai est correct, et l'un au moins de nos
+   * deux identifiants (`Message-ID` ou `References`) arrive intact.
+   */
   readonly ok: boolean;
   readonly spf: ResultatAuth;
   readonly dkim: ResultatAuth;
   readonly dmarc: ResultatAuth;
   /** `null` : non vérifiable (aucun `Message-ID` posé ou lu). */
   readonly messageIdIntact: boolean | null;
+  /** Notre `References` est-il arrivé ? `null` : non vérifiable. Absent des verdicts anciens. */
+  readonly referencesGardees?: boolean | null;
+  /** Constats sans rien à corriger. Absent des verdicts anciens. */
+  readonly informations?: readonly string[];
   /** Délai d'acheminement ; `null` si non mesurable. */
   readonly delaiMs: number | null;
   /** Phrases courtes, sans donnée personnelle, pour l'écran. */

@@ -3,6 +3,7 @@
 // `fiche-pdf-primitives.tsx`, réexportées ici pour les importeurs existants.
 // Module SERVEUR, appelé seulement par la route `supports/fiche/[cle]/pdf`.
 
+import { poserBoitesImpression } from "./boites-impression";
 import {
   ClipPath,
   Circle,
@@ -333,7 +334,8 @@ export async function rendreFichePdf(
   modele: ModeleFiche,
   sortie: Sortie = "bureau",
 ): Promise<Buffer> {
-  return enBuffer(<DocumentFiche modele={modele} sortie={sortie} />);
+  const pdf = await enBuffer(<DocumentFiche modele={modele} sortie={sortie} />);
+  return sortie === "imprimeur" ? poserBoitesImpression(pdf, FP) : pdf;
 }
 
 /** « imprimeur » ou « bureau » ; toute autre valeur : « bureau » (A4 exact, sans fond perdu). */

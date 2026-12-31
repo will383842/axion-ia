@@ -9,6 +9,8 @@
 // attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
 // pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
+import { flyerALaPlaceDeLAffiche } from "@/features/apporteurs-reseau/supports/flyers-2027/remplacement";
+import { miniatureFlyer } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
@@ -350,13 +352,19 @@ export async function VueAccueilV10({
     : null;
   const aCommander = fichesActives && (carteVisiteActive() || fichesAffichables().length > 0);
   const entreesClients: EntreeClients[] = [];
+  // Le flyer 2027 remplace l'affiche, comme dans « Mes supports ».
+  const flyer = fiche && afficheAllumee ? flyerALaPlaceDeLAffiche(dossier.telephone) : null;
   if (fiche && afficheAllumee)
     entreesClients.push({
       cle: fiche.cle,
-      libelle: T.ficheJourneeIa,
+      libelle: flyer ? T.flyerJourneeIa : T.ficheJourneeIa,
       action: T.imprimer,
       icone: "imprimer",
-      href: lienDocument(contexte, `/supports/fiche/${fiche.cle}/pdf`),
+      href: lienDocument(
+        contexte,
+        flyer ? `/supports/flyer/${flyer.cle}/pdf` : `/supports/fiche/${fiche.cle}/pdf`,
+      ),
+      ...(flyer ? { miniature: miniatureFlyer(flyer) } : {}),
     });
   if (carteVisiteActive())
     entreesClients.push({
@@ -584,6 +592,7 @@ export async function VueAccueilV10({
             contexte={contexte}
             fiche={fiche !== null}
             affiche={afficheAllumee}
+            flyer={flyer !== null}
             carte={carteVisiteActive()}
             premiersPas={<PremiersPasPremierJour challenges={vosChallenges} contexte={contexte} />}
             sansActiviteVide={activiteMontree}

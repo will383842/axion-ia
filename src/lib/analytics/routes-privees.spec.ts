@@ -7,7 +7,12 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { urlPorteUnSecret, urlSansMesureDePerformance } from "./routes-privees";
+import {
+  requetePorteUnSecret,
+  siAdresseSansJeton,
+  urlPorteUnSecret,
+  urlSansMesureDePerformance,
+} from "./routes-privees";
 
 describe("urlPorteUnSecret", () => {
   it.each([
@@ -103,5 +108,39 @@ describe("urlPorteUnSecret : liens à jeton de l'équipe (A2)", () => {
     expect(urlPorteUnSecret("/fr/equipe")).toBe(false);
     expect(urlPorteUnSecret("/fr/equipe/camille-lyon")).toBe(false);
     expect(urlPorteUnSecret("/fr/equipe/questionnaires-utiles")).toBe(false);
+  });
+});
+
+describe("jeton en paramètre d'adresse", () => {
+  it.each([
+    "?token=abc",
+    "?jeton=abc",
+    "?token=abc&email=a%40b.fr",
+    "?utm_source=x&j=abc.def",
+    "?t=abc.def",
+    "?t=9f3a",
+    "?apercu=abc",
+  ])("écarte %s", (r) => {
+    expect(requetePorteUnSecret(r)).toBe(true);
+  });
+
+  it.each(["", "?", "?t=42", "?t=42&utm_source=x", "?page=2", "?rdv=projet&depuis=j", "?token="])(
+    "laisse mesurer « %s »",
+    (r) => {
+      expect(requetePorteUnSecret(r)).toBe(false);
+    },
+  );
+
+  it("le script d'un tiers ne s'exécute pas sur une adresse à jeton", () => {
+    const executer = (search: string) => {
+      const vu: string[] = [];
+      new Function("location", "vu", siAdresseSansJeton("vu.push('a');vu.push('b');"))(
+        { search },
+        vu,
+      );
+      return vu;
+    };
+    expect(executer("?token=abc")).toEqual([]);
+    expect(executer("?utm_source=x")).toEqual(["a", "b"]);
   });
 });

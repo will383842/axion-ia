@@ -28,7 +28,6 @@ import { LiensEmargement } from "@/components/admin/qualiopi/LiensEmargement";
 import { BandeauContresignatureFinanceur } from "@/components/admin/qualiopi/BandeauContresignatureFinanceur";
 import { constatContresignatureSession } from "@/server/qualiopi/emargement/constat-financeur-session";
 import { DossierSessionButton } from "@/components/admin/qualiopi/DossierSessionButton";
-import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AdminBlocRepliable } from "@/components/admin/ui/AdminBlocRepliable";
@@ -375,9 +374,8 @@ export default async function EmargementPage({ params, searchParams }: PageProps
             session, comme l'usage le veut, elle porte « Signatures enregistrées
             au tirage : 0 » à vie. Ce lien la rejoue avec les signatures
             réellement recueillies, sans créer de pièce ni renuméroter.
-            Passe par AdminButton, et non par un <a> habillé : le cliquet de
-            design (admin-design-tokens) n'admet que les combinaisons
-            `.admin-*` + utilitaire déjà déclarées. */}
+            Seule la classe `.admin-*`, sans utilitaire : le cliquet de design
+            (admin-design-tokens) n'admet que les combinaisons déjà déclarées. */}
         <AdminBloc teinte="gris" niveau={2} titre="Feuille d'émargement à jour">
           <div className="flex flex-col gap-[var(--space-admin-3)]">
             <AdminBlocRepliable titre="Ce que fait ce tirage">
@@ -390,9 +388,13 @@ export default async function EmargementPage({ params, searchParams }: PageProps
               </p>
             </AdminBlocRepliable>
             <div>
-              <AdminButton href={`/api/qualiopi/sessions/${id}/emargement`} variant="secondary">
+              {/* `<a>` et non `AdminButton` : un `<Link>` précharge la route `api/`. */}
+              <a
+                href={`/api/qualiopi/sessions/${id}/emargement`}
+                className="admin-button-secondary"
+              >
                 Télécharger la feuille à jour (PDF)
-              </AdminButton>
+              </a>
             </div>
           </div>
         </AdminBloc>

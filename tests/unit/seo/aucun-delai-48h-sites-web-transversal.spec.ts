@@ -15,6 +15,11 @@ const MOTIFS: ReadonlyArray<readonly [string, RegExp]> = [
     "« délai garanti » ou « délai ferme » (FR et EN)",
     /d[ée]lais?\s+(?:garantis?|fermes?)|guaranteed timeline|firm scope and timeline/i,
   ],
+  // Cartes chiffrées : « 6-8 sem », « ≈ wks », « J+3 ».
+  [
+    "délai en semaines ou en « J+ » dans une carte chiffrée",
+    /(?:figure|number): "(?:[^"]*\b(?:sem\b|semaines?|wks?\b|weeks?)|J\+|D\+)/i,
+  ],
 ];
 
 describe("REFONTE-504 : ni « sous 48 h » ni « délai garanti »", () => {

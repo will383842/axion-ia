@@ -12,6 +12,8 @@ export type EntreeClients = {
   action: string;
   icone: NomIcone;
   href: string | null;
+  /** Une vignette qui n'est pas celle d'une fiche (flyer 2027). */
+  miniature?: string;
 };
 
 export function PourMesClientsCarte({ entrees }: { entrees: readonly EntreeClients[] }) {
