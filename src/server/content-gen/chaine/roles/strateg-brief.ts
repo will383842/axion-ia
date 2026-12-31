@@ -832,7 +832,7 @@ export const CONSIGNE_FORME_GUIDE =
 export const CONSIGNES_FORME_GABARIT: Partial<Record<Gabarit, string>> = {
   guide: CONSIGNE_FORME_GUIDE,
   selection:
-    "Gabarit sélection imposé : chaque option a sa section, dont l'intitulé la nomme (jamais une question) ; le blocAttendu de la dernière section demande un tableau de synthèse des options.",
+    "Gabarit sélection imposé : chaque option a sa section, dont l'intitulé la nomme (jamais une question) ; la dernière section du planHn, intitulée « Tableau récapitulatif », demande en blocAttendu un tableau de synthèse des options.",
   comparatif:
     "Gabarit comparatif imposé : une section courte du planHn, intitulée « Quand choisir A, quand choisir B » (A et B remplacés par les options comparées), dit dans quel cas retenir chacune.",
   definition:
