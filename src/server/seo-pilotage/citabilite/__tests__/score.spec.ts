@@ -362,6 +362,31 @@ describe("faits canon : lus à la source", () => {
     expect(d.map((x) => x.type)).toEqual(["delai-rapport"]);
   });
 
+  it("une prime ou une commission n'est pas un prix faux", () => {
+    const canon = faitsCanon();
+    for (const phrase of [
+      "Pour chaque Journée IA vendue, la prime est de 300 €.",
+      "La commission sur une Journée IA est de 200 € HT.",
+      "Vous touchez 250 € par Journée IA.",
+      "Une Journée IA apporte 150 € de prime.",
+    ]) {
+      expect(detecterFaitsDivergents(phrase, canon), phrase).toEqual([]);
+    }
+  });
+  it("un mauvais prix reste une erreur, même à côté d'une prime", () => {
+    const canon = faitsCanon();
+    for (const phrase of [
+      "La Journée IA à 990 €, et une prime de 200 €.",
+      "Le prix de la Journée IA est de 990 €.",
+      "La Journée IA : 990 € HT.",
+      "Comptez 990 € pour la Journée IA.",
+    ]) {
+      expect(
+        detecterFaitsDivergents(phrase, canon).map((d) => d.trouve),
+        phrase,
+      ).toEqual([990]);
+    }
+  });
   it("ne juge pas un prix hors Journée IA", () => {
     const canon = faitsCanon();
     expect(detecterFaitsDivergents("Un devis à 5 000 € minimum.", canon)).toEqual([]);
