@@ -1,7 +1,7 @@
 // Email — nouvelle version d'un document d'intervention publiée.
 // Notifie les destinataires (formateurs / commerciaux, listes admin) SANS
 // compte requis : informe du « Quoi de neuf » ET fournit des liens de
-// téléchargement signés (source éditable + PDF) valables ~14 jours.
+// téléchargement signés (source éditable + PDF) valables 7 jours.
 // FR canonique.
 
 import { Text, Button, Link, Section } from "@react-email/components";
@@ -63,7 +63,7 @@ export function DocumentsNouvelleVersionEmail({
   return (
     <EmailLayout
       famille="C"
-      preview={`Version ${p.version} : ${p.changeNote ?? "liens de téléchargement valables 14 jours"}`}
+      preview={`Version ${p.version} : ${p.changeNote ?? "liens de téléchargement valables 7 jours"}`}
       title="Un document a été mis à jour"
       locale={locale}
     >
@@ -104,7 +104,7 @@ export function DocumentsNouvelleVersionEmail({
               color: emailStyles.COLORS.textMuted,
             }}
           >
-            Liens valables 14 jours. Document interne : merci de ne pas le transférer hors de
+            Liens valables 7 jours. Document interne : merci de ne pas le transférer hors de
             l&apos;équipe.
           </Text>
         </>

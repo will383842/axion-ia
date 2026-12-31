@@ -617,7 +617,7 @@ export interface LigneNda {
 }
 
 export function faitsNda(l: LigneNda): FaitsCampagne | null {
-  const lien = lienEspace();
+  const lien = lienEspace("/dossier");
   if (lien === null) return null;
   return {
     entityId: l.trainerId,

@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 
 describe("état effectif", () => {
-  it("base vide : les treize pages du code", async () => {
+  it("base vide : les quatorze pages du code", async () => {
     expect(await sujets()).toEqual([...PAGES_OUVERTES].sort());
   });
 
@@ -60,7 +60,7 @@ describe("état effectif", () => {
     const etat = await etatEffectifPages();
     expect((await pageOuverteParSlug(GUIDE, etat))!.page.publieLe).toBe("2027-02-01");
     const plan = await entreesPlan(etat);
-    expect(plan).toHaveLength(14);
+    expect(plan).toHaveLength(15);
     expect(plan.find((e) => e.loc.endsWith(`/${GUIDE}`))!.lastmod).toBe("2027-02-01");
     expect(await (await planDuSite()).text()).toContain(`/guide/${GUIDE}</loc>`);
   });

@@ -1,5 +1,38 @@
 [
   {
+    "source": "/fr/:page(desabonnement|unsubscribe)",
+    "has": [
+      {
+        "type": "query",
+        "key": "token"
+      }
+    ],
+    "destination": "/api/unsubscribe",
+    "statusCode": 307
+  },
+  {
+    "source": "/en/:page(desabonnement|unsubscribe)",
+    "has": [
+      {
+        "type": "query",
+        "key": "token"
+      }
+    ],
+    "destination": "/api/unsubscribe",
+    "statusCode": 307
+  },
+  {
+    "source": "/:page(desabonnement|unsubscribe)",
+    "has": [
+      {
+        "type": "query",
+        "key": "token"
+      }
+    ],
+    "destination": "/api/unsubscribe",
+    "statusCode": 307
+  },
+  {
     "source": "/og/blog/3-quick-wins-ia-operationnels-2026.webp",
     "destination": "/api/og/article/generale",
     "statusCode": 301
