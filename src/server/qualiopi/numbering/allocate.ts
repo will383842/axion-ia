@@ -129,6 +129,7 @@
  * régularisation comptable qui appartient au dirigeant.
  */
 
+import { anneePiece } from "@/lib/dates-pieces";
 import { prisma } from "@/lib/prisma";
 import {
   formatSeriesNumber,
@@ -160,6 +161,8 @@ export type LecteurSerie = (prefixe: string) => Promise<ReadonlyArray<{ numero: 
  *
  * @param type       série, au sens de `NUMBERING_PREFIX`.
  * @param year       millésime, ou `null` pour les séries sans millésime (client).
+ *                   Devis : l'année courante du serveur (UTC) est remplacée par
+ *                   celle de `dates-pieces` (Paris à partir de la bascule).
  * @param lireSerie  lecteur de LA table qui porte cette série.
  * @param recurrence occurrence d'une session récurrente (suffixe `-R0N`).
  */
@@ -169,7 +172,8 @@ export async function nextNumero(
   lireSerie: LecteurSerie,
   recurrence?: number,
 ): Promise<string> {
-  const prefixe = seriesPrefix(type, year);
+  const millesime = type === "devis" ? anneeDevis(year) : year;
+  const prefixe = seriesPrefix(type, millesime);
   // Les deux lectures partent ensemble ; seule celle de la table métier peut
   // faire échouer l'allocation (`lireRegistre` ne rejette jamais).
   const [lignesMetier, lignesRegistre] = await Promise.all([
@@ -194,7 +198,17 @@ export async function nextNumero(
     if (seq !== null && seq > borne) borne = seq;
   }
 
-  return formatSeriesNumber(type, year, borne + 1, recurrence);
+  return formatSeriesNumber(type, millesime, borne + 1, recurrence);
+}
+
+/**
+ * Les créations de devis passent `new Date().getFullYear()`, soit l'année UTC :
+ * le 1er janvier entre 0 h et 1 h à Paris, c'est encore l'année précédente.
+ * Une autre année, demandée exprès, est respectée.
+ */
+function anneeDevis(annee: number | null): number | null {
+  const maintenant = new Date();
+  return annee === maintenant.getUTCFullYear() ? anneePiece(maintenant) : annee;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

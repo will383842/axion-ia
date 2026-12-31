@@ -30,7 +30,7 @@ export const BORDEAUX_COPY: VilleCopy = {
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Bordeaux : nous cartographions ce qui peut être automatisé chez vous — de la chaîne logistique aéronautique aux processus de négoce viticole — et chiffrons le ROI à 12-24 mois. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      fr: "Audit IA opérationnel à Bordeaux : nous cartographions ce qui peut être automatisé dans votre entreprise — de la chaîne logistique aéronautique aux processus de négoce viticole — et chiffrons le ROI à 12-24 mois. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
       en: "Operational AI audit in Bordeaux: we map what can be automated at your company — from aerospace supply-chain to wine-trade processes — and quantify the 12-24 month ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {

@@ -80,7 +80,9 @@ export const LIBELLES_MOTIFS: Readonly<Record<MotifControle, string>> = {
     "L'activité déclarée au registre n'est pas une activité de formation : à contrôler.",
   nda_absent: "Numéro de déclaration d'activité non renseigné : à contrôler.",
   nda_en_cours: "Numéro de déclaration d'activité en cours d'attribution : à contrôler.",
-  liste_of_muette: "La liste publique des organismes de formation n'a pas répondu : à contrôler.",
+  // « Pas lue » : ce motif sort aussi quand la liste n'a pas été demandée (contresignature).
+  liste_of_muette:
+    "La liste publique des organismes de formation n'a pas été lue lors de ce contrôle : à contrôler.",
   nda_non_verifie:
     "Numéro de déclaration non vérifié sur la liste publique, faute de SIRET : à contrôler.",
   nda_hors_liste:

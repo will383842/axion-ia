@@ -87,7 +87,7 @@ export const STRASBOURG_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous à Strasbourg et chiffre le retour sur investissement à 12-24 mois. Sur devis, l'audit s'adresse aux TPE et PME strasbourgeoises, aux associations et aux collectivités de l'Eurométropole.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise à Strasbourg et chiffre le retour sur investissement à 12-24 mois. Sur devis, l'audit s'adresse aux TPE et PME strasbourgeoises, aux associations et aux collectivités de l'Eurométropole.",
         whyHere: [
           "Strasbourg est une place atypique : tissu institutionnel dense (Parlement européen, Conseil de l'Europe, CEDH, INSP ex-ENA) coexistant avec un secteur privé B2B très actif — chaque type d'organisation a ses cas IA propres que nous maîtrisons.",
           "Pôle biotech-santé de rang mondial : Alsace BioValley, Parc d'Innovation d'Illkirch (PII), IGBMC, Eli Lilly, IRCAD — secteur R&D intense où l'IA accélère la gestion documentaire, l'analyse de données cliniques et la veille réglementaire.",

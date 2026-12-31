@@ -342,8 +342,8 @@ export function SimulatorFlow({
           />
           <span>
             {identifiedTasks} tâche{identifiedTasks > 1 ? "s" : ""} automatisable
-            {identifiedTasks > 1 ? "s" : ""} déjà identifiée{identifiedTasks > 1 ? "s" : ""} chez
-            vous.
+            {identifiedTasks > 1 ? "s" : ""} déjà identifiée{identifiedTasks > 1 ? "s" : ""} dans
+            votre entreprise.
           </span>
         </p>
       ) : null}

@@ -23,6 +23,7 @@ import {
   CONTRAT_VERSION_2_13,
   OPERATIONS_2_13,
   construireContrat2_13,
+  LIGNE_FORMATION_LONGUE_2_13,
 } from "../contrat-v2-13";
 import { texteDuContrat } from "../contrat-pdf";
 import { LIBELLE_ART_4_5_DEPUIS_2_11, texteAcceptation } from "../regles-dossier";
@@ -34,7 +35,7 @@ describe("le texte 2.13", () => {
   it("empreinte du contrat 2.13 FIGÉE en dur", () => {
     expect(CONTRAT_VERSION_2_13).toBe("2.13");
     expect(sha(CONTRAT_V2_13_MARKDOWN)).toBe(
-      "62e26b7ab1d0f7330b5f39dbb48e003e801f863c4ad3be70e3083a7eaeae7b2c",
+      "89bdcb4876f8103a1b088a2419a5e8ce2a8fe5de732eea4835ddec1b0d0b9154",
     );
   });
 
@@ -98,7 +99,10 @@ describe("le texte 2.13", () => {
 
   it("annexe 1 (grille) identique à la 2.12 : aucun montant de commission changé", () => {
     expect(annexe1(CONTRAT_V2_13_MARKDOWN).length).toBeGreaterThan(100);
-    expect(annexe1(CONTRAT_V2_13_MARKDOWN)).toBe(annexe1(CONTRAT_V2_12_MARKDOWN));
+    // Une seule ligne de plus qu'en 2.12 : « 3 jours ou plus » (audit d'argent n° 5).
+    expect(annexe1(CONTRAT_V2_13_MARKDOWN).replace(`\n${LIGNE_FORMATION_LONGUE_2_13}`, "")).toBe(
+      annexe1(CONTRAT_V2_12_MARKDOWN),
+    );
   });
 
   it("la phrase de remboursement de l'article 8.3 bis est celle publiée", () => {

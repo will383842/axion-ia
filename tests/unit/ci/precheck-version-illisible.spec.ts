@@ -37,6 +37,8 @@ interface Cas {
   readonly rejouables?: number;
   /** Runs plus anciens encore en cours, dont le job `deploy` n'est pas terminé. */
   readonly enCours?: number;
+  /** Travaux des runs en échec : le vrai filtre `--jq` du script leur est appliqué. */
+  readonly jobs?: readonly object[];
   readonly env?: Record<string, string>;
 }
 
@@ -46,6 +48,7 @@ function jouer({
   echecs = 0,
   rejouables = 0,
   enCours = 0,
+  jobs,
   env = {},
 }: Cas = {}) {
   const migrations = Array.from({ length: nouvelles }, (_, i) => `echo m${i + 1}`).join("; ");
@@ -63,6 +66,7 @@ ${tete}`,
   *deploy-coolify.yml/runs*"| length"*) echo ${enCours} ;;
   *deploy-coolify.yml/runs*) ${ids(enCours, 9001)} ;;
   *actions/runs/900*/jobs*) echo 0 ;;
+${jobs ? `  *actions/runs/*/jobs*) jq "\${@: -1}" < "${dossier}/jobs.json" ;;` : ""}
   *actions/runs/*/jobs*) n="$*"; n="\${n#*actions/runs/}"; [ "\${n%%/*}" -le ${rejouables} ] && echo true || echo false ;;
   *"/commits/"*) echo "${PROD}" ;;
   *"${TETE}:prisma"*) echo m0; ${migrations || ":"} ;;
@@ -76,6 +80,7 @@ esac`,
     writeFileSync(f, `#!/bin/bash\n${corps}\n`);
     chmodSync(f, 0o755);
   }
+  if (jobs) writeFileSync(path.join(dossier, "jobs.json"), JSON.stringify({ jobs }));
   const sortie = path.join(dossier, "sortie");
   writeFileSync(sortie, "");
   writeFileSync(path.join(dossier, "appels"), "");
@@ -98,7 +103,11 @@ esac`,
   return {
     code: r.status,
     journal: r.stdout + r.stderr,
-    sortie: readFileSync(sortie, "utf8").trim(),
+    // La sortie `alerte` (envoyée par le job `alerte_blocage`) est lue à part.
+    sortie: readFileSync(sortie, "utf8")
+      .replace(/^alerte=.*\n/m, "")
+      .trim(),
+    alerte: /^alerte=(.*)$/m.exec(readFileSync(sortie, "utf8"))?.[1] ?? "",
     appels: readFileSync(path.join(dossier, "appels"), "utf8"),
   };
 }
@@ -148,7 +157,8 @@ describe("precheck : version en ligne illisible", () => {
     expect([r.code, r.sortie]).toEqual([1, "refus=illisible\ngo=false"]);
     expect(r.journal).toContain("::error::");
     expect(r.journal).toContain("gh workflow run deploy-coolify.yml");
-    expect(r.appels).toContain("/api/internal/deploy-notify");
+    expect(JSON.parse(r.alerte)).toMatchObject({ success: false, actor: "precheck" });
+    expect(r.alerte).not.toContain("secret-factice");
     expect(r.journal).not.toContain("secret-factice");
   });
 
@@ -156,7 +166,7 @@ describe("precheck : version en ligne illisible", () => {
     const r = jouer({ tete: MUET, nouvelles: 2, enCours: 1 });
     expect([r.code, r.sortie]).toEqual([0, "go=true"]);
     expect(r.journal).toContain("::warning::Version en ligne illisible");
-    expect(r.appels).not.toContain("deploy-notify");
+    expect(r.alerte).toBe("");
   });
 
   it("relance pendant un autre run : sautée, sans échec", () => {
@@ -179,6 +189,24 @@ describe("precheck : version en ligne illisible", () => {
     expect(jouer({ echecs: 2, rejouables: 1, env: planifie }).sortie).toBe("go=false");
     // La garde « une seule migration » reste jouée au rejeu.
     expect(jouer({ echecs: 1, rejouables: 1, nouvelles: 2, env: planifie }).code).toBe(1);
+  });
+
+  it("le job d'alerte en échec ne condamne pas un commit refusé pour version illisible", () => {
+    const refus = {
+      name: "Créneau de mise en ligne",
+      conclusion: "failure",
+      steps: [
+        { name: "Créneau", conclusion: "failure" },
+        { name: "Refus rejouable (version en ligne illisible)", conclusion: "success" },
+      ],
+    };
+    const alerte = { name: "Alerte de mise en ligne bloquée", conclusion: "failure", steps: [] };
+    const env = { EVENT: "schedule" };
+    expect(jouer({ echecs: 1, jobs: [refus, alerte], env }).sortie).toBe("go=true");
+    // Un autre job en échec compte toujours.
+    const build = { name: "Build & push image to GHCR", conclusion: "failure", steps: [] };
+    expect(jouer({ echecs: 1, jobs: [refus, alerte, build], env }).sortie).toBe("go=false");
+    expect(WF).toContain(`name: ${alerte.name}\n`);
   });
 
   it("l'étape marqueur existe, suit le seul refus illisible, et son nom est celui qui est lu", () => {

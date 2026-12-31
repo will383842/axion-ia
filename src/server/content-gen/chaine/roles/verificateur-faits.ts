@@ -18,16 +18,7 @@
  */
 
 import { z } from "zod";
-import {
-  CONDITION_GARANTIE,
-  DEROULE_JOURNEE_IA,
-  GARANTIE_PHRASE,
-  ZONE_LANGUES_JOURNEE_IA,
-} from "@/content/journee-ia-commun";
-import { OFFRE_JOURNEE_IA } from "@/content/offre";
-import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
 import { IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
-import { formeOffre, PHRASE_PRIX_OFFRE } from "./offre-maison";
 import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
@@ -44,6 +35,7 @@ import {
   type Correction,
   hrefsDe,
 } from "./commun";
+import { estOffre, estVerifiable, phrases } from "./phrases-verifiables";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
 import { nombresDe } from "./nombres";
@@ -52,16 +44,19 @@ import {
   LIBELLE_NATURE,
   MOTIF_NUANCE_SENSIBLE,
   naturesSensibles,
-  porteUnPrixMaison,
 } from "./natures-sensibles";
+import { marquerBlocsExemple } from "./chiffres-admis";
+
 import {
-  chiffresAdmis,
-  chiffresDeLIntertitre,
-  chiffresPosesDansLExemple,
-  marquerBlocsExemple,
-  cleAdmise,
-  refuseLAdmission,
-} from "./chiffres-admis";
+  ENGAGEANT,
+  chiffresSeuls,
+  estIdentite,
+  lirePhrases,
+  sansBalises,
+  segmenterHtml,
+  uneLigne,
+  type Phrase,
+} from "./lecture-verification";
 
 export { CODE_NON_EXAMINEE };
 import { CODE_A_NUANCER, nuanceToleree, sansFamilleSensible } from "./nuance-sans-risque";
@@ -178,7 +173,8 @@ const sortieSchema = z
             }),
             sourceUrl: z.string().nullable().optional(),
             extrait: z.string().nullable().optional(),
-            // Commentaire du modèle : jamais recopié dans l'article ni dans les corrections.
+            // Commentaire du modèle : jamais recopié dans l'article ni dans un libellé ; il ne suit que la
+            // cible d'un avis « à nuancer », pour l'éditeur.
             remarque: z.string().nullable().optional(),
           })
           .strict(),
@@ -192,111 +188,43 @@ export const SYSTEM_VERIFICATEUR = [
   "Pour chaque affirmation : affirmation (copie EXACTE d'une phrase de l'article, sans rien ajouter ni reformuler, jamais de commentaire entre parenthèses ; ton commentaire éventuel va dans remarque, un texte court), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
   "Examine aussi chaque phrase vérifiable de la FAQ, une par une.",
+  "Ne relève pas une définition de métier d'usage courant (« Une bavure est… »), sauf si elle est fausse.",
   "Le bloc identite-maison donne l'identité de l'éditeur : cette identité est connue, ne la relève pas. En revanche, tout chiffre, résultat, client, classement ou superlatif sur l'entreprise reste à vérifier.",
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…","remarque":"La source précise une exception."}]}.',
 ].join("\n\n");
 
-const sansBalises = (h: string) =>
-  h
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-const phrases = (t: string) =>
-  t
-    .split(/(?<=[.!?])\s+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-const LOI = /\b(loi|décret|règlement|directive|ordonnance)\b|\barticle\s+[LRD]\.?\s?\d/i;
-
-/** « Règlement » au sens de paiement : ce n'est pas un texte de loi. Retiré avant `LOI`, lui seul. */
-const PAIEMENT =
-  /(?:(?<!\p{L})(?:conditions?|d[ée]lais?|modes?|moyens?|dates?|[ée]ch[ée]ances?|facilit[ée]s?)\s+de\s+r[èe]glements?|(?<!\p{L})r[èe]glements?\s+(?:(?:(?:de\s+(?:la|ses|vos|nos|leurs|chaque)|des|de|d['’]une)\s+)?factures?|(?:du\s+fournisseur|des\s+fournisseurs)|comptant|par\s+virements?))(?!\p{L})(?!\s*(?:\(\s*(?:UE|CE)|europ[ée]en|int[ée]rieur|g[ée]n[ée]ral))/giu;
-
-function estVerifiable(phrase: string): boolean {
-  return (
-    nombresDe(phrase).some((n) => n.notable || n.annee) || LOI.test(phrase.replace(PAIEMENT, " "))
-  );
-}
-
-interface Phrase {
-  readonly texte: string;
-  readonly section: Correction["section"];
-}
-
-const segmenterHtml = (html: string): string[] =>
-  html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i).filter((x) => x.trim() !== "");
-
 /**
- * Phrases vérifiables de l'article. Un exemple de calcul étiqueté « hypothèses » en est exclu
- * (ses chiffres sont posés, pas sourcés) ; `hypotheses` les rend pour écarter aussi les lignes
- * que le modèle aurait écrites sur elles. Hors de ce bloc, rien ne change. `reste` : tout le texte
- * hors bloc, normalisé, par zone (un fragment d'hypothèse qui y figure aussi n'est pas exempté).
+ * L'affirmation couvre la phrase : elle lui correspond, ou la phrase est l'une de ses phrases
+ * ENTIÈRES (ligne groupée).
  */
-function lirePhrases(e: EntreeVerification): {
-  verifiables: Phrase[];
-  hypotheses: string[];
-  reste: string[];
-  admises: Phrase[];
-} {
-  const sortie: Phrase[] = [];
-  const hypotheses: string[] = [];
-  const reste: string[] = [];
-  /** Phrases dont tous les chiffres sont admis hors dossier (`chiffres-admis.ts`). */
-  const admises: Phrase[] = [];
-  const editeurs = e.faits.map((f) => f.editeur);
-  const ajouter = (
-    t: string,
-    s: Correction["section"],
-    admise: (p: string) => boolean = () => false,
-  ) => {
-    reste.push(normaliserTitre(t));
-    for (const p of phrases(t)) {
-      if (!estVerifiable(p) || estOffre(p)) continue;
-      (admise(p) ? admises : sortie).push({ texte: p, section: s });
-    }
-  };
-  const ajouterHtml = (html: string, s: Correction["section"]) => {
-    const segs = segmenterHtml(html);
-    const hyp = marquerBlocsExemple(segs, editeurs).map(
-      (h, k) => h && !porteUnPrixMaison(sansBalises(segs[k]!)),
-    );
-    const poses = chiffresPosesDansLExemple(segs, editeurs);
-    const titre = /^<h2[^>]*>[\s\S]*?<\/h2>/i.exec(html)?.[0];
-    const intertitre = titre === undefined ? "" : sansBalises(titre);
-    const duPlan = chiffresDeLIntertitre(
-      typeof s === "number" ? (e.intertitresDuPlan?.[s] ?? "") : "",
-    );
-    const couverte = (texte: string, bloc: string, admis: ReadonlySet<string>) =>
-      !refuseLAdmission(bloc, editeurs) &&
-      nombresDe(texte).every(
-        (n) => !n.annee && (!n.notable || chiffresAdmis(texte, admis).has(cleAdmise(n))),
-      );
-    const admise = (p: string) => {
-      if (LOI.test(p.replace(PAIEMENT, " "))) return false;
-      let corps = p;
-      if (intertitre !== "" && (p === intertitre || p.startsWith(`${intertitre} `))) {
-        if (!couverte(intertitre, titre!, new Set([...poses, ...duPlan]))) return false;
-        corps = p.slice(intertitre.length).trim();
-        if (corps === "") return true;
-      }
-      const porteurs = segs.filter((seg, k) => !hyp[k] && sansBalises(seg).includes(corps));
-      if (nombresDe(corps).every((n) => !n.notable && !n.annee)) return true;
-      return porteurs.length > 0 && porteurs.every((seg) => couverte(corps, seg, poses));
-    };
-    ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s, admise);
-    for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
-  };
-  ajouter(e.directAnswer, "directAnswer");
-  const positions = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
-  ajouterHtml(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length), "global");
-  positions.forEach((d, i) =>
-    ajouterHtml(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length), i),
+function couvre(phrase: string, affirmation: string, titres: ReadonlyArray<string>): boolean {
+  // La première phrase d'une section est lue avec son intertitre : sans lui, seulement s'il ne
+  // porte lui-même rien à vérifier.
+  const titre = titres.find(
+    (t) => phrase.startsWith(`${t} `) && !estVerifiable(t) && naturesSensibles(t).length === 0,
   );
-  for (const f of e.faq) ajouter(`${f.question} ${f.answer}`, "faq");
-  return { verifiables: sortie, hypotheses, reste, admises };
+  const cherche = normaliserTitre(titre === undefined ? phrase : phrase.slice(titre.length + 1));
+  return (
+    correspond(phrase, affirmation) ||
+    phrases(affirmation).some((x) => normaliserTitre(x) === cherche)
+  );
 }
+
+/** Au-delà, une ligne « confirme » est trop grosse pour prouver que chaque phrase a été jugée. */
+const MAX_PHRASES_GROUPEES = 3;
+const couvreLigne = (
+  phrase: string,
+  l: LigneVerification,
+  titres: ReadonlyArray<string>,
+): boolean =>
+  !(l.verdict === "confirme" && phrases(l.affirmation).length > MAX_PHRASES_GROUPEES) &&
+  couvre(phrase, l.affirmation, titres);
+
+const intertitresDe = (html: string): string[] =>
+  [...html.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]
+    .map((m) => sansBalises(m[1] ?? ""))
+    .filter((t) => t !== "");
 
 /**
  * Phrases sensibles SANS chiffre ni texte de loi (organisme, financement, résultat, promesse, santé…),
@@ -331,89 +259,10 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
 /**
- * Identité et faits maison : liste FERMÉE de MORCEAUX (séparés par des virgules, points-virgules ou
- * deux-points, dans n'importe quel ordre). Un seul morceau inconnu (chiffre, prix, client, résultat,
- * certification, autre siège, autre nom…) fait sortir la phrase : elle reste contrôlée.
- * `faits-maison-filtre.test.ts` échoue si une constante citée change.
- */
-const APOSTROPHES = /['’]/g;
-const motif = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(APOSTROPHES, "['’]");
-const MAISON = "Axion-IA(?:\\.com)?";
-const [NOM, NATURE, FONDATION] = IDENTITE_ENTREPRISE.split(", ").map(motif) as [
-  string,
-  string,
-  string,
-];
-const FRANCAISE = `(?:${NATURE}|entreprise française)`;
-const [ZONE, LANGUES] = ZONE_LANGUES_JOURNEE_IA.split(" ; ").map(motif) as [string, string];
-/** `IDENTITE_LEGALE.ville` : le siège, et aucune autre ville. */
-const VILLE = motif(IDENTITE_LEGALE.ville);
-const JOURNEE = motif(OFFRE_JOURNEE_IA.nom);
-const LOCAUX = "(?:vos locaux|les locaux (?:de l['’]entreprise|de vos équipes|des ateliers))";
-const SUJET = `(?:(?:${MAISON}|elle) )?`;
-const morceaux = (...p: string[]) => p.map((x) => new RegExp(`^(?:et )?(?:${x})$`, "u"));
-/** Lieu : `OFFRE_JOURNEE_IA.deroule.lieu` (content/offre.ts). */
-const COMMUNS = [ZONE, LANGUES, `dans ${LOCAUX}`];
-/** L'entreprise et la Journée IA ne se mélangent pas : « la Journée IA met en place » est faux. */
-const MORCEAUX_ENTREPRISE = morceaux(
-  ...COMMUNS,
-  MAISON,
-  NOM,
-  `(?:${MAISON} est )?(?:une )?${FRANCAISE}`,
-  `${MAISON} est une ${FRANCAISE}`,
-  `(?:${MAISON}(?: a été| est)? )?${FONDATION}`,
-  `Williams Jullin a fondé ${MAISON}`,
-  `${SUJET}a son siège à ${VILLE}`,
-  `Le siège d['’]${MAISON} est à ${VILLE}`,
-  `depuis son siège (?:de|à) ${VILLE}`,
-  `${SUJET}intervient (?:${ZONE}|dans ${LOCAUX})`,
-  // Mise en place et formation : `DESCRIPTION_ENTITE_FR`, `DESCRIPTION_SERVICE_JOURNEE_IA`.
-  `${SUJET}met en place des solutions sur mesure`,
-  `${SUJET}forme (?:les|vos) équipes(?: sur leurs propres tâches)?`,
-);
-const MORCEAUX_JOURNEE = morceaux(
-  ...COMMUNS,
-  `${JOURNEE} (?:se (?:tient|déroule)|a lieu) (?:dans ${LOCAUX}|${ZONE})`,
-  // Déroulé : consigne du guide (`brand/guide-conviction.ts`) et `OFFRE_JOURNEE_IA.deroule`.
-  "audit de toute l['’]entreprise le matin",
-  "formation des équipes sur leurs (?:propres )?tâches l['’]après-midi",
-  "rapport chiffré en heures et en euros",
-);
-/** La phrase doit nommer la maison ou son offre : « Le siège est à Grenoble » reste contrôlé. */
-const ANCRES = [
-  [new RegExp(MAISON, "u"), MORCEAUX_ENTREPRISE],
-  [new RegExp(JOURNEE, "u"), MORCEAUX_JOURNEE],
-] as const;
-
-const uneLigne = (t: string) => t.replace(/\s+/g, " ").trim();
-const nu = (t: string) => uneLigne(t).replace(APOSTROPHES, "’").replace(/ ?\.$/, "");
-/** Les deux phrases du déroulé de la landing, reprises telles quelles (`DEROULE_JOURNEE_IA`). */
-const PHRASES_DU_DEROULE = new Set(phrases(DEROULE_JOURNEE_IA).map(nu));
-
-/** La proposition recopiée mot pour mot (`offre-maison.ts`), phrase à phrase comme l'article. */
-const PHRASES_DE_L_OFFRE = new Set(
-  [PHRASE_PRIX_OFFRE, GARANTIE_PHRASE, CONDITION_GARANTIE].flatMap((t) =>
-    [t, ...phrases(t)].map(formeOffre),
-  ),
-);
-const estOffre = (phrase: string) => PHRASES_DE_L_OFFRE.has(formeOffre(phrase));
-
-function estIdentite(phrase: string): boolean {
-  const t = nu(phrase);
-  if (PHRASES_DU_DEROULE.has(t)) return true;
-  const parts = t.split(/ ?[,;:] ?/);
-  return ANCRES.some(
-    ([ancre, liste]) => ancre.test(t) && parts.every((m) => liste.some((r) => r.test(m))),
-  );
-}
-
-/**
  * Phrase sans risque : ni chiffre, ni texte de loi, ni nature sensible, ni nom propre ou adresse, ni
  * client, certification, classement ou parole de la maison. Seule une telle phrase, confirmée par le
  * modèle mais sans source retrouvée, reste une note au lieu d'être retirée.
  */
-const ENGAGEANT =
-  /(?<![\p{L}])(?:nous|notre|nos|clients?|certifi\p{L}*|label\p{L}*|agréé\p{L}*|accrédit\p{L}*|homologu\p{L}*|primée?s?|leader|meilleure?s?|numéro un)(?![\p{L}])/iu;
 const sansRisque = (phrase: string) => {
   const t = uneLigne(phrase);
   return (
@@ -426,9 +275,32 @@ const sansRisque = (phrase: string) => {
   );
 };
 
-/** Une phrase à chiffres admis ne porte rien d'autre de sensible, ni parole de la maison. */
-const chiffresSeuls = (phrase: string) =>
-  naturesSensibles(phrase).every((n) => n === "chiffre") && !ENGAGEANT.test(phrase);
+/** « Un/Une X[, ou Y,] est / désigne / reste… » */
+const FORME_DEFINITION =
+  /^(?:Un|Une)\s+[^,.;:!?]+(?:,\s*ou\s+[^,.;:!?]+,)?\s+(?:est|désigne|reste)\s/u;
+
+/**
+ * Vocabulaire FERMÉ d'une remarque qui dit seulement « pas de source au dossier ». Tout autre mot
+ * (« faux », « inexact », « erroné », « contredit »…) garde la ligne bloquante.
+ */
+const MOTS_D_ABSENCE: ReadonlySet<string> = new Set(
+  (
+    "a absent absente affirmation article au aucun aucune ce cette confirme confirmée couvre dans de " +
+    "des disponible dossier du elle en est figure figurent fourni fournie il l la le les mentionnée " +
+    "n ne ni non pas pour présent présente preuve preuves retrouvée source sources sourcée trouvée " +
+    "trouve un une vérifiable vérifiée y à étayée définition phrase"
+  ).split(" "),
+);
+
+function neDitQueLAbsenceDeSource(remarque: string): boolean {
+  if (/[^\p{L}\s.,;:'’"«»()-]/u.test(remarque)) return false;
+  const vus = remarque.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return (
+    vus.every((m) => MOTS_D_ABSENCE.has(m)) &&
+    vus.some((m) => /^(?:sources?|sourcée|dossier)$/.test(m)) &&
+    vus.some((m) => /^(?:aucune?|pas|non|absente?|ne|n)$/.test(m))
+  );
+}
 
 /** Les phrases de l'article qui contiennent cette affirmation (mots entiers). */
 function phrasesPorteuses(e: EntreeVerification, affirmation: string): string[] {
@@ -530,6 +402,24 @@ export async function verifierFaits(
       )
     );
   };
+  /**
+   * Définition de métier écartée faute de source seulement : phrase ENTIÈRE, sans chiffre, loi,
+   * obligation ni nom propre (`sansRisque`).
+   */
+  const definitionSansSource = (affirmation: string, remarque: string | null | undefined) => {
+    const porteuses = phrasesPorteuses(e, affirmation);
+    return (
+      !!remarque &&
+      neDitQueLAbsenceDeSource(remarque) &&
+      porteuses.length > 0 &&
+      porteuses.every(
+        (p) =>
+          normaliserTitre(p) === normaliserTitre(affirmation) &&
+          FORME_DEFINITION.test(uneLigne(p)) &&
+          sansRisque(p),
+      )
+    );
+  };
   const contient = (texte: string, cherche: string) => ` ${texte} `.includes(` ${cherche} `);
   /** Phrase d'hypothèse, ou fragment (mots entiers) d'UNE d'elles absent du reste de l'article. */
   const estHypothese = (affirmation: string) => {
@@ -541,6 +431,8 @@ export async function verifierFaits(
       !reste.some((t) => contient(t, a))
     );
   };
+  /** Remarque et extrait du modèle, par ligne du tableau (« à nuancer » : pour l'éditeur). */
+  const dites = new Map<LigneVerification, (typeof lu.valeur.affirmations)[number]>();
   /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
   const tolerees = new Set<LigneVerification>();
   const tableau: LigneVerification[] = lu.valeur.affirmations
@@ -579,7 +471,9 @@ export async function verifierFaits(
       // Confirmée par le modèle, sans risque, mais sans source retrouvée : note, jamais retrait.
       const noteSeule =
         a.verdict === "confirme" && verdict === "a_retirer" && notable(a.affirmation);
-      if (noteSeule) verdict = "a_nuancer";
+      const definition =
+        a.verdict === "a_retirer" && definitionSansSource(a.affirmation, a.remarque);
+      if (noteSeule || definition) verdict = "a_nuancer";
       const ligne: LigneVerification = {
         affirmation: a.affirmation,
         section: a.section,
@@ -587,7 +481,8 @@ export async function verifierFaits(
         sourceUrl: a.sourceUrl ?? null,
         motif,
       };
-      if (noteSeule) tolerees.add(ligne);
+      dites.set(ligne, a);
+      if (noteSeule || definition) tolerees.add(ligne);
       if (
         verdict === "a_nuancer" &&
         motif === "jugement_modele" &&
@@ -598,13 +493,14 @@ export async function verifierFaits(
     })
     .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
 
+  const titres = intertitresDe(e.bodyHtml);
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
   // Une ligne tolérée ne couvre qu'elle-même, à l'identique : jamais un texte voisin.
   for (const p of phrasesVerifiables(e)) {
     const examinee = tableau.some((l) =>
       tolerees.has(l)
         ? normaliserTitre(l.affirmation) === normaliserTitre(p.texte)
-        : correspond(p.texte, l.affirmation),
+        : couvreLigne(p.texte, l, titres),
     );
     if (!examinee) {
       tableau.push({
@@ -620,9 +516,7 @@ export async function verifierFaits(
   // Chaque phrase vérifiable couverte par une ligne « confirme » : TOUS ses chiffres doivent figurer
   // dans les extraits des lignes qui la couvrent (le contrôle porte sur la phrase de l'article).
   for (const p of phrasesVerifiables(e)) {
-    const couvrantes = tableau.filter(
-      (l) => !tolerees.has(l) && correspond(p.texte, l.affirmation),
-    );
+    const couvrantes = tableau.filter((l) => !tolerees.has(l) && couvreLigne(p.texte, l, titres));
     if (couvrantes.length === 0 || couvrantes.some((l) => l.verdict !== "confirme")) continue;
     const extraits = couvrantes.flatMap(
       (l) => lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait ?? [],
@@ -705,6 +599,19 @@ export async function verifierFaits(
     });
   }
   const aNuancer = tableau.filter((l) => l.verdict === "a_nuancer");
+  const nuanceDe = (l: LigneVerification) => {
+    const dit = dites.get(l);
+    const url = dit?.sourceUrl ?? "";
+    const extrait = dit?.extrait ?? "";
+    const retrouve =
+      pages.has(url) &&
+      normaliserTitre(extrait).length >= 15 &&
+      textePage(url).includes(normaliserTitre(extrait));
+    return {
+      remarque: dit?.remarque ?? "",
+      ...(retrouve ? { extrait, sourceUrl: url } : {}),
+    };
+  };
   const nuances: Correction[] = aNuancer.map((l) => {
     const anodine = tolerees.has(l);
     return {
@@ -716,6 +623,7 @@ export async function verifierFaits(
       verification: {
         affirmation: l.affirmation,
         motif: anodine ? CODE_A_NUANCER : MOTIF_NUANCE_SENSIBLE,
+        nuance: nuanceDe(l),
       },
     };
   });
@@ -730,14 +638,15 @@ export async function verifierFaits(
       .filter((l) => l.motif === "non_examinee")
       .map((l) => ({ texte: l.affirmation, section: l.section })),
     ...phrasesSensiblesNonVerifiables(e).filter(
-      (p) => !tableau.some((l) => correspond(p.texte, l.affirmation)),
+      // Une ligne tolérée ne couvre pas un groupe : elle ne vaut que pour sa correspondance.
+      (p) =>
+        !tableau.some((l) =>
+          tolerees.has(l) ? correspond(p.texte, l.affirmation) : couvreLigne(p.texte, l, titres),
+        ),
     ),
   ].map((q) => {
     // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
-    const titres = [...e.bodyHtml.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)].map((m) =>
-      sansBalises(m[1] ?? ""),
-    );
-    const titre = titres.find((t) => t !== "" && q.texte.startsWith(`${t} `));
+    const titre = titres.find((t) => q.texte.startsWith(`${t} `));
     const p = titre === undefined ? q : { ...q, texte: q.texte.slice(titre.length + 1) };
     const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
     return {

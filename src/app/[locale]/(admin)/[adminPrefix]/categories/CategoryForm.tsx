@@ -1,11 +1,13 @@
 "use client";
 // use-client: useActionState bind upsertCategoryAction.
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import {
   upsertCategoryAction,
   type UpsertCategoryState,
 } from "@/features/admin-categories/actions";
+import { useEnvoiSansEffacement } from "@/components/admin/useEnvoiSansEffacement";
 
 const init: UpsertCategoryState = { ok: false, error: "" };
 
@@ -42,8 +44,11 @@ interface Props {
 
 export function CategoryForm({ parents, initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertCategoryAction, init);
+  const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   return (
-    <form action={formAction} className="admin-form">
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
 
       <div className="admin-form-row">
@@ -56,7 +61,7 @@ export function CategoryForm({ parents, initial }: Props) {
             name="slug"
             type="text"
             required
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             defaultValue={initial?.slug ?? ""}
             className="admin-input"
@@ -319,7 +324,7 @@ export function CategoryForm({ parents, initial }: Props) {
           {state.created ? "Catégorie créée" : "Catégorie mise à jour"}.
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}

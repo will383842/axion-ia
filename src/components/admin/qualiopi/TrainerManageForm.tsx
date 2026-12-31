@@ -29,7 +29,8 @@ const STATUT_LABELS: Record<TrainerStatut, string> = {
 const CONSEQUENCE_STATUT: Record<TrainerStatut, string> = {
   dirigeant: "aucune pièce ne sera plus bloquante pour ce formateur.",
   salarie: "un contrat de travail validé sera exigé.",
-  sous_traitant: "un NDA, un Kbis et un contrat de sous-traitance validés seront exigés.",
+  sous_traitant:
+    "le numéro de déclaration d'activité et un contrat de sous-traitance seront exigés (et un Kbis pour un formateur rattaché à un organisme).",
 };
 
 type TrainerStatut = "salarie" | "sous_traitant" | "dirigeant";

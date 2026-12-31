@@ -44,7 +44,7 @@
     "Une personne désignée pour traiter les écarts signalés."
   ],
   "limites": [
-    "Une référence différente chez le fournisseur et chez vous peut empêcher de relier deux lignes identiques.",
+    "Une référence différente chez le fournisseur et dans vos fichiers peut empêcher de relier deux lignes identiques.",
     "Une commande passée au téléphone, jamais saisie, ne laisse rien à quoi comparer l'accusé reçu.",
     "Le contrôle porte sur l'accusé : la marchandise livrée reste à compter et à examiner à la réception."
   ],

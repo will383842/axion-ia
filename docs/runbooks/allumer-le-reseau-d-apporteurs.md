@@ -46,9 +46,12 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    `…_ESPACE_ENABLED` seulement quand une prime peut réellement être versée.
    **Annonce d'un challenge** : n'allumer `APPORTEUR_CHALLENGES_ANNONCE_ENABLED` que si
    `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est allumé : l'e-mail mène à l'onglet Challenge. Allumer sur le
-   worker **et** sur le site. Éteindre l'un des deux suffit à tout arrêter : plus aucune publication ne
-   décide d'une annonce, plus aucun envoi ne part. Se pose par le workflow `coolify-drapeau.yml`
-   (cible « les-deux », imposée), avec la confirmation écrite (voir « Poser par les workflows »).
+   worker **et** sur le site. Éteindre le site seul empêche de nouvelles décisions d'annonce, mais
+   **n'arrête pas une annonce déjà décidée** : site éteint et worker allumé, elle part quand même.
+   Pour l'arrêter : éteindre le worker, ou suspendre le challenge (proposé seulement avec les niveaux
+   allumés, sur un challenge déjà « annoncé » ; sinon éteindre le worker). Se pose par le workflow
+   `coolify-drapeau.yml` (cible « les-deux », imposée), avec la confirmation écrite (voir « Poser par
+   les workflows »).
    ⛔ **Aucun temps fort** (challenge d'une semaine au plus) **n'est annoncé tant que les niveaux ne sont pas
    allumés** (`APPORTEUR_CHALLENGES_PALIERS_ENABLED`), sur le site **et** le worker : l'e-mail partirait
    quelques jours avant le temps fort et renverrait à un onglet qui ne le montre pas encore.

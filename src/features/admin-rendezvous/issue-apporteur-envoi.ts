@@ -24,6 +24,8 @@
 
 import { departPropose } from "@/features/apporteurs-reseau/depart-six-mois";
 import * as Sentry from "@sentry/nextjs";
+import { lienDossierDejaParti } from "@/features/apporteurs-reseau/etapes-accueil/lien-deja-parti";
+import { suiteAccueilActive } from "@/features/apporteurs-reseau/interrupteur-suite-accueil";
 
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -357,6 +359,7 @@ export async function preparerIssueApporteur(input: {
   // l'e-mail part sans lui (l'apporteur recevra le lien à la main).
   let dossierUrl: string | null = null;
   let dossierSigne = false;
+  let apporteurDuDossier: string | null = null;
   // Adresse du DOSSIER quand il existe (elle peut différer de celle de la candidature).
   let adresseDossier: string | null = null;
   if (gabarit === "apporteur-issue-retenu") {
@@ -378,6 +381,8 @@ export async function preparerIssueApporteur(input: {
       });
       if (dossier.ok) {
         dossierUrl = urlDossier(dossier.apporteurId, dossier.versionLien);
+        // Un lien renouvelé ou révoqué (version > 1) peut avoir éteint l'ancien : on le redonne.
+        if (dossier.versionLien === 1) apporteurDuDossier = dossier.apporteurId;
         adresseDossier = dossier.email.trim() || null;
         dossierSigne = dossier.statut === "a_verifier" || dossier.statut === "signe";
         if (!dossierUrl && input.ouvrirDossier === true) return panne;
@@ -390,6 +395,14 @@ export async function preparerIssueApporteur(input: {
       Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "dossier-lien" } });
       if (input.ouvrirDossier === true) return panne;
     }
+  }
+
+  // Un seul e-mail porte le lien du dossier (W-P1-12, suite d'accueil allumée) : s'il est déjà parti
+  // par le sien, la « Bienvenue » y renvoie au lieu de le répéter.
+  let lienDejaEnvoye = false;
+  if (dossierUrl && !dossierSigne && apporteurDuDossier && suiteAccueilActive()) {
+    lienDejaEnvoye = await lienDossierDejaParti(apporteurDuDossier);
+    if (lienDejaEnvoye) dossierUrl = null;
   }
 
   // « Retenu » qui porte le lien du contrat à SIGNER : la fiche des commissions, le livret et le
@@ -405,6 +418,7 @@ export async function preparerIssueApporteur(input: {
     contactName: nom ?? "",
     ...(annexes?.payload ?? {}),
     ...(dossierUrl ? { dossierUrl } : {}),
+    ...(lienDejaEnvoye ? { lienDossierDejaEnvoye: true } : {}),
     // Dossier déjà signé : la Bienvenue ne dit plus « Première étape : complétez… ».
     ...(dossierSigne ? { dossierSigne: true } : {}),
     // Sans contrat signé : la règle du contrat qu'on ferait signer. Déjà signé : « selon votre contrat ».

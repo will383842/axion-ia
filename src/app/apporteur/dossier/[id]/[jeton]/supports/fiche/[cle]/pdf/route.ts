@@ -18,6 +18,7 @@ import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre"
 import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { departDepuisDossier } from "@/features/apporteurs-reseau/depart-six-mois";
+import { renvoiJourneeIa } from "@/features/apporteurs-reseau/renvoi-journee-ia";
 import { contratAuDixDe } from "@/features/apporteurs-reseau/espace-commissions";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -121,8 +122,12 @@ export async function GET(
     }
     // « Comment je suis payé » dit la date de SON contrat ; contrat illisible : 404, jamais une date au hasard.
     const textes =
-      fiche.cle === "paiement" && versementMensuelActif() && (await contratAuDixDe(dossier.id))
-        ? fichePaiement(true)
+      fiche.cle === "paiement"
+        ? fichePaiement(
+            versementMensuelActif() && (await contratAuDixDe(dossier.id)),
+            false,
+            renvoiJourneeIa(dossier),
+          )
         : textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();
     // `?sortie=imprimeur` (A4 + 1,5 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut) ; une sortie que

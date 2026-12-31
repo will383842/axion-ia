@@ -62,7 +62,7 @@ function devis(over: Record<string, unknown> = {}) {
     documentGenereId: "doc-1",
     fichierPdfUrl: "documents/2026/devis/x.pdf",
     montantTotalHtCents: 0,
-    dateValidite: new Date("2026-12-31T00:00:00Z"),
+    dateValidite: new Date("2099-12-31T00:00:00Z"),
     client: {
       raisonSociale: "Client SA",
       contactEmail: "client@example.test",

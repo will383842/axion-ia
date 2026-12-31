@@ -2,6 +2,7 @@
  * Textes des guides « Pour moi » (PUR : aucune base, aucun rendu). Aucune promesse, aucun prix, aucun objectif,
  * « Axion-IA.com » en entier. Les textes pour les médias sont à relire par Williams avant l'allumage.
  */
+import { MENTION_COLLABORATRICE, SOUS_VOTRE_STATUT } from "../../textes-communs/statut";
 
 export const CLES_GUIDES = [
   "se-developper",
@@ -51,6 +52,14 @@ export interface SectionGuide {
   readonly etapes?: readonly string[];
 }
 
+/** La couverture est sur « Mes outils de communication » ; outils allumés, elle passe dans « Mon kit réseaux ». */
+export const ETAPE_COUVERTURE = "Couverture : téléchargez-la dans « Mes outils de communication ».";
+export const ETAPE_COUVERTURE_KIT = {
+  avant: "Couverture : téléchargez-la dans « ",
+  lien: "Mon kit réseaux",
+  apres: " ».",
+} as const;
+
 export const GUIDE_FACEBOOK: {
   readonly intro: string;
   readonly sections: readonly SectionGuide[];
@@ -72,7 +81,7 @@ export const GUIDE_FACEBOOK: {
       titre: "La présenter",
       etapes: [
         "Photo de profil : la vôtre. Gardez le logo pour la couverture, jamais sur votre visage.",
-        "Couverture : téléchargez-la dans « Mes outils de communication ».",
+        ETAPE_COUVERTURE,
         "Présentation, en deux phrases : « À mon compte, je fais découvrir Axion-IA.com, qui transforme les entreprises ; l'IA est le moyen. Écrivez-moi pour en parler. »",
         "Ajoutez votre bouton de contact : message, e-mail ou téléphone, comme vous préférez.",
       ],
@@ -134,7 +143,7 @@ export const GUIDE_MEDIAS: {
       etapes: [
         "Aucun prix, aucun délai, aucun résultat ni aucune aide financière annoncés.",
         "Aucun nom de client, aucun exemple présenté comme réel.",
-        "Vous êtes « Collaborateur » ou « Collaboratrice Axion-IA.com », sous votre propre statut professionnel.",
+        `Vous êtes « Collaborateur » ou « ${MENTION_COLLABORATRICE} », ${SOUS_VOTRE_STATUT}.`,
         "Aucune base de contacts n'est tenue par Axion-IA.com : ceux que vous trouvez restent les vôtres.",
       ],
     },

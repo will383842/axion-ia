@@ -354,9 +354,9 @@ describe("pièce reçue pendant une panne d'antivirus", () => {
     m.logFindMany.mockResolvedValue([{ targetId: DOC, action: "securite.fichier.a_controler" }]);
     const lire = () => lirePieceDeposee({ trainerId: TRAINER, documentId: DOC, session: admin });
     m.analyser.mockResolvedValueOnce({ issue: "indisponible", raison: "délai" });
-    expect(await lire()).toEqual({ ok: false, statut: 503 });
+    expect(await lire()).toEqual({ ok: false, statut: 503, motif: "muet" });
     m.analyser.mockResolvedValueOnce({ issue: "infecte", signature: "Eicar" });
-    expect(await lire()).toEqual({ ok: false, statut: 409 });
+    expect(await lire()).toEqual({ ok: false, statut: 409, motif: "infecte" });
     expect((await lire()).ok).toBe(true);
     expect(actions()).toContain("securite.fichier.controle_sain");
   });

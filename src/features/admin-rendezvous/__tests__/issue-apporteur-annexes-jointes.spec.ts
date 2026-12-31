@@ -3,12 +3,13 @@
 // « Non retenu ». `envoyerIssue` passe les pièces à `enqueueEmail` sans toucher au jobId.
 // R2 en panne : l'e-mail est préparé quand même, sans pièce.
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   entete: vi.fn(),
   dossier: vi.fn(),
   enqueue: vi.fn(),
+  lienParti: vi.fn(),
 }));
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -50,6 +51,9 @@ vi.mock("@/features/commercial-application/relances-invitation-apporteur", () =>
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   ouvrirDossierDepuisCandidature: (...a: unknown[]) => h.dossier(...a),
+}));
+vi.mock("@/features/apporteurs-reseau/etapes-accueil/lien-deja-parti", () => ({
+  lienDossierDejaParti: (...a: unknown[]) => h.lienParti(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({ retraitDe: async () => null }));
 vi.mock("@/features/apporteurs-reseau/jeton", () => ({
@@ -142,6 +146,35 @@ describe("preparerIssueApporteur : pièces jointes de « Retenu »", () => {
     expect(r.envoi).not.toHaveProperty("attachments");
     expect(r.envoi?.payload).not.toHaveProperty("annexesJointes");
     expect(h.entete).not.toHaveBeenCalled();
+  });
+});
+
+describe("un seul e-mail porte le lien du dossier (suite d'accueil)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("ÉTEINTE : « Retenu » porte le lien, le journal n'est même pas consulté", async () => {
+    h.lienParti.mockResolvedValue(true);
+    const r = await preparer("retenu");
+    expect(r.envoi?.payload["dossierUrl"]).toBeDefined();
+    expect(r.envoi?.payload).not.toHaveProperty("lienDossierDejaEnvoye");
+    expect(h.lienParti).not.toHaveBeenCalled();
+  });
+
+  it("allumée, lien déjà parti : « Retenu » y renvoie, sans lien ni pièces", async () => {
+    vi.stubEnv("APPORTEUR_SUITE_ACCUEIL_ENABLED", "true");
+    h.lienParti.mockResolvedValue(true);
+    const r = await preparer("retenu");
+    expect(r.envoi?.payload).not.toHaveProperty("dossierUrl");
+    expect(r.envoi?.payload["lienDossierDejaEnvoye"]).toBe(true);
+    expect(r.envoi).not.toHaveProperty("attachments");
+  });
+
+  it("allumée, lien jamais parti : comme avant", async () => {
+    vi.stubEnv("APPORTEUR_SUITE_ACCUEIL_ENABLED", "true");
+    h.lienParti.mockResolvedValue(false);
+    const r = await preparer("retenu");
+    expect(r.envoi?.payload["dossierUrl"]).toBeDefined();
+    expect(r.envoi?.payload).not.toHaveProperty("lienDossierDejaEnvoye");
   });
 });
 

@@ -61,6 +61,7 @@ import {
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { verifierCoupeCircuitPorte } from "@/server/content-gen/porte-qualite-coupe-circuit-io";
 import { surveillerSauvegardes } from "@/server/backups/surveillance";
+import { surveillerReleveNonRanges } from "@/server/email/sonde-releve-non-ranges";
 import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import { redis as sharedRedis } from "@/lib/redis";
 import {
@@ -699,6 +700,7 @@ async function processJob(job: Job<{ readonly trigger: string }>): Promise<void>
           ["cityEquity", checkCityEquity()],
           ["costCapBannerStale", checkCostCapBannerStale()],
           ["sauvegardesArretees", surveillerSauvegardes()],
+          ["releveEmailsArrete", surveillerReleveNonRanges()],
         ];
   const results = await Promise.allSettled(checks.map(([, p]) => p));
   results.forEach((result, i) => {

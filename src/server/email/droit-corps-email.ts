@@ -43,6 +43,7 @@ export const GABARITS_APPORTEUR_LIBRES: Readonly<Record<string, string>> = {
   "apporteur-echange-rappel-j1": ECHANGE,
   "apporteur-echange-rappel": ECHANGE,
   "apporteur-demande-avis": VIE,
+  "apporteur-accueil": VIE,
   "apporteur-challenge-annonce": VIE,
   "apporteur-declaration-accuse": ECHANGE,
   "apporteur-reservation-j10": ECHANGE,

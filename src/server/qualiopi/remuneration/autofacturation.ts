@@ -48,6 +48,7 @@
  * d'Axion Partners.
  */
 
+import { ajouterJoursPiece, finJourParis } from "@/lib/dates-pieces";
 import type { StatementStatut } from "./run";
 import type { TvaRegimeHonoraires } from "./calcul";
 
@@ -78,11 +79,12 @@ export const MENTION_POUR_LE_COMPTE = "Facture établie au nom et pour le compte
  */
 export const DELAI_CONTESTATION_JOURS = 8;
 
-/** Terme de la fenêtre de contestation. PURE : ne mute pas la date reçue. */
+/**
+ * Terme de la fenêtre de contestation : la FIN du 8e jour à Paris, car la pièce
+ * et l'écran disent « avant le X inclus ». PURE : ne mute pas la date reçue.
+ */
 export function dateLimiteContestation(transmiseAt: Date): Date {
-  const limite = new Date(transmiseAt.getTime());
-  limite.setDate(limite.getDate() + DELAI_CONTESTATION_JOURS);
-  return limite;
+  return finJourParis(ajouterJoursPiece(transmiseAt, DELAI_CONTESTATION_JOURS));
 }
 
 /** Ce qu'il faut savoir du sous-traitant pour émettre en son nom. */

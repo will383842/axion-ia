@@ -156,7 +156,7 @@ export const FICHE_METZ: FicheLocale = {
     tissu:
       "À Metz, 4 348 employeurs du privé font travailler 52 782 salariés ; la source est l’Urssaf, millésime fin 2025. Le commerce arrive en tête avec 869 établissements, à courte distance du pôle scientifique et technique (857), qui rassemble pourtant 11 957 salariés, soit bien plus que les 7 402 du commerce. Viennent ensuite l’hébergement-restauration (537), le compartiment enseignement-santé-action sociale du privé (523) ; les autres services (469) ferment la marche. Côté industrie, 7 établissements de matériels de transport emploient 929 salariés.",
     ecosysteme:
-      "Trois adresses d’enseignement supérieur ressortent à Metz. L’Université de Lorraine distingue sur son site un campus métropolitain messin. L’ENIM, école nationale d’ingénieurs de Metz, est installée sur le campus du technopôle. CentraleSupélec recense lui aussi un campus à Metz parmi ses implantations. Ces informations viennent des pages officielles de chaque école ; aucun lien contractuel n’existe entre elles et nous.",
+      "Trois adresses d’enseignement supérieur ressortent à Metz. L’Université de Lorraine distingue sur son site un campus métropolitain messin. L’ENIM, école nationale d’ingénieurs de Metz, est installée sur le campus du technopôle. CentraleSupélec recense lui aussi un campus à Metz parmi ses implantations. Trois profils messins, du campus au technopôle.",
     zone: "Metz Métropole : 46 communes et 232 612 habitants, d’Amanvillers à Vany, avec Chieulles, Jury, Longeville-lès-Metz, Peltre et Saint-Julien-lès-Metz. L’équipe vient dans vos locaux, au cœur de Metz ou dans une commune voisine, sans adresse messine à rejoindre. Le programme demeure identique pour tous, mais il se calibre sur vos dossiers lors du premier échange gratuit.",
   },
   faqLocale: [
@@ -170,7 +170,7 @@ export const FICHE_METZ: FicheLocale = {
     },
     {
       q: "Quelles écoles messines sont citées ?",
-      a: "L’Université de Lorraine, l’ENIM et CentraleSupélec, qui annoncent chacune un campus ou un site à Metz. Tout provient des pages officielles de chaque établissement, sans partenariat ni conseil de notre part. Leurs liens datés figurent en bas de page : lisez-y directement leurs formations avant de décider quoi que ce soit.",
+      a: "L’Université de Lorraine, l’ENIM et CentraleSupélec, qui annoncent chacune un campus ou un site à Metz. Université, école nationale d’ingénieurs et CentraleSupélec forment trois portes d’entrée différentes : pour comparer leurs formations, consultez directement leurs sites avant de décider quoi que ce soit.",
     },
   ],
   identite: {

@@ -103,13 +103,14 @@ const rend =
 const VILLE = ["Gre", "noble"].join("");
 
 describe("editerForme (R7)", () => {
-  it("accepte une correction de forme qui ne bouge aucun chiffre", async () => {
-    const edite = corps().replace(
+  it("accepte une correction de forme qui ne bouge aucun chiffre ; le titre H2 reste d'origine", async () => {
+    const edite = corps().replace("m0 m1", "M0 m1");
+    const titre = edite.replace(
       "Quels frais peut-on automatiser en premier ?",
       "Quels frais automatiser en premier ?",
     );
-    const r = await editerForme(entree(), rend({ bodyHtml: edite }), new CompteurCout());
-    expect(r).toMatchObject({ verdict: "edite", motifRejet: null });
+    const r = await editerForme(entree(), rend({ bodyHtml: titre }), new CompteurCout());
+    expect(r).toMatchObject({ verdict: "edite", motifRejet: null, rejetsPartiels: [] });
     if (r.verdict === "edite") expect(r.article.bodyHtml).toBe(edite);
   });
 
@@ -119,7 +120,10 @@ describe("editerForme (R7)", () => {
       rend({ bodyHtml: corps().replace("14 %", "41 %") }),
       new CompteurCout(),
     );
-    expect(r).toMatchObject({ verdict: "inchange", motifRejet: "chiffres_modifies" });
+    expect(r).toMatchObject({
+      verdict: "inchange",
+      rejetsPartiels: [{ section: 1, motif: "chiffres_modifies" }],
+    });
     if (r.verdict === "inchange") expect(r.article.bodyHtml).toBe(corps());
   });
 
@@ -131,14 +135,17 @@ describe("editerForme (R7)", () => {
         'Quels frais peut-on automatiser en premier ?</h2><p data-aeo="answer">14 % ',
       );
     const r = await editerForme(entree(), rend({ bodyHtml: deplace }), new CompteurCout());
-    expect(r).toMatchObject({ verdict: "inchange", motifRejet: "chiffres_modifies" });
+    expect(r).toMatchObject({ verdict: "inchange" });
+    if (r.verdict !== "illisible") {
+      expect(r.rejetsPartiels.map((x) => x.motif)).toContain("chiffres_modifies");
+    }
   });
 
   it("rejette la suppression d'un lien source, ou l'ajout de /appel ; permet un lien interne prévu au brief", async () => {
     const sansLien = corps().replace(LIEN, "Insee");
     expect(
       await editerForme(entree(), rend({ bodyHtml: sansLien }), new CompteurCout()),
-    ).toMatchObject({ verdict: "inchange", motifRejet: "liens_modifies" });
+    ).toMatchObject({ verdict: "inchange", rejetsPartiels: [{ motif: "liens_modifies" }] });
     const appel = corps().replace("</p></p>", "") + `<p>Réservez <a href="/fr/appel">ici</a>.</p>`;
     expect(
       await editerForme(entree(), rend({ bodyHtml: appel }), new CompteurCout()),
@@ -163,7 +170,7 @@ describe("editerForme (R7)", () => {
     const mal = corps() + `<p>Nous intervenons uniquement à ${VILLE}.</p>`;
     expect(await editerForme(entree(), rend({ bodyHtml: mal }), new CompteurCout())).toMatchObject({
       verdict: "inchange",
-      motifRejet: "regle_de_marque",
+      rejetsPartiels: [{ section: 3, motif: "regle_de_marque" }],
     });
     const ok = corps() + "<p>Nous venons dans vos locaux, partout en France.</p>";
     expect(await editerForme(entree(), rend({ bodyHtml: ok }), new CompteurCout())).toMatchObject({
@@ -240,10 +247,13 @@ describe("editerForme (R7)", () => {
       rend({ faq: [{ question: "Une question inventée ?", answer: mots(40) }] }),
       new CompteurCout(),
     );
-    expect(r).toMatchObject({ verdict: "inchange", motifRejet: "faq_modifiee" });
+    expect(r).toMatchObject({
+      verdict: "inchange",
+      rejetsPartiels: [{ section: "faq", motif: "faq_modifiee" }],
+    });
     const lien = corps() + "<p>Voir <a href='https://autre.fr/x'>ici</a>.</p>";
     expect(await editerForme(entree(), rend({ bodyHtml: lien }), new CompteurCout())).toMatchObject(
-      { verdict: "inchange", motifRejet: "liens_modifies" },
+      { verdict: "inchange", rejetsPartiels: [{ motif: "liens_modifies" }] },
     );
   });
 });
@@ -258,6 +268,55 @@ describe("C44 : l'éditeur connaît les adresses du dossier", () => {
   it("refuse encore le mot hors du lien", async () => {
     const bodyHtml = corps().replace("En 2025,", "Un avocat le note : en 2025,");
     const r = await editerForme(entree(), rend({ bodyHtml }), new CompteurCout());
-    expect(r).toMatchObject({ verdict: "inchange", motifRejet: "regle_de_marque" });
+    expect(r).toMatchObject({
+      verdict: "inchange",
+      rejetsPartiels: [{ motif: "regle_de_marque" }],
+    });
+  });
+});
+
+describe("editerForme : phrases à ramener à la source", () => {
+  const nuance = {
+    section: 1,
+    probleme: "affirmation_a_nuancer : x",
+    attendu: "x",
+    verification: {
+      motif: "a_nuancer_sensible",
+      affirmation: "Les PME doivent toutes le faire.",
+      nuance: {
+        remarque: "La source ne dit pas cela.",
+        extrait: faits[0]!.extrait,
+        sourceUrl: faits[0]!.url,
+      },
+    },
+  };
+  const invite = async (o: Partial<EntreeEdition>) => {
+    let vu: Parameters<AppelModele>[0] | undefined;
+    await editerForme(
+      entree(o),
+      async (req) => {
+        vu ??= req;
+        return rend({})(req);
+      },
+      new CompteurCout(),
+    );
+    return vu!;
+  };
+
+  it("la nuance est dans l'invite, avec l'extrait et la consigne d'exception", async () => {
+    const r = await invite({ nuances: [nuance] });
+    expect(r.user).toContain("phrases-a-ramener-a-la-source");
+    expect(r.user).toContain("Les PME doivent toutes le faire.");
+    expect(r.user).toContain("La source ne dit pas cela.");
+    expect(r.user).toContain(faits[0]!.extrait);
+    expect(r.system).toContain("phrases-a-ramener-a-la-source");
+  });
+
+  it("sans nuance, invite identique à l'octet", async () => {
+    const sans = await invite({});
+    const vide = await invite({ nuances: [] });
+    expect(vide.system).toBe(sans.system);
+    expect(vide.user).toBe(sans.user);
+    expect(sans.system + sans.user).not.toContain("phrases-a-ramener");
   });
 });

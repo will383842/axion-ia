@@ -244,7 +244,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-dossier-a-verifier": "Alerte interne : dossier apporteur à vérifier",
   "apporteur-dossier-recu": "Apporteur : dossier bien reçu (à sa signature)",
   "apporteur-kbis-a-deposer": "Apporteur : Kbis à déposer",
-  "apporteur-non-commissionne": "Apporteur : produit hors grille constaté non commissionné (A1.7)",
+  "apporteur-non-commissionne":
+    "Apporteur : produit hors grille constaté non commissionné (annexe 1)",
   "apporteur-commission-suspension":
     "Apporteur : commission suspendue, puis libérée (contestation du client)",
   "apporteur-regime-tva": "Apporteur : changement de régime de TVA (art. 4.7 et 6.3)",

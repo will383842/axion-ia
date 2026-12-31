@@ -281,4 +281,40 @@ describe("CampaignWizardV2 — CONTENT-GEN-UX 2026 (4 étapes)", () => {
     await user.click(screen.getByText("Lancer la campagne"));
     expect(String(vi.mocked(window.confirm).mock.calls[0]![0])).toContain("1 contenu par jour");
   });
+
+  it("14 — le choix de l'étape 2 s'appelle « activité », jamais « verticale »", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CampaignWizardV2 adminPrefix="admin" />);
+    await user.click(screen.getByText("Suivant →")); // 1 → 2
+    expect(screen.getByRole("radiogroup", { name: "Activité Axion-IA" })).toBeTruthy();
+    expect(screen.getByText("Activité Axion-IA *")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/verticale/i);
+    await user.click(screen.getByText("Suivant →"));
+    expect(toastErrorMock).toHaveBeenCalledWith("Choisissez une activité");
+    await user.click(screen.getByText("Audits IA"));
+    await user.click(screen.getByText("Suivant →")); // 2 → 3
+    await user.type(screen.getByLabelText("Nom de la campagne"), "Test campagne");
+    await user.click(screen.getByText("Suivant →")); // 3 → 4
+    expect(screen.getByText("Activité principale")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/verticale/i);
+  });
+
+  it("15 — erreur inattendue : phrase simple, et la saisie est bien gardée", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    createCampaignMock.mockRejectedValue(new Error("rate_limited:campaign-wizard-create:11/10"));
+    render(<CampaignWizardV2 adminPrefix="admin" />);
+    await versEtape3(user, "Test campagne");
+    await user.click(screen.getByText("Suivant →"));
+    await user.click(screen.getByText("Enregistrer en brouillon"));
+    await vi.waitFor(() => {
+      expect(toastErrorMock).toHaveBeenCalledWith(
+        "La création n'a pas abouti. Votre saisie est gardée. Regardez la liste des campagnes avant de réessayer.",
+      );
+    });
+    await user.click(screen.getByText("← Précédent"));
+    expect((screen.getByLabelText("Nom de la campagne") as HTMLInputElement).value).toBe(
+      "Test campagne",
+    );
+  });
 });

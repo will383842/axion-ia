@@ -327,7 +327,7 @@ const devisEnvoye = () => ({
   documentGenere: { annuleeAt: null, signatures: [] },
   fichierPdfUrl: "documents/2026/devis/AXI-DEV-2026-001.pdf",
   montantTotalHtCents: 150000,
-  dateValidite: new Date("2026-12-31T00:00:00Z"),
+  dateValidite: new Date("2099-12-31T00:00:00Z"),
   client: {
     raisonSociale: "Client SA",
     contactNom: "Camille",

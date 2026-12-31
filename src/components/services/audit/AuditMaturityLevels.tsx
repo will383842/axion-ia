@@ -24,7 +24,7 @@ export function AuditMaturityLevels({ isFr, villeContext }: AuditMaturityLevelsP
         {
           level: "Niveau 1",
           title: "Aucun usage IA en place",
-          body: "On repère 3 à 5 usages IA à activer tout de suite, sans tout bouleverser.",
+          body: "On repère les premiers usages IA à activer tout de suite, sans tout bouleverser.",
           recommendation: "Audit Flash",
         },
         {
@@ -44,7 +44,7 @@ export function AuditMaturityLevels({ isFr, villeContext }: AuditMaturityLevelsP
         {
           level: "Stage 1",
           title: "No AI use in place",
-          body: "The Flash diagnosis identifies 3 to 5 places where AI can fit in immediately, without disrupting your day-to-day. You keep control.",
+          body: "The Flash diagnosis identifies the first places where AI can fit in immediately, without disrupting your day-to-day. You keep control.",
           recommendation: "Flash · Targeted",
         },
         {

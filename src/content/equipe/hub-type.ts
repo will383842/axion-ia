@@ -11,7 +11,7 @@ export const HUB_TYPE_LISTE_TITRE = "Les collaborateurs";
 export const HUB_TYPE_FAQ_TITRE = "Vos questions";
 export const HUB_TYPE_APPEL_BOUTON = "Réserver un appel avec Axion-IA.com";
 export const HUB_TYPE_CARTE_BOUTON = "Trouver un collaborateur près de chez moi";
-export const HUB_TYPE_PERSONNE_PRES = "Personne près de chez vous ?";
+export const HUB_TYPE_PERSONNE_PRES = "Une personne près de votre entreprise ?";
 
 export const HUB_TYPE_REJOINDRE_TITRE = "Rejoindre l’équipe d’Axion-IA.com";
 export const HUB_TYPE_REJOINDRE_TEXTE =

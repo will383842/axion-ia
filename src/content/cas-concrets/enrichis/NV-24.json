@@ -60,7 +60,7 @@
     },
     {
       "question": "Le portail public est-il modifié par le suivi des factures avec l'IA ?",
-      "reponse": "Le portail public reste tel quel : vos factures y sont déposées comme avant. Le changement se passe chez vous, avec la fiche par acheteur, la comparaison avant dépôt et une liste des statuts. Si ces statuts ne peuvent pas être lus automatiquement, ils sont relevés à la main."
+      "reponse": "Le portail public reste tel quel : vos factures y sont déposées comme avant. Le changement se passe dans votre entreprise, avec la fiche par acheteur, la comparaison avant dépôt et une liste des statuts. Si ces statuts ne peuvent pas être lus automatiquement, ils sont relevés à la main."
     },
     {
       "question": "Comment tenir à jour la fiche de chaque acheteur ?",

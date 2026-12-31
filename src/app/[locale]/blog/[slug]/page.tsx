@@ -1003,7 +1003,7 @@ export default async function BlogArticle({ params }: Props) {
         title={isFr ? "Une journée pour passer à l’action" : "One day to get started"}
         description={
           isFr
-            ? "La Journée IA identifie, chez vous, les tâches à automatiser en priorité."
+            ? "La Journée IA identifie, dans votre entreprise, les tâches à automatiser en priorité."
             : "The AI Day identifies which of your tasks to automate first."
         }
         cta={

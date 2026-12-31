@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const findFirst = vi.hoisted(() => vi.fn());
 const captureMessage = vi.hoisted(() => vi.fn());
@@ -11,6 +11,15 @@ import { formatEurosFromCents } from "../base-layout";
 import { htLigneCents } from "@/server/qualiopi/legal/tva";
 
 const LIGNE = { designation: "Formation IA", quantite: 2, prixUnitaireHtCents: 50000 };
+
+// Horloge figée : la validité du jeu d'essai ne dépend pas du jour où l'essai tourne.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-07-10T10:00:00Z"));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 function devisAvec(over: Record<string, unknown> = {}) {
   return {
@@ -305,7 +314,7 @@ describe("lireDevisASigner — date de validité imprimée sur le PDF (lot E2)",
 });
 
 describe("devis classique périmé (REFONTE-429)", () => {
-  const passe = new Date(Date.now() - 2 * 86_400_000);
+  const passe = new Date("2026-07-08T21:59:59Z");
 
   it("date dépassée, non signé : bloqué comme expiré", async () => {
     findFirst.mockResolvedValue(devisAvec({ dateValidite: passe }));
@@ -322,7 +331,7 @@ describe("devis classique périmé (REFONTE-429)", () => {
   });
 
   it("dernier jour de validité : encore signable", async () => {
-    findFirst.mockResolvedValue(devisAvec({ dateValidite: new Date() }));
+    findFirst.mockResolvedValue(devisAvec({ dateValidite: new Date("2026-07-10T00:00:00Z") }));
     expect((await lireDevisASigner("doc1"))?.statutBloquant).toBeNull();
   });
 });

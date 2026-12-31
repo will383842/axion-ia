@@ -147,7 +147,7 @@ describe("décisions d'une commission (server components, action directe)", () =
 
   it("Produit hors grille envoie l'id", async () => {
     render(<HorsGrilleForm id={ID} />);
-    envoyer(screen.getByRole("button", { name: "Produit hors grille (A1.7)" }));
+    envoyer(screen.getByRole("button", { name: "Produit hors grille (annexe 1)" }));
     await waitFor(() => expect(m.horsGrille).toHaveBeenCalledTimes(1));
     expect(champs(m.horsGrille.mock.calls[0]![0])).toEqual({ id: ID });
   });
