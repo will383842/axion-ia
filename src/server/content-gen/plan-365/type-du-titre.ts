@@ -62,7 +62,7 @@ const FORME: Readonly<Record<ModeleTitre, string>> = {
     "FORME : DOSSIER PILIER. Un dossier en chapitres (un <h2> par chapitre), avec des étapes numérotées dans un <ol> là où l'on agit, et un récapitulatif en fin de dossier.",
   analyse: "FORME : ANALYSE. Aucune contrainte de forme en plus : suis la progression habituelle.",
   comparatif:
-    "FORME : COMPARATIF. Inclure au moins un <table> avec un <thead> et au moins 3 lignes (en-tête compris), comparant les options sur des critères clairs. Aucun prix en dur dans le tableau : renvoie vers les pages de tarifs ou parle d'ordre de grandeur sans chiffre.",
+    "FORME : COMPARATIF. Inclure au moins un <table> avec un <thead> et au moins 3 lignes (en-tête compris), comparant les options sur des critères clairs, puis une courte section <h2>Quand choisir A, quand choisir B</h2> (A et B remplacés par les options comparées). Aucun prix en dur dans le tableau : renvoie vers les pages de tarifs ou parle d'ordre de grandeur sans chiffre.",
   faq: "FORME : QUESTIONS-RÉPONSES. Les <h2> sont formulés en questions, chacune avec la réponse d'abord (une à deux phrases directes), puis le détail utile.",
   definition:
     "FORME : DÉFINITION. Ouvre sur la définition en une ou deux phrases, puis explique ce que l'entreprise peut en faire concrètement.",
@@ -74,13 +74,17 @@ const FORME: Readonly<Record<ModeleTitre, string>> = {
     "FORME : ACTUALITÉ. Pose le fait daté, cite la source, puis dis l'impact concret pour une PME.",
 };
 
-/** Écrit par la tranche qui termine l'article (la sélection ouvre sur ses critères, finit sur ce tableau). */
-const SYNTHESE_SELECTION =
-  "Termine par un tableau de synthèse <table> (<thead>, une ligne par option, les critères en colonnes), sans aucun prix en dur.";
+/** Écrit par la tranche qui TERMINE l'article (le reste de la forme peut n'ouvrir que la première). */
+const FIN_DE_FORME: Readonly<Partial<Record<ModeleTitre, string>>> = {
+  selection:
+    "Termine par un tableau de synthèse <table> (<thead>, une ligne par option, les critères en colonnes), sans aucun prix en dur.",
+  definition:
+    "Termine par une section <h2>Termes liés</h2> : une liste <ul> des notions voisines réellement employées dans l'article, sans en inventer.",
+};
 
-function consigne(m: ModeleTitre, cible: "plan" | "corps", synthese = true): string {
+function consigne(m: ModeleTitre, cible: "plan" | "corps", termine = true): string {
   const ou = cible === "plan" ? "le plan (les <h2> et leurs briefs)" : "le corps HTML";
-  const forme = m === "selection" && synthese ? `${FORME[m]} ${SYNTHESE_SELECTION}` : FORME[m];
+  const forme = termine && FIN_DE_FORME[m] ? `${FORME[m]} ${FIN_DE_FORME[m]}` : FORME[m];
   return `## Forme imposée par le type du titre (${m})\n${forme}\nElle s'applique à ${ou}. ${RAPPEL}\n\n`;
 }
 
@@ -115,6 +119,6 @@ export function consigneFormeCorps(m: ModeleTitre, tranche?: TrancheCorps): stri
   const cle = ELEMENT_UNIQUE[m];
   const porteComplet = cle ? tranche[cle] : OUVERTURE_SEULE.has(m) ? tranche.isFirst : true;
   if (porteComplet) return consigne(m, "corps", tranche.isLast);
-  const fin = m === "selection" && tranche.isLast ? ` ${SYNTHESE_SELECTION}` : "";
+  const fin = tranche.isLast && FIN_DE_FORME[m] ? ` ${FIN_DE_FORME[m]}` : "";
   return `## Forme imposée par le type du titre (${m})\n${SUITE}${fin} ${RAPPEL}\n\n`;
 }

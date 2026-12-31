@@ -49,6 +49,14 @@ function marquerEnBref(html: string): string {
 
 /** Titre qui annonce une comparaison, même sans « A ou B ». */
 const RE_COMPARAISON = /compar|versus|\bvs\b|diff[ée]rence|\bface à\b/i;
+/** Titre qui pose un choix sans nommer deux camps : « … au m² ou à l'heure ? », « de Google à… ». */
+const RE_CHOIX =
+  /(?<![\p{L}\d])(?:ou|plut[ôo]t que|lequel|laquelle|alternatives?)(?![\p{L}\d])|\bpasser de\b[^?]+\sà\s/iu;
+/** Intertitre du corps qui annonce la comparaison. */
+const RE_H2_COMPARAISON = /^quand\s+choisir|compar(?:atif|aison)/i;
+/** Le tableau d'un exemple de calcul reste sous ses hypothèses. */
+const RE_EXEMPLE_AVANT =
+  /(?:hypoth[èe]ses|exemple type)(?:(?!<\/table>|<h2)[\s\S]){0,400}<table\b/i;
 const RE_DERNIER_H2 = /<h2\b([^>]*)>((?:(?!<\/h2>)[\s\S])*)<\/h2>\s*$/i;
 
 /**
@@ -101,10 +109,12 @@ function trouverH2(html: string, regle: RegExp): { debut: number; fin: number } 
 export const preparerComparatif2027: PreparerGabarit2027 = ({ html, titre, pageUrl }) => {
   const corps = abaisserH1(html);
   const duel = extraireDuel(titre, corps);
-  const compare = duel !== null || RE_COMPARAISON.test(titre);
+  const annonce = duel !== null || RE_COMPARAISON.test(titre);
+  const compare = annonce || RE_CHOIX.test(titre) || trouverH2(corps, RE_H2_COMPARAISON) !== null;
   // Gabarit deviné d'après un simple tableau : l'article ne compare rien. Le tableau reste alors à sa
   // place, avec le texte qui l'annonce.
-  const extrait = compare ? remonterPremierTableau(corps) : null;
+  const extrait =
+    compare && (annonce || !RE_EXEMPLE_AVANT.test(corps)) ? remonterPremierTableau(corps) : null;
   const orphelin = extrait ? titreOrphelin(corps, extrait.reste) : null;
   const reste = orphelin?.reste ?? extrait?.reste ?? habillerTableaux(corps, "cmp-tab");
 

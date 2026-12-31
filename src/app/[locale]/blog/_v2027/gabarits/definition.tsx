@@ -13,6 +13,12 @@ const RE_PARAGRAPHE = /<p\b[^>]*>[\s\S]*?<\/p>/;
 const RE_LISTE = /<((?:ul|ol)\b[^>]*)>([\s\S]*?)<\/(?:ul|ol)>/;
 const RE_H2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/;
 
+/** Intertitre qui demande le sens d'une notion : sa première réponse est la définition. */
+const RE_H2_SENS = /^qu['’]est[- ]ce qu|^que (?:signifie|veut dire|désigne)\b|c['’]est quoi\b/i;
+/** Première phrase de définition : « X est un… », « X désigne… ». */
+const RE_PHRASE_DEFINITION =
+  /^[^.!?:]{2,90}?(?:\s(?:désigne|signifie|consiste à|correspond à)\s|,?\s(?:c['’]est|est)\s(?:une?|la|le|l['’]|des)(?![\p{L}]))/iu;
+
 const texte = (h: string) =>
   h
     .replace(/<[^>]*>/g, " ")
@@ -55,6 +61,21 @@ export const preparerDefinition2027: PreparerGabarit2027 = ({ html, pageUrl }) =
       const id = section.match(RE_H2)?.[1]?.match(/\bid="([^"]+)"/)?.[1];
       if (vide && id) ancre = ` id="${id}"`;
       sections[i] = vide ? "" : reste;
+    }
+  }
+
+  // Ni introduction ni section « Définition » : la réponse de définition reste à sa place, encadrée.
+  if (!definition) {
+    for (const [i, s] of sections.entries()) {
+      const titre = texte(s.match(RE_H2)?.[2] ?? "").replace(/&rsquo;|&#39;/g, "’");
+      const p = /<\/h2>\s*(<p\b[^>]*>(?:(?!<\/p>)[\s\S])*<\/p>)/.exec(s)?.[1];
+      if (!p || !(RE_H2_SENS.test(titre) || RE_PHRASE_DEFINITION.test(texte(p)))) continue;
+      sections[i] = s.replace(
+        p,
+        () =>
+          `<section class="g-def" aria-labelledby="t-def"><small id="t-def">${etiquette}</small>${p}</section>`,
+      );
+      break;
     }
   }
 

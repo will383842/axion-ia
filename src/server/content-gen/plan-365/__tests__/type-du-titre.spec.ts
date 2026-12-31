@@ -97,3 +97,18 @@ describe("sélection : critères à l'ouverture, tableau de synthèse à la fin"
     expect(fin).not.toContain("critères de choix");
   });
 });
+
+describe("comparatif et définition : blocs demandés pour les prochains articles", () => {
+  it("comparatif : « Quand choisir A, quand choisir B »", () => {
+    expect(consigneFormeCorps("comparatif")).toContain("Quand choisir A, quand choisir B");
+  });
+  it("définition : termes liés, demandés à la tranche qui termine", () => {
+    expect(consigneFormeCorps("definition")).toContain("<h2>Termes liés</h2>");
+    expect(consigneFormeCorps("definition", { isFirst: true, isLast: false })).not.toContain(
+      "Termes liés",
+    );
+    expect(consigneFormeCorps("definition", { isFirst: false, isLast: true })).toContain(
+      "Termes liés",
+    );
+  });
+});
