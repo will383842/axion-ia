@@ -1879,7 +1879,7 @@ thoiry.ts;10;"Jura à la frontière suisse, à quelques minutes de Genève et du
 thones.ts;12;"Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 thones.ts;14;"Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 thones.ts;52;"a: ""Oui, Axion-IA intervient à Thônes et dans tout le massif des Aravis (La Clusaz à 15 min, Le Grand-Bornand à 15";FAUTIF;présence locale suggérée — corrigé
-thonon-les-bains.ts;199;"based in Thonon (like the Thales site) and Léman-basin groups: AI-native logiciel en ligne applications, data governance";LEGITIME;siège du client visé
+thonon-les-bains.ts;199;"based in Thonon (like the Thales site) and Léman-basin groups: AI-native online software applications, data governance, ";LEGITIME;siège du client visé
 thonon-les-bains.ts;72;"""Première venue sur site dans vos locaux — ZI de Vongy, Marclaz, centre-ville ou Port de Rives — pour observer vos";LEGITIME;locaux du client
 thonon-les-bains.ts;72;"vos locaux — ZI de Vongy, Marclaz, centre-ville ou Port de Rives — pour observer vos vrais flux, vos catalogues produits";LEGITIME;locaux du client
 thonon-les-bains.ts;142;"e Geneva and the cross-border clientele from Geneva. From product configurators to B2B portals and multilingual booking,";LEGITIME;« from » non géographique ou client
@@ -2176,7 +2176,7 @@ valence.ts;82;"ns à vos systèmes (PIM agroalimentaire, base de références te
 valence.ts;168;"systems (food PIM, technical reference base, B2B order management). AI models hosted in the EU, human validation on sen";LEGITIME;base (données, connaissances, nautique…)
 valence.ts;199;"""For large groups based in Valence and the agglomeration: platform overhauls, centralized AI gover";LEGITIME;entreprise cliente basée sur place
 valence.ts;199;"based in Valence and the agglomeration: platform overhauls, centralized AI governance, integration with production and t";LEGITIME;entreprise cliente basée sur place
-valenciennes.ts;209;"from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and log";LEGITIME;écosystème local du client
+valenciennes.ts;209;"from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and onl";LEGITIME;écosystème local du client
 valenciennes.ts;67;"""Kick-off sur site dans vos locaux du Valenciennois — Onnaing, Petite-Forêt, Crespin, Rouvignies ou Serre Nu";LEGITIME;locaux du client
 valenciennes.ts;67;"vos locaux du Valenciennois — Onnaing, Petite-Forêt, Crespin, Rouvignies ou Serre Numérique — pour comprendre votre méti";LEGITIME;locaux du client
 valenciennes.ts;241;"rsationnels pour les studios numériques locaux."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
@@ -2227,7 +2227,7 @@ vannes.ts;67;"vos locaux : objectifs, parcours utilisateurs, audit de la stack, 
 vannes.ts;87;"""Code, bases et modèles livrés chez vous (hébergement UE possible, compatible exigences";LEGITIME;base (données, connaissances, nautique…)
 vannes.ts;119;"pus cyber & data 2025), et des éditeurs locaux comme MGDIS visent SecNumCloud. Nous concevons sites et SaaS avec durciss";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 vannes.ts;139;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, comp";LEGITIME;base (données, connaissances, nautique…)
-vanves.ts;197;"based in Vanves (publishing, France Télévisions audiovisual, Audiens social protection): AI-native logiciel en ligne pro";LEGITIME;siège du client visé
+vanves.ts;197;"based in Vanves (publishing, France Télévisions audiovisual, Audiens social protection): AI-native online software produ";LEGITIME;siège du client visé
 vanves.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 vanves.ts;13;"""Axion-IA intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libér";FAUTIF;présence locale suggérée — corrigé
 vanves.ts;15;"""Axion-IA intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libér";FAUTIF;présence locale suggérée — corrigé
@@ -2470,7 +2470,7 @@ villejuif.ts;67;"vos locaux du Campus Grand Parc, de The HIVE ou d'une zone d'ac
 villejuif.ts;87;"""Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement im";LEGITIME;base (données, connaissances, nautique…)
 villejuif.ts;139;"écosystème Gustave Roussy. Code source, bases et modèles livrés dans votre infrastructure : propriété totale, aucun abon";LEGITIME;base (données, connaissances, nautique…)
 villejuif.ts;249;"a: ""Villejuif est à 20 minutes de Paris-centre, 15 minutes d'Orly et reliée au Grand Paris Express (gare Institut";FAUTIF;présence locale suggérée — corrigé
-villemandeur.ts;68;"vos locaux. Nous convenons de la date avec vous après un premier échange. Interventions : 1 à 5 jours selon le besoin."",";LEGITIME;locaux du client
+villemandeur.ts;68;"vos locaux. Audit sur place : 4 h sur site. Nous convenons de la date avec vous après un premier échange. Interventions ";LEGITIME;locaux du client
 villemandeur.ts;52;"forfait mission. Accès Paris 1h15 train depuis Montargis."",";FAUTIF;présence locale suggérée — corrigé
 villemoisson-sur-orge.ts;45;"llemoisson-sur-Orge : sessions dans vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigean";LEGITIME;locaux du client
 villemoisson-sur-orge.ts;45;"vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigeants de la vallée de l'Orge souhaitant";LEGITIME;locaux du client
@@ -2642,7 +2642,7 @@ villeurbanne.ts;895;"""Code, bases et modèles livrés chez vous (hébergement U
 villeurbanne.ts;947;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), con";LEGITIME;base (données, connaissances, nautique…)
 villeurbanne.ts;952;"T), Carré de Soie startups — distinctly from Lyon."",";LEGITIME;« from » non géographique ou client
 villeurbanne.ts;1017;"startups, IT integrators and spin-offs from INSA, CPE, UCBL and Inria. We speak the technical language of La Doua. Sove";LEGITIME;« from » non géographique ou client
-villiers-sur-marne.ts;197;"based in the Paris-Est-Marne et Bois territory: program of cascaded portals and logiciel en ligne, centralized AI govern";LEGITIME;siège du client visé
+villiers-sur-marne.ts;197;"based in the Paris-Est-Marne et Bois territory: program of cascaded portals and online software, centralized AI governan";LEGITIME;siège du client visé
 villiers-sur-marne.ts;235;"vos locaux. Nous convenons de la date avec vous après un premier échange."",";LEGITIME;locaux du client
 villiers-sur-marne.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 villiers-sur-marne.ts;65;"""Atelier sur site dans vos locaux — zone d'activité des Hautes-Noues, abords de la ZAC Marne Europe, commer";LEGITIME;locaux du client
@@ -3434,7 +3434,7 @@ saint-cyr-l-ecole.ts;235;"vos locaux, comme partout en France."",";LEGITIME;« d
 saint-denis-de-pile.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis-de-pile.ts;68;"vos locaux ou en visio. Nous intervenons partout en France, dans vos locaux. Livrables documentés, tarifs publics."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis-de-pile.ts;68;"vos locaux. Livrables documentés, tarifs publics."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-saint-denis-en-val.ts;68;"vos locaux. Nous convenons de la date avec vous après un premier échange. Interventions : 1 à 5 jours selon le besoin."",";LEGITIME;locaux du client
+saint-denis-en-val.ts;68;"vos locaux. Audit sur place : 4 h sur site. Nous convenons de la date avec vous après un premier échange. Interventions ";LEGITIME;locaux du client
 saint-denis-les-bourg.ts;56;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis.ts;110;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis.ts;514;"vos locaux — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Auber";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
