@@ -420,7 +420,6 @@ export function ApporteurInvitationAppelEmail({
           <a href={dossierUrl} style={{ color: emailStyles.COLORS.terracotta }}>
             {t.dossierLien}
           </a>
-          .
         </Text>
       ) : null}
       {/* Juste au-dessus du bouton, qui porte le lien de réservation. */}

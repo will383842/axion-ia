@@ -66,7 +66,8 @@ const texte = (h: string) =>
 const numeros = (h: string) =>
   [...new Set(h.match(/(?:AXI-APP|AXI-AV)-\d{4}-\d{4}/g) ?? [])].sort();
 const lienFactures = (h: string) =>
-  [...h.matchAll(/href="([^"]*\/factures\/[^"]+)"/g)].map((m) => m[1]).sort();
+  // « Télécharger » du nouvel espace porte `?dl=1` : on compare les routes visées.
+  [...h.matchAll(/href="([^"?]*\/factures\/[^"?]+)(?:\?dl=1)?"/g)].map((m) => m[1]).sort();
 const sansCadre = (h: string) => h.slice(h.indexOf('id="contenu"'));
 
 beforeEach(() => {
@@ -106,7 +107,7 @@ describe("mêmes pièces que l'ancienne vue, sur le même jeu", () => {
 describe("une carte par pièce", () => {
   it("date, numéro, « Télécharger » vers la route existante", () => {
     const h = v10(JEUX["D-APP-03"]);
-    expect(h).toContain(`href="${BASE}/factures/AXI-APP-2026-0014"`);
+    expect(h).toContain(`href="${BASE}/factures/AXI-APP-2026-0014?dl=1"`);
     const t = texte(h);
     expect(t).toContain("AXI-APP-2026-0014");
     expect(t).toContain("Télécharger");

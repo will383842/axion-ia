@@ -440,6 +440,8 @@ function Challenge({
           <>
             <a
               href={`${base}/challenge/affiche/${vue.id}`}
+              target="_blank"
+              rel="noopener"
               className={`${LIEN} text-terracotta-deep`}
             >
               {V.affiche}

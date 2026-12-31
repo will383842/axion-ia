@@ -42,11 +42,13 @@ for (const largeur of [390, 1280] as const) {
       await page.goto(adresse("/factures"), { waitUntil: "domcontentloaded" });
       await expect(page.locator("main h1")).toHaveText("Factures et relevés", { timeout: 120_000 });
       expect(await debord(page)).toBeLessThanOrEqual(0);
-      const lien = page.locator(`main a[href$="/releves/${releve.numero}"]`);
+      const lien = page.locator(`main a[href$="/releves/${releve.numero}?dl=1"]`);
       await expect(lien).toBeVisible();
       const reponse = await page.request.get((await lien.getAttribute("href"))!);
       expect(reponse.status()).toBe(200);
       expect(reponse.headers()["content-type"]).toContain("application/pdf");
+      // « Télécharger » enregistre le fichier, il ne l'ouvre pas.
+      expect(reponse.headers()["content-disposition"]).toContain("attachment");
       await capturerEcran(page, "factures", "rempli");
     });
 

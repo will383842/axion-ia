@@ -333,6 +333,7 @@ export function DemandeAppelRappelerEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
     />
   );
@@ -356,6 +357,7 @@ export function DemandeAppelDelaiFiniEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120))}
     />
   );
@@ -380,6 +382,7 @@ export function DemandeAppelReserveeEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={`${appelLe ? `${c.appel(appelLe)} ` : ""}${c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "dateFin", 60))}`}
     />
   );

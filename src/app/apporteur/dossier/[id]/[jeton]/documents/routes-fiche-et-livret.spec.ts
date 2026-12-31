@@ -7,6 +7,7 @@ vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
   lireDossierParLien: vi.fn(),
+  etatLienDossier: vi.fn(),
   checkRateLimit: vi.fn(),
   r2: vi.fn(),
   choisir: vi.fn(),
@@ -14,6 +15,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: (...a: unknown[]) => h.lireDossierParLien(...a),
+  etatLienDossier: (...a: unknown[]) => h.etatLienDossier(...a),
 }));
 // Le choix de la version est testé dans `fiche-du-dossier.spec.ts` ; ici, la route DOIT passer par lui.
 vi.mock("@/features/apporteurs-reseau/avenant/fiche-du-dossier", () => ({
@@ -55,6 +57,7 @@ const appel = (get: Get, suffixe = "", id = ID, jeton = JETON) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.etatLienDossier.mockResolvedValue("invalide");
   h.r2.mockResolvedValue(Buffer.from("%PDF-1.7 test"));
   h.choisir.mockResolvedValue("documents-apporteurs/fiche-de-ce-dossier.pdf");
   h.checkRateLimit.mockResolvedValue({ allowed: true });

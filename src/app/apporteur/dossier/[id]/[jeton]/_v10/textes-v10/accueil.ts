@@ -1,5 +1,8 @@
 /** Textes de l'Accueil V10 (écran E-02, aguerri). Tous les textes visibles vivent ici. */
 export const TEXTES_ACCUEIL_V10 = {
+  /** Liens montrés par les ancres `#depot` et `#compte` des e-mails (`AncresDuDepot`). */
+  ancreDepot: "Déposer mes documents",
+  ancreCompte: "Mon compte bancaire",
   phraseHeros: "Voici ce qui compte aujourd'hui pour vos entreprises.",
   declarer: "Déclarer une entreprise",
   aVotreRythme: "À votre rythme.",
