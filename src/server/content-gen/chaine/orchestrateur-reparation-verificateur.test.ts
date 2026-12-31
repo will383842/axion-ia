@@ -602,3 +602,33 @@ describe("C44 : affirmation commentée entre parenthèses", () => {
     );
   });
 });
+
+describe("A6 : reprises de deux éléments", () => {
+  const DEUX = "La bavure est un surplus de matière. La retassure est un creux en surface.";
+  const SUITE =
+    "Les deux peuvent avoir des causes proches, d'où l'intérêt de bien nommer le défaut sur la fiche.";
+
+  it("« Les deux peuvent… » part avec la définition retirée", () => {
+    const r = reparer(article(`${DEUX} ${SUITE} Le reste demeure.`), [
+      nonConfirmee("La bavure est un surplus de matière."),
+      nonConfirmee("La retassure est un creux en surface."),
+    ]);
+    expect(r.ok && r.article.bodyHtml).not.toContain("Les deux peuvent");
+    expect(r.ok && r.article.bodyHtml).toContain("Le reste demeure.");
+  });
+
+  it("« Les deux ateliers… » reste", () => {
+    const r = reparer(article(`${FAUX} Les deux ateliers partagent la fiche.`), [
+      nonConfirmee(FAUX),
+    ]);
+    expect(r.ok && r.article.bodyHtml).toContain("Les deux ateliers partagent la fiche.");
+  });
+
+  it.each(["Tous deux comptent.", "L'un et l'autre comptent.", "Ces dernières comptent."])(
+    "« %s » part aussi",
+    (suite) => {
+      const r = reparer(article(`${FAUX} ${suite} Le reste demeure.`), [nonConfirmee(FAUX)]);
+      expect(r.ok && r.article.bodyHtml).not.toContain(suite);
+    },
+  );
+});

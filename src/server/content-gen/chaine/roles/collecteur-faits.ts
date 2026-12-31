@@ -171,6 +171,7 @@ export const SYSTEM_COLLECTEUR = [
   "Tes seuls outils sont web_search et web_fetch. Termine toujours par l'objet JSON demandé.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
+  "L'enonce dit ce que dit l'extrait, sans commentaire sur la date, l'ancienneté ou la source ; la date va dans datePublication.",
   "Le chiffre de valeur et TOUS les chiffres de l'enonce doivent figurer dans l'extrait exact ; sinon, choisis la phrase de la page qui les porte ou retire le chiffre.",
   "Deux sources officielles se contredisent-elles sur un même point ? Garde les deux faits et mets dans contreditUrl l'URL de l'autre.",
   "Aucun fait sans extrait exact. En cas de doute, n'écris pas le fait. Jamais de résultat chiffré attribué à Axion-IA.com.",
@@ -298,7 +299,16 @@ export async function collecterFaits(
       if (ancien === null) continue;
       if (ancien !== undefined) ecartes.splice(ecartes.indexOf(ancien), 1);
       const page = pagesLues.get(cleUrl(brut.url));
-      const raison = motifDEcart(brut, page, entree.maintenant);
+      let fait = brut;
+      let raison = motifDEcart(fait, page, entree.maintenant);
+      if (raison === "enonce_hors_extrait" && page) {
+        const enonce = enonceNettoye(brut, page, entree.maintenant);
+        // TOUS les contrôles repassent sur l'énoncé raccourci ; sinon, rejet d'origine.
+        if (enonce !== null && motifDEcart({ ...brut, enonce }, page, entree.maintenant) === null) {
+          fait = { ...brut, enonce };
+          raison = null;
+        }
+      }
       if (raison || !page) {
         const ecart: EcartFait<RaisonEcartFait> = {
           enonce: brut.enonce,
@@ -311,7 +321,7 @@ export async function collecterFaits(
         continue;
       }
       const retenu: FaitSource = {
-        enonce: brut.enonce,
+        enonce: fait.enonce,
         valeur: brut.valeur ?? null,
         extrait: brut.extrait,
         // L'adresse RÉELLEMENT lue : deux adresses redirigées vers un même hôte ne font qu'une source.
@@ -545,6 +555,35 @@ function motifDEcart(
     return "enonce_hors_extrait";
   }
   return null;
+}
+
+/** Phrase qui dit que la donnée est ancienne ou limitée : la retirer ferait passer un vieux chiffre pour actuel. */
+const SIGNALE_ANCIENNETE =
+  /(?<!\p{L})(?:date|dates|datée?s?|datant|datent|dater|porte(?:nt)? sur|remonte\p{L}*|ancien\p{L}*|périm\p{L}*|obsolètes?|dépassée?s?|depuis|époque|données|chiffres?|statistiques?|enquêtes?|études?|estimation\p{L}*|provisoire\p{L}*)(?!\p{L})/iu;
+/** Phrase qui restreint l'affirmation (condition, exclusion, seuil) : elle ne se retire jamais. */
+const RESTREINT =
+  /(?<!\p{L})(?:si|sauf|hors|excepté\p{L}*|exclu\p{L}*|uniquement|seulement|seule?s?|réservée?s?|condition\p{L}*|réserve|lorsque|quand|pas|que|qu|jamais|aucune?|au plus|au moins|maximum|minimum|plafonn\p{L}*|limit\p{L}*|moins de|plus de|à partir|dès|entre|au-delà|en dessous|au-dessus|supérieure?s?|inférieure?s?|jusqu|éligib\p{L}*|concerne\p{L}*|adresse\p{L}*|destinée?s?|applicables?)(?!\p{L})/iu;
+
+/**
+ * L'énoncé sans les phrases ENTIÈRES dont un nombre manque à l'extrait, ou `null` si ce retrait n'est
+ * pas sûr. Rien n'est jamais ajouté.
+ */
+function enonceNettoye(f: FaitBrut, page: PageLue, maintenant: Date): string | null {
+  const toutes = f.enonce.split(/(?<=[.!?])\s+(?=[«"“(]?\s?\p{Lu})/u);
+  const annees = new Set([new Date(f.datePublication as string).getUTCFullYear()]);
+  const gardees: string[] = [];
+  for (const phrase of toutes) {
+    if (nombresSansEquivalent(phrase, [f.extrait], annees, [page.texte ?? ""]).length === 0) {
+      gardees.push(phrase);
+    } else if (
+      SIGNALE_ANCIENNETE.test(phrase) ||
+      RESTREINT.test(phrase) ||
+      anneesCitees(phrase).some((a) => a < maintenant.getUTCFullYear() - 1)
+    ) {
+      return null;
+    }
+  }
+  return gardees.length > 0 && gardees.length < toutes.length ? gardees.join(" ") : null;
 }
 
 /** Règle d'âge d'une source ordinaire : moins de 36 mois, date portée par la page, extrait non périmé. */

@@ -51,6 +51,11 @@ import { MARQUE_DESACCORD } from "@/server/content-gen/chaine/desaccord";
 import { evaluerB05 } from "@/server/content-gen/porte-qualite/criteres/intention";
 import { evaluerB06 } from "@/server/content-gen/porte-qualite/criteres/unicite";
 import { REGLAGES_PAR_DEFAUT } from "@/server/content-gen/porte-qualite/reglages";
+import {
+  codesDoctrineTitre,
+  verifierH1,
+  verifierMetaTitre,
+} from "@/server/content-gen/shared/titre-unique";
 
 const catalogue = lireIdentifiantsCatalogue(
   readFileSync("docs/contenu/titres-2027-priorite.csv", "utf8"),
@@ -85,6 +90,14 @@ describe("sujets régionaux hors plan", () => {
       expect(s.metaTitre!.length).toBeGreaterThanOrEqual(38);
       expect(s.metaTitre!.length).toBeLessThanOrEqual(45);
       for (const lien of s.liensInternes!) expect(pageExiste(lien), lien).toBe(true);
+    }
+  });
+  it("R1 et R2 : question et méta-titre passent les contrôles de titre du dépôt", () => {
+    for (const s of SUJETS_ESSAI_HORS_PLAN) {
+      expect(verifierH1(s.question), s.question).toEqual([]);
+      expect(verifierMetaTitre(s.metaTitre, { motCle: s.motCle }), s.metaTitre!).toEqual([]);
+      expect(codesDoctrineTitre(s.question), s.question).toEqual([]);
+      expect(codesDoctrineTitre(s.metaTitre!), s.metaTitre!).toEqual([]);
     }
   });
   it("R1 passe en mode sec de bout en bout", async () => {
