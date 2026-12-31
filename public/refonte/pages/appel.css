@@ -405,3 +405,5 @@
 }
 /* Très petit téléphone : le titre du grand bouton tient sur 2 ou 3 lignes selon la police (repli ou web). On réserve 3 lignes pour que rien ne bouge au chargement de la police. */
 @media(max-width:359px){.p27 .rdm .profil-client b{min-height:3.6em}}
+/* Introduction : la police web et son repli ne coupent pas les lignes au même endroit (2 ou 3 à 360 px). Trois lignes réservées au téléphone. */
+@media(max-width:599px){.p27 .rdm .hero .lede.lede-vue{min-height:4.65em}}
