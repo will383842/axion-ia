@@ -23,8 +23,8 @@ interface ModuleCard {
   readonly metricLabelEn: string;
   readonly bodyFr: string;
   readonly bodyEn: string;
-  readonly delayFr: string;
-  readonly delayEn: string;
+  readonly noteFr: string;
+  readonly noteEn: string;
 }
 
 const MODULES: ReadonlyArray<ModuleCard> = [
@@ -40,8 +40,8 @@ const MODULES: ReadonlyArray<ModuleCard> = [
       "Formé sur votre base documentaire (FAQ, catalogue, procédures), il répond précisément à vos visiteurs 24h/7j — sources citées.",
     bodyEn:
       "Trained on your knowledge base (FAQ, catalogue, procedures), it answers your visitors precisely 24/7 — sources cited.",
-    delayFr: "3 semaines",
-    delayEn: "3 weeks",
+    noteFr: "Calendrier fixé avec vous, au devis",
+    noteEn: "Schedule agreed with you in the quote",
   },
   {
     icon: SearchCheck,
@@ -55,8 +55,8 @@ const MODULES: ReadonlyArray<ModuleCard> = [
       "L'IA comprend l'intention derrière la requête, pas juste les mots. Résultats pertinents même avec des formulations approximatives ou des synonymes métier.",
     bodyEn:
       "AI understands the intent behind the query, not just the words. Relevant results even with approximate phrasing or business-specific synonyms.",
-    delayFr: "2 semaines",
-    delayEn: "2 weeks",
+    noteFr: "Dépend de l'état de vos contenus",
+    noteEn: "Depends on the state of your content",
   },
   {
     icon: Sparkles,
@@ -70,8 +70,8 @@ const MODULES: ReadonlyArray<ModuleCard> = [
       "Un moteur IA qui analyse le comportement de chaque utilisateur et suggère le contenu, la fonctionnalité ou la ressource la plus pertinente à l'instant T.",
     bodyEn:
       "An AI engine that analyses each user's behaviour and suggests the most relevant content, feature or resource at the right moment.",
-    delayFr: "4 semaines",
-    delayEn: "4 weeks",
+    noteFr: "Périmètre et dates posés au devis",
+    noteEn: "Scope and dates set in the quote",
   },
   {
     icon: Target,
@@ -85,8 +85,8 @@ const MODULES: ReadonlyArray<ModuleCard> = [
       "Contenu, CTAs et offres adaptés au profil de chaque visiteur (secteur, historique, source). Sans cookie tiers — IA côté serveur, RGPD strict.",
     bodyEn:
       "Content, CTAs and offers adapted to each visitor's profile (sector, history, source). No third-party cookie — server-side AI, strict GDPR.",
-    delayFr: "6 semaines",
-    delayEn: "6 weeks",
+    noteFr: "Selon vos outils et vos accès",
+    noteEn: "Depends on your tools and access",
   },
 ];
 
@@ -142,7 +142,7 @@ export function SitesWebModules({ isFr }: SitesWebModulesProps): ReactNode {
                 </p>
                 <p className="text-fg-muted mt-auto pt-4 text-[12px] font-medium">
                   <Globe aria-hidden="true" className="mr-1.5 inline-block h-3.5 w-3.5" />
-                  {isFr ? `Opérationnel en ${m.delayFr}` : `Live in ${m.delayEn}`}
+                  {isFr ? m.noteFr : m.noteEn}
                 </p>
               </div>
             </li>

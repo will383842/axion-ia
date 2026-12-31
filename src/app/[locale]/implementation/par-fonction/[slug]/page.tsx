@@ -152,7 +152,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
           id: `q-${slug}-delay`,
           question: "How long to implement AI in this function?",
           answer:
-            "From a few days for a simple automation to several months for a complex integration; timeline set out in the quote. The first measurable result is visible from week 1 for quick-wins. Written quote, timeline set out in the quote.",
+            "From a few days for a simple automation to several months for a complex integration; timeline set out in the quote. Quick-wins are tackled first. Written quote, timeline set out in the quote.",
         },
         {
           id: `q-${slug}-prerequisites`,

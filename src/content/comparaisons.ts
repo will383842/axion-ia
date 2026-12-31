@@ -75,12 +75,12 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
       title: "IA qui lit vos documents ou IA réentraînée : que choisir ?",
       excerpt:
         "Le RAG couvre la plupart des cas. Le fine-tuning n'est justifié qu'au-delà de 10 k exemples métier.",
-      body: "Le RAG (Retrieval-Augmented Generation) ancre les réponses IA sur vos documents via recherche vectorielle. Avantages : déploiement en 2-4 semaines, ~3-5 k€, mises à jour instantanées. Couvre la plupart des besoins B2B. Le fine-tuning spécialise un modèle sur vos données. Avantages : latence ultra-faible, style propriétaire, fonctionne offline. Inconvénients : 8-50 k€, 6-12 semaines, drift de qualité au fil des évolutions du modèle de base, mises à jour douloureuses. Règle : choisir le fine-tuning UNIQUEMENT si (1) volume de données métier > 10 k exemples, (2) latence sub-100 ms requise, (3) contraintes de souveraineté empêchant l'usage d'API externe.",
+      body: "Le RAG (Retrieval-Augmented Generation) ancre les réponses IA sur vos documents via recherche vectorielle. Avantages : mise en place plus légère, ~3-5 k€, mises à jour instantanées. Couvre la plupart des besoins B2B. Le fine-tuning spécialise un modèle sur vos données. Avantages : latence ultra-faible, style propriétaire, fonctionne offline. Inconvénients : 8-50 k€, un chantier bien plus long, drift de qualité au fil des évolutions du modèle de base, mises à jour douloureuses. Règle : choisir le fine-tuning UNIQUEMENT si (1) volume de données métier > 10 k exemples, (2) latence sub-100 ms requise, (3) contraintes de souveraineté empêchant l'usage d'API externe.",
     },
     en: {
       title: "Fine-tuning vs RAG: the technical decision in 2026",
       excerpt: "RAG covers most cases. Fine-tuning is only justified beyond 10k domain examples.",
-      body: "RAG (Retrieval-Augmented Generation) grounds AI answers on your documents via vector search. Pros: 2-4 week deployment, ~€3-5k, instant updates. Covers most B2B needs. Fine-tuning specialises a model on your data. Pros: ultra-low latency, proprietary style, works offline. Cons: €8-50k, 6-12 weeks, quality drift as base model evolves, painful updates. Rule: choose fine-tuning ONLY if (1) domain data volume > 10k examples, (2) sub-100ms latency required, (3) sovereignty constraints preventing external API usage.",
+      body: "RAG (Retrieval-Augmented Generation) grounds AI answers on your documents via vector search. Pros: lighter to set up, ~€3-5k, instant updates. Covers most B2B needs. Fine-tuning specialises a model on your data. Pros: ultra-low latency, proprietary style, works offline. Cons: €8-50k, a much longer build, quality drift as base model evolves, painful updates. Rule: choose fine-tuning ONLY if (1) domain data volume > 10k examples, (2) sub-100ms latency required, (3) sovereignty constraints preventing external API usage.",
     },
   },
   {
@@ -253,8 +253,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
     optionA: { fr: "Fine-tuning", en: "Fine-tuning" },
     optionB: { fr: "RAG", en: "RAG" },
     directAnswer: {
-      fr: "Optez pour le RAG par défaut : il couvre la plupart des besoins B2B, se déploie en 2-4 semaines pour ~3-5 k€ avec mises à jour instantanées. Ne choisissez le fine-tuning que si vos données métier dépassent 10 k exemples, qu'une latence sub-100 ms est requise, ou que des contraintes de souveraineté interdisent toute API externe.",
-      en: "Default to RAG: it covers most B2B needs, deploys in 2-4 weeks for ~€3-5k with instant updates. Only choose fine-tuning if your domain data exceeds 10k examples, sub-100ms latency is required, or sovereignty constraints rule out any external API.",
+      fr: "Optez pour le RAG par défaut : il couvre la plupart des besoins B2B, se met en place plus vite, pour ~3-5 k€, avec des mises à jour instantanées. Ne choisissez le fine-tuning que si vos données métier dépassent 10 k exemples, qu'une latence sub-100 ms est requise, ou que des contraintes de souveraineté interdisent toute API externe.",
+      en: "Default to RAG: it covers most B2B needs, is quicker to set up, at ~€3-5k, with instant updates. Only choose fine-tuning if your domain data exceeds 10k examples, sub-100ms latency is required, or sovereignty constraints rule out any external API.",
     },
     criteria: [
       {
@@ -264,8 +264,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       },
       {
         label: { fr: "Délai de déploiement", en: "Deployment time" },
-        optionA: { fr: "6-12 semaines", en: "6-12 weeks" },
-        optionB: { fr: "2-4 semaines", en: "2-4 weeks" },
+        optionA: { fr: "Chantier long", en: "Long build" },
+        optionB: { fr: "Mise en place plus légère", en: "Lighter set-up" },
       },
       {
         label: { fr: "Mises à jour", en: "Updates" },
@@ -304,8 +304,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "You are starting a B2B AI project grounded on your documents, tight budget and timeline, frequently changing content",
         },
         choose: {
-          fr: "RAG — 2-4 semaines, ~3-5 k€, mises à jour instantanées, couvre la plupart des besoins B2B",
-          en: "RAG — 2-4 weeks, ~€3-5k, instant updates, covers most B2B needs",
+          fr: "RAG — mise en place légère, ~3-5 k€, mises à jour instantanées, couvre la plupart des besoins B2B",
+          en: "RAG — light set-up, ~€3-5k, instant updates, covers most B2B needs",
         },
       },
       {
@@ -314,8 +314,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "You exceed 10k domain-data examples AND need sub-100ms latency or offline operation",
         },
         choose: {
-          fr: "Fine-tuning — latence ultra-faible et style propriétaire justifient le coût de 8-50 k€ et les 6-12 semaines",
-          en: "Fine-tuning — ultra-low latency and proprietary style justify the €8-50k cost and 6-12 weeks",
+          fr: "Fine-tuning — latence ultra-faible et style propriétaire justifient le coût de 8-50 k€ et un chantier plus long",
+          en: "Fine-tuning — ultra-low latency and proprietary style justify the €8-50k cost and a longer build",
         },
       },
       {
@@ -336,8 +336,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "RAG or fine-tuning: which should be the default choice?",
         },
         answer: {
-          fr: "Le RAG est le choix par défaut : il couvre la plupart des besoins B2B, se déploie en 2-4 semaines pour ~3-5 k€ et offre des mises à jour instantanées. Réservez le fine-tuning aux cas qui remplissent au moins un des trois critères de bascule.",
-          en: "RAG is the default choice: it covers most B2B needs, deploys in 2-4 weeks for ~€3-5k and offers instant updates. Reserve fine-tuning for cases meeting at least one of the three switch criteria.",
+          fr: "Le RAG est le choix par défaut : il couvre la plupart des besoins B2B, se met en place avec moins de travail préparatoire, pour ~3-5 k€, et offre des mises à jour instantanées. Réservez le fine-tuning aux cas qui remplissent au moins un des trois critères de bascule.",
+          en: "RAG is the default choice: it covers most B2B needs, needs less preparatory work, at ~€3-5k, and offers instant updates. Reserve fine-tuning for cases meeting at least one of the three switch criteria.",
         },
       },
       {
@@ -346,8 +346,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "How much does fine-tuning cost compared to RAG?",
         },
         answer: {
-          fr: "Le fine-tuning coûte entre 8 et 50 k€ pour 6-12 semaines, contre ~3-5 k€ et 2-4 semaines pour un RAG. L'écart de coût et de délai explique pourquoi le RAG reste le point de départ recommandé.",
-          en: "Fine-tuning costs €8-50k over 6-12 weeks, versus ~€3-5k and 2-4 weeks for RAG. This cost and timeline gap is why RAG remains the recommended starting point.",
+          fr: "Le fine-tuning coûte entre 8 et 50 k€ et demande un chantier long, contre ~3-5 k€ et une mise en place plus légère pour un RAG. L'écart de coût et de délai explique pourquoi le RAG reste le point de départ recommandé.",
+          en: "Fine-tuning costs €8-50k and takes a long build, versus ~€3-5k and a lighter set-up for RAG. This cost and timeline gap is why RAG remains the recommended starting point.",
         },
       },
       {

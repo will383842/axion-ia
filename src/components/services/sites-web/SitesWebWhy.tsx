@@ -125,8 +125,8 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
           </h2>
           <p className="text-fg-soft mt-5 max-w-xl text-lg leading-relaxed">
             {isFr
-              ? "Refondre à l'aveugle, c'est payer cher pour repartir de zéro. On greffe l'IA sur ce que vous avez déjà — ou on conçoit une plateforme IA-native — et chaque brique sert vos visiteurs dès les premières semaines."
-              : "Rebuilding blind means paying a lot to start over. We graft AI onto what you already have — or design an AI-native platform — and every brick serves your visitors within the first weeks."}
+              ? "Refondre à l'aveugle, c'est payer cher pour repartir de zéro. On greffe l'IA sur ce que vous avez déjà — ou on conçoit une plateforme IA-native — et chaque brique sert vos visiteurs dès sa mise en ligne."
+              : "Rebuilding blind means paying a lot to start over. We graft AI onto what you already have — or design an AI-native platform — and every brick serves your visitors as soon as it goes live."}
           </p>
         </div>
 
@@ -163,8 +163,8 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
             style={{ fontFamily: "var(--font-serif)" }}
           >
             {isFr
-              ? "Du chatbot RAG greffé en quelques semaines à la plateforme SaaS sur mesure. "
-              : "From a RAG chatbot grafted in weeks to a bespoke SaaS platform. "}
+              ? "Du chatbot RAG greffé sur votre site à la plateforme SaaS sur mesure. "
+              : "From a RAG chatbot grafted onto your site to a bespoke SaaS platform. "}
             <span className="text-terracotta-soft italic">
               {isFr
                 ? "On démarre à votre échelle, sur votre stack — et on va jusqu'à l'IA-native si vous le voulez."

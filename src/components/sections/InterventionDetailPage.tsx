@@ -346,10 +346,10 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
             : isBookable
               ? prixVisible
                 ? `${priceEn} for ${config.groupSizeEn.toLowerCase()}. Book your date directly on the calendar. Payment terms are set out in your quote.`
-                : "On request. Book a call: the quote and schedule follow within 48 business hours."
+                : "On request. Book a call: a written quote follows, and the schedule is set with you."
               : prixVisible
-                ? `${priceEn} for ${config.groupSizeEn.toLowerCase()}. Framing call where we take the time to scope your project perfectly, quote and schedule within 48 business hours. No commitment before signing.`
-                : `On request based on your context. Framing call where we take the time to scope your project perfectly, quote and schedule within 48 business hours. No commitment before signing.`
+                ? `${priceEn} for ${config.groupSizeEn.toLowerCase()}. Framing call where we take the time to scope your project perfectly, then a written quote with a schedule agreed together. No commitment before signing.`
+                : `On request based on your context. Framing call where we take the time to scope your project perfectly, then a written quote with a schedule agreed together. No commitment before signing.`
         }
         cta={
           <Cta
