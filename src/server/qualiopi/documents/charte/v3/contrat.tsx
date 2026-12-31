@@ -786,10 +786,30 @@ export function CarteSignatures({
   );
 }
 
+const DEBUT_EMPREINTE = "Empreinte : ";
+
+/**
+ * L'empreinte de 64 caractères est un seul « mot » : plus large que son cadre, elle en sortait.
+ * Elle est coupée en lignes fixes, sans tiret ajouté (REFONTE-507).
+ */
+function couperEmpreinte(texte: string, parLigne: number): string {
+  const empreinte = texte.slice(DEBUT_EMPREINTE.length);
+  const morceaux = empreinte.match(new RegExp(`.{1,${parLigne}}`, "g")) ?? [];
+  return [DEBUT_EMPREINTE.trimEnd(), ...morceaux].join("\n");
+}
+
 /** Cadres de signature plus hauts que ceux du devis (on signe aussi à la main), ou serrés. */
-function agrandirCadres(noeud: React.ReactNode, hauteur: number, serre: boolean): React.ReactNode {
+function agrandirCadres(
+  noeud: React.ReactNode,
+  hauteur: number,
+  serre: boolean,
+  parLigne = 32,
+): React.ReactNode {
   if (Array.isArray(noeud)) {
-    return React.Children.map(noeud, (n) => agrandirCadres(n, hauteur, serre));
+    return React.Children.map(noeud, (n) => agrandirCadres(n, hauteur, serre, parLigne));
+  }
+  if (typeof noeud === "string" && noeud.startsWith(DEBUT_EMPREINTE)) {
+    return couperEmpreinte(noeud, parLigne);
   }
   if (!React.isValidElement(noeud)) return noeud;
   const element = noeud as React.ReactElement<Record<string, unknown>>;
@@ -801,11 +821,13 @@ function agrandirCadres(noeud: React.ReactNode, hauteur: number, serre: boolean)
       : serre && style === base.sigMention
         ? [base.sigMention, { marginTop: 0 }]
         : style;
+  // Trois cadres côte à côte : 16 caractères par ligne ; deux : 32.
+  const suite = style === base.sigZone ? (React.Children.count(enfants) >= 3 ? 16 : 32) : parLigne;
   return React.cloneElement(
     element,
     nouveau === undefined ? {} : { style: nouveau },
     ...(Array.isArray(enfants)
-      ? enfants.map((n) => agrandirCadres(n, hauteur, serre))
-      : [agrandirCadres(enfants, hauteur, serre)]),
+      ? enfants.map((n) => agrandirCadres(n, hauteur, serre, suite))
+      : [agrandirCadres(enfants, hauteur, serre, suite)]),
   );
 }
