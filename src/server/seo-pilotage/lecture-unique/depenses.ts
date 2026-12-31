@@ -188,6 +188,14 @@ export interface DepensesJournal {
   /** Σ des fournisseurs = total (invariant testé). */
   readonly parFournisseur: ReadonlyArray<LigneFournisseur>;
   readonly lignesSansPrix: number;
+  /** Ce mois-ci : quels fournisseurs et modèles ont des appels sans prix (rien n'est estimé). */
+  readonly modelesSansPrix?: ReadonlyArray<ModeleSansPrix>;
+}
+
+export interface ModeleSansPrix {
+  readonly provider: string;
+  readonly model: string;
+  readonly appels: number;
 }
 
 /** Ligne brute rendue par la requête : un poste × un fournisseur. */
@@ -198,6 +206,7 @@ export interface LigneBruteDepenses {
   readonly semaine: string | number | bigint | null;
   readonly mois: string | number | bigint | null;
   readonly sansPrix: string | number | bigint | null;
+  readonly model?: string | null;
 }
 
 const entier = (v: string | number | bigint | null): number => {
@@ -217,7 +226,18 @@ export function assemblerDepensesJournal(
     POSTES.map((p) => [p.cle, { sept: 0, semaine: 0, mois: 0, sp: 0 }]),
   );
   const fournisseurs = new Map<string, { sept: number; semaine: number; mois: number }>();
+  const sansPrix = new Map<string, ModeleSansPrix>();
   for (const l of lignes) {
+    const appels = entier(l.sansPrix);
+    if (appels > 0) {
+      const model = l.model || "modèle non noté";
+      const k = `${l.provider}\u0000${model}`;
+      sansPrix.set(k, {
+        provider: l.provider,
+        model,
+        appels: (sansPrix.get(k)?.appels ?? 0) + appels,
+      });
+    }
     const cle = (CLES.has(l.poste) ? l.poste : "autres") as ClePoste;
     const a = postes.get(cle)!;
     const sept = entier(l.sept);
@@ -256,13 +276,16 @@ export function assemblerDepensesJournal(
       .map(([provider, m]) => ({ provider, ...m }))
       .sort((x, y) => x.provider.localeCompare(y.provider)),
     lignesSansPrix: listePostes.reduce((t, p) => t + p.lignesSansPrix, 0),
+    modelesSansPrix: [...sansPrix.values()].sort(
+      (x, y) => y.appels - x.appels || x.model.localeCompare(y.model),
+    ),
   };
 }
 
 export type LecteurDepensesBrut = Pick<PrismaClient, "$queryRaw">;
 
 /**
- * UNE requête groupée (poste × fournisseur), trois périodes en `FILTER`. Le poste se déduit de
+ * UNE requête groupée (poste × fournisseur × modèle), trois périodes en `FILTER`. Le poste se déduit de
  * l'identifiant de la tâche (`visio-…`), du job porteur (clé `porteur:<origine>:…`, charge
  * `poste`) ou du rôle ; une ligne rattachée à un vrai job de génération = « generation ».
  * Seules les lignes depuis la plus ancienne des trois bornes sont lues (au plus ~38 jours).
@@ -287,6 +310,7 @@ export async function lireDepensesJournal(
         ELSE 'autres'
       END AS poste,
       cl."provider"::text AS provider,
+      cl."model" AS model,
       COALESCE(SUM(cl."costUsd" * 10000) FILTER (WHERE cl."timestamp" >= ${p.depuis7j}), 0)::bigint::text AS sept,
       COALESCE(SUM(cl."costUsd" * 10000) FILTER (WHERE cl."timestamp" >= ${p.debutSemaine}), 0)::bigint::text AS semaine,
       COALESCE(SUM(cl."costUsd" * 10000) FILTER (WHERE cl."timestamp" >= ${p.debutMois}), 0)::bigint::text AS mois,
@@ -297,7 +321,7 @@ export async function lireDepensesJournal(
     FROM cost_ledger cl
     LEFT JOIN content_gen_jobs j ON j."id" = cl."jobId"
     WHERE cl."timestamp" >= ${plusAncienne}
-    GROUP BY 1, 2
+    GROUP BY 1, 2, 3
   `);
   return assemblerDepensesJournal(lignes, p);
 }

@@ -30,6 +30,19 @@ describe("assemblerDepensesJournal", () => {
     expect(j.lignesSansPrix).toBe(0);
   });
 
+  it("les appels sans prix sont listés par fournisseur et modèle, sans montant inventé", () => {
+    const j = assemblerDepensesJournal(
+      [
+        l({ poste: "visio", provider: "openai", model: "modele-x", sansPrix: "2" }),
+        l({ poste: "generation", provider: "openai", model: "modele-x", sansPrix: "1" }),
+        l({ poste: "generation", provider: "anthropic", model: "modele-y", sansPrix: "0" }),
+      ],
+      P,
+    );
+    expect(j.modelesSansPrix).toEqual([{ provider: "openai", model: "modele-x", appels: 3 }]);
+    expect(j.total.mois).toBe(0);
+  });
+
   it("plusieurs comptes : total = Σ postes = Σ fournisseurs, en entiers exacts", () => {
     const j = assemblerDepensesJournal(
       [

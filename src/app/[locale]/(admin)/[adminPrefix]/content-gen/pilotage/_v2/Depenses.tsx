@@ -85,8 +85,25 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
     },
     { key: "mois", header: "Ce mois-ci", align: "right", cell: (l) => formaterDollars(l.mois) },
   ];
+  const manquants = j.modelesSansPrix ?? [];
   return (
     <div className="space-y-6">
+      {manquants.length > 0 ? (
+        <AdminCard>
+          <p className="text-sm font-semibold">Appels de ce mois-ci comptés à 0 $</p>
+          <ul className="mt-1 list-disc pl-5 text-sm">
+            {manquants.map((m) => (
+              <li key={`${m.provider}|${m.model}`}>
+                {m.provider} · {m.model} : {m.appels} appel{m.appels > 1 ? "s" : ""}
+              </li>
+            ))}
+          </ul>
+          <p className="admin-meta-block">
+            Prix absent de la table, ou montant trop petit pour être enregistré (moins d&apos;un
+            dix-millième de dollar). Aucun prix n&apos;est estimé ici.
+          </p>
+        </AdminCard>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <AdminStatCard label="7 derniers jours" value={formaterDollars(j.total.sept)} />
         <AdminStatCard
