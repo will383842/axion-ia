@@ -1154,6 +1154,149 @@ describe("dossier Spam", () => {
   });
 });
 
+describe("réception relue une fois (changement de règle)", () => {
+  const AUTO = { "auto-submitted": ["auto-generated"] };
+  const LETTRE = { "list-unsubscribe": ["<mailto:x@exemple-fictif.fr>"] };
+  /** Un état laissé par l'ancienne règle : curseur avancé, automates et lettres seulement comptés. */
+  const ancienEtat = async (): Promise<void> => {
+    const value = { depuis: plus(T0, -60).toISOString(), vus: [], echecs: {} };
+    await db.setting.upsert({
+      where: { key: CLES_ETAT.reception },
+      create: { key: CLES_ETAT.reception, value, description: "essai" },
+      update: { value },
+    });
+    const cr = {
+      exclusions: {
+        "2026-12-20": { reception: { robot: 200, newsletter: 85 }, spam: { "spam-autre": 3 } },
+      },
+    };
+    await db.setting.upsert({
+      where: { key: CLES_ETAT.compteRendu },
+      create: { key: CLES_ETAT.compteRendu, value: cr, description: "essai" },
+      update: { value: cr },
+    });
+  };
+  const exclus = async (dossier: "reception" | "spam") =>
+    exclusionsTrenteJours(await chargerCompteRendu(db), dossier, T0);
+  const etatReception = async () =>
+    (await db.setting.findUnique({ where: { key: CLES_ETAT.reception } }))?.value;
+  const aTraiter = () =>
+    db.emailNonRange.count({
+      where: { ...conditionOnglet("a-traiter"), zohoMessageId: { startsWith: P } },
+    });
+
+  it("les messages seulement comptés sont inscrits rangés, une seule fois, et les nombres deviennent justes", async () => {
+    const { client, lus } = boite([
+      msg("robot", { fromAddress: "noreply@exemple-fictif.fr" }),
+      msg("auto", { entetes: AUTO }),
+      msg("lettre", { entetes: LETTRE }),
+      msg("maison", { fromAddress: "equipe@axion-ia.com" }),
+    ]);
+    await ancienEtat();
+    expect((await passer(client)).reception).toMatchObject({
+      enregistres: 3,
+      exclus: { "notre-domaine": 1 },
+    });
+    expect((await lignes()).every((l) => l.rangeLe !== null)).toBe(true);
+    expect(await aTraiter()).toBe(0);
+    expect(await exclus("reception")).toEqual({ "notre-domaine": 1 });
+    expect(await exclus("spam")).toEqual({ "spam-autre": 3 });
+    expect(await etatReception()).toMatchObject({ regle: 2 });
+
+    // Une seule fois : ni en-tête relu, ni ligne ni nombre de plus.
+    const lusApres = lus.length;
+    expect((await passer(client, plus(T0, 15))).reception).toMatchObject({ enregistres: 0 });
+    await passer(client, plus(T0, 30));
+    expect(lus).toHaveLength(lusApres);
+    expect(await lignes()).toHaveLength(3);
+    expect(await exclus("reception")).toEqual({ "notre-domaine": 1 });
+  });
+
+  it("aucune ligne traitée, rangée, reprise à la main ou écartée n'est touchée ni doublée", async () => {
+    const ms = [
+      msg("traitee"),
+      msg("reprise", { entetes: AUTO }),
+      msg("rangee", { entetes: LETTRE }),
+      msg("relue-ecartee"),
+      msg("demande"),
+    ];
+    const { client } = boite(ms);
+    await passer(client);
+    const de = async (i: number) =>
+      (await db.emailNonRange.findUniqueOrThrow({ where: { zohoMessageId: ms[i]!.messageId } })).id;
+    await db.emailNonRange.update({ where: { id: await de(0) }, data: { traiteLe: T0 } });
+    await db.emailNonRange.update({ where: { id: await de(1) }, data: REMETTRE_A_TRAITER });
+    await marquer("relue-ecartee", T0);
+    await ecarterEmailsNonRangesPour(adresse("relue-ecartee"), T0);
+    const avant = await lignes();
+
+    await ancienEtat();
+    expect((await passer(client, plus(T0, 15))).reception).toMatchObject({
+      enregistres: 0,
+      dejaConnus: 5,
+    });
+    expect(await lignes()).toEqual(avant);
+  });
+
+  it("personne effacée dont le message n'était que compté : rien n'est inscrit", async () => {
+    await marquer("relue-effacee", T0);
+    await ancienEtat();
+    await passer(boite([msg("relue-effacee", { entetes: AUTO })]).client);
+    expect(await lignes()).toEqual([]);
+    expect(await exclus("reception")).toEqual({ "mise-a-l-ecart": 1 });
+  });
+
+  it("plus long qu'un passage : terminé aux suivants, chaque message une fois, sans blocage", async () => {
+    const debut = new Date("2026-12-10T00:00:00Z");
+    const ms = Array.from({ length: 450 }, (_, i) =>
+      msg(`auto-${i}`, { entetes: AUTO, receivedAt: plus(debut, i) }),
+    );
+    const { client, lus } = boite(ms);
+    await ancienEtat();
+    expect((await passer(client)).reception).toMatchObject({ plafond: true, bloque: false });
+    expect((await passer(client, plus(T0, 15))).reception).toMatchObject({ bloque: false });
+    await passer(client, plus(T0, 30));
+    expect(await lignes()).toHaveLength(450);
+    expect(lus).toHaveLength(450);
+    expect(await aTraiter()).toBe(0);
+  });
+
+  it("panne pendant la relecture : reprise au passage suivant, sans doublon", async () => {
+    const ms = Array.from({ length: 30 }, (_, i) =>
+      msg(`panne-${i}`, { entetes: AUTO, receivedAt: plus(new Date("2026-12-12T00:00:00Z"), i) }),
+    );
+    const { client } = boite(ms);
+    await ancienEtat();
+    const avant = await etatReception();
+    const liste = async () => Promise.reject(new Error("x"));
+    await passer({ ...client, listerMessagesRecus: liste });
+    expect(await etatReception()).toEqual(avant);
+    let lectures = 0;
+    const coupe: ClientReleve = {
+      ...client,
+      lireEntetes: async (d, id) => {
+        if (++lectures > 5) throw new Error("coupure");
+        return client.lireEntetes(d, id);
+      },
+    };
+    await passer(coupe, plus(T0, 15));
+    expect(await lignes()).toHaveLength(5);
+    await passer(client, plus(T0, 30));
+    expect(await lignes()).toHaveLength(30);
+    expect(await exclus("reception")).toEqual({});
+  });
+
+  it("essai : la relecture est annoncée, rien n'est écrit", async () => {
+    const { client } = boite([msg("auto", { entetes: AUTO })]);
+    await ancienEtat();
+    const avant = await etatReception();
+    const r = await passer(client, T0, { EMAILS_NON_RANGES_ENABLED: "essai" });
+    expect(r.reception).toMatchObject({ enregistres: 1 });
+    expect(await lignes()).toEqual([]);
+    expect(await etatReception()).toEqual(avant);
+  });
+});
+
 describe("relecture quotidienne de la réception (30 jours)", () => {
   const JOUR = 24 * 60;
   const sortiTard = (plusDe: Partial<Msg> = {}) =>
