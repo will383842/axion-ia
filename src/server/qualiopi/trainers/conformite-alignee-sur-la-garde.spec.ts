@@ -69,6 +69,36 @@ describe("conformité de la fiche alignée sur la garde d'activation", () => {
     }
   });
 
+  it.each([
+    ["périmée", "valide", new Date("2026-12-01T00:00:00Z"), "est périmé ("],
+    ["en attente", "en_attente", null, "est absent ou non validé ("],
+    ["rejetée", "rejete", null, "est absent ou non validé ("],
+  ] as const)("pièce non exigée %s : l'état réel est dit", (_cas, statut, fin, attendu) => {
+    const r = evaluerConformiteFormateur(
+      {
+        statut: "sous_traitant",
+        documents: [
+          contrat,
+          ...(["nda_sous_traitant", "kbis_avis_sirene"] as const).map((type) => ({
+            ...contrat,
+            type,
+            statutValidation: statut,
+            dateExpiration: fin,
+          })),
+        ],
+        montantRetenuCents: 0,
+        numeroDeclaration: "84691234569",
+        organismeSousTraitantId: null,
+      },
+      NOW,
+    );
+    for (const type of ["nda_sous_traitant", "kbis_avis_sirene"]) {
+      const m = r.manquements.find((x) => x.type === type);
+      expect(m?.gravite).toBe("alerte");
+      expect(m?.message).toContain(attendu);
+    }
+  });
+
   it("organisme sous-traitant : la garde exige le Kbis (art. 18.3), il reste bloquant", () => {
     expect(garde("org-1").activable).toBe(false);
     const fiche = { numeroDeclaration: "84691234569", organismeSousTraitantId: "org-1" };

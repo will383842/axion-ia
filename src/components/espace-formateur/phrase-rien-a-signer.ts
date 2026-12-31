@@ -5,5 +5,5 @@
 export function phraseRienASigner(statut: string | null | undefined): string {
   return statut === "salarie"
     ? "Aucune pièce ne vous attend. C’est le cas normal si vous êtes salarié permanent et que votre contrat est déjà signé : les lettres de mission ne nomment que les intervenants missionnés."
-    : "Aucune pièce ne vous attend. Les documents à signer apparaîtront ici.";
+    : "Aucune pièce à signer ici. Un document reçu par courriel se signe depuis son lien.";
 }

@@ -110,8 +110,9 @@ export interface Manquement {
 }
 
 /**
- * Pièces attendues quel que soit le montant, par statut. Leur gravité suit la garde
- * d'activation (voir `evaluerConformiteFormateur`).
+ * Pièces attendues quel que soit le montant, par statut. La gravité du
+ * justificatif NDA et du Kbis suit la garde d'activation (voir
+ * `evaluerConformiteFormateur`).
  */
 const REQUIS_SALARIE: TrainerDocumentTypeValue[] = ["contrat_travail"];
 const REQUIS_SOUS_TRAITANT: TrainerDocumentTypeValue[] = [
@@ -153,11 +154,16 @@ const LIBELLES: Record<TrainerDocumentTypeValue, string> = {
   rib: "relevé d'identité bancaire",
 };
 
-const MESSAGES_NON_EXIGES = {
-  nda_sous_traitant:
-    "Justificatif du numéro de déclaration d'activité non déposé (le numéro est renseigné sur la fiche).",
-  kbis_avis_sirene:
-    "Kbis / avis SIRENE non déposé : il n'est exigé que d'un formateur rattaché à un organisme sous-traitant.",
+/** Pièces que la garde n'exige pas : l'état réel reste dit, suivi de la raison. */
+const PIECES_NON_EXIGEES = {
+  nda_sous_traitant: {
+    libelle: "justificatif du numéro de déclaration d'activité",
+    raison: "non exigé : le numéro est renseigné sur la fiche",
+  },
+  kbis_avis_sirene: {
+    libelle: LIBELLES.kbis_avis_sirene,
+    raison: "exigé seulement d'un formateur rattaché à un organisme sous-traitant",
+  },
 } as const;
 
 /** Ajoute `mois` mois à une date (arithmétique calendaire UTC, sans DST). */
@@ -288,15 +294,15 @@ export function evaluerConformiteFormateur(
         (type === "nda_sous_traitant" && (input.numeroDeclaration ?? "").trim() !== "") ||
         (type === "kbis_avis_sirene" && input.organismeSousTraitantId === null);
       const perime = documents.some((d) => d.type === type && estPerime(d, now));
+      const facultative = nonExigee
+        ? PIECES_NON_EXIGEES[type as keyof typeof PIECES_NON_EXIGEES]
+        : null;
+      const etat = `Le ${facultative?.libelle ?? LIBELLES[type]} est ${perime ? "périmé" : "absent ou non validé"}`;
       manquements.push({
         code: perime ? `${type}_perime` : `${type}_absent`,
         type,
         gravite: nonExigee ? "alerte" : "bloquant",
-        message: nonExigee
-          ? MESSAGES_NON_EXIGES[type as "nda_sous_traitant" | "kbis_avis_sirene"]
-          : perime
-            ? `Le ${LIBELLES[type]} est périmé.`
-            : `Le ${LIBELLES[type]} est absent ou non validé.`,
+        message: facultative ? `${etat} (${facultative.raison}).` : `${etat}.`,
       });
     }
   }

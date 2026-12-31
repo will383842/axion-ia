@@ -16,7 +16,7 @@ describe("Rien à signer", () => {
     "statut %j : phrase neutre",
     (statut) => {
       expect(phraseRienASigner(statut)).not.toMatch(/salarié/);
-      expect(phraseRienASigner(statut)).toMatch(/^Aucune pièce ne vous attend\./);
+      expect(phraseRienASigner(statut)).toMatch(/^Aucune pièce à signer ici\./);
     },
   );
 
