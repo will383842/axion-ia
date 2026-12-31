@@ -30,9 +30,6 @@ vi.mock("@/server/reviews/invitation-lecture", () => ({
     invitation: { id: "i", role: public_ === "collaborateur" ? "formateur" : "client" },
   }),
 }));
-vi.mock("@/server/qualiopi/reclamations/interrupteur", () => ({
-  lireInterrupteurReclamations: async () => "actif",
-}));
 vi.mock("@/features/avis-collaborateurs/roles", async (original) => ({
   ...(await original<object>()),
   estRoleCollaborateur: () => true,
@@ -54,7 +51,6 @@ import { submitCommercialApplicationAction } from "@/features/commercial-applica
 import { submitLeadApporteurAction } from "@/features/commercial-application/lead-actions";
 import { demanderGuideAction } from "@/features/guide-ia/actions";
 import { envoyerQuestionnaireAction } from "@/server/actions/equipe/questionnaire";
-import { deposerReclamationPubliqueAction } from "@/server/actions/qualiopi/reclamation-publique";
 
 const fd = () => {
   const f = new FormData();
@@ -75,7 +71,6 @@ const FORMULAIRES: [string, () => Promise<unknown>][] = [
   ["lead apporteur", avecEtat(submitLeadApporteurAction as Action)],
   ["guide IA", avecEtat(demanderGuideAction as Action)],
   ["questionnaire équipe", avecEtat(envoyerQuestionnaireAction as Action)],
-  ["réclamation", avecEtat(deposerReclamationPubliqueAction as Action)],
 ];
 
 beforeEach(() => retenir.mockReset().mockResolvedValue(false));

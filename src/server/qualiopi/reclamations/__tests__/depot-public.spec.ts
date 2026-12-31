@@ -169,6 +169,18 @@ describe("dépôt public — anti-abus", () => {
   });
 });
 
+describe("dépôt public — réclamation retenue mais NON gardée", () => {
+  it("un refus lisible, jamais « reçue »", async () => {
+    h.retenir.mockResolvedValueOnce(false);
+    const r = await deposerReclamationPubliqueAction(
+      INITIAL,
+      formulaire({ ax_reserve: "exemple.invalid" }),
+    );
+    expect(r).toEqual({ etat: "erreur", message: "non gardé" });
+    expect(h.deposer).not.toHaveBeenCalled();
+  });
+});
+
 describe("dépôt public — enregistrement", () => {
   it("dépose avec la date serveur, l'adresse normalisée et l'auteur « formulaire public »", async () => {
     const avant = Date.now();
