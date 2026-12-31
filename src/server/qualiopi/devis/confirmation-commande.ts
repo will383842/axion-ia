@@ -393,7 +393,6 @@ export async function envoyerConfirmationCommande(
         // 🔴 Jamais d'e-mail client automatique : toujours la corbeille « à valider ».
         exigerValidation: true,
         clientId: devis.clientId,
-        sujet: `Confirmation de commande — devis ${devis.numero}`,
         attachments: [
           { filename: `${devis.numero}-signe.pdf`, r2Key: cleExemplaire },
           ...(cleCgv !== null && versionAcceptee !== null

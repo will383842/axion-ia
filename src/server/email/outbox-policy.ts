@@ -362,7 +362,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "qualiopi-relance-impayee": "Relance d'impayé",
   "appel-rappel": "Rappel avant un appel de découverte",
   "piece-exemplaire-signe": "Remise de l'exemplaire signé",
-  "devis-commande-confirmation": "Confirmation de commande (contresignature d'Axion-IA)",
+  "devis-commande-confirmation": "Confirmation de commande (contresignature d'Axion-IA.com)",
   "devis-code-signature": "Code à usage unique pour signer un devis",
   "devis-signe-a-contresigner": "Devis signé par le client, à contresigner (interne)",
   "alerte-demande-client": "Alerte : demande d'un client (interne)",

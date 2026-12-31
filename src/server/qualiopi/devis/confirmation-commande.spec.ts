@@ -286,7 +286,7 @@ describe("envoyerConfirmationCommande", () => {
       raison: "file_indisponible",
     });
   });
-  it("garée en corbeille : exigerValidation et clientId sont passés, sujet lisible", async () => {
+  it("garée en corbeille : exigerValidation et clientId sont passés, objet laissé au gabarit", async () => {
     const { d, enfiler } = deps();
     await envoyerConfirmationCommande(DEMANDE, d);
     const opts = (
@@ -294,12 +294,13 @@ describe("envoyerConfirmationCommande", () => {
     )[4] as {
       exigerValidation: boolean;
       clientId: string;
-      sujet: string;
+      sujet?: string;
       jobId: string;
     };
     expect(opts.exigerValidation).toBe(true);
     expect(opts.clientId).toBe("cl1");
-    expect(opts.sujet).toContain("AXI-DEV-1");
+    // Aucun objet forcé : la corbeille affiche l'objet réellement envoyé (celui du gabarit).
+    expect(opts.sujet).toBeUndefined();
     expect(opts.jobId).toBe("devis-commande-confirmation-dv1");
   });
   it("devis à formules : le choix se lit sur choixRetenu, payload récurrent et automatisations facultatifs", async () => {
