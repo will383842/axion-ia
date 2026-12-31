@@ -39,6 +39,9 @@ function apercu(f: Flyer2027, face: FaceFlyer): string {
   return `data:image/webp;base64,${octets.toString("base64")}`;
 }
 
+/** La vignette d'un flyer (son recto), comme dans « Mes supports ». */
+export const miniatureFlyer = (f: Flyer2027): string => apercu(f, "recto");
+
 /** La couverture du dépliant, pour la vignette du kit : privée, entrée dans la page. */
 export function couvertureDepliant(): string {
   const octets = readFileSync(join(process.cwd(), DOSSIER_PRIVE, "depliant-couverture.webp"));
