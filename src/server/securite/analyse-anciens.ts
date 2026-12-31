@@ -51,7 +51,7 @@ export function analyseActive(): boolean {
 /** Au-delà, un « sain » de l'antivirus n'est pas tenu pour une preuve. */
 function tailleSureOctets(): number {
   const mo = Number(process.env.ANTIVIRUS_TAILLE_SURE_MO);
-  return (Number.isFinite(mo) && mo > 0 ? mo : 100) * 1024 * 1024;
+  return (Number.isFinite(mo) && mo > 0 ? mo : 250) * 1024 * 1024;
 }
 
 interface Dossier {
