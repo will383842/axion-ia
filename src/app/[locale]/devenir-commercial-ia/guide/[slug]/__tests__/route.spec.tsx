@@ -185,7 +185,7 @@ describe("route des guides apporteurs", () => {
     await expect(r.default(props("devenir-apporteur-d-affaires-dans-l-ia"))).rejects.toThrow(
       "base en panne",
     );
-    await expect(r.default(props("primes-et-challenges-apporteur-d-affaires"))).rejects.toThrow(
+    await expect(r.default(props("page-inconnue"))).rejects.toThrow(
       "NOT_FOUND",
     );
   });

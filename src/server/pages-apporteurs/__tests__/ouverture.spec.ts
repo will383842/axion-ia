@@ -59,6 +59,19 @@ vi.mock("@/features/pages-apporteurs/interrupteurs", async (original) => {
     DROIT_VERIFIE: m.DROIT_VERIFIE.filter((r) => r.slug !== "vdi-ou-apporteur-d-affaires"),
   };
 });
+// Aucune page n'est interdite aujourd'hui : on en interdit une ici pour que la règle reste éprouvée.
+vi.mock("@/features/pages-apporteurs/vagues/config", async (original) => {
+  const m = await original<typeof import("@/features/pages-apporteurs/vagues/config")>();
+  const interdite = "primes-et-challenges-apporteur-d-affaires";
+  return {
+    ...m,
+    JAMAIS_OUVERTES: [interdite],
+    VAGUES_PAGES: m.VAGUES_PAGES.map((v) => ({
+      ...v,
+      slugs: v.slugs.filter((s) => s !== interdite),
+    })),
+  };
+});
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 
 // eslint-disable-next-line no-restricted-imports

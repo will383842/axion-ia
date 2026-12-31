@@ -1,4 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Aucune page n'est interdite aujourd'hui : on en interdit une ici pour que la règle reste éprouvée.
+vi.mock("../config", async (original) => {
+  const m = await original<typeof import("../config")>();
+  const interdite = "primes-et-challenges-apporteur-d-affaires";
+  return {
+    ...m,
+    JAMAIS_OUVERTES: [interdite],
+    VAGUES_PAGES: m.VAGUES_PAGES.map((v) => ({
+      ...v,
+      slugs: v.slugs.filter((s) => s !== interdite),
+    })),
+  };
+});
 
 import { VAGUES_PAGES } from "../config";
 import {
