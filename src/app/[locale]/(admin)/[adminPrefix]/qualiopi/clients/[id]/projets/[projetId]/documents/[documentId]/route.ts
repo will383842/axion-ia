@@ -23,6 +23,7 @@ import {
 } from "@/features/dossier-client/documents/telecharger";
 import { prisma } from "@/lib/prisma";
 import { analyserOctets } from "@/server/careers/clamav";
+import { refusControle } from "@/server/careers/refus-ouverture";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 
 export const runtime = "nodejs";
@@ -86,15 +87,9 @@ export async function GET(
     case "introuvable":
       return refus(404, "Document introuvable.");
     case "infecte":
-      return refus(
-        409,
-        "L'antivirus a trouvé un risque dans ce fichier : il ne peut pas être téléchargé.",
-      );
+      return refusControle("infecte");
     case "antivirus_indisponible":
-      return refus(
-        503,
-        "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",
-      );
+      return refusControle("muet");
     case "servi":
       return new NextResponse(r.octets as unknown as BodyInit, {
         status: 200,

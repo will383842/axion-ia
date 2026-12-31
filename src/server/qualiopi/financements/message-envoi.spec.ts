@@ -98,3 +98,10 @@ describe("🔴 la note de l'action l'emporte sur toute phrase inventée", () => 
     expect(messageEnvoi("Devis", r({ ...patch, note })).texte).toBe(note);
   });
 });
+
+it("accorde avec « Facture » (féminin) et « Devis » (masculin)", () => {
+  expect(messageEnvoi("Facture", r()).texte).toMatch(/^Facture envoyée à /);
+  expect(messageEnvoi("Devis", r()).texte).toMatch(/^Devis envoyé à /);
+  const garee = messageEnvoi("Facture", r({ enqueued: false, garePourValidation: true }));
+  expect(garee.texte).toMatch(/^Facture enregistrée :/);
+});

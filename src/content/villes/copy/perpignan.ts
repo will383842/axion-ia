@@ -178,7 +178,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Quel ROI puis-je attendre pour une PME logistique ou agroalimentaire à Perpignan ?",
-            a: "L'audit sert à l'établir chez vous, plutôt qu'à le supposer. Saisie des commandes, traçabilité des produits, gestion documentaire réglementaire, suivi des flux logistiques : chaque tâche automatisable est décrite dans le livrable avec un gain estimé, puis classée par priorité. Vous voyez d'un coup d'œil ce qui mérite d'être lancé en premier.",
+            a: "L'audit sert à l'établir dans votre entreprise, plutôt qu'à le supposer. Saisie des commandes, traçabilité des produits, gestion documentaire réglementaire, suivi des flux logistiques : chaque tâche automatisable est décrite dans le livrable avec un gain estimé, puis classée par priorité. Vous voyez d'un coup d'œil ce qui mérite d'être lancé en premier.",
           },
           {
             q: "Mes données logistiques ou agroalimentaires restent-elles confidentielles ?",

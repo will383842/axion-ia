@@ -178,7 +178,14 @@ describe("cartes devis et factures", () => {
         <CartesFactures
           qBase="/q"
           statuts={statuts}
-          factures={[{ ...partielle, statut: "en_retard", payments: [] }]}
+          factures={[
+            {
+              ...partielle,
+              statut: "en_retard",
+              payments: [],
+              echeanceAt: new Date("2026-10-01T10:00:00Z"),
+            },
+          ]}
         />,
       ),
     );
@@ -424,6 +431,7 @@ describe("cartes devis et factures", () => {
               {
                 ...partielle,
                 statut: "en_retard",
+                echeanceAt: new Date("2026-10-01T10:00:00Z"),
                 montantHtCents: 100000,
                 montantTvaCents: 0,
                 montantTtcCents: 120000,

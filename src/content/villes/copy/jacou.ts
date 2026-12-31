@@ -50,7 +50,7 @@ export const JACOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Jacou et dans les communes limitrophes ?",
-      a: "Oui. Nous intervenons à Jacou (34830) et dans les communes limitrophes : Castelnau-le-Lez, Clapiers, Le Crès et Teyran. Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui. Nous intervenons à Jacou (34830) et dans les communes limitrophes : Castelnau-le-Lez, Clapiers, Le Crès et Teyran. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Quels sont vos tarifs pour une mission IA à Jacou ?",
