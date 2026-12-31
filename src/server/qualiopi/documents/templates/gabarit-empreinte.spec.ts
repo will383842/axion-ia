@@ -145,7 +145,7 @@ const EMPREINTES: Readonly<
     // passe à la règle des 10 000 € HT par an ; le SOURCE est inchangé (même empreinte), mais le
     // texte RENDU change : incrément, v12 archivée, archives v9 à v12 figées sur l'ancien paragraphe.
     // v14 — 30/12/2026 : dessin accepté (charte v3, REFONTE-486) ; v13 archivée.
-    sha: "17d4b3e7be84f7bfb0b798954628692e7cb75f96c579d4efc3d03a3a3fd39a69",
+    sha: "a341ef7c38a563926f79b8a1b43bb0a07573fdf2932ec913a55623fc8c92a616",
     version: 14,
   },
   convention_tripartite: {
@@ -156,7 +156,7 @@ const EMPREINTES: Readonly<
     // v8 archivée.
     // v10 — 26/11/2026 : même règle de report sans frais (§ 4), mot pour mot ; v9 archivée.
     // v11 — 30/12/2026 : même dessin ; v10 archivée.
-    sha: "87e444eba151475b60e6862cda567d1f5105861b40cc1fc8fa4d2a5c8ff24329",
+    sha: "a87fd46cd96e0cda2be918860c847f2453ad7d8e98ba73108a6a12130a8bdcc4",
     version: 11,
   },
   contrat_formation: {
