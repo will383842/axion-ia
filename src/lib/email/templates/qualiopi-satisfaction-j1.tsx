@@ -46,12 +46,12 @@ export function QualiopiSatisfactionJ1Email({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Votre formation <strong>{p.titreFormation}</strong> s&apos;est terminée le{" "}
-        {p.dateFinFormation}. Votre retour nous est précieux pour améliorer nos programmes.
+        {salutation({ prenom: p.prenom }, "fr")} votre formation <strong>{p.titreFormation}</strong>{" "}
+        s&apos;est terminée le {p.dateFinFormation}. Votre retour nous est précieux pour améliorer
+        nos programmes.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {salutation({ prenom: p.prenom }, "fr")} cela prend moins de 3 minutes. Merci de compléter
-        le questionnaire avant 15 jours.
+        Cela prend moins de 3 minutes. Merci de compléter le questionnaire avant 15 jours.
       </Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         Référence session : {p.numeroSession}

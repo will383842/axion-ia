@@ -95,14 +95,14 @@ export function QualiopiEmargementLienEmail({
         locale={locale}
       >
         <Text style={emailStyles.paragraphStyle}>
-          Here is your personal link to sign the attendance sheet for{" "}
-          <strong>{p.titreFormation}</strong> (session {p.numeroSession}), starting on{" "}
+          {salutation({ prenom: p.prenom }, "en")} here is your personal link to sign the attendance
+          sheet for <strong>{p.titreFormation}</strong> (session {p.numeroSession}), starting on{" "}
           {p.dateDebutFormation}.
         </Text>
         <Text style={emailStyles.paragraphStyle}>
-          {salutation({ prenom: p.prenom }, "en")} keep this link to yourself: it carries{" "}
-          <strong>your</strong> signature. You will sign one half-day at a time, from your own
-          phone. The link stays valid until 48 hours after the end of the session.
+          Keep this link to yourself: it carries <strong>your</strong> signature. You will sign one
+          half-day at a time, from your own phone. The link stays valid until 48 hours after the end
+          of the session.
         </Text>
       </EmailLayout>
     );
@@ -125,15 +125,14 @@ export function QualiopiEmargementLienEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Voici votre lien personnel pour signer la feuille de présence de{" "}
-        <strong>{p.titreFormation}</strong> (session {p.numeroSession}), qui débute le{" "}
-        {p.dateDebutFormation}.
+        {salutation({ prenom: p.prenom }, "fr")} voici votre lien personnel pour signer la feuille
+        de présence de <strong>{p.titreFormation}</strong> (session {p.numeroSession}), qui débute
+        le {p.dateDebutFormation}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {salutation({ prenom: p.prenom }, "fr")} vous signerez une demi-journée à la fois, depuis
-        votre téléphone, au fil de la formation. Gardez ce lien pour vous : il porte{" "}
-        <strong>votre</strong> signature, et une signature attribuée à quelqu&apos;un d&apos;autre
-        rendrait la feuille inexacte.
+        Vous signerez une demi-journée à la fois, depuis votre téléphone, au fil de la formation.
+        Gardez ce lien pour vous : il porte <strong>votre</strong> signature, et une signature
+        attribuée à quelqu&apos;un d&apos;autre rendrait la feuille inexacte.
       </Text>
       {p.demiJourneeLibelle ? (
         <Text style={emailStyles.paragraphStyle}>
