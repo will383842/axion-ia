@@ -85,9 +85,12 @@ beforeEach(() => {
   listRss.mockReset().mockResolvedValue([{}, {}, {}]);
   getEcran.mockReset().mockResolvedValue(ecran({}));
   anciennes.mockReset().mockResolvedValue([]);
-  getCosts
-    .mockReset()
-    .mockResolvedValue({ totalMonthUsd: 62, providers: [{ monthlyCapUsd: 100 }] });
+  getCosts.mockReset().mockResolvedValue({
+    totalMonthUsd: 62,
+    providers: [
+      { provider: "anthropic", monthlyCapUsd: 100, currentMonthSpentUsd: 62, enabled: true },
+    ],
+  });
   getKillSwitch.mockReset().mockResolvedValue({ active: false });
   activate.mockReset().mockResolvedValue({ ok: true });
   rafraichirCompteurs.mockReset();
@@ -198,7 +201,11 @@ describe("réglages de la console contenus", () => {
       casser();
       await rendre("admin");
       expect(screen.queryByText("Rien ne part sans votre accord.")).toBeNull();
-      expect(screen.getByText("Un article approuvé part en ligne tout de suite.")).toBeTruthy();
+      expect(
+        screen.getByText(
+          "Un article approuvé part en ligne tout de suite, dans la limite du jour.",
+        ),
+      ).toBeTruthy();
       cleanup();
     }
   });
@@ -236,5 +243,12 @@ describe("réglages de la console contenus", () => {
   it("la page affiche le message d'erreur reçu", async () => {
     await rendre("admin", "Réservé aux administrateurs.");
     expect(screen.getByRole("alert").textContent).toBe("Réservé aux administrateurs.");
+  });
+});
+
+describe("réglages : corrections après relecture", () => {
+  it("les photos supprimées ne sont pas comptées", async () => {
+    await rendre("admin");
+    expect(prisma.imageAsset.count).toHaveBeenCalledWith({ where: { deletedAt: null } });
   });
 });

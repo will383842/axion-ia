@@ -74,7 +74,9 @@ beforeEach(() => {
   getParJour.mockReset().mockResolvedValue(5);
   getCostsStats.mockReset().mockResolvedValue({
     totalMonthUsd: 62,
-    providers: [{ monthlyCapUsd: 100 }],
+    providers: [
+      { provider: "anthropic", monthlyCapUsd: 100, currentMonthSpentUsd: 62, enabled: true },
+    ],
   });
   getEcran.mockReset().mockResolvedValue(ECRAN);
   getVue.mockReset().mockResolvedValue({ bloques: [BLOQUE] });

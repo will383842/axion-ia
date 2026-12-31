@@ -74,7 +74,7 @@ export default async function PageReglages({
       listRssSourcesFromDb()
         .then((l) => l.length)
         .catch(() => null),
-      prisma.imageAsset.count().catch(() => null),
+      prisma.imageAsset.count({ where: { deletedAt: null } }).catch(() => null),
       prisma.knowledgeEntry
         .count({ where: { status: "published", deletedAt: null } })
         .catch(() => null),
@@ -84,7 +84,10 @@ export default async function PageReglages({
       rienNePartSansAccord(),
       peutAgir
         ? getCostsStats()
-            .then((c) => budgetDuMois(c).pourcent)
+            .then((c) => {
+              const b = budgetDuMois(c);
+              return b ? `${b.nom} : ${b.pourcent} % du budget` : "aucun plafond";
+            })
             .catch(() => null)
         : Promise.resolve(null),
     ]);
@@ -99,7 +102,7 @@ export default async function PageReglages({
       <Tuiles
         adminPrefix={adminPrefix}
         chiffres={{ rythme, motsCles, sources, photos, connaissances, phrases }}
-        budgetPourcent={budget}
+        budget={budget}
       />
     </Cadre>
   );
