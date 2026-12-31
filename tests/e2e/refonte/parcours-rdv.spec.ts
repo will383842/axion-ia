@@ -218,6 +218,18 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     await expect(page.locator("#candidat")).toBeHidden();
   });
 
+  test("« Journaliste » mène droit au formulaire presse, sans panneau", async ({ page }) => {
+    await activerApercu(page);
+    await page.goto("/fr/appel");
+    await expect(page.locator("#presse")).toHaveCount(0);
+    const lien = page.locator(".profils").getByRole("link", { name: "Journaliste" });
+    await expect(lien).toHaveAttribute("href", "/fr/presse#presse-form");
+    await lien.click();
+    await expect(page).toHaveURL(/\/fr\/presse#presse-form$/);
+    await expect(page.locator("#presse-form")).toBeInViewport();
+    await eteindreApercu(page);
+  });
+
   test("écran 2 sans réservation directe : retour au calendrier, jamais un formulaire vide", async ({
     page,
   }) => {

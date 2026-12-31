@@ -13,18 +13,37 @@ import { describe, expect, it } from "vitest";
 import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
-import { buildPageImageGraphJsonLd } from "@/lib/seo";
+import { champsImageJsonLd } from "@/lib/images/image-json-ld";
+import { buildImageGraphJsonLd, buildPageImageGraphJsonLd, SITE_URL } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { estUrlPhotoUnsplash } from "@/lib/images/photo-unsplash";
 
 const LICENCE_UNSPLASH = "https://unsplash.com/license";
 const LICENCE_CC = "https://creativecommons.org/licenses/by/4.0/";
-const PROPRES_A_AXION = [
-  "creator",
-  "copyrightHolder",
-  "copyrightNotice",
-  "acquireLicensePage",
-] as const;
+const DU_PHOTOGRAPHE = ["creator", "copyrightHolder", "copyrightNotice"] as const;
+
+/**
+ * Aucun droit d'Axion : licence et page de licence d'Unsplash, et les champs d'auteur, s'ils sont
+ * là, nomment le seul photographe du `creditText`. Photographe inconnu : champs absents.
+ */
+function sansDroitDAxion(n: Record<string, unknown>): boolean {
+  if (n["license"] !== LICENCE_UNSPLASH || n["acquireLicensePage"] !== LICENCE_UNSPLASH) {
+    return false;
+  }
+  if (/axion-ia\.com/i.test(String(n["acquireLicensePage"]))) return false;
+  const credit = String(n["creditText"]);
+  if (credit === "Unsplash") return DU_PHOTOGRAPHE.every((cle) => !(cle in n));
+  const nom = /^Photo ?: (.+) \/ Unsplash$/.exec(credit)?.[1];
+  if (!nom) return false;
+  return DU_PHOTOGRAPHE.every((cle) => {
+    if (!(cle in n)) return true;
+    const texte = JSON.stringify(n[cle]);
+    if (/axion|#organization/i.test(texte)) return false;
+    if (cle === "copyrightNotice") return n[cle] === `© ${nom}`;
+    const p = n[cle] as Record<string, unknown>;
+    return p["@type"] === "Person" && p["name"] === nom;
+  });
+}
 
 /** Dossier public des copies locales, par fichier de crédit indexé par emplacement. */
 const DOSSIERS: Readonly<Record<string, string>> = {
@@ -124,10 +143,7 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
       for (const [i, noeud] of (graphe?.["@graph"] ?? []).entries()) {
         if (!estUnsplash(page.images[i]!.src)) continue;
         const n = noeud as Record<string, unknown>;
-        const juste =
-          n["license"] === LICENCE_UNSPLASH &&
-          /Unsplash$/.test(String(n["creditText"])) &&
-          PROPRES_A_AXION.every((cle) => !(cle in n));
+        const juste = /Unsplash$/.test(String(n["creditText"])) && sansDroitDAxion(n);
         if (!juste) fautes.push(`${page.path} ${page.images[i]!.src}`);
       }
     }
@@ -157,5 +173,73 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
 
     expect(fautes).toEqual([]);
     expect(cas).toEqual(new Set([LICENCE_UNSPLASH, LICENCE_CC, null]));
+  });
+
+  const noeud = (src: string) =>
+    buildImageGraphJsonLd({ locale: "fr", images: [{ src, name: "n", alt: "a" }] })[
+      "@graph"
+    ][0] as Record<string, unknown>;
+
+  it("nom connu : le photographe est auteur et titulaire, jamais Axion", () => {
+    const n = noeud("/illustrations/secteurs/juridique.avif");
+    const nom = /^Photo : (.+) \/ Unsplash$/.exec(String(n["creditText"]))![1]!;
+    expect(n["creator"]).toEqual({ "@type": "Person", name: nom });
+    expect(n["copyrightHolder"]).toEqual(n["creator"]);
+    expect(n["copyrightNotice"]).toBe(`© ${nom}`);
+    expect(n["acquireLicensePage"]).toBe(LICENCE_UNSPLASH);
+  });
+
+  it("nom inconnu : licence et page de licence seules", () => {
+    const n = noeud("/illustrations/formations/fiches/fichier-sans-credit/cas-1.webp");
+    expect(n).toMatchObject({
+      license: LICENCE_UNSPLASH,
+      acquireLicensePage: LICENCE_UNSPLASH,
+      creditText: "Unsplash",
+    });
+    for (const cle of DU_PHOTOGRAPHE) expect(n).not.toHaveProperty(cle);
+    expect(sansDroitDAxion(n)).toBe(true);
+  });
+
+  it("photo non Unsplash, portrait du fondateur, image faite par IA : droits inchangés", () => {
+    const parSrc = (filtre: (src: string) => boolean) => declarees.find((i) => filtre(i.src))!.src;
+    const organisation = {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Axion-IA.com",
+    };
+
+    const autre = noeud(
+      parSrc((s) => !estUnsplash(s) && !estFichierPhotoDuFondateur(s) && !estFichierFaitParIa(s)),
+    );
+    expect(autre).toMatchObject({
+      license: LICENCE_CC,
+      creator: organisation,
+      copyrightHolder: organisation,
+      copyrightNotice: "© Axion-IA.com 2026 — CC BY 4.0",
+    });
+
+    const portrait = noeud(parSrc((s) => estFichierPhotoDuFondateur(s)));
+    expect(portrait).not.toHaveProperty("license");
+    expect(portrait).not.toHaveProperty("acquireLicensePage");
+    expect(portrait["copyrightNotice"]).toBe("© Axion-IA.com 2026 — Tous droits réservés");
+
+    const ia = noeud(parSrc((s) => estFichierFaitParIa(s)));
+    expect(ia["creator"]).toEqual(organisation);
+    for (const cle of ["license", "acquireLicensePage", "copyrightHolder", "copyrightNotice"]) {
+      expect(ia).not.toHaveProperty(cle);
+    }
+  });
+
+  it("photo de couverture non Unsplash : aucun champ de droits, même avec un nom resté en base", () => {
+    const champs = champsImageJsonLd({
+      src: "/images/a.jpg",
+      alt: null,
+      titre: "Titre",
+      locale: "fr",
+      photographerName: "Jeanne Martin",
+      photographerUrl: "https://unsplash.com/@jeanne",
+      siteUrl: SITE_URL,
+    });
+    expect(Object.keys(champs!).sort()).toEqual(["imageAlt", "imageUrl"]);
   });
 });
