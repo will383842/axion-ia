@@ -90,7 +90,7 @@ const ANCIEN_BANDEAU = { "axion-ia": -1, sas: -1, organisme: -1, de: -1, formati
 const PUCE_AVANT =
   "Dans tous les cas, la prestation est reportable une fois sans frais à une date convenue entre les parties, le report se substituant alors à l'annulation ; l'acompte versé reste alors imputé sur le prix.";
 const PUCE_APRES =
-  "À la demande du client, la prestation est reportable une fois sans frais, si la demande est faite par écrit au plus tard 15 jours ouvrés avant la date de début, à une date convenue dans les 3 mois suivant la date initiale ; le report se substitue alors à l'annulation et l'acompte versé reste imputé sur le prix. Une demande plus tardive vaut annulation, sauf accord écrit de l'organisme. Le report décidé par l'organisme reste sans frais pour le client.";
+  "À la demande du client, la prestation est reportable une fois sans frais, si la demande est faite par écrit au plus tard 15 jours ouvrés avant la date de début, à une date convenue dans les 3 mois suivant la date initiale ; le report se substitue alors à l'annulation et l'acompte versé reste imputé sur le prix. Une demande plus tardive vaut annulation, sauf accord écrit de l'organisme. Si aucune date n'est convenue dans ce délai du fait du client, la prestation est réputée annulée par lui à la date de sa demande de report. Si la prestation reportée est annulée, les sommes ci-dessus se calculent par rapport à la nouvelle date, sans pouvoir être inférieures à celles qui étaient dues à la date de la demande de report (articles 46.3 et 49.5 des conditions générales de vente). Le report décidé par l'organisme reste sans frais pour le client.";
 
 const CLAUSE_OPCO = {
   opco: "OPCO Exemple",

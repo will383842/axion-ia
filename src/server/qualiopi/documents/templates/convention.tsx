@@ -589,8 +589,13 @@ export function ConventionPdf({
             demande est faite par écrit au plus tard 15 jours ouvrés avant la date de début, à une
             date convenue dans les 3 mois suivant la date initiale ; le report se substitue alors à
             l&apos;annulation et l&apos;acompte versé reste imputé sur le prix. Une demande plus
-            tardive vaut annulation, sauf accord écrit de l&apos;organisme. Le report décidé par
-            l&apos;organisme reste sans frais pour le client.
+            tardive vaut annulation, sauf accord écrit de l&apos;organisme. Si aucune date
+            n&apos;est convenue dans ce délai du fait du client, la prestation est réputée annulée
+            par lui à la date de sa demande de report. Si la prestation reportée est annulée, les
+            sommes ci-dessus se calculent par rapport à la nouvelle date, sans pouvoir être
+            inférieures à celles qui étaient dues à la date de la demande de report (articles 46.3
+            et 49.5 des conditions générales de vente). Le report décidé par l&apos;organisme reste
+            sans frais pour le client.
           </Text>
           <Text style={sc.para}>
             Les sommes ainsi conservées ou dues, y compris l&apos;acompte conservé du client,
