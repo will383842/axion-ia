@@ -126,7 +126,7 @@ export const SCEAUX_COPY: VilleCopy = {
           },
           {
             q: "Mes données de cabinet restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Particulièrement adapté aux données juridiques, comptables et fiscales sensibles des cabinets scéens : vous gardez la propriété complète du code, des bases et des modèles, sans verrou propriétaire ni dépendance à un logiciel en ligne à assembler opaque.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Particulièrement adapté aux données juridiques, comptables et fiscales sensibles des cabinets scéens : vous gardez la propriété complète du code, des bases et des modèles, sans verrou propriétaire ni dépendance à un logiciel en ligne sans code opaque.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -212,7 +212,7 @@ export const SCEAUX_COPY: VilleCopy = {
           },
           {
             q: "Mes données de cabinet restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Particulièrement adapté aux données juridiques, comptables et fiscales sensibles des cabinets scéens : vous gardez la propriété complète du code, des bases et des modèles, sans verrou propriétaire ni dépendance à un logiciel en ligne à assembler opaque.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Particulièrement adapté aux données juridiques, comptables et fiscales sensibles des cabinets scéens : vous gardez la propriété complète du code, des bases et des modèles, sans verrou propriétaire ni dépendance à un logiciel en ligne sans code opaque.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -240,7 +240,7 @@ export const SCEAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Sceaux ?",
-      a: "Sensibilité forte sur les données juridiques, comptables et fiscales : code IA hébergé sur infrastructures UE conformes RGPD, contrat DPA, minimisation des données, journalisation. Pas de logiciel en ligne à assembler opaque exposant les dossiers clients.",
+      a: "Sensibilité forte sur les données juridiques, comptables et fiscales : code IA hébergé sur infrastructures UE conformes RGPD, contrat DPA, minimisation des données, journalisation. Pas de logiciel en ligne sans code opaque exposant les dossiers clients.",
     },
     {
       q: "Quels secteurs locaux de Sceaux accompagnez-vous ?",

@@ -240,7 +240,7 @@ export const AURILLAC_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Aurillac ?",
-      a: "Nous concevons du code IA sur mesure hébergé sur des infrastructures conformes RGPD (UE), avec contrat DPA, journalisation des traitements et minimisation des données. Pas de logiciel en ligne à assembler opaque exposant vos données clients.",
+      a: "Nous concevons du code IA sur mesure hébergé sur des infrastructures conformes RGPD (UE), avec contrat DPA, journalisation des traitements et minimisation des données. Pas de logiciel en ligne sans code opaque exposant vos données clients.",
     },
     {
       q: "Quels secteurs locaux d'Aurillac accompagnez-vous ?",

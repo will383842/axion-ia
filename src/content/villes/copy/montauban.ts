@@ -240,7 +240,7 @@ export const MONTAUBAN_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Montauban ?",
-      a: "Nous concevons du code IA hébergé sur infrastructures UE conformes RGPD, avec contrat DPA, minimisation des données et journalisation des traitements. Pas de logiciel en ligne à assembler opaque.",
+      a: "Nous concevons du code IA hébergé sur infrastructures UE conformes RGPD, avec contrat DPA, minimisation des données et journalisation des traitements. Pas de logiciel en ligne sans code opaque.",
     },
     {
       q: "Quels secteurs locaux de Montauban accompagnez-vous ?",

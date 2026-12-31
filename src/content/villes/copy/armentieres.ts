@@ -248,7 +248,7 @@ export const ARMENTIERES_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com propose-t-il des outils à assembler, sans programmation, aux TPE armentiéroises ?",
-      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous n'utilisons pas de plateforme à assembler propriétaires qui créent une dépendance technique chez nos clients.",
+      a: "Non. Notre approche par défaut est le code custom maintenable, conçu pour durer plusieurs années. Nous n'utilisons pas de plateformes à assembler propriétaires qui créent une dépendance technique chez nos clients.",
     },
   ],
 };

@@ -240,7 +240,7 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Montaigu-Vendée ?",
-      a: "Chaque mission inclut une cartographie des traitements, un plan d'hébergement UE et une documentation prête pour audit CNIL. Notre code custom évite tout enfermement dans des outils à assembler propriétaire.",
+      a: "Chaque mission inclut une cartographie des traitements, un plan d'hébergement UE et une documentation prête pour audit CNIL. Notre code custom évite tout enfermement dans des outils à assembler propriétaires.",
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité à Montaigu-Vendée ?",

@@ -240,7 +240,7 @@ export const COMBS_LA_VILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD pour une TPE à Combs-la-Ville ?",
-      a: "Nous hébergeons les données en France, signons un DPA, minimisons les données collectées et documentons les traitements. Le code étant custom (pas de logiciel en ligne à assembler américain), vous gardez la maîtrise complète.",
+      a: "Nous hébergeons les données en France, signons un DPA, minimisons les données collectées et documentons les traitements. Le code étant custom (pas de logiciel en ligne sans code américain), vous gardez la maîtrise complète.",
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Combs-la-Ville ?",

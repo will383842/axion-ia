@@ -38,8 +38,8 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Bourg-la-Reine. Ateliers ciblés pour TPE commerce, professions libérales et PME : automatisation gestion clients, classification documents, IA métier sur mesure. Formation 4 h à {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillé. À partir de {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillé. À partir de {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillés. À partir de {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Bourg-la-Reine : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et professions libérales. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillés. À partir de {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Bourg-la-Reine : sessions sur site ou en visio pour dirigeants TPE, gérants PME et professions libérales. Adoption IA progressive, transfert de compétences, autonomie équipes. À partir de {{price:intervention-dirigeants|flat}}.",
@@ -238,7 +238,7 @@ export const BOURG_LA_REINE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com respecte-t-il le RGPD à Bourg-la-Reine ?",
-      a: "Oui. Toutes nos interventions à Bourg-la-Reine sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel, et IA codée en propriétaire client (pas de logiciels en ligne tiers qui exfiltre vos données). Particulièrement adapté aux cabinets médicaux, juridiques et comptables.",
+      a: "Oui. Toutes nos interventions à Bourg-la-Reine sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel, et IA codée en propriétaire client (pas de logiciels en ligne tiers qui exfiltrent vos données). Particulièrement adapté aux cabinets médicaux, juridiques et comptables.",
     },
     {
       q: "Quels secteurs Axion-IA.com accompagne à Bourg-la-Reine ?",

@@ -119,7 +119,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
           },
           {
             q: "Gérez-vous la saisonnalité agroalimentaire et la vente directe de terroir ?",
-            a: "Oui. Le bassin montois vit au rythme du canard gras et des coopératives (Maïsadour, Delpeyrat, Sarrade, Roger Junca), avec des pics d'activité de fin d'année où les effectifs quasi doublent. Nous construisons des e-commerce et logiciel en ligne qui absorbent ces pics : gestion de stock saisonnier, précommandes, vente directe producteur, fiches produits générées par IA et traçabilité.",
+            a: "Oui. Le bassin montois vit au rythme du canard gras et des coopératives (Maïsadour, Delpeyrat, Sarrade, Roger Junca), avec des pics d'activité de fin d'année où les effectifs quasi doublent. Nous construisons des e-commerce et logiciels en ligne qui absorbent ces pics : gestion de stock saisonnier, précommandes, vente directe producteur, fiches produits générées par IA et traçabilité.",
           },
           {
             q: "Quels CMS et technologies proposez-vous ?",

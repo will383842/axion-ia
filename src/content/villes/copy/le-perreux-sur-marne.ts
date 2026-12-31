@@ -55,7 +55,7 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
         whyHere: [
           "Les quatre quartiers commerçants du Perreux (centre-ville, pont de Mulhouse, pont de Bry, Joncs-Marins/Maltournée) et leurs associations de commerçants ont besoin de vitrines digitales et de click-and-collect ancrés sur leur clientèle résidentielle aisée, pas de sites templates génériques.",
           "La forte présence de professions libérales et de cabinets (juridique, conseil, santé) appelle des plateformes sobres : prise de rendez-vous en ligne, espace client sécurisé, pré-qualification par assistant IA, le tout conforme RGPD et hébergé en UE.",
-          "L'offre de santé locale (clinique privée, centre municipal de santé, réseau de généralistes) ouvre des cas du logiciel en ligne précis : agendas intelligents, rappels automatisés, triage de demandes, formulaires de pré-consultation — avec exigences de confidentialité des données patients dès la conception.",
+          "L'offre de santé locale (clinique privée, centre municipal de santé, réseau de généralistes) ouvre des cas précis pour un logiciel en ligne : agendas intelligents, rappels automatisés, triage de demandes, formulaires de pré-consultation — avec exigences de confidentialité des données patients dès la conception.",
           "La future gare Ligne 15 Est du Grand Paris Express au Perreux (ouverture prévue 2031, ~45 000 voyageurs/jour, commerces en pied d'immeuble) prépare une nouvelle vague de flux : nous construisons des sites et e-boutiques prêts à capter cette clientèle de passage et de quartier.",
         ],
         methodology: [

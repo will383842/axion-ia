@@ -69,7 +69,7 @@ export const GIGEAN_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com respecte-t-il le RGPD à Gigean ?",
-      a: "Oui. Toutes nos interventions à Gigean sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel, code IA propriétaire client (pas de logiciels en ligne qui exfiltre vos données vers des tiers).",
+      a: "Oui. Toutes nos interventions à Gigean sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel, code IA propriétaire client (pas de logiciels en ligne qui exfiltrent vos données vers des tiers).",
     },
   ],
 };

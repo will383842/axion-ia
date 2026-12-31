@@ -220,7 +220,7 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on a scope and schedule fixed at signature. EU GDPR-compliant hosting by default, with processing register and access and erasure rights implemented. Auditable TypeScript/Python code, no vendor lock-in or outils à assembler black box: models, code and documentation stay entirely with you, taken over in-house or by any Nantes Métropole integrator. Kick-off and acceptance in person in Saint-Herblain, your developers or internal ambassadors trained to stay autonomous after go-live. Quote depending on complexity.",
+          "Contractual commitment on a scope and schedule fixed at signature. EU GDPR-compliant hosting by default, with processing register and access and erasure rights implemented. Auditable TypeScript/Python code, no vendor lock-in or no-code black box: models, code and documentation stay entirely with you, taken over in-house or by any Nantes Métropole integrator. Kick-off and acceptance in person in Saint-Herblain, your developers or internal ambassadors trained to stay autonomous after go-live. Quote depending on complexity.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const SAINT_HERBLAIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA.com pour une intervention à Saint-Herblain ?",
-      a: "Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Tarifs publics fixes, sans abonnement à des outils à assembler additionnel.",
+      a: "Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, implémentation à {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 à {{price:intervention-dirigeants|flat}}. Tarifs publics fixes, sans abonnement à des outils à assembler additionnels.",
     },
     {
       q: "Quels délais pour intervenir à Saint-Herblain ?",

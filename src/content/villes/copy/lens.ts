@@ -55,7 +55,7 @@ export const LENS_COPY: VilleCopy = {
         hero: "Lens et l'agglomération Lens-Liévin ont basculé du charbon vers les services et la logistique : la plate-forme trimodale Delta 3 à Dourges (rail, route, voie d'eau, ~330 000 m² d'entrepôts) héberge les opérations de Décathlon, Kiabi, Leroy Merlin, Dachser ou Oxybul, et le Centre Hospitalier de Lens reste le premier employeur du territoire avec environ 2 500 salariés. Axion-IA.com conçoit à Lens des sites web et plateformes en ligne augmentés par l'IA pour ce tissu logistique, e-commerce, santé et touristique : portails transporteurs, suivi de commandes, vitrines marchandes multi-CMS, chatbots RAG — code custom, hébergement en Union européenne et conformité RGPD, sans verrou éditeur.",
         whyHere: [
           "La logistique e-commerce structure l'économie locale autour de Delta 3 et du pôle Euralogistic (campus CCI Artois) : nos sites et logiciels en ligne IA y adressent des besoins concrets — portails d'expédition, suivi colis temps réel, OMS/WMS, automatisation des avis d'expédition pour les flux Décathlon, Kiabi ou Dachser.",
-          "Le Centre Hospitalier de Lens et le tissu santé/action sociale (premier secteur d'emploi du bassin) appellent des plateformes web RGPD strictes : prise de rendez-vous, portails patients, documentation interne — hébergement de données en Union européenne, jamais de logiciel en ligne à assembler américain non maîtrisé.",
+          "Le Centre Hospitalier de Lens et le tissu santé/action sociale (premier secteur d'emploi du bassin) appellent des plateformes web RGPD strictes : prise de rendez-vous, portails patients, documentation interne — hébergement de données en Union européenne, jamais de logiciel en ligne sans code américain non maîtrisé.",
           "Le tourisme culturel porté par le Louvre-Lens et le RC Lens au Stade Bollaert-Delelis (38 000 places) génère un besoin de sites événementiels, billetterie, hospitalités et fan engagement, que nous outillons avec recherche sémantique et agents conversationnels.",
           "L'écosystème éco-construction du cluster cd2e à Loos-en-Gohelle (Base 11/19, patrimoine mondial UNESCO) et les artisans BTP du bassin reconverti ont besoin de vitrines e-commerce, configurateurs de devis et portails chantier — des plateformes sur mesure plutôt que des thèmes génériques.",
         ],
@@ -119,7 +119,7 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "Comment garantissez-vous la conformité RGPD pour un site lié au Centre Hospitalier de Lens ou au secteur santé ?",
-            a: "La santé et l'action sociale forment le premier secteur d'emploi du bassin, autour du Centre Hospitalier de Lens (~2 500 salariés). Nos plateformes hébergent les données en Union européenne, avec DPA contractuel, minimisation des données et code custom (pas de logiciel en ligne à assembler non maîtrisé). Vous restez propriétaire de l'infrastructure et des données patients.",
+            a: "La santé et l'action sociale forment le premier secteur d'emploi du bassin, autour du Centre Hospitalier de Lens (~2 500 salariés). Nos plateformes hébergent les données en Union européenne, avec DPA contractuel, minimisation des données et code custom (pas de logiciel en ligne sans code non maîtrisé). Vous restez propriétaire de l'infrastructure et des données patients.",
           },
           {
             q: "Quels délais pour démarrer un projet de site ou de logiciels en ligne à Lens ?",
@@ -241,7 +241,7 @@ export const LENS_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Lens ?",
-      a: "Hébergement des données en France, DPA contractuel, minimisation des données collectées, documentation des traitements. Le code étant custom (pas de logiciel en ligne à assembler américain), vous restez maître de l'infrastructure.",
+      a: "Hébergement des données en France, DPA contractuel, minimisation des données collectées, documentation des traitements. Le code étant custom (pas de logiciel en ligne sans code américain), vous restez maître de l'infrastructure.",
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Lens ?",

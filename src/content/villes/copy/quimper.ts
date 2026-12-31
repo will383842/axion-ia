@@ -74,7 +74,7 @@ export const QUIMPER_COPY: VilleCopy = {
           {
             step: "Développement code custom",
             detail:
-              "Site ou logiciel en ligne développé en code custom (jamais avec des outils à assembler verrouillé), avec la brique IA adaptée : chatbot RAG sur votre documentation, recherche sémantique sur catalogue, génération de fiches produits, ou agent de qualification de leads.",
+              "Site ou logiciel en ligne développé en code custom (jamais avec des outils à assembler verrouillés), avec la brique IA adaptée : chatbot RAG sur votre documentation, recherche sémantique sur catalogue, génération de fiches produits, ou agent de qualification de leads.",
           },
           {
             step: "Intégrations & e-commerce multi-CMS",
@@ -116,7 +116,7 @@ export const QUIMPER_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes en ligne pour les PME agroalimentaires de Quimper, pas seulement des sites vitrines ?",
-            a: "Oui. La filière agroalimentaire représentant près de 45 % de l'emploi du bassin (Hénaff, Eurosérum, Bonduelle, Krampouz, équipementiers de Créac'h Gwen), nous développons des plateformes métier : catalogues B2B traçables, portails distributeurs, recherche sémantique sur fiches produits et agents de support, intégrés à vos ERP. Le tout en code custom, jamais avec des outils à assembler verrouillé.",
+            a: "Oui. La filière agroalimentaire représentant près de 45 % de l'emploi du bassin (Hénaff, Eurosérum, Bonduelle, Krampouz, équipementiers de Créac'h Gwen), nous développons des plateformes métier : catalogues B2B traçables, portails distributeurs, recherche sémantique sur fiches produits et agents de support, intégrés à vos ERP. Le tout en code custom, jamais avec des outils à assembler verrouillés.",
           },
           {
             q: "Pouvez-vous gérer un site e-commerce touristique qui prend un pic au moment du Festival de Cornouaille ?",

@@ -11,9 +11,9 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
   pitchEn:
     "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas d'outil à assembler), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerFr:
-    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de logiciel en ligne à assembler) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
+    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de logiciel en ligne sans code) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de logiciel en ligne à assembler) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
+    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA.com accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de logiciel en ligne sans code) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
   seoHook: "TPE/PME tertiaires Hauts-de-Seine ouest",
   ecosystemFr:
     "Saint-Cloud appartient à l'EPT Paris Ouest La Défense et à la Métropole du Grand Paris, dans un environnement résidentiel et tertiaire haut de gamme aux portes de La Défense. Le tissu économique mêle un complexe de bureaux significatif (Les Collines), la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces commerciales importantes), des professions libérales, des agences de communication, des cabinets de conseil et des commerces de centre-ville. Communes limitrophes : Suresnes, Rueil-Malmaison, Garches, Marnes-la-Coquette, Sèvres, Ville-d'Avray et Boulogne-Billancourt.",
@@ -131,7 +131,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et gardons-nous la maîtrise du code ?",
-            a: "Hébergement en Union européenne, conforme RGPD, avec DPA contractuel. Le code est custom (pas de logiciel en ligne à assembler propriétaire) : vous gardez la maîtrise complète du code source, des modèles IA et de l'infrastructure, reprenable par tout intégrateur de l'Ouest parisien ou en interne, sans verrou éditeur.",
+            a: "Hébergement en Union européenne, conforme RGPD, avec DPA contractuel. Le code est custom (pas de logiciel en ligne propriétaire sans code) : vous gardez la maîtrise complète du code source, des modèles IA et de l'infrastructure, reprenable par tout intégrateur de l'Ouest parisien ou en interne, sans verrou éditeur.",
           },
         ],
         guarantees:
@@ -195,7 +195,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-platform program",
             detail:
-              "For head offices based in Saint-Cloud (Dassault Aviation, Dassault Systèmes) and heritage organisations (Domaine national, Racecourse / France Galop): event sites, ticketing, multi-site en ligne areas and centralised AI governance.",
+              "For head offices based in Saint-Cloud (Dassault Aviation, Dassault Systèmes) and heritage organisations (Domaine national, Racecourse / France Galop): event sites, ticketing, multi-site online areas and centralised AI governance.",
           },
         ],
         faq: [
@@ -241,7 +241,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Saint-Cloud ?",
-      a: "Hébergement des données en France, DPA contractuel, minimisation des données collectées, documentation des traitements. Le code étant custom (pas de logiciel en ligne à assembler américain), vous gardez la maîtrise complète de l'infrastructure et des flux.",
+      a: "Hébergement des données en France, DPA contractuel, minimisation des données collectées, documentation des traitements. Le code étant custom (pas de logiciel en ligne sans code américain), vous gardez la maîtrise complète de l'infrastructure et des flux.",
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Saint-Cloud ?",

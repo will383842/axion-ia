@@ -141,7 +141,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
         whyHere: [
           "The ZAC Victor-Hugo concentrates corporate and marketing functions (L'Oréal, Danone, Citroën, Nokia Siemens Networks France) that need internal portals, product platforms and B2B/D2C e-commerce with an AI layer — semantic catalogue search, content generation, document assistants.",
           "The Paris–Saint-Ouen Flea Market (14 markets, 1,500+ dealers around rue des Rosiers) gathers antique dealers and galleries whose online shops require real engineering: AI-assisted photo cataloguing, visual search of pieces, automated multilingual translation for an international clientele.",
-          "The ZAC des Docks (300,000 m² of offices, EDF/RTE energy hub) and Alstom's headquarters (48 rue Albert-Dhalenne) host an industrial and tertiary fabric that needs bespoke business online software rather than outils à assembler: supplier portals, intranets, documented maintenance platforms.",
+          "The ZAC des Docks (300,000 m² of offices, EDF/RTE energy hub) and Alstom's headquarters (48 rue Albert-Dhalenne) host an industrial and tertiary fabric that needs bespoke business online software rather than no-code tools: supplier portals, intranets, documented maintenance platforms.",
           "The future Grand Paris-Nord teaching hospital campus (AP-HP, merging Bichat + Beaujon, Université Paris Cité) signals an emerging health, research and para-hospital services ecosystem in Saint-Ouen: appointment platforms, patient portals and documentation tools where GDPR compliance and health-data hosting are structuring.",
         ],
         methodology: [

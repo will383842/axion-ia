@@ -82,7 +82,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés dans votre entreprise, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement à des outils à assembler imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement à des outils à assembler imposés.",
           },
         ],
         pricing: [
@@ -118,7 +118,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous construire un logiciel en ligne pour un éditeur de Seine Innopolis ?",
-            a: "Oui. On développe des plateformes en ligne IA-native sur mesure pour les éditeurs, start-up incubées et agences de la pépinière-hôtel : portail client, recherche sémantique, agents, intégration CRM/ERP. Le code source est livré et déployable sur votre propre infrastructure, sans abonnement à des outils à assembler imposé — un atout pour les acteurs de la Cantine Numérique qui veulent garder la maîtrise technique.",
+            a: "Oui. On développe des plateformes en ligne IA-native sur mesure pour les éditeurs, start-up incubées et agences de la pépinière-hôtel : portail client, recherche sémantique, agents, intégration CRM/ERP. Le code source est livré et déployable sur votre propre infrastructure, sans abonnement à des outils à assembler imposés — un atout pour les acteurs de la Cantine Numérique qui veulent garder la maîtrise technique.",
           },
           {
             q: "Comment exploitez-vous la documentation des industriels héritiers de la chimie Malétra ?",
@@ -134,7 +134,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe, remis selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un logiciel en ligne déjà en exploitation. Web Vitals et accessibilité contrôlés et mesurés à la livraison. Code source, bases et modèles livrés et documentés dans votre infrastructure (hébergement France/UE chez OVH ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun abonnement à des outils à assembler imposé, aucun verrou propriétaire. L'ensemble reste repris en interne ou transférable à tout prestataire local de la Métropole Rouen Normandie.",
+          "Devis ferme en forfait fixe, remis selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un logiciel en ligne déjà en exploitation. Web Vitals et accessibilité contrôlés et mesurés à la livraison. Code source, bases et modèles livrés et documentés dans votre infrastructure (hébergement France/UE chez OVH ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun abonnement à des outils à assembler imposés, aucun verrou propriétaire. L'ensemble reste repris en interne ou transférable à tout prestataire local de la Métropole Rouen Normandie.",
       },
       en: {
         hero: "Axion-IA.com conçoit et augmente au Petit-Quevilly des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Rouen Normandie (~22 208 habitants) où Seine Innopolis — pépinière-hôtel d'entreprises de 10 000 m² installée dans l'ancienne filature La Foudre (bâtiment de 1847) et animée par sa Cantine Numérique — côtoie un tissu d'éditeurs de logiciels en ligne, d'agences digitales et de PME industrielles héritières de la chimie Malétra, réparties sur six zones d'activités dont l'Actipôle des Chartreux. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Petit-Quevilly, itérations à distance.",
@@ -168,7 +168,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés dans votre entreprise, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement à des outils à assembler imposé.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergés en France ou en UE (OVH, Scaleway), avec documentation et transfert de compétences. Vos équipes du Petit-Quevilly pilotent l'outil en autonomie, sans verrou ni abonnement à des outils à assembler imposés.",
           },
         ],
         pricing: [
@@ -204,7 +204,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous construire un logiciel en ligne pour un éditeur de Seine Innopolis ?",
-            a: "Oui. On développe des plateformes en ligne IA-native sur mesure pour les éditeurs, start-up incubées et agences de la pépinière-hôtel : portail client, recherche sémantique, agents, intégration CRM/ERP. Le code source est livré et déployable sur votre propre infrastructure, sans abonnement à des outils à assembler imposé — un atout pour les acteurs de la Cantine Numérique qui veulent garder la maîtrise technique.",
+            a: "Oui. On développe des plateformes en ligne IA-native sur mesure pour les éditeurs, start-up incubées et agences de la pépinière-hôtel : portail client, recherche sémantique, agents, intégration CRM/ERP. Le code source est livré et déployable sur votre propre infrastructure, sans abonnement à des outils à assembler imposés — un atout pour les acteurs de la Cantine Numérique qui veulent garder la maîtrise technique.",
           },
           {
             q: "Comment exploitez-vous la documentation des industriels héritiers de la chimie Malétra ?",
@@ -220,7 +220,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe, remis selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un logiciel en ligne déjà en exploitation. Web Vitals et accessibilité contrôlés et mesurés à la livraison. Code source, bases et modèles livrés et documentés dans votre infrastructure (hébergement France/UE chez OVH ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun abonnement à des outils à assembler imposé, aucun verrou propriétaire. L'ensemble reste repris en interne ou transférable à tout prestataire local de la Métropole Rouen Normandie.",
+          "Devis ferme en forfait fixe, remis selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un logiciel en ligne déjà en exploitation. Web Vitals et accessibilité contrôlés et mesurés à la livraison. Code source, bases et modèles livrés et documentés dans votre infrastructure (hébergement France/UE chez OVH ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun abonnement à des outils à assembler imposés, aucun verrou propriétaire. L'ensemble reste repris en interne ou transférable à tout prestataire local de la Métropole Rouen Normandie.",
       },
     },
   },
@@ -240,7 +240,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD au Petit-Quevilly ?",
-      a: "Le code livré est hébergé en France (OVH ou Scaleway), nous signons un DPA, et les données restent sur vos serveurs sans transfert hors UE. Aucune dépendance à des outils à assembler étrangère, ce qui simplifie l'analyse d'impact RGPD pour les PME tech de Seine Innopolis.",
+      a: "Le code livré est hébergé en France (OVH ou Scaleway), nous signons un DPA, et les données restent sur vos serveurs sans transfert hors UE. Aucune dépendance à des outils à assembler étrangers, ce qui simplifie l'analyse d'impact RGPD pour les PME tech de Seine Innopolis.",
     },
     {
       q: "Quels secteurs locaux Axion-IA.com accompagne-t-il au Petit-Quevilly ?",

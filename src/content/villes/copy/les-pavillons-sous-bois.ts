@@ -235,7 +235,7 @@ export const LES_PAVILLONS_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une implémentation IA aux Pavillons-sous-Bois ?",
-      a: "Nous convenons de la date avec vous après un premier échange. Nous convenons de la date avec vous après un premier échange. Implémentation custom (chatbot, automatisation devis, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée par le client.",
+      a: "Nous convenons de la date avec vous après un premier échange. Implémentation custom (chatbot, automatisation devis, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée par le client.",
     },
     {
       q: "Vos solutions IA sont-elles conformes RGPD pour les TPE/PME des Pavillons-sous-Bois ?",

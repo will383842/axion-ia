@@ -200,7 +200,7 @@ export const ROANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you build e-commerce sites for Roanne's knitwear and linen brands?",
-            a: "Yes. As Roanne is France's 2nd knitting and knitwear hub, this is a core case for us: multilingual online stores, rich catalogues, semantic search and recommendation, assisted product-sheet generation. We code custom (no outils à assembler), with EU hosting and GDPR compliance, whether the brand draws on the Garnier Thiebaut, Carré Blanc or Griffon model.",
+            a: "Yes. As Roanne is France's 2nd knitting and knitwear hub, this is a core case for us: multilingual online stores, rich catalogues, semantic search and recommendation, assisted product-sheet generation. We code custom (no no-code tools), with EU hosting and GDPR compliance, whether the brand draws on the Garnier Thiebaut, Carré Blanc or Griffon model.",
           },
           {
             q: "Can you serve the manufacturers and subcontractors at ECOPARC Bonvert?",

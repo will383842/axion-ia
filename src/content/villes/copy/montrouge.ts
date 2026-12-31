@@ -38,8 +38,8 @@ export const MONTROUGE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Montrouge. Ateliers ciblés pour TPE, PME et professions libérales : automatisation back-office, classification emails, IA métier. Formation 4 h à {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Montrouge : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et cabinets libéraux. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillé. À partir de {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Montrouge : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et cabinets libéraux. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillé. À partir de {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Montrouge : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et cabinets libéraux. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillés. À partir de {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Montrouge : intégration aux outils existants (CRM, ERP, bureautique) pour PME tertiaires et cabinets libéraux. Code propriétaire client, pas d'outil à assembler, pas de logiciels en ligne verrouillés. À partir de {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Montrouge : sessions sur site ou en visio pour dirigeants TPE, gérants PME et professions libérales. Stratégie IA, sélection d'outils, transfert de compétences. À partir de {{price:intervention-dirigeants|flat}}.",
@@ -128,7 +128,7 @@ export const MONTROUGE_COPY: VilleCopy = {
           },
           {
             q: "Le code et les modèles IA restent-ils notre propriété ?",
-            a: "Oui, intégralement. Code sur mesure, modèles et documentation runbook vous appartiennent et sont transférables à tout prestataire d'Île-de-France ou repris par vos équipes. Pas d'outil à assembler verrouillé, pas de logiciels en ligne éditeur propriétaire imposé, pas de dépendance contractuelle à Axion-IA.com après la mise en ligne.",
+            a: "Oui, intégralement. Code sur mesure, modèles et documentation runbook vous appartiennent et sont transférables à tout prestataire d'Île-de-France ou repris par vos équipes. Pas d'outil à assembler verrouillé, pas de logiciels en ligne propriétaires imposés par un éditeur, pas de dépendance contractuelle à Axion-IA.com après la mise en ligne.",
           },
         ],
         guarantees:

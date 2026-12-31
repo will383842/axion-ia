@@ -62,7 +62,7 @@ export const BOURG_SAINT_ANDEOL_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Bourg-Saint-Andéol ?",
-      a: "Toutes nos implémentations IA respectent le RGPD : hébergement UE, traçabilité des traitements, minimisation des données, registre des traitements fourni. Nous évitons les logiciels en ligne à assembler hors UE non maîtrisables.",
+      a: "Toutes nos implémentations IA respectent le RGPD : hébergement UE, traçabilité des traitements, minimisation des données, registre des traitements fourni. Nous évitons les logiciels en ligne sans code hors UE non maîtrisables.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs et oléiculteurs du sud-Ardèche ?",

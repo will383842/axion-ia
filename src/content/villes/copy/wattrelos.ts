@@ -124,7 +124,7 @@ export const WATTRELOS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données de mon site ou de mon logiciel en ligne ?",
-            a: "En Union européenne par défaut, en conformité RGPD : hébergement UE, anonymisation si besoin, registre des traitements. Nous développons en code custom, pas avec des outils à assembler opaque, et vous conservez la pleine maîtrise du code et de l'hébergement.",
+            a: "En Union européenne par défaut, en conformité RGPD : hébergement UE, anonymisation si besoin, registre des traitements. Nous développons en code custom, pas avec des outils à assembler opaques, et vous conservez la pleine maîtrise du code et de l'hébergement.",
           },
           {
             q: "Quels délais pour un devis à Wattrelos ?",

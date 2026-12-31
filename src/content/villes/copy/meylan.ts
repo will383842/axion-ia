@@ -58,7 +58,7 @@ export const MEYLAN_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans et professions libérales à Meylan (médecins, avocats, expert-comptables) sur des cas IA accessibles : agents conversationnels patients/clients, automatisation gestion RDV, classification dossiers. Audit sur place {{price:audit-flash|flat}} adapté.",
     },
     {
-      q: "Quels services pour les PME logiciel et logiciel en ligne meylanaises ?",
+      q: "Quels services pour les PME meylanaises du logiciel et du logiciel en ligne ?",
       a: "Pour les PME du logiciel en ligne d'Inovallée, nous proposons les 5 services Axion-IA.com : audit IA (Stratégique PME), interventions sur site (formations équipes tech), implémentation IA (agents conversationnels produit, classification base de connaissances), coaching 1-to-1 CTO, et plateformes web IA sur mesure.",
     },
     {
