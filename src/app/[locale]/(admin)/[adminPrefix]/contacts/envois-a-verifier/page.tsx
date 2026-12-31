@@ -63,73 +63,75 @@ export default async function EnvoisAVerifierPage({
         titreSurPlusieursLignes
       />
 
-      <AdminCard>
-        <h2 className={`font-semibold ${texte}`}>
-          {total} déclenchement{total > 1 ? "s" : ""} du champ invisible
-          {depuis ? ` depuis le ${date(depuis)}` : ""}
-        </h2>
-        {declenchements.length > 0 ? (
-          <ul className={`mt-[var(--space-admin-3)] space-y-1 ${texte}`}>
-            {declenchements.map((d) => (
-              <li key={`${d.formulaire}|${d.forme}`}>
-                {d.nombre} × {d.formulaire} : {enClair(d.forme)}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <p className={`mt-[var(--space-admin-3)] ${discret}`}>
-          Les déclenchements antérieurs à la mise en ligne de cet écran sont seulement comptés :
-          leur contenu n&apos;avait pas été gardé.
-        </p>
-      </AdminCard>
+      <div className="flex flex-col gap-[var(--space-admin-4)]">
+        <AdminCard>
+          <h2 className={`font-semibold ${texte}`}>
+            {total} déclenchement{total > 1 ? "s" : ""} du champ invisible
+            {depuis ? ` depuis le ${date(depuis)}` : ""}
+          </h2>
+          {declenchements.length > 0 ? (
+            <ul className={`mt-[var(--space-admin-3)] space-y-1 ${texte}`}>
+              {declenchements.map((d) => (
+                <li key={`${d.formulaire}|${d.forme}`}>
+                  {d.nombre} × {d.formulaire} : {enClair(d.forme)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className={`mt-[var(--space-admin-3)] ${discret}`}>
+            Les déclenchements antérieurs à la mise en ligne de cet écran sont seulement comptés :
+            leur contenu n&apos;avait pas été gardé.
+          </p>
+        </AdminCard>
 
-      {envois.length === 0 ? (
-        <AdminEmptyState title="Aucun envoi à vérifier" />
-      ) : (
-        envois.map((e) => (
-          <AdminCard key={e.id} as="article">
-            <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
-              <h2 className={`font-semibold ${texte}`}>{e.formulaire}</h2>
-              <AdminBadge tone={e.robot ? "neutral" : "warning"} dot>
-                {e.robot ? "Robot probable" : "À vérifier"}
-              </AdminBadge>
-              <span className={discret}>{date(e.le)}</span>
-            </div>
-            <p className={discret}>Champ invisible rempli avec {enClair(e.forme)}.</p>
-            {e.efface ? (
-              <p className={texte}>Contenu masqué : la personne a demandé l&apos;effacement.</p>
-            ) : !e.contenu ? (
-              <p className={texte}>Contenu illisible.</p>
-            ) : (
-              <dl className={`mt-[var(--space-admin-3)] space-y-2 ${texte}`}>
-                {Object.entries(e.contenu.champs).map(([cle, valeur]) => (
-                  <div key={cle}>
-                    <dt className={discret}>{cle}</dt>
-                    <dd className="break-words whitespace-pre-wrap">{valeur}</dd>
-                  </div>
-                ))}
-                {e.contenu.fichiers.map((f, rang) => (
-                  <div key={`${f.champ}-${rang}`}>
-                    <dt className={discret}>Fichier joint ({f.champ})</dt>
-                    <dd className="break-words">
-                      {f.chemin ? (
-                        <a className="underline" href={`${base}/${e.id}/fichier/${rang}`}>
-                          {f.nom}
-                        </a>
-                      ) : (
-                        `${f.nom} (non conservé)`
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </AdminCard>
-        ))
-      )}
-      {envois.length === ENVOIS_AFFICHES ? (
-        <p className={discret}>Les {ENVOIS_AFFICHES} envois les plus récents sont affichés.</p>
-      ) : null}
+        {envois.length === 0 ? (
+          <AdminEmptyState title="Aucun envoi à vérifier" />
+        ) : (
+          envois.map((e) => (
+            <AdminCard key={e.id} as="article">
+              <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                <h2 className={`font-semibold ${texte}`}>{e.formulaire}</h2>
+                <AdminBadge tone={e.robot ? "neutral" : "warning"} dot>
+                  {e.robot ? "Robot probable" : "À vérifier"}
+                </AdminBadge>
+                <span className={discret}>{date(e.le)}</span>
+              </div>
+              <p className={discret}>Champ invisible rempli avec {enClair(e.forme)}.</p>
+              {e.efface ? (
+                <p className={texte}>Contenu masqué : la personne a demandé l&apos;effacement.</p>
+              ) : !e.contenu ? (
+                <p className={texte}>Contenu illisible.</p>
+              ) : (
+                <dl className={`mt-[var(--space-admin-3)] space-y-2 ${texte}`}>
+                  {Object.entries(e.contenu.champs).map(([cle, valeur]) => (
+                    <div key={cle}>
+                      <dt className={discret}>{cle}</dt>
+                      <dd className="break-words whitespace-pre-wrap">{valeur}</dd>
+                    </div>
+                  ))}
+                  {e.contenu.fichiers.map((f, rang) => (
+                    <div key={`${f.champ}-${rang}`}>
+                      <dt className={discret}>Fichier joint ({f.champ})</dt>
+                      <dd className="break-words">
+                        {f.chemin ? (
+                          <a className="underline" href={`${base}/${e.id}/fichier/${rang}`}>
+                            {f.nom}
+                          </a>
+                        ) : (
+                          `${f.nom} (non conservé)`
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </AdminCard>
+          ))
+        )}
+        {envois.length === ENVOIS_AFFICHES ? (
+          <p className={discret}>Les {ENVOIS_AFFICHES} envois les plus récents sont affichés.</p>
+        ) : null}
+      </div>
     </AdminPageShell>
   );
 }
