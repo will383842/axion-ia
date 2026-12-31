@@ -39,6 +39,14 @@ describe("script de dépôt des annexes : il enregistre une version", () => {
     );
   });
 
+  it("registre vide : enregistre le PDF en place AVANT le nouveau", () => {
+    const enPlace = code.indexOf("deposerVersionAnnexe(doc, ancien");
+    const nouveau = code.indexOf("deposerVersionAnnexe(doc, pdf");
+    expect(enPlace).toBeGreaterThan(-1);
+    expect(enPlace).toBeLessThan(nouveau);
+    expect(code.slice(0, enPlace)).toMatch(/connues\.length === 0/);
+  });
+
   it("n'écrit plus la clé fixe elle-même (deposerVersionAnnexe s'en charge)", () => {
     expect(code).not.toMatch(/uploadToR2\(\s*doc\.cleR2/);
   });

@@ -18,6 +18,9 @@
  * Attention : redéposer une ANCIENNE version déjà enregistrée (A, puis B, puis A) rend « déjà
  * enregistrée » et la version courante reste B ; pour revenir à A, retirer B (`retiree_at`).
  * La version remplacée est d'abord copiée sous `documents-apporteurs/archives/` (clé datée).
+ * PREMIÈRE VERSION : si le registre du document est vide, le PDF en place est enregistré AVANT le nouveau.
+ * Sans cela, le nouveau deviendrait la première version, et les contrats déjà signés montreraient une fiche
+ * que leurs signataires n'ont pas signée (`avenant/fiche-du-dossier.ts`).
  * Le journal de chaque e-mail « contrat signé » note les 16 premiers caractères du sha256 de
  * chaque annexe jointe, et la remise est tracée (`ApporteurDocumentRemis`).
  *
@@ -49,7 +52,10 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 
-import { deposerVersionAnnexe } from "@/features/apporteurs-reseau/annexes-versions";
+import {
+  deposerVersionAnnexe,
+  listerVersions,
+} from "@/features/apporteurs-reseau/annexes-versions";
 import {
   DOCUMENTS_ANNEXES,
   PREFIXE_DOCUMENTS_APPORTEURS,
@@ -90,6 +96,13 @@ async function main(): Promise<void> {
       console.log(
         `${d.id.padEnd(20)} ${d.cleR2.padEnd(55)} ${entete ? `déposé (${mo(entete.taille)})` : "absent (non joint)"}`,
       );
+      if (d.versionnee === false) continue;
+      const versions = await listerVersions(d.id);
+      if (versions.length === 0) console.log("    aucune version enregistrée");
+      for (const v of versions)
+        console.log(
+          `    ${v.sha256.slice(0, 16)} déposée le ${v.deposeAt.toISOString()}${v.retireeAt ? " (retirée)" : ""}`,
+        );
     }
     return;
   }
@@ -139,6 +152,20 @@ async function main(): Promise<void> {
       const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${doc.id}-${new Date().toISOString().replace(/[:.]/g, "-")}-${shaAncien.slice(0, 16)}.pdf`;
       await uploadToR2(cleArchive, ancien, "application/pdf", { sha256: shaAncien });
       console.log(`Version remplacée gardée : ${cleArchive} (sha256 ${shaAncien})`);
+      if (doc.versionnee !== false) {
+        const connues = await listerVersions(doc.id);
+        if (connues.length === 0) {
+          await deposerVersionAnnexe(doc, ancien, {
+            deposePar: "script-deposer-document-joint (version en place)",
+          });
+          console.log(`Registre vide : version en place enregistrée d'abord (sha256 ${shaAncien})`);
+        } else if (!connues.some((v) => v.sha256 === shaAncien)) {
+          console.error(
+            "Le PDF en place n'est pas dans le registre, qui n'est pas vide : rien n'est déposé. Une personne doit regarder quelle fiche a été signée.",
+          );
+          process.exit(1);
+        }
+      }
     }
   }
   // Pas de retour anticipé « même sha256 » : redéposer le document en ligne enregistre sa première version.
