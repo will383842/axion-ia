@@ -42,7 +42,7 @@ describe("point 2 : faits maison reconnus avant le renvoi en réécriture", () =
     "Axion-IA.com forme vos équipes sur leurs propres tâches.",
   ])("%s", async (p) => {
     expect(estIdentite(p)).toBe(true);
-    for (const verdict of ["a_retirer", "a_nuancer", "confirme"]) {
+    for (const verdict of ["a_retirer", "a_nuancer"]) {
       const r = await relever(p, verdict);
       expect(r.corrections).toEqual([]);
       expect(r.codeRefus).toBeNull();

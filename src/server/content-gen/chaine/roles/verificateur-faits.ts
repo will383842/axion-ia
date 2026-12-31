@@ -515,8 +515,7 @@ export async function verifierFaits(
       }
       return ligne;
     })
-    // Faits maison, quel que soit le verdict du modèle : écartés AVANT tout renvoi en réécriture.
-    .filter((l) => !(l.motif !== null && neDitQueLIdentite(e, l.affirmation)));
+    .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
 
   const titres = intertitresDe(e.bodyHtml);
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.

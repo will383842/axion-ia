@@ -33,7 +33,7 @@ function questionsDeLaPage(texte: string): string[] {
       .replace(/[*_]{2}/g, "")
       .trim();
     if (titre) return [nette];
-    return nette.split(/(?<=[.!?…:])\s+/u).filter((s) => s.endsWith("?"));
+    return nette.split(/(?<=[.!?…])\s+/u).filter((s) => s.endsWith("?"));
   });
 }
 
