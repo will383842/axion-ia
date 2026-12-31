@@ -261,3 +261,49 @@ describe("C44 : l'éditeur connaît les adresses du dossier", () => {
     expect(r).toMatchObject({ verdict: "inchange", motifRejet: "regle_de_marque" });
   });
 });
+
+describe("editerForme : phrases à ramener à la source", () => {
+  const nuance = {
+    section: 1,
+    probleme: "affirmation_a_nuancer : x",
+    attendu: "x",
+    verification: {
+      motif: "a_nuancer_sensible",
+      affirmation: "Les PME doivent toutes le faire.",
+      nuance: {
+        remarque: "La source ne dit pas cela.",
+        extrait: faits[0]!.extrait,
+        sourceUrl: faits[0]!.url,
+      },
+    },
+  };
+  const invite = async (o: Partial<EntreeEdition>) => {
+    let vu: Parameters<AppelModele>[0] | undefined;
+    await editerForme(
+      entree(o),
+      async (req) => {
+        vu ??= req;
+        return rend({})(req);
+      },
+      new CompteurCout(),
+    );
+    return vu!;
+  };
+
+  it("la nuance est dans l'invite, avec l'extrait et la consigne d'exception", async () => {
+    const r = await invite({ nuances: [nuance] });
+    expect(r.user).toContain("phrases-a-ramener-a-la-source");
+    expect(r.user).toContain("Les PME doivent toutes le faire.");
+    expect(r.user).toContain("La source ne dit pas cela.");
+    expect(r.user).toContain(faits[0]!.extrait);
+    expect(r.system).toContain("phrases-a-ramener-a-la-source");
+  });
+
+  it("sans nuance, invite identique à l'octet", async () => {
+    const sans = await invite({});
+    const vide = await invite({ nuances: [] });
+    expect(vide.system).toBe(sans.system);
+    expect(vide.user).toBe(sans.user);
+    expect(sans.system + sans.user).not.toContain("phrases-a-ramener");
+  });
+});

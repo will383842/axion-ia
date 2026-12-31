@@ -167,9 +167,27 @@ describe("verifierEligibiliteAutofacture", () => {
 });
 
 describe("fenêtre de contestation", () => {
-  it("court 8 jours depuis la TRANSMISSION", () => {
+  it("court 8 jours depuis la TRANSMISSION, jusqu'à la fin du 8e jour à Paris", () => {
     expect(DELAI_CONTESTATION_JOURS).toBe(8);
-    expect(dateLimiteContestation(LE_10).toISOString()).toBe("2026-09-18T09:00:00.000Z");
+    expect(dateLimiteContestation(LE_10).toISOString()).toBe("2026-09-18T21:59:59.999Z");
+  });
+
+  it("garde les 8 jours quand l'heure d'hiver tombe dans la fenêtre", () => {
+    // Transmise le 25/10/2027 à 0 h 50 à Paris : le terme est le 02/11 à minuit moins une.
+    const transmise = new Date("2027-10-24T22:50:00.000Z");
+    expect(dateLimiteContestation(transmise).toISOString()).toBe("2027-11-02T22:59:59.999Z");
+  });
+
+  it("garde les 8 jours quand l'heure d'été tombe dans la fenêtre", () => {
+    // Transmise le 20/03/2027 à 0 h 50 à Paris : terme le 28/03, jour du changement d'heure.
+    const transmise = new Date("2027-03-19T23:50:00.000Z");
+    expect(dateLimiteContestation(transmise).toISOString()).toBe("2027-03-28T21:59:59.999Z");
+  });
+
+  it("ne raccourcit rien avant la bascule : le terme suit le jour écrit, à Paris", () => {
+    // 10/12/2026 à 0 h 50 à Paris : l'e-mail et le PDF disent « jusqu'au 18 inclus ».
+    const transmise = new Date("2026-12-09T23:50:00.000Z");
+    expect(dateLimiteContestation(transmise).toISOString()).toBe("2026-12-18T22:59:59.999Z");
   });
 
   it("ne mute pas la date reçue", () => {
