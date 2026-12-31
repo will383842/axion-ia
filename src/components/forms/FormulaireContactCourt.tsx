@@ -193,32 +193,32 @@ export function FormulaireContactCourt() {
       fd.set("consent", "true");
       // Objet de la demande : liens profonds (`?type=`, `?subType=`) lus à l'envoi, puis le choix fait à la main.
       const sp = new URLSearchParams(window.location.search);
-      const typeUrl = sp.get("type");
-      if (typeUrl && (UNIFIED_CONTACT_TYPES as readonly string[]).includes(typeUrl))
-        fd.set("type", typeUrl);
-      const subType = sp.get("subType");
-      if (subType && subType.length <= 80) fd.set("subType", subType);
+      const typeDemande = sp.get("type") ?? "";
+      const sousTypeDemande = sp.get("subType") ?? "";
+      let type = (UNIFIED_CONTACT_TYPES as readonly string[]).includes(typeDemande)
+        ? typeDemande
+        : "";
+      let subType = sousTypeDemande.length <= 80 ? sousTypeDemande : "";
       // Un choix différent de la valeur de départ est un choix fait à la main.
-      const valeurChoisie = String(fd.get("objet") ?? "");
-      const choix = OBJETS.find((o) => o.valeur === valeurChoisie);
+      const choix = OBJETS.find((o) => o.valeur === objetRef.current?.value);
       const depart = objetDeLAdresse(sp);
       if (!choix && depart) {
         // Retour à l'option vide : envoi comme sans paramètre.
-        fd.delete("type");
-        fd.delete("subType");
+        type = "";
+        subType = "";
       } else if (choix && choix.valeur !== depart) {
         const projet = choix.valeur === "projet";
-        if (projet && (TYPE_GROUPS.projet as readonly string[]).includes(typeUrl ?? "")) {
+        if (projet && (TYPE_GROUPS.projet as readonly string[]).includes(typeDemande)) {
           // L'adresse précise déjà le projet : type et sous-type sont gardés.
-        } else if (projet && typeUrl && !fd.has("type") && fd.has("subType")) {
-          fd.set("type", choix.type); // type d'adresse inconnu : le sous-type est gardé
+        } else if (projet && typeDemande && !type && subType) {
+          type = choix.type; // type d'adresse inconnu : le sous-type est gardé
         } else {
-          fd.set("type", choix.type);
-          if (choix.subType) fd.set("subType", choix.subType);
-          else fd.delete("subType");
+          type = choix.type;
+          subType = choix.subType ?? "";
         }
       }
-      fd.delete("objet");
+      if (type) fd.set("type", type);
+      if (subType) fd.set("subType", subType);
       // Zéro friction : on n'empêche pas l'envoi sans jeton Turnstile (le serveur soft-fail ; leurre et limite
       // de fréquence protègent).
       if (turnstileToken) fd.set("cf-turnstile-response", turnstileToken);
@@ -335,7 +335,7 @@ export function FormulaireContactCourt() {
           </div>
           <div className="cr-champ">
             <label htmlFor="f-objet">Votre demande concerne… (facultatif)</label>
-            <select id="f-objet" name="objet" ref={objetRef} defaultValue="">
+            <select id="f-objet" ref={objetRef} defaultValue="">
               <option value="">Choisissez si vous le souhaitez</option>
               {OBJETS.map((o) => (
                 <option key={o.valeur} value={o.valeur}>
