@@ -153,3 +153,15 @@ describe("Ma page web : changer de compte bancaire", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("recette N3 : nouvel espace au téléphone", () => {
+  it("le formulaire est sous la règle des 18 px (`data-page-b`) ; éteint, rien n'est ajouté", async () => {
+    expect(await rendre()).not.toContain("data-page-b");
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    try {
+      expect(await rendre()).toContain('data-page-b=""');
+    } finally {
+      delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+    }
+  });
+});

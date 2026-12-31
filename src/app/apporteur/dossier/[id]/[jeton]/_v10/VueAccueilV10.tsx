@@ -76,6 +76,7 @@ import {
   argentEnAttente,
   feuilleDuVersement,
   prochainVersement,
+  duEnPreparation,
 } from "./commissions/prochain-versement";
 import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
@@ -96,14 +97,9 @@ import { Bloc } from "./blocs/Bloc";
 import { lireVosChallenges } from "./challenge/lecture";
 import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
 import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
+import { dateEspace } from "./textes-v10/challenge";
 
-const jourParis = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const jourParis = (d: Date): string => dateEspace(d);
 /** Mise en forme seule d'un montant déjà calculé : jamais un calcul. */
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
@@ -329,23 +325,32 @@ export async function VueAccueilV10({
   const prochain =
     espaceCommissions === null ? null : prochainVersement(espaceCommissions, maintenant);
   const feuille = espaceCommissions && feuilleDuVersement(espaceCommissions, maintenant);
+  // Entre la naissance de la commission et la facture : le montant dû, sans date.
+  const du =
+    espaceCommissions === null || virementIndisponible ? null : duEnPreparation(espaceCommissions);
   const chiffre: ChiffreVersement | null = !commissions
     ? null
     : espaceCommissions?.virementsGeles && argentEnAttente(espaceCommissions)
       ? { genre: "gele", phrase: V.gel[espaceCommissions.virementsGeles] }
-      : prochain === null
+      : prochain === null && du !== null
         ? {
-            genre: "aucun",
-            phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
+            genre: "montant",
+            montant: `${euros(du).replace(/ (?=€)/, "\u00a0")} HT`,
+            quand: T.duFactureEnPreparation,
           }
-        : prochain.htCents === null
-          ? { genre: "verification", quand: prochain.quand }
-          : {
-              genre: "montant",
-              montant: `${euros(prochain.htCents)} HT`,
-              quand: prochain.quand,
-              ...(feuille ? { feuille } : {}),
-            };
+        : prochain === null
+          ? {
+              genre: "aucun",
+              phrase: virementIndisponible ? ACCUEIL.virementIndisponible : ACCUEIL.aucunVirement,
+            }
+          : prochain.htCents === null
+            ? { genre: "verification", quand: prochain.quand }
+            : {
+                genre: "montant",
+                montant: `${euros(prochain.htCents)} HT`,
+                quand: prochain.quand,
+                ...(feuille ? { feuille } : {}),
+              };
 
   const fiche = fichesActives
     ? (fichesAffichables().find((f) => f.cle === "journee-ia") ?? null)

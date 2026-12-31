@@ -283,6 +283,11 @@ export function ReleveMensuelPdf({
           </View>
         )}
 
+        {c.aDeduireHtCents && !c.aVerser?.repriseEnAttenteCents ? (
+          <Text style={styles.ligne}>
+            {txt(`À déduire de vos prochaines commissions : ${eur(c.aDeduireHtCents)} HT`)}
+          </Text>
+        ) : null}
         {c.aVerser ? (
           <Section titre={`À verser début ${libelleMois(c.aVerser.moisVersement)}`}>
             <Rangee

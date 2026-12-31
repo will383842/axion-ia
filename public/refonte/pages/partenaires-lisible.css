@@ -9,3 +9,15 @@
     font-size: 0.875rem;
   }
 }
+/* Styles que seule la feuille du blog donnait : puces, liens des conditions, accent de la carte de fin. */
+.p27 .pa-pts {
+  list-style: disc;
+}
+.p27 .pa-mini a {
+  text-decoration: underline;
+}
+.p27 .pa-fin .acc {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}

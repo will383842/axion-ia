@@ -14,7 +14,7 @@ import { lireJetonDemande } from "@/features/tour-de-france/jeton-demande";
 const mocks = vi.hoisted(() => ({
   enregistrerDemande: vi.fn(),
   checkRateLimit: vi.fn(),
-  signalerHoneypot: vi.fn(),
+  retenirEnvoiPiege: vi.fn(async () => true),
   revalidatePath: vi.fn(),
   captureException: vi.fn(),
   captureMessage: vi.fn((..._a: unknown[]) => undefined),
@@ -40,8 +40,8 @@ vi.mock("@/features/tour-de-france/alertes", () => ({
   programmerAlerteDemande: mocks.programmerAlerteDemande,
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: mocks.checkRateLimit }));
-vi.mock("@/lib/security/honeypot-observable", () => ({
-  signalerHoneypot: mocks.signalerHoneypot,
+vi.mock("@/server/securite/envois-pieges", () => ({
+  retenirEnvoiPiege: mocks.retenirEnvoiPiege,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.7" }));
 
@@ -90,9 +90,13 @@ beforeEach(() => {
 });
 
 describe("la mini-demande du Tour", () => {
-  it("leurre rempli : trace, redirection normale vers la visio, RIEN d'enregistré", async () => {
+  it("leurre rempli : envoi gardé à part, redirection normale vers la visio, aucune demande", async () => {
     const url = await destination(formulaire({ website: "https://robot.example" }));
-    expect(mocks.signalerHoneypot).toHaveBeenCalledWith("tour-demande", "https://robot.example");
+    expect(mocks.retenirEnvoiPiege).toHaveBeenCalledWith(
+      "tour-demande",
+      "https://robot.example",
+      expect.any(FormData),
+    );
     expect(mocks.enregistrerDemande).not.toHaveBeenCalled();
     expect(mocks.checkRateLimit).not.toHaveBeenCalled();
     expect(url.pathname).toBe("/fr/appel/tour-france-ia");

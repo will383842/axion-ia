@@ -1,6 +1,6 @@
 /**
  * Ouverture automatique par groupes des pages « apporteur d'affaires » : les groupes et les seuils. Module pur.
- * Les treize pages du plancher sont dans `../interrupteurs.ts`. L'ordre des groupes est l'ordre d'ouverture.
+ * Les quatorze pages du plancher sont dans `../interrupteurs.ts`. L'ordre des groupes est l'ordre d'ouverture.
  */
 export interface VaguePages {
   nom: string;
@@ -52,7 +52,6 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
     nom: "vague-4",
     slugs: [
       "travailler-sans-patron-apporteur-d-affaires",
-      "artisan-apporteur-d-affaires",
       "commercant-apporteur-d-affaires",
       "commission-pour-recommander-une-journee-d-ia",
       "revendeur-ia-ou-apporteur-d-affaires",

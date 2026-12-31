@@ -49,6 +49,8 @@ export interface KitImportSummary {
   items: Array<{ slug: string; slot: string; action: "created" | "updated" | "unchanged" }>;
   unmappedFolders: string[];
   errors: string[];
+  /** Documents importés alors que l'antivirus n'a pas rendu de verdict. */
+  sansControle: string[];
 }
 
 interface SlotBundle {
@@ -75,6 +77,7 @@ export async function importKitFromZip(
     items: [],
     unmappedFolders: [],
     errors: [],
+    sansControle: [],
   };
 
   if (zipBuffer.length > MAX_ZIP_BYTES) {
@@ -267,6 +270,7 @@ export async function importKitFromZip(
         return ver.id;
       });
       if (sansControle) {
+        summary.sansControle.push(`${b.slug}/${b.slot}`);
         await signalerAccepteSansControle(CIRCUIT_ANTIVIRUS, {
           type: "InterventionDocumentVersion",
           id: versionId,

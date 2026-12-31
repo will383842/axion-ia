@@ -1,5 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
-import { planifierFiche, upsertFact, MARQUEUR_DOCTRINE } from "./seed-kb-facts";
+import {
+  planifierFiche,
+  seedKbFacts,
+  titreEtDescription,
+  upsertFact,
+  MARQUEUR_DOCTRINE,
+} from "./seed-kb-facts";
+import { TITRES_FICHES } from "../../../src/server/content-gen/kb/titres-fiches";
 import { verifierDoctrineFiche } from "../../../src/lib/knowledge/banned-words";
 
 const propre = verifierDoctrineFiche({ fait: "Une PME peut commencer simplement." });
@@ -148,5 +155,52 @@ describe("faits qui passeraient en brouillon au prochain seed", () => {
     ).map((f) => f.id);
     // Si ce test rougit, la liste ci-dessous est celle des faits à corriger AVANT le seed.
     expect(enBrouillon).toEqual([]);
+  });
+});
+
+describe("titres et descriptions écrits par le seed", () => {
+  it("fiche avec entrée : titre, metaTitle, excerpt et metaDescription viennent du fichier", async () => {
+    const { ALL_KB_FACTS } = await import("./seed-kb-facts");
+    const fiche = ALL_KB_FACTS.find((f) => f.id === "audit-003")!;
+    const { prisma } = fauxPrisma(null);
+    await upsertFact(prisma as never, fiche);
+    const { titre, description } = TITRES_FICHES["audit-003"]!;
+    const appel = prisma.knowledgeTranslation.upsert.mock.calls[0] as unknown as [
+      { create: Record<string, string>; update: Record<string, string> },
+    ];
+    for (const ecrit of [appel[0].create, appel[0].update]) {
+      expect(ecrit).toMatchObject({
+        title: titre,
+        metaTitle: titre,
+        excerpt: description,
+        metaDescription: description,
+      });
+      expect(ecrit.bodyText).toContain(fiche.text);
+    }
+  });
+
+  it("sans entrée : première phrase entière, sinon coupe au dernier mot", () => {
+    const court = "Une PME peut commencer simplement. La suite vient après, plus tard et à part.";
+    expect(titreEtDescription("x-1", court).titre).toBe("Une PME peut commencer simplement");
+    const { titre, description } = titreEtDescription("x-1", `${"entreprise ".repeat(30)}fin.`);
+    for (const t of [titre, description]) expect(t).toMatch(/^(?:entreprise )*entreprise…$/);
+    expect(titre.length).toBeLessThanOrEqual(60);
+    expect(description.length).toBeLessThanOrEqual(155);
+  });
+
+  it("form-087 et form-088 ne sont jamais écrites, et restent gardées par la réconciliation", async () => {
+    const { prisma, upsert } = fauxPrisma(null);
+    const findMany = vi.fn(async () => []);
+    const updateMany = vi.fn(async (_a: { where: { slug: { notIn: string[] } } }) => ({
+      count: 0,
+    }));
+    Object.assign(prisma.knowledgeEntry, { findMany, updateMany });
+    await seedKbFacts(prisma as never);
+    const ecrits = upsert.mock.calls.map((c) => c[0].create.slug);
+    expect(ecrits).toContain("kb-fact-form-086");
+    expect(ecrits).not.toContain("kb-fact-form-087");
+    expect(ecrits).not.toContain("kb-fact-form-088");
+    const gardes = updateMany.mock.calls[0]![0].where.slug.notIn;
+    expect(gardes).toEqual(expect.arrayContaining(["kb-fact-form-087", "kb-fact-form-088"]));
   });
 });

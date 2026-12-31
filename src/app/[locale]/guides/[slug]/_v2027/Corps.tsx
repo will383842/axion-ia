@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { CarteAction2027, EncartMilieu2027 } from "@/app/[locale]/actualites/_v2027/action";
-import { placesAction, segmenter } from "@/app/[locale]/actualites/_v2027/corps-habille";
+import {
+  bandeauxEtape,
+  placesAction,
+  segmenter,
+  titresDejaNumerotes,
+} from "@/app/[locale]/actualites/_v2027/corps-habille";
 import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
 import {
   EncartParrainage,
@@ -9,11 +14,15 @@ import {
   FinParrainage,
 } from "@/components/partenaires/EncartsParrainage";
 import { parrainageActif } from "@/lib/partenaires/offres-visibles";
-import { placerDansSegments } from "@/lib/partenaires/placement";
+import {
+  ECART_MIN_SYSTEME_PX,
+  hauteurEstimee,
+  placerDansSegments,
+} from "@/lib/partenaires/placement";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
-import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { envelopperTableaux, franciserAlts } from "@/server/content-gen/blog/transformations";
 import {
   Visuel,
   dateCourte,
@@ -140,7 +149,10 @@ export async function CorpsGuide2027({
           ),
         )
       : null;
-  const html = sommaire ? prefixerLiensInternes(sommaire.html, "fr") : null;
+  // Tableaux larges : région défilante atteignable au clavier, comme sur le blog.
+  const html = sommaire
+    ? envelopperTableaux(prefixerLiensInternes(sommaire.html, "fr"), "Tableau")
+    : null;
   const paragraphes = guide.body
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -176,7 +188,26 @@ export async function CorpsGuide2027({
       : segmenter(html);
   const encarts = parrainageActif();
   const partenaires =
-    encarts && segments.length > 0 ? placerDansSegments({ segments, gabarit: "guide" }) : null;
+    encarts && segments.length > 0
+      ? placerDansSegments({ segments, gabarit: "guide", pasDeSystemeEnTete: true })
+      : null;
+  const bandeaux = guide.hasStructuredSteps ? new Map<number, number>() : bandeauxEtape(segments);
+  const sansNumeros = titresDejaNumerotes(segments);
+  // Guide en étapes : Systeme.io après la liste si 900 px suivent avant la carte de fin (et le séparent
+  // de Finom), sinon après « À lire aussi », sinon rien.
+  const lireAussi = liees.length > 0 || adjacentes.prev !== null || adjacentes.next !== null;
+  const apresListe = guide.expertQuote ? `<p>${guide.expertQuote.text}</p>` : "";
+  const systemeEtapes =
+    !guide.hasStructuredSteps || !partenaires
+      ? null
+      : hauteurEstimee(apresListe) >= ECART_MIN_SYSTEME_PX &&
+          partenaires.finomApres !== 1 &&
+          (partenaires.finomApres === null ||
+            hauteurEstimee(segments[1]?.html ?? "") >= ECART_MIN_SYSTEME_PX)
+        ? "liste"
+        : lireAussi
+          ? "lire-aussi"
+          : null;
   // Dans un guide en étapes, l'encart d'action se pose à la fin d'une étape, dans son élément de liste.
   const actions = placesAction(
     guide.hasStructuredSteps
@@ -221,6 +252,10 @@ export async function CorpsGuide2027({
           accent: typoFr(guide.title.slice(coupe + 3)),
         }
       : typoFr(guide.title);
+
+  const finPartenaires = encarts ? (
+    <FinParrainage maintenant={maintenant} cible={partenaires?.finCible ?? true} feuille={false} />
+  ) : null;
 
   return (
     <CadrePage2027 cle="guide">
@@ -365,9 +400,12 @@ export async function CorpsGuide2027({
                       ))}
                     </ol>
                     {apres(1)}
+                    {systemeEtapes === "liste" ? (
+                      <EncartSystemeIo maintenant={maintenant} feuille={false} />
+                    ) : null}
                   </>
                 ) : (
-                  <div className="ac-texte">
+                  <div className={sansNumeros ? "ac-texte ac-texte--sans-num" : "ac-texte"}>
                     {html === null ? (
                       <div className="ac-art">
                         {paragraphes.map((p, i) => (
@@ -377,6 +415,11 @@ export async function CorpsGuide2027({
                     ) : (
                       segments.map((s, i) => (
                         <Fragment key={i}>
+                          {bandeaux.has(i) ? (
+                            <p className="ac-etape">
+                              Étape {bandeaux.get(i)} sur {bandeaux.size}
+                            </p>
+                          ) : null}
                           {s.html.trim() ? (
                             <div className="ac-art" dangerouslySetInnerHTML={{ __html: s.html }} />
                           ) : null}
@@ -396,13 +439,7 @@ export async function CorpsGuide2027({
                     </figcaption>
                   </figure>
                 ) : null}
-                {encarts ? (
-                  <FinParrainage
-                    maintenant={maintenant}
-                    cible={partenaires?.finCible ?? true}
-                    feuille={false}
-                  />
-                ) : null}
+                {finPartenaires}
                 <p className="ac-ia">
                   <strong>Rédaction.</strong> {MENTION_GUIDE_2027}{" "}
                   <Link href="/fr/transparence" prefetch={false}>
@@ -577,6 +614,14 @@ export async function CorpsGuide2027({
             </Link>
           </p>
         </Section>
+      ) : null}
+
+      {systemeEtapes === "lire-aussi" ? (
+        <div className="p27-sec">
+          <div className="p27-in">
+            <EncartSystemeIo maintenant={maintenant} feuille={false} />
+          </div>
+        </div>
       ) : null}
 
       {apercu ? null : (

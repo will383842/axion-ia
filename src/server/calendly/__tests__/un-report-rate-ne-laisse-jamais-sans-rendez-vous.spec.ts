@@ -352,3 +352,21 @@ describe("le prospect ne retape rien", () => {
     expect(d.manque).toContain("numéro");
   });
 });
+
+describe("« Vous êtes… » ne concerne pas le report", () => {
+  it("après la date de bascule, un report sans profil passe", async () => {
+    vi.useFakeTimers({ now: new Date("2027-03-01T10:00:00Z"), toFake: ["Date"] });
+    try {
+      const { f } = reseau(CREEE);
+      vi.stubGlobal("fetch", f);
+      const r = await reporterRendezVous(
+        source(),
+        EVENT_TYPE,
+        new Date("2027-03-05T09:30:00.000Z"),
+      );
+      expect(r.ok).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

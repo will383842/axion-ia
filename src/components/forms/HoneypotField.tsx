@@ -3,9 +3,9 @@
  *
  * Sprint Correctif S+1 (P0-S1-4 2026-05-16) — DRY pour les 6 forms publics.
  *
- * Pattern : `<input name="website">` est laissé vide par les humains et rempli
- * par les bots qui auto-remplissent tous les champs. Côté serveur, on rejette
- * toute submission où `formData.get("website")` n'est pas vide.
+ * Le champ (`NOM_DU_LEURRE`) est laissé vide par les humains et rempli par les robots qui
+ * remplissent tout. Côté serveur, un envoi qui le remplit est GARDÉ et marqué « à vérifier »
+ * (`server/securite/envois-pieges.ts`), sans accusé ni message.
  *
  * Accessibilité : `tabIndex={-1}`, `aria-hidden="true"`, `autoComplete="off"`,
  * caché en CSS (off-screen + opacité 0). Les lecteurs d'écran l'ignorent.
@@ -16,11 +16,13 @@
  * lue depuis le DOM dans le payload.
  */
 
+import { NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
+
 export function HoneypotField(): React.JSX.Element {
   return (
     <input
       type="text"
-      name="website"
+      name={NOM_DU_LEURRE}
       tabIndex={-1}
       autoComplete="off"
       aria-hidden="true"
@@ -42,6 +44,7 @@ export function HoneypotField(): React.JSX.Element {
       readOnly
       data-lpignore="true"
       data-1p-ignore
+      data-bwignore="true"
       data-form-type="other"
       style={{ position: "absolute", left: "-9999px", opacity: 0 }}
     />

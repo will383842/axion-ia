@@ -1,3 +1,4 @@
+import { resoudreConference } from "@/features/admin-rendezvous/visio-serveur";
 import { canalDuRendezVous } from "@/server/calendly/canal";
 import { liensPourEmail } from "@/server/calendly/liens-rendez-vous";
 import { reservationDirecteActive } from "@/server/calendly/formulaire-reservation";
@@ -607,6 +608,12 @@ export async function executerPassage(
       actif: reservationDirecteActive(),
     });
 
+    // Calendly enregistre pour un Meet une redirection `calendly.com/events/…` : l'e-mail
+    // porte le vrai lien. Résolution en échec (ou autre lieu) : la valeur en base, et il part.
+    const lieu = rdv.location
+      ? ((await resoudreConference(rdv.location)) ?? rdv.location)
+      : rdv.location;
+
     let miseEnFile: { enqueued: boolean } | null = null;
     try {
       miseEnFile = await enqueueEmail(p.job, rdv.inviteeEmail, "fr", {
@@ -615,7 +622,7 @@ export async function executerPassage(
         heure: heureParis(rdv.startTime),
         ...(p.avecDate ? { date: dateParis(rdv.startTime) } : {}),
         ...(dureeMinutes && dureeMinutes > 0 ? { dureeMinutes } : {}),
-        ...(rdv.location ? { lieu: rdv.location } : {}),
+        ...(lieu ? { lieu } : {}),
         // 🔑 Dérivé ICI, où la charge brute est disponible — et pas dans le
         // gabarit, qui ne voit que le texte. Le gabarit sait retomber sur la
         // forme, mais c'est son dernier recours : un rendez-vous en visio dont

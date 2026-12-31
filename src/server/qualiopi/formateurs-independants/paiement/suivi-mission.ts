@@ -38,6 +38,7 @@ import {
   prendreVerrousRemuneration,
 } from "@/server/qualiopi/remuneration/verrou-remuneration";
 
+import { avecLien } from "../lien-espace";
 import { totaliser } from "../argent/calcul-mission";
 import { jourParis } from "../argent/dates";
 import { PARAMETRES_ARGENT_FORMATEURS } from "../argent/parametres";
@@ -466,7 +467,11 @@ async function feuilles(
           entityType: "Trainer",
           entityId: m.trainerId,
           jobId,
-          payload: { prenom: t.prenom, valeurs: { jour: jours, N: String(m.manquantes.length) } },
+          payload: {
+            prenom: t.prenom,
+            ...avecLien(`/sessions/${m.sessionId}#emargement`),
+            valeurs: { jour: jours, N: String(m.manquantes.length) },
+          },
         }).catch(() => "indisponible" as const);
         if (r === "envoye") f35 += 1;
       }

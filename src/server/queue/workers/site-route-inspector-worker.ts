@@ -20,11 +20,13 @@ import { prisma } from "@/lib/prisma";
 import { extraireBalisesOg, mesurerImagePartage } from "@/server/site-explorer/og-inspection";
 import { FIN_TELECHARGEMENT, estTelechargement } from "@/server/site-explorer/raisons-hors-index";
 import type { SiteRouteInspectorJobData } from "../types";
+import type { Prisma } from "../../../../prisma/generated/client";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 const RATE_LIMIT_DELAY_MS = 2000; // 30/min = 2s entre inspections
 const DELAI_SECOND_ESSAI_MS = 5_000;
 const MAX_ROUTES_PER_RUN = 500; // sécurité : pas plus de 500 URLs par run
+const MAX_RELECTURES_MENTION = 200; // part du plafond réservée aux mentions IA à relire
 
 function isStubBuild(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
@@ -80,8 +82,17 @@ function countExternalLinks(html: string): number {
   return [...matches].length;
 }
 
-function detectAiDisclaimer(html: string): boolean {
+/**
+ * Mention des gabarits d'article, d'actualité et de guide : « Rédaction. » en gras, puis « … avec l'aide d'une IA »
+ * (`<!-- -->` : séparateur posé par React). Ancrée sur ce titre : un article qui PARLE d'IA ne la remplace pas.
+ */
+const MENTION_REDACTION_IA =
+  /<strong>Rédaction\.<\/strong>(?:<!-- -->|[^<]){0,120}?avec l(?:’|'|&#x27;)aide d(?:’|'|&#x27;)une IA/;
+
+export function detectAiDisclaimer(html: string): boolean {
   return (
+    MENTION_REDACTION_IA.test(html) ||
+    html.includes('data-aeo="ai-disclosure"') ||
     html.includes("data-ai-disclaimer") ||
     html.includes("AiContentDisclaimer") ||
     html.includes("assisté par l'IA") ||
@@ -243,23 +254,35 @@ export function startSiteRouteInspectorWorker() {
       }
 
       // Run complet : inspecte toutes les routes publiques non-draft
-      const routes = await prisma.siteRoute.findMany({
+      const aInspecter = {
+        visibility: "public",
+        status: { not: "draft" },
+        NOT: { pathPattern: { endsWith: FIN_TELECHARGEMENT } },
+        // Inspecte seulement les routes résolues (pas les templates [param])
+        type: { in: ["static", "dynamic_db", "dynamic_filesystem"] },
+      } satisfies Prisma.SiteRouteWhereInput;
+      const select = { id: true, pathRendered: true, pathPattern: true } as const;
+      // Mention IA dite absente : relue en tête à chaque passage, l'alerte se ferme dès qu'elle est vue.
+      const sansMention = await prisma.siteRoute.findMany({
+        where: { ...aInspecter, hasAiDisclaimer: false, sourceDbTable: "articles" },
+        select,
+        take: MAX_RELECTURES_MENTION,
+      });
+      const anciennes = await prisma.siteRoute.findMany({
         where: {
-          visibility: "public",
-          status: { not: "draft" },
-          NOT: { pathPattern: { endsWith: FIN_TELECHARGEMENT } },
+          ...aInspecter,
+          id: { notIn: sansMention.map((r) => r.id) },
           // Priorité aux routes jamais inspectées ou inspectées il y a > 7j
           OR: [
             { lastInspectedAt: null },
             { lastInspectedAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } },
           ],
-          // Inspecte seulement les routes résolues (pas les templates [param])
-          type: { in: ["static", "dynamic_db", "dynamic_filesystem"] },
         },
-        select: { id: true, pathRendered: true, pathPattern: true },
-        take: MAX_ROUTES_PER_RUN,
+        select,
+        take: MAX_ROUTES_PER_RUN - sansMention.length,
         orderBy: { lastInspectedAt: "asc" },
       });
+      const routes = [...sansMention, ...anciennes];
 
       console.log(`[site-route-inspector] inspecting ${routes.length} routes…`);
       let count = 0;

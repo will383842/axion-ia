@@ -219,7 +219,7 @@ describe("la page d'acceptation de l'avenant", () => {
     const t = texte(html);
     expect(t).toContain("Votre acceptation est enregistrée");
     // Date d'effet fixée : seule celle-ci est annoncée, sans renvoi contradictoire à un e-mail.
-    expect(t).toContain("Elle prend effet le 1 décembre 2026");
+    expect(t).toContain("Elle prend effet le 1er décembre 2026");
     expect(t).not.toContain("vous indiquera par e-mail");
     expect(html).not.toContain('data-testid="acceptation"');
   });

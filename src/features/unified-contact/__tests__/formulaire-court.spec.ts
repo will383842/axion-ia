@@ -55,6 +55,10 @@ describe("schéma du formulaire court", () => {
     const r = unifiedContactSchemaCourt.safeParse({ ...base, type: "formation" });
     expect(r.success && r.data.type).toBe("formation");
   });
+  it("accepte « un projet » : type « autre », sous-type « client »", () => {
+    const r = unifiedContactSchemaCourt.safeParse({ ...base, type: "autre", subType: "client" });
+    expect(r.success && [r.data.type, r.data.subType]).toEqual(["autre", "client"]);
+  });
 });
 
 describe("branchement dans traiter.ts", () => {
@@ -71,7 +75,7 @@ describe("branchement dans traiter.ts", () => {
   });
   it("le leurre, la limite de fréquence et Turnstile passent AVANT le schéma", () => {
     const i = src.indexOf("unifiedContactSchemaCourt.safeParse");
-    for (const m of ["checkRateLimit(", 'formData.get("website")', "verifyTurnstile("]) {
+    for (const m of ["checkRateLimit(", "lireLeurre(formData)", "verifyTurnstile("]) {
       expect(src.indexOf(m)).toBeGreaterThan(-1);
       expect(src.indexOf(m)).toBeLessThan(i);
     }

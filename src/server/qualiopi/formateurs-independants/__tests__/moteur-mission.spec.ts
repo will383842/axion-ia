@@ -150,6 +150,7 @@ function allumer() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.invalid");
   h.etat.settings.clear();
   h.etat.engageantes = 1;
   h.etat.opco = 0;
@@ -467,11 +468,19 @@ describe("lettre due (T8)", () => {
       ]
     )[0];
     expect(e.gabarit).toBe("formateur-mission-en-attente");
+    expect(e.payload.lien).toBe("https://exemple.invalid/fr/espace-formateur/dossier");
     const v = varianteDe(e.gabarit, e.payload);
     const vides = [v.objet, ...v.paragraphes]
       .map((t) => remplir(t, e.payload))
       .filter((t) => CROCHET_NON_REMPLI.test(t));
     expect(vides).toEqual([]);
+  });
+
+  it("F32 — seul le contrat manque : le bouton reste à l'accueil de l'espace", async () => {
+    h.etat.gardeRefus = [MANQUES_MISSION.contrat];
+    await reevaluerMission(MISSION, "passage", MAINTENANT);
+    const e = (h.envoyer.mock.calls[0] as unknown as [{ payload: Record<string, unknown> }])[0];
+    expect(e.payload.lien).toBe("https://exemple.invalid/fr/espace-formateur");
   });
 
   it("organisme sous-traitant ou salarié : rien (circuit propre, lot L11f)", async () => {

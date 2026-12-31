@@ -241,3 +241,12 @@ describe("page Challenge : branchement", () => {
     expect(page).toContain("suiviEnPanne={challenges === null && challengesPaliersActifs()}");
   });
 });
+
+describe("recette N4 : challenge à plusieurs niveaux", () => {
+  it("la phrase vaut pour tous les niveaux : aucun « au moins 10 Journées IA »", () => {
+    const c = vu({ vue: JANVIER, paliers: PALIERS, avancement: ligne({}) });
+    const t = texte(html({ c, affiche: JANVIER }));
+    expect(t).toMatch(/Pour les Journées IA facturées [^.]* à des entreprises/);
+    expect(t).not.toMatch(/pour au moins 10/i);
+  });
+});

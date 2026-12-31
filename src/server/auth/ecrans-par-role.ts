@@ -18,6 +18,8 @@ import {
   peutOuvrirDossierCandidat,
   peutOuvrirLesAvis,
   peutOuvrirRubriqueApporteurs,
+  peutVoirEnvoisAVerifier,
+  peutVoirSecurite,
 } from "@/server/auth/habilitations";
 
 type Predicat = (role: string | null) => boolean;
@@ -32,6 +34,13 @@ const reglesDe = (peutLireLesAlertes: Predicat): ReadonlyArray<Regle> => [
   // « Société » et ses rubriques ; « Fichiers » reste ouvert à tous.
   [/^\/societe(\/(?!fichiers)[a-z-]+)?(\?|$)/, peutLireLaSociete],
   [/^\/annonces(\/|\?|$)/, peutOuvrirRubriqueApporteurs],
+  // Les écrans gardés en `apporteurs_*`. Jamais tout `/apporteurs/…` : Challenges et Pilotage sont
+  // en consultation et restent proposés à tous.
+  [/^\/apporteurs(\?|$)/, peutOuvrirRubriqueApporteurs],
+  [
+    /^\/(apporteurs\/(a-traiter|entreprises|commissions|releves|retours)|contacts\/commercial|tunnels\/apporteurs|qr-codes\/cartes-apporteurs)(\/|\?|$)/,
+    peutOuvrirRubriqueApporteurs,
+  ],
   [/^\/qualiopi\/formateurs\/missions(\?|$)/, peutOuvrirDossierCandidat],
   // Les écrans de création et de dépôt (`gardePage("ecriture")`).
   [
@@ -39,6 +48,8 @@ const reglesDe = (peutLireLesAlertes: Predicat): ReadonlyArray<Regle> => [
     peutEcrire,
   ],
   [/^\/qualiopi\/a-traiter(\?|$)/, peutLireLesAlertes],
+  [/^\/securite(\?|$)/, peutVoirSecurite],
+  [/^\/contacts\/envois-a-verifier(\?|$)/, peutVoirEnvoisAVerifier],
   [/^\/avis\/(effacement|reglages)(\?|$)/, estSuperAdmin],
   [/^\/(avis|qr-codes\/avis)(\/|\?|$)/, peutOuvrirLesAvis],
 ];
@@ -62,6 +73,8 @@ export function ecransFermes(
       dossiersEtContrats: true,
       entreesFormateurs: { aFaire: true, missions: true, honoraires: true },
       virementsAFaire: true,
+      // Toutes les entrées V10 : une entrée éteinte par son interrupteur n'a rien à retirer.
+      apporteursV10: { pilotage: true, retours: true, challenges: true },
     }).map((i) => i.href.slice(base.length)),
     ...Object.values(ADMIN_LIENS_EPINGLES),
   ];

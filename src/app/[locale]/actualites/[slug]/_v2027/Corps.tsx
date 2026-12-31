@@ -1,6 +1,6 @@
 import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
-import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { envelopperTableaux, franciserAlts } from "@/server/content-gen/blog/transformations";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import Link from "next/link";
 import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
@@ -63,6 +63,7 @@ import {
   marquerSectionsCles,
   placesAction,
   segmenter,
+  titresDejaNumerotes,
 } from "../../_v2027/corps-habille";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
@@ -198,7 +199,8 @@ export async function CorpsActualite2027({
   const questions = itemsPourJsonLd(restantes).map((i) => ({ q: i.question, r: i.answer }));
   // Habillage APRÈS la FAQ et le JSON-LD : « En bref » monte dans la carte « L'essentiel ».
   const enBref = corpsPrefixe === null ? null : extraireEnBref(corpsPrefixe);
-  const html = enBref?.html ?? null;
+  // Tableaux larges : région défilante atteignable au clavier, comme sur le blog.
+  const html = enBref ? envelopperTableaux(enBref.html, "Tableau") : null;
   const segments = html === null ? [] : segmenter(html);
   const [milieu] = placesAction(segments);
   // Encarts partenaires : APRÈS le JSON-LD, la FAQ, le sommaire et le décompte des mots ; jamais en colonne.
@@ -276,6 +278,10 @@ export async function CorpsActualite2027({
         }
       : typoFr(titreEntier);
   const toc = (sommaire?.toc ?? []).filter((h) => html?.includes(`id="${h.id}"`));
+
+  const finPartenaires = encarts ? (
+    <FinParrainage maintenant={maintenant} cible feuille={false} />
+  ) : null;
 
   return (
     <CadrePage2027 cle="actualite">
@@ -418,7 +424,11 @@ export async function CorpsActualite2027({
                   </details>
                 ) : null}
                 {encarts ? <FeuillePartenaires /> : null}
-                <div className="ac-texte">
+                <div
+                  className={
+                    titresDejaNumerotes(segments) ? "ac-texte ac-texte--sans-num" : "ac-texte"
+                  }
+                >
                   {html === null ? (
                     <div className="ac-art">
                       {paragraphes.map((p, i) => (
@@ -462,7 +472,7 @@ export async function CorpsActualite2027({
                     </figcaption>
                   </figure>
                 ) : null}
-                {encarts ? <FinParrainage maintenant={maintenant} cible feuille={false} /> : null}
+                {finPartenaires}
                 <p className="ac-ia">
                   <strong>Rédaction.</strong> {MENTION_IA_2027}{" "}
                   <Link href="/fr/transparence" prefetch={false}>

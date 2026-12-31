@@ -21,6 +21,7 @@ import {
   RATE_LIMIT_PREFIX,
   estOuvert,
 } from "@/lib/barometre-questionnaire/constantes";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 
 export type EnvoiState = { ok: true } | { ok: false; error: string };
 
@@ -39,9 +40,22 @@ export async function envoyerReponsesBarometre(input: unknown): Promise<EnvoiSta
     if (!parsed.success) return { ok: false, error: "Réponses invalides." };
     const d = parsed.data;
 
-    // Pot de miel / délai trop court : succès silencieux, aucune écriture.
-    if (d.website && d.website.trim().length > 0) return { ok: true };
-    if (Date.now() - d.startedAt < MIN_FILL_MS) return { ok: true };
+    // Champ invisible ou délai trop court : rien dans les chiffres, l'envoi est gardé à part.
+    const retenu = { anonyme: true, codeRetraitHash: d.codeRetraitHash };
+    if (d.website && d.website.trim().length > 0) {
+      // Gardé et marqué « à vérifier », jamais jeté.
+      return (await retenirEnvoiPiege("barometre-questionnaire", d.website, d, retenu))
+        ? { ok: true }
+        : { ok: false, error: MESSAGE_NON_GARDE };
+    }
+    if (Date.now() - d.startedAt < MIN_FILL_MS) {
+      return (await retenirEnvoiPiege("barometre-questionnaire", undefined, d, {
+        ...retenu,
+        motif: "delai",
+      }))
+        ? { ok: true }
+        : { ok: false, error: MESSAGE_NON_GARDE };
+    }
 
     // Limite de débit par EMPREINTE d'IP (jamais l'IP en clair dans la clé Redis).
     const ip = await getClientIp();

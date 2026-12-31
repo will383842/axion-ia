@@ -22,7 +22,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { CalendlyInlineWidget } from "@/components/booking/CalendlyInlineWidget";
-import { reservationDirecteActive } from "@/server/calendly/formulaire-reservation";
+import { CHAMPS, reservationDirecteActive } from "@/server/calendly/formulaire-reservation";
 import { CalendlyEventCapture } from "@/components/booking/CalendlyEventCapture";
 import { ArriveeReservationMesure } from "@/components/lp/ArriveeReservationMesure";
 import { ArrowLeft, ArrowRight, Clock, Shield, CheckCircle, Calendar, Target } from "lucide-react";
@@ -234,6 +234,7 @@ export default async function AppelPage({ params, searchParams }: Props) {
       resolu,
       depuis,
       suivi,
+      creneauIndisponible: sp["creneau"] === "indisponible",
     });
   }
 
@@ -409,6 +410,7 @@ function parametresDuCreneau(
 ): string {
   return (
     parametresDuChoix(choix, depuis, suivi) +
+    (estUnChoixPublic(choix) ? `&${CHAMPS.profil}=client` : "") +
     (jeton ? `&${PARAM_JETON_VSL}=${encodeURIComponent(jeton)}` : "")
   );
 }

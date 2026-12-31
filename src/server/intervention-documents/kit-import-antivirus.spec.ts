@@ -72,6 +72,12 @@ describe("import ZIP des kits et antivirus", () => {
     expect(m.televerser).not.toHaveBeenCalled();
   });
 
+  it("antivirus muet : le récapitulatif dit quels documents sont entrés sans contrôle", async () => {
+    m.verifier.mockResolvedValue("muet");
+    const r = await importKitFromZip(await kit());
+    expect(r.sansControle).toHaveLength(r.created);
+  });
+
   it("antivirus muet : importé et marqué", async () => {
     m.verifier.mockResolvedValue("muet");
     const r = await importKitFromZip(await kit());

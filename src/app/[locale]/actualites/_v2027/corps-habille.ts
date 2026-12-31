@@ -93,7 +93,8 @@ export function segmenter(html: string): SegmentCorps[] {
 /**
  * Places des encarts d'action : indices des segments APRÈS lesquels les poser. À partir de 4 sections,
  * un encart avant la 3e ; `deux` : un second avant la 5e à partir de 6 sections. Une place déjà prise
- * (`pris`) est décalée d'une section, sinon abandonnée : deux encarts ne se suivent jamais.
+ * (`pris`) est décalée d'une section, sinon abandonnée. Au moins deux sections entières séparent
+ * deux encarts, sinon il n'y en a qu'un.
  */
 export function placesAction(
   segments: ReadonlyArray<SegmentCorps>,
@@ -103,12 +104,36 @@ export function placesAction(
   if (titres.length < 4) return [];
   const rangs = options.deux && titres.length >= 6 ? [2, 4] : [2];
   const places: number[] = [];
+  let precedent = -Infinity;
   for (const rang of rangs) {
-    const place = [rang, rang + 1]
-      .filter((r) => r < titres.length)
-      .map((r) => titres[r]! - 1)
-      .find((i) => !options.pris?.includes(i) && !places.includes(i));
-    if (place !== undefined) places.push(place);
+    const r = [rang, rang + 1].find(
+      (x) => x < titres.length && x - precedent >= 2 && !options.pris?.includes(titres[x]! - 1),
+    );
+    if (r === undefined) continue;
+    places.push(titres[r]! - 1);
+    precedent = r;
   }
   return places;
+}
+
+/** « Étape 1 : … », « 1. Le cadrage » : le titre porte déjà son numéro. */
+const TITRE_DEJA_NUMEROTE = /^(?:etape\s*\d+\b|\d+\s*[.)](?!\d))/;
+
+/** Vrai dès qu'un titre est déjà numéroté : la feuille ne numérote alors AUCUN titre de l'article. */
+export function titresDejaNumerotes(segments: ReadonlyArray<SegmentCorps>): boolean {
+  return segments.some((s) => s.titre && TITRE_DEJA_NUMEROTE.test(titreNormalise(s.html)));
+}
+
+/**
+ * Bandeaux « Étape n sur N » d'un guide rédigé en HTML : indice du segment → n. Vide sauf si les titres
+ * « Étape n » se suivent de 1 à N (N ≥ 2). Ni le texte ni les ancres ne changent.
+ */
+export function bandeauxEtape(segments: ReadonlyArray<SegmentCorps>): Map<number, number> {
+  const etapes = new Map<number, number>();
+  segments.forEach((s, i) => {
+    const n = s.titre ? /^etape\s*(\d+)\b/.exec(titreNormalise(s.html))?.[1] : undefined;
+    if (n !== undefined) etapes.set(i, Number(n));
+  });
+  const suite = [...etapes.values()].every((n, k) => n === k + 1);
+  return etapes.size >= 2 && suite ? etapes : new Map();
 }

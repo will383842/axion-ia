@@ -19,12 +19,15 @@ describe("route d'aperçu d'un job", () => {
   });
 
   it("refuse le jeton absent, faux, périmé ou d'un autre job, sans lire la base", async () => {
+    // Dernier caractère toujours DIFFÉRENT du vrai : un remplacement fixe tombait juste une fois sur 256.
+    const vrai = createPreviewToken("j1");
+    const jetonAltere = `${vrai.slice(0, -1)}${vrai.endsWith("0") ? "1" : "0"}`;
     for (const requete of [
       "",
       "?t=faux",
       `?t=${createPreviewToken("j1", -10)}`,
       `?t=${createPreviewToken("j2")}`,
-      `?t=${createPreviewToken("j1").slice(0, -2)}00`,
+      `?t=${jetonAltere}`,
     ]) {
       expect((await appeler(requete)).status, requete).toBe(401);
     }

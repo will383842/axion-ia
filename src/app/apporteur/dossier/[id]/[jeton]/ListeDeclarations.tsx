@@ -9,6 +9,7 @@ import {
   TEXTES_DECLARATION as T,
   texteEtatAvecReste,
 } from "./textes-declaration";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 const STYLE: Record<EtatDeclaration, string> = {
   a_l_etude: "bg-sand text-fg",
@@ -40,13 +41,7 @@ const dateCourte = (d: Date) =>
     timeZone: "Europe/Paris",
   });
 
-const date = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const date = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
 export function ListeDeclarations({
   declarations,

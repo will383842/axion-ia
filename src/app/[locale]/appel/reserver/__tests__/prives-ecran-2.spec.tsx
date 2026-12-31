@@ -153,6 +153,7 @@ describe("écran 2 des rendez-vous privés au gabarit v2027", () => {
       ]),
     );
     expect(neuf).not.toContain(CHAMPS.porte);
+    expect(neuf).not.toContain(CHAMPS.profil);
     expect(neuf).not.toContain(CHAMPS.entreprise);
   });
 

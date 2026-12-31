@@ -27,7 +27,7 @@ describe("e-mail du guide — demande venue d'un réseau", () => {
       downloadToken: D,
       unsubscribeToken: "u".repeat(64),
     });
-    expect(r.html).toContain("/fr/desabonnement?token=");
+    expect(r.html).toContain(`/api/unsubscribe?token=${"u".repeat(64)}`);
     expect(r.html).not.toContain("/fr/politique-confidentialite");
   });
 });

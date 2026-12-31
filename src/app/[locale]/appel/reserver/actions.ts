@@ -26,6 +26,7 @@
  * `reserverCreneau` rend une raison typée plutôt qu'un booléen.
  */
 
+import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import {
@@ -36,8 +37,9 @@ import {
 
 import { prevenir, signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
 import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, reserverTentative } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
+import { cleDeComptage } from "@/lib/client-ip-core";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import {
   validerFormulaire,
@@ -45,6 +47,8 @@ import {
   reservationDirecteActive,
   CHAMPS,
   PORTES,
+  jugerProfil,
+  lireProfil,
   CHAMP_LOCALE,
   CHAMP_LEURRE,
   CHAMP_DEPUIS,
@@ -66,7 +70,7 @@ import {
   avecParametre,
   lienDuCalendrier,
 } from "@/server/calendly/choix-rendez-vous";
-import { formatsProposes } from "@/server/calendly/types-reservables";
+import { estUnChoixPublic, formatsProposes } from "@/server/calendly/types-reservables";
 import { enregistrerArrivee } from "@/server/calendly/arrivee-ecriture";
 import { enregistrerDemande } from "@/server/calendly/demande-ecriture";
 import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture";
@@ -88,12 +92,25 @@ import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture"
  *
  * — **ANTI-INONDATION**, large, consommé à chaque envoi. Il n'existe que pour
  *   arrêter une machine, et 30 envois en dix minutes ne sont jamais humains.
- * — **QUOTA DE RÉSERVATION**, serré, consommé UNIQUEMENT quand on s'apprête à
+ * — **QUOTA DE RÉSERVATION**, consommé UNIQUEMENT quand on s'apprête à
  *   écrire chez Calendly. Une saisie refusée ne l'entame pas : le visiteur peut
  *   se tromper autant qu'il lui faut sans perdre son droit de réserver.
+ *
+ * Ce quota est double : serré PAR ADRESSE E-MAIL, large PAR CONNEXION, car
+ * plusieurs personnes d'une même entreprise partagent la même connexion.
+ *
+ * Un plafond commun, large, s'ajoute pour les connexions IPv6 : un même poste peut y disposer de
+ * nombreux réseaux. Il ne compte pas les connexions IPv4.
  */
 const ANTI_INONDATION = { limit: 30, windowSec: 600 } as const;
-const QUOTA_RESERVATION = { limit: 3, windowSec: 3_600 } as const;
+const QUOTA_PAR_ADRESSE = { limit: 3, windowSec: 3_600 } as const;
+const QUOTA_PAR_CONNEXION = { limit: 20, windowSec: 3_600 } as const;
+const QUOTA_COMMUN_IPV6 = { limit: 60, windowSec: 3_600 } as const;
+
+/** L'adresse e-mail n'est jamais écrite en clair dans la clé du compteur. */
+function cleDeLAdresse(email: string): string {
+  return `reserv-adresse:${createHash("sha256").update(email.trim().toLowerCase()).digest("hex")}`;
+}
 
 /**
  * L'identifiant d'un `eventUri`, extrait d'UNE seule façon.
@@ -140,6 +157,7 @@ function saisieBrute(fd: FormData): Valeurs {
     if (typeof v !== "string") continue;
     // La porte est une liste fermée : une valeur forgée n'entre jamais dans le cookie de reprise.
     if (cle === CHAMPS.porte && !PORTES.some((p) => p === v.trim())) continue;
+    if (cle === CHAMPS.profil && !lireProfil(v)) continue;
     out[cle] = v;
   }
   return out;
@@ -177,7 +195,10 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   const params = parametresDuChoix(choix, depuis, suivi);
   // Le calendrier DU BON TYPE (`lienDuCalendrier`) : l'adresse historique pour les
   // deux types publics, la leur pour l'échange apporteur et le salon.
-  const calendrier = lienDuCalendrier(locale, choix, depuis, suivi);
+  const retourNu = lienDuCalendrier(locale, choix, depuis, suivi);
+  // Page publique : `#creneaux` rouvre le calendrier, fermé derrière « Vous êtes… » (après les paramètres).
+  const ancre = estUnChoixPublic(choix) ? "#creneaux" : "";
+  const calendrier = `${retourNu}${ancre}`;
 
   // Le drapeau peut s'éteindre entre l'affichage du formulaire et son envoi —
   // c'est même tout l'intérêt d'un drapeau : pouvoir couper en une minute.
@@ -187,7 +208,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
 
   // 1. Anti-inondation. Large par construction : il arrête une machine, pas un
   //    humain qui se trompe.
-  const flot = await checkRateLimit(`reserv-flot:${ip}`, ANTI_INONDATION);
+  const flot = await checkRateLimit(`reserv-flot:${cleDeComptage(ip)}`, ANTI_INONDATION);
   if (!flot.allowed) {
     // ⚠️ ON REND LA SAISIE, même ici. Premier jet : un objet vide, ce qui
     // paraissait sans conséquence puisque « c'est un robot ». Ça ne l'est pas —
@@ -294,7 +315,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   // n'existe plus, donc le formulaire n'aurait rien à confirmer. Ce qui se
   // répare, c'est le silence.
   if (!validation.ok && validation.erreurs[CHAMPS.debut] !== undefined) {
-    redirect(avecParametre(calendrier, "creneau=indisponible"));
+    redirect(`${avecParametre(retourNu, "creneau=indisponible")}${ancre}`);
   }
 
   if (!validation.ok) {
@@ -329,17 +350,91 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     );
   }
 
-  // 3. Quota de reservation, consomme SEULEMENT ici : la saisie est valide et
+  // 2 ter. « Vous êtes… » (rendez-vous publics). Après l'adresse interdite, AVANT les quotas : un refus
+  //        n'en consomme aucun. Le refus n'est pas sous `CHAMPS.debut` (« créneau indisponible ») : la
+  //        saisie est rendue. Alerte sans nom ni e-mail, un seul discriminant (quota d'alertes partagé).
+  const jugement = jugerProfil(choix, fd.get(CHAMPS.profil), new Date());
+  if (jugement.verdict === "tolere") {
+    await prevenir(
+      "reservation_profil_absent",
+      "info",
+      "tolere",
+      "Reservation publique sans reponse a « Vous etes… », acceptee pendant la transition.",
+    );
+  } else if (jugement.verdict !== "passe") {
+    const refuse = jugement.verdict === "refus-autre";
+    await prevenir(
+      refuse ? "reservation_profil_refuse" : "reservation_profil_absent",
+      "info",
+      "refus",
+      refuse
+        ? `Reservation publique refusee : profil « ${jugement.profil} ». Rien n'a ete ecrit chez Calendly.`
+        : "Reservation publique refusee : aucune reponse a « Vous etes… ». Rien n'a ete ecrit chez Calendly.",
+    );
+    await replier(
+      locale,
+      debutBrut,
+      {
+        [CHAMPS.profil]: refuse
+          ? "Ce calendrier est réservé aux organisations qui veulent travailler avec nous."
+          : "Dites-nous d’abord qui vous êtes pour ouvrir le calendrier.",
+      },
+      validation.valeurs,
+      choix,
+      params,
+    );
+  }
+
+  // 3. Quotas de reservation, consommes SEULEMENT ici : la saisie est valide et
   //    on s'apprete a ecrire chez Calendly. Une tentative refusee plus haut ne
-  //    l'a pas entame — voir le commentaire de `QUOTA_RESERVATION`.
-  const quota = await checkRateLimit(`reserv:${ip}`, QUOTA_RESERVATION);
-  if (!quota.allowed) {
+  //    les a pas entames. L'adresse d'abord : ses refus ne doivent pas user la
+  //    limite partagee par toute la connexion.
+  const parAdresse = await reserverTentative(
+    cleDeLAdresse(validation.demande.email),
+    QUOTA_PAR_ADRESSE,
+  );
+  if (!parAdresse.allowed) {
     await replier(
       locale,
       debutBrut,
       {
         [CHAMPS.debut]:
-          "Vous avez déjà réservé plusieurs rendez-vous récemment. Si vous en avez besoin d'un autre, écrivez-nous depuis la page Contact.",
+          "Cette adresse e-mail a déjà servi à plusieurs réservations dans la dernière heure. Pour un autre rendez-vous, écrivez-nous depuis la page Contact.",
+      },
+      validation.valeurs,
+      choix,
+      params,
+    );
+  }
+  const connexion = cleDeComptage(ip);
+  const parConnexion = await reserverTentative(`reserv:${connexion}`, QUOTA_PAR_CONNEXION);
+  if (!parConnexion.allowed) {
+    await parAdresse.rendre();
+    await replier(
+      locale,
+      debutBrut,
+      {
+        [CHAMPS.debut]:
+          "Beaucoup de réservations viennent de votre connexion depuis une heure. Réessayez un peu plus tard, ou écrivez-nous depuis la page Contact.",
+      },
+      validation.valeurs,
+      choix,
+      params,
+    );
+  }
+
+  const commun = connexion.includes(":")
+    ? await reserverTentative("reserv-commun:ipv6", QUOTA_COMMUN_IPV6)
+    : null;
+  if (commun && !commun.allowed) {
+    await parAdresse.rendre();
+    await parConnexion.rendre();
+    await replier(
+      locale,
+      debutBrut,
+      {
+        [CHAMPS.debut]:
+          "Nous recevons beaucoup de réservations en ce moment. Réessayez un peu plus tard, ou écrivez-nous depuis la page Contact.",
       },
       validation.valeurs,
       choix,
@@ -348,6 +443,18 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   }
 
   const r = await reserverCreneau(validation.demande);
+
+  // Seule une réservation faite, ou peut-être faite (« silence »), consomme une place.
+  if (
+    !r.ok &&
+    ["creneau_pris", "non_configure", "portee_manquante", "refus", "email_bloque"].includes(
+      r.raison,
+    )
+  ) {
+    await parAdresse.rendre();
+    await parConnexion.rendre();
+    await commun?.rendre();
+  }
 
   if (r.ok) {
     await effacerLaReprise();

@@ -16,9 +16,9 @@ import {
   type Avenant28Affiche,
 } from "@/features/apporteurs-reseau/documents-remis";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
-import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
 
 import { TEXTES_COMPTE_V10 as T } from "../textes-v10/compte";
+import { dateEspace } from "../textes-v10/challenge";
 
 const VALIDITE_LIEN_S = 15 * 60;
 const VERSIONS_CONNUES: readonly string[] = ["2.8", "2.11", "2.12", "2.13"];
@@ -98,7 +98,7 @@ export async function lireAvenantsV10(
         ? vue
         : {
             ...vue,
-            titre: T.avenants.titreAutre(version, dateFrancaise(l.accepteAt)),
+            titre: T.avenants.titreAutre(version, dateEspace(l.accepteAt)),
             description: T.avenants.descriptionAutre(version),
           },
       lienContrat: avecContrat

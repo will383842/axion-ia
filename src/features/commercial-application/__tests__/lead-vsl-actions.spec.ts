@@ -131,6 +131,12 @@ import { capturerLeadVsl, completerLeadVsl } from "../lead-vsl-actions";
 import { creerJeton, verifierJeton } from "../jeton-lead";
 import { annulerRelancesLeadApporteur } from "../relances-lead-apporteur";
 
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 const MAINTENANT = Date.parse("2026-10-05T10:00:00Z");
 
 function entree(extra: Record<string, unknown> = {}, ctx: Record<string, unknown> = {}) {
@@ -432,7 +438,7 @@ describe("étape 1 — capturerLeadVsl", () => {
   it("leurre rempli : succès silencieux, rien d'écrit, rien d'envoyé", async () => {
     const r = await capturer({ honeypot: "http://spam.example" });
     expect(r.ok).toBe(true);
-    expect(honeypot).toHaveBeenCalledTimes(1);
+    expect(retenirEnvoiPiege).toHaveBeenCalledTimes(1);
     expect(creer).not.toHaveBeenCalled();
     expect(enfiler).not.toHaveBeenCalled();
     expect(chercherLignes).not.toHaveBeenCalled();
@@ -815,6 +821,25 @@ describe("Lead vers Meta à l'étape 1 (lot 5)", () => {
     envoyerMeta.mockRejectedValueOnce(new Error("meta indisponible"));
     const r = await capturer();
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("étape 2 d'un envoi retenu à l'étape 1", () => {
+  it("les deux envois gardés sont liés par le même identifiant", async () => {
+    vi.mocked(retenirEnvoiPiege).mockClear();
+    const r = await capturer({ honeypot: "spam" });
+    if (!r.ok) throw new Error("attendu : succès");
+    await completer(r.jeton);
+    const [etape1, etape2] = vi.mocked(retenirEnvoiPiege).mock.calls;
+    expect(etape1![3]).toEqual({ suiteId: r.leadId });
+    expect(etape2![3]).toEqual({ suiteDe: r.leadId });
+  });
+
+  it("si elle n'est pas gardée, jamais de succès", async () => {
+    const r = await capturer({ honeypot: "spam" });
+    if (!r.ok) throw new Error("attendu : succès");
+    vi.mocked(retenirEnvoiPiege).mockResolvedValueOnce(false);
+    expect(await completer(r.jeton)).toEqual({ ok: false, error: "unknown" });
   });
 });
 
