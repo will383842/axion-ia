@@ -1609,7 +1609,7 @@ jobs:
       - name: Alerte déjà envoyée pour cette panne ?
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/panne-deploiement
           key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
@@ -1631,7 +1631,7 @@ jobs:
         if: always() && steps.annonce.outputs.change == 'true'
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/panne-deploiement
           key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
@@ -2293,7 +2293,7 @@ jobs:
         if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' }}
         continue-on-error: true
         timeout-minutes: 2
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: controle-gabarits.json
           key: controle-gabarits-${{ github.run_id }}-${{ github.run_attempt }}
@@ -2334,7 +2334,7 @@ jobs:
         if: ${{ !cancelled() && vars.CONTROLE_MISE_EN_LIGNE_ENABLED == 'true' && steps.controle-gabarits.outputs.releve == 'oui' }}
         continue-on-error: true
         timeout-minutes: 2
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: controle-gabarits.json
           key: controle-gabarits-${{ github.run_id }}-${{ github.run_attempt }}
@@ -2414,7 +2414,7 @@ jobs:
       - name: Alerte déjà envoyée pour cette panne ?
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/panne-deploiement
           key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
@@ -2543,7 +2543,7 @@ jobs:
         if: always() && steps.annonce.outputs.change == 'true'
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/panne-deploiement
           key: deploy-panne-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}

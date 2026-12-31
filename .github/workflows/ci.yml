@@ -219,7 +219,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -227,7 +227,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -448,7 +448,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -456,7 +456,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -589,7 +589,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -597,7 +597,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -625,7 +625,7 @@ jobs:
       # Verrouillé par `tests/unit/ci/gate-a-caches-surs.spec.ts`.
       - name: Caches lint / format / types
         if: github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             node_modules/.cache/eslint
@@ -695,7 +695,7 @@ jobs:
       # écrit, une fois les contrôles réussis. Verrouillé par `gate-a-caches-surs.spec.ts`.
       - name: Sauvegarde des caches lint, format, types (main)
         if: github.event_name == 'push' && success()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             node_modules/.cache/eslint
@@ -917,7 +917,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -925,7 +925,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1003,7 +1003,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1011,7 +1011,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1146,7 +1146,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ (needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true') && !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1154,7 +1154,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: (needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true') && github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1265,7 +1265,7 @@ jobs:
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Le cache existe-t-il déjà ?
         id: pw-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
@@ -1275,7 +1275,7 @@ jobs:
         run: pnpm exec playwright install chromium
       - name: Sauver le cache des navigateurs Playwright
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
@@ -1433,7 +1433,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1441,7 +1441,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1921,7 +1921,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -1929,7 +1929,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -2000,7 +2000,7 @@ jobs:
       # `cache-playwright` (push sur main et passage quotidien seulement) ; absente, le navigateur est
       # téléchargé par `playwright install` ci-dessous. Verrouillé par `caches-ecriture-sur-push.spec.ts`.
       - name: Cache des navigateurs Playwright (restauration seule)
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
@@ -2989,7 +2989,7 @@ jobs:
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       - name: Cache pnpm (restauration seule)
         if: ${{ !(github.event_name == 'push') }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -2997,7 +2997,7 @@ jobs:
             pnpm-store-${{ runner.os }}-
       - name: Cache pnpm (écriture sur push main)
         if: github.event_name == 'push'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
