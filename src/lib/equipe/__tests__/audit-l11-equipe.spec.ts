@@ -85,6 +85,23 @@ describe("métadonnées de /contact", () => {
   });
 });
 
+describe("métadonnées de /contact sans image dédiée (page provisoire)", () => {
+  const images = [{ url: "https://axion-ia.com/api/og?title=Gaelle" }];
+  const meta = metaContactEquipe(
+    { openGraph: { title: "T", images }, twitter: { card: "summary_large_image", images } },
+    { slug: "gaelle", alt: "Portrait de Gaëlle", imageDediee: false },
+  );
+  it("garde les images déjà produites, sans adresse /api/og/equipe/", () => {
+    expect(meta.openGraph?.images).toEqual(images);
+    expect(meta.twitter?.images).toEqual(images);
+    expect(JSON.stringify(meta)).not.toContain("/api/og/equipe/");
+  });
+  it("change la canonique et og:url", () => {
+    expect(meta.alternates?.canonical).toBe("/fr/equipe/gaelle/contact");
+    expect(meta.openGraph?.url).toMatch(/\/fr\/equipe\/gaelle\/contact$/);
+  });
+});
+
 describe("rôle accordé des cartes", () => {
   it("« Collaboratrice » / « Collaborateur » selon l'accord (inconnu : « Collaborateur »)", () => {
     expect(libelleRoleAccorde({ categorie: "apporteur", accord: "f" })).toBe("Collaboratrice");
