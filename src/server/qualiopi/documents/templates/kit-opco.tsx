@@ -33,7 +33,7 @@ const C = { ...CHARTE3_COULEURS, vert: "#1c5b38" } as const;
 const styles = StyleSheet.create({
   pieceRow: {
     flexDirection: "row",
-    paddingVertical: 4,
+    paddingVertical: 1,
     borderBottomWidth: 1,
     borderBottomColor: C.filet,
     alignItems: "center",
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   /** Case COCHÉE : remplie, en géométrie (aucun glyphe, cf. correctif 2026-07-26). */
   pieceCheckCochee: { backgroundColor: C.vert },
   piecesManquantes: {
-    marginTop: 6,
+    marginTop: 3,
     fontSize: 10.5,
     color: C.brique,
   },
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   },
   ventilTotalRow: {
     flexDirection: "row",
-    paddingVertical: 5,
+    paddingVertical: 3,
     backgroundColor: C.filet,
     paddingHorizontal: 4,
     marginTop: 4,
@@ -214,6 +214,7 @@ export function KitOpcoPdf({ data }: { data: KitOpcoData }): React.ReactElement 
   return (
     <Document>
       <QualiopiPage
+        compact
         docTitle="Kit dossier OPCO"
         docNumber={`N° ${data.numero}`}
         identite={identite}
@@ -321,8 +322,8 @@ export function KitOpcoPdf({ data }: { data: KitOpcoData }): React.ReactElement 
         </DocSection>
 
         {/* Mentions légales */}
-        <View style={pdfStyles.section}>
-          <Text style={pdfStyles.legalNote}>{qualiopiLigne(identite)}</Text>
+        <View wrap={false}>
+          <Text style={[pdfStyles.legalNote, { marginBottom: 0 }]}>{qualiopiLigne(identite)}</Text>
           {/*
             🔴 F25 — la mention TVA vient du régime CONFIGURÉ, jamais d'une
             constante. L'exonération 261-4-4° était imprimée en dur alors que
@@ -331,7 +332,9 @@ export function KitOpcoPdf({ data }: { data: KitOpcoData }): React.ReactElement 
             `null` en régime assujetti → aucun bloc, ce qui est correct.
           */}
           {identite.mentionTvaRegime ? (
-            <Text style={pdfStyles.legalNote}>{identite.mentionTvaRegime}</Text>
+            <Text style={[pdfStyles.legalNote, { marginBottom: 0 }]}>
+              {identite.mentionTvaRegime}
+            </Text>
           ) : null}
         </View>
       </QualiopiPage>

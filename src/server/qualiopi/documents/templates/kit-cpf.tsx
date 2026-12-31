@@ -31,7 +31,7 @@ const C = { ...CHARTE3_COULEURS, vert: "#1c5b38" } as const;
 const styles = StyleSheet.create({
   pieceRow: {
     flexDirection: "row",
-    paddingVertical: 4,
+    paddingVertical: 2,
     borderBottomWidth: 1,
     borderBottomColor: C.filet,
     alignItems: "flex-start",
@@ -115,6 +115,7 @@ export function KitCpfPdf({ data }: { data: KitCpfData }): React.ReactElement {
   return (
     <Document>
       <QualiopiPage
+        compact
         docTitle="Kit dossier CPF / EDOF"
         docNumber={`N° ${data.numero}`}
         identite={identite}
@@ -190,7 +191,7 @@ export function KitCpfPdf({ data }: { data: KitCpfData }): React.ReactElement {
         </LegalCallout>
 
         {/* Mentions légales */}
-        <View style={[pdfStyles.section, { marginTop: 16 }]}>
+        <View wrap={false} style={{ marginTop: 8 }}>
           {/*
             🔴 F25 — la mention TVA vient du régime CONFIGURÉ, jamais d'une
             constante. L'exonération 261-4-4° était imprimée en dur alors que
@@ -199,9 +200,11 @@ export function KitCpfPdf({ data }: { data: KitCpfData }): React.ReactElement {
             `null` en régime assujetti → aucun bloc, ce qui est correct.
           */}
           {identite.mentionTvaRegime ? (
-            <Text style={pdfStyles.legalNote}>{identite.mentionTvaRegime}</Text>
+            <Text style={[pdfStyles.legalNote, { marginBottom: 0 }]}>
+              {identite.mentionTvaRegime}
+            </Text>
           ) : null}
-          <Text style={pdfStyles.legalNote}>{qualiopiLigne(identite)}</Text>
+          <Text style={[pdfStyles.legalNote, { marginBottom: 0 }]}>{qualiopiLigne(identite)}</Text>
         </View>
       </QualiopiPage>
     </Document>

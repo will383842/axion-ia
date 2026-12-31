@@ -18,7 +18,7 @@
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
+import { Document, Text, View } from "@react-pdf/renderer";
 import {
   QualiopiPage,
   DocSection,
@@ -414,39 +414,42 @@ export function ContratSousTraitancePdf(props: {
           </Text>
         </DocSection>
 
-        {/* 13. Droit applicable */}
-        <DocSection title="13. Droit applicable et différends">
-          <Text style={pdfStyles.paragraph}>
-            Le présent contrat est régi par le droit français. En cas de différend relatif à sa
-            formation, son exécution ou son interprétation, les parties s&apos;efforceront de
-            trouver une solution amiable. À défaut d&apos;accord dans un délai de trente (30) jours
-            à compter de la première notification écrite, le litige sera porté devant le tribunal
-            compétent du ressort du siège de l&apos;organisme.
-          </Text>
-        </DocSection>
+        {/* La section 13 accompagne les signatures : jamais une page de cadres seuls. */}
+        <View wrap={false}>
+          {/* 13. Droit applicable */}
+          <DocSection title="13. Droit applicable et différends">
+            <Text style={pdfStyles.paragraph}>
+              Le présent contrat est régi par le droit français. En cas de différend relatif à sa
+              formation, son exécution ou son interprétation, les parties s&apos;efforceront de
+              trouver une solution amiable. À défaut d&apos;accord dans un délai de trente (30)
+              jours à compter de la première notification écrite, le litige sera porté devant le
+              tribunal compétent du ressort du siège de l&apos;organisme.
+            </Text>
+          </DocSection>
 
-        {/* 14. Signatures */}
-        {/* « Fait à » = ville du siège — même raisonnement que la convention : un
+          {/* 14. Signatures */}
+          {/* « Fait à » = ville du siège — même raisonnement que la convention : un
             blanc sur une pièce signée électroniquement reste vide pour toujours. */}
-        <DocSection title="14. Signatures">
-          <SignatureZone
-            intro="Le présent contrat est établi en deux exemplaires originaux, un pour chaque partie."
-            faitLe={`${identite.rcsVille || "_________________________"}, le ${data.dateContrat}`}
-            parties={[
-              {
-                titre: "Pour l'organisme de formation",
-                signature: data.signatures?.axionia ?? null,
-                nom: identite.raisonSociale || "Axion-IA SAS",
-              },
-              {
-                titre: "Le sous-traitant",
-                signature: data.signatures?.sous_traitant ?? null,
-                nom: data.sousTraitant.nom,
-                mention: "Nom, qualité, signature et cachet",
-              },
-            ]}
-          />
-        </DocSection>
+          <DocSection title="14. Signatures">
+            <SignatureZone
+              intro="Le présent contrat est établi en deux exemplaires originaux, un pour chaque partie."
+              faitLe={`${identite.rcsVille || "_________________________"}, le ${data.dateContrat}`}
+              parties={[
+                {
+                  titre: "Pour l'organisme de formation",
+                  signature: data.signatures?.axionia ?? null,
+                  nom: identite.raisonSociale || "Axion-IA SAS",
+                },
+                {
+                  titre: "Le sous-traitant",
+                  signature: data.signatures?.sous_traitant ?? null,
+                  nom: data.sousTraitant.nom,
+                  mention: "Nom, qualité, signature et cachet",
+                },
+              ]}
+            />
+          </DocSection>
+        </View>
       </QualiopiPage>
     </Document>
   );

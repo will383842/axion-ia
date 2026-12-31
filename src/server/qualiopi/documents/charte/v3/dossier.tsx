@@ -36,7 +36,7 @@ const court = (noeud: React.ReactNode): boolean => poids(collectPdfText(noeud)) 
 export const pdfStyles = StyleSheet.create({
   paragraph: { fontSize: CORPS, lineHeight: 1.42, color: C.texte, marginBottom: mm(1.8) },
   legalNote: { fontSize: 9, lineHeight: 1.45, color: C.doux, marginBottom: mm(1.8) },
-  section: { marginBottom: mm(4) },
+  section: { marginBottom: mm(3) },
   sectionTitle: {
     fontSize: 14,
     fontWeight: 800,
@@ -50,11 +50,11 @@ export const pdfStyles = StyleSheet.create({
 const s = StyleSheet.create({
   champ: {
     flexDirection: "row",
-    paddingVertical: mm(1),
+    paddingVertical: mm(0.6),
     borderBottomWidth: 0.6,
     borderBottomColor: C.filet,
   },
-  champColonne: { paddingVertical: mm(1), borderBottomWidth: 0.6, borderBottomColor: C.filet },
+  champColonne: { paddingVertical: mm(0.6), borderBottomWidth: 0.6, borderBottomColor: C.filet },
   champLibelle: { width: "36%", paddingRight: 8, fontSize: 9, fontWeight: 600, color: C.doux },
   champLibelleSeul: { fontSize: 9, fontWeight: 600, color: C.doux },
   champValeur: { flex: 1, fontSize: CORPS, fontWeight: 700, color: C.texte, lineHeight: 1.35 },
@@ -222,7 +222,7 @@ export function LegalCallout({
         : variant === "success"
           ? ({ teinte: "anis" } as const)
           : {};
-  const texte = typeof children === "string" || Array.isArray(children);
+  const texte = React.Children.toArray(children).every((e) => typeof e !== "object");
   return (
     <Carte
       {...teinte}
@@ -284,11 +284,32 @@ export function DocSection({
       </View>
     );
   }
-  const entier = court([title, children]);
+  const titre = <TitreNumerote titre={title} rang={rang(title)} />;
+  if (court([title, children])) {
+    return (
+      <View style={pdfStyles.section} wrap={false}>
+        {titre}
+        {children}
+      </View>
+    );
+  }
+  // Le titre reste avec le premier bloc, quand celui-ci est assez court pour ne pas être rogné.
+  const [premier, ...suite] = enfants;
+  const lie = premier !== undefined && court(premier);
   return (
-    <View style={pdfStyles.section} wrap={!entier}>
-      <TitreNumerote titre={title} rang={rang(title)} />
-      {children}
+    <View style={pdfStyles.section}>
+      {lie ? (
+        <View wrap={false}>
+          {titre}
+          {premier}
+        </View>
+      ) : (
+        <>
+          {titre}
+          {premier}
+        </>
+      )}
+      {suite}
     </View>
   );
 }
@@ -300,6 +321,18 @@ export function DocSection({
 /** Espace insécable devant « : », « ; », « ! », « ? », « » » et après « « ». */
 export function espacesFines(texte: string): string {
   return texte.replace(/ ([:;!?»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+}
+
+/** Chaînes et nombres voisins recollés : à leur frontière, react-pdf coupait avec un trait d'union. */
+function recoller(enfants: React.ReactNode[]): React.ReactNode[] {
+  const sortie: React.ReactNode[] = [];
+  for (const e of enfants) {
+    const dernier = sortie.at(-1);
+    if ((typeof e === "string" || typeof e === "number") && typeof dernier === "string") {
+      sortie[sortie.length - 1] = `${dernier}${e}`;
+    } else sortie.push(typeof e === "number" ? String(e) : e);
+  }
+  return sortie;
 }
 
 function insecables(noeud: React.ReactNode): React.ReactNode {
@@ -327,7 +360,7 @@ function insecables(noeud: React.ReactNode): React.ReactNode {
   return React.cloneElement(
     element,
     {},
-    ...(Array.isArray(enfants) ? enfants.map(insecables) : [insecables(enfants)]),
+    ...(Array.isArray(enfants) ? recoller(enfants).map(insecables) : [insecables(enfants)]),
   );
 }
 
@@ -340,6 +373,8 @@ export interface PageDossierProps {
   specimenMotif?: string;
   /** Ligne ajoutée sous le numéro (ex. « Employeur — … »). */
   sousTitre?: string;
+  /** Bandeau bas : la pièce gagne la place d'une dizaine de lignes. */
+  compact?: boolean;
   children: React.ReactNode;
 }
 
@@ -353,6 +388,7 @@ export function QualiopiPage({
   estSpecimen = false,
   specimenMotif,
   sousTitre,
+  compact = false,
   children,
 }: PageDossierProps): React.ReactElement {
   // Le dernier mot du titre passe en Fraunces italique, comme sur les maquettes.
@@ -361,14 +397,19 @@ export function QualiopiPage({
   const mot = coupe < 0 ? undefined : docTitle.slice(coupe + 1);
   const sousTitres = sousTitre === undefined ? [docNumber] : [docNumber, sousTitre];
   const lignes = Math.max(1, Math.ceil(docTitle.length / CARACTERES_PAR_LIGNE_DE_TITRE));
-  const hauteur = Math.max(46, 27 + lignes * 8.8 + sousTitres.length * 4.8);
+  // Une ligne blanche sépare le titre du numéro : les jambages se touchaient.
+  const affiches = compact ? sousTitres : ["\u00a0", ...sousTitres];
+  const hauteur = compact
+    ? Math.max(30, 17 + lignes * 8.8 + 7)
+    : Math.max(48, 27 + lignes * 8.8 + affiches.length * 4.2);
   return (
     <PageContrat
       titre={titre}
       {...(mot === undefined ? {} : { mot, motEnLigne: true })}
-      sousTitres={sousTitres.map(espacesFines)}
+      sousTitres={affiches.map(espacesFines)}
       hauteur={hauteur}
-      tailleTitre={22}
+      tailleTitre={compact ? 19 : 22}
+      compact={compact}
       rappel={[docTitle, docNumber]}
       docNumber={docNumber}
       identite={identite}

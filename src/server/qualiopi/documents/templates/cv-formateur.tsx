@@ -147,6 +147,7 @@ export function CvFormateurPdf({
   return (
     <Document>
       <QualiopiPage
+        compact
         docTitle="Fiche formateur — CV et compétences"
         docNumber={`Édité le ${data.dateEdition}`}
         identite={identite}

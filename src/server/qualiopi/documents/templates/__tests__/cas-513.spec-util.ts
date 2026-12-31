@@ -173,3 +173,214 @@ export const SIGNABLES_513 = [
   },
   { nom: "mandat OPCO", type: "mandat_opco", version: 1, data: MANDAT_513 },
 ] as const;
+
+export const KIT_OPCO_513 = {
+  numero: "AXI-DOC-2026-610",
+  dateEmission: "05/11/2026",
+  identite: IDENTITE_513,
+  nomOpco: "OPCO Exemple",
+  numeroDossier: "OPCO-2026-123",
+  intituleFormation: "L'IA au quotidien dans votre métier",
+  dateDebut: "01/10/2026",
+  dateFin: "02/10/2026",
+  ventilation: [
+    {
+      nomParticipant: "Camille Durand",
+      heuresRealisees: 14,
+      baremePrisEnChargeHeureCents: 3000,
+      montantPrisEnChargeCents: 42000,
+      resteAChargeCents: 5000,
+    },
+    {
+      nomParticipant: "Alex Martin",
+      heuresRealisees: 7,
+      baremePrisEnChargeHeureCents: 3000,
+      montantPrisEnChargeCents: 21000,
+      resteAChargeCents: 2500,
+    },
+  ],
+  totalPrisEnChargeCents: 63000,
+  totalResteAChargeCents: 7500,
+  pieces: [
+    { libelle: "Convention de formation signée", presente: true, detail: "AXI-DOC-2026-500" },
+    { libelle: "Programme de formation", presente: false, detail: "à générer depuis la session" },
+  ],
+  encartDepot: {
+    titre: "Comment déposer chez OPCO Exemple",
+    qui: "L'entreprise adhérente",
+    portail: "Portail entreprise de l'OPCO",
+    portailUrl: null,
+    delai: "Avant le début de la formation",
+    dateLimite: "20/09/2026",
+    regime: "Remboursement à l'entreprise",
+    etatFonds: null,
+  },
+};
+
+export const KIT_FT_513 = {
+  numero: "AXI-DOC-2026-611",
+  dateEmission: "05/11/2026",
+  identite: IDENTITE_513,
+  dispositif: "POEI" as const,
+  beneficiaire: { nom: "Durand", prenom: "Camille", identifiantPoleEmploi: "1234567X" },
+  intituleFormation: "L'IA au quotidien dans votre métier",
+  dateDebut: "01/10/2026",
+  dateFin: "02/10/2026",
+  numeroDossierFranceTravail: "FT-2026-42",
+  entreprisePoei: {
+    raisonSociale: "SCI Exemple",
+    siret: "98765432100011",
+    offreEmploiReference: "OFF-123",
+  },
+  montants: {
+    montantAideFranceTravailCents: 100000,
+    resteAChargeCents: 40000,
+    coutTotalCents: 140000,
+  },
+};
+
+export const KIT_CPF_513 = {
+  numero: "AXI-DOC-2026-612",
+  dateEmission: "05/11/2026",
+  identite: IDENTITE_513,
+  beneficiaire: { nom: "Durand", prenom: "Camille", numeroEdof: "EDOF-000" },
+  codeCpf: "RS0000",
+  intituleFormation: "L'IA au quotidien dans votre métier",
+  dateDebut: "01/10/2026",
+  dateFin: "02/10/2026",
+  montantCpfCents: 100000,
+  resteAChargeCents: 10000,
+  coutTotalCents: 110000,
+};
+
+export const CV_513 = {
+  dateEdition: "05/11/2026",
+  nom: "Fontaine",
+  prenom: "Claire",
+  email: "claire@example.fr",
+  telephone: "+33 6 00 00 00 00",
+  statut: "sous_traitant",
+  dateEmbauche: "01/09/2026",
+  domainesCompetences: [
+    { domaine: "IA générative en entreprise", niveauMaitrise: "Expert", verifiedAt: "10/09/2026" },
+    { domaine: "Automatisation des tâches", niveauMaitrise: "Avancé", verifiedAt: "" },
+  ],
+  formationsHabilitees: [
+    "L'IA au quotidien dans votre métier",
+    "Rédiger une demande claire à l'IA",
+  ],
+  cvJoint: true,
+  pieceCompetences: "cv_televerse" as const,
+  actionsDeveloppement: [
+    {
+      date: "12/06/2026",
+      type: "Formation suivie",
+      description: "Veille sur les modèles de langage",
+    },
+  ],
+  sousTraitantNda: "84000000001",
+  sousTraitantVerifieAt: "10/09/2026",
+};
+
+export const LISTE_513 = {
+  numero: "AXI-DOC-2026-613",
+  dateEdition: "05/11/2026",
+  formateurs: [
+    {
+      nomPrenom: "Camille Martin",
+      statut: "dirigeant",
+      domaines: ["IA générative", "Organisation"],
+      nbHabilitations: 12,
+      exemplesHabilitations: ["L'IA au quotidien dans votre métier"],
+      cvAuDossier: true,
+      depuis: "01/01/2026",
+    },
+    {
+      nomPrenom: "Claire Fontaine",
+      statut: "sous_traitant",
+      domaines: ["Automatisation"],
+      nbHabilitations: 3,
+      exemplesHabilitations: ["Rédiger une demande claire à l'IA"],
+      cvAuDossier: false,
+      sousTraitantNda: "84000000001",
+      depuis: "01/09/2026",
+    },
+  ],
+};
+
+export const FICHE_513 = {
+  dateEdition: "05/11/2026",
+  nomStagiaire: "Durand",
+  prenomStagiaire: "Camille",
+  intituleSession: "L'IA au quotidien dans votre métier",
+  datesSession: "01/10/2026 – 02/10/2026",
+  adaptationsRealisees:
+    "Supports remis en gros caractères et pauses plus fréquentes, à la demande de la personne.",
+  referentHandicapNom: "Camille Martin",
+  referentHandicapEmail: "handicap@axion-ia.com",
+  referentHandicapTelephone: "",
+  referentHandicapDelaiReponseH: 48,
+};
+
+export const PROCEDURE_513 = {
+  numero: "AXI-DOC-2026-614",
+  version: "1.0",
+  applicableLe: "01/10/2026",
+  signataireNom: "Camille Martin",
+  signataireQualite: "Présidente",
+};
+
+export const INVENTAIRE_513 = {
+  numero: "AXI-DOC-2026-615",
+  dateEdition: "05/11/2026",
+  moyens: [
+    {
+      categorie: "salle" as const,
+      libelle: "Salle de formation",
+      description: "Huit postes, écran de projection",
+      localisation: "Saint-Étienne",
+      actif: true,
+      dateVerification: "01/09/2026",
+    },
+    {
+      categorie: "materiel" as const,
+      libelle: "Ordinateurs portables",
+      description: "Parc de huit postes",
+      localisation: "Saint-Étienne",
+      actif: true,
+      dateVerification: "01/09/2026",
+    },
+    {
+      categorie: "plateforme" as const,
+      libelle: "Visioconférence",
+      description: "Salle virtuelle avec partage d'écran",
+      localisation: "En ligne",
+      actif: true,
+      dateVerification: "",
+    },
+    {
+      categorie: "humain" as const,
+      libelle: "Référente handicap",
+      description: "Adaptation des parcours",
+      localisation: "Saint-Étienne",
+      actif: false,
+      dateVerification: "01/09/2026",
+    },
+  ],
+};
+
+export const REGISTRE_513 = {
+  titre: "Registre des réclamations",
+  sousTitre: "Réclamations reçues et suites données.",
+  colonnes: ["Date", "Origine", "Objet", "Analyse", "Action", "Clôture"],
+  lignes: Array.from({ length: 6 }, (_, i) => [
+    `0${i + 1}/10/2026`,
+    "Stagiaire",
+    "Horaires de la seconde demi-journée",
+    "Décalage annoncé tardivement",
+    "Horaires rappelés sur la convocation",
+    i % 2 === 0 ? "10/10/2026" : "",
+  ]),
+  mentionBasDePage: "Registre tenu au titre du référentiel national qualité.",
+  dateEdition: "05/11/2026",
+};
