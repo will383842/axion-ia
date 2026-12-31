@@ -89,7 +89,7 @@ function habillerEtapes(html: string): { html: string; etapes: Etape[]; idVerif:
 
 /** Sections dont la liste numérotée n'est pas une marche à suivre. */
 const RE_SECTION_SANS_ETAPES =
-  /^\s*(?:à\s+vérifier|sources?\b|références|questions?\s+fr[ée]quentes|foire\s+aux\s+questions|faq\b|questions?\s*(?:\/|-|et)\s*r[ée]ponses?)/i;
+  /^\s*(?:à\s+vérifier|sources?\b|références|questions?\s+fr[ée]quentes|foire\s+aux\s+questions|faq\b|questions?\s*(?:\/|-|et)\s*r[ée]ponses?)|\bquestions\b/i;
 const RE_BALISE = /<(\/?)(ol|ul|li|table|aside|blockquote|details|nav|h2)\b([^>]*)>/gi;
 /** Une liste qui porte sa propre numérotation serait mal recomptée par la feuille. */
 const RE_NUMEROTATION = /\s(?:start|reversed|type|value)\b/i;

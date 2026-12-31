@@ -79,7 +79,7 @@ function analyseAvecGrille(
   const base = preparerAnalyse2027(entree);
   const [premier, ...suite] = base.blocs;
   const html = premier?.type === "html" ? premier.html : "";
-  const coupe = RE_PREMIER_TITRE.exec(html)?.index ?? 0;
+  const coupe = RE_PREMIER_TITRE.exec(html)?.index ?? html.length;
   const tete: BlocCorps2027[] = [grilleQuestions(liens)];
   if (coupe > 0) tete.unshift({ type: "html", html: html.slice(0, coupe) });
   if (html.slice(coupe) !== "") tete.push({ type: "html", html: html.slice(coupe) });
