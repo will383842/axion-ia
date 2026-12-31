@@ -16,6 +16,7 @@
 
 "use server";
 
+import { anneePiece } from "@/lib/dates-pieces";
 import { proposerPlansApresAcceptation } from "@/server/qualiopi/devis/proposer-plans";
 import * as Sentry from "@sentry/nextjs";
 import type { Prisma } from "../../../../prisma/generated/client";
@@ -174,7 +175,7 @@ export async function createDevisAction(
     conditionsParticulieres = r.texte;
   }
 
-  const year = new Date().getFullYear();
+  const year = anneePiece(new Date());
 
   // Date de validité : +30 jours, jusqu'à la fin de la journée.
   const dateValidite = dateValiditeParDefaut();
@@ -1353,7 +1354,7 @@ export async function reviseDevisAction(
     return { error: "Seul un devis envoyé, refusé ou expiré peut être révisé." };
   }
 
-  const year = new Date().getFullYear();
+  const year = anneePiece(new Date());
 
   // Date de validité : +30 jours (comme à la création).
   const dateValidite = dateValiditeParDefaut();

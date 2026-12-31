@@ -1,7 +1,8 @@
 // TRI D'UN MESSAGE REÇU : fonctions PURES. Aucune lecture, aucune écriture, aucun service externe, aucune IA.
 //
 // Codes et liens de connexion : le contrôle porte sur l'objet et le résumé, AVANT toute écriture. Dans le
-// doute il masque : la ligne reste visible (expéditeur, date, lien Zoho), sans objet ni extrait.
+// doute il masque : la ligne reste visible (expéditeur, date, lien Zoho), sans objet ni extrait. Pour un
+// expéditeur automatique, le doute commence dès un nombre ou un mot de code (`ressembleAUnCode`).
 
 import { decoderEntites } from "@/lib/email/apercu-lecteur";
 import {
@@ -16,7 +17,8 @@ import {
   type Entetes,
 } from "@/lib/commercial-application/reponse-entrante";
 import type { MessageZoho } from "@/server/zoho-mail/client";
-import type { Categorie, RaisonExclusion } from "./categories";
+import { estAdministration, estServiceConnu } from "./administration";
+import type { Categorie, Dossier, MotifAutomatique, RaisonExclusion } from "./categories";
 import { CATEGORIE_SANS_TEXTE } from "./valeurs";
 
 export type MessageATrier = Pick<
@@ -32,6 +34,8 @@ export interface MessageGarde {
   readonly extrait: string | null;
   readonly categorie: Categorie;
   readonly destinataire: string;
+  /** Message automatique ou lettre : inscrit directement dans « Rangés automatiquement ». `null` : à traiter. */
+  readonly rangement: MotifAutomatique | null;
 }
 
 export type Tri = { readonly garde: MessageGarde } | { readonly exclu: RaisonExclusion };
@@ -65,7 +69,7 @@ function enClair(brut: string | null | undefined): string {
 }
 
 const URLS =
-  /\b[a-z][a-z0-9+.-]*:\s?\/\/\s?\S+|\bwww\.\S+|(?<![@\w.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\/\S*/gi;
+  /\b[a-z][a-z0-9+.-]*:\s?\/\/\s?\S+|\bwww\.\S+|(?<![@\w.-])(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/|[?#](?=\S))\S*/gi;
 
 /** Le texte sans aucune adresse web : un lien peut porter un jeton d'accès. */
 export function sansUrl(brut: string | null | undefined): string {
@@ -82,31 +86,147 @@ function normaliser(texte: string): string {
 }
 
 const MOT_CODE =
-  "\\b(?:code|otp|pin|passcode|password|mot de passe)\\b(?!\\s+(?:postal|ape|naf|promo|du travail|civil|penal))";
+  "\\b(?:code|otp|pin|passcode|password|mot de passe)\\b(?!\\s+(?:postal|ape|naf|promo|du travail|de conduite|civil|penal))";
 const CODES_ET_LIENS: readonly RegExp[] = [
   // « code … 482913 », « code : 48 29 13 », « code is G-482913 »
   new RegExp(`${MOT_CODE}[^.\\n]{0,60}?(?<!\\d)(?:\\d[\\s-]?){4,8}(?!\\d)`),
   // « code : AB12-CD34 »
   new RegExp(`${MOT_CODE}\\s*(?:est|is|:)\\s*(?=[a-z-]*\\d)[a-z0-9-]{4,}`),
-  // « 482913 est votre code »
-  /\b\d{4,8}\b\s+(?:est|is)\b[^.\n]{0,30}\bcode\b/,
+  // « 482913 est votre code », « 482 913 is your code »
+  /(?<!\d)(?:\d[\s-]?){3,7}\d\s+(?:est|is)\b[^.\n]{0,30}\bcode\b/,
+  // « Voici votre code. 482913 » : le nombre suit dans une autre phrase.
+  /\b(?:votre|mon|your|my) code\b(?!\s+(?:postal|ape|naf|promo|de conduite))[^\n]{0,40}?(?<![\d/])\d{3}[\s-]?\d{1,5}(?![\d/])/,
+  // « mdp : … », « Token: … »
+  /\b(?:mdp|token|jeton|passcode)\b\s*(?:est\b|is\b|:|=)\s*\S{4,}/,
   /\b(?:code|lien)s? (?:de |d')(?:verification|connexion|confirmation|securite|validation|acces|activation|authentification)\b/,
   /\busage unique\b|\bone[- ]time\b|\bmagic link\b|\bsign[- ]?in link\b|\bidentifiants? de connexion\b/,
   /\b(?:verification|security|login|access|confirmation) code\b/,
   /\breinitialis\w*\b[^.\n]{0,40}\bmot de passe\b|\breset\b[^.\n]{0,20}\bpassword\b/,
   /\bmot de passe (?:provisoire|temporaire|oublie)\b|\b(?:mot de passe|password)\s*(?:est|is|:)/,
   /\bconfirme[rz]? votre (?:adresse|compte|e-?mail)\b|\bverify your\b/,
+  // « mdp Tulipe22 » sans deux-points, « pwd: … », digicode.
+  /\b(?:mdp|pwd)\b\s*:?\s*(?=\S*\d)\S{4,}/,
+  /\bpwd\b\s*[:=]\s*\S{4,}/,
+  /\bdigicode\b[^.\n]{0,20}?(?<!\d)\d{3,}/,
   // Un lien qui ouvre une session.
   /(?::\/\/|www\.)\S*(?:token|login|signin|sign-in|connexion|magic|reset|otp|verif|auth|activat)/,
 ];
 
+/** « Your code: XKQPTR » : un code tout en lettres majuscules, reconnu avant la mise en minuscules. */
+const CODE_EN_MAJUSCULES = /\b[Cc][Oo][Dd][Ee]\s*[:=]\s*[A-Z0-9-]{4,}(?![\wÀ-ÿ])/;
+
 export function contientCodeOuLienDeConnexion(brut: string): boolean {
-  const t = normaliser(enClair(brut));
-  return CODES_ET_LIENS.some((r) => r.test(t));
+  const clair = enClair(brut);
+  const t = normaliser(clair);
+  return CODE_EN_MAJUSCULES.test(clair) || CODES_ET_LIENS.some((r) => r.test(t));
+}
+
+// Le doute, pour un expéditeur automatique seulement : un numéro de dossier ou un montant écrit par une
+// personne reste lisible.
+const INDICES_DE_CODE: readonly RegExp[] = [
+  /\b(?:mdp|token|jeton|cles?|codes?|passcode|otp|pin|password|mot de passe)\b/,
+  // Un nombre isolé de 4 à 8 chiffres, espaces et tirets admis. Un téléphone (10 chiffres) n'en est pas un.
+  /(?<!\d[\s.-]?)\d(?:[\s.-]?\d){3,7}(?![\s.-]?\d)/,
+  // Lettres et chiffres mêlés (« AB12CD34 »).
+  /\b(?=[a-z0-9-]*\d)(?=[a-z0-9-]*[a-z])[a-z0-9-]{6,}\b/,
+];
+
+function ressembleAUnCode(brut: string): boolean {
+  // NFKD : des chiffres de pleine largeur restent des chiffres.
+  const t = normaliser(sansUrl(brut).normalize("NFKD"));
+  return INDICES_DE_CODE.some((r) => r.test(t));
+}
+
+// Banque ou service connu écrivant sans en-tête : ce qui est daté, chiffré en argent ou annoncé n'est pas un code.
+// Après « saisissez », « entrez », « tapez », une année ou un montant est peut-être le code : il n'est pas retiré.
+const APRES_SAISIE = String.raw`(?<!\b(?:saisissez|saisir|entrez|entrer|tapez|taper|composez|enter)\b[^.\n|]{0,20})`;
+const HORS_CODES: readonly RegExp[] = [
+  /\bcodes? (?:postal|ape|naf|promo|du travail|de conduite|civil|penal)\b(?:\s*(?:est\b|:))?\s*(?:\d{4,5}[a-z]?\b)?/g,
+  /\b(?:dossier|facture)\b(?:\s+(?:n ?[°o]\.?|numero))?\s*[:#]?\s*(?=[a-z-]*\d)[a-z0-9-]+/g,
+  // « client » seul ne suffit pas : « n° » ou « : » doit l'accompagner.
+  /(?:(?:\bn ?[°o]\.?|\bnumero) client\b|\bclient\b(?= *(?::|#|n ?[°o]|numero)))(?:\s*(?:n ?[°o]\.?|numero))?\s*[:#]?\s*(?=[a-z-]*\d)[a-z0-9-]+/g,
+  /\b(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2}))\b/g,
+  new RegExp(
+    `${APRES_SAISIE}(?<![a-z0-9-])\\d{1,3}(?:[ .]?\\d{3})*(?:[.,]\\d{1,2})? ?(?:k?€|euros?\\b|eur\\b)`,
+    "g",
+  ),
+  new RegExp(`${APRES_SAISIE}(?<![\\d-])(?:19|20)\\d{2}(?![\\d-])`, "g"),
+  // Article de loi.
+  /\barticles? [lrd]\.? ?\d{3,4}(?:-\d{1,3}){0,3}\b/g,
+];
+
+/** Numéros annoncés, lieux et quantités : retirés seulement si le message ne demande pas de taper un code. */
+const HORS_CODES_SANS_CONSIGNE: readonly RegExp[] = [
+  /\b(?:prise en charge|reference|ref\b\.?|formulaire|cerfa|n ?°)(?:\s*(?:n ?[°o]\.?|numero))?\s*[:#]?\s*(?=[a-z-]*\d)[a-z0-9-]+/g,
+  // Certification enregistrée.
+  /\b(?:rs|rncp) ?\d{3,6}\b/g,
+  /\bsess(?:ion)?-\d{4}-\d{1,4}\b/g,
+  /\b(?:salle|bureau|etage|batiment) \d{1,4}\b/g,
+  /(?<![\d-])\d{1,4}(?: ?(?:bis|ter))?,? (?:rue|avenue|av\.|boulevard|bd|place|chemin|allee|impasse|quai|route|cours)\b/g,
+  /(?<![\d-])\d{1,3}(?:[ .]?\d{3})* (?:collaborateurs?|salaries?|personnes?|employes?|agents?|stagiaires?|participants?|adherents?|entreprises?|heures?)\b/g,
+];
+
+const CONSIGNE_DE_CODE =
+  /\b(?:saisissez|saisir|entrez|entrer|tapez|taper|composez|enter|codes?(?! (?:postal|ape|naf|promo|du travail|de conduite|civil|penal))|otp|pin|passcode|password|mot de passe|connexion|connecter|verification|authentification|pour (?:valider|confirmer|acceder))\b/;
+
+const enMinuscules = (brut: string): string => normaliser(sansUrl(brut).normalize("NFKD"));
+
+/** Le champ sans ce qui est annoncé comme autre chose qu'un code. */
+function sansNumerosConnus(brut: string, consigne: boolean): string {
+  const regles = consigne ? HORS_CODES : [...HORS_CODES_SANS_CONSIGNE, ...HORS_CODES];
+  return regles.reduce((reste, r) => reste.replace(r, " | "), enMinuscules(brut));
+}
+
+/** Banque ou service : une forme courte juste après « saisissez », « entrez », « tapez ». */
+const SAISIE_COURTE =
+  /\b(?:[Ss]aisissez|[Ee]ntrez|[Tt]apez|[Cc]omposez|[Ee]nter)\b[^.\n]{0,20}?(?<![\w.,-])(?:\d{3}|[A-Z]{4,}(?![\wÀ-ÿ])|(?=[\w#!$%&*@]*\d)(?=[\w#!$%&*@]*[A-Za-z])[\w#!$%&*@]{4,})/;
+/** Un champ d'un seul mot mêlant lettres, chiffres et signes (« Xk9#mP »). */
+const MOT_A_SIGNES_SEUL = /^(?=\S*\d)(?=\S*[A-Za-z])(?=\S*[#!$%&*=+])\S{5,}$/;
+
+/** Un champ fait d'un seul nombre de 4 à 8 chiffres : masqué quel que soit l'expéditeur. */
+const NOMBRE_SEUL = /^(?:(?:re|tr|fwd?) ?: ?)*(?:\d[ .-]?){3,7}\d ?[.!]?$/i;
+/** Formes courtes d'un robot : un champ d'un seul mot en capitales, ou un nombre de 3 chiffres hors montant. */
+const MOT_EN_CAPITALES_SEUL = /^(?:(?:[Rr][Ee]|[Tt][Rr]|[Ff][Ww][Dd]?) ?: ?)*[A-Z]{5,10} ?[.!]?$/;
+/** Mots courants écrits en capitales : ce ne sont pas des codes. */
+const MOT_COURANT =
+  /^(?:(?:re|tr|fwd?) ?: ?)*(?:rappel|urgent|relance|alerte|information|important|bonjour|convocation|facture|attention|notification|message|invitation|signature|confirmation|annulation|virement|releve|urssaf|cotisation) ?[.!]?$/i;
+/** Seul chez une personne inconnue : une année proche ou un montant rond n'est pas un code. */
+const ANNEE_OU_MONTANT_ROND =
+  /^(?:(?:re|tr|fwd?) ?: ?)*(?:20[2-3]\d|[1-9]\d?[ .]?(?:00|000)) ?[.!]?$/i;
+const motEnCapitales = (t: string): boolean =>
+  MOT_EN_CAPITALES_SEUL.test(t) && !MOT_COURANT.test(t);
+const TROIS_CHIFFRES = /(?<![\w.,/-]|\d )\d{3}(?![\w/-]|[.,]\d| \d| ?(?:%|€|\$|euros?\b|eur\b))/i;
+
+/** L'objet et le résumé sans citation, en clair : chacun est jugé seul. */
+function champs(m: MessageATrier): readonly string[] {
+  const resume = enClair(m.summary);
+  return [enClair(m.subject), extraitCourt(resume) ?? resume].map((c) =>
+    sansUrl(c).normalize("NFKD"),
+  );
 }
 
 function porteUnCode(m: MessageATrier): boolean {
   return contientCodeOuLienDeConnexion(`${m.subject}\n${m.summary}`);
+}
+
+/**
+ * Objets d'un message de code. « Code entreprise : 1234567 », « code de sécurité sociale », « code de
+ * validation du dossier » ou un lien vers un espace n'en sont pas.
+ */
+const OBJETS_DE_CODE: readonly RegExp[] = [
+  /\b(?:code|lien)s? (?:de |d')(?:verification|connexion|confirmation|securite|validation|acces|activation|authentification)\b(?!\s+(?:sociale|(?:du|de la|de votre|des) (?:dossier|demande|formation|action|convention|facture))\b)/,
+  /\b(?:verification|security|login|access|confirmation) code\b/,
+  /\busage unique\b|\bone[- ]time\b|\bmagic link\b|\bsign[- ]?in link\b/,
+  /\breinitialis\w*\b[^.]{0,40}\bmot de passe\b|\breset\b[^.]{0,20}\bpassword\b/,
+  /\bmot de passe (?:provisoire|temporaire|oublie)\b/,
+  /\b(?:votre|your) code\b(?!\s+(?:postal|ape|naf|promo|entreprise|client|du travail|de conduite|de securite sociale))/,
+  /\b(?:code|otp|pin|passcode)\b\s*(?::|est\b|is\b)?\s*(?:\d[\s-]?){3,7}\d(?!\d)/,
+  /(?<!\d)(?:\d[\s-]?){3,7}\d\s+(?:est|is)\b[^.]{0,30}\bcode\b/,
+];
+
+function objetPorteUnCode(m: MessageATrier): boolean {
+  const t = normaliser(enClair(m.subject));
+  return OBJETS_DE_CODE.some((r) => r.test(t));
 }
 
 const ADRESSE_ROBOT =
@@ -115,6 +235,10 @@ const ADRESSE_ROBOT =
 function estRobot(adresse: string): boolean {
   return ADRESSE_ROBOT.test(adresse.slice(0, adresse.lastIndexOf("@")));
 }
+
+/** Adresses de service, pour le masquage SEULEMENT : elles n'écartent ni ne rangent rien. */
+const ADRESSE_DE_SERVICE =
+  /^(?:notifications?|alertes?|alerts?|securite|security|accounts?|verify|verification|auth|otp|login|connexion)(?:$|[._+-])/;
 
 /** L'adresse de l'expéditeur, normalisée ; `null` si elle est illisible. */
 export function adresseDe(m: MessageATrier): string | null {
@@ -330,47 +454,101 @@ export function pourBoiteReservee(m: MessageATrier, entetes: Entetes | null): bo
 /** Tient lieu d'adresse quand celle de l'expéditeur est illisible : la colonne ne peut pas être vide. */
 export const ADRESSE_ILLISIBLE = "expediteur-illisible@message.invalid";
 
-function nomAffiche(m: MessageATrier): string | null {
+function nomAffiche(m: MessageATrier, automate: boolean): string | null {
   const de = champAdresse(m.fromAddress);
   const avantAdresse = /^(.*?)<[^<>]+>\s*$/.exec(de)?.[1] ?? "";
   const nom = sansUrl(avantAdresse.replace(/"/g, "").trim() || (m.sender ?? "").replace(/"/g, ""));
   if (!nom || nom.includes("@") || contientCodeOuLienDeConnexion(nom)) return null;
+  if (automate && ressembleAUnCode(nom)) return null;
   return nom.slice(0, NOM_MAX);
 }
 
 /**
  * Le tri complet. `entetes: null` = illisibles après plusieurs essais : le message est gardé quand même,
- * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu, quel que soit son expéditeur.
+ * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu ni rangé, quel que soit son
+ * expéditeur.
+ *
+ * Messages automatiques et lettres : en réception, inscrits et rangés d'office (expéditeur, date, objet, jamais
+ * d'extrait) ; dans le Spam, seulement comptés. Exception : un avis d'administration reste à traiter, sauf si
+ * son objet porte le code.
  */
-export function classer(m: MessageATrier, entetes: Entetes | null): Tri {
+export function classer(
+  m: MessageATrier,
+  entetes: Entetes | null,
+  dossier: Dossier = "reception",
+): Tri {
   const { categorie, destinataire } = categoriser(m, entetes);
-  const exclu = categorie === CATEGORIE_SANS_TEXTE ? null : exclusionSansReseau(m);
-  if (exclu) return { exclu };
-  // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
-  if (entetes && categorie !== CATEGORIE_SANS_TEXTE && estRapportAutomatique(m, entetes)) {
-    return { exclu: "robot" };
+  const reserve = categorie === CATEGORIE_SANS_TEXTE;
+  const adresse = adresseDe(m);
+  if (!reserve) {
+    if (!adresse) return { exclu: "expediteur-illisible" };
+    if (estAdresseDeNotreDomaine(adresse)) return { exclu: "notre-domaine" };
   }
   const code = porteUnCode(m);
-  if (entetes && categorie !== CATEGORIE_SANS_TEXTE) {
-    if (estAutomatique(entetes)) return { exclu: code ? "code-connexion" : "robot" };
-    if (
+  const administration = !reserve && adresse !== null && estAdministration(adresse);
+  const avis = administration && !objetPorteUnCode(m);
+  // En-têtes illisibles : une copie cachée à une boîte réservée ne se verrait pas. Inscrit, sans texte.
+  const rapport = !reserve && entetes !== null && estRapportAutomatique(m, entetes);
+  // Un robot : par son adresse ou ses en-têtes. Un automate compte en plus les lettres.
+  const robot =
+    (adresse !== null &&
+      (estRobot(adresse) || ADRESSE_DE_SERVICE.test(adresse.slice(0, adresse.lastIndexOf("@"))))) ||
+    (entetes !== null && estAutomatique(entetes));
+  const automate = robot || (entetes !== null && estNewsletter(entetes));
+  const automatique = code ? "code-connexion" : "message-automatique";
+  let rangement: MotifAutomatique | null = null;
+  if (rapport) rangement = "rapport-automatique";
+  else if (!reserve && !avis) {
+    if (estRobot(adresse!) || (entetes && estAutomatique(entetes))) rangement = automatique;
+    else if (
+      entetes &&
       estNewsletter(entetes) &&
       categorie !== "candidature" &&
       !objetEstUneReponse(enClair(m.subject))
     ) {
-      return { exclu: "newsletter" };
+      rangement = "lettre-information";
     }
   }
-  const masquer = code || categorie === CATEGORIE_SANS_TEXTE || entetes === null;
+  if (rangement !== null && dossier === "spam") {
+    return {
+      exclu:
+        rangement === "lettre-information"
+          ? "newsletter"
+          : rangement === "code-connexion"
+            ? "code-connexion"
+            : "robot",
+    };
+  }
+  // Un rapport de messagerie, prouvé deux fois, porte des identifiants qui ne sont pas des codes.
+  const textes = champs(m);
+  const connu = administration || (adresse !== null && estServiceConnu(adresse));
+  const consigne = CONSIGNE_DE_CODE.test(enMinuscules(`${m.subject}\n${m.summary}`));
+  const nombreSeul = (t: string): boolean =>
+    NOMBRE_SEUL.test(t) && (automate || connu || consigne || !ANNEE_OU_MONTANT_ROND.test(t));
+  const doute =
+    !rapport &&
+    (textes.some(nombreSeul) ||
+      (automate && ressembleAUnCode(`${m.subject}\n${m.summary}`)) ||
+      (robot &&
+        textes.some(
+          (t) => motEnCapitales(t) || TROIS_CHIFFRES.test(sansNumerosConnus(t, consigne)),
+        )) ||
+      (connu &&
+        (textes.some(
+          (t) => motEnCapitales(t) || MOT_A_SIGNES_SEUL.test(t) || SAISIE_COURTE.test(t),
+        ) ||
+          [m.subject, m.summary].some((t) => ressembleAUnCode(sansNumerosConnus(t, consigne))))));
+  const masquer = code || doute || reserve || entetes === null;
   const objet = sansUrl(m.subject);
   return {
     garde: {
-      adresse: adresseDe(m) ?? ADRESSE_ILLISIBLE,
-      nom: nomAffiche(m),
+      adresse: adresse ?? ADRESSE_ILLISIBLE,
+      nom: nomAffiche(m, automate),
       objet: masquer || !objet ? null : objetEnregistre(objet),
-      extrait: masquer ? null : extraitCourt(sansUrl(m.summary)),
-      categorie,
+      extrait: masquer || rangement !== null ? null : extraitCourt(sansUrl(m.summary)),
+      categorie: administration && categorie !== "candidature" ? "autre" : categorie,
       destinataire,
+      rangement,
     },
   };
 }

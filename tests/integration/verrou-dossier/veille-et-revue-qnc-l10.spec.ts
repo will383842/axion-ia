@@ -39,6 +39,7 @@ import {
   ouvrirActionAmelioration,
 } from "../../../src/server/qualiopi/amelioration/registre-amc";
 import { whereVeilleExploitee } from "../../../src/server/qualiopi/conformite/veille-exploitee";
+import { jourParisIso } from "../../../src/server/qualiopi/conformite/indicateurs-registre";
 
 type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
 
@@ -198,7 +199,10 @@ describe("veille et revue (L10) contre un vrai Postgres (Gate D)", () => {
         auteurId: ADMIN_ID,
         auteurNom: "Will",
       });
-      const lues = await listerActionsAmelioration(tx as never, { annee: 2026 });
+      // Le numéro suit `maintenant` (injecté) ; le filtre par année suit la date de CRÉATION de la
+      // ligne (défaut de la base), donc l'année réelle à Paris.
+      const anneeDeCreation = Number(jourParisIso(new Date()).slice(0, 4));
+      const lues = await listerActionsAmelioration(tx as never, { annee: anneeDeCreation });
       const lue = lues.find((x) => x.id === a.id);
       expect(lue?.etapes.map((e) => e.etape)).toEqual(["mise_en_oeuvre"]);
 

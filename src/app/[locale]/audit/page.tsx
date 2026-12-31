@@ -137,14 +137,14 @@ export default async function AuditHub({ params }: Props) {
       {
         name: isFr ? "Niveau d'audit calibré" : "Calibrated audit tier",
         text: isFr
-          ? `Pour la plupart des PME et des TPE, nous recommandons La Journée IA : l'audit le matin, la formation de vos équipes l'après-midi, et votre rapport complet. Si votre situation demande un audit approfondi, nous vous remettons un devis écrit sous 48 h ouvrées.`
-          : "We recommend the right AI audit level for your scope: Targeted (one department) or Strategic (several departments). Transparent quote from 24-48 business hours depending on complexity.",
+          ? `Pour la plupart des PME et des TPE, nous recommandons La Journée IA : l'audit le matin, la formation de vos équipes l'après-midi, et votre rapport complet. Si votre situation demande un audit approfondi, nous vous remettons un devis écrit, où le calendrier se fixe avec vous.`
+          : "We recommend the right AI audit level for your scope: Targeted (one department) or Strategic (several departments). Transparent written quote, sized to your scope.",
       },
       {
         name: isFr ? "Kick-off et restitution" : "Kick-off and read-out",
         text: isFr
-          ? `La Journée IA se déroule en une journée dans vos locaux, suivie de votre rapport complet. Un audit approfondi, lui, se conduit sur 2 à 6 semaines selon le périmètre, avec une restitution finale : cartographie, gains chiffrés par cas d'usage prioritaire et feuille de route de mise en œuvre.`
-          : "Audit conducted over 2 to 6 weeks depending on chosen tier. Final read-out with AI mapping, quantified ROI per priority use case, and 6-12 month implementation roadmap.",
+          ? `La Journée IA se déroule en une journée dans vos locaux, suivie de votre rapport complet. Un audit approfondi, lui, suit un calendrier fixé avec vous selon le périmètre, avec une restitution finale : cartographie, gains chiffrés par cas d'usage prioritaire et feuille de route de mise en œuvre.`
+          : "The audit follows a schedule agreed with you, according to scope. Final read-out with AI mapping, quantified ROI per priority use case, and 6-12 month implementation roadmap.",
       },
     ],
   });
@@ -206,7 +206,7 @@ export default async function AuditHub({ params }: Props) {
       {isFr ? (
         <RenvoiJourneeIa
           depuis="page-audit-renvoi"
-          precision="L’audit approfondi, au-delà de cette journée, est un autre cadrage : nous le chiffrons sur devis écrit, sous 48 h ouvrées."
+          precision="L’audit approfondi, au-delà de cette journée, est un autre cadrage : nous le chiffrons sur devis écrit et arrêtons les dates avec vous."
         />
       ) : null}
 

@@ -16,7 +16,8 @@ const validInput = {
   rating: "5",
   offre: "audit",
   experienceMois: "3",
-  experienceAnnee: String(new Date().getFullYear()),
+  // L'an dernier : « mars » reste dans le passé même quand l'essai tourne en janvier.
+  experienceAnnee: String(new Date().getUTCFullYear() - 1),
   comment: "x".repeat(REVIEW_COMMENT_MIN),
   photoKind: "portrait",
 };
@@ -68,7 +69,16 @@ describe("reviewSubmissionSchema", () => {
     expect(reviewSubmissionSchema.safeParse({ ...validInput, experienceMois: "13" }).success).toBe(
       false,
     );
-    const futur = new Date().getFullYear() + 1;
+    // Borne : le mois en cours (UTC, comme le schéma) est accepté.
+    const maintenant = new Date();
+    expect(
+      reviewSubmissionSchema.safeParse({
+        ...validInput,
+        experienceMois: String(maintenant.getUTCMonth() + 1),
+        experienceAnnee: String(maintenant.getUTCFullYear()),
+      }).success,
+    ).toBe(true);
+    const futur = maintenant.getUTCFullYear() + 1;
     expect(
       reviewSubmissionSchema.safeParse({ ...validInput, experienceAnnee: String(futur) }).success,
     ).toBe(false);

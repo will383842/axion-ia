@@ -112,7 +112,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "ia-custom-delai",
         question: "Combien de temps pour mettre en production une IA sur-mesure ?",
         answer:
-          "Comptez généralement 8 à 16 semaines indicatives entre le cadrage et la mise en production, selon la complexité du SI et la qualité des données disponibles. Un premier périmètre restreint peut être livré plus tôt, puis étendu par itérations.",
+          "La complexité de votre SI et la qualité des données disponibles pèsent le plus entre le cadrage et la mise en production. Le calendrier se fixe avec vous, au devis ; un premier périmètre restreint peut être livré d'abord, puis étendu par itérations.",
       },
     ],
     maturityIntro:
@@ -584,7 +584,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "crm-erp-delai",
         question: "Combien de temps avant de voir le premier cas en production ?",
         answer:
-          "Pour un premier cas ciblé (par exemple le scoring de leads ou l'enrichissement de fiches), comptez une fourchette indicative de 4 à 8 semaines selon l'état de votre instance et l'accès aux API. Les cas suivants s'ajoutent ensuite plus rapidement sur la même connexion.",
+          "Pour un premier cas ciblé (par exemple le scoring de leads ou l'enrichissement de fiches), tout dépend de l'état de votre instance et de l'accès aux API : nous fixons le calendrier avec vous, au devis. Les cas suivants s'ajoutent ensuite plus rapidement sur la même connexion.",
       },
     ],
     maturityIntro:
@@ -935,7 +935,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "faq-6",
         question: "Combien de connecteurs peut-on raccorder, et dans quel ordre ?",
         answer:
-          "On commence par un ou deux connecteurs à fort usage pour valider la mécanique, puis on étend au reste de votre stack. Un premier connecteur en production prend souvent 3 à 6 semaines selon la complexité de l'API ciblée ; ces fourchettes sont indicatives.",
+          "On commence par un ou deux connecteurs à fort usage pour valider la mécanique, puis on étend au reste de votre stack. Le temps nécessaire au premier connecteur en production dépend de la complexité de l'API ciblée ; il est arrêté avec vous au devis.",
       },
     ],
     maturityIntro:
@@ -967,7 +967,8 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
     benefits: [
       {
         title: "Démarrage rapide",
-        description: "On part de l'existant. Pas de refonte, résultats en semaines.",
+        description:
+          "On part de l'existant. Pas de refonte : on branche l'IA sur ce qui tourne déjà.",
       },
       {
         title: "Greffe propre",
@@ -1046,7 +1047,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "no-code-cost",
         question: "Combien coûte ce type de greffe IA ?",
         answer:
-          "À titre indicatif, brancher l'IA sur des scénarios no-code existants se chiffre sur quelques semaines, selon le nombre de flows et leur complexité. Nous donnons une fourchette précise après l'audit de votre stack.",
+          "Pour brancher l'IA sur des scénarios no-code existants, le nombre de flows et leur complexité comptent le plus. Nous fixons le calendrier avec vous après avoir regardé votre stack.",
       },
       {
         id: "no-code-data",

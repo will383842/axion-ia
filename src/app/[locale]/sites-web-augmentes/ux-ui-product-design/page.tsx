@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? "Design UX/UI & product design sur mesure · Axion-IA.com"
       : "Bespoke UX/UI & product design · Axion-IA.com",
     description: isFr
-      ? "Agence UX/UI : recherche utilisateur, wireframes, design system, maquettes Figma et prototype testable pour sites, apps et plateformes SaaS. Devis 48 h."
-      : "UX/UI agency: user research, wireframes, design system, Figma mockups and testable prototype for websites, apps and SaaS platforms. 48 h quote.",
+      ? "Agence UX/UI : recherche utilisateur, wireframes, design system, maquettes Figma et prototype testable pour sites, apps et plateformes SaaS. Sur devis."
+      : "UX/UI agency: user research, wireframes, design system, Figma mockups and testable prototype for websites, apps and SaaS platforms. On quote.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });
   // Refonte 2027 : mêmes title, description et canonique ; seulement `noindex` en aperçu admin.

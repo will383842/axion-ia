@@ -90,7 +90,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
-      : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, quote in 24-48 h.",
+      : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, written quote.",
     alternates: { fr: "/sites-web-augmentes", en: "/sites-web-augmentes" },
   });
 }
@@ -198,7 +198,7 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
       : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
-      : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, quote in 24-48 h.",
+      : "AI-augmented websites and SaaS platforms: RAG chatbot grounded in your content, agents, semantic search, automations. Any stack, EU hosting, written quote.",
     speakable: true,
     ...(buildPrimaryImageOfPage("/sites-web-augmentes")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/sites-web-augmentes") } }

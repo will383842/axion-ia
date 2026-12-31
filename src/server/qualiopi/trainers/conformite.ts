@@ -109,7 +109,11 @@ export interface Manquement {
   message: string;
 }
 
-/** Pièces exigées quel que soit le montant, par statut. */
+/**
+ * Pièces attendues quel que soit le montant, par statut. La gravité du
+ * justificatif NDA et du Kbis suit la garde d'activation (voir
+ * `evaluerConformiteFormateur`).
+ */
 const REQUIS_SALARIE: TrainerDocumentTypeValue[] = ["contrat_travail"];
 const REQUIS_SOUS_TRAITANT: TrainerDocumentTypeValue[] = [
   "nda_sous_traitant",
@@ -149,6 +153,18 @@ const LIBELLES: Record<TrainerDocumentTypeValue, string> = {
   recepisse_declaration_activite: "récépissé de déclaration d'activité",
   rib: "relevé d'identité bancaire",
 };
+
+/** Pièces que la garde n'exige pas : l'état réel reste dit, suivi de la raison. */
+const PIECES_NON_EXIGEES = {
+  nda_sous_traitant: {
+    libelle: "justificatif du numéro de déclaration d'activité",
+    raison: "non exigé : le numéro est renseigné sur la fiche",
+  },
+  kbis_avis_sirene: {
+    libelle: LIBELLES.kbis_avis_sirene,
+    raison: "exigé seulement d'un formateur rattaché à un organisme sous-traitant",
+  },
+} as const;
 
 /** Ajoute `mois` mois à une date (arithmétique calendaire UTC, sans DST). */
 export function addMonths(date: Date, mois: number): Date {
@@ -255,6 +271,10 @@ export function evaluerConformiteFormateur(
     documents: DocumentConformite[];
     montantRetenuCents: number;
     config?: ConformiteConfig;
+    /** Numéro de déclaration d'activité de la fiche ; `undefined` = non lu (fermé). */
+    numeroDeclaration?: string | null;
+    /** Organisme de rattachement ; `null` = indépendant, `undefined` = non lu (fermé). */
+    organismeSousTraitantId?: string | null;
   },
   now: Date,
 ): ConformiteResultat {
@@ -266,14 +286,23 @@ export function evaluerConformiteFormateur(
 
   for (const type of requis) {
     if (trouverValide(documents, type, now) === null) {
+      // REFONTE-502 (G3) — alignement sur la garde d'activation
+      // (`formateurs-independants/gardes.ts`, étape 3 du C4) : elle exige le NUMÉRO
+      // de déclaration, pas son justificatif, et le Kbis des seuls organismes
+      // (art. 18.3 du contrat-cadre).
+      const nonExigee =
+        (type === "nda_sous_traitant" && (input.numeroDeclaration ?? "").trim() !== "") ||
+        (type === "kbis_avis_sirene" && input.organismeSousTraitantId === null);
       const perime = documents.some((d) => d.type === type && estPerime(d, now));
+      const facultative = nonExigee
+        ? PIECES_NON_EXIGEES[type as keyof typeof PIECES_NON_EXIGEES]
+        : null;
+      const etat = `Le ${facultative?.libelle ?? LIBELLES[type]} est ${perime ? "périmé" : "absent ou non validé"}`;
       manquements.push({
         code: perime ? `${type}_perime` : `${type}_absent`,
         type,
-        gravite: "bloquant",
-        message: perime
-          ? `Le ${LIBELLES[type]} est périmé.`
-          : `Le ${LIBELLES[type]} est absent ou non validé.`,
+        gravite: nonExigee ? "alerte" : "bloquant",
+        message: facultative ? `${etat} (${facultative.raison}).` : `${etat}.`,
       });
     }
   }

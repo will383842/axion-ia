@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       loc === "fr"
         ? "Coaching IA personnel 1-to-1 pour managers et indépendants. Format adapté à votre besoin, sur devis, après un échange gratuit et sans engagement."
-        : "Personal 1-on-1 AI coaching for managers and independents. Format tailored to your need, on request. Framing by video, quote within 48 h.",
+        : "Personal 1-on-1 AI coaching for managers and independents. Format tailored to your need, on request. Framing by video, then a written quote.",
   });
   // V2-08 : une seule page de référence pour le coaching individuel.
   return metadataCanoniqueVersCoaching(meta, locale);
@@ -224,8 +224,8 @@ export default async function IndividuelFamilyPage({ params }: Props) {
           titleEm={isFr ? "construit avec vous" : "built with you"}
           description={
             isFr
-              ? "Aucun format pré-emballé : on construit votre parcours selon votre niveau IA, votre métier et vos objectifs. Premier échange gratuit, devis sous 48 h ouvrées."
-              : "No pre-packaged format: we build your journey based on your AI level, role and goals. Free first call by video, quote within 48 business hours."
+              ? "Aucun format pré-emballé : on construit votre parcours selon votre niveau IA, votre métier et vos objectifs. Premier échange gratuit, puis devis écrit."
+              : "No pre-packaged format: we build your journey based on your AI level, role and goals. Free first call by video, then a written quote."
           }
           contentClassName={TIGHT_X}
         >
@@ -248,12 +248,12 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                 ? [
                     "Premier échange gratuit pour comprendre votre contexte",
                     "Parcours personnalisé construit ensemble — séances, durée, format",
-                    "Devis détaillé sous 48 h ouvrées · facturation après chaque séance",
+                    "Devis détaillé par écrit · facturation après chaque séance",
                   ]
                 : [
                     "Free first video call to understand your context",
                     "Personalised journey built together — sessions, duration, format",
-                    "Detailed quote within 48 business hours · invoiced after each session",
+                    "Detailed written quote · invoiced after each session",
                   ]
               ).map((line, i) => (
                 <li key={i} className="text-fg flex items-start gap-3">

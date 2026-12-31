@@ -560,7 +560,7 @@ export default async function CarrieresHubPage({
                     {
                       question: "Sous combien de temps avez-vous une réponse ?",
                       answer:
-                        "On s'engage à revenir vers chaque candidature sous quelques jours ouvrés, que la réponse soit positive ou non.",
+                        "On s'engage à répondre à chaque candidature, que la réponse soit positive ou non.",
                     },
                     {
                       question: "Puis-je envoyer une candidature spontanée ?",
@@ -587,7 +587,7 @@ export default async function CarrieresHubPage({
                     {
                       question: "How fast do you reply?",
                       answer:
-                        "We commit to replying to every application within a few business days, whether the answer is positive or not.",
+                        "We commit to replying to every application, whether the answer is positive or not.",
                     },
                     {
                       question: "Can I send a spontaneous application?",

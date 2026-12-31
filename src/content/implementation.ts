@@ -12,10 +12,8 @@
 // portés par `implementation-fr-overrides.ts` (les valeurs ci-dessous ne sont
 // que le repli de forme).
 
-import { IMPLEMENTATION_TIERS, getTierById } from "./pricing";
 import { IMPL_FR_OVERRIDES } from "./implementation-fr-overrides";
 
-const IA_CUSTOM_TIER = getTierById(IMPLEMENTATION_TIERS, "impl-ia-custom");
 // R7 (ordre de Williams du 08/11/2026) : le titre ne porte plus la fourchette de prix.
 
 export type ImplementationSlug =
@@ -103,7 +101,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     en: makeEn({
       eyebrow: "Premium service · Module 3",
       title: "Custom enterprise AI (on quote)",
-      answer: `Tailor-made AI implementation for demanding projects: models fine-tuned on your data, deep integration into your systems, dedicated team. Pricing on request, ${IA_CUSTOM_TIER.durationEn} delivery.`,
+      answer: `Tailor-made AI implementation for demanding projects: models fine-tuned on your data, deep integration into your systems, dedicated team. Pricing on request; the schedule is agreed with you in the written quote.`,
     }),
   },
   {
@@ -512,7 +510,7 @@ function makeEn(args: { eyebrow: string; title: string; answer: string }): PageC
           rank: 1,
           name: "Discovery",
           description:
-            "No AI integration in production. We start from zero and deploy a quick-win first — proof of value in 4-6 weeks.",
+            "No AI integration in production. We start from zero and deploy a quick-win first, so that value is proven on one case before going further.",
         },
         {
           rank: 2,

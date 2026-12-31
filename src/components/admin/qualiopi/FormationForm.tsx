@@ -20,6 +20,11 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createFormationAction, updateFormationAction } from "@/server/actions/qualiopi/formations";
 import { setMoyensFormationAction } from "@/server/actions/qualiopi/financements";
+import {
+  FORME_SLUG_FORMATION,
+  LONGUEUR_MAX_SLUG_FORMATION,
+  MESSAGE_SLUG_MAL_FORME,
+} from "@/server/qualiopi/formations/slug";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -101,7 +106,9 @@ function slugify(str: string): string {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/^-+/, "")
+    .slice(0, LONGUEUR_MAX_SLUG_FORMATION)
+    .replace(/-+$/, "");
 }
 
 /**
@@ -137,6 +144,7 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
   // ── État mode création ────────────────────────────────────────────────────
   const [titre, setTitre] = useState(props.id !== undefined ? props.initial.titre : "");
   const [slug, setSlug] = useState("");
+  const [erreurSlug, setErreurSlug] = useState<string | null>(null);
   const [offreSiteId, setOffreSiteId] = useState("");
   const [dureeHeures, setDureeHeures] = useState<number | "">(0);
   const [modalite, setModalite] = useState<ModaliteFormation>("presentiel");
@@ -181,11 +189,13 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
   function handleTitreCreateChange(val: string) {
     setTitre(val);
     setSlug(slugify(val));
+    setErreurSlug(null);
   }
 
   function handleSubmitCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setErreurSlug(null);
     setSuccess(null);
 
     if (!offreSiteId) {
@@ -201,10 +211,16 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
       return;
     }
 
+    const slugEnvoye = slug || slugify(titre.trim());
+    if (!FORME_SLUG_FORMATION.test(slugEnvoye)) {
+      setErreurSlug(MESSAGE_SLUG_MAL_FORME);
+      return;
+    }
+
     startTransition(async () => {
       const result = await createFormationAction({
         titre: titre.trim(),
-        slug: slug || slugify(titre.trim()),
+        slug: slugEnvoye,
         offreSiteId,
         dureeHeures: dureeHeures as number,
         modalite,
@@ -219,7 +235,8 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
       });
 
       if ("error" in result) {
-        setError(result.error);
+        if (result.champ === "slug") setErreurSlug(result.error);
+        else setError(result.error);
       } else {
         router.push(`${props.basePath}/${result.data.id}`);
       }
@@ -232,10 +249,14 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
     setSuccess(null);
 
     if (!props.id) return;
+    if (!titreEdit.trim()) {
+      setError("Le titre est obligatoire.");
+      return;
+    }
 
     const updatePayload: Parameters<typeof updateFormationAction>[0] = { id: props.id };
 
-    if (titreEdit.trim() && titreEdit.trim() !== props.initial.titre) {
+    if (titreEdit.trim() !== props.initial.titre) {
       updatePayload.titre = titreEdit.trim();
     }
     if (methodesPedagogiques.trim() !== (props.initial.methodesPedagogiques ?? "")) {
@@ -378,13 +399,27 @@ export function FormationForm(props: FormationFormProps): React.ReactElement {
             id="ff-slug"
             type="text"
             value={slug}
-            onChange={(e) => setSlug(e.target.value)}
+            onChange={(e) => {
+              setSlug(e.target.value);
+              setErreurSlug(null);
+            }}
+            aria-invalid={erreurSlug !== null}
+            aria-describedby={erreurSlug !== null ? "ff-slug-erreur" : undefined}
             required
-            maxLength={180}
+            maxLength={LONGUEUR_MAX_SLUG_FORMATION}
             placeholder="Auto-généré depuis le titre"
             className={inputCls}
           />
           <p className={hintCls}>Doit être unique. Généré automatiquement depuis le titre.</p>
+          {erreurSlug && (
+            <p
+              id="ff-slug-erreur"
+              role="alert"
+              className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-error)]"
+            >
+              {erreurSlug}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-[var(--space-admin-4)] sm:grid-cols-2">

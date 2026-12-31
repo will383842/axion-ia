@@ -163,9 +163,11 @@ const MORCEAUX_JOURNEE = morceaux(
   ...COMMUNS,
   `${JOURNEE} (?:se (?:tient|déroule)|a lieu) (?:dans ${LOCAUX}|${ZONE})`,
   // Déroulé : consigne du guide (`brand/guide-conviction.ts`) et `OFFRE_JOURNEE_IA.deroule`.
-  "audit de toute l['’]entreprise le matin",
-  "formation des équipes sur leurs (?:propres )?tâches l['’]après-midi",
-  "rapport chiffré en heures et en euros",
+  // « La Journée IA » seule : le sujet, quand le lieu le suit entre virgules.
+  JOURNEE,
+  "(?:(?:réunit|comprend|associe) l['’])?audit de toute l['’]entreprise le matin",
+  "(?:la )?formation des équipes sur leurs (?:propres )?tâches l['’]après-midi",
+  "(?:un )?rapport chiffré en heures et en euros",
 );
 /** La phrase doit nommer la maison ou son offre : « Le siège est à Grenoble » reste contrôlé. */
 const ANCRES = [
