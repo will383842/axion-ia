@@ -180,6 +180,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
         villeNom: p.villeNom ?? null,
         releve: p.releve ?? null,
         pageUrl,
+        faqAffichee: faqItems.map((x) => x.question),
       })
     : null;
   const corps = preparerCorps2027({
@@ -508,7 +509,7 @@ export function CorpsArticle2027(p: PropsArticle2027) {
           <section className="band" id="faq" aria-labelledby="t-faq">
             <div className="in">
               <TitreB avant="Vos " accent="questions" apres=" sur cet article" id="t-faq" />
-              <QuestionsB items={faq} />
+              <QuestionsB items={faq} ancres={sortie?.ancresFaq} />
             </div>
           </section>
         ) : null}

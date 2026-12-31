@@ -824,8 +824,25 @@ const norme = (s: string) =>
     .trim()
     .toLowerCase();
 
+/** Même forme que `type-du-titre.ts` (« guide ») : la page numérote les `<h2>` « Étape n ». */
+export const CONSIGNE_FORME_GUIDE =
+  "Gabarit guide imposé : au moins 3 sections de type « etape » du planHn ont un intitulé « Étape 1 : verbe d'action… », puis « Étape 2 : … », « Étape 3 : … », en numérotation continue. Pour elles seules, cette forme remplace le titre en question.";
+
+/** Ce que la page sait mettre en forme, demandé au plan pour chaque gabarit imposé qui en a besoin. */
+export const CONSIGNES_FORME_GABARIT: Partial<Record<Gabarit, string>> = {
+  guide: CONSIGNE_FORME_GUIDE,
+  selection:
+    "Gabarit sélection imposé : chaque option a sa section, dont l'intitulé la nomme (jamais une question) ; la dernière section du planHn, intitulée « Le tableau récapitulatif des options », demande en blocAttendu un tableau de synthèse des options.",
+  comparatif:
+    "Gabarit comparatif imposé : une section courte du planHn, intitulée « Quand choisir A, quand choisir B » (A et B remplacés par les options comparées), dit dans quel cas retenir chacune.",
+  definition:
+    "Gabarit définition imposé : la dernière section du planHn, intitulée « Les termes liés à connaître », demande en blocAttendu une liste des notions voisines réellement employées dans l'article.",
+};
+
 function blocsPlan(c: ContextePlan365): string[] {
   const blocs: string[] = [];
+  const forme = c.gabaritImpose ? CONSIGNES_FORME_GABARIT[c.gabaritImpose] : undefined;
+  if (forme) blocs.push(forme);
   if (c.motCle?.trim()) blocs.push(encadrerDonnees("plan-mot-cle", c.motCle.trim()));
   if (c.metaTitreImpose?.trim()) {
     blocs.push(
