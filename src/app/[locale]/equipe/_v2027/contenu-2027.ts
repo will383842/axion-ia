@@ -28,7 +28,7 @@ export const LIBELLE_CARTE = "Voir la carte";
 
 export const CARTE = {
   titre: { avant: "Où sont les ", accent: "collaborateurs" } as TexteAccent,
-  court: "Touchez un point pour découvrir une personne près de chez vous.",
+  court: "Touchez un point pour découvrir une personne près de votre entreprise.",
 };
 
 export const PERSONNES = {

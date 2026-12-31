@@ -109,7 +109,7 @@ export function descriptionDepartement(code: string): string {
   // Plusieurs rédactions : la première qui tient entre 140 et 158 signes (longueur d'un nom de département très variable).
   const variantes = [
     `Collaborateurs et collaboratrices Axion-IA.com ${l} : photo, métier et fiche de chacun. Une personne de la zone voisine vous répond aussi.`,
-    `Collaborateurs Axion-IA.com ${l} : photo, métier et fiche de chacun. Une personne de la zone voisine vous répond aussi, et la Journée IA se tient chez vous.`,
+    `Collaborateurs Axion-IA.com ${l} : photo, métier et fiche de chacun. Une personne de la zone voisine vous répond aussi, et la Journée IA se tient dans vos locaux.`,
     `Collaborateurs et collaboratrices Axion-IA.com ${l} : photo, métier et fiche de chacun. Une personne de la zone voisine vous répond aussi, partout en France.`,
     `Collaborateurs Axion-IA.com ${l} : photo, métier et fiche de chacun. Une personne de la zone voisine vous répond aussi.`,
   ];

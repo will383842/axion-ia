@@ -12,7 +12,10 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PrismaClient } from "../../../prisma/generated/client";
-import { genererFactureDepuisDevisAction } from "../../../src/server/actions/qualiopi/facturation-hub";
+import {
+  apercuFactureDepuisDevisAction,
+  genererFactureDepuisDevisAction,
+} from "../../../src/server/actions/qualiopi/facturation-hub";
 
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: vi.fn(),
@@ -104,9 +107,17 @@ describe.each([
     );
     await Promise.race([tenu, temoin]);
 
+    // Ce que l'écran confirme : 1 000 € HT, TVA à 20 %.
+    const confirmee = {
+      devisId,
+      nature: "solde",
+      montantHtConfirmeCents: 100_000,
+      montantTtcConfirmeCents: 120_000,
+      dejaFactureConfirmeCents: 0,
+    };
     const demandes = Promise.all([
-      genererFactureDepuisDevisAction({ devisId }),
-      genererFactureDepuisDevisAction({ devisId }),
+      genererFactureDepuisDevisAction(confirmee),
+      genererFactureDepuisDevisAction(confirmee),
     ]);
     try {
       await vi.waitFor(
@@ -129,5 +140,35 @@ describe.each([
       error: expect.stringContaining("rechargez la page"),
     });
     expect(await prisma.factureFormation.count({ where: { devisId } })).toBe(1);
+  });
+
+  it("un acompte confirmé ne sert qu'une fois : rejoué tel quel, il n'émet rien de plus", async () => {
+    await prisma.factureFormation.deleteMany({ where: { devisId } });
+    const demande = { devisId, nature: "acompte", acomptePercent: 30 };
+    const apercu = await apercuFactureDepuisDevisAction(demande);
+    if (!("data" in apercu)) throw new Error(apercu.error);
+    const confirmee = {
+      ...demande,
+      montantHtConfirmeCents: apercu.data.htCents,
+      montantTtcConfirmeCents: apercu.data.ttcCents,
+      dejaFactureConfirmeCents: apercu.data.dejaFactureHtCents,
+    };
+    expect(await genererFactureDepuisDevisAction(confirmee)).toHaveProperty("data");
+    // Second onglet, ou envoi rejoué après la première facture : même HT, même TTC.
+    expect(await genererFactureDepuisDevisAction(confirmee)).toMatchObject({
+      error: expect.stringContaining("rechargez la page"),
+    });
+    expect(await prisma.factureFormation.count({ where: { devisId } })).toBe(1);
+
+    // Un second acompte confirmé sur l'écran à jour reste possible.
+    const suivant = await apercuFactureDepuisDevisAction(demande);
+    if (!("data" in suivant)) throw new Error(suivant.error);
+    expect(suivant.data.dejaFactureHtCents).toBe(30_000);
+    expect(
+      await genererFactureDepuisDevisAction({
+        ...confirmee,
+        dejaFactureConfirmeCents: suivant.data.dejaFactureHtCents,
+      }),
+    ).toHaveProperty("data");
   });
 });

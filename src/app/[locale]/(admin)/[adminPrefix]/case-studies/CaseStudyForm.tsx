@@ -1,12 +1,15 @@
 "use client";
 // use-client: useActionState + state pour modules multi-select + tabs FR/EN.
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import {
   upsertCaseStudyAction,
   type UpsertCaseStudyState,
 } from "@/features/admin-case-studies/actions";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
+import { useEnvoiSansEffacement } from "@/components/admin/useEnvoiSansEffacement";
+import { useOngletsLangue } from "@/components/admin/useOngletsLangue";
 
 const init: UpsertCaseStudyState = { ok: false, error: "" };
 
@@ -42,7 +45,10 @@ const ALL_MODULES = ["intervention", "implementation", "audit"] as const;
 
 export function CaseStudyForm({ initial }: Props) {
   const [state, formAction, pending] = useActionState(upsertCaseStudyAction, init);
-  const [activeLocale, setActiveLocale] = useState<"fr" | "en">("fr");
+  const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
+  const { actif: activeLocale, setActif: setActiveLocale, panneau } = useOngletsLangue(state);
   const [modules, setModules] = useState<Set<string>>(new Set(initial?.modulesUsed ?? []));
   const [resultsJson, setResultsJson] = useState<string>(
     JSON.stringify(initial?.resultsQuantified ?? [], null, 2),
@@ -58,7 +64,7 @@ export function CaseStudyForm({ initial }: Props) {
   }
 
   return (
-    <form action={formAction} className="admin-form">
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-form">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="resultsQuantified" value={resultsJson} />
 
@@ -228,23 +234,24 @@ export function CaseStudyForm({ initial }: Props) {
           onClick={() => setActiveLocale("en")}
           className={activeLocale === "en" ? "admin-tab admin-tab-active" : "admin-tab"}
         >
-          Contenu EN
+          Contenu EN (facultatif)
         </button>
       </div>
 
-      <div className={activeLocale === "fr" ? "admin-tab-content" : "admin-tab-content-hidden"}>
+      <div {...panneau("fr")}>
         <CSTranslationFields prefix="fr" initial={initial?.fr} disabled={pending} />
       </div>
-      <div className={activeLocale === "en" ? "admin-tab-content" : "admin-tab-content-hidden"}>
+      <div {...panneau("en")}>
         <CSTranslationFields prefix="en" initial={initial?.en} disabled={pending} />
       </div>
 
       {state.ok ? (
         <p role="status" className="admin-alert admin-alert-success">
           {state.created ? "Cas concret créé" : "Cas concret mis à jour"}.
+          {state.anglaisGarde ? " L'ancienne version anglaise est gardée." : null}
         </p>
       ) : state.error ? (
-        <p role="alert" className="admin-alert admin-alert-error">
+        <p id={idRefus} role="alert" className="admin-alert admin-alert-error">
           {state.error}
         </p>
       ) : null}
@@ -276,7 +283,7 @@ function CSTranslationFields({
             id={`${prefix}_title`}
             name={`${prefix}_title`}
             type="text"
-            required
+            required={prefix === "fr"}
             defaultValue={initial?.title ?? ""}
             className="admin-input"
             disabled={disabled}
@@ -290,8 +297,8 @@ function CSTranslationFields({
             id={`${prefix}_slug`}
             name={`${prefix}_slug`}
             type="text"
-            required
-            pattern="[a-z0-9-]+"
+            required={prefix === "fr"}
+            pattern="[a-z0-9\-]+"
             title="Minuscules, chiffres et tirets uniquement — sans espace ni accent."
             defaultValue={initial?.slug ?? ""}
             className="admin-input"

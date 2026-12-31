@@ -11,6 +11,7 @@
  *                             régime TVA, taux, drapeau de certification).
  */
 
+import { dateFrPiece } from "@/lib/dates-pieces";
 import { getOrganismeIdentite, type OrganismeIdentite } from "./organisme";
 import { getQualiopiConfig } from "@/server/qualiopi/config/site-settings";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
@@ -217,7 +218,9 @@ export function donneesPdfDevis(
 
   return {
     numero: devis.numero,
-    dateEmission: formatDate(maintenant),
+    // Jour d'émission : heure de Paris à partir de la bascule (`dates-pieces`).
+    dateEmission: dateFrPiece(maintenant),
+    // Enregistrée en fin de journée : son formatage est inchangé.
     dateValidite: formatDate(devis.dateValidite),
     identite,
     client: {

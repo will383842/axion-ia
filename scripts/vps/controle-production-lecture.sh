@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Contrôle de la production, STRICTEMENT EN LECTURE. Envoyé au serveur derrière `traefik-lecture.sh` et
-# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : treize lignes et une note.
+# `r2-lecture.sh` par `.github/workflows/controle-production-lecture.yml`. Journal PUBLIC : des lignes prévues et une note.
 # « illisible » ou « inconnu » veut dire « pas de réponse » : jamais « non », « éteint » ni 0. Le script sort alors en
 # échec, après avoir joué tous les contrôles.
-# Arguments : <uuid du site> <uuid du worker>.
+# Arguments : <uuid du site> <uuid du worker> puis, par script de sauvegarde, <nom.sh>:<sha256 de celui de main>.
 set -uo pipefail
 
 SITE="${1:?}"
 WORKER="${2:?}"
 JOURNAL_MIROIR="${RACINE_ESSAI:-}/var/log/documents-mirror.log"
+DOSSIER_SCRIPTS="${RACINE_ESSAI:-}/opt/axion-ia"
+CIBLE=coolify.axion-ia.com
+ORIGINE="${ORIGINE_ESSAI:-127.0.0.1:443}" # le proxy, joint depuis le serveur lui-même
 ILLISIBLES=0
 
 dire() { # <libellé> <réponse, vide = pas de réponse> [mot affiché dans ce cas]
@@ -62,7 +65,7 @@ espace_base() {
   r2_lire "$ESPACE_BASE" docker exec "$1"
 }
 
-# Deux nombres et trois oui ou non, dans une seule transaction en lecture seule. Le premier oui ou non : la version suivante du
+# Deux nombres et sept oui ou non, dans une seule transaction en lecture seule. Le premier oui ou non : la version suivante du
 # contrat apporteur (2.13) a-t-elle déjà laissé une trace ? On la cherche partout où la base garde une version : avenant,
 # quel que soit son statut (cible ou départ), signature de l'apporteur, commission. La signature est un JSON libre : on y
 # cherche « version … 2.13 » dans tout le texte, pour ne pas manquer une forme inattendue. Jamais de nombre ni de nom :
@@ -79,6 +82,24 @@ espace_base() {
 # n'écarte ni les lignes suspendues, ni celles en examen, ni celles sans montant ou d'un apporteur sans SIREN.
 #
 # « sans_contrat » : apporteur signé, dossier non effacé, sans clé de contrat signé.
+#
+# Avant d'allumer APPORTEUR_VERSEMENT_MENSUEL_ENABLED : le premier passage du worker établirait-il tout seul un avoir,
+# ou enverrait-il des alertes ?
+# « attente » : reprise ou avoir partiel de client en attente sur une commission facturée (« due » avec autofacture,
+# donc non virée). Deux voies, celles qui ne jouent qu'une fois le réglage allumé :
+#  1. `imputerReprisesSurPiecesEmises` (facturation.ts) : reprise libre (REPRISE_LIBRE : sans versement, mois de relevé
+#     ni autofacture, avec un montant) d'une personne qui a une ligne due facturée, hors contestation, hors facture
+#     reçue (AXI-FRA-) et hors pièce établie sous l'accord d'une prime.
+#  2. `reprendreApresAvoirsClients` (avoir-client.ts, `reduireAvantVirement`) : avoir de client (ni brouillon, ni
+#     annulé, ni geste commercial) sur la commande d'une telle ligne (hors prime, montant positif, hors facture reçue),
+#     émis après la ligne, depuis moins de 24 mois.
+# Écarts, TOUS du côté « au moins un » (le SQL ne refait pas les calculs) : voie 1, on ne regarde ni l'examen d'un
+# appel, ni les factures client non couvertes, ni le total de la pièce, ni la compensation impossible ; voie 2, ni la
+# cible recalculée (un avoir déjà pris en compte compte encore), ni la facture payée, ni la suspension, ni la
+# contestation, ni l'examen ; 24 mois pris avec trois jours de marge.
+# « a_virer » : autofacture émise et pas virée (ligne « due » avec numéro), suspendue ou en examen comprise.
+# « annonce » : un challenge porte une décision d'annonce, quelle qu'elle soit. « prime » : prime « a_valider », ou
+# complément « a_valider » d'une prime validée (compté même si les niveaux sont éteints : côté « au moins une »).
 # shellcheck disable=SC2016 # du JavaScript : rien à développer ici
 SONDE_BASE='const {PrismaClient}=require("/app/prisma/generated/client");setTimeout(()=>process.exit(1),25000);
 new PrismaClient({log:[]}).$transaction(async(t)=>{await t.$executeRawUnsafe("SET TRANSACTION READ ONLY");
@@ -111,12 +132,108 @@ return t.$queryRawUnsafe("SELECT (SELECT count(*)::int FROM training_sessions WH
 "SELECT 1 FROM etats GROUP BY commande HAVING sum(encaisse) <= 0 "+
 "OR bool_or(ht_net > 0 AND encaisse < du_net AND (statut = $$payee$$ OR rejet))) AS encaissement, "+
 "EXISTS (SELECT 1 FROM apporteurs_reseau WHERE statut = $$signe$$ AND efface_le IS NULL "+
-"AND COALESCE(contrat_signe_cle, $$$$) = $$$$) AS sans_contrat");},{maxWait:5000,timeout:15000})
-.then(([r])=>{console.log([r.sessions,r.inscriptions,r.suivante,r.encaissement,r.sans_contrat].join(" "));process.exit(0);},()=>process.exit(1));'
+"AND COALESCE(contrat_signe_cle, $$$$) = $$$$) AS sans_contrat, "+
+"(EXISTS (SELECT 1 FROM commissions_apporteur r JOIN commissions_apporteur d ON d.apporteur_id = r.apporteur_id "+
+"WHERE r.statut = $$reprise$$ AND r.versee_at IS NULL AND r.releve_mois IS NULL AND r.autofacture_numero IS NULL "+
+"AND r.montant_cents IS NOT NULL AND d.statut = $$due$$ AND d.montant_cents IS NOT NULL AND d.litige_depuis IS NULL "+
+"AND d.autofacture_numero IS NOT NULL AND NOT starts_with(d.autofacture_numero, $$AXI-FRA-$$) "+
+"AND NOT EXISTS (SELECT 1 FROM pieces_autofacture_apporteur p WHERE p.numero = d.autofacture_numero "+
+"AND p.origine = $$accord_prime$$)) "+
+"OR EXISTS (SELECT 1 FROM commissions_apporteur c JOIN factures_formation f ON f.id = c.facture_id "+
+"JOIN factures_formation m ON m.id = f.id OR (m.devis_id = f.devis_id AND m.avoir_de_id IS NULL) "+
+"JOIN factures_formation a ON a.avoir_de_id = m.id "+
+"WHERE c.statut = $$due$$ AND c.montant_cents > 0 AND c.activite <> $$prime_challenge$$ "+
+"AND c.autofacture_numero IS NOT NULL AND NOT starts_with(c.autofacture_numero, $$AXI-FRA-$$) "+
+"AND a.statut NOT IN ($$brouillon$$, $$annulee$$) AND NOT a.geste_commercial "+
+"AND COALESCE(a.emise_at, a.created_at) > c.cree_at AT TIME ZONE $$UTC$$ "+
+"AND COALESCE(a.emise_at, a.created_at) >= (now() AT TIME ZONE $$UTC$$) - interval $$24 months 3 days$$)) AS attente, "+
+"EXISTS (SELECT 1 FROM commissions_apporteur WHERE statut = $$due$$ AND autofacture_numero IS NOT NULL "+
+"AND montant_cents IS NOT NULL) AS a_virer, "+
+"EXISTS (SELECT 1 FROM challenges_apporteur WHERE annonce_decision IS NOT NULL) AS annonce, "+
+"(EXISTS (SELECT 1 FROM challenges_primes WHERE statut = $$a_valider$$) "+
+"OR EXISTS (SELECT 1 FROM challenges_primes_versements v JOIN challenges_primes p ON p.id = v.prime_id "+
+"WHERE v.statut = $$a_valider$$ AND p.statut = $$validee$$)) AS prime");},{maxWait:5000,timeout:15000})
+.then(([r])=>{console.log([r.sessions,r.inscriptions,r.suivante,r.encaissement,r.sans_contrat,r.attente,r.a_virer,r.annonce,r.prime].join(" "));process.exit(0);},()=>process.exit(1));'
 
 lire_base() {
   [ -n "$1" ] || return 0
-  docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+( (true|false)){3}'
+  docker exec "$1" node -e "$SONDE_BASE" 2>/dev/null </dev/null | grep -xE '[0-9]+ [0-9]+( (true|false)){7}'
+}
+
+# Un script de sauvegarde du serveur est-il celui de main ? Comparaison d'empreintes, le fichier n'est pas montré.
+# « absent » : le dossier se lit et le fichier n'y est pas. Tout autre empêchement : pas de réponse.
+identique() { # <nom> <sha256 attendu>
+  local f="$DOSSIER_SCRIPTS/$1" lue
+  [ -d "$DOSSIER_SCRIPTS" ] && [ -r "$DOSSIER_SCRIPTS" ] && [ -x "$DOSSIER_SCRIPTS" ] || return 0
+  if [ ! -e "$f" ] && [ ! -L "$f" ]; then
+    echo absent
+    return 0
+  fi
+  [ -f "$f" ] && [ -r "$f" ] || return 0
+  lue="$(sha256sum <"$f" 2>/dev/null)" || return 0
+  if [ "${lue%% *}" = "$2" ]; then echo oui; else echo non; fi
+}
+
+comparer_scripts() { # <nom:sha256>...
+  local paire nom
+  for paire in "$@"; do
+    [[ "$paire" =~ ^[a-z0-9-]+\.sh:[0-9a-f]{64}$ ]] || {
+      dire "Scripts de sauvegarde du serveur" ""
+      return 0
+    }
+  done
+  [ "$#" -gt 0 ] || dire "Scripts de sauvegarde du serveur" ""
+  for paire in "$@"; do
+    nom="${paire%%:*}"
+    dire "Script du serveur $nom, identique à celui de main" "$(identique "$nom" "${paire#*:}")"
+  done
+}
+
+# Le certificat que le proxy sert pour ce nom, lu par une poignée de main TLS. Vide s'il ne le couvre pas : le
+# certificat par défaut du proxy donnerait un nombre de jours rassurant et faux.
+certificat_servi() {
+  local pem
+  pem="$(timeout 10 openssl s_client -connect "$ORIGINE" -servername "$CIBLE" 2>/dev/null </dev/null |
+    openssl x509 2>/dev/null)"
+  [ -n "$pem" ] || return 0
+  openssl x509 -noout -checkhost "$CIBLE" 2>/dev/null <<<"$pem" | grep ' does match ' >/dev/null || return 0
+  printf '%s\n' "$pem"
+}
+
+jours_restants() { # <certificat PEM>
+  local fin maintenant
+  [ -n "$1" ] || return 0
+  fin="$(openssl x509 -noout -enddate 2>/dev/null <<<"$1")"
+  fin="$(date -u -d "${fin#notAfter=}" +%s 2>/dev/null)" || return 0
+  maintenant="$(date -u +%s)"
+  if [ "$fin" -le "$maintenant" ]; then echo "0 (expiré)"; else echo $(((fin - maintenant) / 86400)); fi
+}
+
+# Quels émetteurs du proxy gardent EXACTEMENT ce certificat ? Ce fichier contient aussi des clés privées : il passe
+# d'une commande à l'autre sans être copié, et seul le nom de l'émetteur en sort.
+# shellcheck disable=SC2016 # du Python : rien à développer ici
+SONDE_CERT='import base64,hashlib,json,re,sys
+for nom,bloc in json.load(sys.stdin).items():
+    for c in (bloc or {}).get("Certificates") or []:
+        pem=base64.b64decode(c["certificate"]).decode()
+        der=base64.b64decode("".join(re.search("-----BEGIN CERTIFICATE-----([^-]+)-----END",pem).group(1).split()))
+        if hashlib.sha256(der).hexdigest()==sys.argv[1] and re.fullmatch("[A-Za-z0-9_-]+",nom):
+            print(nom)'
+
+# http | dns | tls | (vide : émetteur introuvable, ambigu, ou défi non déclaré)
+renouvellement() { # <certificat PEM>
+  local marque fichier nom defis=""
+  [ -n "$1" ] || return 0
+  marque="$(openssl x509 -outform DER 2>/dev/null <<<"$1" | sha256sum)"
+  while read -r fichier; do
+    [ -n "$fichier" ] || continue
+    while read -r nom; do
+      [ -n "$nom" ] || continue
+      defis+="$(traefik_defis "$nom")"$'\n'
+    done < <(docker exec "$PROXY" cat "$fichier" 2>/dev/null </dev/null |
+      python3 -I -c "$SONDE_CERT" "${marque%% *}" 2>/dev/null)
+  done < <(traefik_certificats)
+  sort -u <<<"$defis" | grep . | paste -sd ' ' - | grep -xE 'http|dns|tls'
 }
 
 CT_SITE="$(conteneur "$SITE")"
@@ -130,7 +247,7 @@ dire "Traefik, dossier dynamique surveillé" "$(traefik_surveille)"
 dire "Traefik, points d'entrée" "$(traefik_points_entree)"
 dire "Miroir des documents, dernier passage" "$(miroir)"
 dire "Espace $ESPACE_BASE, depuis le serveur (clés de la sauvegarde quotidienne)" "$(espace_base "$CT_SITE")" inconnu
-read -r SESSIONS INSCRIPTIONS SUIVANTE ENCAISSEMENT SANS_CONTRAT <<<"$(lire_base "$CT_SITE")"
+read -r SESSIONS INSCRIPTIONS SUIVANTE ENCAISSEMENT SANS_CONTRAT ATTENTE A_VIRER ANNONCE PRIME <<<"$(lire_base "$CT_SITE")"
 oui_non() { # <true|false> <mot pour true> <mot pour false> ; autre chose : pas de réponse
   case "$1" in true) echo "$2" ;; false) echo "$3" ;; esac
 }
@@ -141,6 +258,15 @@ dire "Contrat apporteur, version suivante déjà signée ou proposée" "$SUIVANT
 dire "Commission à verser dont la facture payée n'a pas ses encaissements" \
   "$(oui_non "$ENCAISSEMENT" "au moins une" aucune)" inconnu
 dire "Apporteur signé sans fichier de contrat" "$(oui_non "$SANS_CONTRAT" "au moins un" aucun)" inconnu
+comparer_scripts "${@:3}"
+CERTIFICAT="$(certificat_servi)"
+dire "Certificat de l'origine pour coolify, jours restants" "$(jours_restants "$CERTIFICAT")"
+dire "Certificat de l'origine pour coolify, renouvellement prévu" "$(renouvellement "$CERTIFICAT")"
+dire "Reprise ou avoir partiel de client en attente sur une commission facturée et non virée" \
+  "$(oui_non "$ATTENTE" "au moins un" aucun)" inconnu
+dire "Facture d'apporteur émise et non virée" "$(oui_non "$A_VIRER" "au moins une" aucune)" inconnu
+dire "Challenge portant une décision d'annonce" "$(oui_non "$ANNONCE" "au moins un" aucun)" inconnu
+dire "Prime en attente de validation" "$(oui_non "$PRIME" "au moins une" aucune)" inconnu
 echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]

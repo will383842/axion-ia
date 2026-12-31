@@ -21,6 +21,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useConfirmation } from "@/components/admin/ui/useConfirmation";
+import { demandeTropPercu, type TropPercu } from "@/server/qualiopi/financements/trop-percu";
 import { messageEnvoi, type TonMessage } from "@/server/qualiopi/financements/message-envoi";
 import {
   enregistrerPaiementFactureAction,
@@ -116,6 +118,8 @@ export function FactureFormationActions({
   const [emailTo, setEmailTo] = useState<string>(contactEmail ?? "");
   const [emailMessage, setEmailMessage] = useState<string>("");
 
+  const { demander, dialogue } = useConfirmation();
+
   function reset() {
     setError(null);
     setSuccess(null);
@@ -143,6 +147,10 @@ export function FactureFormationActions({
       setError("Montant invalide.");
       return;
     }
+    encaisser(cents);
+  }
+
+  function encaisser(cents: number, confirme?: TropPercu) {
     startTransition(async () => {
       const res = await enregistrerPaiementFactureAction({
         factureId,
@@ -150,8 +158,19 @@ export function FactureFormationActions({
         paidAt,
         mode,
         ...(reference.trim() !== "" ? { reference: reference.trim() } : {}),
+        ...(confirme !== undefined
+          ? {
+              tropPercuConfirmeResteCents: confirme.resteDuCents,
+              tropPercuConfirmeEncaisseCents: confirme.encaisseCents,
+            }
+          : {}),
       });
       if ("error" in res) {
+        const trop = res.tropPercu;
+        if (trop) {
+          demander(demandeTropPercu(trop), () => encaisser(cents, trop));
+          return;
+        }
         setError(res.error);
         return;
       }
@@ -278,6 +297,7 @@ export function FactureFormationActions({
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
+      {dialogue}
       <div className="flex flex-wrap gap-[var(--space-admin-3)]">
         {estBrouillon && (
           <button

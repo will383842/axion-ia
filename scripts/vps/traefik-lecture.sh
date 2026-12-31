@@ -42,6 +42,19 @@ traefik_surveille() {
   if traefik_options | grep -iE '^--providers\.file\.watch=(false|0|f)$' >/dev/null; then echo non; else echo oui; fi
 }
 
+# Les fichiers (vus DANS le conteneur) où le proxy garde les certificats qu'il demande, un par ligne.
+traefik_certificats() {
+  traefik_options |
+    sed -nE 's#^--certificatesresolvers\.[A-Za-z0-9_-]+\.acme\.storage=(/[A-Za-z0-9_./-]+)$#\1#Ip' | sort -u
+}
+
+# Comment l'émetteur <nom> prouve la possession du domaine : http, dns ou tls. Une ligne par défi déclaré.
+traefik_defis() {
+  traefik_options | grep -viE '=(false|0|f)$' |
+    sed -nE "s/^--certificatesresolvers\.$1\.acme\.(http|dns|tls)challenge([.=].*)?\$/\1/Ip" |
+    tr '[:upper:]' '[:lower:]' | sort -u
+}
+
 # Le même dossier, vu depuis le serveur : montage le plus précis qui le contient.
 traefik_dossier_serveur() {
   local dedans source destination meilleur="" rendu=""

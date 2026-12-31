@@ -564,7 +564,9 @@ describe("C44 : consigne et schéma du vérificateur", () => {
       new CompteurCout(),
     );
     expect(r.verdict).toBe("verifie");
-    expect(JSON.stringify(r)).not.toContain("REMARQUE-PRIVEE");
+    // La remarque ne suit que la cible de l'avis (pour l'éditeur) : ni texte, ni tableau, ni libellé.
+    const sansCible = JSON.stringify(r, (cle, v: unknown) => (cle === "nuance" ? undefined : v));
+    expect(sansCible).not.toContain("REMARQUE-PRIVEE");
   });
 
   it("donne l'identité de l'éditeur en donnée, et laisse le reste à vérifier", async () => {

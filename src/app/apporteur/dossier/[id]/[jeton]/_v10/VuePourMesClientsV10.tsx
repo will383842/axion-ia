@@ -3,6 +3,7 @@
 // GET, guide = <details>. Les fiches viennent du catalogue : audience « client » à remettre, les autres sous
 // « Pour moi ». Les liens PDF sont ceux de l'ancienne vue. Lecture seule en console.
 
+import { flyerPropose } from "@/features/apporteurs-reseau/supports/flyers-2027/remplacement";
 import {
   CLE_AFFICHE_JOURNEE_IA,
   fichesAffichables,
@@ -78,8 +79,8 @@ export async function VuePourMesClientsV10({
   // Les flyers 2027 remplacent les anciennes fiches à remettre : restent les fiches « Pour moi » et, tant que le
   // flyer La Journée IA n'est pas proposé (réglage des prix éteint, ou pas de téléphone), l'affiche à son nom.
   const personne = flyers?.personne ?? null;
-  const proposes = (flyers?.flyers ?? []).filter(
-    (f) => f.cle !== CLE_AFFICHE_JOURNEE_IA || personne !== null || !afficheJourneeIa,
+  const proposes = (flyers?.flyers ?? []).filter((f) =>
+    flyerPropose(f.cle, personne !== null, afficheJourneeIa),
   );
   const affiche = afficheJourneeIa && !proposes.some((f) => f.cle === CLE_AFFICHE_JOURNEE_IA);
   const toutes = fichesAffichables().filter(
