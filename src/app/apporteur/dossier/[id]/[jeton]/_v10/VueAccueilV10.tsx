@@ -6,8 +6,8 @@
 // le prochain versement et les trois dernières entreprises viennent des MÊMES sources, rien n'est recalculé.
 // « Prime du mois » : la règle du challenge publié, SEULEMENT si son interrupteur est allumé (aucun montant en
 // dur). Aucune annonce, aucune carte « Présenter un contact » (pas de source de cooptation). Le dépôt des
-// attestations (#depot) et le compte bancaire (#compte) restent en bas tant que « Mon compte » (DS-12) n'est
-// pas fusionné. Vue administrateur : même rendu, lecture seule, aucun formulaire.
+// attestations et le compte bancaire sont dans « Mes documents » : `#depot` et `#compte` y mènent
+// (`AncresDuDepot`). Vue administrateur : même rendu, lecture seule, aucun formulaire.
 
 import { flyerALaPlaceDeLAffiche } from "@/features/apporteurs-reseau/supports/flyers-2027/remplacement";
 import { miniatureFlyer } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
@@ -81,6 +81,7 @@ import {
 import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
 import { AccueilPremierJour, TetePremierJour } from "./accueil/AccueilPremierJour";
+import { AncresDuDepot } from "./accueil/AncresDuDepot";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
 import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
@@ -479,6 +480,7 @@ export async function VueAccueilV10({
       titreDansLaVue
     >
       <div data-accueil-v10="">
+        {enConsole ? null : <AncresDuDepot base={base} />}
         <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
         {lienAccord}
         {encartAvenantPage ? <EncartAvenantPage base={base} /> : null}

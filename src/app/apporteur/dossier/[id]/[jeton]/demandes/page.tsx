@@ -9,7 +9,7 @@
 
 import { messagesAppelAllumes } from "@/server/equipe/demandes/messages-gestes-appel";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
@@ -76,9 +76,11 @@ export default async function DemandesPage({
     );
   }
   const dossier = await lireDossierOuAccueil(id, jeton);
+  // Résilié ou retiré avec de l'argent en jeu : le lien marche, l'accueil dit ce qui reste ouvert.
+  if (dossier?.restreint) redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe") notFound();
   const fenetreAllumee = await fenetreRappelAllumee();
   const gardeEstAllumee = await gardeAllumee();
 

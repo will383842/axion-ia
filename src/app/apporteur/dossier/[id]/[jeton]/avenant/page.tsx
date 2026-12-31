@@ -13,7 +13,7 @@
 // ici : c'est l'enregistrement par Will en console (lot S3).
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -109,7 +109,9 @@ export default async function AvenantPage({ params }: PageProps) {
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier) notFound();
   // Retiré du réseau (restreint) ou non signé : aucune acceptation (résilié : plus de lien).
-  if (dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+  // Restreint avec de l'argent en jeu : le lien marche, l'accueil dit ce qui reste ouvert.
+  if (dossier.restreint) redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
+  if (etatDeLaPage(dossier.statut) !== "signe") {
     notFound();
   }
 

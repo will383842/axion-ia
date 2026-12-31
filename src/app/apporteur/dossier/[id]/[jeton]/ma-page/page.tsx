@@ -96,6 +96,8 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
   const { id, jeton } = await params;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
+  // Résilié ou retiré avec de l'argent en jeu : le lien marche, l'accueil dit ce qui reste ouvert.
+  if (dossier?.restreint) redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   // Lien valable mais rien à faire ici (dossier pas encore signé) : l'accueil, pas « Lien invalide ».
   if (dossier && !dossier.restreint && !["signe", "neutre"].includes(etatDeLaPage(dossier.statut)))
     redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
