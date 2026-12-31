@@ -1269,7 +1269,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             répondons avec plaisir, partout en France.
           </T>
           <Link src={LIEN_CONTACT} style={s.boutonLien}>
-            Contacter Axion IA
+            Contacter Axion-IA.com
           </Link>
           <T style={s.urlDos}>{LIEN_CONTACT}</T>
         </View>
