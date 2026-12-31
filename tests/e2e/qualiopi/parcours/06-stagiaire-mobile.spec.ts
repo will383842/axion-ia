@@ -863,7 +863,9 @@ test.describe("@parcours-qualiopi 6 — le stagiaire sur téléphone", () => {
     expect(Math.round(laterale?.width ?? 0)).toBeLessThan(300);
     expect(Math.round(laterale?.height ?? 0)).toBeGreaterThanOrEqual(760);
     for (const libelle of ONGLETS)
-      await expect(navigationHaute.getByRole("link", { name: new RegExp(libelle) })).toBeVisible();
+      await expect(
+        navigationHaute.getByRole("link", { name: new RegExp(libelle, "i") }),
+      ).toBeVisible();
     await expect(navigationHaute.locator('[aria-current="page"]')).toHaveCount(1);
     await expect(sortie, "sortie atteignable à 1 024 px").toBeInViewport();
     await page.setViewportSize({ width: 390, height: 780 });
