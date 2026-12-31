@@ -49,6 +49,7 @@ import {
   typoFr,
 } from "../../_v2027/commun";
 import { MENTION_IA_2027 } from "../../_v2027/contenu-2027";
+import { encadrerEnBref } from "./en-bref";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
 export type TraductionActualite = Prisma.ArticleTranslationGetPayload<{
@@ -78,6 +79,17 @@ function chapo(excerpt: string | null | undefined, corps: string): string | null
   return phrases.length > 0 ? phrases : null;
 }
 
+/** Titre affiché d'une source : une adresse brute laisse la place à l'éditeur, sinon au domaine. */
+function libelleSource(c: { title: string; url: string; publisher?: string }): string {
+  if (!/^\s*http/i.test(c.title)) return c.title;
+  if (c.publisher?.trim()) return c.publisher;
+  try {
+    return new URL(c.url).hostname.replace(/^www\./, "");
+  } catch {
+    return c.title;
+  }
+}
+
 async function citationsDe(articleId: string) {
   const rows = await prisma.contentCitation.findMany({
     where: { articleId, externalReference: { isAlive: true } },
@@ -96,8 +108,18 @@ async function citationsDe(articleId: string) {
 /**
  * Brève v2027 : corps serveur. Mêmes données, mêmes fabriques de JSON-LD, même assainissement du corps HTML que
  * l'ancienne page ; seuls l'habillage et l'ordre des blocs changent (maquette `maquette-actualite-breve.html`).
+ *
+ * `apercu` (console, aperçu de relecture) : même rendu, sans JSON-LD, sans lien markdown ni articles voisins.
  */
-export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; slug: string }) {
+export async function CorpsActualite2027({
+  t,
+  slug,
+  apercu = false,
+}: {
+  t: TraductionActualite;
+  slug: string;
+  apercu?: boolean;
+}) {
   const article = t.article;
   const sourceUrl = article.newsSourceUrl;
   const sourceName = article.newsSourceName;
@@ -157,7 +179,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
         ),
       )
     : null;
-  const html = sommaire ? prefixerLiensInternes(sommaire.html, "fr") : null;
+  const html = sommaire ? encadrerEnBref(prefixerLiensInternes(sommaire.html, "fr")) : null;
   const paragraphes = (t.bodyText ?? "")
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -207,10 +229,12 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
   });
 
-  const [liees, adjacentes] = await Promise.all([
-    findRelatedArticles({ currentSlug: slug, currentTitle: t.title, locale: "fr", limit: 3 }),
-    loadAdjacentArticlesByType(slug, "fr", "news"),
-  ]);
+  const [liees, adjacentes] = apercu
+    ? [[], { prev: null, next: null }]
+    : await Promise.all([
+        findRelatedArticles({ currentSlug: slug, currentTitle: t.title, locale: "fr", limit: 3 }),
+        loadAdjacentArticlesByType(slug, "fr", "news"),
+      ]);
 
   // F122 : une photo Unsplash sans crédit complet n'est pas montrée (illustration de rubrique).
   const photoOk =
@@ -242,7 +266,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   return (
     <CadrePage2027 cle="actualite">
       <Feuille2027 />
-      {paliersIndexable(article.indexationTier) ? (
+      {!apercu && paliersIndexable(article.indexationTier) ? (
         <link
           rel="alternate"
           type="text/markdown"
@@ -250,30 +274,33 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
           title={`${t.title} (markdown)`}
         />
       ) : null}
-      <JsonLd
-        graphe={[
-          pageJsonLd,
-          newsJsonLd,
-          faqCorps,
-          liees.length > 0
-            ? {
-                "@context": "https://schema.org",
-                "@type": "ItemList",
-                name: "À lire aussi",
-                itemListElement: liees.map((r, i) => ({
-                  "@type": "ListItem",
-                  position: i + 1,
-                  url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
-                  name: r.title,
-                })),
-              }
-            : null,
-        ]}
-      />
+      {apercu ? null : (
+        <JsonLd
+          graphe={[
+            pageJsonLd,
+            newsJsonLd,
+            faqCorps,
+            liees.length > 0
+              ? {
+                  "@context": "https://schema.org",
+                  "@type": "ItemList",
+                  name: "À lire aussi",
+                  itemListElement: liees.map((r, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    url: `${SITE_URL}/fr/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+                    name: r.title,
+                  })),
+                }
+              : null,
+          ]}
+        />
+      )}
       <article>
         <header className="p27-sec p27-sec--peche ac-top" aria-labelledby="hero-heading">
           <div className="p27-in">
             <FilAriane
+              sansJsonLd={apercu}
               items={[
                 { nom: "Accueil", href: "/" },
                 { nom: "Actualités", href: "/actualites" },
@@ -413,7 +440,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
                       {sources.map((c) => (
                         <li key={c.url}>
                           <a href={c.url} target="_blank" rel="nofollow noopener noreferrer">
-                            {c.title}
+                            {libelleSource(c)}
                           </a>
                         </li>
                       ))}
@@ -441,7 +468,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       {questions.length > 0 ? (
         <Section id="faq" etiquette="t-faq">
           <Titre niveau={2} texte={{ avant: "Vos ", accent: "questions" }} id="t-faq" />
-          <Faq id="faq-breve" questions={questions} jsonLd={faqCorps === null} />
+          <Faq id="faq-breve" questions={questions} jsonLd={!apercu && faqCorps === null} />
         </Section>
       ) : null}
 

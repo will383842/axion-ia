@@ -10,10 +10,8 @@
 // La page d'une ville n'a pas de gabarit à elle pour un contenu généré : un article ancré sur une
 // ville est publié sous /blog, avec le lien vers la page ville (rendu ici comme en ligne).
 
-import type { ContentType } from "../../../../../prisma/generated/client";
 import { getVille } from "@/content/villes";
 import { CorpsActualite2027 } from "@/app/[locale]/actualites/[slug]/_v2027/Corps";
-import type { TraductionActualite } from "@/app/[locale]/actualites/[slug]/_v2027/Corps";
 import { CorpsGuide2027 } from "@/app/[locale]/guides/[slug]/_v2027/Corps";
 import { CorpsArticle2027 } from "@/app/[locale]/blog/_v2027/CorpsArticle";
 import { lienVilleComplement } from "@/app/[locale]/blog/_v2027/href-ville";
@@ -26,112 +24,29 @@ import { itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
 import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import {
-  preparerHtml,
-  preparerTexte,
-  vueDepuisJob,
-} from "@/features/console-contenus/fiche/vue-depuis-job";
+  actualiteDepuisJob,
+  guideDepuisJob,
+  routeDuJob,
+  type JobApercu,
+} from "@/features/console-contenus/fiche/donnees-apercu";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
-import { resolveArticleRoute } from "@/server/content-gen/blog/resolve-article-route";
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
-import { parseStepsFromBody, type GuideArticleView } from "@/server/content-gen/guides/loader";
-import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
 import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 
-export interface JobApercu {
-  readonly id: string;
-  readonly contentType: ContentType;
-  readonly anchorVilleSlug: string | null;
-  readonly inputPayload: unknown;
-  readonly templateId: string | null;
-  readonly createdAt: Date;
-  readonly outputJsonRaw: unknown;
-}
-
-/** Aucun article n'a cet identifiant : la lecture des citations (colonne UUID) ne rend rien. */
-const ARTICLE_ABSENT = "00000000-0000-0000-0000-000000000000";
-
-const texte = (v: unknown): string => (typeof v === "string" ? v : "");
-const objet = (v: unknown): Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-const adresseWeb = (v: unknown): string | null =>
-  /^https?:\/\//i.test(texte(v)) ? texte(v) : null;
+export type { JobApercu };
 
 export async function RenduApercu({ job }: { job: JobApercu }) {
-  const sortie = objet(job.outputJsonRaw);
-  const entree = objet(job.inputPayload);
-  const { view, html, tocItems, chapo, tldr } = vueDepuisJob(job.outputJsonRaw, job);
-  const slug = adresseFinale(job) ?? view.slug;
-  const route = resolveArticleRoute({
-    isNews: job.contentType === "blog_from_rss",
-    templateVariant: job.templateId,
-    slug,
-  });
-  const publie = job.createdAt;
-  const corps = preparerHtml(texte(sortie.bodyHtml));
+  const donnees = routeDuJob(job);
+  const { route, slug } = donnees;
+  const { view, html, tocItems, chapo, tldr } = donnees.vue;
 
   if (route === "actualites") {
-    const t = {
-      title: view.title,
-      slug,
-      body: corps,
-      bodyText: preparerTexte(texte(sortie.bodyText)) || null,
-      excerpt: view.excerpt || null,
-      metaDescription: view.metaDescription,
-      ogImage: null,
-      updatedAt: null,
-      article: {
-        id: ARTICLE_ABSENT,
-        publishedAt: publie,
-        createdAt: publie,
-        featuredImage: view.featuredImage,
-        featuredImageAltFr: view.featuredImageAlt,
-        featuredImagePhotographerName: view.photographerName,
-        featuredImagePhotographerUrl: view.photographerUrl,
-        newsSourceUrl: adresseWeb(entree.rssLink),
-        newsSourceName: texte(entree.rssSourceName) || null,
-        newsCategory: null,
-        publishedAtDateline: null,
-        keyTakeaway: view.keyTakeaway,
-        expertQuoteName: view.expertQuote?.name ?? null,
-        expertQuoteTitle: view.expertQuote?.title ?? null,
-        expertQuoteText: view.expertQuote?.text ?? null,
-        faqJson: view.faqItems,
-        indexationTier: "tier_3_noindex_nofollow",
-        category: null,
-      },
-      // Seuls les champs lus par le gabarit sont fournis : la ligne n'existe pas encore en base.
-    } as unknown as TraductionActualite;
-    return <CorpsActualite2027 t={t} slug={slug} />;
+    return <CorpsActualite2027 t={actualiteDepuisJob(job, donnees)} slug={slug} apercu />;
   }
 
   if (route === "guides") {
-    const etapes = parseStepsFromBody(corps);
-    const mots = corps
-      .replace(/<[^>]*>/g, " ")
-      .split(/\s+/)
-      .filter(Boolean).length;
-    const guide: GuideArticleView = {
-      slug,
-      title: view.title,
-      excerpt: view.metaDescription ?? "",
-      body: corps,
-      publishedAt: publie,
-      updatedAt: publie,
-      tier: "tier_3_noindex_nofollow",
-      steps: etapes,
-      hasStructuredSteps: etapes.length >= 2,
-      readingTimeMinutes: Math.max(1, Math.round(mots / 220)),
-      faqItems: view.faqItems,
-      citations: [],
-      featuredImage: view.featuredImage,
-      featuredImageAlt: view.featuredImageAlt,
-      photographerName: view.photographerName,
-      photographerUrl: view.photographerUrl,
-      keyTakeaway: view.keyTakeaway,
-      expertQuote: view.expertQuote,
-    };
-    return <CorpsGuide2027 guide={guide} slug={slug} />;
+    return <CorpsGuide2027 guide={guideDepuisJob(job, donnees)} slug={slug} apercu sansDates />;
   }
 
   const corpsFinal = prefixerLiensInternes(franciserAlts(html, view.title), "fr");

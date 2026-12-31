@@ -27,8 +27,11 @@ vi.mock("@/server/actions/content-gen/plan-365", () => ({
   deplacerSujetPlan365Action: async () => {},
 }));
 vi.mock("@/features/console-contenus/fiche/fiche.css", () => ({}));
-vi.mock("@/components/article-v2/gabarits/GabaritActualite", () => ({
-  GabaritActualite: () => null,
+vi.mock("@/app/[locale]/actualites/[slug]/_v2027/Corps", () => ({
+  CorpsActualite2027: ({ t }: { t: { title: string } }) => <h1>{t.title}</h1>,
+}));
+vi.mock("@/app/[locale]/guides/[slug]/_v2027/Corps", () => ({
+  CorpsGuide2027: ({ guide }: { guide: { title: string } }) => <h1>{guide.title}</h1>,
 }));
 vi.mock("@/app/[locale]/blog/_v2027/CorpsArticle", () => ({
   CorpsArticle2027: ({ titre }: { titre: string }) => <h1>{titre}</h1>,
