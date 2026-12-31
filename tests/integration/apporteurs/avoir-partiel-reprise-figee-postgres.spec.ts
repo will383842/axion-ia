@@ -53,12 +53,14 @@ vi.mock("@/features/apporteurs-reseau/commissions", async (original) => ({
 }));
 
 import { prisma } from "@/lib/prisma";
+import { existsInR2 } from "@/lib/r2-storage";
 import { reprendreApresAvoirsClients } from "@/features/apporteurs-reseau/avoir-client";
 import { imputerReprisesSurPiecesEmises } from "@/features/apporteurs-reseau/facturation";
 import {
   constaterManquement,
   regenererAvoirsSansPiece,
 } from "@/features/apporteurs-reseau/manquement";
+import { figerPiecesManquantes } from "@/features/apporteurs-reseau/tva-pieces";
 import {
   PALIER_JOURNEE_IA,
   PRIX_REFERENCE_JOURNEE_IA_CENTS,
@@ -325,5 +327,201 @@ describe("avoir partiel jamais publié : repris depuis la pièce figée", () => 
       expect(alertes).toHaveLength(1);
       expect(JSON.stringify(alertes)).toContain("apporteur_avoir_sans_piece");
     }
+  });
+});
+
+/** Une ligne facturée sur F et un avoir non publié, écrits comme l'émission les écrit. */
+async function avoirEcrit(o: {
+  partiel: boolean;
+  emiseAt?: Date;
+  /** Aucune pièce figée à l'émission : c'est le rattrapage qui les fige. */
+  sansPieces?: boolean;
+  sur?: { a: string; F: string; origineId: string };
+}) {
+  const emiseAt = o.emiseAt ?? new Date("2026-12-10T09:00:00Z");
+  const a = o.sur?.a ?? (await apporteur());
+  const F = o.sur?.F ?? numeroPiece(2026);
+  const origineId = o.sur?.origineId ?? (await ligne(a, F)).id;
+  const numero = numeroPiece(2026);
+  const l = await prisma.commissionApporteur.create({
+    data: {
+      apporteurId: a,
+      factureId: randomUUID(),
+      activite: o.partiel ? "formation" : "neutralisation",
+      palier: `reprise-de:${origineId}`,
+      factureHtCents: 0,
+      montantCents: -12_500,
+      statut: "reprise",
+      releveMois: "2026-12",
+      autofactureNumero: F,
+      autofactureEmiseAt: emiseAt,
+      avoirNumero: numero,
+      ...(o.partiel ? {} : { verseeAt: emiseAt }),
+    },
+    select: { id: true },
+  });
+  if (o.partiel)
+    await prisma.activityLog.create({
+      data: {
+        action: "commission_apporteur.avoir_partiel",
+        targetType: "commission_apporteur",
+        targetId: l.id,
+      },
+    });
+  if (!o.sansPieces) {
+    if (!o.sur) await pieceFacture(a, F, COMMISSION);
+    await prisma.pieceAutofactureApporteur.create({
+      data: {
+        numero,
+        apporteurId: a,
+        genre: "avoir",
+        regimeTva: "franchise_293b",
+        totalHtCents: 12_500,
+        totalTvaCents: 0,
+        totalTtcCents: 12_500,
+        factureRectifiee: F,
+        emiseAt,
+        origine: "emission",
+      },
+    });
+  }
+  return { a, F, origineId, numero, id: l.id, emiseAt };
+}
+
+const envoisDe = (texte: string) =>
+  (enqueueEmail.mock.calls as unknown[][]).filter((c) => JSON.stringify(c).includes(texte));
+
+describe("relecture Y59 : ce que la reprise ne doit jamais deviner", () => {
+  it("(d) avoir né de l'avoir du CLIENT : ni libellé ni e-mail de manquement", async () => {
+    const a = await apporteur();
+    const F = numeroPiece(2026);
+    const A = await ligne(a, F);
+    await ligne(a, F);
+    await pieceFacture(a, F, 2 * COMMISSION);
+    await prisma.factureFormation.create({
+      data: {
+        numero: `T-AV-${court()}`,
+        clientId: A.clientId,
+        destinataire: "entreprise",
+        destinataireNom: "essai",
+        montantHtCents: -PRIX,
+        statut: "emise",
+        avoirDeId: A.factureId,
+        emiseAt: new Date(),
+      },
+    });
+    pdf.echoue = true;
+    await reprendreApresAvoirsClients();
+    pdf.echoue = false;
+    const avoir = await prisma.commissionApporteur.findFirstOrThrow({
+      where: { apporteurId: a, activite: "neutralisation" },
+    });
+    enqueueEmail.mockClear();
+    const d = await repris(avoir.avoirNumero!);
+    expect(d).toHaveLength(1);
+    expect(d[0]!["periodeLibelle"]).toMatch(/^régularisation de l'autofacture au /);
+    expect(JSON.stringify(d[0])).not.toMatch(/manquement|4\.5 bis/);
+    expect(envoisDe("apporteur-manquement")).toHaveLength(0);
+  });
+
+  it("(e) neutralisation figée au rattrapage : facture retrouvée sur la ligne, pièce publiée", async () => {
+    const s = await avoirEcrit({ partiel: false, sansPieces: true });
+    await figerPiecesManquantes(s.a);
+    const p = await prisma.pieceAutofactureApporteur.findUniqueOrThrow({
+      where: { numero: s.numero },
+    });
+    expect(p).toMatchObject({ origine: "rattrapage", factureRectifiee: null });
+    const d = await repris(s.numero);
+    expect(d).toHaveLength(1);
+    expect(d[0]).toMatchObject({
+      maintenant: s.emiseAt,
+      totalCents: 12_500,
+      avoir: { factureInitiale: s.F, dateFactureInitiale: jour(EMISE_F) },
+    });
+  });
+
+  it("(f) figée au rattrapage : partiel, date de repli ou facture différente → en attente, une alerte", async () => {
+    const partiel = await avoirEcrit({ partiel: true, sansPieces: true });
+    const sansDate = await avoirEcrit({ partiel: false, sansPieces: true });
+    await prisma.commissionApporteur.update({
+      where: { id: sansDate.id },
+      data: { autofactureEmiseAt: null },
+    });
+    const autre = await avoirEcrit({ partiel: false, sansPieces: true });
+    await prisma.commissionApporteur.update({
+      where: { id: autre.id },
+      data: { autofactureNumero: numeroPiece(2026) },
+    });
+    for (const s of [partiel, sansDate, autre]) {
+      await figerPiecesManquantes(s.a);
+      enqueueEmail.mockClear();
+      expect(await repris(s.numero)).toHaveLength(0);
+      expect(envoisDe(`apporteur-avoir-sans-piece-${s.numero}`)).toHaveLength(1);
+    }
+  });
+
+  it("(g) facture figée après coup avec une date de repli : la date de la ligne fait foi", async () => {
+    const s = await avoirEcrit({ partiel: true });
+    await prisma.pieceAutofactureApporteur.update({
+      where: { numero: s.F },
+      data: { origine: "reprise_migration", emiseAt: new Date("2026-12-20T09:00:00Z") },
+    });
+    const d = await repris(s.numero);
+    expect(d[0]).toMatchObject({ avoir: { dateFactureInitiale: jour(EMISE_F) } });
+  });
+
+  it("(h) le montant demandé est celui de la pièce figée, pas celui de la ligne", async () => {
+    const s = await avoirEcrit({ partiel: true });
+    await prisma.commissionApporteur.update({
+      where: { id: s.id },
+      data: { montantCents: -9_900 },
+    });
+    expect((await repris(s.numero))[0]).toMatchObject({ totalCents: 12_500 });
+  });
+
+  it("(i) deux avoirs sur la même commission, minuit de Paris : chacun garde sa date", async () => {
+    const un = await avoirEcrit({ partiel: true, emiseAt: new Date("2026-12-31T22:30:00Z") });
+    const deux = await avoirEcrit({
+      partiel: true,
+      emiseAt: new Date("2026-12-31T23:30:00Z"),
+      sur: un,
+    });
+    pdf.demandes.length = 0;
+    await regenererAvoirsSansPiece(new Date("2027-01-05T09:00:00Z"));
+    const de = (n: string) => pdf.demandes.filter((d) => d["numero"] === n);
+    expect(de(un.numero)).toHaveLength(1);
+    expect(de(deux.numero)).toHaveLength(1);
+    expect(de(un.numero)[0]).toMatchObject({
+      maintenant: un.emiseAt,
+      periodeLibelle: expect.stringContaining("31 décembre 2026"),
+    });
+    expect(de(deux.numero)[0]).toMatchObject({
+      maintenant: deux.emiseAt,
+      periodeLibelle: expect.stringContaining("1 janvier 2027"),
+    });
+  });
+
+  it("(j) stockage en panne : ni PDF ni alerte ; PDF en échec : une seule alerte, puis publié une fois", async () => {
+    const s = await avoirEcrit({ partiel: true });
+    vi.mocked(existsInR2).mockRejectedValue(new Error("panne"));
+    expect(await repris(s.numero)).toHaveLength(0);
+    expect(envoisDe(s.numero)).toHaveLength(0);
+    vi.mocked(existsInR2).mockResolvedValue(false);
+
+    pdf.echoue = true;
+    await repris(s.numero);
+    const cle = `apporteur-avoir-sans-piece-${s.numero}`;
+    expect(envoisDe(cle)).toHaveLength(1);
+    // Ce que la vraie mise en file écrit au journal des e-mails.
+    await prisma.emailLog.create({
+      data: { jobId: cle, template: "qualiopi-alerte-interne", recipient: "x", status: "pending" },
+    });
+    await repris(s.numero);
+    expect(envoisDe(cle)).toHaveLength(1);
+
+    pdf.echoue = false;
+    expect(await repris(s.numero)).toHaveLength(1);
+    expect(await repris(s.numero)).toHaveLength(0);
+    expect(envoisDe(cle)).toHaveLength(1);
   });
 });
