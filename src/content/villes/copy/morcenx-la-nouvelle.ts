@@ -49,7 +49,7 @@ export const MORCENX_LA_NOUVELLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Morcenx-la-Nouvelle et le cœur des Landes ?",
-      a: "Oui, Axion-IA.com intervient à Morcenx-la-Nouvelle et les communes voisines (Arjuzanx, Ygos-Saint-Saturnin, Carcen-Ponson, Onesse-Laharie). Couverture forêt, lac et bourg. Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, Axion-IA.com intervient à Morcenx-la-Nouvelle et les communes voisines (Arjuzanx, Ygos-Saint-Saturnin, Carcen-Ponson, Onesse-Laharie). Couverture forêt, lac et bourg. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour les exploitants forestiers ?",

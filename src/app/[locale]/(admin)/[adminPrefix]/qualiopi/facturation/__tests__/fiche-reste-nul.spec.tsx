@@ -144,6 +144,13 @@ describe("fiche facture — reste nul par encaissement et avoir partiel", () => 
     expect(marquerPaye()).not.toBeNull();
   });
 
+  it("trop-perçu : nommé et en positif, pas « Reste dû : -300 € »", async () => {
+    etat.facture = { ...facture(150_000, false), statut: "payee" };
+    const page = await afficher();
+    expect(page).toContain("Trop-perçu300,00 €");
+    expect(page).not.toContain("Reste dû (net)");
+  });
+
   it("sans avoir, rien ne change", async () => {
     etat.facture = facture(60_000, false);
     expect(await afficher()).toContain("En retard");

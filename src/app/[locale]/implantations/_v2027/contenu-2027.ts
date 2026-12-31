@@ -20,13 +20,13 @@ export const HUB = {
   appuiAccroche: "Moins de ressaisies et d’oublis : la même équipe produit plus, vous pilotez.",
   appui: "Un spécialiste de l’équipe Axion-IA.com vient dans votre entreprise, partout en France.",
   entree: "Entreprises · associations · collectivités",
-  h2Journee: "Une journée, chez vous",
+  h2Journee: "Une journée dans vos locaux",
   h2Region: "Votre région",
   appuiRegion: "Chaque page région liste ses villes et ses communes.",
   h2Ville: "Votre ville",
   communeAbsente: "Votre commune n’est pas listée ? Elle l’est sur la page de sa région :",
   lienRegions: "voir les régions",
-  h2Faq: "Questions sur la Journée IA chez vous",
+  h2Faq: "Questions sur la Journée IA dans votre entreprise",
   enBref:
     "La Journée IA se tient dans vos locaux, partout en France. Un spécialiste de l’équipe vient dans votre entreprise, à la date fixée avec vous.",
   appelTitre: "Votre région, votre date : parlons-en ?",
@@ -82,7 +82,7 @@ export const VILLES_HUB = [
 ] as const;
 
 export const MOMENTS = [
-  { quand: "Le matin", titre: "L’audit de vos tâches, chez vous" },
+  { quand: "Le matin", titre: "L’audit de vos tâches, sur place" },
   { quand: "L’après-midi", titre: "Vos équipes formées, jusqu’à 15" },
   { quand: "Le soir", titre: "Le point avec le dirigeant" },
 ] as const;
@@ -97,7 +97,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Faut-il une agence près de chez moi ?",
-    r: "Non. Que votre entreprise soit à Paris, à Brest ou dans une petite commune, la journée se déroule de la même façon, chez vous.",
+    r: "Non. Que votre entreprise soit à Paris, à Brest ou dans une petite commune, la journée se déroule de la même façon, sur place.",
   },
   {
     q: "Combien de personnes peuvent être formées ?",

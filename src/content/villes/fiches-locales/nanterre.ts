@@ -266,7 +266,7 @@ export const FICHE_NANTERRE: FicheLocale = {
     },
     {
       q: "L’université de Nanterre intervient-elle dans vos formations ?",
-      a: "Non. L’Université Paris Nanterre est citée comme repère public du territoire, sans aucun lien avec nos journées. Celles-ci sont animées par notre équipe auprès des salariés de votre structure, avec des exemples tirés de votre quotidien de travail plutôt que de cas universitaires.",
+      a: "Non. L’Université Paris Nanterre n’est ici qu’un repère du territoire. La Journée IA est animée par notre équipe auprès des salariés de votre structure, dans vos locaux, avec des exemples tirés de votre quotidien de travail plutôt que de cas universitaires.",
     },
   ],
   identite: {

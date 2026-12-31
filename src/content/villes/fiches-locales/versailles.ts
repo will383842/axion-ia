@@ -146,7 +146,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
     tissu:
       "Versailles compte, selon l’Urssaf à fin 2025, 3 139 employeurs privés et 31 949 salariés. Les services scientifiques, techniques et administratifs sont premiers : 949 établissements et 8 054 salariés. Le commerce suit avec 494 établissements, devant les autres services (343) et l’hébergement-restauration (326). Côté emploi, l’enseignement, la santé et l’action sociale privés atteignent 9 014 salariés pour 300 établissements. Les transports regroupent 57 établissements et 1 552 salariés, des structures nettement plus grandes que la moyenne.",
     ecosysteme:
-      "Trois repères régionaux situent le territoire : Systematic Paris-Region, pôle de compétitivité consacré aux Deep Tech ; Cap Digital, pôle du numérique et de la transition écologique ; la CCI Paris Île-de-France, qui accompagne la création et le développement des entreprises. Nous les citons comme repères publics, sans lien d’aucune sorte avec eux.",
+      "Trois repères régionaux situent le territoire : Systematic Paris-Region, pôle de compétitivité consacré aux Deep Tech ; Cap Digital, pôle du numérique et de la transition écologique ; la CCI Paris Île-de-France, qui accompagne la création et le développement des entreprises. Ils donnent le cadre francilien autour de Versailles.",
     zone: "Le bassin versaillais dépasse les limites de la ville : Versailles Grand Parc réunit 18 communes et 270 584 habitants, de Buc et Jouy-en-Josas à Viroflay, Le Chesnay-Rocquencourt, Saint-Cyr-l’École et Vélizy-Villacoublay, jusqu’à Bièvres, en Essonne. De Viroflay au Chesnay-Rocquencourt, la journée a lieu chez le client ; la date et l’adresse se décident à l’occasion d’un premier contact gratuit.",
   },
   faqLocale: [
@@ -160,7 +160,7 @@ export const FICHE_VERSAILLES: FicheLocale = {
     },
     {
       q: "Que montrent les chiffres de la santé et de l’enseignement privés ?",
-      a: "Avec 300 établissements et 9 014 salariés (31 décembre 2025), l’enseignement, la santé et l’action sociale privés arrivent en tête par l’emploi. Reste à savoir ce qui, chez vous, prend du temps : école, clinique ou association, l’audit du matin le relève, puis des usages réalistes se testent l’après-midi sur vos pièces, sans scénario fixé d’avance.",
+      a: "Avec 300 établissements et 9 014 salariés (31 décembre 2025), l’enseignement, la santé et l’action sociale privés arrivent en tête par l’emploi. Reste à savoir ce qui, dans votre structure, prend du temps : école, clinique ou association, l’audit du matin le relève, puis des usages réalistes se testent l’après-midi sur vos pièces, sans scénario fixé d’avance.",
     },
   ],
   identite: {

@@ -32,6 +32,24 @@ import { LIBELLES_TYPE_DOCUMENT } from "./libelles-type-document";
  * illisibles — dans un nom de fichier.
  */
 const LIBELLES_FICHIER: Record<DocumentType, string> = LIBELLES_TYPE_DOCUMENT;
+/** Libellés féminins : « signee » s'accorde avec eux, les autres s'écrivent « signe » (signé). */
+const TYPES_AU_FEMININ: ReadonlySet<DocumentType> = new Set<DocumentType>([
+  "convention",
+  "convention_tripartite",
+  "convocation",
+  "emargement",
+  "grille_evaluation",
+  "attestation",
+  "attestation_partielle",
+  "facture",
+  "autofacture_honoraires",
+  "lettre_mission",
+  "procedure_sous_traitance",
+  "cv_formateur",
+  "organisation_action",
+  "autorisation_captation",
+  "liste_formateurs",
+]);
 /**
  * ASCII sûr pour `Content-Disposition: filename="…"` : accents translittérés
  * (NFD + retrait des diacritiques), caractères réservés remplacés par un
@@ -63,7 +81,8 @@ export interface NomFichierInput {
  * produirait des noms que Windows refuse de décompresser en chemin profond.
  */
 export function nomFichierDocument({ type, numero, contexte, suffixe }: NomFichierInput): string {
-  const libelle = suffixe ? `${LIBELLES_FICHIER[type]} ${suffixe}` : LIBELLES_FICHIER[type];
+  const accorde = suffixe === "signee" && !TYPES_AU_FEMININ.has(type) ? "signe" : suffixe;
+  const libelle = accorde ? `${LIBELLES_FICHIER[type]} ${accorde}` : LIBELLES_FICHIER[type];
   const ctx = contexte ? asciiSur(contexte).slice(0, 60).trim() : "";
   const segments = [asciiSur(libelle), ctx, asciiSur(numero)].filter(Boolean);
   return `${segments.join(" - ")}.pdf`;

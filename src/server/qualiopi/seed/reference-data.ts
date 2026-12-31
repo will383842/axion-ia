@@ -96,7 +96,15 @@ export async function getQualiopiReferenceDataStatus(
   const configKeysTotal = Object.keys(QUALIOPI_CONFIG_REGISTRY).length;
   const [offresCount, configKeysSet, grilleActive] = await Promise.all([
     client.offreSite.count(),
-    client.siteSetting.count({ where: { category: "qualiopi" } }),
+    // Seulement les clés du registre : d'autres lignes de la même catégorie (clés retirées,
+    // marqueurs techniques) feraient dépasser le total (« 82/79 »).
+    client.siteSetting.count({
+      where: {
+        key: {
+          in: Object.keys(QUALIOPI_CONFIG_REGISTRY).map((k) => `${QUALIOPI_CONFIG_KEY_PREFIX}${k}`),
+        },
+      },
+    }),
     client.grilleQualiteConfig.findFirst({
       where: { actif: true },
       orderBy: { createdAt: "desc" },

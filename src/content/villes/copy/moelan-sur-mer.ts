@@ -49,7 +49,7 @@ export const MOELAN_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Moëlan-sur-Mer et sur la côte sud Finistère ?",
-      a: "Oui, Axion-IA.com intervient à Moëlan-sur-Mer et sur toute la côte sud Finistère (Riec-sur-Belon, Clohars-Carnoët, Névez, Pont-Aven). Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, Axion-IA.com intervient à Moëlan-sur-Mer et sur toute la côte sud Finistère (Riec-sur-Belon, Clohars-Carnoët, Névez, Pont-Aven). Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Travaillez-vous avec les ostréiculteurs et professionnels de la mer ?",
