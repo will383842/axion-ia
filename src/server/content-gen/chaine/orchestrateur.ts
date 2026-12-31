@@ -77,6 +77,7 @@ import { secteurPourCritique } from "./roles/secteur-critique";
 import { editerForme } from "./roles/editeur-forme";
 import { dansTableauDHypotheses, retablirBlocs } from "./roles/fusion-edition";
 import { phrases } from "./roles/phrases-verifiables";
+import { phraseSurLExemple } from "./roles/phrase-sur-l-exemple";
 import {
   controlerSeo,
   normaliserMarque,
@@ -100,10 +101,15 @@ import {
   reparerDefautsDeFond,
   reparerDefautsDuVerificateur,
   retirerLiensMorts,
+  PROBLEME_REPRISE_ORPHELINE,
   type CumulRetraits,
 } from "./reparation-fond";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
-import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
+import {
+  neDitQueLAbsenceDeSource,
+  verifierFaits,
+  type ResultatLien,
+} from "./roles/verificateur-faits";
 import {
   aSignaler,
   ciblesApresEdition,
@@ -1217,7 +1223,16 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       const phrase = d.verification?.affirmation ?? "";
       const avis = avisDeLaPhrase(phrase);
       const reproche = avis.find((a) => a.probleme.startsWith(`${CODE_A_NUANCER} :`));
-      if (reproche === undefined) {
+      // Phrase sur le calcul de sa section : pas un fait à sourcer, elle reste (simple note).
+      const remarque = reproche?.verification?.nuance?.remarque;
+      const surExemple =
+        (!remarque || neDitQueLAbsenceDeSource(remarque)) &&
+        phraseSurLExemple(
+          article.bodyHtml,
+          phrase,
+          entree.faits.map((f) => f.editeur),
+        );
+      if (reproche === undefined || surExemple) {
         for (const a of avis) {
           const i = avertissements.indexOf(a);
           if (i < 0 || !estDoute(a)) continue;
@@ -1246,13 +1261,20 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     );
     // Retrait impossible : doute et relecture humaine, comme pour toute réparation.
     for (const g of reparation.gardes) {
-      const motif = `Affirmation que les sources ne confirment pas (non retirée : ${g.motif})`;
+      const orpheline = g.probleme === PROBLEME_REPRISE_ORPHELINE;
+      const motif = orpheline
+        ? g.motif
+        : `Affirmation que les sources ne confirment pas (non retirée : ${g.motif})`;
       noter(
         avertissements,
         { section: g.section, probleme: g.probleme, attendu: motif },
         "verificateur",
         true,
-        { motif, critere: "B02", ...(g.phrase !== undefined ? { phrase: g.phrase } : {}) },
+        {
+          motif,
+          ...(orpheline ? {} : { critere: "B02" }),
+          ...(g.phrase !== undefined ? { phrase: g.phrase } : {}),
+        },
       );
       fondNonCorrige = true;
     }
@@ -1961,7 +1983,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           for (const g of reparation.gardes) {
             // Une affirmation du vérificateur gardée : la vraie raison et B02, pas le seul motif
             // technique du non-retrait.
-            const affirmation = parVerificateur && g.probleme !== "lien_mort";
+            const affirmation =
+              parVerificateur &&
+              g.probleme !== "lien_mort" &&
+              g.probleme !== PROBLEME_REPRISE_ORPHELINE;
             const motif = affirmation
               ? `Affirmation que les sources ne confirment pas (non retirée : ${g.motif})`
               : g.motif;

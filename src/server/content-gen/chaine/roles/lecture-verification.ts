@@ -139,9 +139,13 @@ const VILLE = motif(IDENTITE_LEGALE.ville);
 const JOURNEE = motif(OFFRE_JOURNEE_IA.nom);
 const LOCAUX = "(?:vos locaux|les locaux (?:de l['’]entreprise|de vos équipes|des ateliers))";
 const SUJET = `(?:(?:${MAISON}|elle) )?`;
+/** Lieu, zone, ou les deux à la suite, sans virgule entre eux. */
+const LIEU = `(?:dans ${LOCAUX}(?: ${ZONE})?|${ZONE}(?: dans ${LOCAUX})?)`;
+/** « les équipes sur leurs tâches » : consigne du guide et `DESCRIPTION_SERVICE_JOURNEE_IA`. */
+const TACHES = "sur leurs (?:propres )?tâches(?: réelles)?";
 const morceaux = (...p: string[]) => p.map((x) => new RegExp(`^(?:et )?(?:${x})$`, "u"));
 /** Lieu : `OFFRE_JOURNEE_IA.deroule.lieu` (content/offre.ts). */
-const COMMUNS = [ZONE, LANGUES, `dans ${LOCAUX}`];
+const COMMUNS = [LIEU, LANGUES];
 /** L'entreprise et la Journée IA ne se mélangent pas : « la Journée IA met en place » est faux. */
 const MORCEAUX_ENTREPRISE = morceaux(
   ...COMMUNS,
@@ -154,19 +158,19 @@ const MORCEAUX_ENTREPRISE = morceaux(
   `${SUJET}a son siège à ${VILLE}`,
   `Le siège d['’]${MAISON} est à ${VILLE}`,
   `depuis son siège (?:de|à) ${VILLE}`,
-  `${SUJET}intervient (?:${ZONE}|dans ${LOCAUX})`,
+  `${SUJET}intervient ${LIEU}`,
   // Mise en place et formation : `DESCRIPTION_ENTITE_FR`, `DESCRIPTION_SERVICE_JOURNEE_IA`.
   `${SUJET}met en place des solutions sur mesure`,
-  `${SUJET}forme (?:les|vos) équipes(?: sur leurs propres tâches)?`,
+  `${SUJET}forme (?:les|vos) équipes(?: ${TACHES})?`,
 );
 const MORCEAUX_JOURNEE = morceaux(
   ...COMMUNS,
-  `${JOURNEE} (?:se (?:tient|déroule)|a lieu) (?:dans ${LOCAUX}|${ZONE})`,
+  `${JOURNEE} (?:se (?:tient|déroule)|a lieu) ${LIEU}`,
   // Déroulé : consigne du guide (`brand/guide-conviction.ts`) et `OFFRE_JOURNEE_IA.deroule`.
   // « La Journée IA » seule : le sujet, quand le lieu le suit entre virgules.
   JOURNEE,
   "(?:(?:réunit|comprend|associe) l['’])?audit de toute l['’]entreprise le matin",
-  "(?:la )?formation des équipes sur leurs (?:propres )?tâches l['’]après-midi",
+  `(?:la )?formation des équipes ${TACHES} l['’]après-midi`,
   "(?:un )?rapport chiffré en heures et en euros",
 );
 /** La phrase doit nommer la maison ou son offre : « Le siège est à Grenoble » reste contrôlé. */
