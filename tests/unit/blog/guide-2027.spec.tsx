@@ -2,11 +2,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const voisins = vi.hoisted(() => ({
+  liees: [] as { slug: string; title: string; type: string }[],
+}));
 vi.mock("@/i18n/navigation", () => ({
   getPathname: ({ href, locale }: { href: string; locale: string }) => `/${locale}${href}`,
 }));
 vi.mock("@/server/content-gen/links/related-articles", () => ({
-  findRelatedArticles: async () => [],
+  findRelatedArticles: async () => voisins.liees,
   segmentForArticleType: (t: string) => t,
 }));
 vi.mock("@/server/content-gen/blog/loader", () => ({
@@ -76,7 +79,10 @@ const texte = (h: string) =>
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]*>/g, " ");
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  voisins.liees = [];
+});
 
 describe.each([
   ["HTML", {}],
@@ -141,5 +147,66 @@ describe("guide : contenu", () => {
     expect(s).toContain('<details class="ac-som ac-som-tel">');
     const colonne = /<aside class="ac-aside"[\s\S]*?<\/aside>/.exec(s)?.[0] ?? "";
     expect(colonne.indexOf('class="ac-som"')).toBeLessThan(colonne.indexOf("Sources citées"));
+  });
+});
+
+describe("guide : place de Systeme.io, jamais avant le début du texte", () => {
+  const ENETAPES = { steps: ETAPES, hasStructuredSteps: true, body: "Corps." };
+
+  it("guide généré qui commence par un titre : après la première section au plus tôt", async () => {
+    const s = sansStyles(await rendre({ body: HTML.slice(para(0).length) }));
+    expect(s.indexOf('class="sy-enc"')).toBeGreaterThan(s.indexOf("Section 1</h2>"));
+  });
+
+  it("guide à étapes : après « À lire aussi », jamais avant la liste", async () => {
+    voisins.liees = [{ slug: "a", title: "Autre", type: "blog" }];
+    const s = sansStyles(await rendre(ENETAPES));
+    expect(n(s, /class="sy-enc"/g)).toBe(1);
+    expect(s.indexOf('class="sy-enc"')).toBeGreaterThan(s.indexOf('id="t-lire-aussi"'));
+  });
+
+  it("guide à étapes : après la liste si 900 px suivent avant la carte de fin", async () => {
+    const expertQuote = { name: "A B", title: null, text: "Un avis détaillé. ".repeat(200) };
+    const s = sansStyles(await rendre({ ...ENETAPES, expertQuote } as never));
+    const place = s.indexOf('class="sy-enc"');
+    expect(place).toBeGreaterThan(s.indexOf('id="step-6"'));
+    expect(place).toBeLessThan(s.indexOf('class="pa-fin"'));
+  });
+
+  it("guide à étapes sans « À lire aussi » : aucun Systeme.io", async () => {
+    expect(sansStyles(await rendre(ENETAPES))).not.toContain('class="sy-enc"');
+  });
+});
+
+describe("guide : numéros de titres et tableaux", () => {
+  const corps = (titres: string[]) =>
+    para(0) + titres.map((t, k) => `<h2>${t}</h2>${para(k + 1)}`).join("");
+
+  it("titres « Étape n : … » : bandeaux « Étape n sur N », aucun numéro ajouté, ancres gardées", async () => {
+    const titres = ["Étape 1 : cadrer", "Étape 2 : essayer", "Étape 3 : garder", "Ensuite"];
+    const s = sansStyles(await rendre({ body: corps(titres) }));
+    expect(s).toContain('<p class="ac-etape">Étape 3 sur 3</p>');
+    expect(n(s, /class="ac-etape"/g)).toBe(3);
+    expect(s).toContain("ac-texte ac-texte--sans-num");
+    for (const t of titres) expect(s).toContain(`${t}</h2>`);
+    expect(n(s, /<h2 id="/g)).toBeGreaterThanOrEqual(4);
+  });
+
+  it("un seul titre « 1. … » : aucun titre numéroté ; aucun : tous numérotés", async () => {
+    const avec = sansStyles(await rendre({ body: corps(["1. Le cadrage", "La suite", "Fin"]) }));
+    expect(avec).toContain("ac-texte--sans-num");
+    expect(avec).not.toContain('class="ac-etape"');
+    expect(sansStyles(await rendre())).not.toContain("ac-texte--sans-num");
+  });
+
+  it("tableau : région focalisable et nommée, texte inchangé", async () => {
+    const table = "<table><tbody><tr><td>Colonne</td></tr></tbody></table>";
+    const s = sansStyles(await rendre({ body: `${HTML}${table}` }));
+    const region =
+      /<div class="table-scroll" role="region" tabindex="0" aria-labelledby="([^"]+)">/;
+    const id = region.exec(s)?.[1];
+    expect(id).toBeDefined();
+    expect(s).toContain(`id="${id}">Tableau</caption>`);
+    expect(s).toContain("<td>Colonne</td>");
   });
 });

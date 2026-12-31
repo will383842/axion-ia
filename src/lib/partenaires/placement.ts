@@ -235,6 +235,8 @@ export function placerDansSegments(p: {
   systemeInterdit?: boolean;
   /** Indice du premier morceau de la FAQ : Systeme.io ne s'insère qu'avant lui. */
   systemeAvant?: number;
+  /** Introduction vide : la place 0 serait avant le début du texte, elle est exclue pour Systeme.io. */
+  pasDeSystemeEnTete?: boolean;
 }): PlacementEncarts {
   const segments = p.segments.map((s) => s.html);
   const n = segments.length - 1; // sections : segments[1..n]
@@ -263,6 +265,7 @@ export function placerDansSegments(p: {
     const places = ordre.filter(
       (i) =>
         i < (p.systemeAvant ?? Infinity) &&
+        !(i === 0 && p.pasDeSystemeEnTete === true && (segments[0] ?? "").trim() === "") &&
         coupable(i) &&
         hauteurEntre(i, n) >= ECART_MIN_SYSTEME_PX,
     );

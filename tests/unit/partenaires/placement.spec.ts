@@ -198,8 +198,10 @@ describe("placerEncartsActualite et places d’action", () => {
     expect(placesAction(segmenter(article(6, 50)), { deux: true })).toEqual([2, 4]);
     expect(placesAction(segmenter(article(5, 50)), { deux: true })).toEqual([2]);
     expect(placesAction(segmenter(article(6, 50)), { deux: true, pris: [2, null] })).toEqual([
-      3, 4,
+      3, 5,
     ]);
+    // Deux sections entières au moins entre deux encarts, sinon un seul.
+    expect(placesAction(segmenter(article(6, 50)), { deux: true, pris: [2, 5] })).toEqual([3]);
     expect(placesAction(segmenter(article(3, 50)), { deux: true })).toEqual([]);
   });
 });
