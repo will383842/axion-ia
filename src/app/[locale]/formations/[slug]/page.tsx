@@ -108,7 +108,7 @@ export async function generateMetadata({
   const loc = locale as Locale;
   const title = `${f.titre} — Formation IA · Axion-IA.com`;
   const description =
-    `Formation professionnelle continue dispensée par Axion-IA.com — ${f.dureeHeures} h, ` +
+    `Formation à l'IA pour les équipes, par Axion-IA.com — ${f.dureeHeures} h, ` +
     `${libelleModaliteMinuscule(f.modalite)}.`;
 
   return buildProductMetadata({
@@ -287,7 +287,7 @@ export default async function FormationSlugPage({ params }: { params: Promise<Pa
           : ["Onsite", "Online"],
     duration: iso8601Duration(f.dureeHeures),
     audienceType: f.offreSite.publicViseFr,
-    about: "Formation professionnelle IA opérationnelle — Axion-IA.com",
+    about: "Formation à l'IA pour les équipes — Axion-IA.com",
   });
 
   const videoEncart = await videoPourFormation();

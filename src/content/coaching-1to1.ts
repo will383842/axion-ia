@@ -85,7 +85,7 @@ export const COACHING_1TO1_FORMULES: ReadonlyArray<Coaching1to1Formule> = [
     deliverable:
       "Cahier de prompts personnel et plan d'action, construits sur les dossiers réellement travaillés pendant la journée.",
     takeaways: [
-      "3 à 5 méthodes pratiquées sur vos propres dossiers, utilisables dès le lendemain",
+      "Des méthodes pratiquées sur vos propres dossiers, utilisables dès le lendemain",
       "La cartographie de vos tâches répétitives, reprises une à une",
       "Vos prompts, testés sur vos cas et rangés pour être réutilisés",
     ],
