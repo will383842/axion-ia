@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele, type SourceLue } from "./roles/commun";
 import { SYSTEM_COLLECTEUR, collecterFaits } from "./roles/collecteur-faits";
+import { retirerLiensRepetes } from "./branchement/liens-repetes";
 import { completerExtrait } from "./roles/ecritures-anglaises";
 import { completerFaitsDesApports } from "./roles/faits-des-apports";
 import { PROMPT_REDACTEUR_SYSTEME } from "./roles/redacteur";
@@ -191,5 +192,26 @@ describe("lot 3 : consignes au rédacteur", () => {
     "ni obligation ni « donc » que la source ne dit pas",
   ])("porte « %s »", (consigne) => {
     expect(PROMPT_REDACTEUR_SYSTEME).toContain(consigne);
+  });
+});
+
+describe("lot 4 : même lien interne répété", () => {
+  it("garde le premier lien, laisse le texte des suivants", () => {
+    const html =
+      "<p><a href='/fr/implementation/processus'>Les processus</a>.</p>" +
+      '<p><a href="/implementation/processus/">ces processus</a> et <a href="/fr/glossaire/workflow">flux</a>.</p>';
+    expect(retirerLiensRepetes(html)).toEqual({
+      html:
+        "<p><a href='/fr/implementation/processus'>Les processus</a>.</p>" +
+        '<p>ces processus et <a href="/fr/glossaire/workflow">flux</a>.</p>',
+      retires: 1,
+    });
+  });
+  it("ne touche ni aux sources externes, ni à l'appel à l'action, ni à deux ancres différentes", () => {
+    const html =
+      '<a href="https://x.example/a">a</a><a href="https://x.example/a">b</a>' +
+      '<a href="/fr/journee-ia">c</a><a href="/fr/journee-ia">d</a>' +
+      '<a href="/fr/audit/ia#un">e</a><a href="/fr/audit/ia#deux">f</a>';
+    expect(retirerLiensRepetes(html)).toEqual({ html, retires: 0 });
   });
 });
