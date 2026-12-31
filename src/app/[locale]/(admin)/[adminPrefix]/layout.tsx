@@ -258,8 +258,8 @@ function buildNav(
   entreesFormateurs: { missions: boolean } = { missions: false },
   virementsAFaire = false,
   apporteursV10?: ReturnType<typeof entreesApporteursV10>,
-  emailsNonRanges = false,
   securite = false,
+  emailsNonRanges = false,
 ): NavItem[] {
   // Délègue à la SSOT (src/lib/admin-nav.ts) pour éviter le drift avec
   // AdminCommandPalette qui consomme la même source. Copie mutable (la SSOT
@@ -408,8 +408,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     { missions: missionsConsole },
     virementsAFaire,
     apporteursV10,
-    emailsNonRanges,
     securite,
+    emailsNonRanges,
   );
   const adminBase = `/fr/${adminPrefix}`;
 
