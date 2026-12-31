@@ -24,6 +24,20 @@ const B = "(?<![a-z0-9])";
 /** Fin de mot : pas de lettre ni de chiffre juste après (texte normalisé). */
 const E = "(?![a-z0-9])";
 
+/** « prix barré », « ancien prix » : fautes seulement près d'un montant ou d'un nom de la maison. */
+const PRIX_BARRE = String.raw`${B}(?:prix|tarif)s? barre(?:e|s|es)?${E}`;
+const ANCIEN_PRIX = String.raw`${B}ancien (?:prix|tarif)${E}(?! (?:de |du |des |d')(?!(?:la |le |l'|les )?(?:axion|notre|nos|nous|journee ia|diagnostic ia))[a-z])`;
+/**
+ * Exige, dans la même phrase (avant ou après), un montant ou la maison. « Reprendre un ancien prix
+ * sans le recaler » (devis du lecteur) et « prix barre laiton » (matière) ne sont pas des fautes.
+ */
+function avecPrixMaison(motif: string): string {
+  const phrase = "(?:[^.!?]|[.!?](?=[a-z0-9])){0,160}";
+  const montant = String.raw`[0-9] ?(?:€|(?:euros?|eur|ht|ttc)(?![a-z]))|\{\{price:`;
+  const repere = `(?:${montant}|${B}(?:notre|nos|axion|journee ia|diagnostic ia))`;
+  return `${motif}(?:(?=${phrase}${repere})|(?<=${repere}${phrase}${motif}))`;
+}
+
 export type CodeInterdit =
   | "mention-ia"
   | "depuis-2023"
@@ -485,7 +499,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   {
     code: "prix-barre",
     re: new RegExp(
-      String.raw`${B}(?:prix|tarif)s? barre(?:e|s|es)?${E}|${B}ancien (?:prix|tarif)${E}(?! (?:de |du |des |d')(?!(?:la |le |l'|les )?(?:axion|notre|nos|nous|journee ia|diagnostic ia))[a-z])|${B}anciennement [0-9][0-9 ]*(?:€|euros?)|${B}au lieu de (?:payer )?[0-9][0-9 ]*(?:€|euros?|eur${E})|~~[^~]{0,40}[0-9][^~]{0,25}(?:€|euros?|eur${E})[^~]{0,15}~~|${B}(?:prix|tarif) (?:normal|habituel|habituellement constate)${E} ?:? ?[0-9][0-9 ]*(?:€|euros?|eur${E})`,
+      String.raw`${avecPrixMaison(PRIX_BARRE)}|${avecPrixMaison(ANCIEN_PRIX)}|${B}anciennement [0-9][0-9 ]*(?:€|euros?)|${B}au lieu de (?:payer )?[0-9][0-9 ]*(?:€|euros?|eur${E})|~~[^~]{0,40}[0-9][^~]{0,25}(?:€|euros?|eur${E})[^~]{0,15}~~|${B}(?:prix|tarif) (?:normal|habituel|habituellement constate)${E} ?:? ?[0-9][0-9 ]*(?:€|euros?|eur${E})`,
       "g",
     ),
     raison:
