@@ -12,6 +12,7 @@ import {
   dateLongue,
   echeancePassee,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_VERSEMENT_AU_DIX as D,
 } from "../textes-v10/commissions";
 import { TEXTES_ACCUEIL_V10 } from "../textes-v10/accueil";
 
@@ -27,11 +28,15 @@ export const virementsParEcheance = (
   [...vue.virements].sort((a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime());
 
 /** « Au plus tard », sauf une prime (date du règlement) ; rien de daté au-delà de la limite. */
-function quandPour(v: VirementAVenirVue, maintenant: Date): string {
+function quandPour(v: VirementAVenirVue, maintenant: Date, auDix: boolean): string {
   if (v.prime) return T.virementPrime;
   const max = dateAffichable(v.echeanceLe, v.factureLe);
   if (max && echeancePassee(max, maintenant)) return T.sansDateDeVersement;
-  return max ? TEXTES_ACCUEIL_V10.versementAuPlusTardLe(dateLongue(max)) : T.virementGroupe;
+  return max
+    ? TEXTES_ACCUEIL_V10.versementAuPlusTardLe(dateLongue(max))
+    : auDix
+      ? D.virementGroupe
+      : T.virementGroupe;
 }
 
 /** `null` : aucun versement à annoncer (rien à venir, liste indisponible). */
@@ -44,7 +49,10 @@ export function prochainVersement(
   // Versement mensuel allumé : le total du mois et son moment, selon le contrat.
   const mois = vue.versementMensuel?.prochain;
   if (mois) return { htCents: mois.htCents, quand: mois.quand };
-  return { htCents: premier.montants?.htCents ?? null, quand: quandPour(premier, maintenant) };
+  return {
+    htCents: premier.montants?.htCents ?? null,
+    quand: quandPour(premier, maintenant, !!vue.versementMensuel?.auDix),
+  };
 }
 
 /**

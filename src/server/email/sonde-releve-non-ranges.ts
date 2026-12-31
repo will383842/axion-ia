@@ -134,18 +134,18 @@ export async function surveillerReleveNonRanges(
     if (Object.keys(avant).length > 0) await ecrireMemoire({});
     return;
   }
-  const d = deciderSonde(await chargerCompteRendu(), avant, maintenant);
-  await ecrireMemoire(d.memoire);
-  if (!d.message || !d.depuis) return;
+  const decision = deciderSonde(await chargerCompteRendu(), avant, maintenant);
+  await ecrireMemoire(decision.memoire);
+  if (!decision.message || !decision.depuis) return;
   const r = await notify({
     category: "MONITORING_ALERT",
     payload: {
-      kind: d.message === "arret" ? "releve_emails_arrete" : "releve_emails_repris",
-      details: { legacyBody: texte(d.message, d.depuis) },
+      kind: decision.message === "arret" ? "releve_emails_arrete" : "releve_emails_repris",
+      details: { legacyBody: texte(decision.message, decision.depuis) },
     },
     sync: true,
-    dedupKey: `releve-non-ranges:${d.message}:${d.depuis}`,
+    dedupKey: `releve-non-ranges:${decision.message}:${decision.depuis}`,
     dedupTtlSec: 24 * 60 * 60,
   });
-  if (estParti(r)) await ecrireMemoire(d.apresEnvoi);
+  if (estParti(r)) await ecrireMemoire(decision.apresEnvoi);
 }

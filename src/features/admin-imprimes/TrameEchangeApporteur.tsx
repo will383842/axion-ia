@@ -15,6 +15,7 @@
 import type { ReactElement } from "react";
 
 import { departPropose } from "@/features/apporteurs-reseau/depart-six-mois";
+import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
 import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { formatAmount } from "@/content/pricing";
 
@@ -312,7 +313,10 @@ export function TrameEchangeApporteur({
             </div>
             <div className="etape">
               <b>4 · Vous êtes payé</b>quand le client a payé 100 % de la facture. On prépare votre
-              facture à votre place. Virement sous 30 jours au plus tard.
+              facture à votre place.{" "}
+              {contrat2_13Actif()
+                ? "Virement au plus tard le 10 du mois suivant."
+                : "Virement sous 30 jours au plus tard."}
             </div>
           </div>
           <ul className="p">
