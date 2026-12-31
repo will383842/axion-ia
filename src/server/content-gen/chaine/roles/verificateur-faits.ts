@@ -188,6 +188,7 @@ export const SYSTEM_VERIFICATEUR = [
   "Pour chaque affirmation : affirmation (copie EXACTE d'une phrase de l'article, sans rien ajouter ni reformuler, jamais de commentaire entre parenthèses ; ton commentaire éventuel va dans remarque, un texte court), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
   "Examine aussi chaque phrase vérifiable de la FAQ, une par une.",
+  "Ne relève pas une définition de métier d'usage courant (« Une bavure est… »), sauf si elle est fausse.",
   "Le bloc identite-maison donne l'identité de l'éditeur : cette identité est connue, ne la relève pas. En revanche, tout chiffre, résultat, client, classement ou superlatif sur l'entreprise reste à vérifier.",
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…","remarque":"La source précise une exception."}]}.',
@@ -273,6 +274,33 @@ const sansRisque = (phrase: string) => {
     !/.\p{Lu}|\p{Nd}|\p{L}\.\p{Ll}{2}/u.test(t)
   );
 };
+
+/** « Un/Une X[, ou Y,] est / désigne / reste… » */
+const FORME_DEFINITION =
+  /^(?:Un|Une)\s+[^,.;:!?]+(?:,\s*ou\s+[^,.;:!?]+,)?\s+(?:est|désigne|reste)\s/u;
+
+/**
+ * Vocabulaire FERMÉ d'une remarque qui dit seulement « pas de source au dossier ». Tout autre mot
+ * (« faux », « inexact », « erroné », « contredit »…) garde la ligne bloquante.
+ */
+const MOTS_D_ABSENCE: ReadonlySet<string> = new Set(
+  (
+    "a absent absente affirmation article au aucun aucune ce cette confirme confirmée couvre dans de " +
+    "des disponible dossier du elle en est figure figurent fourni fournie il l la le les mentionnée " +
+    "n ne ni non pas pour présent présente preuve preuves retrouvée source sources sourcée trouvée " +
+    "trouve un une vérifiable vérifiée y à étayée définition phrase"
+  ).split(" "),
+);
+
+function neDitQueLAbsenceDeSource(remarque: string): boolean {
+  if (/[^\p{L}\s.,;:'’"«»()-]/u.test(remarque)) return false;
+  const vus = remarque.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return (
+    vus.every((m) => MOTS_D_ABSENCE.has(m)) &&
+    vus.some((m) => /^(?:sources?|sourcée|dossier)$/.test(m)) &&
+    vus.some((m) => /^(?:aucune?|pas|non|absente?|ne|n)$/.test(m))
+  );
+}
 
 /** Les phrases de l'article qui contiennent cette affirmation (mots entiers). */
 function phrasesPorteuses(e: EntreeVerification, affirmation: string): string[] {
@@ -374,6 +402,24 @@ export async function verifierFaits(
       )
     );
   };
+  /**
+   * Définition de métier écartée faute de source seulement : phrase ENTIÈRE, sans chiffre, loi,
+   * obligation ni nom propre (`sansRisque`).
+   */
+  const definitionSansSource = (affirmation: string, remarque: string | null | undefined) => {
+    const porteuses = phrasesPorteuses(e, affirmation);
+    return (
+      !!remarque &&
+      neDitQueLAbsenceDeSource(remarque) &&
+      porteuses.length > 0 &&
+      porteuses.every(
+        (p) =>
+          normaliserTitre(p) === normaliserTitre(affirmation) &&
+          FORME_DEFINITION.test(uneLigne(p)) &&
+          sansRisque(p),
+      )
+    );
+  };
   const contient = (texte: string, cherche: string) => ` ${texte} `.includes(` ${cherche} `);
   /** Phrase d'hypothèse, ou fragment (mots entiers) d'UNE d'elles absent du reste de l'article. */
   const estHypothese = (affirmation: string) => {
@@ -425,7 +471,9 @@ export async function verifierFaits(
       // Confirmée par le modèle, sans risque, mais sans source retrouvée : note, jamais retrait.
       const noteSeule =
         a.verdict === "confirme" && verdict === "a_retirer" && notable(a.affirmation);
-      if (noteSeule) verdict = "a_nuancer";
+      const definition =
+        a.verdict === "a_retirer" && definitionSansSource(a.affirmation, a.remarque);
+      if (noteSeule || definition) verdict = "a_nuancer";
       const ligne: LigneVerification = {
         affirmation: a.affirmation,
         section: a.section,
@@ -434,7 +482,7 @@ export async function verifierFaits(
         motif,
       };
       dites.set(ligne, a);
-      if (noteSeule) tolerees.add(ligne);
+      if (noteSeule || definition) tolerees.add(ligne);
       if (
         verdict === "a_nuancer" &&
         motif === "jugement_modele" &&
