@@ -195,3 +195,131 @@ describe("avis d'administration : reste à traiter, texte masqué au moindre dou
     expect(estAdministration("a@faux-greffe.fr")).toBe(false);
   });
 });
+
+const garde = (p: Partial<MessageATrier>, entetes: Record<string, string[]> = {}) => {
+  const g = tri(p, entetes);
+  return { ...g, lu: JSON.stringify([g.objet, g.extrait, g.nom]) };
+};
+
+describe("un nombre seul est masqué, quel que soit l'expéditeur", () => {
+  it.each(["alice@exemple-fictif.fr", "conseiller@qonto.com", "contact@urssaf.fr"])(
+    "%s : objet ou extrait fait d'un seul nombre",
+    (fromAddress) => {
+      for (const p of [
+        { subject: "482913" },
+        { subject: "Re: 4829" },
+        { subject: "482 913" },
+        { summary: "482913" },
+        { summary: "48-29-13." },
+        { summary: "４８２９１３" },
+      ]) {
+        const g = garde({ fromAddress, ...p });
+        expect([g.rangement, g.objet, g.extrait]).toEqual([null, null, null]);
+      }
+    },
+  );
+});
+
+describe("banque ou service connu, sans en-tête : le doute masque le texte", () => {
+  it.each([
+    "conseiller@qonto.com",
+    "a@bnpparibas.com",
+    "service@paypal.com",
+    "no.sender@accounts.google.com",
+    "a@microsoft.com",
+  ])("%s", (fromAddress) => {
+    for (const summary of ["Saisissez 482913 pour valider.", "Utilisez AB12CD34 aujourd'hui."]) {
+      const g = garde({ fromAddress, subject: "Accès", summary });
+      expect([g.rangement, g.objet, g.extrait]).toEqual([null, null, null]);
+    }
+  });
+
+  it.each([
+    ["Rendez-vous le 12/03/2027", "Je confirme le 2027-03-12 à 14h30."],
+    ["Bilan 2026", "Les comptes 2026 sont prêts."],
+    ["Échéance", "Montant de 1 250,00 € à régler, soit 4800 euros."],
+    ["Dossier 482913", "Votre dossier n° 482913 est complet."],
+    ["Facture 20260042", "La facture AXI-FACT-2026-001 est réglée."],
+    ["Numéro client 456123", "Référence client : 456123."],
+    ["Mon code postal est 69003", "Nous sommes à Lyon."],
+  ])(
+    "dates, années, montants et numéros annoncés restent lisibles : « %s »",
+    (subject, summary) => {
+      for (const fromAddress of ["conseiller@qonto.com", "contact@urssaf.fr"]) {
+        const g = garde({ fromAddress, subject, summary });
+        expect([g.objet, g.extrait]).toEqual([subject, summary]);
+      }
+    },
+  );
+
+  it("un expéditeur inconnu garde ses numéros", () => {
+    const g = garde({ subject: "Accès", summary: "Saisissez 482913 à l'accueil." });
+    expect(g.extrait).toBe("Saisissez 482913 à l'accueil.");
+  });
+});
+
+describe("robots : formes courtes", () => {
+  const fromAddress = "noreply@exemple-fictif.fr";
+
+  it.each([
+    [{ subject: "KZQWPT" }, "KZQWPT"],
+    [{ summary: "KZQWPT" }, "KZQWPT"],
+    [{ subject: "Accès", summary: "Appuyez sur 482 sur votre téléphone." }, "482"],
+    [{ subject: "739" }, "739"],
+    [{ subject: "Accès", summary: "Ouvrir app.exemple.fr?t=Xy12Ab" }, "Xy12Ab"],
+    [{ subject: "Accès", summary: "Ouvrir app.exemple.fr#jeton=Xy12Ab" }, "Xy12Ab"],
+  ])("illisible : %o", (p, secret) => {
+    expect(garde({ fromAddress, ...p }).lu).not.toContain(secret);
+  });
+
+  it("un lien sans barre est retiré aussi d'un message écrit par une personne", () => {
+    const g = garde({ summary: "Voir app.exemple.fr?t=Xy12Ab merci" });
+    expect(g.extrait).toBe("Voir [lien retiré] merci");
+  });
+
+  it("une question qui finit par une adresse reste telle quelle", () => {
+    expect(garde({ summary: "Connaissez-vous exemple.fr?" }).extrait).toBe(
+      "Connaissez-vous exemple.fr?",
+    );
+  });
+
+  it("un montant de 3 chiffres d'un robot reste lisible", () => {
+    const g = garde({ fromAddress, subject: "Remise de 100 %", summary: "Total : 350 €." });
+    expect(g.objet).toBe("Remise de 100 %");
+  });
+});
+
+describe("avis d'administration qui parle d'un « code » sans en envoyer un", () => {
+  it.each([
+    "Votre code de sécurité sociale",
+    "Code de sécurité sociale à vérifier",
+    "Code de validation du dossier manquant",
+  ])("reste à traiter : « %s »", (subject) => {
+    for (const fromAddress of ["noreply@urssaf.fr", "ne-pas-repondre@akto.fr"]) {
+      expect(garde({ fromAddress, subject }).rangement).toBeNull();
+    }
+  });
+});
+
+describe("ce qui n'avait pas d'essai", () => {
+  it("le nom d'un automate qui ressemble à un code sans mot de code est masqué", () => {
+    expect(garde({ fromAddress: "AB12CD34 <noreply@exemple-fictif.fr>" }).nom).toBeNull();
+    expect(garde({ fromAddress: "AB12CD34 <alice@exemple-fictif.fr>" }).nom).toBe("AB12CD34");
+  });
+
+  it.each(["noreply@exemple-fictif.fr", "noreply@google.com"])(
+    "un rapport de messagerie garde son objet, identifiants compris (%s)",
+    (fromAddress) => {
+      const subject = "Report Domain: axion-ia.com Submitter: google.com Report-ID: 482913";
+      const g = garde({ fromAddress, subject, toAddress: "dmarc@axion-ia.com" });
+      expect([g.rangement, g.objet]).toEqual(["rapport-automatique", subject]);
+    },
+  );
+});
+
+describe("robots : mêmes formes courtes dans l'extrait d'une adresse de service", () => {
+  it.each(["KZQWPT", "Appuyez sur 482 sur votre téléphone."])("« %s »", (summary) => {
+    const g = garde({ fromAddress: "securite@exemple-fictif.fr", subject: "Accès", summary });
+    expect([g.objet, g.extrait]).toEqual([null, null]);
+  });
+});

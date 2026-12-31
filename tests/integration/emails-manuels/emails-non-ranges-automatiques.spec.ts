@@ -130,6 +130,22 @@ describe("le relevé range les messages automatiques", () => {
     expect(exclusionsTrenteJours(await chargerCompteRendu(), "spam", T0)).toEqual({ robot: 1 });
   });
 
+  it("codes : texte jamais écrit en base, ligne visible, avis d'administration à traiter", async () => {
+    await passer(
+      boite([
+        msg(`p@${P}.exemple-fictif.fr`, { subject: "482913", summary: "" }),
+        msg("conseiller@qonto.com", { summary: "Saisissez 482913 pour valider." }),
+        msg(robot, { subject: "KZQWPT" }),
+        msg("noreply@urssaf.fr", { subject: "Code de validation du dossier manquant" }),
+      ]),
+    );
+    const l = await lignes();
+    expect([l.length, await compter("a-traiter"), await compter("ranges")]).toEqual([4, 3, 1]);
+    expect(l.slice(0, 3).map((x) => [x.objetChiffre, x.extraitChiffre])).toEqual(
+      Array(3).fill([null, null]),
+    );
+  });
+
   it("effacement d'une personne : ses lignes rangées sont écartées, et rien n'est réinscrit", async () => {
     const avant = msg(robot);
     await passer(boite([avant]));

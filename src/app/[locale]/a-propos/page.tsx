@@ -309,7 +309,7 @@ export default async function About({ params }: Props) {
           id: "prix-formation-ia",
           question: "How much does corporate AI training cost?",
           answer:
-            "Corporate AI training is quoted per group: the price depends on duration (4 h to 2 days), format and number of participants. The precise quote is built after a call about your context, within 48 business hours.",
+            "Corporate AI training is quoted per group: the price depends on duration (4 h to 2 days), format and number of participants. The precise written quote is built after a call about your context, and dates are chosen with you.",
         },
         {
           id: "contact",

@@ -15,6 +15,7 @@
  */
 
 import { z } from "zod";
+import { anneePiece } from "@/lib/dates-pieces";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
@@ -195,7 +196,7 @@ export async function creerDevisFormulesAction(
   const regime = await getQualiopiConfig("regime_tva");
   const mention = mentionTva(regimeTvaDepuisConfig(regime)) ?? LEGAL_MENTIONS.factureTvaAssujetti;
   const dateValidite = dateValiditeParDefaut();
-  const year = new Date().getFullYear();
+  const year = anneePiece(new Date());
 
   const created = await withNumberRetry(() =>
     prisma.$transaction(async (tx) => {
