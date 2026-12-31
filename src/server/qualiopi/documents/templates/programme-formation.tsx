@@ -289,24 +289,30 @@ export function ProgrammeFormationPdf({
   const cartesMoyens = (
     <>
       <V3.Carte style={moyensCourts ? { flex: 1 } : {}}>
-        <V3.TitreSection
-          pastille="5."
-          debut="Moyens pédagogiques et techniques"
-          fond={C.framboise}
-          petit
-        />
-        <V3.T>{data.methodesPedagogiques || "—"}</V3.T>
+        {/* Le titre part avec le premier paragraphe : jamais seul en bas de page. */}
+        <View wrap={!V3.court(data.methodesPedagogiques)}>
+          <V3.TitreSection
+            pastille="5."
+            debut="Moyens pédagogiques et techniques"
+            fond={C.framboise}
+            petit
+          />
+          <V3.T>{data.methodesPedagogiques || "—"}</V3.T>
+        </View>
         {data.moyensTechniques ? <V3.T>{data.moyensTechniques}</V3.T> : null}
       </V3.Carte>
       {ressources.length > 0 ? (
         <V3.Carte style={moyensCourts ? { flex: 1 } : {}}>
-          <V3.TitreSection
-            pastille="6."
-            debut="Ressources pédagogiques mises à disposition"
-            fond={V3.PEP_VERT}
-            petit
-          />
-          <V3.Puces items={ressources} />
+          <View wrap={!V3.court(ressources[0]!)}>
+            <V3.TitreSection
+              pastille="6."
+              debut="Ressources pédagogiques mises à disposition"
+              fond={V3.PEP_VERT}
+              petit
+            />
+            <V3.Puces items={ressources.slice(0, 1)} />
+          </View>
+          <V3.Puces items={ressources.slice(1)} />
         </V3.Carte>
       ) : null}
     </>

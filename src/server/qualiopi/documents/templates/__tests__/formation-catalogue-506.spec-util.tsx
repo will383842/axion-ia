@@ -117,6 +117,10 @@ export async function exigerProgrammeLisible(
     // Le début suffit : une séquence longue peut elle-même se couper entre deux pages.
     if (premiere) paires.push([`Module ${i + 1} —`, premiere.slice(0, 20)]);
   });
+  paires.push(["Moyens pédagogiques et techniques", data.methodesPedagogiques.slice(0, 20)]);
+  const ressource = data.ressourcesPedagogiques?.[0];
+  if (ressource) paires.push(["Ressources pédagogiques mises", ressource.slice(0, 20)]);
+  paires.push(["Modalités d'évaluation et", data.modalitesEvaluation.slice(0, 20)]);
   const seuls = paires.flatMap(([titre, suite]) => {
     const t = texte.indexOf(serre(titre));
     const s = texte.indexOf(serre(suite), t);
