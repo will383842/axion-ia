@@ -217,3 +217,40 @@ describe("REFONTE-507, point 7 — un titre est suivi d'au moins trois lignes", 
     }, 120_000);
   }
 });
+
+describe("REFONTE-507, point 8 — contrat-cadre, article 1 : ni tiret ajouté, ni ponctuation seule", () => {
+  const SOCIETE = {
+    ...CONTRAT_486,
+    cocontractant: {
+      ...CONTRAT_486.cocontractant,
+      societe: { denomination: "Fontaine Conseil", forme: "SASU", capital: "1 000 €" },
+    },
+  };
+  const CERTIFIE = { ...IDENTITE_486, qualiopi: "FR-2026-001" };
+  const cas = [
+    { nom: "indépendant", data: CONTRAT_486, identite: IDENTITE_486 },
+    { nom: "indépendant en société", data: SOCIETE, identite: IDENTITE_486 },
+    { nom: "organisme", data: CONTRAT_ORGANISME_486, identite: IDENTITE_486 },
+    { nom: "organisme, Axion certifiée", data: CONTRAT_ORGANISME_486, identite: CERTIFIE },
+  ];
+  for (const c of cas) {
+    it(
+      c.nom,
+      async () => {
+        const r = await rendre(ContratCadrePdf, {
+          data: { ...c.data, dessin: 3 },
+          identite: c.identite,
+        });
+        const toutes = r.pages.flatMap((p) => lignes(p)).map((l) => l.str.trim());
+        expect(toutes.filter((l) => /^[.,](\s|$)/.test(l))).toEqual([]);
+        // Un tiret en fin de ligne n'est admis que s'il est dans le mot (« Saint-/Étienne »).
+        const imprimees = toutes.filter((l) => /\p{L}-$/u.test(l));
+        expect(imprimees.filter((l) => !/(Saint|Auvergne|Rhône|e)-$/u.test(l))).toEqual([]);
+        expect(
+          toutes.filter((l) => /(Présidente|Grenoble|Alpes|Étienne|Martin)-$/.test(l)),
+        ).toEqual([]);
+      },
+      120_000,
+    );
+  }
+});

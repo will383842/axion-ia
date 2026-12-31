@@ -218,7 +218,7 @@ const EMPREINTES_ARRETEES: Readonly<Record<string, string>> = {
   // 30 jours après l'autofacture, délai suspendu faute d'attestation URSSAF).
   // REFONTE-486 : mêmes mots, dessin accepté. Le premier dessin, à l'ancienne empreinte, est
   // verrouillé par `gabarit-empreinte.spec.ts` (archives).
-  "contrat-cadre.tsx": "f6699ced5557a770a2f3411220a89217477207b9ead8c62cc76a931945cf1dcb",
+  "contrat-cadre.tsx": "21dfe35365a432791d14a8726757a5eff8bc918066df60b21c9246b56803d5ed",
   "lettre-mission-v2.tsx": "0d43ed5dbc8e2b214b72d30ae9f66cd0969d4bb1367c1bf12e80e6ee6b788830",
 };
 

@@ -331,20 +331,15 @@ export function ContratCadrePdf({
           <View style={{ flexDirection: "row", columnGap: mm(4), marginBottom: mm(2.6) }}>
             <View style={{ flex: 1 }}>
               <Carte style={{ flexGrow: 1 }}>
+                {/* REFONTE-507 — une seule chaîne : découpée en morceaux, la ponctuation passait à la
+                    ligne seule et un tiret s'ajoutait. */}
                 <P>
-                  <B>1.1 Axion.</B> Axion-IA SAS, au capital de {capital(identite.capitalSocial)},
-                  immatriculée au RCS de {champ(identite.rcsVille)} sous le numéro{" "}
-                  {champ(identite.siren)}, dont le siège est situé {champ(identite.adresseSiege)},
-                  représentée par {champ(identite.representantLegalNom)},{" "}
-                  {champ(identite.representantLegalQualite)}. Déclaration d&apos;activité de
-                  prestataire de formation enregistrée sous le numéro {champ(identite.nda)} auprès
-                  du préfet de la région {champ(data.axion.regionDeclaration)}. Cet enregistrement
-                  ne vaut pas agrément de l&apos;État.
-                  {axionCertifiee
-                    ? ` Certification Qualiopi n° ${champ(identite.qualiopi)}, délivrée par ${champ(
-                        data.axion.certificateur,
-                      )}, au titre de la catégorie « actions de formation ».`
-                    : ""}
+                  <B>1.1 Axion.</B>
+                  {` Axion-IA SAS, au capital de ${capital(identite.capitalSocial)}, immatriculée au RCS de ${champ(identite.rcsVille)} sous le numéro ${champ(identite.siren)}, dont le siège est situé ${champ(identite.adresseSiege)}, représentée par ${champ(identite.representantLegalNom)}, ${champ(identite.representantLegalQualite)}. Déclaration d'activité de prestataire de formation enregistrée sous le numéro ${champ(identite.nda)} auprès du préfet de la région ${champ(data.axion.regionDeclaration)}. Cet enregistrement ne vaut pas agrément de l'État.${
+                    axionCertifiee
+                      ? ` Certification Qualiopi n° ${champ(identite.qualiopi)}, délivrée par ${champ(data.axion.certificateur)}, au titre de la catégorie « actions de formation ».`
+                      : ""
+                  }`}
                 </P>
               </Carte>
             </View>
@@ -356,44 +351,23 @@ export function ContratCadrePdf({
                 {ind ? (
                   <>
                     {c.societe ? (
-                      <P>
-                        {champ(c.prenomNom)}, formateur indépendant, exerçant par la société{" "}
-                        {champ(c.societe.denomination)}, {champ(c.societe.forme)}, au capital de{" "}
-                        {capital(c.societe.capital)}, immatriculée sous le numéro SIRET{" "}
-                        {champ(c.siret)}, dont le siège est situé {champ(c.adresse)}, représentée
-                        par {champ(c.prenomNom)}, son dirigeant, qui anime lui-même les formations.
-                      </P>
+                      <P>{`${champ(c.prenomNom)}, formateur indépendant, exerçant par la société ${champ(c.societe.denomination)}, ${champ(c.societe.forme)}, au capital de ${capital(c.societe.capital)}, immatriculée sous le numéro SIRET ${champ(c.siret)}, dont le siège est situé ${champ(c.adresse)}, représentée par ${champ(c.prenomNom)}, son dirigeant, qui anime lui-même les formations.`}</P>
                     ) : (
-                      <P>
-                        {champ(c.prenomNom)}, formateur indépendant, exerçant en entreprise
-                        individuelle, y compris sous le régime de la micro-entreprise, sous le
-                        numéro SIRET {champ(c.siret)}, à l&apos;adresse professionnelle{" "}
-                        {champ(c.adresse)}.
-                      </P>
+                      <P>{`${champ(c.prenomNom)}, formateur indépendant, exerçant en entreprise individuelle, y compris sous le régime de la micro-entreprise, sous le numéro SIRET ${champ(c.siret)}, à l'adresse professionnelle ${champ(c.adresse)}.`}</P>
                     )}
-                    <P>
-                      Numéro de déclaration d&apos;activité :{" "}
-                      {vide(c.numeroDeclaration)
+                    <P>{`Numéro de déclaration d'activité : ${
+                      vide(c.numeroDeclaration)
                         ? "en cours d'obtention (article 19)."
-                        : `${champ(c.numeroDeclaration)}.`}
-                    </P>
-                    <P>
-                      Numéro de TVA intracommunautaire :{" "}
-                      {vide(c.tvaIntracom) ? "sans objet." : `${champ(c.tvaIntracom)}.`}
-                    </P>
-                    <P>Adresse électronique de contact : {champ(c.email)}.</P>
+                        : `${champ(c.numeroDeclaration)}.`
+                    }`}</P>
+                    <P>{`Numéro de TVA intracommunautaire : ${
+                      vide(c.tvaIntracom) ? "sans objet." : `${champ(c.tvaIntracom)}.`
+                    }`}</P>
+                    <P>{`Adresse électronique de contact : ${champ(c.email)}.`}</P>
                   </>
                 ) : (
                   <>
-                    <P>
-                      {champ(c.societe?.denomination)}, {champ(c.societe?.forme)}, au capital de{" "}
-                      {capital(c.societe?.capital)}, immatriculée sous le numéro SIRET{" "}
-                      {champ(c.siret)}, dont le siège est situé {champ(c.adresse)}, représentée par{" "}
-                      {champ(c.prenomNom)}, {champ(c.qualiteRepresentant)}. Organisme de formation
-                      déclaré sous le numéro {champ(c.numeroDeclaration)} auprès du préfet de la
-                      région {champ(c.regionDeclaration)}. Numéro de TVA intracommunautaire :{" "}
-                      {champ(c.tvaIntracom)}. Adresse électronique de contact : {champ(c.email)}.
-                    </P>
+                    <P>{`${champ(c.societe?.denomination)}, ${champ(c.societe?.forme)}, au capital de ${capital(c.societe?.capital)}, immatriculée sous le numéro SIRET ${champ(c.siret)}, dont le siège est situé ${champ(c.adresse)}, représentée par ${champ(c.prenomNom)}, ${champ(c.qualiteRepresentant)}. Organisme de formation déclaré sous le numéro ${champ(c.numeroDeclaration)} auprès du préfet de la région ${champ(c.regionDeclaration)}. Numéro de TVA intracommunautaire : ${champ(c.tvaIntracom)}. Adresse électronique de contact : ${champ(c.email)}.`}</P>
                     <P>
                       Les personnes qui animent les formations pour votre compte sont appelées «
                       intervenants désignés » (article 7).

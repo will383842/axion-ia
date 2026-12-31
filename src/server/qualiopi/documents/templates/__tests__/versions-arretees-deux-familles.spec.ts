@@ -101,7 +101,7 @@ const EMPREINTES: Readonly<Record<string, string>> = {
   // fichier courant garde les mots de la v4 au dessin accepté (preuve : `pieces-486-*`).
   "archives/contrat-cadre.v4-premier-dessin.tsx":
     "2c8a6ec6e91f2ba9f9f2f0c802301b445e726c5c9eeaf683aed2b19bfed4eba6",
-  "contrat-cadre.tsx": "f6699ced5557a770a2f3411220a89217477207b9ead8c62cc76a931945cf1dcb",
+  "contrat-cadre.tsx": "21dfe35365a432791d14a8726757a5eff8bc918066df60b21c9246b56803d5ed",
   "lettre-mission.tsx": "5ecd3292d85abac664088d4ef4648748c63de2a3a6330f86f11cc6a09a96fd9c",
   "archives/lettre-mission-v2.v2.tsx":
     "0272584e43169a8e7aeacb0735e02c1a462610e1e72ca10667c110ae06393b54",
