@@ -31,7 +31,7 @@ import {
   type GabaritArticle,
 } from "@/server/content-gen/blog/gabarits";
 import { MODELES_TITRE, type ModeleTitre } from "@/server/content-gen/plan-365/type-du-titre";
-import { defautsAncres, morceauxPerdus } from "./_sans-perte";
+import { defautsAncres, morceauxPerdus } from "../../../../../tests/unit/blog/_sans-perte";
 
 type TypeContenu = keyof typeof GABARIT_PAR_TYPE;
 
@@ -118,7 +118,7 @@ const SELECTION: Modele = {
     s("un", "L’assistant de conversation") +
     s("deux", "L’outil de messagerie") +
     s("trois", "L’outil sur mesure") +
-    `<h2 id="t">Tableau récapitulatif</h2>${TABLE}`,
+    `<h2 id="t">Le tableau récapitulatif des options</h2><p data-aeo='answer'>Les mêmes critères.</p>${TABLE}`,
   blocs: ["<small>1 sur 3</small>", 'class="g-synthese"'],
   sansBloc: long(1) + SECTIONS_NUES.replace(/<\/h2>/g, " ?</h2>"),
 };
@@ -142,7 +142,7 @@ const DEFINITION: Modele = {
     s("a", "Dans quel contexte") +
     s("b", "Un exemple") +
     s("c", "Pour une PME") +
-    '<h2 id="t">Termes liés</h2><ul><li>Hallucination</li><li>IA générative</li></ul>',
+    '<h2 id="t">Les termes liés à connaître</h2><ul><li>Hallucination</li><li>IA générative</li></ul>',
   blocs: ['class="g-def"', 'class="g-lies"'],
   sansBloc: SECTIONS_NUES,
 };

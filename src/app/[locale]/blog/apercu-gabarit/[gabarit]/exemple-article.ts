@@ -123,7 +123,7 @@ const CORPS: Record<GabaritArticle, string> = {
     h2("les-donnees", "Les données", LARGE) +
     h2(
       "termes",
-      "Termes liés",
+      "Les termes liés à connaître",
       "<ul><li>Hallucination</li><li>IA générative</li><li>Consigne de départ</li></ul>",
     ),
   faq:

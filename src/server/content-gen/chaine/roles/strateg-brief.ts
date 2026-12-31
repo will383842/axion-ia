@@ -832,11 +832,11 @@ export const CONSIGNE_FORME_GUIDE =
 export const CONSIGNES_FORME_GABARIT: Partial<Record<Gabarit, string>> = {
   guide: CONSIGNE_FORME_GUIDE,
   selection:
-    "Gabarit sélection imposé : chaque option a sa section, dont l'intitulé la nomme (jamais une question) ; la dernière section du planHn, intitulée « Tableau récapitulatif », demande en blocAttendu un tableau de synthèse des options.",
+    "Gabarit sélection imposé : chaque option a sa section, dont l'intitulé la nomme (jamais une question) ; la dernière section du planHn, intitulée « Le tableau récapitulatif des options », demande en blocAttendu un tableau de synthèse des options.",
   comparatif:
     "Gabarit comparatif imposé : une section courte du planHn, intitulée « Quand choisir A, quand choisir B » (A et B remplacés par les options comparées), dit dans quel cas retenir chacune.",
   definition:
-    "Gabarit définition imposé : la dernière section du planHn, intitulée « Termes liés », demande en blocAttendu une liste des notions voisines réellement employées dans l'article.",
+    "Gabarit définition imposé : la dernière section du planHn, intitulée « Les termes liés à connaître », demande en blocAttendu une liste des notions voisines réellement employées dans l'article.",
 };
 
 function blocsPlan(c: ContextePlan365): string[] {

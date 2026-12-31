@@ -86,14 +86,14 @@ describe("sélection : critères à l'ouverture, tableau de synthèse à la fin"
   it("un seul appel les demande tous les deux", () => {
     const c = consigneFormeCorps("selection");
     expect(c).toContain("critères de choix");
-    expect(c).toContain("<h2>Tableau récapitulatif</h2>");
+    expect(c).toContain("<h2>Le tableau récapitulatif des options</h2>");
   });
   it("en tranches : le tableau seulement dans la dernière", () => {
     const debut = consigneFormeCorps("selection", { isFirst: true, isLast: false });
     const fin = consigneFormeCorps("selection", { isFirst: false, isLast: true });
     expect(debut).toContain("critères de choix");
     expect(debut).not.toContain("<table>");
-    expect(fin).toContain("<h2>Tableau récapitulatif</h2>");
+    expect(fin).toContain("<h2>Le tableau récapitulatif des options</h2>");
     expect(fin).not.toContain("critères de choix");
   });
 });
@@ -103,12 +103,12 @@ describe("comparatif et définition : blocs demandés pour les prochains article
     expect(consigneFormeCorps("comparatif")).toContain("Quand choisir A, quand choisir B");
   });
   it("définition : termes liés, demandés à la tranche qui termine", () => {
-    expect(consigneFormeCorps("definition")).toContain("<h2>Termes liés</h2>");
+    expect(consigneFormeCorps("definition")).toContain("<h2>Les termes liés à connaître</h2>");
     expect(consigneFormeCorps("definition", { isFirst: true, isLast: false })).not.toContain(
-      "Termes liés",
+      "Les termes liés à connaître",
     );
     expect(consigneFormeCorps("definition", { isFirst: false, isLast: true })).toContain(
-      "Termes liés",
+      "Les termes liés à connaître",
     );
   });
 });

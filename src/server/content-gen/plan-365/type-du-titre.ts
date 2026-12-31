@@ -77,9 +77,9 @@ const FORME: Readonly<Record<ModeleTitre, string>> = {
 /** Écrit par la tranche qui TERMINE l'article (le reste de la forme peut n'ouvrir que la première). */
 const FIN_DE_FORME: Readonly<Partial<Record<ModeleTitre, string>>> = {
   selection:
-    "Termine par une section <h2>Tableau récapitulatif</h2> suivie directement d'un <table> (<thead>, une ligne par option, les critères en colonnes), sans aucun prix en dur.",
+    "Termine par une section <h2>Le tableau récapitulatif des options</h2> suivie directement d'un <table> (<thead>, une ligne par option, les critères en colonnes), sans aucun prix en dur.",
   definition:
-    "Termine par une section <h2>Termes liés</h2> : une liste <ul> des notions voisines réellement employées dans l'article, sans en inventer.",
+    "Termine par une section <h2>Les termes liés à connaître</h2> : une liste <ul> des notions voisines réellement employées dans l'article, sans en inventer.",
 };
 
 function consigne(m: ModeleTitre, cible: "plan" | "corps", termine = true): string {
