@@ -60,6 +60,7 @@ import { chargerEnvoisBing } from "@/server/seo-pilotage/lecture-unique/envois-b
 import { lireVueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
 import { lireVueRobots404 } from "@/server/seo-pilotage/lecture-unique/robots-404";
 import { lireNotesParPage } from "@/server/seo-pilotage/citabilite/tache";
+import { lireVerificationGoogle } from "@/server/seo-pilotage/hote/verification-google";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
 import { lireAnalytiqueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
@@ -85,16 +86,13 @@ interface PageProps {
   searchParams: Promise<{ onglet?: string; type?: string; resultat?: string; releve?: string }>;
 }
 
-/** Google : balise posée (réglage). Bing : vérification lue par l'API (`GetUserSites`). */
+/** Google : droit d'accès lu par l'API (relevé de l'hôte). Bing : lue par `GetUserSites`. */
 async function lireVerifications(): Promise<ReadonlyArray<VerificationMoteur>> {
   const bing = etatVerificationBing(await bingWmtGetUserSites(), env.NEXT_PUBLIC_SITE_URL);
   return [
     {
       nom: "Google",
-      ok: Boolean(env.GOOGLE_SITE_VERIFICATION),
-      detail: env.GOOGLE_SITE_VERIFICATION
-        ? "Balise de vérification posée : à confirmer dans la Search Console."
-        : "Balise de vérification absente (variable GOOGLE_SITE_VERIFICATION).",
+      ...(await lireVerificationGoogle(prisma)),
       lien: "https://search.google.com/search-console?resource_id=sc-domain%3Aaxion-ia.com",
     },
     {

@@ -17,6 +17,8 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { bingWmtGetUserSites, etatVerificationBing } from "@/lib/seo/bing-verification";
+import { prisma } from "@/lib/prisma";
+import { lireVerificationGoogle } from "@/server/seo-pilotage/hote/verification-google";
 import { InfraV2 } from "./_v2/InfraV2";
 
 export const dynamic = "force-dynamic";
@@ -318,6 +320,7 @@ export default async function AdminInfraPage({ params }: PageProps) {
     hetznerServer,
     r2,
     sitesBing,
+    google,
   ] = await Promise.all([
     checkCoolify(),
     checkUptimeRobot(),
@@ -329,6 +332,7 @@ export default async function AdminInfraPage({ params }: PageProps) {
     checkHetznerServer(),
     checkCloudflareR2(),
     bingWmtGetUserSites(),
+    lireVerificationGoogle(prisma),
   ]);
   const bing = etatVerificationBing(
     sitesBing,
@@ -441,10 +445,8 @@ export default async function AdminInfraPage({ params }: PageProps) {
       name: "Search Console (Google)",
       role: "Indexation Google + sitemap-index + monitoring SEO",
       externalUrl: "https://search.google.com/search-console?resource_id=sc-domain%3Aaxion-ia.com",
-      status: process.env["GOOGLE_SITE_VERIFICATION"] ? "ok" : "not-configured",
-      detail: process.env["GOOGLE_SITE_VERIFICATION"]
-        ? "Balise meta posée — vérifier coverage report"
-        : "GOOGLE_SITE_VERIFICATION manquante (balise meta absente)",
+      status: google.nonLu ? "unknown" : google.ok ? "ok" : "not-configured",
+      detail: google.detail,
       paid: "0 €",
     },
     {
