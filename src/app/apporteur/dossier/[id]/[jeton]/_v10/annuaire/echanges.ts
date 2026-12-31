@@ -28,12 +28,14 @@ export interface Echange {
 }
 
 export const dateEchange = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+  d
+    .toLocaleDateString("fr-FR", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/Paris",
+    })
+    .replace(/^1 /, "1ᵉʳ ");
 
 /** Table pas encore migrée (fenêtre app/worker). */
 const absente = (e: unknown) => ["P2021", "P2022"].includes((e as { code?: string })?.code ?? "");

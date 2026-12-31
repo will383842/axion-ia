@@ -364,16 +364,20 @@ export const COLONNES_JSON: readonly ColonneJsonChiffree[] = [
     cle: CLE_ID,
     chemins: ["identite.prenom", "identite.nomFamille", "retoursVsl[].telephone"],
   },
-  // Anciennes et nouvelles coordonnées d'un apporteur (correction-coordonnees.ts, correction-nom.ts).
+  // Anciennes et nouvelles coordonnées d'un apporteur (correction-coordonnees.ts, correction-nom.ts),
+  // et contenu des envois gardés par le contrôle des formulaires (server/securite/envois-pieges.ts).
   {
     modele: "activityLog",
     champ: "changes",
     table: "activity_logs",
     colonne: "changes",
     cle: CLE_ID,
-    chemins: ["avant", "apres"].flatMap((c) =>
-      ["email", "telephone", "prenom", "nom"].map((champ) => `${c}.${champ}`),
-    ),
+    chemins: [
+      ...["avant", "apres"].flatMap((c) =>
+        ["email", "telephone", "prenom", "nom"].map((champ) => `${c}.${champ}`),
+      ),
+      "contenu",
+    ],
   },
   // Faits communiqués après examen d'un appel (server/equipe/demandes/examen-appel.ts).
   {

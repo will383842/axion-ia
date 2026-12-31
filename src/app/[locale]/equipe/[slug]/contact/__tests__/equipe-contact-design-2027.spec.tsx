@@ -107,7 +107,7 @@ describe("« Écrire à », habillage 2027", () => {
   it("les champs, leurs noms et leur ordre ne changent pas ; la mise en page les retrouve", () => {
     const noms = [...c.querySelectorAll("form [name]")].map((e) => e.getAttribute("name"));
     expect(noms).toEqual([
-      "website",
+      "ax_reserve",
       "nom",
       "entreprise",
       "siret",

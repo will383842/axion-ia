@@ -71,6 +71,19 @@ export function feuilleDuVersement(
   return { jour, mois: reste.join(" ") };
 }
 
+/**
+ * Commissions dues sans facture encore faite (état « due » de « Mes commissions »), hors taxes : les
+ * montants enregistrés, tels que lus. `null` : aucune.
+ */
+export function duEnPreparation(
+  vue: Pick<EspaceCommissionsVue, "entreprises" | "horsEntreprise">,
+): number | null {
+  const dues = [...vue.entreprises.flatMap((e) => e.commissions), ...vue.horsEntreprise].filter(
+    (c) => c.etat === "due" && c.montantCents !== null,
+  );
+  return dues.length === 0 ? null : dues.reduce((n, c) => n + (c.montantCents ?? 0), 0);
+}
+
 export { argentEnAttente };
 
 const originales = new WeakMap<CommissionVue, CommissionVue>();

@@ -32,7 +32,8 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { parseLocale } from "@/lib/schemas/locale";
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { hashIp } from "@/lib/security/ip-hash";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { SOURCES_GUIDE, varianteDeSource, type SourceGuide } from "@/content/guide-ia-formulaire";
 import { domaineRecoitDesEmails } from "@/server/guide-ia/mx";
 import { enregistrerDemandeGuide } from "@/server/guide-ia/demande";
@@ -73,9 +74,11 @@ export async function demanderGuideAction(
   }
 
   // 2. Piège à robots.
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("newsletter", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("newsletter", leurre, formData)))
+      return { ok: false, error: MESSAGE_NON_GARDE };
     return { ok: true };
   }
 

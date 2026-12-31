@@ -1,4 +1,6 @@
 // [DEM-1e] Dates et heures de Paris, formatées pour la rubrique. Aucune dépendance serveur.
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
+
 const FUSEAU = "Europe/Paris";
 
 function parties(d: Date, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormatPart[] {
@@ -24,12 +26,8 @@ export function hhmm(d: Date): string {
 
 /** « lundi 7 décembre » */
 export function jourLong(d: Date): string {
-  return new Intl.DateTimeFormat("fr-FR", {
-    timeZone: FUSEAU,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(d);
+  const semaine = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, weekday: "long" });
+  return `${semaine.format(d)} ${jourEnLettres(jourParisDe(d), false)}`;
 }
 
 /** Numéro du jour civil de Paris (pour comparer deux dates et compter les jours entre elles). */

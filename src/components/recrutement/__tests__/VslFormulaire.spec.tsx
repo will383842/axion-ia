@@ -188,7 +188,7 @@ describe("étape 1", () => {
   it("transmet le leurre anti-robot rempli (le serveur le traite)", async () => {
     const { appelsCapturer } = monter();
     remplirEtape1();
-    const leurre = document.querySelector('input[name="website"]') as HTMLInputElement;
+    const leurre = document.querySelector('input[name="ax_reserve"]') as HTMLInputElement;
     expect(leurre).not.toBeNull();
     expect(leurre.getAttribute("aria-hidden")).toBe("true");
     fireEvent.change(leurre, { target: { value: "http://spam.example" } });

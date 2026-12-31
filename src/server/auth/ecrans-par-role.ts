@@ -18,6 +18,8 @@ import {
   peutOuvrirDossierCandidat,
   peutOuvrirLesAvis,
   peutOuvrirRubriqueApporteurs,
+  peutVoirEnvoisAVerifier,
+  peutVoirSecurite,
 } from "@/server/auth/habilitations";
 
 type Predicat = (role: string | null) => boolean;
@@ -46,6 +48,8 @@ const reglesDe = (peutLireLesAlertes: Predicat): ReadonlyArray<Regle> => [
     peutEcrire,
   ],
   [/^\/qualiopi\/a-traiter(\?|$)/, peutLireLesAlertes],
+  [/^\/securite(\?|$)/, peutVoirSecurite],
+  [/^\/contacts\/envois-a-verifier(\?|$)/, peutVoirEnvoisAVerifier],
   [/^\/avis\/(effacement|reglages)(\?|$)/, estSuperAdmin],
   [/^\/(avis|qr-codes\/avis)(\/|\?|$)/, peutOuvrirLesAvis],
 ];

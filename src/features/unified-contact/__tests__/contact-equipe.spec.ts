@@ -79,6 +79,11 @@ vi.mock("@/server/reviews/collaborateur-actif", () => ({
 import { submitContactEquipeAction } from "../actions-equipe";
 import { submitUnifiedContactAction } from "../actions";
 
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 function siretDeTest(): string {
   for (let i = 0; i < 10; i++) {
     const c = `1234567890123${i}`;

@@ -166,6 +166,8 @@ const LABELS = {
     piecesRetirerAria: (nom: string) => `Retirer ${nom}`,
     piecesNonRecues:
       "Votre demande est bien arrivée, mais vos pièces jointes n'ont pas été reçues : envoyez-les à contact@axion-ia.com en rappelant la référence ci-dessous.",
+    piecesNonRecuesSansReference:
+      "Votre demande est bien arrivée, mais vos pièces jointes n'ont pas été reçues : envoyez-les à contact@axion-ia.com.",
     piecesEnvoiAria: (nom: string) => `Envoi de ${nom}`,
     consentLead: "J'accepte que mes données servent à traiter cette demande, conformément à la ",
     consentLink: "politique de confidentialité",
@@ -259,6 +261,8 @@ const LABELS = {
     piecesRetirerAria: (nom: string) => `Remove ${nom}`,
     piecesNonRecues:
       "Your request arrived, but your attachments were not received: please email them to contact@axion-ia.com with the reference below.",
+    piecesNonRecuesSansReference:
+      "Your request arrived, but your attachments were not received: please email them to contact@axion-ia.com.",
     piecesEnvoiAria: (nom: string) => `Uploading ${nom}`,
     consentLead: "I agree my data is used to handle this request, per the ",
     consentLink: "privacy policy",
@@ -679,7 +683,7 @@ function UnifiedContactFormBody({
       if (result.envoiPieces) {
         nonRecues = await envoyerPieces(result.submissionId, result.envoiPieces, pieces);
       } else if (result.piecesNonRecues) {
-        nonRecues = [t.piecesNonRecues];
+        nonRecues = [result.submissionId ? t.piecesNonRecues : t.piecesNonRecuesSansReference];
       }
       setPiecesNonRecues(nonRecues);
       setSubmissionId(result.submissionId || null);

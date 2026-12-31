@@ -31,7 +31,7 @@ import { signalerHoneypot } from "./honeypot-observable";
  * Les actions serveur qui portent un champ leurre.
  *
  * 🔑 Cette liste n'est PAS recopiée à la main : elle est dérivée du dépôt à
- * chaque exécution, en cherchant les fichiers qui lisent `get("website")`.
+ * chaque exécution, en cherchant les fichiers qui lisent `lireLeurre(…)`.
  * Une liste écrite en dur finirait par surveiller sa copie plutôt que le parc
  * — le gabarit ajouté demain n'y figurerait pas, et la suite resterait verte
  * en ne regardant rien.
@@ -48,7 +48,7 @@ function actionsAvecLeurre(): string[] {
       }
       if (!entree.endsWith(".ts") || entree.includes(".spec.")) continue;
       const source = readFileSync(complet, "utf8");
-      if (source.includes('get("website")')) trouves.push(complet);
+      if (source.includes("lireLeurre(")) trouves.push(complet);
     }
   };
   parcourir(racine);
@@ -64,16 +64,16 @@ describe("honeypot — aucune sortie silencieuse", () => {
     ).toBeGreaterThanOrEqual(7);
   });
 
-  it("chaque action qui rejette sur le leurre appelle signalerHoneypot", () => {
+  it("chaque action qui lit le leurre garde l'envoi (retenirEnvoiPiege)", () => {
     const muettes = actionsAvecLeurre().filter(
-      (fichier) => !readFileSync(fichier, "utf8").includes("signalerHoneypot"),
+      (fichier) => !readFileSync(fichier, "utf8").includes("retenirEnvoiPiege("),
     );
     expect(
       muettes.map((f) => f.replace(process.cwd(), "")),
       "ces actions rejettent une soumission sans laisser de trace. Un humain " +
         "pris au piège y lirait « c'est envoyé » sans que rien ne soit " +
         "enregistré, et personne ne le saurait jamais. Appeler " +
-        "`signalerHoneypot(<formulaire>, leurre)` juste avant le return.",
+        "`retenirEnvoiPiege(<formulaire>, leurre, formData)` avant le return.",
     ).toEqual([]);
   });
 });
@@ -114,8 +114,8 @@ describe("signalerHoneypot — ce qu'il publie, et ce qu'il tait", () => {
     expect(capturer("azerty")).toContain("texte(6)");
   });
 
-  it("dit explicitement que RIEN n'a été enregistré", () => {
+  it("dit explicitement où retrouver l'envoi", () => {
     // La trace doit se lire sans avoir à relire le code de l'action.
-    expect(capturer("x")).toMatch(/RIEN n'a été enregistré/);
+    expect(capturer("x")).toMatch(/à vérifier en console/);
   });
 });
