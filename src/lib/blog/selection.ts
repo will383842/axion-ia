@@ -52,6 +52,11 @@ const ARTICLE = "(?:(?:notre|nos|la|le|les|ce|en|une?)\\s+)?";
 const debut = (motifs: ReadonlyArray<string>) =>
   new RegExp(`^\\s*${ARTICLE}(?:${motifs.join("|")})(?![\\p{L}])`, "iu");
 const SANS_AMBIGUITE = debut(FORMULES_SANS_AMBIGUITE);
+/** Sections de service reconnues où que le mot soit (« Mesurer l'impact », « Prendre contact »). */
+const HORS_OPTION_PARTOUT =
+  /(?<![\p{L}])(?:co[ûu]ts?|tarifs?|prix|b[ée]n[ée]fices?|avantages?|impacts?|perspectives?|[ée]tudes? de cas|financ(?:er|ements?)|contact(?:er|ez)?|prochaines? [ée]tapes?)(?![\p{L}])/iu;
+/** « Les options de … » : la section liste elle-même les options, les autres `<h2>` n'en sont pas. */
+const TITRE_DES_OPTIONS = /^\s*(?:les\s+)?options\s+(?:de\s|d[’'])/i;
 const AMBIGUS = debut(NOMS_AMBIGUS);
 const MOTS_MAX_NOM_AMBIGU = 5;
 
@@ -84,7 +89,7 @@ function texteDuTitre(brut: string): string {
 function estHorsOption(titre: string): boolean {
   if (DEJA_NUMEROTE.test(titre)) return false;
   if (/\?[\s»")]*$/.test(titre)) return true;
-  if (SANS_AMBIGUITE.test(titre)) return true;
+  if (SANS_AMBIGUITE.test(titre) || HORS_OPTION_PARTOUT.test(titre)) return true;
   return (
     AMBIGUS.test(titre) &&
     titre.split(/\s+/).filter((m) => /\p{L}|\d/u.test(m)).length <= MOTS_MAX_NOM_AMBIGU
@@ -95,7 +100,7 @@ function estHorsOption(titre: string): boolean {
 const DEJA_NUMEROTE =
   /^\s*(?:\d{1,2}\s*[.)\-–:]|(?:option\s*|n\s?°\s*|no\.?\s*|num[ée]ro\s*|#\s*)\d{1,2}(?!\d))/iu;
 const H2 = /<h2((?:\s[^>]*)?)>([\s\S]*?)<\/h2>/gi;
-const MIN_OPTIONS = 2;
+const MIN_OPTIONS = 3;
 const MIN_OPTIONS_BANDEAU = 4;
 
 export function echapper(texte: string): string {
@@ -116,8 +121,8 @@ interface OptionsParams {
 
 /**
  * Marque les `<h2>` d'option (`data-option="auto"` : numéroté par la CSS ; `"texte"` : déjà
- * numéroté dans le titre) et insère le bandeau entre les deux moitiés de la liste. Sous deux
- * options, rien n'est touché (`total: 0`).
+ * numéroté dans le titre) et insère le bandeau entre les deux moitiés de la liste. Sous trois
+ * options (ou sous un titre « Les options de … »), rien n'est touché (`total: 0`).
  */
 export function marquerOptions(
   html: string,
@@ -130,6 +135,7 @@ export function marquerOptions(
     attrs: m[1] ?? "",
     texte: texteDuTitre(m[2] ?? ""),
   }));
+  if (titres.some((t) => TITRE_DES_OPTIONS.test(t.texte))) return { html, total: 0 };
   const choisis = titres.filter((t) => !estHorsOption(t.texte));
   if (choisis.length < MIN_OPTIONS) return { html, total: 0 };
 
@@ -157,7 +163,7 @@ const TEXTE_TITRE_TABLEAU =
   /^\s*(?:notre |le |ce )?(?:tableau|r[ée]capitulatif|synth[èe]se|comparatif)(?![\p{L}\d])[^?!()]{0,80}$/iu;
 /** `<h2>` court + au plus un `<p>` d'introduction, juste avant le tableau (longueurs bornées). */
 const TITRE_AVANT_TABLEAU =
-  /<h2((?:\s[^>]*)?)>([^<]{1,160})<\/h2>\s*(?:<p>(?:(?!<\/p>)[\s\S]){0,600}<\/p>\s*)?$/i;
+  /<h2((?:\s[^>]*)?)>([^<]{1,160})<\/h2>\s*(?:<p\b[^>]*>(?:(?!<\/p>)[\s\S]){0,600}<\/p>\s*)?$/i;
 const BALISE_TABLE = /<(\/?)table(?=[\s>/])[^>]*>/gi;
 const ENVELOPPE_OUVRANTE =
   /<div\b[^>]*\bclass\s*=\s*["'][^"']*\btable-scroll\b[^"']*["'][^>]*>\s*$/i;

@@ -28,10 +28,10 @@ describe("marquerOptions", () => {
       "Ce qu’il faut retenir",
       "Récap",
     ];
-    const html = `${hors.map((t) => h2(t)).join("")}${options(2)}`;
+    const html = `${hors.map((t) => h2(t)).join("")}${options(3)}`;
     const r = marquerOptions(html, { libelleSur: "sur", bandeau: "" });
-    expect(r.total).toBe(2);
-    expect(r.html.match(/data-option=/g)).toHaveLength(2);
+    expect(r.total).toBe(3);
+    expect(r.html.match(/data-option=/g)).toHaveLength(3);
   });
 
   it("ne confond pas un nom d'outil contenant un de ces mots avec une section hors liste", () => {
@@ -62,11 +62,11 @@ describe("marquerOptions", () => {
       "Tableau récapitulatif",
       "Tableau de synthèse",
     ];
-    const r = marquerOptions(`${hors.map((t) => h2(t)).join("")}${options(2)}`, {
+    const r = marquerOptions(`${hors.map((t) => h2(t)).join("")}${options(3)}`, {
       libelleSur: "sur",
       bandeau: "",
     });
-    expect(r.total).toBe(2);
+    expect(r.total).toBe(3);
   });
 
   it("exclut les formules sans ambiguïté quelle que soit la longueur du titre", () => {
@@ -84,11 +84,11 @@ describe("marquerOptions", () => {
       "Foire aux questions",
       "Ce tableau récapitulatif",
     ];
-    const r = marquerOptions(`${hors.map((t) => h2(t)).join("")}${options(2)}`, {
+    const r = marquerOptions(`${hors.map((t) => h2(t)).join("")}${options(3)}`, {
       libelleSur: "sur",
       bandeau: "",
     });
-    expect(r.total).toBe(2);
+    expect(r.total).toBe(3);
   });
 
   it("décode les entités avant de comparer (&nbsp;, &eacute;, &#39;)", () => {
@@ -97,11 +97,11 @@ describe("marquerOptions", () => {
       "Ce qu&#39;il faut retenir",
       "Conclusion&nbsp;: et apr&egrave;s",
     ];
-    const r = marquerOptions(`${hors.map((t) => h2(t)).join("")}${options(2)}`, {
+    const r = marquerOptions(`${hors.map((t) => h2(t)).join("")}${options(3)}`, {
       libelleSur: "sur",
       bandeau: "",
     });
-    expect(r.total).toBe(2);
+    expect(r.total).toBe(3);
   });
 
   it("liste mêlant titres numérotés à la main et autres : aucun numéro CSS (compteur cohérent)", () => {
@@ -133,8 +133,8 @@ describe("marquerOptions", () => {
     expect(r.html).not.toContain('data-option="auto"');
   });
 
-  it("moins de deux options : rien n'est marqué", () => {
-    const html = `${h2("Conclusion")}${h2("Seule option")}`;
+  it("moins de trois options : rien n'est marqué", () => {
+    const html = `${h2("Conclusion")}${h2("Une option")}${h2("Autre option")}`;
     expect(marquerOptions(html, { libelleSur: "sur", bandeau: "" })).toEqual({ html, total: 0 });
     expect(marquerOptions("", { libelleSur: "sur", bandeau: "" })).toEqual({ html: "", total: 0 });
   });
@@ -152,11 +152,11 @@ describe("marquerOptions", () => {
   });
 
   it("les balises dans le titre ne gênent pas le repérage", () => {
-    const r = marquerOptions(`${h2("<em>A</em>", "a")}${h2("B", "b")}`, {
+    const r = marquerOptions(`${h2("<em>A</em>", "a")}${h2("B", "b")}${h2("C", "c")}`, {
       libelleSur: "sur",
       bandeau: "",
     });
-    expect(r.total).toBe(2);
+    expect(r.total).toBe(3);
   });
 });
 
@@ -236,8 +236,8 @@ describe("marquerOptions : questions et sections de service jamais numérotées"
     "Conclusion sur ces outils pour les petites équipes",
     "Questions fréquentes sur ces outils",
   ])("« %s » n'est pas une option", (titre) => {
-    const r = rendre(`${options(2)}${h2(titre, "x")}`);
-    expect(r.total).toBe(2);
+    const r = rendre(`${options(3)}${h2(titre, "x")}`);
+    expect(r.total).toBe(3);
     expect(r.html).not.toMatch(/<h2 id="x"[^>]*data-option/);
   });
 });
