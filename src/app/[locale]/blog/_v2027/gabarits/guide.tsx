@@ -87,6 +87,65 @@ function habillerEtapes(html: string): { html: string; etapes: Etape[]; idVerif:
   return { html: sortie, etapes, idVerif };
 }
 
+/** Sections dont la liste numérotée n'est pas une marche à suivre. */
+const RE_SECTION_SANS_ETAPES =
+  /^\s*(?:à\s+vérifier|sources?\b|références|questions?\s+fr[ée]quentes|foire\s+aux\s+questions|faq\b|questions?\s*(?:\/|-|et)\s*r[ée]ponses?)/i;
+const RE_BALISE = /<(\/?)(ol|ul|li|table|aside|blockquote|details|nav|h2)\b([^>]*)>/gi;
+/** Une liste qui porte sa propre numérotation serait mal recomptée par la feuille. */
+const RE_NUMEROTATION = /\s(?:start|reversed|type|value)\b/i;
+
+/**
+ * Sans `<h2>` « Étape n », la première liste numérotée d'au moins trois points (de premier niveau,
+ * hors FAQ, sources et « À vérifier ») reçoit la classe `g-et`, sur place : texte identique.
+ */
+function habillerListe(html: string): string {
+  const balises = [...html.matchAll(RE_BALISE)];
+  let profondeur = 0;
+  let horsSection = false;
+  let debutH2 = -1;
+  let liste: { debut: number; fin: number; attrs: string } | null = null;
+  let points = 0;
+  let numerotee = false;
+  for (const m of balises) {
+    const ferme = m[1] === "/";
+    const nom = m[2]!.toLowerCase();
+    const attrs = m[3] ?? "";
+    const debut = m.index ?? 0;
+    if (nom === "h2") {
+      if (!ferme) debutH2 = debut + m[0].length;
+      else if (debutH2 >= 0)
+        horsSection = RE_SECTION_SANS_ETAPES.test(texteLisible(html.slice(debutH2, debut)));
+      continue;
+    }
+    if (nom === "li") {
+      if (!ferme && liste && profondeur === 1) {
+        points += 1;
+        numerotee ||= RE_NUMEROTATION.test(attrs);
+      }
+      continue;
+    }
+    if (!ferme) {
+      if (nom === "ol" && profondeur === 0 && !horsSection) {
+        liste = { debut, fin: debut + m[0].length, attrs };
+        points = 0;
+        numerotee = RE_NUMEROTATION.test(attrs);
+      }
+      profondeur += 1;
+      continue;
+    }
+    profondeur = Math.max(0, profondeur - 1);
+    if (nom !== "ol" || profondeur !== 0 || !liste) continue;
+    if (points >= ETAPES_MIN_HOWTO && !numerotee) {
+      const classe = /\sclass\s*=\s*(["'])(.*?)\1/i.exec(liste.attrs);
+      const attrsNus = classe ? liste.attrs.replace(classe[0], "") : liste.attrs;
+      const classes = classe ? `g-et ${classe[2]}` : "g-et";
+      return `${html.slice(0, liste.debut)}<ol class="${classes}"${attrsNus}>${html.slice(liste.fin)}`;
+    }
+    liste = null;
+  }
+  return html;
+}
+
 const RE_FIN_SECTION = /<div class="num-section">|<p class="(?:relance|retour-sommaire)">/;
 /** Le numéro qui touche le titre, et lui seul (jamais depuis le premier numéro du bloc). */
 const RE_NUM_FIN = /<div class="num-section">(?:(?!<\/div>)[\s\S])*<\/div>$/;
@@ -110,11 +169,12 @@ function habillerVerif(bloc: string, id: string): string {
 
 /**
  * Gabarit « Guide » : étapes numérotées, encadré « À vérifier », `HowTo` seulement à trois
- * étapes ou plus (nom, texte, url `#etape-n` ; ni durée ni coût, rien d'inventé).
+ * `<h2>` « Étape n » ou plus (jamais pour une liste du corps habillée) (nom, texte, url `#etape-n` ; ni durée ni coût, rien d'inventé).
  */
 export const preparerGuide2027: PreparerGabarit2027 = ({ html, titre, pageUrl }) => {
   const { html: avecEtapes, etapes, idVerif } = habillerEtapes(abaisserH1(html));
-  const coupe = preparerCorpsAnalyse(marquerEncadres(avecEtapes), {
+  const habille = etapes.length === 0 ? habillerListe(avecEtapes) : avecEtapes;
+  const coupe = preparerCorpsAnalyse(marquerEncadres(habille), {
     ancreLabel: (t) => `Lien vers la section « ${t} »`,
     relanceLibelle: "Dans la suite :",
     retourLibelle: "Revenir au sommaire",

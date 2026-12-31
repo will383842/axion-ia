@@ -57,7 +57,7 @@ const RAPPEL =
 
 const FORME: Readonly<Record<ModeleTitre, string>> = {
   guide:
-    "FORME : GUIDE PAS À PAS. Le cœur de l'article est une suite d'étapes numérotées dans un <ol> (une <li> par étape, verbe d'action en tête), précédée d'un court contexte et suivie d'un point de vigilance.",
+    "FORME : GUIDE PAS À PAS. Le cœur de l'article est une suite d'étapes, chacune étant une section <h2>Étape 1 : verbe d'action…</h2> (puis Étape 2, Étape 3…, 3 au moins, numérotation continue d'un bout à l'autre), précédée d'un court contexte et suivie d'un point de vigilance. Ces intertitres d'étape remplacent, pour ces sections, la règle des intertitres en question.",
   "guide-pilier":
     "FORME : DOSSIER PILIER. Un dossier en chapitres (un <h2> par chapitre), avec des étapes numérotées dans un <ol> là où l'on agit, et un récapitulatif en fin de dossier.",
   analyse: "FORME : ANALYSE. Aucune contrainte de forme en plus : suis la progression habituelle.",
@@ -89,9 +89,8 @@ export interface TrancheCorps {
   isLast: boolean;
 }
 
-/** Modèles dont la forme porte un élément principal UNIQUE : tranche qui l'écrit (guide : début ; comparatif : fin, après les options). */
+/** Modèles dont la forme porte un élément principal UNIQUE : tranche qui l'écrit (comparatif : fin, après les options). */
 const ELEMENT_UNIQUE: Readonly<Partial<Record<ModeleTitre, keyof TrancheCorps>>> = {
-  guide: "isFirst",
   comparatif: "isLast",
 };
 /** Modèles dont la forme est une règle d'ouverture : seule la première tranche la porte. */
@@ -103,7 +102,8 @@ const SUITE =
 /**
  * Consigne de forme du corps. Sans `tranche` ou en un seul appel (première ET dernière) : complète.
  * Corps en plusieurs tranches : l'ouverture seulement en tranche 1, l'élément principal unique
- * (<table> du comparatif, <ol> du guide) dans une seule tranche, version courte ailleurs.
+ * (<table> du comparatif) dans une seule tranche, version courte ailleurs. Les étapes du guide
+ * courent sur toutes les tranches : chacune reçoit la consigne complète.
  */
 export function consigneFormeCorps(m: ModeleTitre, tranche?: TrancheCorps): string {
   if (!tranche || (tranche.isFirst && tranche.isLast)) return consigne(m, "corps");

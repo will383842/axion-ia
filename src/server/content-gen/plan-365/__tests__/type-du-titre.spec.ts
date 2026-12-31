@@ -52,11 +52,13 @@ describe("consignes de forme", () => {
       expect(c).toMatch(/chiffre sans source/);
     }
   });
-  it("comparatif impose un <table>, guide un <ol>", () => {
+  it("comparatif impose un <table>, guide des <h2> « Étape n »", () => {
     expect(consigneFormePlan("comparatif")).toContain("<table");
     expect(consigneFormeCorps("comparatif")).toContain("<thead>");
-    expect(consigneFormePlan("guide")).toContain("<ol");
-    expect(consigneFormeCorps("guide")).toContain("<ol");
+    for (const c of [consigneFormePlan("guide"), consigneFormeCorps("guide")]) {
+      expect(c).toContain("<h2>Étape 1 : verbe d'action");
+      expect(c).toContain("3 au moins");
+    }
   });
 });
 
@@ -70,6 +72,12 @@ describe("consigneFormeCorps par tranche", () => {
     expect(consigneFormeCorps("comparatif", { isFirst: true, isLast: false })).not.toContain(
       "<table",
     );
-    expect(consigneFormeCorps("guide", { isFirst: false, isLast: true })).not.toContain("<ol");
+  });
+  it("guide : les étapes courent sur toutes les tranches", () => {
+    for (const tranche of [
+      { isFirst: true, isLast: false },
+      { isFirst: false, isLast: true },
+    ])
+      expect(consigneFormeCorps("guide", tranche)).toBe(consigneFormeCorps("guide"));
   });
 });

@@ -824,8 +824,13 @@ const norme = (s: string) =>
     .trim()
     .toLowerCase();
 
+/** Même forme que `type-du-titre.ts` (« guide ») : la page numérote les `<h2>` « Étape n ». */
+export const CONSIGNE_FORME_GUIDE =
+  "Gabarit guide imposé : au moins 3 sections de type « etape » du planHn ont un intitulé « Étape 1 : verbe d'action… », puis « Étape 2 : … », « Étape 3 : … », en numérotation continue. Pour elles seules, cette forme remplace le titre en question.";
+
 function blocsPlan(c: ContextePlan365): string[] {
   const blocs: string[] = [];
+  if (c.gabaritImpose === "guide") blocs.push(CONSIGNE_FORME_GUIDE);
   if (c.motCle?.trim()) blocs.push(encadrerDonnees("plan-mot-cle", c.motCle.trim()));
   if (c.metaTitreImpose?.trim()) {
     blocs.push(

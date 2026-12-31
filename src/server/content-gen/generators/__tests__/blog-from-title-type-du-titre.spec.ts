@@ -88,11 +88,10 @@ describe("blog-from-title × type du titre : consigne de forme par tranche", () 
     expect(t1).toContain("ne répète ni l'ouverture ni le tableau");
   });
 
-  it("guide : un seul <ol> demandé (tranche 1), la suite reçoit la version courte", async () => {
+  it("guide : les <h2> « Étape n » sont demandés sur les deux tranches", async () => {
     const [t1, t2] = await promptsCorps({ ...BASE, modeleTitre: "guide" });
-    expect(compte(forme(t1) + forme(t2), "<ol")).toBe(1);
-    expect(forme(t1)).toContain("<ol");
-    expect(t2).toContain("ne répète ni l'ouverture");
+    for (const t of [t1, t2]) expect(forme(t)).toContain("<h2>Étape 1 : verbe d'action");
+    expect(t2).not.toContain("ne répète ni l'ouverture");
   });
 
   it("définition : l'ouverture n'est demandée qu'en tranche 1", async () => {
