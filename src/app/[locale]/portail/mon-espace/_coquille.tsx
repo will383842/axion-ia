@@ -83,15 +83,16 @@ export async function CoquilleStagiaire({ section, locale, children }: CoquilleS
   const nouveau = await pageNouvelle("portail", "fr");
   if (resultat.etat === "refus") {
     if (nouveau) {
-      const { ChassisJeton } = await import("../_v2027/pieces");
+      const { ChassisStagiaire } = await import("../_v2027/pieces");
       const { AccesRefuse2027 } = await import("../_v2027/Espace");
+      // Même cadre que l'espace, sans menu ni personne : rien à montrer à qui n'est pas entré.
       return (
-        <ChassisJeton etiquette="stagiaire">
+        <ChassisStagiaire navigation={[]} actif="" nom="" sortie={null}>
           <AccesRefuse2027
             message={MESSAGES_REFUS[resultat.raison]}
             nouveauLien={resultat.raison !== "introuvable"}
           />
-        </ChassisJeton>
+        </ChassisStagiaire>
       );
     }
     return <AccesRefuse raison={resultat.raison} />;
