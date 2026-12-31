@@ -3,7 +3,8 @@
 // Templates edit V2 — AdminPageShell + AdminPageHeader + TemplateForm intact.
 
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
-import { TemplateForm } from "@/components/admin/content-gen/TemplateForm";
+import { EnregistrementInstruction } from "./EnregistrementInstruction";
+import { refusDeSaisie } from "@/server/actions/content-gen/_refus-saisie";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import {
   libelleInstructionIA,
@@ -55,6 +56,13 @@ interface Props {
   peutRestaurer?: boolean;
 }
 
+const REFUS_PAR_CHAMP: Record<string, string> = {
+  slug: "L'identifiant (slug) doit faire entre 2 et 120 caractères.",
+  name: "Le nom doit faire entre 1 et 200 caractères.",
+  systemPrompt: "Le prompt système doit faire entre 30 et 100 000 caractères.",
+  userPromptTemplate: "Le modèle de prompt utilisateur doit faire entre 5 et 100 000 caractères.",
+};
+
 export function TemplatesEditV2({
   template,
   adminPrefix,
@@ -63,7 +71,7 @@ export function TemplatesEditV2({
 }: Props): React.ReactElement {
   const id = template.id;
 
-  async function save(formData: FormData) {
+  async function save(_etat: ResultatAction, formData: FormData): Promise<ResultatAction> {
     "use server";
     const variant = formData.get("variant") ? String(formData.get("variant")) : undefined;
     const description = formData.get("description")
@@ -78,23 +86,35 @@ export function TemplatesEditV2({
     const defaultMaxTokens = formData.get("defaultMaxTokens")
       ? Number(formData.get("defaultMaxTokens"))
       : undefined;
-    await upsertTemplate({
-      id,
-      slug: String(formData.get("slug") ?? ""),
-      contentType: String(formData.get("contentType")) as ContentType,
-      ...(variant ? { variant } : {}),
-      name: String(formData.get("name") ?? ""),
-      ...(description ? { description } : {}),
-      systemPrompt: String(formData.get("systemPrompt") ?? ""),
-      userPromptTemplate: String(formData.get("userPromptTemplate") ?? ""),
-      outputSchemaZod: String(formData.get("outputSchemaZod") ?? "z.object({})"),
-      variables: JSON.parse(String(formData.get("variables") ?? "{}")) as unknown,
-      expansionMode: String(formData.get("expansionMode")) as ExpansionMode,
-      ...(defaultModel ? { defaultModel } : {}),
-      ...(defaultTemperature !== undefined ? { defaultTemperature } : {}),
-      ...(defaultMaxTokens !== undefined ? { defaultMaxTokens } : {}),
-      isActive: formData.get("isActive") === "on",
-    });
+    let variables: unknown;
+    try {
+      variables = JSON.parse(String(formData.get("variables") ?? "{}"));
+    } catch {
+      return { ok: false, message: 'JSON invalide dans le champ "Variables d\'entrée".' };
+    }
+    // Refus RENVOYÉ : Next masque le texte d'une erreur levée.
+    try {
+      await upsertTemplate({
+        id,
+        slug: String(formData.get("slug") ?? ""),
+        contentType: String(formData.get("contentType")) as ContentType,
+        ...(variant ? { variant } : {}),
+        name: String(formData.get("name") ?? ""),
+        ...(description ? { description } : {}),
+        systemPrompt: String(formData.get("systemPrompt") ?? ""),
+        userPromptTemplate: String(formData.get("userPromptTemplate") ?? ""),
+        outputSchemaZod: String(formData.get("outputSchemaZod") ?? "z.object({})"),
+        variables,
+        expansionMode: String(formData.get("expansionMode")) as ExpansionMode,
+        ...(defaultModel ? { defaultModel } : {}),
+        ...(defaultTemperature !== undefined ? { defaultTemperature } : {}),
+        ...(defaultMaxTokens !== undefined ? { defaultMaxTokens } : {}),
+        isActive: formData.get("isActive") === "on",
+      });
+    } catch (e) {
+      return { ok: false, message: refusDeSaisie(e, REFUS_PAR_CHAMP) };
+    }
+    return { ok: true };
   }
 
   async function testTemplate(
@@ -141,7 +161,8 @@ export function TemplatesEditV2({
       </AdminCard>
 
       <AdminCard className="mb-[var(--space-admin-5)]">
-        <TemplateForm initial={template} action={save} />
+        {/* `key` : après un enregistrement ou une restauration, les champs repartent de la base. */}
+        <EnregistrementInstruction key={template.version} initial={template} action={save} />
       </AdminCard>
 
       <AdminCard>
@@ -184,13 +205,13 @@ export function TesterGabaritForm({
       </div>
       <div className="admin-field">
         <label htmlFor="test-ville" className="admin-label">
-          Ville (slug, optionnel)
+          Ville (facultatif)
         </label>
         <input
           id="test-ville"
           name="ville"
           type="text"
-          placeholder="ex: lyon"
+          placeholder="ex. : Lyon"
           className="admin-input"
         />
       </div>

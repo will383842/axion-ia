@@ -1,7 +1,8 @@
 "use client";
 // use-client: useActionState bind upsertJobOfferAction + auto-slug + éditeur Tiptap.
 
-import { useActionState, useId, useState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import dynamic from "next/dynamic";
 import {
@@ -77,6 +78,13 @@ interface Props {
 export function JobOfferForm({ initial, natureLue = false }: Props) {
   const [state, formAction, pending] = useActionState(upsertJobOfferAction, init);
   const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state);
+  const router = useRouter();
+  const adminPrefix = useParams<{ adminPrefix?: string }>()?.adminPrefix;
+  // Après une création : on ouvre la fiche créée. Une modification reste sur place.
+  const idCree = state.ok && state.created && !initial?.id ? state.id : null;
+  useEffect(() => {
+    if (idCree && adminPrefix) router.push(`/fr/${adminPrefix}/offres-emploi/${idCree}`);
+  }, [idCree, adminPrefix, router]);
   const idRefus = useId();
   useRefusSurChamp(ref, state, "champ" in state ? state.champ : undefined, idRefus);
   const [slug, setSlug] = useState(initial?.slug ?? "");

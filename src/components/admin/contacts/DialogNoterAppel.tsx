@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { racineConsole } from "@/components/admin/racine-console";
 
 import { noterAppelAction } from "@/features/commercial-application/appels-relance-actions";
 import { decisionsPermises, type DecisionAppel } from "@/lib/commercial-application/a-appeler";
@@ -27,13 +28,6 @@ const LIBELLE: Readonly<Record<DecisionAppel, string>> = {
 function jourDans(n: number): string {
   const d = new Date(Date.now() + n * 86_400_000);
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);
-}
-
-function racineConsole(): HTMLElement {
-  return (
-    document.querySelector<HTMLElement>(".admin-layout-v2, .admin-v2, .admin-layout") ??
-    document.body
-  );
 }
 
 export function DialogNoterAppel({
