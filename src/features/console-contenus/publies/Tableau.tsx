@@ -68,7 +68,13 @@ export function Tableau({
                 </td>
                 <td>
                   {l.visites !== null ? (
-                    <b>{FORMAT_NOMBRE.format(l.visites)}</b>
+                    <>
+                      <b>{FORMAT_NOMBRE.format(l.visites)}</b>
+                      <span className="cc-pub-unite" aria-hidden="true">
+                        {" "}
+                        visite{l.visites > 1 ? "s" : ""}
+                      </span>
+                    </>
                   ) : (
                     <span title="Visites indisponibles">
                       <span aria-hidden="true">—</span>

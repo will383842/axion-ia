@@ -10,8 +10,9 @@ import {
   type ConfigPlausible,
 } from "@/server/seo-pilotage/sources-site/plausible";
 
-/** Les trois rubriques où vit un article. */
-const RUBRIQUES = ["/fr/blog/", "/fr/guides/", "/fr/actualites/"] as const;
+/** Les trois rubriques PUBLIQUES où vit un article, dans la langue des articles listés. */
+const LANGUE = "fr";
+const RUBRIQUES = ["blog", "guides", "actualites"].map((r) => `/${LANGUE}/${r}/`);
 const DUREE_CACHE_MS = 10 * 60_000;
 /** Temps total accordé à toute la lecture, pages de résultats comprises. */
 const DELAI_TOTAL_MS = 5_000;
