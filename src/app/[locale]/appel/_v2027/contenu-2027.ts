@@ -71,6 +71,7 @@ export const AIGUILLE = {
   retour: "Changer de réponse",
   heure: "Heure de Paris. Vous pourrez ajouter un mot à l’étape suivante.",
   indisponible: "Ce créneau n’est plus disponible. Choisissez-en un autre.",
+  changer: "Vous pouvez changer votre réponse ci-dessous.",
 } as const;
 
 export const PORTES = {

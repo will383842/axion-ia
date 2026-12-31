@@ -180,6 +180,19 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
     expect(css).toContain(".p27 .rdm .panneau-creneaux:target");
   });
 
+  it("`:has()` reste hors des listes qui ouvrent un panneau (sans lui, toute la règle est rejetée)", () => {
+    const css = readFileSync(
+      resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
+      "utf8",
+    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    const listes = [...css.matchAll(/([^{}]+)\{/g)]
+      .map((m) => m[1]!.split(",").map((s) => s.trim()))
+      .filter((l) => l.some((s) => /\.panneau(-creneaux)?:target$/.test(s)));
+    expect(listes.length).toBeGreaterThan(0);
+    for (const l of listes) expect(l.join(",")).not.toContain(":has(");
+    expect(css).toContain(".p27 .rdm .panneau-creneaux:has(:target){display:block}");
+  });
+
   it("chaque créneau est un lien vers NOTRE formulaire, avec choix et porte ; aucune iframe, aucun script, aucun Calendly", () => {
     const html = corps("demande-diagnostic");
     const liens = [...html.matchAll(/class="hre" href="([^"]+)"/g)].map((m) =>

@@ -13,6 +13,7 @@ const deposerLaReprise = vi.fn();
 const prevenir = vi.fn(async () => undefined);
 const reserverTentative = vi.fn(async () => ({ allowed: true, rendre: async () => undefined }));
 const lireInterdiction = vi.fn(async () => ({ interdit: false }));
+const calendly = vi.hoisted(() => ({ illisible: false }));
 
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -51,11 +52,14 @@ vi.mock("@/server/calendly/reservation", async (orig) => ({
   reserverCreneau: (...a: unknown[]) => reserverCreneau(...a),
 }));
 vi.mock("@/server/calendly/availability", () => ({
-  resoudreEventTypePourReservation: async () => ({
-    uri: "https://api.calendly.com/event_types/FAUX",
-    questions: [],
-    lieux: { formats: ["visio", "telephone"], adresse: null },
-  }),
+  resoudreEventTypePourReservation: async () =>
+    calendly.illisible
+      ? null
+      : {
+          uri: "https://api.calendly.com/event_types/FAUX",
+          questions: [],
+          lieux: { formats: ["visio", "telephone"], adresse: null },
+        },
 }));
 vi.mock("@/server/calendly/choix-rendez-vous", async (orig) => ({
   ...(await orig<typeof import("@/server/calendly/choix-rendez-vous")>()),
@@ -114,6 +118,7 @@ beforeEach(() => {
   prevenir.mockClear();
   reserverTentative.mockClear();
   lireInterdiction.mockResolvedValue({ interdit: false });
+  calendly.illisible = false;
   process.env.RESERVATION_DIRECTE_ACTIVE = "true";
 });
 
@@ -196,6 +201,40 @@ describe("l'action de réservation", () => {
     expect(sortie).not.toContain("/appel/reserver?debut=");
     expect(deposerLaReprise).not.toHaveBeenCalled();
     expect(reserverCreneau).not.toHaveBeenCalled();
+  });
+});
+
+describe("retour au calendrier d'un rendez-vous public : toujours `#creneaux`, après les paramètres", () => {
+  const PUBLIC = /^\/fr\/appel\?[^#]*rdv=projet[^#]*#creneaux$/;
+  const redirige = async (over: Record<string, string> = {}) => {
+    await soumettre(formulaire(over));
+    return REDIRECTIONS.at(-1) ?? "";
+  };
+
+  it("créneau périmé", async () => {
+    const url = await redirige({ [CHAMPS.debut]: "2020-01-01T10:00:00.000Z" });
+    expect(url).toMatch(PUBLIC);
+    expect(url).toContain("&creneau=indisponible#creneaux");
+  });
+
+  it("drapeau éteint", async () => {
+    process.env.RESERVATION_DIRECTE_ACTIVE = "false";
+    expect(await redirige()).toMatch(PUBLIC);
+  });
+
+  it("type illisible chez Calendly", async () => {
+    calendly.illisible = true;
+    expect(await redirige()).toMatch(PUBLIC);
+  });
+
+  it("Calendly non configuré au moment de réserver", async () => {
+    reserverCreneau.mockResolvedValue({ ok: false, raison: "non_configure" });
+    expect(await redirige()).toMatch(PUBLIC);
+  });
+
+  it("rendez-vous privé : adresse inchangée, sans ancre", async () => {
+    process.env.RESERVATION_DIRECTE_ACTIVE = "false";
+    expect(await redirige({ rdv: "salon" })).not.toContain("#");
   });
 });
 

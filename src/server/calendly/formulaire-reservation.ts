@@ -67,7 +67,11 @@ export type Porte = (typeof PORTES)[number];
 export const PROFILS_RESERVATION = ["client", "candidat", "partenaire", "presse", "autre"] as const;
 export type ProfilReservation = (typeof PROFILS_RESERVATION)[number];
 
-/** Avant cette date, un envoi public SANS profil passe encore (onglets ouverts, anciens liens). */
+/**
+ * Avant cette date, un envoi public SANS profil passe encore (onglets ouverts, anciens liens).
+ * ⚠️ L'ancien dessin (interrupteur 2027 éteint) ne pose pas la question : ne pas y revenir après cette
+ * date sans l'y ajouter.
+ */
 export const PROFIL_OBLIGATOIRE_DES = new Date("2027-01-08T00:00:00Z");
 
 /** Le profil s'il est dans la liste fermée, sinon `null` : une valeur libre n'est jamais recopiée. */

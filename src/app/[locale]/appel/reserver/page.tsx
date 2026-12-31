@@ -52,6 +52,7 @@ import { soumettreLaReservation } from "./actions";
 import { provenanceAccepteeDuVisiteur, suiviSelonAccord } from "@/lib/arrivee-accord";
 import { signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
 import {
+  avecParametre,
   avecUtmContent,
   lireChoixRendezVous,
   lireDepuis,
@@ -170,7 +171,14 @@ export default async function ReserverPage({ params, searchParams }: Props) {
   // 🔑 Le jugement vient d'une fonction partagée avec l'action : si la page
   // acceptait un créneau que l'action refuse, le visiteur remplirait un
   // formulaire condamné d'avance et ne l'apprendrait qu'après avoir tout saisi.
-  if (!creneauExploitable(debutBrut, new Date())) redirect(calendrier);
+  if (!creneauExploitable(debutBrut, new Date())) {
+    // Public, créneau fourni mais refusé : le calendrier le dit, au lieu de se rouvrir sans un mot.
+    redirect(
+      publique && debutBrut
+        ? `${avecParametre(retourNu, "creneau=indisponible")}#creneaux`
+        : calendrier,
+    );
+  }
 
   // Les questions et l'event_type DU BON TYPE ; diagnostic introuvable chez
   // Calendly → type appel, sans bruit (`choix-rendez-vous.ts`).

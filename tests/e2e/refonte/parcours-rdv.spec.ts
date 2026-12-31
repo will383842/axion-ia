@@ -194,6 +194,18 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     expect(appelsCalendly).toEqual([]);
   });
 
+  for (const l of [320, 375]) {
+    test(`/fr/appel à ${l} px, calendrier ouvert : liens de créneau ≥ 44 px`, async ({ page }) => {
+      await activerApercu(page);
+      await page.setViewportSize({ width: l, height: 700 });
+      await page.goto("/fr/appel");
+      await page.locator("a.profil-client").click();
+      await expect(page.locator("#creneaux")).toBeVisible();
+      await controles(page);
+      await eteindreApercu(page);
+    });
+  }
+
   test("un choix qui n'est pas client ouvre son panneau, sans calendrier, et permet de revenir", async ({
     page,
   }) => {

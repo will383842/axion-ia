@@ -13,7 +13,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 
-import { CHAMPS, SITE_WEB_MAX } from "@/server/calendly/formulaire-reservation";
+import { CHAMPS, ENTREPRISE_MAX, SITE_WEB_MAX } from "@/server/calendly/formulaire-reservation";
 import type { Erreurs, ProfilReservation, Valeurs } from "@/server/calendly/formulaire-reservation";
 import { UN_MOT_MAX } from "@/server/calendly/formulaire-reservation";
 import {
@@ -298,24 +298,6 @@ export function FormulaireRdv2027({
         </div>
       ) : null}
 
-      {e(CHAMPS.profil) ? (
-        <div role="alert" className="bandeau e">
-          <Ico nom="i-alerte" />
-          <div>
-            <p>
-              <strong>{e(CHAMPS.profil)}</strong>
-            </p>
-            <div className="alt">
-              {liensDuRefus.map((l) => (
-                <a key={l.href} href={l.href}>
-                  {l.libelle}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : null}
-
       {prive ? null : profil === "client" ? (
         <input type="hidden" name={CHAMPS.profil} value={profil} />
       ) : (
@@ -327,6 +309,23 @@ export function FormulaireRdv2027({
               *
             </span>
           </legend>
+          {e(CHAMPS.profil) ? (
+            <div role="alert" className="bandeau e">
+              <Ico nom="i-alerte" />
+              <div>
+                <p id={`${CHAMPS.profil}-erreur`}>
+                  <strong>{e(CHAMPS.profil)}</strong> {AIGUILLE.changer}
+                </p>
+                <div className="alt">
+                  {liensDuRefus.map((l) => (
+                    <a key={l.href} href={l.href}>
+                      {l.libelle}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : null}
           <div className="choix c1">
             {PROFILS.map((p) => (
               <label key={p.profil} className="opt">
@@ -336,6 +335,7 @@ export function FormulaireRdv2027({
                   value={p.profil}
                   defaultChecked={profil === p.profil}
                   required
+                  aria-describedby={decrit(CHAMPS.profil)}
                 />
                 <span>
                   <Ico nom={p.picto} /> {p.libelle}
@@ -498,7 +498,7 @@ export function FormulaireRdv2027({
               autoComplete="organization"
               autoCapitalize="sentences"
               enterKeyHint="next"
-              maxLength={120}
+              maxLength={ENTREPRISE_MAX}
               placeholder=" "
               required
               aria-invalid={e(CHAMPS.entreprise) ? true : undefined}

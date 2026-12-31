@@ -70,7 +70,7 @@ import {
   avecParametre,
   lienDuCalendrier,
 } from "@/server/calendly/choix-rendez-vous";
-import { formatsProposes } from "@/server/calendly/types-reservables";
+import { estUnChoixPublic, formatsProposes } from "@/server/calendly/types-reservables";
 import { enregistrerArrivee } from "@/server/calendly/arrivee-ecriture";
 import { enregistrerDemande } from "@/server/calendly/demande-ecriture";
 import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture";
@@ -195,7 +195,10 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   const params = parametresDuChoix(choix, depuis, suivi);
   // Le calendrier DU BON TYPE (`lienDuCalendrier`) : l'adresse historique pour les
   // deux types publics, la leur pour l'échange apporteur et le salon.
-  const calendrier = lienDuCalendrier(locale, choix, depuis, suivi);
+  const retourNu = lienDuCalendrier(locale, choix, depuis, suivi);
+  // Page publique : `#creneaux` rouvre le calendrier, fermé derrière « Vous êtes… » (après les paramètres).
+  const ancre = estUnChoixPublic(choix) ? "#creneaux" : "";
+  const calendrier = `${retourNu}${ancre}`;
 
   // Le drapeau peut s'éteindre entre l'affichage du formulaire et son envoi —
   // c'est même tout l'intérêt d'un drapeau : pouvoir couper en une minute.
@@ -312,7 +315,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   // n'existe plus, donc le formulaire n'aurait rien à confirmer. Ce qui se
   // répare, c'est le silence.
   if (!validation.ok && validation.erreurs[CHAMPS.debut] !== undefined) {
-    redirect(avecParametre(calendrier, "creneau=indisponible"));
+    redirect(`${avecParametre(retourNu, "creneau=indisponible")}${ancre}`);
   }
 
   if (!validation.ok) {

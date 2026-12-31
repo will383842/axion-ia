@@ -389,7 +389,9 @@
 .p27 .rdm .profils a.profil:hover{background:var(--soft)}
 .p27 .rdm .corps.corps-pub{grid-template-columns:minmax(0,1fr)}
 .p27 .rdm .panneau,.p27 .rdm .panneau-creneaux{display:none;scroll-margin-top:calc(var(--header-h,72px) + 16px)}
-.p27 .rdm .panneau:target,.p27 .rdm .panneau-creneaux:target,.p27 .rdm .panneau-creneaux:has(:target),.p27 .rdm .panneau-creneaux.ouvert{display:block}
+.p27 .rdm .panneau:target,.p27 .rdm .panneau-creneaux:target,.p27 .rdm .panneau-creneaux.ouvert{display:block}
+/* À PART : sans `:has()` (Firefox 115 à 120), toute la liste qui le contient est rejetée. */
+.p27 .rdm .panneau-creneaux:has(:target){display:block}
 /* Calendrier ouvert par le serveur (créneau périmé) : un autre choix le referme. */
 .p27 .rdm:has(.panneau:target) .panneau-creneaux.ouvert,.p27 .rdm:has(#profils:target) .panneau-creneaux.ouvert{display:none}
 .p27 .rdm .panneau p{margin:12px 0 0}
