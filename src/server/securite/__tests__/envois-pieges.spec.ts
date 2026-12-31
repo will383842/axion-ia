@@ -172,7 +172,20 @@ describe("retenirEnvoiPiege", () => {
     await retirerEnvoisRetenus("ab");
     expect(vider).toHaveBeenCalledWith({
       where: { action: ACTION_ENVOI_GARDE, changes: { path: ["codeRetraitHash"], equals: "ab" } },
-      data: { changes: { retireLe: expect.any(String) } },
+      data: { changes: { retireLe: expect.stringMatching(/T00:00:00\.000Z$/) } },
+    });
+  });
+
+  it("deuxième étape : reprend le prénom, l'adresse et l'empreinte de la première", async () => {
+    await retenirEnvoiPiege("lead", "x", saisie(), { suiteId: "lien-1" });
+    lire.mockResolvedValue({ changes: gardes()[0].changes });
+    creer.mockClear();
+    await retenirEnvoiPiege("lead (étape 2)", undefined, { telephone: "0" }, { suiteDe: "lien-1" });
+    expect(lire.mock.calls[0]![0].where.changes).toEqual({ path: ["suiteId"], equals: "lien-1" });
+    expect(gardes()[0].changes.empreinte).toBe(hashEmailForLookup("claire@example.invalid"));
+    expect(contenu().champs).toMatchObject({
+      etape1_prenom: "Claire",
+      etape1_email: "claire@example.invalid",
     });
   });
 
@@ -203,6 +216,9 @@ describe("retenirEnvoiPiege", () => {
     "Merci de supprimer mon compte.",
     "Je voudrais une copie de l'ensemble de mes informations.",
     "Quelles données me concernant détenez-vous ?",
+    "Mes données doivent être supprimées.",
+    "Je demande que mes données soient effacées.",
+    "Effacez-moi de votre base.",
   ])("demande sur les données (« %s ») : prévient l'équipe", async (message) => {
     await retenirEnvoiPiege("contact", "x", saisie({ message }));
     expect(prevenir).toHaveBeenCalledTimes(1);

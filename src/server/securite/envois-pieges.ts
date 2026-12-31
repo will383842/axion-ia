@@ -85,6 +85,8 @@ const DEMANDE_DE_DONNEES = new RegExp(
     "(supprim|suppression|effac|retir|retrait|acc[èe]s|acc[ée]d|consult|rectif|corrig|correction|modifi|copie|r[ée]cup[ée]r|communi|portabilit[ée])\\p{L}* (de |à |des )?(l['’]ensemble de |toutes |tous )?(mes|nos) (donn[ée]es|informations|coordonn[ée]es|renseignements)",
     "(supprim|suppression|effac|cl[ôo]tur|ferm|d[ée]sactiv)\\p{L}* (de )?(mon|ma) (compte|profil|dossier|candidature|inscription|adresse|numéro)",
     "(donn[ée]es|informations) (me|nous) concernant",
+    "(mes|nos) (donn[ée]es|informations|coordonn[ée]es|renseignements) ((doivent|devraient|vont) être|soient|seront) (supprim|effac|retir)",
+    "(effacez|supprimez|retirez|rayez)[- ](moi|nous) (de|des) (votre|vos)",
   ].join("|"),
   "iu",
 );
@@ -308,7 +310,7 @@ export async function retenirEnvoiPiege(
 
 /**
  * Retrait par code (RGPD art. 7.3) : l'envoi gardé portant cette empreinte est VIDÉ (réponses et
- * empreinte), la ligne reste, datée.
+ * empreinte), la ligne reste, datée au jour.
  */
 export async function retirerEnvoisRetenus(codeRetraitHash: string): Promise<void> {
   await prisma.activityLog.updateMany({
@@ -316,6 +318,6 @@ export async function retirerEnvoisRetenus(codeRetraitHash: string): Promise<voi
       action: ACTION_ENVOI_GARDE,
       changes: { path: ["codeRetraitHash"], equals: codeRetraitHash },
     },
-    data: { changes: { retireLe: new Date().toISOString() } },
+    data: { changes: { retireLe: jourSeul(new Date()).toISOString() } },
   });
 }

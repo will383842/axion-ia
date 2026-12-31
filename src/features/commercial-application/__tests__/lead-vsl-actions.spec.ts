@@ -825,6 +825,16 @@ describe("Lead vers Meta à l'étape 1 (lot 5)", () => {
 });
 
 describe("étape 2 d'un envoi retenu à l'étape 1", () => {
+  it("les deux envois gardés sont liés par le même identifiant", async () => {
+    vi.mocked(retenirEnvoiPiege).mockClear();
+    const r = await capturer({ honeypot: "spam" });
+    if (!r.ok) throw new Error("attendu : succès");
+    await completer(r.jeton);
+    const [etape1, etape2] = vi.mocked(retenirEnvoiPiege).mock.calls;
+    expect(etape1![3]).toEqual({ suiteId: r.leadId });
+    expect(etape2![3]).toEqual({ suiteDe: r.leadId });
+  });
+
   it("si elle n'est pas gardée, jamais de succès", async () => {
     const r = await capturer({ honeypot: "spam" });
     if (!r.ok) throw new Error("attendu : succès");

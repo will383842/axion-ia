@@ -209,6 +209,17 @@ describe("seule une réservation faite consomme une place", () => {
     expect(await reserver("camille@exemple.fr")).toContain("/appel/confirme");
   });
 
+  it("une réservation non faite rend aussi sa place au plafond commun", async () => {
+    reserverCreneau.mockResolvedValue({ ok: false, raison: "creneau_pris" });
+    for (let i = 0; i < 60; i++) {
+      adresse = reseau(i);
+      await reserver(`personne${i}@exemple.fr`);
+    }
+    reserverCreneau.mockResolvedValue(SUCCES);
+    adresse = reseau(90);
+    expect(await reserver("camille@exemple.fr")).toContain("/appel/confirme");
+  });
+
   it("refusée par le plafond commun, une personne garde ses droits", async () => {
     for (let i = 0; i < 60; i++) {
       adresse = reseau(i);
