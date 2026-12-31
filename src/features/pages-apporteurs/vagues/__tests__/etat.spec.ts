@@ -66,7 +66,7 @@ const entree = (p: Partial<EntreeDecision> = {}): EntreeDecision => ({
   google: mesure(4),
   depart: DEPART,
   version: "abc",
-  contrat: "2.11",
+  contrat: "2.13",
   ouvrables: TOUT,
   plancher: PLANCHER,
   ...p,
@@ -161,7 +161,7 @@ describe("la décision", () => {
     expect(attend({ lignes, controle: vieux })).toMatch(/avant la dernière ouverture/);
   });
 
-  it.each(["2.9", "2.12", "2.13"])("contrat %s non compatible", (contrat) => {
+  it.each(["2.9", "2.11", "2.12"])("contrat %s non compatible", (contrat) => {
     expect(decider(entree({ contrat }))).toMatchObject({ code: "contrat" });
   });
 

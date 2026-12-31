@@ -163,8 +163,13 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "colonnes": [
@@ -179,7 +184,7 @@
             "titre": "Vous nous laissez",
             "points": [
               "Le programme détaillé",
-              "Le prix et ses conditions",
+              "La discussion du tarif et des conditions",
               "Les dates et les modalités"
             ]
           }
@@ -202,10 +207,15 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "ne fait aucune\npromesse sur les prix"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "paragraphes": [
-          "Le prix est public et écrit sur la page de l'offre : transmettez-la, et laissez Axion-IA.com commenter le tarif.",
+          "En France métropolitaine, vous pouvez dire le prix tel que le site l'affiche, en précisant qu'il est hors taxes. Ailleurs, renvoyez à Axion-IA.com. Le commenter lui revient toujours.",
           "Vous proposez ensuite les présentations."
         ],
         "dessin": "message"

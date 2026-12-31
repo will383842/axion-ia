@@ -113,8 +113,13 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "cartes": [
@@ -125,7 +130,7 @@
           },
           {
             "titre": "Les questions arrivent chez nous",
-            "texte": "Tarif, délai ou financement : vous transmettez, et notre équipe répond.",
+            "texte": "Remise, délai ou financement : vous transmettez, et notre équipe répond.",
             "dessin": "message"
           }
         ]

@@ -44,7 +44,7 @@ describe("les groupes d'ouverture", () => {
   });
 
   it("contrat et seuils", () => {
-    expect(CONTRATS_COMPATIBLES).toEqual(["2.11"]);
+    expect(CONTRATS_COMPATIBLES).toEqual(["2.13"]);
     expect(SEUILS).toEqual({
       minJoursV2: 3,
       indexeesV2: 4,

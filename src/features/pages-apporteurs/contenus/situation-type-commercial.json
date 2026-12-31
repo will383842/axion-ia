@@ -246,12 +246,17 @@
     },
     {
       "question": "Un commercial peut-il annoncer le tarif de La Journée IA ?",
-      "reponse": "Il montre la page publique de La Journée IA, où le tarif figure. Remises, options et devis ne passent jamais par lui.",
+      "reponse": "Oui, en France métropolitaine : le prix affiché sur le site, en précisant qu'il est hors taxes, sans le discuter. Remises, options et devis ne passent jamais par lui.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     },
@@ -273,12 +278,12 @@
     },
     {
       "question": "Quelle phrase dire à un client en fin de visite commerciale ?",
-      "reponse": "Repartez de sa remarque : « Vos équipes recopient beaucoup. Voulez-vous qu'Axion-IA.com vous contacte à ce sujet ? » N'avancez ni tarif ni solution.",
+      "reponse": "Repartez de sa remarque : « Vos équipes recopient beaucoup. Voulez-vous qu'Axion-IA.com vous contacte à ce sujet ? » N'avancez pas de solution.",
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     },

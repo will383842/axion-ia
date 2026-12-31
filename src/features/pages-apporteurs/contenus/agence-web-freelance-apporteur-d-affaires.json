@@ -318,7 +318,7 @@
     },
     {
       "question": "Puis-je habiller la plaquette aux couleurs de mon agence web ?",
-      "reponse": "Non, la plaquette d'Axion-IA.com se transmet telle quelle. L'agence peut la joindre à son propre message, avec ses mots, sans parler de prix ni de résultats.",
+      "reponse": "Non, la plaquette d'Axion-IA.com se transmet telle quelle. L'agence peut la joindre à son propre message, avec ses mots, en citant si elle le souhaite le prix public hors taxes, jamais un résultat promis.",
       "sources": [
         {
           "type": "site",
@@ -327,8 +327,13 @@
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     },

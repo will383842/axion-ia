@@ -222,8 +222,8 @@
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     },
@@ -240,17 +240,22 @@
     },
     {
       "question": "Que dire à un membre du club qui demande le prix de la journée ?",
-      "reponse": "Renvoyez-le à la page de l'offre et à la société : un apporteur ne chiffre et ne commente aucune condition, même entre membres.",
+      "reponse": "Vous pouvez lui dire le prix affiché sur le site ce jour-là, en précisant qu'il est hors taxes. Pour tout le reste, renvoyez-le à la société : un apporteur ne discute aucune condition, même entre membres.",
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     },
