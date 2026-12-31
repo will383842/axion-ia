@@ -8,7 +8,7 @@
  *
  * Process documenté :
  *   - Email dédié : corrections@axion-ia.com
- *   - Délai engagement : 48 h ouvrées
+ *   - Aucun délai chiffré promis en public (REFONTE-504)
  *   - Workflow : signalement → vérification → correction → mention « Mis à jour le YYYY-MM-DD »
  *   - Sources externes : si erreur citation, vérification source + correction OU retrait
  *
@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "Corrections & error reporting — Axion-IA.com",
     description: isFr
       ? "Une erreur, un chiffre dépassé ou un lien cassé sur axion-ia.com ? Voici comment le signaler à Axion-IA.com et comment la correction est traitée."
-      : "How to flag a factual error, outdated figure, or broken link on axion-ia.com. 48-business-hour commitment. Dedicated email corrections@axion-ia.com.",
+      : "How to flag a factual error, outdated figure, or broken link on axion-ia.com. Every report is reviewed. Dedicated email corrections@axion-ia.com.",
     alternates: { fr: "/corrections", en: "/corrections" },
   });
 }
@@ -110,8 +110,8 @@ export default async function CorrectionsPage({ params }: Props) {
         titleEm={isFr ? "& signalement d'erreur" : "& error reporting"}
         description={
           isFr
-            ? "Si vous repérez une erreur factuelle, un chiffre obsolète, une citation mal attribuée ou un lien cassé, signalez-le-nous. Nous corrigeons sous 48 h ouvrées."
-            : "If you spot a factual error, an outdated figure, a misattributed citation, or a broken link, please flag it to us. We correct within 48 business hours."
+            ? "Si vous repérez une erreur factuelle, un chiffre obsolète, une citation mal attribuée ou un lien cassé, signalez-le-nous. Nous vérifions puis corrigeons ce qui doit l'être."
+            : "If you spot a factual error, an outdated figure, a misattributed citation, or a broken link, please flag it to us. We check and fix what needs fixing."
         }
       >
         <Container className="text-fg-muted mt-6 max-w-3xl text-sm">
@@ -134,8 +134,8 @@ export default async function CorrectionsPage({ params }: Props) {
         <Container className="text-fg max-w-3xl space-y-5 text-lg leading-relaxed">
           <p data-aeo="tldr" className="tldr-answer">
             {isFr
-              ? `Envoyez un email à ${CORRECTIONS_EMAIL} avec l'URL de l'article concerné, la phrase ou le chiffre incorrect, et la source vérifiable (lien, document, témoignage). Nous accusons réception sous 24 h ouvrées et corrigeons sous 48 h ouvrées.`
-              : `Send an email to ${CORRECTIONS_EMAIL} with the URL of the relevant article, the incorrect sentence or figure, and a verifiable source (link, document, testimony). We acknowledge receipt within 24 business hours and correct within 48 business hours.`}
+              ? `Envoyez un email à ${CORRECTIONS_EMAIL} avec l'URL de l'article concerné, la phrase ou le chiffre incorrect, et la source vérifiable (lien, document, témoignage). Nous accusons réception, vérifions la source, puis corrigeons la page.`
+              : `Send an email to ${CORRECTIONS_EMAIL} with the URL of the relevant article, the incorrect sentence or figure, and a verifiable source (link, document, testimony). We acknowledge receipt, check the source, then correct the page.`}
           </p>
         </Container>
       </Section>
@@ -156,8 +156,8 @@ export default async function CorrectionsPage({ params }: Props) {
             <li>
               <strong>{isFr ? "Accusé de réception" : "Acknowledgement"}</strong>{" "}
               {isFr
-                ? "— sous 24 h ouvrées, nous confirmons la prise en compte et indiquons si correction immédiate ou vérification nécessaire."
-                : "— within 24 business hours, we confirm receipt and indicate immediate correction or pending verification."}
+                ? "— nous confirmons la prise en compte et indiquons si correction immédiate ou vérification nécessaire."
+                : "— we confirm receipt and say whether the fix is immediate or needs checking."}
             </li>
             <li>
               <strong>{isFr ? "Vérification" : "Verification"}</strong>{" "}
@@ -168,8 +168,8 @@ export default async function CorrectionsPage({ params }: Props) {
             <li>
               <strong>{isFr ? "Correction" : "Correction"}</strong>{" "}
               {isFr
-                ? "— sous 48 h ouvrées, l'article est mis à jour et la mention « Mis à jour le YYYY-MM-DD » est visible. Le `dateModified` JSON-LD reflète la révision."
-                : '— within 48 business hours, the article is updated and the "Updated YYYY-MM-DD" mention is visible. The `dateModified` JSON-LD reflects the revision.'}
+                ? "— après vérification, l'article est mis à jour et la mention « Mis à jour le YYYY-MM-DD » est visible. Le `dateModified` JSON-LD reflète la révision."
+                : '— once checked, the article is updated and the "Updated YYYY-MM-DD" mention is visible. The `dateModified` JSON-LD reflects the revision.'}
             </li>
             <li>
               <strong>{isFr ? "Réponse" : "Reply"}</strong>{" "}
@@ -248,8 +248,8 @@ export default async function CorrectionsPage({ params }: Props) {
                 className="text-terracotta-deep mt-1 h-5 w-5 shrink-0 sm:mt-0"
               />
               <p className="text-sm">
-                <strong>{isFr ? "Engagement délai : " : "Time commitment: "}</strong>
-                {isFr ? "48 h ouvrées" : "48 business hours"}
+                <strong>{isFr ? "Notre engagement : " : "Our commitment: "}</strong>
+                {isFr ? "vérifier chaque signalement" : "check every report"}
               </p>
             </div>
           </div>

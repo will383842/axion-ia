@@ -1488,7 +1488,7 @@ export default async function FormationsHub({ params }: Props) {
                       id: "prix-formation-ia",
                       question: "How much does corporate AI training cost?",
                       answer:
-                        "Pricing is quoted per group (2-15 participants) — never per person. It depends on the training (general, role-specific or industry-specific), its duration (4 h to 2 days) and the format, on site or remote. The quote arrives within 48 business hours, with no commitment.",
+                        "Pricing is quoted per group (2-15 participants) — never per person. It depends on the training (general, role-specific or industry-specific), its duration (4 h to 2 days) and the format, on site or remote. You get a written quote, with no commitment.",
                     },
                     {
                       id: "headcount",

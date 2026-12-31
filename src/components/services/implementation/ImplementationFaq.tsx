@@ -113,7 +113,7 @@ export function ImplementationFaq({
           id: "q-delai",
           question: "How long before it runs at my place?",
           answer:
-            "Between 2 and 6 weeks depending on complexity, from quote signature. Simple automation (invoice reading, web chatbot): 2 weeks. Larger project (sales assistant connected to your CRM): 4 to 6 weeks.",
+            "It depends on complexity: a simple automation (invoice reading, web chatbot) goes faster than a sales assistant connected to your CRM. The timeline is set with you in the quote.",
         },
         {
           id: "q-donnees",

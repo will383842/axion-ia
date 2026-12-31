@@ -19,8 +19,13 @@ vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireHabilitation: vi.fn(),
   logQualiopiActivity: vi.fn(async () => undefined),
 }));
+// `pendantLaCreation` : fait avancer l'horloge entre la lecture de l'année et le numéro.
+const h = vi.hoisted(() => ({ pendantLaCreation: null as null | (() => void) }));
 vi.mock("@/server/qualiopi/config/site-settings", () => ({
-  getQualiopiConfig: async (cle: string) => (cle === "regime_tva" ? "assujetti" : ""),
+  getQualiopiConfig: async (cle: string) => {
+    h.pendantLaCreation?.();
+    return cle === "regime_tva" ? "assujetti" : "";
+  },
 }));
 
 import { createDevisAction, reviseDevisAction } from "../../../src/server/actions/qualiopi/devis";
@@ -54,6 +59,7 @@ beforeAll(async () => {
   clientId = client.id;
 });
 afterEach(() => {
+  h.pendantLaCreation = null;
   vi.useRealTimers();
 });
 afterAll(async () => {
@@ -88,5 +94,11 @@ describe("devis autour de minuit, le 1er janvier", () => {
     if ("error" in r) throw new Error(r.error);
     expect(r.data.numero.startsWith("AXI-DEV-2028-")).toBe(true);
     expect(await db.devis.findUniqueOrThrow({ where: { id: origine.id } })).toEqual(avant);
+  });
+
+  it("une création à cheval sur 1 h à Paris le 1er janvier prend bien la nouvelle année", async () => {
+    a("2028-12-31T23:59:59.900Z");
+    h.pendantLaCreation = () => vi.setSystemTime(new Date("2029-01-01T00:00:00.100Z"));
+    expect((await creer()).startsWith("AXI-DEV-2029-")).toBe(true);
   });
 });
