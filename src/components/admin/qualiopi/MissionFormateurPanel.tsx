@@ -31,6 +31,8 @@ export interface MissionFormateurPanelProps {
   etat: string;
   /** Vrai tant qu'aucune réponse n'est venue : le bouton « Renvoyer » a un sens. */
   enAttente: boolean;
+  /** Faux pour un formateur interne : aucune proposition ne lui est due. Absent : vrai. */
+  propositionPossible?: boolean;
   /** Vrai si la session est encore à venir : on ne renvoie pas une proposition pour une session passée. */
   sessionAVenir: boolean;
   /** Vrai si la session a démarré ou est passée : déclarer une absence a un sens. */
@@ -60,6 +62,7 @@ export function MissionFormateurPanel({
   trainerNom,
   etat,
   enAttente,
+  propositionPossible = true,
   sessionAVenir,
   absencePossible,
   accordConsignable,
@@ -153,7 +156,7 @@ export function MissionFormateurPanel({
           écritures VERROU ; la réponse du formateur reste lisible. */}
       {fige ? <MentionDossierClos className="mt-[var(--space-admin-3)]" /> : null}
       <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-3)]">
-        {sessionAVenir && !fige && (
+        {sessionAVenir && propositionPossible && !fige && (
           <button type="button" className="admin-button" disabled={isPending} onClick={renvoyer}>
             {isPending ? "…" : enAttente ? "Renvoyer la proposition" : "Proposer à nouveau"}
           </button>
