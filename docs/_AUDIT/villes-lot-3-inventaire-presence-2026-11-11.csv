@@ -659,10 +659,9 @@ roques.ts;64;"rnée minimum, atelier pratique dans vos locaux."",";LEGITIME;loca
 roques.ts;64;"vos locaux."",";LEGITIME;locaux du client
 roques.ts;68;"TPE et PME à Roques. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 roquevaire.ts;68;"a: ""Nos consultants interviennent sur site à Roquevaire sous 5 jours ouvrés. Aubagne à 10 min, Marseille à 25 min";FAUTIF;présence locale suggérée — corrigé
+rosny-sous-bois.ts;57;"vos locaux) : objectifs, parcours d'achat, audit de la stack, du catalogue et des contenus. Devis ferme selon la complex";LEGITIME;locaux du client
 rosny-sous-bois.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 rosny-sous-bois.ts;57;"omus, ZA Nanteuil, Tour Rosny II ou vos locaux) : objectifs, parcours d'achat, audit de la stack, du catalogue et des co";LEGITIME;locaux du client
-rosny-sous-bois.ts;57;"vos locaux) : objectifs, parcours d'achat, audit de la stack, du catalogue et des contenus. Devis ferme à partir de 24-4";LEGITIME;locaux du client
-rosny-sous-bois.ts;77;"""Code, bases et modèles livrés chez vous (hébergement UE possible, conforme RGPD). Aucu";LEGITIME;base (données, connaissances, nautique…)
 rosny-sous-bois.ts;121;"rdez la propriété complète du code, des bases et des modèles."",";LEGITIME;base (données, connaissances, nautique…)
 rosny-sous-bois.ts;129;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), con";LEGITIME;base (données, connaissances, nautique…)
 rosny-sous-bois.ts;238;"q: ""Quels secteurs locaux accompagnez-vous à Rosny-sous-Bois ?"",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
@@ -1059,15 +1058,14 @@ saint-gregoire.ts;45;"-1 à Saint-Grégoire : sessions dans vos locaux, bureau o
 saint-gregoire.ts;45;"vos locaux, bureau ou en visio. Dirigeants TPE/PME nord rennais souhaitant maîtriser l'IA dans leur activité tertiaire, ";LEGITIME;locaux du client
 saint-gregoire.ts;46;"-1 à Saint-Grégoire : sessions dans vos locaux, bureau ou en visio. Dirigeants TPE/PME nord rennais souhaitant maîtriser";LEGITIME;locaux du client
 saint-gregoire.ts;46;"vos locaux, bureau ou en visio. Dirigeants TPE/PME nord rennais souhaitant maîtriser l'IA dans leur activité tertiaire, ";LEGITIME;locaux du client
+saint-herblain.ts;197;"based in Saint-Herblain and across Nantes Métropole: rebuild or extension of multi-site web platforms, centralized AI go";LEGITIME;siège du client visé
 saint-herblain.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 saint-herblain.ts;59;"""Tout se joue dans un rayon de quelques minutes autour du Zénith et du périphérique nantais : ateliers de conc";FAUTIF;présence locale suggérée — corrigé
 saint-herblain.ts;93;"ligent, assistant IA de premier niveau, base e-commerce légère. UX mobile soignée, hébergement UE."",";LEGITIME;base (données, connaissances, nautique…)
-saint-herblain.ts;117;"ploitent un SaaS comptable à très large base d'utilisateurs. Nous branchons un copilote IA, une recherche sémantique ou";LEGITIME;base (données, connaissances, nautique…)
 saint-herblain.ts;145;"""Everything happens within minutes of the Zénith and the Nantes ring road: design workshops on site at Parc Ar";FAUTIF;présence locale suggérée — corrigé
 saint-herblain.ts;166;"or connection of a multi-CMS e-commerce base (catalogue, payment, customer portal, logistics order tracking for ZILO pla";LEGITIME;base (données, connaissances, nautique…)
 saint-herblain.ts;179;"el AI assistant, lightweight e-commerce base. Polished mobile UX, EU hosting."",";LEGITIME;base (données, connaissances, nautique…)
 saint-herblain.ts;197;"""For groups based in Saint-Herblain and across Nantes Métropole: rebuild or extension of mul";LEGITIME;entreprise cliente basée sur place
-saint-herblain.ts;197;"based in Saint-Herblain and across Nantes Métropole: rebuild or extension of multi-site web/SaaS platforms, centralized ";LEGITIME;entreprise cliente basée sur place
 saint-herblain.ts;203;"accounting SaaS with a very large user base. We connect an AI copilot, semantic search or support agent through your AP";LEGITIME;base (données, connaissances, nautique…)
 saint-herblain.ts;239;"a: ""Oui : Nantes, Indre, Couëron, Sautron, Orvault et Bouguenais sont couvertes sans surcoût dans le cadre de Nant";FAUTIF;présence locale suggérée — corrigé
 saint-jacques-de-la-lande.ts;21;"de sud Rennes immédiate. Paris TGV 1h25 depuis Rennes."",";LEGITIME;« depuis » temporel, technique ou côté client
@@ -1654,17 +1652,16 @@ sete.ts;250;"bservation des processus réels dans vos locaux, du quai au comptoi
 sete.ts;250;"vos locaux, du quai au comptoir."",";LEGITIME;locaux du client
 sevran.ts;142;"expected in 2027 with more than 45,000 travelers a day, and Sevran-Livry — at the heart of the 120-hectare ""Sevran Terr";LEGITIME;déplacement vers le client, sans point de départ
 sevran.ts;213;"eaudottes expected in 2027, over 45,000 travelers/day, and Sevran-Livry) and the ""Sevran Terre d\'avenir"" project increa";LEGITIME;déplacement vers le client, sans point de départ
+sevremoine.ts;14;"vos locaux. Nous proposons des audits IA, des automatisations métier en code custom (jamais d'outil à assembler) et un a";LEGITIME;locaux du client
 sevremoine.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 sevremoine.ts;14;"""À Sèvremoine (49230 / 49450 / 49660 / 49710, Maine-et-Loire, 25 797 habitants), Axion-IA intervient sur site auprès";FAUTIF;présence locale suggérée — corrigé
 sevremoine.ts;16;"""À Sèvremoine (49230 / 49450 / 49660 / 49710, Maine-et-Loire, 25 797 habitants), Axion-IA intervient sur site auprès";FAUTIF;présence locale suggérée — corrigé
-sevremoine.ts;85;"""Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes piloten";LEGITIME;base (données, connaissances, nautique…)
 sevremoine.ts;85;"s équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet r";LEGITIME;équipes du client
 sevremoine.ts;85;"équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet res";LEGITIME;équipes du client
 sevremoine.ts;117;"on votre besoin, en mobile-first, ce qui compte pour des équipes terrain et des clients qui achètent depuis leur télépho";LEGITIME;« depuis » temporel, technique ou côté client
 sevremoine.ts;124;"ez-vous à l'export et à l'international depuis Sèvremoine ?"",";LEGITIME;« depuis » temporel, technique ou côté client
 sevremoine.ts;124;"onal depuis Sèvremoine ?"",";LEGITIME;« depuis » temporel, technique ou côté client
 sevremoine.ts;137;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), con";LEGITIME;base (données, connaissances, nautique…)
-sevremoine.ts;171;"""Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes piloten";LEGITIME;base (données, connaissances, nautique…)
 sevremoine.ts;171;"s équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet r";LEGITIME;équipes du client
 sevremoine.ts;171;"équipes pilotent l'outil en autonomie depuis Saint-Macaire-en-Mauges, sans verrou ni abonnement imposé, et le projet res";LEGITIME;équipes du client
 sevremoine.ts;203;"on votre besoin, en mobile-first, ce qui compte pour des équipes terrain et des clients qui achètent depuis leur télépho";LEGITIME;« depuis » temporel, technique ou côté client
@@ -1773,19 +1770,16 @@ stains.ts;135;"contrôlés à la livraison. Code source, bases et modèles livr�
 stains.ts;245;"puis nos consultants viennent dans vos locaux pour un travail concret : observation des workflows, démos IA sur vos vra";LEGITIME;locaux du client
 stains.ts;245;"vos locaux pour un travail concret : observation des workflows, démos IA sur vos vraies données, ateliers participatifs ";LEGITIME;locaux du client
 stiring-wendel.ts;68;"a: ""Nos consultants se déplacent via autoroute A4 (accès 10 min) ou gare SNCF Forbach. Position frontalière straté";FAUTIF;présence locale suggérée — corrigé
-strasbourg.ts;38;"workflows and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for European institutions, PII b";LEGITIME;« from » non géographique ou client
+strasbourg.ts;167;"vos locaux si la souveraineté est requise — particulièrement important pour les organisations biotech et institutionnell";LEGITIME;locaux du client
 strasbourg.ts;41;"urs journées pour vos équipes, dans vos locaux strasbourgeois. Vos collaborateurs repartent autonomes sur des outils IA";LEGITIME;locaux du client
 strasbourg.ts;41;"vos locaux strasbourgeois. Vos collaborateurs repartent autonomes sur des outils IA configurés pour leur métier."",";LEGITIME;locaux du client
 strasbourg.ts;42;"from one to several days for your teams, at your Strasbourg premises. Your staff leave autonomous with AI tools configur";LEGITIME;« from » non géographique ou client
-strasbourg.ts;50;"al coaching for executives and managers from European institutions, PII biotech firms and Eurométropole industrial mid-c";LEGITIME;« from » non géographique ou client
 strasbourg.ts;97;"rasbourg : ateliers d'idéation dans vos locaux, livrable PDF remis en main propre, plan d'action transmis à votre comité";LEGITIME;locaux du client
 strasbourg.ts;97;"vos locaux, livrable PDF remis en main propre, plan d'action transmis à votre comité de direction."",";LEGITIME;locaux du client
 strasbourg.ts;108;"""Première venue dans vos locaux strasbourgeois — Wacken, Presqu'île, PII d'Illkirch ou communes de l'Euro";LEGITIME;locaux du client
 strasbourg.ts;108;"vos locaux strasbourgeois — Wacken, Presqu'île, PII d'Illkirch ou communes de l'Eurométropole — pour observer les outils";LEGITIME;locaux du client
 strasbourg.ts;123;"""Atelier de restitution dans vos locaux strasbourgeois. Livrable PDF chiffré ROI/complexité remis en main propre,";LEGITIME;locaux du client
 strasbourg.ts;123;"vos locaux strasbourgeois. Livrable PDF chiffré ROI/complexité remis en main propre, roadmap actionnable de 6-18 mois ad";LEGITIME;locaux du client
-strasbourg.ts;182;"month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Strasbourg micro-busi";LEGITIME;« from » non géographique ou client
-strasbourg.ts;182;"to Mid-cap Strategic cover every size, from Strasbourg micro-businesses to European institutions at Wacken and Eurométr";LEGITIME;« from » non géographique ou client
 strasbourg.ts;188;"s Po): our audits for deeptech startups from SEMIA or Unistra account for technology transfer context."",";LEGITIME;« from » non géographique ou client
 strasbourg.ts;259;"from kick-off, data processed exclusively on your infrastructure, no extraction to our servers. GDPR compliance, EU data";LEGITIME;« from » non géographique ou client
 strasbourg.ts;300;"consultants arrivent en avance dans vos locaux strasbourgeois pour vérifier matériel, projection, accès Wi-Fi. Pas d'alé";LEGITIME;locaux du client
@@ -1801,7 +1795,6 @@ strasbourg.ts;730;"vos locaux strasbourgeois (Wacken, Presqu'île, PII d'Illkirc
 strasbourg.ts;741;"is for executives, managers and experts from European institutions (Parliament, Council of Europe, ECHR), Illkirch Innov";LEGITIME;« from » non géographique ou client
 strasbourg.ts;759;"""Each session starts from YOUR documents and YOUR real decisions: difficult emails, briefing notes, p";LEGITIME;« from » non géographique ou client
 strasbourg.ts;759;"from YOUR documents and YOUR real decisions: difficult emails, briefing notes, presentations, regulatory file analysis, ";LEGITIME;« from » non géographique ou client
-strasbourg.ts;866;"""Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement im";LEGITIME;base (données, connaissances, nautique…)
 strasbourg.ts;918;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), con";LEGITIME;base (données, connaissances, nautique…)
 strasbourg.ts;1012;"a: ""Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics";FAUTIF;présence locale suggérée — corrigé
 sucy-en-brie.ts;21;"""Sucy-en-Brie est desservie par le RER A qui rejoint le cœur de Paris en une trentaine de minutes, et reliée à Créte";FAUTIF;présence locale suggérée — corrigé
@@ -1824,6 +1817,8 @@ suresnes.ts;216;"ce, and sovereignty constraints applied from AI model selection
 surgeres.ts;52;"a: ""Oui, Axion-IA intervient à Surgères et tout le bassin laitier Charentes-Poitou. Nos consultants accèdent facil";FAUTIF;présence locale suggérée — corrigé
 surgeres.ts;68;"a: ""Nos consultants accèdent à Surgères par TER (La Rochelle 30 min, Niort 30 min) ou voiture (N11). Mission sur s";FAUTIF;présence locale suggérée — corrigé
 talange.ts;68;"a: ""Nos consultants arrivent via autoroute A31 ou gare SNCF Hagondange (5 min). Metz et Thionville à 15 min chacun";FAUTIF;présence locale suggérée — corrigé
+talence.ts;12;"vos locaux. Code custom, pas d'outil à assembler, conformité RGPD intégrée."",";LEGITIME;locaux du client
+talence.ts;234;"vos locaux. Nous convenons de la date avec vous après un premier échange."",";LEGITIME;locaux du client
 talence.ts;64;"""Kick-off sur site à Talence — dans vos locaux du campus, à la Talence Pépinière, à l'espace coworking 27 ou dans votre";LEGITIME;locaux du client
 talence.ts;64;"vos locaux du campus, à la Talence Pépinière, à l'espace coworking 27 ou dans votre cabinet Médoquine. On clarifie le ca";LEGITIME;locaux du client
 talence.ts;132;"a: ""Oui. Nos consultants se déplacent à Talence (tramway B, stations Peixotto, Béthanie, Arts et Métiers ; r";FAUTIF;présence locale suggérée — corrigé
@@ -1884,11 +1879,10 @@ thoiry.ts;10;"Jura à la frontière suisse, à quelques minutes de Genève et du
 thones.ts;12;"Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 thones.ts;14;"Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 thones.ts;52;"a: ""Oui, Axion-IA intervient à Thônes et dans tout le massif des Aravis (La Clusaz à 15 min, Le Grand-Bornand à 15";FAUTIF;présence locale suggérée — corrigé
+thonon-les-bains.ts;199;"based in Thonon (like the Thales site) and Léman-basin groups: AI-native logiciel en ligne applications, data governance";LEGITIME;siège du client visé
 thonon-les-bains.ts;72;"""Première venue sur site dans vos locaux — ZI de Vongy, Marclaz, centre-ville ou Port de Rives — pour observer vos";LEGITIME;locaux du client
 thonon-les-bains.ts;72;"vos locaux — ZI de Vongy, Marclaz, centre-ville ou Port de Rives — pour observer vos vrais flux, vos catalogues produits";LEGITIME;locaux du client
 thonon-les-bains.ts;142;"e Geneva and the cross-border clientele from Geneva. From product configurators to B2B portals and multilingual booking,";LEGITIME;« from » non géographique ou client
-thonon-les-bains.ts;199;"""For major employers based in Thonon (like the Thales site) and Léman-basin groups: AI-native SaaS ap";LEGITIME;entreprise cliente basée sur place
-thonon-les-bains.ts;199;"based in Thonon (like the Thales site) and Léman-basin groups: AI-native SaaS applications, data governance, advanced in";LEGITIME;entreprise cliente basée sur place
 thorigny-sur-marne.ts;45;"Thorigny-sur-Marne : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, commerçants, professions libéra";LEGITIME;locaux du client
 thorigny-sur-marne.ts;45;"vos locaux ou en visio. Dirigeants TPE, gérants PME, commerçants, professions libérales et indépendants du secteur Marne";LEGITIME;locaux du client
 thorigny-sur-marne.ts;46;"Thorigny-sur-Marne : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, commerçants, professions libéra";LEGITIME;locaux du client
@@ -1955,7 +1949,8 @@ torcy.ts;216;"outiller les prestataires informatiques locaux ?"",";LEGITIME;loca
 torcy.ts;221;"ue de Marne-la-Vallée - Chessy et de la base de loisirs de Vaires-Torcy, beaucoup de commerces, restaurants et hôtels cr";LEGITIME;base (données, connaissances, nautique…)
 torcy.ts;225;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), con";LEGITIME;base (données, connaissances, nautique…)
 torcy.ts;241;"x commerces et aux artisans du bâtiment locaux."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
-toulon.ts;28;"anisation and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for Var micro-businesses as well";LEGITIME;« from » non géographique ou client
+toulon.ts;166;"vos locaux. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en inter";LEGITIME;locaux du client
+toulon.ts;533;"vos locaux. Aucun lock-in technologique : vos modèles, vos données, votre runbook."",";LEGITIME;locaux du client
 toulon.ts;66;"istral BHNS for intra-TPM agglomeration travel."",";LEGITIME;déplacement vers le client, sans point de départ
 toulon.ts;79;"""Toulon est l'un de nos pôles d'intervention en région PACA : nos consultants se déplacent dans toute l'agglom";FAUTIF;présence locale suggérée — corrigé
 toulon.ts;95;"""Première venue dans vos locaux pour observer les outils utilisés au quotidien, identifier les workflows";LEGITIME;locaux du client
@@ -1964,8 +1959,6 @@ toulon.ts;110;"""Atelier de restitution dans vos locaux ou à Chalucet. Livrable
 toulon.ts;110;"vos locaux ou à Chalucet. Livrable PDF chiffré ROI/complexité remis en main propre, roadmap actionnable de 6-18 mois pri";LEGITIME;locaux du client
 toulon.ts;158;"PM. Atelier de quelques heures dans vos locaux avec votre comité de direction ou votre équipe dirigeante. Vous repartez";LEGITIME;locaux du client
 toulon.ts;158;"vos locaux avec votre comité de direction ou votre équipe dirigeante. Vous repartez avec le livrable PDF en main propre.";LEGITIME;locaux du client
-toulon.ts;169;"month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size: city-centre micro-business";LEGITIME;« from » non géographique ou client
-toulon.ts;169;"onal services SMEs, industrial mid-caps from La Seyne-sur-Mer, through to large maritime-defence accounts. Toulon's econ";LEGITIME;« from » non géographique ou client
 toulon.ts;171;"ubs in the PACA region: our consultants travel across the entire TPM agglomeration (Toulon Provence Méditerranée) and th";FAUTIF;présence locale suggérée — corrigé
 toulon.ts;187;"e workflows and meet operational teams. Travel across the whole TPM agglomeration."",";LEGITIME;déplacement vers le client, sans point de départ
 toulon.ts;238;"from kick-off, data processed exclusively on your infrastructure, no extraction to our servers. For structures subject t";LEGITIME;« from » non géographique ou client
@@ -1976,8 +1969,6 @@ toulon.ts;452;"vos locaux : alignement des équipes, accès aux données, valida
 toulon.ts;708;"uplesse agenda), en présentiel dans vos locaux à Toulon ou dans l'agglomération TPM, ou en format hybride. Le choix est";LEGITIME;locaux du client
 toulon.ts;708;"vos locaux à Toulon ou dans l'agglomération TPM, ou en format hybride. Le choix est fixé à l'entretien de positionnement";LEGITIME;locaux du client
 toulon.ts;808;"from maritime defence, we work on fictional or anonymised representative examples and only recommend tools compatible wi";LEGITIME;« from » non géographique ou client
-toulon.ts;816;"e hour — you know exactly what you pay. Travel expenses detailed and validated with you before each in-person session. N";LEGITIME;déplacement vers le client, sans point de départ
-toulon.ts;852;"""Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement im";LEGITIME;base (données, connaissances, nautique…)
 toulon.ts;904;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), con";LEGITIME;base (données, connaissances, nautique…)
 toulon.ts;998;"a: ""Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics";FAUTIF;présence locale suggérée — corrigé
 toulouse.ts;31;"anisation and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated for Toulouse aerospace, IT and a";LEGITIME;« from » non géographique ou client
@@ -2185,9 +2176,9 @@ valence.ts;82;"ns à vos systèmes (PIM agroalimentaire, base de références te
 valence.ts;168;"systems (food PIM, technical reference base, B2B order management). AI models hosted in the EU, human validation on sen";LEGITIME;base (données, connaissances, nautique…)
 valence.ts;199;"""For large groups based in Valence and the agglomeration: platform overhauls, centralized AI gover";LEGITIME;entreprise cliente basée sur place
 valence.ts;199;"based in Valence and the agglomeration: platform overhauls, centralized AI governance, integration with production and t";LEGITIME;entreprise cliente basée sur place
+valenciennes.ts;209;"from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and log";LEGITIME;écosystème local du client
 valenciennes.ts;67;"""Kick-off sur site dans vos locaux du Valenciennois — Onnaing, Petite-Forêt, Crespin, Rouvignies ou Serre Nu";LEGITIME;locaux du client
 valenciennes.ts;67;"vos locaux du Valenciennois — Onnaing, Petite-Forêt, Crespin, Rouvignies ou Serre Numérique — pour comprendre votre méti";LEGITIME;locaux du client
-valenciennes.ts;209;"from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and Saa";LEGITIME;« from » non géographique ou client
 valenciennes.ts;241;"rsationnels pour les studios numériques locaux."",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 valentigney.ts;37;"site à Valentigney : ateliers dans vos locaux usine, atelier usinage ou bureau. Vos collaborateurs maîtrisent leurs out";LEGITIME;locaux du client
 valentigney.ts;37;"vos locaux usine, atelier usinage ou bureau. Vos collaborateurs maîtrisent leurs outils IA après notre intervention auto";LEGITIME;locaux du client
@@ -2236,9 +2227,8 @@ vannes.ts;67;"vos locaux : objectifs, parcours utilisateurs, audit de la stack, 
 vannes.ts;87;"""Code, bases et modèles livrés chez vous (hébergement UE possible, compatible exigences";LEGITIME;base (données, connaissances, nautique…)
 vannes.ts;119;"pus cyber & data 2025), et des éditeurs locaux comme MGDIS visent SecNumCloud. Nous concevons sites et SaaS avec durciss";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 vannes.ts;139;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, comp";LEGITIME;base (données, connaissances, nautique…)
+vanves.ts;197;"based in Vanves (publishing, France Télévisions audiovisual, Audiens social protection): AI-native logiciel en ligne pro";LEGITIME;siège du client visé
 vanves.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
-vanves.ts;9;"tisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel."",";LEGITIME;base (données, connaissances, nautique…)
-vanves.ts;11;"tisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel."",";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;13;"""Axion-IA intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libér";FAUTIF;présence locale suggérée — corrigé
 vanves.ts;15;"""Axion-IA intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libér";FAUTIF;présence locale suggérée — corrigé
 vanves.ts;39;"lances clients, OCR factures, knowledge base éditoriale ou assistant interne sur LLM."",";LEGITIME;base (données, connaissances, nautique…)
@@ -2247,13 +2237,11 @@ vanves.ts;54;"n de catalogues et de droits, knowledge base éditoriale RAG, outi
 vanves.ts;56;"qui un portail catalogue, une knowledge base éditoriale ou un search sémantique sur fonds de livres a une valeur immédia";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;65;"ean-Bleuzen, quartier Le Plateau ou vos locaux — pour cartographier vos contenus, vos référentiels métier (catalogues de";LEGITIME;locaux du client
 vanves.ts;65;"vos locaux — pour cartographier vos contenus, vos référentiels métier (catalogues de livres, droits, rushes audiovisuels";LEGITIME;locaux du client
-vanves.ts;99;"aS, e-commerce de contenus ou knowledge base RAG sur vos fonds."",";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;117;"teformes IA-native adaptées : knowledge base RAG sur catalogues de livres, OCR de contrats de droits, portails de gestio";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;140;"gement portals, RAG editorial knowledge bases, audiovisual production tools, content e-commerce — in custom code, hosted";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;142;"atalogue portal, an editorial knowledge base or semantic search over book backlists delivers immediate value."",";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;185;"ea, content e-commerce or RAG knowledge base over your backlists."",";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;197;"""For HQs and large accounts based in Vanves (publishing, France Télévisions audiovisual, Audiens social prot";LEGITIME;entreprise cliente basée sur place
-vanves.ts;197;"based in Vanves (publishing, France Télévisions audiovisual, Audiens social protection): AI-native SaaS products cascade";LEGITIME;entreprise cliente basée sur place
 vanves.ts;203;"ored AI-native platforms: RAG knowledge bases over book catalogues, OCR of rights contracts, production and broadcast ma";LEGITIME;base (données, connaissances, nautique…)
 vanves.ts;235;"a: ""Oui, Williams se déplace sur site à Vanves sous 5 jours ouvrés (souvent moins). L'accès s'effectue par la lign";FAUTIF;présence locale suggérée — corrigé
 varces-allieres-et-risset.ts;61;"vices pour les agriculteurs et éleveurs locaux ?"",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
@@ -2482,14 +2470,15 @@ villejuif.ts;67;"vos locaux du Campus Grand Parc, de The HIVE ou d'une zone d'ac
 villejuif.ts;87;"""Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement im";LEGITIME;base (données, connaissances, nautique…)
 villejuif.ts;139;"écosystème Gustave Roussy. Code source, bases et modèles livrés dans votre infrastructure : propriété totale, aucun abon";LEGITIME;base (données, connaissances, nautique…)
 villejuif.ts;249;"a: ""Villejuif est à 20 minutes de Paris-centre, 15 minutes d'Orly et reliée au Grand Paris Express (gare Institut";FAUTIF;présence locale suggérée — corrigé
+villemandeur.ts;68;"vos locaux. Nous convenons de la date avec vous après un premier échange. Interventions : 1 à 5 jours selon le besoin."",";LEGITIME;locaux du client
 villemandeur.ts;52;"forfait mission. Accès Paris 1h15 train depuis Montargis."",";FAUTIF;présence locale suggérée — corrigé
 villemoisson-sur-orge.ts;45;"llemoisson-sur-Orge : sessions dans vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigean";LEGITIME;locaux du client
 villemoisson-sur-orge.ts;45;"vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigeants de la vallée de l'Orge souhaitant";LEGITIME;locaux du client
 villemoisson-sur-orge.ts;46;"llemoisson-sur-Orge : sessions dans vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigean";LEGITIME;locaux du client
 villemoisson-sur-orge.ts;46;"vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigeants de la vallée de l'Orge souhaitant";LEGITIME;locaux du client
+villemomble.ts;142;"based in the ZA La Garenne business park or the Hôtel d'entreprises near the A3/A86. Quote depending on complexity, Euro";LEGITIME;siège du client visé
 villemomble.ts;142;"t 25 avenue du Raincy, and service SMEs based in the ZA La Garenne business park or the Hôtel d'entreprises near the A3/";LEGITIME;entreprise cliente basée sur place
-villemomble.ts;142;"based in the ZA La Garenne business park or the Hôtel d'entreprises near the A3/A86. Quote from 24-48 h depending on com";LEGITIME;entreprise cliente basée sur place
-villemomble.ts;147;"from the Outrebon market): we work on site or remotely, anywhere in France, for scoping workshops and acceptance, then i";LEGITIME;« from » non géographique ou client
+villenave-d-ornon.ts;254;"vos locaux, soit sur un cloud UE (OVHcloud, Scaleway) — pas de transfert hors UE par défaut. Registre des traitements fo";LEGITIME;locaux du client
 villenave-d-ornon.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 villenave-d-ornon.ts;11;"""Axion-IA intervient à Villenave-d'Ornon pour les TPE et PME girondines : viticulteurs des Graves et Pessac-Léognan, a";FAUTIF;présence locale suggérée — corrigé
 villenave-d-ornon.ts;68;"""Kick-off sur site dans vos locaux — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE";LEGITIME;locaux du client
@@ -2497,9 +2486,7 @@ villenave-d-ornon.ts;68;"vos locaux — Centre Commercial Bordeaux Sud, ZAC Mad�
 villenave-d-ornon.ts;132;"a: ""Devis détaillé à partir de 24 à 48 h selon la complexité du projet. Williams se déplace sur site à Ville";FAUTIF;présence locale suggérée — corrigé
 villenave-d-ornon.ts;217;"""How fast is a quote and does Williams travel on site?"",";LEGITIME;déplacement vers le client, sans point de départ
 villenave-d-ornon.ts;218;"pending on project complexity. Williams travels on site to Villenave-d'Ornon — Centre Commercial Bordeaux Sud, ZAC Madèr";FAUTIF;présence locale suggérée — corrigé
-villenave-d-ornon.ts;226;"24 to 48 hours depending on complexity; travel costs calculated by zone, billed separately."",";LEGITIME;déplacement vers le client, sans point de départ
 villenave-d-ornon.ts;238;"a: ""Oui. Williams arrive en TGV à Bordeaux-Saint-Jean puis rejoint Villenave-d'Ornon en tram C (8 km, environ 20 m";FAUTIF;présence locale suggérée — corrigé
-villenave-d-ornon.ts;241;"q: ""Quels secteurs locaux Axion-IA accompagne-t-il à Villenave-d'Ornon ?"",";LEGITIME;locaux (sens courant : acteurs/commerces locaux, locaux d'activité)
 villenave-d-ornon.ts;249;"""Quelles communes proches couvrez-vous depuis Villenave-d'Ornon ?"",";FAUTIF;présence locale suggérée — corrigé
 villeneuve-d-ascq.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 villeneuve-d-ascq.ts;48;"ises — sessions personnalisées dans vos locaux du Parc de la Haute-Borne ou de la Cité scientifique."",";LEGITIME;locaux du client
@@ -2655,13 +2642,14 @@ villeurbanne.ts;895;"""Code, bases et modèles livrés chez vous (hébergement U
 villeurbanne.ts;947;"contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), con";LEGITIME;base (données, connaissances, nautique…)
 villeurbanne.ts;952;"T), Carré de Soie startups — distinctly from Lyon."",";LEGITIME;« from » non géographique ou client
 villeurbanne.ts;1017;"startups, IT integrators and spin-offs from INSA, CPE, UCBL and Inria. We speak the technical language of La Doua. Sove";LEGITIME;« from » non géographique ou client
+villiers-sur-marne.ts;197;"based in the Paris-Est-Marne et Bois territory: program of cascaded portals and logiciel en ligne, centralized AI govern";LEGITIME;siège du client visé
+villiers-sur-marne.ts;235;"vos locaux. Nous convenons de la date avec vous après un premier échange."",";LEGITIME;locaux du client
 villiers-sur-marne.ts;1;"// AUTO-GENERATED 2026-05-27 from GeneratedVilleCopy (T3 batch).";LEGITIME;« from » non géographique ou client
 villiers-sur-marne.ts;65;"""Atelier sur site dans vos locaux — zone d'activité des Hautes-Noues, abords de la ZAC Marne Europe, commer";LEGITIME;locaux du client
 villiers-sur-marne.ts;65;"vos locaux — zone d'activité des Hautes-Noues, abords de la ZAC Marne Europe, commerce de centre-ville ou studio du pôle";LEGITIME;locaux du client
 villiers-sur-marne.ts;133;", conformité RGPD documentée (registre, base légale, durée de conservation). Le code, les prompts et les intégrations re";LEGITIME;base (données, connaissances, nautique…)
 villiers-sur-marne.ts;145;"s (UX/UI, mobile, Web Vitals) reachable from Paris via RER E (Villiers-sur-Marne — Le Plessis-Trévise station, ~18-32 mi";FAUTIF;présence locale suggérée — corrigé
 villiers-sur-marne.ts;197;"""For large accounts and operators based in the Paris-Est-Marne et Bois territory: program of cascaded portals and";LEGITIME;entreprise cliente basée sur place
-villiers-sur-marne.ts;197;"based in the Paris-Est-Marne et Bois territory: program of cascaded portals and SaaS, centralized AI governance, A4/A104";LEGITIME;entreprise cliente basée sur place
 villiers-sur-marne.ts;243;"ocumentons chaque traitement (registre, base légale, durée de conservation) pour vos délégués à la protection des donnée";LEGITIME;base (données, connaissances, nautique…)
 vincennes.ts;23;"s terminus). RER A : Gare de Vincennes (3 min de Gare de Lyon, 7 min de Châtelet-Les-Halles). Paris centre à 7 km. Aérop";LEGITIME;information d'accès client, sans sujet équipe
 vincennes.ts;23;"re de Vincennes (3 min de Gare de Lyon, 7 min de Châtelet-Les-Halles). Paris centre à 7 km. Aéroport Paris-Orly à 18 km,";LEGITIME;information d'accès client, sans sujet équipe
@@ -2887,7 +2875,6 @@ sete.ts;132;"vos locaux à Sète, partout en France. Oui : Frontignan (Saipol, d
 soissons.ts;123;"vos locaux, partout en France. Pour ce type d'acteurs B2B, nous développons des catalogues en ligne, des configurateurs ";LEGITIME;après correction — locaux du client (formule neutre)
 soisy-sous-montmorency.ts;68;"vos locaux à Soisy-sous-Montmorency, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 sollies-pont.ts;76;"vos locaux à Solliès-Pont, partout en France. Nous démarrons généralement sous quelques jours ouvrés."",";LEGITIME;après correction — locaux du client (formule neutre)
-talence.ts;132;"vos locaux à Talence, partout en France. Nos consultants se déplacent à Talence et sur le périmètre TISD — Gradignan, Vi";LEGITIME;après correction — locaux du client (formule neutre)
 tergnier.ts;68;"vos locaux à Tergnier, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 thiers.ts;68;"vos locaux à Thiers, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 thionville.ts;233;"vos locaux à Thionville, partout en France. Oui, Axion-IA accompagne les TPE et PME de Thionville et du bassin frontalie";LEGITIME;après correction — locaux du client (formule neutre)
@@ -2904,7 +2891,6 @@ verrieres-le-buisson.ts;68;"vos locaux à Verrières-le-Buisson, partout en Fran
 viarmes.ts;68;"vos locaux à Viarmes, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 vic-le-comte.ts;68;"vos locaux à Vic-le-Comte, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 villecresnes.ts;68;"vos locaux à Villecresnes, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
-villemomble.ts;119;"vos locaux à Villemomble, partout en France. Nous concevons des sites de santé avec agent conversationnel de prise de RD";LEGITIME;après correction — locaux du client (formule neutre)
 villennes-sur-seine.ts;68;"vos locaux à Villennes-sur-Seine, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 villeparisis.ts;125;"vos locaux à Villeparisis, partout en France. Devis à partir de 24-48 h selon la complexité."",";LEGITIME;après correction — locaux du client (formule neutre)
 villeparisis.ts;251;"vos locaux à Villeparisis, partout en France. Nous travaillons avec PME transport routier, logistique entrepôt et presta";LEGITIME;après correction — locaux du client (formule neutre)
@@ -2984,7 +2970,6 @@ saint-germain-en-laye.ts;220;"vos locaux à Saint-Germain-en-Laye pour les audit
 saint-germain-les-arpajon.ts;52;"vos locaux à Saint-Germain-lès-Arpajon, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 saint-germain-les-arpajon.ts;68;"vos locaux à Saint-Germain-lès-Arpajon, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 saint-gratien.ts;249;"vos locaux à Saint-Gratien, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
-saint-herblain.ts;235;"vos locaux, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 saint-jacques-de-la-lande.ts;68;"vos locaux à Saint-Jacques-de-la-Lande, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 saint-jean-bonnefonds.ts;68;"vos locaux à Saint-Jean-Bonnefonds, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 saint-jorioz.ts;68;"vos locaux à Saint-Jorioz, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
@@ -3046,7 +3031,6 @@ septemes-les-vallons.ts;52;"vos locaux à Septèmes-les-Vallons, partout en Fran
 sete.ts;132;"vos locaux à Sète, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 sete.ts;238;"vos locaux à Sète, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 sete.ts;250;"vos locaux à Sète, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
-sevremoine.ts;235;"vos locaux à Sèvremoine (Maine-et-Loire), partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 simiane-collongue.ts;66;"vos locaux à Simiane-Collongue, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 soisy-sous-montmorency.ts;68;"vos locaux à Soisy-sous-Montmorency, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 soisy-sur-seine.ts;68;"vos locaux à Soisy-sur-Seine, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
@@ -3056,7 +3040,6 @@ sucy-en-brie.ts;233;"vos locaux à Sucy-en-Brie, partout en France, sur place ou
 sury-le-comtal.ts;68;"vos locaux à Sury-le-Comtal, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 surzur.ts;68;"vos locaux à Surzur, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 tain-l-hermitage.ts;68;"vos locaux à Tain-l'Hermitage, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
-talence.ts;128;"vos locaux à Talence, partout en France. Un site vitrine pour un cabinet Médoquine se chiffre vite ; une plateforme SaaS";LEGITIME;après correction — locaux du client (formule neutre)
 tarare.ts;68;"vos locaux à Tarare, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 tarascon.ts;52;"vos locaux à Tarascon, partout en France. Couverture complète des Bouches-du-Rhône nord."",";LEGITIME;après correction — locaux du client (formule neutre)
 tarnos.ts;68;"vos locaux à Tarnos, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
@@ -3065,7 +3048,6 @@ thiers.ts;68;"vos locaux à Thiers, partout en France, sur place ou à distance.
 thionville.ts;233;"vos locaux à Thionville, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 thizy-les-bourgs.ts;68;"vos locaux à Thizy-les-Bourgs, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 thoiry.ts;72;"vos locaux à Thoiry, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
-thonon-les-bains.ts;127;"vos locaux à Thonon-les-Bains, partout en France. Un site vitrine e-commerce pour un commerce du centre-ville se chiffre";LEGITIME;après correction — locaux du client (formule neutre)
 thue-et-mue.ts;68;"vos locaux à Thue et Mue, partout en France. Tarifs transparents."",";LEGITIME;après correction — locaux du client (formule neutre)
 tignieu-jameyzieu.ts;60;"vos locaux à Tignieu-Jameyzieu, partout en France. ROI chiffré contractuel avant mission."",";LEGITIME;après correction — locaux du client (formule neutre)
 toul.ts;68;"vos locaux à Toul, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
@@ -3088,7 +3070,6 @@ valdoie.ts;68;"vos locaux à Valdoie, partout en France, sur place ou à distanc
 valenton.ts;52;"vos locaux à Valenton, partout en France."",";LEGITIME;après correction — locaux du client (formule neutre)
 vallauris.ts;236;"vos locaux, partout en France. Williams se déplace à Vallauris, généralement sous 5 jours ouvrés. La formation collectiv";LEGITIME;après correction — locaux du client (formule neutre)
 vand-uvre-les-nancy.ts;131;"vos locaux, partout en France. Après un premier échange sur votre projet — site vitrine de commerce, plateforme SaaS du ";LEGITIME;après correction — locaux du client (formule neutre)
-vanves.ts;235;"vos locaux à Vanves, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 vaugneray.ts;68;"vos locaux à Vaugneray, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 vaulx-en-velin.ts;131;"vos locaux, partout en France. Après un premier échange sur votre activité — négoce, sous-traitance industrielle ou comm";LEGITIME;après correction — locaux du client (formule neutre)
 vaulx-en-velin.ts;233;"vos locaux à Vaulx-en-Velin, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
@@ -3121,8 +3102,6 @@ villebon-sur-yvette.ts;68;"vos locaux à Villebon-sur-Yvette, partout en France,
 villecresnes.ts;68;"vos locaux à Villecresnes, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 villejuif.ts;249;"vos locaux à Villejuif, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 villemoisson-sur-orge.ts;68;"vos locaux à Villemoisson-sur-Orge, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
-villemomble.ts;249;"vos locaux à Villemomble, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
-villenave-d-ornon.ts;238;"vos locaux à Villenave-d'Ornon, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 villeneuve-d-ascq.ts;236;"vos locaux à Villeneuve-d'Ascq, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 villeneuve-sur-lot.ts;245;"vos locaux à Villeneuve-sur-Lot, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
 villeneuve-sur-yonne.ts;68;"vos locaux à Villeneuve-sur-Yonne, partout en France, sur place ou à distance."",";LEGITIME;après correction — locaux du client (formule neutre)
@@ -3455,7 +3434,7 @@ saint-cyr-l-ecole.ts;235;"vos locaux, comme partout en France."",";LEGITIME;« d
 saint-denis-de-pile.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis-de-pile.ts;68;"vos locaux ou en visio. Nous intervenons partout en France, dans vos locaux. Livrables documentés, tarifs publics."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis-de-pile.ts;68;"vos locaux. Livrables documentés, tarifs publics."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-saint-denis-en-val.ts;68;"vos locaux. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
+saint-denis-en-val.ts;68;"vos locaux. Nous convenons de la date avec vous après un premier échange. Interventions : 1 à 5 jours selon le besoin."",";LEGITIME;locaux du client
 saint-denis-les-bourg.ts;56;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis.ts;110;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 saint-denis.ts;514;"vos locaux — Plaine Saint-Denis, Stade de France, centre-ville et communes Plaine Commune limitrophes (Saint-Ouen, Auber";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
@@ -3686,8 +3665,6 @@ sete.ts;15;"vos locaux. Tarifs publics : Audit sur place dès {{price:audit-flas
 sete.ts;238;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 sevran.ts;233;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 sevran.ts;249;"vos locaux. Le périmètre, le planning et les tarifs sont fixés en amont, sans surprise."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-sevremoine.ts;14;"vos locaux. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnemen";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-sevremoine.ts;16;"vos locaux. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnemen";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 sevremont.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 sevres.ts;234;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 seysses.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
@@ -3729,10 +3706,7 @@ surzur.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se ti
 tain-l-hermitage.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 talange.ts;68;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 talant.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-talence.ts;12;"vos locaux. Code custom, pas de no-code, conformité RGPD intégrée."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-talence.ts;14;"vos locaux. Code custom, pas de no-code, conformité RGPD intégrée."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 talence.ts;132;"vos locaux, notamment à Talence et sur le périmètre TISD — Gradignan, Villenave-d'Ornon, Pessac, Bègles — et plus largem";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-talence.ts;234;"vos locaux. Délai d'intervention sous 5 jours ouvrés."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 talmont-saint-hilaire.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 talmont-saint-hilaire.ts;68;"vos locaux. Déplacement sur site dans votre exploitation, camping, hôtel ou commerce."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 tarascon.ts;68;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
@@ -3911,7 +3885,6 @@ villefranche-sur-mer.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la 
 villefranche-sur-saone.ts;233;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 villefranche-sur-saone.ts;249;"vos locaux. Le périmètre, le planning et les tarifs sont fixés en amont, sans engagement caché."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 villemandeur.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-villemandeur.ts;68;"vos locaux. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 villemoisson-sur-orge.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 villemomble.ts;233;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 villemur-sur-tarn.ts;12;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
@@ -3945,7 +3918,6 @@ villeurbanne.ts;100;"vos locaux villeurbannais, comme partout en France."",";LEG
 villiers-sur-marne.ts;13;"vos locaux. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|f";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 villiers-sur-marne.ts;15;"vos locaux. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|f";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 villiers-sur-marne.ts;129;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
-villiers-sur-marne.ts;235;"vos locaux. Notre délai standard d'intervention sur site est de 5 jours ouvrés après validation du devis."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 vindry-sur-turdine.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 vineuil.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
 vire-normandie.ts;52;"vos locaux."",";LEGITIME;« dans vos locaux » : la journée se tient chez le client (texte P2)
