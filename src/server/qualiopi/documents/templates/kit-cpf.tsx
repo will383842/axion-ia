@@ -54,6 +54,8 @@ const styles = StyleSheet.create({
   },
   racValue: {
     fontSize: 16,
+    // La page impose sa hauteur de ligne en points : sans celle-ci, le montant touche la note.
+    lineHeight: 1.25,
     fontWeight: 800,
     color: C.brique,
     marginBottom: 2,

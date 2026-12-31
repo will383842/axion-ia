@@ -481,6 +481,9 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
     "6a15a48290dfd6fd336474e4148d41c46465b0a0c39a7b2523bb3e96e36bb687",
   // 31/12/2026 (REFONTE-513) : copie d'avant le nouveau dessin.
   "mandat-opco.v1.tsx": "4dd579e7482421bab92aabc49d9e2a0b76e987f5cad2bc7bc791b861d5b68945",
+  // 31/12/2026 (REFONTE-513) : premier dessin, choisi par la photo (`dessin` absent).
+  "contrat-sous-traitance.v2-premier-dessin.tsx":
+    "826c87dd9c49c4d2424bfb8a9457e22bd6b99cbb8c14752e6588fb05a01136eb",
 };
 
 describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
@@ -524,6 +527,7 @@ describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
         // photo (`dessin` absent), pas par le registre.
         "contrat-cadre.v4-premier-dessin.tsx",
         "lettre-mission-v2.v3-premier-dessin.tsx",
+        "contrat-sous-traitance.v2-premier-dessin.tsx",
       ].sort(),
     ).toEqual(Object.keys(EMPREINTES_ARCHIVES).sort());
   });
