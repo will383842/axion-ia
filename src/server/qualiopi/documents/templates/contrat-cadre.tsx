@@ -131,6 +131,25 @@ function champ(valeur: string | null | undefined): string {
 }
 
 /** « 1 000 » → « 1 000 € » ; une valeur qui porte déjà son unité reste telle quelle. */
+/** Largeur d'une carte de partie, en caractères : au-delà, une adresse électronique en sortait. */
+const EMAIL_PAR_LIGNE = 34;
+
+/**
+ * Une adresse électronique est un seul « mot » : très longue, elle est coupée après « @ », « . »,
+ * « - » ou « _ », sans tiret ajouté (REFONTE-507).
+ */
+function emailEnLignes(valeur: string): string {
+  if (valeur.length <= EMAIL_PAR_LIGNE) return valeur;
+  const lignes = [""];
+  for (const morceau of valeur.match(/[^@._-]*[@._-]?/g) ?? []) {
+    for (const bout of morceau.match(new RegExp(`.{1,${EMAIL_PAR_LIGNE}}`, "g")) ?? []) {
+      if (lignes.at(-1)!.length + bout.length > EMAIL_PAR_LIGNE) lignes.push("");
+      lignes[lignes.length - 1] += bout;
+    }
+  }
+  return lignes.filter((l) => l !== "").join("\n");
+}
+
 function capital(valeur: string | null | undefined): string {
   const v = champ(valeur);
   return v === BLANC || v.includes("€") ? v : `${v} €`;
@@ -363,11 +382,11 @@ export function ContratCadrePdf({
                     <P>{`Numéro de TVA intracommunautaire : ${
                       vide(c.tvaIntracom) ? "sans objet." : `${champ(c.tvaIntracom)}.`
                     }`}</P>
-                    <P>{`Adresse électronique de contact : ${champ(c.email)}.`}</P>
+                    <P>{`Adresse électronique de contact : ${emailEnLignes(champ(c.email))}.`}</P>
                   </>
                 ) : (
                   <>
-                    <P>{`${champ(c.societe?.denomination)}, ${champ(c.societe?.forme)}, au capital de ${capital(c.societe?.capital)}, immatriculée sous le numéro SIRET ${champ(c.siret)}, dont le siège est situé ${champ(c.adresse)}, représentée par ${champ(c.prenomNom)}, ${champ(c.qualiteRepresentant)}. Organisme de formation déclaré sous le numéro ${champ(c.numeroDeclaration)} auprès du préfet de la région ${champ(c.regionDeclaration)}. Numéro de TVA intracommunautaire : ${champ(c.tvaIntracom)}. Adresse électronique de contact : ${champ(c.email)}.`}</P>
+                    <P>{`${champ(c.societe?.denomination)}, ${champ(c.societe?.forme)}, au capital de ${capital(c.societe?.capital)}, immatriculée sous le numéro SIRET ${champ(c.siret)}, dont le siège est situé ${champ(c.adresse)}, représentée par ${champ(c.prenomNom)}, ${champ(c.qualiteRepresentant)}. Organisme de formation déclaré sous le numéro ${champ(c.numeroDeclaration)} auprès du préfet de la région ${champ(c.regionDeclaration)}. Numéro de TVA intracommunautaire : ${champ(c.tvaIntracom)}. Adresse électronique de contact : ${emailEnLignes(champ(c.email))}.`}</P>
                     <P>
                       Les personnes qui animent les formations pour votre compte sont appelées «
                       intervenants désignés » (article 7).

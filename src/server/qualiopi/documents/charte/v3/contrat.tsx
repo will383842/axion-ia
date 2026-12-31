@@ -655,7 +655,11 @@ export function ListeCochee({
   return (
     <View>
       {items.map((item, i) => (
-        <View key={i} style={{ flexDirection: "row", marginTop: mm(1.2) }} wrap={false}>
+        <View
+          key={i}
+          style={{ flexDirection: "row", marginTop: mm(1.2) }}
+          wrap={typeof item === "string" && item.length > PUCE_LONGUE}
+        >
           <View style={{ marginTop: 1 }}>
             <Coche {...(couleur === undefined ? {} : { couleur })} />
           </View>
@@ -701,6 +705,11 @@ export function Carte({
   );
 }
 
+/** Au-delà, un champ libre n'est plus une valeur mais un texte. */
+const CHAMP_LONG = 500;
+/** Au-delà, une puce cochée peut dépasser la place restante : elle devient sécable. */
+const PUCE_LONGUE = 1_500;
+
 /** Libellé au-dessus, valeur en gras. `required` et vide : « Non renseigné », dit en clair. */
 export function Champ({
   label,
@@ -715,10 +724,17 @@ export function Champ({
   largeur?: string;
 }): React.ReactElement {
   const vide = value.trim() === "" || value.trim() === "—";
+  // REFONTE-507 — un texte libre long prend toute la largeur et se coupe d'une page à l'autre : en
+  // colonne et d'un seul tenant, il sortait de la page et se perdait.
+  const long = value.length > CHAMP_LONG;
   return (
     <View
-      style={{ width: largeur ?? "100%", paddingRight: mm(3), marginBottom: mm(2) }}
-      wrap={false}
+      style={{
+        width: long ? "100%" : (largeur ?? "100%"),
+        paddingRight: mm(3),
+        marginBottom: mm(2),
+      }}
+      wrap={long}
     >
       <Text style={sc.libelle}>{label}</Text>
       {required && vide ? (

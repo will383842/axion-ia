@@ -325,8 +325,9 @@ export function LettreMissionV2Pdf({
             : ""}
         </Section>
 
-        {/* La fin de la lettre reste d'un bloc : jamais une page qui ne porte que les cadres. */}
-        <View wrap={false}>
+        {/* La fin de la lettre reste d'un bloc : jamais une page qui ne porte que les cadres. Sauf
+            mention expresse très longue : un bloc plus haut que la page serait rogné. */}
+        <View wrap={(data.mentionExpresse ?? "").length > 1_000}>
           <Section titre="8. Tout le reste est dans le contrat-cadre">
             Vous animez la formation avec vos propres méthodes, dans le respect du programme joint.
             La confidentialité, les données personnelles, les prises de vue, la propriété de vos

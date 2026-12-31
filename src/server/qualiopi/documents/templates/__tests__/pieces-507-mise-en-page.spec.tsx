@@ -254,3 +254,80 @@ describe("REFONTE-507, point 8 — contrat-cadre, article 1 : ni tiret ajouté, 
     );
   }
 });
+
+/** Un texte libre de `n` caractères, fait de mots tous différents : un mot perdu se voit. */
+function texteLong(n: number, prefixe: string): { texte: string; mots: string[] } {
+  const mots = Array.from(
+    { length: Math.ceil(n / 8) },
+    (_, i) => `${prefixe}${String(i).padStart(4, "0")}`,
+  );
+  return { texte: mots.join(" "), mots };
+}
+
+/** Chaque mot saisi est imprimé une fois, dans la page : rien de rogné, rien sur le pied. */
+function toutImprime(r: Rendu, mots: string[], margeBasse = mm(24)): string[] {
+  const imprimes = r.pages.flatMap((p) =>
+    p.filter((t) => t.y < 841.89 - margeBasse).flatMap((t) => t.str.match(/[a-z]{2}\d{4}/g) ?? []),
+  );
+  const manquants = mots.filter((m) => !imprimes.includes(m));
+  return [
+    ...(manquants.length > 0 ? [`${manquants.length} mot(s) perdu(s), dont ${manquants[0]}`] : []),
+    ...defauts(r, margeBasse),
+  ];
+}
+
+describe("REFONTE-507, point 9 — champs libres longs", () => {
+  const CHAMPS = ["publicVise", "lieu", "objectif"] as const;
+  for (const champ of CHAMPS) {
+    for (const n of [600, 1_200, 3_000, 6_000]) {
+      it(`conventions, ${champ} de ${n} caractères : tout le texte, dans la page`, async () => {
+        const { texte, mots } = texteLong(n, "ab");
+        const saisie = champ === "objectif" ? { objectifs: [texte] } : { [champ]: texte };
+        for (const [composant, data] of [
+          [ConventionPdf, { ...CONVENTION_486, ...saisie }],
+          [ConventionTripartitePdf, { ...TRIPARTITE_486, ...saisie }],
+        ] as const) {
+          const r = await rendre(composant, { data, identite: IDENTITE_486 });
+          expect(toutImprime(r, mots)).toEqual([]);
+        }
+      }, 300_000);
+    }
+  }
+
+  for (const n of [3_000, 6_000]) {
+    it(`contrat-cadre, adresse de ${n} caractères`, async () => {
+      const { texte, mots } = texteLong(n, "cd");
+      const data = {
+        ...CONTRAT_486,
+        dessin: 3 as const,
+        cocontractant: { ...CONTRAT_486.cocontractant, adresse: texte },
+      };
+      const r = await rendre(ContratCadrePdf, { data, identite: IDENTITE_486 });
+      expect(toutImprime(r, mots)).toEqual([]);
+    }, 300_000);
+
+    it(`lettre de mission, intitulé et mention de ${n} caractères`, async () => {
+      const titre = texteLong(n, "ef");
+      const mention = texteLong(n, "gh");
+      const data = { ...lettre486({ titre: titre.texte }), mentionExpresse: mention.texte };
+      const r = await rendre(LettreMissionV2Pdf, { data, identite: IDENTITE_486 });
+      expect(toutImprime(r, [...titre.mots, ...mention.mots], mm(19))).toEqual([]);
+    }, 300_000);
+  }
+
+  it("contrat-cadre, adresse électronique très longue : elle reste dans la page", async () => {
+    const email = `prenom.compose-tres-long.nom-de-famille-interminable@${"sous-domaine.".repeat(4)}exemple.fr`;
+    for (const base of [CONTRAT_486, CONTRAT_ORGANISME_486]) {
+      const data = { ...base, dessin: 3 as const, cocontractant: { ...base.cocontractant, email } };
+      const r = await rendre(ContratCadrePdf, { data, identite: IDENTITE_486 });
+      expect(defauts(r)).toEqual([]);
+      const colle = r.pages.flatMap((p) => p.map((t) => t.str)).join("");
+      expect(colle.replace(/\s/g, "")).toContain(email);
+      // Dans la carte de droite, pas au-delà : la page fait 595 pt, sa marge 16 mm.
+      const bord = 595.28 - mm(16) - mm(4);
+      expect(
+        r.pages.flat().filter((t) => t.x + t.l > bord && t.str.includes("sous-domaine")),
+      ).toEqual([]);
+    }
+  }, 120_000);
+});
