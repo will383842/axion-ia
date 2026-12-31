@@ -15,7 +15,7 @@ import {
 } from "../../../../tests/unit/refonte/outils/garde-valeurs";
 import { REGIONS } from "@/content/regions";
 import { VILLES, getVille } from "@/content/villes";
-import { estOutreMer } from "@/content/villes/journee-ia-locale";
+import { estOutreMer, TITRE_MAX } from "@/content/villes/journee-ia-locale";
 import { VILLES_PUBLIABLES_CAP } from "@/generated/villes-publiables";
 import { REFONTE } from "@/lib/refonte/pages";
 
@@ -329,6 +329,21 @@ describe("prestation × ville v2027 : indexation", () => {
       }
     }
     expect(titres.size).toBe(8 * 5);
+  });
+
+  it("titre servi : unique et dans la limite de Google, marque comprise, pour TOUTES les villes", async () => {
+    const servis = await Promise.all(
+      VILLES.flatMap((ville) =>
+        FAMILLES_CLES.map(async (famille) => {
+          const { title } = await metaPrestationVille(ville, famille, {});
+          return typeof title === "string"
+            ? `${title} · Axion-IA.com`
+            : (title as { absolute: string }).absolute;
+        }),
+      ),
+    );
+    expect(servis.filter((t) => t.length > TITRE_MAX)).toEqual([]);
+    expect(new Set(servis).size).toBe(servis.length);
   });
 });
 
