@@ -21,8 +21,8 @@ export interface ContenuFamille {
   /** Pictogramme (voir `Pictos`). */
   picto: "formation" | "audit" | "mise-en-place" | "coaching" | "site";
   h1: { avant: string; apres?: string };
-  /** Fin du titre de page : « <Nom> {a} : <accroche> ». */
-  accroche: string;
+  /** Fins possibles du titre de page, « <Nom> {a} : <accroche> », de la plus parlante à la plus courte. */
+  accroches: ReadonlyArray<string>;
   appui: string;
   etapesSousTitre: string;
   etapes: ReadonlyArray<{ titre: string; texte: string }>;
@@ -38,7 +38,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     cheminVille: "/formations/par-ville",
     picto: "formation",
     h1: { avant: "Formations IA pour vos équipes " },
-    accroche: "vos équipes formées",
+    accroches: ["vos équipes formées"],
     appui: "Des équipes plus efficaces, formées sur leurs propres tâches, {a}.",
     etapesSousTitre: "Dans vos locaux ou à distance.",
     etapes: [
@@ -74,7 +74,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     cheminVille: "/audit/par-ville",
     picto: "audit",
     h1: { avant: "Audit IA en entreprise " },
-    accroche: "où l’IA vous fait gagner du temps",
+    accroches: ["où l’IA vous fait gagner du temps", "où gagner du temps"],
     appui: "Où l’IA vous fait gagner du temps, tâche par tâche, {a}.",
     etapesSousTitre: "Un audit sur mesure.",
     etapes: [
@@ -110,7 +110,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     cheminVille: "/implementation/par-ville",
     picto: "mise-en-place",
     h1: { avant: "Mise en place de l’IA " },
-    accroche: "l’IA branchée sur vos tâches",
+    accroches: ["sur vos tâches"],
     appui:
       "Les tâches répétitives se préparent sans vous\u00a0: l’IA branchée sur vos outils, {a}.",
     etapesSousTitre: "Du plus simple au plus complexe.",
@@ -147,7 +147,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     cheminVille: "/un-a-un/par-ville",
     picto: "coaching",
     h1: { avant: "Coaching IA ", apres: "\u00a0: une journée à deux, sur vos vraies tâches" },
-    accroche: "une journée à deux",
+    accroches: ["une journée à deux", "à deux"],
     appui: "Une journée en tête-à-tête, pour un dirigeant ou un collaborateur, {a}.",
     etapesSousTitre: "Dans vos locaux ou à distance.",
     etapes: [
@@ -180,7 +180,7 @@ export const FAMILLES: Readonly<Record<FamillePrestation, ContenuFamille>> = {
     cheminVille: "/sites-web-augmentes/par-ville",
     picto: "site",
     h1: { avant: "Sites web IA " },
-    accroche: "un site qui travaille pour vous",
+    accroches: ["un site qui travaille pour vous", "un site qui travaille"],
     appui: "Des demandes clients qui ne restent plus sans réponse, même le soir, {a}.",
     etapesSousTitre: "Du site vitrine au site de service.",
     etapes: [
