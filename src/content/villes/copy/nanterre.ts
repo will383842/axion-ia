@@ -334,7 +334,7 @@ export const NANTERRE_COPY: VilleCopy = {
           {
             step: "Remote framing",
             detail:
-              "Confidential brief to understand your existing stack (CMS, ERP, CRM, intranet), your sector — concessions/construction, automotive equipment, La Défense Ouest finance, research — and the scope of the targeted website or logiciel en ligne platform. Quote delivered depending on complexity.",
+              "Confidential brief to understand your existing stack (CMS, ERP, CRM, intranet), your sector — concessions/construction, automotive equipment, La Défense Ouest finance, research — and the scope of the targeted website or online software platform. Quote delivered depending on complexity.",
           },
           {
             step: "On-site kick-off in Nanterre",

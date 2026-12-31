@@ -137,7 +137,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
       en: {
         hero: "Châtenay-Malabry is not just another commuter suburb: since September 2024, Lidl France's head office (nearly 1,000 staff, ~40,000 sqm) has moved into the LaVallée eco-district, built on the former École Centrale Paris campus. Around that anchor, the local fabric stays highly fragmented — about 2,031 businesses, nearly three quarters in retail and services, mostly micro-firms under ten staff (town centre, rue Jean Longuet, Zone Europe, Appert-Justice project). Axion-IA.com builds AI-augmented websites and SaaS platforms for these structures: custom code, EU/GDPR hosting, UX/UI, mobile, multi-CMS e-commerce and conversational AI, with no vendor lock-in.",
         whyHere: [
-          "Lidl France's head office at LaVallée and its tertiary campus draw in suppliers, logistics subcontractors and B2B services around Châtenay-Malabry: direct ground for supplier portals, vertical logiciel en ligne platforms and AI-native corporate sites.",
+          "Lidl France's head office at LaVallée and its tertiary campus draw in suppliers, logistics subcontractors and B2B services around Châtenay-Malabry: direct ground for supplier portals, vertical online software platforms and AI-native corporate sites.",
           "The LaVallée eco-district (former École Centrale, France's first development SEMOP) mixes 40,000 sqm of offices, 15,000 sqm of retail and an urban farm: shops, restaurants and new brands need e-commerce storefronts and online booking, not static sites.",
           "The real fabric is dominated by local micro-firms (~73.6% retail/services, 16% with 1 to 9 staff): butcher, greengrocer, fishmonger, caterers, town-centre and rue Jean Longuet professionals — ideal targets for a mobile-first site with ordering and a RAG chatbot on the catalogue.",
           "The departure of the Pharmacy Faculty and the anti-doping laboratory to Saclay frees up ~13 hectares for a future economic district: incoming businesses need platforms that scale from day one, designed AI-native rather than patched later.",
@@ -186,7 +186,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native SaaS platform",
             detail:
-              "For mid-caps and structured players in the Vallée Sud Grand Paris area wanting an AI-native logiciel en ligne platform: scalable architecture, conversational agents, semantic search, CRM/ERP integrations, ready for the future economic district on the former pharmacy site.",
+              "For mid-caps and structured players in the Vallée Sud Grand Paris area wanting an AI-native online software platform: scalable architecture, conversational agents, semantic search, CRM/ERP integrations, ready for the future economic district on the former pharmacy site.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -198,7 +198,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com build websites and SaaS platforms in Châtenay-Malabry?",
-            a: "Yes. We build AI-augmented showcase sites, e-commerce and logiciel en ligne platforms for businesses in Châtenay-Malabry and neighbouring towns (Antony, Sceaux, Clamart, Le Plessis-Robinson), from rue Jean Longuet retail to LaVallée eco-district suppliers. Custom code, EU/GDPR hosting, on-site kick-off.",
+            a: "Yes. We build AI-augmented showcase sites, e-commerce and online software platforms for businesses in Châtenay-Malabry and neighbouring towns (Antony, Sceaux, Clamart, Le Plessis-Robinson), from rue Jean Longuet retail to LaVallée eco-district suppliers. Custom code, EU/GDPR hosting, on-site kick-off.",
           },
           {
             q: "Do you support shops and brands in the LaVallée eco-district?",
@@ -206,7 +206,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the B2B suppliers around the Lidl head office?",
-            a: "Yes. The arrival of Lidl France's head office (~1,000 staff) at LaVallée creates B2B service demand around Châtenay-Malabry: supplier portals, client areas, vertical logiciel en ligne platforms and AI automations (lead qualification, document generation, support). We build these in custom code, with no vendor lock-in.",
+            a: "Yes. The arrival of Lidl France's head office (~1,000 staff) at LaVallée creates B2B service demand around Châtenay-Malabry: supplier portals, client areas, vertical online software platforms and AI automations (lead qualification, document generation, support). We build these in custom code, with no vendor lock-in.",
           },
           {
             q: "What is the turnaround for a website / SaaS quote in Châtenay-Malabry?",

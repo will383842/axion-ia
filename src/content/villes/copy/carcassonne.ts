@@ -143,7 +143,7 @@ export const CARCASSONNE_COPY: VilleCopy = {
         whyHere: [
           "International heritage tourism drives demand: with a UNESCO Cité ranked France's 3rd national monument, over 4 million visitors across the area and a Ryanair-only Salvaza airport (London Stansted, Manchester, Brussels-Charleroi, Dublin), hotels, gîtes and visitor sites need AI-driven booking engines and multilingual FR/EN/ES shops.",
           "The wine sector rings the city — AOC Minervois, Corbières, Cabardès, Malepère: we build online wine shops with AI recommendation, alcohol-shipping compliance and wine-tourism booking (tastings), without adding workload at the estate.",
-          "Carcassonne is home to rare luxury leather-goods know-how (Algo / Groupe AS, client Maison Goyard, La Manufacture and La Malleterie workshops, Béragne business park in Trèbes): for such players and their subcontractors we deliver premium showcases, B2B portals and AI-augmented internal production-tracking logiciel en ligne.",
+          "Carcassonne is home to rare luxury leather-goods know-how (Algo / Groupe AS, client Maison Goyard, La Manufacture and La Malleterie workshops, Béragne business park in Trèbes): for such players and their subcontractors we deliver premium showcases, B2B portals and AI-augmented internal production-tracking online software.",
           "The local fabric is TPE/SME-dominated (of ~4,365 businesses, ~2,078 micro-firms and ~224 SMEs) and service-driven: our sites and SaaS are sized for freelancers, shopkeepers and family estates, not large-account IT departments.",
         ],
         methodology: [

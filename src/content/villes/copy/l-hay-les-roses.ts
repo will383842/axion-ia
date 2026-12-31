@@ -144,7 +144,7 @@ export const L_HAY_LES_ROSES_COPY: VilleCopy = {
           "The arrival of line 14 (L'Haÿ-les-Roses station, rue de Bicêtre / rue de Lallier) and the new shops of the Lallier and Paul Hochart zones create a wave of local micro-businesses — restaurants, services, neighbourhood retail — that need a fast mobile site with booking and online quoting, not a static brochure.",
           "The dominant fabric of L'Haÿ-les-Roses is the building trades (~440 specialised construction firms) and automotive trade/repair (~455 firms): for these professions we build sites with instant AI quoting, online booking, job tracking and automated follow-ups.",
           "One station from the Institut Gustave Roussy (Europe's leading cancer research centre) via the neighbouring Villejuif – Gustave Roussy station, the town attracts health professionals, independents and para-medical services: we design booking platforms and customer assistants that are GDPR-compliant, with data hosted in Europe.",
-          "Part of the Grand-Orly Seine Bièvre territory (24 communes, ~35,000 businesses, ~300,000 jobs), the town benefits from a dense B2B basin: our bespoke sites and logiciel en ligne also target the tertiary SMEs moving into the office hub of the Lallier zone.",
+          "Part of the Grand-Orly Seine Bièvre territory (24 communes, ~35,000 businesses, ~300,000 jobs), the town benefits from a dense B2B basin: our bespoke sites and online software also target the tertiary SMEs moving into the office hub of the Lallier zone.",
         ],
         methodology: [
           {

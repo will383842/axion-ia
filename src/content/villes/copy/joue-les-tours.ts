@@ -142,7 +142,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
         hero: "In Joué-lès-Tours, the second city of Tours Métropole Val de Loire, the local fabric plays out on three fronts: the southern business parks (Liodière, Gutenberg, Cugnot, the Artisans zone) and their workshops, craftspeople and SMEs; the Deux Lions district with its University of Tours site (Polytech Tours, law faculty) and the L'Heure Tranquille shopping centre; and the conversion of the former Michelin site into the « Les Carmeries » business district (100,000 m² of offices, 5,000 jobs targeted long term). Axion-IA.com designs AI-augmented websites and SaaS platforms for these organisations: qualified quote requests, assisted catalogues, client portals. Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR, no vendor lock-in.",
         whyHere: [
           "The 60+ companies in the Liodière business park and the workshops of the Gutenberg and Cugnot industrial zones need sites that qualify a B2B quote request and present a technical catalogue — not a decorative showcase.",
-          "The Deux Lions district concentrates the University of Tours (Polytech Tours, ~1,100 computer-science students, law faculty, IAE) and the « (S)TART'ère » business incubator: a pool of young companies and logiciel en ligne projects for which an AI-native platform is the product itself.",
+          "The Deux Lions district concentrates the University of Tours (Polytech Tours, ~1,100 computer-science students, law faculty, IAE) and the « (S)TART'ère » business incubator: a pool of young companies and online software projects for which an AI-native platform is the product itself.",
           "The shops of L'Heure Tranquille (~60 stores, tram line A terminus) and the new timber hamlet opened in late 2025 (restaurant, florist, bakery) are local retail: online ordering, AI-assisted booking and loyalty.",
           "The future « Les Carmeries » business district (former Michelin site, deliveries 2027-2028) will host tertiary activities: we support, ahead of time, the organisations projecting into it on their web platforms and business portals.",
         ],
@@ -206,7 +206,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the young companies of the « (S)TART'ère » incubator and the Deux Lions ecosystem?",
-            a: "Yes. The « (S)TART'ère » incubator and the proximity of the University of Tours (Polytech Tours, IAE, law faculty) generate logiciel en ligne projects for which the AI-native web platform is the product. We build the custom application, with EU hosting and code your teams control.",
+            a: "Yes. The « (S)TART'ère » incubator and the proximity of the University of Tours (Polytech Tours, IAE, law faculty) generate online software projects for which the AI-native web platform is the product. We build the custom application, with EU hosting and code your teams control.",
           },
           {
             q: "Can you do e-commerce for an L'Heure Tranquille shop or a Liodière workshop?",

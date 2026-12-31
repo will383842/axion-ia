@@ -931,7 +931,7 @@ export const PERPIGNAN_COPY: VilleCopy = {
       en: {
         hero: "In Perpignan, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Perpignan kick-off, remote iterations.",
         whyHere: [
-          "Perpignan web et logiciels en ligne projects: agri-food logistics (Saint-Charles International, Europe's leading fruit & vegetable hub), agri-food (Cémoi), renewable energy (Tecnosud-DERBI), Catalan winegrowing, Mediterranean SMEs.",
+          "Perpignan web and online software projects: agri-food logistics (Saint-Charles International, Europe's leading fruit & vegetable hub), agri-food (Cémoi), renewable energy (Tecnosud-DERBI), Catalan winegrowing, Mediterranean SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Agri logistics & energy: business platforms, tracking, traceability and agents — a natural fit with Saint-Charles International. EU hosting, strict GDPR.",

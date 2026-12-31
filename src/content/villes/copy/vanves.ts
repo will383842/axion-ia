@@ -194,7 +194,7 @@ export const VANVES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-team product program",
             detail:
-              "For HQs and large accounts based in Vanves (publishing, France Télévisions audiovisual, Audiens social protection): AI-native logiciel en ligne products cascaded across several teams, in retainer mode.",
+              "For HQs and large accounts based in Vanves (publishing, France Télévisions audiovisual, Audiens social protection): AI-native online software products cascaded across several teams, in retainer mode.",
           },
         ],
         faq: [

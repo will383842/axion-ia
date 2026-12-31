@@ -139,7 +139,7 @@ export const TALENCE_COPY: VilleCopy = {
         hero: "Axion-IA.com designs websites and AI-augmented SaaS platforms in Talence (33), the southern inner ring of Bordeaux and a major scientific campus of Nouvelle-Aquitaine. We work with research spin-offs from the Haut-Carré domain, start-ups supported by the Talence Pépinière incubator and TISD, the laboratories of the Peixotto campus (LaBRI, IMS, ISM) and the healthcare professionals of the Médoquine district. AI-native platforms — RAG chatbots, semantic search, conversational agents —, showcase sites and multi-CMS e-commerce stores, all in custom code, hosted in the European Union and GDPR-compliant.",
         whyHere: [
           "Talence is not a city of corporate HQs: it is a scientific campus (Université de Bordeaux Peixotto/Bordes, Bordeaux INP/ENSEIRB-MATMECA, ENSC, Arts et Métiers, Bordeaux Sciences Agro, KEDGE). Our core local target = deeptech spin-offs that need a credible web product to raise funds and sell.",
-          "The Haut-Carré domain hosts research-born start-ups, and SATT Aquitaine (Aquitaine Science Transfert) commercialises the site's patents: these founders have AI building blocks to turn into usable logiciel en ligne, not lab demos.",
+          "The Haut-Carré domain hosts research-born start-ups, and SATT Aquitaine (Aquitaine Science Transfert) commercialises the site's patents: these founders have AI building blocks to turn into usable online software, not lab demos.",
           "TISD (Talence Innovation Sud Développement) and the Talence Pépinière support up to 18 young companies across South Bordeaux (Talence, Gradignan, Villenave-d'Ornon), often in ICT, biotech and optics-laser. We build their showcase and product platform during incubation.",
           "Dense local fabric around Médoquine and the Forum: healthcare professionals, legal and consulting practices, retailers. For them we deliver e-commerce sites, online booking and simple AI assistants, hosted in the EU.",
         ],
@@ -187,7 +187,7 @@ export const TALENCE_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom AI-native SaaS",
             detail:
-              "For scaled Haut-Carré deeptech spin-offs and software publishers: full AI-native logiciel en ligne platform (agents, RAG, client portal), robust architecture, research data sovereignty.",
+              "For scaled Haut-Carré deeptech spin-offs and software publishers: full AI-native online software platform (agents, RAG, client portal), robust architecture, research data sovereignty.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -199,7 +199,7 @@ export const TALENCE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with research-born start-ups from the Talence campus?",
-            a: "Yes, that is our priority local target. We support Haut-Carré domain spin-offs, projects commercialised by SATT Aquitaine and young companies from the Talence Pépinière / TISD to turn a laboratory technology (cognitics, AI, data processing) into commercially usable logiciel en ligne and product sites.",
+            a: "Yes, that is our priority local target. We support Haut-Carré domain spin-offs, projects commercialised by SATT Aquitaine and young companies from the Talence Pépinière / TISD to turn a laboratory technology (cognitics, AI, data processing) into commercially usable online software and product sites.",
           },
           {
             q: "Do you do e-commerce and multi-CMS, or only custom AI?",
@@ -211,7 +211,7 @@ export const TALENCE_COPY: VilleCopy = {
           },
           {
             q: "How fast do you provide a quote for my site or SaaS project?",
-            a: "From 24 to 48 hours depending on complexity, after a framing exchange. A showcase site for a Médoquine practice is quick to cost; an AI-native logiciel en ligne platform for a deeptech spin-off requires deeper framing of data and integrations.",
+            a: "From 24 to 48 hours depending on complexity, after a framing exchange. A showcase site for a Médoquine practice is quick to cost; an AI-native online software platform for a deeptech spin-off requires deeper framing of data and integrations.",
           },
           {
             q: "Do you work beyond Talence, across South Bordeaux?",

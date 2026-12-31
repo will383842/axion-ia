@@ -142,7 +142,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
         hero: "In Valenciennes, web and SaaS aren't built like in a services metropolis: they serve a highly specialised industrial fabric. The Toyota plant in Onnaing (around 5,000 staff, one vehicle every 58 seconds) and its network of automotive subcontractors, the Alstom rail hub at Petite-Forêt and Crespin (around 4,000 staff, formerly Bombardier), the Valenciennes headquarters of the European Union Agency for Railways (ERA) and the studios of the Serre Numérique (video games, serious games, 3D animation around the Rubika school) each have radically different digital needs. In Valenciennes, Axion-IA.com designs AI-augmented websites and SaaS platforms — UX/UI, mobile, multi-CMS e-commerce, conversational agents and semantic search — for these equipment suppliers, rail vendors, digital studios and the micro-businesses and SMEs of the Hainaut, with owned code and EU, GDPR-compliant hosting.",
         whyHere: [
           "Automotive and rail subcontracting: around Toyota Onnaing and the Alstom sites at Petite-Forêt/Crespin orbit equipment makers and suppliers who need supplier portals, parts catalogues with an e-commerce configurator, and AI search across large technical bills of materials — not a simple brochure site.",
-          "Serre Numérique digital cluster: the video game, serious game and 3D animation studios from the Rubika ecosystem need fast build sites/portfolios, distribution platforms and logiciel en ligne tools to organise their production pipeline — a very different use case from the industrial firm next door.",
+          "Serre Numérique digital cluster: the video game, serious game and 3D animation studios from the Rubika ecosystem need fast build sites/portfolios, distribution platforms and online software tools to organise their production pipeline — a very different use case from the industrial firm next door.",
           "Transport and compliance ecosystem: with the EU Agency for Railways (ERA) headquarters and the i-Trans cluster, the Valenciennes area concentrates players for whom regulatory documentation, traceability and compliance reporting are central — ideal ground for AI platforms doing document search and standards synthesis.",
           "Activity zones and logistics: the Vallée de l'Escaut and Prouvy/Rouvignies parks and the Petite-Forêt – Valenciennes Nord hub (150+ companies, around 4,000 jobs) bring together industry, logistics and retail; we deploy B2B e-commerce, order tracking and smart forms tailored to Hainaut SMEs there.",
         ],
@@ -190,7 +190,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom business SaaS",
             detail:
-              "For industrial and logistics mid-caps in the Vallée de l'Escaut and Prouvy/Rouvignies parks: custom logiciel en ligne app (supplier portal, document management, production tracking) integrated with the ERP, with AI agents and dashboards.",
+              "For industrial and logistics mid-caps in the Vallée de l'Escaut and Prouvy/Rouvignies parks: custom online software app (supplier portal, document management, production tracking) integrated with the ERP, with AI agents and dashboards.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -206,7 +206,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Serre Numérique studios?",
-            a: "Yes. For the video game, serious game and 3D animation studios from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and logiciel en ligne tools to organise production pipelines, with EU, GDPR-compliant hosting.",
+            a: "Yes. For the video game, serious game and 3D animation studios from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and online software tools to organise production pipelines, with EU, GDPR-compliant hosting.",
           },
           {
             q: "Can you handle rail-sector regulatory documentation?",

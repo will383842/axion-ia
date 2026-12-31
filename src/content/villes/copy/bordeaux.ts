@@ -902,7 +902,7 @@ export const BORDEAUX_COPY: VilleCopy = {
       en: {
         hero: "In Bordeaux, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Bordeaux kick-off, remote iterations.",
         whyHere: [
-          "Bordeaux web et logiciels en ligne projects: aeronautics-defence (Aerospace Valley, Dassault, ArianeGroup), wine & wine-tourism (8 AOC, Cité du Vin), French Tech digital hub (OVH, Cdiscount, H7 Bassins à Flot), Euratlantique business district.",
+          "Bordeaux web and online software projects: aeronautics-defence (Aerospace Valley, Dassault, ArianeGroup), wine & wine-tourism (8 AOC, Cité du Vin), French Tech digital hub (OVH, Cdiscount, H7 Bassins à Flot), Euratlantique business district.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Wine e-commerce & wine-tourism: recommendation, generated sheets, multilingual shopping assistant — a strong lever for Bordeaux's export wine sector.",

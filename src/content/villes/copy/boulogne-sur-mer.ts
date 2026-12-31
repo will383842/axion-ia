@@ -155,7 +155,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
           {
             step: "Kick-off in Boulogne-sur-Mer",
             detail:
-              "We come on site, to Capécure, to the filleting workshop, the cold store or the shop, to observe a lot's real journey — from the fish auction to dispatch — and define the architecture of the website or logiciel en ligne platform.",
+              "We come on site, to Capécure, to the filleting workshop, the cold store or the shop, to observe a lot's real journey — from the fish auction to dispatch — and define the architecture of the website or online software platform.",
           },
           {
             step: "AI-native design",

@@ -899,7 +899,7 @@ export const TOULOUSE_COPY: VilleCopy = {
       en: {
         hero: "In Toulouse, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Toulouse kick-off, remote iterations.",
         whyHere: [
-          "Toulouse web et logiciels en ligne projects: aerospace & defence (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, French Tech scale-ups, Labège-Innopole services.",
+          "Toulouse web and online software projects: aerospace & defence (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, French Tech scale-ups, Labège-Innopole services.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Massive technical documentation (aero/defence): RAG, semantic search and agents on your repositories — EU hosting, strict GDPR, confidentiality.",

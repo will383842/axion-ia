@@ -137,7 +137,7 @@ export const STAINS_COPY: VilleCopy = {
       en: {
         hero: "In Stains, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We serve both the social and solidarity economy organisations of the Thorez hub (Clos Saint-Lazare) and the SMEs of the Cerisaie, Tartres and Gambetta business zones. Quote depending on project complexity, EU hosting, code and data yours. On-site Stains kick-off, remote iterations.",
         whyHere: [
-          "Stains web et logiciels en ligne projects: social-economy organisations of the Thorez hub (nonprofits, work-integration enterprises), urban-farming players such as Novaedia (Ferme des Possibles) or Les Alchimistes, and SMEs of the Cerisaie, Tartres Nord and Gambetta business zones.",
+          "Stains web and online software projects: social-economy organisations of the Thorez hub (nonprofits, work-integration enterprises), urban-farming players such as Novaedia (Ferme des Possibles) or Les Alchimistes, and SMEs of the Cerisaie, Tartres Nord and Gambetta business zones.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick; budgets calibrated for very small businesses and nonprofit structures.",
           "Augment the existing site (widget, API, plugin on a WordPress or WooCommerce site) or a bespoke AI-native platform, whichever pays off best at 18 months for a Plaine Commune organisation.",
           "Sensitive social and beneficiary data (work integration, support services): strict EU hosting, GDPR-sovereign AI chain — a key point for Stains social-economy players.",

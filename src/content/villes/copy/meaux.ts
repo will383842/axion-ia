@@ -144,7 +144,7 @@ export const MEAUX_COPY: VilleCopy = {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Meaux, sub-prefecture of Seine-et-Marne at the heart of the Brie region. Our ground: the AOP food sector (Société Fromagère de Meaux Saint-Faron in the North industrial zone, Moutarderie Pommery), the healthcare hub around the Grand Hôpital de l'Est Francilien (GHEF) and its subcontractors, the logistics of the Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, Les Saisons de Meaux shopping center) and the agglomeration's craftspeople and retailers. We deliver in custom code, EU/GDPR hosting, with RAG chatbot, semantic search and business automation — no no-code, no vendor lock-in.",
         whyHere: [
           "Brie AOP food sector: for producers like the Société Fromagère de Meaux Saint-Faron (Brie de Meaux and Brie de Melun AOP) or Moutarderie Pommery, we build showcase and e-commerce sites with batch/ripening traceability, AI-enriched product sheets and a checkout compliant with AOP labelling — multi-CMS (WooCommerce, Shopify, Prestashop) or custom platform.",
-          "GHEF healthcare hub: around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre, several thousand staff), we equip medical providers, clinics and subcontractors with portals and logiciel en ligne featuring semantic search and RAG chatbots, while respecting health-data hosting and GDPR.",
+          "GHEF healthcare hub: around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre, several thousand staff), we equip medical providers, clinics and subcontractors with portals and online software featuring semantic search and RAG chatbots, while respecting health-data hosting and GDPR.",
           "Logistics and e-commerce of the Parc d'Activités du Pays de Meaux: for the players along the RN3/A140 (Gaches Chimie, C&A and Prologis platforms, Les Saisons de Meaux retailers), we develop B2B portals, order tracking, automated quotes and AI-driven ERP/WMS integrations.",
           "Craftspeople, retailers and SMEs of the Meaux basin: for businesses in the La Hayette business zone in Mareuil-lès-Meaux and the town center, we create fast mobile-first sites (polished UX/UI, zero CLS) with booking, automated quotes and customer follow-ups.",
         ],
@@ -208,7 +208,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Can you develop a compliant platform for healthcare players linked to the GHEF in Meaux?",
-            a: "Yes. Around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre), we equip providers, clinics and medical subcontractors with portals and logiciel en ligne featuring RAG chatbots and semantic search. We apply the required health-data hosting, GDPR minimisation and a processing register from design stage.",
+            a: "Yes. Around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre), we equip providers, clinics and medical subcontractors with portals and online software featuring RAG chatbots and semantic search. We apply the required health-data hosting, GDPR minimisation and a processing register from design stage.",
           },
           {
             q: "Do you work with companies in the Parc d'Activités du Pays de Meaux and the La Hayette business zone?",

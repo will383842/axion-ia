@@ -49,7 +49,7 @@ export const CLERMONT_FERRAND_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME clermontoises et auvergnates — site vitrine pour sous-traitants Michelin et acteurs aéronautique (Auvergne Aéronautique), espace client pour coopératives Limagrain et filière agro AOP, dashboard métier connecté à votre ERP industriel, GPAO ou CRM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Clermont-Ferrand and Auvergne SMEs — showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Clermont-Ferrand and Auvergne SMEs — showcase site for Michelin sub-contractors and aerospace players (Auvergne Aéronautique), customer space for Limagrain cooperatives and AOP agri-food chain, business dashboard connected to your industrial ERP, GPAO or CRM. Axion-IA.com design system, European hosting.",
     },
   },
 

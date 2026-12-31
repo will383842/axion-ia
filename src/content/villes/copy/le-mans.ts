@@ -50,7 +50,7 @@ export const LE_MANS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME sarthoises — site vitrine pour assurance mutualiste, mobilité et automobile, espace client interactif Novaxis ou pôle iD4CAR, dashboard métier connecté à votre CRM/ERP ou systèmes assurance. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Sarthe SMEs — showcase site for mutual insurance, mobility and automotive (Covéa/MMA, ACO, Renault ACI), interactive customer space for Novaxis or iD4CAR cluster, business dashboard connected to your CRM/ERP or insurance systems. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Sarthe SMEs — showcase site for mutual insurance, mobility and automotive (Covéa/MMA, ACO, Renault ACI), interactive customer space for Novaxis or iD4CAR cluster, business dashboard connected to your CRM/ERP or insurance systems. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -896,7 +896,7 @@ export const LE_MANS_COPY: VilleCopy = {
       en: {
         hero: "In Le Mans, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Le Mans kick-off, remote iterations.",
         whyHere: [
-          "Le Mans web et logiciels en ligne projects: insurance (MMA/Covéa HQs), mobility & automotive (Renault ACI), acoustics research, Sarthe SMEs.",
+          "Le Mans web and online software projects: insurance (MMA/Covéa HQs), mobility & automotive (Renault ACI), acoustics research, Sarthe SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Insurance & administration: customer portals, contract/claims automation, agents and RAG on your documents — a natural fit in Le Mans with Covéa. EU hosting, strict GDPR.",

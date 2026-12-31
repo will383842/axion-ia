@@ -139,7 +139,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
           "Hébergement en Union européenne, conformité RGPD et AI Act intégrées dès la conception, données clients cartographiées et minimisées. Devis selon la complexité. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA appliquée — du site de réservation pour le nautisme de Port Santa Lucia à la plateforme en ligne métier pour les PME des Technoparcs Epsilon. Aucun lock-in : code, contenus et accès restent à votre nom, reprenables par vos équipes ou tout prestataire du bassin Fréjus-Saint-Raphaël.",
       },
       en: {
-        hero: "Saint-Raphaël (Var) combines two economies few towns hold together: an intense coastal tourism and boating hub — Port Santa Lucia (1,636 berths, the 3rd-largest marina on the Côte d'Azur), the Clean Port-certified Old Port, the Valescure Golf course (1895) and its Najeti hotel offering — and a genuine B2B technology layer, the Epsilon I and II technology parks (38 ha) home to cosmetics, pharmaceuticals, molecular biology, precision mechanics and industrial computing firms. In Saint-Raphaël, Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for both worlds: booking engines and e-commerce for seafront hospitality and boating, and business portals and logiciel en ligne apps for the SMEs of the Epsilon parks and the Fréjus-Saint-Raphaël basin.",
+        hero: "Saint-Raphaël (Var) combines two economies few towns hold together: an intense coastal tourism and boating hub — Port Santa Lucia (1,636 berths, the 3rd-largest marina on the Côte d'Azur), the Clean Port-certified Old Port, the Valescure Golf course (1895) and its Najeti hotel offering — and a genuine B2B technology layer, the Epsilon I and II technology parks (38 ha) home to cosmetics, pharmaceuticals, molecular biology, precision mechanics and industrial computing firms. In Saint-Raphaël, Axion-IA.com designs AI-augmented websites and online software platforms for both worlds: booking engines and e-commerce for seafront hospitality and boating, and business portals and online software apps for the SMEs of the Epsilon parks and the Fréjus-Saint-Raphaël basin.",
         whyHere: [
           "Hotels, restaurants and boat rentals on the seafront and at Port Santa Lucia: we deploy sites with online booking, payment and summer peak-season handling — from the Old Port to the Valescure district and the Agay calanque.",
           "High-tech SMEs of the Epsilon I (Isaac Newton street, ISO 14001) and Epsilon II technology parks — cosmetics, pharma, molecular biology, precision mechanics, engineering: we build custom business SaaS platforms, B2B catalogues and client portals, not mere brochure sites.",
@@ -190,7 +190,7 @@ export const SAINT_RAPHAEL_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom SaaS platform",
             detail:
-              "For Fréjus-Saint-Raphaël basin mid-caps and Epsilon publishers/industrials (cosmetics, pharma, precision mechanics): AI-native logiciel en ligne app, client area, ERP/CRM integrations, semantic search and agents.",
+              "For Fréjus-Saint-Raphaël basin mid-caps and Epsilon publishers/industrials (cosmetics, pharma, precision mechanics): AI-native online software app, client area, ERP/CRM integrations, semantic search and agents.",
           },
           {
             sizeLabel: "Large enterprise",

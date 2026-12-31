@@ -41,7 +41,7 @@ export const TOULON_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises toulonnaises — site vitrine pour sous-traitants défense maritime et acteurs du Pôle Mer Méditerranée, espace client interactif, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Toulon SMEs — showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Toulon SMEs — showcase site for maritime defence subcontractors and Pôle Mer Méditerranée players, interactive customer space, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -896,7 +896,7 @@ export const TOULON_COPY: VilleCopy = {
       en: {
         hero: "In Toulon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Toulon kick-off, remote iterations.",
         whyHere: [
-          "Toulon web et logiciels en ligne projects: defence & naval (Naval Group, Thales Underwater, French Navy), Pôle Mer Méditerranée, maritime defence SMEs, Var tourism.",
+          "Toulon web and online software projects: defence & naval (Naval Group, Thales Underwater, French Navy), Pôle Mer Méditerranée, maritime defence SMEs, Var tourism.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Defence sector: strict contractual confidentiality, sovereign EU hosting, code and data with you — fit for the requirements of Europe's leading military port.",

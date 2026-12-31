@@ -137,7 +137,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
           "Code custom intégralement transférable : vous conservez le code source, les accès et la documentation, sans lock-in éditeur ni dépendance Axion-IA.com. Hébergement en UE par défaut et conformité RGPD, avec souveraineté renforcée pour les données logistiques, agroalimentaires et cosmétique-pharma de Sénart. Performances web tenues (vitesse, Web Vitals, accessibilité mobile) et recette d'acceptation sur site à Savigny-le-Temple. Devis selon la complexité, sans engagement.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and online software platforms for businesses in Savigny-le-Temple, one of the largest activity hubs of the Sénart new town (Grand Paris Sud). Our ground: the warehouses of the P.A. du Bois des Saints-Pères (ID Logistics France), agri-food manufacturers (the Maîtres Laitiers du Cotentin milk-processing site, Domalait Production), Fareva's cosmetics-pharma sites at 1 rue des Sources, and the retailers of the P.A. de Savigny-le-Temple (~224 companies: Decathlon, Lidl, La Poste, GRDF). We build client portals, line-of-business platforms and AI-native applications in custom code, EU-hosted and GDPR-compliant — no no-code, no vendor lock-in.",
         whyHere: [
           "Dominant sector: logistics (~93 transport/warehousing establishments in Savigny-le-Temple). For operators like ID Logistics at the Bois des Saints-Pères, we develop custom WMS/TMS client portals, real-time order tracking and AI document-search assistants (transport notes, disputes, customs).",
           "Agri-food hub: for players such as the Maîtres Laitiers du Cotentin milk-processing site or Domalait Production (cheese cutting and packaging), we build lot/use-by traceability platforms, B2B ordering for catering and retail, and ERP-connected support chatbots.",
@@ -188,7 +188,7 @@ export const SAVIGNY_LE_TEMPLE_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Custom multi-module SaaS",
             detail:
-              "For Sénart industrial and logistics mid-caps: AI-native logiciel en ligne application, agri-food lot/use-by traceability or cosmetics-pharma compliance (Fareva-style), data governance and dashboards.",
+              "For Sénart industrial and logistics mid-caps: AI-native online software application, agri-food lot/use-by traceability or cosmetics-pharma compliance (Fareva-style), data governance and dashboards.",
           },
           {
             sizeLabel: "Grande entreprise",

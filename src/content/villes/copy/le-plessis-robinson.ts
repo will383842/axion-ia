@@ -142,7 +142,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
         hero: "In Le Plessis-Robinson (92), the local economy is built around a rare feature for the southern Paris suburbs: the global headquarters of MBDA, the European missile maker with ~6,000 staff on a 70,000 sqm site, next to the La Boursidière business park — 16 HQE-certified buildings, 60,000 sqm of offices and nearly 2,000 jobs across three sectors: defence, automotive (Renault) and medical research (Actavis, ELA Medical, Orion Santé). Around them sit the SMEs of the Technology Park and the shops of the Cœur de Ville rebuilt by architect François Spoerry. Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: B2B portals for defence subcontractors and engineering offices, multi-CMS e-commerce sites for local retailers, business applications for pharma and automotive — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "MBDA's global headquarters and the defence/aerospace ecosystem (former Thales presence) generate a dense network of subcontractors and engineering offices: they need supplier portals, technical document spaces and RAG chatbots over specifications — not mere brochure sites.",
-          "La Boursidière concentrates medical research and pharma players (Actavis, ELA Medical for cardiac devices, Orion Santé, Pharmadiem) and automotive (Renault SAS, Renault Merchandising): for them we build compliant logiciel en ligne platforms, semantic search over regulatory documentation and GDPR-by-design data.",
+          "La Boursidière concentrates medical research and pharma players (Actavis, ELA Medical for cardiac devices, Orion Santé, Pharmadiem) and automotive (Renault SAS, Renault Merchandising): for them we build compliant online software platforms, semantic search over regulatory documentation and GDPR-by-design data.",
           "The Technology Park of Le Plessis-Robinson (2.5 ha, ~19 companies including Compass Group France, Abiotec, AR2I, Copiver) gathers service and instrumentation SMEs that benefit from B2B sites with automated quotes and intelligent assistants integrated into their CRM.",
           "The renovated Cœur de Ville (François Spoerry, ~20 shops, market, health centre) hosts retailers and professionals for whom a multi-CMS e-commerce site (Shopify, WooCommerce, PrestaShop) paired with a booking or ordering assistant changes day-to-day economics.",
         ],
@@ -218,7 +218,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
           },
           {
             q: "How quickly do you provide a quote?",
-            a: "From 24-48 h depending on project complexity. For a local retailer's brochure site the estimate is quick; for a logiciel en ligne platform aimed at a defence or pharma player at La Boursidière, the prior technical framing may extend this timeframe.",
+            a: "From 24-48 h depending on project complexity. For a local retailer's brochure site the estimate is quick; for an online software platform aimed at a defence or pharma player at La Boursidière, the prior technical framing may extend this timeframe.",
           },
         ],
         guarantees:

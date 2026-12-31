@@ -210,7 +210,7 @@ export const SAINT_MALO_COPY: VilleCopy = {
           },
           {
             q: "Do you work with startups of the French Tech Rennes St-Malo ecosystem?",
-            a: "Yes. The L'Odyssée tech incubator on the Atalante Saint-Malo park and the Le Poool network (46 startups recorded on Malo territory in April 2025) are among our targets: logiciel en ligne MVP, AI-native platform, design system. We graft AI or build the product, whichever offers the best ROI.",
+            a: "Yes. The L'Odyssée tech incubator on the Atalante Saint-Malo park and the Le Poool network (46 startups recorded on Malo territory in April 2025) are among our targets: online software MVP, AI-native platform, design system. We graft AI or build the product, whichever offers the best ROI.",
           },
           {
             q: "Does my agri-industrial or customer data stay in Europe?",

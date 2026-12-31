@@ -137,7 +137,7 @@ export const REZE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act 2026 : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Nantes Métropole ou repris en interne.",
       },
       en: {
-        hero: "In Rezé, Axion-IA.com designs and augments websites, online stores and logiciel en ligne platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you run a store in the Atout-Sud retail zone, a wholesale business at the MIN Nantes-Agropolia market (ZAC de la Brosse) or a shop in Trentemoult, we start from your reality on the south bank of the Loire. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Rezé kick-off, remote iterations.",
+        hero: "In Rezé, Axion-IA.com designs and augments websites, online stores and online software platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you run a store in the Atout-Sud retail zone, a wholesale business at the MIN Nantes-Agropolia market (ZAC de la Brosse) or a shop in Trentemoult, we start from your reality on the south bank of the Loire. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Rezé kick-off, remote iterations.",
         whyHere: [
           "Atout-Sud multichannel retail: for stores like E.Leclerc Atout-Sud, Leroy Merlin, Boulanger or But, we connect website, drive, click & collect and in-store stock, with AI product search and recommendation.",
           "MIN Nantes-Agropolia wholesalers (ZAC de la Brosse, ~100 food traders): B2B ordering portals, variable-price catalogues, lot tracking and traceability — France's 2nd wholesale market after Rungis.",
@@ -200,7 +200,7 @@ export const REZE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Rezé — research, wireframes, design system, Figma mockups, prototype — for a site, a store or a logiciel en ligne platform, with or without an AI brick. It's a discipline in its own right for us.",
+            a: "Yes. We design the full experience in Rezé — research, wireframes, design system, Figma mockups, prototype — for a site, a store or an online software platform, with or without an AI brick. It's a discipline in its own right for us.",
           },
           {
             q: "Do you handle multichannel e-commerce for an Atout-Sud store?",

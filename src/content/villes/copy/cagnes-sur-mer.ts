@@ -208,7 +208,7 @@ export const CAGNES_SUR_MER_COPY: VilleCopy = {
           },
           {
             q: "Do you work with agri-food or distribution SMEs like those at the Technopolis building and Costamagna park?",
-            a: "Yes. For players like Nueva Pescanova France (Technopolis-building HQ) or the distributors of the Costamagna business park / Parc des Travails, we build supplier portals, order tracking, document OCR (delivery notes, invoices, certificates) and logiciel en ligne platforms plugged into the existing ERP, with EU hosting.",
+            a: "Yes. For players like Nueva Pescanova France (Technopolis-building HQ) or the distributors of the Costamagna business park / Parc des Travails, we build supplier portals, order tracking, document OCR (delivery notes, invoices, certificates) and online software platforms plugged into the existing ERP, with EU hosting.",
           },
           {
             q: "Is the quote firm and the price fixed?",

@@ -136,10 +136,10 @@ export const VENISSIEUX_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre et le calendrier fixés à la signature. Devis remis selon la complexité. Hébergement en UE par défaut, contrat DPA et conformité RGPD, aucune donnée alimentant l'entraînement de modèles tiers — critique pour les équipementiers et sous-traitants poids lourds de Vénissieux soumis à des NDA. Code et documentation livrés et portables : votre IT ou tout intégrateur de la Métropole de Lyon peut reprendre la plateforme, sans verrou Axion-IA.com. Nous couvrons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA en code sur mesure.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for Vénissieux's productive fabric — the Rhône's 3rd-largest town, home to more than 3,000 companies. The need here isn't a decorative showcase: it's a supplier portal for an equipment maker like Aldes (whose global HVAC headquarters sits in Vénissieux), a configurator or extranet for the heavy-truck subcontractors orbiting Renault Trucks, or a B2B ordering platform for the wholesalers and logistics firms of the Lyon Sud-Est industrial zone and the Lyon-Corbas wholesale market. We deliver custom code — UX/UI, mobile, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, document generation) — hosted in the EU, with no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and online software platforms for Vénissieux's productive fabric — the Rhône's 3rd-largest town, home to more than 3,000 companies. The need here isn't a decorative showcase: it's a supplier portal for an equipment maker like Aldes (whose global HVAC headquarters sits in Vénissieux), a configurator or extranet for the heavy-truck subcontractors orbiting Renault Trucks, or a B2B ordering platform for the wholesalers and logistics firms of the Lyon Sud-Est industrial zone and the Lyon-Corbas wholesale market. We deliver custom code — UX/UI, mobile, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, document generation) — hosted in the EU, with no vendor lock-in.",
         whyHere: [
           "Vénissieux is an industrial town, not a business district: our platforms target equipment makers (Aldes, HVAC and ventilation), the heavy-truck supply chain (Renault Trucks and its subcontractors) and metalworking-mechanics, with ERP/MES integrations a standard showcase site never touches.",
-          "The conversion of the former Bosch site into the Vénissieux Industrial Campus (Industry 4.0, 11 ha at Puisoz) creates concrete demand for technical portals, supplier extranets and production-tracking logiciel en ligne, which we build in controlled code, not locked-in outils à assembler.",
+          "The conversion of the former Bosch site into the Vénissieux Industrial Campus (Industry 4.0, 11 ha at Puisoz) creates concrete demand for technical portals, supplier extranets and production-tracking online software, which we build in controlled code, not locked-in outils à assembler.",
           "The Lyon Sud-Est industrial zone (Vénissieux–Corbas–Saint-Priest, ~900 companies, ~21,000 jobs) and the Lyon-Corbas wholesale market concentrate B2B trade and logistics: we deploy multi-CMS e-commerce, per-client negotiated catalogues and high-volume ordering spaces there.",
           "Axion-IA.com works at your premises anywhere in France, from Parilly workshops to the industrial-zone offices.",
         ],
@@ -199,14 +199,14 @@ export const VENISSIEUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you build platforms suited to Vénissieux's industrials and equipment makers?",
-            a: "Yes, that's our core local target. Vénissieux hosts Aldes' global headquarters (HVAC, ventilation) and Renault Trucks' industrial activity: we build supplier portals, equipment configurators, tracking extranets and production logiciel en ligne with ERP/MES integration, not plain showcase sites.",
+            a: "Yes, that's our core local target. Vénissieux hosts Aldes' global headquarters (HVAC, ventilation) and Renault Trucks' industrial activity: we build supplier portals, equipment configurators, tracking extranets and production online software with ERP/MES integration, not plain showcase sites.",
           },
           {
             q: "Can you run a B2B e-commerce for a wholesaler in the Lyon Sud-Est zone?",
             a: "Yes. The Lyon Sud-Est industrial zone (Vénissieux–Corbas–Saint-Priest) and the Lyon-Corbas wholesale market concentrate trade and logistics. We build multi-CMS e-commerce with per-client negotiated prices, professional accounts, large reference volumes and semantic catalogue search.",
           },
           {
-            q: "Lead time for a quote on a web or logiciel en ligne project in Vénissieux?",
+            q: "Lead time for a quote on a web or online software project in Vénissieux?",
             a: "A quote is provided from 24-48 h depending on project complexity. For a showcase or CMS e-commerce site, pricing is quick; for a custom SaaS with ERP/MES integrations, a short technical framing precedes the quote.",
           },
           {

@@ -142,7 +142,7 @@ export const MARIGNANE_COPY: VilleCopy = {
         hero: "Marignane is no ordinary city for anyone building software: it is home to the global headquarters of Airbus Helicopters (~12,500 staff, PACA's largest private employer), a chain of ~250 regional precision-machining subcontractors, the Technoparc des Florides within the Henri Fabre cluster, and Marseille-Provence Airport, whose platform brings together 139 companies and 4,680 direct jobs. Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: supplier portals for aerospace prime contractors, order-tracking spaces for machining workshops, freight-tracking tools for forwarders in the cargo zone. Custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
         whyHere: [
           "The global headquarters of Airbus Helicopters and its ~250 regional subcontractors shape the entire local economy: we build supplier portals, tender-qualification spaces and parts-tracking extranets that speak the language of aerospace prime contractors.",
-          "The Technoparc des Florides and the Henri Fabre cluster (Eurocopter-Daher site, ~850 jobs, Pégase cluster) concentrate machining workshops and precision mechanics: for them, technical showcase sites, quote configurators and production-management logiciel en ligne with AI assistance.",
+          "The Technoparc des Florides and the Henri Fabre cluster (Eurocopter-Daher site, ~850 jobs, Pégase cluster) concentrate machining workshops and precision mechanics: for them, technical showcase sites, quote configurators and production-management online software with AI assistance.",
           "The Marseille-Provence Airport platform (139 companies, 4,680 direct jobs, a record 62,195 tonnes of freight in 2025, Shanghai cargo line) drives demand for tracking portals, customs pre-declaration and dock-slot booking for forwarders and couriers.",
           "We claim UX/UI, mobile responsive and multi-CMS e-commerce (WooCommerce, Shopify, PrestaShop, headless) as much as AI: shops and services in Marignane and the eastern Étang de Berre basin get a site that converts, not a technical demo.",
         ],
@@ -150,7 +150,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           {
             step: "Framing in Marignane",
             detail:
-              "Kick-off on site in Marignane or at the Technoparc des Florides: we map your real journeys (aerospace subcontractor ordering, airport freight tracking, machining quotes) and set the scope of the site or logiciel en ligne before any line of code.",
+              "Kick-off on site in Marignane or at the Technoparc des Florides: we map your real journeys (aerospace subcontractor ordering, airport freight tracking, machining quotes) and set the scope of the site or online software before any line of code.",
           },
           {
             step: "Architecture & mockups",

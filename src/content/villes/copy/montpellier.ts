@@ -43,7 +43,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME héraultaises — site vitrine pour acteurs santé-biotech, portail client B2B pour scale-ups French Tech Méditerranée, dashboard métier pour studios jeux vidéo et agritech connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Hérault SMEs — showcase site for health-biotech players (Euromédecine, Sanofi R&D), B2B client portal for French Tech Méditerranée scale-ups (Cap Omega, Cap Alpha), business dashboard for video-game studios and agritech connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Hérault SMEs — showcase site for health-biotech players (Euromédecine, Sanofi R&D), B2B client portal for French Tech Méditerranée scale-ups (Cap Omega, Cap Alpha), business dashboard for video-game studios and agritech connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -906,7 +906,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
       en: {
         hero: "In Montpellier, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Montpellier kick-off, remote iterations.",
         whyHere: [
-          "Montpellier web et logiciels en ligne projects: video games (Ubisoft, France's 2nd hub), health-biotech (Euromédecine, university hospital), agritech (Agropolis: CIRAD, INRAE, IRD), tech (Dell), French Tech Méditerranée scale-ups.",
+          "Montpellier web and online software projects: video games (Ubisoft, France's 2nd hub), health-biotech (Euromédecine, university hospital), agritech (Agropolis: CIRAD, INRAE, IRD), tech (Dell), French Tech Méditerranée scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Gaming & interactive experiences, or GDPR health/agri data: we adapt the AI brick to your sector, strict EU hosting.",

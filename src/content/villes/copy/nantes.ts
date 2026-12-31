@@ -50,7 +50,7 @@ export const NANTES_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME du Grand Ouest — site vitrine pour acteurs aéronautiques et agroalimentaires, portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Greater West SMEs — showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Greater West SMEs — showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -920,7 +920,7 @@ export const NANTES_COPY: VilleCopy = {
       en: {
         hero: "In Nantes, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Nantes kick-off, remote iterations.",
         whyHere: [
-          "Nantes web et logiciels en ligne projects: industry & advanced manufacturing (Airbus, IRT Jules Verne), creative & digital industries (Île de Nantes, ~500 companies), agri-food, health (Atlanpole Biotherapies), French Tech scale-ups.",
+          "Nantes web and online software projects: industry & advanced manufacturing (Airbus, IRT Jules Verne), creative & digital industries (Île de Nantes, ~500 companies), agri-food, health (Atlanpole Biotherapies), French Tech scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Creative & cultural industries: bespoke sites, editorial platforms and e-commerce — the DNA of the Nantes creative district.",

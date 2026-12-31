@@ -49,7 +49,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME tech villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Villeurbanne tech SMEs — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Villeurbanne tech SMEs — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -939,7 +939,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: {
         hero: "In Villeurbanne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Villeurbanne kick-off, remote iterations.",
         whyHere: [
-          "Villeurbanne web et logiciels en ligne projects: LyonTech-La Doua campus (INSA, CPE, UCBL, CNRS, Inria), IT integrators & tech SMEs, industry (FORVIA MATERI'ACT), Carré de Soie startups — distinctly from Lyon.",
+          "Villeurbanne web and online software projects: LyonTech-La Doua campus (INSA, CPE, UCBL, CNRS, Inria), IT integrators & tech SMEs, industry (FORVIA MATERI'ACT), Carré de Soie startups — distinctly from Lyon.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Tech & research ecosystem: AI-native platforms, RAG, agents — we speak the technical language of La Doua. Sovereign EU hosting, strict GDPR.",

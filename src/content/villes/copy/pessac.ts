@@ -137,12 +137,12 @@ export const PESSAC_COPY: VilleCopy = {
           "Devis détaillé selon la complexité, sans forfait caché. Développement en code custom (TypeScript, Python, Node.js) avec UX/UI, version mobile et e-commerce multi-CMS ; briques IA hébergées en UE, conformes RGPD, données traitées sur votre infrastructure. Aucun verrou éditeur ni dépendance Axion-IA.com : code, modèles et documentation runbook restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur de la French Tech Bordeaux. Adapté aux contraintes de souveraineté des acteurs défense, électronique et santé de Pessac.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms in Pessac, the third economic hub of Bordeaux Métropole, where the fabric is not a retail downtown but a cluster of specialized technology parks: the Grand Bersol zone (~19,000 jobs) with Thales Systèmes Aéroportés and Serma Technologies, the Cité de la Photonique and the Ampéris park run by SEML Route des Lasers, the biotech-health Bioparc, and the Europarc (AXA, Atos) and Canteranne (Renault, Monnaie de Paris) parks. For these players in airborne defense, optics-laser, biotech and tertiary services, we develop in custom code — business portals, RAG platforms, multi-CMS e-commerce, conversational agents — hosted in the EU, with no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and online software platforms in Pessac, the third economic hub of Bordeaux Métropole, where the fabric is not a retail downtown but a cluster of specialized technology parks: the Grand Bersol zone (~19,000 jobs) with Thales Systèmes Aéroportés and Serma Technologies, the Cité de la Photonique and the Ampéris park run by SEML Route des Lasers, the biotech-health Bioparc, and the Europarc (AXA, Atos) and Canteranne (Renault, Monnaie de Paris) parks. For these players in airborne defense, optics-laser, biotech and tertiary services, we develop in custom code — business portals, RAG platforms, multi-CMS e-commerce, conversational agents — hosted in the EU, with no vendor lock-in.",
         whyHere: [
-          "Pessac concentrates an optics-laser and photonics sector unique in France around the Cité de la Photonique, the Ampéris park (former Thales site) and the ALPHANOV / ALPHA-RLH / CEA Tech ecosystem: for these deep-techs, we build AI-native logiciel en ligne platforms (semantic search over scientific publications, RAG over laser technical documentation) in custom code.",
+          "Pessac concentrates an optics-laser and photonics sector unique in France around the Cité de la Photonique, the Ampéris park (former Thales site) and the ALPHANOV / ALPHA-RLH / CEA Tech ecosystem: for these deep-techs, we build AI-native online software platforms (semantic search over scientific publications, RAG over laser technical documentation) in custom code.",
           "The Grand Bersol zone hosts Thales Systèmes Aéroportés and Serma Technologies (electronics, cybersecurity): we develop AI-augmented portals and back-offices there with a data sovereignty requirement, EU hosting and zero dependency on any third-party platform — suited to the constraints of the defense and electronics sectors.",
           "The Bioparc Bordeaux Métropole (laboratories, clean rooms) and the Bordeaux University Hospital (CHU, >5,000 staff) anchor a major health-biotech sector of the OIM Bordeaux Inno Campus: for these organizations we design compliant document platforms, internal agents wired to existing tools and regulated interfaces.",
-          "The tertiary fabric of the Europarc (AXA, Atos, Compagnie Fiduciaire) and Canteranne (Renault, Monnaie de Paris, Pichet) parks drives demand for showcase sites, e-commerce and internal logiciel en ligne: we deliver in TypeScript / Python / Node.js with UX/UI, mobile versions and multi-CMS e-commerce, with no captive outils à assembler.",
+          "The tertiary fabric of the Europarc (AXA, Atos, Compagnie Fiduciaire) and Canteranne (Renault, Monnaie de Paris, Pichet) parks drives demand for showcase sites, e-commerce and internal online software: we deliver in TypeScript / Python / Node.js with UX/UI, mobile versions and multi-CMS e-commerce, with no captive outils à assembler.",
         ],
         methodology: [
           {
@@ -182,7 +182,7 @@ export const PESSAC_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Custom business platform",
             detail:
-              "For Europarc tertiary SMEs and Cité de la Photonique / Bioparc deep-tech startups: business portal or logiciel en ligne with full UX/UI, mobile version, semantic search or RAG over your documentation.",
+              "For Europarc tertiary SMEs and Cité de la Photonique / Bioparc deep-tech startups: business portal or online software with full UX/UI, mobile version, semantic search or RAG over your documentation.",
           },
           {
             sizeLabel: "ETI",
@@ -199,8 +199,8 @@ export const PESSAC_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Can you develop a logiciel en ligne platform for a deep-tech in the Cité de la Photonique or Ampéris park?",
-            a: "Yes. We design AI-native logiciel en ligne platforms for Pessac optics-laser and photonics players (Cité de la Photonique, Ampéris park, ALPHANOV, ALPHA-RLH ecosystem): semantic search over publications and patents, RAG over technical documentation, internal agents. Custom code in TypeScript / Python, EU hosting, no vendor lock-in.",
+            q: "Can you develop an online software platform for a deep-tech in the Cité de la Photonique or Ampéris park?",
+            a: "Yes. We design AI-native online software platforms for Pessac optics-laser and photonics players (Cité de la Photonique, Ampéris park, ALPHANOV, ALPHA-RLH ecosystem): semantic search over publications and patents, RAG over technical documentation, internal agents. Custom code in TypeScript / Python, EU hosting, no vendor lock-in.",
           },
           {
             q: "Do you work with the defense and electronics companies in the Bersol zone?",

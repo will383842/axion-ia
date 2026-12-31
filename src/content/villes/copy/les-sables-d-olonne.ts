@@ -143,7 +143,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
         whyHere: [
           "The Sables fishing port (85 boats, 255 sailors, 3rd in France by value) and its auction (criée) call for direct-sales and seafood traceability platforms, where a generic showcase site falls short.",
           "The nautical sector around Port Olona — OCEA, Privilège Marine, the twenty-odd Cabaude Navale Développement firms — needs quote configurators, build-tracking spaces and boater portals, not a simple catalogue.",
-          "The NUMERIMER technology park (Etix Olona data centre run by Océanet Technology, ESAIP school, incubator) provides fibre, local hosting and developer pools: we deliver AI-native logiciel en ligne there for the publishers and agencies already on campus.",
+          "The NUMERIMER technology park (Etix Olona data centre run by Océanet Technology, ESAIP school, incubator) provides fibre, local hosting and developer pools: we deliver AI-native online software there for the publishers and agencies already on campus.",
           "The seaside seasonality — Côte Ouest and Mercure thalasso resorts, hotels, rental firms, seafront shops — demands booking sites that absorb the summer peak with multilingual assistants and automated follow-ups, built for high season.",
         ],
         methodology: [
@@ -196,7 +196,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-site platform programme",
             detail:
-              "For NUMERIMER-hosted publishers or multi-site operators: AI-native logiciel en ligne architecture, conversational agents, data governance and hosting on the regional data centre (Etix Olona / Océanet Technology).",
+              "For NUMERIMER-hosted publishers or multi-site operators: AI-native online software architecture, conversational agents, data governance and hosting on the regional data centre (Etix Olona / Océanet Technology).",
           },
         ],
         faq: [

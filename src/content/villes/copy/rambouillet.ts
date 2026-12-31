@@ -138,7 +138,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
           "Devis détaillé établi selon la complexité, sans abonnement imposé. Code custom intégralement transférable : vous conservez la propriété du code, des accès et de la documentation, avec reprise possible en interne ou par tout prestataire des Yvelines — aucun verrou Axion-IA.com. Hébergement en UE par défaut, conformité RGPD documentée (DPA signé avant tout traitement). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA sur un même projet.",
       },
       en: {
-        hero: "Rambouillet is more than a forested sub-prefecture in the Yvelines: the town hosts the headquarters of EBP, a publisher of management software (accounting, payroll, invoicing, the Hubbix logiciel en ligne platform) part of the Cegid group since 2024, and concentrates in the Bel Air–La Forêt and Le Pâtis business parks a fabric of industrial SMEs (Rehau, Schüco, SNEF) and town-centre retailers. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players — storefronts, customer portals, e-commerce, domain chatbots — in custom code, hosted in the EU, with no vendor lock-in.",
+        hero: "Rambouillet is more than a forested sub-prefecture in the Yvelines: the town hosts the headquarters of EBP, a publisher of management software (accounting, payroll, invoicing, the Hubbix online software platform) part of the Cegid group since 2024, and concentrates in the Bel Air–La Forêt and Le Pâtis business parks a fabric of industrial SMEs (Rehau, Schüco, SNEF) and town-centre retailers. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players — storefronts, customer portals, e-commerce, domain chatbots — in custom code, hosted in the EU, with no vendor lock-in.",
         whyHere: [
           "A real local software fabric: with EBP Informatique's head office (a management-software SaaS publisher acquired by Cegid in 2024) based around Rambouillet–Gazeran, the area already knows software publishing; we build AI-native sites and SaaS for the micro-businesses and SMEs that want a portal or storefront to the same standard.",
           "High-volume heritage tourism: the presidential château and the Bergerie Nationale — Rambouillet's Merino Conservatory, over 120,000 visitors a year — call for ticketing, booking and e-commerce sites (wool, farm produce, educational workshops) with multilingual AI search and assistance.",
@@ -149,7 +149,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
           {
             step: "Framing in Rambouillet",
             detail:
-              "First meeting on site — in the town centre, the Bel Air–La Forêt zone or the Jean Moulin technopark — to understand your activity (retail, hospitality around the château, industrial SME, independent profession), your existing tools (EBP/Cegid management, calendar, CRM) and the real intended use of the site or logiciel en ligne.",
+              "First meeting on site — in the town centre, the Bel Air–La Forêt zone or the Jean Moulin technopark — to understand your activity (retail, hospitality around the château, industrial SME, independent profession), your existing tools (EBP/Cegid management, calendar, CRM) and the real intended use of the site or online software.",
           },
           {
             step: "Architecture & UX/UI mockups",

@@ -41,7 +41,7 @@ export const BESANCON_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises bisontines — site vitrine pour acteurs microtechniques et dispositifs médicaux TEMIS Santé, espace client interactif, dashboard métier connecté à votre CRM/ERP/LIMS. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Besançon SMEs — showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Besançon SMEs — showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -914,9 +914,9 @@ export const BESANCON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région bisontine ou repris en interne.",
       },
       en: {
-        hero: "In Besançon, Axion-IA.com designs and augments websites, applications and logiciel en ligne platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Besançon kick-off, remote iterations.",
+        hero: "In Besançon, Axion-IA.com designs and augments websites, applications and online software platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Besançon kick-off, remote iterations.",
         whyHere: [
-          "Besançon web et logiciels en ligne projects: precision microtechnologies (FEMTO-ST, ENSMM, TEMIS technopole), watchmaking & jewellery (Yema, Maty), automotive (Stellantis Sochaux), Franche-Comté SMEs.",
+          "Besançon web and online software projects: precision microtechnologies (FEMTO-ST, ENSMM, TEMIS technopole), watchmaking & jewellery (Yema, Maty), automotive (Stellantis Sochaux), Franche-Comté SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Microtech & luxury watchmaking: e-commerce, product configurator, data platforms — we adapt the AI brick to your precision standards. Sovereign EU hosting.",
@@ -977,7 +977,7 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Besançon — research, wireframes, design system, Figma mockups, prototype — for a website, app or logiciel en ligne platform, with or without an AI brick. It's a discipline in its own right for us, especially for watch brands.",
+            a: "Yes. We design the full experience in Besançon — research, wireframes, design system, Figma mockups, prototype — for a website, app or online software platform, with or without an AI brick. It's a discipline in its own right for us, especially for watch brands.",
           },
           {
             q: "Do you handle e-commerce and product configurators?",

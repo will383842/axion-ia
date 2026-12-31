@@ -137,9 +137,9 @@ export const PERIGUEUX_COPY: VilleCopy = {
           "Sites web et plateformes en ligne développés en code custom (TypeScript/Next.js, Python), hébergés en Union européenne, conformes RGPD et AI Act. Devis selon la complexité. Vous conservez la propriété intégrale du code, des modèles IA et des intégrations : le produit est repris en interne ou par tout prestataire de l'écosystème Digital Valley / Cap@cités, sans lock-in Axion-IA.com. Web Vitals soignés (performance mobile), UX/UI et e-commerce multi-CMS inclus.",
       },
       en: {
-        hero: "In Périgueux, capital of the Dordogne and seat of the Grand Périgueux (43 communes), Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for a very specific fabric: shops and hoteliers of the medieval-Renaissance conservation area around Saint-Front Cathedral (UNESCO), Périgord foie gras and truffle producers selling online, and software project founders from the emerging Digital Valley ecosystem. From the incubator launched in 2024 at the Espace Aliénor with Bordeaux Technowest to the Cré@vallée Nord business park (e-commerce and ICT cluster), we develop in custom code — UX/UI, mobile, multi-CMS e-commerce and embedded AI — hosted in the European Union and GDPR-compliant.",
+        hero: "In Périgueux, capital of the Dordogne and seat of the Grand Périgueux (43 communes), Axion-IA.com builds AI-augmented websites and online software platforms for a very specific fabric: shops and hoteliers of the medieval-Renaissance conservation area around Saint-Front Cathedral (UNESCO), Périgord foie gras and truffle producers selling online, and software project founders from the emerging Digital Valley ecosystem. From the incubator launched in 2024 at the Espace Aliénor with Bordeaux Technowest to the Cré@vallée Nord business park (e-commerce and ICT cluster), we develop in custom code — UX/UI, mobile, multi-CMS e-commerce and embedded AI — hosted in the European Union and GDPR-compliant.",
         whyHere: [
-          "The Digital Valley ecosystem — an association created in late 2023, with a logiciel en ligne incubator launched in March 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator — brings out founders of proprietary software projects (platforms, applications) at idea or MVP stage: exactly the profile for which we build AI-native logiciel en ligne products with no vendor lock-in.",
+          "The Digital Valley ecosystem — an association created in late 2023, with an online software incubator launched in March 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator — brings out founders of proprietary software projects (platforms, applications) at idea or MVP stage: exactly the profile for which we build AI-native online software products with no vendor lock-in.",
           "Heritage tourism around Saint-Front (UNESCO) and the conservation area generate a dense network of hotels, restaurants and craft shops that need booking sites, mobile storefronts and multilingual semantic search engines for a largely foreign clientele.",
           "The Périgord agri-food sector — foie gras, truffle, fine preserves sold well beyond the Dordogne — calls for multi-CMS e-commerce stores (Shopify, WooCommerce, headless) with seasonal management, payment and parcel logistics, which we equip with AI recommendation and customer-service agents.",
           "The Cré@vallée Nord park (60 ha in Coulounieix-Chamiers, the department's leading economic hub, focused on ICT, e-commerce, logistics and tertiary services) concentrates SMEs for which we design business platforms and AI-native client portals deployed on their own data.",
@@ -200,7 +200,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with the founders of the Digital Valley incubator in Périgueux?",
-            a: "Yes. The Digital Valley incubator, launched in 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator, targets proprietary software solutions (logiciel en ligne, platform, application) at idea or MVP stage. That is precisely our work: we turn an MVP into an AI-native SaaS product in custom code, with no no-code and no vendor dependency, so you keep full ownership of the technology.",
+            a: "Yes. The Digital Valley incubator, launched in 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator, targets proprietary software solutions (online software, platform, application) at idea or MVP stage. That is precisely our work: we turn an MVP into an AI-native SaaS product in custom code, with no no-code and no vendor dependency, so you keep full ownership of the technology.",
           },
           {
             q: "Can you build an online store to sell Périgord foie gras and truffle?",
@@ -212,7 +212,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
           {
             q: "Do you do UX/UI, mobile and e-commerce, or only AI?",
-            a: "We do it all: UX/UI, mobile development, multi-CMS e-commerce and SaaS platforms, with AI embedded at the core. A showcase site for a craftsperson in the medieval centre, a store for a truffle producer or a logiciel en ligne for a Cré@vallée project all come from the same integrated workshop, in custom TypeScript/Python code.",
+            a: "We do it all: UX/UI, mobile development, multi-CMS e-commerce and SaaS platforms, with AI embedded at the core. A showcase site for a craftsperson in the medieval centre, a store for a truffle producer or online software for a Cré@vallée project all come from the same integrated workshop, in custom TypeScript/Python code.",
           },
           {
             q: "What is the lead time and the GDPR guarantee for delivery in Périgueux?",

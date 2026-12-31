@@ -139,12 +139,12 @@ export const AGDE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, planifiée hors pic de saison pour les hôteliers et restaurateurs du Cap d'Agde. Web Vitals, accessibilité et SEO/AEO local (Cap d'Agde, Picpoul-de-Pinet, étang de Thau) contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible) : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'Agglo Hérault Méditerranée ou repris en interne.",
       },
       en: {
-        hero: "In Agde, Axion-IA.com designs and augments websites, e-commerce stores and logiciel en ligne platforms with built-in AI for a fabric where seasonality is extreme: multilingual booking engines for the Cap d'Agde open-air hospitality sector and its 3,100-berth marina, online stores for Picpoul-de-Pinet AOC wineries, traceability portals for the Étang de Thau shellfish farmers, and business apps for the start-ups of the GIGAMED incubator at the Héliopôle park in Bessan. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Agde kick-off, remote iterations.",
+        hero: "In Agde, Axion-IA.com designs and augments websites, e-commerce stores and online software platforms with built-in AI for a fabric where seasonality is extreme: multilingual booking engines for the Cap d'Agde open-air hospitality sector and its 3,100-berth marina, online stores for Picpoul-de-Pinet AOC wineries, traceability portals for the Étang de Thau shellfish farmers, and business apps for the start-ups of the GIGAMED incubator at the Héliopôle park in Bessan. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Agde kick-off, remote iterations.",
         whyHere: [
           "Extreme seaside seasonality: hotels, campsites and resorts of the Cap d'Agde (Europe's largest naturist village, 70 ha, and a 3,100-berth marina) need fast, multilingual booking sites (FR/EN/DE/NL) with yield management — not a static showcase — with data and payments hosted in the EU/GDPR.",
           "AOC wine e-commerce: Picpoul-de-Pinet wineries and traders (1,400 ha along the Étang de Thau, ~45,000 hl/year) and Côtes-de-Thau cellars expect online stores with product recommendation, multilingual export sheets and a measured conversion funnel.",
           "Sea and shellfish industry: for the Thau oyster farmers (Bouzigues, Mèze, Marseillan), we build health-traceability, ordering and route-tracking portals connected to your existing tools.",
-          "A real local digital ecosystem: the Héliopôle park in Bessan (34 ha, 1 Gb/s fibre, GIGAMED incubator, €65M and 400 jobs announced in 2025) hosts start-ups and SMEs that need AI-native logiciel en ligne platforms, not just a grafted brick.",
+          "A real local digital ecosystem: the Héliopôle park in Bessan (34 ha, 1 Gb/s fibre, GIGAMED incubator, €65M and 400 jobs announced in 2025) hosts start-ups and SMEs that need AI-native online software platforms, not just a grafted brick.",
         ],
         methodology: [
           {
@@ -210,7 +210,7 @@ export const AGDE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the start-ups of the GIGAMED incubator at the Héliopôle park in Bessan?",
-            a: "Yes. The Héliopôle park (34 ha, 1 Gb/s fibre, GIGAMED incubator) hosts start-ups and digital SMEs for whom we develop bespoke AI-native logiciel en ligne platforms — RAG chatbot, semantic search, agents, automations — rather than a mere showcase. On-site kick-off, remote iterations.",
+            a: "Yes. The Héliopôle park (34 ha, 1 Gb/s fibre, GIGAMED incubator) hosts start-ups and digital SMEs for whom we develop bespoke AI-native online software platforms — RAG chatbot, semantic search, agents, automations — rather than a mere showcase. On-site kick-off, remote iterations.",
           },
           {
             q: "Do you really do the UX/UI and design, not just the AI?",

@@ -142,13 +142,13 @@ export const CERGY_COPY: VilleCopy = {
           "Aerospace-security sector and tech industry (ASTech, ~6,000 jobs, System@tic cluster): supplier portals, technical configurators, RAG document search engines for standards and manufacturing files, where the named publishers of the Saint-Christophe park and Saint-Ouen-l'Aumône produce dense data.",
           "Cosmetics-health and brand logistics (3M Health, Cosmetic Valley, Louis Vuitton Malletier's largest worldwide logistics center): e-commerce and omnichannel multi-CMS platforms, traceability tracking, AI-generated and translated product sheets, recommendation and semantic catalog search.",
           "Grand Centre retail and multi-site commerce: with Les 3 Fontaines refurbished in 2024 (~200 shops, 100,000+ m²), we build e-commerce sites, click-and-collect and pre-sales conversational agents for brands and retailers of the agglomeration.",
-          "ESSEC / Essec Ventures / CY Cergy Paris Université ecosystem (~30,000 students, ~1,500 researchers, 15 grandes écoles): AI-native logiciel en ligne MVPs, business copilots and data platforms for incubated startups and software publishers of the Cergy-Pontoise tertiary basin.",
+          "ESSEC / Essec Ventures / CY Cergy Paris Université ecosystem (~30,000 students, ~1,500 researchers, 15 grandes écoles): AI-native online software MVPs, business copilots and data platforms for incubated startups and software publishers of the Cergy-Pontoise tertiary basin.",
         ],
         methodology: [
           {
             step: "Framing in Cergy",
             detail:
-              "Kick-off on site in Cergy — Saint-Christophe park, Grand Centre or agglomeration commune (Pontoise, Osny, Vauréal, Saint-Ouen-l'Aumône, Éragny-sur-Oise) — to map your user journeys, catalog or business data and scope the website or logiciel en ligne platform.",
+              "Kick-off on site in Cergy — Saint-Christophe park, Grand Centre or agglomeration commune (Pontoise, Osny, Vauréal, Saint-Ouen-l'Aumône, Éragny-sur-Oise) — to map your user journeys, catalog or business data and scope the website or online software platform.",
           },
           {
             step: "Architecture and technical choices",

@@ -143,7 +143,7 @@ export const GONESSE_COPY: VilleCopy = {
           "Gonesse's B2B trade capital: Manutan International's head office (ZAC du Parc des Tulipes) and the park's distributors call for bespoke B2B e-commerce platforms — large reference catalogues, account-negotiated pricing, ERP/WMS integration — well beyond a standard Shopify.",
           "CDG logistics and transport dominate: the Parc des Tulipes (South 37 ha, North 42 ha) hosts logistics providers, parcel carriers and hauliers for whom we build shipment-tracking portals, customer tracking areas and transit-support chatbots, anchored in the immediate proximity of Paris-Charles-de-Gaulle.",
           "Structuring public and healthcare players: the Joséphine Baker Hospital (top employer, 2,000-4,999 staff), La Poste and the City of Gonesse generate needs for service portals, appointment booking and internal interfaces that we handle with strong accessibility and data-sovereignty requirements.",
-          "A territory in transition around the Triangle de Gonesse: the ZAC led by Grand Paris Aménagement and the future Line 17 station are reshaping the area; Gonesse micro-businesses and SMEs that want to capture this momentum need a modern web presence and scalable business logiciel en ligne.",
+          "A territory in transition around the Triangle de Gonesse: the ZAC led by Grand Paris Aménagement and the future Line 17 station are reshaping the area; Gonesse micro-businesses and SMEs that want to capture this momentum need a modern web presence and scalable business online software.",
         ],
         methodology: [
           {

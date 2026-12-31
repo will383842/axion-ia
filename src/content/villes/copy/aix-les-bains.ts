@@ -143,7 +143,7 @@ export const AIX_LES_BAINS_COPY: VilleCopy = {
         whyHere: [
           "Seasonal tourism & thermal spa: booking sites and spa-guest portals for thermal hotels, Valvital (Chevalley spa, rheumatology/phlebology) and the Marlioz estate (respiratory care) — multilingual, peak-season handling and review management built in.",
           "Industry & B2B: business platforms and client portals for players like GE Grid Solutions (high-voltage), the Léon Grosse construction group or Les Maroquineries des Alpes — wired into your CRM/ERP, not a mere brochure site.",
-          "Energy/tech ecosystem 10 min away: Savoie Technolac (INES, Energy Pool, EDF CIH, Université Savoie Mont Blanc) — AI-native apps and logiciel en ligne for startups and engineering offices, full UX/UI design if needed.",
+          "Energy/tech ecosystem 10 min away: Savoie Technolac (INES, Energy Pool, EDF CIH, Université Savoie Mont Blanc) — AI-native apps and online software for startups and engineering offices, full UX/UI design if needed.",
           "Health & spa-guest data: strict EU hosting and a GDPR-sovereign AI chain — a real asset for the spas, the Centre Hospitalier Métropole Savoie and Aix's wellness professionals.",
         ],
         methodology: [

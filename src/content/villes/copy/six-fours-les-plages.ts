@@ -186,7 +186,7 @@ export const SIX_FOURS_LES_PLAGES_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native business SaaS",
             detail:
-              "For structured players of the Pôle de Toulon Ouest and yachting/tourism groups: custom multi-user logiciel en ligne application with AI agents, dashboards and system integrations, hosted in the EU.",
+              "For structured players of the Pôle de Toulon Ouest and yachting/tourism groups: custom multi-user online software application with AI agents, dashboards and system integrations, hosted in the EU.",
           },
           {
             sizeLabel: "Large enterprise",

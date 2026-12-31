@@ -137,11 +137,11 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           "Devis selon la complexité du projet. Hébergement UE par défaut, conformité RGPD et AI Act, revue des flux de données incluse. Code, prompts et intégrations livrés restent intégralement votre propriété — aucun lock-in éditeur, aucune dépendance contractuelle Axion-IA.com : votre équipe asniéroise ou tout intégrateur d'Île-de-France peut reprendre la main après la mission. UX/UI, mobile-first et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) couverts en interne. Recette et formation sur site dans vos locaux le long de la Seine.",
       },
       en: {
-        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for these Asnières micro-businesses and SMEs, on site at your offices along the Seine — from retail to e-commerce and financial services.",
+        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA.com designs AI-augmented websites and online software platforms for these Asnières micro-businesses and SMEs, on site at your offices along the Seine — from retail to e-commerce and financial services.",
         whyHere: [
           "Asnières-sur-Seine combines a unique artisanal luxury heritage (Louis Vuitton workshop on rue de la Comète, ~200 artisans, Galerie/Museum) with e-commerce expectations: we build storefronts and product configurators worthy of that positioning, with semantic search and AI recommendation.",
           "The Asnières retail and large-distribution fabric (retail is the dominant sector in new business creations) needs high-performance multi-CMS commerce sites: we deliver on Shopify, WooCommerce, PrestaShop or headless depending on your catalogue, hosted in the EU.",
-          "The high density of web, e-commerce and SEO agencies and programming companies (e.g. BRAINWAVE) creates a market of Asnières digital scale-ups wanting an AI-native logiciel en ligne platform: RAG chatbot, conversational agents, automations — custom code, zero vendor lock-in.",
+          "The high density of web, e-commerce and SEO agencies and programming companies (e.g. BRAINWAVE) creates a market of Asnières digital scale-ups wanting an AI-native online software platform: RAG chatbot, conversational agents, automations — custom code, zero vendor lock-in.",
           "The reconversion of the former PSA Peugeot Citroën brownfield into a tertiary campus (ZAC PSA, Nexity, historic hall preserved) and the services/finance HQs (KPMG, food manufacturer Lesieur) generate demand for business portals and internal AI tools, which we integrate into your existing systems (CRM, ERP, PIM).",
         ],
         methodology: [
@@ -153,7 +153,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Architecture & CMS/stack choice",
             detail:
-              "We choose the technical foundation per business: e-commerce CMS (Shopify, WooCommerce, PrestaShop) or headless/custom logiciel en ligne for the Asnières software publishers and digital scale-ups. UX/UI and mobile-first included, EU/GDPR hosting by default.",
+              "We choose the technical foundation per business: e-commerce CMS (Shopify, WooCommerce, PrestaShop) or headless/custom online software for the Asnières software publishers and digital scale-ups. UX/UI and mobile-first included, EU/GDPR hosting by default.",
           },
           {
             step: "Design & AI integration",
@@ -204,10 +204,10 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Which CMS do you work with for the Asnières retail and e-commerce fabric?",
-            a: "Multi-CMS. Depending on your catalogue and volumes, we deploy on Shopify, WooCommerce, PrestaShop, or a custom headless ou logiciel en ligne architecture for the Quartier de Seine publishers and digital scale-ups. Retail and large distribution are among the most dynamic sectors in Asnières: we calibrate the stack on your reality, not a generic template.",
+            a: "Multi-CMS. Depending on your catalogue and volumes, we deploy on Shopify, WooCommerce, PrestaShop, or a custom headless or online software architecture for the Quartier de Seine publishers and digital scale-ups. Retail and large distribution are among the most dynamic sectors in Asnières: we calibrate the stack on your reality, not a generic template.",
           },
           {
-            q: "We're a web agency or software publisher in Asnières — can you build an AI-native logiciel en ligne platform?",
+            q: "We're a web agency or software publisher in Asnières — can you build an AI-native online software platform?",
             a: "Yes, it's one of our core offerings. Asnières concentrates a high density of web, e-commerce, SEO agencies and programming companies (such as BRAINWAVE). We develop AI-native SaaS platforms: RAG chatbot on your documentation, conversational agents, semantic search, copilots embedded in the product — custom code, Europe/GDPR hosting, zero vendor lock-in. Your teams keep full control of the stack.",
           },
           {

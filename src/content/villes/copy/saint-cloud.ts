@@ -140,8 +140,8 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
       en: {
         hero: "Saint-Cloud (92210, Hauts-de-Seine, Paris Ouest La Défense territory) is the only French town that hosts both the registered headquarters of Dassault Aviation, on Quai Marcel-Dassault along the Seine, and offices of Dassault Systèmes (3DS) in the « Les Bureaux de la Colline » business complex. Around these two poles revolves a dense fabric of head offices and services — Quotatis and the Compagnie Française des Loueurs de Skis at Les Bureaux de la Colline, Universal Medica (pharma/biotech/medtech), consulting firms and independent professionals — alongside the heritage and events economy of the Domaine national (Le Nôtre gardens) and the Saint-Cloud Racecourse. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players, on site in Saint-Cloud then hybrid: custom code, EU/GDPR hosting, UX/UI, mobile and multi-CMS e-commerce, no vendor lock-in.",
         whyHere: [
-          "Saint-Cloud concentrates demanding industrial and software buyers — Dassault Aviation headquarters (Quai Marcel-Dassault), Dassault Systèmes offices at Les Bureaux de la Colline — whose subcontractors and suppliers need robust, sovereign supplier portals, client areas and business logiciel en ligne.",
-          "The « Les Bureaux de la Colline » park (1960s towers) hosts SME and mid-cap service head offices — Quotatis, CFLS, consulting, Universal Medica on the pharma/biotech/medtech side — for which we build corporate sites, quote configurators and logiciel en ligne platforms with semantic search and RAG chatbot.",
+          "Saint-Cloud concentrates demanding industrial and software buyers — Dassault Aviation headquarters (Quai Marcel-Dassault), Dassault Systèmes offices at Les Bureaux de la Colline — whose subcontractors and suppliers need robust, sovereign supplier portals, client areas and business online software.",
+          "The « Les Bureaux de la Colline » park (1960s towers) hosts SME and mid-cap service head offices — Quotatis, CFLS, consulting, Universal Medica on the pharma/biotech/medtech side — for which we build corporate sites, quote configurators and online software platforms with semantic search and RAG chatbot.",
           "The ZAC Bords de Seine, which strengthens the tertiary offer at the foot of the T2 tram terminus to La Défense, attracts agencies, shops and professionals: we deploy mobile-first sites, multi-CMS e-commerce (Shopify, WooCommerce, headless) and AI-augmented booking there.",
           "The local heritage and events economy — Domaine national de Saint-Cloud (Le Nôtre gardens, managed by the Department) and the Saint-Cloud Racecourse (France Galop, 75 ha, listed site) — generates ticketing, venue-booking and event-site needs that we design with AI search and recommendation engines.",
         ],
@@ -154,7 +154,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           {
             step: "UX/UI design and architecture",
             detail:
-              "Mobile-first UX/UI mockups and architecture choice (editorial site, multi-CMS e-commerce or AI-native logiciel en ligne), calibrated to your profile: premium tertiary head office near La Défense, service SME at Les Bureaux de la Colline or events organisation around the Domaine/Racecourse.",
+              "Mobile-first UX/UI mockups and architecture choice (editorial site, multi-CMS e-commerce or AI-native online software), calibrated to your profile: premium tertiary head office near La Défense, service SME at Les Bureaux de la Colline or events organisation around the Domaine/Racecourse.",
           },
           {
             step: "Custom development + AI",
@@ -183,7 +183,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Site + e-commerce or business SaaS",
             detail:
-              "For service SMEs at Les Bureaux de la Colline and the ZAC Bords de Seine (such as Quotatis, CFLS, agencies, Universal Medica): multi-CMS e-commerce or logiciel en ligne platform with semantic search and quote configurator.",
+              "For service SMEs at Les Bureaux de la Colline and the ZAC Bords de Seine (such as Quotatis, CFLS, agencies, Universal Medica): multi-CMS e-commerce or online software platform with semantic search and quote configurator.",
           },
           {
             sizeLabel: "ETI",
@@ -201,7 +201,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with the subcontractors and suppliers of Dassault Aviation and Dassault Systèmes in Saint-Cloud?",
-            a: "Yes. The Dassault Aviation headquarters (Quai Marcel-Dassault) and the Dassault Systèmes offices (Les Bureaux de la Colline) structure an ecosystem of subcontractors and services for which we design supplier portals, client areas and logiciel en ligne platforms. Custom code, EU/GDPR hosting, and sovereignty requirements addressed from framing.",
+            a: "Yes. The Dassault Aviation headquarters (Quai Marcel-Dassault) and the Dassault Systèmes offices (Les Bureaux de la Colline) structure an ecosystem of subcontractors and services for which we design supplier portals, client areas and online software platforms. Custom code, EU/GDPR hosting, and sovereignty requirements addressed from framing.",
           },
           {
             q: "Can you build an e-commerce store for a Saint-Cloud retailer?",

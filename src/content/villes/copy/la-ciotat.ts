@@ -139,11 +139,11 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           "Devis remis selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes en ligne hébergés en Union européenne, conformes RGPD, avec UX/UI, version mobile et e-commerce multi-CMS pris en charge en plus des briques IA. Code, contenus et configuration vous appartiennent : aucun verrou éditeur, aucun abonnement imposé, transfert possible à toute équipe interne ou prestataire régional. Pour la clientèle internationale du refit et du tourisme, multilingue et sécurité traités dès la conception.",
       },
       en: {
-        hero: "La Ciotat has turned its former shipbuilding yards into Europe's leading superyacht refit and maintenance hub, built around La Ciotat Shipyards (SPL), the Atlas ship lift (4,300 tonnes, yachts up to 115 m) and some fifty specialised firms — MB92 La Ciotat, Monaco Marine, Nautec and their painting, mechanics, fit-out, home-automation and marine-carpentry subcontractors. For these players, as for the digital companies of the Athélia parks and the tourism businesses around the harbour and the calanques, Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms: refit-progress portals, multi-trade quote configurators, multilingual owner areas. Custom code, hosting in the European Union with GDPR compliance, no vendor lock-in.",
+        hero: "La Ciotat has turned its former shipbuilding yards into Europe's leading superyacht refit and maintenance hub, built around La Ciotat Shipyards (SPL), the Atlas ship lift (4,300 tonnes, yachts up to 115 m) and some fifty specialised firms — MB92 La Ciotat, Monaco Marine, Nautec and their painting, mechanics, fit-out, home-automation and marine-carpentry subcontractors. For these players, as for the digital companies of the Athélia parks and the tourism businesses around the harbour and the calanques, Axion-IA.com builds AI-augmented websites and online software platforms: refit-progress portals, multi-trade quote configurators, multilingual owner areas. Custom code, hosting in the European Union with GDPR compliance, no vendor lock-in.",
         whyHere: [
           "La Ciotat Shipyards' superyacht refit chain serves international owners and captains: a website or SaaS owner portal must be multilingual, secure and able to aggregate the progress of a project spread across some fifty subcontractors (MB92, Monaco Marine, Nautec and their trades).",
           "The yard's subcontracting SMEs — marine painting, mechanics, upholstery, onboard electronics, interior fit-out — lose considerable time on manual quotes and reporting; an AI-augmented quote configurator and refit-tracking portal make their lead times reliable on high-stakes refits.",
-          "The Athélia business parks (I to V, ~400 companies) host a real digital and industrial fabric, from the Thales DIS Design Center (ex-Gemalto, digital identity and cybersecurity) to the innovative SMEs of the Athélia V eco-park, which need web and logiciel en ligne platforms demanding in security and integration.",
+          "The Athélia business parks (I to V, ~400 companies) host a real digital and industrial fabric, from the Thales DIS Design Center (ex-Gemalto, digital identity and cybersecurity) to the innovative SMEs of the Athélia V eco-park, which need web and online software platforms demanding in security and integration.",
           "La Ciotat's tourism — the Mugel and Figuerolles calanques, the harbour, the beaches, the Lumière heritage of the Eden Théâtre — sustains seasonal hotels, restaurants and boat-rental firms, which benefit from an AI-augmented booking site and multilingual client assistant to absorb summer peaks.",
         ],
         methodology: [
@@ -196,7 +196,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "For a major refit principal or an Athélia industrial player operating several sites: AI-native logiciel en ligne platform, data governance, business conversational agents and integrations with existing systems, deployed in stages.",
+              "For a major refit principal or an Athélia industrial player operating several sites: AI-native online software platform, data governance, business conversational agents and integrations with existing systems, deployed in stages.",
           },
         ],
         faq: [

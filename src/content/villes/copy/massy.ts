@@ -141,16 +141,16 @@ export const MASSY_COPY: VilleCopy = {
       en: {
         hero: "In Massy, the leading economic city of the Essonne (around 2,500 companies, 32,000 jobs), Axion-IA.com designs AI-augmented websites and SaaS platforms for the tertiary fabric of the Massy-Atlantis district and the Massy TGV station hub. This area concentrates major headquarters — Carrefour (French and global HQ), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — and a dense ecosystem of IT services firms, consultancies and business-service providers around Atlantis (90 hectares, around 12,000 employees). For these organisations we deliver AI-native platforms: B2B portals, client areas, configurators and line-of-business SaaS with RAG chatbots, semantic search and conversational agents — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
-          "Massy-Atlantis (90 ha, ~12,000 employees) aligns HQs and support functions — Carrefour France and global, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric: a setting where AI-augmented B2B portals, supplier areas and internal logiciel en ligne deliver direct value.",
+          "Massy-Atlantis (90 ha, ~12,000 employees) aligns HQs and support functions — Carrefour France and global, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric: a setting where AI-augmented B2B portals, supplier areas and internal online software deliver direct value.",
           "The IT services firms, consultancies and service providers orbiting Atlantis and the Massy TGV station need lead-generation sites and differentiating SaaS platforms; we embed semantic search and conversational agents to qualify B2B demand across the southern Paris region.",
           "Massy TGV station interconnects regional France without going through Paris (RER B and C): your web platforms must serve a national clientele and multi-site teams — we design high-performance architectures built for that traffic and those journeys.",
-          "The immediate proximity of the Saclay plateau (Safran Tech, Dassault Systèmes, grandes écoles) and Orly brings demanding tech and industrial firms to Massy: we deploy AI-native line-of-business logiciel en ligne, configurators and document copilots rather than generic showcase sites.",
+          "The immediate proximity of the Saclay plateau (Safran Tech, Dassault Systèmes, grandes écoles) and Orly brings demanding tech and industrial firms to Massy: we deploy AI-native line-of-business online software, configurators and document copilots rather than generic showcase sites.",
         ],
         methodology: [
           {
             step: "Framing in Massy",
             detail:
-              "Launch at your offices in Massy — Atlantis district, Vilgénis hub or Vilmorin park — to map your user journeys, existing tools (CRM, ERP, PIM, CMS) and the priority AI use case for your site or logiciel en ligne.",
+              "Launch at your offices in Massy — Atlantis district, Vilgénis hub or Vilmorin park — to map your user journeys, existing tools (CRM, ERP, PIM, CMS) and the priority AI use case for your site or online software.",
           },
           {
             step: "UX/UI design and architecture",
@@ -196,7 +196,7 @@ export const MASSY_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "Supplier portals, client areas and AI-augmented internal logiciel en ligne for the large HQs based at Massy-Atlantis (such as Carrefour, Crédit Agricole Consumer Finance, Orange), with high-performance architecture and multi-team deployment.",
+              "Supplier portals, client areas and AI-augmented internal online software for the large HQs based at Massy-Atlantis (such as Carrefour, Crédit Agricole Consumer Finance, Orange), with high-performance architecture and multi-team deployment.",
           },
         ],
         faq: [

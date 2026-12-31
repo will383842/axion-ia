@@ -143,7 +143,7 @@ export const VIRY_CHATILLON_COPY: VilleCopy = {
         whyHere: [
           "RN7 automotive commerce is Viry-Châtillon's signature sector: for the multi-brand dealerships, garages, auto centres and inspection stations of avenue du Général de Gaulle, we build sites with vehicle configurator, online workshop booking, automated quote follow-up and an e-commerce parts catalogue — not a frozen brochure page.",
           "The local fabric is overwhelmingly micro-businesses (construction trades, services, retail): we ship lightweight, mobile-fast, locally-indexed sites with smart quote requests and automated customer follow-up, where a heavy CMS would be overkill.",
-          "The town's industrial cluster — Renault Sport / Alpine F1 Team engine site, parc industriel du Président Kennedy between the A6 and the aqueduct — feeds precision subcontracting (machining, metrology, logistics) for which we build client portals, supplier extranets and business logiciel en ligne with semantic search over technical documentation.",
+          "The town's industrial cluster — Renault Sport / Alpine F1 Team engine site, parc industriel du Président Kennedy between the A6 and the aqueduct — feeds precision subcontracting (machining, metrology, logistics) for which we build client portals, supplier extranets and business online software with semantic search over technical documentation.",
           "The Lacs de l'Essonne (98 ha shared with Grigny, watersports base, the Société Nautique de la Haute Seine rowing club) and the lakeside leisure economy call for booking, ticketing and member-management platforms — concrete ground for AI-augmented transactional sites.",
         ],
         methodology: [

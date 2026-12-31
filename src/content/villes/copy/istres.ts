@@ -150,7 +150,7 @@ export const ISTRES_COPY: VilleCopy = {
           {
             step: "Kick-off in Istres",
             detail:
-              "First meeting on site — at the Jean Sarrail technopark, in your aero subcontracting workshop, your warehouse around the Étang de Berre or your town-centre shop — to understand your processes, defence confidentiality constraints and map the pages and features of the future site or logiciel en ligne.",
+              "First meeting on site — at the Jean Sarrail technopark, in your aero subcontracting workshop, your warehouse around the Étang de Berre or your town-centre shop — to understand your processes, defence confidentiality constraints and map the pages and features of the future site or online software.",
           },
           {
             step: "UX/UI design and architecture",

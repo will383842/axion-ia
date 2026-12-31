@@ -141,7 +141,7 @@ export const SARCELLES_COPY: VilleCopy = {
           "Devis remis selon la complexité, périmètre et tarifs annoncés avant signature. Tous nos sites et plateformes en ligne sont développés en code custom et hébergés dans l'Union européenne, conformes RGPD avec registre de traitement et minimisation des données. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout prestataire francilien. UX/UI mobile-first, e-commerce multi-CMS et briques IA optionnelles selon votre métier — joaillerie, industrie du Val de France ou startup Numixs.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Sarcelles (Val-d'Oise, 59,173 inhabitants, sub-prefecture town). We serve three very different ecosystems: the city's diamond dealers, precious-stone wholesalers and jewellers (premium product catalogues, gemmological traceability, secure online sales), the manufacturers and logistics firms of the Parc d'Activité Technopolitain Val de France (75 ha, nearly 593 establishments — Daimler Buses France, Gilson, Sepur, Paprec) that need business portals and internal logiciel en ligne tools, and the young companies incubated at Station Numixs, attached to the Cergy IUT GEII department on the Sarcelles campus. Custom code, EU GDPR-compliant hosting, mobile-first UX/UI, multi-CMS e-commerce.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Sarcelles (Val-d'Oise, 59,173 inhabitants, sub-prefecture town). We serve three very different ecosystems: the city's diamond dealers, precious-stone wholesalers and jewellers (premium product catalogues, gemmological traceability, secure online sales), the manufacturers and logistics firms of the Parc d'Activité Technopolitain Val de France (75 ha, nearly 593 establishments — Daimler Buses France, Gilson, Sepur, Paprec) that need business portals and internal online software tools, and the young companies incubated at Station Numixs, attached to the Cergy IUT GEII department on the Sarcelles campus. Custom code, EU GDPR-compliant hosting, mobile-first UX/UI, multi-CMS e-commerce.",
         whyHere: [
           "Diamond and jewellery trade: Sarcelles holds a rare concentration of diamond wholesalers, precious-stone traders and jewellers (such as Joaillerie David, nearly 30 years buying and selling diamonds). We build demanding online stores and product catalogues — gemmological data sheets, certificates, bespoke creation configurators, secure payment and logistics for high-value baskets.",
           "Parc d'Activité Technopolitain Val de France: a 75.63-hectare zone gathering nearly 593 establishments (Daimler Buses France for coaches, Gilson for laboratory instrumentation, Sepur for urban cleaning, Paprec for recycling, LTM). These industrial companies need client portals, supplier extranets and business SaaS apps connected to their ERP.",
@@ -192,7 +192,7 @@ export const SARCELLES_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom SaaS and connected portals",
             detail:
-              "For an industrial or logistics mid-cap of Val de France (profiles like Daimler Buses, Gilson, Paprec, Sepur): internal logiciel en ligne platform, supplier extranet, ERP integrations, AI automation of document and logistics flows.",
+              "For an industrial or logistics mid-cap of Val de France (profiles like Daimler Buses, Gilson, Paprec, Sepur): internal online software platform, supplier extranet, ERP integrations, AI automation of document and logistics flows.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -216,7 +216,7 @@ export const SARCELLES_COPY: VilleCopy = {
           },
           {
             q: "How quickly can I get a quote for a project in Sarcelles?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity. A showcase store for a jeweller is scoped quickly; a multi-tenant logiciel en ligne platform for a Numixs publisher or an industrial portal integrated with a Val de France SME's ERP requires deeper framing before pricing.",
+            a: "We provide a quote from 24 to 48 hours depending on project complexity. A showcase store for a jeweller is scoped quickly; a multi-tenant online software platform for a Numixs publisher or an industrial portal integrated with a Val de France SME's ERP requires deeper framing before pricing.",
           },
           {
             q: "How do you ensure GDPR compliance for a site built in Sarcelles?",

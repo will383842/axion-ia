@@ -902,7 +902,7 @@ export const LYON_COPY: VilleCopy = {
       en: {
         hero: "In Lyon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Lyon kick-off, remote iterations.",
         whyHere: [
-          "Lyon web et logiciels en ligne projects: industrial SMEs of the Vallée de la Chimie, Gerland health/biotech (Lyonbiopôle), Part-Dieu and Confluence scale-ups (H7), banking/insurance.",
+          "Lyon web and online software projects: industrial SMEs of the Vallée de la Chimie, Gerland health/biotech (Lyonbiopôle), Part-Dieu and Confluence scale-ups (H7), banking/insurance.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Sensitive health/biotech data: strict EU hosting, GDPR-sovereign AI chain — a real asset for Gerland and French Tech One.",

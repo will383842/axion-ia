@@ -137,7 +137,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
           "Engagement clair : devis selon la complexité, périmètre et livrables définis avant le démarrage. UX/UI + mobile + e-commerce multi-CMS + briques IA en code custom. Hébergement en UE, conformité RGPD, DPA sur demande. Le code et les contenus vous appartiennent intégralement — aucune dépendance à des outils à assembler propriétaire, aucun verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur des Hauts-de-France après notre mission.",
       },
       en: {
-        hero: "In Compiègne, whose employment area remains one of the most industrialized in Hauts-de-France (18% of jobs in industry, against a clear 56% services majority), Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for a very specific fabric: industrial sites in the chemicals/green-chemistry and mechanical-systems sectors (Colgate-Palmolive on Avenue du Verma, Weylchem, DSM Résines, Saint-Gobain, CIE Automotive, Poclain Hydraulics), spin-offs and engineers from UTC, the ~10,500 businesses of the agglomeration (ARC) spread across the Parc Technologique des Rives de l'Oise, the Parc Tertiaire et Scientifique or the ZI Le Meux–Armancourt, and heritage-tourism players around the Imperial Château and the state forest. Custom code, EU/GDPR hosting, zero no-code dependency.",
+        hero: "In Compiègne, whose employment area remains one of the most industrialized in Hauts-de-France (18% of jobs in industry, against a clear 56% services majority), Axion-IA.com designs AI-augmented websites and online software platforms for a very specific fabric: industrial sites in the chemicals/green-chemistry and mechanical-systems sectors (Colgate-Palmolive on Avenue du Verma, Weylchem, DSM Résines, Saint-Gobain, CIE Automotive, Poclain Hydraulics), spin-offs and engineers from UTC, the ~10,500 businesses of the agglomeration (ARC) spread across the Parc Technologique des Rives de l'Oise, the Parc Tertiaire et Scientifique or the ZI Le Meux–Armancourt, and heritage-tourism players around the Imperial Château and the state forest. Custom code, EU/GDPR hosting, zero no-code dependency.",
         whyHere: [
           "Dense, named industrial base: technical portals, product configurators, supplier portals and B2B e-commerce for the chemicals/cosmetics sites (Colgate-Palmolive, Weylchem, DSM Résines) and mechanical-systems/transport sites (Poclain Hydraulics, CIE Automotive, Saint-Gobain) of the Compiègne basin.",
           "Proximity to UTC: founders of spin-offs and engineers trained at the Gauss-Huygens mechanical pole or the Dalton agro-resources platform need AI-native SaaS platforms (document RAG, semantic search over standards and patents, agents) built with a partner who speaks their technical language.",
@@ -216,7 +216,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
           },
           {
             q: "What are the lead times for a quote and a project in Compiègne?",
-            a: "The quote is sent from 24-48 h depending on project complexity. The delivery schedule (showcase, e-commerce or AI logiciel en ligne platform) is set together at the on-site kick-off in Compiègne, based on scope and your existing integrations.",
+            a: "The quote is sent from 24-48 h depending on project complexity. The delivery schedule (showcase, e-commerce or AI online software platform) is set together at the on-site kick-off in Compiègne, based on scope and your existing integrations.",
           },
         ],
         guarantees:

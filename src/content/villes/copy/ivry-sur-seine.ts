@@ -137,10 +137,10 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
           "Devis selon la complexité. Développement en code custom, sans outil à assembler : UX/UI, mobile-first, e-commerce multi-CMS et fonctions IA (chatbot RAG, recherche sémantique) sur mesure. Hébergement en Union européenne par défaut, conformité RGPD pensée dès la conception (minimisation, traçabilité, accessibilité). Aucun verrou éditeur : code, contenus et accès restent intégralement dans votre entreprise, repris en interne ou confiés à tout intégrateur. Respect d'un budget de performance Web Vitals strict pour des pages rapides et bien indexées.",
       },
       en: {
-        hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
+        hero: "In Ivry-sur-Seine (Val-de-Marne, over 4,000 businesses, ~33,000 jobs), Axion-IA.com builds AI-augmented websites and online software platforms for a fast-changing local economy: Fnac Darty's omnichannel head office at Port d'Ivry, the Ivrywood / Studio Kremlin audiovisual village born in the former Stockvis factories, the Ivry Confluences urban project (145 ha, 340,000 sqm of tertiary and productive space developed by Sadev 94), the silver-economy hub of Charles-Foix hospital (AP-HP) and the digital players of the Cap de Seine business park (DocaPoste, Essilor, Softeam). We build in custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Port d'Ivry hosts the Fnac Darty group head office (omnichannel distribution, 13 countries): we build e-commerce platforms and AI product-search engines for the retail and cultural-distribution SMEs in its orbit.",
-          "Ivrywood / Studio Kremlin (4 soundstages, post-production, Alios Développement's audiovisual incubator) makes Ivry a content-production hub: we equip studios, agencies and freelancers with portfolio sites, shoot-management logiciel en ligne and AI assistants for rushes sorting and subtitling.",
+          "Ivrywood / Studio Kremlin (4 soundstages, post-production, Alios Développement's audiovisual incubator) makes Ivry a content-production hub: we equip studios, agencies and freelancers with portfolio sites, shoot-management online software and AI assistants for rushes sorting and subtitling.",
           "The Ivry Confluences project (340,000 sqm of tertiary, digital and productive space, ~18,000 expected jobs, the arriving Caisse des Dépôts) draws service and light-industry SMEs: we deploy AI intranets, client portals and quote/invoice automation in custom code.",
           "Charles-Foix hospital (AP-HP geriatric teaching hospital, Institut de la longévité, Soliage cluster) and the Cap de Seine park (DocaPoste, Essilor, Nobel Biocare) anchor a silver-economy, optics and digital-trust sector: we build accessible health and service platforms, GDPR-compliant and EU-hosted.",
         ],
@@ -188,7 +188,7 @@ export const IVRY_SUR_SEINE_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native multi-module SaaS",
             detail:
-              "For retail mid-caps (Fnac Darty orbit), health/silver-economy (Charles-Foix hub, Soliage) or digital-trust players (DocaPoste, Essilor type at Cap de Seine): business logiciel en ligne, conversational agents, GDPR compliance by design.",
+              "For retail mid-caps (Fnac Darty orbit), health/silver-economy (Charles-Foix hub, Soliage) or digital-trust players (DocaPoste, Essilor type at Cap de Seine): business online software, conversational agents, GDPR compliance by design.",
           },
           {
             sizeLabel: "Large enterprise",

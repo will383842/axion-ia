@@ -143,7 +143,7 @@ export const TROYES_COPY: VilleCopy = {
         whyHere: [
           "Factory-outlet capital: we build online stores and catalogues for brands descended from Troyes knitwear (Petit Bateau, Lacoste/Devanlay, Absorba) and McArthurGlen ecosystem retailers, with semantic product search, AI-generated product sheets and fine end-of-line stock management.",
           "Dense e-commerce logistics: the Parc logistique de l'Aube (~600,000 m² along the A5, rail-connected, e-commerce order preparation) calls for tracking portals, shipping APIs and AI assistants for outlet flows and processors such as Cémoi.",
-          "Start-up and research ecosystem: the Technopole de l'Aube en Champagne (incubator cited by the Financial Times, 60+ start-ups) and the UTT (cybersecurity, big data, OSINT, supply chain) form a pool of AI-native logiciel en ligne platforms we know how to architect.",
+          "Start-up and research ecosystem: the Technopole de l'Aube en Champagne (incubator cited by the Financial Times, 60+ start-ups) and the UTT (cybersecurity, big data, OSINT, supply chain) form a pool of AI-native online software platforms we know how to architect.",
           "Aube industry and wine: from agglomeration industrials (Michelin in La Chapelle-Saint-Luc, Assa Abloy in Sainte-Savine) to the Côte des Bar winegrowers, we build showcase sites, configurators and AI-connected customer portals.",
         ],
         methodology: [
@@ -210,7 +210,7 @@ export const TROYES_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Technopole de l'Aube start-ups and UTT-trained profiles?",
-            a: "Yes. For start-ups incubated at the Technopole de l'Aube en Champagne and projects backed by the UTT, we architect AI-native logiciel en ligne platforms: RAG chatbots, conversational agents, semantic search. We build in from the start the cybersecurity and data-governance requirements valued across the Troyes ecosystem.",
+            a: "Yes. For start-ups incubated at the Technopole de l'Aube en Champagne and projects backed by the UTT, we architect AI-native online software platforms: RAG chatbots, conversational agents, semantic search. We build in from the start the cybersecurity and data-governance requirements valued across the Troyes ecosystem.",
           },
           {
             q: "How long to get a quote?",

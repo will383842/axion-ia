@@ -209,7 +209,7 @@ export const BAYONNE_COPY: VilleCopy = {
             a: "Yes. For corn trade (Maïsica silos), steel (Celsa, Laminoir des Landes), fertilizers (TIMAC AGRO) or the bitumen terminal, we build business portals: shipment tracking, document generation, AI agents for email and quote handling, within a strict GDPR framework.",
           },
           {
-            q: "Can you develop a logiciel en ligne platform for an Izarbel software publisher or a Technocité composites subcontractor?",
+            q: "Can you develop an online software platform for an Izarbel software publisher or a Technocité composites subcontractor?",
             a: "Yes. For Pays Basque Digital cluster publishers (Izarbel, ESTIA) and aeronautics-composites manufacturers, we build AI-native platforms in custom code: RAG chatbot, semantic search, product configurator, B2B portal — no vendor lock-in, you keep the code.",
           },
           {

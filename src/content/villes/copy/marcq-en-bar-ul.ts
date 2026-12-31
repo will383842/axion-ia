@@ -142,8 +142,8 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
         hero: "In Marcq-en-Barœul, home town to the headquarters of Promod (women's ready-to-wear, ~394 stores across 7 countries, founded in 1975 by Francis-Charles Pollet) and a base for Keolis Lille Métropole at Parc Europe, the need is not yet another brochure site: it is e-commerce and business software that hold up under multi-country load and mobility demands. Axion-IA.com designs sites and AI-augmented SaaS platforms here — UX/UI, mobile, multi-CMS e-commerce and intelligent agents — for fashion and retail brands, shared-mobility players, the tertiary HQs of Parc Europe and Parc Europe Jean Monnet, and the dense fabric of Marcq micro-businesses and SMEs. Custom code, EU GDPR hosting, no vendor lock-in.",
         whyHere: [
           "Local capital of omnichannel fashion: with Promod's HQ on Chemin du Verseau, Marcq-en-Barœul concentrates retail and women's e-commerce know-how distributed across 7 countries — we deploy AI-generated and translated product sheets, item recommendation, semantic catalogue search and automated fashion after-sales (returns, sizing, availability).",
-          "Mobility and services at Parc Europe: Keolis Lille Métropole, operator of MEL public transport, occupies ~5,300 m² for 350+ staff — a natural ground for traveller portals, real-time information logiciel en ligne and conversational user-help agents.",
-          "HQs and services in the named business parks: Parc Europe Jean Monnet (9.32 ha, 61 companies including OTIS, APAVE Nord-Ouest, Adecco France) and Parc de la Marque (5.95 ha, managed by the MEL) host divisions that need B2B portals, client extranets and internal logiciel en ligne rather than brochure sites.",
+          "Mobility and services at Parc Europe: Keolis Lille Métropole, operator of MEL public transport, occupies ~5,300 m² for 350+ staff — a natural ground for traveller portals, real-time information online software and conversational user-help agents.",
+          "HQs and services in the named business parks: Parc Europe Jean Monnet (9.32 ha, 61 companies including OTIS, APAVE Nord-Ouest, Adecco France) and Parc de la Marque (5.95 ha, managed by the MEL) host divisions that need B2B portals, client extranets and internal online software rather than brochure sites.",
           "~3,472 businesses and 9 landscaped parks, dominated by agri-food, banking and liberal professions: this Marcq fabric generates a high volume of quotes, listings, bookings and reporting that we absorb through AI-powered sites and apps, with no added headcount.",
         ],
         methodology: [
@@ -190,7 +190,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "AI-native multi-country SaaS",
             detail:
-              "For mobility players (Keolis Lille Métropole type) and retailers distributing across several countries: custom logiciel en ligne app, real-time traveller info or catalogue, RAG over your documentation, ERP/CRM/PIM integrations and data governance.",
+              "For mobility players (Keolis Lille Métropole type) and retailers distributing across several countries: custom online software app, real-time traveller info or catalogue, RAG over your documentation, ERP/CRM/PIM integrations and data governance.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -206,7 +206,7 @@ export const MARCQ_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             q: "Do you work with mobility players and the Parc Europe offices?",
-            a: "Yes. Parc Europe hosts Keolis Lille Métropole (MEL transport, 350+ staff): for such a player we develop traveller portals, real-time information logiciel en ligne and conversational user-help agents. For the HQs and services of Parc Europe Jean Monnet (OTIS, APAVE Nord-Ouest, Adecco France and others), we rather design extranets, B2B portals and internal SaaS.",
+            a: "Yes. Parc Europe hosts Keolis Lille Métropole (MEL transport, 350+ staff): for such a player we develop traveller portals, real-time information online software and conversational user-help agents. For the HQs and services of Parc Europe Jean Monnet (OTIS, APAVE Nord-Ouest, Adecco France and others), we rather design extranets, B2B portals and internal SaaS.",
           },
           {
             q: "Do you claim UX/UI, mobile and AI on the same project?",

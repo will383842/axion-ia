@@ -46,7 +46,7 @@ export const TOURS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME tourangelles — site vitrine pour acteurs viticulture et œnotourisme Val de Loire (Vouvray AOC), portail client B2B pour fournisseurs PME industrielles et pôle S2E2, dashboard métier connecté à votre CRM/ERP/GMAO. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Tours SMEs — showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial companies (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Tours SMEs — showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial companies (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -901,7 +901,7 @@ export const TOURS_COPY: VilleCopy = {
       en: {
         hero: "In Tours, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Tours kick-off, remote iterations.",
         whyHere: [
-          "Tours web et logiciels en ligne projects: industry (STMicroelectronics, SKF, Michelin), smart energy (S2E2 cluster), education & research (30,000 students), Tours Métropole SMEs.",
+          "Tours web and online software projects: industry (STMicroelectronics, SKF, Michelin), smart energy (S2E2 cluster), education & research (30,000 students), Tours Métropole SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Industry & energy: technical portals, RAG, data platforms and agents — a natural fit with the Tours industrial ecosystem. EU hosting, strict GDPR.",

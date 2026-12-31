@@ -139,10 +139,10 @@ export const ALES_COPY: VilleCopy = {
           "Devis remis selon la complexité, sur scope écrit et tarifs clairs. Hébergement en Union européenne conforme RGPD par défaut, sauvegardes incluses. À la livraison, le code source, les accès et la documentation runbook vous appartiennent : vos équipes alésiennes administrent le site et les outils IA en autonomie, sans dépendance contractuelle ni verrou éditeur. Les performances (Web Vitals, mobile) et l'accessibilité sont contractualisées à la recette. Pour les contenus IA sensibles — fiches techniques de procédé, documentation réglementaire — une couche de validation humaine est intégrée.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for businesses in Alès, a former Cévennes coal-mining basin reconverted into a hub for industrial catalysis (Axens at Salindres, the Salindres chemical platform), mechanical subcontracting and motorsport (Pôle Mécanique Alès-Cévennes). B2B portals, quote configurators, customer areas and document search engines for manufacturers, subcontractors and Cévennes green-tourism operators — custom code, RAG chatbot on your data, European Union hosting compliant with GDPR, no vendor lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and end-to-end AI integration.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms for businesses in Alès, a former Cévennes coal-mining basin reconverted into a hub for industrial catalysis (Axens at Salindres, the Salindres chemical platform), mechanical subcontracting and motorsport (Pôle Mécanique Alès-Cévennes). B2B portals, quote configurators, customer areas and document search engines for manufacturers, subcontractors and Cévennes green-tourism operators — custom code, RAG chatbot on your data, European Union hosting compliant with GDPR, no vendor lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and end-to-end AI integration.",
         whyHere: [
           "The Alès fabric is dominated by process industry and subcontracting: Axens at Salindres (the group's only French site, catalysts and adsorbents), the Salindres chemical platform and mechanical SMEs such as SNR Cévennes in Saint-Privat-des-Vieux need B2B portals, filterable technical catalogues and ERP-connected configurators.",
-          "IMT Mines Alès and its incubator (created in 1984, ~230 startups, CERIS / SyCoIA centres focused on AI and the industry of the future) feed a startup pipeline: we build their AI-native logiciel en ligne (semantic search, conversational agents) in controlled code, with no technical debt.",
+          "IMT Mines Alès and its incubator (created in 1984, ~230 startups, CERIS / SyCoIA centres focused on AI and the industry of the future) feed a startup pipeline: we build their AI-native online software (semantic search, conversational agents) in controlled code, with no technical debt.",
           "The Pôle Mécanique Alès-Cévennes (95 ha, a reversible speed track unique in Europe, ~60 motorsport SMEs) and the PIST, Synerpôle and Lacoste-Lavabreille industrial zones concentrate firms needing technical showcase sites, reseller areas and online test booking.",
           "Cévennes green tourism — the Train à Vapeur des Cévennes, the Bambouseraie de Prafrance, the Grotte de Trabuc, lodgings and local producers — calls for multilingual e-commerce and ticketing sites that are fast on mobile and optimised for seasonality.",
         ],
@@ -190,7 +190,7 @@ export const ALES_COPY: VilleCopy = {
             sizeLabel: "ETI",
             price: "Custom AI-native SaaS platform",
             detail:
-              "For mid-caps in catalysis and chemistry (Axens / Salindres chemical-platform ecosystem) and publishers from the IMT Mines Alès incubator: multi-tenant logiciel en ligne, conversational agents, RAG over regulatory and industrial document bases.",
+              "For mid-caps in catalysis and chemistry (Axens / Salindres chemical-platform ecosystem) and publishers from the IMT Mines Alès incubator: multi-tenant online software, conversational agents, RAG over regulatory and industrial document bases.",
           },
           {
             sizeLabel: "Grande entreprise",

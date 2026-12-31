@@ -327,7 +327,7 @@ export const AVIGNON_COPY: VilleCopy = {
       en: {
         hero: "In Avignon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Two local realities drive the spec — the summer peak of the Festival (In and Off) and the food/natural-ingredients cluster of Agroparc. Quote depending on project complexity, EU hosting, code and data yours. On-site Avignon kick-off, remote iterations.",
         whyHere: [
-          "Web & logiciel en ligne projects tuned to Avignon's fabric: hotels and heritage-tourism players (Palais des Papes, Pont Saint-Bénézet), companies and venues of the Festival Off (Ticket'Off-style booking, AF&C), local-produce e-commerce and Côtes du Rhône wine.",
+          "Web & online software projects tuned to Avignon's fabric: hotels and heritage-tourism players (Palais des Papes, Pont Saint-Bénézet), companies and venues of the Festival Off (Ticket'Off-style booking, AF&C), local-produce e-commerce and Côtes du Rhône wine.",
           "Agroparc food and natural-ingredients cluster (INRAE, Givaudan France Naturals ex-Naturex, McCormick France): B2B portals, product configurators, traceability and AI-augmented document search — not just a showcase site.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — and multi-CMS e-commerce (WordPress, Shopify, WooCommerce, PrestaShop), not only the AI brick.",
           "Extreme seasonality handled: sites and platforms sized to absorb the July peak (Festival In ~130,000 spectators, Off ~1,780 shows across 248 venues) without going down, then back to normal load the rest of the year.",

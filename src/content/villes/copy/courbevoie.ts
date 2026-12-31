@@ -143,14 +143,14 @@ export const COURBEVOIE_COPY: VilleCopy = {
         whyHere: [
           "Courbevoie's large headquarters (Saint-Gobain, TotalEnergies, Areva/Orano) impose high security and traceability standards on their subcontractors: we deliver AI-native platforms with strong authentication, logging and EU hosting, runnable on the supplier side without vendor lock-in.",
           "The fabric of consulting firms, financial services and legal practices — the over-represented 'headquarters & management consulting' sector in Courbevoie — needs client portals and document spaces with semantic search and automatic summarisation of long PDFs (contracts, reports, due diligence).",
-          "The Pôle Léonard de Vinci (ESILV, EMLV, IIM) trains a nearby pool of engineers and digital profiles, and hosts the De Vinci Innovation Center and the De Vinci Start-Up pre-incubator: we equip these young software firms and scale-ups with AI-native logiciel en ligne (RAG, conversational agents) free of proprietary lock-in.",
+          "The Pôle Léonard de Vinci (ESILV, EMLV, IIM) trains a nearby pool of engineers and digital profiles, and hosts the De Vinci Innovation Center and the De Vinci Start-Up pre-incubator: we equip these young software firms and scale-ups with AI-native online software (RAG, conversational agents) free of proprietary lock-in.",
           "The Faubourg de l'Arche and nearby Westfield Les 4 Temps mix offices and retail: for local e-commerce SMEs we build multi-CMS stores (Shopify, WooCommerce, PrestaShop, or headless) with product recommendation and AI customer support, in French and GDPR-compliant.",
         ],
         methodology: [
           {
             step: "Scoping in Courbevoie",
             detail:
-              "Kick-off workshop at your offices — Les Renardières, Faubourg de l'Arche, La Défense towers or Bécon — to qualify the need (showcase site, client portal, logiciel en ligne, e-commerce store), the security constraints of your principals, and the AI that is genuinely useful.",
+              "Kick-off workshop at your offices — Les Renardières, Faubourg de l'Arche, La Défense towers or Bécon — to qualify the need (showcase site, client portal, online software, e-commerce store), the security constraints of your principals, and the AI that is genuinely useful.",
           },
           {
             step: "Architecture & UX/UI design",

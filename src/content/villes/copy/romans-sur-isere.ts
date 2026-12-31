@@ -139,7 +139,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente une boutique existante. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Romans-sur-Isère, de Valence Romans Agglo ou repris en interne. On revendique l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA — sur le terrain réel des marques romanaises en vente directe.",
       },
       en: {
-        hero: "In Romans-sur-Isère, Axion-IA.com designs and augments websites, online stores and logiciel en ligne platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic product search, agents and automations. Romans is a French capital of direct-to-consumer Made in France (1083, Saint-Jean, the brands of the Marques Avenue outlet) and luxury leather (Tanneries Roux, LVMH): this fabric of DTC brands and footwear-leather-food workshops has concrete web needs — product pages, configurators, traceability, loyalty. Quote depending on complexity, EU hosting, code and data yours. On-site kick-off in Romans-sur-Isère, remote iterations.",
+        hero: "In Romans-sur-Isère, Axion-IA.com designs and augments websites, online stores and online software platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic product search, agents and automations. Romans is a French capital of direct-to-consumer Made in France (1083, Saint-Jean, the brands of the Marques Avenue outlet) and luxury leather (Tanneries Roux, LVMH): this fabric of DTC brands and footwear-leather-food workshops has concrete web needs — product pages, configurators, traceability, loyalty. Quote depending on complexity, EU hosting, code and data yours. On-site kick-off in Romans-sur-Isère, remote iterations.",
         whyHere: [
           "Romans DTC and Made in France brands: 1083 (jeans and shoes sold online + 130 retailers, workshop in the former Charles Jourdan factory), Saint-Jean (ravioles, factory store and site expansion), emerging footwear brands Millémil and Made in Romans — catalogs to design, augment and automate.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype, product pages and checkout funnel — not just the AI brick: essential for footwear and food brands selling direct.",
@@ -206,7 +206,7 @@ export const ROMANS_SUR_ISERE_COPY: VilleCopy = {
           },
           {
             q: "Do you really do UX/UI and design, not just AI?",
-            a: "Yes. We design the full experience in Romans-sur-Isère — research, wireframes, design system, Figma mockups, product pages, checkout funnel, prototype — for a showcase site, an e-commerce store or a logiciel en ligne platform, with or without an AI brick. It's a discipline in its own right for us.",
+            a: "Yes. We design the full experience in Romans-sur-Isère — research, wireframes, design system, Figma mockups, product pages, checkout funnel, prototype — for a showcase site, an e-commerce store or an online software platform, with or without an AI brick. It's a discipline in its own right for us.",
           },
           {
             q: "Does my leather, footwear or food data stay in Europe?",

@@ -135,7 +135,7 @@ export const BEGLES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Bordeaux Métropole — de la Cité Numérique de Bègles aux Terres Neuves — ou repris en interne.",
       },
       en: {
-        hero: "In Bègles, at the heart of the Bordeaux Euratlantique national-interest project, Axion-IA.com designs and augments websites, applications and logiciel en ligne platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Steps from the Cité Numérique (a converted former postal sorting centre, home to Microsoft and OnePoint) and its e-commerce & Retailtech incubator, we serve e-commerce, the Terres Neuves audiovisual cluster and the cleantech of the Eunice Newton park alike. Quote depending on complexity, EU hosting, code and data yours. On-site Bègles kick-off, remote iterations.",
+        hero: "In Bègles, at the heart of the Bordeaux Euratlantique national-interest project, Axion-IA.com designs and augments websites, applications and online software platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Steps from the Cité Numérique (a converted former postal sorting centre, home to Microsoft and OnePoint) and its e-commerce & Retailtech incubator, we serve e-commerce, the Terres Neuves audiovisual cluster and the cleantech of the Eunice Newton park alike. Quote depending on complexity, EU hosting, code and data yours. On-site Bègles kick-off, remote iterations.",
         whyHere: [
           "Digital ecosystem of the Cité Numérique de Bègles: e-commerce and Retailtech startups from the 2022 incubator (Cali Intelligence, Fari Analytics, Locadeo, CibleR…), software vendors, pure players and large groups such as Microsoft and OnePoint.",
           "Creative economy of the Terres Neuves park (audiovisual, music, film, Image Hub, HDR virtual studios): showcase sites, media-rich portfolios and streaming platforms built to handle the load.",
@@ -202,11 +202,11 @@ export const BEGLES_COPY: VilleCopy = {
           },
           {
             q: "Do you really do UX/UI and e-commerce, not just AI?",
-            a: "Yes. We design the full experience in Bègles — research, wireframes, design system, Figma mockups, prototype, mobile-first — for a site, a multi-CMS e-commerce store or a logiciel en ligne platform, with or without an AI brick. It is a discipline in its own right here, relevant to the e-commerce and Retailtech players of the Cité Numérique.",
+            a: "Yes. We design the full experience in Bègles — research, wireframes, design system, Figma mockups, prototype, mobile-first — for a site, a multi-CMS e-commerce store or an online software platform, with or without an AI brick. It is a discipline in its own right here, relevant to the e-commerce and Retailtech players of the Cité Numérique.",
           },
           {
             q: "Does my data stay in Europe?",
-            a: "Yes. The whole AI chain can be hosted in the EU (Hetzner Frankfurt), GDPR-compliant, with no transit outside the EU without a DPA — a key point for the cleantech of the Eunice Newton park (Valorem, IFF Water) and the logiciel en ligne vendors of the Cité Numérique handling sensitive data. You keep full ownership of your data and models.",
+            a: "Yes. The whole AI chain can be hosted in the EU (Hetzner Frankfurt), GDPR-compliant, with no transit outside the EU without a DPA — a key point for the cleantech of the Eunice Newton park (Valorem, IFF Water) and the online software vendors of the Cité Numérique handling sensitive data. You keep full ownership of your data and models.",
           },
           {
             q: "Can you augment an existing e-commerce store without rebuilding it?",

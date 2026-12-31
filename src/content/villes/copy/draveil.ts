@@ -190,7 +190,7 @@ export const DRAVEIL_COPY: VilleCopy = {
             price: "AI-native SaaS platform",
             sizeLabel: "ETI",
             detail:
-              "For larger south-Essonne organisations — personal-services networks, mobility operators such as Keolis Seine Sénart, leisure-facility managers: logiciel en ligne with semantic search, document RAG and business integrations.",
+              "For larger south-Essonne organisations — personal-services networks, mobility operators such as Keolis Seine Sénart, leisure-facility managers: online software with semantic search, document RAG and business integrations.",
           },
           {
             price: "Multi-site web and AI programme",

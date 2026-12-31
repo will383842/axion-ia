@@ -140,7 +140,7 @@ export const LAVAL_COPY: VilleCopy = {
       en: {
         hero: "In Laval, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A singular setting: Laval is Europe's capital of virtual reality (Laval Virtual, Laval Virtual Center, Clarté, ESIEA) grafted onto an agri-food and automotive industrial base — Lactalis, Séché Environnement, Gruau. Quote depending on project complexity, EU hosting, code and data yours. On-site Laval kick-off, remote iterations.",
         whyHere: [
-          "Mayenne web et logiciels en ligne projects: subcontractors and sites of the Lactalis dairy ecosystem (LNUF plant, ~3M yogurts/day), industrial players like Séché Environnement (HQ in Changé) or vehicle-body maker Gruau (HQ in Saint-Berthevin, European leader in professional vehicles), distributors like Gemy Automobiles.",
+          "Mayenne web and online software projects: subcontractors and sites of the Lactalis dairy ecosystem (LNUF plant, ~3M yogurts/day), industrial players like Séché Environnement (HQ in Changé) or vehicle-body maker Gruau (HQ in Saint-Berthevin, European leader in professional vehicles), distributors like Gemy Automobiles.",
           "A rare asset: Laval's XR ecosystem (Laval Virtual, Clarté expertise center, ESIEA and its VR research unit) — we can interface a web portal with 3D bricks, configurators and immersive experiences, not just a showcase site.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — or a simple AI graft (widget, API, plugin) onto the existing site, whichever pays off best at 18 months, for SMEs and Laval French Tech startups.",
           "Sensitive industrial data (agri-food recipes, vehicle-body parts lists, waste flows): strict EU hosting and a GDPR-sovereign AI chain — a real argument for sites in the Lactalis, Séché and Gruau ecosystem.",
@@ -201,7 +201,7 @@ export const LAVAL_COPY: VilleCopy = {
         faq: [
           {
             q: "Can you integrate 3D or immersive bricks, given the Laval Virtual ecosystem?",
-            a: "Yes. As Laval is Europe's VR/AR capital (Laval Virtual, Clarté, ESIEA), we regularly interface a website or logiciel en ligne platform with 3D configurators, product viewers or immersive experiences, on top of the usual AI bricks (RAG chatbot, semantic search). We stay in control of the web/SaaS layer and plug in the immersive engine you provide or that we choose with you.",
+            a: "Yes. As Laval is Europe's VR/AR capital (Laval Virtual, Clarté, ESIEA), we regularly interface a website or online software platform with 3D configurators, product viewers or immersive experiences, on top of the usual AI bricks (RAG chatbot, semantic search). We stay in control of the web/SaaS layer and plug in the immersive engine you provide or that we choose with you.",
           },
           {
             q: "Do you work with Mayenne industrials like Lactalis, Séché or Gruau?",

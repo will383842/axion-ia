@@ -146,7 +146,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
           {
             step: "Remote framing",
             detail:
-              "Framing workshop to define scope: platform type (practice showcase site, Parly 2-orbit e-commerce, business logiciel en ligne, patient/client portal), user journeys, priority AI use cases (RAG chatbot, semantic search, content generation), GDPR constraints — medical secrecy for practices near André-Mignot, sensitive data for the tertiary sector.",
+              "Framing workshop to define scope: platform type (practice showcase site, Parly 2-orbit e-commerce, business online software, patient/client portal), user journeys, priority AI use cases (RAG chatbot, semantic search, content generation), GDPR constraints — medical secrecy for practices near André-Mignot, sensitive data for the tertiary sector.",
           },
           {
             step: "Kick-off in Le Chesnay-Rocquencourt",
@@ -198,7 +198,7 @@ export const LE_CHESNAY_ROCQUENCOURT_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com build websites and SaaS in Le Chesnay-Rocquencourt?",
-            a: "Yes. We build showcase sites, multi-CMS e-commerce stores and AI-augmented logiciel en ligne platforms in Le Chesnay-Rocquencourt and across the Versailles Grand Parc agglomeration (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). We cover UX/UI, mobile and AI integration (RAG chatbot, semantic search, conversational agents), with EU GDPR-compliant hosting.",
+            a: "Yes. We build showcase sites, multi-CMS e-commerce stores and AI-augmented online software platforms in Le Chesnay-Rocquencourt and across the Versailles Grand Parc agglomeration (Versailles, Viroflay, Vélizy-Villacoublay, Buc, Bièvres). We cover UX/UI, mobile and AI integration (RAG chatbot, semantic search, conversational agents), with EU GDPR-compliant hosting.",
           },
           {
             q: "Why an AI agency in Le Chesnay-Rocquencourt, home to Inria's headquarters?",

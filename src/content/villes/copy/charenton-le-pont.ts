@@ -142,7 +142,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           "High-end B2B fabric next to Paris-Bercy: EssilorLuxottica's world headquarters (147 rue de Paris), optical subsidiaries and suppliers, plus the service providers and subcontractors orbiting the eyewear leader.",
           "Wines & spirits trade and industry with La Martiniquaise's head office (Label 5, Poliakov brands) on rue de l'Entrepôt: we build B2B portals, range configurators, multi-CMS e-commerce catalogues and data platforms for this sector.",
           "BPCE banking and fintech hub concentrated on avenue de la Liberté and Place de la Coupole (Natixis, BPCE Lease, Caisse d'Épargne Île-de-France): secure business apps, document search, GDPR-compliant agents.",
-          "Ongoing tertiary shift with the Charenton-Bercy project (180,000 m² of offices, a 200 m signal tower, ~15,000 future jobs) and the Coupole Liberté business park: we equip the SMEs and scale-ups settling there with AI-native sites and logiciel en ligne.",
+          "Ongoing tertiary shift with the Charenton-Bercy project (180,000 m² of offices, a 200 m signal tower, ~15,000 future jobs) and the Coupole Liberté business park: we equip the SMEs and scale-ups settling there with AI-native sites and online software.",
         ],
         methodology: [
           {

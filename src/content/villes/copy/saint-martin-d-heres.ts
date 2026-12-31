@@ -140,7 +140,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
       en: {
         hero: "Saint-Martin-d'Hères, the second-largest town in Isère, is a singular case for Axion-IA.com: this is where ALMA, a CAD/CAM software publisher founded in 1979 by mathematicians spun off from the local university, became a world leader in cutting and sheet-metal software; where most of the university campus stretches (Institut Néel, LNCMI, Polytech); and where precision industry (SGL Carbon Technic, graphite heat exchangers) coexists with leading-edge healthcare (Clinique Belledonne, IVF). We design on site AI-augmented websites and SaaS platforms for these publishers, laboratories, manufacturers and SMEs across the town's business zones.",
         whyHere: [
-          "Birthplace of ALMA and its Almacam CAD/CAM logiciel en ligne, Saint-Martin-d'Hères holds a rare software-publisher culture: we build AI-native platforms here (RAG chatbot, semantic search, agents) for the publishers and integrators stemming from that ecosystem.",
+          "Birthplace of ALMA and its Almacam CAD/CAM online software, Saint-Martin-d'Hères holds a rare software-publisher culture: we build AI-native platforms here (RAG chatbot, semantic search, agents) for the publishers and integrators stemming from that ecosystem.",
           "The university campus (Institut Néel, LNCMI, Polytech, the Institute of Political Studies (IEP), IUT 1) generates a flow of spin-offs and labs: research-valorisation portals, bespoke business apps and data interfaces, hosted in the EU.",
           "Local precision industry — SGL Carbon Technic (graphite anti-corrosion heat exchangers and pumps, av. Marcel-Cachin) and the ~248 companies of the Z.I. SUD — calls for technical catalogue sites, product configurators and B2B multi-CMS e-commerce.",
           "SMEs in the Croix-Rouge and Bourgamon business zones, the shops of avenue Gabriel-Péri and healthcare (Clinique Belledonne) need mobile-first sites, booking and accessible UX/UI — with no vendor lock-in.",
@@ -200,7 +200,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Do you build logiciel en ligne platforms for Saint-Martin-d'Hères software publishers?",
+            q: "Do you build online software platforms for Saint-Martin-d'Hères software publishers?",
             a: "Yes. Saint-Martin-d'Hères is the birthplace of ALMA, a CAD/CAM publisher (Almacam) that became a world leader in sheet-metal/cutting from university mathematics research. For publishers and integrators in that ecosystem we build AI-native SaaS platforms: RAG chatbot on product documentation, semantic search, agents, multi-tenant architecture, EU hosting.",
           },
           {
@@ -212,7 +212,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
             a: "Yes. For local precision industry — for instance the graphite anti-corrosion heat exchangers and pumps of an SGL Carbon Technic, or the ~248 companies of the Z.I. SUD — we develop technical catalogue sites, product configurators, B2B multi-CMS e-commerce and AI assistants that search technical documentation.",
           },
           {
-            q: "How fast is a quote for a website or logiciel en ligne project in Saint-Martin-d'Hères?",
+            q: "How fast is a quote for a website or online software project in Saint-Martin-d'Hères?",
             a: "From 24 to 48 hours depending on complexity, after an initial framing call. A micro-business showcase site is quoted quickly; a multi-module SaaS platform for a publisher or manufacturer needs more detailed framing before pricing.",
           },
           {

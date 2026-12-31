@@ -182,7 +182,7 @@ export const ROANNE_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "E-commerce platform or business SaaS",
             detail:
-              "For a linen/ready-to-wear brand (like Garnier Thiebaut, Carré Blanc, Griffon), an ECOPARC Bonvert mechanical subcontractor or an agri-food manufacturer: advanced e-commerce, B2B portal or internal logiciel en ligne with RAG chatbot and CRM/ERP integrations.",
+              "For a linen/ready-to-wear brand (like Garnier Thiebaut, Carré Blanc, Griffon), an ECOPARC Bonvert mechanical subcontractor or an agri-food manufacturer: advanced e-commerce, B2B portal or internal online software with RAG chatbot and CRM/ERP integrations.",
           },
           {
             sizeLabel: "Mid-cap",

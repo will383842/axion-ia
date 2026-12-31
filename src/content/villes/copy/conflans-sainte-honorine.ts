@@ -143,7 +143,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
         whyHere: [
           "The Urban Valley park / Boutries zone concentrates building-materials and equipment trade (Aubade with its ~800 m² bathroom show-room, Howdens kitchens, PPG/Seigneurie, Tygroo tyres): all B2B/B2C retailers for whom a multi-CMS e-commerce site with configurator, product catalogue and show-room booking directly moves revenue.",
           "The local construction and craft fabric (civil-works equipment hire, masonry, renovation, joinery, auto repair) needs mobile-first sites with online quotes and automated follow-up — not a static brochure, but a site that qualifies and converts leads across the Conflans-Cergy-Poissy area.",
-          "The presence of data engineering such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) shows that structured technical data is an asset in Conflans: we build internal logiciel en ligne platforms — semantic document search, comparators, dashboards — leveraging these corpora with AI.",
+          "The presence of data engineering such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) shows that structured technical data is an asset in Conflans: we build internal online software platforms — semantic document search, comparators, dashboards — leveraging these corpora with AI.",
           "The river remains structural: capital of batellerie, Seine-Oise confluence, and soon HAROPA's multimodal PSMO port (Grand Paris construction materials, 2025-2040). For river and materials-logistics players we develop freight-tracking portals, order intake and AI-assisted transport documentation.",
         ],
         methodology: [
@@ -210,7 +210,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
           },
           {
             q: "Can an engineering or data player in Conflans entrust you with a SaaS platform?",
-            a: "Yes. The presence in Conflans of data engineering — such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) — illustrates the need for logiciel en ligne platforms leveraging structured technical corpora. We build custom-code apps with semantic search, comparators, dashboards and AI agents, hosted in the EU.",
+            a: "Yes. The presence in Conflans of data engineering — such as A2MAC1 (automotive benchmarking by teardown, Rue de l'Hautil) — illustrates the need for online software platforms leveraging structured technical corpora. We build custom-code apps with semantic search, comparators, dashboards and AI agents, hosted in the EU.",
           },
           {
             q: "What about river and materials-logistics players?",

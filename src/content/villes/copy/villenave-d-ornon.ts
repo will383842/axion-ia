@@ -140,11 +140,11 @@ const VILLE_COPY: VilleCopy = {
           "Code custom propriétaire et documenté : vous êtes propriétaire de votre site ou plateforme, sans licence de logiciel en ligne récurrente ni verrou éditeur. Hébergement sur cloud UE (OVHcloud, Scaleway), conformité RGPD par défaut, registre des traitements et DPA fournis. Stack portable, reprenable par tout intégrateur de Bordeaux Métropole ou par vos équipes. Devis détaillé selon la complexité.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms in Villenave-d'Ornon, Gironde's 6th-largest town and the southern gateway of Bordeaux Métropole. The town concentrates a very specific fabric: the environmental, water and waste services hub of the Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, Dégremont France), the vine-and-wine research hub of the ISVV on the INRAE site (EGFV unit, Inno'Vin cluster, CIVB) and the emerging health-innovation cluster on the Robert-Picqué site. We deliver custom code — UX/UI, showcase sites, multi-CMS e-commerce, AI-native platforms (RAG chatbot, semantic search, agents) — hosted in the EU, GDPR by default, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Villenave-d'Ornon, Gironde's 6th-largest town and the southern gateway of Bordeaux Métropole. The town concentrates a very specific fabric: the environmental, water and waste services hub of the Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, Dégremont France), the vine-and-wine research hub of the ISVV on the INRAE site (EGFV unit, Inno'Vin cluster, CIVB) and the emerging health-innovation cluster on the Robert-Picqué site. We deliver custom code — UX/UI, showcase sites, multi-CMS e-commerce, AI-native platforms (RAG chatbot, semantic search, agents) — hosted in the EU, GDPR by default, with no vendor lock-in.",
         whyHere: [
           "Dominant environment / water-waste sector: the players of the Centre Commercial Bordeaux Sud (SUEZ RV Sud-Ouest, SUEZ Organique, SUEZ RV Énergie, Dégremont France) and their subcontractors need client portals, collection tracking, waste-traceability dashboards and parts/services e-commerce that we build in proprietary code.",
           "ISVV vine-and-wine research hub on the INRAE site in Villenave-d'Ornon (EGFV unit, UE 1442, 600+ students) and the Inno'Vin cluster (170+ members): we build data platforms, semantic search over oenological corpora, and sites for AOC Graves and Pessac-Léognan estates and wine-tech start-ups.",
-          "Health-innovation redevelopment of the Robert-Picqué / Henri-Laborit site (5,400 sqm, La Fab call for interest, 2027 horizon): for future digital-health, biotech and medical-device companies, we build GDPR/health-compliant logiciel en ligne platforms hosted in the EU.",
+          "Health-innovation redevelopment of the Robert-Picqué / Henri-Laborit site (5,400 sqm, La Fab call for interest, 2027 horizon): for future digital-health, biotech and medical-device companies, we build GDPR/health-compliant online software platforms hosted in the EU.",
           "A web of named activity zones — ZAC Madère, SIM d'Hourcade, the Pont-de-la-Maye area, Courréjan — and 785 new establishments created in 2024: retailers, construction trades (800+ firms) and growing SMEs that need a showcase or e-commerce site live quickly.",
         ],
         methodology: [
@@ -214,7 +214,7 @@ const VILLE_COPY: VilleCopy = {
             a: "Depending on the need: WordPress for an evolving showcase site, Shopify or Prestashop for e-commerce, or a custom platform (Next.js, Python) for an AI-native SaaS. We are multi-CMS: we choose the tool that fits your business, not the other way round. You keep ownership of the code and access.",
           },
           {
-            q: "How fast is a quote and does Williams travel on site?",
+            q: "How fast is a quote and does your team travel on site?",
             a: "Detailed quote from 24 to 48 hours depending on project complexity. Our team travels on site to Villenave-d'Ornon — Centre Commercial Bordeaux Sud, ZAC Madère, SIM d'Hourcade, ISVV/INRAE or the Pont-de-la-Maye area.",
           },
           {

@@ -141,7 +141,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
       en: {
         hero: "In Fontenay-sous-Bois, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Here, a stone's throw from Société Générale's \"Les Dunes\" technology campus and the Val-de-Fontenay business district (RATP, AXA, BNP Paribas), we mostly serve the dense fabric of small and mid-sized firms orbiting these head offices. Quote depending on project complexity, EU hosting, code and data yours. On-site Fontenay-sous-Bois kick-off, remote iterations.",
         whyHere: [
-          'Fontenay web et logiciels en ligne projects: IT providers and subcontractors of the major Val-de-Fontenay head offices (Société Générale\'s "Les Dunes" campus, RATP, AXA, BNP Paribas), software vendors and IT service firms of eastern Paris.',
+          'Fontenay web and online software projects: IT providers and subcontractors of the major Val-de-Fontenay head offices (Société Générale\'s "Les Dunes" campus, RATP, AXA, BNP Paribas), software vendors and IT service firms of eastern Paris.',
           "Bank-grade requirements: we build portals and SaaS that meet the data, cybersecurity and IS-architecture standards expected by the district's clients.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick, for the small firms and independent professionals without an in-house product team.",
           'Grand Paris Express readiness: with the future Line 15 East station (under construction, opening 2031) and the startup ecosystems of "Le Plateau", Fontenay shops and services prepare sites ready for a surge of commuters.',
@@ -202,7 +202,7 @@ export const FONTENAY_SOUS_BOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with the subcontractors and IT providers of the Val-de-Fontenay head offices?",
-            a: 'Yes. The small and mid-sized firms supplying or subcontracting for Société Générale ("Les Dunes" campus), RATP, AXA or BNP Paribas in Fontenay-sous-Bois are our core focus: we build their sites, portals and logiciel en ligne to the standard those clients expect.',
+            a: 'Yes. The small and mid-sized firms supplying or subcontracting for Société Générale ("Les Dunes" campus), RATP, AXA or BNP Paribas in Fontenay-sous-Bois are our core focus: we build their sites, portals and online software to the standard those clients expect.',
           },
           {
             q: "Does my data and my clients' data stay in Europe?",

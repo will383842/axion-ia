@@ -142,7 +142,7 @@ export const CACHAN_COPY: VilleCopy = {
         whyHere: [
           "Cachan's business profile is heavily technical: in 2024, scientific, technical and administrative-support activities led new registrations (214), ahead of retail and hospitality (154) and information and communication (76) — exactly the firms that need fast websites and tailored business SaaS tools rather than generic templates.",
           "Engineering ecosystem anchored around ESTP (construction, public works, civil engineering) and the ENS Paris-Saclay legacy: for design and technical offices we build AI-native platforms (semantic search across standards and technical specifications, RAG chatbot over project documentation, tender-document generation).",
-          "A fabric of freelancers and young ventures incubated at La Fabrique (avenue de la Division-Leclerc) and Start Way coworking: high-performance showcase sites, multi-CMS e-commerce stores (WooCommerce, Shopify, PrestaShop, Sylius) and logiciel en ligne MVPs delivered fast, with no dependency on a proprietary platform.",
+          "A fabric of freelancers and young ventures incubated at La Fabrique (avenue de la Division-Leclerc) and Start Way coworking: high-performance showcase sites, multi-CMS e-commerce stores (WooCommerce, Shopify, PrestaShop, Sylius) and online software MVPs delivered fast, with no dependency on a proprietary platform.",
           "Retail and services across the Gare Arcueil-Cachan / RD920, town-centre and La Plaine hubs: we equip their local visibility (mobile sites, booking, product pages, e-commerce automations). Axion-IA.com works at your premises anywhere in France, including in Cachan.",
         ],
         methodology: [

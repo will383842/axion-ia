@@ -150,7 +150,7 @@ export const CHOLET_COPY: VilleCopy = {
           {
             step: "Framing in Cholet",
             detail:
-              "On-site kick-off in Cholet (or at ZAI du Cormier / de l'Écuyère depending on your site): we audit the existing setup — catalog, ERP, OMS, logistics flows, brands — and scope the website or logiciel en ligne platform, whether omnichannel e-commerce in the Éram/Bocage spirit or an industrial B2B portal.",
+              "On-site kick-off in Cholet (or at ZAI du Cormier / de l'Écuyère depending on your site): we audit the existing setup — catalog, ERP, OMS, logistics flows, brands — and scope the website or online software platform, whether omnichannel e-commerce in the Éram/Bocage spirit or an industrial B2B portal.",
           },
           {
             step: "Architecture and mockups",

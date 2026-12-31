@@ -207,7 +207,7 @@ export const LIMEIL_BREVANNES_COPY: VilleCopy = {
           },
           {
             q: "Do you do e-commerce and UX/UI, or only AI development?",
-            a: "Both. We claim UX/UI, mobile-first, multi-CMS e-commerce (WordPress, Shopify, headless) and bespoke development, augmented by AI. An SME at the Parc des entrepreneurs can entrust us with an online store or a full AI-native logiciel en ligne.",
+            a: "Both. We claim UX/UI, mobile-first, multi-CMS e-commerce (WordPress, Shopify, headless) and bespoke development, augmented by AI. An SME at the Parc des entrepreneurs can entrust us with an online store or a full AI-native online software.",
           },
           {
             q: "How do your trips to Limeil-Brévannes work?",

@@ -140,7 +140,7 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Salon-de-Provence, at the crossroads of the A7 and A54 motorways. Three local realities shape our offer here: the soap and olive-oil brands selling Marseille soap online — Salon is France's 2nd-largest producer after Marseille, home to the Marius Fabre (since 1900) and Rampal Latour (a soapmaker lineage since 1828) factories; the logistics and e-commerce operators of the Clésud platform (Grans-Miramas, 720,000 sqm of warehouses connected to the Miramas marshalling yard, France's 2nd-largest), where ID Logistics, Maisons du Monde, Gifi, Alinéa and Rexel operate; and the ~519 micro-businesses and SMEs of the Gandonne business park. RAG chatbots, semantic catalog search, conversational agents, business copilots — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Marseille-soap and olive-oil shops: Salon is France's 2nd soapmaking city, and its heritage brands (Marius Fabre, Rampal Latour and their olive-oil peers) sell directly via e-commerce. We build AI-native storefronts — semantic catalog search, auto-generated multilingual product pages, recommendation, RAG customer support — with no dependency on a proprietary SaaS vendor.",
-          "Clésud logistics and e-commerce: the Grans-Miramas rail-road platform (warehouses, combined transport, tenants ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) drives demand for portals and internal logiciel en ligne — order tracking, WMS dashboards, document classification agents, flow forecasting. We develop these interfaces in maintainable code.",
+          "Clésud logistics and e-commerce: the Grans-Miramas rail-road platform (warehouses, combined transport, tenants ID Logistics, Maisons du Monde, Gifi, Alinéa, Nortene, Rexel) drives demand for portals and internal online software — order tracking, WMS dashboards, document classification agents, flow forecasting. We develop these interfaces in maintainable code.",
           "Micro-businesses and SMEs of the Salon business parks: ~519 companies sit on the Gandonne park alone (44 ha), alongside Roquassiers, the Crau industrial zone and the Gabins retail zone — building trades, business services, retail. We deploy fast showcase sites, customer portals and quote/invoicing automations there.",
           "Tertiary ecosystem and heritage tourism: the Salon fabric is ~88% tertiary, and the city of Nostradamus (Château de l'Empéri, museums, Crau olive tourism) draws visitor flows to channel — booking sites, ticketing, visitor journeys and multilingual chatbots are recurring use cases for local tourism and service players.",
         ],
@@ -203,12 +203,12 @@ export const SALON_DE_PROVENCE_COPY: VilleCopy = {
             a: "Yes. Salon is France's 2nd soapmaking city and its brands (Marseille soap, olive oils) sell directly. We design AI-native shops — semantic catalog search, auto-generated and translated product pages, recommendation, RAG chatbot customer support — in custom code, on EU/GDPR hosting, with no proprietary vendor lock-in.",
           },
           {
-            q: "Can you develop portals or logiciel en ligne for the logistics operators of the Clésud platform?",
+            q: "Can you develop portals or online software for the logistics operators of the Clésud platform?",
             a: "Yes. The Clésud platform (Grans-Miramas, 720,000 sqm of warehouses connected to the Miramas marshalling yard, with operators such as ID Logistics, Maisons du Monde, Gifi or Rexel) has typical needs: order tracking, WMS dashboards, document classification agents, flow forecasting. We develop these interfaces in maintainable code, integrated with your existing systems.",
           },
           {
             q: "How quickly do you provide a quote for a project in Salon-de-Provence?",
-            a: "We provide a quote from 24-48 h depending on project complexity — a Gandonne SME showcase is framed faster than a multi-module logiciel en ligne platform for a Clésud logistics operator. The quote details scope and deliverables before any signature.",
+            a: "We provide a quote from 24-48 h depending on project complexity — a Gandonne SME showcase is framed faster than a multi-module online software platform for a Clésud logistics operator. The quote details scope and deliverables before any signature.",
           },
           {
             q: "Do you work with any CMS or do you impose a platform?",

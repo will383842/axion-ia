@@ -137,7 +137,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           "Devis établi selon la complexité, kick-off sur site à Palaiseau. Code custom intégralement transféré, hébergement Union européenne conforme RGPD et AI Act (minimisation, journalisation, droit à l'effacement), aucun verrou éditeur ni dépendance contractuelle. Vos équipes — qu'il s'agisse d'une startup X-Tech, d'une spin-off de l'École polytechnique ou d'un centre R&D du plateau — gardent la maîtrise pleine du code, des modèles et des contenus, et le projet reste portable vers tout intégrateur du cluster Paris-Saclay.",
       },
       en: {
-        hero: "In Palaiseau, Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for a fabric found nowhere else in France: the deeptech spin-offs from the X-Tech incubator at the Drahi – X Novation Center, the startups out of École polytechnique, Télécom Paris and ENSTA, and the R&D teams of the centres on the plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). We ship AI-native products — RAG chatbots on scientific corpora, semantic search engines, patent valorisation portals, experimental-data dashboards — in custom code, hosted in the European Union, with no vendor lock-in and no no-code.",
+        hero: "In Palaiseau, Axion-IA.com builds AI-augmented websites and online software platforms for a fabric found nowhere else in France: the deeptech spin-offs from the X-Tech incubator at the Drahi – X Novation Center, the startups out of École polytechnique, Télécom Paris and ENSTA, and the R&D teams of the centres on the plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). We ship AI-native products — RAG chatbots on scientific corpora, semantic search engines, patent valorisation portals, experimental-data dashboards — in custom code, hosted in the European Union, with no vendor lock-in and no no-code.",
         whyHere: [
           "Palaiseau concentrates a rare pool of deeptech startups: the X-UP accelerator and X-Tech incubator at the Drahi – X Novation Center host about thirty young ventures that need credible showcase sites and solid SaaS to raise funds and sell.",
           "The dominant sector is applied research — photovoltaics (IPVF), nanotechnologies (C2N, CEA-List Nano-INNOV), instrumentation (Horiba), embedded systems: we turn dense scientific corpora into usable semantic search, documentary chatbots and technical portals.",
@@ -182,7 +182,7 @@ export const PALAISEAU_COPY: VilleCopy = {
             sizeLabel: "PME",
             price: "Bespoke SaaS platform",
             detail:
-              "For growing École polytechnique / Télécom Paris spin-offs and digital SMEs on the plateau: multi-user logiciel en ligne application, multi-CMS e-commerce or business portal with RAG on your scientific corpus and API integrations.",
+              "For growing École polytechnique / Télécom Paris spin-offs and digital SMEs on the plateau: multi-user online software application, multi-CMS e-commerce or business portal with RAG on your scientific corpus and API integrations.",
           },
           {
             sizeLabel: "ETI",

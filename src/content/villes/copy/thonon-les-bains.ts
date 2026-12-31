@@ -139,7 +139,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           "Devis selon la complexité, tarifs cadrés et transparents. Code sur mesure sans verrou éditeur : votre site ou plateforme en ligne est portable et reprenable par vos équipes ou tout intégrateur. Hébergement en Europe par défaut, conformité RGPD et vigilance sur les flux transfrontaliers vers la Suisse, essentielle pour les acteurs frontaliers et industriels de Thonon. UX/UI mobile-first, e-commerce multi-CMS et IA (chatbot, search sémantique, automatisation) couverts en interne — du commerce du Port de Rives à l'industriel de la ZI de Vongy.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for the real economy of Thonon-les-Bains: the Vongy industrial estate manufacturers (Thales in electronics, the Rencast/Eurocast light-alloy aluminium foundry, VEKA PVC windows), the water and thermal sector (Eaux de Thonon, wellness establishments), and the lakeside tourism players around the Port de Rives, open to Lake Geneva and the cross-border clientele from Geneva. From product configurators to B2B portals and multilingual booking, we deliver custom code, hosted in Europe (GDPR), with no vendor lock-in — your Chablais teams stay in control.",
+        hero: "Axion-IA.com builds AI-augmented websites and online software platforms for the real economy of Thonon-les-Bains: the Vongy industrial estate manufacturers (Thales in electronics, the Rencast/Eurocast light-alloy aluminium foundry, VEKA PVC windows), the water and thermal sector (Eaux de Thonon, wellness establishments), and the lakeside tourism players around the Port de Rives, open to Lake Geneva and the cross-border clientele from Geneva. From product configurators to B2B portals and multilingual booking, we deliver custom code, hosted in Europe (GDPR), with no vendor lock-in — your Chablais teams stay in control.",
         whyHere: [
           "Vongy industrial estate (68.82 ha, ~223 companies): for Thales, Rencast/Eurocast (aluminium foundry) or VEKA, we build B2B portals, technical product configurators (windows, cast parts) and quality dashboards connected to your production systems.",
           "Lakeside tourism and thermalism: hotels, restaurants and Port de Rives operators need multilingual sites with intelligent booking, calibrated for the Swiss and international clientele boarding the CGN boat links to Lausanne, Yvoire and Évian.",
@@ -155,7 +155,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
           {
             step: "Kick-off in Thonon-les-Bains",
             detail:
-              "First on-site visit at your premises — Vongy estate, Marclaz, town centre or Port de Rives — to observe your real flows, product catalogues and data, and define the target architecture (web, logiciel en ligne, integrations).",
+              "First on-site visit at your premises — Vongy estate, Marclaz, town centre or Port de Rives — to observe your real flows, product catalogues and data, and define the target architecture (web, online software, integrations).",
           },
           {
             step: "UX/UI design and mock-ups",
@@ -196,7 +196,7 @@ export const THONON_LES_BAINS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-site SaaS program",
             detail:
-              "For major employers based in Thonon (like the Thales site) and Léman-basin groups: AI-native logiciel en ligne applications, data governance, advanced integrations, multi-site deployment and reinforced compliance.",
+              "For major employers based in Thonon (like the Thales site) and Léman-basin groups: AI-native online software applications, data governance, advanced integrations, multi-site deployment and reinforced compliance.",
           },
         ],
         faq: [

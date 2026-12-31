@@ -49,7 +49,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME stéphanoises — site vitrine pour acteurs design et textile médical, espace client pour PME industrielles et distribution, dashboard métier connecté à votre ERP industriel ou GMAO. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Saint-Étienne SMEs — showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution, business dashboard connected to your industrial ERP or CMMS. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Saint-Étienne SMEs — showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution, business dashboard connected to your industrial ERP or CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -908,7 +908,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
       en: {
         hero: "In Saint-Étienne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Saint-Étienne kick-off, remote iterations.",
         whyHere: [
-          "Saint-Étienne web et logiciels en ligne projects: creative industries & design (Cité du design, UNESCO Design), precision industry & mechanics, retail (Casino HQ), health-textile, Loire SMEs.",
+          "Saint-Étienne web and online software projects: creative industries & design (Cité du design, UNESCO Design), precision industry & mechanics, retail (Casino HQ), health-textile, Loire SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "UNESCO City of Design: high expectations on UX/UI and brand identity — exactly our craft, beyond the AI brick alone.",

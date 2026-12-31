@@ -144,7 +144,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           "Mérignac's aerospace-defence sector (Dassault Aviation, Thales, ArianeGroup, Roxel) requires its subcontractors to run supplier portals, traced document-sharing spaces and parts configurators: we build these web platforms with semantic search and AI, respecting the confidentiality and sovereignty constraints specific to defence prime contractors.",
           "Sabena Technics and the MRO operators around Bordeaux-Mérignac airport need intervention-tracking portals, technical documentation management and spare-parts search: we design client areas and AI-augmented search engines wired into your ERPs and reference systems.",
           "The transformation of the Mérignac Soleil district (phase 2 launched in 2025, new retail and offices backed by France 2030) brings a wave of merchants and brands to digitalise: we deliver showcase sites and multi-CMS e-commerce stores (Shopify, WooCommerce, headless) with AI recommendations and shopping assistants.",
-          "The IT services firms and digital SMEs based in Mérignac (ASI Bordeaux agency, ENTEIS) and the French Tech Bordeaux ecosystem want to embed LLMs in their own products: we develop AI-native logiciel en ligne (RAG chatbot, conversational agents, business copilots) in white-label, with custom code delivered and zero Axion-IA.com dependency.",
+          "The IT services firms and digital SMEs based in Mérignac (ASI Bordeaux agency, ENTEIS) and the French Tech Bordeaux ecosystem want to embed LLMs in their own products: we develop AI-native online software (RAG chatbot, conversational agents, business copilots) in white-label, with custom code delivered and zero Axion-IA.com dependency.",
         ],
         methodology: [
           {
@@ -196,7 +196,7 @@ export const MERIGNAC_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform programme",
             detail:
-              "For the large prime contractors and their subsidiaries based in Mérignac (Dassault Aviation, Thales, ArianeGroup, Roxel): web and logiciel en ligne platform design at scale, internal conversational agents, governance and sovereign EU hosting.",
+              "For the large prime contractors and their subsidiaries based in Mérignac (Dassault Aviation, Thales, ArianeGroup, Roxel): web and online software platform design at scale, internal conversational agents, governance and sovereign EU hosting.",
           },
         ],
         faq: [

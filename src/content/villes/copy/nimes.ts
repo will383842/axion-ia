@@ -899,7 +899,7 @@ export const NIMES_COPY: VilleCopy = {
       en: {
         hero: "In Nîmes, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Nîmes kick-off, remote iterations.",
         whyHere: [
-          "Nîmes web et logiciels en ligne projects: agri-food (Royal Canin), water & environment management (BRL Groupe), health (Carémeau university hospital), retail & construction, Georges Besse technopole, Gard SMEs.",
+          "Nîmes web and online software projects: agri-food (Royal Canin), water & environment management (BRL Groupe), health (Carémeau university hospital), retail & construction, Georges Besse technopole, Gard SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Agri-food, health & services: business platforms, RAG, e-commerce and agents — we adapt the AI brick to your sector. EU hosting, strict GDPR, HDS health on request.",

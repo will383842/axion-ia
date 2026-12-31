@@ -190,7 +190,7 @@ export const BLAGNAC_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom multi-site SaaS",
             detail:
-              "For supply-chain mid-caps and ZAC Andromède IT firms (such as Capgemini, Sogeti, Derichebourg Aeronautics): AI-native logiciel en ligne app, semantic search, access governance and auditable traceability.",
+              "For supply-chain mid-caps and ZAC Andromède IT firms (such as Capgemini, Sogeti, Derichebourg Aeronautics): AI-native online software app, semantic search, access governance and auditable traceability.",
           },
           {
             sizeLabel: "Large enterprise",

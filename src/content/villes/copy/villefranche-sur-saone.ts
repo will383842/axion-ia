@@ -206,11 +206,11 @@ export const VILLEFRANCHE_SUR_SAONE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the e-commerce start-ups at the e-cité incubator?",
-            a: "Yes. As e-cité is dedicated to online-sales start-ups, we work there on custom logiciel en ligne and stores: checkout funnel, marketplace, payment and logistics integration, and AI blocks (recommendation, semantic search, automated customer support). Quote within 24-48 h depending on project complexity.",
+            a: "Yes. As e-cité is dedicated to online-sales start-ups, we work there on custom online software and stores: checkout funnel, marketplace, payment and logistics integration, and AI blocks (recommendation, semantic search, automated customer support). Quote within 24-48 h depending on project complexity.",
           },
           {
             q: "Which CMS or technology do you use for a Caladois e-commerce site?",
-            a: "It depends on your trade. For an estate or a shop: a proven e-commerce CMS (WooCommerce, Shopify, PrestaShop) is often enough. For a merchant, a Z.I. Nord-Est manufacturer or an e-cité project with strong business logic, we build custom logiciel en ligne. Multi-CMS and custom code: we choose to fit your need, without locking you to a vendor.",
+            a: "It depends on your trade. For an estate or a shop: a proven e-commerce CMS (WooCommerce, Shopify, PrestaShop) is often enough. For a merchant, a Z.I. Nord-Est manufacturer or an e-cité project with strong business logic, we build custom online software. Multi-CMS and custom code: we choose to fit your need, without locking you to a vendor.",
           },
           {
             q: "How does AI concretely integrate into my site?",

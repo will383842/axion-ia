@@ -189,7 +189,7 @@ export const GAGNY_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Bespoke AI-native SaaS",
             detail:
-              "For multi-site Grand Paris Est structures and BTP/geotechnical players around the Maison Blanche and Carrières de l'Ouest works: logiciel en ligne platform, client portal, AI-driven document automation.",
+              "For multi-site Grand Paris Est structures and BTP/geotechnical players around the Maison Blanche and Carrières de l'Ouest works: online software platform, client portal, AI-driven document automation.",
           },
           {
             sizeLabel: "Large enterprise",

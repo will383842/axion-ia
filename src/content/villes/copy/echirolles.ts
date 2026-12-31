@@ -135,18 +135,18 @@ export const ECHIROLLES_COPY: VilleCopy = {
           "Engagement contractuel : périmètre et livrables fixés au devis, remis selon la complexité. Sites et plateformes développés en code source, hébergés dans l'UE et conformes RGPD par défaut. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout intégrateur de la métropole grenobloise. Performances Web Vitals suivies à la livraison. Kick-off et recette toujours en présentiel sur site à Échirolles.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms in Échirolles, the 2nd employment basin of Isère and 2nd city of its metropolitan area. The town is distinctive: it hosts one of Bull/Atos's main R&D sites dedicated to high-performance computing (HPC), a rare retail density (Espace Comboire with ~150 stores, Grand'Place with ~80 shops), heavy industry (Caterpillar) and a private health hub (Clinique des Cèdres). We build IA-native platforms in source code — RAG chatbots, semantic search, conversational agents, multi-CMS e-commerce, UX/UI and mobile — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Échirolles, the 2nd employment basin of Isère and 2nd city of its metropolitan area. The town is distinctive: it hosts one of Bull/Atos's main R&D sites dedicated to high-performance computing (HPC), a rare retail density (Espace Comboire with ~150 stores, Grand'Place with ~80 shops), heavy industry (Caterpillar) and a private health hub (Clinique des Cèdres). We build IA-native platforms in source code — RAG chatbots, semantic search, conversational agents, multi-CMS e-commerce, UX/UI and mobile — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "Échirolles is one of the rare T3 territories hosting a Bull/Atos R&D site in high-performance computing and AI: software publishers, IT firms and data teams in the ZA des Essarts (281 companies) and Parc Sud Galaxie find a partner who speaks their technical language, not a template seller.",
           "The dual retail polarity of Espace Comboire (E.Leclerc hypermarket + ~150 stores along the A480, ~2,500 jobs) and Grand'Place (~80 shops) drives concrete demand for e-commerce and omnichannel platforms — catalogs, click & collect, AI product recommendation — on Shopify, WooCommerce, PrestaShop or headless custom.",
           "The Échirolles industrial fabric, led by Caterpillar France (extraction/construction machinery, 500 to 999 staff), calls for B2B portals and vertical SaaS: configurators, customer portals, order and parts tracking, AI-queryable technical documentation.",
-          "The health hub (Clinique des Cèdres, 200 beds, maternity and 24/7 emergency; Hôpital Sud) requires patient interfaces and coordination logiciel en ligne where compliant health hosting and GDPR come first — a framework we build in from the design stage.",
+          "The health hub (Clinique des Cèdres, 200 beds, maternity and 24/7 emergency; Hôpital Sud) requires patient interfaces and coordination online software where compliant health hosting and GDPR come first — a framework we build in from the design stage.",
         ],
         methodology: [
           {
             step: "Framing in Échirolles",
             detail:
-              "On-site kick-off in Échirolles — ZA des Essarts, Parc Sud Galaxie, near Espace Comboire or Grand'Place — to understand your real activity (e-commerce, Caterpillar-like industry, Cèdres-type health, HPC software) and scope the website or logiciel en ligne.",
+              "On-site kick-off in Échirolles — ZA des Essarts, Parc Sud Galaxie, near Espace Comboire or Grand'Place — to understand your real activity (e-commerce, Caterpillar-like industry, Cèdres-type health, HPC software) and scope the website or online software.",
           },
           {
             step: "Architecture & tech choices",
@@ -180,7 +180,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "E-commerce platform or vertical SaaS",
             detail:
-              "For Comboire/Grand'Place retail SMEs, industrial SMEs of the ZA des Essarts and Sud Galaxie publishers: advanced e-commerce (recommendation, semantic search) or vertical logiciel en ligne with customer portal and built-in AI.",
+              "For Comboire/Grand'Place retail SMEs, industrial SMEs of the ZA des Essarts and Sud Galaxie publishers: advanced e-commerce (recommendation, semantic search) or vertical online software with customer portal and built-in AI.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -210,7 +210,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
           {
             q: "Can you handle the GDPR constraints of a health project like the Clinique des Cèdres?",
-            a: "Yes. For Échirolles health structures such as the Clinique des Cèdres (200 beds) or Hôpital Sud, we design patient interfaces and coordination logiciel en ligne with compliant EU hosting, processing register and data minimization built in from the design stage.",
+            a: "Yes. For Échirolles health structures such as the Clinique des Cèdres (200 beds) or Hôpital Sud, we design patient interfaces and coordination online software with compliant EU hosting, processing register and data minimization built in from the design stage.",
           },
           {
             q: "Do you also do UX/UI, mobile and integration with our existing tools?",

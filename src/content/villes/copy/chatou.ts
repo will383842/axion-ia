@@ -143,7 +143,7 @@ export const CHATOU_COPY: VilleCopy = {
         whyHere: [
           "Chatou's scientific ecosystem — EDF Lab and its LNHE/Saint-Venant laboratory on the Île des Impressionnistes (~500 researchers in hydraulics, computing and simulation) — calls for technical web platforms: data visualization portals, model interfaces, interactive documentation, not mere brochure sites.",
           "France's antiques capital: exhibitors at the Foire de Chatou and the Seine-loop art dealers need AI-enhanced online shops and marketplaces — item listings generated from a photo, visual search, assisted appraisal, translation for the international buyer.",
-          "The Mayoly Spindler headquarters (family pharma/dermocosmetics founded in 1899, avenue de l'Europe) and a Thales presence drive demand for demanding logiciel en ligne B2B: partner portals, regulatory spaces, secure business apps that a generalist web agency cannot deliver.",
+          "The Mayoly Spindler headquarters (family pharma/dermocosmetics founded in 1899, avenue de l'Europe) and a Thales presence drive demand for demanding B2B online software: partner portals, regulatory spaces, secure business apps that a generalist web agency cannot deliver.",
           "A fabric of over 2,000 companies with 553 created in 2024, including 181 in scientific, technical and support activities: consulting and engineering SMEs, professionals and retailers of western Paris, all candidates for a website that qualifies and converts, not just presents.",
         ],
         methodology: [

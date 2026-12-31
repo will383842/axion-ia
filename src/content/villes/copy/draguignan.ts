@@ -136,12 +136,12 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           "Devis selon la complexité. Développement en code custom, hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre des traitements). Nous revendiquons la chaîne complète : UX/UI, responsive mobile, e-commerce multi-CMS et briques IA. Vous gardez la maîtrise pleine de votre site ou plateforme — code, contenus et données transférables, sans verrou éditeur ni dépendance à des outils à assembler.",
       },
       en: {
-        hero: "In Draguignan, sub-prefecture of the Var and capital of the Dracénie, activity centres on the historic-centre retail (over 400 shops, commercial vacancy cut from 15% to under 6% in three years), the trade and construction businesses of the Saint-Hermentaire industrial zone, healthcare around the Centre Hospitalier de la Dracénie, the Military Schools garrison (artillery and infantry) and the AOC Côtes de Provence vineyards of the Nartuby plain. Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for these Dracénie organisations — custom code, EU GDPR-compliant hosting, no outils à assembler lock-in.",
+        hero: "In Draguignan, sub-prefecture of the Var and capital of the Dracénie, activity centres on the historic-centre retail (over 400 shops, commercial vacancy cut from 15% to under 6% in three years), the trade and construction businesses of the Saint-Hermentaire industrial zone, healthcare around the Centre Hospitalier de la Dracénie, the Military Schools garrison (artillery and infantry) and the AOC Côtes de Provence vineyards of the Nartuby plain. Axion-IA.com builds AI-augmented websites and online software platforms for these Dracénie organisations — custom code, EU GDPR-compliant hosting, no outils à assembler lock-in.",
         whyHere: [
           "Town-centre retail and trade: we equip Draguignan high-street shops and Saint-Hermentaire industrial-zone retailers (around the Carrefour Le Salamendrier hypermarket and Matériaux SIMC) with multi-CMS e-commerce, click-and-collect and stock-synced catalogues.",
           "Healthcare and services: for the private practices around the Centre Hospitalier de la Dracénie, we develop online booking, patient portals and GDPR-compliant triage chatbots, hosted in the EU.",
           "Wine and tourism: AOC Côtes de Provence estates of the Nartuby, olive growers and Vignobles & Découvertes members — we build direct-sale shops, visit booking and multilingual pages for the Saint-Tropez gulf and Verdon visitor base.",
-          "Early-stage firms at Espace Chabran: for companies hosted at the Dracénie business incubator (Pépinière/Hôtel d'entreprises), we deliver logiciel en ligne MVPs and AI-native platforms sized for a seed-stage budget.",
+          "Early-stage firms at Espace Chabran: for companies hosted at the Dracénie business incubator (Pépinière/Hôtel d'entreprises), we deliver online software MVPs and AI-native platforms sized for a seed-stage budget.",
         ],
         methodology: [
           {
@@ -211,7 +211,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Do you work with early-stage firms at the Espace Chabran incubator?",
-            a: "Yes. For companies hosted at the Dracénie Pépinière/Hôtel d'entreprises at Espace Chabran, we deliver MVPs and AI-native logiciel en ligne platforms calibrated for a seed-stage budget, with progressive scale-up.",
+            a: "Yes. For companies hosted at the Dracénie Pépinière/Hôtel d'entreprises at Espace Chabran, we deliver MVPs and AI-native online software platforms calibrated for a seed-stage budget, with progressive scale-up.",
           },
           {
             q: "Where is my site's data hosted and is it GDPR-compliant?",

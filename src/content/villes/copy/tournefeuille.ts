@@ -202,7 +202,7 @@ export const TOURNEFEUILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Does Axion-IA.com design websites and SaaS platforms in Tournefeuille?",
-            a: "Yes. We design brochure sites, e-commerce stores and AI-augmented logiciel en ligne platforms for Tournefeuille businesses — from the ZAC de Pahin (Boulevard de l'Industrie) to professional practices in western Toulouse. On-site kick-off in Tournefeuille, follow-up by video call, EU-based GDPR-compliant hosting.",
+            a: "Yes. We design brochure sites, e-commerce stores and AI-augmented online software platforms for Tournefeuille businesses — from the ZAC de Pahin (Boulevard de l'Industrie) to professional practices in western Toulouse. On-site kick-off in Tournefeuille, follow-up by video call, EU-based GDPR-compliant hosting.",
           },
           {
             q: "Do you work with manufacturers in the ZAC de Pahin?",

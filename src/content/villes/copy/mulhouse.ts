@@ -936,7 +936,7 @@ export const MULHOUSE_COPY: VilleCopy = {
       en: {
         hero: "In Mulhouse, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Mulhouse kick-off, remote iterations.",
         whyHere: [
-          "Mulhouse web et logiciels en ligne projects: trinational position (France-Switzerland-Germany), automotive & mobility (Pôle Véhicule du Futur, Stellantis), KMØ digital campus, Rhine-basin SMEs.",
+          "Mulhouse web and online software projects: trinational position (France-Switzerland-Germany), automotive & mobility (Pôle Véhicule du Futur, Stellantis), KMØ digital campus, Rhine-basin SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Trinational France-Switzerland-Germany market: multilingual sites and platforms (FR/DE/EN), clean hreflang, AI translation — a strong asset in Mulhouse to sell on all three sides of the Rhine.",

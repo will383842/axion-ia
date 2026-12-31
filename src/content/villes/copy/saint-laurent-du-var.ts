@@ -140,7 +140,7 @@ export const SAINT_LAURENT_DU_VAR_COPY: VilleCopy = {
           "High-volume retail and e-commerce: brands and shops of the CAP3000 ecosystem (nearly 300 stores, around 50 restaurants, ~10 million visitors a year) — an ideal ground for omnichannel sites, click & collect, catalogues and AI-augmented checkout funnels.",
           "Marina and nautical sector: with over 1,000 berths and a 34 M€ works programme (new 20-year concession from 2026), the port's shops, harbour offices, charter firms and boater services need online booking, berth management and digitised customer relations.",
           "Multilingual tourist flow: with an international visitor base, hotels, restaurants and premium agencies require FR/EN/IT/DE chatbots and journeys grounded in their own content — not a generic widget.",
-          "B2B fabric of the P.A. Saint-Laurent park (44 ha, ~794 firms: ADREXO, BARBERO TRANSPORTS, FRANCE BETON PROJECT, animated by the APAL club) and the neighbouring Éco-Vallée (Virbac, Arkopharma, Schneider Electric, Malongo): client portals, automated quotes and business logiciel en ligne for logistics, transport, construction and wholesale.",
+          "B2B fabric of the P.A. Saint-Laurent park (44 ha, ~794 firms: ADREXO, BARBERO TRANSPORTS, FRANCE BETON PROJECT, animated by the APAL club) and the neighbouring Éco-Vallée (Virbac, Arkopharma, Schneider Electric, Malongo): client portals, automated quotes and business online software for logistics, transport, construction and wholesale.",
         ],
         methodology: [
           {

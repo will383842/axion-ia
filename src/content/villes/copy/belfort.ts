@@ -143,7 +143,7 @@ export const BELFORT_COPY: VilleCopy = {
         whyHere: [
           "The Belfort basin is structured by three large accounts — GE Vernova, Arabelle Solutions (EDF) and Alstom — on which a dense network of machining and metalworking subcontractors depends: we build them websites and SaaS platforms that speak the language of machining, quality control and industrial tenders, not generic e-commerce.",
           "The SMEs of Techn'Hom (106 ha, 265 companies) have very specific web needs: parts and quote configurators, searchable technical documentation portals, supplier spaces connected to prime contractors' ERPs — platforms where AI (RAG, semantic search) delivers real business value.",
-          "The hydrogen ecosystem of north Franche-Comté — the UTBM (campus on rue Thierry Mieg, Crunch Lab fablab) and the FCLab laboratory (CNRS, over 25 years of fuel-cell research) — spawns deeptech startups that need AI-native logiciel en ligne platforms from day one: we build these products in custom code.",
+          "The hydrogen ecosystem of north Franche-Comté — the UTBM (campus on rue Thierry Mieg, Crunch Lab fablab) and the FCLab laboratory (CNRS, over 25 years of fuel-cell research) — spawns deeptech startups that need AI-native online software platforms from day one: we build these products in custom code.",
           "We cover UX/UI, mobile, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and AI in a single workshop: a Belfort subcontractor can entrust us with its technical showcase, its B2B client space and its online parts catalogue alike, without juggling multiple vendors.",
         ],
         methodology: [
@@ -190,7 +190,7 @@ export const BELFORT_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Supplier portal + custom SaaS",
             detail:
-              "For industrial mid-caps and equipment suppliers of north Franche-Comté: custom logiciel en ligne platform connected to the ERP, supplier/EDI space aligned with prime contractor requirements (GE Vernova, Arabelle/EDF, Alstom), AI support and qualification agents.",
+              "For industrial mid-caps and equipment suppliers of north Franche-Comté: custom online software platform connected to the ERP, supplier/EDI space aligned with prime contractor requirements (GE Vernova, Arabelle/EDF, Alstom), AI support and qualification agents.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -206,7 +206,7 @@ export const BELFORT_COPY: VilleCopy = {
           },
           {
             q: "Can you build a SaaS platform for a hydrogen startup from the UTBM or FCLab?",
-            a: "Yes. The hydrogen ecosystem of north Franche-Comté — driven by the UTBM (Crunch Lab fablab) and the FCLab laboratory — spawns deeptech startups that need an AI-native logiciel en ligne product from the start. We develop in custom code (RAG chatbot, semantic search, agents) with no vendor lock-in, so the young company keeps full control of its stack.",
+            a: "Yes. The hydrogen ecosystem of north Franche-Comté — driven by the UTBM (Crunch Lab fablab) and the FCLab laboratory — spawns deeptech startups that need an AI-native online software product from the start. We develop in custom code (RAG chatbot, semantic search, agents) with no vendor lock-in, so the young company keeps full control of its stack.",
           },
           {
             q: "Do you also do e-commerce, or only technical sites?",

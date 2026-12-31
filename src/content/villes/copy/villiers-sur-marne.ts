@@ -137,9 +137,9 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
           "Devis envoyé selon la complexité, sans forfait caché. Hébergement UE par défaut, conformité RGPD documentée dès la conception, DPO sur demande. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA (chatbot RAG, search sémantique, agents) en code custom. Le site ou le logiciel en ligne livré est portable : code, prompts et intégrations restent dans votre entreprise, reprenables en interne ou par tout intégrateur d'Île-de-France, sans dépendance Axion-IA.com ni verrou éditeur.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for businesses in Villiers-sur-Marne (Val-de-Marne, Paris-Est-Marne et Bois territory). The local fabric is distinctive: an Eastern Paris Image and Sound cluster is emerging across the border with Bry-sur-Marne (INA, Studios de Bry, École Georges Méliès, France 2030 backing), the Marne Europe development zone led by EPAMARNE is preparing 80,000 m² of offices and 17,000 m² of retail around the future Villiers–Champigny–Bry station on Line 15 of the Grand Paris Express, while the historic retail zones (IKEA, Bricorama) and Marne-la-Vallée e-commerce logistics shape the economy. We build bespoke sites and SaaS — RAG chatbot, semantic search, agents — in custom code, EU/GDPR hosting, no captive no-code platform.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms for businesses in Villiers-sur-Marne (Val-de-Marne, Paris-Est-Marne et Bois territory). The local fabric is distinctive: an Eastern Paris Image and Sound cluster is emerging across the border with Bry-sur-Marne (INA, Studios de Bry, École Georges Méliès, France 2030 backing), the Marne Europe development zone led by EPAMARNE is preparing 80,000 m² of offices and 17,000 m² of retail around the future Villiers–Champigny–Bry station on Line 15 of the Grand Paris Express, while the historic retail zones (IKEA, Bricorama) and Marne-la-Vallée e-commerce logistics shape the economy. We build bespoke sites and SaaS — RAG chatbot, semantic search, agents — in custom code, EU/GDPR hosting, no captive no-code platform.",
         whyHere: [
-          "Eastern Paris Image and Sound cluster (INA, Studios de Bry, École Georges Méliès) straddling Villiers/Bry: we design logiciel en ligne platforms for audiovisual archive management, AI-assisted cataloguing, media libraries and the websites of the cluster's production companies and technical providers.",
+          "Eastern Paris Image and Sound cluster (INA, Studios de Bry, École Georges Méliès) straddling Villiers/Bry: we design online software platforms for audiovisual archive management, AI-assisted cataloguing, media libraries and the websites of the cluster's production companies and technical providers.",
           "Marne Europe development zone (EPAMARNE, 80,000 m² of offices, 17,000 m² of retail, convention centre) on the former VDO right-of-way: we support upcoming tertiary tenants, events venues and new retail with AI-native sites and back-offices ready for the Line 15 station opening.",
           "Big-box retail zones (IKEA, Bricorama, zones created from 1977 to 1999) and Marne-la-Vallée e-commerce logistics at the A4/A104 junction: we build multi-CMS e-commerce sites and logistics-tracking platforms for retail, cosmetics, medical devices and events.",
           "A fabric of ~4,388 mostly micro and small businesses (retail, construction, transport, consulting): we deliver high-performance showcase and e-commerce sites (UX/UI, mobile, Web Vitals). Axion-IA.com works at your premises anywhere in France, including in Villiers-sur-Marne.",
@@ -182,7 +182,7 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "Bespoke web platform + AI building blocks",
             detail:
-              "For retail SMEs in the activity zones (IKEA, Bricorama), Image cluster providers and Marne-la-Vallée logistics players: site or logiciel en ligne with RAG chatbot, semantic search and ERP/catalogue integration.",
+              "For retail SMEs in the activity zones (IKEA, Bricorama), Image cluster providers and Marne-la-Vallée logistics players: site or online software with RAG chatbot, semantic search and ERP/catalogue integration.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -194,7 +194,7 @@ export const VILLIERS_SUR_MARNE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "For large accounts and operators based in the Paris-Est-Marne et Bois territory: program of cascaded portals and logiciel en ligne, centralized AI governance, A4/A104 e-commerce logistics integrations.",
+              "For large accounts and operators based in the Paris-Est-Marne et Bois territory: program of cascaded portals and online software, centralized AI governance, A4/A104 e-commerce logistics integrations.",
           },
         ],
         faq: [

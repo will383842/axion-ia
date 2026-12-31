@@ -138,9 +138,9 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre défini au cahier des charges, livraison dans les délais convenus à la signature. Hébergement en UE par défaut, conformité RGPD, accessibilité et performance Web Vitals contrôlées à la recette. Code, accès et runbook remis intégralement : votre site ou plateforme est transférable à tout intégrateur de l'Eurométropole de Strasbourg ou repris en interne, sans contrat de maintenance imposé. UX/UI, mobile, e-commerce multi-CMS et couche IA livrés sans verrou éditeur.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms in Schiltigheim, a commune of the Eurométropole de Strasbourg that has shifted from being the « City of Brewers » to the leading tertiary hub of the agglomeration. We address three precise local realities: the ~540 companies of the Espace Européen de l'Entreprise (EEE) — home to Capgemini Technology Services, Orange's Northeast Division and Securitas France — that need B2B platforms and AI-native business tools; the new retail units of the Quartier Fischer, delivered in late 2024 on the former brewery brownfield, building their e-commerce storefronts; and Schiltigheim SMEs in services, consulting and engineering. Custom code, EU hosting GDPR-compliant, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Schiltigheim, a commune of the Eurométropole de Strasbourg that has shifted from being the « City of Brewers » to the leading tertiary hub of the agglomeration. We address three precise local realities: the ~540 companies of the Espace Européen de l'Entreprise (EEE) — home to Capgemini Technology Services, Orange's Northeast Division and Securitas France — that need B2B platforms and AI-native business tools; the new retail units of the Quartier Fischer, delivered in late 2024 on the former brewery brownfield, building their e-commerce storefronts; and Schiltigheim SMEs in services, consulting and engineering. Custom code, EU hosting GDPR-compliant, zero vendor lock-in.",
         whyHere: [
-          "The Espace Européen de l'Entreprise (created in 1994, ~110 ha, ~540 companies, ~9,000 jobs, very-high-speed fibre) concentrates consulting, IT, banking, insurance and engineering: a dense ground for logiciel en ligne B2B platforms, client portals and semantic search over technical documentation.",
+          "The Espace Européen de l'Entreprise (created in 1994, ~110 ha, ~540 companies, ~9,000 jobs, very-high-speed fibre) concentrates consulting, IT, banking, insurance and engineering: a dense ground for B2B online software platforms, client portals and semantic search over technical documentation.",
           "The Quartier Fischer, delivered on 31 December 2024 on the former Fischer brewery brownfield (~3,960 m² of ground-floor retail and business premises, a cinema, services), creates concrete demand for e-commerce storefronts and local retail websites.",
           "The scheduled 2026 closure of the Brasserie de l'Espérance (Heineken France), listed as a Historic Monument on 1 March 2024, frees up 12 hectares earmarked for a future business hub — a pipeline of HQs and SMEs to equip with web and AI tools.",
           "We travel across the whole EEE and the neighbouring Eurométropole communes (Bischheim, Hœnheim, Souffelweyersheim, Strasbourg) for in-person design workshops.",
@@ -189,7 +189,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom AI-native SaaS platform",
             detail:
-              "For EEE tertiary mid-caps or future occupants of the business hub on the former Espérance site: dedicated logiciel en ligne application, conversational agents, semantic search, data governance and scaling.",
+              "For EEE tertiary mid-caps or future occupants of the business hub on the former Espérance site: dedicated online software application, conversational agents, semantic search, data governance and scaling.",
           },
           {
             sizeLabel: "Large enterprise",

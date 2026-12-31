@@ -221,7 +221,7 @@ export const SURESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. Hosting in the European Union by default, systematic GDPR compliance (and HDS for health data in the Foch/Servier ecosystem). Custom code, no outils à assembler: your site or logiciel en ligne, its code and its documentation stay entirely in your hands, taken over by any western-Paris integrator (Paris Ouest La Défense) or by your in-house teams — no lock-in, no contractual dependency on Axion-IA.com.",
+          "Quote delivered from 24 to 48 hours depending on complexity. Hosting in the European Union by default, systematic GDPR compliance (and HDS for health data in the Foch/Servier ecosystem). Custom code, no outils à assembler: your site or online software, its code and its documentation stay entirely in your hands, taken over by any western-Paris integrator (Paris Ouest La Défense) or by your in-house teams — no lock-in, no contractual dependency on Axion-IA.com.",
       },
     },
   },

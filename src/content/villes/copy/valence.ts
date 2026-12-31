@@ -139,7 +139,7 @@ export const VALENCE_COPY: VilleCopy = {
           "Devis transparent selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande. Code, contenus et modèles IA restent intégralement votre propriété et sont repris par vos équipes ou par tout intégrateur de la French Tech Valence-Romans, sans dépendance Axion-IA.com imposée. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et briques IA sous un seul interlocuteur, avec une exigence de sécurité adaptée aux secteurs industriels et réglementés du bassin valentinois.",
       },
       en: {
-        hero: "In Valence (Drôme), Axion-IA.com builds AI-augmented websites and logiciel en ligne platforms for the city's real economic fabric: mechatronics and aerospace manufacturers in the wake of Crouzet, Thales' helicopter avionics hub and SKF Aerospace; food-processing companies (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard); and digital and R&D firms at the Rovaltain–Valence TGV ecopark in Alixan. Custom code, UX/UI and mobile included, multi-CMS e-commerce, RAG chatbot and semantic search — hosted in the European Union, GDPR-compliant, no vendor lock-in.",
+        hero: "In Valence (Drôme), Axion-IA.com builds AI-augmented websites and online software platforms for the city's real economic fabric: mechatronics and aerospace manufacturers in the wake of Crouzet, Thales' helicopter avionics hub and SKF Aerospace; food-processing companies (Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard); and digital and R&D firms at the Rovaltain–Valence TGV ecopark in Alixan. Custom code, UX/UI and mobile included, multi-CMS e-commerce, RAG chatbot and semantic search — hosted in the European Union, GDPR-compliant, no vendor lock-in.",
         whyHere: [
           "Valence concentrates an exporting mechatronics and aerospace industry (Crouzet, Thales helicopter avionics, SKF Aerospace) that needs multilingual technical catalogues, parts portals and B2B configurators — exactly where an AI layer (semantic search on references, spec-sheet generation) saves sales time.",
           "The local food-processing sector (≈27% of the Drôme's agri-food companies: Agrana Fruit, Andros, Brioches Pasquier, Cafés Pivard, plus many direct-sale producers) needs e-commerce sites with AI-assisted product sheets, displayed traceability and B2B/B2C checkout flows that we build on Shopify, WooCommerce or headless.",
@@ -155,7 +155,7 @@ export const VALENCE_COPY: VilleCopy = {
           {
             step: "Kick-off in Valence",
             detail:
-              "First visit to your offices in Valence, at the Plateau des Couleures, Briffaut or the Rovaltain ecopark (Alixan) to observe your existing tools (ERP, PIM, CRM) and the real data that will feed the site or logiciel en ligne.",
+              "First visit to your offices in Valence, at the Plateau des Couleures, Briffaut or the Rovaltain ecopark (Alixan) to observe your existing tools (ERP, PIM, CRM) and the real data that will feed the site or online software.",
           },
           {
             step: "UX/UI mockups and architecture",

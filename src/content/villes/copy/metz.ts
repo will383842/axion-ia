@@ -903,7 +903,7 @@ export const METZ_COPY: VilleCopy = {
       en: {
         hero: "In Metz, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Metz kick-off, remote iterations.",
         whyHere: [
-          "Metz web et logiciels en ligne projects: Luxembourg cross-border market (~110,000 commuters), AI research (LORIA/Inria, Georgia Tech Lorraine), automotive industry (Stellantis Trémery), banking, Moselle SMEs.",
+          "Metz web and online software projects: Luxembourg cross-border market (~110,000 commuters), AI research (LORIA/Inria, Georgia Tech Lorraine), automotive industry (Stellantis Trémery), banking, Moselle SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Luxembourg cross-border market: multilingual sites and platforms (FR/DE/EN), clean hreflang, AI translation — a strong asset in Metz to reach commuters and the Luxembourg market.",

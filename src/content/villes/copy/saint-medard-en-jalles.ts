@@ -135,10 +135,10 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
           "Devis détaillé selon la complexité, sans engagement. Code source et documentation remis en fin de mission : vous gardez la pleine propriété de la plateforme, transférable à tout intégrateur d'Aerospace Valley / BAAS ou repris en interne, sans verrou Axion-IA.com. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande, protocoles de confidentialité renforcés pour les industriels propulsion-défense de Saint-Médard-en-Jalles. Aucune dépendance contractuelle imposée au-delà de ce que vous validez.",
       },
       en: {
-        hero: "In Saint-Médard-en-Jalles (Gironde), Axion-IA.com designs AI-augmented websites and logiciel en ligne platforms for a fabric unlike any other in France: the largest commune of Bordeaux Métropole is the birthplace of the aerospace industry and one of the sites where the solid propellant of the M51 missiles of France's Strategic Oceanic Force is loaded. We serve propulsion-defence manufacturers (ArianeGroup on the Centre and Issac sites, Roxel on Avenue Gay-Lussac in Magudas, taken over by MBDA in January 2025), their aerospace subcontracting chain across the OIM Bordeaux Aéroparc, plus the tertiary SMEs and shops among the town's 742 employer establishments. UX/UI design, mobile apps, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents): custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "In Saint-Médard-en-Jalles (Gironde), Axion-IA.com designs AI-augmented websites and online software platforms for a fabric unlike any other in France: the largest commune of Bordeaux Métropole is the birthplace of the aerospace industry and one of the sites where the solid propellant of the M51 missiles of France's Strategic Oceanic Force is loaded. We serve propulsion-defence manufacturers (ArianeGroup on the Centre and Issac sites, Roxel on Avenue Gay-Lussac in Magudas, taken over by MBDA in January 2025), their aerospace subcontracting chain across the OIM Bordeaux Aéroparc, plus the tertiary SMEs and shops among the town's 742 employer establishments. UX/UI design, mobile apps, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents): custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "Saint-Médard concentrates propulsion-defence buyers where confidentiality is paramount: ArianeGroup (wound and woven composites and re-entry heat shields at Issac, M51 loading at the Centre site) and Roxel (tactical propulsion at Magudas) require sovereign web platforms, data never leaving the EU, with no vendor dependency.",
-          "The aerospace subcontracting fabric of the OIM Bordeaux Aéroparc (Galaxie zones) needs supplier portals, technical configurators and quality logiciel en ligne — areas where a RAG chatbot on technical documentation and semantic search save engineering time.",
+          "The aerospace subcontracting fabric of the OIM Bordeaux Aéroparc (Galaxie zones) needs supplier portals, technical configurators and quality online software — areas where a RAG chatbot on technical documentation and semantic search save engineering time.",
           "Saint-Médard's tertiary SMEs and shops (~9,154 employees across 742 employer establishments) expect modern showcase sites, e-commerce and mobile apps, befitting a commune within Bordeaux Métropole and the Parc des Jalles.",
           "Proximity to the CEA Le Barp and the Laser Mégajoule anchors a Gironde research-defence ecosystem: we know how to frame AI platforms in constrained environments (air-gapped workstations, clearances, traceability).",
         ],
@@ -180,7 +180,7 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
             sizeLabel: "SME",
             price: "Business platform + AI blocks",
             detail:
-              "For tertiary SMEs and aerospace subcontractors of the Aéroparc: client/supplier portal, advanced e-commerce or business logiciel en ligne, with a RAG chatbot on documentation and semantic search.",
+              "For tertiary SMEs and aerospace subcontractors of the Aéroparc: client/supplier portal, advanced e-commerce or business online software, with a RAG chatbot on documentation and semantic search.",
           },
           {
             sizeLabel: "Mid-cap",
@@ -206,7 +206,7 @@ export const SAINT_MEDARD_EN_JALLES_COPY: VilleCopy = {
           },
           {
             q: "Do you do e-commerce and mobile apps, or only AI sites?",
-            a: "Both. We cover UX/UI, web development, mobile apps and multi-CMS e-commerce, then add the relevant AI blocks. A store for a Saint-Médard shop and a logiciel en ligne portal for an Aéroparc equipment supplier come from the same workshop, calibrated differently.",
+            a: "Both. We cover UX/UI, web development, mobile apps and multi-CMS e-commerce, then add the relevant AI blocks. A store for a Saint-Médard shop and an online software portal for an Aéroparc equipment supplier come from the same workshop, calibrated differently.",
           },
           {
             q: "How do you handle confidentiality for deterrence actors?",

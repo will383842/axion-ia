@@ -43,7 +43,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME altoséquanaises — site vitrine pour groupes médias et audiovisuel du Quai du Point-du-Jour, espace client interactif pour cabinets conseil et PME numériques du Trapèze, dashboard métier connecté à votre CRM/ERP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and logiciel en ligne AI for Hauts-de-Seine SMEs — showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
+      en: "Custom web platforms and AI online software for Hauts-de-Seine SMEs — showcase site for Quai du Point-du-Jour media and broadcasting groups, interactive customer space for Trapèze consulting firms and digital SMEs, business dashboard connected to your CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -900,7 +900,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
       en: {
         hero: "In Boulogne-Billancourt, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Boulogne-Billancourt kick-off, remote iterations.",
         whyHere: [
-          "Boulogne-Billancourt web et logiciels en ligne projects: company HQs (Renault, TF1, Boursorama), media & finance district, Trapèze business district (greater Paris's leading tertiary development outside La Défense), inner-suburb SMEs.",
+          "Boulogne-Billancourt web and online software projects: company HQs (Renault, TF1, Boursorama), media & finance district, Trapèze business district (greater Paris's leading tertiary development outside La Défense), inner-suburb SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Media & finance: editorial platforms, portals, data and agents — for SMEs and Boulogne scale-ups. EU hosting, strict GDPR.",
