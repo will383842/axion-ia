@@ -4360,7 +4360,7 @@ Les formats des plateformes changent : les revérifier au moment de créer un ga
 
 ### 13.8 Console et espaces (client, collaborateur, stagiaire)
 
-- **Couleurs de la charte**, **design plus sobre admis** : socle seul (ivoire, sable, blanc, mocha, texte), orange brique comme **seule couleur d'action**, couleurs de rôle avec forme pour les étiquettes. Système détaillé : `docs/admin-design-system.md` du site.
+- **Couleurs de la charte**. Console : **design plus sobre admis**, socle seul (ivoire, sable, blanc, mocha, texte). Espaces connectés : couleurs vives de la charte par rubrique (pictos, bandeaux, cartes). Partout, orange brique comme **seule couleur d'action**, couleurs de rôle avec forme pour les étiquettes. Système détaillé : `docs/admin-design-system.md` du site.
 - **Espaces connectés : barre à gauche sur ordinateur, pas d'en-tête en haut** (Will, 29/12/2026). Au téléphone : barre haute compacte et onglets en bas. Code : `public/refonte/pages/chassis-barre.css` (espaces client et stagiaire).
 - Pas de détails du § 8 (sauf D18 dans un parcours). Rayons 8 à 12 px admis. Texte 14 px au moins, tableaux 13 px au moins.
 - Le bleu d'information et l'anneau de focus bleu de `admin.css` sont à remplacer (chantier à part).
