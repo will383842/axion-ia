@@ -669,6 +669,10 @@ class DepotEnLEtat extends Error {
   }
 }
 
+/** Bilan de la collecte, suivi des faits écartés : ce qu'on relit dans la trace d'un essai. */
+const traceCollecte = (c: { bilan?: string; detailEcarts?: string }): string =>
+  [c.bilan, c.detailEcarts].filter(Boolean).join("\n");
+
 /** Panne d'un port d'écriture (journal, refus, file) : remonte, ne devient jamais un abandon. */
 export class PanneEcriture extends Error {
   constructor(readonly origine: unknown) {
@@ -1665,7 +1669,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       );
       if (collecte.panne !== undefined) {
         // Le bilan des lectures déjà payées va au journal avant l'abandon.
-        if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+        if (collecte.bilan !== undefined) await journal("faits", traceCollecte(collecte));
         throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
       }
       if (collecte.illisible) {
@@ -1678,7 +1682,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         );
       }
       faits = collecte.faits;
-      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+      if (collecte.bilan !== undefined) await journal("faits", traceCollecte(collecte));
       if (collecte.verdict !== "dossier_complet") {
         manque =
           avertissementSources(faits, besoin.sujetSensible, ports.maintenant()) ?? collecte.raison;
@@ -3148,7 +3152,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       );
       if (collecte.panne !== undefined) {
         // Le bilan des lectures déjà payées va au journal avant l'abandon.
-        if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+        if (collecte.bilan !== undefined) await journal("faits", traceCollecte(collecte));
         throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
       }
       if (collecte.illisible) {
@@ -3161,7 +3165,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
       }
       faits = collecte.faits;
-      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+      if (collecte.bilan !== undefined) await journal("faits", traceCollecte(collecte));
       if (collecte.verdict !== "dossier_complet") {
         manque =
           avertissementSources(faits, d.sujetSensible, ports.maintenant()) ?? collecte.raison;
