@@ -57,6 +57,16 @@ const DOMAINES: readonly string[] = [
 
 /** Services qui envoient des codes : pour le masquage SEULEMENT, ils ne changent ni rangement ni étiquette. */
 const SERVICES: readonly string[] = [
+  // Banques hors de la liste des administrations : masquage seulement, aucune étiquette.
+  "boursorama.com",
+  "boursobank.com",
+  "fortuneo.fr",
+  "hellobank.fr",
+  "bred.fr",
+  "credit-cooperatif.coop",
+  "ing.fr",
+  "n26.com",
+  "wise.com",
   "google.com",
   "microsoft.com",
   "apple.com",
