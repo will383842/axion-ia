@@ -431,7 +431,10 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
     x.e.structure.gabaritCible === "faq"
       ? FAQ_MIN_APRES_RETRAIT_GABARIT_FAQ
       : FAQ_MIN_APRES_RETRAIT;
-  if (retirees > 0 && sortie.length < minimum) {
+  // Une FAQ de 3 questions (admise par le rédacteur) est déjà sous ce minimum : en retirer une
+  // fautive ne fait pas renoncer à la réparation.
+  const courte = a.faq.length <= 3 && x.e.structure.gabaritCible !== "faq";
+  if (retirees > 0 && sortie.length < minimum && !courte) {
     throw new Renoncer(`la FAQ tomberait sous ${minimum} questions, ou une réponse serait vide`);
   }
   return sortie;

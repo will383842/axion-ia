@@ -46,6 +46,7 @@ import { slugSeo } from "./slug-seo";
 import { significantKeywordTokens } from "../../shared/keyword-match";
 import { contientDonneePersonnelle } from "../roles/chercheur-besoins";
 import type { Question } from "../../equipe/brief";
+import { retirerLiensRepetes } from "./liens-repetes";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
 export const MARQUEUR_FACT_CHECK_CLAUDE = "factCheckClaudePasse";
@@ -350,7 +351,9 @@ export function sortieDepuisContenu(
     vus.add(f.url);
     sources.push({ url: f.url, title: echapperHtml(f.editeur ?? hoteDe(f.url)) });
   }
-  const bodyHtml = appendSourcesSection(sansInterdits.html, sources, null, { toutesLues: true });
+  const sansRepetes = retirerLiensRepetes(sansInterdits.html);
+  if (sansRepetes.retires > 0) journal.push(`liens_repetes_retires:${sansRepetes.retires}`);
+  const bodyHtml = appendSourcesSection(sansRepetes.html, sources, null, { toutesLues: true });
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
 

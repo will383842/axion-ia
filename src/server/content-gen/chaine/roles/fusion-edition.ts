@@ -37,6 +37,8 @@ export interface RejetPartiel {
 export type EntreeFusion = EntreeRedaction & {
   /** Nuances transmises à l'éditeur : la phrase visée peut être supprimée, nombre compris. */
   readonly nuances?: ReadonlyArray<Correction>;
+  /** Avis de l'expert : un avis de calcul ouvre l'exemple fictif de sa section. */
+  readonly avis?: ReadonlyArray<Correction>;
 };
 
 export interface ResultatFusion {
@@ -117,6 +119,55 @@ function problemeIntroduit(
   return analyserArticle(e, apres).some(
     (c) => !deja.has(cleProbleme(c)) && c.probleme !== "longueur_hors_fourchette",
   );
+}
+
+// ── Exemple fictif dont l'expert demande de corriger le calcul ────────────────────────────────
+
+const AVIS_DE_CALCUL =
+  /calcul|hypoth[eè]se|arrondi|co[uû]t|amortiss|taux de rebut|pi[eè]ces produites|premi[eè]re ann[eé]e|ann[eé]es suivantes/i;
+const EXEMPLE_FICTIF = /non tir[ée]e? d['’]un (?:cas )?client|(?<![\p{L}])fictif|exemple type/iu;
+const LIEN_EXTERNE = /href\s*=\s*['"]https?:/i;
+
+/**
+ * Sections dont le calcul peut être refait : un avis de calcul de l'expert (la section, ou
+ * « global ») et un exemple annoncé fictif. Les chiffres hors de l'exemple et ceux du dossier
+ * restent intouchables.
+ */
+export function sectionsDeCalcul(
+  avis: ReadonlyArray<Correction> | undefined,
+  article: ArticleRedige,
+): ReadonlySet<number> {
+  const calculs = (avis ?? []).filter((c) => AVIS_DE_CALCUL.test(`${c.probleme} ${c.attendu}`));
+  return new Set(
+    decouperSections(article.bodyHtml).sections.flatMap((html, i) =>
+      calculs.some((c) => c.section === i || c.section === "global") &&
+      EXEMPLE_FICTIF.test(sansBalises(html))
+        ? [i]
+        : [],
+    ),
+  );
+}
+
+/** Nombres écrits hors de l'exemple (ou à côté d'un lien de source). */
+function horsExemple(e: EntreeFusion, html: string): string[] {
+  const segments = segmenter(html);
+  const exemple = marquerBlocsExemple(
+    segments,
+    e.faits.map((f) => f.editeur),
+  );
+  return segments
+    .flatMap((seg, k) =>
+      exemple[k] !== true || LIEN_EXTERNE.test(seg) ? cles(sansBalises(seg)) : [],
+    )
+    .sort();
+}
+
+/** Calcul refait : rien ne bouge hors de l'exemple, et aucun chiffre du dossier ne disparaît. */
+function calculAdmis(e: EntreeFusion, avant: string, apres: string): boolean {
+  if (JSON.stringify(horsExemple(e, avant)) !== JSON.stringify(horsExemple(e, apres))) return false;
+  const sources = new Set(e.faits.flatMap((f) => cles(`${f.enonce} ${f.extrait}`)));
+  const restent = new Set(cles(sansBalises(apres)));
+  return cles(sansBalises(avant)).every((n) => !sources.has(n) || restent.has(n));
 }
 
 // ── Découpage ──────────────────────────────────────────────────────────────────────────────────
@@ -225,6 +276,7 @@ function fusionnerMorceau(
   origine: string,
   propose: string,
   controler: Controle,
+  calcul = false,
 ): { html: string; motifs: MotifRejetEdition[] } {
   if (propose === origine) return { html: origine, motifs: [] };
   const refuse = (motif: MotifRejetEdition) => ({ html: origine, motifs: [motif] });
@@ -234,7 +286,9 @@ function fusionnerMorceau(
   const b = decouper(propose);
   const exemples = blocsExemple(e, origine);
   const toujoursDOrigine = (x: Bloc) =>
-    x.tag === "h2" || x.tag === "table" || exemples.has(x.html) || porteUneOffre(x.html);
+    x.tag === "h2" ||
+    porteUneOffre(x.html) ||
+    (calcul ? LIEN_EXTERNE.test(x.html) : x.tag === "table" || exemples.has(x.html));
   const motifs: MotifRejetEdition[] = [];
   const paires = appariables(a, b);
   let candidat = propose;
@@ -269,7 +323,8 @@ function fusionnerMorceau(
   const motif = controler(candidat);
   if (motif === null) return { html: candidat, motifs };
   motifs.push(motif);
-  if (!paires) return { html: origine, motifs };
+  // Un calcul refait se garde entier ou pas du tout : à moitié, il se contredirait.
+  if (!paires || calcul) return { html: origine, motifs };
   let blocs = [...a.blocs];
   // Par moitiés : un seul bloc fautif ne coûte pas un contrôle complet par bloc.
   const admettre = (rangs: ReadonlyArray<number>): void => {
@@ -335,12 +390,16 @@ function controleGlobal(
   e: EntreeFusion,
   avant: ArticleRedige,
   apres: ArticleRedige,
+  calculs: ReadonlySet<number> = new Set(),
 ): MotifRejetEdition | null {
   const x = morceauxDe(avant);
   const y = morceauxDe(apres);
   const questions = (a: ArticleRedige) =>
     JSON.stringify(a.faq.map((f) => normaliserTitre(f.question)));
-  if (x.length !== y.length || x.some((m, i) => !memesNombres(e, m.html, y[i]!.html))) {
+  const memes = (m: Morceau, html: string) =>
+    memesNombres(e, m.html, html) ||
+    (typeof m.section === "number" && calculs.has(m.section) && calculAdmis(e, m.html, html));
+  if (x.length !== y.length || x.some((m, i) => !memes(m, y[i]!.html))) {
     return "chiffres_modifies";
   }
   if (questions(avant) !== questions(apres)) return "faq_modifiee";
@@ -383,6 +442,7 @@ export function fusionnerEdition(
   const questions = avant.faq.map((f) => normaliserTitre(f.question));
   const premiereFaq = origines.length - avant.faq.length;
   const deja = problemesDe(e, avant);
+  const calculs = sectionsDeCalcul(e.avis, avant);
   /** Le texte proposé ressemble plus à une AUTRE section (ou réponse de FAQ) : il a changé de place. */
   const vientDAilleurs = (k: number, propose: string): boolean => {
     const { section, html } = origines[k]!;
@@ -413,8 +473,13 @@ export function fusionnerEdition(
       noter(origine.section, "probleme_introduit");
       return origine.html;
     }
+    const calcul = typeof origine.section === "number" && calculs.has(origine.section);
     const controler: Controle = (candidat) => {
-      if (!memesNombres(e, origine.html, candidat)) return "chiffres_modifies";
+      if (
+        !memesNombres(e, origine.html, candidat) &&
+        !(calcul && calculAdmis(e, origine.html, candidat))
+      )
+        return "chiffres_modifies";
       if (!liensConformes(origine.html, candidat, e.structure.liensInternes)) {
         return "liens_modifies";
       }
@@ -426,7 +491,7 @@ export function fusionnerEdition(
       );
       return problemeIntroduit(e, deja, essai) ? "probleme_introduit" : null;
     };
-    const r = fusionnerMorceau(e, origine.html, propose, controler);
+    const r = fusionnerMorceau(e, origine.html, propose, controler, calcul);
     for (const motif of r.motifs) noter(origine.section, motif);
     return r.html;
   });
@@ -436,7 +501,7 @@ export function fusionnerEdition(
     h1DansSortieBrute: apres.h1DansSortieBrute,
   };
   // Les contrôles sont rejoués sur le résultat : des morceaux admis un à un peuvent se cumuler.
-  const global = controleGlobal(e, avant, article);
+  const global = controleGlobal(e, avant, article, calculs);
   if (global !== null) return { article: avant, rejets, motifRejet: global };
   return { article, rejets, motifRejet: null };
 }

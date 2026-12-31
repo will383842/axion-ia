@@ -11,14 +11,28 @@ export const MAX_PASTILLES = 3;
 
 const ETAT_TEXTE = { publie: "Publié", a_relire: "À relire", prevu: "Prévu" } as const;
 
-function Pastille({ e, adminPrefix }: { e: ElementCalendrier; adminPrefix: string }) {
-  const classes = `cc-art ${CLASSE_FAMILLE[e.famille]} ${e.etat === "publie" ? "cc-pub" : "cc-prevu"}`;
+function Pastille({
+  e,
+  adminPrefix,
+  passe,
+}: {
+  e: ElementCalendrier;
+  adminPrefix: string;
+  passe: boolean;
+}) {
+  // Un « prévu » dont le jour est passé n'a pas été écrit : il ne doit plus se lire comme à venir.
+  const manque = passe && e.etat === "prevu";
+  const etat = manque ? "cc-manque" : e.etat === "publie" ? "cc-pub" : "cc-prevu";
+  const classes = `cc-art ${CLASSE_FAMILLE[e.famille]} ${etat}`;
   return (
     <Link href={lienFiche(adminPrefix, e.cle)} className={classes} title={e.titre}>
       <span className="cc-sr">
-        {ETAT_TEXTE[e.etat]} · {LIBELLE_FAMILLE[e.famille]} : {e.titre}
+        {manque ? "Pas écrit" : ETAT_TEXTE[e.etat]} · {LIBELLE_FAMILLE[e.famille]} : {e.titre}
       </span>
-      <span aria-hidden="true">{libelleCourt(e.titre, e.famille)}</span>
+      <span aria-hidden="true">
+        {manque ? "Pas écrit · " : ""}
+        {libelleCourt(e.titre, e.famille)}
+      </span>
     </Link>
   );
 }
@@ -26,16 +40,19 @@ function Pastille({ e, adminPrefix }: { e: ElementCalendrier; adminPrefix: strin
 export function Pastilles({
   adminPrefix,
   elements,
+  passe = false,
 }: {
   adminPrefix: string;
   elements: ReadonlyArray<ElementCalendrier>;
+  /** Jour strictement passé (heure de Paris). */
+  passe?: boolean;
 }) {
   const visibles = elements.slice(0, MAX_PASTILLES);
   const reste = elements.slice(MAX_PASTILLES);
   return (
     <>
       {visibles.map((e) => (
-        <Pastille key={e.cle} e={e} adminPrefix={adminPrefix} />
+        <Pastille key={e.cle} e={e} adminPrefix={adminPrefix} passe={passe} />
       ))}
       {reste.length > 0 ? (
         <details className="cc-plus">
@@ -45,7 +62,7 @@ export function Pastilles({
           </summary>
           <div className="cc-plus-liste">
             {reste.map((e) => (
-              <Pastille key={e.cle} e={e} adminPrefix={adminPrefix} />
+              <Pastille key={e.cle} e={e} adminPrefix={adminPrefix} passe={passe} />
             ))}
           </div>
         </details>
