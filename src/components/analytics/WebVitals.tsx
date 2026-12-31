@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useReportWebVitals } from "next/web-vitals";
 import { usePathname } from "next/navigation";
 import {
+  pageEstConsoleAdmin,
+  pagePrivee,
   urlEstConsoleAdmin,
   urlPorteUnSecret,
   urlSansMesureDePerformance,
@@ -135,7 +137,7 @@ interface NavigatorWithExtras extends Navigator {
  * avec props ajustés pour pouvoir agréger en custom dashboard Plausible (filter
  * par metric, rating, page).
  *
- * ⚠️ AUDIT 2026-07-21 — ce chemin repose sur l'extension `tagged-events`, PAS sur
+ * ⚠️ AUDIT 2026-07-21 — ce chemin repose sur `window.plausible`, PAS sur
  * `.web-vitals.js` : cette dernière n'existe pas dans community-edition v3.0.1 et
  * a été retirée de l'URL du script (elle la faisait 404 en entier, cf.
  * `Plausible.tsx`). L'émission manuelle ci-dessous est donc inchangée et reste
@@ -239,6 +241,8 @@ const sansMesure = (chemin: string | null) =>
 
 /** Envoi vers `/api/vitals`, silencieux : une mesure perdue ne doit jamais gêner la page. */
 function envoyer(payload: VitalsPayload): void {
+  // La page AFFICHÉE compte : un observateur posé sur une page publique survit à la navigation.
+  if (pagePrivee(window.location.pathname)) return;
   const body = JSON.stringify(payload);
   try {
     if (typeof navigator.sendBeacon === "function") {
@@ -330,7 +334,7 @@ export function WebVitals() {
   // agréger les INP > 200 ms par élément pour diagnostic ciblé.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (adminRoute) return; // skip admin
+    if (adminRoute || pageEstConsoleAdmin(pathname)) return; // skip admin
     // Perf (lot 1 socle [locale]) : `web-vitals/attribution` est chargé après
     // le montage (import dynamique) au lieu de peser dans le First Load JS.
     // `annule` évite d'enregistrer l'observateur d'un effet déjà nettoyé
@@ -371,7 +375,7 @@ export function WebVitals() {
   // P1-20 — LoAF + Long Tasks observation post-mount.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (adminRoute) return; // skip admin
+    if (adminRoute || pageEstConsoleAdmin(pathname)) return; // skip admin
     return observeFrameDegradations(pathname ?? "", locale);
   }, [pathname, locale, adminRoute]);
 

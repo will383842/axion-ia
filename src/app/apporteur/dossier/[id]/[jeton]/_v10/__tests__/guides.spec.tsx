@@ -80,3 +80,28 @@ describe("guides « Pour moi »", () => {
     expect(html).not.toContain("dossier-media/pdf");
   });
 });
+
+// La couverture Facebook change de page quand « Mes outils de communication » est allumé : le texte suit.
+describe("guide « page Facebook » : où est la couverture", () => {
+  const AVANT = "Couverture : téléchargez-la dans « Mes outils de communication ».";
+  const page = () => rendre({ guides: guides("facebook-page"), kitReseaux: true });
+
+  it("outils éteints : le texte d'aujourd'hui, sans lien vers le kit", async () => {
+    vi.stubEnv("APPORTEUR_KIT_RESEAUX_ENABLED", "true");
+    const html = await page();
+    expect(html).toContain(`<li>${AVANT}</li>`);
+    expect(html).not.toContain("Mon kit réseaux</a> »");
+    vi.unstubAllEnvs();
+  });
+
+  it("outils allumés : « Mon kit réseaux », avec son lien", async () => {
+    vi.stubEnv("APPORTEUR_KIT_RESEAUX_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_OUTILS_COMMUNICATION_ENABLED", "true");
+    const html = await page();
+    expect(html).not.toContain(AVANT);
+    expect(html).toContain(
+      `téléchargez-la dans « <a href="${ctx.base}/supports/kit-reseaux" class="font-bold underline">Mon kit réseaux</a> ».`,
+    );
+    vi.unstubAllEnvs();
+  });
+});

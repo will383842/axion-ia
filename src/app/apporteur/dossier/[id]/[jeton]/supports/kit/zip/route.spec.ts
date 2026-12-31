@@ -115,6 +115,20 @@ describe("dossier compressé du kit", () => {
     expect(etat.cles).toEqual([expect.stringContaining("apporteur-dossier:kit-zip:")]);
   }, 60_000);
 
+  it("la carte : avec le fond perdu chez l'imprimeur, au format fini (85 × 55) chez soi", async () => {
+    const zip = await JSZip.loadAsync(await (await appel()).arrayBuffer());
+    const page = async (dossier: string) => {
+      const octets = await zip
+        .file(`axion-ia-mon-kit/${dossier}/1-carte-de-visite.pdf`)!
+        .async("uint8array");
+      const doc = await getDocumentProxy(octets);
+      const [x0, y0, x1, y1] = (await doc.getPage(1)).view as [number, number, number, number];
+      return [x1 - x0, y1 - y0].map((v) => Math.round((v / 72) * 25.4));
+    };
+    expect(await page("imprimeur")).toEqual([88, 58]);
+    expect(await page("chez-moi")).toEqual([85, 55]);
+  }, 60_000);
+
   it("rend les PDF l'un après l'autre", async () => {
     await appel();
     for (let i = 0; i < etat.journal.length; i += 2)

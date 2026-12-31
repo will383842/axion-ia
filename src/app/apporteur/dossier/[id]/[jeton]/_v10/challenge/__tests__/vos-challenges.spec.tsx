@@ -688,7 +688,7 @@ describe("prime : ce que la carte doit dire", () => {
       surSaFacture: true,
     });
     expect(t).toContain("Versement suspendu pour le moment.");
-    expect(t).toContain("envoyez-nous votre facture une fois la prime validée");
+    expect(t).toContain("nous y disons si nous attendons une facture de vous");
   });
 
   it("M4 : challenge suspendu, la date est écrite et la prime versée reste dite", async () => {
