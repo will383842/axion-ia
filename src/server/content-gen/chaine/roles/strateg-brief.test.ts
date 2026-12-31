@@ -2043,7 +2043,10 @@ describe("strategeBrief (C43) : forme assouplie, fond strict", () => {
       await strategeBrief(
         entree(),
         appelant({
-          planHn: base.map((p) => ({ ...p, question: p.question === 2 ? null : p.question })),
+          // L'intertitre ne redit pas la question : sinon elle est bien couverte.
+          planHn: base.map((p) =>
+            p.question === 2 ? { ...p, question: null, intitule: "Que faut-il préparer ?" } : p,
+          ),
         }),
         new CompteurCout(),
       ),
@@ -2198,7 +2201,7 @@ describe("AUD-L33b : vrai refus d'un sujet sans apport", () => {
 
 describe("consignes de FAQ : d'abord les questions sans H2", () => {
   it("le stratège et le rédacteur disent quand reprendre un intertitre", () => {
-    expect(SYSTEM_STRATEG).toMatch(/faqPrevue[^\n]*d'abord[^\n]*s'il en manque pour atteindre 5/);
+    expect(SYSTEM_STRATEG).toMatch(/faqPrevue[^\n]*d'abord[^\n]*s'il en manque pour atteindre 3/);
     expect(SYSTEM_STRATEG).toMatch(/faqPrevue[^\n]*ne répète pas la section/);
     expect(PROMPT_REDACTEUR_SYSTEME).toContain("ne répète pas la section");
     expect(PROMPT_REDACTEUR_SYSTEME).toContain("à chacune");
@@ -2252,12 +2255,12 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
   it("3 retenues et d'autres questions au brief : complétée à 5, dans leur ordre", async () => {
     // Index 1 à 4 couverts par le plan ; 5 et 6 en FAQ, plus un doublon de la question 5.
     const s = await jouer([...autres.slice(0, 6), autres[4]!], [5, 6, 7]);
-    expect(s.faqPrevue).toEqual([5, 6, 7, 1, 2, 3]);
+    expect(s.faqPrevue).toEqual([5, 6, 1]); // une seule reprise d'un H2
   });
 
-  it("brief avec juste 4 autres questions : les 4 sont prévues", async () => {
+  it("brief dont les autres questions sont toutes des H2 : aucune n'est reprise en série", async () => {
     const s = await jouer(autres.slice(0, 4), []);
-    expect(s.faqPrevue).toEqual([1, 2, 3, 4]);
+    expect(s.faqPrevue).toEqual([]);
     expect(s.faqPrevue).not.toContain(s.questionPrincipale);
   });
 
@@ -2271,7 +2274,7 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
     const s = await jouer(autres, [1, 2, 3, 4, 5, 6], [1]);
     expect(s.faqPrevue).toEqual([2, 3, 4, 5, 6]);
     const t = await jouer(autres, []);
-    expect(t.faqPrevue).toEqual([5, 6, 1, 2, 3]);
+    expect(t.faqPrevue).toEqual([5, 6, 1]);
   });
 });
 

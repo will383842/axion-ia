@@ -9,6 +9,7 @@ import { ficheProchaineEtape } from "./prochaine-etape";
 import { ficheLoiIa } from "./loi-ia";
 import { fichePaiement } from "./paiement";
 import { ficheServices } from "./services";
+import { flyersPrixActifs } from "../interrupteur-flyers-prix";
 
 /** « 09/12/2026 », à l'heure de Paris : la date imprimée sur l'aide-mémoire. */
 export function dateDeLaFiche(maintenant: Date = new Date()): string {
@@ -38,5 +39,5 @@ export function textesAideMemoire(
   maintenant: Date = new Date(),
   depart: DepartSixMois = "contrat",
 ) {
-  return ficheAideMemoire(dateDeLaFiche(maintenant), depart);
+  return ficheAideMemoire(dateDeLaFiche(maintenant), depart, flyersPrixActifs());
 }

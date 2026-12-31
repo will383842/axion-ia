@@ -206,7 +206,9 @@ async function Resultats({
 
 /** « 2015-03-09 » → « 9 mars 2015 ». */
 const dateLisible = (iso: string) =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
+  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" })
+    .format(new Date(iso))
+    .replace(/^1 /, "1ᵉʳ ");
 
 async function Fiche({
   dossier,

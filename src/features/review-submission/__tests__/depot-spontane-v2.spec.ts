@@ -32,6 +32,12 @@ vi.mock("@/server/reviews/lien-google", () => ({ lireLienGoogle: async () => m.l
 
 import { submitReviewAction } from "../actions";
 
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
+vi.mock("@/server/securite/envois-pieges", () => ({
+  MESSAGE_NON_GARDE: "non gardé",
+  retenirEnvoiPiege: vi.fn(async () => true),
+}));
+
 function formulaire(extra: Record<string, string> = {}): FormData {
   const f = new FormData();
   f.set("firstName", "Camille");
@@ -125,7 +131,7 @@ describe("submitReviewAction — formulaire complet (L4)", () => {
     expect(r).toEqual({ ok: true, reviewId: "" });
     expect(m.create).not.toHaveBeenCalled();
     expect(m.enqueueEmail).not.toHaveBeenCalled();
-    expect(m.signalerHoneypot).toHaveBeenCalled();
+    expect(retenirEnvoiPiege).toHaveBeenCalled();
   });
 
   it("C5 : renvoie le lien Google s'il est réglé, sans condition de note", async () => {

@@ -82,6 +82,7 @@ vi.mock("@/lib/prisma", () => ({
       for (const r of base.routes) {
         if (r[cle] == null || r["visibility"] !== "public") continue;
         if (/removed_at IS NULL/.test(sql) && r["removedAt"] !== null) continue;
+        if (/is_indexable IS NOT FALSE/.test(sql) && r["isIndexable"] === false) continue;
         vues.set(r[cle], (vues.get(r[cle]) ?? 0) + 1);
       }
       return [...vues].filter(([, n]) => n > 1).map(([v, n]) => ({ [colonne]: v, count: n }));
@@ -259,7 +260,47 @@ describe("ce qui n'est plus signalé", () => {
   });
 });
 
+describe("titres, descriptions et H1 en double", () => {
+  const meme = { metaTitle: "même titre", metaDescription: "même description", h1: "même h1" };
+  const TYPES = ["duplicate_meta_title", "duplicate_meta_description", "duplicate_h1"];
+
+  it("des pages privées hors index ne sont plus signalées, ni face à une page indexée", async () => {
+    base.routes = [
+      page({ ...meme, isIndexable: false }),
+      page({ ...meme, isIndexable: false }),
+      page(meme),
+    ];
+    base.anomalies = TYPES.map((t) => anomalie(t, base.routes[0]!["id"]));
+    await passer();
+    expect(ouvertes()).toEqual([]);
+  });
+
+  it("témoin : deux pages indexées (ou d'indexabilité inconnue) restent signalées", async () => {
+    const a = page(meme);
+    const b = page({ ...meme, isIndexable: null });
+    base.routes = [a, b, page({ ...meme, isIndexable: false })];
+    await passer();
+    expect(ouvertes()).toEqual(TYPES.flatMap((t) => [a, b].map((r) => [t, r["id"]])));
+  });
+});
+
 describe("clôture en fin de passage", () => {
+  it("fichier à télécharger : ses anomalies sont closes même en erreur ou règle au plafond, jamais effacées", async () => {
+    const fichier = page({
+      pathPattern: "/fr/galerie/[slug]/telecharger",
+      status: "error",
+      httpStatus: 405,
+      ogImage: null,
+    });
+    const sansImage = Array.from({ length: 500 }, () => page({ ogImage: null }));
+    base.routes = [fichier, ...sansImage];
+    const vieille = anomalie("og_image_absente", fichier["id"]);
+    base.anomalies = [vieille];
+    await passer();
+    expect(base.anomalies).toContain(vieille);
+    expect(vieille["resolvedAt"]).toBeInstanceOf(Date);
+  });
+
   it("clôt ce qui n'a pas été revu, garde ce qui l'est, ne supprime rien et ne touche pas une anomalie déjà close", async () => {
     const saine = page();
     const courte = page({ wordCount: 10 });

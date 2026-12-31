@@ -7,7 +7,7 @@
  *  - H1 resté dans le corps : retiré (le titre de la page est posé ailleurs) ;
  *  - résidus markdown dans le corps HTML (`**gras**`, `## titre` en tête de ligne) : retirés ;
  *  - plus de 8 H2 : les H2 au-delà du huitième deviennent des H3 (aucun contenu coupé) ;
- *  - phrase de coulisses (« Notre dossier n'en cite pas… ») sans nombre ni lien : retirée.
+ *  - phrase de coulisses (« Notre dossier n'en cite pas… ») sans nombre ni lien : retirée ;
  */
 
 import { phrasesDe } from "../reparation-fond";

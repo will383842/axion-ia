@@ -5,14 +5,9 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 
 import type { VueCompte } from "../../MonCompteBancaire";
+import { dateEspace } from "../textes-v10/challenge";
 
-const jourParis = (d: Date): string =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const jourParis = (d: Date): string => dateEspace(d);
 
 /** Lecture filtrée par l'identifiant du dossier résolu par le jeton, jamais par un autre. */
 export async function lireCompteV10(apporteurId: string): Promise<VueCompte | "panne" | null> {

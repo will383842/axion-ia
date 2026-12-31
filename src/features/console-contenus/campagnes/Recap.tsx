@@ -26,12 +26,14 @@ function Caches({
   e,
   rythmeAffiche,
   relecture,
+  guidesSeuls,
   maxUsd,
   jeton,
 }: {
   e: EntreesNouvelle;
   rythmeAffiche: number;
   relecture: boolean;
+  guidesSeuls: boolean;
   maxUsd: number;
   jeton: string;
 }) {
@@ -47,6 +49,7 @@ function Caches({
       <input type="hidden" name="debut" value={e.debut} />
       <input type="hidden" name="rythmeAffiche" value={rythmeAffiche} />
       <input type="hidden" name="relectureAffiche" value={relecture ? "1" : "0"} />
+      <input type="hidden" name="guidesSeulsAffiche" value={guidesSeuls ? "1" : "0"} />
       <input type="hidden" name="maxAffiche" value={maxUsd} />
       <input type="hidden" name="jeton" value={jeton} />
     </>
@@ -143,6 +146,7 @@ export function Recap({
               e={entrees}
               rythmeAffiche={r.rythmeReel}
               relecture={r.relectureObligatoire}
+              guidesSeuls={r.guidesSeuls}
               maxUsd={r.coutMaxUsd}
               jeton={jeton}
             />
@@ -156,6 +160,7 @@ export function Recap({
               e={entrees}
               rythmeAffiche={r.rythmeReel}
               relecture={r.relectureObligatoire}
+              guidesSeuls={r.guidesSeuls}
               maxUsd={r.coutMaxUsd}
               jeton={jeton}
             />
@@ -176,6 +181,7 @@ export function Recap({
             e={entrees}
             rythmeAffiche={r.rythmeReel}
             relecture={r.relectureObligatoire}
+            guidesSeuls={r.guidesSeuls}
             maxUsd={r.coutMaxUsd}
             jeton={jeton}
           />

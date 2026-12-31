@@ -12,7 +12,12 @@
 import { PREFIXES_GEL_RECOMPTE } from "../challenge-regles";
 import { suspenduePourRejet } from "../encaissement-rejete";
 import { lireEcheancesRecues } from "../facture-recue-lecture";
-import { explicationsDesPrimes, facturesClientDesLignes } from "../prime-challenge";
+import {
+  explicationsDesPrimes,
+  facturesClientDesLignes,
+  challengeIdDuPalier,
+  estPrimeChallenge,
+} from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
 import { dateEmissionDeLaPiece, echeancesFigees } from "../tva-pieces";
@@ -76,6 +81,8 @@ export function conditionsLecture(
     { verseeAt: { gte: debutA, lt: coupure } },
     { autofactureAttenteDepuis: { gte: debutA, lt: coupure } },
     ...(avoirsDeLAnnee.length ? [{ avoirNumero: { in: [...avoirsDeLAnnee] } }] : []),
+    // Reprises notées, pas encore déduites : annoncées hors totaux.
+    { creeAt: { lt: coupure }, statut: "reprise", autofactureNumero: null, verseeAt: null },
     // D3 (indicatif) : lignes créées avant la coupure, sans date de sortie.
     {
       creeAt: { lt: coupure },
@@ -174,6 +181,23 @@ export async function lireEntreeReleve(
   // Une prime de challenge n'a pas de facture client : ni jointure ni paiement intégral à lire.
   const factureIds = [...new Set(facturesClientDesLignes(brutes))];
   const primes = await explicationsDesPrimes(brutes);
+  // Primes sans explication détaillée (challenge d'avant les niveaux) : le relevé nomme le challenge.
+  const sansExplication = brutes.flatMap((c) => {
+    const challengeId = estPrimeChallenge(c) ? challengeIdDuPalier(c.palier) : null;
+    return challengeId && !primes.has(c.id) ? [{ id: c.id, challengeId }] : [];
+  });
+  const challenges = sansExplication.length
+    ? await prisma.challengeApporteur.findMany({
+        where: { id: { in: sansExplication.map((x) => x.challengeId) } },
+        select: { id: true, titre: true },
+      })
+    : [];
+  const titres = new Map(
+    sansExplication.flatMap((x) => {
+      const titre = challenges.find((c) => c.id === x.challengeId)?.titre.trim();
+      return titre ? [[x.id, titre] as const] : [];
+    }),
+  );
   const [factures, paiements] = await Promise.all([
     factureIds.length
       ? prisma.factureFormation.findMany({
@@ -210,6 +234,7 @@ export async function lireEntreeReleve(
       factureHtCents: c.factureHtCents,
       prixPublicHtCents: c.prixPublicHtCents,
       entreprise: c.presentation?.denomination ?? null,
+      ...(titres.has(c.id) ? { primeTitre: titres.get(c.id)! } : {}),
       factureClientNumero: f?.numero ?? null,
       factureClientDate: f?.emiseAt ?? null,
       encaissementIntegralAt: paiements.get(c.factureId) ?? null,

@@ -3,6 +3,7 @@
 //   publié          : couleur pleine de la famille + « ✓ »
 //   prévu           : fond blanc, bordure en pointillés + « ◷ »
 //   écrit, à relire : comme « prévu », avec la mention « à relire »
+//   prévu, jour passé : « Pas écrit », en gris
 // L'état est toujours écrit dans le texte, jamais porté par la couleur seule.
 
 import type { CSSProperties } from "react";
@@ -127,6 +128,7 @@ export function Mois({
       <div className="cc-etat-leg" aria-label="Légende des états">
         <span className="cc-art cc-g cc-pub">Publié : couleur pleine et coche</span>
         <span className="cc-art cc-g cc-prevu">Prévu : fond blanc et pointillés</span>
+        <span className="cc-art cc-manque">Pas écrit : jour passé sans texte, en gris</span>
       </div>
 
       {total === 0 ? <p className="cc-date">Rien de prévu ni de publié ce mois-ci.</p> : null}
@@ -163,7 +165,11 @@ export function Mois({
                     </span>
                     {jour === aujourdhui ? <span aria-hidden="true"> · aujourd’hui</span> : null}
                   </b>
-                  <Pastilles adminPrefix={adminPrefix} elements={elements} />
+                  <Pastilles
+                    adminPrefix={adminPrefix}
+                    elements={elements}
+                    passe={jour < aujourdhui}
+                  />
                 </div>
               );
             })}

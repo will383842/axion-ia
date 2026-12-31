@@ -421,6 +421,20 @@ export async function traiterTacheRetention(job: { name: string }): Promise<void
     } catch (err) {
       captureWorkerError("retention-purge", "retention-purge", undefined, err);
     }
+    // Âge des signatures de l'antivirus, puis analyse des anciens fichiers (éteinte par défaut).
+    try {
+      const { surveillerSignatures } = await import("@/server/securite/signatures-antivirus");
+      await surveillerSignatures();
+      const { passerAnalyseAnciens } = await import("@/server/securite/analyse-anciens");
+      const p = await passerAnalyseAnciens();
+      if (p) {
+        console.log(
+          `[retention-purge][analyse-anciens] traites=${p.traites} restants=${p.restants}`,
+        );
+      }
+    } catch (err) {
+      captureWorkerError("retention-purge", "retention-purge", undefined, err);
+    }
     return;
   }
   await executerPurgeRetention();

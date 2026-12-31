@@ -2,6 +2,7 @@
 // Les CV ne sont JAMAIS servis en statique : téléchargement via route admin
 // authentifiée uniquement (cf. L4). Helper DÉDIÉ : ne PAS réutiliser
 // getStorageBasePath() de l'image-bank (pointe /var/data/image-bank + couplé Sharp).
+import { createReadStream } from "node:fs";
 import { mkdir, writeFile, readFile, stat, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -12,6 +13,7 @@ import {
   type SourceFichier,
   type VerdictAntivirus,
 } from "@/server/careers/clamav";
+import { fichierNoteInfecte } from "@/server/securite/marques-analyse";
 
 /** Racine de stockage des CV. Prod = volume Coolify ; dev = dossier git-ignoré hors public/. */
 export function getCvStorageBasePath(): string {
@@ -106,7 +108,12 @@ export type LectureVerifiee =
   /** Refusé par l'antivirus : le fichier reste sur le disque, il n'est ni servi ni publié. */
   | { readonly etat: "infecte" }
   /** Pas de verdict : on peut réessayer. */
-  | { readonly etat: "muet" };
+  | { readonly etat: "muet" }
+  /** Plus gros que ce que l'antivirus lit : pas de verdict possible, inutile de réessayer. */
+  | { readonly etat: "trop_gros" };
+
+/** Ce qu'un dépôt apprend : un fichier trop gros y reste « sans verdict », comme avant. */
+export type EtatDepot = "ok" | "infecte" | "muet";
 
 /**
  * SEULE lecture d'un fichier reçu (CV, photo). Interrupteur allumé, le fichier passe à
@@ -119,13 +126,20 @@ export async function lireCvVerifie(
   { dossier, delaiMs = DELAI_OUVERTURE_MS }: { dossier?: DossierFichier; delaiMs?: number } = {},
 ): Promise<LectureVerifiee> {
   const octets = await readFile(storagePath);
+  // Trouvé infecté par l'analyse des anciens fichiers : bloqué, interrupteur ou non.
+  if (await fichierNoteInfecte(storagePath)) return { etat: "infecte" };
   if (!controleOuvertureActif()) return { etat: "ok", octets };
 
-  const etat = await attendreVerdict(
-    octets,
-    { circuit: origine, ...(dossier ? { dossier } : {}) },
-    delaiMs,
-  );
+  let tropGros = false;
+  const analyse = analyserOctets(octets, delaiMs, {
+    circuit: origine,
+    ...(dossier ? { dossier } : {}),
+  }).then((verdict) => {
+    tropGros = verdict.issue === "indisponible" && /size limit exceeded/i.test(verdict.raison);
+    return verdict;
+  });
+  const etat = await borner(analyse, delaiMs);
+  if (etat === "muet" && tropGros) return { etat: "trop_gros" };
   return etat === "ok" ? { etat, octets } : { etat };
 }
 
@@ -138,12 +152,12 @@ export async function verifierAuDepot(
   octets: Buffer,
   circuit: string,
   delaiMs: number = DELAI_OUVERTURE_MS,
-): Promise<LectureVerifiee["etat"]> {
+): Promise<EtatDepot> {
   if (!controleOuvertureActif()) {
     await controlerFichierRecu(octets, circuit);
     return "ok";
   }
-  return attendreVerdict(octets, { circuit }, delaiMs);
+  return borner(analyserOctets(octets, delaiMs, { circuit }), delaiMs);
 }
 
 /** Sous la coupure du relais HTTP (environ deux minutes), réponse comprise. */
@@ -162,7 +176,7 @@ export async function verifierFluxAuDepot(
   circuit: string,
   delaiMs: number = DELAI_FLUX_MS,
   surTropGros?: () => void,
-): Promise<LectureVerifiee["etat"]> {
+): Promise<EtatDepot> {
   if (!controleOuvertureActif()) return "ok";
   const analyse = ouvrir().then(async (flux) => {
     const verdict = await analyserFlux(flux, delaiMs, circuit);
@@ -172,18 +186,7 @@ export async function verifierFluxAuDepot(
   return borner(analyse, delaiMs);
 }
 
-async function attendreVerdict(
-  octets: Buffer,
-  source: SourceFichier,
-  delaiMs: number,
-): Promise<LectureVerifiee["etat"]> {
-  return borner(analyserOctets(octets, delaiMs, source), delaiMs);
-}
-
-async function borner(
-  analyse: Promise<VerdictAntivirus>,
-  delaiMs: number,
-): Promise<LectureVerifiee["etat"]> {
+async function borner(analyse: Promise<VerdictAntivirus>, delaiMs: number): Promise<EtatDepot> {
   // Le délai du client antivirus est un délai d'INACTIVITÉ ; celui-ci borne l'attente totale.
   let minuteur: NodeJS.Timeout | undefined;
   const verdict = await Promise.race<VerdictAntivirus>([
@@ -199,6 +202,18 @@ async function borner(
 
   if (verdict.issue === "sain") return "ok";
   return verdict.issue === "infecte" ? "infecte" : "muet";
+}
+
+/**
+ * Passe un fichier du volume à l'antivirus en flux, pour l'analyse des anciens fichiers : rend un
+ * verdict, jamais les octets.
+ */
+export function analyserFichierStocke(
+  chemin: string,
+  delaiMs: number,
+  source: SourceFichier,
+): Promise<VerdictAntivirus> {
+  return analyserFlux(createReadStream(chemin), delaiMs, source);
 }
 
 /** Vrai seulement si le disque dit que le fichier n'existe pas (pas pour une autre panne). */

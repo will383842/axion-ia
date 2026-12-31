@@ -42,7 +42,7 @@ import {
   tailleObjetR2,
   type CibleR2,
 } from "@/lib/r2-storage";
-import { analyserFlux } from "@/server/careers/clamav";
+import { analyserFlux, limiteAnalyseOctets } from "@/server/careers/clamav";
 
 import { configPartages, raisonExtinction } from "./config";
 import {
@@ -654,6 +654,8 @@ export async function analyserFichierPartage(fichierId: string): Promise<void> {
     });
     if (!f || f.etatDepot !== "disponible" || f.analyse !== "en_attente" || !f.r2Cle) return;
     if (f.tailleOctets !== null && Number(f.tailleOctets) > SEUIL_ANTIVIRUS_EQUIPE_OCTETS) return;
+    // Au-delà de ce que l'antivirus lit : reste « en attente », sans relire le stockage.
+    if (f.tailleOctets !== null && Number(f.tailleOctets) > limiteAnalyseOctets()) return;
     const flux = await fluxObjetR2(c.valeur, f.r2Cle);
     if (!flux) return;
     const verdict = await analyserFlux(flux, undefined, "bibliothèque de fichiers");

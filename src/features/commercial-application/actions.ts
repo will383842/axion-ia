@@ -52,7 +52,8 @@ import {
   zoneResume,
   type CommercialApplicationInput,
 } from "@/lib/commercial-application/model";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import {
   DOSSIER_COMPLET_PATH,
   sourceConnueDepuisUtm,
@@ -233,9 +234,11 @@ export async function submitCommercialApplicationAction(
   }
 
   // 2. Honeypot — bot silent success
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("candidature-commerciale", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("candidature-commerciale", leurre, formData)))
+      return { ok: false, error: MESSAGE_NON_GARDE };
     return { ok: true, submissionId: "" };
   }
 

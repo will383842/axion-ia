@@ -5,6 +5,7 @@ import { Bloc } from "../blocs/Bloc";
 import { Pastille, type TonPastille } from "../blocs/Pastille";
 import { TEXTES_PHOTOS_RECENTES_V10 as T } from "../textes-v10/photo";
 import type { PhotoRecente } from "./lecture";
+import { dateEspace } from "../textes-v10/challenge";
 
 const LIEN =
   "border-border text-fg bg-paper focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full border-2 px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
@@ -15,13 +16,7 @@ const TON: Partial<Record<PhotoRecente["etat"], TonPastille>> = {
   en_examen: "safran",
 };
 
-const jourFr = (d: Date) =>
-  new Intl.DateTimeFormat("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  }).format(d);
+const jourFr = (d: Date) => dateEspace(d);
 
 /** « Photos récentes » (DS-25) : même gabarit que « Ma photo ». Liste vide : état vide propre. Serveur. */
 export function VuePhotosRecentesV10({

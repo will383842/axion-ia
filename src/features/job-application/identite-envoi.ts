@@ -22,7 +22,7 @@ const DOMAINE = "candidature-envoi-v1";
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** Change d'un essai à l'autre, ou ne dit rien de la saisie. */
-const HORS_SAISIE = new Set(["cf-turnstile-response", "website", "landingPath"]);
+const HORS_SAISIE = new Set(["cf-turnstile-response", "website", "ax_reserve", "landingPath"]);
 
 export function identiteDeLEnvoi(formData: FormData): string | null {
   try {

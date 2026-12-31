@@ -116,7 +116,7 @@ export const LIBELLE_PRIME_SANS_TITRE = "Prime de challenge";
 /** Ce qui s'écrit à la place du nom d'entreprise : une prime n'en a pas. */
 function entrepriseDe(c: CommissionLue): string | null {
   if (c.parrainage) return null;
-  if (!primeExpliquee(c)) return c.entreprise;
+  if (!primeExpliquee(c)) return c.primeTitre ?? c.entreprise;
   return c.prime?.titre?.trim() || LIBELLE_PRIME_SANS_TITRE;
 }
 
@@ -270,7 +270,7 @@ function ligneDe(
   const parrain = c.parrainage;
   const regle = anomalies ? regleLue(c, anomalies) : null;
   // Une prime ne porte ni facture client, ni encaissement, ni base, ni prix public.
-  const sansCommande = parrain || primeExpliquee(c);
+  const sansCommande = parrain || primeExpliquee(c) || c.primeTitre !== undefined;
   return {
     ...base,
     entreprise: entrepriseDe(c),
@@ -680,6 +680,24 @@ function report(ctx: Contexte, preparationAt: Date) {
   return { facturesNonVirees, enAttenteAutofacture: enAttente, indicatif };
 }
 
+/**
+ * Reprise déjà notée dont aucun avoir n'est émis à la coupure (même définition que la liste du versement :
+ * sans autofacture ni virement). Annoncée seulement : elle n'entre dans aucun total.
+ */
+function aDeduire(ctx: Contexte): number {
+  return somme(
+    ctx.commissions
+      .filter((c) => {
+        if (c.statut !== "reprise" || estNeutralisation(c) || !(c.creeAt < ctx.coupure))
+          return false;
+        if (c.autofactureNumero !== null || c.verseeAt !== null) return false;
+        const avoir = c.avoirNumero === null ? undefined : ctx.pieces.get(c.avoirNumero);
+        return c.avoirNumero === null || (!!avoir && avoir.emiseAt >= ctx.coupure);
+      })
+      .map((c) => Math.abs(c.montantCents ?? 0)),
+  );
+}
+
 // ── Point d'entrée ──────────────────────────────────────────────────────────────────────────────
 
 const somme = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0);
@@ -708,6 +726,9 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
   const versees = a.lignes.filter((l) => l.statut?.code === "versee");
   const enCours = a.lignes.filter((l) => l.statut?.code === "facturee");
 
+  // Clé absente à zéro : la poser changerait l'empreinte de tous les relevés.
+  const aDeduireHtCents = aDeduire(ctx);
+
   const contenu: ContenuReleveV1 = {
     formatVersion: FORMAT_VERSION_RELEVE,
     periode: entree.periode,
@@ -718,6 +739,7 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
     avoirs: b,
     virements: c,
     ...(entree.aVerser ? { aVerser: entree.aVerser } : {}),
+    ...(aDeduireHtCents > 0 ? { aDeduireHtCents } : {}),
     sousTotaux: {
       facturees: { nb: enCours.length, htCents: somme(enCours.map((l) => l.montantHtCents)) },
       versees: { nb: versees.length, htCents: somme(versees.map((l) => l.montantHtCents)) },

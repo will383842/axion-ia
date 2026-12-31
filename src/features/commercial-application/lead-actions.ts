@@ -65,7 +65,8 @@ import {
   leadCompteChezMeta,
   sourceDepuisUtm,
 } from "@/lib/commercial-application/lead-apporteur";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { lireLeurre } from "@/lib/security/nom-du-leurre";
+import { MESSAGE_NON_GARDE, retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { envoyerLeadMeta } from "@/server/meta/conversions-api";
 import { codeDeLAdresse, presenterApresLaReponse } from "./code-presentation";
 import { planifierRelancesLeadApporteur } from "./relances-lead-apporteur";
@@ -111,9 +112,11 @@ export async function submitLeadApporteurAction(
   }
 
   // 2. Honeypot — succès silencieux pour le robot.
-  const leurre = formData.get("website");
+  const leurre = lireLeurre(formData);
   if (leurre) {
-    await signalerHoneypot("lead-apporteur-facebook", leurre);
+    // Gardé et marqué « à vérifier », jamais jeté.
+    if (!(await retenirEnvoiPiege("lead-apporteur-facebook", leurre, formData)))
+      return { ok: false, error: MESSAGE_NON_GARDE };
     return { ok: true, submissionId: "" };
   }
 
