@@ -1,5 +1,5 @@
 /**
- * Parcours de rendez-vous v2027 : un H1 par écran, question « Vous êtes… » (CSS `:target`), créneaux = liens vers NOTRE
+ * Parcours de rendez-vous v2027 : un H1 par écran, calendrier ouvert d'office et autres profils (CSS `:target`), créneaux = liens vers NOTRE
  * formulaire (aucune donnée saisie dans l'URL), formulaire = contrat serveur (champs, leurre, porte fermée), FAQ visible =
  * FAQPage, valeurs interdites, liens sur disque, aucun `"use client"`, interrupteur dans les pages.
  * Aucun appel à Calendly : les créneaux sont fournis par le test (faux Calendly, jamais de réservation réelle).
@@ -89,7 +89,7 @@ const formulaire = (porte: contenu.Porte, extra: Record<string, unknown> = {}) =
     </>,
   );
 
-describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
+describe("écran 1 : créneaux d'office, autres profils, panneaux", () => {
   it("un seul H1 par porte, marqueurs, pas de balise main, feuille de la famille", () => {
     for (const [porte, h1] of [
       ["rendez-vous", "Réserver un appel"],
@@ -105,25 +105,22 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
     }
   });
 
-  it("cinq choix en liens, le client en premier ; « apporteur d'affaires » n'est jamais écrit", () => {
+  it("autres profils : une ligne discrète, quatre liens texte, sous le calendrier", () => {
     const html = corps("rendez-vous");
-    const nav = html.match(/<nav class="profils"[\s\S]*?<\/nav>/)![0];
+    const nav = html.match(/<nav class="autres"[\s\S]*?<\/nav>/)![0];
     expect([...nav.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual([
-      "#creneaux",
       "/fr/presse#presse-form",
       "#candidat",
       "#partenaire",
       "#autre",
     ]);
-    const t = texteDe(nav);
-    expect(t).toContain("Vous êtes…");
-    expect(t).toContain("Une entreprise, une association ou une collectivité");
-    expect(t).toContain("Voir les créneaux");
+    expect(texteDe(nav)).toContain("Vous n’êtes pas une entreprise ?");
+    expect(html.indexOf('class="autres"')).toBeGreaterThan(html.indexOf('id="creneaux"'));
     // Aucune classe de statistiques sur les choix, aucun script.
     expect(nav).not.toMatch(/plausible|<script/);
     expect(texteDe(html)).not.toMatch(/apporteur d.affaires/i);
-    expect(html).not.toContain('class="portes"');
-    expect(html).not.toContain('class="aig"');
+    expect(html).not.toContain("Voir les créneaux</");
+    expect(html).not.toContain('class="profils"');
   });
 
   it("panneaux : bonnes destinations, phrase commune, retour ; ni créneau ni rappel dedans", () => {
@@ -141,7 +138,7 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
       expect(p).toContain(`aria-labelledby="t-${id}"`);
       expect([...p.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual([
         ...liens,
-        "#profils",
+        "#creneaux",
       ]);
       expect(texteDe(p)).toContain(contenu.AIGUILLE.reserve);
       expect(texteDe(p)).toContain("Changer de réponse");
@@ -152,7 +149,7 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
   it("« Journaliste » mène droit au formulaire presse : aucun panneau `#presse`", () => {
     for (const porte of ["rendez-vous", "demande-diagnostic"] as const) {
       const html = corps(porte);
-      expect(html).toMatch(/<a class="profil" href="\/fr\/presse#presse-form">Journaliste<\/a>/);
+      expect(html).toMatch(/<a href="\/fr\/presse#presse-form">Journaliste<\/a>/);
       expect(html).not.toMatch(/id="presse"|href="#presse"/);
     }
     // L'ancre visée existe sur la page presse, dans la version actuelle comme dans la v2027.
@@ -161,16 +158,17 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
     }
   });
 
-  it("calendrier fermé par défaut (CSS), ouvert par `:target` ou par le serveur si le créneau est périmé", () => {
-    const ferme = corps("rendez-vous");
-    expect(ferme).toContain(
+  it("calendrier ouvert d'office, avec la ligne « pour qui », et message si le créneau est périmé", () => {
+    const h = corps("rendez-vous");
+    expect(h).toContain(
       'class="carte panneau-creneaux" aria-labelledby="t-creneaux" id="creneaux"',
     );
-    expect(ferme).not.toContain(contenu.AIGUILLE.indisponible);
-    expect(texteDe(ferme)).toContain(
-      "Heure de Paris. Vous pourrez ajouter un mot à l’étape suivante.",
+    expect(h).toContain(
+      "Pour les entreprises, associations et collectivités, quelle que soit leur taille.",
     );
-    const ouvert = renderToStaticMarkup(
+    expect(h).not.toContain(contenu.AIGUILLE.indisponible);
+    expect(texteDe(h)).toContain("Heure de Paris. Vous pourrez ajouter un mot à l’étape suivante.");
+    const perime = renderToStaticMarkup(
       <>
         {CorpsAppel2027({
           porte: "rendez-vous",
@@ -181,27 +179,21 @@ describe("écran 1 : « Vous êtes… », créneaux, panneaux", () => {
         })}
       </>,
     );
-    expect(ouvert).toContain('class="carte panneau-creneaux ouvert"');
-    expect(ouvert).toMatch(/<p class="bandeau e" role="status">Ce créneau n’est plus disponible\./);
+    expect(perime).toMatch(/<p class="bandeau e" role="status">Ce créneau n’est plus disponible\./);
+  });
+
+  it("un panneau ciblé masque le calendrier sans `:has()` : les panneaux le précèdent", () => {
+    const html = corps("rendez-vous");
+    for (const id of ["candidat", "partenaire", "autre"]) {
+      expect(html.indexOf(`id="${id}"`)).toBeLessThan(html.indexOf('id="creneaux"'));
+    }
     const css = readFileSync(
       resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
       "utf8",
     );
-    expect(css).toContain(".p27 .rdm .panneau,.p27 .rdm .panneau-creneaux{display:none");
-    expect(css).toContain(".p27 .rdm .panneau-creneaux:target");
-  });
-
-  it("`:has()` reste hors des listes qui ouvrent un panneau (sans lui, toute la règle est rejetée)", () => {
-    const css = readFileSync(
-      resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
-      "utf8",
-    ).replace(/\/\*[\s\S]*?\*\//g, "");
-    const listes = [...css.matchAll(/([^{}]+)\{/g)]
-      .map((m) => m[1]!.split(",").map((s) => s.trim()))
-      .filter((l) => l.some((s) => /\.panneau(-creneaux)?:target$/.test(s)));
-    expect(listes.length).toBeGreaterThan(0);
-    for (const l of listes) expect(l.join(",")).not.toContain(":has(");
-    expect(css).toContain(".p27 .rdm .panneau-creneaux:has(:target){display:block}");
+    expect(css).toContain(".p27 .rdm .panneau{display:none}");
+    expect(css).toContain(".p27 .rdm .panneau:target~.panneau-creneaux{display:none}");
+    expect(css).not.toContain(".p27 .rdm .panneau-creneaux{display:none");
   });
 
   it("chaque créneau est un lien vers NOTRE formulaire, avec choix et porte ; aucune iframe, aucun script, aucun Calendly", () => {

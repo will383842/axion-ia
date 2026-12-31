@@ -77,7 +77,7 @@ describe("le module est le miroir de l'enum Prisma", () => {
       "tour_de_france_ia",
     ]);
     expect(LIBELLES_TYPE_RENDEZ_VOUS).toEqual({
-      diagnostic: "Diagnostic IA",
+      diagnostic: "Appel",
       echange_projet: "Échange projet",
       apporteur: "Apporteur",
       salon: "Salon",

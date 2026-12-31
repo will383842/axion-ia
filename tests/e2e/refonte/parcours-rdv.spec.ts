@@ -45,11 +45,7 @@ async function controles(page: Page) {
 
   // Cibles tactiles : chaque lien et bouton visible du corps fait au moins 44 px de haut.
   const basses = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll<HTMLElement>(
-        ".p27 :is(.profils a,a.hre,a.bouton,button,summary)",
-      ),
-    ]
+    [...document.querySelectorAll<HTMLElement>(".p27 :is(.autres a,a.hre,a.bouton,button,summary)")]
       .filter((e) => e.offsetParent)
       .filter((e) => e.getBoundingClientRect().height < 44)
       .map((e) => `${e.tagName}.${e.className}`)
@@ -147,15 +143,15 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", p.robots);
-        // « Vous êtes… » : cinq choix visibles, calendrier fermé tant qu'aucun n'est pris.
-        await expect(page.locator(".profils a")).toHaveCount(5);
-        for (const lien of await page.locator(".profils a").all()) await expect(lien).toBeVisible();
-        await expect(page.locator("#creneaux")).toBeHidden();
-        // Le grand bouton se voit sans défiler au plus petit téléphone.
+        // Calendrier visible d'office ; quatre liens discrets pour les autres profils.
+        await expect(page.locator(".autres a")).toHaveCount(4);
+        for (const lien of await page.locator(".autres a").all()) await expect(lien).toBeVisible();
+        await expect(page.locator("#creneaux")).toBeVisible();
+        // Le calendrier commence dans le premier écran du plus petit téléphone.
         if (l === 360)
           expect(
             await page
-              .locator("a.profil-client")
+              .locator("#creneaux h2")
               .evaluate((e) => e.getBoundingClientRect().bottom <= window.innerHeight),
           ).toBe(true);
         await controles(page);
@@ -182,7 +178,6 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     });
     await activerApercu(page);
     await page.goto("/fr/appel");
-    await page.locator("a.profil-client").click();
     await expect(page.locator("#creneaux")).toBeVisible();
     if ((await page.locator("a.hre").count()) === 0) {
       await expect(page.getByText("Les créneaux ne s’affichent pas pour le moment.")).toBeVisible();
@@ -195,11 +190,10 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
   });
 
   for (const l of [320, 375]) {
-    test(`/fr/appel à ${l} px, calendrier ouvert : liens de créneau ≥ 44 px`, async ({ page }) => {
+    test(`/fr/appel à ${l} px, calendrier : liens de créneau ≥ 44 px`, async ({ page }) => {
       await activerApercu(page);
       await page.setViewportSize({ width: l, height: 700 });
       await page.goto("/fr/appel");
-      await page.locator("a.profil-client").click();
       await expect(page.locator("#creneaux")).toBeVisible();
       await controles(page);
       await eteindreApercu(page);
@@ -211,18 +205,19 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
   }) => {
     await activerApercu(page);
     await page.goto("/fr/appel");
-    await page.locator('.profils a[href="#candidat"]').click();
+    await page.locator('.autres a[href="#candidat"]').click();
     await expect(page.locator("#candidat")).toBeVisible();
     await expect(page.locator("#creneaux")).toBeHidden();
     await page.locator("#candidat").getByRole("link", { name: "Changer de réponse" }).click();
     await expect(page.locator("#candidat")).toBeHidden();
+    await expect(page.locator("#creneaux")).toBeVisible();
   });
 
   test("« Journaliste » mène droit au formulaire presse, sans panneau", async ({ page }) => {
     await activerApercu(page);
     await page.goto("/fr/appel");
     await expect(page.locator("#presse")).toHaveCount(0);
-    const lien = page.locator(".profils").getByRole("link", { name: "Journaliste" });
+    const lien = page.locator(".autres").getByRole("link", { name: "Journaliste" });
     await expect(lien).toHaveAttribute("href", "/fr/presse#presse-form");
     await lien.click();
     await expect(page).toHaveURL(/\/fr\/presse#presse-form$/);

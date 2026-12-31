@@ -69,6 +69,8 @@ export const AIGUILLE = {
   question: "Vous êtes…",
   reserve: "Ce calendrier est réservé aux organisations qui veulent travailler avec nous.",
   retour: "Changer de réponse",
+  pourQui: "Pour les entreprises, associations et collectivités, quelle que soit leur taille.",
+  pasEntreprise: "Vous n’êtes pas une entreprise ?",
   heure: "Heure de Paris. Vous pourrez ajouter un mot à l’étape suivante.",
   indisponible: "Ce créneau n’est plus disponible. Choisissez-en un autre.",
   changer: "Vous pouvez changer votre réponse ci-dessous.",

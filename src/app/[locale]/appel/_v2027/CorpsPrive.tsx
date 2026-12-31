@@ -70,8 +70,6 @@ export function CorpsPrive2027({
   const lieux = config.formats.map((f) => PRIVE.lieux[f]);
   return (
     <CadrePage2027 cle="appel">
-      {/* Pas de feuille `appel-premier-ecran` : elle borne le H1 à la largeur de « Réserver / un appel » pour loger le
-          visuel au téléphone ; les titres des rendez-vous privés sont plus longs et passeraient dessous. */}
       <FeuillePage2027 cle="appel" />
       <div className="rdm">
         <Sprite />

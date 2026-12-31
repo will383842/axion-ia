@@ -120,7 +120,7 @@ export function SortiesDeParcours({
   secondaire?: Sortie;
 }) {
   return (
-    <div className="border-border-strong mt-10 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:gap-5">
+    <div className="border-sand-deep mt-10 flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:gap-5">
       {principale ? (
         <Link
           href={principale.href}

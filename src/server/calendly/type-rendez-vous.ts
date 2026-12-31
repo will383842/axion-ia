@@ -64,7 +64,7 @@ export type TypeRendezVous = (typeof TYPES_RENDEZ_VOUS)[number];
 
 /** Libellés français, pour la console, les alertes et les e-mails (lots L2/L3). */
 export const LIBELLES_TYPE_RENDEZ_VOUS: Readonly<Record<TypeRendezVous, string>> = {
-  diagnostic: "Diagnostic IA",
+  diagnostic: "Appel",
   echange_projet: "Échange projet",
   apporteur: "Apporteur",
   salon: "Salon",

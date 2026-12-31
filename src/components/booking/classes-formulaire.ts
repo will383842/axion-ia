@@ -6,7 +6,7 @@
 
 /** Classes communes à tous les champs de saisie. Voir le PIÈGE `text-base` de `FormulaireReservation`. */
 export const CHAMP =
-  "border-border-strong bg-paper text-fg hover:border-fg/60 focus-visible:border-terracotta focus-visible:ring-terracotta/20 w-full rounded-lg border px-3 text-base transition focus-visible:ring-4 focus-visible:outline-none";
+  "border-champ-contour bg-canvas text-fg hover:border-fg/60 focus-visible:border-terracotta focus-visible:ring-terracotta-soft w-full rounded-lg border px-3 text-base transition focus-visible:ring-4 focus-visible:outline-none";
 
 /** Champ d'une ligne : 48 px de haut. */
 export const CHAMP_HAUT = `${CHAMP} h-12`;

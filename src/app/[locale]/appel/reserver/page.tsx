@@ -155,7 +155,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
   const publique = choix === "projet" || choix === "diagnostic";
   const calendrier = lienAJeton
     ? `${retourNu}${retourNu.includes("?") ? "&" : "?"}${PARAM_JETON_VSL}=${encodeURIComponent(sp[PARAM_JETON_VSL] ?? "")}`
-    : // Page publique : `#creneaux` rouvre le calendrier, fermé derrière « Vous êtes… ».
+    : // Page publique : `#creneaux` amène droit au calendrier.
       `${retourNu}${publique ? "#creneaux" : ""}`;
 
   // Le drapeau d'abord : tant qu'il est éteint, cette route n'existe pas pour
