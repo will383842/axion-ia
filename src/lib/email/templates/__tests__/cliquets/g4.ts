@@ -97,7 +97,6 @@ export const GROUPE_G4 = {
       "devis-commande-confirmation",
       "convention-envoi",
       "piece-exemplaire-signe",
-      "facture-envoi",
       "facture-pieces-remboursement-opco",
     ],
   },
