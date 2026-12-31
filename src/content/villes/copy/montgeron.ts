@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const MONTGERON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
+    "Axion-IA.com intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas d'outil à assembler) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
   pitchEn:
-    "Axion-IA.com intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
+    "Axion-IA.com intervient à Montgeron (24 022 habitants, Essonne), commune située à 19 km au sud-est de Paris, intégrée à la Communauté d'agglomération Val d'Yerres Val de Seine. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas d'outil à assembler) pour le tissu de commerces de proximité, services aux particuliers, professions libérales et artisans du sud-est francilien, dans une commune dont une partie du territoire est couverte par la forêt de Sénart et bordée à l'est par l'Yerres.",
   directAnswerFr:
     "À Montgeron, Axion-IA.com accompagne en priorité les TPE puis les PME du Val d'Yerres Val de Seine : commerces du centre-ville, cabinets de santé et professions libérales, agences immobilières, artisans BTP, sociétés de services présentes dans le sud-est francilien. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}, sans devis caché.",
   directAnswerEn:
@@ -31,8 +31,8 @@ export const MONTGERON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo), après un panorama de toute leur activité, les usages IA prioritaires à plus fort potentiel, en code custom, sans dépendance no-code.",
-      en: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo), après un panorama de toute leur activité, les usages IA prioritaires à plus fort potentiel, en code custom, sans dépendance no-code.",
+      fr: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo), après un panorama de toute leur activité, les usages IA prioritaires à plus fort potentiel, en code custom, sans dépendance à des outils à assembler.",
+      en: "Audit sur place IA sur site à Montgeron dès {{price:audit-flash|flat}} : nous identifions chez les TPE/PME locales (commerces RN6, cabinets santé, agences immo), après un panorama de toute leur activité, les usages IA prioritaires à plus fort potentiel, en code custom, sans dépendance à des outils à assembler.",
     },
     interventions: {
       fr: "Interventions IA à Montgeron dès {{price:intervention-4h|flat}} : automatisation devis-relances pour artisans BTP, agendas et rappels pour professions libérales, qualification de leads pour agences immobilières du Val d'Yerres Val de Seine.",
@@ -50,18 +50,18 @@ export const MONTGERON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Montgeron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montgeron des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
         whyHere: [
           "Commerce de proximité dense le long de la RN6 et zone commerciale Maurice Guérin (13,78 ha, hypermarché Auchan en tête de gondole locale) : nous concevons des vitrines et des boutiques e-commerce mobile-first, click-and-collect, fiches produits et recherche sémantique de catalogue, pour capter une clientèle résidentielle qui cherche d'abord sur smartphone avant de pousser la porte du magasin.",
           "Forte présence de cabinets de santé et de professions libérales (juridique, expertise comptable) très sensibles au RGPD, concentrés au centre-ville et autour de la gare : nos prises de rendez-vous en ligne, agents de qualification et assistants documentaires RAG sont hébergeables en UE, conformes AI Act, sans transit de données hors d'Europe ni dépendance à un éditeur tiers.",
-          "Réseau d'agences immobilières actif sur tout le Val d'Yerres Val de Seine (Yerres, Crosne, Brunoy, Draveil, Vigneux-sur-Seine) : nous greffons recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur les portails existants, ou bâtissons un SaaS sur mesure connecté à vos logiciels de transaction, sans refonte lourde de l'existant.",
+          "Réseau d'agences immobilières actif sur tout le Val d'Yerres Val de Seine (Yerres, Crosne, Brunoy, Draveil, Vigneux-sur-Seine) : nous greffons recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur les portails existants, ou bâtissons un logiciel en ligne sur mesure connecté à vos logiciels de transaction, sans refonte lourde de l'existant.",
           "Zone industrielle du Bac d'Ablon (7,06 ha, une soixantaine d'entreprises : négoce, services auto, BTP, imprimerie) et centre d'affaires du Réveil Matin, à 8 km de Paris-Orly : pour ces TPE/PME et les artisans du sud-est francilien, on automatise devis, relances et prise de contact, branchés sur vos outils métier (CRM, agendas, comptabilité) via agents et workflows codés sur mesure.",
         ],
         methodology: [
           {
             step: "Cadrage à Montgeron",
             detail:
-              "Atelier sur site (centre-ville le long de la RN6, abords de la gare RER D Montgeron-Crosne, zones du Bac d'Ablon ou du Réveil Matin) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville le long de la RN6, abords de la gare RER D Montgeron-Crosne, zones du Bac d'Ablon ou du Réveil Matin) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const MONTGERON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
           },
         ],
         pricing: [
@@ -99,7 +99,7 @@ export const MONTGERON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants du sud-est francilien (immobilier, distribution, services), IA intégrée, recherche sémantique et agents branchés sur votre SI (CRM, ERP, comptabilité).",
           },
@@ -121,7 +121,7 @@ export const MONTGERON_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous équiper une agence immobilière du Val d'Yerres Val de Seine ?",
-            a: "Oui. Pour les agences de Montgeron, Yerres, Crosne, Brunoy, Draveil ou Vigneux-sur-Seine, on ajoute recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur votre portail existant, ou on construit une plateforme SaaS sur mesure connectée à vos logiciels de transaction et à votre CRM.",
+            a: "Oui. Pour les agences de Montgeron, Yerres, Crosne, Brunoy, Draveil ou Vigneux-sur-Seine, on ajoute recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur votre portail existant, ou on construit une plateforme en ligne sur mesure connectée à vos logiciels de transaction et à votre CRM.",
           },
           {
             q: "Travaillez-vous avec les entreprises des zones d'activité de Montgeron ?",
@@ -133,21 +133,21 @@ export const MONTGERON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, prix et périmètre connus avant le premier sprint. Mise en ligne sans downtime quand on augmente l'existant — aucune coupure pour vos clients du centre-ville ni vos patients. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, prix et périmètre connus avant le premier sprint. Mise en ligne sans downtime quand on augmente l'existant — aucune coupure pour vos clients du centre-ville ni vos patients. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Montgeron des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montgeron des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune résidentielle et tertiaire du Val d'Yerres Val de Seine (24 022 habitants, Essonne), où le tissu mêle commerces de proximité, zone industrielle du Bac d'Ablon, centre d'affaires du Réveil Matin, cabinets de santé, professions libérales, agences immobilières et artisans BTP. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Montgeron, itérations à distance.",
         whyHere: [
           "Commerce de proximité dense le long de la RN6 et zone commerciale Maurice Guérin (13,78 ha, hypermarché Auchan en tête de gondole locale) : nous concevons des vitrines et des boutiques e-commerce mobile-first, click-and-collect, fiches produits et recherche sémantique de catalogue, pour capter une clientèle résidentielle qui cherche d'abord sur smartphone avant de pousser la porte du magasin.",
           "Forte présence de cabinets de santé et de professions libérales (juridique, expertise comptable) très sensibles au RGPD, concentrés au centre-ville et autour de la gare : nos prises de rendez-vous en ligne, agents de qualification et assistants documentaires RAG sont hébergeables en UE, conformes AI Act, sans transit de données hors d'Europe ni dépendance à un éditeur tiers.",
-          "Réseau d'agences immobilières actif sur tout le Val d'Yerres Val de Seine (Yerres, Crosne, Brunoy, Draveil, Vigneux-sur-Seine) : nous greffons recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur les portails existants, ou bâtissons un SaaS sur mesure connecté à vos logiciels de transaction, sans refonte lourde de l'existant.",
+          "Réseau d'agences immobilières actif sur tout le Val d'Yerres Val de Seine (Yerres, Crosne, Brunoy, Draveil, Vigneux-sur-Seine) : nous greffons recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur les portails existants, ou bâtissons un logiciel en ligne sur mesure connecté à vos logiciels de transaction, sans refonte lourde de l'existant.",
           "Zone industrielle du Bac d'Ablon (7,06 ha, une soixantaine d'entreprises : négoce, services auto, BTP, imprimerie) et centre d'affaires du Réveil Matin, à 8 km de Paris-Orly : pour ces TPE/PME et les artisans du sud-est francilien, on automatise devis, relances et prise de contact, branchés sur vos outils métier (CRM, agendas, comptabilité) via agents et workflows codés sur mesure.",
         ],
         methodology: [
           {
             step: "Cadrage à Montgeron",
             detail:
-              "Atelier sur site (centre-ville le long de la RN6, abords de la gare RER D Montgeron-Crosne, zones du Bac d'Ablon ou du Réveil Matin) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville le long de la RN6, abords de la gare RER D Montgeron-Crosne, zones du Bac d'Ablon ou du Réveil Matin) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -167,7 +167,7 @@ export const MONTGERON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis vos locaux du Bac d'Ablon ou du centre-ville, sans verrou ni abonnement imposé, transférable à tout prestataire francilien.",
           },
         ],
         pricing: [
@@ -207,7 +207,7 @@ export const MONTGERON_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous équiper une agence immobilière du Val d'Yerres Val de Seine ?",
-            a: "Oui. Pour les agences de Montgeron, Yerres, Crosne, Brunoy, Draveil ou Vigneux-sur-Seine, on ajoute recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur votre portail existant, ou on construit une plateforme SaaS sur mesure connectée à vos logiciels de transaction et à votre CRM.",
+            a: "Oui. Pour les agences de Montgeron, Yerres, Crosne, Brunoy, Draveil ou Vigneux-sur-Seine, on ajoute recherche sémantique de biens, alertes intelligentes et qualification automatique des leads sur votre portail existant, ou on construit une plateforme en ligne sur mesure connectée à vos logiciels de transaction et à votre CRM.",
           },
           {
             q: "Travaillez-vous avec les entreprises des zones d'activité de Montgeron ?",
@@ -219,7 +219,7 @@ export const MONTGERON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, prix et périmètre connus avant le premier sprint. Mise en ligne sans downtime quand on augmente l'existant — aucune coupure pour vos clients du centre-ville ni vos patients. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, prix et périmètre connus avant le premier sprint. Mise en ligne sans downtime quand on augmente l'existant — aucune coupure pour vos clients du centre-ville ni vos patients. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire francilien ou repris en interne.",
       },
     },
   },
@@ -231,7 +231,7 @@ export const MONTGERON_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Montgeron ?",
-      a: "Williams intervient sur site à Montgeron sous 5 à 7 jours ouvrés. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines.",
+      a: "Notre équipe intervient sur site à Montgeron. L'audit sur place donne lieu à un rapport écrit, implémentations entre 2 et 6 semaines.",
     },
     {
       q: "Axion-IA.com intervient-elle dans les communes proches de Montgeron ?",

@@ -49,7 +49,7 @@ export const CHALONNES_SUR_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Chalonnes-sur-Loire ?",
-      a: "Oui, Axion-IA.com intervient à Chalonnes-sur-Loire et sur toute la corniche angevine (Lys-Haut-Layon, Bouchemaine, Saint-Georges-sur-Loire). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Chalonnes-sur-Loire et sur toute la corniche angevine (Lys-Haut-Layon, Bouchemaine, Saint-Georges-sur-Loire). Nos consultants se déplacent sur site.",
     },
     {
       q: "Tarifs audit IA à Chalonnes-sur-Loire  : quel budget prévoir ?",

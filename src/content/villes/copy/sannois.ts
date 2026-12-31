@@ -51,9 +51,9 @@ export const SANNOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Sannois, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : une commune de ~27 000 habitants au tissu massivement micro-entrepreneurial (1 948 entreprises recensées, dont plus de 70 % en commerce et services et 419 TPE de 1 à 9 salariés), mais dotée d'un vrai point de gravité numérique avec Le Tremplin Val Parisis — l'ancienne Pépinière de Sannois, structure digitale de 700 m² implantée face à la gare, animée par le réseau Wacano et sa communauté de 350+ entreprises. Nous outillons aussi bien les commerçants du marché de la place du Général Leclerc que les jeunes pousses incubées en accélérateur Digital, Levée de fonds ou International. Code custom, UX/UI soignée, mobile-first, e-commerce multi-CMS, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "À Sannois, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique singulier : une commune de ~27 000 habitants au tissu massivement micro-entrepreneurial (1 948 entreprises recensées, dont plus de 70 % en commerce et services et 419 TPE de 1 à 9 salariés), mais dotée d'un vrai point de gravité numérique avec Le Tremplin Val Parisis — l'ancienne Pépinière de Sannois, structure digitale de 700 m² implantée face à la gare, animée par le réseau Wacano et sa communauté de 350+ entreprises. Nous outillons aussi bien les commerçants du marché de la place du Général Leclerc que les jeunes pousses incubées en accélérateur Digital, Levée de fonds ou International. Code custom, UX/UI soignée, mobile-first, e-commerce multi-CMS, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
-          "Le Tremplin Val Parisis (ex-Pépinière de Sannois), incubateur digital de 700 m² face à la gare géré par Wacano, concentre des jeunes pousses tech, santé et environnement : elles ont besoin de plateformes SaaS IA-native (chatbot RAG, search sémantique, agents) construites vite et bien pour leurs accélérateurs Levée de fonds et International.",
+          "Le Tremplin Val Parisis (ex-Pépinière de Sannois), incubateur digital de 700 m² face à la gare géré par Wacano, concentre des jeunes pousses tech, santé et environnement : elles ont besoin de plateformes en ligne IA-native (chatbot RAG, search sémantique, agents) construites vite et bien pour leurs accélérateurs Levée de fonds et International.",
           "Le tissu de Sannois est massivement composé de TPE de commerce et services (419 entreprises de 1 à 9 salariés, plus de 70 % en commerce-services) : pour ces indépendants et commerçants, un site vitrine ou e-commerce rapide, mobile-first et bien référencé localement pèse plus qu'un grand projet — nous le couplons à de l'IA utile (FAQ générée, prise de RDV, devis assistés).",
           "Les commerçants et artisans du marché de la place du Général Leclerc (mercredi et samedi) et de l'opération Marché des saveurs forment un terrain idéal pour des boutiques en ligne click-and-collect et des vitrines géolocalisées qui captent la recherche de proximité du Val Parisis.",
           "Le patrimoine local — Moulin du Mont Trouillet de 1759 (classé Monument Historique depuis 1975) et son vignoble de 2 049 pieds peint jadis par Utrillo — nourrit des acteurs tourisme, loisirs et viticoles pour qui nous bâtissons billetterie, réservation de visites et sites éditoriaux augmentés par l'IA.",
@@ -67,12 +67,12 @@ export const SANNOIS_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes UX/UI",
             detail:
-              "Conception de l'arborescence, des parcours mobile-first et des maquettes. Pour une TPE de Sannois, priorité à la conversion locale et à la rapidité ; pour une jeune pousse Wacano, à une base SaaS extensible prête pour la phase Levée de fonds ou International.",
+              "Conception de l'arborescence, des parcours mobile-first et des maquettes. Pour une TPE de Sannois, priorité à la conversion locale et à la rapidité ; pour une jeune pousse Wacano, à une base en ligne extensible prête pour la phase Levée de fonds ou International.",
           },
           {
             step: "Développement & intégration IA",
             detail:
-              "Code custom (pas de thème générique recyclé) : site vitrine, e-commerce multi-CMS ou plateforme SaaS, avec les briques IA pertinentes — chatbot RAG sur votre catalogue, search sémantique, génération de fiches produits, prise de RDV ou devis assistés. Hébergement UE conforme RGPD.",
+              "Code custom (pas de thème générique recyclé) : site vitrine, e-commerce multi-CMS ou plateforme en ligne, avec les briques IA pertinentes — chatbot RAG sur votre catalogue, search sémantique, génération de fiches produits, prise de RDV ou devis assistés. Hébergement UE conforme RGPD.",
           },
           {
             step: "Recette & SEO local Val Parisis",
@@ -100,13 +100,13 @@ export const SANNOIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
-              "Pour les structures en croissance et acteurs régionaux : plateforme SaaS sur mesure (multi-tenant, search sémantique, agents conversationnels), pensée pour scaler — utile aux pousses du Tremplin visant les accélérateurs Levée de fonds et International.",
+              "Pour les structures en croissance et acteurs régionaux : plateforme en ligne sur mesure (multi-tenant, search sémantique, agents conversationnels), pensée pour scaler — utile aux pousses du Tremplin visant les accélérateurs Levée de fonds et International.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-déploiement",
+            price: "Programme web et logiciels en ligne multi-déploiement",
             detail:
               "Pour grands comptes et réseaux multi-sites : refonte multi-marques, portails clients, gouvernance IA et intégrations avancées, avec déploiement coordonné sur plusieurs entités.",
           },
@@ -114,7 +114,7 @@ export const SANNOIS_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les startups incubées au Tremplin Val Parisis à Sannois ?",
-            a: "Oui. Le Tremplin Val Parisis (ex-Pépinière de Sannois), face à la gare et géré par Wacano, accueille des projets tech, santé et environnement. Nous construisons pour ces jeunes pousses des plateformes SaaS IA-native (chatbot RAG, search sémantique, agents), une base technique solide et présentable lors des accélérateurs Levée de fonds et International.",
+            a: "Oui. Le Tremplin Val Parisis (ex-Pépinière de Sannois), face à la gare et géré par Wacano, accueille des projets tech, santé et environnement. Nous construisons pour ces jeunes pousses des plateformes en ligne IA-native (chatbot RAG, search sémantique, agents), une base technique solide et présentable lors des accélérateurs Levée de fonds et International.",
           },
           {
             q: "Mon commerce du marché de Sannois a-t-il vraiment besoin d'un site avec de l'IA ?",
@@ -130,16 +130,16 @@ export const SANNOIS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et est-ce conforme RGPD ?",
-            a: "Hébergement dans l'Union européenne par défaut, traitements documentés, conformité RGPD intégrée dès la conception. Vos données et votre code restent chez vous, transférables à tout prestataire de l'agglomération Val Parisis ou repris en interne.",
+            a: "Hébergement dans l'Union européenne par défaut, traitements documentés, conformité RGPD intégrée dès la conception. Vos données et votre code restent dans votre entreprise, transférables à tout prestataire de l'agglomération Val Parisis ou repris en interne.",
           },
         ],
         guarantees:
-          "Devis clair à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA.com, transférable à tout prestataire du Val Parisis ou repris en interne. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
+          "Devis clair selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA.com, transférable à tout prestataire du Val Parisis ou repris en interne. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
       },
       en: {
-        hero: "In Sannois, Axion-IA.com designs AI-augmented websites and SaaS platforms for a distinctive local economy: a town of ~27,000 residents with a heavily micro-business fabric (1,948 registered companies, over 70% in retail and services, and 419 very small firms of 1 to 9 staff), yet anchored by a genuine digital hub — Le Tremplin Val Parisis, the former Pépinière de Sannois, a 700 m² digital facility set right opposite the train station and run by the Wacano network and its community of 350+ companies. We equip both the merchants of the Place du Général Leclerc market and the young startups in its Digital, Fundraising and International accelerators. Custom code, careful UX/UI, mobile-first, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
+        hero: "In Sannois, Axion-IA.com designs AI-augmented websites and online software platforms for a distinctive local economy: a town of ~27,000 residents with a heavily micro-business fabric (1,948 registered companies, over 70% in retail and services, and 419 very small firms of 1 to 9 staff), yet anchored by a genuine digital hub — Le Tremplin Val Parisis, the former Pépinière de Sannois, a 700 m² digital facility set right opposite the train station and run by the Wacano network and its community of 350+ companies. We equip both the merchants of the Place du Général Leclerc market and the young startups in its Digital, Fundraising and International accelerators. Custom code, careful UX/UI, mobile-first, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
-          "Le Tremplin Val Parisis (former Pépinière de Sannois), a 700 m² digital incubator opposite the station run by Wacano, concentrates young tech, health and environment startups: they need AI-native SaaS platforms (RAG chatbot, semantic search, agents) built fast and well for their Fundraising and International accelerators.",
+          "Le Tremplin Val Parisis (former Pépinière de Sannois), a 700 m² digital incubator opposite the station run by Wacano, concentrates young tech, health and environment startups: they need AI-native online software platforms (RAG chatbot, semantic search, agents) built fast and well for their Fundraising and International accelerators.",
           "Sannois's fabric is overwhelmingly very small retail and services firms (419 companies of 1 to 9 staff, over 70% in retail-services): for these independents and shopkeepers, a fast, mobile-first, well-ranked vitrine or e-commerce site matters more than a large project — we pair it with useful AI (generated FAQ, booking, assisted quotes).",
           "The merchants and artisans of the Place du Général Leclerc market (Wednesday and Saturday) and the Marché des saveurs event are an ideal ground for click-and-collect online shops and geo-targeted vitrines that capture local Val Parisis proximity searches.",
           "Local heritage — the 1759 Mont Trouillet windmill (listed Historic Monument since 1975) and its vineyard of 2,049 vines once painted by Utrillo — feeds tourism, leisure and wine players for whom we build ticketing, visit booking and AI-augmented editorial sites.",
@@ -228,7 +228,7 @@ export const SANNOIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les délais d'intervention d'Axion-IA.com à Sannois ?",
-      a: "Williams intervient sur site à Sannois dans les 5 jours ouvrés suivant la validation, comme partout en France.",
+      a: "Notre équipe intervient sur site à Sannois après la validation, comme partout en France.",
     },
     {
       q: "Quels sont les tarifs des services d'Axion-IA.com à Sannois ?",

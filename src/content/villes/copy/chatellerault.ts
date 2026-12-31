@@ -46,16 +46,16 @@ export const CHATELLERAULT_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Châtellerault : sessions individuelles pour dirigeants de TPE et PME industrielles, en atelier ou en visio, pour piloter l'IA sans dépendre d'un prestataire externe.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Châtellerault : plateformes et SaaS IA sur mesure pour équipementiers et artisans — configurateurs de devis, portails sous-traitance, suivi commandes connecté à vos outils.",
-      en: "Sites web augmentés à Châtellerault : plateformes et SaaS IA sur mesure pour équipementiers et artisans — configurateurs de devis, portails sous-traitance, suivi commandes connecté à vos outils.",
+      fr: "Sites web augmentés à Châtellerault : plateformes et logiciels en ligne IA sur mesure pour équipementiers et artisans — configurateurs de devis, portails sous-traitance, suivi commandes connecté à vos outils.",
+      en: "Sites web augmentés à Châtellerault : plateformes et logiciels en ligne IA sur mesure pour équipementiers et artisans — configurateurs de devis, portails sous-traitance, suivi commandes connecté à vos outils.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Châtellerault, 2e ville de la Vienne, vit d'un socle industriel hérité de la Manufacture d'armes : sous-traitance aéronautique (Safran Aircraft Engines, ~800 salariés en MRO moteurs militaires ; Nexteam Châtellerault Machining ; Mecafi et ses aubes de réacteurs), équipement automobile (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) et fonderie-usinage concentrés sur la ZI Nord des Varennes (117 ha, ~210 entreprises), la ZI du Sanital et la ZI de Saint-Ustre. Axion-IA.com conçoit pour ces équipementiers, ateliers et artisans du bassin des sites web et plateformes SaaS augmentés par l'IA : portails de sous-traitance, configurateurs de devis, suivi de commandes connecté à l'ERP atelier — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Châtellerault, 2e ville de la Vienne, vit d'un socle industriel hérité de la Manufacture d'armes : sous-traitance aéronautique (Safran Aircraft Engines, ~800 salariés en MRO moteurs militaires ; Nexteam Châtellerault Machining ; Mecafi et ses aubes de réacteurs), équipement automobile (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) et fonderie-usinage concentrés sur la ZI Nord des Varennes (117 ha, ~210 entreprises), la ZI du Sanital et la ZI de Saint-Ustre. Axion-IA.com conçoit pour ces équipementiers, ateliers et artisans du bassin des sites web et plateformes en ligne augmentés par l'IA : portails de sous-traitance, configurateurs de devis, suivi de commandes connecté à l'ERP atelier — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
-          "Le tissu local est dominé par la sous-traitance aéronautique de rang 1 et 2 : Safran Aircraft Engines (MRO de moteurs militaires, >130 000 pièces réparées/an), Nexteam Châtellerault Machining (usinage, 250-499 salariés) et Mecafi imposent des portails fournisseurs et une traçabilité pièce que nous savons outiller en SaaS sur mesure.",
+          "Le tissu local est dominé par la sous-traitance aéronautique de rang 1 et 2 : Safran Aircraft Engines (MRO de moteurs militaires, >130 000 pièces réparées/an), Nexteam Châtellerault Machining (usinage, 250-499 salariés) et Mecafi imposent des portails fournisseurs et une traçabilité pièce que nous savons outiller en logiciel en ligne sur mesure.",
           "L'équipement automobile pèse lourd à Châtellerault — Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco : ces donneurs d'ordre attendent des configurateurs de devis, des suivis de série et des carnets de contrôle qualité dématérialisés, pas une vitrine e-commerce standard.",
           "Le bassin compte ~10 000 emplois industriels et 500+ entreprises réparties entre la ZI Nord des Varennes, la ZI du Sanital et la ZI de Saint-Ustre à Ingrandes : un terrain dense de PME et d'artisans pour qui un site bien fait et un agent IA bien configuré changent la prospection.",
           "La reconversion du site de l'ancienne MAC vers l'énergie, les nouveaux matériaux et l'économie circulaire, plus le tourisme patrimonial (théâtre Blossac, Angles-sur-l'Anglin, Terra Aventura), élargit la demande au-delà de l'usine : commerces, offices, structures touristiques du Grand Châtellerault.",
@@ -69,7 +69,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           {
             step: "Architecture & maquettes",
             detail:
-              "Conception UX/UI mobile-first et maquettes du site ou du SaaS : portail sous-traitance, configurateur de devis usinage, espace client donneur d'ordre. On valide les parcours avant d'écrire la moindre ligne de code.",
+              "Conception UX/UI mobile-first et maquettes du site ou du logiciel en ligne : portail sous-traitance, configurateur de devis usinage, espace client donneur d'ordre. On valide les parcours avant d'écrire la moindre ligne de code.",
           },
           {
             step: "Développement IA-native",
@@ -102,7 +102,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Portail sous-traitance + SaaS IA",
+            price: "Portail sous-traitance + logiciel en ligne IA",
             detail:
               "Pour les donneurs d'ordre et sous-traitants aéro/auto de la ZI Nord des Varennes (profils Safran, Nexteam, Valeo, Hutchinson) : portail fournisseurs, traçabilité pièce, recherche sémantique catalogue et agents IA sur appels d'offres.",
           },
@@ -110,7 +110,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les groupes industriels présents à Châtellerault et au-delà : SaaS IA-native multi-sites, gouvernance des données, intégrations avancées (GPAO, qualité, supply chain) et équipe dédiée.",
+              "Pour les groupes industriels présents à Châtellerault et au-delà : logiciel en ligne IA-native multi-sites, gouvernance des données, intégrations avancées (GPAO, qualité, supply chain) et équipe dédiée.",
           },
         ],
         faq: [
@@ -124,7 +124,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
-            a: "Tout : UX/UI, design responsive mobile-first, développement, e-commerce multi-CMS et briques IA. Pour un atelier de Châtellerault, cela va du site vitrine avec agent de qualification jusqu'au SaaS métier complet connecté à l'atelier — même prestataire, un seul interlocuteur.",
+            a: "Tout : UX/UI, design responsive mobile-first, développement, e-commerce multi-CMS et briques IA. Pour un atelier de Châtellerault, cela va du site vitrine avec agent de qualification jusqu'au logiciel métier en ligne complet connecté à l'atelier — même prestataire, un seul interlocuteur.",
           },
           {
             q: "Combien de temps pour recevoir un devis ?",
@@ -136,7 +136,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Vous restez propriétaire intégral du code, des données et de la documentation : aucun lock-in éditeur, le site ou le SaaS est repris par n'importe quel intégrateur de la Vienne ou par vos équipes en interne. Hébergement UE par défaut, conformité RGPD, exigences de souveraineté cadrées dès la conception pour les sous-traitants aéro et défense. Périmètre, jalons et budget fixés avant signature, sans dérive cachée.",
+          "Devis remis selon la complexité. Vous restez propriétaire intégral du code, des données et de la documentation : aucun lock-in éditeur, le site ou le logiciel en ligne est repris par n'importe quel intégrateur de la Vienne ou par vos équipes en interne. Hébergement UE par défaut, conformité RGPD, exigences de souveraineté cadrées dès la conception pour les sous-traitants aéro et défense. Périmètre, jalons et budget fixés avant signature, sans dérive cachée.",
       },
       en: {
         hero: "Châtellerault, the second city of the Vienne, runs on an industrial base inherited from the former state Arms Manufacture: aerospace subcontracting (Safran Aircraft Engines, ~800 staff on military engine MRO; Nexteam Châtellerault Machining; Mecafi and its reactor blades), automotive equipment (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) and foundry-machining concentrated on the ZI Nord des Varennes (117 ha, ~210 companies), the ZI du Sanital and the ZI de Saint-Ustre. Axion-IA.com builds, for these equipment makers, workshops and craftspeople, AI-augmented websites and SaaS platforms: supplier portals, quote configurators, order tracking wired to the shop-floor ERP — custom code, EU/GDPR hosting, zero vendor lock-in.",

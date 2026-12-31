@@ -11,9 +11,9 @@ export const VINCENNES_COPY: VilleCopy = {
   pitchEn:
     "Vincennes (94), commune du Val-de-Marne en porte de Paris (48 193 habitants, 2e densité de France à 25 232 hab/km²), structurée autour du château royal et du Bois de Vincennes. Tissu très dense de TPE et PME — commerce de centre-ville, professions libérales (cadres = principale CSP), services aux entreprises, restauration. Axion-IA.com accompagne en priorité les TPE/PME vincennoises et de l'est parisien.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vincennes (94) et dans l'est parisien (Saint-Mandé, Fontenay-sous-Bois, Montreuil, Paris 12e/20e). Nous accompagnons en priorité TPE commerçants de la rue de Fontenay et avenue de Paris, professions libérales (avocats, médecins, experts-comptables), PME services et restaurateurs. Audit sur place {{price:audit-flash|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vincennes (94) et dans l'est parisien (Saint-Mandé, Fontenay-sous-Bois, Montreuil, Paris 12e/20e). Nous accompagnons en priorité TPE commerçants de la rue de Fontenay et avenue de Paris, professions libérales (avocats, médecins, experts-comptables), PME services et restaurateurs. Audit sur place {{price:audit-flash|flat}}, code sur mesure — pas d'outil à assembler.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vincennes (94) et dans l'est parisien (Saint-Mandé, Fontenay-sous-Bois, Montreuil, Paris 12e/20e). Nous accompagnons en priorité TPE commerçants de la rue de Fontenay et avenue de Paris, professions libérales (avocats, médecins, experts-comptables), PME services et restaurateurs. Audit sur place {{price:audit-flash|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vincennes (94) et dans l'est parisien (Saint-Mandé, Fontenay-sous-Bois, Montreuil, Paris 12e/20e). Nous accompagnons en priorité TPE commerçants de la rue de Fontenay et avenue de Paris, professions libérales (avocats, médecins, experts-comptables), PME services et restaurateurs. Audit sur place {{price:audit-flash|flat}}, code sur mesure — pas d'outil à assembler.",
   seoHook: "commerce de centre-ville, professions libérales & services",
   ecosystemFr:
     "Vincennes occupe un territoire restreint (1,91 km²) avec la 2e densité de population de France (25 232 hab/km²). La population active est dominée par les cadres (15 352 résidents en 2022). Le tissu économique est typique des communes de petite couronne très denses : commerces de proximité dynamiques (avenue de Paris, rue de Fontenay), nombreuses professions libérales et services aux particuliers, restauration, agences immobilières. Patrimoine : Château de Vincennes (ancienne résidence royale) et Bois de Vincennes. Festival America (littérature, années paires).",
@@ -51,7 +51,7 @@ export const VINCENNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vincennes (94), 2e ville la plus dense de France, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu de plus de 12 000 établissements dominé par les TPE/PME, les professions libérales et les services financiers — là où la BRED Banque Populaire a été fondée en 1919. Cabinets de l'avenue de Paris et de la rue de Fontenay, sièges nommés (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), commerces de centre-ville et acteurs du Domaine du Bois : nous livrons du code sur mesure (UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique), hébergé en UE, sans verrou éditeur.",
+        hero: "À Vincennes (94), 2e ville la plus dense de France, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu de plus de 12 000 établissements dominé par les TPE/PME, les professions libérales et les services financiers — là où la BRED Banque Populaire a été fondée en 1919. Cabinets de l'avenue de Paris et de la rue de Fontenay, sièges nommés (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), commerces de centre-ville et acteurs du Domaine du Bois : nous livrons du code sur mesure (UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique), hébergé en UE, sans verrou éditeur.",
         whyHere: [
           "Vincennes concentre des services financiers et du conseil sur un territoire d'1,91 km² : héritière de la BRED Banque Populaire (fondée ici en 1919), la ville aligne cabinets d'expertise, courtiers et institut d'études Harris Interactive — des métiers où un site avec espace client, simulateurs et recherche documentaire IA crée un vrai avantage.",
           "Le profil cadres et professions libérales (avocats, médecins, experts-comptables, architectes du quartier des Murs du Parc) appelle des sites de prise de rendez-vous, de qualification de demandes et d'assistants documentaires conformes au secret professionnel et au RGPD santé/juridique.",
@@ -72,7 +72,7 @@ export const VINCENNES_COPY: VilleCopy = {
           {
             step: "Développement sur mesure",
             detail:
-              "Code custom (TypeScript, Python), CMS adapté à votre besoin (headless, Shopify, WooCommerce, PrestaShop) et briques IA : chatbot RAG sur vos documents, recherche sémantique de catalogue, qualification de leads, génération de réponses. Pas de no-code générique, des briques maintenables et indépendantes.",
+              "Code custom (TypeScript, Python), CMS adapté à votre besoin (headless, Shopify, WooCommerce, PrestaShop) et briques IA : chatbot RAG sur vos documents, recherche sémantique de catalogue, qualification de leads, génération de réponses. Pas d'outil à assembler générique, des briques maintenables et indépendantes.",
           },
           {
             step: "Intégrations et IA métier",
@@ -82,7 +82,7 @@ export const VINCENNES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et autonomie",
             detail:
-              "Tests d'acceptation, mise en production avec hébergement UE/RGPD, et passation : documentation, formation de votre équipe, accès et modèles restent chez vous. Vous gardez la main, sans dépendance contractuelle à Axion-IA.com.",
+              "Tests d'acceptation, mise en production avec hébergement UE/RGPD, et passation : documentation, formation de votre équipe, accès et modèles restent dans votre entreprise. Vous gardez la main, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -100,9 +100,9 @@ export const VINCENNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et intégrations",
+            price: "Logiciel en ligne IA-native et intégrations",
             detail:
-              "Pour ETI services et distribution : plateforme SaaS, intégrations CRM/ERP, moteur de recherche documentaire, gouvernance des données et déploiement multi-équipe — applicable aux acteurs du Domaine du Bois et de l'est parisien.",
+              "Pour ETI services et distribution : plateforme en ligne, intégrations CRM/ERP, moteur de recherche documentaire, gouvernance des données et déploiement multi-équipe — applicable aux acteurs du Domaine du Bois et de l'est parisien.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -130,11 +130,11 @@ export const VINCENNES_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et un démarrage à Vincennes ?",
-            a: "Devis à partir de 24-48 h selon la complexité. Kick-off sur site à Vincennes ou en visio. Le calendrier précis est fixé au cadrage selon le périmètre : vitrine, e-commerce, espace client ou plateforme SaaS.",
+            a: "Devis à partir de 24-48 h selon la complexité. Kick-off sur site à Vincennes ou en visio. Le calendrier précis est fixé au cadrage selon le périmètre : vitrine, e-commerce, espace client ou plateforme en ligne.",
           },
         ],
         guarantees:
-          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent chez vous, transférables à tout prestataire francilien ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au cadrage.",
+          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent dans votre entreprise, transférables à tout prestataire francilien ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis selon la complexité, périmètre et livrables fixés au cadrage.",
       },
       en: {
         hero: "In Vincennes (94), France's second densest city, Axion-IA.com builds AI-augmented websites and SaaS platforms for a fabric of over 12,000 establishments dominated by micro-businesses, SMEs, professional practices and financial services — the very city where BRED Banque Populaire was founded in 1919. Practices on avenue de Paris and rue de Fontenay, named headquarters (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), town-centre retail and Domaine du Bois players: we deliver custom code (UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search), EU-hosted, with no vendor lock-in.",
@@ -220,7 +220,7 @@ export const VINCENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom, maintainable and documented code: your access, your models and your code stay with you, transferable to any Île-de-France provider or taken in-house — no vendor lock-in, no contractual dependency on Axion-IA.com. EU hosting by default and GDPR compliance built in from design, with reinforced care for Vincennes professional practices and financial services. Quote from 24-48 h depending on complexity, scope and deliverables set at framing.",
+          "Custom, maintainable and documented code: your access, your models and your code stay with you, transferable to any Île-de-France provider or taken in-house — no vendor lock-in, no contractual dependency on Axion-IA.com. EU hosting by default and GDPR compliance built in from design, with reinforced care for Vincennes professional practices and financial services. Quote depending on complexity, scope and deliverables set at framing.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const VINCENNES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Vincennes ?",
-      a: "Williams intervient à Vincennes sous 5 jours ouvrés. Audit sur place restitué par écrit. Interventions selon planning convenu, généralement 2 à 4 semaines.",
+      a: "Notre équipe intervient à Vincennes. Audit sur place restitué par écrit. Interventions selon planning convenu, généralement 2 à 4 semaines.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Vincennes ?",
@@ -247,8 +247,8 @@ export const VINCENNES_COPY: VilleCopy = {
       a: "Conformité RGPD intégrée dès l'audit : cartographie données, base légale, hébergement UE (OVH/Scaleway France), DPA. Vigilance renforcée pour professions médicales (hébergement HDS si données santé) et juridiques (secret professionnel).",
     },
     {
-      q: "Faites-vous du no-code ou du code sur mesure ?",
-      a: "Code sur mesure exclusivement (Python, TypeScript, intégrations API). Pas de no-code générique : nous livrons des briques maintenables et indépendantes des plateformes tierces, adaptées au métier vincennois (cabinet, commerce, restaurant).",
+      q: "Travaillez-vous avec des outils à assembler, sans programmation, ou du code sur mesure ?",
+      a: "Code sur mesure exclusivement (Python, TypeScript, intégrations API). Pas d'outil à assembler générique : nous livrons des briques maintenables et indépendantes des plateformes tierces, adaptées au métier vincennois (cabinet, commerce, restaurant).",
     },
   ],
 };

@@ -53,7 +53,7 @@ export const EVREUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Évreux, préfecture de l'Eure, fait converger trois mondes exigeants : la pharmacie et la cosmétique réglementées (site GSK de médicaments inhalés contre l'asthme et la BPCO, ~1 100 salariés ; Delpharm façonnier de formes sèches ; double appartenance Cosmetic Valley et Polepharma), la sous-traitance industrielle de la ZAC du Long Buisson (Compin, Schneider Electric, logistique Sofrastock) et la défense aéronautique de la Base aérienne 105, premier employeur du département avec son Escadron franco-allemand de C-130J. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA — portails fournisseurs, configurateurs de devis, assistants de qualification B2B — en couvrant UX/UI, mobile, e-commerce multi-CMS et IA, avec hébergement UE conforme RGPD.",
+        hero: "Évreux, préfecture de l'Eure, fait converger trois mondes exigeants : la pharmacie et la cosmétique réglementées (site GSK de médicaments inhalés contre l'asthme et la BPCO, ~1 100 salariés ; Delpharm façonnier de formes sèches ; double appartenance Cosmetic Valley et Polepharma), la sous-traitance industrielle de la ZAC du Long Buisson (Compin, Schneider Electric, logistique Sofrastock) et la défense aéronautique de la Base aérienne 105, premier employeur du département avec son Escadron franco-allemand de C-130J. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA — portails fournisseurs, configurateurs de devis, assistants de qualification B2B — en couvrant UX/UI, mobile, e-commerce multi-CMS et IA, avec hébergement UE conforme RGPD.",
         whyHere: [
           "Le tissu pharma-cosmétique ébroïcien (GSK, Delpharm, écosystème Cosmetic Valley et Polepharma) impose une traçabilité documentaire stricte : nous bâtissons des portails fournisseurs, espaces qualité et assistants de recherche réglementaire où chaque réponse IA est sourcée et auditable.",
           "Les industriels et sous-traitants du Parc d'activités du Long Buisson (57 ha) ont besoin de portails de commande, configurateurs techniques et devis automatisés branchés sur leur ERP — par exemple un sous-traitant de Compin ou un prestataire de Schneider Electric qui veut fluidifier ses demandes B2B entrantes.",
@@ -110,7 +110,7 @@ export const EVREUX_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour grands employeurs et donneurs d'ordre du bassin d'Évreux (industrie pharmaceutique, services autour de la Base aérienne 105) : socle SaaS gouverné, déploiements multi-sites et flux documentaires bilingues FR/DE le cas échéant.",
+              "Pour grands employeurs et donneurs d'ordre du bassin d'Évreux (industrie pharmaceutique, services autour de la Base aérienne 105) : socle en ligne gouverné, déploiements multi-sites et flux documentaires bilingues FR/DE le cas échéant.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const EVREUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception et journalisation des traitements pour les contenus sensibles pharma et cosmétique. Code, modèles IA et contenus restent intégralement chez vous, repris en interne ou par tout intégrateur normand — aucun verrou éditeur. Pour les acteurs liés à la Base aérienne 105 et à la filière aéronautique, gestion des accès et des flux documentaires bilingues FR/DE possible. Devis établi à partir de 24 à 48 h selon la complexité.",
+          "Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception et journalisation des traitements pour les contenus sensibles pharma et cosmétique. Code, modèles IA et contenus restent intégralement dans votre entreprise, repris en interne ou par tout intégrateur normand — aucun verrou éditeur. Pour les acteurs liés à la Base aérienne 105 et à la filière aéronautique, gestion des accès et des flux documentaires bilingues FR/DE possible. Devis établi selon la complexité.",
       },
       en: {
         hero: "Évreux, capital of the Eure, brings together three demanding worlds: regulated pharma and cosmetics (the GSK site producing inhaled medicines for asthma and COPD, ~1,100 staff; Delpharm, a dry-form medicines contract manufacturer; dual membership of Cosmetic Valley and Polepharma), industrial subcontracting on the Long Buisson business park (Compin, Schneider Electric, Sofrastock logistics), and the aeronautical defence cluster of Air Base 105, the Eure's leading employer with its Franco-German C-130J transport squadron. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players — supplier portals, quote configurators, B2B qualification assistants — covering UX/UI, mobile, multi-CMS e-commerce and AI, with GDPR-compliant EU hosting.",

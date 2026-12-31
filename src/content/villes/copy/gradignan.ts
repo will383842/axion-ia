@@ -53,11 +53,11 @@ export const GRADIGNAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Gradignan, le tissu économique tient à un maillage de très petites entreprises réparties sur huit zones d'activités, à un commerce de proximité polarisé par le centre commercial de Laurenzane, et à un écosystème d'accompagnement concentré au Château de l'Ermitage (coworking La Canopée, incubateur Gradignan Premières, Club des Entreprises). Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentés par l'IA pour ces structures : commerçants, professions libérales et de santé, artisans du bâtiment et porteurs de projet du campus de Talence-Pessac-Gradignan, qui ont besoin d'un site qui prend des rendez-vous, qualifie les demandes et libère du temps, pas d'une usine à gaz.",
+        hero: "À Gradignan, le tissu économique tient à un maillage de très petites entreprises réparties sur huit zones d'activités, à un commerce de proximité polarisé par le centre commercial de Laurenzane, et à un écosystème d'accompagnement concentré au Château de l'Ermitage (coworking La Canopée, incubateur Gradignan Premières, Club des Entreprises). Axion-IA.com y conçoit des sites web et des plateformes en ligne augmentés par l'IA pour ces structures : commerçants, professions libérales et de santé, artisans du bâtiment et porteurs de projet du campus de Talence-Pessac-Gradignan, qui ont besoin d'un site qui prend des rendez-vous, qualifie les demandes et libère du temps, pas d'une usine à gaz.",
         whyHere: [
           "La majorité de nos sites à Gradignan sont commandés par des TPE et petites PME des huit ZAE et du centre commercial de Laurenzane : commerces de proximité, restauration, services à la personne. Nous concevons pour elles des vitrines et boutiques en ligne (WordPress/WooCommerce, Shopify, Prestashop ou code sur mesure) avec prise de rendez-vous et devis assistés par IA.",
           "Forte demande des professions libérales et de santé de la commune : sites de prise de rendez-vous, formulaires de pré-qualification et assistants qui orientent les patients ou clients vers le bon interlocuteur, avec un traitement des données conforme RGPD et un hébergement en Union européenne.",
-          "Proximité immédiate du domaine universitaire de Talence-Pessac-Gradignan (ENSEGID, ENSC, Université de Bordeaux) et de l'incubateur Gradignan Premières au Château de l'Ermitage : nous accompagnons les porteurs de projet et jeunes pousses sur des MVP web et des plateformes SaaS IA-native (chatbot RAG, recherche sémantique, agents).",
+          "Proximité immédiate du domaine universitaire de Talence-Pessac-Gradignan (ENSEGID, ENSC, Université de Bordeaux) et de l'incubateur Gradignan Premières au Château de l'Ermitage : nous accompagnons les porteurs de projet et jeunes pousses sur des MVP web et des plateformes en ligne IA-native (chatbot RAG, recherche sémantique, agents).",
           "Axion IA intervient partout en France, dans vos locaux — à la Canopée, dans votre local de la ZAE ou votre cabinet — et couvre tout le sud de la Métropole bordelaise : Gradignan, Talence, Pessac, Villenave d'Ornon.",
         ],
         methodology: [
@@ -74,7 +74,7 @@ export const GRADIGNAN_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Mise en place du site ou de la boutique sur le CMS adapté (WordPress/WooCommerce, Shopify, Prestashop) ou en code sur mesure pour un SaaS, avec les briques IA utiles : prise de rendez-vous, devis automatisés, assistant de qualification, recherche sémantique.",
+              "Mise en place du site ou de la boutique sur le CMS adapté (WordPress/WooCommerce, Shopify, Prestashop) ou en code sur mesure pour un logiciel en ligne, avec les briques IA utiles : prise de rendez-vous, devis automatisés, assistant de qualification, recherche sémantique.",
           },
           {
             step: "Recette et conformité RGPD",
@@ -102,7 +102,7 @@ export const GRADIGNAN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Cas rare à Gradignan : développement custom pour une structure en croissance issue de l'écosystème campus / Gradignan Premières — chatbot RAG, recherche sémantique, agents conversationnels, hébergement souverain UE.",
           },
@@ -120,11 +120,11 @@ export const GRADIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les porteurs de projet de l'incubateur Gradignan Premières ou du campus ?",
-            a: "Oui. La proximité du Château de l'Ermitage (La Canopée, incubateur Gradignan Premières) et du domaine universitaire de Talence-Pessac-Gradignan (ENSEGID, ENSC, Université de Bordeaux) génère des projets de jeunes pousses. Nous développons des MVP web et des plateformes SaaS IA-native — chatbot RAG, recherche sémantique, agents — en code sur mesure, sans verrou éditeur.",
+            a: "Oui. La proximité du Château de l'Ermitage (La Canopée, incubateur Gradignan Premières) et du domaine universitaire de Talence-Pessac-Gradignan (ENSEGID, ENSC, Université de Bordeaux) génère des projets de jeunes pousses. Nous développons des MVP web et des plateformes en ligne IA-native — chatbot RAG, recherche sémantique, agents — en code sur mesure, sans verrou éditeur.",
           },
           {
             q: "Sur quels CMS et technologies travaillez-vous ?",
-            a: "Selon votre besoin : WordPress/WooCommerce, Shopify ou Prestashop pour les vitrines et boutiques en ligne des commerces et PME de Gradignan ; développement sur mesure (framework moderne) pour une plateforme SaaS ou un cas métier spécifique. Nous couvrons l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et l'intégration IA.",
+            a: "Selon votre besoin : WordPress/WooCommerce, Shopify ou Prestashop pour les vitrines et boutiques en ligne des commerces et PME de Gradignan ; développement sur mesure (framework moderne) pour une plateforme logicielle ou un cas métier spécifique. Nous couvrons l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et l'intégration IA.",
           },
           {
             q: "Combien de temps avant d'avoir un devis ?",
@@ -136,14 +136,14 @@ export const GRADIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, périmètre fixé avant le développement. UX/UI, responsive mobile et e-commerce multi-CMS (WooCommerce, Shopify, Prestashop) ou code sur mesure pour un SaaS, avec intégration IA utile (prise de rendez-vous, devis, qualification, recherche sémantique). Hébergement en Union européenne, conformité RGPD intégrée dès la conception. Aucun verrou éditeur : le site et ses données restent repris par tout prestataire de la métropole bordelaise ou par vos équipes. Première rencontre toujours sur place à Gradignan, du commerce de Laurenzane à la Canopée.",
+          "Devis selon la complexité, périmètre fixé avant le développement. UX/UI, responsive mobile et e-commerce multi-CMS (WooCommerce, Shopify, Prestashop) ou code sur mesure pour un logiciel en ligne, avec intégration IA utile (prise de rendez-vous, devis, qualification, recherche sémantique). Hébergement en Union européenne, conformité RGPD intégrée dès la conception. Aucun verrou éditeur : le site et ses données restent repris par tout prestataire de la métropole bordelaise ou par vos équipes. Première rencontre toujours sur place à Gradignan, du commerce de Laurenzane à la Canopée.",
       },
       en: {
         hero: "In Gradignan, the local economy rests on a web of very small businesses spread across eight activity zones, on neighbourhood retail polarised by the Laurenzane shopping centre, and on a support ecosystem clustered at the Château de l'Ermitage (La Canopée coworking, the Gradignan Premières incubator, the Club des Entreprises). Axion-IA.com builds AI-augmented websites and SaaS platforms for these structures: retailers, healthcare and liberal professions, building-trade craftspeople and project leaders from the Talence-Pessac-Gradignan campus, who need a site that books appointments, qualifies enquiries and frees up time — not an over-engineered machine.",
         whyHere: [
           "Most of our Gradignan sites are commissioned by micro-businesses and small SMEs from the eight activity zones and the Laurenzane shopping centre: neighbourhood shops, restaurants, personal services. We build them showcase sites and online stores (WordPress/WooCommerce, Shopify, Prestashop or custom code) with AI-assisted booking and quotes.",
           "Strong demand from the town's healthcare and liberal professions: appointment-booking sites, pre-qualification forms and assistants that route patients or clients to the right contact, with GDPR-compliant data handling and EU hosting.",
-          "Immediate proximity to the Talence-Pessac-Gradignan university domain (ENSEGID, ENSC, Université de Bordeaux) and the Gradignan Premières incubator at the Château de l'Ermitage: we support project leaders and startups on web MVPs and AI-native SaaS platforms (RAG chatbot, semantic search, agents).",
+          "Immediate proximity to the Talence-Pessac-Gradignan university domain (ENSEGID, ENSC, Université de Bordeaux) and the Gradignan Premières incubator at the Château de l'Ermitage: we support project leaders and startups on web MVPs and AI-native online software platforms (RAG chatbot, semantic search, agents).",
           "Our consultants come on site — at La Canopée, at your unit in an activity zone or at your practice. Axion-IA.com works at your premises anywhere in France, including in Gradignan.",
         ],
         methodology: [

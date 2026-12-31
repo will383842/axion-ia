@@ -46,16 +46,16 @@ export const CHAMBERY_COPY: VilleCopy = {
       en: "Coaching un-à-un à Chambéry pour dirigeants de TPE et PME savoyardes : prise en main concrète de l'IA générative appliquée à leur métier (agroalimentaire, industrie, tourisme alpin, commerce de proximité).",
     },
     sitesWeb: {
-      fr: "Conception de sites web augmentés et plateformes SaaS IA sur mesure pour les TPE et PME de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
-      en: "Conception de sites web augmentés et plateformes SaaS IA sur mesure pour les TPE et PME de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
+      fr: "Conception de sites web augmentés et plateformes en ligne IA sur mesure pour les TPE et PME de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
+      en: "Conception de sites web augmentés et plateformes en ligne IA sur mesure pour les TPE et PME de Chambéry : producteurs IGP/AOP, hôtels-restaurants des stations, commerçants du centre historique, sous-traitants industriels.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Chambéry, le numérique n'est pas un secteur abstrait : il se concentre sur le parc Savoie Technolac (~230 entreprises, ~1 000 chercheurs, l'INES énergie solaire) et s'incarne dans des éditeurs nés ici — Pixminds (souris Lexip, primée au CES de Las Vegas), Lunabee Studio (applications mobiles), Geomap-imagis et GeoCode (géo-solutions SIG), ou Resalab, le SaaS de réservation en marque blanche adopté par les offices de tourisme alpins. Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ce tissu : éditeurs Technolac, startups de l'Alpes Tourisme Lab, hôteliers des stations Tarentaise/Maurienne, marques savoyardes (Opinel, Cafés Folliet) et industriels de Bissy. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "À Chambéry, le numérique n'est pas un secteur abstrait : il se concentre sur le parc Savoie Technolac (~230 entreprises, ~1 000 chercheurs, l'INES énergie solaire) et s'incarne dans des éditeurs nés ici — Pixminds (souris Lexip, primée au CES de Las Vegas), Lunabee Studio (applications mobiles), Geomap-imagis et GeoCode (géo-solutions SIG), ou Resalab, le logiciel en ligne de réservation en marque blanche adopté par les offices de tourisme alpins. Axion-IA.com conçoit sur place des sites web et plateformes en ligne augmentés par l'IA pour ce tissu : éditeurs Technolac, startups de l'Alpes Tourisme Lab, hôteliers des stations Tarentaise/Maurienne, marques savoyardes (Opinel, Cafés Folliet) et industriels de Bissy. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
-          "Chambéry est une capitale French Tech (French Tech in the Alps, association Digital Savoie) : l'écosystème SaaS de Savoie Technolac — Pixminds, Lunabee Studio, Geomap-imagis, Resalab — a des besoins concrets en search sémantique, agents conversationnels et chatbots RAG que nous construisons sur mesure, pas en gabarit recyclé.",
+          "Chambéry est une capitale French Tech (French Tech in the Alps, association Digital Savoie) : l'écosystème du logiciel en ligne de Savoie Technolac — Pixminds, Lunabee Studio, Geomap-imagis, Resalab — a des besoins concrets en search sémantique, agents conversationnels et chatbots RAG que nous construisons sur mesure, pas en gabarit recyclé.",
           "Le tourisme alpin est notre terrain le plus spécifique : pour les hôtels-restaurants des stations (Trois Vallées, Les Arcs, La Plagne) et les startups de l'Alpes Tourisme Lab, nous concevons des plateformes de réservation, des assistants multilingues saisonniers et des sites e-commerce calés sur les pics de saison ski.",
           "Nous traitons l'e-commerce de marque comme un sujet à part entière : pour les icônes savoyardes (Opinel, Cafés Folliet) et les enseignes outdoor de Savoie Hexapole, boutiques multi-CMS (Shopify, WooCommerce, headless), fiches produit générées par IA et recommandation produit, avec UX/UI et mobile soignés.",
           "Axion IA intervient partout en France, dans vos locaux, y compris à Chambéry : Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), ZA de Bissy, centre historique, Université Savoie Mont Blanc, et les stations de Tarentaise et Maurienne.",
@@ -64,7 +64,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           {
             step: "Cadrage produit à Chambéry",
             detail:
-              "Atelier de lancement dans vos locaux — Savoie Technolac, Bissy ou centre-ville — pour cartographier vos parcours utilisateurs réels : réservation station, catalogue e-commerce de marque, portail SaaS métier (tourisme, énergie, SIG). On définit le périmètre IA utile, pas gadget.",
+              "Atelier de lancement dans vos locaux — Savoie Technolac, Bissy ou centre-ville — pour cartographier vos parcours utilisateurs réels : réservation station, catalogue e-commerce de marque, portail en ligne métier (tourisme, énergie, SIG). On définit le périmètre IA utile, pas gadget.",
           },
           {
             step: "Architecture et choix techniques",
@@ -74,7 +74,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et maquettage",
             detail:
-              "Design des interfaces mobile-first, validées avec vos équipes. Pour l'e-commerce des marques savoyardes comme pour les web-apps SaaS de l'écosystème Technolac, on prototype sur vos vrais contenus, pas sur du lorem ipsum.",
+              "Design des interfaces mobile-first, validées avec vos équipes. Pour l'e-commerce des marques savoyardes comme pour les web-apps en ligne de l'écosystème Technolac, on prototype sur vos vrais contenus, pas sur du lorem ipsum.",
           },
           {
             step: "Développement et intégration IA",
@@ -84,7 +84,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Tests d'acceptation sur site, formation de vos équipes à l'édition et au pilotage de l'IA, remise de la documentation. Vous gardez la main complète : code, modèles et accès restent chez vous, transférables à tout prestataire de la French Tech Alpes.",
+              "Tests d'acceptation sur site, formation de vos équipes à l'édition et au pilotage de l'IA, remise de la documentation. Vous gardez la main complète : code, modèles et accès restent dans votre entreprise, transférables à tout prestataire de la French Tech Alpes.",
           },
         ],
         pricing: [
@@ -96,9 +96,9 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme SaaS ou e-commerce IA-native",
+            price: "Plateforme en ligne ou e-commerce IA-native",
             detail:
-              "Pour les PME numériques de Savoie Technolac, agences et marques outdoor de Savoie Hexapole : portail SaaS, chatbot RAG, search sémantique, recommandation produit, intégrations CRM/PMS.",
+              "Pour les PME numériques de Savoie Technolac, agences et marques outdoor de Savoie Hexapole : portail en ligne, chatbot RAG, search sémantique, recommandation produit, intégrations CRM/PMS.",
           },
           {
             sizeLabel: "ETI",
@@ -115,7 +115,7 @@ export const CHAMBERY_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Concevez-vous des plateformes SaaS pour les startups de Savoie Technolac et de l'Alpes Tourisme Lab ?",
+            q: "Concevez-vous des plateformes en ligne pour les startups de Savoie Technolac et de l'Alpes Tourisme Lab ?",
             a: "Oui. C'est même un de nos terrains les plus naturels à Chambéry : l'écosystème Savoie Technolac et l'Alpes Tourisme Lab regroupent des éditeurs (Pixminds, Lunabee Studio, Geomap-imagis, Resalab) dont les enjeux — search sémantique, chatbot RAG, web-app de réservation en marque blanche — correspondent exactement à ce que nous construisons en code custom, avec hébergement UE conforme RGPD.",
           },
           {
@@ -127,7 +127,7 @@ export const CHAMBERY_COPY: VilleCopy = {
             a: "Oui, l'e-commerce de marque est un volet complet de notre offre. Pour des enseignes comme les icônes locales (coutellerie, torréfaction) ou les marques outdoor de Savoie Hexapole, nous construisons des boutiques multi-CMS (Shopify, WooCommerce ou headless), avec génération de fiches produit assistée par IA, recommandation et une UX/UI mobile-first soignée.",
           },
           {
-            q: "Le délai pour obtenir un devis sites web / SaaS à Chambéry ?",
+            q: "Le délai pour obtenir un devis sites web / logiciel en ligne à Chambéry ?",
             a: "À partir de 24 à 48 h selon la complexité. Après un premier échange de cadrage, nous vous renvoyons un périmètre chiffré et clair.",
           },
           {
@@ -136,12 +136,12 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini à la signature. Devis à partir de 24 à 48 h selon la complexité. Hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : code source, modèles IA, contenus et accès restent intégralement votre propriété, transférables à tout intégrateur de la French Tech Alpes ou repris par vos équipes. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — une seule équipe pour tout votre projet sites web et SaaS à Chambéry.",
+          "Engagement contractuel sur le périmètre défini à la signature. Devis selon la complexité. Hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : code source, modèles IA, contenus et accès restent intégralement votre propriété, transférables à tout intégrateur de la French Tech Alpes ou repris par vos équipes. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — une seule équipe pour tout votre projet sites web et logiciels en ligne à Chambéry.",
       },
       en: {
-        hero: "In Chambéry, digital is no abstraction: it clusters at the Savoie Technolac park (~230 companies, ~1,000 researchers, the INES solar-energy institute) and lives in editors born here — Pixminds (Lexip mouse, awarded at CES Las Vegas), Lunabee Studio (mobile apps), Geomap-imagis and GeoCode (GIS geo-solutions), or Resalab, the white-label booking SaaS adopted by alpine tourism offices. Axion-IA.com designs AI-augmented websites and SaaS platforms on site for this fabric: Technolac editors, Alpes Tourisme Lab startups, hotel-restaurants of the Tarentaise/Maurienne resorts, Savoyard brands (Opinel, Cafés Folliet) and Bissy industrials. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "In Chambéry, digital is no abstraction: it clusters at the Savoie Technolac park (~230 companies, ~1,000 researchers, the INES solar-energy institute) and lives in editors born here — Pixminds (Lexip mouse, awarded at CES Las Vegas), Lunabee Studio (mobile apps), Geomap-imagis and GeoCode (GIS geo-solutions), or Resalab, the white-label booking online software adopted by alpine tourism offices. Axion-IA.com designs AI-augmented websites and online software platforms on site for this fabric: Technolac editors, Alpes Tourisme Lab startups, hotel-restaurants of the Tarentaise/Maurienne resorts, Savoyard brands (Opinel, Cafés Folliet) and Bissy industrials. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
-          "Chambéry is a French Tech capital (French Tech in the Alps, Digital Savoie): the Savoie Technolac SaaS ecosystem — Pixminds, Lunabee Studio, Geomap-imagis, Resalab — has concrete needs in semantic search, conversational agents and RAG chatbots that we build bespoke, not from recycled templates.",
+          "Chambéry is a French Tech capital (French Tech in the Alps, Digital Savoie): the Savoie Technolac online software ecosystem — Pixminds, Lunabee Studio, Geomap-imagis, Resalab — has concrete needs in semantic search, conversational agents and RAG chatbots that we build bespoke, not from recycled templates.",
           "Alpine tourism is our most specific ground: for resort hotel-restaurants (Trois Vallées, Les Arcs, La Plagne) and Alpes Tourisme Lab startups, we design booking platforms, seasonal multilingual assistants and e-commerce sites tuned to ski-season peaks.",
           "We treat brand e-commerce as a discipline in its own right: for Savoyard icons (Opinel, Cafés Folliet) and the outdoor brands of Savoie Hexapole, multi-CMS stores (Shopify, WooCommerce, headless), AI-generated product sheets and product recommendation, with polished UX/UI and mobile.",
           "Axion-IA.com works at your premises anywhere in France, including in Chambéry: Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), the Bissy business park, the historic centre, Université Savoie Mont Blanc and the Tarentaise and Maurienne resorts.",
@@ -213,7 +213,7 @@ export const CHAMBERY_COPY: VilleCopy = {
             a: "Yes, brand e-commerce is a full part of our offer. For brands such as local icons (cutlery, coffee roasting) or the Savoie Hexapole outdoor labels, we build multi-CMS stores (Shopify, WooCommerce or headless), with AI-assisted product-sheet generation, recommendation and a polished mobile-first UX/UI.",
           },
           {
-            q: "How long for a websites / SaaS quote in Chambéry?",
+            q: "How long for a websites / online software quote in Chambéry?",
             a: "From 24 to 48 hours depending on complexity. After an initial framing exchange, we send back a clear, costed scope. Axion-IA.com works at your premises anywhere in France, including at Savoie Technolac, Bissy or in the resorts.",
           },
           {
@@ -222,7 +222,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope defined at signature. Quote from 24 to 48 hours depending on complexity. EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: source code, AI models, content and access remain entirely your property, transferable to any French Tech Alpes integrator or taken back in-house. We claim UX/UI, mobile, multi-CMS e-commerce and applied AI — a single team for your entire websites and SaaS project in Chambéry.",
+          "Contractual commitment on the scope defined at signature. Quote from 24 to 48 hours depending on complexity. EU GDPR-compliant hosting by default, DPO on request. No vendor lock-in: source code, AI models, content and access remain entirely your property, transferable to any French Tech Alpes integrator or taken back in-house. We claim UX/UI, mobile, multi-CMS e-commerce and applied AI — a single team for your entire websites and online software project in Chambéry.",
       },
     },
   },
@@ -246,7 +246,7 @@ export const CHAMBERY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le délai moyen pour démarrer une mission IA à Chambéry ?",
-      a: "Nous démarrons une mission à Chambéry sous 5 à 10 jours ouvrés en moyenne, selon la disponibilité de nos experts seniors et la complexité du projet.",
+      a: "Nous démarrons une mission à Chambéry, selon la disponibilité de nos experts seniors et la complexité du projet.",
     },
     {
       q: "Axion-IA.com garantit-il la conformité RGPD et AI Act à Chambéry ?",

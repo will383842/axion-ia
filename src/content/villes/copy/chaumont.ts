@@ -8,13 +8,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAUMONT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Chaumont, préfecture de la Haute-Marne (20 827 habitants), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. La ville, marquée historiquement par la ganterie, la bonneterie et la draperie, conserve un tissu industriel actif autour des zones Plein'Est, La Vendue et Dame Huguenotte. Aux côtés des commerçants du centre, des artisans, de l'École de gendarmerie et du 61ᵉ régiment d'artillerie, nous concevons des solutions IA sur mesure en code custom — jamais en no-code — pour libérer du temps administratif sur la facturation, la relance client, la planification ou le reporting. Notre cabinet francophone se déplace sur site pour des audits Sur place, des interventions ciblées et des implémentations durables, avec une démarche RGPD-by-design.",
+    "Axion-IA.com accompagne les TPE et PME de Chaumont, préfecture de la Haute-Marne (20 827 habitants), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. La ville, marquée historiquement par la ganterie, la bonneterie et la draperie, conserve un tissu industriel actif autour des zones Plein'Est, La Vendue et Dame Huguenotte. Aux côtés des commerçants du centre, des artisans, de l'École de gendarmerie et du 61ᵉ régiment d'artillerie, nous concevons des solutions IA sur mesure en code custom — jamais avec des outils à assembler — pour libérer du temps administratif sur la facturation, la relance client, la planification ou le reporting. Notre cabinet francophone se déplace sur site pour des audits Sur place, des interventions ciblées et des implémentations durables, avec une démarche RGPD-by-design.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Chaumont, préfecture de la Haute-Marne (20 827 habitants), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. La ville, marquée historiquement par la ganterie, la bonneterie et la draperie, conserve un tissu industriel actif autour des zones Plein'Est, La Vendue et Dame Huguenotte. Aux côtés des commerçants du centre, des artisans, de l'École de gendarmerie et du 61ᵉ régiment d'artillerie, nous concevons des solutions IA sur mesure en code custom — jamais en no-code — pour libérer du temps administratif sur la facturation, la relance client, la planification ou le reporting. Notre cabinet francophone se déplace sur site pour des audits Sur place, des interventions ciblées et des implémentations durables, avec une démarche RGPD-by-design.",
+    "Axion-IA.com accompagne les TPE et PME de Chaumont, préfecture de la Haute-Marne (20 827 habitants), dans l'intégration d'agents IA et l'automatisation de leurs processus métier. La ville, marquée historiquement par la ganterie, la bonneterie et la draperie, conserve un tissu industriel actif autour des zones Plein'Est, La Vendue et Dame Huguenotte. Aux côtés des commerçants du centre, des artisans, de l'École de gendarmerie et du 61ᵉ régiment d'artillerie, nous concevons des solutions IA sur mesure en code custom — jamais avec des outils à assembler — pour libérer du temps administratif sur la facturation, la relance client, la planification ou le reporting. Notre cabinet francophone se déplace sur site pour des audits Sur place, des interventions ciblées et des implémentations durables, avec une démarche RGPD-by-design.",
   directAnswerFr:
-    "À Chaumont (Haute-Marne, Grand Est), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre-ville, artisans, sous-traitants industriels des zones Plein'Est et Dame Huguenotte, professionnels de santé, prestataires gravitant autour de l'École de gendarmerie. Nous codons des agents IA et automatisations sur mesure (facturation, devis, suivi chantier, planning, reporting comptable) en code custom francophone, avec un cadrage clair, un livrable opérationnel et une conformité RGPD intégrée dès la conception. Williams intervient sur site pour auditer, prototyper puis transférer la solution à votre équipe.",
+    "À Chaumont (Haute-Marne, Grand Est), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre-ville, artisans, sous-traitants industriels des zones Plein'Est et Dame Huguenotte, professionnels de santé, prestataires gravitant autour de l'École de gendarmerie. Nous codons des agents IA et automatisations sur mesure (facturation, devis, suivi chantier, planning, reporting comptable) en code custom francophone, avec un cadrage clair, un livrable opérationnel et une conformité RGPD intégrée dès la conception. Notre équipe intervient sur site pour auditer, prototyper puis transférer la solution à votre équipe.",
   directAnswerEn:
-    "À Chaumont (Haute-Marne, Grand Est), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre-ville, artisans, sous-traitants industriels des zones Plein'Est et Dame Huguenotte, professionnels de santé, prestataires gravitant autour de l'École de gendarmerie. Nous codons des agents IA et automatisations sur mesure (facturation, devis, suivi chantier, planning, reporting comptable) en code custom francophone, avec un cadrage clair, un livrable opérationnel et une conformité RGPD intégrée dès la conception. Williams intervient sur site pour auditer, prototyper puis transférer la solution à votre équipe.",
+    "À Chaumont (Haute-Marne, Grand Est), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces du centre-ville, artisans, sous-traitants industriels des zones Plein'Est et Dame Huguenotte, professionnels de santé, prestataires gravitant autour de l'École de gendarmerie. Nous codons des agents IA et automatisations sur mesure (facturation, devis, suivi chantier, planning, reporting comptable) en code custom francophone, avec un cadrage clair, un livrable opérationnel et une conformité RGPD intégrée dès la conception. Notre équipe intervient sur site pour auditer, prototyper puis transférer la solution à votre équipe.",
   seoHook: "commerce, artisanat & sous-traitance industrielle",
   ecosystemFr:
     "Chaumont concentre son activité économique sur trois zones structurantes : Plein'Est à Croix Coquillon, La Vendue et Dame Huguenotte, où cohabitent PME industrielles, logistique et services aux entreprises. Le commerce de centre-ville, l'artisanat, la santé, ainsi que les services liés à l'École de gendarmerie et au 61ᵉ régiment d'artillerie forment un socle économique stable. Le campus de l'Université de Reims Champagne-Ardenne et le Centre national du graphisme ouvrent un pôle tertiaire en croissance lente mais réelle.",
@@ -38,8 +38,8 @@ export const CHAUMONT_COPY: VilleCopy = {
       en: "Audit IA à Chaumont — cartographie des processus chronophages (devis, facturation, planning, relance client) chez les TPE/PME du centre-ville, des zones Plein'Est ou Dame Huguenotte. Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervention sur site à Chaumont — Williams intervient pour cadrer, prototyper et déployer un agent IA opérationnel (extraction de devis, OCR factures fournisseurs, reporting comptable). Formation 4 h dès {{price:intervention-4h|flat}}.",
-      en: "Intervention sur site à Chaumont — Williams intervient pour cadrer, prototyper et déployer un agent IA opérationnel (extraction de devis, OCR factures fournisseurs, reporting comptable). Formation 4 h dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention sur site à Chaumont — notre équipe intervient pour cadrer, prototyper et déployer un agent IA opérationnel (extraction de devis, OCR factures fournisseurs, reporting comptable). Formation 4 h dès {{price:intervention-4h|flat}}.",
+      en: "Intervention sur site à Chaumont — notre équipe intervient pour cadrer, prototyper et déployer un agent IA opérationnel (extraction de devis, OCR factures fournisseurs, reporting comptable). Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA pour TPE/PME de Chaumont : agents en code custom (Python, Node) intégrés à vos outils existants (Sage, EBP, Pennylane, Notion, Google Workspace). Forfait d'implémentation dès {{price:impl-poc|entry}}.",
@@ -53,18 +53,18 @@ export const CHAUMONT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Chaumont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de la Haute-Marne (environ 20 800 habitants), où les TPE du commerce de centre-ville et de la rue Toupot de Béveaux côtoient la sous-traitance industrielle des zones Plein'Est à Croix Coquillon, La Vendue et Dame Huguenotte, héritière de la ganterie et de la bonneterie. On greffe aussi l'IA sur les services liés à l'École de gendarmerie et au 61ᵉ régiment d'artillerie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaumont, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chaumont des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de la Haute-Marne (environ 20 800 habitants), où les TPE du commerce de centre-ville et de la rue Toupot de Béveaux côtoient la sous-traitance industrielle des zones Plein'Est à Croix Coquillon, La Vendue et Dame Huguenotte, héritière de la ganterie et de la bonneterie. On greffe aussi l'IA sur les services liés à l'École de gendarmerie et au 61ᵉ régiment d'artillerie. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaumont, itérations à distance.",
         whyHere: [
           "Sous-traitance industrielle structurée autour des zones Plein'Est à Croix Coquillon, La Vendue et Dame Huguenotte, où cohabitent PME de mécanique, logistique et services aux entreprises : terrain idéal pour des portails clients, des configurateurs de devis et des automatisations qui relient atelier, GPAO, facturation et suivi de chantier sans aucune ressaisie entre le bureau et la production.",
           "Commerce de centre-ville et artisanat (BTP, métallerie) très denses autour de la basilique Saint-Jean-Baptiste et des Halles : on construit des vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et des sites mobile-first qui captent la clientèle locale, avec un chatbot RAG ancré sur vos fiches produits, vos stocks et vos horaires d'ouverture.",
           "Économie de services tournée vers l'École de gendarmerie, le 61ᵉ régiment d'artillerie et la santé libérale du quartier de la gare : on greffe l'IA sur l'existant (widget, API, plugin) pour automatiser prise de rendez-vous, relances et reporting, sans refonte coûteuse ni interruption de l'activité en cours.",
-          "Pôle tertiaire émergent autour du Centre national du graphisme (Le Signe) et du campus de l'URCA : nos plateformes SaaS IA-native, nos agents et nos moteurs de recherche sémantique valorisent contenus, archives, affiches et catalogues, hébergeables en UE et conformes RGPD et AI Act, pour un public régional comme national.",
+          "Pôle tertiaire émergent autour du Centre national du graphisme (Le Signe) et du campus de l'URCA : nos plateformes en ligne IA-native, nos agents et nos moteurs de recherche sémantique valorisent contenus, archives, affiches et catalogues, hébergeables en UE et conformes RGPD et AI Act, pour un public régional comme national.",
         ],
         methodology: [
           {
             step: "Cadrage à Chaumont",
             detail:
-              "Atelier sur site (centre-ville près des Halles, zones Plein'Est à Croix Coquillon, La Vendue ou Dame Huguenotte) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et du SI existants. On remet un devis ferme à partir de 24-48 h selon la complexité, sans engagement.",
+              "Atelier sur site (centre-ville près des Halles, zones Plein'Est à Croix Coquillon, La Vendue ou Dame Huguenotte) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et du SI existants. On remet un devis ferme selon la complexité, sans engagement.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants des zones La Vendue et Dame Huguenotte, IA intégrée, branchée sur votre SI (CRM, ERP, GPAO) afin de relier production, logistique et relation client.",
           },
@@ -136,21 +136,21 @@ export const CHAUMONT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un portail déjà en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire local du Grand Est.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un portail déjà en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire local du Grand Est.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Chaumont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de la Haute-Marne (environ 20 800 habitants), où les TPE du commerce de centre-ville et de la rue Toupot de Béveaux côtoient la sous-traitance industrielle des zones Plein'Est à Croix Coquillon, La Vendue et Dame Huguenotte, héritière de la ganterie et de la bonneterie. On greffe aussi l'IA sur les services liés à l'École de gendarmerie et au 61ᵉ régiment d'artillerie. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaumont, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chaumont des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de la Haute-Marne (environ 20 800 habitants), où les TPE du commerce de centre-ville et de la rue Toupot de Béveaux côtoient la sous-traitance industrielle des zones Plein'Est à Croix Coquillon, La Vendue et Dame Huguenotte, héritière de la ganterie et de la bonneterie. On greffe aussi l'IA sur les services liés à l'École de gendarmerie et au 61ᵉ régiment d'artillerie. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Chaumont, itérations à distance.",
         whyHere: [
           "Sous-traitance industrielle structurée autour des zones Plein'Est à Croix Coquillon, La Vendue et Dame Huguenotte, où cohabitent PME de mécanique, logistique et services aux entreprises : terrain idéal pour des portails clients, des configurateurs de devis et des automatisations qui relient atelier, GPAO, facturation et suivi de chantier sans aucune ressaisie entre le bureau et la production.",
           "Commerce de centre-ville et artisanat (BTP, métallerie) très denses autour de la basilique Saint-Jean-Baptiste et des Halles : on construit des vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et des sites mobile-first qui captent la clientèle locale, avec un chatbot RAG ancré sur vos fiches produits, vos stocks et vos horaires d'ouverture.",
           "Économie de services tournée vers l'École de gendarmerie, le 61ᵉ régiment d'artillerie et la santé libérale du quartier de la gare : on greffe l'IA sur l'existant (widget, API, plugin) pour automatiser prise de rendez-vous, relances et reporting, sans refonte coûteuse ni interruption de l'activité en cours.",
-          "Pôle tertiaire émergent autour du Centre national du graphisme (Le Signe) et du campus de l'URCA : nos plateformes SaaS IA-native, nos agents et nos moteurs de recherche sémantique valorisent contenus, archives, affiches et catalogues, hébergeables en UE et conformes RGPD et AI Act, pour un public régional comme national.",
+          "Pôle tertiaire émergent autour du Centre national du graphisme (Le Signe) et du campus de l'URCA : nos plateformes en ligne IA-native, nos agents et nos moteurs de recherche sémantique valorisent contenus, archives, affiches et catalogues, hébergeables en UE et conformes RGPD et AI Act, pour un public régional comme national.",
         ],
         methodology: [
           {
             step: "Cadrage à Chaumont",
             detail:
-              "Atelier sur site (centre-ville près des Halles, zones Plein'Est à Croix Coquillon, La Vendue ou Dame Huguenotte) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et du SI existants. On remet un devis ferme à partir de 24-48 h selon la complexité, sans engagement.",
+              "Atelier sur site (centre-ville près des Halles, zones Plein'Est à Croix Coquillon, La Vendue ou Dame Huguenotte) : objectifs business, parcours utilisateurs, audit de la stack, des contenus et du SI existants. On remet un devis ferme selon la complexité, sans engagement.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise (hébergement UE possible à Chaumont ou dans le Grand Est). Vos équipes pilotent l'outil en autonomie, avec documentation et passation, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un portail déjà en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire local du Grand Est.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un portail déjà en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution documentée, reprenable en interne ou transférable à tout prestataire local du Grand Est.",
       },
     },
   },
@@ -238,7 +238,7 @@ export const CHAUMONT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Chaumont ?",
-      a: "Une intervention en groupe (1 journée) est planifiée sous 5 à 10 jours ouvrés après validation du devis. L'Audit sur place est remis par écrit. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité.",
+      a: "Une intervention en groupe (1 journée) est planifiée après validation du devis. L'Audit sur place est remis par écrit. Les implémentations complètes s'étalent sur 4 à 8 semaines selon la complexité.",
     },
     {
       q: "Quels secteurs économiques chaumontais ciblez-vous en priorité ?",

@@ -65,7 +65,7 @@ export const MANDUEL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Manduel ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants interviennent sur site à Manduel. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage après validation. Nos consultants interviennent sur site à Manduel. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

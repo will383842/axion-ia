@@ -51,18 +51,18 @@ export const HAZEBROUCK_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Hazebrouck des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Hazebrouck des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
         whyHere: [
           "Nœud ferroviaire majeur du Nord-Pas-de-Calais (gare TGV, Paris-Nord en 1h50) et logistique liée aux parcs d'activité comme le P.A.E. de la Creule et la zone industrielle : pour les acteurs du transport et des services, on construit des portails clients, du suivi de flux en temps réel et des parcours augmentés à l'IA, branchés sur vos ERP et outils métier existants.",
           "Commerce de centre-ville dense autour de l'église Saint-Éloi et de son clocher de 1512 : pour les commerçants et artisans flamands, on conçoit des vitrines et boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, recherche sémantique de catalogue et chatbot d'aide à l'achat multilingue, le tout mobile-first.",
-          "Secteur santé structuré par le Centre hospitalier d'Hazebrouck et un réseau de cabinets de Flandre française : on greffe des agents de prise de rendez-vous, de la classification documentaire et de l'automatisation administrative, hébergés en UE et conformes RGPD, sans no-code opaque ni transfert hors Union.",
+          "Secteur santé structuré par le Centre hospitalier d'Hazebrouck et un réseau de cabinets de Flandre française : on greffe des agents de prise de rendez-vous, de la classification documentaire et de l'automatisation administrative, hébergés en UE et conformes RGPD, sans outil à assembler opaque ni transfert hors Union.",
           "Position transfrontalière à 15 km de la Belgique et tissu de PME services héritières du textile, réparties entre centre-ville et zone industrielle : nos chatbots RAG, moteurs de recherche sémantique et interfaces sont multilingues par défaut (français, néerlandais, anglais), calibrés pour une clientèle flamande des deux côtés de la frontière.",
         ],
         methodology: [
           {
             step: "Cadrage à Hazebrouck",
             detail:
-              "Atelier sur site — centre-ville autour de Saint-Éloi, quartier de la gare, P.A.E. de la Creule ou zone industrielle selon votre implantation : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville autour de Saint-Éloi, quartier de la gare, P.A.E. de la Creule ou zone industrielle selon votre implantation : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local des Hauts-de-France.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local des Hauts-de-France.",
           },
         ],
         pricing: [
@@ -100,7 +100,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants de la santé, de la logistique ferroviaire ou de l'agroalimentaire flamand implantés sur la zone industrielle ou le P.A.E. de la Creule, IA intégrée, branchée sur votre SI (CRM, ERP).",
           },
@@ -118,7 +118,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           },
           {
             q: "Mes données de santé et clients restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA — un point clé pour les cabinets et structures liées au Centre hospitalier d'Hazebrouck. Vous gardez la propriété complète de vos données et modèles, avec registre des traitements et droit à l'effacement, sans verrou ni no-code opaque.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA — un point clé pour les cabinets et structures liées au Centre hospitalier d'Hazebrouck. Vous gardez la propriété complète de vos données et modèles, avec registre des traitements et droit à l'effacement, sans verrou ni outil à assembler opaque.",
           },
           {
             q: "Gérez-vous le multilingue pour la clientèle flamande ?",
@@ -134,21 +134,21 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce du centre en pleine saison. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act — registre des traitements, droit à l'effacement : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce du centre en pleine saison. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act — registre des traitements, droit à l'effacement : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Hazebrouck des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Hazebrouck des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale économique du Houtland flamand, où le tissu mêle commerce de centre-ville autour de l'église Saint-Éloi et de son clocher de 1512, santé portée par le Centre hospitalier, PME services héritières du textile, agriculture flamande et activité des parcs comme le P.A.E. de la Creule. Avec la frontière belge toute proche, la dimension transfrontalière et multilingue est native. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Hazebrouck, puis itérations à distance.",
         whyHere: [
           "Nœud ferroviaire majeur du Nord-Pas-de-Calais (gare TGV, Paris-Nord en 1h50) et logistique liée aux parcs d'activité comme le P.A.E. de la Creule et la zone industrielle : pour les acteurs du transport et des services, on construit des portails clients, du suivi de flux en temps réel et des parcours augmentés à l'IA, branchés sur vos ERP et outils métier existants.",
           "Commerce de centre-ville dense autour de l'église Saint-Éloi et de son clocher de 1512 : pour les commerçants et artisans flamands, on conçoit des vitrines et boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, recherche sémantique de catalogue et chatbot d'aide à l'achat multilingue, le tout mobile-first.",
-          "Secteur santé structuré par le Centre hospitalier d'Hazebrouck et un réseau de cabinets de Flandre française : on greffe des agents de prise de rendez-vous, de la classification documentaire et de l'automatisation administrative, hébergés en UE et conformes RGPD, sans no-code opaque ni transfert hors Union.",
+          "Secteur santé structuré par le Centre hospitalier d'Hazebrouck et un réseau de cabinets de Flandre française : on greffe des agents de prise de rendez-vous, de la classification documentaire et de l'automatisation administrative, hébergés en UE et conformes RGPD, sans outil à assembler opaque ni transfert hors Union.",
           "Position transfrontalière à 15 km de la Belgique et tissu de PME services héritières du textile, réparties entre centre-ville et zone industrielle : nos chatbots RAG, moteurs de recherche sémantique et interfaces sont multilingues par défaut (français, néerlandais, anglais), calibrés pour une clientèle flamande des deux côtés de la frontière.",
         ],
         methodology: [
           {
             step: "Cadrage à Hazebrouck",
             detail:
-              "Atelier sur site — centre-ville autour de Saint-Éloi, quartier de la gare, P.A.E. de la Creule ou zone industrielle selon votre implantation : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville autour de Saint-Éloi, quartier de la gare, P.A.E. de la Creule ou zone industrielle selon votre implantation : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local des Hauts-de-France.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et passation. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local des Hauts-de-France.",
           },
         ],
         pricing: [
@@ -204,7 +204,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           },
           {
             q: "Mes données de santé et clients restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA — un point clé pour les cabinets et structures liées au Centre hospitalier d'Hazebrouck. Vous gardez la propriété complète de vos données et modèles, avec registre des traitements et droit à l'effacement, sans verrou ni no-code opaque.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA — un point clé pour les cabinets et structures liées au Centre hospitalier d'Hazebrouck. Vous gardez la propriété complète de vos données et modèles, avec registre des traitements et droit à l'effacement, sans verrou ni outil à assembler opaque.",
           },
           {
             q: "Gérez-vous le multilingue pour la clientèle flamande ?",
@@ -220,7 +220,7 @@ export const HAZEBROUCK_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce du centre en pleine saison. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act — registre des traitements, droit à l'effacement : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce du centre en pleine saison. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act — registre des traitements, droit à l'effacement : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Hauts-de-France ou repris en interne par vos équipes.",
       },
     },
   },
@@ -236,11 +236,11 @@ export const HAZEBROUCK_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Hazebrouck ?",
-      a: "Nous planifions les interventions à Hazebrouck sous 5 jours ouvrés après validation. Demi-journée découverte ou journée atelier selon le besoin.",
+      a: "Nous planifions les interventions à Hazebrouck après validation. Demi-journée découverte ou journée atelier selon le besoin.",
     },
     {
       q: "Comment Axion-IA.com gère-t-il la conformité RGPD à Hazebrouck ?",
-      a: "Tous nos déploiements à Hazebrouck intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas de no-code opaque.",
+      a: "Tous nos déploiements à Hazebrouck intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas d'outil à assembler opaque.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Hazebrouck ?",

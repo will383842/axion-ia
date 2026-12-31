@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const DRAGUIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
+    "Axion-IA.com accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas d'outil à assembler générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
+    "Axion-IA.com accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas d'outil à assembler générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
   directAnswerFr:
     "Axion-IA.com se déplace à Draguignan pour accompagner les TPE et PME de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
   directAnswerEn:
@@ -39,8 +39,8 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
       en: "Intervention ponctuelle à Draguignan pour déployer un outil IA ciblé chez un artisan du BTP, un commerçant de la rue Cisson ou un professionnel de santé libéral du centre dracénois.",
     },
     implementation: {
-      fr: "Implémentation code custom à Draguignan pour les TPE et PME de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes no-code.",
-      en: "Implémentation code custom à Draguignan pour les TPE et PME de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes no-code.",
+      fr: "Implémentation code custom à Draguignan pour les TPE et PME de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes à assembler.",
+      en: "Implémentation code custom à Draguignan pour les TPE et PME de la Dracénie : agents IA métier intégrés aux logiciels existants, sans dépendance aux plateformes à assembler.",
     },
     unAUn: {
       fr: "Session un-à-un dirigeant à Draguignan pour TPE et PME — formation pratique aux usages IA adaptés au quotidien d'un patron dracénois.",
@@ -50,12 +50,12 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Draguignan, sous-préfecture du Var et chef-lieu de la Dracénie, l'activité se concentre sur le commerce du centre historique (plus de 400 boutiques, vacance ramenée de 15 % à moins de 6 % en trois ans), le négoce et le BTP de la Z.I. Saint-Hermentaire, la santé autour du Centre Hospitalier de la Dracénie, la garnison des Écoles Militaires (artillerie et infanterie) et la viticulture AOC Côtes de Provence de la plaine de la Nartuby. Axion-IA.com conçoit pour ces structures dracénoises des sites web et plateformes SaaS augmentés par l'IA — code custom, hébergement UE conforme RGPD, sans dépendance no-code.",
+        hero: "À Draguignan, sous-préfecture du Var et chef-lieu de la Dracénie, l'activité se concentre sur le commerce du centre historique (plus de 400 boutiques, vacance ramenée de 15 % à moins de 6 % en trois ans), le négoce et le BTP de la Z.I. Saint-Hermentaire, la santé autour du Centre Hospitalier de la Dracénie, la garnison des Écoles Militaires (artillerie et infanterie) et la viticulture AOC Côtes de Provence de la plaine de la Nartuby. Axion-IA.com conçoit pour ces structures dracénoises des sites web et plateformes en ligne augmentés par l'IA — code custom, hébergement UE conforme RGPD, sans dépendance à des outils à assembler.",
         whyHere: [
           "Commerce de centre-ville et négoce : nous outillons les commerçants des rues dracénoises et les enseignes de la Z.I. Saint-Hermentaire (autour de l'hypermarché Carrefour Le Salamendrier, de Matériaux SIMC) avec des sites e-commerce multi-CMS, click-and-collect et catalogues synchronisés stock-magasin.",
           "Santé et services : pour les cabinets libéraux gravitant autour du Centre Hospitalier de la Dracénie, nous développons prise de rendez-vous en ligne, portails patients et chatbots de tri conformes RGPD, hébergés en UE.",
           "Viticulture et tourisme : domaines AOC Côtes de Provence de la Nartuby, oléiculteurs et acteurs du label Vignobles & Découvertes — nous construisons des boutiques de vente directe, réservation de visites et pages multilingues pour la clientèle du golfe de Saint-Tropez et du Verdon.",
-          "Jeunes entreprises de l'Espace Chabran : pour les sociétés hébergées à la Pépinière/Hôtel d'entreprises de la Dracénie, nous livrons des MVP SaaS et plateformes IA-native pensés pour un budget de structure en amorçage.",
+          "Jeunes entreprises de l'Espace Chabran : pour les sociétés hébergées à la Pépinière/Hôtel d'entreprises de la Dracénie, nous livrons des MVP de logiciel en ligne et plateformes IA-native pensés pour un budget de structure en amorçage.",
         ],
         methodology: [
           {
@@ -76,7 +76,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           {
             step: "Développement et IA",
             detail:
-              "Développement en code custom (site vitrine, e-commerce multi-CMS ou SaaS), branchement des briques IA utiles — chatbot RAG, recherche sémantique, génération de fiches produit, agents de support — sur hébergement UE conforme RGPD.",
+              "Développement en code custom (site vitrine, e-commerce multi-CMS ou logiciel en ligne), branchement des briques IA utiles — chatbot RAG, recherche sémantique, génération de fiches produit, agents de support — sur hébergement UE conforme RGPD.",
           },
           {
             step: "Recette à Draguignan et passation",
@@ -99,9 +99,9 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
-              "Pour les rares ETI du territoire et groupements (négoce, agroalimentaire, viticole) : application SaaS multi-utilisateurs, intégrations ERP/CRM, agents IA métier, gouvernance des données et hébergement UE dédié.",
+              "Pour les rares ETI du territoire et groupements (négoce, agroalimentaire, viticole) : application en ligne multi-utilisateurs, intégrations ERP/CRM, agents IA métier, gouvernance des données et hébergement UE dédié.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -113,7 +113,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps pour recevoir un devis pour mon site ou ma plateforme à Draguignan ?",
-            a: "Nous renvoyons un devis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour un commerce du centre dracénois est chiffré plus vite qu'une plateforme SaaS avec intégrations ; le brief de cadrage initial nous permet de préciser le périmètre.",
+            a: "Nous renvoyons un devis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour un commerce du centre dracénois est chiffré plus vite qu'une plateforme en ligne avec intégrations ; le brief de cadrage initial nous permet de préciser le périmètre.",
           },
           {
             q: "Faites-vous de l'e-commerce pour les commerçants du centre-ville et de la Z.I. Saint-Hermentaire ?",
@@ -125,7 +125,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les jeunes entreprises de la Pépinière de l'Espace Chabran ?",
-            a: "Oui. Pour les sociétés hébergées à la Pépinière/Hôtel d'entreprises de la Dracénie, à l'Espace Chabran, nous livrons des MVP et plateformes SaaS IA-native calibrés pour un budget de structure en amorçage, avec une montée en charge progressive.",
+            a: "Oui. Pour les sociétés hébergées à la Pépinière/Hôtel d'entreprises de la Dracénie, à l'Espace Chabran, nous livrons des MVP et plateformes en ligne IA-native calibrés pour un budget de structure en amorçage, avec une montée en charge progressive.",
           },
           {
             q: "Où sont hébergées les données de mon site et est-ce conforme RGPD ?",
@@ -133,15 +133,15 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité. Développement en code custom, hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre des traitements). Nous revendiquons la chaîne complète : UX/UI, responsive mobile, e-commerce multi-CMS et briques IA. Vous gardez la maîtrise pleine de votre site ou plateforme — code, contenus et données transférables, sans verrou éditeur ni dépendance no-code.",
+          "Devis selon la complexité. Développement en code custom, hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre des traitements). Nous revendiquons la chaîne complète : UX/UI, responsive mobile, e-commerce multi-CMS et briques IA. Vous gardez la maîtrise pleine de votre site ou plateforme — code, contenus et données transférables, sans verrou éditeur ni dépendance à des outils à assembler.",
       },
       en: {
-        hero: "In Draguignan, sub-prefecture of the Var and capital of the Dracénie, activity centres on the historic-centre retail (over 400 shops, commercial vacancy cut from 15% to under 6% in three years), the trade and construction businesses of the Saint-Hermentaire industrial zone, healthcare around the Centre Hospitalier de la Dracénie, the Military Schools garrison (artillery and infantry) and the AOC Côtes de Provence vineyards of the Nartuby plain. Axion-IA.com builds AI-augmented websites and SaaS platforms for these Dracénie organisations — custom code, EU GDPR-compliant hosting, no no-code lock-in.",
+        hero: "In Draguignan, sub-prefecture of the Var and capital of the Dracénie, activity centres on the historic-centre retail (over 400 shops, commercial vacancy cut from 15% to under 6% in three years), the trade and construction businesses of the Saint-Hermentaire industrial zone, healthcare around the Centre Hospitalier de la Dracénie, the Military Schools garrison (artillery and infantry) and the AOC Côtes de Provence vineyards of the Nartuby plain. Axion-IA.com builds AI-augmented websites and online software platforms for these Dracénie organisations — custom code, EU GDPR-compliant hosting, no lock-in to no-code tools.",
         whyHere: [
           "Town-centre retail and trade: we equip Draguignan high-street shops and Saint-Hermentaire industrial-zone retailers (around the Carrefour Le Salamendrier hypermarket and Matériaux SIMC) with multi-CMS e-commerce, click-and-collect and stock-synced catalogues.",
           "Healthcare and services: for the private practices around the Centre Hospitalier de la Dracénie, we develop online booking, patient portals and GDPR-compliant triage chatbots, hosted in the EU.",
           "Wine and tourism: AOC Côtes de Provence estates of the Nartuby, olive growers and Vignobles & Découvertes members — we build direct-sale shops, visit booking and multilingual pages for the Saint-Tropez gulf and Verdon visitor base.",
-          "Early-stage firms at Espace Chabran: for companies hosted at the Dracénie business incubator (Pépinière/Hôtel d'entreprises), we deliver SaaS MVPs and AI-native platforms sized for a seed-stage budget.",
+          "Early-stage firms at Espace Chabran: for companies hosted at the Dracénie business incubator (Pépinière/Hôtel d'entreprises), we deliver online software MVPs and AI-native platforms sized for a seed-stage budget.",
         ],
         methodology: [
           {
@@ -211,7 +211,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Do you work with early-stage firms at the Espace Chabran incubator?",
-            a: "Yes. For companies hosted at the Dracénie Pépinière/Hôtel d'entreprises at Espace Chabran, we deliver MVPs and AI-native SaaS platforms calibrated for a seed-stage budget, with progressive scale-up.",
+            a: "Yes. For companies hosted at the Dracénie Pépinière/Hôtel d'entreprises at Espace Chabran, we deliver MVPs and AI-native online software platforms calibrated for a seed-stage budget, with progressive scale-up.",
           },
           {
             q: "Where is my site's data hosted and is it GDPR-compliant?",
@@ -231,7 +231,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut intervenir à Draguignan ?",
-      a: "Nous nous engageons à intervenir sur site à Draguignan dans un délai de 5 jours ouvrés après validation de la demande.",
+      a: "Nous nous engageons à intervenir sur site à Draguignan après validation de la demande.",
     },
     {
       q: "Quelles communes proches de Draguignan couvrez-vous ?",
@@ -246,8 +246,8 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
       a: "Nos TPE et PME clientes en Dracénie se concentrent dans le BTP, le commerce de détail du centre-ville, la santé libérale et l'hébergement-restauration touristique du Var intérieur.",
     },
     {
-      q: "Pourquoi Axion-IA.com fait du code custom et pas du no-code à Draguignan ?",
-      a: "Nous développons des solutions IA en code custom pour garantir aux TPE et PME de Draguignan l'indépendance vis-à-vis des plateformes no-code (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
+      q: "Pourquoi Axion-IA.com fait du code custom et pas d'outil à assembler à Draguignan ?",
+      a: "Nous développons des solutions IA en code custom pour garantir aux TPE et PME de Draguignan l'indépendance vis-à-vis des plateformes à assembler (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
     },
   ],
 };

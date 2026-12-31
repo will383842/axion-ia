@@ -10,9 +10,9 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
     "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. TPE et PME tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
   seoHook: "défense, recherche marine & tech",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure.",
   ecosystemFr:
     "Locmaria-Plouzané est une commune littorale à l'ouest de Brest, hébergeant le technopôle Brest-Iroise, l'ENSTA Bretagne et plusieurs laboratoires de recherche marine (Ifremer, SHOM). L'économie locale mêle PME tech, sous-traitance défense navale, services aux entreprises, artisanat et commerce résidentiel. La proximité de l'École navale et du pôle océanographique en fait un territoire d'innovation.",
   ecosystemEn:
@@ -65,7 +65,7 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Locmaria-Plouzané ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Locmaria-Plouzané ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention. Nos consultants interviennent sur site à Locmaria-Plouzané ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

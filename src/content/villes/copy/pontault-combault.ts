@@ -53,7 +53,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Pontault-Combault, l'économie ne tourne pas autour des bureaux mais des rayons et des entrepôts : la commune accueille le 2e entrepôt français de Costco (ouvert fin 2021 dans la ZAC des 4 Chênes), un Carrefour hypermarché, un Castorama et le déstockeur Stokomani, à côté d'un cluster de négoces de carrelage importé (showrooms Grespania France, Ceramica Fusaro, Giacomini dans la ZAC du Pontillault) et du pôle logistique des Arpents. Axion-IA.com conçoit pour ces commerces, négoces et logisticiens des sites web et plateformes SaaS augmentés par l'IA : e-commerce multi-CMS, configurateurs et catalogues produits, click-and-collect, chatbots de devis et recherche sémantique — code sur mesure, UX/UI et mobile soignés, hébergement UE conforme RGPD.",
+        hero: "À Pontault-Combault, l'économie ne tourne pas autour des bureaux mais des rayons et des entrepôts : la commune accueille le 2e entrepôt français de Costco (ouvert fin 2021 dans la ZAC des 4 Chênes), un Carrefour hypermarché, un Castorama et le déstockeur Stokomani, à côté d'un cluster de négoces de carrelage importé (showrooms Grespania France, Ceramica Fusaro, Giacomini dans la ZAC du Pontillault) et du pôle logistique des Arpents. Axion-IA.com conçoit pour ces commerces, négoces et logisticiens des sites web et plateformes en ligne augmentés par l'IA : e-commerce multi-CMS, configurateurs et catalogues produits, click-and-collect, chatbots de devis et recherche sémantique — code sur mesure, UX/UI et mobile soignés, hébergement UE conforme RGPD.",
         whyHere: [
           "Pôle retail de l'est francilien : avec Costco (2e entrepôt France, ~10 000 m², ZAC des 4 Chênes), Carrefour Hypermarché, Castorama et Stokomani, Pontault-Combault concentre une demande forte de sites e-commerce, drive, click-and-collect et fidélisation que nous outillons par l'IA.",
           "Cluster négoce de carrelage importé unique : les showrooms de la ZAC du Pontillault (Grespania France et ses 650 m², Ceramica Fusaro, A. Giacomini) vendent du grès cérame venu d'Espagne — un cas d'usage e-commerce B2B précis (catalogues, nuanciers, configurateurs de pose, devis) sur lequel nous avons un vrai apport.",
@@ -102,7 +102,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS commerce sur mesure",
+            price: "Plateforme en ligne commerce sur mesure",
             detail:
               "Pour enseignes multi-points de vente et logisticiens des Arpents : portail client B2B, intégrations ERP/WMS, click-and-collect multi-sites et agents IA sur catalogue et logistique.",
           },
@@ -136,7 +136,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, sans engagement opaque. Sites et plateformes conçus mobile-first avec budget de performance strict (vitesse, stabilité visuelle, recherche locale). Hébergement en Union européenne et conformité RGPD par défaut. Vous restez intégralement propriétaire du code, des données produit et du contenu : tout est transférable à un autre prestataire ou repris en interne, sans verrou éditeur ni dépendance à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — pas un assemblage de modèles génériques recyclés.",
+          "Devis remis selon la complexité, sans engagement opaque. Sites et plateformes conçus mobile-first avec budget de performance strict (vitesse, stabilité visuelle, recherche locale). Hébergement en Union européenne et conformité RGPD par défaut. Vous restez intégralement propriétaire du code, des données produit et du contenu : tout est transférable à un autre prestataire ou repris en interne, sans verrou éditeur ni dépendance à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — pas un assemblage de modèles génériques recyclés.",
       },
       en: {
         hero: "In Pontault-Combault, the economy revolves around shelves and warehouses rather than offices: the town hosts Costco's 2nd French warehouse (opened late 2021 in the ZAC des 4 Chênes), a Carrefour hypermarket, a Castorama and the off-price retailer Stokomani, alongside a cluster of imported-tile distributors (Grespania France, Ceramica Fusaro and Giacomini showrooms in the ZAC du Pontillault) and the Arpents logistics hub. Axion-IA.com designs AI-augmented websites and SaaS platforms for these retailers, distributors and logistics firms: multi-CMS e-commerce, product configurators and catalogues, click-and-collect, quote chatbots and semantic search — custom code, polished UX/UI and mobile, EU hosting compliant with GDPR.",
@@ -242,7 +242,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Pontault-Combault ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Pontault-Combault ?",

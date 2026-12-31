@@ -49,7 +49,7 @@ export const SAINT_BARTHELEMY_D_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Saint-Barthélemy-d'Anjou ?",
-      a: "Oui, Axion-IA.com intervient à Saint-Barthélemy-d'Anjou et dans toutes les zones d'activités est-angevines (Trélazé, Verrières-en-Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Saint-Barthélemy-d'Anjou et dans toutes les zones d'activités est-angevines (Trélazé, Verrières-en-Anjou). Nos consultants se déplacent sur site.",
     },
     {
       q: "Tarifs audit IA à Saint-Barthélemy-d'Anjou  : quel budget prévoir ?",

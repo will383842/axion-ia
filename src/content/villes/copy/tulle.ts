@@ -61,7 +61,7 @@ export const TULLE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Tulle ?",
-      a: "Intervention sous 5 jours ouvrés.",
+      a: "Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Tulle ?",

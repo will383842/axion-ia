@@ -46,17 +46,17 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
       en: "Coaching 1-to-1 au Plessis-Robinson : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, professions libérales et prestataires techniques souhaitant piloter l'IA sans dépendre d'un tiers.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA au Plessis-Robinson : sites vitrines et portails B2B pour commerces, bureaux d'études et prestataires tech, dotés d'assistants intelligents, devis automatisés et contenus optimisés.",
-      en: "Sites web & SaaS IA au Plessis-Robinson : sites vitrines et portails B2B pour commerces, bureaux d'études et prestataires tech, dotés d'assistants intelligents, devis automatisés et contenus optimisés.",
+      fr: "Sites web et logiciels en ligne IA au Plessis-Robinson : sites vitrines et portails B2B pour commerces, bureaux d'études et prestataires tech, dotés d'assistants intelligents, devis automatisés et contenus optimisés.",
+      en: "Sites web et logiciels en ligne IA au Plessis-Robinson : sites vitrines et portails B2B pour commerces, bureaux d'études et prestataires tech, dotés d'assistants intelligents, devis automatisés et contenus optimisés.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Au Plessis-Robinson (92), l'économie locale s'organise autour d'un fait rare en proche banlieue sud : le siège mondial de MBDA, missilier européen aux ~6 000 salariés sur un site de 70 000 m², voisin du parc d'activités de La Boursidière — 16 bâtiments HQE, 60 000 m² de bureaux et près de 2 000 emplois répartis sur trois filières, défense, automobile (Renault) et recherche médicale (Actavis, ELA Medical, Orion Santé). Autour gravitent les TPE et PME du Parc Technologique et les commerces du Cœur de Ville reconstruit par François Spoerry. Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : portails B2B pour sous-traitants de la défense et bureaux d'études, sites e-commerce multi-CMS pour les commerces robinsonnais, applicatifs métier pour la pharma et l'automotive — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Au Plessis-Robinson (92), l'économie locale s'organise autour d'un fait rare en proche banlieue sud : le siège mondial de MBDA, missilier européen aux ~6 000 salariés sur un site de 70 000 m², voisin du parc d'activités de La Boursidière — 16 bâtiments HQE, 60 000 m² de bureaux et près de 2 000 emplois répartis sur trois filières, défense, automobile (Renault) et recherche médicale (Actavis, ELA Medical, Orion Santé). Autour gravitent les TPE et PME du Parc Technologique et les commerces du Cœur de Ville reconstruit par François Spoerry. Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA : portails B2B pour sous-traitants de la défense et bureaux d'études, sites e-commerce multi-CMS pour les commerces robinsonnais, applicatifs métier pour la pharma et l'automotive — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le siège mondial de MBDA et l'écosystème défense/aéronautique (ex-présence Thales) génèrent un réseau dense de sous-traitants et bureaux d'études : ils ont besoin de portails fournisseurs, d'espaces documentaires techniques et de chatbots RAG sur cahiers des charges — pas de simples sites vitrines.",
-          "La Boursidière concentre des acteurs de la recherche médicale et pharma (Actavis, ELA Medical sur les dispositifs cardiaques, Orion Santé, Pharmadiem) et de l'automobile (Renault SAS, Renault Merchandising) : pour eux nous construisons des plateformes SaaS conformes, search sémantique sur documentation réglementaire et data RGPD by design.",
+          "La Boursidière concentre des acteurs de la recherche médicale et pharma (Actavis, ELA Medical sur les dispositifs cardiaques, Orion Santé, Pharmadiem) et de l'automobile (Renault SAS, Renault Merchandising) : pour eux nous construisons des plateformes en ligne conformes, search sémantique sur documentation réglementaire et data RGPD by design.",
           "Le Parc Technologique du Plessis-Robinson (2,5 ha, ~19 entreprises dont Compass Group France, Abiotec, AR2I, Copiver) réunit des TPE/PME de services et d'instrumentation qui gagnent à des sites B2B avec devis automatisés et assistants intelligents intégrés à leur CRM.",
           "Le Cœur de Ville rénové (François Spoerry, ~20 commerces, marché, centre de santé) abrite commerçants et professions libérales pour qui un site e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) doublé d'un assistant de prise de rendez-vous ou de commande change l'économie quotidienne.",
         ],
@@ -102,7 +102,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour les ETI de la défense, de l'automotive (écosystème Renault) ou de la recherche médicale (Actavis, ELA Medical, Orion Santé) : search sémantique sur corpus réglementaire, agents conversationnels, conformité et souveraineté des données.",
           },
@@ -132,17 +132,17 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevez-vous un devis ?",
-            a: "À partir de 24-48 h selon la complexité du projet. Pour un site vitrine de commerce robinsonnais le chiffrage est rapide ; pour une plateforme SaaS destinée à un acteur défense ou pharma de La Boursidière, le cadrage technique préalable peut allonger ce délai.",
+            a: "À partir de 24-48 h selon la complexité du projet. Pour un site vitrine de commerce robinsonnais le chiffrage est rapide ; pour une plateforme en ligne destinée à un acteur défense ou pharma de La Boursidière, le cadrage technique préalable peut allonger ce délai.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut et conformité RGPD intégrée dès la conception. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et les briques IA (chatbot RAG, search sémantique, devis automatisés). Vous gardez la pleine propriété du code, des contenus et des modèles : aucun lock-in éditeur, aucune dépendance technique imposée.",
+          "Devis remis selon la complexité. Hébergement en UE par défaut et conformité RGPD intégrée dès la conception. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et les briques IA (chatbot RAG, search sémantique, devis automatisés). Vous gardez la pleine propriété du code, des contenus et des modèles : aucun lock-in éditeur, aucune dépendance technique imposée.",
       },
       en: {
         hero: "In Le Plessis-Robinson (92), the local economy is built around a rare feature for the southern Paris suburbs: the global headquarters of MBDA, the European missile maker with ~6,000 staff on a 70,000 sqm site, next to the La Boursidière business park — 16 HQE-certified buildings, 60,000 sqm of offices and nearly 2,000 jobs across three sectors: defence, automotive (Renault) and medical research (Actavis, ELA Medical, Orion Santé). Around them sit the SMEs of the Technology Park and the shops of the Cœur de Ville rebuilt by architect François Spoerry. Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: B2B portals for defence subcontractors and engineering offices, multi-CMS e-commerce sites for local retailers, business applications for pharma and automotive — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "MBDA's global headquarters and the defence/aerospace ecosystem (former Thales presence) generate a dense network of subcontractors and engineering offices: they need supplier portals, technical document spaces and RAG chatbots over specifications — not mere brochure sites.",
-          "La Boursidière concentrates medical research and pharma players (Actavis, ELA Medical for cardiac devices, Orion Santé, Pharmadiem) and automotive (Renault SAS, Renault Merchandising): for them we build compliant SaaS platforms, semantic search over regulatory documentation and GDPR-by-design data.",
+          "La Boursidière concentrates medical research and pharma players (Actavis, ELA Medical for cardiac devices, Orion Santé, Pharmadiem) and automotive (Renault SAS, Renault Merchandising): for them we build compliant online software platforms, semantic search over regulatory documentation and GDPR-by-design data.",
           "The Technology Park of Le Plessis-Robinson (2.5 ha, ~19 companies including Compass Group France, Abiotec, AR2I, Copiver) gathers service and instrumentation SMEs that benefit from B2B sites with automated quotes and intelligent assistants integrated into their CRM.",
           "The renovated Cœur de Ville (François Spoerry, ~20 shops, market, health centre) hosts retailers and professionals for whom a multi-CMS e-commerce site (Shopify, WooCommerce, PrestaShop) paired with a booking or ordering assistant changes day-to-day economics.",
         ],
@@ -218,11 +218,11 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
           },
           {
             q: "How quickly do you provide a quote?",
-            a: "From 24-48 h depending on project complexity. For a local retailer's brochure site the estimate is quick; for a SaaS platform aimed at a defence or pharma player at La Boursidière, the prior technical framing may extend this timeframe.",
+            a: "From 24-48 h depending on project complexity. For a local retailer's brochure site the estimate is quick; for an online software platform aimed at a defence or pharma player at La Boursidière, the prior technical framing may extend this timeframe.",
           },
         ],
         guarantees:
-          "Quote provided from 24-48 h depending on complexity. EU hosting by default and GDPR compliance built in from design. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, automated quotes). You keep full ownership of code, content and models: no vendor lock-in, no imposed technical dependency.",
+          "Quote provided depending on complexity. EU hosting by default and GDPR compliance built in from design. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, automated quotes). You keep full ownership of code, content and models: no vendor lock-in, no imposed technical dependency.",
       },
     },
   },
@@ -246,7 +246,7 @@ export const LE_PLESSIS_ROBINSON_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission au Plessis-Robinson ?",
-      a: "Sous 5 jours ouvrés après validation. La proximité de Paris permet un premier rendez-vous rapide sur site, suivi d'un audit puis d'un plan d'action chiffré.",
+      a: "La date est convenue avec vous après validation. La proximité de Paris permet un premier rendez-vous rapide sur site, suivi d'un audit puis d'un plan d'action chiffré.",
     },
     {
       q: "Faut-il une implantation locale d'Axion-IA.com pour intervenir ?",

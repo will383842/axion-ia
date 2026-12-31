@@ -65,7 +65,7 @@ export const AURIOL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Auriol ?",
-      a: "Nos consultants interviennent sur site à Auriol sous 5 jours ouvrés. Déplacement sur site.",
+      a: "Nos consultants interviennent sur site à Auriol. Déplacement sur site.",
     },
   ],
 };

@@ -65,7 +65,7 @@ export const PORT_DE_BOUC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Port-de-Bouc ?",
-      a: "Nos consultants interviennent sur site à Port-de-Bouc sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+      a: "Nos consultants interviennent sur site à Port-de-Bouc. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

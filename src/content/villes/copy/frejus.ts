@@ -53,7 +53,7 @@ export const FREJUS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Fréjus, l'économie vit au rythme de la saison : tourisme patrimonial autour des arènes romaines et de la cité épiscopale Saint-Léonce, nautisme et restauration de Port-Fréjus, événementiel de la Base Nature François Léotard, et un tissu dense de TPE-PME du commerce, de l'artisanat et du BTP implantées au Parc d'Activités du Capitou. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA — réservation en ligne, devis automatisés, assistants multilingues — qui absorbent les pics estivaux avec des équipes réduites. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans un même atelier, sur place à Fréjus.",
+        hero: "À Fréjus, l'économie vit au rythme de la saison : tourisme patrimonial autour des arènes romaines et de la cité épiscopale Saint-Léonce, nautisme et restauration de Port-Fréjus, événementiel de la Base Nature François Léotard, et un tissu dense de TPE-PME du commerce, de l'artisanat et du BTP implantées au Parc d'Activités du Capitou. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes logicielles augmentés par l'IA — réservation en ligne, devis automatisés, assistants multilingues — qui absorbent les pics estivaux avec des équipes réduites. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans un même atelier, sur place à Fréjus.",
         whyHere: [
           "L'économie fréjusienne est hyper-saisonnière : 300 jours de soleil, des plages de la Base Nature François Léotard aux terrasses de Port-Fréjus, l'été concentre l'essentiel du chiffre d'affaires. Nous concevons des sites et plateformes qui encaissent les pics de réservations et de demandes sans déborder vos équipes.",
           "Le tourisme patrimonial est un moteur réel et nommé — arènes (12 000 places à l'origine), théâtre romain, aqueduc de 42 km, cité épiscopale Saint-Léonce. Pour les hébergeurs, restaurateurs et prestataires de loisirs, nous bâtissons des sites de réservation et des assistants multilingues qui qualifient une clientèle française et étrangère.",
@@ -102,7 +102,7 @@ export const FREJUS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS sur mesure",
+            price: "Plateforme en ligne sur mesure",
             detail:
               "Cas plus rare à Fréjus : pour un groupe hôtelier, un acteur du commerce de gros ou du BTP du Parc d'Activités du Capitou, plateforme IA-native avec gestion de planning, portail B2B et automatisations métier.",
           },
@@ -136,7 +136,7 @@ export const FREJUS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne et conformité RGPD intégrées dès la conception, traitements documentés et données clients minimisées. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans une même prestation, sans verrou éditeur : code, contenus et accès restent intégralement les vôtres, repris en interne ou confiés à tout prestataire de la région. Devis remis à partir de 24-48 h selon la complexité. La première rencontre a lieu sur site à Fréjus pour ancrer le projet dans la réalité de votre saison.",
+          "Hébergement en Union européenne et conformité RGPD intégrées dès la conception, traitements documentés et données clients minimisées. UX/UI, mobile, e-commerce multi-CMS et IA réunis dans une même prestation, sans verrou éditeur : code, contenus et accès restent intégralement les vôtres, repris en interne ou confiés à tout prestataire de la région. Devis remis selon la complexité. La première rencontre a lieu sur site à Fréjus pour ancrer le projet dans la réalité de votre saison.",
       },
       en: {
         hero: "In Fréjus, the economy runs to a seasonal beat: heritage tourism around the Roman arena and the Saint-Léonce episcopal city, boating and dining at Port-Fréjus, year-round events at the Base Nature François Léotard, and a dense fabric of small businesses in retail, trades and construction based at the Parc d'Activités du Capitou. Axion-IA.com builds AI-augmented websites and SaaS platforms for these companies — online booking, automated quotes, multilingual assistants — designed to absorb the summer peaks with lean teams. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement, on site in Fréjus.",

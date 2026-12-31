@@ -65,7 +65,7 @@ export const LE_GRAU_DU_ROI_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA au Grau-du-Roi ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site au Grau-du-Roi. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage après validation. Nos consultants se déplacent sur site au Grau-du-Roi. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

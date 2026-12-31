@@ -53,9 +53,9 @@ export const BLOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Blois des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Le tissu blésois mêle l'automobile (Phinia Delphi France, Valeo), la cosmétique-parfumerie de la Cosmetic Valley (Sisley/Francos), les services de paiement (R&D Worldline) et le tourisme des Châteaux de la Loire — autant de fronts où un site augmenté change la donne. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Blois, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Blois des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Le tissu blésois mêle l'automobile (Phinia Delphi France, Valeo), la cosmétique-parfumerie de la Cosmetic Valley (Sisley/Francos), les services de paiement (R&D Worldline) et le tourisme des Châteaux de la Loire — autant de fronts où un site augmenté change la donne. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Blois, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS blésois : configurateurs et portails fournisseurs pour l'aftermarket auto (Phinia Delphi France, Valeo), boutiques cosmétique-parfumerie multilingues pour la filière Cosmetic Valley (Sisley/Francos), interfaces métier pour les services de paiement (R&D Worldline) et sites de réservation pour les hôtels et sites patrimoniaux du Val de Loire.",
+          "Projets web et logiciels en ligne blésois : configurateurs et portails fournisseurs pour l'aftermarket auto (Phinia Delphi France, Valeo), boutiques cosmétique-parfumerie multilingues pour la filière Cosmetic Valley (Sisley/Francos), interfaces métier pour les services de paiement (R&D Worldline) et sites de réservation pour les hôtels et sites patrimoniaux du Val de Loire.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA. Un atout face au vivier local de profils web formés à l'IUT de Blois (BUT MMI, Licence Pro UX2i).",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois — du e-shop cosmétique d'une TPE blésoise au portail technique d'un équipementier automobile.",
           "Données sensibles (R&D injection, formulation cosmétique, flux de paiement) : hébergement UE strict, chaîne IA souveraine RGPD — essentiel pour l'industrie de la Cosmetic Valley et les acteurs paiement comme Worldline.",
@@ -64,7 +64,7 @@ export const BLOIS_COPY: VilleCopy = {
           {
             step: "Cadrage à Blois",
             detail:
-              "Atelier sur site — au siège de l'usine Bd de l'Industrie, dans l'atelier cosmétique, à la pépinière Le Lab ou dans votre boutique du centre : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — au siège de l'usine Bd de l'Industrie, dans l'atelier cosmétique, à la pépinière Le Lab ou dans votre boutique du centre : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const BLOIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire blésois ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire blésois ou repris en interne.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const BLOIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client/fournisseur sur mesure pour l'industrie automobile (aftermarket Phinia Delphi France, équipements Valeo) ou agroalimentaire (St Michel Biscuits à Contres), IA intégrée, branchée sur votre SI (CRM, ERP, PLM, datalake).",
           },
@@ -120,7 +120,7 @@ export const BLOIS_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Blois — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, complémentaire des profils web formés localement à l'IUT de Blois (BUT MMI, Licence Pro UX2i) ou à La Fabrique numérique 41.",
+            a: "Oui. On conçoit l'expérience complète à Blois — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, complémentaire des profils web formés localement à l'IUT de Blois (BUT MMI, Licence Pro UX2i) ou à La Fabrique numérique 41.",
           },
           {
             q: "Mes données R&D, formulation ou flux de paiement restent-elles en Europe ?",
@@ -136,10 +136,10 @@ export const BLOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en haute saison touristique du Val de Loire. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin blésois — ou repris par vos équipes en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en haute saison touristique du Val de Loire. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin blésois — ou repris par vos équipes en interne.",
       },
       en: {
-        hero: "In Blois, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Blois fabric blends automotive (Phinia Delphi France, Valeo), the cosmetics-perfumery of the Cosmetic Valley (Sisley/Francos), payment services (Worldline R&D) and Loire Valley château tourism — all fronts where an augmented site makes the difference. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Blois kick-off, remote iterations.",
+        hero: "In Blois, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Blois fabric blends automotive (Phinia Delphi France, Valeo), the cosmetics-perfumery of the Cosmetic Valley (Sisley/Francos), payment services (Worldline R&D) and Loire Valley château tourism — all fronts where an augmented site makes the difference. Quote depending on project complexity, EU hosting, code and data yours. On-site Blois kick-off, remote iterations.",
         whyHere: [
           "Blois web & SaaS projects: configurators and supplier portals for the automotive aftermarket (Phinia Delphi France, Valeo), multilingual cosmetics-perfumery stores for the Cosmetic Valley sector (Sisley/Francos), business interfaces for payment services (Worldline R&D) and booking sites for Loire Valley hotels and heritage venues.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick. An asset alongside the local pool of web profiles trained at IUT de Blois (BUT MMI, UX2i degree).",
@@ -150,7 +150,7 @@ export const BLOIS_COPY: VilleCopy = {
           {
             step: "Scoping in Blois",
             detail:
-              "On-site workshop — at the plant HQ on Boulevard de l'Industrie, in the cosmetics workshop, at the Le Lab incubator or in your town-centre shop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop — at the plant HQ on Boulevard de l'Industrie, in the cosmetics workshop, at the Le Lab incubator or in your town-centre shop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -222,7 +222,7 @@ export const BLOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site, including during the Loire Valley tourist high season. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Blois-area provider — or taken over by your in-house teams.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site, including during the Loire Valley tourist high season. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Blois-area provider — or taken over by your in-house teams.",
       },
     },
   },

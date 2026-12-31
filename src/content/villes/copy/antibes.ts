@@ -46,17 +46,17 @@ export const ANTIBES_COPY: VilleCopy = {
       en: "Coaching un-à-un à Antibes pour dirigeants de TPE/PME : sessions individuelles sur site ou en visio pour monter en compétence IA opérationnelle, sans jargon, sur vos vrais sujets (yachting, hôtellerie, BTP, commerce, tech).",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à Antibes : plateformes sur mesure pour brokers yachting, hôtels du Cap, restaurants de Juan-les-Pins ou artisans du BTP — multilingue, conversion optimisée, intégrations métier (PMS, CRM, agents conversationnels).",
-      en: "Sites web & SaaS IA à Antibes : plateformes sur mesure pour brokers yachting, hôtels du Cap, restaurants de Juan-les-Pins ou artisans du BTP — multilingue, conversion optimisée, intégrations métier (PMS, CRM, agents conversationnels).",
+      fr: "Sites web et logiciels en ligne IA à Antibes : plateformes sur mesure pour brokers yachting, hôtels du Cap, restaurants de Juan-les-Pins ou artisans du BTP — multilingue, conversion optimisée, intégrations métier (PMS, CRM, agents conversationnels).",
+      en: "Sites web et logiciels en ligne IA à Antibes : plateformes sur mesure pour brokers yachting, hôtels du Cap, restaurants de Juan-les-Pins ou artisans du BTP — multilingue, conversion optimisée, intégrations métier (PMS, CRM, agents conversationnels).",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Antibes n'a pas un mais trois moteurs économiques que peu de villes cumulent : Port Vauban, la plus grande marina d'Europe (environ 1 500 anneaux, yachts jusqu'à 160 m, chantier de refit de 16 000 m², transformation à 135 M€ par l'Atelier Philippe Prost), un débordement IT direct de Sophia Antipolis à 7 km (Amadeus et ses plus de 4 200 collaborateurs, Intel, STMicroelectronics) et un tourisme premium structuré autour de Juan-les-Pins et du festival Jazz à Juan. Axion-IA.com conçoit à Antibes des sites web et plateformes SaaS augmentés par l'IA pour ces écosystèmes : brokers et agences d'équipage du quartier IYCA, hôtels du Cap et de Juan-les-Pins, éditeurs logiciels proches du technopôle, commerces et artisans du Safranier. Code sur mesure, multilingue natif, hébergement Union européenne RGPD, zéro lock-in éditeur.",
+        hero: "Antibes n'a pas un mais trois moteurs économiques que peu de villes cumulent : Port Vauban, la plus grande marina d'Europe (environ 1 500 anneaux, yachts jusqu'à 160 m, chantier de refit de 16 000 m², transformation à 135 M€ par l'Atelier Philippe Prost), un débordement IT direct de Sophia Antipolis à 7 km (Amadeus et ses plus de 4 200 collaborateurs, Intel, STMicroelectronics) et un tourisme premium structuré autour de Juan-les-Pins et du festival Jazz à Juan. Axion-IA.com conçoit à Antibes des sites web et plateformes en ligne augmentés par l'IA pour ces écosystèmes : brokers et agences d'équipage du quartier IYCA, hôtels du Cap et de Juan-les-Pins, éditeurs logiciels proches du technopôle, commerces et artisans du Safranier. Code sur mesure, multilingue natif, hébergement Union européenne RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le superyachting de Port Vauban impose des sites web techniques que les CMS génériques traitent mal : fiches yachts multilingues (FR/EN/IT/RU), passerelles vers les bases de brokerage et les plateformes d'annonces, espaces équipage. Nous travaillons avec la réalité des acteurs locaux du quartier IYCA — brokers façon Edmiston ou Northrop & Johnson, agences de placement et de formation type Fraser/The Crew Network, YPI CREW, Bluewater Antibes.",
-          "La proximité immédiate de Sophia Antipolis (plus de 30 000 emplois, Amadeus en plein recrutement, 7 écoles d'ingénieurs) crée un vivier d'éditeurs logiciels et de scale-ups qui ont besoin de plateformes SaaS IA-native : chatbot RAG sur documentation, recherche sémantique, agents conversationnels — sans repartir d'un template Webflow figé.",
+          "La proximité immédiate de Sophia Antipolis (plus de 30 000 emplois, Amadeus en plein recrutement, 7 écoles d'ingénieurs) crée un vivier d'éditeurs logiciels et de scale-ups qui ont besoin de plateformes en ligne IA-native : chatbot RAG sur documentation, recherche sémantique, agents conversationnels — sans repartir d'un template Webflow figé.",
           "Le tourisme premium d'Antibes-Juan-les-Pins (festival Jazz à Juan à la Pinède Gould, hôtels 4 et 5 étoiles du Cap d'Antibes, rénovation des plages à 20 M€) demande des sites de réservation rapides, multilingues et connectés aux PMS et channel managers, pas des vitrines lentes qui plombent les conversions en haute saison.",
           "La reconversion du site Marineland (fermé en janvier 2025, transformé en So.Blue Hôtel, avec Aquasplash et Adventure Golf maintenus) et le tissu d'artisans d'art du Safranier (céramique, verrerie, bijouterie, fonte à la cire perdue) montrent une économie en mutation : nous construisons aussi bien des e-boutiques multi-CMS pour ces commerces que des plateformes pour les nouveaux acteurs loisirs.",
         ],
@@ -64,7 +64,7 @@ export const ANTIBES_COPY: VilleCopy = {
           {
             step: "Cadrage produit",
             detail:
-              "Un atelier de cadrage à distance pour définir le périmètre exact : type de plateforme (site brokerage yachting, réservation hôtelière, SaaS métier, e-boutique artisan), langues cibles (FR/EN/IT/RU selon la clientèle internationale du port), intégrations attendues (PMS, CRM, bases de brokerage, channel manager) et budget de performance Web Vitals.",
+              "Un atelier de cadrage à distance pour définir le périmètre exact : type de plateforme (site brokerage yachting, réservation hôtelière, logiciel métier en ligne, e-boutique artisan), langues cibles (FR/EN/IT/RU selon la clientèle internationale du port), intégrations attendues (PMS, CRM, bases de brokerage, channel manager) et budget de performance Web Vitals.",
           },
           {
             step: "Kick-off à Antibes",
@@ -102,9 +102,9 @@ export const ANTIBES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native ou refonte plateforme",
+            price: "Logiciel en ligne IA-native ou refonte plateforme",
             detail:
-              "Pour les groupes hôteliers premium du Cap d'Antibes, acteurs structurés du yachting ou éditeurs logiciels du technopôle : plateforme SaaS IA-native, RAG sur documentation, agents conversationnels, intégrations avancées et gouvernance des données.",
+              "Pour les groupes hôteliers premium du Cap d'Antibes, acteurs structurés du yachting ou éditeurs logiciels du technopôle : plateforme en ligne IA-native, RAG sur documentation, agents conversationnels, intégrations avancées et gouvernance des données.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -124,11 +124,11 @@ export const ANTIBES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les éditeurs logiciels et scale-ups proches de Sophia Antipolis ?",
-            a: "Oui. Sophia Antipolis, en partie sur la commune d'Antibes, concentre plus de 30 000 emplois et un vivier d'éditeurs (écosystème Amadeus, ingénieurs des écoles du technopôle). Pour ces structures, nous concevons des plateformes SaaS IA-native : chatbot RAG sur votre documentation, recherche sémantique, agents conversationnels, copilotes internes — en code custom, hébergés en Union européenne, sans lock-in éditeur.",
+            a: "Oui. Sophia Antipolis, en partie sur la commune d'Antibes, concentre plus de 30 000 emplois et un vivier d'éditeurs (écosystème Amadeus, ingénieurs des écoles du technopôle). Pour ces structures, nous concevons des plateformes en ligne IA-native : chatbot RAG sur votre documentation, recherche sémantique, agents conversationnels, copilotes internes — en code custom, hébergés en Union européenne, sans lock-in éditeur.",
           },
           {
             q: "Sous combien de temps puis-je avoir un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité. Pour une e-boutique d'artisan du Safranier ou une vitrine de commerce, le chiffrage est rapide ; pour un portail brokerage yachting multilingue avec intégrations ou un SaaS IA-native, il faut un court cadrage pour préciser le périmètre avant de chiffrer.",
+            a: "À partir de 24 à 48 h selon la complexité. Pour une e-boutique d'artisan du Safranier ou une vitrine de commerce, le chiffrage est rapide ; pour un portail brokerage yachting multilingue avec intégrations ou un logiciel en ligne IA-native, il faut un court cadrage pour préciser le périmètre avant de chiffrer.",
           },
           {
             q: "Comment garantissez-vous la conformité RGPD pour une clientèle internationale fortunée ?",
@@ -136,7 +136,7 @@ export const ANTIBES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement clair : périmètre, livrables et budget fixés au devis, sans dérive horaire cachée. Devis à partir de 24 à 48 h selon la complexité. Sites et plateformes multilingues (FR/EN/IT/RU selon la clientèle internationale du port), optimisés mobile et Web Vitals pour tenir la charge en haute saison. Hébergement Union européenne par défaut, DPA et conformité RGPD, DPO sur demande. Aucun lock-in : code, contenus, accès et modèles IA restent à vous, transférables à tout intégrateur de la Côte d'Azur ou repris en interne après la mission.",
+          "Engagement clair : périmètre, livrables et budget fixés au devis, sans dérive horaire cachée. Devis selon la complexité. Sites et plateformes multilingues (FR/EN/IT/RU selon la clientèle internationale du port), optimisés mobile et Web Vitals pour tenir la charge en haute saison. Hébergement Union européenne par défaut, DPA et conformité RGPD, DPO sur demande. Aucun lock-in : code, contenus, accès et modèles IA restent à vous, transférables à tout intégrateur de la Côte d'Azur ou repris en interne après la mission.",
       },
       en: {
         hero: "Antibes runs on three economic engines few cities combine: Port Vauban, Europe's largest marina (around 1,500 berths, yachts up to 160 m, a 16,000 m² refit yard, a €135M transformation by Atelier Philippe Prost), a direct IT spillover from Sophia Antipolis 7 km away (Amadeus and its 4,200-plus staff, Intel, STMicroelectronics), and premium tourism built around Juan-les-Pins and the Jazz à Juan festival. In Antibes, Axion-IA.com designs AI-augmented websites and SaaS platforms for these ecosystems: brokers and crew agencies of the IYCA district, hotels of the Cap and Juan-les-Pins, software publishers near the technopole, shops and artisans of the Safranier quarter. Custom code, native multilingual support, European Union GDPR hosting, zero vendor lock-in.",

@@ -53,10 +53,10 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les acteurs de la Cité Descartes, à Champs-sur-Marne (77). Ce technopôle de 123 hectares concentre environ un quart de la R&D française sur la ville durable, autour de l'Université Gustave Eiffel, d'ESIEE Paris, de l'École des Ponts ParisTech, du CSTB et de l'institut Efficacity. Nous y bâtissons des plateformes IA-native pour les jeunes pousses deep-tech issues de la recherche, les bureaux d'études en ingénierie urbaine et du bâtiment, et les sièges d'entreprises de services implantés sur le campus — chatbot RAG, recherche sémantique, espace client, qualification automatique des leads. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour les acteurs de la Cité Descartes, à Champs-sur-Marne (77). Ce technopôle de 123 hectares concentre environ un quart de la R&D française sur la ville durable, autour de l'Université Gustave Eiffel, d'ESIEE Paris, de l'École des Ponts ParisTech, du CSTB et de l'institut Efficacity. Nous y bâtissons des plateformes IA-native pour les jeunes pousses deep-tech issues de la recherche, les bureaux d'études en ingénierie urbaine et du bâtiment, et les sièges d'entreprises de services implantés sur le campus — chatbot RAG, recherche sémantique, espace client, qualification automatique des leads. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "L'écosystème ville durable de la Cité Descartes (Université Gustave Eiffel, CSTB, Efficacity dans le bâtiment Bienvenüe, chambre climatique Sense-City) génère des besoins de plateformes capables de traiter de la donnée technique : rapports d'études thermiques, géomatique, documentation réglementaire du bâtiment.",
-          "Les jeunes pousses deep-tech issues de l'Incubateur Descartes et des filières IA d'ESIEE Paris ont besoin de sites et de SaaS IA-native dès l'amorçage — qualification de leads, démos interactives, espace investisseur — sans s'enfermer dans un CMS propriétaire.",
+          "Les jeunes pousses deep-tech issues de l'Incubateur Descartes et des filières IA d'ESIEE Paris ont besoin de sites et de logiciels en ligne IA-native dès l'amorçage — qualification de leads, démos interactives, espace investisseur — sans s'enfermer dans un CMS propriétaire.",
           "Les bureaux d'études et sociétés d'ingénierie du campus veulent automatiser la production documentaire technique et la réponse aux appels d'offres directement dans leur plateforme web, pas via un outil tiers déconnecté.",
           "Les sièges implantés à Descartes (CASDEN Banque Populaire, CELESTE, UGAP) et les PME de services de l'est francilien cherchent des refontes web augmentées par l'IA pensées pour la conformité RGPD et la souveraineté des données.",
         ],
@@ -74,7 +74,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou du SaaS avec couche IA : RAG sur vos référentiels techniques, génération assistée de contenus, agents conversationnels. Hébergement UE conforme RGPD, sélection des modèles (Mistral, Claude, open-source) justifiée selon vos contraintes de souveraineté.",
+              "Développement du site ou du logiciel en ligne avec couche IA : RAG sur vos référentiels techniques, génération assistée de contenus, agents conversationnels. Hébergement UE conforme RGPD, sélection des modèles (Mistral, Claude, open-source) justifiée selon vos contraintes de souveraineté.",
           },
           {
             step: "Recette et e-commerce",
@@ -96,7 +96,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme web ou SaaS IA-native",
+            price: "Plateforme web ou logiciel en ligne IA-native",
             detail:
               "Pour bureaux d'études en ingénierie urbaine et du bâtiment, éditeurs logiciels et PME de services de la Cité Descartes : plateforme avec RAG sur documentation technique, espace client, recherche sémantique et briques e-commerce multi-CMS.",
           },
@@ -116,7 +116,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes IA pour les jeunes pousses de l'Incubateur Descartes ?",
-            a: "Oui. Pour les deep-tech issues de l'Incubateur Descartes et des filières IA d'ESIEE Paris ou de l'Université Gustave Eiffel, nous concevons des sites et SaaS IA-native dès l'amorçage : qualification automatique des leads, démos interactives, chatbot RAG sur votre documentation. Le devis est remis à partir de 24-48 h selon la complexité, et vous gardez la pleine propriété du code.",
+            a: "Oui. Pour les deep-tech issues de l'Incubateur Descartes et des filières IA d'ESIEE Paris ou de l'Université Gustave Eiffel, nous concevons des sites et logiciels en ligne IA-native dès l'amorçage : qualification automatique des leads, démos interactives, chatbot RAG sur votre documentation. Le devis est remis à partir de 24-48 h selon la complexité, et vous gardez la pleine propriété du code.",
           },
           {
             q: "Pouvez-vous intégrer de la donnée technique du bâtiment ou de l'ingénierie urbaine ?",
@@ -124,7 +124,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec plusieurs CMS ou uniquement en code sur mesure ?",
-            a: "Les deux. Selon votre besoin — site vitrine, e-commerce, SaaS métier — nous proposons une solution multi-CMS ou un développement custom. L'IA s'intègre dans les deux cas, et nous évitons tout verrou éditeur : votre plateforme reste reprenable par n'importe quel prestataire de Marne-la-Vallée ou de l'est francilien.",
+            a: "Les deux. Selon votre besoin — site vitrine, e-commerce, logiciel métier en ligne — nous proposons une solution multi-CMS ou un développement custom. L'IA s'intègre dans les deux cas, et nous évitons tout verrou éditeur : votre plateforme reste reprenable par n'importe quel prestataire de Marne-la-Vallée ou de l'est francilien.",
           },
           {
             q: "Où sont hébergées les données de ma plateforme ?",
@@ -136,10 +136,10 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Aucun verrou éditeur : code, contenus et intégrations IA restent votre propriété, plateforme reprenable par tout prestataire de l'est francilien ou par vos équipes internes. Optimisation Web Vitals et accessibilité incluses. Vos référents internes formés sont autonomes après la mise en production.",
+          "Devis remis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Aucun verrou éditeur : code, contenus et intégrations IA restent votre propriété, plateforme reprenable par tout prestataire de l'est francilien ou par vos équipes internes. Optimisation Web Vitals et accessibilité incluses. Vos référents internes formés sont autonomes après la mise en production.",
       },
       en: {
-        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for the players of the Cité Descartes, in Champs-sur-Marne (77). This 123-hectare technology cluster concentrates around a quarter of France's R&D on the sustainable city, around Université Gustave Eiffel, ESIEE Paris, École des Ponts ParisTech, the CSTB and the Efficacity institute. We build AI-native platforms for deep-tech startups born from research, urban and building engineering consultancies, and the corporate offices located on the campus — RAG chatbot, semantic search, client portal, automatic lead qualification. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and online software platforms for the players of the Cité Descartes, in Champs-sur-Marne (77). This 123-hectare technology cluster concentrates around a quarter of France's R&D on the sustainable city, around Université Gustave Eiffel, ESIEE Paris, École des Ponts ParisTech, the CSTB and the Efficacity institute. We build AI-native platforms for deep-tech startups born from research, urban and building engineering consultancies, and the corporate offices located on the campus — RAG chatbot, semantic search, client portal, automatic lead qualification. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "The sustainable-city ecosystem of the Cité Descartes (Université Gustave Eiffel, CSTB, Efficacity in the Bienvenüe building, Sense-City climate chamber) generates a need for platforms able to process technical data: thermal study reports, geomatics, building regulatory documentation.",
           "Deep-tech startups from the Incubateur Descartes and ESIEE Paris's AI streams need AI-native sites and SaaS from seed stage — lead qualification, interactive demos, investor portal — without being locked into a proprietary CMS.",
@@ -202,7 +202,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you build AI platforms for Incubateur Descartes startups?",
-            a: "Yes. For deep-techs from the Incubateur Descartes and the AI streams of ESIEE Paris or Université Gustave Eiffel, we build AI-native sites and SaaS from seed stage: automatic lead qualification, interactive demos, RAG chatbot on your documentation. The quote is issued from 24-48 hours depending on complexity, and you keep full ownership of the code.",
+            a: "Yes. For deep-techs from the Incubateur Descartes and the AI streams of ESIEE Paris or Université Gustave Eiffel, we build AI-native sites and online software from seed stage: automatic lead qualification, interactive demos, RAG chatbot on your documentation. The quote is issued from 24-48 hours depending on complexity, and you keep full ownership of the code.",
           },
           {
             q: "Can you integrate building or urban-engineering technical data?",

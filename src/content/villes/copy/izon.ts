@@ -46,8 +46,8 @@ export const IZON_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Izon : sessions individuelles en chai, atelier ou visio pour vignerons, artisans, commerçants et professions libérales du Libournais souhaitant piloter l'IA en autonomie.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Izon : plateformes et SaaS IA sur mesure pour vignerons et artisans — boutiques en ligne, oenotourisme, configurateurs de devis et portails clients connectés à vos outils.",
-      en: "Sites web augmentés à Izon : plateformes et SaaS IA sur mesure pour vignerons et artisans — boutiques en ligne, oenotourisme, configurateurs de devis et portails clients connectés à vos outils.",
+      fr: "Sites web augmentés à Izon : plateformes et logiciels en ligne IA sur mesure pour vignerons et artisans — boutiques en ligne, oenotourisme, configurateurs de devis et portails clients connectés à vos outils.",
+      en: "Sites web augmentés à Izon : plateformes et logiciels en ligne IA sur mesure pour vignerons et artisans — boutiques en ligne, oenotourisme, configurateurs de devis et portails clients connectés à vos outils.",
     },
   },
   faqGeolocalisee: [

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Williams intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
+    "Axion-IA.com accompagne les TPE et PME de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Notre équipe intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Williams intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
+    "Axion-IA.com accompagne les TPE et PME de Saintes, sous-préfecture de Charente-Maritime de 25 400 habitants, deuxième pôle urbain du département après La Rochelle. Le tissu local est dominé par le tertiaire (administration, banque, santé, éducation), un pôle commercial régional, le siège de Coop Atlantique (première coopérative de consommateurs de France) et quelques activités industrielles ciblées (électronique, dépôt SNCF, levage). Notre équipe intervient sur site pour cadrer et déployer les cas d'usage IA en code custom.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les TPE et PME locales. Williams réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
+    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas d'outil à assembler). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les TPE et PME locales. Williams réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas de no-code). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
+    "Axion-IA.com est un cabinet d'IA appliquée qui se déplace à Saintes (17100, Charente-Maritime) pour accompagner les TPE et PME locales. Notre équipe réalise des audits de processus, prototype et implémente des solutions IA en code custom (Python/TypeScript, pas d'outil à assembler). Audits Sur place à partir de {{price:audit-flash|flat}}. Nous couvrons le tertiaire administratif et bancaire, la santé, le siège de Coop Atlantique, le pôle commercial régional, le dépôt ferroviaire SNCF et le tissu touristique gallo-romain.",
   seoHook: "tertiaire & coopératif Charente-Maritime",
   ecosystemFr:
     "Saintes est sous-préfecture de Charente-Maritime et deuxième pôle urbain du département. L'économie repose sur le tertiaire (administration, justice, banques, éducation, santé), le commerce régional, le siège de Coop Atlantique (première coopérative de consommateurs de France), un dépôt ferroviaire SNCF et quelques industries de niche (électronique, équipements de levage). Le patrimoine gallo-romain et médiéval soutient un tissu touristique structurant.",
@@ -32,8 +32,8 @@ export const SAINTES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, selon les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
-      en: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Williams intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, selon les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
+      fr: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Notre équipe intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, selon les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
+      en: "Audit IA à Saintes pour TPE/PME tertiaires, commerces, structures coopératives et acteurs touristiques. Notre équipe intervient sur site pour saisir le fonctionnement global de votre structure saintaise et prioriser, selon les gains les plus importants à viser, des usages IA réalistes à 90 jours.",
     },
     interventions: {
       fr: "Interventions ponctuelles à Saintes pour PME tertiaires, agences bancaires régionales, acteurs du tourisme patrimonial. Refonte prompts, intégration LLM via APIs, debug de pipelines IA existants.",
@@ -51,18 +51,18 @@ export const SAINTES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Saintes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Saintes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saintes des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Saintes, itérations à distance.",
         whyHere: [
           "Économie tertiaire et coopérative dominante : avec le siège de Coop Atlantique, première coopérative de consommateurs de France, et un pôle commercial régional sur la rive droite de la Charente, on construit des portails adhérents, des back-offices augmentés par recherche sémantique et des boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) reliées à votre SI.",
           "Sous-préfecture dense en services administratifs, agences bancaires régionales et établissements de santé : nos chatbots RAG multilingues et agents conversationnels automatisent l'accueil, la prise de rendez-vous, l'orientation des usagers et la recherche documentaire, calibrés pour des données personnelles, médicales et financières hébergées en UE.",
           "Tourisme patrimonial gallo-romain (Arc de Germanicus, amphithéâtre romain, abbaye aux Dames et son festival de musiques anciennes) : on déploie des sites vitrines multilingues mobile-first, des parcours de visite augmentés, de la billetterie en ligne et un assistant de séjour pour capter la clientèle de passage le long de l'A10 entre Bordeaux et Poitiers.",
-          "Pôle industriel et ferroviaire structuré sur la ZAC des Charriers (65 hectares, environ 94 entreprises) : Technicentre SNCF, Saintronic (électronique, ex-CIT-Alcatel, groupe Methusa), Cefam Atlas (équipements de levage) ou Eimm (maintenance ferroviaire). On greffe l'IA sur l'existant via widget, API ou plugin, sans refonte coûteuse, ou on bâtit une vitrine e-commerce et un SaaS métier sur mesure.",
+          "Pôle industriel et ferroviaire structuré sur la ZAC des Charriers (65 hectares, environ 94 entreprises) : Technicentre SNCF, Saintronic (électronique, ex-CIT-Alcatel, groupe Methusa), Cefam Atlas (équipements de levage) ou Eimm (maintenance ferroviaire). On greffe l'IA sur l'existant via widget, API ou plugin, sans refonte coûteuse, ou on bâtit une vitrine e-commerce et un logiciel en ligne métier sur mesure.",
         ],
         methodology: [
           {
             step: "Cadrage à Saintes",
             detail:
-              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -100,7 +100,7 @@ export const SAINTES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail adhérents sur mesure pour les acteurs structurants du tertiaire, de la distribution coopérative ou de l'industrie de la ZAC des Charriers, IA intégrée et branchée sur votre SI (CRM, ERP, GMAO ferroviaire).",
           },
@@ -126,7 +126,7 @@ export const SAINTES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec l'industrie ferroviaire et électronique de la ZAC des Charriers ?",
-            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des SaaS métiers branchés sur vos ERP et GMAO, livrés avec le code chez vous.",
+            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des logiciels en ligne métiers branchés sur vos ERP et GMAO, livrés avec le code dans votre entreprise.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -134,21 +134,21 @@ export const SAINTES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire de Charente-Maritime ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire de Charente-Maritime ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Saintes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Saintes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saintes des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième ville de Charente-Maritime, sous-préfecture au tissu fait de tertiaire administratif et bancaire, de santé de proximité, de grande distribution coopérative autour de Coop Atlantique, d'un pôle industriel structuré sur la ZAC des Charriers (Technicentre SNCF, Saintronic, Cefam Atlas) et d'un tourisme gallo-romain (Arc de Germanicus, amphithéâtre, abbaye aux Dames). Devis selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Saintes, itérations à distance.",
         whyHere: [
           "Économie tertiaire et coopérative dominante : avec le siège de Coop Atlantique, première coopérative de consommateurs de France, et un pôle commercial régional sur la rive droite de la Charente, on construit des portails adhérents, des back-offices augmentés par recherche sémantique et des boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) reliées à votre SI.",
           "Sous-préfecture dense en services administratifs, agences bancaires régionales et établissements de santé : nos chatbots RAG multilingues et agents conversationnels automatisent l'accueil, la prise de rendez-vous, l'orientation des usagers et la recherche documentaire, calibrés pour des données personnelles, médicales et financières hébergées en UE.",
           "Tourisme patrimonial gallo-romain (Arc de Germanicus, amphithéâtre romain, abbaye aux Dames et son festival de musiques anciennes) : on déploie des sites vitrines multilingues mobile-first, des parcours de visite augmentés, de la billetterie en ligne et un assistant de séjour pour capter la clientèle de passage le long de l'A10 entre Bordeaux et Poitiers.",
-          "Pôle industriel et ferroviaire structuré sur la ZAC des Charriers (65 hectares, environ 94 entreprises) : Technicentre SNCF, Saintronic (électronique, ex-CIT-Alcatel, groupe Methusa), Cefam Atlas (équipements de levage) ou Eimm (maintenance ferroviaire). On greffe l'IA sur l'existant via widget, API ou plugin, sans refonte coûteuse, ou on bâtit une vitrine e-commerce et un SaaS métier sur mesure.",
+          "Pôle industriel et ferroviaire structuré sur la ZAC des Charriers (65 hectares, environ 94 entreprises) : Technicentre SNCF, Saintronic (électronique, ex-CIT-Alcatel, groupe Methusa), Cefam Atlas (équipements de levage) ou Eimm (maintenance ferroviaire). On greffe l'IA sur l'existant via widget, API ou plugin, sans refonte coûteuse, ou on bâtit une vitrine e-commerce et un logiciel en ligne métier sur mesure.",
         ],
         methodology: [
           {
             step: "Cadrage à Saintes",
             detail:
-              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, en centre-ville rive droite de la Charente ou sur la ZAC des Charriers : objectifs, parcours utilisateurs, audit de la stack et des contenus, lecture de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const SAINTES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
+              "Code source, bases de données et modèles livrés dans votre entreprise, hébergement UE possible. Documentation et passation à vos équipes ou à votre prestataire de Charente-Maritime : vous pilotez l'outil en autonomie, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -212,7 +212,7 @@ export const SAINTES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec l'industrie ferroviaire et électronique de la ZAC des Charriers ?",
-            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des SaaS métiers branchés sur vos ERP et GMAO, livrés avec le code chez vous.",
+            a: "Oui. Pour les acteurs industriels du bassin saintais — Technicentre SNCF, Saintronic (électronique), Cefam Atlas (levage), Eimm (maintenance ferroviaire) ou les PME de la ZAC des Charriers — on construit des portails techniques, des outils de recherche documentaire sur la maintenance, des automatisations back-office et des logiciels en ligne métiers branchés sur vos ERP et GMAO, livrés avec le code dans votre entreprise.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -220,7 +220,7 @@ export const SAINTES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire de Charente-Maritime ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou commerciale. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et anticipant l'AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. Solution transférable à tout prestataire de Charente-Maritime ou reprise en interne par vos équipes.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const SAINTES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA à Saintes ?",
-      a: "Audits Sur place à partir de {{price:audit-flash|flat}} pour 4 heures sur site à Saintes. Tarifs publics sur axion-ia.com/tarifs. Devis personnalisé sous 48 h pour missions plus longues.",
+      a: "Audits Sur place à partir de {{price:audit-flash|flat}} pour 4 heures sur site à Saintes. Tarifs publics sur axion-ia.com/tarifs. Devis personnalisé pour missions plus longues.",
     },
     {
       q: "Intervenez-vous à Saintes et dans les communes voisines ?",
@@ -236,7 +236,7 @@ export const SAINTES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Saintes ?",
-      a: "Williams intervient à Saintes dans les 5 à 7 jours ouvrés après signature du devis. L'Audit sur place débouche sur un rendu écrit.",
+      a: "Notre équipe intervient à Saintes après signature du devis. L'Audit sur place débouche sur un rendu écrit.",
     },
     {
       q: "Comment Axion-IA.com assure-t-elle la conformité RGPD à Saintes ?",

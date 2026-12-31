@@ -281,7 +281,7 @@ function LignePiece({
                   <span className="font-medium">{s.signataireNom}</span>
                   {s.signataireQualite !== null ? ` (${s.signataireQualite})` : ""}
                   <span className="block text-[color:var(--color-admin-fg-muted)]">
-                    {`${nomPartie(s.partie)} · ${horodatageParis.format(s.signeAt)} · ${LIBELLE_METHODE[s.methode] ?? s.methode} · ${LIBELLE_PROVIDER[s.provider] ?? s.provider}`}
+                    {`${nomPartie(s.partie, piece.type)} · ${horodatageParis.format(s.signeAt)} · ${LIBELLE_METHODE[s.methode] ?? s.methode} · ${LIBELLE_PROVIDER[s.provider] ?? s.provider}`}
                   </span>
                   {insertionTardive ? (
                     <span className="block text-[color:var(--color-admin-danger)]">
@@ -331,7 +331,7 @@ function LignePiece({
         )}
         {piece.partiesManquantes.length > 0 && piece.annuleeAt === null ? (
           <span className="block text-[color:var(--color-admin-fg-muted)]">
-            {`Manque : ${piece.partiesManquantes.map((p) => nomPartie(p)).join(", ")}`}
+            {`Manque : ${piece.partiesManquantes.map((p) => nomPartie(p, piece.type)).join(", ")}`}
           </span>
         ) : null}
       </td>

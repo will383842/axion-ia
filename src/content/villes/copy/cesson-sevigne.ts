@@ -38,8 +38,8 @@ export const CESSON_SEVIGNE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Cesson-Sévigné : formats adaptés aux équipes tech, ESN, startups. Vos développeurs et data scientists repartent autonomes sur les derniers outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Cesson-Sévigné : intégration LLMs dans produits SaaS, agents conversationnels, RAG documentaire, automatisation tests, pipelines MLOps. Écosystème Rennes Atalante.",
-      en: "Implémentation IA à Cesson-Sévigné : intégration LLMs dans produits SaaS, agents conversationnels, RAG documentaire, automatisation tests, pipelines MLOps. Écosystème Rennes Atalante.",
+      fr: "Implémentation IA à Cesson-Sévigné : intégration LLMs dans produits en ligne, agents conversationnels, RAG documentaire, automatisation tests, pipelines MLOps. Écosystème Rennes Atalante.",
+      en: "Implémentation IA à Cesson-Sévigné : intégration LLMs dans produits en ligne, agents conversationnels, RAG documentaire, automatisation tests, pipelines MLOps. Écosystème Rennes Atalante.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Cesson-Sévigné : sessions dans vos bureaux Atalante, en coworking ou en visio. CTO, tech leads, dirigeants ESN, fondateurs startups de la métropole rennaise.",
@@ -53,7 +53,7 @@ export const CESSON_SEVIGNE_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les ESN et éditeurs logiciels bretons ?",
-      a: "Oui, nous accompagnons les TPE et PME du numérique à Cesson-Sévigné sur leurs cas IA : intégration LLMs dans produits SaaS, RAG documentaire, automatisation tests, pipelines MLOps, agents conversationnels pour support client.",
+      a: "Oui, nous accompagnons les TPE et PME du numérique à Cesson-Sévigné sur leurs cas IA : intégration LLMs dans produits en ligne, RAG documentaire, automatisation tests, pipelines MLOps, agents conversationnels pour support client.",
     },
     {
       q: "Accompagnez-vous les startups deeptech de Rennes Atalante ?",

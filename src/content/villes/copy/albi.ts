@@ -52,10 +52,10 @@ export const ALBI_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Albi des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très typé : la filière galénique et santé structurée autour de RAPSODEE et de la plateforme GALA d'IMT Mines Albi-Carmaux et de l'écosystème Pierre Fabre dans le Tarn, l'industrie de précision en petites séries de la Nouvelle Fonderie Gillet, les startups deep-tech du technopôle Albi-InnoProd, l'artisanat du pastel et le tourisme patrimonial à forte billetterie de la Cité épiscopale UNESCO. Nous livrons du code propriétaire, hébergé en UE et conforme RGPD, avec chatbot RAG, recherche sémantique et automatisations métier intégrées à vos outils existants.",
+        hero: "Axion-IA.com conçoit à Albi des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique très typé : la filière galénique et santé structurée autour de RAPSODEE et de la plateforme GALA d'IMT Mines Albi-Carmaux et de l'écosystème Pierre Fabre dans le Tarn, l'industrie de précision en petites séries de la Nouvelle Fonderie Gillet, les startups deep-tech du technopôle Albi-InnoProd, l'artisanat du pastel et le tourisme patrimonial à forte billetterie de la Cité épiscopale UNESCO. Nous livrons du code propriétaire, hébergé en UE et conforme RGPD, avec chatbot RAG, recherche sémantique et automatisations métier intégrées à vos outils existants.",
         whyHere: [
           "Albi est un pôle galénique et santé réel : la plateforme GALA et le centre RAPSODEE (UMR CNRS 5302) d'IMT Mines Albi-Carmaux, couplés à l'écosystème Pierre Fabre du Tarn, génèrent un besoin de plateformes IA traçables (documentation réglementaire, recherche de formulations, gestion de protocoles) que nous concevons sur mesure.",
-          "Le technopôle Albi-InnoProd (46 ha en bordure de rocade, halls InnoProd et Enermass, ~30 startups et PME) concentre des scale-ups deep-tech en mécatronique, matériaux et énergies renouvelables qui ont besoin de produits SaaS IA-native, pas de sites vitrines génériques.",
+          "Le technopôle Albi-InnoProd (46 ha en bordure de rocade, halls InnoProd et Enermass, ~30 startups et PME) concentre des scale-ups deep-tech en mécatronique, matériaux et énergies renouvelables qui ont besoin de produits en ligne IA-native, pas de sites vitrines génériques.",
           "L'industrie locale en petites séries — type Nouvelle Fonderie Gillet, plus ancienne fonderie de France passée en SCOP — appelle des configurateurs de devis, des portails de suivi de production et des recherches catalogue augmentées par l'IA, intégrés à l'ERP existant.",
           "Le tourisme patrimonial albigeois pèse en volume réel : cathédrale Sainte-Cécile (plus de 800 000 visiteurs par an) et Musée Toulouse-Lautrec (~160 000 visiteurs), plus l'artisanat du pastel (Terre de Pastel, L'Artisan Pastellier) et le vignoble de Gaillac voisin — autant de sites e-commerce, billetteries et boutiques en ligne multilingues que nous construisons avec recommandation IA et UX mobile soignée.",
         ],
@@ -73,7 +73,7 @@ export const ALBI_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS en code propriétaire livré au client, avec couche IA : agents conversationnels, génération de contenu assistée, automatisations métier connectées à vos outils existants (devis fonderie petites séries, suivi protocoles, qualification de leads).",
+              "Développement du site ou de la plateforme en ligne en code propriétaire livré au client, avec couche IA : agents conversationnels, génération de contenu assistée, automatisations métier connectées à vos outils existants (devis fonderie petites séries, suivi protocoles, qualification de leads).",
           },
           {
             step: "Recette et conformité",
@@ -101,9 +101,9 @@ export const ALBI_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
-              "Pour ETI et scale-ups deep-tech du technopôle Albi-InnoProd (mécatronique, matériaux, énergies) : produit SaaS multi-tenant, agents IA, intégrations API et tableaux de bord, code livré et documenté.",
+              "Pour ETI et scale-ups deep-tech du technopôle Albi-InnoProd (mécatronique, matériaux, énergies) : produit en ligne multi-tenant, agents IA, intégrations API et tableaux de bord, code livré et documenté.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -118,7 +118,7 @@ export const ALBI_COPY: VilleCopy = {
             a: "Oui. Albi héberge la plateforme GALA et le centre RAPSODEE d'IMT Mines Albi-Carmaux, et le Tarn concentre l'écosystème Pierre Fabre. Nous concevons pour ces acteurs des plateformes IA traçables — recherche documentaire sur protocoles, chatbot RAG sur documentation réglementaire, recherche de formulations — avec hébergement UE et contraintes de souveraineté des données appliquées dès la conception.",
           },
           {
-            q: "Pouvez-vous intégrer un site ou un SaaS à un ERP industriel albigeois ?",
+            q: "Pouvez-vous intégrer un site ou un logiciel en ligne à un ERP industriel albigeois ?",
             a: "Oui. Pour les industriels en petites séries de l'agglomération, type Nouvelle Fonderie Gillet, nous développons des portails client, configurateurs de devis et suivis de production augmentés par l'IA, connectés à votre ERP existant via API, sans réécrire votre système de gestion.",
           },
           {
@@ -127,7 +127,7 @@ export const ALBI_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "Nous vous remettons un devis à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour les plateformes SaaS sur mesure du technopôle Albi-InnoProd, le chiffrage détaillé suit un atelier de cadrage technique.",
+            a: "Nous vous remettons un devis à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour les plateformes en ligne sur mesure du technopôle Albi-InnoProd, le chiffrage détaillé suit un atelier de cadrage technique.",
           },
           {
             q: "Qui possède le code et les données après le projet ?",
@@ -135,7 +135,7 @@ export const ALBI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous livrons du code source propriétaire, hébergé en Union européenne et conforme RGPD, sans verrou éditeur : vos équipes albigeoises gardent la maîtrise pleine du site, du SaaS et des modèles IA après la mission. Devis remis à partir de 24-48 h selon la complexité, périmètre et livrables définis par écrit avant tout engagement. Optimisation Web Vitals mobile et desktop incluse. Pour les cas santé/galénique liés à l'écosystème RAPSODEE et Pierre Fabre, contraintes de traçabilité et de souveraineté des données appliquées dès la conception.",
+          "Nous livrons du code source propriétaire, hébergé en Union européenne et conforme RGPD, sans verrou éditeur : vos équipes albigeoises gardent la maîtrise pleine du site, du logiciel en ligne et des modèles IA après la mission. Devis remis selon la complexité, périmètre et livrables définis par écrit avant tout engagement. Optimisation Web Vitals mobile et desktop incluse. Pour les cas santé/galénique liés à l'écosystème RAPSODEE et Pierre Fabre, contraintes de traçabilité et de souveraineté des données appliquées dès la conception.",
       },
       en: {
         hero: "In Albi, Axion-IA.com builds AI-augmented websites and SaaS platforms for a highly distinctive local economy: the galenics and health sector structured around the RAPSODEE centre and the GALA platform of IMT Mines Albi-Carmaux and the Pierre Fabre ecosystem in the Tarn, the small-batch precision industry of the Nouvelle Fonderie Gillet, the deep-tech start-ups of the Albi-InnoProd technopole, pastel craftsmanship and the high-footfall heritage tourism of the UNESCO Episcopal City. We deliver proprietary code, hosted in the EU and GDPR-compliant, with RAG chatbots, semantic search and business automations integrated into your existing tools.",
@@ -221,7 +221,7 @@ export const ALBI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We deliver proprietary source code, hosted in the European Union and GDPR-compliant, with no vendor lock-in: your Albi teams keep full control of the site, the SaaS and the AI models after the engagement. Quote provided from 24-48 h depending on complexity, with scope and deliverables defined in writing before any commitment. Web Vitals optimisation for mobile and desktop included. For health/galenics cases tied to the RAPSODEE and Pierre Fabre ecosystem, data traceability and sovereignty constraints are applied from the design stage.",
+          "We deliver proprietary source code, hosted in the European Union and GDPR-compliant, with no vendor lock-in: your Albi teams keep full control of the site, the SaaS and the AI models after the engagement. Quote provided depending on complexity, with scope and deliverables defined in writing before any commitment. Web Vitals optimisation for mobile and desktop included. For health/galenics cases tied to the RAPSODEE and Pierre Fabre ecosystem, data traceability and sovereignty constraints are applied from the design stage.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const ALBI_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com peut-il intervenir à Albi ?",
-      a: "Williams intervient sur site à Albi sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes (audit, formation) peuvent démarrer encore plus rapidement.",
+      a: "Notre équipe intervient sur site à Albi après validation du devis. Les missions courtes (audit, formation) peuvent démarrer encore plus rapidement.",
     },
     {
       q: "Quelles communes autour d'Albi sont couvertes par Axion-IA.com ?",

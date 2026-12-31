@@ -10,9 +10,9 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Choisy-le-Roi (45 946 habitants, Val-de-Marne) dans l'automatisation de leurs processus métiers. La commune, traversée par la Seine, concentre un tissu de petites entreprises de commerce, transport et construction. Axion IA intervient partout en France, dans vos locaux, pour structurer devis, relances, reporting et traitement de documents avec du code IA sur mesure.",
   directAnswerFr:
-    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas de no-code générique : du code propriétaire, conforme RGPD, livré clé en main.",
+    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas d'outil à assembler générique : du code propriétaire, conforme RGPD, livré clé en main.",
   directAnswerEn:
-    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas de no-code générique : du code propriétaire, conforme RGPD, livré clé en main.",
+    "À Choisy-le-Roi, Axion-IA.com propose aux TPE et PME locales (commerce, transport terrestre, construction, services) des audits IA sur site, des interventions ciblées d'automatisation et des implémentations de code IA sur mesure. Notre offre, à partir de {{price:intervention-4h|flat}} pour une intervention en format collectif, est calibrée pour les structures de 1 à 50 salariés qui dominent le tissu économique local. Pas d'outil à assembler générique : du code propriétaire, conforme RGPD, livré clé en main.",
   seoHook: "transports terrestres & commerce gros",
   ecosystemFr:
     "Choisy-le-Roi (Val-de-Marne, 5,43 km², 8 462 habitants/km²) est limitrophe d'Alfortville, Créteil, Orly, Thiais, Valenton, Villeneuve-Saint-Georges et Vitry-sur-Seine. Le tissu économique mélange commerces de détail, transport routier, construction et services aux entreprises. La ville accueille le siège de la Fédération française de volley-ball et conserve une mémoire industrielle (faïencerie Boulenger, tuileries). La proximité immédiate du MIN de Rungis et de l'aéroport de Paris-Orly structure une partie de l'activité logistique locale.",
@@ -39,8 +39,8 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
       en: "Intervention ciblée à Choisy-le-Roi (RER C ou ligne 9 du tramway) pour automatiser un workflow critique : génération de devis, relances clients, extraction de bons de commande. Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas de no-code, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas de no-code, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas d'outil à assembler, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
+      en: "Implémentation de solutions IA sur mesure à Choisy-le-Roi — code propriétaire intégré à vos outils existants (ERP, CRM, comptabilité). Pas d'outil à assembler, pas de dépendance fournisseur tiers. Dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME à Choisy-le-Roi — stratégie IA, cadrage roadmap, formation aux outils. Sessions sur site dès {{price:intervention-dirigeants|flat}}.",
@@ -50,7 +50,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Choisy-le-Roi des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ville à cheval sur la Seine dans l'EPT Grand-Orly Seine Bièvre, tournée vers la logistique fluviale, le génie technique et les services à l'environnement — de l'usine d'eau potable du SEDIF aux entreprises du Parc d'Activités Val de Seine. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Choisy-le-Roi, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Choisy-le-Roi des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Ville à cheval sur la Seine dans l'EPT Grand-Orly Seine Bièvre, tournée vers la logistique fluviale, le génie technique et les services à l'environnement — de l'usine d'eau potable du SEDIF aux entreprises du Parc d'Activités Val de Seine. Devis selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Choisy-le-Roi, itérations à distance.",
         whyHere: [
           "Tissu local Choisy : industriels et fournisseurs techniques du Parc d'Activités Val de Seine (Fedrigoni France pour les papiers spéciaux, Cegelec pour le génie électrique et CVC), TPE/PME du transport terrestre, du commerce de gros et du BTP — portails clients, catalogues et e-commerce B2B augmentés par l'IA.",
           "Services à l'eau et à l'environnement structurants : avec l'usine d'eau potable Edmond-Pépin du SEDIF exploitée par Veolia (La Franciliane) et les obligations de reporting réglementaire (rejets en Seine), nous construisons des plateformes de suivi de données, d'extraction de documents techniques et de génération de rapports de conformité.",
@@ -61,7 +61,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           {
             step: "Cadrage à Choisy-le-Roi",
             detail:
-              "Atelier sur site (Parc d'Activités Val de Seine, centre-ville ou vos locaux le long de la Seine) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (Parc d'Activités Val de Seine, centre-ville ou vos locaux le long de la Seine) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), conformes RGPD. Aucun abonnement imposé : c'est à vous, transférable à tout prestataire ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), conformes RGPD. Aucun abonnement imposé : c'est à vous, transférable à tout prestataire ou repris en interne.",
           },
         ],
         pricing: [
@@ -99,7 +99,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'industrie (type Fedrigoni), le génie technique (type Cegelec) ou les services à l'eau et à l'environnement, IA intégrée, branchée sur votre SI (CRM, ERP, datalake, GED réglementaire).",
           },
@@ -113,7 +113,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Choisy-le-Roi — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app, un catalogue technique ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, utile aussi bien à un transporteur qu'à un industriel du Parc d'Activités Val de Seine.",
+            a: "Oui. On conçoit l'expérience complète à Choisy-le-Roi — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app, un catalogue technique ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, utile aussi bien à un transporteur qu'à un industriel du Parc d'Activités Val de Seine.",
           },
           {
             q: "Pouvez-vous gérer des données réglementaires (eau, environnement, conformité) ?",
@@ -133,10 +133,10 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Val-de-Marne ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Val-de-Marne ou repris en interne.",
       },
       en: {
-        hero: "In Choisy-le-Roi, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A town straddling the Seine within the Grand-Orly Seine Bièvre territory, geared toward river logistics, technical engineering and environmental services — from the SEDIF drinking-water plant to the firms of the Val de Seine business park. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Choisy-le-Roi kick-off, remote iterations.",
+        hero: "In Choisy-le-Roi, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A town straddling the Seine within the Grand-Orly Seine Bièvre territory, geared toward river logistics, technical engineering and environmental services — from the SEDIF drinking-water plant to the firms of the Val de Seine business park. Quote depending on complexity, EU/GDPR hosting, code and data yours. On-site Choisy-le-Roi kick-off, remote iterations.",
         whyHere: [
           "Local Choisy fabric: industrial and technical suppliers of the Val de Seine business park (Fedrigoni France for specialty papers, Cegelec for electrical and HVAC engineering), micro-businesses and SMEs in land transport, wholesale trade and construction — customer portals, catalogues and B2B e-commerce augmented with AI.",
           "Structuring water and environmental services: with the SEDIF Edmond-Pépin drinking-water plant operated by Veolia (La Franciliane) and its regulatory reporting duties (Seine discharges), we build data-tracking platforms, technical-document extraction and compliance-report generation.",
@@ -147,7 +147,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           {
             step: "Scoping in Choisy-le-Roi",
             detail:
-              "On-site workshop (Val de Seine business park, town centre or your riverside offices): goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop (Val de Seine business park, town centre or your riverside offices): goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -219,7 +219,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Val-de-Marne provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Val-de-Marne provider or taken in-house.",
       },
     },
   },
@@ -227,7 +227,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs d'Axion-IA.com pour une intervention à Choisy-le-Roi ?",
-      a: "Nos tarifs publics commencent à {{price:audit-flash|flat}} pour un Audit sur place (4 h sur site), {{price:intervention-4h|flat}} pour une intervention en format collectif et {{price:intervention-dirigeants|flat}} pour une implémentation ou une session un-à-un. Devis personnalisé envoyé sous 48 h.",
+      a: "Nos tarifs publics commencent à {{price:audit-flash|flat}} pour un Audit sur place (4 h sur site), {{price:intervention-4h|flat}} pour une intervention en format collectif et {{price:intervention-dirigeants|flat}} pour une implémentation ou une session un-à-un. Devis personnalisé.",
     },
     {
       q: "Intervenez-vous à Choisy-le-Roi ?",
@@ -235,7 +235,7 @@ export const CHOISY_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une implémentation IA à Choisy-le-Roi ?",
-      a: "Une intervention en format collectif se planifie sous 5 à 10 jours ouvrés. Une implémentation complète (intégration ERP/CRM, automatisations chaînées) prend généralement 3 à 6 semaines selon le périmètre validé en audit.",
+      a: "Une intervention en format collectif se planifie avec vous. Une implémentation complète (intégration ERP/CRM, automatisations chaînées) prend généralement 3 à 6 semaines selon le périmètre validé en audit.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Choisy-le-Roi ?",

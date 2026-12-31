@@ -11,9 +11,9 @@ export const ALFORTVILLE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME d'Alfortville, commune du Val-de-Marne de 45 531 habitants située en bord de Seine au sud-est de Paris. Notre cabinet intervient sur site auprès des commerçants, artisans, restaurateurs et PME industrielles installés à Alfortville, pour automatiser devis, relances clients, facturation et reporting via du code source sur-mesure.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils no-code.",
+    "Axion-IA.com se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils à assembler.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils no-code.",
+    "Axion-IA.com se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils à assembler.",
   seoHook: "commerce détail & services aux PME",
   ecosystemFr:
     "Le tissu économique d'Alfortville s'appuie sur des commerces de proximité, des PME de services, des artisans du BTP et un héritage industriel en bord de Seine. La communauté d'origine arménienne, présente depuis les années 1920, structure une part notable du commerce indépendant. La commune est rattachée à l'EPT Grand Paris Sud Est Avenir et bénéficie de la dynamique du Grand Paris ainsi que des dessertes RER D et bus RATP qui relient Paris en moins de 15 minutes.",
@@ -51,9 +51,9 @@ export const ALFORTVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Alfortville étire ses ~8 700 entreprises sur une presqu'île de 350 hectares au confluent de la Seine et de la Marne : un tissu très majoritairement micro (effectif moyen ~3 salariés) dominé par la logistique urbaine du dernier kilomètre — emmenée par Star's Service, rue Félix Mothiro, 500-999 salariés — le commerce indépendant de la « Petite Arménie » (confection, alimentaire, services), et les travaux publics / réseaux de fluides incarnés par Valentin (filiale EUROVIA). Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA, en code source maîtrisé, hébergés en UE, du commerçant de la rue Étienne-Dolet à la PME logistique des bords de Seine.",
+        hero: "Alfortville étire ses ~8 700 entreprises sur une presqu'île de 350 hectares au confluent de la Seine et de la Marne : un tissu très majoritairement micro (effectif moyen ~3 salariés) dominé par la logistique urbaine du dernier kilomètre — emmenée par Star's Service, rue Félix Mothiro, 500-999 salariés — le commerce indépendant de la « Petite Arménie » (confection, alimentaire, services), et les travaux publics / réseaux de fluides incarnés par Valentin (filiale EUROVIA). Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA, en code source maîtrisé, hébergés en UE, du commerçant de la rue Étienne-Dolet à la PME logistique des bords de Seine.",
         whyHere: [
-          "Logistique du dernier kilomètre sur-représentée : Alfortville héberge Star's Service (livraison urbaine alimentaire et santé, 500-999 salariés) et un écosystème de transport routier de proximité ; nous y construisons des plateformes de suivi de tournées, portails clients de livraison et SaaS de distribution avec recherche sémantique et agents conversationnels.",
+          "Logistique du dernier kilomètre sur-représentée : Alfortville héberge Star's Service (livraison urbaine alimentaire et santé, 500-999 salariés) et un écosystème de transport routier de proximité ; nous y construisons des plateformes de suivi de tournées, portails clients de livraison et logiciels en ligne de distribution avec recherche sémantique et agents conversationnels.",
           "Commerce indépendant de la « Petite Arménie » (7 000-9 000 personnes, filière historique confection et alimentaire issue des ateliers familiaux) : sites e-commerce multi-CMS, catalogues produits, prise de commande en ligne et fiches Google Business optimisées pour les commerçants des berges et du centre.",
           "TP, génie civil et réseaux de fluides : Valentin (filiale EUROVIA, ~125 ans, 250-499 salariés) et les PME du BTP local ont besoin de portails de devis, suivi de chantier et reporting — nous livrons des applications métier IA-native intégrées à leur SI.",
           "Mutation urbaine du secteur Confluence (Chinagora / Huatian Chinagora, ZAC Bords de Marne, requalification des berges) : promoteurs, hôtellerie-restauration et nouveaux services tertiaires des bords de Seine trouvent ici des sites vitrines et plateformes de réservation sur mesure.",
@@ -82,7 +82,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Déploiement, formation de vos équipes à l'administration du site/SaaS, remise de la documentation. Vous gardez le code, les accès et les données — aucun verrou éditeur, reprise possible par tout intégrateur du Val-de-Marne.",
+              "Déploiement, formation de vos équipes à l'administration du site ou logiciel en ligne, remise de la documentation. Vous gardez le code, les accès et les données — aucun verrou éditeur, reprise possible par tout intégrateur du Val-de-Marne.",
           },
         ],
         pricing: [
@@ -100,7 +100,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
               "Pour les acteurs structurants des bords de Seine (transport-logistique, distribution, génie civil) : application transverse, search sémantique sur documents, agents conversationnels, gouvernance des données.",
           },
@@ -114,7 +114,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes pour la logistique du dernier kilomètre présente à Alfortville ?",
-            a: "Oui. Le tissu d'Alfortville est marqué par la livraison urbaine et la logistique de proximité (Star's Service, rue Félix Mothiro, 500-999 salariés, et de nombreuses TPE de transport). Nous développons des portails de suivi de tournées, des espaces clients de livraison et des SaaS de distribution avec recherche sémantique et agents conversationnels, intégrés à vos outils de planning.",
+            a: "Oui. Le tissu d'Alfortville est marqué par la livraison urbaine et la logistique de proximité (Star's Service, rue Félix Mothiro, 500-999 salariés, et de nombreuses TPE de transport). Nous développons des portails de suivi de tournées, des espaces clients de livraison et des logiciels en ligne de distribution avec recherche sémantique et agents conversationnels, intégrés à vos outils de planning.",
           },
           {
             q: "Pouvez-vous créer un site e-commerce pour un commerce indépendant d'Alfortville ?",
@@ -134,7 +134,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Vous restez propriétaire du code source, des accès et des données : hébergement en UE conforme RGPD, aucun verrou éditeur, reprise possible par vos équipes ou tout intégrateur du Val-de-Marne. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA (chatbot RAG, search sémantique, agents) en code maîtrisé. Devis remis à partir de 24-48 h selon la complexité, kick-off sur site à Alfortville. Aucun chiffre client ni témoignage inventé : nos engagements sont contractuels et vérifiables.",
+          "Vous restez propriétaire du code source, des accès et des données : hébergement en UE conforme RGPD, aucun verrou éditeur, reprise possible par vos équipes ou tout intégrateur du Val-de-Marne. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA (chatbot RAG, search sémantique, agents) en code maîtrisé. Devis remis selon la complexité, kick-off sur site à Alfortville. Aucun chiffre client ni témoignage inventé : nos engagements sont contractuels et vérifiables.",
       },
       en: {
         hero: 'Alfortville spreads its ~8,700 businesses along a 350-hectare peninsula at the confluence of the Seine and Marne: a fabric overwhelmingly made of micro-firms (average ~3 staff), dominated by last-mile urban logistics — led by Star\'s Service on rue Félix Mothiro, 500-999 employees — the independent retail of "Little Armenia" (garment-making, food, services), and public works / fluid networks embodied by Valentin (a EUROVIA subsidiary). Axion-IA.com builds AI-augmented websites and SaaS platforms for these players, in owned source code, EU-hosted, from the shopkeeper on rue Étienne-Dolet to the riverside logistics SME.',
@@ -232,7 +232,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Alfortville ?",
-      a: "Nous intervenons à Alfortville sous 5 jours ouvrés après signature du devis. Pour une demande urgente, une visioconférence de cadrage peut être planifiée sous 48 h.",
+      a: "Nous intervenons à Alfortville après signature du devis. Pour une demande urgente, une visioconférence de cadrage peut être planifiée.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes proches d'Alfortville ?",

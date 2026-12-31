@@ -46,18 +46,18 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à La Rochelle : sessions dans votre établissement, chantier, agence ou en visio. Pour dirigeants de TPE/PME nautiques, touristiques, tech et commerçants rochelais souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à La Rochelle : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques dotés d'assistants intelligents, devis automatisés et contenus optimisés pour le référencement local.",
-      en: "Sites web & SaaS IA à La Rochelle : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques dotés d'assistants intelligents, devis automatisés et contenus optimisés pour le référencement local.",
+      fr: "Sites web et logiciels en ligne IA à La Rochelle : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques dotés d'assistants intelligents, devis automatisés et contenus optimisés pour le référencement local.",
+      en: "Sites web et logiciels en ligne IA à La Rochelle : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques dotés d'assistants intelligents, devis automatisés et contenus optimisés pour le référencement local.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À La Rochelle (17), l'enjeu d'un site web ou d'une plateforme SaaS n'est pas cosmétique : il sert à vendre des bateaux à l'export, à fluidifier la logistique portuaire de La Pallice et à absorber les pics touristiques de juillet-août. Axion-IA.com conçoit des sites web et des produits SaaS augmentés par l'IA pour les constructeurs nautiques (Fountaine Pajot, Dufour Yachts, Amel), les chantiers et services de la filière nautique rochelaise, les industriels et logisticiens de la ZI de Périgny et du Grand Port Maritime, les startups French Tech Atlantic Valley et les acteurs du tourisme. UX/UI, mobile, e-commerce multi-CMS et IA (chatbot RAG, configurateurs, devis automatisés, recherche sémantique), code livré chez vous, hébergement en Union européenne et conformité RGPD.",
+        hero: "À La Rochelle (17), l'enjeu d'un site web ou d'une plateforme en ligne n'est pas cosmétique : il sert à vendre des bateaux à l'export, à fluidifier la logistique portuaire de La Pallice et à absorber les pics touristiques de juillet-août. Axion-IA.com conçoit des sites web et des produits en ligne augmentés par l'IA pour les constructeurs nautiques (Fountaine Pajot, Dufour Yachts, Amel), les chantiers et services de la filière nautique rochelaise, les industriels et logisticiens de la ZI de Périgny et du Grand Port Maritime, les startups French Tech Atlantic Valley et les acteurs du tourisme. UX/UI, mobile, e-commerce multi-CMS et IA (chatbot RAG, configurateurs, devis automatisés, recherche sémantique), code livré dans votre entreprise, hébergement en Union européenne et conformité RGPD.",
         whyHere: [
           "Première filière nautique de France en concentration (~320 entreprises, ~2 000 salariés, 60 % du CA à l'export) : nous concevons des configurateurs en ligne pour voiliers et catamarans, des portails de location et des espaces revendeurs multilingues adaptés aux exigences de constructeurs comme Fountaine Pajot, Dufour Yachts ou Amel à Périgny.",
           "Grand Port Maritime de La Rochelle — La Pallice : 6e port français, 1er pour l'import de produits forestiers et de pâte à papier, 1er port européen pour les grumes. Nous outillons les transitaires, manutentionnaires et industriels (agroalimentaire Léa Nature, chimie Solvay à Chef de Baie) avec des portails de suivi, de devis et de documentation douanière assistés par IA.",
-          "Écosystème French Tech Atlantic Valley et La Rochelle Technopole (Université de La Rochelle, EIGSI, Excelia) : nous intégrons des briques IA dans les produits SaaS des scale-ups locales, des deeptech robotiques (Shark Robotics, Tecdron) aux edtech (eMundus), avec recherche sémantique et agents conversationnels.",
+          "Écosystème French Tech Atlantic Valley et La Rochelle Technopole (Université de La Rochelle, EIGSI, Excelia) : nous intégrons des briques IA dans les produits en ligne des scale-ups locales, des deeptech robotiques (Shark Robotics, Tecdron) aux edtech (eMundus), avec recherche sémantique et agents conversationnels.",
           "Économie touristique très saisonnière (Vieux-Port, Aquarium, proximité Île de Ré) : nous construisons des sites de réservation rapides, multilingues et mobiles pour l'hôtellerie, la restauration et les loueurs, dotés d'assistants IA capables d'absorber les demandes entrantes en haute saison sans surcharger les équipes.",
         ],
         methodology: [
@@ -79,7 +79,7 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou du SaaS, intégration des assistants (chatbot RAG sur vos catalogues et documents, devis automatisés, réponses multilingues), connexion à vos outils existants (CRM, ERP, gestion de stock, PMS hôtelier). Tests sur vos vraies données rochelaises.",
+              "Développement du site ou du logiciel en ligne, intégration des assistants (chatbot RAG sur vos catalogues et documents, devis automatisés, réponses multilingues), connexion à vos outils existants (CRM, ERP, gestion de stock, PMS hôtelier). Tests sur vos vraies données rochelaises.",
           },
           {
             step: "Mise en production et transfert",
@@ -102,7 +102,7 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
               "Pour les constructeurs exportateurs (type Fountaine Pajot, Dufour Yachts) et les industriels de la ZI de Périgny : plateforme propriétaire, recherche sémantique sur documentation technique, agents conversationnels multilingues, intégrations système.",
           },
@@ -128,7 +128,7 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les startups de La Rochelle Technopole et de la French Tech Atlantic Valley ?",
-            a: "Oui. Nous intégrons des briques IA (RAG, recherche sémantique, agents) dans les produits SaaS des scale-ups locales — deeptech robotiques comme Shark Robotics ou Tecdron, edtech comme eMundus — en lien avec l'écosystème Université de La Rochelle, EIGSI et Excelia.",
+            a: "Oui. Nous intégrons des briques IA (RAG, recherche sémantique, agents) dans les produits en ligne des scale-ups locales — deeptech robotiques comme Shark Robotics ou Tecdron, edtech comme eMundus — en lien avec l'écosystème Université de La Rochelle, EIGSI et Excelia.",
           },
           {
             q: "Quelles garanties sur l'hébergement et la propriété du code ?",
@@ -136,10 +136,10 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité du projet. Tous nos sites et plateformes SaaS sont livrés avec le code source et la documentation : vous en êtes propriétaire, sans verrou éditeur ni dépendance à Axion-IA.com, et la maintenance est reprenable en interne ou par tout prestataire de la French Tech Atlantic Valley. Hébergement en Union européenne et conformité RGPD par défaut sur l'ensemble des traitements (données clients export, réservations touristiques, flux documentaires portuaires). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sur une même mission, avec des Web Vitals soignés dès la conception.",
+          "Devis selon la complexité du projet. Tous nos sites et plateformes en ligne sont livrés avec le code source et la documentation : vous en êtes propriétaire, sans verrou éditeur ni dépendance à Axion-IA.com, et la maintenance est reprenable en interne ou par tout prestataire de la French Tech Atlantic Valley. Hébergement en Union européenne et conformité RGPD par défaut sur l'ensemble des traitements (données clients export, réservations touristiques, flux documentaires portuaires). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sur une même mission, avec des Web Vitals soignés dès la conception.",
       },
       en: {
-        hero: "In La Rochelle (17), a website or SaaS platform isn't a cosmetic exercise: it exists to sell boats for export, smooth the port logistics of La Pallice and absorb the July-August tourist peaks. Axion-IA.com designs AI-augmented websites and SaaS products for boat builders (Fountaine Pajot, Dufour Yachts, Amel), the city's nautical supply chain, the industrial firms and logisticians of the Périgny industrial zone and the Grand Port Maritime, French Tech Atlantic Valley startups and tourism operators. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, configurators, automated quotes, semantic search), code delivered to you, hosting in the European Union and GDPR compliance.",
+        hero: "In La Rochelle (17), a website or SaaS platform isn't a cosmetic exercise: it exists to sell boats for export, smooth the port logistics of La Pallice and absorb the July-August tourist peaks. Axion-IA.com designs AI-augmented websites and online software products for boat builders (Fountaine Pajot, Dufour Yachts, Amel), the city's nautical supply chain, the industrial firms and logisticians of the Périgny industrial zone and the Grand Port Maritime, French Tech Atlantic Valley startups and tourism operators. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, configurators, automated quotes, semantic search), code delivered to you, hosting in the European Union and GDPR compliance.",
         whyHere: [
           "France's most concentrated nautical industry (~320 firms, ~2,000 staff, 60% of revenue exported): we build online configurators for sailing yachts and catamarans, rental portals and multilingual dealer spaces tailored to the needs of builders such as Fountaine Pajot, Dufour Yachts or Amel in Périgny.",
           "Grand Port Maritime de La Rochelle — La Pallice: France's 6th cargo port, 1st for forest-product and paper-pulp imports, 1st European port for logs. We equip freight forwarders, stevedores and industrial firms (Léa Nature agri-food, Solvay chemicals at Chef de Baie) with AI-assisted tracking, quoting and documentation portals.",
@@ -250,7 +250,7 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à La Rochelle ?",
-      a: "Sous 5 jours ouvrés après validation. Nous planifions un premier rendez-vous sur site, puis un audit suivi d'un plan d'action chiffré.",
+      a: "La date est convenue avec vous après validation. Nous planifions un premier rendez-vous sur site, puis un audit suivi d'un plan d'action chiffré.",
     },
   ],
 };

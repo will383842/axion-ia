@@ -10,9 +10,9 @@ export const PIGNAN_COPY: VilleCopy = {
   pitchEn:
     "Pignan (34), commune de l'ouest de l'agglomération de Montpellier (8 431 habitants, +20% depuis 2017), entre plaine viticole et garrigue. Tissu mêlant administration publique/éducation/santé (22,4 %), services spécialisés (19,4 %), commerce-hôtellerie (17,9 %), construction (13,7 %) et viticulture historique. Axion-IA.com répond aux besoins de toutes les entreprises, en priorité TPE commerçants et PME viticoles.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pignan (34) et dans l'ouest montpelliérain (Cournonterral, Fabrègues, Lavérune, Murviel-lès-Montpellier, Saint-Georges-d'Orques). Nous accompagnons en priorité TPE commerçants, PME viticoles AOC, artisans BTP, professions libérales et services spécialisés. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pignan (34) et dans l'ouest montpelliérain (Cournonterral, Fabrègues, Lavérune, Murviel-lès-Montpellier, Saint-Georges-d'Orques). Nous accompagnons en priorité TPE commerçants, PME viticoles AOC, artisans BTP, professions libérales et services spécialisés. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas d'outil à assembler.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pignan (34) et dans l'ouest montpelliérain (Cournonterral, Fabrègues, Lavérune, Murviel-lès-Montpellier, Saint-Georges-d'Orques). Nous accompagnons en priorité TPE commerçants, PME viticoles AOC, artisans BTP, professions libérales et services spécialisés. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pignan (34) et dans l'ouest montpelliérain (Cournonterral, Fabrègues, Lavérune, Murviel-lès-Montpellier, Saint-Georges-d'Orques). Nous accompagnons en priorité TPE commerçants, PME viticoles AOC, artisans BTP, professions libérales et services spécialisés. Audit sur place {{price:audit-flash|flat}}, intervention {{price:intervention-4h|flat}}, code sur mesure — pas d'outil à assembler.",
   ecosystemFr:
     "Pignan est une commune résidentielle en forte croissance (+20 % depuis 2017) à l'ouest de Montpellier, entre Plaine viticole et garrigue. Le tissu local mélange administration et services publics (22,4 %), services spécialisés (19,4 %), commerce et hôtellerie (17,9 %), construction (13,7 %) et viticulture AOC Languedoc. Production reconnue d'huile d'olive et d'une variété locale, la rougette de Pignan. Trois lignes de bus (34, 38, 43) relient au réseau de transports de Montpellier.",
   ecosystemEn:
@@ -66,7 +66,7 @@ export const PIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'entrée et les délais à Pignan ?",
-      a: "Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Williams intervient à Pignan sous 5 jours ouvrés, dans vos locaux. Tarifs publics, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Notre équipe intervient à Pignan, dans vos locaux. Tarifs publics, pas de devis opaque.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Pignan ?",

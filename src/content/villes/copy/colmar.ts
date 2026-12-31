@@ -53,7 +53,7 @@ export const COLMAR_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Colmar conjugue un pôle industriel concentré autour du siège France de Liebherr — trois entités sur place : Liebherr-France SAS (pelles hydrauliques sur chenilles, pelles électriques, de tunnel, de démolition), Liebherr-Mining Equipment Colmar SAS (pelles minières) et Liebherr-Components Colmar SAS (moteurs diesel haute puissance) — avec d'autres industriels comme Ricoh Industrie France et Timken Europe, la logistique Scapalsace (E. Leclerc Nord-Est), et un pôle scientifique vitivinicole unique en France, le Biopôle Adrien Zeller (INRAE Grand Est-Colmar, IFV, CIVA, RITTMO, UHA). Axion-IA.com conçoit sites web et plateformes SaaS augmentés par l'IA pour ce tissu, des domaines de la route des vins aux bureaux d'études industriels.",
+        hero: "Colmar conjugue un pôle industriel concentré autour du siège France de Liebherr — trois entités sur place : Liebherr-France SAS (pelles hydrauliques sur chenilles, pelles électriques, de tunnel, de démolition), Liebherr-Mining Equipment Colmar SAS (pelles minières) et Liebherr-Components Colmar SAS (moteurs diesel haute puissance) — avec d'autres industriels comme Ricoh Industrie France et Timken Europe, la logistique Scapalsace (E. Leclerc Nord-Est), et un pôle scientifique vitivinicole unique en France, le Biopôle Adrien Zeller (INRAE Grand Est-Colmar, IFV, CIVA, RITTMO, UHA). Axion-IA.com conçoit sites web et plateformes en ligne augmentés par l'IA pour ce tissu, des domaines de la route des vins aux bureaux d'études industriels.",
         whyHere: [
           "Industrie d'équipement lourde : autour du siège France de Liebherr et de ses sous-traitants (usinage, chaudronnerie, mécanique de précision), nous construisons des portails clients, configurateurs de pièces et plateformes de documentation technique multilingues, intégrés aux ERP et catalogues de production.",
           "Filière vigne & vin : pour les domaines et négociants de la route des vins d'Alsace et les organismes du Biopôle Adrien Zeller (IFV, CIVA, RITTMO, INRAE Grand Est-Colmar), nous développons des sites de vente directe, des portails B2B caviste/CHR et des outils IA de gestion d'avis et de relances millésime.",
@@ -84,7 +84,7 @@ export const COLMAR_COPY: VilleCopy = {
           {
             step: "Recette & autonomie",
             detail:
-              "Tests sur vos vraies données, formation de vos équipes à l'administration du site, remise de la documentation. Vous gardez la main : code, modèles et intégrations restent chez vous, repris en interne ou par tout intégrateur du Grand Est, sans verrou éditeur.",
+              "Tests sur vos vraies données, formation de vos équipes à l'administration du site, remise de la documentation. Vous gardez la main : code, modèles et intégrations restent dans votre entreprise, repris en interne ou par tout intégrateur du Grand Est, sans verrou éditeur.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const COLMAR_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Industriel d'équipement, groupe vitivinicole ou logistique type Scapalsace : plateforme multi-sites, documentation technique multilingue, agents conversationnels internes, intégrations ERP/PIM avancées et gouvernance des données.",
           },
@@ -132,11 +132,11 @@ export const COLMAR_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour obtenir un devis et qui possède le code final ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Le code, les modèles et les intégrations restent intégralement chez vous : vous pouvez reprendre la maintenance en interne ou la confier à tout intégrateur du Grand Est, sans verrou éditeur ni dépendance contractuelle à Axion-IA.com.",
+            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Le code, les modèles et les intégrations restent intégralement dans votre entreprise : vous pouvez reprendre la maintenance en interne ou la confier à tout intégrateur du Grand Est, sans verrou éditeur ni dépendance contractuelle à Axion-IA.com.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis par écrit avant toute signature. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code source, modèles IA et intégrations (ERP industriel, logiciel de cave, PMS, catalogues du Biopôle) restent votre propriété, repris en interne ou par tout intégrateur du Grand Est. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA en une seule équipe — sites de vente directe pour les domaines de la route des vins, portails techniques pour l'industrie d'équipement, plateformes de réservation pour le tourisme colmarien.",
+          "Devis selon la complexité, périmètre et livrables définis par écrit avant toute signature. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code source, modèles IA et intégrations (ERP industriel, logiciel de cave, PMS, catalogues du Biopôle) restent votre propriété, repris en interne ou par tout intégrateur du Grand Est. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA en une seule équipe — sites de vente directe pour les domaines de la route des vins, portails techniques pour l'industrie d'équipement, plateformes de réservation pour le tourisme colmarien.",
       },
       en: {
         hero: "Colmar combines an industrial hub built around Liebherr's France headquarters — three local entities: Liebherr-France SAS (crawler hydraulic, electric, tunnel and demolition excavators), Liebherr-Mining Equipment Colmar SAS (mining excavators) and Liebherr-Components Colmar SAS (high-power diesel engines) — with other manufacturers such as Ricoh Industrie France and Timken Europe, the Scapalsace logistics platform (E. Leclerc North-East), and a wine-science cluster unique in France, the Biopôle Adrien Zeller (INRAE Grand Est-Colmar, IFV, CIVA, RITTMO, UHA). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric, from Alsace Wine Route estates to industrial engineering offices.",
@@ -222,7 +222,7 @@ export const COLMAR_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, scope and deliverables defined in writing before any signature. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in: source code, AI models and integrations (industrial ERP, cellar software, PMS, Biopôle catalogues) remain your property, taken over in-house or by any Grand Est integrator. We deliver UX/UI, mobile, multi-CMS e-commerce and AI in a single team — direct-sale sites for Wine Route estates, technical portals for the equipment industry, booking platforms for Colmar tourism.",
+          "Quote depending on complexity, scope and deliverables defined in writing before any signature. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in: source code, AI models and integrations (industrial ERP, cellar software, PMS, Biopôle catalogues) remain your property, taken over in-house or by any Grand Est integrator. We deliver UX/UI, mobile, multi-CMS e-commerce and AI in a single team — direct-sale sites for Wine Route estates, technical portals for the equipment industry, booking platforms for Colmar tourism.",
       },
     },
   },

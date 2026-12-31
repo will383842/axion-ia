@@ -720,7 +720,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Veille concurrentielle automatisée",
           benefit:
-            "Prix, nouveautés, communication, recrutements de la concurrence — un résumé hebdo dans votre boîte mail. Plus 2h/semaine perdues.",
+            "Prix, nouveautés, communication, recrutements de la concurrence — un résumé hebdo dans votre boîte mail, sans le chercher vous-même.",
           audience: "E-commerce, B2B, retail",
         },
         {
@@ -782,7 +782,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Automated competitive intelligence",
           benefit:
-            "Competitor prices, launches, comms, hires — a weekly summary in your inbox. No more 2h/week lost.",
+            "Competitor prices, launches, comms, hires — a weekly summary in your inbox, without searching for it yourself.",
           audience: "E-commerce, B2B, retail",
         },
         {
