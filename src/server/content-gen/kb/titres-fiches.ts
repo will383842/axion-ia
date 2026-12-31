@@ -114,7 +114,7 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
   "audit-030": {
     titre: "AI Act : quelles amendes en cas de non-respect ?",
     description:
-      "Jusqu'à 35 M€ ou 7 % du CA mondial pour les pratiques interdites, et 15 M€ ou 3 % pour les manquements sur le haut risque.",
+      "Jusqu'à 35 M€ ou 7 % du CA mondial pour les pratiques interdites, et 15 M€ ou 3 % pour les manquements sur le haut risque.", // price-exempt: plafonds d'amende de l'AI Act
   },
   "audit-031": {
     titre: "IA générative : le guide de sécurité de l'ANSSI",
@@ -291,11 +291,10 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     description:
       "Le matin, toute votre entreprise est regardée service par service ; l'après-midi, jusqu'à 15 personnes sont formées, dans vos locaux.",
   },
-  // price-exempt: seuil de la garantie repris de la fiche, hors grille de prix
   "form-082": {
-    titre: "Journée IA : la garantie de 10 000 € HT de gains",
+    titre: "Journée IA : la garantie de 10 000 € HT de gains", // price-exempt: seuil de garantie, hors grille
     description:
-      "Sous 10 000 € HT de gains identifiés par an : remboursement sur demande écrite, hors dépassement, si décideur et équipe prévue sont là.",
+      "Sous 10 000 € HT de gains identifiés par an : remboursement sur demande écrite, hors dépassement, si décideur et équipe prévue sont là.", // price-exempt: seuil de garantie, hors grille
   },
   "form-083": {
     titre: "Journée IA : ce que l'on regarde dans l'entreprise",
