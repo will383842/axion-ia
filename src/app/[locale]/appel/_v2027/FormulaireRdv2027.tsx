@@ -395,7 +395,7 @@ export function FormulaireRdv2027({
                 type={q.type === "phone_number" ? "tel" : "text"}
                 inputMode={q.type === "phone_number" ? "tel" : undefined}
                 defaultValue={v(q.champ)}
-                maxLength={2_000}
+                maxLength={estQuestionSiteWeb(q.libelle) ? SITE_WEB_MAX : 2_000}
                 placeholder=" "
                 required={q.requise}
                 aria-invalid={e(q.champ) ? true : undefined}

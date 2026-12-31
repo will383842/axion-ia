@@ -131,6 +131,7 @@ const DIRECTION_ET_REDACTEUR = ["super_admin", "admin", "editor"];
 const DOSSIER = ["super_admin", "admin", "responsable_qualite", "secretaire"];
 const ALERTES = ["super_admin", "admin", "responsable_qualite", "secretaire"];
 const SUPER = ["super_admin"];
+const ADMINISTRATEURS = ["super_admin", "admin"];
 
 const ECRANS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
   ["/contacts/candidatures", DOSSIER],
@@ -150,6 +151,8 @@ const ECRANS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
   ["/avis/effacement", SUPER],
   ["/avis/reglages", SUPER],
   ["/qr-codes/avis", DIRECTION_ET_REDACTEUR],
+  ["/securite", ADMINISTRATEURS],
+  ["/contacts/envois-a-verifier", ADMINISTRATEURS],
 ];
 
 describe("un écran réservé le dit", () => {

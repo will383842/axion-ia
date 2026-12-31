@@ -15,6 +15,7 @@ import {
   COOKIE_RAPPEL,
   COOKIE_RAPPEL_SECONDES,
   GENERAL_RAPPEL,
+  ANCIEN_LEURRE_RAPPEL,
   LEURRE_RAPPEL,
   LOCALE_RAPPEL,
   COOKIE_RAPPEL_ENVOYE,
@@ -34,7 +35,7 @@ import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, reserverTentative, type Reservation } from "@/lib/rate-limit";
 import { parseLocale } from "@/lib/schemas/locale";
-import { signalerHoneypot } from "@/lib/security/honeypot-observable";
+import { retenirEnvoiPiege } from "@/server/securite/envois-pieges";
 import { hashIp } from "@/lib/security/ip-hash";
 import { readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 import { notifyApresReponse } from "@/server/notifications/apres-reponse";
@@ -155,6 +156,26 @@ async function enregistrer(
   }
 }
 
+async function confirmer(locale: string): Promise<never> {
+  const jar = await cookies();
+  // La saisie gardée après une erreur expire aussitôt.
+  jar.set(COOKIE_RAPPEL, "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: 0,
+  });
+  jar.set(COOKIE_RAPPEL_ENVOYE, "1", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: COOKIE_RAPPEL_ENVOYE_SECONDES,
+  });
+  redirect(`/${locale}/appel/rappel?envoye=1`);
+}
+
 export async function demanderUnRappel(fd: FormData): Promise<void> {
   const locale = parseLocale(fd.get(LOCALE_RAPPEL));
   // L'interrupteur peut s'éteindre entre l'affichage et l'envoi.
@@ -172,19 +193,26 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
     );
   }
 
-  const leurre = fd.get(LEURRE_RAPPEL);
-  if (leurre) {
-    await signalerHoneypot("appel-rappel", leurre);
-    await refuser(
-      locale,
-      { [GENERAL_RAPPEL]: "Votre demande n’a pas été enregistrée. Envoyez-la de nouveau." },
-      fd,
-    );
-  }
-
   const lecture = validerRappel(fd);
   if (!lecture.ok) return refuser(locale, lecture.erreurs, fd);
   const { demande } = lecture;
+
+  // Champ piège rempli : la demande est gardée à part et l'équipe prévenue (elle rappelle si c'est
+  // une vraie personne). Jamais jetée : « c'est noté » n'est dit que si elle est gardée.
+  const leurre = fd.get(LEURRE_RAPPEL) || fd.get(ANCIEN_LEURRE_RAPPEL);
+  if (leurre) {
+    if (!(await retenirEnvoiPiege("appel-rappel", leurre, demande))) {
+      await refuser(
+        locale,
+        {
+          [GENERAL_RAPPEL]:
+            "Votre demande n’a pas pu être enregistrée. Choisissez un créneau, ou écrivez-nous par la page Contact.",
+        },
+        fd,
+      );
+    }
+    return confirmer(locale);
+  }
 
   const empreinteNumero = empreinte(demande.telephone);
   const places: Reservation[] = [];
@@ -269,21 +297,5 @@ export async function demanderUnRappel(fd: FormData): Promise<void> {
     );
   }
 
-  const jar = await cookies();
-  // La saisie gardée après une erreur expire aussitôt.
-  jar.set(COOKIE_RAPPEL, "", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "strict",
-    path: "/",
-    maxAge: 0,
-  });
-  jar.set(COOKIE_RAPPEL_ENVOYE, "1", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "strict",
-    path: "/",
-    maxAge: COOKIE_RAPPEL_ENVOYE_SECONDES,
-  });
-  redirect(`/${locale}/appel/rappel?envoye=1`);
+  await confirmer(locale);
 }

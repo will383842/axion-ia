@@ -27,6 +27,7 @@ function reponsePage(
 
 /** Réponse d'une route de la console quand un fichier reçu n'est pas servi. Rien n'est supprimé. */
 export function refusOuverture(etat: Exclude<LectureVerifiee["etat"], "ok">): NextResponse {
+  if (etat === "trop_gros") return reponsePage("Fichier bloqué", MESSAGE_TROP_GROS, 409, false);
   const infecte = etat === "infecte";
   return reponsePage(
     infecte ? "Fichier refusé" : "Fichier pas encore vérifié",

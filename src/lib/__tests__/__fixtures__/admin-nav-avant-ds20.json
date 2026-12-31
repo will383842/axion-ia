@@ -83,6 +83,13 @@
       "navLevel": 0
     },
     {
+      "href": "/fr/p/contacts/envois-a-verifier",
+      "label": "Envois à vérifier",
+      "icon": "ShieldQuestion",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
       "href": "/fr/p/contacts/messages",
       "label": "Tous les messages",
       "icon": "Mail",
@@ -1001,6 +1008,12 @@
       "href": "/fr/p/alerts",
       "label": "Alertes ops",
       "icon": "AlertTriangle",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/securite",
+      "label": "Sécurité",
+      "icon": "ShieldCheck",
       "group": "ops"
     },
     {
@@ -1241,6 +1254,13 @@
       "navLevel": 0
     },
     {
+      "href": "/fr/p/contacts/envois-a-verifier",
+      "label": "Envois à vérifier",
+      "icon": "ShieldQuestion",
+      "group": "contacts",
+      "navLevel": 0
+    },
+    {
       "href": "/fr/p/contacts/messages",
       "label": "Tous les messages",
       "icon": "Mail",
@@ -2159,6 +2179,12 @@
       "href": "/fr/p/alerts",
       "label": "Alertes ops",
       "icon": "AlertTriangle",
+      "group": "ops"
+    },
+    {
+      "href": "/fr/p/securite",
+      "label": "Sécurité",
+      "icon": "ShieldCheck",
       "group": "ops"
     },
     {
