@@ -291,10 +291,11 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     description:
       "Le matin, toute votre entreprise est regardée service par service ; l'après-midi, jusqu'à 15 personnes sont formées, dans vos locaux.",
   },
+  // price-exempt: seuil de la garantie repris de la fiche, hors grille de prix
   "form-082": {
     titre: "Journée IA : la garantie de 10 000 € HT de gains",
     description:
-      "Sous 10 000 € HT de gains identifiés par an, la journée est remboursée sur demande écrite, hors heures de dépassement, selon les CGV.",
+      "Sous 10 000 € HT de gains identifiés par an : remboursement sur demande écrite, hors dépassement, si décideur et équipe prévue sont là.",
   },
   "form-083": {
     titre: "Journée IA : ce que l'on regarde dans l'entreprise",
@@ -1270,5 +1271,235 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     titre: "Lorient : course au large et IA embarquée",
     description:
       "Environ 57 000 habitants (INSEE 2021), 1er port thonnier français et compétences en bateaux de course avec IA embarquée.",
+  },
+  "ai-act-001": {
+    titre: "AI Act : quel calendrier d'application ?",
+    description:
+      "Entré en vigueur le 1er août 2024, il s'applique par étapes ; le haut risque est reporté à décembre 2027 et août 2028, à vérifier sur EUR-Lex.",
+  },
+  "ai-act-002": {
+    titre: "AI Act : de l'IA interdite au risque minimal",
+    description:
+      "Risque inacceptable interdit, haut risque avec obligations strictes, risque limité avec transparence, risque minimal sans obligation spécifique.",
+  },
+  "ai-act-003": {
+    titre: "Quelles pratiques d'IA sont interdites dans l'UE ?",
+    description:
+      "Notation sociale par les gouvernements, manipulation subliminale, abus de vulnérabilités et, sauf exceptions, biométrie en direct dans l'espace public.",
+  },
+  "ai-act-004": {
+    titre: "IA à haut risque : quels domaines sont visés ?",
+    description:
+      "L'annexe III vise notamment l'éducation, les ressources humaines, le crédit, les assurances, la santé, la biométrie et les frontières.",
+  },
+  "ai-act-005": {
+    titre: "Haut risque : quelles obligations respecter ?",
+    description:
+      "Gestion des risques, gouvernance des données, documentation, journaux, transparence, supervision humaine, exactitude et robustesse.",
+  },
+  "ai-act-006": {
+    titre: "Grands modèles GPAI : les obligations renforcées",
+    description:
+      "Au-delà de 10^25 FLOPs d'entraînement, transparence et évaluation des risques systémiques sont renforcées depuis août 2025.",
+  },
+  "ai-act-007": {
+    titre: "IA à haut risque : l'enregistrement européen",
+    description:
+      "Les systèmes de l'annexe III s'inscrivent dans une base européenne avant mise sur le marché ; report au 2 décembre 2027 à vérifier.",
+  },
+  "ai-act-008": {
+    titre: "Sanctions de l'AI Act : quels montants pour une PME ?",
+    description:
+      "Jusqu'à 35 millions d'euros ou 7 % du CA selon le manquement ; pour les PME, c'est le montant le plus bas des deux qui s'applique.",
+  },
+  "ai-act-009": {
+    titre: "Chatbots et deepfakes : la transparence exigée",
+    description:
+      "Les utilisateurs doivent être informés qu'ils échangent avec une IA, et les deepfakes doivent être clairement signalés.",
+  },
+  "ai-act-010": {
+    titre: "Quelle autorité contrôle l'AI Act en France ?",
+    description:
+      "À l'automne 2026, la loi de désignation était encore discutée : coordination envisagée à la DGCCRF et rôle central à la CNIL.",
+  },
+  "ai-act-011": {
+    titre: "AI Act : la recherche et développement est-elle visée ?",
+    description:
+      "Les systèmes en phase de R&D n'ont pas les mêmes obligations qu'en production, mais les tests en conditions réelles ne sont pas couverts.",
+  },
+  "ai-act-012": {
+    titre: "AI Act : quelles aides pour les PME et startups ?",
+    description:
+      "Bacs à sable réglementaires, frais d'évaluation de conformité proportionnés à la taille et soutien des autorités nationales.",
+  },
+  "ai-act-013": {
+    titre: "AI Office : à quoi sert le bureau européen de l'IA ?",
+    description:
+      "Créé au sein de la Commission européenne, il coordonne la mise en œuvre de l'AI Act et supervise les modèles à risque systémique.",
+  },
+  "ai-act-014": {
+    titre: "Décision par IA : le droit à une explication",
+    description:
+      "Pour une IA à haut risque de l'annexe III, les personnes concernées peuvent obtenir une explication claire du rôle du système.",
+  },
+  "ai-act-015": {
+    titre: "AI Act : concerne-t-il les entreprises hors UE ?",
+    description:
+      "Oui, pour les systèmes utilisés dans l'UE : fournisseurs, utilisateurs, importateurs et distributeurs sont visés, où qu'ils soient.",
+  },
+  "ai-act-016": {
+    titre: "Machines et dispositifs médicaux : double conformité",
+    description:
+      "L'IA intégrée dans un produit déjà réglementé par l'UE doit respecter à la fois l'AI Act et la réglementation de son secteur.",
+  },
+  "ai-act-017": {
+    titre: "Surveillance après mise sur le marché d'une IA",
+    description:
+      "Les fournisseurs d'IA à haut risque surveillent leurs systèmes en continu et déclarent les incidents graves à l'autorité nationale.",
+  },
+  "ai-act-018": {
+    titre: "GPAI et droit d'auteur : quelles obligations ?",
+    description:
+      "Les fournisseurs respectent le droit d'auteur, dont la directive 2019/790, et publient une politique en la matière.",
+  },
+  "ai-act-019": {
+    titre: "Analyse d'impact sur les droits fondamentaux",
+    description:
+      "Elle vise certains utilisateurs d'IA à haut risque : organismes publics, services publics et évaluation de solvabilité ou d'assurance.",
+  },
+  "ai-act-020": {
+    titre: "Audit de conformité AI Act : que contient-il ?",
+    description:
+      "Cartographie des systèmes, classification des risques, écarts de documentation, gouvernance des données, biais et supervision humaine.",
+  },
+  "ai-act-021": {
+    titre: "ISO 42001, un complément à l'AI Act",
+    description:
+      "La norme de management de l'IA ISO/IEC 42001:2023 est recommandée pour structurer la gouvernance des entreprises européennes.",
+  },
+  "ai-act-022": {
+    titre: "Marquage CE pour une IA à haut risque",
+    description:
+      "Il atteste la conformité aux exigences essentielles du règlement, après évaluation, pour les systèmes mis sur le marché de l'UE.",
+  },
+  "ai-act-024": {
+    titre: "IA déjà sur le marché : quel régime transitoire ?",
+    description:
+      "Les dates d'application sont reportées au 2 décembre 2027 et au 2 août 2028 ; le détail des transitions est à vérifier sur EUR-Lex.",
+  },
+  "ai-act-025": {
+    titre: "Informer qu'on parle à un assistant virtuel",
+    description:
+      "Obligation en vigueur depuis le 2 août 2026, sauf si le contexte le montre clairement ; seul le marquage des contenus est différé.",
+  },
+  "ai-act-026": {
+    titre: "Fournisseur d'IA hors UE : un représentant exigé",
+    description:
+      "Pour une IA à haut risque, le fournisseur établi hors de l'UE désigne un représentant autorisé établi dans l'UE.",
+  },
+  "ai-act-027": {
+    titre: "IA dans la justice : un classement à haut risque",
+    description:
+      "Les systèmes d'aide à la décision pour les tribunaux sont classés à haut risque et soumis aux obligations les plus strictes.",
+  },
+  "ai-act-028": {
+    titre: "AI Act et RGPD : quelle différence ?",
+    description:
+      "Le RGPD cible les données personnelles ; l'AI Act cible les systèmes d'IA dans leur ensemble, avec ou sans données personnelles.",
+  },
+  "ai-act-029": {
+    titre: "Maîtrise de l'IA : que demande l'article 4 ?",
+    description:
+      "Depuis le 2 février 2025, l'entreprise qui utilise l'IA favorise la maîtrise de ses équipes, sans garantir un niveau précis.",
+  },
+  "ai-act-030": {
+    titre: "Codes de conduite volontaires pour l'IA",
+    description:
+      "Pour les systèmes qui ne sont pas à haut risque, des associations professionnelles peuvent élaborer des codes validés par l'AI Office.",
+  },
+  "roi-ia-001": {
+    titre: "IA générative : quelle valeur pour l'économie ?",
+    description:
+      "McKinsey (2023) estime qu'elle pourrait ajouter 2 600 à 4 400 milliards USD par an, avec 40 % de productivité sur certains processus.",
+  },
+  "roi-ia-002": {
+    titre: "Quels usages de l'IA créent le plus de valeur ?",
+    description:
+      "Selon McKinsey (2023) : contenu marketing, service client, recherche et développement et chaîne logistique, avec des effets chiffrés.",
+  },
+  "roi-ia-003": {
+    titre: "IA générative en entreprise : la projection Gartner",
+    description:
+      "Gartner prévoyait 80 % d'entreprises utilisant des modèles génératifs en production à l'horizon 2026, contre moins de 5 % début 2023.",
+  },
+  "roi-ia-005": {
+    titre: "IA : pourquoi éviter les projets isolés ?",
+    description:
+      "Selon BCG (2023), une adoption systématique (formation, processus, données) donne des gains de productivité 1,5x supérieurs.",
+  },
+  "roi-ia-008": {
+    titre: "IA au support client : quel effet mesuré ?",
+    description:
+      "Une étude Stanford HAI et MIT (2023) relève 14 % de productivité en plus en moyenne, avec un bénéfice plus marqué pour les juniors.",
+  },
+  "roi-ia-009": {
+    titre: "GitHub Copilot : quel gain pour les développeurs ?",
+    description:
+      "Cet assistant de code accélère les tâches de développement répétitives ; le gain réel se mesure sur les tâches de votre équipe.",
+  },
+  "roi-ia-012": {
+    titre: "IA et économie mondiale d'ici 2030 selon PwC",
+    description:
+      "PwC (2023) évalue la contribution possible à 15 700 milliards USD, dont 6 600 par la productivité et 9 100 par la consommation.",
+  },
+  "roi-ia-016": {
+    titre: "Budgets IA : ce que prévoient les dirigeants",
+    description:
+      "Selon Accenture (2024), 97 % voient l'IA au cœur de leur croissance et 75 % prévoient d'augmenter leur budget IA de plus de 20 %.",
+  },
+  "roi-ia-018": {
+    titre: "IA et recrutement : trier les CV plus vite",
+    description:
+      "L'IA peut réduire le temps de présélection et le coût d'une embauche, avec des outils classés à haut risque par l'AI Act.",
+  },
+  "roi-ia-024": {
+    titre: "Entreprises avancées en IA : quel écart de valeur ?",
+    description:
+      "Selon BCG (2023), les 10 % les plus avancées tirent 3x plus de valeur de l'IA que la médiane, d'où l'intérêt d'une stratégie.",
+  },
+  "roi-ia-026": {
+    titre: "Stratégie IA : où en sont les dirigeants français ?",
+    description:
+      "Selon Deloitte (2024), 70 % jugent l'IA essentielle à leur compétitivité, mais seuls 12 % ont une stratégie complète déployée.",
+  },
+  "roi-ia-032": {
+    titre: "Ne pas adopter l'IA : quel risque selon Gartner ?",
+    description:
+      "Gartner (2025) évoque un risque de perdre 10-15 % de part de marché face aux concurrents nés avec l'IA, sous 2 ans.",
+  },
+  "roi-ia-034": {
+    titre: "IA et croissance : ce qu'observe McKinsey",
+    description:
+      "En 2024, le quart le plus avancé a plus souvent une croissance des revenus supérieure à 15 % et des coûts réduits de plus de 10 %.",
+  },
+  "roi-ia-038": {
+    titre: "IA, données et compétences : investir ensemble",
+    description:
+      "Selon Accenture (2023), investir dans les trois à la fois donne un ROI 3x supérieur à l'investissement dans la seule technologie.",
+  },
+  "roi-ia-039": {
+    titre: "IA et logistique : réduire transport et stockage",
+    description:
+      "L'optimisation des tournées et des entrepôts peut réduire ces coûts ; l'ampleur du gain dépend des flux et des données de chaque site.",
+  },
+  "roi-ia-043": {
+    titre: "IA et recommandations produits dans le commerce",
+    description:
+      "Selon Bain (2024), la valeur vie client a augmenté de 15-25 % sur 24 mois chez les détaillants ayant personnalisé avec l'IA.",
+  },
+  "roi-ia-044": {
+    titre: "IA multimodale : la tendance vue par Gartner",
+    description:
+      "Texte, image et voix : Gartner la classe tendance n°1 de 2025-2026, avec un marché estimé à 67 milliards USD en 2025.",
   },
 };
