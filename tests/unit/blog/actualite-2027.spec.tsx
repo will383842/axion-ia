@@ -20,11 +20,24 @@ vi.mock("@/server/content-gen/links/related-articles", () => ({
   segmentForArticleType: (t: string) => t,
 }));
 vi.mock("@/server/content-gen/blog/loader", () => ({
-  loadAdjacentArticlesByType: async () => ({ prev: null, next: null }),
+  loadAdjacentArticlesByType: async () => ({ prev: voisins.prev, next: null }),
 }));
 
+vi.mock("@/content/partenaires/offres", async (importOriginal) => {
+  const o = await importOriginal<typeof import("@/content/partenaires/offres")>();
+  return {
+    ...o,
+    get OFFRES_PARRAINAGE() {
+      return o.OFFRES_PARRAINAGE.map((x) =>
+        x.id === "boursobank" ? { ...x, lien: "https://exemple.test/bourso" } : x,
+      );
+    },
+  };
+});
+const voisins = vi.hoisted(() => ({ prev: null as { href: string; title: string } | null }));
+
 import { CorpsActualite2027 } from "@/app/[locale]/actualites/[slug]/_v2027/Corps";
-import { encadrerEnBref } from "@/app/[locale]/actualites/[slug]/_v2027/en-bref";
+import { extraireEnBref } from "@/app/[locale]/actualites/_v2027/corps-habille";
 
 const ARTICLE = {
   id: "7b0c0c0e-0000-4000-8000-000000000001",
@@ -47,7 +60,11 @@ const ARTICLE = {
   category: null,
 };
 
-async function rendre(article: object = {}, traduction: object = {}): Promise<string> {
+async function rendre(
+  article: object = {},
+  traduction: object = {},
+  maintenant = new Date("2026-12-31T12:00:00Z"),
+): Promise<string> {
   const t = {
     title: "AI Act : former vos équipes",
     slug: "ai-act",
@@ -60,7 +77,7 @@ async function rendre(article: object = {}, traduction: object = {}): Promise<st
     article: { ...ARTICLE, ...article },
     ...traduction,
   };
-  const el = await CorpsActualite2027({ t: t as never, slug: "ai-act" });
+  const el = await CorpsActualite2027({ t: t as never, slug: "ai-act", maintenant });
   return renderToStaticMarkup(el).replace(/<!-- -->/g, "");
 }
 
@@ -111,22 +128,25 @@ describe("brève 2027 : protections", () => {
   });
 });
 
-describe("encart « En bref »", () => {
+describe("« En bref » monte dans la carte « L’essentiel »", () => {
   const liste = "<ul><li>Un<ul><li>sous-point</li></ul></li><li>Deux</li></ul>";
 
-  it("paragraphe ou petit titre suivi d'une liste : encart, mêmes mots", async () => {
-    expect(encadrerEnBref(`<p>En bref</p>\n${liste}<p>Suite.</p>`)).toBe(
-      `<div class="ac-bref"><b>En bref</b>${liste}</div><p>Suite.</p>`,
+  it("une seule carte, sans intitulé « En bref » ni encart dans l'encart", async () => {
+    const s = await rendre(
+      { keyTakeaway: "Point clé." },
+      {
+        body: `<aside class="callout callout-note ax-bref"><p class="callout-label">En bref</p>${liste}</aside><p>Suite.</p>`,
+      },
     );
-    expect(encadrerEnBref(`<p><strong>En bref :</strong></p>${liste}`)).toBe(
-      `<div class="ac-bref"><b>En bref :</b>${liste}</div>`,
-    );
-    expect(encadrerEnBref(`<h2 id="en-bref">En bref</h2>${liste}`)).toBe(
-      `<div class="ac-bref"><h2 id="en-bref">En bref</h2>${liste}</div>`,
-    );
-    const s = await rendre({}, { body: `<p>En bref</p>${liste}<p>Suite.</p>` });
-    expect(s).toContain('<div class="ac-bref"><b>En bref</b><ul>');
+    expect(s.match(/L’essentiel/g)).toHaveLength(1);
+    expect(s).not.toContain("En bref");
+    expect(s).not.toContain('<aside class="callout');
+    expect(s).toContain(`<p>Point clé.</p><div>${liste}</div></section>`);
     expect(s).toContain("<p>Suite.</p>");
+  });
+
+  it("sans point clé ni « En bref » : pas de carte", async () => {
+    expect(await rendre()).not.toContain("L’essentiel");
   });
 
   it("motif absent ou sans liste : HTML inchangé", () => {
@@ -137,7 +157,81 @@ describe("encart « En bref »", () => {
       "<p>En bref</p>",
       "<p>En bref</p><ul><li>jamais fermée</li>",
     ]) {
-      expect(encadrerEnBref(h), h).toBe(h);
+      expect(extraireEnBref(h), h).toEqual({ bloc: null, html: h });
+    }
+  });
+});
+
+describe("blocs et encarts partenaires", () => {
+  const para = (k: number, n: number) =>
+    `<p>${Array.from({ length: n }, (_, i) => `mot${(i + k) % 97}`).join(" ")}</p>`;
+  const corps = (n: number) =>
+    para(0, 40) +
+    Array.from({ length: 5 }, (_, k) => `<h2>Section ${k + 1}</h2>${para(k + 1, n)}`).join("");
+  const long = corps(250);
+  const sansStyles = (h: string) => h.replace(/<style[\s\S]*?<\/style>/g, "");
+  const n = (h: string, motif: RegExp) => (h.match(motif) ?? []).length;
+  const jsonLd = (h: string) => h.match(/<script type="application\/ld\+json"[\s\S]*?<\/script>/g);
+  const page = (body: string, maintenant?: Date) =>
+    rendre({}, { body, bodyText: body.replace(/<[^>]*>/g, " ") }, maintenant);
+
+  it("carte de fin unique, un Systeme.io dans le texte, rien en colonne, une ancre, une feuille", async () => {
+    const h = await page(long);
+    const s = sansStyles(h);
+    expect(n(s, /class="pa-fin"/g)).toBe(1);
+    expect(n(s, /class="sy-enc"/g)).toBe(1);
+    expect(n(s, /class="pa-encart"/g)).toBe(0);
+    expect(n(s, /id="offres-parrainage"/g)).toBe(1);
+    expect(n(h, /data-feuille="\/refonte\/pages\/partenaires\.css"/g)).toBe(1);
+    expect(s.indexOf("sy-enc")).toBeGreaterThan(s.indexOf("Section 1"));
+    expect(s.indexOf("sy-enc")).toBeLessThan(s.indexOf("pa-fin"));
+    expect(s.indexOf("pa-fin")).toBeLessThan(s.indexOf("Rédaction."));
+    expect(s).not.toMatch(/sy-enc[\s\S]{0,40}ac-action--milieu/);
+    const colonne = /<aside class="ac-aside"[\s\S]*?<\/aside>/.exec(s)?.[0] ?? "";
+    expect(colonne).toContain('class="ac-action"');
+    expect(colonne).not.toMatch(/sy-enc|pa-encart|pa-fin/);
+    for (const a of s.match(/<a\b[^>]*rel="sponsored[^>]*>/g) ?? [])
+      expect(a).toContain('rel="sponsored nofollow noopener"');
+    expect(n(s, /class="ac-action ac-action--milieu"/g)).toBe(1);
+    expect(n(s, /class="ac-cle"/g)).toBe(0);
+  });
+
+  it("texte court : Systeme.io après « À lire aussi », omis si ce bloc est vide", async () => {
+    expect(sansStyles(await page(corps(20)))).not.toContain("sy-enc");
+    voisins.prev = { href: "/fr/actualites/avant", title: "Avant" };
+    const s = sansStyles(await page(corps(20)));
+    voisins.prev = null;
+    expect(n(s, /class="sy-enc"/g)).toBe(1);
+    expect(s.indexOf("sy-enc")).toBeGreaterThan(s.indexOf('id="lire-aussi"'));
+    expect(s.indexOf("sy-enc")).toBeLessThan(s.indexOf('id="appel-final"'));
+  });
+
+  it("JSON-LD identique avec et sans encarts ; off : aucun encart", async () => {
+    const avec = jsonLd(await page(long));
+    vi.stubEnv("PARRAINAGE_BLOC", "off");
+    const sans = await page(long);
+    vi.unstubAllEnvs();
+    expect(jsonLd(sans)).toEqual(avec);
+    expect(sansStyles(sans)).not.toMatch(/sy-enc|pa-encart|pa-fin|Systeme\.io/);
+  });
+
+  it("primes présentes au 17/02/2027, absentes au 18/02/2027", async () => {
+    expect(await page(long, new Date("2027-02-17T12:00:00Z"))).toContain('class="pa-prime"');
+    expect(await page(long, new Date("2027-02-18T12:00:00Z"))).not.toContain('class="pa-prime"');
+  });
+
+  it("aucun mot du corps en base n'est perdu", async () => {
+    const mots = sansStyles(await page(long))
+      .replace(/<script[\s\S]*?<\/script>/g, " ")
+      .replace(/<[^>]*>/g, " ")
+      .split(/\s+/);
+    let i = 0;
+    for (const mot of long
+      .replace(/<[^>]*>/g, " ")
+      .split(/\s+/)
+      .filter(Boolean)) {
+      i = mots.indexOf(mot, i) + 1;
+      expect(i, mot).toBeGreaterThan(0);
     }
   });
 });

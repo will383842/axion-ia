@@ -2,7 +2,7 @@
  * Lot G1 — la demande d'attestation URSSAF à l'APPROCHE du seuil (F40, variante 4) et
  * le renouvellement (S6) réservé aux formateurs qui ont ATTEINT le seuil.
  */
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/qualiopi/formateurs-independants/interrupteurs-etat", () => ({
@@ -84,6 +84,10 @@ function lecture(
   };
 }
 
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.invalid");
+});
+
 describe("livré éteint, et validé à part", () => {
   it("inscrite au registre, derrière les mêmes interrupteurs que S6", () => {
     expect(REGISTRE_CAMPAGNES.map((c) => c.id)).toContain(CAMPAGNE_VIGILANCE_SEUIL.id);
@@ -136,6 +140,7 @@ describe("la demande à l'approche (une fois par épisode)", () => {
   it("à l'approche (4 200 €), sans attestation : une demande, montant tiré de la constante", () => {
     const [f] = faitsVigilanceSeuil(lecture([], 420_000), MAINTENANT);
     expect(f?.origineId).toBe("aucune");
+    expect(f?.payload.lien).toBe("https://exemple.invalid/fr/espace-formateur/dossier");
     expect(f?.etat.actionFaite).toBe(false);
     expect((f?.payload.valeurs as Record<string, string>).montant).toMatch(/^5\s000 €$/);
     const d = decisionCampagne({

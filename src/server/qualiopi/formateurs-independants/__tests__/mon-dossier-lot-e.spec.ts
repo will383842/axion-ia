@@ -83,6 +83,10 @@ beforeEach(() => {
   reevaluer.mockResolvedValue(0);
 });
 
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.invalid");
+});
+
 describe("M13 — dépôt depuis « Mon dossier »", () => {
   const entree = {
     type: "attestation_vigilance_urssaf",
@@ -194,6 +198,7 @@ describe("M13 — la console tranche une pièce", () => {
     const e = envoyer.mock.calls[0]![0];
     expect(e.gabarit).toBe("formateur-piece-a-renouveler");
     expect(e.payload.etape).toBe(3);
+    expect(e.payload.lien).toBe("https://exemple.invalid/fr/espace-formateur/dossier");
     expect(e.payload.valeurs.motif).toBe("ne correspond pas à votre nom");
     expect(e.jobId).toBe(`fi-piece-refusee-${DOC}`);
     expect(e.entityId).toBe(TRAINER);

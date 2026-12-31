@@ -17,6 +17,7 @@
 import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
+import { avecLien } from "../lien-espace";
 import { journaliser } from "@/server/journal/journaliser";
 import { envoyer } from "@/server/qualiopi/formateurs-independants/envois";
 
@@ -213,6 +214,10 @@ export async function envoyerVirementEnAttente(
     entityType: "Trainer",
     entityId: r.trainerId,
     jobId: `formateur-virement-en-attente-${r.id}`,
-    payload: { prenom: r.trainer.prenom, valeurs: { numéro: r.numeroFacture } },
+    payload: {
+      prenom: r.trainer.prenom,
+      ...avecLien("/dossier"),
+      valeurs: { numéro: r.numeroFacture },
+    },
   });
 }

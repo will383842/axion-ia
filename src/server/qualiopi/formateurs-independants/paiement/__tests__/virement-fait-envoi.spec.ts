@@ -68,6 +68,10 @@ beforeEach(() => {
   f37Anciens.mockResolvedValue(0);
 });
 
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.invalid");
+});
+
 describe("montant en texte (centimes entiers, jamais de flottant)", () => {
   it.each([
     [0, "0,00"],
@@ -210,6 +214,7 @@ describe("F38 — virement en attente de l'attestation URSSAF", () => {
     const e = envoyer.mock.calls[0]![0];
     expect(e.gabarit).toBe("formateur-virement-en-attente");
     expect(e.jobId).toBe(`formateur-virement-en-attente-${A}`);
+    expect(e.payload.lien).toBe("https://exemple.invalid/fr/espace-formateur/dossier");
     expect(e.payload.valeurs.numéro).toBe("AXI-AUTOF-0009");
   });
 

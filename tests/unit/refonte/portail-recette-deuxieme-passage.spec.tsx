@@ -85,12 +85,12 @@ const declaration = (consentement: boolean) =>
   );
 
 describe("portail 2027, deuxième passage de la recette", () => {
-  it("N1 : l'en-tête stagiaire se resserre sous 390 px, son étiquette n'est plus que lue sous 360 px", () => {
+  it("N1 : l'en-tête stagiaire se resserre sous 390 px, son étiquette n'est plus que lue sous 480 px", () => {
     expect(sous(389)).toContain(".esp .sh-stag .hd{gap:8px;padding:8px 12px}");
     // Sans cette règle, c'est le bloc « Se déconnecter » qui rétrécit, et son bouton sort de l'écran.
     expect(sous(860)).toContain(".esp .sh-stag .hd-user{flex:none}");
-    expect(sous(359)).toMatch(/\.esp \.sh-stag \.lab\{position:absolute;width:1px;height:1px/);
-    expect(sous(359)).not.toMatch(/\.lab\{[^}]*display:none/);
+    expect(sous(479)).toMatch(/\.esp \.sh-stag \.lab\{position:absolute;width:1px;height:1px/);
+    expect(sous(479)).not.toMatch(/\.lab\{[^}]*display:none/);
   });
 
   it("N2 : aucune étoile vide en gris clair, dans les deux avis", () => {

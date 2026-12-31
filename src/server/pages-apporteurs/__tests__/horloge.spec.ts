@@ -122,7 +122,7 @@ describe("l'horloge", () => {
   it("contrôle vert : écrit, départ noté une seule fois, Google mesuré et jamais présenté comme réussi", async () => {
     const w = monde();
     expect(await w.passer()).toBe("controle-vert");
-    expect(w.lignes.get(CLE_CONTROLE)).toMatchObject({ vert: true, sha: "abc", pages: 13 });
+    expect(w.lignes.get(CLE_CONTROLE)).toMatchObject({ vert: true, sha: "abc", pages: 14 });
     const depart = w.lignes.get(CLE_DEPART);
     expect(depart).toBeTruthy();
     expect(w.lignes.get(CLE_GOOGLE)).toMatchObject({ etat: "indisponible", pages: {} });

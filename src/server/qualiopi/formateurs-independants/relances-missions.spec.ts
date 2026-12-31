@@ -319,6 +319,7 @@ describe("F21 — numéro de déclaration d'activité", () => {
   });
   it("30 puis 60 jours après la contresignature", () => {
     const f30 = faitsNda(nda(30))!;
+    expect(f30.payload.lien).toBe("https://exemple.test/fr/espace-formateur/dossier");
     expect(
       decisionCampagne({ etat: f30.etat, maintenant: MAINTENANT, regle: REGLE_NDA }),
     ).toMatchObject({ envoyer: true, etape: "j30" });

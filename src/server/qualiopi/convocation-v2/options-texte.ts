@@ -33,8 +33,11 @@ async function cibleDEssai(piece: PieceATexte): Promise<{ estTestInterne: boolea
     where: { id: piece.enrollmentId },
     select: { estTestInterne: true, session: { select: { estTestInterne: true } } },
   });
-  if (inscription === null) return { estTestInterne: false };
-  return cibleEssaiConvocation(inscription, inscription.session);
+  // Inscription introuvable : hors banc d'essai, comme la session introuvable ci-dessus.
+  return cibleEssaiConvocation(
+    { estTestInterne: inscription?.estTestInterne === true },
+    { estTestInterne: inscription?.session.estTestInterne === true },
+  );
 }
 
 /** L'original en vigueur, dont un nouveau tirage sans motif est le duplicata. */
