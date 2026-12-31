@@ -123,7 +123,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ogType: "article", // VIS-05/SEO-05
   });
   // Balise `<title>` seule : 60 signes au plus, marque comprise. Le titre de l'aperçu social (OG) ne change pas.
-  meta.title = { absolute: titreDePage(titreSource) };
+  meta.title = { absolute: titreDePage(titreSource, slug.startsWith("kb-fact-")) };
   // Refonte 2027 : mêmes métadonnées (elles viennent de la fiche), `noindex` en aperçu admin.
   return (await pageNouvelle("connaissances", locale)) ? avecApercu("connaissances", meta) : meta;
 }
