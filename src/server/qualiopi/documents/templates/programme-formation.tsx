@@ -22,7 +22,7 @@ import * as V3 from "../charte/v3/formation";
 import { CHARTE3_COULEURS as C } from "../charte/v3/couleurs";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { formaterDuree, type ModuleProgramme } from "@/server/qualiopi/documents/programme-modules";
-import { titreModuleSansPrefixe } from "@/server/qualiopi/documents/programme-modules";
+import { programmeImprimable } from "@/server/qualiopi/documents/texte-imprime";
 
 // ============================================================
 // Types
@@ -105,8 +105,8 @@ function CarteModule({
   enColonne?: boolean;
 }): React.ReactElement {
   const duree = formaterDuree(m.dureeMin);
-  // Les titres stockés portent souvent déjà « Module N — » : préfixer sans vérifier l'imprimait deux fois.
-  const titreSeul = titreModuleSansPrefixe(m.titre);
+  // Le numéro déjà présent dans le titre stocké est retiré par `programmeImprimable`.
+  const titreSeul = m.titre;
   const [teinte, couleur] = TEINTES_MODULES[rang % TEINTES_MODULES.length]!;
   const sequences = m.sequences.map((s) => {
     const dureeSeq = formaterDuree(s.dureeMin);
@@ -213,9 +213,10 @@ function presenceAvantModules(m: ModuleProgramme | undefined): number {
 }
 
 export function ProgrammeFormationPdf({
-  data,
+  data: donnees,
   identite,
 }: ProgrammeFormationProps): React.ReactElement {
+  const data = programmeImprimable(donnees);
   const dureeContractuelle = `${data.dureeHeures} heure${data.dureeHeures > 1 ? "s" : ""}`;
 
   // Numérotation : la section « Ressources » n'existe que si la formation en

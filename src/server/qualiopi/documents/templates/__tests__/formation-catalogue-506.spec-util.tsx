@@ -15,11 +15,8 @@ import {
   normaliserLibelles,
   normaliserObjectifsPedagogiques,
 } from "@/server/qualiopi/formations/objectifs";
-import {
-  formaterDuree,
-  lireModulesProgramme,
-  titreModuleSansPrefixe,
-} from "../../programme-modules";
+import { formaterDuree, lireModulesProgramme } from "../../programme-modules";
+import { programmeImprimable } from "../../texte-imprime";
 import { ProgrammeFormationPdf, type ProgrammeFormationData } from "../programme-formation";
 import { IDENTITE } from "./fixtures-documents-formation";
 import { collisions, compter, corps, horsPage, relire, serre } from "./pdf-boites-506.spec-util";
@@ -55,11 +52,15 @@ export function donneesProgramme(f: (typeof FORMATIONS_V2)[number]): ProgrammeFo
 
 /** Rend le programme et relit tout : aucun défaut n'est admis. */
 export async function exigerProgrammeLisible(
-  data: ProgrammeFormationData,
+  donnees: ProgrammeFormationData,
   nom: string,
 ): Promise<{ pages: number; collisions: number }> {
+  const data = programmeImprimable(donnees);
+  // Un signe absent des polices, ou un numéro de module en double, ne passe plus.
+  expect.soft(JSON.stringify(data)).not.toContain("→");
+  expect.soft(data.modules.filter((m) => /^module\s*\d/i.test(m.titre))).toEqual([]);
   const alertes = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const element = <ProgrammeFormationPdf data={data} identite={IDENTITE} />;
+  const element = <ProgrammeFormationPdf data={donnees} identite={IDENTITE} />;
   const pdf = await renderToBuffer(element as never);
   const messages = alertes.mock.calls.map((a) => a.join(" "));
   alertes.mockRestore();
@@ -80,7 +81,7 @@ export async function exigerProgrammeLisible(
   // Chaque texte des données est imprimé une fois, ni perdu ni doublé.
   const { texte, pageDe } = corps(lu);
   const modules = data.modules.map((m) => ({
-    titre: titreModuleSansPrefixe(m.titre),
+    titre: m.titre,
     sequences: m.sequences.map((s) => {
       const d = formaterDuree(s.dureeMin);
       return `${s.titre}${d !== null ? ` (${d})` : ""}`;
