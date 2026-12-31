@@ -76,12 +76,12 @@ it("EMAILS_NON_RANGES_ENABLED est lisible aussi", () => {
   expect(lisibles.filter((c) => c === "EMAILS_NON_RANGES_ENABLED")).toHaveLength(1);
 });
 
-it("ANTIVIRUS_TAILLE_SURE_MO : deux listes, les deux applications, 1 à 250 ou vide", () => {
+it("ANTIVIRUS_TAILLE_SURE_MO : deux listes, les deux applications, 1 à 200 ou vide", () => {
   const cle = "ANTIVIRUS_TAILLE_SURE_MO";
   expect(poser.match(new RegExp(`^ {10}- "${cle}"$`, "gm"))).toHaveLength(1);
   expect(lisibles.filter((c) => c === cle)).toHaveLength(1);
-  for (const v of ["", "1", "99", "200", "250"]) expect(valider(cle, v, "les-deux"), v).toBe(0);
-  for (const v of ["0", "251", "1000", "true", "2,5"])
+  for (const v of ["", "1", "99", "200"]) expect(valider(cle, v, "les-deux"), v).toBe(0);
+  for (const v of ["0", "201", "1000", "true", "2,5"])
     expect(valider(cle, v, "les-deux"), v).toBe(1);
   for (const cible of ["site", "worker"]) expect(valider(cle, "200", cible), cible).toBe(1);
   expect(doc).toContain(`## \`${cle}\``);

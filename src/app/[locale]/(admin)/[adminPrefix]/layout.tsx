@@ -59,6 +59,7 @@ import type { AdminNotificationItem } from "@/components/admin/ui";
 import { unstable_cache } from "next/cache";
 import { peutVoirLesAppels, masqueLesCandidats } from "@/features/admin-calendly/acces";
 import { peutVoirEmailsNonRanges } from "@/features/emails-non-ranges/acces";
+import { peutVoirSecurite } from "@/server/auth/habilitations";
 import { compterEmailsNonRanges } from "@/features/emails-non-ranges/lecture";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
@@ -258,6 +259,7 @@ function buildNav(
   virementsAFaire = false,
   apporteursV10?: ReturnType<typeof entreesApporteursV10>,
   emailsNonRanges = false,
+  securite = false,
 ): NavItem[] {
   // Délègue à la SSOT (src/lib/admin-nav.ts) pour éviter le drift avec
   // AdminCommandPalette qui consomme la même source. Copie mutable (la SSOT
@@ -277,6 +279,7 @@ function buildNav(
       // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
       apporteursV10,
       emailsNonRanges,
+      securite,
     }),
   ];
 }
@@ -397,6 +400,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   };
   // « E-mails non rangés » : la barre et ⌘K ne montrent pas un écran que le rôle ne peut pas ouvrir.
   const emailsNonRanges = peutVoirEmailsNonRanges(roleSession);
+  const securite = peutVoirSecurite(roleSession);
   const nav: NavItem[] = buildNav(
     adminPrefix,
     formateursFreelance,
@@ -405,6 +409,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     virementsAFaire,
     apporteursV10,
     emailsNonRanges,
+    securite,
   );
   const adminBase = `/fr/${adminPrefix}`;
 
@@ -671,6 +676,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
               // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
               apporteursV10={apporteursV10}
               emailsNonRanges={emailsNonRanges}
+              securite={securite}
             />
           }
           notifications={

@@ -424,7 +424,8 @@ export async function passerAnalyseAnciens({
       continue;
     }
     traites += 1;
-    muets = 0;
+    // Seul un verdict rendu prouve que l'antivirus répond : lui seul remet le compte à zéro.
+    if (verdict.issue !== "indisponible") muets = 0;
     if (verdict.issue === "infecte") {
       await noter(f, ACTION_ANALYSE_INFECTE);
       if (f.cible !== CIBLE_FICHIER && f.cible !== CIBLE_PIECE_MESSAGE) {

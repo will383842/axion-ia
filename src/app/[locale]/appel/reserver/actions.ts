@@ -96,10 +96,14 @@ import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture"
  *
  * Ce quota est double : serré PAR ADRESSE E-MAIL, large PAR CONNEXION, car
  * plusieurs personnes d'une même entreprise partagent la même connexion.
+ *
+ * Un plafond commun, large, s'ajoute pour les connexions IPv6 : un même poste peut y disposer de
+ * nombreux réseaux. Il ne compte pas les connexions IPv4.
  */
 const ANTI_INONDATION = { limit: 30, windowSec: 600 } as const;
 const QUOTA_PAR_ADRESSE = { limit: 3, windowSec: 3_600 } as const;
 const QUOTA_PAR_CONNEXION = { limit: 20, windowSec: 3_600 } as const;
+const QUOTA_COMMUN_IPV6 = { limit: 60, windowSec: 3_600 } as const;
 
 /** L'adresse e-mail n'est jamais écrite en clair dans la clé du compteur. */
 function cleDeLAdresse(email: string): string {
@@ -361,7 +365,8 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       params,
     );
   }
-  const parConnexion = await reserverTentative(`reserv:${cleDeComptage(ip)}`, QUOTA_PAR_CONNEXION);
+  const connexion = cleDeComptage(ip);
+  const parConnexion = await reserverTentative(`reserv:${connexion}`, QUOTA_PAR_CONNEXION);
   if (!parConnexion.allowed) {
     await parAdresse.rendre();
     await replier(
@@ -370,6 +375,25 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       {
         [CHAMPS.debut]:
           "Beaucoup de réservations viennent de votre connexion depuis une heure. Réessayez un peu plus tard, ou écrivez-nous depuis la page Contact.",
+      },
+      validation.valeurs,
+      choix,
+      params,
+    );
+  }
+
+  const commun = connexion.includes(":")
+    ? await reserverTentative("reserv-commun:ipv6", QUOTA_COMMUN_IPV6)
+    : null;
+  if (commun && !commun.allowed) {
+    await parAdresse.rendre();
+    await parConnexion.rendre();
+    await replier(
+      locale,
+      debutBrut,
+      {
+        [CHAMPS.debut]:
+          "Nous recevons beaucoup de réservations en ce moment. Réessayez un peu plus tard, ou écrivez-nous depuis la page Contact.",
       },
       validation.valeurs,
       choix,
@@ -388,6 +412,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   ) {
     await parAdresse.rendre();
     await parConnexion.rendre();
+    await commun?.rendre();
   }
 
   if (r.ok) {

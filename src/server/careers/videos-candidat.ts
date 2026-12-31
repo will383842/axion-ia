@@ -279,7 +279,7 @@ async function signalerNonControlee(v: {
 /**
  * Reprend les vidéos restées en analyse plus de 2 minutes (redémarrage, antivirus
  * indisponible). Appelée à l'ouverture de la fiche et de la page du candidat :
- * pas de cron, parce que le worker n'a pas le volume des fichiers.
+ * aucune tâche planifiée ne les reprend.
  */
 export async function relancerAnalysesEnAttente(applicationId: string): Promise<void> {
   const attente = await prisma.jobApplicationVideo

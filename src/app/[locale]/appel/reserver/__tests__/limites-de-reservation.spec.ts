@@ -194,4 +194,29 @@ describe("seule une réservation faite consomme une place", () => {
     }
     expect(reserverCreneau.mock.calls.length).toBeLessThanOrEqual(20);
   });
+
+  const reseau = (i: number) => `2001:db8:${(i + 1).toString(16)}:${(i + 7).toString(16)}::1`;
+
+  it("des réseaux IPv6 différents à chaque envoi finissent par être arrêtés", async () => {
+    for (let i = 0; i < 100; i++) {
+      adresse = reseau(i);
+      await reserver(`robot${i}@exemple.fr`);
+    }
+    expect(reserverCreneau.mock.calls.length).toBeLessThanOrEqual(60);
+    expect(dernierMessage()).toContain("page Contact");
+    // Le plafond commun atteint, une adresse IPv4 réserve toujours.
+    adresse = "198.51.100.7";
+    expect(await reserver("camille@exemple.fr")).toContain("/appel/confirme");
+  });
+
+  it("refusée par le plafond commun, une personne garde ses droits", async () => {
+    for (let i = 0; i < 60; i++) {
+      adresse = reseau(i);
+      await reserver(`robot${i}@exemple.fr`);
+    }
+    adresse = reseau(90);
+    for (let i = 0; i < 5; i++) await reserver("camille@exemple.fr");
+    adresse = "198.51.100.7";
+    expect(await reserver("camille@exemple.fr")).toContain("/appel/confirme");
+  });
 });

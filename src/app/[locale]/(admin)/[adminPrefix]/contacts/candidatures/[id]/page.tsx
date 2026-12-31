@@ -194,7 +194,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
     ).map((l) => [l.url, l]),
   );
   // Vidéos DÉPOSÉES (2026-09-28) : lues ici, relancées si l'antivirus a été
-  // interrompu (le worker n'a pas le volume : pas de cron possible).
+  // interrompu (aucune tâche planifiée ne les reprend).
   await relancerAnalysesEnAttente(a.id);
   const videos = await prisma.jobApplicationVideo
     .findMany({

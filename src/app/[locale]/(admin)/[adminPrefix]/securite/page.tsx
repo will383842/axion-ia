@@ -205,9 +205,9 @@ export default async function PageSecurite({
           detail={`Connexions réussies depuis un appareil que la console ne connaissait pas.${trace(s.appareilsNouveaux, s.depuis.appareilsNouveaux)}`}
         />
         <Ligne
-          titre="Fichiers infectés"
+          titre="Détections de fichiers infectés"
           valeur={chiffre(s.fichiersInfectes)}
-          detail={`Fichiers reçus ou relus dans lesquels l'antivirus a trouvé un risque.${trace(s.fichiersInfectes, s.depuis.fichiersInfectes)}`}
+          detail={`Chaque contrôle qui trouve un risque compte : un même fichier relu compte à chaque fois.${trace(s.fichiersInfectes, s.depuis.fichiersInfectes)}`}
         />
         <Ligne
           titre="Champ piège"

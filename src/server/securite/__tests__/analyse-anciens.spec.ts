@@ -125,6 +125,20 @@ describe("analyse des anciens fichiers", () => {
     expect(h.journal).toHaveLength(0);
   });
 
+  it("panne en cours d'analyse : le passage s'arrête, les autres fichiers ne sont pas clos", async () => {
+    for (let i = 0; i < 12; i++) {
+      await deposer(`cv/${i}/cv.pdf`, `muet-${i}`);
+      h.verdict.set(`muet-${i}`, { issue: "indisponible", raison: "délai dépassé" });
+    }
+    for (let p = 0; p < 3; p++) {
+      expect(await passerAnalyseAnciens({ pauseMs: 0 })).toMatchObject({ traites: 3 });
+    }
+    // La panne finie, les fichiers jamais clos sont relus.
+    h.verdict.clear();
+    await passerAnalyseAnciens({ pauseMs: 0 });
+    expect(await lireBilanAnalyse()).toMatchObject({ sains: 12, aRevoir: 0 });
+  });
+
   it("note sain, infecté, à revoir, et ne touche à aucun fichier", async () => {
     const sain = await deposer("a/cv.pdf", "propre");
     const infecte = await deposer("b/cv.pdf", "virus");

@@ -556,6 +556,6 @@ Pose : `gh workflow run coolify-drapeau.yml -f cle=ANALYSE_ANCIENS_FICHIERS_ENAB
 
 Lu par le **site et le worker** (cible `les-deux` dans `coolify-drapeau.yml`, scope RUN), en Mo, **200 si absent ou vide**. Au-delà, un fichier n'est jamais dit sain : il reste gardé, sans verdict.
 
-Valeur : un entier de 1 à 250, ou vide pour revenir à 200. Ne la relever au-dessus de 250 qu'après avoir relevé les réglages de taille de l'antivirus lui-même, puis la borne du workflow.
+Valeur : un entier de 1 à 200, ou vide pour revenir à 200 : le workflow ne permet que d'abaisser. Pour relever, relever d'abord les réglages de taille de l'antivirus lui-même, puis le défaut et la borne du workflow.
 
 Pose : `gh workflow run coolify-drapeau.yml -f cle=ANTIVIRUS_TAILLE_SURE_MO -f valeur=200 -f cible=les-deux -f redeploy=true`.

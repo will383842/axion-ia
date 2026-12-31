@@ -53,13 +53,30 @@ beforeEach(() => {
 afterAll(() => rmSync(racine, { recursive: true, force: true }));
 
 describe("plafond des vidéos d'une candidature", () => {
-  it("trois fichiers gardés sans ligne : la nouvelle annonce est refusée, rien n'est effacé", async () => {
-    [1, 2, 3].forEach((n) => poser(id(n)));
+  it.each([
+    [1, 2],
+    [2, 1],
+    [3, 0],
+  ])("%i fichier(s) gardé(s) et %i vidéo(s) saine(s) : comptés à part, on reçoit", async (g, s) => {
+    for (let n = 1; n <= g; n++) poser(id(n));
+    h.lignes = Array.from({ length: s }, (_, i) => ({ id: id(5 + i), statut: "disponible" }));
+    expect((await annoncer()).status).toBe(200);
+  });
+
+  it("trois vidéos saines : la quatrième est refusée", async () => {
+    h.lignes = [1, 2, 3].map((n) => ({ id: id(n), statut: "disponible" }));
+    const r = await annoncer();
+    expect(r.status).toBe(422);
+    expect((await r.json()).error).toContain("vidéos au maximum");
+  });
+
+  it("quatre fichiers gardés sans ligne : la nouvelle annonce est refusée, rien n'est effacé", async () => {
+    [1, 2, 3, 4].forEach((n) => poser(id(n)));
     const r = await annoncer();
     expect(r.status).toBe(422);
     expect((await r.json()).error).toContain("page Contact");
     expect(h.creees).toBe(0);
-    [1, 2, 3].forEach((n) => expect(existsSync(join(dossier, id(n)))).toBe(true));
+    [1, 2, 3, 4].forEach((n) => expect(existsSync(join(dossier, id(n)))).toBe(true));
   });
 
   it("une vidéo avec sa ligne et son fichier ne compte qu'une fois", async () => {
