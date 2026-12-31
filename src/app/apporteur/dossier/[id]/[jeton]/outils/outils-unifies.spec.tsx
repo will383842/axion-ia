@@ -27,6 +27,8 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn(async () => "203.0.113.1") }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(async () => ({ allowed: true })) }));
 
+import { MODE_EMPLOI } from "@/features/apporteurs-reseau/outils-communication";
+
 import { GET as image } from "./[visuel]/png/route";
 import Page from "./page";
 import { GET as archive } from "./zip/route";
@@ -64,6 +66,16 @@ describe("écran", () => {
   it("allumé mais ancien espace : rien ne change", async () => {
     allumer();
     vi.stubEnv("APPORTEUR_ESPACE_V10_PILOTES", "");
+    expect(await rendre()).not.toContain("data-outils-unifies");
+  });
+
+  it("signature : le mode d'emploi reste, dans un repli ; éteint, l'écran d'aujourd'hui", async () => {
+    const texte = MODE_EMPLOI.signature.replace(/'/g, "&#x27;");
+    allumer();
+    const html = await rendre();
+    const repli = [...html.matchAll(/<details[\s\S]*?<\/details>/g)].map((m) => m[0]);
+    expect(repli.some((r) => r.includes("Où la coller ?") && r.includes(texte))).toBe(true);
+    vi.stubEnv("APPORTEUR_OUTILS_COMMUNICATION_ENABLED", "");
     expect(await rendre()).not.toContain("data-outils-unifies");
   });
 

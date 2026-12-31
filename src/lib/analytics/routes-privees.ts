@@ -40,8 +40,11 @@
 // + liens à jeton de l'équipe : `/equipe/questionnaire/<jeton>` et `/equipe/retrait/<jeton>`. Les pages publiques `/equipe/<slug>` restent mesurées.
 // + espace client entreprise (ADR 0086) : `/espace-client/acces/<jeton>`, et tout l'espace comme le portail.
 // + aperçu d'un contenu à relire : `/apercu-contenu/<job>?t=<jeton>`.
+// + mission et connexion formateur, connexion à l'espace ressources, attestation, document,
+//   dossiers apporteur et formateur, questionnaires client. Complétude vérifiée par
+//   `routes-privees-arbre.spec.ts`, qui parcourt `src/app`.
 const ROUTES_A_SECRET =
-  /^\/(?:[a-z]{2}\/)?(?:apercu-contenu(?:\/|$)|portail(?:\/|$)|espace-client(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$)|equipe\/(?:questionnaire|retrait)(?:\/|$))/i;
+  /^\/(?:[a-z]{2}\/)?(?:(?:apercu-contenu|portail|espace-client|avis\/(?:donner|collaborateur)|equipe\/(?:questionnaire|retrait)|(?:apporteur|formateur)\/dossier|questionnaire\/(?:rappels|preaudit))(?:\/|$)|(?:espace-formateur\/(?:mission|connexion)|espace-ressources\/connexion|verifier-attestation|document|questionnaire\/[^/]+)\/[^/])/i;
 
 /**
  * Vrai si l'URL de cette page ne doit être transmise à AUCUN tiers.
@@ -52,6 +55,28 @@ export function urlPorteUnSecret(pathname: string | null | undefined): boolean {
   if (typeof pathname !== "string" || pathname.length === 0) return false;
   // Une adresse mal recopiée (`/fr/portail%2Fsigner%2F<jeton>`) rend une 404, mesurée elle aussi.
   return ROUTES_A_SECRET.test(pathname.replace(/%(?:25)*2F/gi, "/"));
+}
+
+/**
+ * Paramètres qui portent un jeton ou une adresse e-mail (lien reçu par e-mail, aperçu signé,
+ * réservation préremplie). `t` sert aussi aux vidéos, en secondes : des chiffres seuls sont publics.
+ */
+const REQUETE_A_SECRET = /[?&](?:(?:token|jeton|apercu|email|j)=[^&]|t=(?!\d+(?:&|$))[^&])/i;
+
+/**
+ * Vrai si les paramètres de l'adresse portent un secret. Plausible reçoit une adresse sans
+ * paramètres et compte ces pages ; Clarity, Meta et LinkedIn lisent l'adresse entière.
+ */
+export function requetePorteUnSecret(search: string): boolean {
+  return REQUETE_A_SECRET.test(search);
+}
+
+/**
+ * Le script d'un tiers, inerte sur une adresse à jeton. Contrôle fait dans le script lui-même :
+ * pendant le rendu d'une navigation interne, `location` porte encore l'ancienne adresse.
+ */
+export function siAdresseSansJeton(script: string): string {
+  return `if(!${REQUETE_A_SECRET}.test(location.search)){${script}}`;
 }
 
 /**
@@ -103,7 +128,13 @@ export function urlEstConsoleAdmin(pathname: string | null | undefined): boolean
 export function pageEstConsoleAdmin(pathname: string | null | undefined): boolean {
   if (urlEstConsoleAdmin(pathname)) return true;
   if (typeof document === "undefined") return false;
-  return document.querySelector(".admin-layout-v2, .admin-layout") !== null;
+  // `.cc-app` : la console contenus, qui a sa propre coquille.
+  return document.querySelector(".admin-layout-v2, .admin-layout, .cc-app") !== null;
+}
+
+/** Vrai si AUCUNE mesure ne doit partir de la page affichée : jeton dans l'adresse ou console. */
+export function pagePrivee(pathname: string | null | undefined): boolean {
+  return urlPorteUnSecret(pathname) || pageEstConsoleAdmin(pathname);
 }
 
 /**

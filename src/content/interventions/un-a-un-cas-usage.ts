@@ -85,8 +85,8 @@ const CAS_USAGE: Record<UnAUnCasUsageSlug, ReadonlyArray<UnAUnCasUsage>> = {
       },
     },
     {
-      texteFr: "Maîtriser 3 à 5 méthodes opérationnelles, testées avec vous",
-      texteEn: "Master 3 to 5 operational methods, tested with you",
+      texteFr: "Maîtriser des méthodes opérationnelles, testées avec vous",
+      texteEn: "Master operational methods, tested with you",
       imageSrc: "/illustrations/interventions/un-a-un/coaching-decouverte/cas-3.webp",
       imageCredit: {
         name: "Vitaly Gariev",

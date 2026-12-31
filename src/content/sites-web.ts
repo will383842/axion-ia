@@ -230,7 +230,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Un chatbot fiable, ancré sur vos contenus",
       ctaBlockDescription:
-        "Décrivez votre site et vos contenus : on revient sous 48 h avec un périmètre précis, un forfait fixe et un délai garanti.",
+        "Décrivez votre site et vos contenus : on revient sous 48 h avec un périmètre précis, un devis écrit et un délai garanti.",
       why: {
         title: "Le problème d'un",
         titleEm: "chatbot classique",
@@ -338,7 +338,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "A reliable chatbot, grounded in your content",
       ctaBlockDescription:
-        "Describe your site and content: we come back within 48 h with a precise scope, fixed fee and guaranteed timeline.",
+        "Describe your site and content: we come back within 48 h with a precise scope, written quote and guaranteed timeline.",
       why: {
         title: "The problem with a",
         titleEm: "classic chatbot",
@@ -490,7 +490,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Une recherche qui convertit",
       ctaBlockDescription:
-        "Décrivez votre site ou e-commerce : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site ou e-commerce : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Le problème de la",
         titleEm: "recherche par mot-clé",
@@ -592,7 +592,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Search that converts",
       ctaBlockDescription:
-        "Describe your site or store: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your site or store: we come back within 48 h with a scope, written quote and timeline.",
       why: {
         title: "The problem with",
         titleEm: "keyword search",
@@ -685,7 +685,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
             "WordPress, Shopify, Webflow, Next.js, Laravel… on s'adapte à votre stack, sans vous imposer la nôtre.",
         },
         {
-          title: "Forfait fixe, code à vous",
+          title: "Devis écrit, code à vous",
           description: "Périmètre clair, prix ferme, pas de régie. Le code livré vous appartient.",
         },
       ],
@@ -743,7 +743,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Profitez de l'IA sans refaire votre site",
       ctaBlockDescription:
-        "Décrivez votre site et votre besoin : on revient sous 48 h avec la brique la plus utile, un forfait fixe et un délai.",
+        "Décrivez votre site et votre besoin : on revient sous 48 h avec la brique la plus utile, un devis écrit et un délai.",
       why: {
         title: "Refondre,",
         titleEm: "le faux réflexe",
@@ -787,7 +787,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
           description: "WordPress, Shopify, Webflow, Next.js, Laravel… we adapt to your stack.",
         },
         {
-          title: "Fixed fee, code yours",
+          title: "Written quote, code yours",
           description: "Clear scope, firm price, no time-and-materials. Delivered code is yours.",
         },
       ],
@@ -841,7 +841,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Benefit from AI without redoing your site",
       ctaBlockDescription:
-        "Describe your site and need: we come back within 48 h with the most useful brick, a fixed fee and a timeline.",
+        "Describe your site and need: we come back within 48 h with the most useful brick, a written quote and a timeline.",
       why: {
         title: "Rebuilding,",
         titleEm: "the false reflex",
@@ -994,7 +994,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Construisez votre plateforme IA-native",
       ctaBlockDescription:
-        "Décrivez votre produit : on revient sous 48 h avec un premier jalon cadré, un forfait fixe et un délai garanti.",
+        "Décrivez votre produit : on revient sous 48 h avec un premier jalon cadré, un devis écrit et un délai garanti.",
       why: {
         title: "Greffer ne suffit pas",
         titleEm: "toujours",
@@ -1097,7 +1097,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Build your AI-native platform",
       ctaBlockDescription:
-        "Describe your product: we come back within 48 h with a scoped first milestone, a fixed fee and a guaranteed timeline.",
+        "Describe your product: we come back within 48 h with a scoped first milestone, a written quote and a guaranteed timeline.",
       why: {
         title: "Grafting isn't",
         titleEm: "always enough",
@@ -1240,7 +1240,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Des recommandations qui augmentent le panier",
       ctaBlockDescription:
-        "Décrivez votre site ou boutique : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site ou boutique : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Les reco « bestsellers »",
         titleEm: "ne marchent plus",
@@ -1336,7 +1336,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Recommendations that lift the cart",
       ctaBlockDescription:
-        "Describe your site or store: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your site or store: we come back within 48 h with a scope, written quote and timeline.",
       why: {
         title: "Bestseller recommendations",
         titleEm: "no longer work",
@@ -1484,7 +1484,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Un chatbot IA sur votre WordPress",
       ctaBlockDescription:
-        "Décrivez votre site WordPress : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site WordPress : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Refondre un WordPress qui marche,",
         titleEm: "inutile",
@@ -1583,7 +1583,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "An AI chatbot on your WordPress",
       ctaBlockDescription:
-        "Describe your WordPress site: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your WordPress site: we come back within 48 h with a scope, written quote and timeline.",
       why: {
         title: "Rebuilding a WordPress that works,",
         titleEm: "pointless",
@@ -1729,7 +1729,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Donnez vie à votre SaaS IA",
       ctaBlockDescription:
-        "Décrivez votre idée de produit : on revient sous 48 h avec un premier jalon cadré, un forfait fixe et un délai garanti.",
+        "Décrivez votre idée de produit : on revient sous 48 h avec un premier jalon cadré, un devis écrit et un délai garanti.",
       why: {
         title: "Un SaaS IA bricolé",
         titleEm: "ne tient pas",
@@ -1828,7 +1828,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Bring your AI SaaS to life",
       ctaBlockDescription:
-        "Describe your product idea: we come back within 48 h with a scoped first milestone, a fixed fee and a guaranteed timeline.",
+        "Describe your product idea: we come back within 48 h with a scoped first milestone, a written quote and a guaranteed timeline.",
       why: {
         title: "A patched-together AI SaaS",
         titleEm: "won't hold",
@@ -1976,7 +1976,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Un vendeur IA sur votre Shopify",
       ctaBlockDescription:
-        "Décrivez votre boutique Shopify : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre boutique Shopify : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Refondre une boutique qui vend,",
         titleEm: "risqué",
@@ -2071,7 +2071,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "An AI seller on your Shopify",
       ctaBlockDescription:
-        "Describe your Shopify store: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your Shopify store: we come back within 48 h with a scope, written quote and timeline.",
       why: {
         title: "Rebuilding a store that sells,",
         titleEm: "risky",
@@ -2218,7 +2218,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Un site qui parle à chaque visiteur",
       ctaBlockDescription:
-        "Décrivez votre site et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre site et vos objectifs : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Une page identique pour tous,",
         titleEm: "une occasion ratée",
@@ -2317,7 +2317,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "A site that speaks to each visitor",
       ctaBlockDescription:
-        "Describe your site and goals: we come back within 48 h with a scope, fixed fee and timeline.",
+        "Describe your site and goals: we come back within 48 h with a scope, written quote and timeline.",
       why: {
         title: "One identical page for all,",
         titleEm: "a missed chance",
@@ -2467,7 +2467,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Une interface pensée pour vos utilisateurs",
       ctaBlockDescription:
-        "Décrivez votre projet et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre projet et vos objectifs : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Un beau site ne suffit pas,",
         titleEm: "il doit convertir",
@@ -2715,7 +2715,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Votre WooCommerce, plus intelligent",
       ctaBlockDescription:
-        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Louer une plateforme,",
         titleEm: "c'est louer vos données",
@@ -2965,7 +2965,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Votre PrestaShop, plus intelligent",
       ctaBlockDescription:
-        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "L'open-source,",
         titleEm: "c'est garder la main",
@@ -3214,7 +3214,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
       ],
       ctaBlockTitle: "Votre Magento, plus intelligent à l'échelle",
       ctaBlockDescription:
-        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un forfait fixe et un délai.",
+        "Décrivez votre boutique et vos objectifs : on revient sous 48 h avec un périmètre, un devis écrit et un délai.",
       why: {
         title: "Un gros catalogue,",
         titleEm: "une recherche dépassée",

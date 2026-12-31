@@ -73,8 +73,11 @@ export const CLE_LOGO = "logo";
 
 export const bioGuide = (a: Accord) => `${mention(a)}. ${SLOGAN_AXION_COURT} Écrivez-moi.`;
 
-export const titreLinkedinGuide = (a: Accord) =>
-  `${mention(a)} | Transformer les entreprises : marges, chiffre d'affaires, productivité`;
+/** Le titre LinkedIn du Guide de conviction : la même phrase dans « Mes outils » et « Mon kit réseaux ». */
+export const titreLinkedinAvec = (laMention: string) =>
+  `${laMention} | Transformer les entreprises : marges, chiffre d'affaires, productivité`;
+
+export const titreLinkedinGuide = (a: Accord) => titreLinkedinAvec(mention(a));
 
 export const publicationsGuide = (
   a: Accord,
