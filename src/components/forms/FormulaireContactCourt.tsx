@@ -11,6 +11,7 @@ import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { SOURCE_CONTACT_DEFAUT, sourceContactDepuis } from "@/lib/equipe/source-contact";
 import { telephoneEstLisible } from "@/lib/telephone";
 import {
+  TYPE_GROUPS,
   UNIFIED_CONTACT_TYPES,
   type UnifiedContactType,
 } from "@/lib/schemas/unified-contact-schema";
@@ -27,6 +28,7 @@ import {
  *
  * Objet de la demande (menu facultatif) : `?type=` en est la valeur de départ ; un choix fait à la main
  * l'emporte. Sans choix, ou tant que la personne n'a rien changé, l'adresse (`?type=`, `?subType=`) part telle quelle.
+ * « Un projet » garde le type et le sous-type d'une adresse de projet ; revenir à l'option vide retire l'objet présélectionné.
  *
  * Le consentement n'a plus de case : une mention sous le bouton renvoie à la politique de confidentialité, et
  * l'envoi porte `consent=true` (le serveur l'exige toujours).
@@ -196,13 +198,25 @@ export function FormulaireContactCourt() {
         fd.set("type", typeUrl);
       const subType = sp.get("subType");
       if (subType && subType.length <= 80) fd.set("subType", subType);
-      // Un choix différent de la valeur de départ est un choix fait à la main : il remplace type ET sous-type.
+      // Un choix différent de la valeur de départ est un choix fait à la main.
       const valeurChoisie = String(fd.get("objet") ?? "");
       const choix = OBJETS.find((o) => o.valeur === valeurChoisie);
-      if (choix && choix.valeur !== objetDeLAdresse(sp)) {
-        fd.set("type", choix.type);
-        if (choix.subType) fd.set("subType", choix.subType);
-        else fd.delete("subType");
+      const depart = objetDeLAdresse(sp);
+      if (!choix && depart) {
+        // Retour à l'option vide : envoi comme sans paramètre.
+        fd.delete("type");
+        fd.delete("subType");
+      } else if (choix && choix.valeur !== depart) {
+        const projet = choix.valeur === "projet";
+        if (projet && (TYPE_GROUPS.projet as readonly string[]).includes(typeUrl ?? "")) {
+          // L'adresse précise déjà le projet : type et sous-type sont gardés.
+        } else if (projet && typeUrl && !fd.has("type") && fd.has("subType")) {
+          fd.set("type", choix.type); // type d'adresse inconnu : le sous-type est gardé
+        } else {
+          fd.set("type", choix.type);
+          if (choix.subType) fd.set("subType", choix.subType);
+          else fd.delete("subType");
+        }
       }
       fd.delete("objet");
       // Zéro friction : on n'empêche pas l'envoi sans jeton Turnstile (le serveur soft-fail ; leurre et limite

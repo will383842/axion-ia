@@ -644,7 +644,7 @@
 .p27 .cr-form[data-etat="envoi"] .cr-champ input,
 .p27 .cr-form[data-etat="envoi"] .cr-champ select,
 .p27 .cr-form[data-etat="envoi"] .cr-champ textarea {
-  background: var(--color-bg);
+  background-color: var(--color-bg);
 }
 .p27 .cr-err {
   display: flex;

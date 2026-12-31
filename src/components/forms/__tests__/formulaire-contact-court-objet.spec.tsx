@@ -123,3 +123,44 @@ describe("lien profond ?type= : valeur de départ du menu", () => {
     expect(await envoi()).toMatchObject({ type: "autre", subType: "client" });
   });
 });
+
+describe("adresse précise, option vide et erreur de validation", () => {
+  const PROJET = "Un projet pour mon organisation";
+
+  it.each(["journee_ia", "audit", "implementation", "formation", "un_a_un", "devis"])(
+    "?type=%s + « Un projet » : type et sous-type conservés",
+    async (type) => {
+      ouvrir(`?type=${type}&subType=chatbot`);
+      choisir(PROJET);
+      expect(await envoi()).toMatchObject({ type, subType: "chatbot" });
+    },
+  );
+
+  it("type d'adresse inconnu avec sous-type + « Un projet » : autre, sous-type gardé", async () => {
+    ouvrir("?type=sites-web&subType=x");
+    choisir(PROJET);
+    expect(await envoi()).toMatchObject({ type: "autre", subType: "x" });
+  });
+
+  it("?type=presse puis retour à l'option vide : ni presse ni sous-type envoyés", async () => {
+    ouvrir("?type=presse&subType=dossier");
+    choisir("Choisissez si vous le souhaitez");
+    expect(await envoi()).toEqual({ type: null, subType: null, objet: null });
+  });
+
+  it("?type=valeur-inconnue sans choix : envoi comme sans paramètre", async () => {
+    ouvrir("?type=valeur-inconnue");
+    expect(menu().value).toBe("");
+    expect(await envoi()).toEqual({ type: null, subType: null, objet: null });
+  });
+
+  it("le choix est conservé après une erreur de validation", async () => {
+    ouvrir("?type=presse");
+    choisir("Un partenariat");
+    fireEvent.submit(document.querySelector("form") as HTMLFormElement);
+    await waitFor(() => expect(element("errsum").textContent).toContain("à corriger"));
+    expect(envoyer).not.toHaveBeenCalled();
+    expect(libelleChoisi()).toBe("Un partenariat");
+    expect(await envoi()).toMatchObject({ type: "partenariat", subType: null });
+  });
+});
