@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Tests — templates LOT 2 (inventaire-moyens, registre générique, cv-formateur,
  * fiche-adaptation).

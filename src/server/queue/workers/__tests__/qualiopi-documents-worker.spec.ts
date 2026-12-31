@@ -24,6 +24,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     trainingSession: { findMany: vi.fn() },
     documentGenere: { findFirst: vi.fn() },
+    // L'interrupteur de la convocation v2 : absent = éteint.
+    setting: { findUnique: vi.fn(async () => null) },
   },
 }));
 
@@ -553,6 +555,28 @@ describe("documentsAutoHandler — le worker n'écrit jamais deux fois la même 
       "enr-1",
       expect.objectContaining({
         metadata: expect.objectContaining({ genereParWorker: true }),
+      }),
+    );
+  });
+
+  it("convocation v2 active : la pièce produite porte d'emblée le texte v2 et sa marque", async () => {
+    mockPrisma.trainingSession.findMany.mockResolvedValue([sessionNominale()]);
+    const lecture = (prisma as unknown as { setting: { findUnique: ReturnType<typeof vi.fn> } })
+      .setting.findUnique;
+    const inscription = { findUnique: vi.fn(async () => null) };
+    Object.assign(prisma, { enrollment: inscription });
+    lecture.mockResolvedValue({ value: { etat: "actif" } });
+    try {
+      await documentsAutoHandler({ type: "documents-auto.production", tick: "t" });
+    } finally {
+      lecture.mockResolvedValue(null);
+      delete (prisma as unknown as Record<string, unknown>)["enrollment"];
+    }
+    expect(mockProduireConvocation).toHaveBeenCalledWith(
+      "enr-1",
+      expect.objectContaining({
+        versionTexte: 2,
+        metadata: expect.objectContaining({ genereParWorker: true, convocationV2: true }),
       }),
     );
   });

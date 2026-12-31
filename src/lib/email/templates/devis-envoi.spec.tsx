@@ -173,3 +173,17 @@ describe("devis-envoi : pas de surtitre (le titre et le récapitulatif suffisent
     expect(r.html).not.toContain('data-bloc="surtitre"');
   });
 });
+
+describe("devis-envoi : pré-en-tête", () => {
+  it.each(["1,00€ HT", "1,00\u202f€ HT", "1,00 € HT"])(
+    "« %s » : espace insécable avant « € »",
+    async (montantLabel) => {
+      const { html } = await renderEmailTemplate("devis-envoi", "fr", {
+        clientNom: "X",
+        numero: "AXI-DEV-2026-001",
+        montantLabel,
+      });
+      expect(html).toContain("1,00\u00a0€ HT, PDF joint.");
+    },
+  );
+});

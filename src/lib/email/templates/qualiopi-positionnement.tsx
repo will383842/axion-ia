@@ -87,19 +87,19 @@ export function QualiopiPositionnementEmail({
           fichier : le contexte ne porte pas le genre du destinataire. */}
       {relance ? (
         <Text style={emailStyles.paragraphStyle}>
-          <strong>Petit rappel :</strong> votre questionnaire de positionnement n&apos;a pas encore
-          été rempli.
+          {salutation({ prenom: p.prenom }, "fr")} <strong>petit rappel :</strong> votre
+          questionnaire de positionnement n&apos;a pas encore été rempli.
         </Text>
       ) : null}
       <Text style={emailStyles.paragraphStyle}>
-        Votre inscription à la formation <strong>{p.titreFormation}</strong> est enregistrée. Elle
-        débute le <strong>{p.dateDebutFormation}</strong>.
+        {relance ? "Votre" : `${salutation({ prenom: p.prenom }, "fr")} votre`} inscription à la
+        formation <strong>{p.titreFormation}</strong> est enregistrée. Elle débute le{" "}
+        <strong>{p.dateDebutFormation}</strong>.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {salutation({ prenom: p.prenom }, "fr")} avant de commencer, nous avons besoin de connaître
-        votre niveau de départ et vos attentes : c&apos;est ce que recueille le{" "}
-        <strong>questionnaire de positionnement</strong>. Il prend environ cinq minutes, et il se
-        remplit en ligne : rien à imprimer, rien à renvoyer.
+        Avant de commencer, nous avons besoin de connaître votre niveau de départ et vos attentes :
+        c&apos;est ce que recueille le <strong>questionnaire de positionnement</strong>. Il prend
+        environ cinq minutes, et il se remplit en ligne : rien à imprimer, rien à renvoyer.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Merci de le remplir <strong>avant le début de la formation</strong>. Vos réponses servent

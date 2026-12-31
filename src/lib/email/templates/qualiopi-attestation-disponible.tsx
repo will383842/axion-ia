@@ -77,18 +77,17 @@ export function QualiopiAttestationDisponibleEmail({
       {...(heuresSeulement ? {} : { snowball: "review" as const })}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Votre <strong>{p.typeDocument ?? "attestation"}</strong> pour la formation{" "}
+        {salutation({ prenom: p.prenom }, "fr")} votre{" "}
+        <strong>{p.typeDocument ?? "attestation"}</strong> pour la formation{" "}
         <strong>{p.titreFormation}</strong> est désormais disponible dans votre espace stagiaire.
       </Text>
       {heuresSeulement ? (
         <Text style={emailStyles.paragraphStyle}>
-          {salutation({ prenom: p.prenom }, "fr")} vous trouverez dans votre espace
-          l&apos;attestation des heures suivies. Conservez-la.
+          Vous trouverez dans votre espace l&apos;attestation des heures suivies. Conservez-la.
         </Text>
       ) : (
         <Text style={emailStyles.paragraphStyle}>
-          {salutation({ prenom: p.prenom }, "fr")} ce document officiel atteste de votre
-          participation. Conservez-le précieusement.
+          Ce document officiel atteste de votre participation. Conservez-le précieusement.
         </Text>
       )}
       {/* 🔴 Le moment de l'attestation est celui où le stagiaire est le plus

@@ -10,12 +10,8 @@
 
 import React from "react";
 import { Document, Text, View } from "@react-pdf/renderer";
-import {
-  QualiopiPage,
-  DataTable,
-  pdfStyles,
-  type DataColumn,
-} from "@/server/qualiopi/documents/base-layout";
+import { QualiopiPage, DataTable, pdfStyles } from "@/server/qualiopi/documents/charte/v3/dossier";
+import { type DataColumn } from "@/server/qualiopi/documents/base-layout";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================

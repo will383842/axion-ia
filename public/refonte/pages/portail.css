@@ -51,3 +51,93 @@
 @media (max-width:389px){.esp .card textarea#besoin-adaptation{min-height:200px}}
 /* Page de documents d'un essai : le bandeau ne touche plus la liste qui suit (même écart que sans bandeau). */
 .esp .msg.neu+.liste{margin-top:var(--s-3)}
+
+/* ── Espace stagiaire au cadre à barre (`chassis-barre.css`, 2026-12-31) ── */
+.esp .t-mandarine{--tf:var(--color-pep-mandarine-soft);--tt:var(--color-pep-mandarine-deep);--tp:var(--color-pep-mandarine)}
+.esp .sh-stag{--fg-muted:var(--color-fg-soft)}
+.esp .sh-stag .mn{color:var(--fg)}
+/* Barre : libellé, pictos en couleur (le libellé dit la rubrique, la couleur ne fait qu'accompagner), sortie lisible. */
+.esp .sh-stag .lab{display:block;margin:0;font-size:.875rem;font-weight:700;line-height:1.2;color:var(--color-terracotta-on-mocha);min-width:0}
+.esp .sh-stag .hd .logo{display:flex;align-items:center;flex:none}
+.esp .sh-stag .ni .i{width:22px;height:22px;color:var(--tp)}
+.esp .sh-stag .ni[aria-current] .i{color:var(--color-paper)}
+.esp .sh-stag .ni .lib{min-width:0}
+.esp .sh-stag .ni .pastille{display:inline-flex;gap:0;align-items:center;justify-content:center;min-width:28px;min-height:26px;margin-left:auto;padding:0 8px;border-radius:99px;background:var(--color-pep-safran);color:var(--ink);font-size:.875rem}
+.esp .sh-stag .quit-w button{background:var(--mocha-soft);color:var(--color-paper);border-radius:12px;text-decoration:none;font-weight:700}
+.esp .sh-stag .quit-w button:hover{background:var(--color-mocha-soft);text-decoration:underline}
+.esp .sh-stag .quit-w button:focus-visible{outline-color:var(--color-pep-safran)}
+.esp .sh-stag .ft-in{max-width:none;margin:0;padding:4px 0;grid-template-columns:minmax(0,1fr);width:100%}
+.esp .sh-stag.sans-menu .ft{padding-bottom:24px}
+
+/* Haut illustré : un aplat clair à la couleur de la rubrique, qui ne double pas le mocha de la barre. */
+.esp .sh-stag .us-tete{background:var(--color-pep-mandarine-soft);color:var(--fg);padding:14px 8px 14px 18px}
+.esp .sh-stag .us-tete--formations{background:var(--color-pep-prune-soft)}
+.esp .sh-stag .us-tete--documents{background:var(--color-pep-or-soft)}
+.esp .sh-stag .us-tete--supports{background:var(--color-pep-vert-soft)}
+.esp .sh-stag .us-tete--compte{background:var(--color-pep-framboise-soft)}
+.esp .sh-stag .us-tete h1{color:var(--fg)}
+.esp .sh-stag .us-tete h1 em{color:var(--tc)}
+.esp .sh-stag .us-tete p{color:var(--fg);font-weight:600}
+.esp .sh-stag .us-scene--tete{width:96px}
+.esp .sh-stag .mn:has(.seg) .us-tete,.esp .sh-stag .us-tete{margin-bottom:20px}
+.esp .sh-stag .pt h1{color:var(--fg)}
+.esp .sh-stag .card h2,.esp .sh-stag .card h3,.esp .sh-stag .item .grow b{color:var(--fg)}
+
+/* Cartes aux couleurs des familles. */
+.esp .sh-stag .card{border-radius:20px}
+.esp .sh-stag .card.ouvert{background:var(--color-pep-or-soft);border:2px solid var(--color-pep-or)}
+.esp .sh-stag .card.seance{background:var(--color-pep-mandarine-soft);border-color:var(--color-pep-peche)}
+.esp .sh-stag .card.seance .surt{color:var(--fg)}
+.esp .sh-stag .card.teinte{background:var(--tf);border-color:var(--tf)}
+.esp .sh-stag .pic[class*="t-"]{background:var(--tf);color:var(--tt);border-radius:14px}
+.esp .sh-stag .card.ouvert .pic,.esp .sh-stag .card.teinte .pic{background:var(--color-paper)}
+.esp .sh-stag .card.seance .lnk{white-space:nowrap}
+.esp .sh-stag .cote{grid-template-columns:minmax(0,1fr);min-width:0}
+.esp .sh-stag .jr{border:1px solid var(--color-pep-peche);width:68px;font-size:1.75rem}
+.esp .sh-stag .item>.pic{flex:none}
+.esp .sh-stag .item>.grow{flex-basis:180px}
+.esp .sh-stag .etat{border-radius:24px}
+.esp .sh-stag .etat.neu .ico{background:var(--color-pep-mandarine-soft);color:var(--tc-deep)}
+.esp .sh-stag.sans-menu .etat{margin-top:24px;padding:36px 24px;max-width:640px}
+.esp .sh-stag.sans-menu .etat .ico{width:84px;height:84px;border-radius:24px}
+.esp .sh-stag.sans-menu .etat .ico .i{width:42px;height:42px}
+
+@media (min-width:960px){
+.esp .sh-stag.sans-menu .etat{display:block;text-align:left}
+.esp .sh-stag.sans-menu .etat .ico{margin:0 0 20px}
+.esp .sh-stag.sans-menu .etat .et-l{margin-top:10px}
+.esp .sh-stag.sans-menu .etat .et-a{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:24px}
+}
+@media (max-width:599px){
+.esp .sh-stag .item>.grow{flex-basis:calc(100% - 60px)}
+.esp .sh-stag .item>.acts{flex-basis:100%;padding-left:60px}
+}
+@media (max-width:860px){
+.esp .sh-stag .hd-user{flex:none}
+.esp .sh-stag .quit-w{order:3}
+}
+/* « Se déconnecter » garde sa largeur. Sous 480 px, l'étiquette n'est plus que lue : avec une police plus large que
+   prévu, elle poussait le bouton hors de l'écran (3 px de trop à 360 px). */
+@media (max-width:480px){
+.esp .sh-stag .hd-user .av{display:none}
+}
+@media (max-width:389px){
+.esp .sh-stag .hd{gap:8px;padding:8px 12px}
+.esp .sh-stag .logo img{width:80px;height:34px}
+}
+@media (max-width:479px){
+.esp .sh-stag .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (min-width:861px){
+.esp .sh-stag .seg,.esp .sh-stag .ft-q{display:none}
+.esp .sh-stag .lab{padding:0 12px;margin:0 0 -14px}
+.esp .sh-stag .logo img{width:146px;height:62px}
+.esp .sh-stag .quit-w{display:block;flex:1 0 100%}
+.esp .sh-stag .hd-user{flex-wrap:wrap}
+.esp .sh-stag .quit-w button{width:100%}
+.esp .sh-stag .us-scene--tete{width:200px}
+}
+@media (min-width:861px) and (max-width:1023px){
+.esp .sh-stag .grid2{grid-template-columns:minmax(0,1.2fr) minmax(230px,1fr);gap:18px}
+.esp .sh-stag .us-scene--tete{width:150px}
+}

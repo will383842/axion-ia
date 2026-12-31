@@ -353,7 +353,6 @@ export async function envoyerDevisEmailAction(
           // `resoudreMode` se réduit aux règles globales. L'écran affichait donc des
           // réglages par client structurellement inertes.
           clientId: devis.clientId,
-          sujet: `Devis ${devis.numero} — Axion-IA`,
           ...(parValidation ? { exigerValidation: true } : {}),
         });
         enqueued = r.enqueued;

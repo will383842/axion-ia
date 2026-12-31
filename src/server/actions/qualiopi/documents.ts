@@ -57,6 +57,7 @@ import {
   produireKitOpco,
   produireCertificatRealisation,
 } from "@/server/qualiopi/documents/production/producteurs";
+import { avecTexteConvocation } from "@/server/qualiopi/convocation-v2/options-texte";
 
 import { resolvePrincipalTrainerId } from "@/server/qualiopi/trainers/session-formateurs";
 import {
@@ -665,9 +666,13 @@ export async function genererConvocationAction(input: {
 
   // La construction (horaires réels des journées, lieu, financement) vit dans
   // `production/producteurs.ts`, partagée avec le worker S5.
-  const resultat = await produireConvocation(enrollmentId, {
-    ...(rectificationMotif !== undefined ? { rectificationMotif } : {}),
-  });
+  const resultat = await produireConvocation(
+    enrollmentId,
+    await avecTexteConvocation(
+      { type: "convocation", enrollmentId },
+      rectificationMotif !== undefined ? { rectificationMotif } : {},
+    ),
+  );
   if (!resultat.ok) return { error: resultat.motif };
 
   await logQualiopiActivity({
@@ -2542,9 +2547,13 @@ export async function genererLivretAccueilAction(input: {
   const verrou = await assertDossierOuvert(sessionId);
   if (!verrou.ok) return verrou;
 
-  const resultat = await produireLivretAccueil(sessionId, {
-    ...(rectificationMotif !== undefined ? { rectificationMotif } : {}),
-  });
+  const resultat = await produireLivretAccueil(
+    sessionId,
+    await avecTexteConvocation(
+      { type: "livret_accueil", sessionId },
+      rectificationMotif !== undefined ? { rectificationMotif } : {},
+    ),
+  );
   if (!resultat.ok) return { error: resultat.motif };
 
   await logQualiopiActivity({
@@ -2904,6 +2913,8 @@ export async function genererContratSousTraitanceAction(input: {
       React.createElement(ContratSousTraitancePdf, {
         data: {
           numero,
+          // REFONTE-513 : nouveau dessin (les pièces déjà émises gardent le premier).
+          dessin: 3,
           sousTraitant: {
             nom: sousTraitant.nom,
             ...(sousTraitant.siret !== null ? { siret: sousTraitant.siret } : {}),

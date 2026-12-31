@@ -57,7 +57,6 @@ exports[`S6 — montants, numéros, échéances et liens figés > convention-env
   "objet": "Convention à signer : Formation témoin",
   "valeurs": [
     "AXI-FACT-2026-042",
-    "AXI-FACT-2026-042",
   ],
 }
 `;
@@ -69,7 +68,6 @@ exports[`S6 — montants, numéros, échéances et liens figés > convention-env
   ],
   "objet": "Agreement to sign: Formation témoin",
   "valeurs": [
-    "AXI-FACT-2026-042",
     "AXI-FACT-2026-042",
   ],
 }

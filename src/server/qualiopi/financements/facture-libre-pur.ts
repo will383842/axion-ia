@@ -193,6 +193,25 @@ export interface FactureLieeResume {
 export type PlanFacturationDevis =
   { ok: true; lignes: LigneFacture[]; estAcompte: boolean } | { ok: false; erreur: string };
 
+/** Désignation de la ligne unique d'un acompte ; `estAcompteDeDevis` la relit. */
+const designationAcompte = (percent: number, devisNumero: string): string =>
+  `Acompte de ${percent} % — devis ${devisNumero}`;
+
+/**
+ * La facture en base est-elle un ACOMPTE de ce devis ? Aucune colonne ne le dit : on reconnaît la
+ * ligne unique que `planifierFacturationDevis` écrit, au caractère près. Au moindre doute : non.
+ */
+export function estAcompteDeDevis(
+  lignes: ReadonlyArray<{ designation: string }>,
+  devisNumero: string | undefined,
+): boolean {
+  const [ligne, ...autres] = lignes;
+  if (ligne === undefined || autres.length > 0 || devisNumero === undefined) return false;
+  const percent = /^Acompte de (\d+(?:\.\d+)?) % /.exec(ligne.designation)?.[1];
+  if (percent === undefined) return false;
+  return ligne.designation === designationAcompte(Number(percent), devisNumero);
+}
+
 /**
  * Décide des LIGNES de la prochaine facture d'un devis (règle fiscale : la
  * facture d'acompte est un document séparé émis à la commande ; la facture de
@@ -256,7 +275,7 @@ export function planifierFacturationDevis(input: {
       estAcompte: true,
       lignes: [
         {
-          designation: `Acompte de ${input.acomptePercent} % — devis ${input.devisNumero}`,
+          designation: designationAcompte(input.acomptePercent, input.devisNumero),
           quantite: 1,
           prixUnitaireHtCents: montantAcompteHtCents,
           ...(tauxUniforme !== undefined ? { tauxTvaPercent: tauxUniforme } : {}),

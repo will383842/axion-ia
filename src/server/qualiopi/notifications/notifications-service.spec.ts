@@ -129,6 +129,7 @@ import {
   envoyerSatisfactionJ1,
   envoyerSuiviJ30,
   envoyerAttestationDisponible,
+  envoyerPositionnement,
   envoyerRelanceQuestionnaire,
   envoyerEnqueteEntreprise,
   notifierAlerteInterne,
@@ -852,6 +853,62 @@ describe("envoyerAttestationDisponible", () => {
     const lienPortail = (call[3] as Record<string, unknown>)["lienPortail"] as string;
     expect(lienPortail).toContain("/portail/acces/");
     expect(lienPortail).not.toContain("/espace-stagiaire");
+  });
+
+  it("REFONTE-517 : le bouton ouvre « Mes documents » (`?vers=documents`)", async () => {
+    mockPrisma.enrollment.findUnique.mockResolvedValue({
+      ...fakeEnrollmentBase,
+      attestationResultat: "complete",
+    });
+    await envoyerAttestationDisponible(ENROLLMENT_ID);
+    const call = mockEnqueueEmail.mock.calls[0] as unknown[];
+    const lien = new URL((call[3] as Record<string, unknown>)["lienPortail"] as string);
+    expect(lien.pathname).toBe(`/fr/portail/acces/${"b".repeat(64)}`);
+    expect(lien.search).toBe("?vers=documents");
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REFONTE-517 — la destination n'est posée que sur l'e-mail d'attestation
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("les autres e-mails du portail gardent leur lien à l'identique", () => {
+  const LIEN = /\/fr\/portail\/acces\/b{64}$/;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEnqueueEmail.mockResolvedValue({ enqueued: true });
+    mockPrisma.enrollment.update.mockResolvedValue({});
+    mockPrisma.emargementToken.findFirst.mockResolvedValue(null);
+    mockPrisma.emailLog.findFirst.mockResolvedValue(null);
+  });
+
+  it.each([
+    ["convocation", () => envoyerConvocation(ENROLLMENT_ID)],
+    ["rappel J-7", () => envoyerRappelJ7(SESSION_ID)],
+    ["rappel de la veille", () => envoyerRappelJ1(SESSION_ID)],
+    ["satisfaction", () => envoyerSatisfactionJ1(ENROLLMENT_ID)],
+    ["suivi à 30 jours", () => envoyerSuiviJ30(ENROLLMENT_ID)],
+    ["positionnement", () => envoyerPositionnement(ENROLLMENT_ID)],
+  ])("%s : aucune destination ajoutée", async (_nom, envoyer) => {
+    mockPrisma.enrollment.findUnique.mockResolvedValue(fakeEnrollmentBase);
+    mockPrisma.trainingSession.findUnique.mockResolvedValue(fakeSessionWithEnrollments);
+    // Le positionnement part de son questionnaire, pas de l'inscription.
+    mockPrisma.questionnaire.findUnique.mockResolvedValue({
+      id: "quest-uuid-1",
+      reponduAt: null,
+      enrollment: {
+        trainee: fakeEnrollmentBase.trainee,
+        session: fakeEnrollmentBase.session,
+      },
+    });
+    await envoyer();
+    expect(mockEnqueueEmail).toHaveBeenCalled();
+    for (const call of mockEnqueueEmail.mock.calls as unknown[][]) {
+      const charge = call[3] as Record<string, unknown>;
+      expect(charge["lienPortail"] ?? charge["lienQuestionnaire"]).toMatch(LIEN);
+      expect(JSON.stringify(call[3])).not.toContain("vers=");
+    }
   });
 });
 

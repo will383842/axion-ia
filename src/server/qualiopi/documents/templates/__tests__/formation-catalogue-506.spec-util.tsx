@@ -113,10 +113,10 @@ export async function exigerProgrammeLisible(
   const paires: Array<[string, string]> = [];
   if (data.objectifs[0]) paires.push(["Objectifs pédagogiques", data.objectifs[0].slice(0, 20)]);
   modules.forEach((m, i) => {
-    if (i === 0) paires.push(["Contenu de la formation", `Module 1 —`]);
+    if (i === 0) paires.push(["Contenu de la formation", `Module 1`]);
     const premiere = m.sequences[0];
     // Le début suffit : une séquence longue peut elle-même se couper entre deux pages.
-    if (premiere) paires.push([`Module ${i + 1} —`, premiere.slice(0, 20)]);
+    if (premiere) paires.push([`Module ${i + 1}`, premiere.slice(0, 20)]);
   });
   paires.push(["Moyens pédagogiques et techniques", data.methodesPedagogiques.slice(0, 20)]);
   const ressource = data.ressourcesPedagogiques?.[0];

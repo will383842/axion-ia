@@ -66,14 +66,14 @@ export function QualiopiRappelJ7Email({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Votre formation <strong>{p.titreFormation}</strong> démarre le{" "}
-        <strong>{p.dateDebut}</strong>
+        {salutation({ prenom: p.prenom }, "fr")} votre formation <strong>{p.titreFormation}</strong>{" "}
+        démarre le <strong>{p.dateDebut}</strong>
         {p.modalite ? `, ${p.modalite}` : ""}
         {lieu ? ` (${lieu})` : ""}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {salutation({ prenom: p.prenom }, "fr")} pensez à consulter votre convocation et les
-        informations pratiques dans votre espace stagiaire avant la date de démarrage.
+        Pensez à consulter votre convocation et les informations pratiques dans votre espace
+        stagiaire avant la date de démarrage.
       </Text>
       {p.lienEmargement ? (
         <>

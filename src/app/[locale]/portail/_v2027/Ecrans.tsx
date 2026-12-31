@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { SceneUsage, type NomSceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
+import { numerosInsecables } from "@/components/portail/numeros-insecables";
 
 import { ChassisJeton, EnTete, Etat, Ico, LienEcrire } from "./pieces";
 
@@ -237,7 +238,7 @@ export function MessageSigner2027({
 }) {
   return (
     <ChassisJeton scene={devis ? "devis" : "document"}>
-      <Etat ton="att" icone="info" titre={titre} phrase={detail}>
+      <Etat ton="att" icone="info" titre={titre} phrase={numerosInsecables(detail)}>
         {pdf}
         {contact}
         {contact ? null : <LienEcrire principal={false} />}

@@ -33,6 +33,7 @@ import { ProgrammeFormationPdf } from "../programme-formation";
 import { ConvocationPdf } from "../convocation";
 import { AttestationPdf } from "../attestation";
 import { AttestationPartiellePdf } from "../attestation-partielle";
+import { EmargementPdf } from "../emargement";
 import { CertificatRealisationPdf } from "../certificat-realisation";
 import { CAS_DOCUMENTS, IDENTITE } from "./fixtures-documents-formation";
 
@@ -46,6 +47,7 @@ const COURANTS: Record<TypeGabaritFormation, React.ComponentType<never>> = {
   attestation: AttestationPdf as unknown as React.ComponentType<never>,
   attestation_partielle: AttestationPartiellePdf as unknown as React.ComponentType<never>,
   certificat: CertificatRealisationPdf as unknown as React.ComponentType<never>,
+  emargement: EmargementPdf as unknown as React.ComponentType<never>,
 };
 
 /** Espaces ignorés ; la puce « • » (décor : la v2 la dessine, elle n'est plus un caractère) aussi. */
@@ -197,9 +199,11 @@ describe("v2 : pièces d'essai, copie, spécimen et pages", () => {
 });
 
 describe("registre des versions", () => {
-  it("convocation en v4, les quatre autres en v3 ; toute version antérieure est archivée", () => {
+  it("versions courantes attendues ; toute version antérieure est archivée", () => {
     for (const [type, version] of Object.entries(GABARIT_VERSIONS_FORMATION)) {
-      expect(version, type).toBe(type === "convocation" ? 4 : 3);
+      expect(version, type).toBe(
+        type === "convocation" ? 5 : type === "programme" ? 4 : type === "emargement" ? 2 : 3,
+      );
       for (let v = 1; v < version; v += 1) {
         expect(gabaritArchiveFormation(type as TypeGabaritFormation, v), type).not.toBeNull();
       }
@@ -207,7 +211,7 @@ describe("registre des versions", () => {
     }
   });
 
-  it("aucun des cinq n'entre dans la table des pièces SIGNABLES", async () => {
+  it("aucun d'eux n'entre dans la table des pièces SIGNABLES", async () => {
     const { GABARIT_VERSIONS } = await import("../gabarit-versions");
     for (const type of Object.keys(GABARIT_VERSIONS_FORMATION)) {
       expect(Object.keys(GABARIT_VERSIONS), type).not.toContain(type);
