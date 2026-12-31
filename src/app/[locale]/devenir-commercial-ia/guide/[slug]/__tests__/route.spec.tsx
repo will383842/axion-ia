@@ -13,7 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 
-/** Base factice : par défaut aucune ligne, donc les treize pages du code. */
+/** Base factice : par défaut aucune ligne, donc les quatorze pages du code. */
 const base = vi.hoisted(() => ({
   lignes: [] as Array<{ key: string; value: unknown }>,
   panne: false,

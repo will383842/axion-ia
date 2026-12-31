@@ -1,6 +1,6 @@
 /**
  * Interrupteurs des pages de recrutement d'apporteurs : constantes de construction (aucune variable d'environnement,
- * aucun cookie). Première ouverture : treize pages. Ouvrir une page = une PR qui passe les trois niveaux à vrai, sur décision de la direction.
+ * aucun cookie). Première ouverture : treize pages, puis la page artisan, ouverte seule. Ouvrir une page = une PR qui passe les trois niveaux à vrai, sur décision de la direction.
  * Une page est ouverte si : général vrai, famille vraie, sujet dans la liste, contenu valide, droit vérifié si [D],
  * trois cas publiés si métier (voir `publication.ts`).
  */
@@ -33,6 +33,7 @@ export const PAGES_OUVERTES: ReadonlyArray<string> = [
   "qui-peut-devenir-apporteur-d-affaires",
   "simulateur-commission-apporteur-d-affaires",
   "la-journee-ia-ce-que-vous-recommandez",
+  "artisan-apporteur-d-affaires",
 ];
 
 /** Lu AVEC `COMMISSIONS_PUBLIQUES_AFFICHEES` : l'un des deux éteint, aucun montant. */

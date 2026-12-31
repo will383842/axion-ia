@@ -279,6 +279,10 @@ export async function CorpsActualite2027({
       : typoFr(titreEntier);
   const toc = (sommaire?.toc ?? []).filter((h) => html?.includes(`id="${h.id}"`));
 
+  const finPartenaires = encarts ? (
+    <FinParrainage maintenant={maintenant} cible feuille={false} />
+  ) : null;
+
   return (
     <CadrePage2027 cle="actualite">
       <Feuille2027 />
@@ -468,7 +472,7 @@ export async function CorpsActualite2027({
                     </figcaption>
                   </figure>
                 ) : null}
-                {encarts ? <FinParrainage maintenant={maintenant} cible feuille={false} /> : null}
+                {finPartenaires}
                 <p className="ac-ia">
                   <strong>Rédaction.</strong> {MENTION_IA_2027}{" "}
                   <Link href="/fr/transparence" prefetch={false}>

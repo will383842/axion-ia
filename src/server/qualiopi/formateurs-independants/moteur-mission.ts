@@ -1209,7 +1209,10 @@ async function notifierBlocage(
     dejaDit.length === pourLui.length &&
     dejaDit.every((k) => pourLui.includes(MANQUE_POUR_LE_FORMATEUR.get(k)!));
   if (pourLui.length > 0 && !memes) {
-    const lien = lienEspaceFormateur();
+    // Le numéro de déclaration se dépose dans « Mon dossier » ; le contrat se signe à l'accueil.
+    const lien = lienEspaceFormateur(
+      pourLui.includes(MANQUE_POUR_LE_FORMATEUR.get(MANQUES_MISSION.nda)!) ? "/dossier" : "",
+    );
     await envoyer({
       gabarit: "formateur-mission-en-attente",
       destinataire: m.trainer.email,

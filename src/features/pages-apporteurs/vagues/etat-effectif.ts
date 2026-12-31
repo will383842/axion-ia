@@ -1,9 +1,9 @@
 /**
- * État PUBLIC effectif des pages d'apporteurs : les treize pages du code + celles ouvertes en base. SERVEUR SEULEMENT.
+ * État PUBLIC effectif des pages d'apporteurs : les quatorze pages du code + celles ouvertes en base. SERVEUR SEULEMENT.
  *
  * La dernière lecture réussie est gardée en mémoire du processus : une panne ne referme aucune page déjà vue
  * ouverte. Base en panne sans aucune lecture réussie : on LÈVE (jamais un 404) ; les pages hors des groupes
- * (les treize du code) n'ont pas besoin de la base pour rester servies.
+ * (les quatorze du code) n'ont pas besoin de la base pour rester servies.
  * Chaque page venue de la base est validée SEULE : une page invalide est ignorée, les autres restent en ligne.
  */
 import "server-only";
@@ -75,7 +75,7 @@ const datee =
     return { ...page, publieLe: date, misAJour: page.misAJour > date ? page.misAJour : date };
   };
 
-/** L'état public pour les pages de la base données (les treize du code y sont toujours). */
+/** L'état public pour les pages de la base données (les quatorze du code y sont toujours). */
 export async function etatDepuisPages(
   pages: ReadonlyMap<string, PageEnBase>,
 ): Promise<EtatPublication> {
@@ -115,7 +115,7 @@ export const etatEffectifPages = cache(async (): Promise<EtatPublication> => {
 
 /**
  * L'état à servir pour UN sujet. Base illisible : une page que seule la base peut ouvrir lève (réponse passagère,
- * jamais 404) ; les autres (les treize du code, la page interdite) sont servies sans la base.
+ * jamais 404) ; les autres (les quatorze du code, la page interdite) sont servies sans la base.
  */
 export async function etatPourSujet(slug: string): Promise<EtatPublication> {
   try {

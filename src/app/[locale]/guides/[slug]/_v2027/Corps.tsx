@@ -253,6 +253,10 @@ export async function CorpsGuide2027({
         }
       : typoFr(guide.title);
 
+  const finPartenaires = encarts ? (
+    <FinParrainage maintenant={maintenant} cible={partenaires?.finCible ?? true} feuille={false} />
+  ) : null;
+
   return (
     <CadrePage2027 cle="guide">
       <Feuilles2027 />
@@ -435,13 +439,7 @@ export async function CorpsGuide2027({
                     </figcaption>
                   </figure>
                 ) : null}
-                {encarts ? (
-                  <FinParrainage
-                    maintenant={maintenant}
-                    cible={partenaires?.finCible ?? true}
-                    feuille={false}
-                  />
-                ) : null}
+                {finPartenaires}
                 <p className="ac-ia">
                   <strong>Rédaction.</strong> {MENTION_GUIDE_2027}{" "}
                   <Link href="/fr/transparence" prefetch={false}>

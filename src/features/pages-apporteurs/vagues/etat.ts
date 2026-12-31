@@ -32,7 +32,7 @@ export const CLE_CONTROLE = `${PREFIXE_CLES_PAGES}controle`;
 export const CLE_GOOGLE = `${PREFIXE_CLES_PAGES}google`;
 export const cleDePage = (slug: string): string => `${PREFIXE_CLE_PAGE}${slug}`;
 
-/** Le nom de groupe des treize pages ouvertes par le code. */
+/** Le nom de groupe des quatorze pages ouvertes par le code. */
 export const VAGUE_PLANCHER = "plancher";
 
 export type ModePages = "arret" | "marche";
