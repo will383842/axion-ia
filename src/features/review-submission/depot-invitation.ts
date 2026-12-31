@@ -68,8 +68,10 @@ export async function deposerAvisInvitation(formData: FormData): Promise<Resulta
   const leurre = lireLeurre(formData);
   if (leurre) {
     // Gardé et marqué « à vérifier », jamais jeté.
-    if (!(await retenirEnvoiPiege("avis", leurre, formData)))
-      return refus("erreur", MESSAGE_NON_GARDE);
+    const retenu = await retenirEnvoiPiege("avis", leurre, formData);
+    if (!retenu) return refus("erreur", MESSAGE_NON_GARDE);
+    if (retenu.fichiersNonGardes)
+      return refus("photo", "La photo n'a pas pu être enregistrée. Envoyez l'avis sans elle.");
     return { ok: true, reviewId: "" };
   }
 

@@ -1,22 +1,34 @@
 /** Un envoi qui remplit le champ piège est GARDÉ et marqué, jamais jeté. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { creer, limite, ranger } = vi.hoisted(() => ({
+const { creer, limite, ranger, prevenir, supprimer } = vi.hoisted(() => ({
   creer: vi.fn(),
   limite: vi.fn(),
   ranger: vi.fn(),
+  prevenir: vi.fn(),
+  supprimer: vi.fn(),
 }));
 
-vi.mock("@/lib/prisma", () => ({ prisma: { activityLog: { create: creer } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { activityLog: { create: creer, deleteMany: supprimer } },
+}));
 vi.mock("@/lib/client-ip", async (original) => ({
   ...(await original<typeof import("@/lib/client-ip-core")>()),
   getClientIp: async () => "203.0.113.7",
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: limite }));
+vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "empreinte-ip" }));
 vi.mock("@/server/careers/cv-storage", () => ({ storeCv: ranger, CV_MAX_BYTES: 8 * 1024 * 1024 }));
+vi.mock("@/server/notifications/apres-reponse", () => ({ notifyApresReponse: prevenir }));
 
 import { decryptPii } from "@/lib/pii-crypto";
-import { ACTION_ENVOI_GARDE, retenirEnvoiPiege } from "../envois-pieges";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+import {
+  ACTION_ENVOI_GARDE,
+  MARQUE_COUPE,
+  retenirEnvoiPiege,
+  retirerEnvoisRetenus,
+} from "../envois-pieges";
 
 const saisie = (extra: Record<string, string> = {}): FormData => {
   const fd = new FormData();
@@ -35,61 +47,138 @@ const saisie = (extra: Record<string, string> = {}): FormData => {
 const gardes = () =>
   creer.mock.calls.map((c) => c[0].data).filter((d) => d.action === ACTION_ENVOI_GARDE);
 const contenu = (i = 0) => JSON.parse(decryptPii(gardes()[i].changes.contenu) as string);
+const fichier = (nom: string) => new File(["x"], nom);
 
 beforeEach(() => {
-  creer.mockReset().mockResolvedValue({});
+  creer.mockReset().mockResolvedValue({ id: "ligne-1" });
+  supprimer.mockReset().mockResolvedValue({ count: 1 });
   ranger.mockReset().mockResolvedValue("/stockage/x/cv.pdf");
   limite.mockReset().mockResolvedValue({ allowed: true });
+  prevenir.mockReset();
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
 describe("retenirEnvoiPiege", () => {
   it("garde la saisie, sans le champ piège ni le jeton, et la marque à vérifier", async () => {
-    expect(await retenirEnvoiPiege("contact", "claire.fr", saisie())).toBe(true);
+    expect(await retenirEnvoiPiege("contact", "claire.fr", saisie())).toEqual({
+      fichiersNonGardes: 0,
+    });
     expect(gardes()).toHaveLength(1);
     expect(gardes()[0].changes).toMatchObject({
       formulaire: "contact",
       forme: "domaine",
       robot: false,
+      empreinte: hashEmailForLookup("claire@example.invalid"),
     });
-    expect(gardes()[0].changes.empreinte).toMatch(/^[0-9a-f]{64}$/);
     const { champs } = contenu();
-    expect(champs.email).toBe("claire@example.invalid");
     expect(champs.message).toContain("formation");
     expect(champs).not.toHaveProperty("ax_reserve");
     expect(champs).not.toHaveProperty("cf-turnstile-response");
+    expect(prevenir).not.toHaveBeenCalled();
   });
 
   it("accepte aussi un objet (formulaires sans FormData)", async () => {
-    await retenirEnvoiPiege("barometre", "x", { email: "a@example.invalid", reponses: ["a", "b"] });
+    await retenirEnvoiPiege("x", "x", { email: "a@example.invalid", reponses: ["a", "b"] });
     expect(contenu().champs.reponses).toContain("b");
   });
 
-  it("garde le fichier joint d'une personne", async () => {
+  it("lit l'adresse rangée dans un champ JSON (payload)", async () => {
+    const fd = new FormData();
+    fd.set("payload", JSON.stringify({ identite: { email: "j@example.invalid" } }));
+    await retenirEnvoiPiege("candidature-commerciale", "x", fd);
+    expect(gardes()[0].changes.empreinte).toBe(hashEmailForLookup("j@example.invalid"));
+  });
+
+  it("plafond : 10 par heure et par connexion ; au-delà false, et RIEN en base", async () => {
+    await retenirEnvoiPiege("contact", "x", saisie());
+    expect(limite.mock.calls[0]).toEqual([
+      "champ-piege:garde:203.0.113.7",
+      { limit: 10, windowSec: 3600 },
+    ]);
+    creer.mockClear();
+    limite.mockResolvedValue({ allowed: false });
+    expect(await retenirEnvoiPiege("contact", "x", saisie())).toBe(false);
+    expect(creer).not.toHaveBeenCalled();
+  });
+
+  it("rafale ou liens : marqué robot, mais les fichiers sont gardés quand même", async () => {
+    limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes("rafale") }));
     const fd = saisie();
-    fd.set("cv", new File(["%PDF-1.4 x"], "cv.pdf", { type: "application/pdf" }));
-    await retenirEnvoiPiege("candidature-emploi", "x", fd);
-    expect(ranger).toHaveBeenCalledTimes(1);
-    expect(contenu().fichiers[0]).toMatchObject({
-      champ: "cv",
-      nom: "cv.pdf",
-      chemin: "/stockage/x/cv.pdf",
+    fd.set("cv", fichier("cv.pdf"));
+    fd.set("photo", fichier("moi.HEIC"));
+    expect(await retenirEnvoiPiege("candidature-emploi", "x", fd)).toEqual({
+      fichiersNonGardes: 0,
+    });
+    expect(gardes()[0].changes.robot).toBe(true);
+    expect(ranger).toHaveBeenCalledTimes(2);
+  });
+
+  it("trois liens ordinaires (LinkedIn, GitHub, site) ne font pas un robot", async () => {
+    await retenirEnvoiPiege(
+      "candidature-emploi",
+      "x",
+      saisie({ message: "https://a.invalid https://b.invalid https://c.invalid" }),
+    );
+    expect(gardes()[0].changes.robot).toBe(false);
+  });
+
+  it("fichier non conservé : compté, pour que l'écran le dise", async () => {
+    ranger.mockRejectedValue(new Error("disque"));
+    const fd = saisie();
+    fd.set("a", fichier("a.pdf"));
+    fd.set("b", fichier("b.exe"));
+    expect(await retenirEnvoiPiege("candidature-emploi", "x", fd)).toEqual({
+      fichiersNonGardes: 2,
     });
   });
 
-  it("liens en masse : marqué robot, gardé, sans stocker le fichier", async () => {
-    const fd = saisie({ message: "http://a.invalid http://b.invalid https://c.invalid" });
-    fd.set("cv", new File(["x"], "cv.pdf"));
-    await retenirEnvoiPiege("contact", "x", fd);
-    expect(gardes()[0].changes.robot).toBe(true);
-    expect(ranger).not.toHaveBeenCalled();
+  it("au-delà de trois fichiers, les suivants sont comptés, pas oubliés", async () => {
+    const fd = saisie();
+    for (const n of ["a", "b", "c", "d"]) fd.set(n, fichier(`${n}.pdf`));
+    expect(await retenirEnvoiPiege("x", "x", fd)).toEqual({ fichiersNonGardes: 1 });
+    expect(contenu().fichiers).toHaveLength(4);
   });
 
-  it("au-delà du plafond par connexion : plus rien d'ajouté, la trace reste", async () => {
-    limite.mockResolvedValue({ allowed: false });
-    expect(await retenirEnvoiPiege("contact", "x", saisie())).toBe(true);
-    expect(gardes()).toHaveLength(0);
-    expect(creer).toHaveBeenCalled();
+  it("un texte trop long est coupé ET le dit", async () => {
+    await retenirEnvoiPiege("contact", "x", saisie({ message: "a".repeat(25_000) }));
+    expect(contenu().champs.message.endsWith(MARQUE_COUPE)).toBe(true);
+  });
+
+  it("formulaire anonyme : ni IP, ni adresse, ni heure ; l'empreinte de retrait est rangée", async () => {
+    await retenirEnvoiPiege(
+      "barometre-questionnaire",
+      "x",
+      { q1: "a", codeRetraitHash: "ab", website: "x" },
+      { anonyme: true, codeRetraitHash: "ab" },
+    );
+    const traces = creer.mock.calls.map((c) => c[0].data);
+    expect(traces.map((d) => d.ipAddress)).toEqual([null, null]);
+    expect(gardes()[0].changes).toMatchObject({ codeRetraitHash: "ab", empreinte: null });
+    expect(gardes()[0].createdAt.toISOString()).toMatch(/T00:00:00\.000Z$/);
+    expect(contenu().champs).not.toHaveProperty("codeRetraitHash");
+    expect(limite.mock.calls[0]![0]).not.toContain("203.0.113.7");
+  });
+
+  it("retrait par code : retire l'envoi gardé portant cette empreinte, et lui seul", async () => {
+    await retirerEnvoisRetenus("ab");
+    expect(supprimer).toHaveBeenCalledWith({
+      where: { action: ACTION_ENVOI_GARDE, changes: { path: ["codeRetraitHash"], equals: "ab" } },
+    });
+  });
+
+  it.each([
+    ["reclamation", "La salle était froide."],
+    ["appel-rappel", "Rappelez-moi."],
+    ["contact", "Au titre du RGPD, supprimez mes données."],
+    ["contact", "Merci d'effacer toutes mes coordonnées."],
+  ])("%s : prévient l'équipe, sans aucune donnée de la personne", async (formulaire, message) => {
+    await retenirEnvoiPiege(formulaire, "x", saisie({ message }));
+    expect(prevenir).toHaveBeenCalledTimes(1);
+    const envoye = JSON.stringify(prevenir.mock.calls[0]![0]);
+    expect(envoye).toContain("envois-a-verifier");
+    for (const donnee of ["Claire", "example.invalid", message]) {
+      expect(envoye).not.toContain(donnee);
+    }
   });
 
   it("base en panne : rend false, pour que la personne ne lise jamais « envoyé »", async () => {

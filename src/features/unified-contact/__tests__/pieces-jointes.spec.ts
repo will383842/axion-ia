@@ -260,11 +260,11 @@ describe("les URL d'envoi ne sont délivrées qu'après les contrôles", () => {
     expect(h.signerEnvoiDirectR2).not.toHaveBeenCalled();
   });
 
-  it("leurre rempli : succès silencieux, aucune URL", async () => {
+  it("leurre rempli : aucune URL, et les pièces annoncées sont dites « non reçues »", async () => {
     const fd = formulaire(DEUX_PIECES);
     fd.set("website", "http://robot.invalid");
     const r = await submitUnifiedContactAction(ETAT, fd);
-    expect(r).toEqual({ ok: true, submissionId: "" });
+    expect(r).toEqual({ ok: true, submissionId: "", piecesNonRecues: 2 });
     expect(h.signerEnvoiDirectR2).not.toHaveBeenCalled();
   });
 

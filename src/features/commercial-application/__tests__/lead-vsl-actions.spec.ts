@@ -824,6 +824,15 @@ describe("Lead vers Meta à l'étape 1 (lot 5)", () => {
   });
 });
 
+describe("étape 2 d'un envoi retenu à l'étape 1", () => {
+  it("si elle n'est pas gardée, jamais de succès", async () => {
+    const r = await capturer({ honeypot: "spam" });
+    if (!r.ok) throw new Error("attendu : succès");
+    vi.mocked(retenirEnvoiPiege).mockResolvedValueOnce(false);
+    expect(await completer(r.jeton)).toEqual({ ok: false, error: "unknown" });
+  });
+});
+
 // ───────────────────────────────────────────────────────────────────────────
 // P2 (2026-10-10) — une personne DÉJÀ CONNUE revient par la publicité
 // ───────────────────────────────────────────────────────────────────────────

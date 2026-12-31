@@ -56,7 +56,9 @@ describe.skipIf(!jetable)("champ piège — envois gardés (Postgres)", () => {
     fd.set("email", EMAIL);
     fd.set("message", "Une vraie demande.");
     fd.set("ax_reserve", "exemple.invalid");
-    expect(await retenirEnvoiPiege("contact", "exemple.invalid", fd)).toBe(true);
+    expect(await retenirEnvoiPiege("contact", "exemple.invalid", fd)).toEqual({
+      fichiersNonGardes: 0,
+    });
 
     let lu = await lireEnvoisPieges();
     expect(lu.total).toBe(1);
@@ -71,5 +73,48 @@ describe.skipIf(!jetable)("champ piège — envois gardés (Postgres)", () => {
     });
     lu = await lireEnvoisPieges();
     expect(lu.envois[0]).toMatchObject({ efface: true, contenu: null });
+
+    // Elle réécrit APRÈS son effacement : ce nouvel envoi se lit (adresse rangée dans un JSON).
+    const apres = new FormData();
+    apres.set("payload", JSON.stringify({ identite: { email: EMAIL } }));
+    expect(await retenirEnvoiPiege("candidature-commerciale", "x", apres)).toBeTruthy();
+    lu = await lireEnvoisPieges();
+    expect(lu.envois.map((e) => e.efface)).toEqual([false, true]);
   });
+
+  it("110 robots ne sortent pas la personne de la première page ; export et retrait par code", async () => {
+    await nettoyer();
+    const { retenirEnvoiPiege, retirerEnvoisRetenus } =
+      await import("@/server/securite/envois-pieges");
+    const { lireEnvoisPieges, exporterEnvoisRetenusPour } =
+      await import("@/server/securite/envois-pieges-lecture");
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+
+    await retenirEnvoiPiege("contact", "x", { email: EMAIL, message: "Une personne." });
+    const liens = Array.from({ length: 6 }, (_, i) => `https://r${i}.invalid`).join(" ");
+    for (let i = 0; i < 110; i++) await retenirEnvoiPiege("contact", "x", { message: liens });
+
+    let lu = await lireEnvoisPieges();
+    expect(lu.pages).toBe(2);
+    expect(lu.envois[0]).toMatchObject({ robot: false });
+    expect(lu.envois[0]?.contenu?.champs["message"]).toBe("Une personne.");
+    expect((await lireEnvoisPieges(2)).envois).toHaveLength(11);
+
+    const exporte = await exporterEnvoisRetenusPour(hashEmailForLookup(EMAIL)!);
+    expect(exporte).toHaveLength(1);
+    expect(exporte[0]?.champs["message"]).toBe("Une personne.");
+
+    await nettoyer();
+    await retenirEnvoiPiege(
+      "barometre-questionnaire",
+      "x",
+      { q1: "a" },
+      { anonyme: true, codeRetraitHash: "c".repeat(64) },
+    );
+    await retirerEnvoisRetenus("d".repeat(64));
+    expect((await lireEnvoisPieges()).envois).toHaveLength(1);
+    await retirerEnvoisRetenus("c".repeat(64));
+    lu = await lireEnvoisPieges();
+    expect(lu.envois).toHaveLength(0);
+  }, 60_000);
 });

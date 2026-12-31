@@ -25,9 +25,17 @@ export interface Declenchement {
 
 export interface EnvoisPieges {
   readonly envois: readonly EnvoiGarde[];
+  readonly page: number;
+  readonly pages: number;
   readonly declenchements: readonly Declenchement[];
   readonly total: number;
   readonly depuis: Date | null;
+}
+
+interface Ligne {
+  id: string;
+  createdAt: Date;
+  changes: unknown;
 }
 
 interface Changes {
@@ -47,14 +55,22 @@ function contenuDe(chiffre: string | undefined): ContenuGarde | null {
   }
 }
 
-export async function lireEnvoisPieges(): Promise<EnvoisPieges> {
+/** Un effacement ne masque que ce qui a été envoyé AVANT lui : la personne peut réécrire. */
+const masque = (effacementLe: Date | null | undefined, envoyeLe: Date): boolean =>
+  Boolean(effacementLe && effacementLe >= envoyeLe);
+
+export async function lireEnvoisPieges(pageDemandee = 1): Promise<EnvoisPieges> {
+  const nombreGardes = await prisma.activityLog.count({ where: { action: ACTION_ENVOI_GARDE } });
+  const pages = Math.max(1, Math.ceil(nombreGardes / ENVOIS_AFFICHES));
+  const page = Math.min(pages, Math.max(1, Math.trunc(pageDemandee) || 1));
   const [lignes, groupes, premier] = await Promise.all([
-    prisma.activityLog.findMany({
-      where: { action: ACTION_ENVOI_GARDE },
-      orderBy: { createdAt: "desc" },
-      take: ENVOIS_AFFICHES,
-      select: { id: true, createdAt: true, changes: true },
-    }),
+    // Les personnes d'abord : une rafale de robots ne doit jamais les sortir de la première page.
+    prisma.$queryRaw<Ligne[]>`
+      SELECT id, created_at AS "createdAt", changes
+      FROM activity_logs
+      WHERE action = ${ACTION_ENVOI_GARDE}
+      ORDER BY COALESCE(changes->>'robot', 'false') ASC, created_at DESC, id
+      LIMIT ${ENVOIS_AFFICHES} OFFSET ${(page - 1) * ENVOIS_AFFICHES}`,
     prisma.$queryRaw<{ formulaire: string | null; forme: string | null; nombre: number }[]>`
       SELECT changes->>'formulaire' AS formulaire, changes->>'forme' AS forme, count(*)::int AS nombre
       FROM activity_logs
@@ -72,15 +88,15 @@ export async function lireEnvoisPieges(): Promise<EnvoisPieges> {
   const empreintes = lignes
     .map((l) => (l.changes as Changes | null)?.empreinte)
     .filter((e): e is string => Boolean(e));
-  const effaces = new Set(
+  const effaces = new Map(
     empreintes.length === 0
       ? []
       : (
           await prisma.emailOpposition.findMany({
             where: { emailHash: { in: empreintes }, effacementDemandeLe: { not: null } },
-            select: { emailHash: true },
+            select: { emailHash: true, effacementDemandeLe: true },
           })
-        ).map((o) => o.emailHash),
+        ).map((o) => [o.emailHash, o.effacementDemandeLe] as const),
   );
 
   const declenchements = groupes.map((g) => ({
@@ -92,7 +108,7 @@ export async function lireEnvoisPieges(): Promise<EnvoisPieges> {
   return {
     envois: lignes.map((l) => {
       const c = (l.changes ?? {}) as Changes;
-      const efface = Boolean(c.empreinte && effaces.has(c.empreinte));
+      const efface = Boolean(c.empreinte) && masque(effaces.get(c.empreinte!), l.createdAt);
       return {
         id: l.id,
         le: l.createdAt,
@@ -103,6 +119,8 @@ export async function lireEnvoisPieges(): Promise<EnvoisPieges> {
         efface,
       };
     }),
+    page,
+    pages,
     declenchements,
     total: declenchements.reduce((s, d) => s + d.nombre, 0),
     depuis: premier?.createdAt ?? null,
@@ -116,17 +134,43 @@ export async function lireFichierGarde(
 ): Promise<{ nom: string; chemin: string } | null> {
   const ligne = await prisma.activityLog.findFirst({
     where: { id, action: ACTION_ENVOI_GARDE },
-    select: { changes: true },
+    select: { createdAt: true, changes: true },
   });
   const c = (ligne?.changes ?? null) as Changes | null;
-  if (!c) return null;
+  if (!ligne || !c) return null;
   if (c.empreinte) {
     const o = await prisma.emailOpposition.findUnique({
       where: { emailHash: c.empreinte },
       select: { effacementDemandeLe: true },
     });
-    if (o?.effacementDemandeLe) return null;
+    if (masque(o?.effacementDemandeLe, ligne.createdAt)) return null;
   }
   const f = contenuDe(c.contenu)?.fichiers[rang];
   return f?.chemin ? { nom: f.nom, chemin: f.chemin } : null;
+}
+
+export interface EnvoiExporte {
+  readonly envoyeLe: Date;
+  readonly formulaire: string;
+  readonly champs: Readonly<Record<string, string>>;
+  readonly fichiers: readonly { readonly nom: string; readonly taille: number }[];
+}
+
+/** Art. 15 : les envois gardés portant l'adresse de la personne. Sans chemin de stockage. */
+export async function exporterEnvoisRetenusPour(empreinte: string): Promise<EnvoiExporte[]> {
+  const lignes = await prisma.activityLog.findMany({
+    where: { action: ACTION_ENVOI_GARDE, changes: { path: ["empreinte"], equals: empreinte } },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, changes: true },
+  });
+  return lignes.map((l) => {
+    const c = (l.changes ?? {}) as Changes;
+    const contenu = contenuDe(c.contenu);
+    return {
+      envoyeLe: l.createdAt,
+      formulaire: c.formulaire ?? "inconnu",
+      champs: contenu?.champs ?? {},
+      fichiers: (contenu?.fichiers ?? []).map((f) => ({ nom: f.nom, taille: f.taille })),
+    };
+  });
 }

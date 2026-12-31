@@ -107,10 +107,12 @@ export function formeDe(valeur: string): string {
  *
  * @param formulaire  Nom du formulaire, pour retrouver la source (« newsletter »).
  * @param valeur      Contenu du leurre. N'est PAS journalisé : seule sa forme l'est.
+ * @param anonyme     Formulaire promis anonyme : la trace ne porte pas d'adresse IP.
  */
 export async function signalerHoneypot(
   formulaire: string,
   valeur: FormDataEntryValue | null,
+  { anonyme = false }: { anonyme?: boolean } = {},
 ): Promise<void> {
   const brut = typeof valeur === "string" ? valeur : "(fichier)";
   const forme = formeDe(brut);
@@ -127,7 +129,7 @@ export async function signalerHoneypot(
         action: ACTION_HONEYPOT,
         targetType: "FormulairePublic",
         changes: { formulaire, forme },
-        ipAddress: await getClientIp(),
+        ipAddress: anonyme ? null : await getClientIp(),
       },
     });
   } catch {

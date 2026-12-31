@@ -573,10 +573,11 @@ export async function completerLeadVsl(
       // Étape 1 retenue par le champ piège (jeton marqué, sans ligne) : le téléphone est gardé aussi.
       if (!ligne && jeton.suspect) {
         const { jeton: _jeton, ...suite } = input;
-        await retenirEnvoiPiege("lead-apporteur-vsl (étape 2)", undefined, {
+        const retenu = await retenirEnvoiPiege("lead-apporteur-vsl (étape 2)", undefined, {
           ...suite,
           suiteDe: jeton.lead,
         });
+        if (!retenu) return { ok: false, error: "unknown" };
       }
       return { ok: true, merciUrl: urlMerci(jeton.lead, jeton.suspect) };
     }

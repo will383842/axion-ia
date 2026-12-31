@@ -26,6 +26,11 @@ const FORMES: Readonly<Record<string, string>> = {
   telephone: "un numéro de téléphone (peut-être une personne)",
   vide: "des espaces",
 };
+/** Envois retenus sans que le champ invisible soit en cause. */
+const AUTRES_MOTIFS: Readonly<Record<string, string>> = {
+  delai: "Envoyé en moins de 3 secondes, ou horloge du navigateur en avance.",
+  suite: "Suite d'un envoi déjà retenu.",
+};
 const enClair = (forme: string): string =>
   FORMES[forme] ?? forme.replace(/^texte\((\d+)\)$/, "un texte de $1 caractères");
 
@@ -37,8 +42,10 @@ const discret = "text-[length:var(--text-admin-xs)] text-[color:var(--color-admi
 
 export default async function EnvoisAVerifierPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ adminPrefix: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { adminPrefix } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
@@ -52,7 +59,9 @@ export default async function EnvoisAVerifierPage({
     );
   }
 
-  const { envois, declenchements, total, depuis } = await lireEnvoisPieges();
+  const { envois, declenchements, total, depuis, page, pages } = await lireEnvoisPieges(
+    Number((await searchParams).page ?? 1),
+  );
   const base = `/fr/${adminPrefix}/contacts/envois-a-verifier`;
 
   return (
@@ -96,7 +105,9 @@ export default async function EnvoisAVerifierPage({
                 </AdminBadge>
                 <span className={discret}>{date(e.le)}</span>
               </div>
-              <p className={discret}>Champ invisible rempli avec {enClair(e.forme)}.</p>
+              <p className={discret}>
+                {AUTRES_MOTIFS[e.forme] ?? `Champ invisible rempli avec ${enClair(e.forme)}.`}
+              </p>
               {e.efface ? (
                 <p className={texte}>Contenu masqué : la personne a demandé l&apos;effacement.</p>
               ) : !e.contenu ? (
@@ -128,8 +139,23 @@ export default async function EnvoisAVerifierPage({
             </AdminCard>
           ))
         )}
-        {envois.length === ENVOIS_AFFICHES ? (
-          <p className={discret}>Les {ENVOIS_AFFICHES} envois les plus récents sont affichés.</p>
+        {pages > 1 ? (
+          <nav aria-label="Pages" className={`flex flex-wrap items-center gap-4 ${texte}`}>
+            {page > 1 ? (
+              <a className="underline" href={`${base}?page=${page - 1}`}>
+                Précédents
+              </a>
+            ) : null}
+            <span className={discret}>
+              Page {page} sur {pages} ({ENVOIS_AFFICHES} par page, les personnes probables
+              d&apos;abord)
+            </span>
+            {page < pages ? (
+              <a className="underline" href={`${base}?page=${page + 1}`}>
+                Suivants
+              </a>
+            ) : null}
+          </nav>
         ) : null}
       </div>
     </AdminPageShell>

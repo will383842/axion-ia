@@ -32,9 +32,9 @@ export async function envoyerQuestionnaireAction(
   const leurre = lireLeurre(formData);
   if (leurre) {
     // Gardé et marqué « à vérifier », jamais jeté.
-    if (!(await retenirEnvoiPiege("equipe-questionnaire", leurre, formData)))
-      return { etat: "erreur", message: MESSAGE_NON_GARDE };
-    return { etat: "recu", photo: "aucune" };
+    const retenu = await retenirEnvoiPiege("equipe-questionnaire", leurre, formData);
+    if (!retenu) return { etat: "erreur", message: MESSAGE_NON_GARDE };
+    return { etat: "recu", photo: retenu.fichiersNonGardes ? "echec" : "aucune" };
   }
 
   const categorie: Record<string, string> = {};

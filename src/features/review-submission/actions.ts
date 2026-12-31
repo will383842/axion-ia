@@ -74,9 +74,9 @@ export async function submitReviewAction(
   const leurre = lireLeurre(formData);
   if (leurre) {
     // Gardé et marqué « à vérifier », jamais jeté.
-    if (!(await retenirEnvoiPiege("avis", leurre, formData)))
-      return { ok: false, error: MESSAGE_NON_GARDE };
-    return { ok: true, reviewId: "" };
+    const retenu = await retenirEnvoiPiege("avis", leurre, formData);
+    if (!retenu) return { ok: false, error: MESSAGE_NON_GARDE };
+    return { ok: true, reviewId: "", ...(retenu.fichiersNonGardes ? { photoEcartee: true } : {}) };
   }
 
   // 3. Turnstile, souple : une vraie personne n'est jamais bloquée. Sans vérification, l'avis est

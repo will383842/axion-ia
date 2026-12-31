@@ -262,7 +262,9 @@ export async function traiterContactUnifie(
     // Gardé et marqué « à vérifier », jamais jeté.
     if (!(await retenirEnvoiPiege("contact", leurre, formData)))
       return { ok: false, error: MESSAGE_NON_GARDE };
-    return { ok: true, submissionId: "" };
+    // Les pièces annoncées ne partiront pas (aucune demande à laquelle les rattacher) : c'est dit.
+    const { nombre } = lireAnnoncePiecesJointes(formData);
+    return { ok: true, submissionId: "", ...(nombre > 0 ? { piecesNonRecues: nombre } : {}) };
   }
 
   // 3. Cloudflare Turnstile — SOFT-FAIL (décision Will 2026-07-01 : zéro

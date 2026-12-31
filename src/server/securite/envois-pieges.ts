@@ -5,15 +5,23 @@
  * Il est rangé À PART des tables métier (journal, `securite.champ-piege.garde`, contenu chiffré) : il
  * n'entre dans aucune pastille, aucun compteur, aucun chiffre public, et aucun accusé, relance ou
  * message automatique ne peut partir vers l'adresse saisie. Console : « Envois à vérifier ».
+ *
+ * Seule alerte : une réclamation, une demande sur les données personnelles ou une demande de rappel
+ * préviennent l'équipe (délai de réponse), sans aucune donnée de la personne.
  */
-import { cleDeComptage, getClientIp } from "@/lib/client-ip";
+import { adminPath } from "@/lib/admin-path";
+import { getClientIp } from "@/lib/client-ip";
+import { cleDeComptage } from "@/lib/client-ip-core";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { hashIp } from "@/lib/security/ip-hash";
 import { formeDe, signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { ANCIEN_NOM_DU_LEURRE, NOM_DU_LEURRE } from "@/lib/security/nom-du-leurre";
+import { SITE_URL } from "@/lib/site-url";
 import { CV_MAX_BYTES, storeCv } from "@/server/careers/cv-storage";
+import { notifyApresReponse } from "@/server/notifications/apres-reponse";
 
 export const ACTION_ENVOI_GARDE = "securite.champ-piege.garde";
 
@@ -30,20 +38,41 @@ export interface ContenuGarde {
   readonly fichiers: readonly FichierGarde[];
 }
 
+export interface EnvoiRetenu {
+  /** Fichiers joints que l'envoi n'a PAS conservés : l'écran doit le dire. */
+  readonly fichiersNonGardes: number;
+}
+
+export interface OptionsEnvoi {
+  /** Formulaire promis anonyme : ni adresse IP, ni heure précise. */
+  readonly anonyme?: boolean;
+  /** Empreinte du code de retrait : le retrait par code retire aussi l'envoi gardé. */
+  readonly codeRetraitHash?: string;
+  /** Retenu pour une autre raison que le champ invisible. */
+  readonly motif?: "delai";
+}
+
 export const MESSAGE_NON_GARDE =
   "Votre envoi n'a pas pu être enregistré. Réessayez, ou écrivez-nous à contact@axion-ia.com.";
 
-const PAR_CHAMP = 5_000;
-const EN_TOUT = 30_000;
+export const PLAFOND_PAR_CONNEXION = { limit: 10, windowSec: 3600 } as const;
+const PAR_CHAMP = 20_000;
+const EN_TOUT = 60_000;
+export const MARQUE_COUPE = " […coupé : la suite n'a pas été gardée]";
 const FICHIERS_PAR_ENVOI = 3;
-const EXTENSIONS = /\.(pdf|docx?|jpe?g|png|webp)$/i;
+const EXTENSIONS = /\.(pdf|docx?|jpe?g|png|webp|heic|heif)$/i;
 const IGNORES = new Set([
   NOM_DU_LEURRE,
   ANCIEN_NOM_DU_LEURRE,
   "cf-turnstile-response",
   "turnstileToken",
   "honeypot",
+  "codeRetraitHash",
+  "startedAt",
 ]);
+const CLE_EMAIL = /e-?mail|courriel/i;
+const DEMANDE_DE_DONNEES =
+  /\b(rgpd|gdpr|dpo)\b|donn[ée]es (à caractère )?personnelles|droit (d['’]acc[èe]s|à l['’]effacement|à l['’]oubli|d['’]opposition|de rectification)|(supprim|effac)\p{L}* (toutes )?mes (données|informations|coordonnées)/iu;
 
 function entrees(saisie: FormData | object): [string, unknown][] {
   return saisie instanceof FormData ? [...saisie.entries()] : Object.entries(saisie);
@@ -55,28 +84,45 @@ function champsDe(saisie: FormData | object): Record<string, string> {
   let reste = EN_TOUT;
   for (const [cle, valeur] of entrees(saisie)) {
     if (IGNORES.has(cle) || cle.startsWith("$ACTION") || valeur instanceof File) continue;
-    const texte = (typeof valeur === "string" ? valeur : (JSON.stringify(valeur) ?? "")).slice(
-      0,
-      Math.min(PAR_CHAMP, reste),
-    );
-    if (texte === "") continue;
+    const entier = typeof valeur === "string" ? valeur : (JSON.stringify(valeur) ?? "");
+    if (entier === "") continue;
+    const borne = Math.max(0, Math.min(PAR_CHAMP, reste));
+    const texte = entier.length > borne ? entier.slice(0, borne) + MARQUE_COUPE : entier;
     const nom = cle.slice(0, 80);
     champs[nom] = champs[nom] ? `${champs[nom]}, ${texte}` : texte;
-    reste -= texte.length;
-    if (reste <= 0) break;
+    reste -= Math.min(entier.length, borne);
   }
   return champs;
 }
 
-function fichiersDe(saisie: FormData | object): [string, File][] {
-  return entrees(saisie)
-    .filter((e): e is [string, File] => e[1] instanceof File && e[1].size > 0)
-    .slice(0, FICHIERS_PAR_ENVOI);
+/** L'adresse de la personne, y compris rangée dans un champ JSON (`payload`). */
+function emailDe(cle: string, valeur: unknown, profondeur = 0): string | undefined {
+  if (profondeur > 4 || valeur instanceof File) return undefined;
+  if (typeof valeur === "string") {
+    if (/^\s*[[{]/.test(valeur)) {
+      try {
+        return emailDe(cle, JSON.parse(valeur), profondeur + 1);
+      } catch {
+        // Pas du JSON : une saisie ordinaire.
+      }
+    }
+    return CLE_EMAIL.test(cle) && valeur.includes("@") ? valeur.trim() : undefined;
+  }
+  if (!valeur || typeof valeur !== "object") return undefined;
+  for (const [c, v] of Object.entries(valeur)) {
+    const trouve = emailDe(c, v, profondeur + 1);
+    if (trouve) return trouve;
+  }
+  return undefined;
 }
 
-async function ranger(champ: string, f: File, robot: boolean): Promise<FichierGarde> {
+function fichiersDe(saisie: FormData | object): [string, File][] {
+  return entrees(saisie).filter((e): e is [string, File] => e[1] instanceof File && e[1].size > 0);
+}
+
+async function ranger(champ: string, f: File, enTrop: boolean): Promise<FichierGarde> {
   const base = { champ: champ.slice(0, 80), nom: f.name.slice(0, 255), taille: f.size };
-  if (robot || f.size > CV_MAX_BYTES || !EXTENSIONS.test(f.name)) return { ...base, chemin: null };
+  if (enTrop || f.size > CV_MAX_BYTES || !EXTENSIONS.test(f.name)) return { ...base, chemin: null };
   try {
     const chemin = await storeCv(
       Buffer.from(await f.arrayBuffer()),
@@ -89,29 +135,63 @@ async function ranger(champ: string, f: File, robot: boolean): Promise<FichierGa
   }
 }
 
+/** Prévient l'équipe, sans aucune donnée de la personne. Une alerte en panne ne change rien. */
+function prevenir(formulaire: string, champs: Record<string, string>, id: string): void {
+  const nature =
+    formulaire === "reclamation"
+      ? "Une réclamation"
+      : formulaire === "appel-rappel"
+        ? "Une demande de rappel"
+        : DEMANDE_DE_DONNEES.test(Object.values(champs).join(" "))
+          ? "Une demande sur les données personnelles"
+          : null;
+  if (!nature) return;
+  notifyApresReponse(
+    {
+      category: "MONITORING_ALERT",
+      payload: {
+        kind: "envoi-a-verifier",
+        details: {
+          legacyBody:
+            `${nature} a été retenue par le contrôle des formulaires. ` +
+            "À lire et traiter en console, « Envois à vérifier » : " +
+            `${SITE_URL}${adminPath("fr", "contacts/envois-a-verifier")}`,
+        },
+      },
+      dedupKey: id,
+    },
+    "champ-piege",
+  );
+}
+
 /**
  * Trace le déclenchement et garde l'envoi.
  *
- * @param leurre Valeur du champ piège ; `undefined` pour la suite d'un envoi déjà tracé.
- * @returns `false` seulement si l'envoi n'a PAS pu être gardé : l'appelant doit alors afficher une
- *   erreur, jamais « envoyé ». Ne lève jamais.
+ * @param leurre Valeur du champ piège ; `undefined` si ce n'est pas lui qui retient l'envoi
+ *   (suite d'un envoi déjà tracé, ou délai de saisie).
+ * @returns `false` seulement si l'envoi n'a PAS été gardé (panne, ou plafond par connexion) :
+ *   l'appelant doit alors afficher une erreur, jamais « envoyé ». Ne lève jamais.
  */
 export async function retenirEnvoiPiege(
   formulaire: string,
   leurre: unknown,
   saisie: FormData | object,
-): Promise<boolean> {
+  options: OptionsEnvoi = {},
+): Promise<EnvoiRetenu | false> {
   const valeur = typeof leurre === "string" ? leurre : null;
-  if (leurre !== undefined) await signalerHoneypot(formulaire, valeur);
   try {
     const ip = await getClientIp();
-    const connexion = cleDeComptage(ip);
-    const plafond = await checkRateLimit(`champ-piege:garde:${connexion}`, {
-      limit: 10,
-      windowSec: 3600,
-    });
-    // Au-delà du plafond, c'est un robot : la trace ci-dessus reste, rien n'est ajouté.
-    if (!plafond.allowed) return true;
+    const brute = cleDeComptage(ip);
+    const connexion = options.anonyme ? (hashIp(brute) ?? "inconnu") : brute;
+    // Le plafond passe AVANT toute écriture : au-delà, ni trace ni envoi en base.
+    const plafond = await checkRateLimit(`champ-piege:garde:${connexion}`, PLAFOND_PAR_CONNEXION);
+    if (!plafond.allowed) {
+      console.warn(`[champ-piege] ${formulaire} : plafond par connexion atteint, envoi refusé.`);
+      return false;
+    }
+    if (leurre !== undefined) {
+      await signalerHoneypot(formulaire, valeur, { anonyme: options.anonyme === true });
+    }
     const rafale = await checkRateLimit(`champ-piege:rafale:${connexion}`, {
       limit: 3,
       windowSec: 600,
@@ -123,26 +203,47 @@ export async function retenirEnvoiPiege(
         .join(" ")
         .match(/https?:\/\//gi) ?? []
     ).length;
-    const robot = !rafale.allowed || liens >= 3;
+    // Simple indication de lecture : elle ne fait rien perdre, les fichiers sont gardés quand même.
+    const robot = !rafale.allowed || liens >= 5;
     const fichiers: FichierGarde[] = [];
-    for (const [champ, f] of fichiersDe(saisie)) fichiers.push(await ranger(champ, f, robot));
+    for (const [rang, [champ, f]] of fichiersDe(saisie).entries()) {
+      fichiers.push(await ranger(champ, f, rang >= FICHIERS_PAR_ENVOI));
+    }
 
-    const email = Object.entries(champs).find(([c]) => /e-?mail|courriel/i.test(c))?.[1];
-    await prisma.activityLog.create({
+    const email = entrees(saisie)
+      .map(([cle, v]) => emailDe(cle, v))
+      .find(Boolean);
+    const maintenant = new Date();
+    const ligne = await prisma.activityLog.create({
       data: {
         action: ACTION_ENVOI_GARDE,
         targetType: "FormulairePublic",
         changes: {
           formulaire,
-          forme: formeDe(valeur ?? "(fichier)"),
+          forme: leurre === undefined ? (options.motif ?? "suite") : formeDe(valeur ?? "(fichier)"),
           robot,
-          empreinte: hashEmailForLookup(email),
+          empreinte: options.anonyme ? null : hashEmailForLookup(email),
+          ...(options.codeRetraitHash ? { codeRetraitHash: options.codeRetraitHash } : {}),
           contenu: encryptPii(JSON.stringify({ champs, fichiers } satisfies ContenuGarde)),
         },
-        ipAddress: ip,
+        ipAddress: options.anonyme ? null : ip,
+        // Anonyme : le jour seul, pour ne pas recouper avec les journaux d'accès.
+        ...(options.anonyme
+          ? {
+              createdAt: new Date(
+                Date.UTC(
+                  maintenant.getUTCFullYear(),
+                  maintenant.getUTCMonth(),
+                  maintenant.getUTCDate(),
+                ),
+              ),
+            }
+          : {}),
       },
+      select: { id: true },
     });
-    return true;
+    prevenir(formulaire, champs, ligne?.id ?? `${formulaire}:${maintenant.getTime()}`);
+    return { fichiersNonGardes: fichiers.filter((f) => f.chemin === null).length };
   } catch (err) {
     console.error(
       `[champ-piege] ${formulaire} : envoi NON gardé —`,
@@ -150,4 +251,14 @@ export async function retenirEnvoiPiege(
     );
     return false;
   }
+}
+
+/** Retrait par code (RGPD art. 7.3) : retire aussi l'envoi gardé portant cette empreinte. */
+export async function retirerEnvoisRetenus(codeRetraitHash: string): Promise<void> {
+  await prisma.activityLog.deleteMany({
+    where: {
+      action: ACTION_ENVOI_GARDE,
+      changes: { path: ["codeRetraitHash"], equals: codeRetraitHash },
+    },
+  });
 }

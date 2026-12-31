@@ -252,9 +252,9 @@ export async function submitJobApplicationAction(
   const leurre = lireLeurre(formData);
   if (leurre) {
     // Gardé et marqué « à vérifier », jamais jeté.
-    if (!(await retenirEnvoiPiege("candidature-emploi", leurre, formData)))
-      return { ok: false, error: MESSAGE_NON_GARDE };
-    return { ok: true, applicationId: "" };
+    const retenu = await retenirEnvoiPiege("candidature-emploi", leurre, formData);
+    if (!retenu) return { ok: false, error: MESSAGE_NON_GARDE };
+    return recue("", true, retenu.fichiersNonGardes > 0);
   }
 
   // 3. Turnstile, souple (décision du 28/12/2026, même principe que le formulaire de contact) :

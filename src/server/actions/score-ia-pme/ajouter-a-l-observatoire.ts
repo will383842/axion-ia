@@ -104,15 +104,21 @@ export async function ajouterALObservatoire(input: unknown): Promise<AjoutObserv
     if (!parsed.success) return { ok: false, error: "Réponses invalides." };
     const data = parsed.data;
 
-    // Honeypot / délai trop court : succès silencieux, aucune écriture.
+    // Champ invisible ou délai trop court : rien dans les chiffres, l'envoi est gardé à part.
+    const retenu = { anonyme: true, codeRetraitHash: data.codeRetraitHash };
     if (data.website && data.website.trim().length > 0) {
       // Gardé et marqué « à vérifier », jamais jeté.
-      return (await retenirEnvoiPiege("score-observatoire", data.website, data))
+      return (await retenirEnvoiPiege("score-observatoire", data.website, data, retenu))
         ? { ok: true }
         : { ok: false, error: MESSAGE_NON_GARDE };
     }
     if (typeof data.startedAt === "number" && Date.now() - data.startedAt < MIN_FILL_MS) {
-      return { ok: true };
+      return (await retenirEnvoiPiege("score-observatoire", undefined, data, {
+        ...retenu,
+        motif: "delai",
+      }))
+        ? { ok: true }
+        : { ok: false, error: MESSAGE_NON_GARDE };
     }
 
     // Limite de débit par EMPREINTE d'IP (jamais l'IP en clair dans la clé Redis).
