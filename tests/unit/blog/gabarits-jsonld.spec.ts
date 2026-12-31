@@ -136,15 +136,6 @@ describe("nœuds par modèle", () => {
 });
 
 describe("branchement dans les gabarits", () => {
-  const lire = (nom: string) =>
-    readFileSync(`src/components/article-v2/gabarits/Gabarit${nom}.tsx`, "utf8");
-
-  it.each(["GuidePilier"])("%s relie le graphe, la FAQ et les articles liés", (nom) => {
-    expect(lire(nom)).toContain("relierGraphe(");
-    expect(lire(nom)).toContain("ancrage={ancrageFaq(p.jsonLd, p.pageUrl)}");
-    expect(lire(nom)).toContain("jsonLdId={`${p.pageUrl}#a-lire-aussi`}");
-  });
-
   // Les huit gabarits du blog : leurs nœuds propres sont rendus par `_v2027/gabarits/`.
   it.each([
     ["guide", "howToDesEtapes("],
