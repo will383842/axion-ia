@@ -85,7 +85,7 @@ export function variantesIllustrationArticle(
 export const CREDIT_ILLUSTRATION = "Illustration : Axion-IA.com";
 
 /**
- * Tableau JSON-LD `ImageObject` (16:9, 4:3, 1:1) : URL absolues, dimensions réelles, crédit,
+ * Tableau JSON-LD `ImageObject` (16:9, 4:3, 1:1) : URL absolues, dimensions réelles, crédit, auteur,
  * mention de droits et licence (métadonnées de licence d'image de Google).
  */
 export function imagesJsonLdIllustration(
@@ -105,6 +105,13 @@ export function imagesJsonLdIllustration(
       height: v.hauteur,
       caption: alt,
       creditText: CREDIT_ILLUSTRATION,
+      // Illustration dessinée par le site : l'auteur est l'Organization du graphe (champ `creator`
+      // conseillé par Google, rapport « Métadonnées d'image »).
+      creator: {
+        "@type": "Organization",
+        "@id": `${origine.replace(/\/+$/, "")}/#organization`,
+        name: "Axion-IA.com",
+      },
       copyrightNotice: `© ${annee} Axion IA SAS`,
       license: licence,
       acquireLicensePage: licence,
