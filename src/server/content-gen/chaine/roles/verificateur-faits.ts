@@ -23,6 +23,7 @@ import { motifsAutorite } from "../../fact-check/autorites-sans-source";
 import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
+import { dossierDePreuves } from "./dossier-de-preuves";
 import {
   CONSIGNE_DONNEES,
   appelerRole,
@@ -327,6 +328,13 @@ function neDitQueLIdentite(e: EntreeVerification, affirmation: string): boolean 
 /** Au-delà, une cellule est une phrase, pas un libellé. */
 const MOTS_MAX_ETIQUETTE = 4;
 
+/** Seules de vraies balises partent (« < 5 » reste) ; mêmes blancs que dans l'article. */
+const sansBalisesRecopiees = (t: string) =>
+  sansBalises(t.replace(/<!--[\s\S]*?-->|<\/?[a-z][^<>]*>/gi, " ").replace(/</g, "&lt;")).replace(
+    /&lt;/g,
+    "<",
+  );
+
 export async function verifierFaits(
   e: EntreeVerification,
   appel: AppelModele,
@@ -340,11 +348,7 @@ export async function verifierFaits(
         `${e.directAnswer}\n\n${e.bodyHtml}\n\n${e.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`,
       ),
       encadrerDonnees("identite-maison", IDENTITE_ENTREPRISE),
-      encadrerDonnees(
-        "dossier-de-preuves",
-        e.faits.map((f) => `- ${f.enonce} [${f.url}] « ${f.extrait} »`).join("\n") ||
-          "(aucun fait)",
-      ),
+      encadrerDonnees("dossier-de-preuves", dossierDePreuves(e.faits)),
     ].join("\n\n"),
     maxTokens: MAX_TOKENS_VERIFICATEUR,
     outils: ["web_search", "web_fetch"],
@@ -436,8 +440,12 @@ export async function verifierFaits(
       !reste.some((t) => contient(t, a))
     );
   };
+  /** Balises retirées DÈS la lecture : une phrase recopiée avec son lien retrouve la sienne. */
+  const lues = lu.valeur.affirmations
+    .map((a) => ({ ...a, affirmation: sansBalisesRecopiees(a.affirmation) }))
+    .filter((a) => a.affirmation !== "");
   /** Remarque et extrait du modèle, par ligne du tableau (« à nuancer » : pour l'éditeur). */
-  const dites = new Map<LigneVerification, (typeof lu.valeur.affirmations)[number]>();
+  const dites = new Map<LigneVerification, (typeof lues)[number]>();
   /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
   const tolerees = new Set<LigneVerification>();
   /** Libellés de tableau : rien à retirer ni à corriger, simple note. */
@@ -479,7 +487,7 @@ export async function verifierFaits(
       )
     );
   };
-  const tableau: LigneVerification[] = lu.valeur.affirmations
+  const tableau: LigneVerification[] = lues
     .filter((a) => !estHypothese(a.affirmation))
     // Proposition de la maison, mot pour mot : un fait du code, pas une affirmation à sourcer.
     .filter((a) => {
@@ -570,7 +578,7 @@ export async function verifierFaits(
     const couvrantes = tableau.filter((l) => !tolerees.has(l) && couvreLigne(p.texte, l, titres));
     if (couvrantes.length === 0 || couvrantes.some((l) => l.verdict !== "confirme")) continue;
     const extraits = couvrantes.flatMap(
-      (l) => lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait ?? [],
+      (l) => lues.find((x) => x.affirmation === l.affirmation)?.extrait ?? [],
     );
     const urls = couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null);
     const anneesPub = anneesDePublication(urls);
