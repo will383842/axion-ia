@@ -115,3 +115,7 @@
 .cc-app .cc-relire-panne .cc-relire-refus-detail p {
   overflow-wrap: anywhere;
 }
+.cc-app .cc-relire-panne .cc-relire-refus-detail summary {
+  min-height: 44px;
+  line-height: 44px;
+}
