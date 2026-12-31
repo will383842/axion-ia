@@ -4,7 +4,9 @@ import {
   ECART_MIN_SYSTEME_PX,
   hauteurEstimee,
   placerEncarts,
+  placerEncartsActualite,
 } from "@/lib/partenaires/placement";
+import { placesAction, segmenter } from "@/app/[locale]/actualites/_v2027/corps-habille";
 
 const para = (mots: number) =>
   `<p>${Array.from({ length: mots }, (_, i) => `mot${i % 90}`).join(" ")}</p>`;
@@ -153,5 +155,51 @@ describe("placerEncarts", () => {
     const h = article(5, 200);
     expect(placerEncarts({ html: h, gabarit: "faq", pointImpose: 4 }).finomApres).toBe(4);
     expect(placerEncarts({ html: h, gabarit: "faq", pointImpose: 99 }).finomApres).toBe(5);
+  });
+});
+
+describe("placerEncartsActualite et places d’action", () => {
+  // Textes de 300, 500 et 700 mots, répartis sur 0, 2 ou 4 titres.
+  const texte = (mots: number, titres: number) =>
+    titres === 0
+      ? para(mots)
+      : article(titres, Math.floor(mots / (titres + 1)), Math.floor(mots / (titres + 1)));
+
+  for (const mots of [300, 500, 700]) {
+    for (const titres of [0, 2, 4]) {
+      it(`${mots} mots, ${titres} titres : morceaux recollés, règle des 900 px`, () => {
+        const h = texte(mots, titres);
+        const segments = segmenter(h);
+        expect(segments.map((s) => s.html).join("")).toBe(h);
+        const actions = placesAction(segments);
+        expect(actions).toEqual(titres >= 4 ? [2] : []);
+        const i = placerEncartsActualite(segments, actions);
+        if (titres < 2) expect(i).toBeNull();
+        if (i !== null) {
+          expect(actions).not.toContain(i);
+          expect(i).toBeGreaterThanOrEqual(1);
+          expect(segments[i + 1]!.titre).toBe(true);
+          const reste = segments
+            .slice(i + 1)
+            .map((s) => s.html)
+            .join("");
+          expect(hauteurEstimee(reste)).toBeGreaterThanOrEqual(ECART_MIN_SYSTEME_PX);
+        }
+      });
+    }
+  }
+
+  it("texte long : avant la 2e section ; texte court : aucune place", () => {
+    expect(placerEncartsActualite(segmenter(article(4, 500)), [2])).toBe(1);
+    expect(placerEncartsActualite(segmenter(article(4, 40)), [2])).toBeNull();
+  });
+
+  it("deux encarts d’action à partir de 6 sections, jamais à une place déjà prise", () => {
+    expect(placesAction(segmenter(article(6, 50)), { deux: true })).toEqual([2, 4]);
+    expect(placesAction(segmenter(article(5, 50)), { deux: true })).toEqual([2]);
+    expect(placesAction(segmenter(article(6, 50)), { deux: true, pris: [2, null] })).toEqual([
+      3, 4,
+    ]);
+    expect(placesAction(segmenter(article(3, 50)), { deux: true })).toEqual([]);
   });
 });
