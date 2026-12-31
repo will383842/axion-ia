@@ -187,7 +187,7 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/app\/\[locale\]\/\(admin\)\/\[adminPrefix\]\/web-vitals\/page\.tsx$/,
   /^src\/app\/\[locale\]\/centre-aide\/\[slug\]\/page\.tsx$/,
   /^src\/app\/\[locale\]\/guides\/\[slug\]\/page\.tsx$/,
-  /^src\/components\/content-gen\/Tombstone\.tsx$/,
+  /^src\/components\/content-gen\/Tombstone(?:2027)?\.tsx$/,
   // Aperçu de relecture (iframe de la console) : page sous `[locale]` pour avoir la mise en page
   // publique. Elle lit le job par son jeton signé ; le rendu vit dans `components/admin/content-gen/`.
   /^src\/app\/\[locale\]\/apercu-contenu\/\[jobId\]\/page\.tsx$/,
@@ -874,6 +874,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/lib/knowledge/__tests__/kb-fact-retirees.spec.ts",
   "src/lib/knowledge/extrait-affichable.test.ts",
   "src/lib/knowledge/titre-affichable.test.ts",
+  "tests/unit/blog/article-retire-2027.spec.tsx",
   "tests/unit/blog/dates-lisibles.spec.tsx",
   "tests/unit/blog/faq-page-unique.spec.tsx",
   "tests/unit/blog/gabarits-v2-faq-et-alt.spec.tsx",
