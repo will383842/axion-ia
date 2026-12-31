@@ -298,7 +298,7 @@ export default async function MethodologyPage({ params }: Props) {
           h: "Identify",
           p: "One day on site to map your processes and spot where AI actually saves time.",
           bullets: [
-            "3 to 5 candidate processes selected",
+            "Candidate processes selected",
             "Live demos on your anonymised data",
             "Quick-wins deployable within 30 days",
           ],
@@ -400,7 +400,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "par-ou-commencer",
           question: "Par où commencer si on n'a jamais fait d'IA ?",
           answer:
-            "Par l'étape 1, la journée d'intervention sur site. Aucun pré-requis technique : on part de vos process actuels et de vos vrais documents. À la fin de la journée, vous avez 3 à 5 pistes chiffrées et vous savez si la suite vaut le coup.",
+            "Par l'étape 1, la journée d'intervention sur site. Aucun pré-requis technique : on part de vos process actuels et de vos vrais documents. À la fin de la journée, vous avez les premières actions à lancer, chiffrées, et vous savez si la suite vaut le coup.",
         },
         {
           id: "donnees-propres",
@@ -462,7 +462,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "par-ou-commencer",
           question: "Where do we start if we have never done any AI?",
           answer:
-            "With step 1, the on-site day. No technical prerequisite: we start from your current processes and your real documents. By the end of the day you have 3 to 5 costed leads and you know whether the rest is worth it. Many companies stop there and roll out the quick-wins in-house.",
+            "With step 1, the on-site day. No technical prerequisite: we start from your current processes and your real documents. By the end of the day you have the first actions to launch, costed, and you know whether the rest is worth it. Many companies stop there and roll out the quick-wins in-house.",
         },
         {
           id: "donnees-propres",
@@ -718,8 +718,8 @@ export default async function MethodologyPage({ params }: Props) {
         title={isFr ? "Prêt à démarrer ?" : "Ready to start?"}
         description={
           isFr
-            ? "Réservez le format collectif (1 journée) pour identifier 3-5 quick-wins en une journée."
-            : "Book the group format to identify 3-5 quick-wins in one day."
+            ? "Réservez le format collectif (1 journée) pour identifier en une journée les premières actions à lancer."
+            : "Book the group format to identify in one day the first actions to launch."
         }
         cta={
           <Cta href="/formations" size="lg">

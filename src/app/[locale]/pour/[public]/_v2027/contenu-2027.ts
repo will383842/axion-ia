@@ -359,7 +359,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     faq: [
       {
         q: "Par quel service une PME doit-elle commencer ?",
-        r: "Par celui où les ressaisies coûtent le plus. Souvent, c’est l’administration des ventes, la comptabilité ou la réponse aux appels d’offres. L’audit du matin compare les services entre eux et le rapport classe les chantiers par gain et par effort, pour commencer là où le retour est le plus net.",
+        r: "Par celui où les ressaisies coûtent le plus. Souvent, c’est l’administration des ventes, la comptabilité ou la réponse aux appels d’offres. L’audit du matin donne une vue d’ensemble de l’entreprise, puis va à l’essentiel : le rapport classe les chantiers par gain et par effort, pour commencer là où le retour est le plus net.",
       },
       {
         q: "Nos logiciels actuels sont-ils compatibles ?",
