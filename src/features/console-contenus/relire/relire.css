@@ -105,3 +105,13 @@
 .cc-app .cc-relire-refus-detail p {
   margin: 4px 0 0;
 }
+/* Section « En panne » : le refus d'une relance reste lisible sous le bouton. */
+.cc-app .cc-relire-panne [role="alert"] {
+  color: var(--cc-brique-f);
+  font-size: 13.5px;
+  font-weight: 700;
+  max-width: 22em;
+}
+.cc-app .cc-relire-panne .cc-relire-refus-detail p {
+  overflow-wrap: anywhere;
+}

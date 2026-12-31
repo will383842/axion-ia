@@ -22,6 +22,20 @@ vi.mock("@/features/console-contenus/fiche/lire-fiche", () => ({
 vi.mock("@/features/console-contenus/fiche/actions", () => ({
   approuverDepuisFiche: async () => {},
   demanderModificationsDepuisFiche: async () => {},
+  corrigerDepuisFiche: async () => null,
+  ecarterDepuisFiche: async () => null,
+  restaurerDepuisFiche: async () => null,
+}));
+const gestesMock = vi.fn(async () => null as unknown);
+vi.mock("@/features/console-contenus/fiche/lire-gestes", () => ({
+  lireGestes: (...a: unknown[]) => gestesMock(...(a as [])),
+}));
+vi.mock("@/features/console-contenus/fiche/actions-article", () => ({
+  corrigerTexteDepuisFiche: async () => null,
+  remplacerDepuisFiche: async () => null,
+  retirerDeGoogleDepuisFiche: async () => null,
+  retirerDuSiteDepuisFiche: async () => null,
+  remettreEnLigneDepuisFiche: async () => null,
 }));
 vi.mock("@/features/console-contenus/fiche/fiche.css", () => ({}));
 vi.mock("@/app/[locale]/actualites/[slug]/_v2027/Corps", () => ({
@@ -201,5 +215,91 @@ describe("fiche d'un contenu : « Publier quand même » (super_admin)", () => {
 
   it("autre rôle : aucun lien", async () => {
     expect(await rendre("j-j1", quarantaine, "admin")).not.toContain(lien);
+  });
+});
+
+describe("fiche d'un contenu : barre de décision", () => {
+  const PLEINE = {
+    ...FICHE_J,
+    relectureId: "r1",
+    versions: [
+      {
+        index: 0,
+        enregistreeLe: "2026-12-30T10:00:00Z",
+        note: 80,
+        titre: "Avant",
+        extrait: "Ancien",
+      },
+    ],
+    nonTraites: ["Ajouter un exemple"],
+    historique: { reviseLe: null, visibleGoogleLe: null, notes: "[correction à la main] x" },
+  };
+
+  it("propose corriger, écarter, version d'avant et historique, sans l'ancien écran", async () => {
+    const html = await rendre("j-j1", PLEINE);
+    for (const t of [
+      "Approuver",
+      "Demander des modifications",
+      "Corriger un passage",
+      "Écarter",
+      "Version d&#x27;avant",
+      "Historique",
+      "Points non traités",
+      "Remettre cette version",
+    ]) {
+      expect(html).toContain(t);
+    }
+    expect(html).not.toContain("content-gen");
+    expect(html).toContain(`name="empreinteTexte" value="${"e".repeat(64)}"`);
+    expect(html).toContain('name="versionDu" value="2026-12-30T10:00:00Z"');
+  });
+
+  it("lecteur : le texte et les versions se lisent, aucun bouton", async () => {
+    const html = await rendre("j-j1", PLEINE, "reader");
+    expect(html).toContain("Version d&#x27;avant");
+    expect(html).not.toContain("<button");
+  });
+});
+
+describe("fiche d'un article : gestes", () => {
+  const DONNEES = {
+    id: "art1",
+    statut: "published",
+    surGoogle: true,
+    majVue: "2026-12-30T10:00:00.000Z",
+    titre: "Mon article",
+    slug: "mon-article",
+    extrait: "",
+    metaTitre: "",
+    metaDescription: "",
+    corps: "<p>Corps</p>",
+    horsCorps: [],
+  };
+
+  it("en ligne : corriger, retirer de Google, retirer du site, sans suppression", async () => {
+    gestesMock.mockResolvedValue(DONNEES);
+    const html = await rendre("a-art1", FICHE_A);
+    for (const t of ["Corriger le texte", "Retirer de Google", "Retirer du site"]) {
+      expect(html).toContain(t);
+    }
+    expect(html).not.toContain("Remettre en ligne");
+    expect(html).not.toContain("Supprimer");
+  });
+
+  it("retiré : remettre en ligne, sans aperçu ni lien vers le site", async () => {
+    gestesMock.mockResolvedValue({ ...DONNEES, statut: "archived", surGoogle: false });
+    const html = await rendre("a-art1", { genre: "r", titre: "Mon article", famille: "guide" });
+    expect(html).toContain("Remettre en ligne");
+    expect(html).not.toContain("Retirer du site");
+    expect(html).not.toContain("Voir sur le site");
+  });
+
+  it("lecteur : aucun geste ; lecture en panne : « indisponibles »", async () => {
+    gestesMock.mockClear();
+    const html = await rendre("a-art1", FICHE_A, "reader");
+    expect(html).not.toContain("Retirer du site");
+    expect(gestesMock).not.toHaveBeenCalled();
+    gestesMock.mockRejectedValue(new Error("base"));
+    expect(await rendre("a-art1", FICHE_A)).toContain("Gestes indisponibles");
   });
 });

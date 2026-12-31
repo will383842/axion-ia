@@ -22,21 +22,30 @@ import {
   VoirSurLeSite,
 } from "@/features/console-contenus/fiche/ApercuSite";
 import {
-  approuverDepuisFiche,
-  demanderModificationsDepuisFiche,
-} from "@/features/console-contenus/fiche/actions";
+  BarreDecision,
+  VersionsEtHistorique,
+} from "@/features/console-contenus/fiche/BarreDecision";
 import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fiche";
+import { GestesArticle } from "@/features/console-contenus/fiche/GestesArticle";
+import { lireGestes } from "@/features/console-contenus/fiche/lire-gestes";
 import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-lancer";
-import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import "@/features/console-contenus/fiche/fiche.css";
 
 const MESSAGES_FAIT: Readonly<Record<string, string>> = {
   approuve: "Contenu approuvé : la mise en ligne est lancée.",
   modifications: "Demande envoyée : le contenu sera réécrit puis revient à relire.",
   deplace: "Date changée : le sujet sera écrit à partir de ce jour-là.",
+  passage: "Passage corrigé. Relisez, puis approuvez.",
+  ecarte: "Fiche écartée : elle ne sera pas publiée.",
+  version: "Version d'avant remise. Relisez, puis approuvez.",
+  texte: "Article enregistré.",
+  remplace: "Passage remplacé.",
+  horsGoogle: "Article retiré de Google : il reste lisible sur le site.",
+  retire: "Article retiré du site.",
+  remis: "Article remis en ligne.",
 };
 
 function libelleRelecture(statut: string | null): string {
@@ -56,7 +65,7 @@ function un(v: string | string[] | undefined): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
 }
 
-function Bandeau({ fait, erreur }: { fait: string; erreur: string }) {
+function Bandeau({ fait, erreur, info }: { fait: string; erreur: string; info?: string }) {
   return (
     <>
       {erreur ? (
@@ -66,7 +75,7 @@ function Bandeau({ fait, erreur }: { fait: string; erreur: string }) {
       ) : null}
       {MESSAGES_FAIT[fait] ? (
         <p className="cc-fiche-fait" role="status">
-          {MESSAGES_FAIT[fait]}
+          {info ? info.slice(0, 300) : MESSAGES_FAIT[fait]}
         </p>
       ) : null}
     </>
@@ -75,39 +84,6 @@ function Bandeau({ fait, erreur }: { fait: string; erreur: string }) {
 
 function Titre({ texte, h1 }: { texte: string; h1: boolean }) {
   return h1 ? <h1>{texte}</h1> : <p className="cc-fiche-titre">{texte}</p>;
-}
-
-function Actions({
-  adminPrefix,
-  cle,
-  empreinte,
-}: {
-  adminPrefix: string;
-  cle: string;
-  empreinte: string | null;
-}) {
-  return (
-    <div className="cc-fiche-actions">
-      <form action={approuverDepuisFiche}>
-        <input type="hidden" name="adminPrefix" value={adminPrefix} />
-        <input type="hidden" name="cle" value={cle} />
-        {empreinte ? <input type="hidden" name="empreinteTexte" value={empreinte} /> : null}
-        <SubmitButton className="cc-btn cc-btn-p" pendingLabel="Envoi…">
-          Approuver
-        </SubmitButton>
-        <span className="cc-meta">Publie tout de suite sur le site.</span>
-      </form>
-      <form action={demanderModificationsDepuisFiche}>
-        <input type="hidden" name="adminPrefix" value={adminPrefix} />
-        <input type="hidden" name="cle" value={cle} />
-        <label htmlFor="consigne">Demander des modifications (10 caractères au moins)</label>
-        <textarea id="consigne" name="consigne" required minLength={10} maxLength={5000} />
-        <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Envoi…">
-          Demander des modifications
-        </SubmitButton>
-      </form>
-    </div>
-  );
 }
 
 function FicheSujet({
@@ -187,7 +163,9 @@ export default async function PageFiche({
   const sp = (await searchParams) ?? {};
   const fait = un(sp.fait);
   const erreur = un(sp.erreur);
-  const retour = lienConsole(adminPrefix, fiche.genre === "a" ? "publies" : "relire");
+  const info = un(sp.info);
+  const deArticle = fiche.genre === "a" || fiche.genre === "r";
+  const retour = lienConsole(adminPrefix, deArticle ? "publies" : "relire");
 
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   if (fiche.genre === "s") {
@@ -219,11 +197,55 @@ export default async function PageFiche({
   }
 
   const ecrit = peutLancerCampagne(session?.user?.role);
+  // Gestes d'un article : lus pour les rôles qui écrivent ; panne = « indisponible ».
+  let gestes: ReactNode = null;
+  if (ecrit && deArticle) {
+    const donnees = await lireGestes(lue.id).catch(() => null);
+    gestes = donnees ? (
+      <GestesArticle
+        adminPrefix={adminPrefix}
+        cle={cleLue}
+        donnees={donnees}
+        peutRemplacer={session?.user?.role !== "editor"}
+      />
+    ) : (
+      <p className="cc-fiche-erreur" role="alert">
+        Gestes indisponibles pour le moment. Rechargez la page.
+      </p>
+    );
+  }
+  if (fiche.genre === "r") {
+    return (
+      <Cadre adminPrefix={adminPrefix} actif="publies">
+        <div className="cc-fiche">
+          <div className="cc-tete">
+            <h1>{fiche.titre}</h1>
+            <span className={`cc-tag ${CLASSE_FAMILLE[fiche.famille]}`}>
+              {LIBELLE_FAMILLE[fiche.famille]}
+            </span>
+            <a className="cc-btn cc-btn-n cc-fiche-cible" href={retour}>
+              ← Retour
+            </a>
+          </div>
+          <p className="cc-meta">Retiré du site : il n&apos;y a pas d&apos;aperçu.</p>
+          <Bandeau fait={fait} erreur={erreur} info={info} />
+          {gestes}
+        </div>
+      </Cadre>
+    );
+  }
   const { donneesGabarit2027 } = await import("@/app/[locale]/blog/_v2027/rendu-commun");
   // L'aperçu rend le <h1> de la page publique 2027. Seule une actualité illisible (aperçu absent)
   // n'en a pas : la fiche pose le sien.
   const h1 = fiche.view.isNews && !fiche.actualite;
   const peutDecider = fiche.genre === "j" && ecrit && fiche.aRelire;
+  // Corriger, écarter, remettre une version : dès que la relecture attend (quarantaine comprise).
+  const peutRetoucher =
+    fiche.genre === "j" &&
+    ecrit &&
+    fiche.statutRelecture === "pending" &&
+    fiche.relectureId !== null &&
+    fiche.relectureId !== undefined;
 
   return (
     <Cadre adminPrefix={adminPrefix} actif={fiche.genre === "a" ? "publies" : "relire"}>
@@ -237,36 +259,45 @@ export default async function PageFiche({
             ← Retour
           </a>
         </div>
-        <Bandeau fait={fait} erreur={erreur} />
+        <Bandeau fait={fait} erreur={erreur} info={info} />
         {fiche.genre === "a" ? (
           <div className="cc-fiche-actions">
             <VoirSurLeSite lienSite={fiche.lienSite} />
           </div>
         ) : null}
+        {fiche.genre === "a" ? gestes : null}
         {fiche.genre === "j" && fiche.aRelire ? (
           <PointsEnDoute points={fiche.points ?? []} notes={fiche.notes} />
         ) : null}
-        {peutDecider && fiche.genre === "j" ? (
-          <Actions adminPrefix={adminPrefix} cle={cleLue} empreinte={fiche.empreinte} />
+        {fiche.genre === "j" && fiche.nonTraites && fiche.nonTraites.length > 0 ? (
+          <div className="cc-carte">
+            <h2>Points non traités</h2>
+            <p className="cc-meta">À corriger à la main ou à redemander.</p>
+            <ul>
+              {fiche.nonTraites.map((p, i) => (
+                <li key={i}>{p}</li>
+              ))}
+            </ul>
+          </div>
         ) : null}
-        {peutDecider &&
-        fiche.genre === "j" &&
-        fiche.statutRelecture === "pending" &&
-        fiche.relectureId ? (
-          <p className="cc-meta">
-            <a href={`/fr/${adminPrefix}/content-gen/review-queue/${fiche.relectureId}`}>
-              Corriger un passage
-            </a>{" "}
-            (retoucher le texte à la main avant d&apos;approuver)
-          </p>
+        {fiche.genre === "j" && (peutDecider || peutRetoucher) ? (
+          <BarreDecision
+            adminPrefix={adminPrefix}
+            cle={cleLue}
+            empreinte={fiche.empreinte}
+            adresse={fiche.adresse}
+            aRelire={peutDecider}
+            enAttente={peutRetoucher}
+          />
         ) : null}
-        {peutDecider && fiche.genre === "j" && fiche.relectureId ? (
-          <p className="cc-meta">
-            <a href={`/fr/${adminPrefix}/content-gen/review-queue/${fiche.relectureId}`}>
-              Écran de relecture complet
-            </a>{" "}
-            (rejeter, promouvoir, versions précédentes, historique)
-          </p>
+        {fiche.genre === "j" ? (
+          <VersionsEtHistorique
+            adminPrefix={adminPrefix}
+            cle={cleLue}
+            versions={fiche.versions ?? []}
+            historique={fiche.historique}
+            peutRemettre={peutRetoucher}
+          />
         ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">
