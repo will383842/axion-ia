@@ -69,7 +69,7 @@ describe("sujet de loi ou de réglementation", () => {
 describe("consigne de la FAQ quand le brief fournit moins de 4 questions", () => {
   it("« répondre à chacune » ne contredit plus « laisse la FAQ vide »", () => {
     expect(PROMPT_REDACTEUR_SYSTEME).toContain(
-      "Quand il en fournit au moins 4, réponds à chacune des questions marquées",
+      "Quand il en fournit au moins 3, réponds à chacune des questions marquées",
     );
   });
 });

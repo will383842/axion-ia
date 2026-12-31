@@ -24,8 +24,11 @@ vi.mock("@/features/console-contenus/fiche/actions", () => ({
   demanderModificationsDepuisFiche: async () => {},
 }));
 vi.mock("@/features/console-contenus/fiche/fiche.css", () => ({}));
-vi.mock("@/components/article-v2/gabarits/GabaritActualite", () => ({
-  GabaritActualite: () => null,
+vi.mock("@/app/[locale]/actualites/[slug]/_v2027/Corps", () => ({
+  CorpsActualite2027: ({ t }: { t: { title: string } }) => <h1>{t.title}</h1>,
+}));
+vi.mock("@/app/[locale]/guides/[slug]/_v2027/Corps", () => ({
+  CorpsGuide2027: ({ guide }: { guide: { title: string } }) => <h1>{guide.title}</h1>,
 }));
 vi.mock("@/app/[locale]/blog/_v2027/CorpsArticle", () => ({
   CorpsArticle2027: ({ titre, html }: { titre: string; html: string }) => (
@@ -166,15 +169,20 @@ describe("fiche d'un contenu", () => {
     expect(h.match(/<h1/g)).toHaveLength(1);
   });
 
-  it("gabarits éteints : l'article est rendu comme la page publique (un seul h1) ; une actualité garde le message", async () => {
+  it("actualité et guide : le composant de la page publique, un seul h1, gabarits v2 éteints compris", async () => {
     process.env.BLOG_GABARITS_V2 = "false";
-    const h = await rendre("a-123", FICHE_A);
-    expect(h).toContain("<h1>Mon article</h1>");
-    expect(h.match(/<h1/g)).toHaveLength(1);
-    const news = await rendre("a-123", { ...FICHE_A, view: { ...VUE, isNews: true } });
-    expect(news).toContain("Aperçu indisponible : les nouveaux gabarits sont éteints");
-    expect(news).toContain('href="/fr/blog/mon-article"');
-    expect(news.match(/<h1/g)).toHaveLength(1);
+    const news = { ...FICHE_A, view: { ...VUE, isNews: true } };
+    const breve = await rendre("a-123", {
+      ...news,
+      actualite: { title: "La brève", slug: "la-breve" },
+    });
+    expect(breve.match(/<h1[^>]*>[^<]*/g)).toEqual(["<h1>La brève"]);
+    const guide = await rendre("a-123", { ...FICHE_A, guide: { title: "Le guide", slug: "g" } });
+    expect(guide.match(/<h1[^>]*>[^<]*/g)).toEqual(["<h1>Le guide"]);
+    const illisible = await rendre("a-123", news);
+    expect(illisible).toContain("Aperçu indisponible");
+    expect(illisible).toContain('href="/fr/blog/mon-article"');
+    expect(illisible.match(/<h1/g)).toHaveLength(1);
   });
 });
 

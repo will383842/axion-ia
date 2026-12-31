@@ -242,7 +242,7 @@ describe("guides et actualités : signés Williams Jullin", () => {
       "src/app/[locale]/guides/[slug]/page.tsx",
       "src/app/[locale]/actualites/[slug]/page.tsx",
       "src/components/article-v2/gabarits/GabaritGuidePilier.tsx",
-      "src/components/article-v2/gabarits/GabaritActualite.tsx",
+      "src/app/[locale]/actualites/[slug]/_v2027/Corps.tsx",
     ]) {
       expect(lire(f), f).not.toMatch(/Manon|manon/);
     }

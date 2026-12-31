@@ -42,11 +42,7 @@ import { prisma } from "@/lib/prisma";
 import { founderUrl } from "@/lib/brand";
 import { buildProductMetadata, ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
-import {
-  altIllustrationParCategorie,
-  imagesJsonLdIllustration,
-  urlIllustrationArticle,
-} from "@/lib/seo/illustration-article";
+import { imagesJsonLdIllustration } from "@/lib/seo/illustration-article";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
 import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
@@ -87,8 +83,7 @@ import { buildToc } from "@/lib/knowledge/article-enrich";
 import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
-import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
-import { photoMontrable, sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
+import { chargerActualitePubliee } from "./charger";
 
 // ISR pure : revalidate toutes les heures + on-demand generation au premier
 // hit pour les nouveaux slugs. Ni `force-static` (incompatible avec dynamic
@@ -157,42 +152,6 @@ function descriptionActualite(t: {
   return ensureArticleMetaDescription(brute, { excerpt: t.excerpt }) || t.title;
 }
 
-async function loadNewsArticle(slug: string) {
-  const translation = await prisma.articleTranslation.findFirst({
-    where: {
-      locale: "fr",
-      slug,
-      article: {
-        isNews: true,
-        status: "published",
-      },
-    },
-    include: {
-      article: {
-        include: { author: true, category: true },
-      },
-    },
-  });
-  if (!translation) return translation;
-  // Toutes les sorties publiques de la brève (corps, chapô, description, TL;DR, point clé) :
-  // aucune mention d'un document interne. La FAQ passe par `parseFaqItems`.
-  const net = (v: string | null): string | null => (v ? sansDocumentsInternes(v) : v);
-  return {
-    ...translation,
-    // Une image cachée de la banque n'est jamais rendue (page, partage, données structurées).
-    ogImage: photoMontrable(translation.ogImage),
-    body: sansDocumentsInternes(translation.body),
-    bodyText: net(translation.bodyText),
-    excerpt: net(translation.excerpt),
-    metaDescription: net(translation.metaDescription),
-    article: {
-      ...sansPhotoCachee(translation.article),
-      keyTakeaway: net(translation.article.keyTakeaway),
-      expertQuoteText: net(translation.article.expertQuoteText),
-    },
-  };
-}
-
 /**
  * P1-18 (audit re-run 2026-05-15 AGENT 3) — charge les ContentCitation
  * persistées pour un article + leur ExternalReference associée.
@@ -235,7 +194,7 @@ async function metadonneesActualite({ params }: Props): Promise<Metadata> {
   const slug = decoderSlugUrl(slugBrut);
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return {};
-  const t = await loadNewsArticle(slug);
+  const t = await chargerActualitePubliee(slug);
   if (!t) {
     // Audit indexation 2026-05-15 P0-7 — si l'article est archivé/rollback, on
     // émet une metadata "tombstone" avec robots noindex,nofollow pour signaler
@@ -311,7 +270,7 @@ export default async function NewsArticlePage({ params }: Props) {
   if (locale !== "fr") permanentRedirect(`/fr/actualites/${slug}`);
   setRequestLocale(locale);
 
-  const t = await loadNewsArticle(slug);
+  const t = await chargerActualitePubliee(slug);
   if (!t) {
     // Audit indexation 2026-05-15 P0-5 — chercher dans ArticleSlugHistory avant
     // de rendre Tombstone/404. Si rename slug, redirect permanent vers le slug
@@ -528,98 +487,6 @@ export default async function NewsArticlePage({ params }: Props) {
     t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead;
   // Un seul « Mis à jour le » visible : celui de l'en-tête (près du titre).
   // Pas de bannière ni de date dans AuthorByline (doublons retirés).
-
-  // Gabarits v2 (PR M-A1) : habillage de la page derrière l'interrupteur BLOG_GABARITS_V2,
-  // éteint par défaut. Insertion unique : tout le calcul ci-dessus est conservé, le JSON-LD
-  // et les metadata restent ceux de la V1. Import dynamique : le JavaScript du gabarit n'est
-  // exécuté que derrière la garde ; en revanche webpack rattache sa feuille de style à la
-  // route même interrupteur coupé (mesuré : ≈ +11 Ko gz de CSS, bornée à [data-gabarit]).
-  if (gabaritsV2Actifs()) {
-    const { GabaritActualite } = await import("@/components/article-v2/gabarits/GabaritActualite");
-    return (
-      <>
-        <GabaritActualite
-          locale="fr"
-          lienMarkdown={paliersIndexable(t.article.indexationTier)}
-          slug={slug}
-          // `splitTitleEm` coupe « X : Y » avant les deux-points : le gabarit v2 le garde (le titre se lit en entier).
-          titre={{
-            lead: t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead,
-            em: titleParts.em,
-          }}
-          titreComplet={t.title}
-          chapo={t.excerpt ?? null}
-          categorie={article.newsCategory ?? "Actualité IA"}
-          publieLe={
-            article.publishedAt
-              ? {
-                  iso: article.publishedAt.toISOString(),
-                  lisible: article.publishedAt.toLocaleDateString("fr-FR", {
-                    timeZone: "UTC",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  }),
-                  jour: String(article.publishedAt.getUTCDate()),
-                }
-              : null
-          }
-          misAJourLe={
-            showUpdated && t.updatedAt
-              ? {
-                  iso: t.updatedAt.toISOString(),
-                  lisible: t.updatedAt.toLocaleDateString("fr-FR", {
-                    timeZone: "UTC",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  }),
-                }
-              : null
-          }
-          minutesLecture={wordCount > 0 ? Math.max(1, Math.round(wordCount / 220)) : null}
-          source={sourceName ? { nom: sourceName, url: sourceUrl ?? null } : null}
-          photo={{
-            // Sans photo (tous les nouveaux articles) : illustration de rubrique, alt en français.
-            src: article.featuredImage ?? urlIllustrationArticle(article.category?.slug),
-            alt: article.featuredImage
-              ? altFrOuNull(article.featuredImageAltFr, t.title)
-              : altIllustrationParCategorie(article.category?.slug),
-            photographerName: article.featuredImagePhotographerName ?? null,
-            photographerUrl: article.featuredImagePhotographerUrl ?? null,
-          }}
-          tldr={tldrText}
-          pointCle={keyTakeaway}
-          html={bodyHtmlFallback}
-          paragraphes={paragraphs}
-          tocItems={tocItems}
-          pageUrl={pageUrl}
-          filAriane={breadcrumbItems}
-          faqItems={faqItems}
-          faqJsonLdParLaPage={faqJsonLdParLaPage}
-          citations={citations.map((c) => ({ name: c.title, url: c.url }))}
-          expertQuote={expertQuote}
-          dateMiseAJourIso={updatedIso}
-          bylineAuteur={byline}
-          questionsAssociees={peopleAlsoAsk}
-          suggestions={related.map((r) => ({
-            href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
-            title: r.title,
-            excerpt: r.excerpt,
-            publishedAt: r.publishedAt,
-            readingTime: r.readingTime,
-            ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
-          }))}
-          precedentSuivant={{ prev: adjacentNews.prev, next: adjacentNews.next }}
-          jsonLd={[
-            ...(newsJsonLd ? [newsJsonLd] : []),
-            ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : []),
-          ]}
-        />
-        <LiensCommerciaux contexte="article" slug={slug} depuis="actualite" />
-      </>
-    );
-  }
 
   return (
     <>
