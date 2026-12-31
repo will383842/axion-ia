@@ -12,11 +12,19 @@ import { VILLE_DU_SIEGE } from "@/content/villes/villes-indexees";
 import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { villeIndexableParPorte } from "@/lib/villes-porte-qualite";
 
+import {
+  calculerVoisines,
+  villesIndexables,
+  villesVoisines,
+} from "@/components/pages-2027/maillage/villes-par-ville";
+
 vi.mock("@/lib/equipe/carte-source", () => ({
   lireCarteCollaborateurs: async () => ({ fiches: [] }),
 }));
 
 const ALLUME = { VILLES_PORTE_QUALITE_ACTIVE: "true" };
+const FAMILLES_TOUTES = Object.keys(FAMILLES) as FamillePrestation[];
+
 /** Calculé ici, sans passer par le module testé. */
 const attendues = (f: FamillePrestation): string[] =>
   VILLES.filter((v) => copieDeLaFamille(v, f) && villeIndexableParPorte(v.slug, ALLUME))
@@ -93,4 +101,55 @@ describe("hubs d'offre : un lien vers chaque page par ville indexable", () => {
       60_000,
     );
   }
+});
+
+describe("pages offre et ville : villes voisines", () => {
+  for (const famille of FAMILLES_TOUTES) {
+    it(`${famille} : 4 à 6 villes, jamais elle-même, chaque ville (hors siège) reçoit un lien`, () => {
+      const liste = villesIndexables();
+      expect(liste.map((v) => v.slug).sort()).toEqual(attendues(famille));
+      const recues = new Set<string>();
+      for (const ville of liste) {
+        const slugs = villesVoisines(ville).map((v) => v.slug);
+        expect(slugs.length, ville.slug).toBeGreaterThanOrEqual(4);
+        expect(slugs.length, ville.slug).toBeLessThanOrEqual(6);
+        expect(new Set(slugs).size, ville.slug).toBe(slugs.length);
+        expect(slugs, ville.slug).not.toContain(ville.slug);
+        expect(slugs, ville.slug).not.toContain(VILLE_DU_SIEGE);
+        for (const s of slugs) expect(attendues(famille), s).toContain(s);
+        slugs.forEach((s) => recues.add(s));
+      }
+      expect([...recues].sort()).toEqual(attendues(famille).filter((s) => s !== VILLE_DU_SIEGE));
+    });
+  }
+
+  it("résultat stable, quel que soit l'ordre d'entrée", () => {
+    const liste = villesIndexables();
+    const lire = (l: typeof liste) =>
+      [...calculerVoisines(l)].map(([k, v]) => `${k}:${v.map((x) => x.slug).join(",")}`).sort();
+    expect(lire([...liste].reverse())).toEqual(lire(liste));
+  });
+
+  it("une ville hors liste reçoit aussi des voisines indexables", () => {
+    const autre = VILLES.find(
+      (v) => v.region === "bretagne" && !villeIndexableParPorte(v.slug, ALLUME),
+    )!;
+    expect(villesVoisines(autre).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("la page rendue porte ces liens", async () => {
+    const { CorpsPrestationVille2027 } =
+      await import("@/components/prestation-ville-2027/CorpsPrestationVille");
+    for (const famille of FAMILLES_TOUTES) {
+      const lyon = getVille("lyon")!;
+      const html = renderToStaticMarkup(
+        <CorpsPrestationVille2027 ville={lyon} famille={famille} />,
+      );
+      const chemin = FAMILLES[famille].cheminVille;
+      const hrefs = new Set(liensVilles(html, chemin).map((l) => l.href));
+      for (const v of villesVoisines(lyon))
+        expect(hrefs, v.slug).toContain(`/fr${chemin}/${v.slug}`);
+      expect(hrefs, famille).not.toContain(`/fr${chemin}/lyon`);
+    }
+  });
 });
