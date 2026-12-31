@@ -759,6 +759,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/fiche/__tests__/apercu-comme-le-site.spec.tsx",
   "src/features/console-contenus/fiche/__tests__/lire-fiche.spec.ts",
   "src/features/console-contenus/fiche/actions.ts",
+  "src/features/console-contenus/fiche/donnees-apercu.ts",
   "src/features/console-contenus/fiche/lire-fiche.ts",
   "src/features/console-contenus/fiche/vue-depuis-job.ts",
   "src/features/console-contenus/reglages/Pause.tsx",
