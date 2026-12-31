@@ -30,9 +30,10 @@ import { PageCharte as PageCharteV2 } from "@/server/qualiopi/documents/charte/v
 import { construireSupport, titreSupport } from "@/server/qualiopi/supports/support-builder";
 import type { FormationInput } from "@/server/qualiopi/supports/types";
 import { SupportPdf as SupportPdfV1 } from "@/server/qualiopi/supports/templates/support-pdf";
-import { ConvocationPdf as ConvocationV1 } from "../../convocation";
-import { ProgrammeFormationPdf as ProgrammeV1 } from "../../programme-formation";
-import { LivretAccueilPdf as LivretV1 } from "../../livret-accueil";
+// Depuis le dessin v3 (REFONTE-493), ces brouillons se comparent aux versions remplacées.
+import { ConvocationPdf as ConvocationV1 } from "../../archives/convocation.v3";
+import { ProgrammeFormationPdf as ProgrammeV1 } from "../../archives/programme-formation.v2";
+import { LivretAccueilPdf as LivretV1 } from "../../__tests__/temoins-493/livret-accueil";
 import { ReglementInterieurPdf as ReglementV1 } from "../../reglement-interieur";
 import { EmargementPdf as EmargementV1 } from "../../emargement";
 import { OrganisationActionPdf as OrganisationV1 } from "../../organisation-action";
@@ -513,8 +514,9 @@ describe("P6a : sources v2027", () => {
       .filter((f) => f.endsWith(".tsx") && !f.endsWith(".spec.tsx"));
     for (const f of consommateurs) {
       const src = fs.readFileSync(path.join(racine, "documents/templates", f), "utf8");
-      // Devis et facture (basculés, REFONTE-436) n'en lisent que la composition « sans mot coupé ».
-      const lu = ["devis.tsx", "facture.tsx"].includes(f)
+      // Devis et facture (basculés, REFONTE-436) et autofacture (REFONTE-484) n'en lisent que la
+      // composition « sans mot coupé ».
+      const lu = ["devis.tsx", "facture.tsx", "autofacture-honoraires.tsx"].includes(f)
         ? src.replace('from "./v2027/composition-pieces"', "")
         : src;
       expect(lu, f).not.toMatch(/v2027\//);

@@ -57,6 +57,8 @@ import { ConventionPdf as ConventionPdfV10 } from "./convention.v10";
 import { ConventionPdf as ConventionPdfV11 } from "./convention.v11";
 import { ConventionPdf as ConventionPdfV12 } from "./convention.v12";
 import { ConventionTripartitePdf as ConventionTripartitePdfV9 } from "./convention-tripartite.v9";
+import { ConventionPdf as ConventionPdfV13 } from "./convention.v13";
+import { ConventionTripartitePdf as ConventionTripartitePdfV10 } from "./convention-tripartite.v10";
 import { ConventionTripartitePdf as ConventionTripartitePdfV8 } from "./convention-tripartite.v8";
 import { ConventionTripartitePdf as ConventionTripartitePdfV7 } from "./convention-tripartite.v7";
 import { ConventionTripartitePdf as ConventionTripartitePdfV6 } from "./convention-tripartite.v6";
@@ -64,6 +66,8 @@ import { ReleveConnexionPdf as ReleveConnexionPdfV1 } from "./releve-connexion.v
 import { ProgrammeFormationPdf as ProgrammeFormationPdfV1 } from "./programme-formation.v1";
 import { ConvocationPdf as ConvocationPdfV1 } from "./convocation.v1";
 import { ConvocationPdf as ConvocationPdfV2 } from "./convocation.v2";
+import { ProgrammeFormationPdf as ProgrammeFormationPdfV2 } from "./programme-formation.v2";
+import { ConvocationPdf as ConvocationPdfV3 } from "./convocation.v3";
 import { AttestationPdf as AttestationPdfV1 } from "./attestation.v1";
 import { AttestationPartiellePdf as AttestationPartiellePdfV1 } from "./attestation-partielle.v1";
 import { CertificatRealisationPdf as CertificatRealisationPdfV1 } from "./certificat-realisation.v1";
@@ -107,6 +111,10 @@ export const GABARITS_ARCHIVES: Readonly<
       fichier: "convention.v12.tsx",
       Composant: ConventionPdfV12 as unknown as ComposantPiece,
     },
+    13: {
+      fichier: "convention.v13.tsx",
+      Composant: ConventionPdfV13 as unknown as ComposantPiece,
+    },
   },
   convention_tripartite: {
     2: {
@@ -140,6 +148,10 @@ export const GABARITS_ARCHIVES: Readonly<
     9: {
       fichier: "convention-tripartite.v9.tsx",
       Composant: ConventionTripartitePdfV9 as unknown as ComposantPiece,
+    },
+    10: {
+      fichier: "convention-tripartite.v10.tsx",
+      Composant: ConventionTripartitePdfV10 as unknown as ComposantPiece,
     },
   },
   devis: {
@@ -183,8 +195,10 @@ export function gabaritArchive(type: TypeGabaritSignable, version: number): Comp
 
 /**
  * Pièces de formation NON signables (programme, convocation, attestations, certificat) :
- * leur v1 est conservée ici pour re-rendre à l'identique une pièce émise avant le passage à la
- * charte 2027 (la v2 des attestations et du certificat (avant le dessin « attestation et certificat »), et la v2 de la convocation, d'avant l'information sur l'espace client). Même règle que ci-dessus : une archive ne se modifie jamais.
+ * leurs versions remplacées sont conservées ici pour re-rendre à l'identique une pièce émise avant
+ * le passage à la charte 2027 (la v2 des attestations, du certificat et du programme, d'avant le
+ * dessin charte v3 ; les v2 et v3 de la convocation, d'avant l'information sur l'espace client puis
+ * d'avant ce dessin). Même règle que ci-dessus : une archive ne se modifie jamais.
  */
 export const GABARITS_ARCHIVES_FORMATION: Readonly<
   Record<TypeGabaritFormation, Readonly<Record<number, GabaritArchive>>>
@@ -194,10 +208,15 @@ export const GABARITS_ARCHIVES_FORMATION: Readonly<
       fichier: "programme-formation.v1.tsx",
       Composant: ProgrammeFormationPdfV1 as unknown as ComposantPiece,
     },
+    2: {
+      fichier: "programme-formation.v2.tsx",
+      Composant: ProgrammeFormationPdfV2 as unknown as ComposantPiece,
+    },
   },
   convocation: {
     1: { fichier: "convocation.v1.tsx", Composant: ConvocationPdfV1 as unknown as ComposantPiece },
     2: { fichier: "convocation.v2.tsx", Composant: ConvocationPdfV2 as unknown as ComposantPiece },
+    3: { fichier: "convocation.v3.tsx", Composant: ConvocationPdfV3 as unknown as ComposantPiece },
   },
   attestation: {
     1: { fichier: "attestation.v1.tsx", Composant: AttestationPdfV1 as unknown as ComposantPiece },

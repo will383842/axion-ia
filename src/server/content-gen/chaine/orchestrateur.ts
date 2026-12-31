@@ -117,6 +117,7 @@ import {
   verifierPhrasesCiblees,
 } from "./roles/verification-ciblee";
 import { CODE_NON_EXAMINEE, MOTIF_NUANCE_SENSIBLE } from "./roles/natures-sensibles";
+import { decouperEnPhrases } from "./roles/abreviations";
 import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
 import { critereDe, motifDe, motifIncomplet, phraseDe } from "./doutes";
 import { normaliserTitre } from "./roles/structure-hn";
@@ -1200,8 +1201,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     const cle = ` ${normaliserTitre(phrase)} `;
     return avertissements.filter((a) => {
       if (!estAvisANuancer(a)) return false;
-      return (a.verification?.affirmation ?? "")
-        .split(/(?<=[.!?])\s+/)
+      return decouperEnPhrases(a.verification?.affirmation ?? "", /(?<=[.!?])\s+/)
         .map(normaliserTitre)
         .some((m) => m !== "" && (` ${m} `.includes(cle) || cle.includes(` ${m} `)));
     });
@@ -2918,7 +2918,7 @@ export function questionsFactuellesDepot(d: ArticleDepose): string[] {
     .join(" ");
   const vues = new Set<string>();
   const affirmations: string[] = [];
-  for (const brute of texte.split(/(?<=[.!?])\s+/)) {
+  for (const brute of decouperEnPhrases(texte, /(?<=[.!?])\s+/)) {
     const phrase = texteBrut(brute).slice(0, LONGUEUR_AFFIRMATION_MAX);
     if (!/\d/.test(phrase) || vues.has(phrase)) continue;
     vues.add(phrase);

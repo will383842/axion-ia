@@ -19,6 +19,7 @@
 
 import { z } from "zod";
 import { IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
+import { motifsAutorite } from "../../fact-check/autorites-sans-source";
 import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
@@ -323,6 +324,9 @@ function neDitQueLIdentite(e: EntreeVerification, affirmation: string): boolean 
   return porteuses.length > 0 && porteuses.every(estIdentite);
 }
 
+/** Au-delà, une cellule est une phrase, pas un libellé. */
+const MOTS_MAX_ETIQUETTE = 4;
+
 export async function verifierFaits(
   e: EntreeVerification,
   appel: AppelModele,
@@ -436,6 +440,27 @@ export async function verifierFaits(
   const dites = new Map<LigneVerification, (typeof lu.valeur.affirmations)[number]>();
   /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
   const tolerees = new Set<LigneVerification>();
+  /** Libellés de tableau : rien à retirer ni à corriger, simple note. */
+  const etiquettes = new Set<LigneVerification>();
+  const cellules = new Set(
+    [...e.bodyHtml.matchAll(/<(t[hd])(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) =>
+      normaliserTitre(sansBalises(m[2] ?? "")),
+    ),
+  );
+  const estEtiquette = (affirmation: string) => {
+    const n = normaliserTitre(affirmation);
+    return (
+      n !== "" &&
+      n.split(" ").length <= MOTS_MAX_ETIQUETTE &&
+      cellules.has(n) &&
+      !/\p{Nd}/u.test(affirmation) &&
+      nombresDe(affirmation).length === 0 &&
+      // Organisme par son sigle, hors tailles d'entreprise.
+      !/(?<!\p{L})(?!TPE|PME|ETI)\p{Lu}{3,}/u.test(affirmation) &&
+      motifsAutorite(affirmation).length === 0 &&
+      naturesSensibles(affirmation).length === 0
+    );
+  };
   /** Parmi elles, les phrases sur l'exemple chiffré : rien n'est demandé à l'éditeur. */
   const surExemple = new Set<LigneVerification>();
   const surLExemple = (a: { affirmation: string; remarque?: string | null | undefined }) => {
@@ -492,7 +517,8 @@ export async function verifierFaits(
         a.verdict === "confirme" && verdict === "a_retirer" && notable(a.affirmation);
       const definition =
         a.verdict === "a_retirer" && definitionSansSource(a.affirmation, a.remarque);
-      if (noteSeule || definition) verdict = "a_nuancer";
+      const etiquette = a.verdict !== "confirme" && estEtiquette(a.affirmation);
+      if (noteSeule || definition || etiquette) verdict = "a_nuancer";
       const ligne: LigneVerification = {
         affirmation: a.affirmation,
         section: a.section,
@@ -501,7 +527,8 @@ export async function verifierFaits(
         motif,
       };
       dites.set(ligne, a);
-      if (noteSeule || definition) tolerees.add(ligne);
+      if (noteSeule || definition || etiquette) tolerees.add(ligne);
+      if (etiquette) etiquettes.add(ligne);
       if (
         verdict === "a_nuancer" &&
         motif === "jugement_modele" &&
@@ -637,6 +664,15 @@ export async function verifierFaits(
     };
   };
   const nuances: Correction[] = aNuancer.map((l) => {
+    if (etiquettes.has(l)) {
+      return {
+        section: l.section,
+        probleme: `etiquette_de_tableau : « ${l.affirmation} »`,
+        attendu:
+          "Libellé d'une cellule de tableau, non confirmé par le vérificateur : rien à corriger",
+        verification: { affirmation: l.affirmation, motif: "etiquette_de_tableau" },
+      };
+    }
     const anodine = tolerees.has(l);
     return {
       section: l.section,
