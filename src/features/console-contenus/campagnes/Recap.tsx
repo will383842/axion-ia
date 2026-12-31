@@ -186,7 +186,7 @@ export function Recap({
             jeton={jeton}
           />
           <SubmitButton className="cc-nv-lien" pendingLabel="Création…">
-            Affiner dans l&apos;assistant complet →
+            Créer le brouillon et l&apos;ouvrir →
           </SubmitButton>
         </form>
       ) : null}

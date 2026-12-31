@@ -140,7 +140,7 @@ describe("cartes", () => {
     expect(c.textContent).not.toContain("Démarre le");
     expect(c.textContent).not.toContain("En cours");
     expect(c.closest("section")?.getAttribute("aria-labelledby")).toBe("camp-brouillons");
-    expect(within(c).getByRole("link", { name: /Modifier la campagne/ })).toBeTruthy();
+    expect(within(c).getByRole("link", { name: /Ouvrir la campagne/ })).toBeTruthy();
     // Un LIEN vers le récapitulatif (GET), jamais un formulaire : il ne lance rien.
     const lancer = within(c).getByRole("link", {
       name: "Lancer Camp d : voir le coût avant de confirmer",
@@ -265,8 +265,8 @@ describe("cartes", () => {
     rendre(false);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
     expect(screen.queryByRole("link", { name: /Lancer/ })).toBeNull();
-    // Une carte « Ouvrir » ou « Modifier » par campagne non terminée.
-    expect(screen.getAllByRole("link", { name: /Ouvrir|Modifier/ })).toHaveLength(4);
+    // Une carte « Ouvrir » par campagne, terminées comprises (sinon plus de désarchivage).
+    expect(screen.getAllByRole("link", { name: /Ouvrir la campagne/ })).toHaveLength(7);
   });
 
   it("en pause : « Reprendre » reste, plus un lien « Voir le coût de la reprise »", () => {
@@ -283,7 +283,7 @@ describe("cartes", () => {
   it("« Ouvrir » vise la fiche existante avec le préfixe reçu", () => {
     rendre(true);
     const lien = screen.getByRole("link", { name: /Ouvrir la campagne Camp r/ });
-    expect(lien.getAttribute("href")).toBe(`/fr/${P}/content-gen/coverage/r`);
+    expect(lien.getAttribute("href")).toBe(`/fr/${P}/contenus/campagnes/r`);
   });
 
   it("le formulaire envoie l'id de la campagne", () => {
