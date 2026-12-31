@@ -3,10 +3,10 @@
  * hors catalogue » ; ces adresses n'entrent pas pour autant dans les sources proposées d'office.
  */
 import { describe, expect, it } from "vitest";
-import { reperesPour } from "@/server/content-gen/chaine/roles/reperes-droit";
-import { detectHallucinations } from "./helpers";
-import { selectExternalLinksPure } from "./helpers-server-safe";
-import { ALL_EXTERNAL_LINKS } from "./master";
+import { detectHallucinations } from "@/data/external-links/helpers";
+import { selectExternalLinksPure } from "@/data/external-links/helpers-server-safe";
+import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
+import { reperesPour } from "./reperes-droit";
 
 const ADRESSES = reperesPour(["AI Act et ISO 9001"]).map((f) => f.url);
 

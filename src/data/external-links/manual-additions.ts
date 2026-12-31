@@ -12,7 +12,7 @@
 import type { ExternalLink } from "./types";
 
 /**
- * Adresses officielles des repères de droit (`content-gen/chaine/roles/reperes-droit.ts`) : connues du
+ * Adresses officielles des repères de droit du rédacteur : connues du
  * contrôle « lien hors catalogue ». `pending_verify` : jamais proposées d'office à un article.
  */
 const repereOfficiel = (
