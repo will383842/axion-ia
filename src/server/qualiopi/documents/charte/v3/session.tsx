@@ -87,19 +87,22 @@ export function Case({ libelle }: { libelle: string }): React.ReactElement {
   );
 }
 
-/** Libellé puis trait (ou traits) sur lequel on écrit ; `valeur` préremplit la première ligne. */
+/**
+ * Libellé puis trait (ou traits) sur lequel on écrit ; `valeur` préremplit la première ligne.
+ * Sans libellé : le trait seul, sous une case à cocher (« Autre : »).
+ */
 export function ALigner({
   libelle,
   valeur,
   lignes = 1,
 }: {
-  libelle: string;
+  libelle?: string;
   valeur?: string;
   lignes?: number;
 }): React.ReactElement {
   return (
-    <View style={{ marginBottom: 7 }} wrap={!V3.court(`${libelle} ${valeur ?? ""}`)}>
-      <Txt style={V3.styles.libelle}>{libelle}</Txt>
+    <View style={{ marginBottom: 7 }} wrap={!V3.court(`${libelle ?? ""} ${valeur ?? ""}`)}>
+      {libelle ? <Txt style={V3.styles.libelle}>{libelle}</Txt> : null}
       {valeur ? <Txt style={V3.styles.valeur}>{valeur}</Txt> : null}
       {Array.from({ length: valeur ? 0 : lignes }, (_, i) => (
         <View key={i} style={{ height: 17, borderBottomWidth: 0.85, borderBottomColor: C.doux }} />

@@ -9,6 +9,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isValidElement, type ReactNode } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/r2-storage", () => ({
@@ -18,6 +19,7 @@ vi.mock("@/lib/r2-storage", () => ({
 }));
 
 import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+import { Case } from "../../charte/v3/session";
 import { collectPdfText } from "../../collect-pdf-text";
 import { registerPdfTestFontsFallback } from "../../register-pdf-test-fonts";
 import { EmargementPdf } from "../emargement";
@@ -59,6 +61,17 @@ const RETRAITS_ADMIS = new Set(["organisme"]);
 
 const texteAvant = (cas: Cas511) => AVANT[`${cas.piece}/${cas.nom}`]!.split(" ");
 
+/** Libellés des cases à cocher réellement dessinées. */
+function cases(noeud: ReactNode): string[] {
+  if (Array.isArray(noeud)) return noeud.flatMap(cases);
+  if (!isValidElement<{ libelle?: string; children?: ReactNode }>(noeud)) return [];
+  if (noeud.type === Case) return [noeud.props.libelle ?? ""];
+  if (typeof noeud.type === "function") {
+    return cases((noeud.type as (p: unknown) => ReactNode)(noeud.props));
+  }
+  return cases(noeud.props.children);
+}
+
 describe("REFONTE-511 : mêmes mots qu'avant", () => {
   for (const cas of CAS_511) {
     it(`${cas.piece} ${cas.nom}`, () => {
@@ -72,6 +85,16 @@ describe("REFONTE-511 : mêmes mots qu'avant", () => {
       expect([...apres].filter((m) => !connus.has(m) && !ajouts.has(m))).toEqual([]);
     });
   }
+
+  it("positionnement vierge : chaque réponse proposée garde sa case à cocher", () => {
+    const cas = CAS_511.find((c) => c.piece === "positionnement" && c.nom === "vierge")!;
+    const libelles = cases(element511(PositionnementPdf, cas)).map((l) =>
+      l.replace(/\u00A0/g, " "),
+    );
+    // 4 niveaux, Non/Oui, 5 objectifs, 5 tailles.
+    expect(libelles).toHaveLength(16);
+    expect(libelles).toEqual(expect.arrayContaining(["Non", "Oui — préciser :", "Autre :"]));
+  });
 
   it("aucun signe absent des polices", () => {
     for (const cas of CAS_511) {

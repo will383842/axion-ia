@@ -99,7 +99,8 @@ export function PositionnementPdf({
 
         {question("Avez-vous déjà suivi une formation sur l'IA ?")}
         <CheckOption libelle="Non" />
-        <FreeTextField libelle="Oui — préciser :" />
+        <CheckOption libelle="Oui — préciser :" />
+        <FreeTextField />
       </Rubrique>
 
       <Rubrique pastille="B" titre="Vos besoins et attentes" fond={C.framboise}>
@@ -108,7 +109,8 @@ export function PositionnementPdf({
         <CheckOption libelle="Utiliser des outils IA pour gagner en productivité" />
         <CheckOption libelle="Intégrer l'IA dans mon métier / processus existants" />
         <CheckOption libelle="Piloter ou déployer des projets IA au sein de mon organisation" />
-        <FreeTextField libelle="Autre :" />
+        <CheckOption libelle="Autre :" />
+        <FreeTextField />
         <FreeTextField libelle="Principaux défis ou points de blocage que vous souhaitez surmonter" />
         <FreeTextField libelle="Résultats concrets attendus à l'issue de la formation" />
       </Rubrique>
