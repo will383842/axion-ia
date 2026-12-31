@@ -48,8 +48,8 @@ const COPY = {
       echeance
         ? `PDF joint : règlement attendu au plus tard le ${echeance}.`
         : "PDF joint : coordonnées bancaires sur le document.",
-    attachment: "Le document est joint à cet email au format PDF.",
-    questions: "Pour toute question, répondez simplement à cet email.",
+    attachment: "Le document est joint à cet e-mail.",
+    questions: "Pour toute question, répondez simplement à cet e-mail.",
     close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {
@@ -64,7 +64,7 @@ const COPY = {
       echeance
         ? `PDF attached: payment due by ${echeance}.`
         : "PDF attached: bank details are on the document.",
-    attachment: "The document is attached to this email in PDF format.",
+    attachment: "The document is attached to this email.",
     questions: "For any question, simply reply to this email.",
     close: "Best regards,\nThe Axion-IA.com team",
   },
@@ -104,10 +104,10 @@ export function FactureEnvoiEmail({
          ce qu'une comptabilité cherche avant d'ouvrir (§3.5 et §7.7). */
       preview={t.preview(field(p, "dateEcheanceLabel", ""))}
     >
+      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {estAvoir ? t.bodyAvoir(num, montant) : t.bodyFacture(num, montant)}
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       {message !== "" &&
         message.split("\n").map((line, i) => (
           <Text key={i} style={emailStyles.paragraphStyle}>

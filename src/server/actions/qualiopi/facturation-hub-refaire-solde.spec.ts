@@ -42,6 +42,8 @@ vi.mock("@/lib/prisma", () => {
           delaiPaiementJours: null,
         }),
       },
+      // La période de réalisation se lit hors transaction, avant la création (REFONTE-515).
+      trainingSession: { findMany: async () => [] },
       factureFormation,
       $transaction: (travail: (tx: unknown) => unknown) => {
         h.transaction();

@@ -87,6 +87,10 @@ import {
   refusDevisSessionsFacturees,
   sessionsDuDevis,
 } from "@/server/qualiopi/sessions/reaffectation";
+import {
+  PERIODE_ACOMPTE_SANS_SESSION,
+  periodePrestationDevis,
+} from "@/server/qualiopi/financements/periode-prestation-devis";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
@@ -668,9 +672,14 @@ async function emettreFactureDevis(
   { data: { factureId: string; numero: string; chorusProRequis: boolean } } | { error: string }
 > {
   try {
+    // Lue AVANT la création : une erreur ici ne laisse aucune facture derrière elle.
+    const periodePrestation =
+      (await periodePrestationDevis(prisma, devis.id)) ??
+      (plan.estAcompte ? PERIODE_ACOMPTE_SANS_SESSION : undefined);
     const result = await genererFactureLibre(
       {
         clientId: devis.clientId,
+        ...(periodePrestation !== undefined ? { periodePrestation } : {}),
         activite: devis.activite,
         lignes: plan.lignes,
         devisId: devis.id,

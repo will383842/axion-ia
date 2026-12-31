@@ -20,6 +20,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     devis: { findUnique: (...a: unknown[]) => h.devisFind(...a) },
     documentSignature: { findMany: vi.fn().mockResolvedValue([]) },
+    // La période de réalisation se lit hors transaction, avant la création (REFONTE-515).
+    trainingSession: { findMany: async () => [] },
     planRecurrent: {
       findUnique: (...a: unknown[]) => h.planFind(...a),
       updateMany: (...a: unknown[]) => h.planUpdateMany(...a),
