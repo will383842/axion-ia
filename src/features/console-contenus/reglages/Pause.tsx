@@ -54,7 +54,7 @@ export function Pause({
                 ? `Aucun écrit ne part tant que la pause dure${depuis ? ` (depuis le ${depuis})` : ""}.`
                 : rienSansAccord
                   ? "Rien ne part sans votre accord."
-                  : "Un article approuvé part en ligne tout de suite."}
+                  : "Un article approuvé part en ligne tout de suite, dans la limite du jour."}
           </span>
         </div>
         {enPause && etat?.reason ? <div className="cc-info">Motif : {etat.reason}</div> : null}

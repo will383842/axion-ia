@@ -74,21 +74,20 @@ export default async function PageRythme({
         {voitArgent ? (
           <section className="cc-carte" aria-labelledby="ryt-mois-titre">
             <h2 id="ryt-mois-titre">Budget du mois</h2>
-            {budget === null ? (
+            {couts === null ? (
               <span>indisponible</span>
+            ) : budget === null ? (
+              <span className="cc-info">aucun plafond</span>
             ) : (
               <>
-                <span className="cc-ryt-gros">{montantUsd(budget.depense)}</span>
+                <span className="cc-ryt-gros">{budget.pourcent} %</span>
                 <span className="cc-info">
-                  {budget.plafond === null
-                    ? "Aucun plafond mensuel réglé."
-                    : `sur ${montantUsd(budget.plafond)} de plafond (${budget.pourcent} %)`}
+                  {budget.nom} : {montantUsd(budget.depense)} sur {montantUsd(budget.plafond)} de
+                  plafond{budget.arrete ? " (arrêté : plafond atteint)" : ""}.
                 </span>
-                {budget.pourcent !== null ? (
-                  <span className="cc-barre cc-ryt-jauge" aria-hidden="true">
-                    <i style={{ width: `${Math.min(100, budget.pourcent)}%` }} />
-                  </span>
-                ) : null}
+                <span className="cc-barre cc-ryt-jauge" aria-hidden="true">
+                  <i style={{ width: `${Math.min(100, budget.pourcent)}%` }} />
+                </span>
               </>
             )}
           </section>

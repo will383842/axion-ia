@@ -16,6 +16,7 @@ import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
+import { coupeParPlafond } from "@/server/content-gen/providers/plafond-mensuel-error";
 import { REGIONS } from "@/content/regions";
 import { VILLES_CORE } from "@/content/villes/core";
 import { requireAdmin } from "./_auth";
@@ -119,6 +120,9 @@ export interface CostsStats {
   readonly providers: ReadonlyArray<{
     readonly provider: string;
     readonly monthlyCapUsd: number;
+    readonly enabled: boolean;
+    readonly currentMonthSpentUsd: number;
+    readonly coupeParPlafond: boolean;
   }>;
 }
 
@@ -145,6 +149,10 @@ export async function getCostsStats(): Promise<CostsStats> {
       providers: providers.map((p) => ({
         provider: p.provider,
         monthlyCapUsd: Number(p.monthlyCapUsd),
+        enabled: p.enabled,
+        // Le compteur que le plafond compare pour arrêter.
+        currentMonthSpentUsd: Number(p.currentMonthSpentUsd),
+        coupeParPlafond: coupeParPlafond(p.extraConfig),
       })),
     };
   } catch (e) {

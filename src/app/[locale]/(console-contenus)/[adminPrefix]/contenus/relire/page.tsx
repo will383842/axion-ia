@@ -14,12 +14,14 @@ import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-
 import { Cadre, compterARelire } from "@/features/console-contenus/contrat-serveur";
 import {
   filtreARelire,
+  filtreEcritsDeCampagneArretee,
   filtreQuarantaineARelire,
 } from "@/features/console-contenus/compteurs-donnees";
 import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
 import { lienConsole } from "@/features/console-contenus/liens";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
+import { CampagnesArretees } from "@/features/console-contenus/relire/CampagnesArretees";
 import {
   FILTRES,
   compterParFamille,
@@ -125,7 +127,17 @@ export default async function PageARelire({
   ];
   const aRelire = visibles.filter((f) => !estSousSeuil(f.note, seuil));
 
-  const enPanne = ecrit ? await lireEnPanne(lirePagePanne(sp.panne)) : null;
+  const campagne =
+    typeof sp.campagne === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(sp.campagne)
+      ? sp.campagne
+      : undefined;
+  const enPanne = ecrit ? await lireEnPanne(lirePagePanne(sp.panne), campagne) : null;
+  const arretes = filtrer(
+    (await lireJobs(filtreEcritsDeCampagneArretee()))
+      .map(ficheDepuisLigne)
+      .filter((f) => f.titre !== "Sans titre"),
+    filtre,
+  );
 
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
 
@@ -182,7 +194,9 @@ export default async function PageARelire({
         message={message}
       />
 
-      <EnPanne adminPrefix={adminPrefix} donnees={enPanne} info={relance} />
+      <CampagnesArretees adminPrefix={adminPrefix} fiches={arretes} maintenant={maintenant} />
+
+      <EnPanne adminPrefix={adminPrefix} donnees={enPanne} info={relance} campagne={campagne} />
     </Cadre>
   );
 }

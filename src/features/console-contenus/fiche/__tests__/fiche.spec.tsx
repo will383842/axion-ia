@@ -303,3 +303,27 @@ describe("fiche d'un article : gestes", () => {
     expect(await rendre("a-art1", FICHE_A)).toContain("Gestes indisponibles");
   });
 });
+
+describe("fiche : corrections après relecture", () => {
+  const base = { ...FICHE_J, aRelire: false, relectureId: "rq1" };
+
+  it.each([
+    ["cancelled", "a été annulé"],
+    ["failed", "est en panne"],
+    ["quarantined_critical", "en quarantaine"],
+  ])(
+    "génération %s : phrase propre à l'état, pas de « Corriger un passage »",
+    async (statut, p) => {
+      const h = await rendre("j-j1", { ...base, statutJob: statut }, "admin");
+      expect(h).toContain(p);
+      expect(h).not.toContain("Corriger un passage");
+      expect(h).toContain("Écarter");
+    },
+  );
+
+  it("à relire : « Corriger un passage » est offert", async () => {
+    expect(await rendre("j-j1", { ...FICHE_J, relectureId: "rq1" })).toContain(
+      "Corriger un passage",
+    );
+  });
+});

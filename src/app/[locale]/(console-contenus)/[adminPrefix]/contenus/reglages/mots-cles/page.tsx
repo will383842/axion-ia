@@ -1,5 +1,6 @@
 // Réglages › Mots-clés : lecture seule, 50 par page, recherche sur le mot.
 
+import { redirect } from "next/navigation";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { lienConsole, lienReglage } from "@/features/console-contenus/liens";
 import {
@@ -42,6 +43,11 @@ export default async function PageMotsCles({
   const page = lirePage(sp.page);
   const donnees = await lire(q, page).catch(() => null);
   const ici = lienReglage(adminPrefix, "mots-cles");
+  // Au-delà de la dernière page : on revient à la dernière.
+  const derniere = donnees ? Math.max(1, Math.ceil(donnees.total / PAR_PAGE)) : page;
+  if (page > derniere) {
+    redirect(lienReglage(adminPrefix, "mots-cles", { q: q || undefined, page: derniere }));
+  }
 
   return (
     <Cadre adminPrefix={adminPrefix} actif="reglages">

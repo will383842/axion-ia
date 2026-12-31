@@ -48,17 +48,30 @@ const MESSAGES_FAIT: Readonly<Record<string, string>> = {
   remis: "Article remis en ligne.",
 };
 
-function libelleRelecture(statut: string | null): string {
+/** Pourquoi le contenu n'est pas à relire, et ce qu'on peut encore faire. */
+function libelleHorsListe(
+  statut: string | null,
+  statutJob: string | undefined,
+  quarantaine: boolean,
+): string {
+  if (quarantaine || statutJob?.startsWith("quarantined_")) {
+    return "Ce contenu est en quarantaine (mis de côté par le contrôle qualité) : il n'est pas publié. Relancez-le depuis « À relire », rubrique « En panne », ou écartez-le.";
+  }
   if (statut === null) return "Pas encore soumis à relecture";
   if (statut === "needs_edits") return "Réécriture demandée : il revient à relire ensuite";
   if (statut === "approved") return "Approuvé : mise en ligne en cours ou faite";
+  if (statut === "rejected") return "Contenu écarté : il ne sera pas publié.";
+  if (statut !== "pending") return "Ce contenu n'est plus à relire.";
+  if (statutJob === "cancelled") {
+    return "Cet article a été annulé (campagne arrêtée ou annulation) : son texte reste lisible, mais il ne peut pas être publié depuis la console. Vous pouvez l'écarter.";
+  }
+  if (statutJob === "failed") {
+    return "Cet article est en panne : il ne peut pas être publié tel quel. Relancez-le depuis « À relire », rubrique « En panne », ou écartez-le.";
+  }
+  if (statutJob && statutJob !== "needs_review") {
+    return "Ce texte est en cours de traitement : attendez qu'il soit terminé, puis revenez.";
+  }
   return "Ce contenu n'est plus à relire.";
-}
-
-function libelleHorsListe(statut: string | null, quarantaine: boolean): string {
-  return quarantaine
-    ? "Ce contenu est en quarantaine (rejet du contrôle qualité) : il n'est pas publié."
-    : libelleRelecture(statut);
 }
 
 function un(v: string | string[] | undefined): string {
@@ -246,6 +259,11 @@ export default async function PageFiche({
     fiche.statutRelecture === "pending" &&
     fiche.relectureId !== null &&
     fiche.relectureId !== undefined;
+  // Encore approuvable : à relire, ou mis de côté (« Publier quand même », super administrateur).
+  const corrigeable =
+    peutRetoucher &&
+    fiche.genre === "j" &&
+    (fiche.aRelire || (fiche.quarantaine === true && session?.user?.role === "super_admin"));
 
   return (
     <Cadre adminPrefix={adminPrefix} actif={fiche.genre === "a" ? "publies" : "relire"}>
@@ -288,6 +306,7 @@ export default async function PageFiche({
             adresse={fiche.adresse}
             aRelire={peutDecider}
             enAttente={peutRetoucher}
+            corrigeable={corrigeable}
           />
         ) : null}
         {fiche.genre === "j" ? (
@@ -296,12 +315,12 @@ export default async function PageFiche({
             cle={cleLue}
             versions={fiche.versions ?? []}
             historique={fiche.historique}
-            peutRemettre={peutRetoucher}
+            peutRemettre={corrigeable}
           />
         ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">
-            {libelleHorsListe(fiche.statutRelecture, fiche.quarantaine === true)}
+            {libelleHorsListe(fiche.statutRelecture, fiche.statutJob, fiche.quarantaine === true)}
           </p>
         ) : null}
         {session?.user?.role === "super_admin" &&

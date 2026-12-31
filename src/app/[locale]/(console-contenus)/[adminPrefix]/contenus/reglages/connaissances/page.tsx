@@ -1,5 +1,6 @@
 // Réglages › Connaissances : les fiches publiées, en lecture seule. Le texte se déplie sur place.
 
+import { redirect } from "next/navigation";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { lienConsole, lienReglage } from "@/features/console-contenus/liens";
 import "@/features/console-contenus/reglages/connaissances/connaissances.css";
@@ -67,6 +68,11 @@ export default async function PageConnaissances({
   const page = lirePage(sp.page);
   const donnees = await lire(q, page).catch(() => null);
   const ici = lienReglage(adminPrefix, "connaissances");
+  // Au-delà de la dernière page : on revient à la dernière.
+  const derniere = donnees ? Math.max(1, Math.ceil(donnees.total / PAR_PAGE)) : page;
+  if (page > derniere) {
+    redirect(lienReglage(adminPrefix, "connaissances", { q: q || undefined, page: derniere }));
+  }
 
   return (
     <Cadre adminPrefix={adminPrefix} actif="reglages">

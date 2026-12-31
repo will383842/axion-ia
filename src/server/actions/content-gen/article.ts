@@ -226,6 +226,9 @@ export interface UpdateArticleInput {
   readonly metaDescription?: string;
 }
 
+const MESSAGE_ADRESSE_PRISE =
+  "Cette adresse de page est déjà prise (par un autre article ou une ancienne adresse) : choisissez-en une autre. Rien n'a été modifié.";
+
 /** Codes d'erreur de `updateArticle` → phrase française (Next masque le texte d'une erreur levée). */
 const MESSAGES_ARTICLE: Record<string, string> = {
   title_length: "Le titre doit faire entre 3 et 255 caractères.",
@@ -346,6 +349,10 @@ export async function updateArticle(input: UpdateArticleInput): Promise<Resultat
     revalidatePath("/sitemap.xml");
     revalidatePath("/sitemap-news.xml"); // 2026-09-02 : une news dépubliée restait listée jusqu'à 1 h
     revalidatePath(`${adminBase()}/publications`);
+    // Article en ligne : la vraie page (guide compris) et le cache Cloudflare, comme au retrait.
+    if (article.status === "published") {
+      await purgerArticleRetire({ slug: newSlug, isNews: article.isNews }, "article-update");
+    }
 
     if (article.status === "published" && article.indexationTier === "tier_1_indexable") {
       // Audit indexation 2026-05-15 P0-5/P0-6 — ping nouveau URL en `update` +
@@ -380,6 +387,10 @@ export async function updateArticle(input: UpdateArticleInput): Promise<Resultat
     return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateArticle" } });
+    // Contrainte d'unicité : l'adresse appartient à un autre article ou à une ancienne redirection.
+    if ((e as { code?: unknown } | null)?.code === "P2002") {
+      return { ok: false, message: MESSAGE_ADRESSE_PRISE };
+    }
     if (e instanceof Error) {
       const connu = MESSAGES_ARTICLE[e.message];
       if (connu) return { ok: false, message: connu };

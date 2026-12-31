@@ -84,12 +84,12 @@ const TUILES: readonly DefTuile[] = [
 export function Tuiles({
   adminPrefix,
   chiffres,
-  budgetPourcent = null,
+  budget = null,
 }: {
   adminPrefix: string;
   chiffres: ChiffresReglages;
-  /** Part du plafond mensuel dépensée ; `null` : masquée (rôle, aucun plafond ou panne). */
-  budgetPourcent?: number | null;
+  /** Fournisseur le plus près de son plafond, en clair ; `null` : masqué (rôle ou panne). */
+  budget?: string | null;
 }) {
   return (
     <section aria-labelledby="reg-tuiles-titre">
@@ -116,10 +116,7 @@ export function Tuiles({
                   n.toLocaleString("fr-FR")
                 )}{" "}
                 {t.unite}
-                {t.cle === "rythme" && budgetPourcent !== null
-                  ? ` · ${budgetPourcent} % du budget`
-                  : ""}{" "}
-                →
+                {t.cle === "rythme" && budget !== null ? ` · ${budget}` : ""} →
               </span>
             </a>
           );

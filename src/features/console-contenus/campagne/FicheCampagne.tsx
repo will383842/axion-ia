@@ -144,8 +144,10 @@ function Entete({ adminPrefix, campagne: c, stats }: PropsFiche) {
           <dd>
             {stats === null ? (
               inconnu
-            ) : stats.echecs > 0 ? (
-              <a href={lienConsole(adminPrefix, "relire", undefined, "en-panne")}>{stats.echecs}</a>
+            ) : stats.echecs + stats.bloques > 0 ? (
+              <a href={lienConsole(adminPrefix, "relire", { campagne: c.id }, "en-panne")}>
+                {stats.echecs + stats.bloques}
+              </a>
             ) : (
               0
             )}
@@ -373,6 +375,9 @@ function DateDebut({ adminPrefix, campagne: c, date, maintenant }: PropsFiche) {
   );
 }
 
+/** Statuts d'une campagne qui écrit, ou va écrire : l'archiver l'arrête. */
+const ACTIVES: ReadonlySet<string> = new Set(["queued", "running", "scheduled"]);
+
 function AutresGestes({ campagne: c, peutSupprimer }: PropsFiche) {
   const vivante = !c.archivedAt && !TERMINAL_CAMPAIGN_STATUSES.some((s) => s === c.status);
   return (
@@ -403,9 +408,18 @@ function AutresGestes({ campagne: c, peutSupprimer }: PropsFiche) {
         ) : null}
         <form action={c.archivedAt ? desarchiverCampagne : archiverCampagne}>
           <Cache id={c.id} />
-          <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Un instant…">
-            {c.archivedAt ? "Désarchiver" : "Archiver"}
-          </SubmitButton>
+          {!c.archivedAt && ACTIVES.has(c.status) ? (
+            <ConfirmSubmitButton
+              className="cc-btn cc-btn-s"
+              confirmMessage={`Archiver « ${c.name} » ? La campagne s'arrête : elle n'écrit plus rien tant qu'elle est archivée. Les textes déjà écrits restent.`}
+            >
+              Archiver
+            </ConfirmSubmitButton>
+          ) : (
+            <SubmitButton className="cc-btn cc-btn-s" pendingLabel="Un instant…">
+              {c.archivedAt ? "Désarchiver" : "Archiver"}
+            </SubmitButton>
+          )}
         </form>
         {peutSupprimer ? (
           <form action={supprimerCampagne}>
@@ -420,7 +434,11 @@ function AutresGestes({ campagne: c, peutSupprimer }: PropsFiche) {
         ) : null}
       </div>
       {c.archivedAt ? null : (
-        <p className="cc-camp-note">Archiver range la campagne et la met en pause.</p>
+        <p className="cc-camp-note">
+          Archiver range la campagne : elle n&apos;écrit plus rien. En cours ou programmée, elle
+          passe en pause (à reprendre après l&apos;avoir désarchivée). Terminée, ses articles encore
+          en file sont abandonnés.
+        </p>
       )}
     </details>
   );

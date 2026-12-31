@@ -30,10 +30,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: role() } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { coverageCampaign: { findUnique: () => campagne() } },
+}));
 vi.mock("@/features/console-contenus/campagnes/lire-stats", () => ({
   lireStatsCampagnes: async () =>
-    new Map([["c1", { depenseUsd: 3.5, echecs: 2, bloques: 0, annules: 0, aRelire: 1 }]]),
+    new Map([["c1", { depenseUsd: 3.5, echecs: 2, bloques: 1, annules: 0, aRelire: 1 }]]),
 }));
 vi.mock("@/features/console-contenus/campagnes/lire-lancer", () => ({
   lireLancement: async () => ({
@@ -284,6 +286,7 @@ describe("gestes de la fiche", () => {
     let vers = await destination(changerDateDebut(formulaire({ id: "c1", date: "2000-01-01" })));
     expect(programme).not.toHaveBeenCalled();
     expect(vers).toContain("erreur=");
+    campagne.mockResolvedValue(detail("scheduled"));
     programme.mockResolvedValue({ ok: false, message: "À confirmer.", confirmation: {} });
     vers = await destination(changerDateDebut(formulaire({ id: "c1", date: "2999-02-01" })));
     expect(vers).toContain(`${FICHE}?date=2999-02-01&erreur=À confirmer.`);
@@ -311,4 +314,39 @@ describe("gestes de la fiche", () => {
     expect(increment).not.toHaveBeenCalled();
     expect(supprimer).not.toHaveBeenCalled();
   });
+});
+
+describe("corrections après relecture", () => {
+  it("« En panne » compte aussi les mis de côté, et son lien reste sur cette campagne", async () => {
+    await rendre();
+    expect(screen.getByRole("link", { name: "3" }).getAttribute("href")).toBe(
+      `/fr/${P}/contenus/relire?campagne=c1#en-panne`,
+    );
+  });
+
+  it("archiver une campagne active demande confirmation et dit qu'elle s'arrête", async () => {
+    const confirmer = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await rendre();
+    screen.getByRole("button", { name: "Archiver" }).click();
+    expect(confirmer).toHaveBeenCalledWith(expect.stringContaining("La campagne s'arrête"));
+    confirmer.mockClear();
+    cleanup();
+    campagne.mockResolvedValue(detail("completed"));
+    await rendre();
+    screen.getByRole("button", { name: "Archiver" }).click();
+    expect(confirmer).not.toHaveBeenCalled();
+    confirmer.mockRestore();
+  });
+
+  it.each(["draft", "running", "paused", "completed"])(
+    "date de début refusée côté serveur sur une campagne %s",
+    async (statut) => {
+      campagne.mockResolvedValue(detail(statut));
+      const vers = await destination(
+        changerDateDebut(formulaire({ id: "c1", date: "2999-02-01" })),
+      );
+      expect(programme).not.toHaveBeenCalled();
+      expect(vers).toContain("n'est pas programmée");
+    },
+  );
 });
