@@ -80,7 +80,7 @@ describe("buildJobPostingJsonLd", () => {
     expect(j!.title).toBe("Développeur Fullstack");
     expect(String(j!.datePosted)).toContain("2026-06-01");
     // Sans date saisie : 31 décembre de l'année suivante, 23:59:59 heure de Paris.
-    expect(j!.validThrough).toBe(`${new Date().getFullYear() + 1}-12-31T23:59:59+01:00`);
+    expect(j!.validThrough).toBe(`${Number(new Intl.DateTimeFormat("en-CA", { year: "numeric", timeZone: "Europe/Paris" }).format(new Date())) + 1}-12-31T23:59:59+01:00`);
     expect(j!.hiringOrganization).toBeTruthy();
     expect((j!.hiringOrganization as Record<string, unknown>)["@id"]).toContain("#organization");
     expect(j!.image).toBeTruthy();
