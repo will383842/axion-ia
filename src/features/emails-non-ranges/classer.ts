@@ -23,7 +23,7 @@ import { CATEGORIE_SANS_TEXTE } from "./valeurs";
 
 export type MessageATrier = Pick<
   MessageZoho,
-  "fromAddress" | "subject" | "summary" | "toAddress" | "ccAddress" | "sender"
+  "fromAddress" | "subject" | "summary" | "toAddress" | "ccAddress" | "sender" | "aPieceJointe"
 >;
 
 /** Ce qui sera enregistré, en clair : l'appelant chiffre. `objet: null` = vide ou masqué. */
@@ -234,6 +234,46 @@ const ADRESSE_ROBOT =
 
 function estRobot(adresse: string): boolean {
   return ADRESSE_ROBOT.test(adresse.slice(0, adresse.lastIndexOf("@")));
+}
+
+/**
+ * Objet qui se présente comme une candidature, une demande de stage ou un devis : au début de l'objet, ou
+ * par une formule nette. Texte déjà normalisé (minuscules, sans accents).
+ */
+const OBJET_DE_DEMANDE =
+  /^(?:(?:re|tr|fwd?) ?: ?)*(?:(?:ma |mon )?(?:candidature|candidater|postuler|cv\b|demande (?:de |d')(?:stage|alternance|apprentissage|devis|emploi)|recherche (?:de |d')(?:un )?(?:stage|alternance|apprentissage)|stage\b|alternance\b|devis\b))|\bcandidature spontanee\b|\bdemande de (?:stage|devis)\b/;
+
+/** Ce que dit un logiciel d'absence : une vraie réponse automatique, pas un simple envoi par une application. */
+function estReponseDAbsence(entetes: Entetes): boolean {
+  const lire = (n: string): string[] => (entetes[n] ?? []).map((v) => v.trim().toLowerCase());
+  return (
+    lire("auto-submitted").some((v) => v.startsWith("auto-replied")) ||
+    lire("x-autoreply").some((v) => v !== "" && v !== "no") ||
+    lire("x-autorespond").length > 0 ||
+    lire("precedence").includes("auto_reply")
+  );
+}
+
+/**
+ * Une personne écrit-elle derrière une adresse « noreply » ? Candidature ou client avec pièce jointe, ou
+ * objet de demande. Ne valent pas : grands services connus, lettres d'information, réponses d'absence.
+ * `entetes: null` (illisibles) : dans le doute, oui. Les codes et les rapports sont écartés par l'appelant.
+ */
+export function estDemandeSousAdresseRobot(m: {
+  readonly adresse: string;
+  readonly objet: string;
+  readonly categorie: Categorie;
+  readonly aPieceJointe: boolean;
+  readonly entetes: Entetes | null;
+}): boolean {
+  if (!estRobot(m.adresse) || estServiceConnu(m.adresse)) return false;
+  if (m.entetes && (estNewsletter(m.entetes) || estReponseDAbsence(m.entetes))) return false;
+  const objet = enClair(m.objet);
+  if (estReponseAutomatique({ entetes: null, objet })) return false;
+  return (
+    (m.aPieceJointe && (m.categorie === "candidature" || m.categorie === "client-prospect")) ||
+    OBJET_DE_DEMANDE.test(normaliser(objet))
+  );
 }
 
 /** Adresses de service, pour le masquage SEULEMENT : elles n'écartent ni ne rangent rien. */
@@ -468,6 +508,8 @@ function nomAffiche(m: MessageATrier, automate: boolean): string | null {
  * sans objet ni extrait. Un message pour une boîte réservée n'est jamais exclu ni rangé, quel que soit son
  * expéditeur.
  *
+ * Une adresse « noreply » ne suffit pas à ranger la demande d'une personne (`estDemandeSousAdresseRobot`).
+ *
  * Messages automatiques et lettres : en réception, inscrits et rangés d'office (expéditeur, date, objet, jamais
  * d'extrait) ; dans le Spam, seulement comptés. Exception : un avis d'administration reste à traiter, sauf si
  * son objet porte le code.
@@ -499,7 +541,17 @@ export function classer(
   let rangement: MotifAutomatique | null = null;
   if (rapport) rangement = "rapport-automatique";
   else if (!reserve && !avis) {
-    if (estRobot(adresse!) || (entetes && estAutomatique(entetes))) rangement = automatique;
+    const personne =
+      !code &&
+      estDemandeSousAdresseRobot({
+        adresse: adresse!,
+        objet: m.subject,
+        categorie,
+        aPieceJointe: m.aPieceJointe === true,
+        entetes,
+      });
+    if (!personne && (estRobot(adresse!) || (entetes && estAutomatique(entetes))))
+      rangement = automatique;
     else if (
       entetes &&
       estNewsletter(entetes) &&
