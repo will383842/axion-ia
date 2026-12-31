@@ -107,6 +107,14 @@ describe("enumAuthors : williams et manon restent recensés", () => {
     expect(r.every((x) => x.sourceDbTable === "authors")).toBe(true);
   });
 
+  it("l'ancienne adresse /fr/equipe/will, qui répond 404, n'est plus recensée", async () => {
+    authorFindMany.mockResolvedValue([
+      { id: "a0", slug: "will" },
+      { id: "a1", slug: "williams" },
+    ]);
+    expect((await enumAuthors()).map((x) => x.pathRendered)).toEqual(["/fr/equipe/williams"]);
+  });
+
   it("une fiche team_members publiée est recensée aussi, en plus des authors", async () => {
     authorFindMany.mockResolvedValue([{ id: "a1", slug: "williams" }]);
     teamFindMany.mockResolvedValue([{ id: "t1", slug: "camille" }]);

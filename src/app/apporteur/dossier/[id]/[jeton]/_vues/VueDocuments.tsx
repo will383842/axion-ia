@@ -27,11 +27,11 @@ import {
 } from "@/features/apporteurs-reseau/documents-remis";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
-import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
 
 import { BoutonRetirerPhoto } from "../_communs/BoutonRetirerPhoto";
 import { estConsole, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 const LIEN =
   "text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4";
@@ -328,15 +328,15 @@ export async function VueDocuments({
                 ) : null}
                 {r.vue.preuve ? (
                   <p className="text-fg-soft mt-2 text-[15px] leading-relaxed">
-                    Preuve d&apos;acceptation : accepté le {dateFrancaise(r.vue.preuve.date)},
-                    empreinte du texte accepté{" "}
-                    <span className="font-mono">{r.vue.preuve.empreinteTexteRempli}</span>.
+                    Preuve d&apos;acceptation : accepté le{" "}
+                    {jourEnLettres(jourParisDe(r.vue.preuve.date), true)}, empreinte du texte
+                    accepté <span className="font-mono">{r.vue.preuve.empreinteTexteRempli}</span>.
                   </p>
                 ) : null}
                 {r.vue.contratEnVigueur ? (
                   <p className="text-fg-soft mt-2 text-[15px] leading-relaxed">
                     Votre contrat en vigueur est la version {r.vue.contratEnVigueur.version}, à
-                    partir du {dateFrancaise(r.vue.contratEnVigueur.date)}.
+                    partir du {jourEnLettres(jourParisDe(r.vue.contratEnVigueur.date), true)}.
                   </p>
                 ) : null}
               </li>
@@ -355,15 +355,15 @@ export async function VueDocuments({
             ) : null}
             {vueAvenant.preuve ? (
               <p className="text-fg-soft mt-2 text-[15px] leading-relaxed">
-                Preuve d&apos;acceptation : accepté le {dateFrancaise(vueAvenant.preuve.date)},
-                empreinte du texte accepté{" "}
-                <span className="font-mono">{vueAvenant.preuve.empreinteTexteRempli}</span>.
+                Preuve d&apos;acceptation : accepté le{" "}
+                {jourEnLettres(jourParisDe(vueAvenant.preuve.date), true)}, empreinte du texte
+                accepté <span className="font-mono">{vueAvenant.preuve.empreinteTexteRempli}</span>.
               </p>
             ) : null}
             {vueAvenant.contratEnVigueur ? (
               <p className="text-fg-soft mt-2 text-[15px] leading-relaxed">
                 Votre contrat en vigueur est la version {vueAvenant.contratEnVigueur.version}, à
-                partir du {dateFrancaise(vueAvenant.contratEnVigueur.date)}.
+                partir du {jourEnLettres(jourParisDe(vueAvenant.contratEnVigueur.date), true)}.
               </p>
             ) : null}
           </li>

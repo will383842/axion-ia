@@ -22,11 +22,7 @@ import {
 } from "@/features/apporteurs-reseau/avenant-page/regles";
 import { texteLisibleAvenantPage } from "@/features/apporteurs-reseau/avenant-page/texte";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
-import {
-  dateFrancaise,
-  dateHeureParis,
-  etatDeLaPage,
-} from "@/features/apporteurs-reseau/signature-regles";
+import { dateHeureParis, etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { prisma } from "@/lib/prisma";
 
 import { Bandeau } from "../_v10/dernieres/Bandeau";
@@ -43,6 +39,7 @@ import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantPageAction, declinerAvenantPageAction } from "./actions";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export const dynamic = "force-dynamic";
 
@@ -221,7 +218,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
           <dl className="grid gap-2">
             <div className="flex flex-wrap gap-x-2">
               <dt className="font-semibold">{T.proposeLe}</dt>
-              <dd>{dateFrancaise(ligne.proposeAt)}</dd>
+              <dd>{jourEnLettres(jourParisDe(ligne.proposeAt), true)}</dd>
             </div>
             <div className="min-w-0">
               <dt className="font-semibold">{T.empreinte}</dt>
@@ -290,7 +287,7 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
         <dl className="bg-paper border-border mt-5 grid gap-2 rounded-2xl border p-4 text-[15px]">
           <div className="flex flex-wrap gap-x-2">
             <dt className="text-fg-soft font-semibold">{T.proposeLe}</dt>
-            <dd className="text-fg">{dateFrancaise(ligne.proposeAt)}</dd>
+            <dd className="text-fg">{jourEnLettres(jourParisDe(ligne.proposeAt), true)}</dd>
           </div>
           <div>
             <dt className="text-fg-soft font-semibold">{T.empreinte}</dt>

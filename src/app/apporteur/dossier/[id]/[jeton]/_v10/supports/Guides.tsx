@@ -26,6 +26,7 @@ import { BoutonCopierKit } from "../../_vues/BoutonCopierKit";
 import { Bloc } from "../blocs/Bloc";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { Icone } from "../icones";
+import { dateEspace } from "../textes-v10/challenge";
 
 const LIEN =
   "bg-paper border-border text-fg inline-flex min-h-[56px] items-center gap-3 rounded-full border px-5 text-[18px] font-bold";
@@ -62,8 +63,6 @@ export const TEXTES_GUIDES = {
     titre: (reseau: string) => `Sur ${reseau}`,
   },
 } as const;
-
-const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
 
 function lienGuide(ctx: ContexteEspace, cle: CleGuide): string {
   return `${lienOnglet(ctx, "/supports")}?guide=${cle}`;
@@ -181,7 +180,7 @@ function Publications({ fil }: { fil: FilPublications }) {
               <h3 className="text-fg text-[20px] font-extrabold">
                 {T.titre(NOM_RESEAU[p.reseau])}
               </h3>
-              {p.publieLe ? <p className="text-[18px]">{DATE.format(p.publieLe)}</p> : null}
+              {p.publieLe ? <p className="text-[18px]">{dateEspace(p.publieLe)}</p> : null}
               <p className="mt-3 flex flex-wrap gap-3">
                 <a href={p.lien} target="_blank" rel="noopener noreferrer" className={LIEN}>
                   {T.voir}

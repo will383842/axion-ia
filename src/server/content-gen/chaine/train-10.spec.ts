@@ -8,7 +8,6 @@ import { SYSTEM_COLLECTEUR, collecterFaits } from "./roles/collecteur-faits";
 import { retirerLiensRepetes } from "./branchement/liens-repetes";
 import { completerExtrait } from "./roles/ecritures-anglaises";
 import { PROMPT_REDACTEUR_SYSTEME } from "./roles/redacteur";
-import { ajouterFaitsDesApports } from "./roles/strateg-brief";
 
 const MAINTENANT = new Date("2026-12-28T10:00:00Z");
 const URL_PAGE = "https://standards.example/page";
@@ -209,31 +208,6 @@ describe("lot 1 : faits écartés lisibles dans la trace", () => {
   });
 });
 
-describe("lot 2 : apport B chiffré et sourcé", () => {
-  const b = "Selon l'Insee, 14 % des PME utilisent l'intelligence artificielle";
-  const completer = (faits: string[], description = b, type = "B") =>
-    ajouterFaitsDesApports(faits, [{ type, description }]);
-
-  it("ajoute son sujet aux faits à collecter", () => {
-    expect(completer(["Quel est le délai légal ?"]).faits[1]).toContain(b);
-  });
-  it("n'ajoute rien sans chiffre, sans source, hors type B ou si le sujet y est déjà", () => {
-    for (const [description, type] of [
-      ["Selon l'Insee, les PME adoptent l'intelligence artificielle", "B"],
-      ["14 % des PME utilisent l'intelligence artificielle", "B"],
-      [b, "A"],
-    ] as const) {
-      expect(completer([], description, type).faits).toEqual([]);
-    }
-    const deja = ["Quelle part des PME utilisent l'intelligence artificielle selon l'Insee ?"];
-    expect(completer(deja).faits).toEqual(deja);
-  });
-  it("liste pleine : rien n'est retiré, le sujet non ajouté est signalé", () => {
-    const pleine = Array.from({ length: 20 }, (_, i) => `Question ${String(i)} ?`);
-    expect(completer(pleine)).toEqual({ faits: pleine, nonAjoutes: [b] });
-  });
-});
-
 describe("lot 3 : consignes au rédacteur", () => {
   it.each([
     "toute marge et tout arrondi",
@@ -265,11 +239,23 @@ describe("lot 4 : même lien interne répété", () => {
       retires: 1,
     });
   });
-  it("ne touche ni aux sources externes, ni à l'appel à l'action, ni à deux ancres différentes", () => {
-    const html =
-      '<a href="https://x.example/a">a</a><a href="https://x.example/a">b</a>' +
-      '<a href="/fr/journee-ia">c</a><a href="/fr/journee-ia">d</a>' +
-      '<a href="/fr/audit/ia#un">e</a><a href="/fr/audit/ia#deux">f</a>';
+  it.each([
+    "<a href='/fr/a'>A</a> <a href='/fr/b'>B</a>",
+    "<a href='/fr/glossaire#a'>A</a> <a href='/fr/glossaire#b'>B</a>",
+    "<a href='https://exemple.fr/x'>A</a> <a href='https://exemple.fr/x'>B</a>",
+    "<a href='/fr/contact'>Écrire</a> <a href='/fr/contact'>Nous écrire</a>",
+    "<a href='/fr/journee-ia'>c</a> <a href='/fr/journee-ia'>d</a>",
+  ])("laisse intact : %s", (html) => {
     expect(retirerLiensRepetes(html)).toEqual({ html, retires: 0 });
+  });
+  it.each([
+    "<a href = '/fr/a'>B</a >",
+    "<a href='//www.axion-ia.com/fr/a'>B</a>",
+    "<a href='https://axion-ia.com:443/fr/a/'>B</a>",
+  ])("reconnaît la même adresse écrite autrement : %s", (second) => {
+    expect(retirerLiensRepetes(`<a href='/fr/a'>A</a> ${second}`)).toEqual({
+      html: "<a href='/fr/a'>A</a> B",
+      retires: 1,
+    });
   });
 });

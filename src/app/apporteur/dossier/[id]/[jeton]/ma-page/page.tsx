@@ -48,6 +48,7 @@ import { MaPageV2 } from "./MaPageV2";
 import { fabriquerQrPage } from "./qr-page";
 import { mapageSousTitre } from "../textes-espace";
 import { TEXTES_PAGE as T } from "./textes";
+import { CorpsB } from "../_communs/CorpsB";
 
 export const dynamic = "force-dynamic";
 
@@ -119,12 +120,14 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
         signeLe={dossier.signeParSocieteAt}
         titre={T.titre}
       >
-        <p className="bg-paper border-border mt-5 rounded-2xl border p-4 text-[16px]">
-          {T.indispo}
-        </p>
-        <a href={base} className={`${LIEN} mt-6`}>
-          {T.retour}
-        </a>
+        <CorpsB v10={espaceV10Pour(dossier.id)}>
+          <p className="bg-paper border-border mt-5 rounded-2xl border p-4 text-[16px]">
+            {T.indispo}
+          </p>
+          <a href={base} className={`${LIEN} mt-6`}>
+            {T.retour}
+          </a>
+        </CorpsB>
       </EspaceCadre>
     );
   }
@@ -220,96 +223,98 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
       titre={T.titre}
       sousTitre={mapageSousTitre}
     >
-      {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
-      {/* Sans avenant en attente, le rendu reste exactement celui d'avant. */}
-      {avenantPage ? (
-        <div>
-          <LienAvenantPage base={base} />
+      <CorpsB v10={nouvelEspace}>
+        {vue.slug === null ? <BandeauPageWeb base={base} /> : null}
+        {/* Sans avenant en attente, le rendu reste exactement celui d'avant. */}
+        {avenantPage ? (
+          <div>
+            <LienAvenantPage base={base} />
+            <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+          </div>
+        ) : (
           <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
-        </div>
-      ) : (
-        <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
-      )}
-      <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{T.seulContact}</p>
+        )}
+        <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">{T.seulContact}</p>
 
-      {phrase ? (
-        <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
-          <p className="text-[17px] font-bold">{phrase}</p>
-          {vue.etat === "photo_a_refaire" ? (
-            <p className="mt-1 text-[16px]">
-              {(vue.motifPhoto ? T.motifs[vue.motifPhoto] : null) ?? T.motifs.autre}
-            </p>
-          ) : null}
-          {vue.etat === "en_ligne" && vue.slug ? (
-            <a
-              href={`/fr/equipe/${vue.slug}`}
-              target="_blank"
-              rel="noreferrer noopener"
-              referrerPolicy="no-referrer"
-              className={`${LIEN} mt-1`}
-            >
-              {T.voirLaPage}
-            </a>
-          ) : null}
-        </section>
-      ) : null}
+        {phrase ? (
+          <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+            <p className="text-[17px] font-bold">{phrase}</p>
+            {vue.etat === "photo_a_refaire" ? (
+              <p className="mt-1 text-[16px]">
+                {(vue.motifPhoto ? T.motifs[vue.motifPhoto] : null) ?? T.motifs.autre}
+              </p>
+            ) : null}
+            {vue.etat === "en_ligne" && vue.slug ? (
+              <a
+                href={`/fr/equipe/${vue.slug}`}
+                target="_blank"
+                rel="noreferrer noopener"
+                referrerPolicy="no-referrer"
+                className={`${LIEN} mt-1`}
+              >
+                {T.voirLaPage}
+              </a>
+            ) : null}
+          </section>
+        ) : null}
 
-      <section
-        className="bg-paper border-border mt-5 rounded-2xl border p-4"
-        aria-labelledby="rib-page"
-      >
-        <h2 id="rib-page" className="font-serif text-[20px] font-medium">
-          {T.ribTitre}
-        </h2>
-        <p className="mt-1 text-[16px]">
-          {dossier.ibanMasque ? T.ribOk(dossier.ibanMasque) : T.ribOkSansMasque}
-        </p>
-        {/* Nouvel espace : le bloc du compte est dans « Mes documents » ; éteint, on écrit, comme là-bas. */}
-        <a
-          href={
-            !espaceV10Pour(dossier.id)
-              ? base
-              : changementIbanActif()
-                ? `${base}/documents#compte`
-                : `${base}/aide?sujet=autre`
-          }
-          className={`${LIEN} mt-1`}
+        <section
+          className="bg-paper border-border mt-5 rounded-2xl border p-4"
+          aria-labelledby="rib-page"
         >
-          {T.ribLien}
-        </a>
-      </section>
+          <h2 id="rib-page" className="font-serif text-[20px] font-medium">
+            {T.ribTitre}
+          </h2>
+          <p className="mt-1 text-[16px]">
+            {dossier.ibanMasque ? T.ribOk(dossier.ibanMasque) : T.ribOkSansMasque}
+          </p>
+          {/* Nouvel espace : le bloc du compte est dans « Mes documents » ; éteint, on écrit, comme là-bas. */}
+          <a
+            href={
+              !espaceV10Pour(dossier.id)
+                ? base
+                : changementIbanActif()
+                  ? `${base}/documents#compte`
+                  : `${base}/aide?sujet=autre`
+            }
+            className={`${LIEN} mt-1`}
+          >
+            {T.ribLien}
+          </a>
+        </section>
 
-      {/* Toujours monté : après un envoi réussi, `router.refresh()` fait passer l'état à « en relecture »
+        {/* Toujours monté : après un envoi réussi, `router.refresh()` fait passer l'état à « en relecture »
           (`peutEnvoyer` faux). Démonté, le composant emportait avec lui le « Merci, c'est envoyé » : l'apporteur
           ne le voyait qu'un instant, voire pas du tout. Monté, il garde son message et ne montre le
           formulaire que tant que l'envoi est possible. */}
-      <FormulairePage
-        peutEnvoyer={peutEnvoyer}
-        id={dossier.id}
-        jeton={jeton}
-        prenom={dossier.prenom}
-        questions={questions}
-        aDejaUnePhoto={vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire"}
-        presentationMin={QUESTIONS_COMMUNES_V1.presentationMin}
-        criteres={CRITERES_PHOTO}
-        clause={{ titre: CLAUSE_PAGE_EQUIPE.titre, texte: CLAUSE_PAGE_EQUIPE.texte }}
-      />
+        <FormulairePage
+          peutEnvoyer={peutEnvoyer}
+          id={dossier.id}
+          jeton={jeton}
+          prenom={dossier.prenom}
+          questions={questions}
+          aDejaUnePhoto={vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire"}
+          presentationMin={QUESTIONS_COMMUNES_V1.presentationMin}
+          criteres={CRITERES_PHOTO}
+          clause={{ titre: CLAUSE_PAGE_EQUIPE.titre, texte: CLAUSE_PAGE_EQUIPE.texte }}
+        />
 
-      {vue.etat !== "aucune" && vue.etat !== "retiree" ? (
-        <section className="mt-8" aria-labelledby="retrait-page">
-          <h2 id="retrait-page" className="font-serif text-[20px] font-medium">
-            {T.retraitTitre}
-          </h2>
-          <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">{T.retraitLigne}</p>
-          <a href={`${base}/aide`} className={`${LIEN} mt-1`}>
-            {T.retraitLien}
-          </a>
-        </section>
-      ) : null}
+        {vue.etat !== "aucune" && vue.etat !== "retiree" ? (
+          <section className="mt-8" aria-labelledby="retrait-page">
+            <h2 id="retrait-page" className="font-serif text-[20px] font-medium">
+              {T.retraitTitre}
+            </h2>
+            <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">{T.retraitLigne}</p>
+            <a href={`${base}/aide`} className={`${LIEN} mt-1`}>
+              {T.retraitLien}
+            </a>
+          </section>
+        ) : null}
 
-      <a href={base} className={`${LIEN} mt-8`}>
-        {T.retour}
-      </a>
+        <a href={base} className={`${LIEN} mt-8`}>
+          {T.retour}
+        </a>
+      </CorpsB>
     </EspaceCadre>
   );
 }
