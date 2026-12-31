@@ -28,6 +28,7 @@ export function MesRessources2027({
 }) {
   return (
     <Chassis
+      barre
       cle="espace-ressources"
       libelle="Espace ressources"
       courant="ressources"

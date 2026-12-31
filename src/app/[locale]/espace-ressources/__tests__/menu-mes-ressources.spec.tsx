@@ -53,6 +53,11 @@ describe("menu de l'espace ressources", () => {
 
   it("sur « Mes ressources », l'entrée reste et est marquée courante", () => {
     const html = renderToStaticMarkup(<MesRessources2027 personne={null} ressources={[]} />);
-    expect(html).toMatch(/aria-current="page"[^>]*>Mes ressources</);
+    // REFONTE-519 : l'entrée porte un picto, et le menu existe en barre latérale et en onglets : une seule courante
+    // de chaque côté, et c'est « Mes ressources ».
+    const courantes = [...html.matchAll(/<a[^>]*aria-current="page"[^>]*>([\s\S]*?)<\/a>/g)].map(
+      (m) => m[1]!.replace(/<[^>]+>/g, ""),
+    );
+    expect(courantes).toEqual(["Mes ressources", "Mes ressources"]);
   });
 });

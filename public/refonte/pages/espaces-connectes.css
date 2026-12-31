@@ -32,6 +32,8 @@ body:has(.esp .skip)>a[href="#main"]{display:none}
 body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
 body:has(.p27[data-page="verifier-attestation"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
 .p27:is([data-page="espace-ressources"],[data-page="verifier-attestation"]) .esp .sh{min-height:100vh;min-height:100dvh}
+/* Cadre à barre (« Mes documents », « Mes ressources ») : au clavier, un lien ne s'arrête pas sous les onglets du téléphone. */
+html:has(.p27[data-page="espace-ressources"] .sh-barre){scroll-padding-bottom:5rem}
 /* Espace client : comme le portail 2027 (`nav-2027.css`). En-tête, menu et pied du site, bandeau cookies, bulle et barres
    d'appel n'y sont pas affichés ; aucun outil soumis au consentement ne s'y charge (`routes-privees.ts`). */
 body:has(.p27[data-page="espace-client"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim,[data-cookies-2027],[data-bulle-discussion],.barre-mobile){display:none !important}

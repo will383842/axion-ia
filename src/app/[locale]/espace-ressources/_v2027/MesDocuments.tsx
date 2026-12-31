@@ -36,6 +36,7 @@ export function MesDocuments2027({
 
   return (
     <Chassis
+      barre
       cle="espace-ressources"
       libelle="Espace ressources"
       courant="documents"
