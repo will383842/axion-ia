@@ -624,10 +624,12 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
   "src/server/qualiopi/documents/charte/v2/index.ts":
     "d0db4d9b6b492ec19d73087a106bdfa7f66fdc1e63d39cc8164140d7689050eb",
   // 30/12/2026 (REFONTE-481) : dessin des devis v9 et factures v5 (charte v3).
+  // Relevés de nouveau le 31/12/2026 (REFONTE-500 et 505) : options facultatives de l'autofacture
+  // (`serre`, `emetteur`) ; devis, factures et avoirs : mêmes octets qu'avec les sources de `main`.
   "src/server/qualiopi/documents/charte/v3/bandeau.tsx":
-    "0a8fbe23ae42d891a9df5c6b919c2e7bcdf9d583342d013deb6dd7cfa20e31a8",
+    "666a96418be1f34f31153aabb09e62a4f661ca191233e5249cc4e5bbcc015dfa",
   "src/server/qualiopi/documents/charte/v3/composants.tsx":
-    "483970c32ff35987230b7e0601e94daf156f9cedb401a6949d1e831a3dc255f1",
+    "fb962cf827c99d057b9d2fd632a3c79b3f3cb4e6eeb54a932b25d97ccd1b7584",
   "src/server/qualiopi/documents/charte/v3/couleurs.ts":
     "cbd514c124919b81929f170f95267a9269830c3e53c1c246324f48c94c3f401f",
   "src/server/qualiopi/documents/charte/v3/typo.ts":
