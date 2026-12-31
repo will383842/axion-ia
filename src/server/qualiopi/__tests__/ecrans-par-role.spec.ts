@@ -59,6 +59,7 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { ADMIN_LIENS_EPINGLES, buildAdminNav } from "@/lib/admin-nav";
 import { ecransFermes } from "@/server/auth/ecrans-par-role";
 import { ROLES_ADMIN } from "@/server/auth/habilitations";
@@ -68,8 +69,22 @@ const RACINE = "src/app/[locale]/(admin)/[adminPrefix]";
 const ID = "11111111-1111-4111-8111-111111111111";
 
 /** Rubriques tenues ailleurs : ni leurs pages ni leurs entrées de menu ne sont jugées ici. */
-const AILLEURS =
-  /^\/(apporteurs|content-gen|backlinks|emails|contacts\/emails-non-ranges|contacts\/commercial|tunnels\/apporteurs|qr-codes\/cartes-apporteurs)(\/|$)/;
+const AILLEURS = /^\/(content-gen|backlinks|emails|contacts\/emails-non-ranges)(\/|$)/;
+
+/** Interrupteurs qui ajoutent des entrées (et leurs pages) au groupe « Apporteurs d'affaires ». */
+const INTERRUPTEURS_V10 = [
+  "APPORTEUR_CONSOLE_V10_ENABLED",
+  "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
+  "APPORTEUR_RETOURS_ENABLED",
+  "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
+] as const;
+
+function regler(allumee: boolean): void {
+  for (const cle of INTERRUPTEURS_V10) {
+    if (allumee) process.env[cle] = "true";
+    else delete process.env[cle];
+  }
+}
 
 type Issue = "ouvert" | "refus" | "connexion" | "introuvable" | "panne";
 
@@ -179,41 +194,94 @@ describe("un écran réservé le dit", () => {
   }, 60_000);
 });
 
-describe("le menu et les pages lisent la même règle", () => {
-  const nav = buildAdminNav("x", {
-    formateursFreelance: true,
-    dossiersEtContrats: true,
-    entreesFormateurs: { aFaire: true, missions: true, honoraires: true },
-    virementsAFaire: true,
-  });
-  const chemins = [
-    ...new Set([
-      ...nav.filter((i) => !i.external).map((i) => i.href.replace("/fr/x", "")),
-      ...Object.values(ADMIN_LIENS_EPINGLES),
-    ]),
-  ].filter((c) => !AILLEURS.test(c) && c !== "");
+/** Adresses des apporteurs ouvertes à la rubrique seule, puis à tous les rôles. */
+const RUBRIQUE = [
+  "/apporteurs",
+  "/apporteurs/entreprises",
+  "/apporteurs/commissions",
+  "/apporteurs/releves",
+  "/contacts/commercial",
+  "/tunnels/apporteurs",
+  "/qr-codes/cartes-apporteurs",
+];
+const RUBRIQUE_V10 = ["/apporteurs/a-traiter", "/apporteurs/retours"];
+const CONSULTATION = ["/apporteurs/challenges", `/apporteurs/challenges/${ID}`];
+const CONSULTATION_V10 = ["/apporteurs/pilotage"];
+
+describe.each([false, true])("le menu et les pages lisent la même règle, V10 %s", (allumee) => {
+  const chemins = () => {
+    const nav = buildAdminNav("x", {
+      formateursFreelance: true,
+      dossiersEtContrats: true,
+      entreesFormateurs: { aFaire: true, missions: true, honoraires: true },
+      virementsAFaire: true,
+      apporteursV10: entreesApporteursV10(),
+    });
+    return [
+      ...new Set([
+        ...nav.filter((i) => !i.external).map((i) => i.href.replace("/fr/x", "")),
+        ...Object.values(ADMIN_LIENS_EPINGLES),
+      ]),
+    ].filter((c) => !AILLEURS.test(c) && c !== "");
+  };
 
   it("aucune entrée n'est proposée à un rôle que sa page refuse, ni cachée à qui l'ouvre", async () => {
-    const ecarts: string[] = [];
-    for (const chemin of chemins) {
-      const temoin = await ouvrir(chemin, "super_admin");
-      for (const role of ROLES_ADMIN) {
-        const { issue } = await ouvrir(chemin, role);
-        const refuse =
-          issue === "refus" ||
-          issue === "connexion" ||
-          issue === "panne" ||
-          (issue === "introuvable" && temoin.issue !== "introuvable");
-        const cache = ecransFermes("x", role, peutLireLesAlertes).has(`/fr/x${chemin}`);
-        if (refuse !== cache) {
-          ecarts.push(`${chemin} ${role} : page ${issue}, menu ${cache ? "cache" : "propose"}`);
+    regler(allumee);
+    try {
+      const ecarts: string[] = [];
+      for (const chemin of chemins()) {
+        const temoin = await ouvrir(chemin, "super_admin");
+        for (const role of ROLES_ADMIN) {
+          const { issue } = await ouvrir(chemin, role);
+          const refuse =
+            issue === "refus" ||
+            issue === "connexion" ||
+            issue === "panne" ||
+            (issue === "introuvable" && temoin.issue !== "introuvable");
+          const cache = ecransFermes("x", role, peutLireLesAlertes).has(`/fr/x${chemin}`);
+          if (refuse !== cache) {
+            ecarts.push(`${chemin} ${role} : page ${issue}, menu ${cache ? "cache" : "propose"}`);
+          }
         }
       }
+      expect(ecarts).toEqual([]);
+    } finally {
+      regler(false);
     }
-    expect(ecarts).toEqual([]);
   }, 600_000);
 
-  it("le menu filtré ne garde aucun écran fermé", () => {
+  it("apporteurs : chaque adresse, chaque rôle, dans les deux sens", async () => {
+    regler(allumee);
+    try {
+      const proposees = new Set(chemins());
+      const reservees = [...RUBRIQUE, ...(allumee ? RUBRIQUE_V10 : [])];
+      const libres = [...CONSULTATION, ...(allumee ? CONSULTATION_V10 : [])];
+      // Aucune adresse ne sort de l'essai parce qu'elle a quitté le menu.
+      for (const chemin of [...reservees, ...libres].filter((c) => !c.endsWith(ID))) {
+        expect(proposees.has(chemin), `${chemin} au menu`).toBe(true);
+      }
+      for (const role of ROLES_ADMIN) {
+        const fermes = ecransFermes("x", role, peutLireLesAlertes);
+        for (const chemin of reservees) {
+          const ouvert = DOSSIER.includes(role);
+          const { issue } = await ouvrir(chemin, role);
+          expect(issue === "refus", `${chemin} ${role} : ${issue}`).toBe(!ouvert);
+          expect(issue, `${chemin} ${role}`).not.toBe("panne");
+          expect(fermes.has(`/fr/x${chemin}`), `${chemin} ${role} au menu`).toBe(!ouvert);
+        }
+        for (const chemin of libres) {
+          expect((await ouvrir(chemin, role)).issue, `${chemin} ${role}`).not.toBe("refus");
+          expect(fermes.has(`/fr/x${chemin}`), `${chemin} ${role} au menu`).toBe(false);
+        }
+      }
+    } finally {
+      regler(false);
+    }
+  }, 600_000);
+});
+
+describe("le menu filtré", () => {
+  it("ne garde aucun écran fermé", () => {
     const fermes = ecransFermes("x", "secretaire", peutLireLesAlertes);
     const filtre = buildAdminNav("x").filter((i) => !fermes.has(i.href));
     expect(filtre.filter((i) => fermes.has(i.href))).toEqual([]);
