@@ -10,7 +10,8 @@
  *   3. Vérifie le token via `verifierToken` (timing-safe, non révoqué, non expiré).
  *   4. Pose le cookie HttpOnly via `setPortailCookie`.
  *   5. Trace l'ouverture (P11, derrière `qualiopi.dossier_session.actif`, fail-soft).
- *   6. Redirige 302 vers /{locale}/portail/mon-espace SANS le token dans l'URL.
+ *   6. Redirige 302 vers /{locale}/portail/mon-espace SANS le token dans l'URL —
+ *      ou vers la rubrique nommée par `?vers=` (table fermée `destination-acces`).
  *
  * Le cookie est posé ici (Route Handler) car Next.js n'autorise le set-cookie
  * que depuis des Route Handlers ou Server Actions — PAS depuis un Server Component.
@@ -23,6 +24,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { verifierToken } from "@/server/qualiopi/portail/portail-service";
 import { setPortailCookie } from "@/server/qualiopi/portail/cookie";
+import { cheminApresAcces } from "@/server/qualiopi/portail/destination-acces";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site-url";
 import { ipDepuisEntetes } from "@/lib/client-ip";
@@ -92,7 +94,8 @@ export async function GET(request: NextRequest, { params }: RouteContext): Promi
   await tracerOuvertureEspace(result.traineeId, origineOuverture(request.headers));
 
   // Redirection vers l'espace stagiaire SANS token dans l'URL
-  const response = NextResponse.redirect(`${baseUrl}/${locale}/portail/mon-espace`, {
+  const chemin = cheminApresAcces(request.nextUrl.searchParams);
+  const response = NextResponse.redirect(`${baseUrl}/${locale}${chemin}`, {
     status: 302,
   });
 
