@@ -117,6 +117,7 @@ export type TypeGabaritSignable =
  * | `contrat_formation` | 3 | 18/11 — même refonte, aucun texte changé. **v2 archivée** |
  * | `convention` | 14 | 30/12 — REFONTE-486 : dessin accepté (charte v3). **v13 archivée** |
  * | `convention_tripartite` | 11 | 30/12 — même dessin. **v10 archivée** |
+ * | `contrat_formation`, `contrat_travail`, `releve_connexion`, `mandat_opco`, `autorisation_captation` | 4, 3, 3, 2, 2 | 31/12 — REFONTE-513 : nouveau dessin (charte v3), textes inchangés ; en tête, le slogan remplace le bloc d'organisme. **Versions précédentes archivées** |
  * | les autres | 1 | texte inchangé depuis l'origine |
  *
  * 🔑 DEPUIS LE 30/09, UNE VERSION REMPLACÉE S'ARCHIVE (`./archives/`). Avant,
@@ -214,7 +215,8 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
   /* v11 — 30/12/2026, REFONTE-486 : même dessin ; v10 archivée. */
   convention_tripartite: 11,
   /* v3 — 18/11/2026, refonte au style de la charte 2027 (texte inchangé) ; v2 archivée. */
-  contrat_formation: 3,
+  /* v4 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v3 archivée. */
+  contrat_formation: 4,
   contrat_sous_traitance: 2,
   /*
     v1 — 12/09/2026, premier texte.
@@ -233,8 +235,10 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     La clause de rémunération variable reste celle qui bougera le plus : elle
     décrit un mécanisme d'imputation, et un mécanisme se précise.
   */
-  contrat_travail: 2,
-  releve_connexion: 2,
+  /* v3 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v2 archivée. */
+  contrat_travail: 3,
+  /* v3 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v2 archivée. */
+  releve_connexion: 3,
   /*
     v1 — texte historique (six pages), toujours émis par défaut : lettre de
     session interrupteur `formateurs.lettre_v2` coupé, organisme sous-traitant,
@@ -251,14 +255,16 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     dans `archives/contrat-cadre.v3.tsx`.
   */
   lettre_mission: 1,
-  mandat_opco: 1,
+  /* v2 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v1 archivée. */
+  mandat_opco: 2,
   /*
     v1 — 10/10/2026, S6a : le consentement devient rendable en exemplaire signé.
     Le texte n'a pas bougé ; c'est son ENTRÉE dans cette table qui date de ce
     jour. Les pièces émises avant ne portent pas de version : elles se lisent
     v1, ce qui est exact — c'est le seul texte qui ait existé.
   */
-  autorisation_captation: 1,
+  /* v2 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v1 archivée. */
+  autorisation_captation: 2,
   /*
     v1 — état d'origine (toute facture ou tout avoir émis avant le 18/11/2026 se lit v1).
     v2 — 18/11/2026, refonte au style de la charte 2027 ; v1 archivée. Mise en page seule :

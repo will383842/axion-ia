@@ -20,11 +20,14 @@ import {
   FieldRow,
   DataTable,
   SignatureZone,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { DOCUMENT_RETENTION_YEARS } from "@/server/qualiopi/legal/legal-mentions";
-import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
+import { CHARTE3_COULEURS } from "@/server/qualiopi/documents/charte/v3/couleurs";
+
+/** Palette v3, avec le vert des coches (`--color-pep-vert`). */
+const C = { ...CHARTE3_COULEURS, vert: "#1c5b38" } as const;
 
 // ============================================================
 // Styles locaux
@@ -36,12 +39,12 @@ const localStyles = StyleSheet.create({
     marginTop: 8,
     paddingVertical: 6,
     paddingHorizontal: 4,
-    backgroundColor: brandColor("sand"),
+    backgroundColor: C.filet,
     borderRadius: 2,
   },
   summaryText: {
-    fontSize: 9,
-    fontWeight: "bold",
+    fontSize: 10.5,
+    fontWeight: 800,
     flex: 1,
   },
 });

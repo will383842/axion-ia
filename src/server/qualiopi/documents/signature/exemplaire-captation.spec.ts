@@ -78,7 +78,7 @@ beforeEach(() => {
 
 describe("autorisation de captation — exemplaire signé", () => {
   it("la pièce est VERSIONNÉE", () => {
-    expect(versionGabaritCourante("autorisation_captation")).toBe(1);
+    expect(versionGabaritCourante("autorisation_captation")).toBe(2);
   });
 
   it("un consentement de test se rend en exemplaire PDF", async () => {

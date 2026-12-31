@@ -16,10 +16,13 @@ import {
   FieldRow,
   DataTable,
   LegalCallout,
-  formatEurosFromCents,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { formatEurosFromCents } from "@/server/qualiopi/documents/base-layout";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
-import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
+import { CHARTE3_COULEURS } from "@/server/qualiopi/documents/charte/v3/couleurs";
+
+/** Palette v3, avec le vert des coches (`--color-pep-vert`). */
+const C = { ...CHARTE3_COULEURS, vert: "#1c5b38" } as const;
 
 // ============================================================
 // Styles spécifiques
@@ -28,9 +31,9 @@ import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
 const styles = StyleSheet.create({
   pieceRow: {
     flexDirection: "row",
-    paddingVertical: 4,
+    paddingVertical: 2,
     borderBottomWidth: 1,
-    borderBottomColor: brandColor("sand"),
+    borderBottomColor: C.filet,
     alignItems: "flex-start",
   },
   pieceCheck: {
@@ -40,25 +43,26 @@ const styles = StyleSheet.create({
     marginRight: 7,
     borderWidth: 0.8,
     borderStyle: "solid",
-    fontSize: 10,
-    borderColor: brandColor("sage"),
-    color: brandColor("sage"),
+    fontSize: 10.5,
+    borderColor: C.vert,
+    color: C.vert,
   },
   pieceLabel: {
-    fontSize: 10,
-    color: brandColor("fg"),
+    fontSize: 10.5,
+    color: C.texte,
     flex: 1,
   },
   racValue: {
     fontSize: 16,
-    fontFamily: "Inconsolata",
-    fontWeight: "bold",
-    color: brandColor("terracotta"),
+    // La page impose sa hauteur de ligne en points : sans celle-ci, le montant touche la note.
+    lineHeight: 1.25,
+    fontWeight: 800,
+    color: C.brique,
     marginBottom: 2,
   },
   racNote: {
     fontSize: 8,
-    color: brandColor("fg-muted"),
+    color: C.doux,
     fontStyle: "italic",
   },
 });
@@ -113,6 +117,7 @@ export function KitCpfPdf({ data }: { data: KitCpfData }): React.ReactElement {
   return (
     <Document>
       <QualiopiPage
+        compact
         docTitle="Kit dossier CPF / EDOF"
         docNumber={`N° ${data.numero}`}
         identite={identite}
@@ -188,7 +193,7 @@ export function KitCpfPdf({ data }: { data: KitCpfData }): React.ReactElement {
         </LegalCallout>
 
         {/* Mentions légales */}
-        <View style={[pdfStyles.section, { marginTop: 16 }]}>
+        <View wrap={false} style={{ marginTop: 8 }}>
           {/*
             🔴 F25 — la mention TVA vient du régime CONFIGURÉ, jamais d'une
             constante. L'exonération 261-4-4° était imprimée en dur alors que
@@ -197,9 +202,11 @@ export function KitCpfPdf({ data }: { data: KitCpfData }): React.ReactElement {
             `null` en régime assujetti → aucun bloc, ce qui est correct.
           */}
           {identite.mentionTvaRegime ? (
-            <Text style={pdfStyles.legalNote}>{identite.mentionTvaRegime}</Text>
+            <Text style={[pdfStyles.legalNote, { marginBottom: 0 }]}>
+              {identite.mentionTvaRegime}
+            </Text>
           ) : null}
-          <Text style={pdfStyles.legalNote}>{qualiopiLigne(identite)}</Text>
+          <Text style={[pdfStyles.legalNote, { marginBottom: 0 }]}>{qualiopiLigne(identite)}</Text>
         </View>
       </QualiopiPage>
     </Document>

@@ -36,8 +36,8 @@ import {
   LegalCallout,
   SignatureZone,
   pdfStyles,
-  type PreuveSignature,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { type PreuveSignature } from "@/server/qualiopi/documents/base-layout";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================

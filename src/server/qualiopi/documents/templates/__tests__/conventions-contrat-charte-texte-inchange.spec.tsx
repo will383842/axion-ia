@@ -32,7 +32,9 @@ import { registerPdfTestFontsFallback } from "../../register-pdf-test-fonts";
 import type { OrganismeIdentite } from "../../organisme";
 import { ConventionPdf } from "../convention";
 import { ConventionTripartitePdf } from "../convention-tripartite";
-import { ContratFormationPdf } from "../contrat-formation";
+// REFONTE-513 : la v3 (charte 2027) est archivée ; le passage v3 → v4 est comparé par
+// `pieces-513-texte-inchange.spec.tsx`.
+import { ContratFormationPdf } from "../archives/contrat-formation.v3";
 import { ConventionPdf as ConventionV13 } from "../archives/convention.v13";
 import { ConventionTripartitePdf as TripartiteV10 } from "../archives/convention-tripartite.v10";
 import { ConventionPdf as ConventionV6 } from "../archives/convention.v6";

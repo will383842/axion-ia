@@ -22,6 +22,8 @@ const requireAdminWrite = vi.fn();
 const generateDocument = vi.fn();
 const creerTokenDocument = vi.fn();
 
+// Sous jsdom, le tampon du logo n'est pas reconnu par pdfkit : le repli en texte suffit ici.
+vi.mock("@/server/qualiopi/documents/charte/v2/logo", () => ({ lireLogo: () => null }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     documentGenere: {
@@ -223,8 +225,8 @@ describe("mandat OPCO — circuit, libellé, version", () => {
     expect(libelleTypeDocument("mandat_opco")).toBe("Mandat OPCO");
   });
 
-  it("le gabarit est versionné (v1)", () => {
-    expect(versionGabaritCourante("mandat_opco")).toBe(1);
+  it("le gabarit est versionné (v2, nouveau dessin ; v1 archivée)", () => {
+    expect(versionGabaritCourante("mandat_opco")).toBe(2);
   });
 });
 
@@ -299,7 +301,8 @@ describe("🔴 l'exemplaire signé du mandat se rejoue à l'octet", () => {
     );
     expect(t).toContain("Signé le 04/10/2026 11:15");
     expect(t).toContain("Signé le 04/10/2026 11:16");
-    expect(t).toContain(`Empreinte : ${"1".repeat(64)}`);
+    // L'empreinte entière passe sur deux lignes dans son cadre : blancs ignorés.
+    expect(t.replace(/\s+/g, "")).toContain(`Empreinte:${"1".repeat(64)}`);
   });
 });
 
