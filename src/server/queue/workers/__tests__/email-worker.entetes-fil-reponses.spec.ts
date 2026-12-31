@@ -317,7 +317,7 @@ describe("L4f : en-têtes de fil", () => {
     expect(appel()).toMatchObject({
       messageId: "<reponse-r-1@axion-ia.com>",
       inReplyTo: "<recent@x>",
-      references: "<recent@x>",
+      references: "<reponse-r-1@axion-ia.com> <recent@x>",
       fromName: "Williams · Axion-IA.com",
     });
   });
@@ -344,7 +344,10 @@ describe("L4f : en-têtes de fil", () => {
       },
     ];
     await processeur()(job(SOUMISSION));
-    expect(appel()).toMatchObject({ inReplyTo: "<humain@x>", references: "<humain@x>" });
+    expect(appel()).toMatchObject({
+      inReplyTo: "<humain@x>",
+      references: "<reponse-r-1@axion-ia.com> <humain@x>",
+    });
     const args = d.lectureRecus.mock.calls[0]?.[0] as {
       where: Record<string, unknown>;
       orderBy: unknown;
@@ -356,7 +359,7 @@ describe("L4f : en-têtes de fil", () => {
     expect(args.orderBy).toEqual({ receivedAt: "desc" });
   });
 
-  it("F3 : allumé, rien reçu → Message-ID et nom, pas d'In-Reply-To ni de References", async () => {
+  it("F3 : allumé, rien reçu → Message-ID et nom, pas d'In-Reply-To, References porte notre identifiant", async () => {
     process.env["REPONSES_ENTETES_FIL"] = "true";
     poser(SOUMISSION);
     await processeur()(job(SOUMISSION));
@@ -364,7 +367,7 @@ describe("L4f : en-têtes de fil", () => {
     expect(a["messageId"]).toBe("<reponse-r-1@axion-ia.com>");
     expect(a["fromName"]).toBe("Williams · Axion-IA.com");
     expect("inReplyTo" in a).toBe(false);
-    expect("references" in a).toBe(false);
+    expect(a["references"]).toBe("<reponse-r-1@axion-ia.com>");
   });
 
   it("F4 : allumé, candidature-reponse → rien de plus", async () => {
