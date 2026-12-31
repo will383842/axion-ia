@@ -1,7 +1,7 @@
-// Page « Publiés » (lot L6) : articles en ligne, vues, filtre par famille, pagination.
+// Page « Publiés » : articles en ligne, visites du mois, filtre par famille ou retirés, pagination.
 // Server Component, lecture seule : filtre, page et campagne viennent de l'adresse.
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
-import { LIBELLE_FAMILLE, lienConsole } from "@/features/console-contenus/contrat";
+import { aujourdhuiParis, LIBELLE_FAMILLE, lienConsole } from "@/features/console-contenus/contrat";
 import { Tableau } from "@/features/console-contenus/publies/Tableau";
 import {
   FILTRES_PUBLIES,
@@ -20,9 +20,19 @@ const LIBELLE_FILTRE: Record<FiltrePublies, string> = {
   guide: LIBELLE_FAMILLE.guide,
   ville: LIBELLE_FAMILLE.ville,
   actualite: LIBELLE_FAMILLE.actualite,
+  retires: "Retirés",
 };
 
 const NOMBRE = new Intl.NumberFormat("fr-FR");
+const ECART = new Intl.NumberFormat("fr-FR", { signDisplay: "exceptZero" });
+
+/** Le nom du mois qui précède celui de `maintenant`, à Paris. */
+function moisPrecedent(maintenant: Date): string {
+  const [a, m] = aujourdhuiParis(maintenant).split("-").map(Number) as [number, number];
+  return new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(a, m - 2, 1)),
+  );
+}
 
 export default async function PagePublies({
   params,
@@ -35,7 +45,8 @@ export default async function PagePublies({
   const sp = await searchParams;
   const filtre = lireFiltre(sp.filtre);
   const campagneId = lireCampagne(sp.campagne);
-  const d = await lirePublies(filtre, lirePage(sp.page), new Date(), campagneId);
+  const maintenant = new Date();
+  const d = await lirePublies(filtre, lirePage(sp.page), maintenant, campagneId);
   const inconnue = d.campagne !== null && d.campagne.nom === null;
   const q = (f: FiltrePublies, page?: number) => ({
     filtre: f === "tout" ? undefined : f,
@@ -81,12 +92,15 @@ export default async function PagePublies({
             </span>
           </div>
           <div className="cc-encart cc-lime">
-            {/* `viewsCount` n'est écrit nulle part : un « 0 » passerait pour une mesure. */}
-            <span className="cc-gros">{d.mesurees ? NOMBRE.format(d.vues) : "—"}</span>
+            <span className="cc-gros">{d.visites !== null ? NOMBRE.format(d.visites) : "—"}</span>
             <span>
-              <b>visites en tout</b>
+              <b>visites ce mois-ci</b>
               <br />
-              {d.mesurees ? "le détail du mois : bientôt" : "pas encore mesurées"}
+              {d.visites === null
+                ? "indisponibles pour le moment"
+                : d.evolution === null
+                  ? `pas de comparaison avec ${moisPrecedent(maintenant)}`
+                  : `${ECART.format(d.evolution)} % par rapport à ${moisPrecedent(maintenant)}`}
             </span>
           </div>
           <div className="cc-encart cc-framb">
@@ -101,7 +115,7 @@ export default async function PagePublies({
       )}
 
       {inconnue ? null : (
-        <nav aria-label="Filtrer par type" className="cc-filtres">
+        <nav aria-label="Filtrer les articles" className="cc-filtres">
           {FILTRES_PUBLIES.map((f) => (
             <a
               key={f}
@@ -119,10 +133,16 @@ export default async function PagePublies({
         <Tableau
           adminPrefix={adminPrefix}
           lignes={d.lignes}
-          mesurees={d.mesurees}
           vide={
-            d.campagne && d.enLigne === 0
-              ? "Aucun article de cette campagne n'est encore en ligne."
+            filtre === "retires"
+              ? "Aucun article retiré."
+              : d.campagne && d.enLigne === 0
+                ? "Aucun article de cette campagne n'est encore en ligne."
+                : undefined
+          }
+          legende={
+            filtre === "retires"
+              ? "Articles retirés du site, du plus récent au plus ancien"
               : undefined
           }
         />
