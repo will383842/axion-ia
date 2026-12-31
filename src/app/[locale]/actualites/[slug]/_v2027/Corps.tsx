@@ -3,6 +3,10 @@ import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-document
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import Link from "next/link";
+import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
+import { FeuillePartenaires, FinParrainage } from "@/components/partenaires/EncartsParrainage";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
+import { placerEncartsActualite } from "@/lib/partenaires/placement";
 import { Fragment } from "react";
 import type { Prisma } from "../../../../../../prisma/generated/client";
 import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
@@ -114,10 +118,13 @@ export async function CorpsActualite2027({
   t,
   slug,
   apercu = false,
+  maintenant = new Date(),
 }: {
   t: TraductionActualite;
   slug: string;
   apercu?: boolean;
+  /** Date de référence des primes partenaires (essais). */
+  maintenant?: Date;
 }) {
   const article = t.article;
   const sourceUrl = article.newsSourceUrl;
@@ -194,6 +201,9 @@ export async function CorpsActualite2027({
   const html = enBref?.html ?? null;
   const segments = html === null ? [] : segmenter(html);
   const [milieu] = placesAction(segments);
+  // Encarts partenaires : APRÈS le JSON-LD, la FAQ, le sommaire et le décompte des mots ; jamais en colonne.
+  const encarts = parrainageActif();
+  const systeme = placerEncartsActualite(segments, milieu === undefined ? [] : [milieu]);
 
   const newsJsonLd = buildNewsArticleJsonLd({
     title: t.title,
@@ -407,6 +417,7 @@ export async function CorpsActualite2027({
                     </ol>
                   </details>
                 ) : null}
+                {encarts ? <FeuillePartenaires /> : null}
                 <div className="ac-texte">
                   {html === null ? (
                     <div className="ac-art">
@@ -424,6 +435,9 @@ export async function CorpsActualite2027({
                           />
                         ) : null}
                         {i === milieu ? <EncartMilieu2027 depuis="actualite-milieu" /> : null}
+                        {encarts && i === systeme ? (
+                          <EncartSystemeIo maintenant={maintenant} feuille={false} />
+                        ) : null}
                       </Fragment>
                     ))
                   )}
@@ -448,6 +462,7 @@ export async function CorpsActualite2027({
                     </figcaption>
                   </figure>
                 ) : null}
+                {encarts ? <FinParrainage maintenant={maintenant} cible feuille={false} /> : null}
                 <p className="ac-ia">
                   <strong>Rédaction.</strong> {MENTION_IA_2027}{" "}
                   <Link href="/fr/transparence" prefetch={false}>
@@ -557,6 +572,14 @@ export async function CorpsActualite2027({
             </Link>
           </p>
         </Section>
+      ) : null}
+
+      {encarts && systeme === null && (liees.length > 0 || adjacentes.prev || adjacentes.next) ? (
+        <div className="p27-sec">
+          <div className="p27-in">
+            <EncartSystemeIo maintenant={maintenant} feuille={false} />
+          </div>
+        </div>
       ) : null}
 
       <AppelFinal2027

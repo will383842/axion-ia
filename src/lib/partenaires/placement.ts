@@ -282,3 +282,25 @@ export function placerDansSegments(p: {
 
   return { segments, finomApres, systemeApres, finCible: finomApres === null };
 }
+
+/**
+ * Place de Systeme.io dans une actualité : indice du segment APRÈS lequel l'insérer, toujours juste avant
+ * une section, avec au moins une section lue avant et `ECART_MIN_SYSTEME_PX` avant la carte de fin.
+ * `pris` : places des encarts d'action, qu'il ne doit pas suivre directement. `null` : aucune place dans
+ * le texte (la page le pose alors après « À lire aussi »). Segments : `segments[0]` est l'introduction.
+ */
+export function placerEncartsActualite(
+  segments: ReadonlyArray<SegmentCorps>,
+  pris: ReadonlyArray<number> = [],
+): number | null {
+  for (let i = 1; i < segments.length - 1; i += 1) {
+    if (!segments[i]!.coupable || !segments[i + 1]!.titre || pris.includes(i)) continue;
+    if (!segments.slice(1, i + 1).some((s) => s.titre)) continue;
+    const reste = segments
+      .slice(i + 1)
+      .map((s) => s.html)
+      .join("");
+    if (hauteurEstimee(reste) >= ECART_MIN_SYSTEME_PX) return i;
+  }
+  return null;
+}
