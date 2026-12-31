@@ -58,6 +58,7 @@ import {
 } from "./roles/commun";
 import { MARQUE_DESACCORD } from "./desaccord";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
+import { avecReperes } from "./roles/reperes-droit";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import {
   ligneJournalConnaissances,
@@ -86,6 +87,8 @@ import {
 } from "./roles/seo-article";
 import {
   creerControleChiffres,
+  sujetDe,
+  texteDeLArticle,
   redigerArticle,
   reecrireSections,
   type ArticleRedige,
@@ -1373,7 +1376,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       verificationCibleeFaite = true;
       try {
         ({ validees, doutes } = await verifierPhrasesCiblees(
-          { ...apres, faits },
+          avecReperes({ ...apres, faits }, [...sujetDe(entree), ...texteDeLArticle(apres)]),
           cibles,
           ports.appel,
           compteur,

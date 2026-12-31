@@ -223,8 +223,8 @@ export const segmenter = (html: string): string[] => html.split(/(?=<(?:p|li|td|
  * Partagé avec la réparation mécanique (`reparation-fond.ts`) : un seul contrôle, jamais deux.
  * `admis` : voir `chiffres-admis.ts` ; sans effet si le bloc invoque une source ou un prix maison.
  */
-export function creerControleChiffres(entree: EntreeRedaction) {
-  const e = avecReperes(entree, sujetDe(entree));
+export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyArray<string> = []) {
+  const e = avecReperes(entree, [...sujetDe(entree), ...textes]);
   const nombresDossier = new Map<string, FaitSource[]>();
   const anneesDossier = new Set<number>([e.maintenant.getUTCFullYear()]);
   for (const f of e.faits) {
@@ -282,8 +282,8 @@ export function creerControleChiffres(entree: EntreeRedaction) {
 }
 
 /** Un lien est permis s'il n'est pas interdit ET figure au dossier (externe) ou au brief (interne). */
-export function creerControleLiens(entree: EntreeRedaction) {
-  const e = avecReperes(entree, sujetDe(entree));
+export function creerControleLiens(entree: EntreeRedaction, textes: ReadonlyArray<string> = []) {
+  const e = avecReperes(entree, [...sujetDe(entree), ...textes]);
   const urlsDossier = new Set(e.faits.map((f) => f.url));
   return (href: string): boolean =>
     !hrefInterdit(href) &&
@@ -291,7 +291,7 @@ export function creerControleLiens(entree: EntreeRedaction) {
 }
 
 /** Ce qui dit de quoi parle l'article avant qu'il soit écrit : sert à choisir les repères de droit. */
-function sujetDe(e: EntreeRedaction): Array<string | undefined> {
+export function sujetDe(e: EntreeRedaction): Array<string | undefined> {
   return [
     e.brief?.motCle,
     e.structure?.h1,
@@ -303,7 +303,7 @@ function sujetDe(e: EntreeRedaction): Array<string | undefined> {
   ];
 }
 
-const texteDeLArticle = (a: ArticleRedige): string[] => [
+export const texteDeLArticle = (a: ArticleRedige): string[] => [
   a.directAnswer,
   a.bodyHtml,
   ...a.faq.map((f) => `${f.question} ${f.answer}`),

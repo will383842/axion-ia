@@ -72,3 +72,30 @@ describe("repères de droit et de normes", () => {
     expect(r.verdict).toBe("verifie");
   });
 });
+
+describe("relecture du train 11 : déclencheurs et article 50", () => {
+  it.each([
+    "La formation à l'IA est-elle obligatoire ?",
+    "Former ses salariés à l'IA : est-ce une obligation légale ?",
+    "Règlement IA",
+    "Le règlement sur l’IA",
+    "Ce que dit l'article 50 du règlement européen",
+    "Les obligations de transparence pour un chatbot",
+  ])("repère fourni : %s", (sujet) => {
+    expect(reperesPour([sujet]).map((f) => f.url)).toContain(URL_1744);
+  });
+
+  it.each([
+    "Rédiger ses devis plus vite avec l'IA",
+    "Règlement intérieur : former ses salariés aux devis",
+  ])("pas de repère : %s", (sujet) => {
+    expect(reperesPour([sujet])).toEqual([]);
+  });
+
+  it("l'article 50 porte l'exception du contrôle éditorial", () => {
+    const extrait = reperesPour(["AI Act"])[1]!.extrait;
+    expect(extrait).toContain(
+      "« lorsque le contenu généré par l'IA a fait l'objet d'un processus d'examen humain ou de contrôle éditorial et lorsqu'une personne physique ou morale assume la responsabilité éditoriale de la publication »",
+    );
+  });
+});

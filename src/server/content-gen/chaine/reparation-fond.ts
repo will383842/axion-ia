@@ -32,6 +32,7 @@ import {
   analyserArticle,
   creerControleChiffres,
   creerControleLiens,
+  texteDeLArticle,
   decouperSections,
   sansBalises,
   segmenter,
@@ -781,8 +782,8 @@ export function reparerDefautsDeFond(
   }
   const x: ContexteDeBase = {
     e,
-    chiffres: creerControleChiffres(e),
-    lienPermis: creerControleLiens(e),
+    chiffres: creerControleChiffres(e, texteDeLArticle(article)),
+    lienPermis: creerControleLiens(e, texteDeLArticle(article)),
     motifLien: "lien_non_autorise",
   };
   try {
