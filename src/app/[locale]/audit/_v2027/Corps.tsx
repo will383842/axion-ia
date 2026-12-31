@@ -614,6 +614,17 @@ export async function CorpsAuditHub2027() {
             </h2>
           </div>
           <FaqMq questions={HUB.faq} enPlus={FAQ_RETROUVEE_AUDIT} />
+          <p className="au-lead">
+            {"Pour situer votre budget\u00a0: "}
+            <Link href="/fr/prix-audit-ia" prefetch={false}>
+              le prix d’un audit IA
+            </Link>
+            {". Pour faire le point\u00a0: le "}
+            <Link href="/fr/diagnostic" prefetch={false}>
+              test de maturité IA
+            </Link>
+            .
+          </p>
           <Maj />
         </div>
       </section>

@@ -153,3 +153,23 @@ describe("pages offre et ville : villes voisines", () => {
     }
   });
 });
+
+describe("/fr/diagnostic et /fr/prix-audit-ia : liens depuis des pages fortes", () => {
+  it("audit, niveaux d'audit, tarifs et plan du site", async () => {
+    const { CorpsAuditHub2027 } = await import("@/app/[locale]/audit/_v2027/Corps");
+    const { CorpsAuditNiveau2027 } = await import("@/app/[locale]/audit/_v2027/CorpsNiveau");
+    const { CorpsTarifs2027 } = await import("@/app/[locale]/tarifs/_v2027/Corps");
+    const { CorpsPlan2027 } = await import("@/app/[locale]/plan-du-site/_v2027/Corps");
+    const hub = renderToStaticMarkup(await CorpsAuditHub2027());
+    const plan = renderToStaticMarkup(<CorpsPlan2027 />);
+    const tarifs = renderToStaticMarkup(await CorpsTarifs2027());
+    const lie = (html: string, href: string) => expect(html).toContain(`href="${href}"`);
+    for (const page of [hub, plan]) {
+      lie(page, "/fr/diagnostic");
+      lie(page, "/fr/prix-audit-ia");
+    }
+    lie(tarifs, "/fr/prix-audit-ia");
+    for (const cle of ["cible", "strategique-pme"] as const)
+      lie(renderToStaticMarkup(<CorpsAuditNiveau2027 cle={cle} />), "/fr/diagnostic");
+  }, 60_000);
+});

@@ -211,6 +211,11 @@ export function CorpsTarifs2027() {
             </Link>
             .
           </p>
+          <p className="p-note">
+            <Link href="/fr/prix-audit-ia" prefetch={false}>
+              Le prix d’un audit IA, expliqué
+            </Link>
+          </p>
         </div>
       </section>
 
