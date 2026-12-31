@@ -168,7 +168,7 @@ const EMPREINTES: Readonly<
   },
   contrat_sous_traitance: {
     // REFONTE-513 (31/12/2026) : nouveau dessin (charte v3), textes inchangés ; drapeau `dessin`, version 2 conservée (la 3 est arrêtée pour le contrat-cadre).
-    sha: "79800023c144768ec8c8ce354c799c0cc3b1248ffcea5223ebd8346ee63d7950",
+    sha: "f1063da8549cb31439c8087999e6bbd3a4e48f11aed3a63800379ef5f768bb38",
     version: 2,
   },
   contrat_travail: {
