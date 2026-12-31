@@ -111,7 +111,14 @@ export interface FichePrevue {
   readonly parJour: number;
 }
 
-export type Fiche = FichePubliee | FicheARelire | FichePrevue;
+/** Article retiré du site : pas d'aperçu (le chargeur public ne lit que le publié). */
+export interface FicheRetiree {
+  readonly genre: "r";
+  readonly titre: string;
+  readonly famille: Famille;
+}
+
+export type Fiche = FichePubliee | FicheRetiree | FicheARelire | FichePrevue;
 
 export async function lireFiche(cle: CleFiche): Promise<Fiche | null> {
   if (cle.genre === "s") {
@@ -154,7 +161,7 @@ export async function lireFiche(cle: CleFiche): Promise<Fiche | null> {
   return lireJob(cle.id);
 }
 
-async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
+async function lireArticlePublie(id: string): Promise<FichePubliee | FicheRetiree | null> {
   const article = await prisma.article.findUnique({
     where: { id },
     select: {
@@ -163,11 +170,18 @@ async function lireArticlePublie(id: string): Promise<FichePubliee | null> {
       templateVariant: true,
       status: true,
       generatedByJobId: true,
-      translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
+      translations: { where: { locale: "fr" }, select: { slug: true, title: true }, take: 1 },
     },
   });
   const slug = article?.translations?.[0]?.slug;
   if (!article || !slug) return null;
+  if (article.status === "archived") {
+    return {
+      genre: "r",
+      titre: article.translations[0]?.title || "Sans titre",
+      famille: familleDe({ isNews: article.isNews, contentType: null, anchorVilleSlug: null }),
+    };
+  }
   const view = await loadBlogArticleForView(slug, "fr");
   if (!view) return null;
   const { html, tocItems } = corpsAvecSommaire(preparerHtml(view.body));

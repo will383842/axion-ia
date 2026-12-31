@@ -26,6 +26,8 @@ import {
   VersionsEtHistorique,
 } from "@/features/console-contenus/fiche/BarreDecision";
 import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fiche";
+import { GestesArticle } from "@/features/console-contenus/fiche/GestesArticle";
+import { lireGestes } from "@/features/console-contenus/fiche/lire-gestes";
 import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
@@ -39,6 +41,11 @@ const MESSAGES_FAIT: Readonly<Record<string, string>> = {
   passage: "Passage corrigé. Relisez, puis approuvez.",
   ecarte: "Fiche écartée : elle ne sera pas publiée.",
   version: "Version d'avant remise. Relisez, puis approuvez.",
+  texte: "Article enregistré.",
+  remplace: "Passage remplacé.",
+  horsGoogle: "Article retiré de Google : il reste lisible sur le site.",
+  retire: "Article retiré du site.",
+  remis: "Article remis en ligne.",
 };
 
 function libelleRelecture(statut: string | null): string {
@@ -157,7 +164,8 @@ export default async function PageFiche({
   const fait = un(sp.fait);
   const erreur = un(sp.erreur);
   const info = un(sp.info);
-  const retour = lienConsole(adminPrefix, fiche.genre === "a" ? "publies" : "relire");
+  const deArticle = fiche.genre === "a" || fiche.genre === "r";
+  const retour = lienConsole(adminPrefix, deArticle ? "publies" : "relire");
 
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   if (fiche.genre === "s") {
@@ -189,6 +197,43 @@ export default async function PageFiche({
   }
 
   const ecrit = peutLancerCampagne(session?.user?.role);
+  // Gestes d'un article : lus pour les rôles qui écrivent ; panne = « indisponible ».
+  let gestes: ReactNode = null;
+  if (ecrit && deArticle) {
+    const donnees = await lireGestes(lue.id).catch(() => null);
+    gestes = donnees ? (
+      <GestesArticle
+        adminPrefix={adminPrefix}
+        cle={cleLue}
+        donnees={donnees}
+        peutRemplacer={session?.user?.role !== "editor"}
+      />
+    ) : (
+      <p className="cc-fiche-erreur" role="alert">
+        Gestes indisponibles pour le moment. Rechargez la page.
+      </p>
+    );
+  }
+  if (fiche.genre === "r") {
+    return (
+      <Cadre adminPrefix={adminPrefix} actif="publies">
+        <div className="cc-fiche">
+          <div className="cc-tete">
+            <h1>{fiche.titre}</h1>
+            <span className={`cc-tag ${CLASSE_FAMILLE[fiche.famille]}`}>
+              {LIBELLE_FAMILLE[fiche.famille]}
+            </span>
+            <a className="cc-btn cc-btn-n cc-fiche-cible" href={retour}>
+              ← Retour
+            </a>
+          </div>
+          <p className="cc-meta">Retiré du site : il n&apos;y a pas d&apos;aperçu.</p>
+          <Bandeau fait={fait} erreur={erreur} info={info} />
+          {gestes}
+        </div>
+      </Cadre>
+    );
+  }
   const { donneesGabarit2027 } = await import("@/app/[locale]/blog/_v2027/rendu-commun");
   // L'aperçu rend le <h1> de la page publique 2027. Seule une actualité illisible (aperçu absent)
   // n'en a pas : la fiche pose le sien.
@@ -220,6 +265,7 @@ export default async function PageFiche({
             <VoirSurLeSite lienSite={fiche.lienSite} />
           </div>
         ) : null}
+        {fiche.genre === "a" ? gestes : null}
         {fiche.genre === "j" && fiche.aRelire ? (
           <PointsEnDoute points={fiche.points ?? []} notes={fiche.notes} />
         ) : null}
