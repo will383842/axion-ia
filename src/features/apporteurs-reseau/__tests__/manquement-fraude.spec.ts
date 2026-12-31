@@ -25,6 +25,7 @@ const etat = vi.hoisted(() => ({
   reprises: [] as Array<Record<string, unknown>>,
   envoyes: [] as Array<Record<string, unknown>>,
   journal: [] as Array<Record<string, unknown>>,
+  pieces: [] as Array<Record<string, unknown>>,
   pdfs: [] as Array<Record<string, unknown>>,
   alertes: [] as Array<Record<string, unknown>>,
   r2Present: true,
@@ -147,12 +148,21 @@ vi.mock("@/lib/prisma", () => {
         return null;
       }),
       findMany: vi.fn(async () => []),
-      createMany: vi.fn(async () => ({ count: 0 })),
+      findUnique: vi.fn(
+        async (a: { where: { numero: string } }) =>
+          etat.pieces.find((p) => p["numero"] === a.where.numero) ?? null,
+      ),
+      createMany: vi.fn(async (a: { data: Array<Record<string, unknown>> }) => {
+        etat.pieces.push(...a.data);
+        return { count: a.data.length };
+      }),
     },
     apporteurReseau: {
       findUnique: vi.fn(async (a: { where: { id: string } }) => ({
         prenom: a.where.id === "APP2" ? "Paul" : "Claire",
         email: `${a.where.id.toLowerCase()}@exemple.fr`,
+        regimeTva: "franchise_293b",
+        numeroTva: null,
       })),
     },
     activityLog: {
@@ -182,6 +192,7 @@ vi.mock("@/lib/prisma", () => {
         commissionApporteur,
         $executeRaw: vi.fn(async () => 0),
         numeroEmis: { count: vi.fn(async () => 0) },
+        pieceAutofactureApporteur: prisma.pieceAutofactureApporteur,
       }),
   };
   return { prisma };
@@ -228,6 +239,7 @@ beforeEach(() => {
   etat.reprises = [];
   etat.envoyes = [];
   etat.journal = [];
+  etat.pieces = [];
   etat.pdfs = [];
   etat.alertes = [];
   etat.r2Present = true;
@@ -426,7 +438,9 @@ describe("relecture 3 de la PR 1371 (a1) : rattrapage des avoirs", () => {
     const emis = new Date("2026-10-01T08:00:00Z");
     etat.lignes = [ligne("b", "due", { autofactureNumero: "AXI-APP-2026-0001" })];
     await constater();
-    etat.lignes.find((l) => l.statut === "reprise")!.autofactureEmiseAt = emis;
+    etat.pieces.find((p) => p["genre"] === "avoir")!["emiseAt"] = emis;
+    // La commission a changé depuis (réimputation) : la reprise ne la relit pas.
+    etat.lignes.find((l) => l.statut === "reprise")!.autofactureEmiseAt = new Date("2027-01-04");
     etat.r2Panne = true;
     await expect(regenererAvoirsSansPiece(MAINTENANT)).resolves.toBe(0);
     etat.r2Panne = false;
