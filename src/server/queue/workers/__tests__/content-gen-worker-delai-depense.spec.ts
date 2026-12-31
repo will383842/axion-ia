@@ -345,6 +345,25 @@ describe("worker : délai maximal dépassé", { timeout: 60_000 }, () => {
     expect(h.etat.liberer).toHaveBeenCalledTimes(1);
   });
 
+  it("(iv ter) relance en file mais pas commencée : l'ancienne rend sa réservation", async () => {
+    await demarrer(1);
+    await depasserLeDelai();
+    relancer();
+    finir[0]!();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h.etat.liberer).toHaveBeenCalledTimes(1);
+  });
+
+  it("(iv quater) idem une fois la marque rendue au bout de 15 min", async () => {
+    await demarrer(1);
+    await depasserLeDelai();
+    await vi.advanceTimersByTimeAsync(16 * MINUTE);
+    relancer();
+    finir[0]!();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h.etat.liberer).toHaveBeenCalledTimes(1);
+  });
+
   it("(v) exécution normale : réservation libérée et contenu reprenable aussitôt", async () => {
     h.etat.surGenerateur = async () => undefined;
     await lancer();
