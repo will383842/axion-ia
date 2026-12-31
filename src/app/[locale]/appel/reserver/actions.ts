@@ -39,6 +39,7 @@ import { prevenir, signalerRepliPermanent } from "@/server/calendly/alertes-rese
 import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 import { checkRateLimit, reserverTentative } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
+import { cleDeComptage } from "@/lib/client-ip-core";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import {
   validerFormulaire,
@@ -197,7 +198,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
 
   // 1. Anti-inondation. Large par construction : il arrête une machine, pas un
   //    humain qui se trompe.
-  const flot = await checkRateLimit(`reserv-flot:${ip}`, ANTI_INONDATION);
+  const flot = await checkRateLimit(`reserv-flot:${cleDeComptage(ip)}`, ANTI_INONDATION);
   if (!flot.allowed) {
     // ⚠️ ON REND LA SAISIE, même ici. Premier jet : un objet vide, ce qui
     // paraissait sans conséquence puisque « c'est un robot ». Ça ne l'est pas —
@@ -360,7 +361,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       params,
     );
   }
-  const parConnexion = await checkRateLimit(`reserv:${ip}`, QUOTA_PAR_CONNEXION);
+  const parConnexion = await reserverTentative(`reserv:${cleDeComptage(ip)}`, QUOTA_PAR_CONNEXION);
   if (!parConnexion.allowed) {
     await parAdresse.rendre();
     await replier(
@@ -377,6 +378,17 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   }
 
   const r = await reserverCreneau(validation.demande);
+
+  // Seule une réservation faite, ou peut-être faite (« silence »), consomme une place.
+  if (
+    !r.ok &&
+    ["creneau_pris", "non_configure", "portee_manquante", "refus", "email_bloque"].includes(
+      r.raison,
+    )
+  ) {
+    await parAdresse.rendre();
+    await parConnexion.rendre();
+  }
 
   if (r.ok) {
     await effacerLaReprise();

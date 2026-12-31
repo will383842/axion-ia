@@ -170,3 +170,28 @@ describe("limites de fréquence de la réservation", () => {
     expect([...COMPTEURS.keys()].join(" ")).not.toContain("camille");
   });
 });
+
+describe("seule une réservation faite consomme une place", () => {
+  it("trois créneaux déjà pris : la quatrième tentative réserve", async () => {
+    reserverCreneau.mockResolvedValue({ ok: false, raison: "creneau_pris" });
+    for (let i = 0; i < 3; i++) await reserver("camille@exemple.fr");
+    reserverCreneau.mockResolvedValue(SUCCES);
+    expect(await reserver("camille@exemple.fr")).toContain("/appel/confirme");
+  });
+
+  it("sans réponse de l'agenda, la place reste prise", async () => {
+    reserverCreneau.mockResolvedValue({ ok: false, raison: "silence" });
+    for (let i = 0; i < 3; i++) await reserver("camille@exemple.fr");
+    reserverCreneau.mockClear();
+    await reserver("camille@exemple.fr");
+    expect(reserverCreneau).not.toHaveBeenCalled();
+  });
+
+  it("des adresses IPv6 d'un même réseau comptent pour une seule connexion", async () => {
+    for (let i = 0; i < 40; i++) {
+      adresse = `2001:db8:1:2::${(i + 1).toString(16)}`;
+      await reserver(`robot${i}@exemple.fr`);
+    }
+    expect(reserverCreneau.mock.calls.length).toBeLessThanOrEqual(20);
+  });
+});

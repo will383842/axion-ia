@@ -52,8 +52,8 @@ const HOTE = process.env.CLAMAV_HOST ?? "axion-clamav";
 const PORT = Number(process.env.CLAMAV_PORT ?? 3310);
 const DELAI_MS = 5 * 60 * 1000;
 
-/** Prudente : les réglages d'origine de l'antivirus, les plus bas. */
-const LIMITE_PAR_DEFAUT_MO = 25;
+/** La limite réelle de l'antivirus en production, en flux comme par fichier. */
+const LIMITE_PAR_DEFAUT_MO = 250;
 
 /**
  * Taille maximale que l'antivirus est réputé LIRE en entier (`ANTIVIRUS_TAILLE_SURE_MO`). Il peut

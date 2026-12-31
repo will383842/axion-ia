@@ -60,7 +60,7 @@ describe("limite de taille connue de l'antivirus", () => {
   it("sans réglage ou réglage illisible : la valeur prudente s'applique", () => {
     for (const v of ["", "abc", "0", "-5"]) {
       vi.stubEnv("ANTIVIRUS_TAILLE_SURE_MO", v);
-      expect(clamav.limiteAnalyseOctets()).toBe(25 * MO);
+      expect(clamav.limiteAnalyseOctets()).toBe(250 * MO);
     }
     vi.stubEnv("ANTIVIRUS_TAILLE_SURE_MO", "200");
     expect(clamav.limiteAnalyseOctets()).toBe(200 * MO);
