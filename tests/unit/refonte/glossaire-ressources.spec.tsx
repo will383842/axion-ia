@@ -192,7 +192,7 @@ describe("rendu serveur du glossaire", () => {
     expect(html).toContain("Rechercher un mot");
     expect(html).toMatch(/Comment <em[^>]*>lire<\/em> ce glossaire/);
     expect(html).toContain(`Les ${ALL_GLOSSARY_TERMS_EXTENDED.length} mots, famille par`);
-    expect(html).toContain("chez vous");
+    expect(html).toContain("dans votre entreprise");
     expect(html).toContain("Parlons-en.");
     expect((html.match(/<dt>/g) ?? []).length).toBe(ALL_GLOSSARY_TERMS_EXTENDED.length);
     expect((html.match(/"@type":"DefinedTerm"/g) ?? []).length).toBe(

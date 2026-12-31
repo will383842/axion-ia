@@ -445,3 +445,45 @@ describe("CadreV10 : la charte (lot DESIGN 1)", () => {
     expect(colonne).toContain("text-[var(--color-pep-jaune-clair)]");
   });
 });
+
+// Écran bas : le bas fixe du menu recouvrait « Mes commissions ». Les hauteurs elles-mêmes se mesurent au
+// navigateur ; cet essai tient la règle de hauteur, les cibles de 44 px et la taille du texte du menu.
+describe("menu de gauche sur écran bas", () => {
+  const BAS = "[@media(max-height:800px)]:";
+
+  it("profil sur une ligne, lignes et déconnexion à 44 px, texte du menu à 16 px", () => {
+    const html = cadre("commissions");
+    const panneau = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
+    expect(panneau).toContain(`${BAS}flex-row`);
+    const lignes = [...panneau.matchAll(/<a [^>]*class="(relative flex [^"]*)"/g)];
+    expect(lignes.length).toBeGreaterThanOrEqual(5);
+    for (const [, classe] of lignes) {
+      expect(classe).toContain(`${BAS}min-h-[44px]`);
+      expect(classe).toContain("text-[16px]");
+    }
+    expect(panneau).toMatch(/<summary class="[^"]*\[@media\(max-height:800px\)\]:min-h-\[44px\]/);
+  });
+
+  it("très bas : les titres de groupe restent lus, sans prendre de place", () => {
+    expect(cadre("accueil")).toContain("[@media(max-height:700px)]:sr-only");
+  });
+});
+
+describe("menu de gauche : tailles accordées aux autres menus", () => {
+  it("rien sous 14 px dans le menu ; lignes à 16, groupes à 14 ; colonne de 272 px", () => {
+    const html = cadre("commissions", { signeLe: new Date("2026-12-01T10:00:00Z") });
+    const panneau = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
+    const tailles = [...panneau.matchAll(/text-\[(\d+)px\]/g)].map((m) => Number(m[1]));
+    expect(Math.min(...tailles)).toBe(14);
+    expect(panneau).not.toMatch(/<a [^>]*class="relative flex [^"]*text-\[18px\]/);
+    expect(html).toContain("min-[900px]:grid-cols-[272px_minmax(0,1fr)]");
+  });
+
+  it("le téléphone garde 18 px : barre du bas et feuille « Plus »", () => {
+    const html = cadre("accueil");
+    const hors = html.slice(html.indexOf("</aside>"));
+    expect(hors).toContain("text-[1.125rem]");
+    expect(hors).toContain("text-[18px]");
+    expect(hors).not.toMatch(/text-\[1[0-7]px\]/);
+  });
+});

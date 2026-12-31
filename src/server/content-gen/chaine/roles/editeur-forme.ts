@@ -45,6 +45,8 @@ export type EntreeEdition = EntreeRedaction & {
   readonly article: ArticleRedige;
   /** Avis de l'expert : ceux de forme partent avec cet appel (aucun appel de plus). */
   readonly avis?: ReadonlyArray<Correction>;
+  /** Avis « à nuancer » du vérificateur : phrases à ramener à la source, avec ce même appel. */
+  readonly nuances?: ReadonlyArray<Correction>;
 };
 
 export type MotifRejetEdition =
@@ -91,6 +93,28 @@ export const SYSTEM_EDITEUR = [
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"directAnswer":"...","bodyHtml":"...","faq":[{"question":"...","answer":"..."}]}.',
 ].join("\n\n");
+
+/** Ajoutée à la consigne seulement s'il y a des phrases à ramener : exception à « sans changer le fond ». */
+const CONSIGNE_NUANCES =
+  "Exception à « ne change pas le fond » : ramène chaque phrase du bloc « phrases-a-ramener-a-la-source » à ce que dit l'extrait ou le dossier fourni avec elle, sans rien ajouter, en gardant ses nombres, ses années et ses liens. Si rien ne la soutient et qu'elle n'a ni nombre ni lien, supprime-la.";
+
+/** Une entrée par phrase : la remarque, l'extrait retrouvé et le fait du dossier de la même source. */
+function blocNuances(e: EntreeEdition): string {
+  return (e.nuances ?? [])
+    .map((c) => {
+      const { affirmation = "", nuance } = c.verification ?? {};
+      const dossier = e.faits
+        .filter((f) => f.url === nuance?.sourceUrl)
+        .map((f) => `${f.enonce} « ${f.extrait} »`);
+      return [
+        `${c.section} : « ${affirmation} »`,
+        ...(nuance?.remarque ? [`remarque : ${nuance.remarque}`] : []),
+        ...(nuance?.extrait ? [`extrait : « ${nuance.extrait} »`] : []),
+        ...(dossier.length > 0 ? [`dossier : ${dossier.join(" ; ")}`] : []),
+      ].join("\n");
+    })
+    .join("\n\n");
+}
 
 const sansBalises = (h: string) =>
   h
@@ -142,7 +166,10 @@ export async function editerForme(
   const { article } = e;
   const avant = analyserArticle(e, article);
   const reponse = await appelerRole(appel, compteur, "editeur", {
-    system: avecConsignes(SYSTEM_EDITEUR, e.consignes),
+    system: avecConsignes(
+      e.nuances?.length ? `${SYSTEM_EDITEUR}\n\n${CONSIGNE_NUANCES}` : SYSTEM_EDITEUR,
+      e.consignes,
+    ),
     user: [
       encadrerDonnees("reponse-directe", article.directAnswer),
       encadrerDonnees("article", article.bodyHtml),
@@ -157,6 +184,9 @@ export async function editerForme(
               e.avis.map((c) => `${c.section} : ${c.probleme} (${c.attendu})`).join("\n"),
             ),
           ]
+        : []),
+      ...(e.nuances?.length
+        ? [encadrerDonnees("phrases-a-ramener-a-la-source", blocNuances(e))]
         : []),
       `Plan à respecter : ${e.structure.planHn.map((p) => p.intitule).join(" / ")}`,
       `Liens internes permis : ${e.structure.liensInternes.join(", ") || "(aucun)"}`,

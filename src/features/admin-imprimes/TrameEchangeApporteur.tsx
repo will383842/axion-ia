@@ -14,6 +14,8 @@
 
 import type { ReactElement } from "react";
 
+import { departPropose } from "@/features/apporteurs-reseau/depart-six-mois";
+import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
 import { REGLE_REMBOURSEMENT, SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { formatAmount } from "@/content/pricing";
 
@@ -78,6 +80,8 @@ export function TrameEchangeApporteur({
   /** Le bouton « Imprimer » (client) : masqué à l'impression. */
   barre?: ReactElement;
 }) {
+  // Les 6 mois suivent le contrat qu'on ferait signer au candidat (audit d'argent n° 1).
+  const reservation = departPropose() === "reservation";
   return (
     <div className="trame-apporteur">
       {/* CSS statique de ce fichier (aucune valeur d'URL) : le texte d'un <style> serait échappé par React. */}
@@ -87,7 +91,7 @@ export function TrameEchangeApporteur({
       <h1>Trame d&apos;appel : apporteur d&apos;affaires, Journée IA</h1>
       <p className="sous">
         15 minutes en visio · il parle plus que vous · réponse par e-mail sous 48 h · mise à jour du
-        27/11/2026 (contrat 2.8)
+        30/12/2026
       </p>
       <div className="carte alerte">
         <h2>À savoir avant de décrocher (3 points)</h2>
@@ -203,7 +207,7 @@ export function TrameEchangeApporteur({
                 <td>
                   <b>Prix</b>
                 </td>
-                <td>1 490 € HT, prix public, le même pour tous.</td>
+                <td>1 490 € HT en France métropolitaine, prix public.</td>
               </tr>
               <tr>
                 <td>
@@ -302,12 +306,17 @@ export function TrameEchangeApporteur({
               qui vous avez vraiment parlé. Elle vous est gardée 60 jours.
             </div>
             <div className="etape">
-              <b>3 · Elle prend rendez-vous</b>Dès son 1er rendez-vous avec Axion IA (pris dans les
-              60 jours) ou sa 1re commande, elle est à vous pour 6 mois.
+              <b>3 · Elle prend rendez-vous</b>
+              {reservation
+                ? "Dès qu'elle réserve son 1er rendez-vous avec Axion-IA.com (dans les 60 jours) ou signe sa 1re commande, elle est à vous pour 6 mois à compter de ce jour."
+                : "Dès son 1er rendez-vous avec Axion-IA.com (pris dans les 60 jours) ou sa 1re commande, elle est à vous pour 6 mois."}
             </div>
             <div className="etape">
               <b>4 · Vous êtes payé</b>quand le client a payé 100 % de la facture. On prépare votre
-              facture à votre place. Virement sous 30 jours au plus tard.
+              facture à votre place.{" "}
+              {contrat2_13Actif()
+                ? "Virement au plus tard le 10 du mois suivant."
+                : "Virement sous 30 jours au plus tard."}
             </div>
           </div>
           <ul className="p">
@@ -407,9 +416,11 @@ export function TrameEchangeApporteur({
             <tr>
               <td>« Et si le client signe tard ? »</td>
               <td>
-                Une fois validée (1er rendez-vous ou commande), l&apos;entreprise reste à son nom 6
-                mois : ses commandes signées dans ce délai sont commissionnées. Prolongeable une
-                fois de 3 mois (contrat, art. 3.4).
+                {reservation
+                  ? "Une fois validée (réservation du 1er rendez-vous, ou commande), l'entreprise reste à son nom 6 mois à compter de ce jour"
+                  : "Une fois validée (1er rendez-vous ou commande), l'entreprise reste à son nom 6 mois"}{" "}
+                : les commandes d&apos;une prestation de sa grille, signées dans ce délai, sont
+                commissionnées. Prolongeable une fois de 3 mois (contrat, art. 3.4).
               </td>
             </tr>
             <tr>

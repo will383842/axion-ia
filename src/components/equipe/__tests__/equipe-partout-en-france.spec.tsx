@@ -62,7 +62,7 @@ describe("EquipePartoutEnFrance", () => {
   it.each(PROFILS)("%s : carte, liens fiche, lien /equipe, pas de photo", (_n, fiches) => {
     const { container } = render(<EquipePartoutEnFrance fiches={fiches} />);
     expect(container.querySelector("h2")?.textContent).toBe(
-      "Votre interlocuteur Axion-IA.com près de chez vous",
+      "Votre interlocuteur Axion-IA.com près de votre entreprise",
     );
     expect(container.querySelectorAll("[data-carte-france-unique]")).toHaveLength(1);
     expect(container.querySelector("img")).toBeNull();

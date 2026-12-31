@@ -117,7 +117,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-automatisation-prix": {
     id: "ref-automatisation-prix",
     question: "Combien coûte une automatisation IA pour une PME ?",
-    reponse: `Une automatisation IA pour une PME est facturée sur devis écrit et forfaitaire, fixé avant de commencer, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place d’au moins ${SEUIL_DEVIS} HT, pour une solution recommandée dans votre rapport, signé dans les 60 jours, jamais d’une formation. Premier pas : un échange gratuit et sans engagement.`,
+    reponse: `Une automatisation IA pour une PME est facturée sur devis écrit, après un échange, sans heures qui tournent, selon les outils à relier et le volume traité. Les {{PRIX}} de la Journée IA sont déduits d’un devis d’automatisation ou de mise en place d’au moins ${SEUIL_DEVIS} HT, pour une solution recommandée dans votre rapport, signé dans les 60 jours, jamais d’une formation. Premier pas : un échange gratuit et sans engagement.`,
     sujet: "automatisation IA",
     source: "src/content/implementation-fr-overrides.ts",
   },
@@ -174,7 +174,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-partout-france",
     question: "Axion-IA.com intervient-il partout en France ?",
     reponse:
-      "Axion-IA.com intervient partout en France, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
+      "Axion-IA.com intervient partout en France, dans vos locaux. La Journée IA, la formation et l’audit se déroulent sur place ; le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
     sujet: "Axion-IA.com",
     source: "src/content/offre.ts",
   },

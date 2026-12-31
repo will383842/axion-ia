@@ -43,6 +43,7 @@ import { TEXTES_ACCUEIL_V10 as ACC } from "./textes-v10/accueil";
 import {
   dateLongue,
   TEXTES_ANCIENS as A,
+  commentSelonContrat,
   TEXTES_VERSEMENT_AU_DIX as D,
   TEXTES_COMMISSIONS_V10 as T,
   TEXTES_PART_PARRAINAGE_V10 as P,
@@ -70,7 +71,10 @@ export function VueMesCommissionsV10({
   sousContrat,
   challenges = null,
   accord,
+  contrat2_13 = false,
 }: {
+  /** La personne relève du contrat 2.13 : sa phrase sur les primes. Absent : le texte actuel. */
+  contrat2_13?: boolean;
   /** Carte « faites la facture de ma prime », en tête ; absente : la page d'avant. */
   accord?: React.ReactNode;
   /** `pieces` : absent, les deux pièces du versement sont demandées. */
@@ -166,6 +170,7 @@ export function VueMesCommissionsV10({
   const feuille = tete && "quand" in tete ? feuilleDuVersement(vue, maintenant) : null;
   const carteVirement = (v: (typeof virements)[number]) => (
     <ChiffreProchainVersement
+      auDix={!!vue.versementMensuel?.auDix}
       key={v.numero}
       v={v}
       contexte={contexte}
@@ -302,6 +307,7 @@ export function VueMesCommissionsV10({
                   dedans.map(carteVirement)
                 ) : premier ? (
                   <ChiffreProchainVersement
+                    auDix={!!vue.versementMensuel?.auDix}
                     v={premier}
                     contexte={contexte}
                     titre={null}
@@ -320,6 +326,7 @@ export function VueMesCommissionsV10({
                           .slice(1)
                           .map((v) => (
                             <ChiffreProchainVersement
+                              auDix={!!vue.versementMensuel?.auDix}
                               key={v.numero}
                               v={v}
                               contexte={contexte}
@@ -390,6 +397,7 @@ export function VueMesCommissionsV10({
           ) : (
             virements.map((v, i) => (
               <ChiffreProchainVersement
+                auDix={!!vue.versementMensuel?.auDix}
                 key={v.numero}
                 v={v}
                 contexte={contexte}
@@ -458,7 +466,10 @@ export function VueMesCommissionsV10({
           }
         >
           <div className="sb-bloc" data-fond="blanc">
-            {(vue.versementMensuel?.auDix ? D.comment : A.comment).map((l) => (
+            {commentSelonContrat(
+              vue.versementMensuel?.auDix ? D.comment : A.comment,
+              contrat2_13,
+            ).map((l) => (
               <p key={l} className="text-[18px]">
                 {l}
               </p>

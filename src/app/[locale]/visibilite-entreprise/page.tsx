@@ -433,7 +433,7 @@ export default async function VisibiliteClient({ params }: Props) {
         tone="paper"
         eyebrow={isFr ? "Partout en France" : "Across France"}
         title={isFr ? "Partout en France," : "Across France,"}
-        titleEm={isFr ? "près de chez vous" : "near you"}
+        titleEm={isFr ? "près de votre entreprise" : "near you"}
         description={isFr ? "Retrouvez nos pages par ville :" : "Browse our pages by city:"}
       >
         <ul role="list" className="flex flex-wrap gap-x-2 gap-y-2.5">

@@ -207,7 +207,7 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: {
       default: isFr
-        ? "Axion-IA.com — L’IA chez vous, partout en France"
+        ? "Axion-IA.com — L’IA dans votre entreprise, partout en France"
         : "Axion-IA.com — AI at your company, across France",
       template: "%s · Axion-IA.com",
     },

@@ -252,7 +252,8 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
     async () => {
       const t = pdftotext(await rendreAideMemoirePdf(a), []).replace(/\s+/g, " ");
       expect(t).toContain("Pour vous seul · à ne jamais remettre à un client");
-      expect(t).toContain("collaborateur Axion-IA.com");
+      expect(t).toContain("apporteur d’affaires indépendant");
+      expect(t).not.toContain("aucun autre");
       expect(t).not.toMatch(
         /Votre contact|Scannez|Collaboratrice Axion-IA\.com\s*Les collaborateurs/,
       );
@@ -283,7 +284,7 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
         "Le remboursement",
         "Les détails de la mission",
       ]);
-      expect(a.motJuste.mot).toBe("collaborateur Axion-IA.com");
+      expect(a.motJuste.mot).toBe("apporteur d’affaires indépendant");
     });
     it("aucun « ! », aucun mot interdit, aucun montant ; « Axion-IA.com » en entier", () => {
       expect(texte).not.toContain("!");

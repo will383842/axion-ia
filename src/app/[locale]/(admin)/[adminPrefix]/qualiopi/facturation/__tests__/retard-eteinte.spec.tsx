@@ -40,12 +40,12 @@ vi.mock("@/components/admin/qualiopi/RegenererFacturePdfButton", () => ({
   RegenererFacturePdfButton: () => null,
 }));
 vi.mock("@/lib/prisma", () => {
-  type Where = { statut?: unknown; id?: { notIn?: string[] } };
+  type Where = { statut?: unknown; id?: { in?: string[] } };
   const lire = (where: Where = {}) =>
     etat.factures.filter(
       (f) =>
         (typeof where.statut !== "string" || f["statut"] === where.statut) &&
-        !(where.id?.notIn ?? []).includes(f["id"] as string),
+        (where.id?.in === undefined || where.id.in.includes(f["id"] as string)),
     );
   const modele = (nom: string) =>
     new Proxy(
@@ -182,6 +182,27 @@ describe("facturation — factures éteintes par avoir", () => {
     expect(page).not.toContain("AXI-FAC-CENTIME");
     expect(page).not.toContain("AXI-FAC-ANNULEE");
     expect(page).toContain("1 facture · page 1 / 1");
+  });
+});
+
+describe("facturation — filtre et badge « En retard » suivent la date", () => {
+  const jeu = () => [
+    { ...facture("ECHUE", null), statut: "emise" },
+    { ...facture("AVENIR", null), echeanceAt: new Date("2999-01-01T00:00:00Z") },
+  ];
+
+  it("la liste filtrée garde l'échue encore « émise » et écarte la non échue", async () => {
+    etat.factures = jeu();
+    const page = await afficher({ statut: "en_retard" });
+    expect(page).toContain("AXI-FAC-ECHUE");
+    expect(page).not.toContain("AXI-FAC-AVENIR");
+    expect(cartes()).toEqual(["en_retard"]);
+  });
+
+  it("le badge d'une ligne dit la même chose", async () => {
+    etat.factures = jeu();
+    await afficher({});
+    expect(cartes()).toEqual(["en_retard", "emise"]);
   });
 });
 

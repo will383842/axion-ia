@@ -69,7 +69,11 @@ describe.skipIf(!poppler)("texte imprimé des fiches : aucun mot interdit", () =
     }
   }
   it("aide-mémoire", async () => {
-    const brut = texte(await rendreAideMemoirePdf(textesAideMemoire()));
+    // Seule exception (audit d'argent n° 4, article 22 bis.3) : là où l'apporteur parle en son nom, le mot du
+    // contrat. Partout ailleurs, « indépendant » reste interdit.
+    const brut = texte(await rendreAideMemoirePdf(textesAideMemoire()))
+      .replace(/\s+/g, " ")
+      .replace(/apporteur d’affaires indépendant|apporteuse d’affaires indépendante/g, "");
     expect(brut.length).toBeGreaterThan(100);
     for (const [nom, re] of INTERDITS) expect(brut, nom).not.toMatch(re);
   }, 60_000);

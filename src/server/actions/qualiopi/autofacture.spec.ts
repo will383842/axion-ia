@@ -239,7 +239,10 @@ describe("🔴 la fenêtre de contestation ne s'ouvre QUE si l'envoi part", () =
     expect(data["autofactureTransmiseAt"]).toBeInstanceOf(Date);
     const terme = data["contestationAvantAt"] as Date;
     const transmise = data["autofactureTransmiseAt"] as Date;
-    expect(Math.round((terme.getTime() - transmise.getTime()) / 86_400_000)).toBe(8);
+    // Huit jours pleins, puis le reste du huitième (terme en fin de journée à Paris).
+    const jours = (terme.getTime() - transmise.getTime()) / 86_400_000;
+    expect(jours).toBeGreaterThanOrEqual(8);
+    expect(jours).toBeLessThan(9.1);
   });
 
   it("🔴 e-mail GARÉ pour validation → aucune fenêtre ouverte", async () => {

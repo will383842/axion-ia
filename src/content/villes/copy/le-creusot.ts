@@ -28,8 +28,8 @@ export const LE_CREUSOT_COPY: VilleCopy = {
       en: "Audit IA au Creusot : diagnostic pour TPE et PME sous-traitantes des grands donneurs d'ordre locaux. Cas d'usage typiques : maintenance prédictive, contrôle qualité visuel, optimisation OF, traçabilité documentaire ISO 9001/EN 9100. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site au Creusot : ateliers pour PME mécaniques, métallurgistes et bureaux d'études du Technoparc. Équipes autonomes sur outils IA métier. Nous nous déplaçons chez vous, partout en France.",
-      en: "Interventions IA sur site au Creusot : ateliers pour PME mécaniques, métallurgistes et bureaux d'études du Technoparc. Équipes autonomes sur outils IA métier. Nous nous déplaçons chez vous, partout en France.",
+      fr: "Interventions IA sur site au Creusot : ateliers pour PME mécaniques, métallurgistes et bureaux d'études du Technoparc. Équipes autonomes sur outils IA métier. Nous nous déplaçons dans votre entreprise, partout en France.",
+      en: "Interventions IA sur site au Creusot : ateliers pour PME mécaniques, métallurgistes et bureaux d'études du Technoparc. Équipes autonomes sur outils IA métier. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     implementation: {
       fr: "Implémentation IA au Creusot : maintenance prédictive sur lignes Framatome/Alstom, contrôle qualité visuel par vision, classification documents techniques aéronautiques Safran, agents IA réponse appels d'offres. Code custom industriel, compatible exigences nucléaires/ferroviaires.",

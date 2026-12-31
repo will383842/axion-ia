@@ -61,6 +61,23 @@ export const TEXTES_ANCIENS = {
   ],
 } as const;
 
+/**
+ * Contrat 2.13 SEULEMENT (art. 4.5) : la prime versée reste acquise (audit d'argent n° 11). Les autres
+ * contrats gardent la phrase du fondateur ci-dessus.
+ */
+export const PRIMES_2_13 =
+  "Une prime déjà versée vous reste acquise, sauf fraude ou erreur. Avant le versement, une Journée annulée, remboursée ou impayée ne compte plus.";
+
+/** « Comment lire cette page » : la phrase des primes suit le contrat de la personne. */
+export function commentSelonContrat(
+  lignes: readonly string[],
+  contrat2_13: boolean,
+): readonly string[] {
+  if (!contrat2_13) return lignes;
+  const i = lignes.indexOf("Pour vos primes :");
+  return lignes.map((l, n) => (n === i + 1 ? PRIMES_2_13 : l));
+}
+
 /** Versement mensuel, contrat 2.13 : les trois phrases qui disaient « 30 jours ». */
 export const TEXTES_VERSEMENT_AU_DIX = {
   comment: TEXTES_ANCIENS.comment.map((l) =>
@@ -68,6 +85,7 @@ export const TEXTES_VERSEMENT_AU_DIX = {
   ),
   versementAVenir: `À venir, ${LIBELLE_VERSEMENT_AU_DIX}.`,
   versementGrille: `Le versement se fait ${LIBELLE_VERSEMENT_AU_DIX}.`,
+  virementGroupe: `Versement ${LIBELLE_VERSEMENT_AU_DIX}.`,
 } as const;
 
 export const TEXTES_COMMISSIONS_V10 = {

@@ -357,8 +357,8 @@ function ReserveBigCta({
                 ? "Sur devis."
                 : "On quote."}{" "}
             {isFr
-              ? "Confirmation immédiate, paiement 50 % à la réservation."
-              : "Immediate confirmation, 50 % payment on booking."}
+              ? "Confirmation immédiate. Les conditions de paiement figurent sur votre devis."
+              : "Immediate confirmation. Payment terms are set out in your quote."}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             {/* Sprint 14.10.7 fix Will (2026-05-11) : un seul CTA — le bouton

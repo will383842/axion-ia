@@ -43,8 +43,8 @@ export function ficheAideMemoire(
     motJuste: {
       titre: "Le mot juste",
       intro: "Vous vous présentez ainsi :",
-      mot: "collaborateur Axion-IA.com",
-      note: "Au féminin : collaboratrice. Ce mot, et aucun autre.",
+      mot: "apporteur d’affaires indépendant",
+      note: "Pour Axion-IA.com. Au féminin : apporteuse d’affaires indépendante.",
     },
     parcours: {
       titre: "Le parcours, ",

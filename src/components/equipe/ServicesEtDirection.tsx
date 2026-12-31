@@ -12,7 +12,7 @@ import { avecMarque } from "./marque";
 
 /** Phrase de la carte « La Journée IA » : le résultat d'abord (court : le détail est sur la page de l'offre). */
 const PHRASE_JOURNEE =
-  "Une journée chez vous pour repérer les tâches que l'IA peut alléger, et repartir avec un plan d'action.";
+  "Une journée sur place pour repérer les tâches que l'IA peut alléger, et repartir avec un plan d'action.";
 
 /** Les quatre temps de la Journée IA, sans heure affichée (le rapport chiffré vient après la journée). */
 const PASTILLES_JOURNEE: ReadonlyArray<{ moment: string; texte: string }> = [
@@ -42,7 +42,7 @@ const COPIE_SERVICES: Readonly<
 > = {
   implementation: {
     titre: "Intégrer l'IA dans vos outils",
-    texte: "Automatisations et assistants, installés chez vous.",
+    texte: "Automatisations et assistants, installés dans votre entreprise.",
     lien: "L'intégration",
     ill: "ill-integrer",
   },

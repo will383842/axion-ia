@@ -20,6 +20,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "../../../../../prisma/generated/client";
 import {
   DELAI_CONNEXION_FILE_MS,
   DELAI_ECRITURE_JOURNAL_MS,
@@ -37,6 +38,12 @@ import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import { refusReglesFormules } from "@/server/qualiopi/devis/regles-commerciales";
 import { marquerDevisEnvoye } from "@/server/qualiopi/devis/marquer-devis-envoye";
 import { devisDansSaValidite, limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
+import {
+  messageValiditeBrouillon,
+  messageValiditeEnvoye,
+  type DevisPourValidite,
+} from "@/server/qualiopi/devis/message-validite-depassee";
+import { devisAEstimationTiersFigee } from "@/components/admin/qualiopi/devis-validite";
 import { pasSigneParLeClient } from "@/server/qualiopi/devis/pas-signe-par-le-client";
 import {
   MOTIF_RELANCE_DEVIS_PERIME,
@@ -73,8 +80,16 @@ const MSG_PIECE =
 const MSG_PIECE_DIFFERENTE =
   "La pièce du devis a changé : refusez cet e-mail et renvoyez depuis le devis.";
 const MSG_SIGNE = "Le client a déjà signé ce devis : refusez cet e-mail.";
-const MSG_RENVOI_PERIME =
-  "La validité du devis est dépassée : prolongez-la, puis préparez un nouvel e-mail (aucun lien n'est créé).";
+/** Refus d'un e-mail en attente : devis déjà envoyé (renvoi ou relance), validité passée. */
+const msgRenvoiPerime = (devis: DevisPourValidite): string =>
+  devisAEstimationTiersFigee(devis)
+    ? `${messageValiditeEnvoye(devis)} Aucun lien n'est créé.`
+    : "La validité du devis est dépassée : prolongez-la, puis préparez un nouvel e-mail (aucun lien n'est créé).";
+/** Refus d'un premier envoi : devis en brouillon, validité passée. */
+const msgPremierEnvoiPerime = (devis: DevisPourValidite): string =>
+  devisAEstimationTiersFigee(devis)
+    ? `Refusez cet e-mail. ${messageValiditeBrouillon(devis)} Aucun lien n'est créé.`
+    : "La date de validité du devis est passée : refusez cet e-mail, prolongez la date, puis renvoyez le devis (aucun lien n'est créé).";
 /** Clé R2 d'un PDF de devis : `documents/<année à 4 chiffres>/devis/<numéro de la pièce>.pdf`
  *  (même construction que `generateDocument` et `sendDevisAction`). */
 const FORME_CLE_PDF = /^documents\/\d{4}\/devis\/([^/]+)\.pdf$/;
@@ -302,7 +317,7 @@ export async function envoyerAvecLienALEnvoi<R extends VerdictEnfilage = Verdict
   if (marqueur === null) {
     if (estRelanceDevis) {
       const motif = await motifRelanceDevisSansObjet(prisma, ligne.entityId, new Date());
-      if (motif !== null) return refus(motifALApprobation(motif));
+      if (motif !== null) return refus(await motifALApprobation(prisma, ligne.entityId, motif));
       const delai = await motifDelaiClient(prisma, ligne.entityId);
       if (delai !== null) return refus(delai);
       // Mêmes contrôles qu'avec un marqueur : adresse du contact et PDF joint encore actuels.
@@ -338,8 +353,19 @@ export async function envoyerAvecLienALEnvoi<R extends VerdictEnfilage = Verdict
  * À l'approbation, la ligne passe « refusé » : « prolongez-la d'abord ou refusez cette relance » serait
  * impossible à suivre. Les autres motifs du module sont repris tels quels.
  */
-function motifALApprobation(motif: string): string {
-  return motif === MOTIF_RELANCE_DEVIS_PERIME ? MSG_RENVOI_PERIME : motif;
+async function motifALApprobation(
+  tx: Prisma.TransactionClient,
+  devisId: string,
+  motif: string,
+): Promise<string> {
+  if (motif !== MOTIF_RELANCE_DEVIS_PERIME) return motif;
+  const devis = await tx.devis.findUnique({
+    where: { id: devisId },
+    select: { offreSha256: true, financementSuggere: true, montantOpcoEstimeCents: true },
+  });
+  return msgRenvoiPerime(
+    devis ?? { offreSha256: null, financementSuggere: null, montantOpcoEstimeCents: null },
+  );
 }
 
 /** Le client a demandé un délai encore en cours : la relance est refusée, avec la date. */
@@ -423,6 +449,9 @@ async function premierEnvoi<R extends VerdictEnfilage>(a: {
               replacesDevisId: true,
               replacesDevis: { select: { statut: true, documentGenereId: true } },
               dateValidite: true,
+              offreSha256: true,
+              financementSuggere: true,
+              montantOpcoEstimeCents: true,
               client: {
                 select: {
                   raisonSociale: true,
@@ -474,6 +503,10 @@ async function premierEnvoi<R extends VerdictEnfilage>(a: {
           if (devis.statut !== "brouillon") return refus(MSG_PAS_BROUILLON);
           if (devis.updatedAt.getTime() !== new Date(marqueur.devisUpdatedAt).getTime()) {
             return refus(MSG_MODIFIE);
+          }
+          // Validité passée pendant l'attente : aucun lien n'est créé.
+          if (!devisDansSaValidite(devis.dateValidite, new Date())) {
+            return refus(msgPremierEnvoiPerime(devis));
           }
           if (
             await versionRemplaceeBloqueEmission(tx, {
@@ -789,7 +822,7 @@ async function renvoi<R extends VerdictEnfilage>(a: {
         // propre → refus avec le motif du module, AVANT tout jeton et tout envoi.)
         if (ligne.template === GABARIT_RELANCE_DEVIS) {
           const motif = await motifRelanceDevisSansObjet(tx, marqueur.devisId, new Date());
-          if (motif !== null) return refus(motifALApprobation(motif));
+          if (motif !== null) return refus(await motifALApprobation(tx, marqueur.devisId, motif));
           const delai = await motifDelaiClient(tx, marqueur.devisId);
           if (delai !== null) return refus(delai);
         }
@@ -805,6 +838,9 @@ async function renvoi<R extends VerdictEnfilage>(a: {
             offre: true,
             documentGenereId: true,
             dateValidite: true,
+            offreSha256: true,
+            financementSuggere: true,
+            montantOpcoEstimeCents: true,
             fichierPdfUrl: true,
             client: {
               select: {
@@ -824,7 +860,7 @@ async function renvoi<R extends VerdictEnfilage>(a: {
           devis.dateValidite instanceof Date &&
           !devisDansSaValidite(devis.dateValidite, new Date())
         ) {
-          return refus(MSG_RENVOI_PERIME);
+          return refus(msgRenvoiPerime(devis));
         }
         if (devis.documentGenereId !== marqueur.documentGenereId) {
           return refus(MSG_PIECE_DIFFERENTE);

@@ -64,7 +64,7 @@ export const TEXTES_CHALLENGE_V10 = {
   corrigee: "Montant corrigé par Axion-IA.com. Une question ? Écrivez-nous.",
   suspendue: "Versement suspendu pour le moment. Le détail est dans « Mes commissions ».",
   surSaFacture:
-    "Pour le versement, envoyez-nous votre facture une fois la prime validée. Voyez « Mes commissions ».",
+    "Pour le versement, voyez « Mes commissions » : nous y disons si nous attendons une facture de vous.",
   suspenduLe: (le: string) => premierDuMois(`Challenge suspendu le ${le}`),
   prixMinimum: "Une Journée facturée sous le prix minimum du règlement ne compte pas.",
   communTitre: "Pour tous ces challenges",

@@ -219,8 +219,10 @@ describe("accueil v2027 : structure et SEO", () => {
     const moyen = /<span class="hx-moyen">[\s\S]*?<\/span>/.exec(h1)?.[0] ?? "";
     expect(lu(surtitre)).toBe("Entreprises · associations · collectivités · administrations");
     expect(lu(gain)).toBe("Plus de rentabilité, moins de charges.");
-    expect(lu(moyen)).toBe("Mettez l’IA au travail chez vous.");
-    expect(lu(h1)).toBe("Plus de rentabilité, moins de charges. Mettez l’IA au travail chez vous.");
+    expect(lu(moyen)).toBe("Mettez l’IA au travail dans votre entreprise.");
+    expect(lu(h1)).toBe(
+      "Plus de rentabilité, moins de charges. Mettez l’IA au travail dans votre entreprise.",
+    );
     // le surtitre précède le titre, et il n'y en a qu'un
     expect(hero.indexOf('class="hx-sur"')).toBeGreaterThan(-1);
     expect(hero.indexOf('class="hx-sur"')).toBeLessThan(hero.indexOf("<h1"));
@@ -242,7 +244,7 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(tout).toContain("background:var(--color-terracotta)");
     expect(tout).toMatch(/\.p27 \.hx-sur\{order:0;/);
     expect(tout).toMatch(/\.p27 \.hx-sur-l\{display:block;white-space:nowrap\}/);
-    // jamais plus petit que 1rem, jamais plus gros que la ligne « Mettez l’IA au travail chez vous. »
+    // jamais plus petit que 1rem, jamais plus gros que la ligne « Mettez l’IA au travail dans votre entreprise. »
     expect(tout).toMatch(/font:800 1rem\/1\.3 var\(--font-sans\)/);
     expect(tout).toContain("font-size:clamp(1.125rem,.9rem + .5vw,1.3125rem)");
     // l'ancienne pastille du héros n'est plus stylée
@@ -311,7 +313,7 @@ describe("accueil v2027 : structure et SEO", () => {
       ),
     ).toBe(true);
     expect(premiere).toMatch(/remboursée intégralement, sous conditions/);
-    // le prix reste dans le bloc « Une journée chez vous », dans la FAQ et dans la description
+    // le prix reste dans le bloc « Une journée dans votre entreprise », dans la FAQ et dans la description
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€");
     const journee = html.slice(html.indexOf('id="journee"'));

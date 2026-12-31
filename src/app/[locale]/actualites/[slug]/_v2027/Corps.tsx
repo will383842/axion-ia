@@ -502,7 +502,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       ) : null}
 
       <AppelFinal2027
-        titre={{ avant: "Un sujet à regarder ", accent: "chez vous", apres: "\u00a0?" }}
+        titre={{ avant: "Un sujet à regarder ", accent: "dans votre entreprise", apres: "\u00a0?" }}
         depuis="actualite"
       />
     </CadrePage2027>

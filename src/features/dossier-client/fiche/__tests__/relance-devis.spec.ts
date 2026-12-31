@@ -253,7 +253,10 @@ describe("relance de devis (lot B9)", () => {
   });
 
   it("devis envoyé mais périmé : erreur claire, rien garé", async () => {
-    m.devis.mockResolvedValue({ ...DEVIS_ENVOYE, dateValidite: new Date(Date.now() - 1000) });
+    m.devis.mockResolvedValue({
+      ...DEVIS_ENVOYE,
+      dateValidite: new Date(Date.now() - 2 * 86_400_000),
+    });
     const url = await lancer();
     expect(url).toContain(ERREUR_DEVIS_PERIME);
     expect(m.garer).not.toHaveBeenCalled();

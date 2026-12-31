@@ -69,6 +69,16 @@ export function ajouterJoursPiece(emission: Date, jours: number): Date {
   return new Date(brut.getTime() + ecartParis(emission) - ecartParis(brut));
 }
 
+/**
+ * Dernier instant du jour de PARIS où tombe `instant` : terme d'un « inclus » écrit
+ * à l'heure de Paris. Avant comme après `BASCULE` : ce n'est pas une date de pièce.
+ */
+export function finJourParis(instant: Date): Date {
+  const jour = new Date(instant.getTime() + ecartParis(instant)).toISOString().slice(0, 10);
+  const utc = new Date(`${jour}T23:59:59.999Z`);
+  return new Date(utc.getTime() - ecartParis(utc));
+}
+
 /** Premier instant de l'exercice `annee` : bornes des exports comptables. */
 export function debutAnneePiece(annee: number): Date {
   const utc = new Date(Date.UTC(annee, 0, 1));

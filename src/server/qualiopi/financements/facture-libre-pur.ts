@@ -16,6 +16,7 @@ import {
   htLigneCents,
 } from "@/server/qualiopi/legal/tva";
 import { activitesDansPerimetreQualiopi } from "@/server/qualiopi/perimetre";
+import { eurosFr } from "@/server/qualiopi/financements/euros-fr";
 import type { RegimeTva } from "@/server/qualiopi/legal/tva";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 
@@ -247,7 +248,7 @@ export function planifierFacturationDevis(input: {
     if (montantAcompteHtCents > restantHtCents) {
       return {
         ok: false,
-        erreur: `Acompte de ${input.acomptePercent} % (${(montantAcompteHtCents / 100).toFixed(2)} € HT) supérieur au restant à facturer (${(restantHtCents / 100).toFixed(2)} € HT).`,
+        erreur: `Acompte de ${input.acomptePercent} % (${eurosFr(montantAcompteHtCents)} HT) supérieur au restant à facturer (${eurosFr(restantHtCents)} HT).`,
       };
     }
     return {

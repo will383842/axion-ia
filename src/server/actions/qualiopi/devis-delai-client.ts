@@ -16,7 +16,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { donneesJournalQualiopi, requireAdminWrite } from "@/server/actions/qualiopi/_guards";
-import { lireJourIso, minuitParisUtc } from "@/server/qualiopi/devis/date-validite";
+import { lireJourIso, devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 import {
   ACTION_DELAI_CLIENT_DEMANDE,
   ACTION_DELAI_CLIENT_LEVE,
@@ -68,7 +68,7 @@ export async function demanderDelaiClientAction(input: {
     select: { statut: true, numero: true, dateValidite: true },
   });
   if (!lu) return { error: "Ce devis est introuvable." };
-  if (lu.statut !== "envoye" || lu.dateValidite.getTime() < maintenant.getTime()) {
+  if (lu.statut !== "envoye" || !devisDansSaValidite(lu.dateValidite, maintenant)) {
     return { error: "Seul un devis envoyé et encore valable peut recevoir un délai." };
   }
 
@@ -88,7 +88,7 @@ export async function demanderDelaiClientAction(input: {
     };
   }
   if (jourTexte < bornes.min || jourTexte > bornes.max) {
-    const jourValidite = new Date(minuitParisUtc(lu.dateValidite)).toISOString().slice(0, 10);
+    const jourValidite = lu.dateValidite.toISOString().slice(0, 10); // jour imprimé
     const suite =
       bornes.max === jourValidite
         ? ` (la validité du devis s'arrête le ${lisible(jourValidite)})`

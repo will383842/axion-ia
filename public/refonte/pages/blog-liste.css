@@ -2,8 +2,8 @@
  * Page liste du blog (/fr/blog) : finition D, 22/12/2026. Feuille à part, liée par le seul hub : `blog.css` est partagée
  * avec le gabarit d'article et tient un plafond de poids (10 Ko gzip, tests/unit/refonte/blog.spec.tsx).
  *
- * Grille des derniers articles en sous-grille (subgrid) : sur une même ligne, rubrique, titre, chapô et date de chaque
- * carte s'alignent, que le titre tienne sur une ou deux lignes. Au téléphone la grille est un défilement : rien ne change.
+ * Grille des derniers articles en sous-grille (subgrid) : sur une même ligne, rubrique, titre, chapô, date et crédit
+ * photo de chaque carte s'alignent, que le titre tienne sur une ou deux lignes. Au téléphone la grille est un défilement : rien ne change.
  */
 @media (min-width: 768px) {
   .p27 .bgp #derniers .b-grille {
@@ -12,7 +12,7 @@
   .p27 .bgp #derniers .b-grille > li {
     display: grid;
     grid-template-rows: subgrid;
-    grid-row: span 5;
+    grid-row: span 6;
     row-gap: var(--s-3);
   }
   .p27 .bgp #derniers .b-card {
@@ -37,6 +37,10 @@
   }
   .p27 .bgp #derniers .b-card .b-meta {
     grid-row: 4;
+  }
+  /* Crédit de la photo : sa propre rangée, sinon il s'écrit par-dessus la date. */
+  .p27 .bgp #derniers .b-card .bl-credit {
+    grid-row: 5;
   }
 }
 
