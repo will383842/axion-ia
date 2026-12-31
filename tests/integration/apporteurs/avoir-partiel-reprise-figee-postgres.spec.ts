@@ -72,6 +72,9 @@ const court = () => randomUUID().slice(0, 12);
 const numeroPiece = (annee: number) => `AXI-APP-${annee}-${randomInt(1_000_000, 9_999_999)}`;
 const EMISE_F = new Date("2026-12-01T09:00:00Z");
 const EN_2027 = new Date("2027-01-04T09:00:00Z");
+/** Le passage qui reprend : plus de 15 minutes après toute émission faite pendant l'essai. */
+const passage = () =>
+  new Date(Math.max(Date.now() + 20 * 60_000, Date.parse("2027-01-05T09:00:00Z")));
 const jour = (d: Date) =>
   d.toLocaleDateString("fr-FR", {
     day: "numeric",
@@ -222,7 +225,7 @@ async function liberer(s: Awaited<ReturnType<typeof avoirPartielNonPublie>>) {
 
 async function repris(numero: string) {
   pdf.demandes.length = 0;
-  await regenererAvoirsSansPiece(new Date("2027-01-05T09:00:00Z"));
+  await regenererAvoirsSansPiece(passage());
   return pdf.demandes.filter((d) => d["numero"] === numero);
 }
 
@@ -487,7 +490,7 @@ describe("relecture Y59 : ce que la reprise ne doit jamais deviner", () => {
       sur: un,
     });
     pdf.demandes.length = 0;
-    await regenererAvoirsSansPiece(new Date("2027-01-05T09:00:00Z"));
+    await regenererAvoirsSansPiece(passage());
     const de = (n: string) => pdf.demandes.filter((d) => d["numero"] === n);
     expect(de(un.numero)).toHaveLength(1);
     expect(de(deux.numero)).toHaveLength(1);
@@ -523,5 +526,21 @@ describe("relecture Y59 : ce que la reprise ne doit jamais deviner", () => {
     expect(await repris(s.numero)).toHaveLength(1);
     expect(await repris(s.numero)).toHaveLength(0);
     expect(envoisDe(cle)).toHaveLength(1);
+  });
+
+  it("(k) deux reprises en même temps : une seule publication (verrou de Postgres)", async () => {
+    const s = await avoirEcrit({ partiel: true });
+    pdf.demandes.length = 0;
+    // Les deux passages lisent le stockage avant que l'un d'eux ait publié.
+    vi.mocked(existsInR2).mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 300));
+      return pdf.demandes.some((d) => d["numero"] === s.numero);
+    });
+    try {
+      await Promise.all([regenererAvoirsSansPiece(passage()), regenererAvoirsSansPiece(passage())]);
+    } finally {
+      vi.mocked(existsInR2).mockResolvedValue(false);
+    }
+    expect(pdf.demandes.filter((d) => d["numero"] === s.numero)).toHaveLength(1);
   });
 });

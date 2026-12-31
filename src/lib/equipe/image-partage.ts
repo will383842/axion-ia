@@ -22,12 +22,20 @@ export function urlImagePartageEquipe(slug: string, srcPhoto: string | undefined
  * Page `/fr/equipe/<slug>/contact` (noindex) : le canonical pointe vers ELLE-MÊME, `og:url` aussi, et
  * l'image de partage est celle de la FICHE (jamais celle du hub ni la carte par défaut). Pas d'`hreflang` :
  * une page noindex n'a pas d'alternative à déclarer.
+ * `imageDediee: false` (page provisoire) : `/api/og/equipe/<slug>` ne sert que les membres publiés, les images
+ * déjà produites sont gardées.
  */
 export function metaContactEquipe(
   meta: Metadata,
-  fiche: { slug: string; photoSrc?: string | undefined; alt: string },
+  fiche: { slug: string; photoSrc?: string | undefined; alt: string; imageDediee?: boolean },
 ): Metadata {
   const url = `${SITE_URL}/fr/equipe/${fiche.slug}/contact`;
+  const commun = {
+    ...meta,
+    alternates: { canonical: `/fr/equipe/${fiche.slug}/contact` },
+    openGraph: { ...meta.openGraph, url },
+  };
+  if (fiche.imageDediee === false) return commun;
   const image = {
     url: urlImagePartageEquipe(fiche.slug, fiche.photoSrc),
     width: 1200,
@@ -35,9 +43,8 @@ export function metaContactEquipe(
     alt: fiche.alt,
   };
   return {
-    ...meta,
-    alternates: { canonical: `/fr/equipe/${fiche.slug}/contact` },
-    openGraph: { ...meta.openGraph, url, images: [image] },
+    ...commun,
+    openGraph: { ...commun.openGraph, images: [image] },
     twitter: { ...meta.twitter, images: [image] } as Metadata["twitter"],
   };
 }

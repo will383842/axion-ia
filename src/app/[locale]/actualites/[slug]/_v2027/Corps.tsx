@@ -1,10 +1,17 @@
 import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
-import { franciserAlts } from "@/server/content-gen/blog/transformations";
+import { envelopperTableaux, franciserAlts } from "@/server/content-gen/blog/transformations";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import Link from "next/link";
+import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
+import { FeuillePartenaires, FinParrainage } from "@/components/partenaires/EncartsParrainage";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
+import { placerEncartsActualite } from "@/lib/partenaires/placement";
+import { Fragment } from "react";
 import type { Prisma } from "../../../../../../prisma/generated/client";
+import { PartageArticle } from "@/components/pages-2027/socle/PartageArticle";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -46,10 +53,18 @@ import {
   Visuel,
   dateCourte,
   dateLongue,
+  libelleSource,
   typoFr,
 } from "../../_v2027/commun";
 import { MENTION_IA_2027 } from "../../_v2027/contenu-2027";
-import { encadrerEnBref } from "./en-bref";
+import { CarteAction2027, EncartMilieu2027 } from "../../_v2027/action";
+import {
+  extraireEnBref,
+  marquerSectionsCles,
+  placesAction,
+  segmenter,
+  titresDejaNumerotes,
+} from "../../_v2027/corps-habille";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
 export type TraductionActualite = Prisma.ArticleTranslationGetPayload<{
@@ -79,17 +94,6 @@ function chapo(excerpt: string | null | undefined, corps: string): string | null
   return phrases.length > 0 ? phrases : null;
 }
 
-/** Titre affiché d'une source : une adresse brute laisse la place à l'éditeur, sinon au domaine. */
-function libelleSource(c: { title: string; url: string; publisher?: string }): string {
-  if (!/^\s*http/i.test(c.title)) return c.title;
-  if (c.publisher?.trim()) return c.publisher;
-  try {
-    return new URL(c.url).hostname.replace(/^www\./, "");
-  } catch {
-    return c.title;
-  }
-}
-
 async function citationsDe(articleId: string) {
   const rows = await prisma.contentCitation.findMany({
     where: { articleId, externalReference: { isAlive: true } },
@@ -115,10 +119,13 @@ export async function CorpsActualite2027({
   t,
   slug,
   apercu = false,
+  maintenant = new Date(),
 }: {
   t: TraductionActualite;
   slug: string;
   apercu?: boolean;
+  /** Date de référence des primes partenaires (essais). */
+  maintenant?: Date;
 }) {
   const article = t.article;
   const sourceUrl = article.newsSourceUrl;
@@ -179,17 +186,26 @@ export async function CorpsActualite2027({
         ),
       )
     : null;
-  const html = sommaire ? encadrerEnBref(prefixerLiensInternes(sommaire.html, "fr")) : null;
+  const corpsPrefixe = sommaire ? prefixerLiensInternes(sommaire.html, "fr") : null;
   const paragraphes = (t.bodyText ?? "")
     .split(/\n{2,}/)
     .map((p) => p.trim())
     .filter((p) => p.length > 0);
   const { restantes, jsonLd: faqCorps } = faqPageUnique(
     parseFaqItems(article.faqJson),
-    html,
+    corpsPrefixe,
     updatedIso,
   );
   const questions = itemsPourJsonLd(restantes).map((i) => ({ q: i.question, r: i.answer }));
+  // Habillage APRÈS la FAQ et le JSON-LD : « En bref » monte dans la carte « L'essentiel ».
+  const enBref = corpsPrefixe === null ? null : extraireEnBref(corpsPrefixe);
+  // Tableaux larges : région défilante atteignable au clavier, comme sur le blog.
+  const html = enBref ? envelopperTableaux(enBref.html, "Tableau") : null;
+  const segments = html === null ? [] : segmenter(html);
+  const [milieu] = placesAction(segments);
+  // Encarts partenaires : APRÈS le JSON-LD, la FAQ, le sommaire et le décompte des mots ; jamais en colonne.
+  const encarts = parrainageActif();
+  const systeme = placerEncartsActualite(segments, milieu === undefined ? [] : [milieu]);
 
   const newsJsonLd = buildNewsArticleJsonLd({
     title: t.title,
@@ -261,11 +277,16 @@ export async function CorpsActualite2027({
           accent: typoFr(titreEntier.slice(coupe + 3)),
         }
       : typoFr(titreEntier);
-  const toc = sommaire?.toc ?? [];
+  const toc = (sommaire?.toc ?? []).filter((h) => html?.includes(`id="${h.id}"`));
+
+  const finPartenaires = encarts ? (
+    <FinParrainage maintenant={maintenant} cible feuille={false} />
+  ) : null;
 
   return (
     <CadrePage2027 cle="actualite">
       <Feuille2027 />
+      <FeuillePage2027 cle="actualites-corps" />
       {!apercu && paliersIndexable(article.indexationTier) ? (
         <link
           rel="alternate"
@@ -381,19 +402,67 @@ export async function CorpsActualite2027({
           <div className="p27-in">
             <div className="ac-corps ac-corps--lat">
               <div>
-                {pointCle ? (
-                  <section className="ac-ess" aria-labelledby="t-ess">
+                {pointCle || enBref?.bloc ? (
+                  <section className="ac-ess ac-coches" aria-labelledby="t-ess">
                     <h2 id="t-ess">L’essentiel</h2>
-                    <p>{pointCle}</p>
+                    {pointCle ? <p>{pointCle}</p> : null}
+                    {enBref?.bloc ? (
+                      <div dangerouslySetInnerHTML={{ __html: enBref.bloc }} />
+                    ) : null}
                   </section>
                 ) : null}
-                <div className="ac-art">
-                  {html ? (
-                    <div dangerouslySetInnerHTML={{ __html: html }} />
+                {toc.length >= 2 ? (
+                  <details className="ac-som ac-som-tel">
+                    <summary>Dans cette brève</summary>
+                    <ol>
+                      {toc.map((h) => (
+                        <li key={h.id}>
+                          <a href={`#${h.id}`}>{h.text}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                ) : null}
+                {encarts ? <FeuillePartenaires /> : null}
+                <div
+                  className={
+                    titresDejaNumerotes(segments) ? "ac-texte ac-texte--sans-num" : "ac-texte"
+                  }
+                >
+                  {html === null ? (
+                    <div className="ac-art">
+                      {paragraphes.map((p, i) => (
+                        <p key={`p-${i}`}>{p}</p>
+                      ))}
+                    </div>
                   ) : (
-                    paragraphes.map((p, i) => <p key={`p-${i}`}>{p}</p>)
+                    segments.map((s, i) => (
+                      <Fragment key={i}>
+                        {s.html.trim() ? (
+                          <div
+                            className="ac-art"
+                            dangerouslySetInnerHTML={{ __html: marquerSectionsCles(s.html) }}
+                          />
+                        ) : null}
+                        {i === milieu ? <EncartMilieu2027 depuis="actualite-milieu" /> : null}
+                        {encarts && i === systeme ? (
+                          <EncartSystemeIo maintenant={maintenant} feuille={false} />
+                        ) : null}
+                      </Fragment>
+                    ))
                   )}
                 </div>
+                {sourceName ? (
+                  <div className="ac-boite ac-origine">
+                    <b>Source</b>
+                    <p>{sourceName}</p>
+                    {sourceUrl ? (
+                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                        Lire la source d’origine
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
                 {citationExpert ? (
                   <figure className="ac-ess">
                     <blockquote data-aeo="expert-quote">{citationExpert.text}</blockquote>
@@ -403,6 +472,7 @@ export async function CorpsActualite2027({
                     </figcaption>
                   </figure>
                 ) : null}
+                {finPartenaires}
                 <p className="ac-ia">
                   <strong>Rédaction.</strong> {MENTION_IA_2027}{" "}
                   <Link href="/fr/transparence" prefetch={false}>
@@ -410,28 +480,26 @@ export async function CorpsActualite2027({
                   </Link>
                   .
                 </p>
+                <PartageArticle
+                  url={`${SITE_URL}/fr/actualites/${slug}`}
+                  titre={t.title}
+                  auteurNom={byline.nom}
+                  auteurLinkedin={byline.linkedinUrl}
+                />
               </div>
-              <aside className="ac-aside" aria-label="Source et sommaire">
-                {sourceName ? (
-                  <div className="ac-boite">
-                    <b>Source</b>
-                    <p>
-                      {sourceName}
-                      {article.publishedAt ? (
-                        <>
-                          , publication du{" "}
-                          <time dateTime={article.publishedAt.toISOString()}>
-                            {dateLongue(article.publishedAt)}
-                          </time>
-                        </>
-                      ) : null}
-                    </p>
-                    {sourceUrl ? (
-                      <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-                        Lire la source d’origine
-                      </a>
-                    ) : null}
-                  </div>
+              <aside className="ac-aside" aria-label="Sommaire et sources">
+                <CarteAction2027 depuis="actualite-colonne" />
+                {toc.length >= 2 ? (
+                  <nav className="ac-som" aria-labelledby="t-som">
+                    <b id="t-som">Dans cette brève</b>
+                    <ol>
+                      {toc.map((h) => (
+                        <li key={h.id}>
+                          <a href={`#${h.id}`}>{h.text}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
                 ) : null}
                 {sources.length > 0 ? (
                   <div className="ac-boite">
@@ -446,18 +514,6 @@ export async function CorpsActualite2027({
                       ))}
                     </ul>
                   </div>
-                ) : null}
-                {toc.length >= 2 ? (
-                  <nav className="ac-som" aria-labelledby="t-som">
-                    <b id="t-som">Dans cette brève</b>
-                    <ol>
-                      {toc.map((h) => (
-                        <li key={h.id}>
-                          <a href={`#${h.id}`}>{h.text}</a>
-                        </li>
-                      ))}
-                    </ol>
-                  </nav>
                 ) : null}
               </aside>
             </div>
@@ -526,6 +582,14 @@ export async function CorpsActualite2027({
             </Link>
           </p>
         </Section>
+      ) : null}
+
+      {encarts && systeme === null && (liees.length > 0 || adjacentes.prev || adjacentes.next) ? (
+        <div className="p27-sec">
+          <div className="p27-in">
+            <EncartSystemeIo maintenant={maintenant} feuille={false} />
+          </div>
+        </div>
       ) : null}
 
       <AppelFinal2027

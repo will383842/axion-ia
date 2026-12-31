@@ -112,6 +112,10 @@ export interface ArticleJsonLdInput {
   readonly imageCreditText?: string;
   /** Page de licence de la photo (ex. https://unsplash.com/license) → `ImageObject.license`. */
   readonly imageLicenseUrl?: string;
+  /** Page où obtenir la licence → `ImageObject.acquireLicensePage`. */
+  readonly imageAcquireLicensePage?: string;
+  /** Photographe d'un tiers → `creator`, `copyrightHolder` et `copyrightNotice`. */
+  readonly imagePhotographe?: { readonly name: string; readonly url?: string };
   readonly authorIdRef?: string;
   /**
    * Auteur humain nommé (décision de Williams, 02/12/2026 : les articles du blog sont signés
@@ -169,6 +173,20 @@ export function truncateHeadline(title: string, max = 110): string {
   const slice = title.slice(0, max - 1);
   const lastSpace = slice.lastIndexOf(" ");
   return `${(lastSpace > 40 ? slice.slice(0, lastSpace) : slice).trimEnd()}…`;
+}
+
+/** Droits d'une photo de tiers ; rien n'est émis pour ce qui n'est pas fourni. */
+function droitsImageTierce(
+  input: Pick<ArticleJsonLdInput, "imageAcquireLicensePage" | "imagePhotographe">,
+): Record<string, unknown> {
+  const p = input.imagePhotographe;
+  const personne = p ? { "@type": "Person", name: p.name, ...(p.url ? { url: p.url } : {}) } : null;
+  return {
+    ...(input.imageAcquireLicensePage ? { acquireLicensePage: input.imageAcquireLicensePage } : {}),
+    ...(personne
+      ? { creator: personne, copyrightHolder: personne, copyrightNotice: `© ${personne.name}` }
+      : {}),
+  };
 }
 
 function buildArticleBase(
@@ -236,6 +254,7 @@ function buildArticleBase(
               ...(input.imageAlt ? { caption: input.imageAlt } : {}),
               ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
               ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
+              ...droitsImageTierce(input),
             },
           }
         : {}),
@@ -503,6 +522,10 @@ export interface HowToJsonLdInput {
   readonly imageAlt?: string;
   readonly imageCreditText?: string;
   readonly imageLicenseUrl?: string;
+  /** Page où obtenir la licence → `ImageObject.acquireLicensePage`. */
+  readonly imageAcquireLicensePage?: string;
+  /** Photographe d'un tiers → `creator`, `copyrightHolder` et `copyrightNotice`. */
+  readonly imagePhotographe?: { readonly name: string; readonly url?: string };
   /** Auteur humain nommé (Person complet) ; absent = `@id` de la persona (autres pages). */
   readonly auteur?: Record<string, unknown>;
 }
@@ -531,6 +554,7 @@ export function buildHowToJsonLd(input: HowToJsonLdInput): Record<string, unknow
             ...(input.imageAlt ? { caption: input.imageAlt } : {}),
             ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
             ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
+            ...droitsImageTierce(input),
           },
         }
       : {}),

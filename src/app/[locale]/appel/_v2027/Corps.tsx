@@ -104,7 +104,9 @@ export function CorpsAppel2027({
             ) : null}
           </CarteCreneaux>
           {PROFILS.map((x) =>
-            x.profil === "client" ? null : <PanneauProfil key={x.profil} profil={x} />,
+            x.profil === "client" || x.profil === "presse" ? null : (
+              <PanneauProfil key={x.profil} profil={x} />
+            ),
           )}
         </div>
 
