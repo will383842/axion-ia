@@ -81,3 +81,19 @@ describe("consigneFormeCorps par tranche", () => {
       expect(consigneFormeCorps("guide", tranche)).toBe(consigneFormeCorps("guide"));
   });
 });
+
+describe("sélection : critères à l'ouverture, tableau de synthèse à la fin", () => {
+  it("un seul appel les demande tous les deux", () => {
+    const c = consigneFormeCorps("selection");
+    expect(c).toContain("critères de choix");
+    expect(c).toContain("tableau de synthèse <table>");
+  });
+  it("en tranches : le tableau seulement dans la dernière", () => {
+    const debut = consigneFormeCorps("selection", { isFirst: true, isLast: false });
+    const fin = consigneFormeCorps("selection", { isFirst: false, isLast: true });
+    expect(debut).toContain("critères de choix");
+    expect(debut).not.toContain("<table>");
+    expect(fin).toContain("tableau de synthèse <table>");
+    expect(fin).not.toContain("critères de choix");
+  });
+});

@@ -216,3 +216,28 @@ describe("extrairePremierTableau / ancreLibre / echapper", () => {
     expect(echapper(`<b>"&'`)).toBe("&lt;b&gt;&quot;&amp;&#39;");
   });
 });
+
+describe("marquerOptions : questions et sections de service jamais numérotées", () => {
+  const rendre = (html: string) => marquerOptions(html, { libelleSur: "sur", bandeau: "" });
+
+  it("ancienne « sélection » faite de questions : aucune option", () => {
+    const html = ["Quel outil pour une PME ?", "Comment démarrer&nbsp;?", "Que faut-il éviter ?"]
+      .map((t) => h2(t))
+      .join("");
+    expect(rendre(html)).toEqual({ html, total: 0 });
+  });
+
+  it.each([
+    "Les critères de choix pour votre équipe et vos clients",
+    "Critères à regarder avant de signer un contrat annuel",
+    "Sources officielles et lectures pour aller plus loin",
+    "Sources",
+    "À retenir avant de choisir votre prochain outil de travail",
+    "Conclusion sur ces outils pour les petites équipes",
+    "Questions fréquentes sur ces outils",
+  ])("« %s » n'est pas une option", (titre) => {
+    const r = rendre(`${options(2)}${h2(titre, "x")}`);
+    expect(r.total).toBe(2);
+    expect(r.html).not.toMatch(/<h2 id="x"[^>]*data-option/);
+  });
+});

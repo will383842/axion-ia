@@ -828,9 +828,17 @@ const norme = (s: string) =>
 export const CONSIGNE_FORME_GUIDE =
   "Gabarit guide imposé : au moins 3 sections de type « etape » du planHn ont un intitulé « Étape 1 : verbe d'action… », puis « Étape 2 : … », « Étape 3 : … », en numérotation continue. Pour elles seules, cette forme remplace le titre en question.";
 
+/** Ce que la page sait mettre en forme, demandé au plan pour chaque gabarit imposé qui en a besoin. */
+export const CONSIGNES_FORME_GABARIT: Partial<Record<Gabarit, string>> = {
+  guide: CONSIGNE_FORME_GUIDE,
+  selection:
+    "Gabarit sélection imposé : chaque option a sa section, dont l'intitulé la nomme (jamais une question) ; le blocAttendu de la dernière section demande un tableau de synthèse des options.",
+};
+
 function blocsPlan(c: ContextePlan365): string[] {
   const blocs: string[] = [];
-  if (c.gabaritImpose === "guide") blocs.push(CONSIGNE_FORME_GUIDE);
+  const forme = c.gabaritImpose ? CONSIGNES_FORME_GABARIT[c.gabaritImpose] : undefined;
+  if (forme) blocs.push(forme);
   if (c.motCle?.trim()) blocs.push(encadrerDonnees("plan-mot-cle", c.motCle.trim()));
   if (c.metaTitreImpose?.trim()) {
     blocs.push(

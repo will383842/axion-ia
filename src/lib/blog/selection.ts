@@ -12,6 +12,7 @@
  *    soit la longueur du titre ;
  *  - noms courants qui peuvent aussi ouvrir un nom d'outil (« Sources de… », « Résumé de… »,
  *    « Tableau (Salesforce) ») : exclus seulement si le titre reste court (≤ 5 mots).
+ * Un titre formulé en question n'est pas une option non plus.
  * Jamais sur un titre déjà numéroté à la main.
  */
 const FORMULES_SANS_AMBIGUITE = [
@@ -30,6 +31,10 @@ const FORMULES_SANS_AMBIGUITE = [
   "quel(?:le)?s?\\s+(?:\\p{L}+\\s+){0,3}choisir",
   "ce qu[’']il faut retenir",
   "[àa] retenir",
+  "[àa] v[ée]rifier",
+  "crit[èe]res?",
+  "sources\\s*(?:et\\b|&|,|utilis\\p{L}+|consult\\p{L}+|officielles?|cit[ée]es|\\s*[?!.:]?\\s*$)",
+  "r[ée]f[ée]rences?\\s*[?!.:]?\\s*$",
   "notre s[ée]lection",
   "tableau(?=\\s+(?:r[ée]capitulatif|de\\s+(?:synth|compar)|comparatif)|\\s*[?!.:]?\\s*$)",
 ];
@@ -42,7 +47,6 @@ const NOMS_AMBIGUS = [
   "verdict",
   "synth[èe]se",
   "comparatif",
-  "crit[èe]res?",
 ];
 const ARTICLE = "(?:(?:notre|nos|la|le|les|ce|en|une?)\\s+)?";
 const debut = (motifs: ReadonlyArray<string>) =>
@@ -79,6 +83,7 @@ function texteDuTitre(brut: string): string {
 
 function estHorsOption(titre: string): boolean {
   if (DEJA_NUMEROTE.test(titre)) return false;
+  if (/\?[\s»")]*$/.test(titre)) return true;
   if (SANS_AMBIGUITE.test(titre)) return true;
   return (
     AMBIGUS.test(titre) &&

@@ -69,14 +69,19 @@ const FORME: Readonly<Record<ModeleTitre, string>> = {
   chiffres:
     "FORME : CHIFFRES. N'utilise que des chiffres vérifiés et sourcés (source nommée à côté de chaque chiffre) ; s'il n'y en a pas, raisonne sans chiffre plutôt que d'en poser un.",
   selection:
-    "FORME : SÉLECTION. Commence par la liste des critères de choix, puis présente les options une à une au regard de ces critères.",
+    "FORME : SÉLECTION. Commence par la liste des critères de choix, puis présente les options une à une au regard de ces critères, chacune sous un <h2> qui la nomme (jamais une question).",
   actualite:
     "FORME : ACTUALITÉ. Pose le fait daté, cite la source, puis dis l'impact concret pour une PME.",
 };
 
-function consigne(m: ModeleTitre, cible: "plan" | "corps"): string {
+/** Écrit par la tranche qui termine l'article (la sélection ouvre sur ses critères, finit sur ce tableau). */
+const SYNTHESE_SELECTION =
+  "Termine par un tableau de synthèse <table> (<thead>, une ligne par option, les critères en colonnes), sans aucun prix en dur.";
+
+function consigne(m: ModeleTitre, cible: "plan" | "corps", synthese = true): string {
   const ou = cible === "plan" ? "le plan (les <h2> et leurs briefs)" : "le corps HTML";
-  return `## Forme imposée par le type du titre (${m})\n${FORME[m]}\nElle s'applique à ${ou}. ${RAPPEL}\n\n`;
+  const forme = m === "selection" && synthese ? `${FORME[m]} ${SYNTHESE_SELECTION}` : FORME[m];
+  return `## Forme imposée par le type du titre (${m})\n${forme}\nElle s'applique à ${ou}. ${RAPPEL}\n\n`;
 }
 
 export function consigneFormePlan(m: ModeleTitre): string {
@@ -109,6 +114,7 @@ export function consigneFormeCorps(m: ModeleTitre, tranche?: TrancheCorps): stri
   if (!tranche || (tranche.isFirst && tranche.isLast)) return consigne(m, "corps");
   const cle = ELEMENT_UNIQUE[m];
   const porteComplet = cle ? tranche[cle] : OUVERTURE_SEULE.has(m) ? tranche.isFirst : true;
-  if (porteComplet) return consigne(m, "corps");
-  return `## Forme imposée par le type du titre (${m})\n${SUITE} ${RAPPEL}\n\n`;
+  if (porteComplet) return consigne(m, "corps", tranche.isLast);
+  const fin = m === "selection" && tranche.isLast ? ` ${SYNTHESE_SELECTION}` : "";
+  return `## Forme imposée par le type du titre (${m})\n${SUITE}${fin} ${RAPPEL}\n\n`;
 }

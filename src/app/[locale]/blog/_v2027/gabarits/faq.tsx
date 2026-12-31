@@ -35,9 +35,9 @@ const grilleQuestions = (
     <section className="g-qs" aria-labelledby="t-qs">
       <h2 id="t-qs">{liens.length === 1 ? "La question" : `Les ${liens.length} questions`}</h2>
       <ol>
-        {liens.map((l) => (
-          <li key={l.href}>
-            <a href={l.href}>{inversionInsecable(l.question)}</a>
+        {liens.map(({ href, question: q }) => (
+          <li key={href}>
+            <a href={href}>{inversionInsecable(q)}</a>
           </li>
         ))}
       </ol>
