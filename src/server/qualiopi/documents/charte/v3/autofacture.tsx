@@ -22,7 +22,7 @@ import { s } from "./composants";
 import { CHARTE3_COULEURS as C } from "./couleurs";
 
 const styles = StyleSheet.create({
-  ligne: { fontSize: 9, color: C.texte, lineHeight: 1.32, marginBottom: 0.8 },
+  ligne: { fontSize: 9, color: C.texte, lineHeight: 1.22, marginBottom: 0.4 },
   ligneLibelle: { fontSize: 9, fontWeight: 700, color: C.doux },
   ligneManque: { fontWeight: 800, color: C.brique },
   piedPage: {
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     lineHeight: 0,
     paddingBottom: 3,
   },
-  encartTexte: { fontSize: 9, color: C.texte, lineHeight: 1.32, marginBottom: 0.8 },
+  encartTexte: { fontSize: 9, color: C.texte, lineHeight: 1.22, marginBottom: 0.4 },
 });
 
 export const stylesAutofacture = styles;

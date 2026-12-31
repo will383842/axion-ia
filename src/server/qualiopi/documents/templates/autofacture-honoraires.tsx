@@ -42,7 +42,9 @@
  *
  * Charte v3, comme le devis et la facture. Seul le DESSIN a changé : mêmes textes, montants, TVA,
  * mentions et numéros. La page (`charte/v3/autofacture.tsx`) n'imprime pas le slogan, qui parlerait à
- * la place du vendeur. Aucun chemin ne redessine une pièce déjà dessinée : pas de version archivée.
+ * la place du vendeur. Pas de version archivée : une pièce dont le fichier est absent du stockage
+ * (avoir repris par `regenererAvoirsSansPiece`, `apporteurs-reseau/manquement.ts`) est redessinée avec
+ * le gabarit en vigueur.
  *
  * NE PAS "use client" — rendu serveur exclusif (@react-pdf/renderer).
  */
@@ -85,13 +87,13 @@ const styles = StyleSheet.create({
   rangee: { flexDirection: "row" },
   separateur: { width: mm(3.5) },
   colonne: { flex: 1 },
-  mention: { fontSize: 8.5, color: C.texte, lineHeight: 1.3, marginBottom: 1.5 },
+  mention: { fontSize: 8.5, color: C.texte, lineHeight: 1.22, marginBottom: 0.8 },
 });
 
 /**
- * Moins de lignes que ceci : titre, tableau et totaux restent ensemble, les mentions suivent. À partir
- * de là, le tableau peut se couper : totaux et mentions gardent alors les deux dernières lignes, pour
- * que les mentions ne partent jamais seules en page 2.
+ * Totaux et mentions forment un bloc : les mentions ne partent jamais seules en page 2. Moins de lignes
+ * que ceci : titre, tableau, totaux et mentions restent ensemble. À partir de là, le tableau peut se
+ * couper, et le bloc garde les dernières lignes avec lui.
  */
 const LIGNES_SECABLES = 3;
 
@@ -185,6 +187,7 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
       titre={avoir ? "Mentions légales" : "Conditions de règlement et mentions légales"}
       teinte="peche"
       insecable
+      serre
     >
       <View>
         {mentionRegimeTva ? <Text style={styles.mention}>{mentionRegimeTva}</Text> : null}
@@ -231,7 +234,7 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
           lecteur qui ne lirait que le haut de la page doit déjà savoir que cette
           pièce n'a pas été écrite par celui qui la facture.
         */}
-        <Carte titre={mentions.titre} teinte="peche" insecable>
+        <Carte titre={mentions.titre} teinte="peche" insecable serre>
           <View>
             <Text style={stylesAutofacture.encartTexte}>
               {avoir
@@ -270,7 +273,7 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
           ]}
         />
 
-        <Carte titre="Informations de facturation" insecable>
+        <Carte titre="Informations de facturation" insecable serre>
           <View>
             {avoir ? (
               <LigneChamp
@@ -296,7 +299,7 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
         */}
         <View style={styles.rangee}>
           <View style={styles.colonne}>
-            <Carte titre="Fournisseur (vendeur)" insecable>
+            <Carte titre="Fournisseur (vendeur)" insecable serre>
               <View>
                 <LigneChamp label="Nom" value={sousTraitant.nom} required />
                 <LigneChamp
@@ -329,7 +332,7 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
           </View>
           <View style={styles.separateur} />
           <View style={styles.colonne}>
-            <Carte titre="Client (acheteur)" insecable>
+            <Carte titre="Client (acheteur)" insecable serre>
               <View>
                 <LigneChamp label="Raison sociale" value={identite.raisonSociale} required />
                 <LigneChamp label="Adresse" value={identite.adresseSiege} required />
@@ -344,8 +347,8 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
 
         {/*
           Recette lot 2, D5 : le titre et l'en-tête du tableau ne restent jamais seuls en bas de page.
-          Tableau court : titre, tableau, totaux ensemble. Sinon il peut se couper, la tête est
-          répétée, les totaux et les mentions gardent les deux dernières lignes.
+          Tableau court : titre, tableau, totaux et mentions ensemble. Sinon il peut se couper, la
+          tête est répétée, les totaux et les mentions gardent les deux dernières lignes.
         */}
         <View minPresenceAhead={90} />
         <View wrap={secable}>
@@ -366,13 +369,11 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
             suite={
               <View>
                 <Totaux lignes={lignesTotaux} />
-                {secable ? mentionsLegales : null}
+                {mentionsLegales}
               </View>
             }
           />
         </View>
-
-        {secable ? null : mentionsLegales}
       </PageAutofacture>
     </Document>,
   );
