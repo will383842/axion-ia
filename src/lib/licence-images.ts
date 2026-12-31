@@ -21,3 +21,8 @@ export const URL_LICENCE_UNSPLASH_SITE = "https://unsplash.com/license";
 export function urlLicenceDesImages(): string {
   return `${SITE_URL.replace(/\/+$/, "")}${CHEMIN_LICENCE_IMAGES}#${ANCRE_LICENCE_IMAGES}`;
 }
+
+/** Page de contact : `acquireLicensePage` des images « tous droits réservés » (réutilisation sur demande). */
+export function urlContactLicenceImages(): string {
+  return `${SITE_URL.replace(/\/+$/, "")}/fr/contact`;
+}

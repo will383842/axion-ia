@@ -2,7 +2,8 @@
 // Crée ex nihilo (le JobPosting de /devenir-commercial-ia, mono-lieu et à distance, est
 // construit à part dans `job-posting-apporteur.ts` — non réutilisable ici).
 // Gère : remote→TELECOMMUTE vs Place ; baseSalary ;
-// validThrough déterministe ; garde-fou published & !filled.
+// validThrough (saisie, sinon fin de l'année suivante : `fin-annonce-affichee.ts`) ;
+// garde-fou published & !filled.
 import { BRAND_LOGO, ORGANIZATION_SAME_AS, SITE_URL } from "@/lib/seo";
 import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
@@ -13,6 +14,7 @@ import {
   salaryLabel,
 } from "@/lib/careers/format";
 import { PHRASE_VIVIER, estOffreVivier } from "@/lib/careers/offre-ouverte";
+import { dateFinAfficheeIso } from "@/lib/seo/fin-annonce-affichee";
 import { alerterOffreSansLieu } from "@/lib/seo/offres-sans-lieu";
 import type { JobOffer } from "../../../prisma/generated/client";
 
@@ -70,7 +72,11 @@ export function buildJobPostingJsonLd(
    * formateur indépendant — une mission, pas un contrat de travail. Absent ou
    * faux : les données d'avant, à l'identique.
    */
-  options: { readonly formateurFreelance?: boolean } = {},
+  options: {
+    readonly formateurFreelance?: boolean;
+    /** Horloge, pour la date de fin automatique (la page passe la sienne : même date que son texte). */
+    readonly maintenant?: Date;
+  } = {},
 ): Record<string, unknown> | null {
   // Décision de Will (29/12/2026) : Google Emploi est gardé. Toute offre publiée reste une
   // annonce, vivier et commission compris ; un vivier le dit en tête de `description`, comme sa
@@ -80,10 +86,10 @@ export function buildJobPostingJsonLd(
   // qu'on a voulu cacher/clôturer).
   if (offer.status !== "published" || offer.filledAt) return null;
   if (offer.indexationTier !== "tier_1_indexable") return null;
-  // Pas de date de fin automatique (décision Will 2026-07-03) : une offre reste
-  // active et indexée tant qu'elle n'est PAS retirée manuellement (archive /
-  // pourvue). On n'émet `validThrough` QUE si l'admin l'a explicitement renseignée
-  // (sinon l'offre est permanente). Une `validThrough` passée (choix admin) la clôt.
+  // Une offre ne se ferme JAMAIS seule : elle reste active et indexée tant qu'elle n'est pas retirée
+  // à la main (archive / pourvue). Seule une `validThrough` SAISIE en console, et passée, la clôt.
+  // La date calculée (31/12 de l'année suivante) n'est qu'un affichage : jamais en base, jamais lue
+  // pour clôturer (décision du 31/12/2026, elle remplace celle du 03/07/2026).
   const explicitValidThrough = offer.validThrough;
   if (explicitValidThrough && explicitValidThrough.getTime() < Date.now()) return null;
 
@@ -107,8 +113,8 @@ export function buildJobPostingJsonLd(
       value: offer.slug,
     },
     datePosted: posted.toISOString(),
-    // validThrough émis uniquement si explicitement fixé par l'admin (cf. supra).
-    ...(explicitValidThrough ? { validThrough: explicitValidThrough.toISOString() } : {}),
+    // Date saisie en console (prioritaire), sinon 31/12 de l'année suivante, 23:59:59 à Paris.
+    validThrough: dateFinAfficheeIso(explicitValidThrough, options.maintenant ?? new Date()),
     // Tableau si un second type est déclaré (« CDI ou freelance ») — schema.org
     // l'accepte nativement et Google matche alors les DEUX filtres de contrat.
     employmentType: offer.secondaryEmploymentType

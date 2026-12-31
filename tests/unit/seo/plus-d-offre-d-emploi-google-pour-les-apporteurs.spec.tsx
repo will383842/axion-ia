@@ -54,6 +54,7 @@ import { fautesDeRemuneration } from "../../../scripts/gates/jur-copy-indicative
 import { fautesDeVocabulaire } from "../../../scripts/gates/vocab-public";
 import DevenirCommercialHub from "@/app/[locale]/devenir-commercial-ia/page";
 import MemoIserePage from "@/app/[locale]/memo-isere/page";
+import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 
 /**
  * Toutes les données structurées de l'arbre, telles qu'elles partent dans le
@@ -93,7 +94,7 @@ function jsonLdElements(noeud: unknown, out: Array<Record<string, unknown>> = []
 }
 
 const INTERDITES_JSON =
-  /baseSalary|incentiveCompensation|MonetaryAmount|jobBenefits|workHours|validThrough/;
+  /baseSalary|MonetaryAmount|QuantitativeValue|unitText|jobBenefits|workHours/;
 const MOTS_INTERDITS =
   /\bposte\b|emploi|recrut|embauch|commercial|déplafonn|plafond|freelance|aucun gain garanti/i;
 
@@ -136,13 +137,31 @@ describe("JobPosting prudent des apporteurs d'affaires", () => {
     });
   });
 
-  it("aucune rémunération, avantage, horaire ni date de fin balisés", async () => {
+  it("aucun salaire de base, période, avantage ni horaire balisés", async () => {
     const brut = JSON.stringify(await lireJobPosting());
     expect(brut).not.toMatch(INTERDITES_JSON);
     expect(brut).not.toContain("occupationalCategory");
   });
 
-  it("la description dit le cadre, sans montant ni vocabulaire d'emploi", async () => {
+  it("incentiveCompensation = la commission de la page, à titre indicatif, montant de la source unique", async () => {
+    const j = await lireJobPosting();
+    const montant = chiffresApporteurs().commission;
+    expect(j.incentiveCompensation).toBe(
+      `${montant} HT sur chaque Journée IA payée, à titre indicatif`,
+    );
+    expect(String(j.description)).toContain(String(j.incentiveCompensation));
+    expect(String(j.description)).toContain("aucun revenu n’est promis");
+  });
+
+  it("validThrough = 31 décembre de l'année suivante, 23:59:59 heure de Paris", async () => {
+    const j = await lireJobPosting();
+    // Année lue à Paris, comme le code : en UTC l'essai échouerait le 31/12 après 23 h.
+    const aParis = new Intl.DateTimeFormat("en-CA", { year: "numeric", timeZone: "Europe/Paris" });
+    const annee = Number(aParis.format(new Date()));
+    expect(j.validThrough).toBe(`${annee + 1}-12-31T23:59:59+01:00`);
+  });
+
+  it("la description dit le cadre et la commission indicative, sans vocabulaire d'emploi", async () => {
     const d = String((await lireJobPosting()).description);
     for (const phrase of [
       "indépendant",
@@ -154,7 +173,6 @@ describe("JobPosting prudent des apporteurs d'affaires", () => {
       expect(d).toContain(phrase);
     }
     expect((d.match(/<p>/g) ?? []).length).toBe(4);
-    expect(d).not.toMatch(/\d\s*€/);
     expect(d).not.toMatch(MOTS_INTERDITS);
     expect(d).not.toMatch(/déplacement|dossier de 3 minutes/i);
     const surface = [{ chemin: "jobposting-apporteur", texte: d }];

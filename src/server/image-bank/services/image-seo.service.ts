@@ -30,6 +30,7 @@ import {
 import { pageUrlFor, versionedImageUrl } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 import { titreAffiche } from "../utils/titre-affiche";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import { imageEstFaiteParIa, SOURCE_NUMERIQUE_IA } from "@/content/galerie/images-ia";
@@ -121,10 +122,10 @@ export function proprietesLicence(args: {
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
   const creditText = resolveCreditLine(image.copyrightHolder);
   const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
-  // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition.
+  // Logo d'Axion IA : tous droits réservés (licence = mentions légales, acquisition = contact).
   const logo = imageEstUnLogo(image);
   // Photo sous « tous droits réservés » (dont toute photo du fondateur) : mêmes règles que le logo pour
-  // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
+  // la licence (mentions légales + contact, jamais une licence libre), et le crédit reste donné.
   const licence = licenceAffichee(image);
   const reservee = estSousDroitsReserves({ licenseType: licence });
   // Image faite par IA : aucune licence annoncée, donc ni titulaire ni mention « © ».
@@ -158,12 +159,19 @@ export function proprietesLicence(args: {
         },
     ...(sansLicence ? {} : droits),
     creditText,
-    ...(logo || reservee || sansLicence
+    // Logo et image réservée : `license` renvoie à la section « tous droits réservés » des mentions
+    // légales (jamais une licence libre) ; `acquireLicensePage` au contact (réutilisation sur demande).
+    ...(sansLicence
       ? {}
-      : {
-          license: image.licenseUrl || DEFAULT_LICENSE_URL,
-          acquireLicensePage: args.pageUrl,
-        }),
+      : logo || reservee
+        ? {
+            license: urlLicenceDesImages(),
+            acquireLicensePage: urlContactLicenceImages(),
+          }
+        : {
+            license: image.licenseUrl || DEFAULT_LICENSE_URL,
+            acquireLicensePage: args.pageUrl,
+          }),
   };
 }
 

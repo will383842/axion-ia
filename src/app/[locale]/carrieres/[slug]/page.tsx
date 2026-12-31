@@ -27,6 +27,7 @@ import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { buildJobPostingJsonLd } from "@/lib/seo/job-posting";
+import { dateFinAffichee } from "@/lib/seo/fin-annonce-affichee";
 import { PHRASE_VIVIER, estOffreVivier, statutOffre } from "@/lib/careers/offre-ouverte";
 import { CAREER_VERTICALS } from "@/content/careers/categories";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
@@ -251,12 +252,14 @@ export default async function JobOfferDetailPage({
   // Une offre d'emploi doit être DATÉE (Code du travail L5331-2).
   const publieeLe = offer.publishedAt ?? offer.datePosted;
   // La date de fin est dans les données de l'offre (`validThrough`) : elle se lit donc aussi sur la page.
-  const mentionFin =
-    offer.validThrough && !isClosed
-      ? isFr
-        ? ` · candidatures jusqu’au ${dateAnnonce(offer.validThrough, true)}`
-        : ` · apply by ${dateAnnonce(offer.validThrough, false)}`
-      : "";
+  // Sans date saisie, c'est la date automatique (31/12 de l'année suivante), la MÊME que la balise.
+  const maintenant = new Date();
+  const dateFin = dateFinAffichee(offer.validThrough, maintenant);
+  const mentionFin = !isClosed
+    ? isFr
+      ? ` · candidatures jusqu’au ${dateAnnonce(dateFin, true)}`
+      : ` · apply by ${dateAnnonce(dateFin, false)}`
+    : "";
   const mentionDate = isFr
     ? `Annonce publiée le ${dateAnnonce(publieeLe, true)} · mise à jour le ${dateAnnonce(offer.updatedAt, true)}${mentionFin}`
     : `Posted on ${dateAnnonce(publieeLe, false)} · updated on ${dateAnnonce(offer.updatedAt, false)}${mentionFin}`;
@@ -287,7 +290,10 @@ export default async function JobOfferDetailPage({
 
   // Pas de texte d'annonce visible → pas de JobPosting (la description y est obligatoire).
   const jobPosting = corpsAffiche(bodyHtml)
-    ? buildJobPostingJsonLd(offer, loc, formateurFreelance ? { formateurFreelance: true } : {})
+    ? buildJobPostingJsonLd(offer, loc, {
+        ...(formateurFreelance ? { formateurFreelance: true } : {}),
+        maintenant,
+      })
     : null;
   const webPage = buildWebPageJsonLd({
     locale: loc,

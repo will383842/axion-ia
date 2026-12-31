@@ -14,6 +14,7 @@
 
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 import { buildBreadcrumbNode, SITE_URL } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { WILLIAMS_PHOTO_URL } from "@/lib/seo/williams-person";
@@ -82,6 +83,9 @@ export function buildGrapheFondateur({
       creator: { "@id": `${SITE_URL}/#organization` },
       creditText: "Axion-IA.com",
       copyrightNotice: "© AXION IA SAS",
+      // Tous droits réservés : la licence renvoie aux mentions légales, l'acquisition au contact.
+      license: urlLicenceDesImages(),
+      acquireLicensePage: urlContactLicenceImages(),
     },
     sameAs,
     worksFor: { "@id": `${SITE_URL}/#organization` },
