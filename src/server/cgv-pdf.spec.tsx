@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { extractText, getDocumentProxy } from "unpdf";
 
+import { CGV_ARCHIVES } from "@/content/cgv-archives";
 import { CGV_VERSION, CGV_VERSION_LIBELLE } from "@/content/cgv-version";
 import { getLegal } from "@/content/legal";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
@@ -15,6 +16,8 @@ import {
   decouperTitre,
   numeroActivite,
   produireCgvPdf,
+  rendreCgvPdf,
+  rendreCgvPdfArchivee,
 } from "./cgv-pdf";
 import { produireCgvPdfV1 } from "./cgv-pdf-v1";
 
@@ -26,8 +29,11 @@ async function pagesDe(pdf: Buffer): Promise<string[]> {
   return text;
 }
 
-/** Lettres et chiffres seuls : ponctuation, puces et coupures de ligne ne comptent pas. */
-const net = (t: string): string => t.normalize("NFKC").replace(/[^\p{L}\p{N}]/gu, "");
+/**
+ * Lettres, chiffres et symboles qui changent le sens (€ % < > §) : ponctuation, puces et coupures de
+ * ligne ne comptent pas.
+ */
+const net = (t: string): string => t.normalize("NFKC").replace(/[^\p{L}\p{N}€%<>§]/gu, "");
 
 /** Le texte publié, dans l'ordre, tel que les deux gabarits doivent l'écrire. */
 const morceauxPublies: string[] = [
@@ -108,6 +114,26 @@ describe("PDF des conditions générales au dessin 2027", () => {
   it("sans numéro d'activité dans le texte, le pied ne l'invente pas", () => {
     expect(numeroActivite({ ...fr, sections: [] })).toBeNull();
   });
+
+  it("la comparaison garde les symboles qui changent le sens", () => {
+    expect(net("§ 3 : < 5 % de 10 € > 0.")).toBe("§3<5%de10€>0");
+  });
+
+  it("une version archivée d'avant ce dessin garde l'ancien gabarit, pas la version en vigueur", async () => {
+    const version = Object.keys(CGV_ARCHIVES)[0]!;
+    expect(version.slice(0, 10) < PREMIERE_VERSION_AU_DESSIN_2027).toBe(true);
+    const [archivee, enVigueur] = await Promise.all(
+      [rendreCgvPdfArchivee(version), rendreCgvPdf()].map(async (p) => pagesDe((await p)!)),
+    );
+    const marques = [`SIRET ${IDENTITE_LEGALE.siret}`, net(SLOGAN_AXION_COURT)];
+    for (const page of archivee!) {
+      expect(page).not.toContain(marques[0]);
+      expect(net(page)).not.toContain(marques[1]);
+    }
+    expect(enVigueur![0]).toContain(marques[0]);
+    expect(net(enVigueur![0]!)).toContain(marques[1]);
+    expect(await rendreCgvPdfArchivee("2000-01-01")).toBeNull();
+  }, 120_000);
 
   it("la version en vigueur est au nouveau dessin", () => {
     expect(CGV_VERSION.slice(0, 10) >= PREMIERE_VERSION_AU_DESSIN_2027).toBe(true);

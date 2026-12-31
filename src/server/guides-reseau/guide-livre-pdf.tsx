@@ -118,10 +118,10 @@ const s = StyleSheet.create({
     backgroundColor: C.fond,
     fontFamily: SANS,
     fontSize: 10.5,
-    lineHeight: 1.44,
+    lineHeight: 1.36,
     color: C.texte,
-    paddingTop: mm(32),
-    paddingBottom: mm(22),
+    paddingTop: mm(30.5),
+    paddingBottom: mm(20),
     paddingHorizontal: MARGE,
   },
   enteteTitre: { fontSize: 9.5, fontWeight: 800, lineHeight: 1.35 },
@@ -174,7 +174,7 @@ const s = StyleSheet.create({
   },
   etiquette: { fontSize: 11, fontWeight: 800, color: C.texte, marginBottom: mm(1.5) },
   corps: { marginBottom: mm(1.8) },
-  corpsPetit: { fontSize: 10, lineHeight: 1.42 },
+  corpsPetit: { fontSize: 10, lineHeight: 1.34 },
   cartePourQui: {
     backgroundColor: C.pecheClaire,
     borderRadius: mm(4.5),
@@ -279,17 +279,17 @@ const s = StyleSheet.create({
     marginRight: mm(3),
   },
   etapeTitre: { fontWeight: 800, lineHeight: 1.3 },
-  etapeTexte: { fontSize: 10, lineHeight: 1.38 },
+  etapeTexte: { fontSize: 10, lineHeight: 1.32 },
   // Encadrés
   encadre: {
     marginTop: mm(1),
-    marginBottom: mm(3),
+    marginBottom: mm(2.4),
     borderRadius: mm(4.5),
-    paddingVertical: mm(3),
+    paddingVertical: mm(2.6),
     paddingHorizontal: mm(5),
   },
   encadreEtiquette: { fontWeight: 800, fontSize: 11, lineHeight: 1.3, marginBottom: mm(1.4) },
-  encadreTexte: { fontSize: 10.5, lineHeight: 1.42 },
+  encadreTexte: { fontSize: 10.5, lineHeight: 1.34 },
   encadreModeleTexte: { fontFamily: MONO, fontSize: 10, lineHeight: 1.3 },
   ligneAttention: { flexDirection: "row", alignItems: "center", marginBottom: mm(1.4) },
   aRetenir: {
@@ -313,22 +313,22 @@ const s = StyleSheet.create({
     borderWidth: 0.85,
     borderColor: C.filet,
     borderRadius: mm(4.5),
-    paddingVertical: mm(3),
+    paddingVertical: mm(2.4),
     paddingHorizontal: mm(5),
-    marginBottom: mm(3),
+    marginBottom: mm(2.2),
   },
   carteTitre: { fontSize: 13, fontWeight: 800, lineHeight: 1.25, marginBottom: mm(1) },
   sousEtiquette: {
     fontWeight: 800,
     fontSize: 9,
     color: C.brique,
-    marginTop: mm(1.6),
+    marginTop: mm(1.1),
     marginBottom: mm(0.4),
   },
   boiteModele: {
     backgroundColor: C.fond,
     borderRadius: mm(3),
-    paddingVertical: mm(2.5),
+    paddingVertical: mm(2),
     paddingHorizontal: mm(3.5),
     marginTop: mm(1.6),
   },
@@ -368,7 +368,7 @@ const s = StyleSheet.create({
   deuxColonnes: { flexDirection: "row", marginHorizontal: -mm(3) },
   colonne: { width: "50%", paddingHorizontal: mm(3) },
   terme: { fontWeight: 800, color: C.brique, marginBottom: 1 },
-  definition: { fontSize: 10, lineHeight: 1.42, marginBottom: mm(3) },
+  definition: { fontSize: 10, lineHeight: 1.34, marginBottom: mm(3) },
   conclusion: {
     fontSize: 12,
     lineHeight: 1.5,
@@ -707,6 +707,31 @@ function Partie(props: {
   );
 }
 
+/**
+ * Glossaire sur deux colonnes, sécable ENTRE deux définitions, jamais au milieu d'une. Le premier
+ * bloc (la tête de chaque colonne) part avec le titre ; le reste passe à la page suivante au besoin.
+ */
+function blocsGlossaire(glossaire: LivreAffichable["glossaire"]): React.ReactNode[] {
+  if (glossaire.length === 0) return [];
+  const moitie = Math.ceil(glossaire.length / 2);
+  const colonnes = [glossaire.slice(0, moitie), glossaire.slice(moitie)];
+  const rangee = (cle: string, debut: number, fin: number | undefined, insecable: boolean) => (
+    <View key={cle} style={s.deuxColonnes} wrap={!insecable}>
+      {colonnes.map((colonne, col) => (
+        <View key={col} style={s.colonne}>
+          {colonne.slice(debut, fin).map((g, i) => (
+            <View key={i} wrap={false}>
+              <T style={s.terme}>{txt(g.terme)}</T>
+              <T style={s.definition}>{txt(g.definition)}</T>
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+  return [rangee("tete", 0, 1, true), rangee("suite", 1, undefined, false)];
+}
+
 const SORTES_ENCADRE: Record<
   EncadreLivre["type"],
   { libelle: string; fond: string; texte: string }
@@ -886,7 +911,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
           <T style={s.slogan}>{SLOGAN_AXION_COURT}</T>
         </View>
         <View style={s.corpsCouv}>
-          <T style={s.surtitre}>Guide pratique · Collection Axion IA</T>
+          <T style={s.surtitre}>Guide pratique · Collection Axion-IA.com</T>
           <TitreAccent
             style={{
               fontWeight: 800,
@@ -914,7 +939,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             <T>{`${IDENTITE_LEGALE.legalName} · Partout en France`}</T>
             <T>{`${COORDONNEES_PUBLIQUES.contactEmail} · axion-ia.com`}</T>
           </View>
-          <T style={{ fontWeight: 800 }}>Axion IA · Édition {txt(livre.edition)}</T>
+          <T style={{ fontWeight: 800 }}>Axion-IA.com · Édition {txt(livre.edition)}</T>
         </View>
       </Page>
 
@@ -1191,28 +1216,7 @@ export function LivrePdf({ livre, code, numeros, collecte }: PropsLivrePdf) {
             collecte={collecte}
             etiquette="Les mots utiles"
             titre="Glossaire"
-            elements={
-              livre.glossaire.length === 0
-                ? []
-                : [
-                    <View key="g" style={s.deuxColonnes} wrap={false}>
-                      {[0, 1].map((col) => (
-                        <View key={col} style={s.colonne}>
-                          {livre.glossaire
-                            .filter(
-                              (_, i) => (i < Math.ceil(livre.glossaire.length / 2) ? 0 : 1) === col,
-                            )
-                            .map((g, i) => (
-                              <View key={i}>
-                                <T style={s.terme}>{txt(g.terme)}</T>
-                                <T style={s.definition}>{txt(g.definition)}</T>
-                              </View>
-                            ))}
-                        </View>
-                      ))}
-                    </View>,
-                  ]
-            }
+            elements={blocsGlossaire(livre.glossaire)}
           />
           <Partie
             id="conclusion"

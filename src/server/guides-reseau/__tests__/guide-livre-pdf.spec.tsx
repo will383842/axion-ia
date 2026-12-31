@@ -132,7 +132,7 @@ describe("rendu du livre (fixture complète)", () => {
     expect(t).not.toContain("/reserver");
     expect(t).not.toMatch(/Aucun gain garanti/i);
     expect(t).not.toMatch(/€/);
-    expect(t.replace(/\s/g, "").toLowerCase()).toContain("guidepratique·collectionaxionia");
+    expect(t.replace(/\s/g, "").toLowerCase()).toContain("guidepratique·collectionaxion-ia.com");
     expect(t).toContain("Automatiser vos devis avec l'IA");
     expect(t).toContain("Partout en France");
     expect(t).toContain("Édition 2026");
