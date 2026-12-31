@@ -420,3 +420,75 @@
 @media(max-width:374px){.p27 .rdm .pour-qui{min-height:4.65em}}
 /* Introduction : la police web et son repli ne coupent pas les lignes au même endroit (2 ou 3 à 360 px). Trois lignes réservées au téléphone. */
 @media(max-width:599px){.p27 .rdm .hero .lede.lede-vue{min-height:4.65em}}
+
+/* ---- Écran 2 : formulaire COURT (31/12/2026). Quatre blocs à petit titre, champs par paires dès 600 px, taille en
+   pastilles, listes déroulantes natives, « un mot » replié. CSS seul : aucun script de mise en page. ---- */
+.p27 .rdm .etape2 .h1{font-size:clamp(1.75rem,1.2rem + 1.6vw,2.25rem);line-height:1.1}
+.p27 .rdm .form-blocs{gap:28px}
+.p27 .rdm .rubrique{display:grid;gap:16px;min-width:0;border:0;margin:0;padding:0}
+.p27 .rdm .f.rubrique>legend{margin:0 0 10px;padding:0}
+.p27 .rdm .bloc-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.p27 .rdm .bloc-t{display:block;margin:0;font:800 1rem/1.25 var(--font);color:var(--terra-deep);letter-spacing:.01em}
+.p27 .rdm legend .bloc-t{display:inline}
+.p27 .rdm .oblig{margin:0;font-size:1rem;line-height:1.25;color:var(--fg-soft)}
+.p27 .rdm .form-blocs .f{gap:6px}
+.p27 .rdm .form-blocs .f label,.p27 .rdm .form-blocs .f legend{line-height:1.3}
+.p27 .rdm .form-blocs .info{line-height:1.45}
+.p27 .rdm .form-blocs fieldset.f{border:0;margin:0;padding:0;min-width:0}
+.p27 .rdm .form-blocs fieldset.f:not(.rubrique)>legend{margin:0 0 6px;padding:0}
+.p27 .rdm .form-blocs .lg2{gap:16px}
+@media(min-width:600px){.p27 .rdm .form-blocs .lg2{grid-template-columns:1fr 1fr}
+}
+/* Format : contrôle segmenté sur une ligne. Taille : pastilles sur une ligne. */
+.p27 .rdm .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.p27 .rdm .pastilles{display:grid;gap:8px}
+.p27 .rdm .seg .opt span,.p27 .rdm .pastilles .opt span{justify-content:center;gap:8px;min-height:48px;padding:6px 12px;text-align:center;line-height:1.2}
+.p27 .rdm .seg .opt span{border-radius:18px}
+.p27 .rdm .pastilles .opt span{min-height:48px;padding:6px 8px;border-radius:999px;white-space:nowrap}
+.p27 .rdm .pastilles .opt span span,.p27 .rdm .pastilles .opt:hover span span{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.p27 .rdm .pastilles .opt span .sr{position:absolute}
+.p27 .rdm .seg .opt span svg,.p27 .rdm .seg .opt input:checked+span svg{width:24px;height:24px;padding:0;border-radius:0;background:none;color:var(--terra-deep)}
+/* Listes déroulantes natives, à l'habillage des champs ; la flèche est dessinée par la feuille. */
+.p27 .rdm .ch select{display:block;width:100%;min-height:56px;padding:14px 76px 14px 52px;border:2px solid var(--line);border-radius:18px;background:var(--bg);font:500 1.0625rem/1.4 var(--font);color:var(--fg);appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s,background .2s}
+.p27 .rdm .ch select:invalid{color:var(--fg-soft)}
+.p27 .rdm .ch select option{color:var(--fg)}
+.p27 .rdm .ch:hover select{border-color:var(--fg-muted)}
+.p27 .rdm .ch select:focus{outline:3px solid var(--mocha);outline-offset:5px;border-color:var(--terra);box-shadow:0 0 0 5px var(--soft)}
+.p27 .rdm .ch.liste::after{content:"";position:absolute;right:22px;top:50%;width:10px;height:10px;border-right:2px solid var(--fg-soft);border-bottom:2px solid var(--fg-soft);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.p27 .rdm .ch.liste .vi{right:46px}
+.p27 .rdm .ch select[required]:valid~.vi{opacity:1;transform:none}
+.p27 .rdm .f.err .ch select{border-color:var(--err);background:var(--err-bg)}
+/* La zone de texte prend la hauteur de ses lignes (`rows`), pas un minimum fixe. */
+.p27 .rdm .form-blocs .ch textarea{display:block;min-height:0}
+.p27 .rdm .form-blocs .ch input{display:block}
+/* « Un mot sur votre demande » : volet natif replié. */
+.p27 .rdm .mot summary.plus{display:flex;justify-content:flex-start;width:fit-content;max-width:100%}
+.p27 .rdm .mot[open] summary.plus{margin-bottom:10px}
+.p27 .rdm .mot[open] summary.plus svg{transform:rotate(90deg)}
+/* Envoi : 56 px (charte), pleine largeur du formulaire, réassurance juste dessous. */
+.p27 .rdm .envoi{display:grid;gap:12px}
+/* Le format de numéro international reste lu (aria-describedby) ; à l'écran, l'exemple du champ suffit (comme au téléphone). */
+.p27 .rdm .form-blocs .f .aide-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+/* Lien de la mention, dans le texte : cible pleine hauteur au téléphone seulement (règle plus haut). */
+/* Au téléphone, la zone tactile de 44 px vient d'un rembourrage qui ne change pas la hauteur de ligne. */
+.p27 .rdm .form-blocs .info a{display:inline;min-height:0;padding:12px 0;margin:-12px 0}
+.p27 .rdm .form .btn-p.bloc{min-height:56px}
+/* Sous 900 px : une colonne ; le créneau AU-DESSUS du formulaire, « Ce qui va se passer » APRÈS le bouton. */
+@media(max-width:899px){.p27 .rdm .mise{display:flex;flex-direction:column;gap:16px}
+.p27 .rdm .mise .cote.sticky{display:contents}
+.p27 .rdm .mise .ticket{order:-1}
+.p27 .rdm .mise .formcarte{order:0}
+.p27 .rdm .mise .cote.sticky>div:not(.ticket){order:1}
+.p27 .rdm .mise .equipe{order:2}
+}
+/* Téléphone : le créneau en bandeau compact de deux lignes ; blocs un peu plus serrés. */
+@media(max-width:599px){.p27 .rdm .etape2 .ticket{padding:12px 16px;border-radius:18px}
+.p27 .rdm .etape2 .ticket .k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.p27 .rdm .etape2 .ticket .cal,.p27 .rdm .etape2 .ticket .pied-t{display:none}
+.p27 .rdm .etape2 .ticket .q{font-size:1.0625rem}
+.p27 .rdm .etape2 .ticket .s{margin-top:2px}
+.p27 .rdm .form-blocs{gap:24px}
+.p27 .rdm .form-blocs .rubrique,.p27 .rdm .form-blocs .lg2{gap:12px}
+.p27 .rdm .mot summary.plus{font-size:1rem}
+.p27 .rdm .ch select{font-size:1rem}
+}
