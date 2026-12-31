@@ -155,7 +155,7 @@ export const FICHE_NIMES: FicheLocale = {
     tissu:
       "Le paradoxe nîmois tient en une comparaison. En nombre d’établissements, le commerce mène très largement : 1 265 établissements de commerce, soit 10 103 salariés dans le relevé Urssaf clos fin 2025. En effectifs pourtant, la part privée de la santé, de l’enseignement et du social passe devant, puisque 580 établissements y emploient 10 877 salariés. Au total, 5 342 employeurs privés font travailler 51 266 personnes. Les métiers scientifiques et administratifs comptent 966 établissements, la rubrique des services divers 538, la restauration et l’hébergement 521. Les transports, avec 134 entreprises, pèsent 3 375 emplois. Beaucoup de petits établissements côtoient ainsi des organisations de soin ou d’action sociale aux équipes plus étoffées.",
     ecosysteme:
-      "Nîmes Université se définit comme un acteur du supérieur et de la recherche dans le Gard, avec des cursus allant du design au droit, des lettres aux sciences, sans oublier le sport. L’IUT de Nîmes, composante de l’Université de Montpellier, forme des cadres intermédiaires proches de la vie des entreprises. L’École supérieure des beaux-arts, placée sous la tutelle du ministère de la Culture, prépare aux métiers de l’art et de la création. Aucun partenariat ne nous lie à ces établissements.",
+      "Repères du territoire nîmois : Nîmes Université se définit comme un acteur du supérieur et de la recherche dans le Gard, avec des cursus allant du design au droit, des lettres aux sciences, sans oublier le sport. L’IUT de Nîmes, composante de l’Université de Montpellier, forme des cadres intermédiaires proches de la vie des entreprises. L’École supérieure des beaux-arts, placée sous la tutelle du ministère de la Culture, prépare aux métiers de l’art et de la création.",
     zone: "On dénombre 151 839 Nîmois sur les 264 025 résidents de l’agglomération Nîmes Métropole, forte de 39 municipalités. On y trouve Marguerittes, Bouillargues, Caissargues, Milhaud, Saint-Gilles ou Manduel. Comme aucun local ne nous appartient dans le Gard, la rencontre a lieu au sein de votre entreprise, association ou cabinet : audit de vos pratiques pour ouvrir la journée (2 à 4 h), formation de 4 h ensuite, ouverte à un maximum de 15 inscrits. Vous pouvez commencer par le premier échange, gratuit et facultatif : en visio ou par téléphone, pour préciser le contexte et les contraintes.",
   },
   faqLocale: [
@@ -165,7 +165,7 @@ export const FICHE_NIMES: FicheLocale = {
     },
     {
       q: "Les commerçants de Marguerittes ou de Saint-Gilles sont-ils admis ?",
-      a: "Ils le sont, au même titre que tous les professionnels domiciliés dans l’une des 39 localités rattachées à Nîmes Métropole. La journée se tient chez vous, dans une pièce assez grande pour le groupe. La formation accueille 15 participants au maximum. Nous demandons surtout que les personnes présentes apportent des exemples de leur travail réel, que ce soit des commandes, des devis ou des annonces.",
+      a: "Ils le sont, au même titre que tous les professionnels domiciliés dans l’une des 39 localités rattachées à Nîmes Métropole. La journée se tient dans vos locaux, dans une pièce assez grande pour le groupe. La formation accueille 15 participants au maximum. Nous demandons surtout que les personnes présentes apportent des exemples de leur travail réel, que ce soit des commandes, des devis ou des annonces.",
     },
     {
       q: "Que faut-il apporter quand on n’a jamais utilisé l’IA ?",

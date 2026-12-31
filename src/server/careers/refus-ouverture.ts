@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { LectureVerifiee } from "@/server/careers/cv-storage";
+import { MESSAGE_TROP_GROS, type IssueControle } from "@/server/securite/fichiers-a-controler";
 
 /** Page sans script, lisible au téléphone. Textes fixes seulement : rien n'est échappé. */
 function pageDeRefus(titre: string, phrase: string): string {
@@ -17,6 +18,7 @@ function reponsePage(
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "private, no-store",
+      "X-Robots-Tag": "noindex, nofollow",
       "X-Content-Type-Options": "nosniff",
       ...(reessayer ? { "Retry-After": "120" } : {}),
     },
@@ -34,6 +36,13 @@ export function refusOuverture(etat: Exclude<LectureVerifiee["etat"], "ok">): Ne
     infecte ? 409 : 503,
     !infecte,
   );
+}
+
+/** Même page pour une pièce, un RIB ou un document que le contrôle garde fermé. */
+export function refusControle(suite: Exclude<IssueControle, "ok">): NextResponse {
+  return suite === "trop_gros"
+    ? reponsePage("Fichier bloqué", MESSAGE_TROP_GROS, 409, false)
+    : refusOuverture(suite);
 }
 
 export const MESSAGE_FICHIER_ABSENT = "Fichier absent du serveur, à redemander au candidat.";

@@ -42,7 +42,7 @@ export const FIL = [
 ] as const;
 
 export const EN_BREF =
-  "Le Coaching IA individuel d’Axion-IA.com est une journée en tête-à-tête avec un expert, pour un dirigeant ou un collaborateur, sur ses vraies tâches, chez vous ou à distance. Elle donne un livrable écrit à son nom. Sur devis.";
+  "Le Coaching IA individuel d’Axion-IA.com est une journée en tête-à-tête avec un expert, pour un dirigeant ou un collaborateur, sur ses vraies tâches, sur place ou à distance. Elle donne un livrable écrit à son nom. Sur devis.";
 
 export const PROFILS = {
   titre: { avant: "Dirigeant ou collaborateur : ", accent: "du temps rendu" },
@@ -141,7 +141,7 @@ export const REGULIER = {
 
 export const PARTOUT = {
   titre: { avant: "Partout en France, ou à ", accent: "distance" },
-  appui: "Chez vous ou en visio.",
+  appui: "Sur place ou en visio.",
   lien: { href: "/fr/implantations", libelle: "Toutes nos régions" },
   /** Liens vers les régions : le maillage de l’ancienne page (couverture nationale) est conservé. */
   regions: "Les régions où nous intervenons",
@@ -182,7 +182,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionCoaching> = [
   },
   {
     q: "Où se déroule le Coaching IA ?",
-    r: "Le Coaching IA a lieu chez vous, partout en France, ou à distance, ou un mélange des deux, selon votre préférence. Le lieu, les dates et le rythme sont précisés au devis. Pour ancrer les usages dans la durée, un Coaching IA régulier est possible : lui aussi se prépare avec vous et se chiffre sur devis.",
+    r: "Le Coaching IA a lieu sur place, partout en France, ou à distance, ou un mélange des deux, selon votre préférence. Le lieu, les dates et le rythme sont précisés au devis. Pour ancrer les usages dans la durée, un Coaching IA régulier est possible : lui aussi se prépare avec vous et se chiffre sur devis.",
   },
   {
     q: "Combien coûte le Coaching IA ?",

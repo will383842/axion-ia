@@ -14,14 +14,11 @@ import { describe, expect, it } from "vitest";
 //   3. tout fichier TEXTE (md, txt, html, json, csv, xml, svg) sous `private/` ou `public/` dont
 //      le chemin contient « apporteur » ou dont le contenu parle d'apporteur ET porte un montant.
 //
-// Liste justifiée : deux PDF d'apporteur encore suivis, en attente de la décision de Will
-// (support de recrutement public par choix, ou retrait). Les retirer de la liste ET du dépôt le
-// jour où la décision est prise ; en ajouter un nouveau exige une justification ici.
+// Liste justifiée : l'ancienne plaquette de recrutement est retirée du dépôt (décision de Will,
+// 30/12/2026). Il reste un imprimé interne ; en ajouter un nouveau exige une justification ici.
 const PDF_APPORTEUR_EN_ATTENTE_DE_DECISION = new Set([
   // Imprimé INTERNE lu à l'exécution par la route console `api/admin/imprimes` (Dockerfile).
   "private/imprimes/trame-echange-apporteur.pdf",
-  // Support de recrutement hors ligne, hors `public/`.
-  "docs/pdf-hors-ligne-certification/apporteur/devenir-apporteur-d-affaires-axion-ia.pdf",
 ]);
 
 // Texte public d'apporteur qui cite des pourcentages : messages de recrutement de Will, servis à

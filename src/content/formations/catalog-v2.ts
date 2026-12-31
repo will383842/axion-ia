@@ -279,7 +279,7 @@ const BIEN_COMMENCER_4H: FormationV2 = {
           temps: "5'",
           type: "synthese",
           titre:
-            "Vos acquis : repérer une affirmation inventée · appliquer la liste de ce qui ne sort jamais · nommer le régime d'usage en vigueur chez vous",
+            "Vos acquis : repérer une affirmation inventée · appliquer la liste de ce qui ne sort jamais · nommer le régime d'usage en vigueur dans votre entreprise",
         },
         { temps: "15'", type: "pause", titre: "Pause" },
       ],

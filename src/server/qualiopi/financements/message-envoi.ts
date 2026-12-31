@@ -73,12 +73,13 @@ export interface MessageEnvoi {
  * @param objet — « Devis », « Facture »… au nominatif, il ouvre la phrase.
  */
 export function messageEnvoi(objet: string, r: ResultatEnvoi): MessageEnvoi {
+  const e = objet === "Facture" ? "e" : "";
   if (r.garePourValidation) {
     return {
       ton: "attention",
       texte:
         r.note ??
-        `${objet} enregistré : l'e-mail n'est PAS parti — il attend la validation d'une personne habilitée, dans Emails → À valider.`,
+        `${objet} enregistré${e} : l'e-mail n'est PAS parti — il attend la validation d'une personne habilitée, dans Emails → À valider.`,
     };
   }
 
@@ -90,7 +91,7 @@ export function messageEnvoi(objet: string, r: ResultatEnvoi): MessageEnvoi {
       ton: "attention",
       texte:
         r.note ??
-        `${objet} enregistré, mais l'e-mail n'a pas pu être expédié (file d'attente indisponible) — réessayer plus tard.`,
+        `${objet} enregistré${e}, mais l'e-mail n'a pas pu être expédié (file d'attente indisponible) — réessayer plus tard.`,
     };
   }
 
@@ -99,6 +100,6 @@ export function messageEnvoi(objet: string, r: ResultatEnvoi): MessageEnvoi {
   // attendue qui n'a pas été créée, par exemple).
   return {
     ton: "succes",
-    texte: r.note ?? `${objet} envoyé à ${r.to}.`,
+    texte: r.note ?? `${objet} envoyé${e} à ${r.to}.`,
   };
 }

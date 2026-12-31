@@ -95,7 +95,7 @@ export function ZoneCollaborateur({
           <p className="cit">{phrase}</p>
         )}
         {villesPilules.length > 0 ? (
-          <ul className="zp" aria-label="Communes autour de chez vous">
+          <ul className="zp" aria-label="Communes autour de votre entreprise">
             {villesPilules.map((v, i) => (
               <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
                 <span className="pil">{v.nom}</span>

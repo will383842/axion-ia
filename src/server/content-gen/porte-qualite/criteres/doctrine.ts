@@ -68,6 +68,68 @@ const OFFRE_DU_LECTEUR = /(?<![\p{L}'’-])(?:son|ses|leurs?) offres?(?!\p{L})/g
 /** « Offre » mot commun (lu sans accents), tolérée dans le bloc et avant : liste fermée. */
 const OFFRE_COMMUNE =
   /(?<![\p{L}-])(?:votre offre|offres? (?:commerciales?|fournisseurs?|allegees?))(?!\p{L})/gu;
+/** Balises qui séparent deux textes ; toute autre balise peut couper un mot. */
+const BALISE_DE_BLOC_SOURCE = String.raw`<\/?(?:h[1-6]|p|li|ul|ol|td|th|tr|table|thead|tbody|tfoot|caption|div|section|article|aside|header|footer|main|nav|dd|dt|dl|blockquote|figure|figcaption|hr)\b[^>]*>`;
+
+/*
+ * « Atelier », lieu de travail du lecteur, jugé PHRASE PAR PHRASE : sa phrase contient un mot de
+ * production (liste FERMÉE) ou une ancienne tournure admise, et aucun signe d'atelier vendu. Seul
+ * le mot « atelier(s) » est alors retiré : tout autre nom d'offre ferme toujours. Au doute, on garde.
+ * Tous les motifs se lisent sans accents, en minuscules.
+ */
+const MOT_DE_PRODUCTION =
+  /(?<![\p{L}-])(?:pieces?|(?:series?|lots?)(?! (?:de |d['’])ateliers?)|machines?|reglages?|usinages?|usin(?:e|es|ent|er)|operat(?:eurs?|rices?)|matieres?(?<!en matiere)|outillages?|fabrications?|fabriqu(?:e|es|ent|er)|produi(?:re|t|sent)|menuiseries?|ebenisterie|mecanique|chaudronnerie|soudures?|soudage|decoup(?:e|es|ent|er)|pliage|assemblage|imprimerie|imprim(?:e|es|ent|er)|tirages?|couture|retouches?|ourlets?|carrosserie|reparations?|repar(?:e|es|ent|er)|vehicules?|temps de cycle|postes? de travail)(?![\p{L}])/u;
+/** Tournures admises sans mot de production, en tête de phrase : liste FERMÉE. */
+const TOURNURE_DE_LIEU =
+  /^\P{L}*(?:un atelier chiffre son devis|beaucoup d['’]ateliers chiffrent|chaque atelier fixe (?:le sien|la sienne|son taux|sa marge|son coefficient)|dans les ateliers,)(?![\p{L}-])/u;
+/** Signes d'un atelier vendu dans la phrase (les mots maison sont jugés par `MOTS_MAISON`). */
+const SIGNES_DE_VENTE: ReadonlyArray<RegExp> = [
+  /(?<!\p{L})(?:ia|intelligence artificielle|formations?|decouvertes?|initiation|gratuite?s?|offerte?s?|tarifs?|duree|programme|stages?|particip\p{L}*|venez|rejoignez|factur\p{L}*|rendez[ -]vous|contact\p{L}*|en ligne|(?:machine|deep)[ -]learning|chatgpt|copilot|prompts?)(?!\p{L})/u,
+  // Atelier nommé, qualifié ou destiné à un public : un produit, pas un lieu.
+  /^\P{L}*ateliers?(?!\p{L})|(?<!\p{L})(?:cet|ces) ateliers?(?!\p{L})|ateliers? ?(?:[«"“]|(?:pour|sur|autour|consacre|dedie|destine|pratique|thematique|collectif|interactif|d['’]une? (?:demi[ -])?(?:journee|jour|heure)|d['’]\d)(?!\p{L}))/u,
+  // Un prix collé à l'atelier.
+  /ateliers? (?:coute(?:nt)?|vaut|valent|est a |a partir|vendus?|propose)/u,
+  /ateliers?(?!\p{L})[^.!?]{0,60}(?<!\p{L})(?:coute(?:nt)?|vaut|valent|c['’]est) \d/u,
+  /(?<!\p{L})(?:prix|tarifs?|montant) (?:de l['’]|des |d['’]un |de cet )ateliers?/u,
+  /ateliers?(?!\p{L})[^:.!?]{0,60}(?::|,|\(|(?<!\p{L})(?:a|pour|des|=)) ?\d[\d .,]*(?:€|eur)/u,
+  /(?<!\p{L})(?:pour|a|des) \d[\d .,]*(?:€|euros?)(?: (?:ht|ttc))?,? (?:(?:un|cet) |l['’])ateliers?(?!\p{L})/u,
+  /(?:€|euros?)(?: (?:ht|ttc))? (?:la place|par (?:personne|tete|inscrit))(?!\p{L})/u,
+  // Ouvert à un public, d'une durée de séance, ou « comptez ».
+  /ateliers?(?!\p{L})[^.!?]{0,60}(?<!\p{L})(?:comptez|ouverte?s? (?:a|au|aux)|dirigeante?s|matinee|apres-midi|soiree|de \d+ ?(?:h|heures?|jours?))(?!\p{L})/u,
+  /(?:€|euros?)(?: ?(?:ht|ttc))? ?(?:\/|par |pour (?:un |chaque |l['’])|l['’])(?:(?:un|chaque) |l['’])?ateliers?(?!\p{L})/u,
+];
+/** Vocabulaire d'un atelier vendu : un seul dans le texte, et rien n'est retiré. */
+const ATELIER_VENDU =
+  /(?<!\p{L})(?:participants?|stagiaires?|inscri|reserv|anim(?:e|es|ee|ees|ation|ateurs?|atrices?)(?!\p{L})|seances?|billets?|places? limitees?)/u;
+/** Fin de phrase ou de bloc dans un texte ou un HTML brut ; gardée par le découpage. */
+const FIN_DE_PHRASE = new RegExp(`((?<=[.!?…])\\s+|${BALISE_DE_BLOC_SOURCE})`, "i");
+
+/** La phrase, telle que lue par le visiteur, désigne-t-elle un lieu de travail ? */
+function estUnLieuDeTravail(phrase: string): boolean {
+  const lue = texteLu(phrase);
+  if (lue === null) return false;
+  const lu = comparable(lue).replace(/\s+/g, " ");
+  return (
+    (MOT_DE_PRODUCTION.test(lu) || TOURNURE_DE_LIEU.test(lu)) &&
+    !MOTS_MAISON.test(lu) &&
+    !SIGNES_DE_VENTE.some((signe) => signe.test(lu))
+  );
+}
+
+/** Le texte sans les emplois « lieu de travail » ; tel quel s'il parle d'un atelier vendu. */
+const sansLieuDeTravail = (texte: string): string =>
+  ATELIER_VENDU.test(comparable(texte))
+    ? texte
+    : texte
+        .split(FIN_DE_PHRASE)
+        .map((phrase) =>
+          // « Atelier » dans une balise (titre, alt, lien) : on ne retire rien de la phrase.
+          !/<[^>]*atelier/i.test(phrase) && estUnLieuDeTravail(phrase)
+            ? phrase.replace(/(?<!\p{L})ateliers?(?![\p{L}-])/giu, " ")
+            : phrase,
+        )
+        .join("");
+
 /*
  * Notre prestation décrite sans la nommer (« une journée dans vos locaux », « 950 € HT la
  * journée ») : le seul prix qu'on affiche est celui d'une journée sur place. Lu sans accents.
@@ -106,8 +168,10 @@ const comparable = (texte: string): string =>
     .replace(/[\u2010\u2011]/g, "-");
 
 /** Mot maison ou nom d'offre, lu tel quel puis sans accents. */
-const parleDeLaMaison = (texte: string): boolean =>
-  PHRASE_OFFRE_HORS_TAXE.test(texte) || PHRASE_OFFRE_HORS_TAXE.test(comparable(texte));
+const parleDeLaMaison = (texte: string): boolean => {
+  const lu = sansLieuDeTravail(texte);
+  return PHRASE_OFFRE_HORS_TAXE.test(lu) || PHRASE_OFFRE_HORS_TAXE.test(comparable(lu));
+};
 
 /** Reste-t-il un « offre » une fois retirés les emplois communs ? */
 const resteUneOffre = (texte: string): boolean =>
@@ -126,7 +190,7 @@ const fermeDansLeBloc = (texte: string): boolean =>
  * agir. Au moindre doute : faux.
  */
 function paragrapheSuivantTolere(texte: string): boolean {
-  const lu = comparable(texte);
+  const lu = comparable(sansLieuDeTravail(texte));
   const maison = MOTS_MAISON.test(lu);
   const noms = [...lu.matchAll(NOMS_OFFRE)];
   if (!maison && noms.length === 0) return true;
@@ -205,9 +269,7 @@ const TARIFS_ACTUELS_OU_ANCIENS: ReadonlySet<number> = (() => {
 const sansBalisesEnLigne = (h: string): string =>
   h.replace(/<\/?(?:span|b|i|em|strong|a|u|small|mark)\b[^>]*>/gi, "");
 
-/** Balises qui séparent deux textes ; toute autre balise peut couper un mot. */
-const BALISE_DE_BLOC =
-  /<\/?(?:h[1-6]|p|li|ul|ol|td|th|tr|table|thead|tbody|tfoot|caption|div|section|article|aside|header|footer|main|nav|dd|dt|dl|blockquote|figure|figcaption|hr)\b[^>]*>/gi;
+const BALISE_DE_BLOC = new RegExp(BALISE_DE_BLOC_SOURCE, "gi");
 const ENTITES_DE_LETTRES: Readonly<Record<string, string>> = {
   eacute: "é",
   egrave: "è",
@@ -543,7 +605,8 @@ function phrasesSituees(c: ContenuPorte): Phrase[] {
  * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
  * aucune journée vendue dans le bloc, ses titres ou avant lui (cf. `JOURNEE_SUR_PLACE`,
  * `PRIX_A_LA_JOURNEE`) ;
- * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
+ * montant qui n'est aucun tarif actuel ou ancien. « Atelier » lieu de travail du lecteur
+ * (cf. `sansLieuDeTravail`) n'est pas un nom d'offre. Au moindre doute, pas d'exception.
  * Le corps en base a perdu ses marqueurs : sans relecture humaine (publication automatique),
  * l'exception ne s'applique pas, et c'est VOULU. `relectureHumaine` les remet (approbation).
  */

@@ -92,7 +92,7 @@
   "textes_reecrits": {
     "titre": "Chiffrer une offre à partir des coûts de vos chantiers passés",
     "resume_court": "Les coûts réels d'anciens chantiers sont classés par poste et servent de base à la nouvelle offre, que la direction valide.",
-    "ce_que_ca_change": "Vous discutez chaque poste à partir de coûts constatés chez vous. Les écarts entre chantiers se voient avant de remettre le prix.",
+    "ce_que_ca_change": "Vous discutez chaque poste à partir de coûts constatés dans votre entreprise. Les écarts entre chantiers se voient avant de remettre le prix.",
     "situation_depart": "Un client attend cette semaine votre prix pour une cloison. Vous vous souvenez vaguement d'un chantier proche, mais plus du temps de pose. Les factures sont chez la comptable, les heures dans un carnet. Le chiffre part de mémoire.",
     "moyen": "Les factures et les heures d'anciens chantiers sont rattachées à des postes communs. Pour une nouvelle offre, les quantités demandées sont appliquées à ces coûts, avec les écarts visibles.",
     "etapes": [

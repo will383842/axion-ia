@@ -93,8 +93,8 @@ export interface CarteArticle2027 {
   /** Faux = affiché mais absent de l'ItemList (articles non indexables des facettes). */
   readonly indexable?: boolean;
   /**
-   * Photo de l'article (F122) : présente seulement si `featuredImage` existe ET qu'elle est
-   * affichable (photo Unsplash avec crédit complet, ou chemin local). Sinon : illustration.
+   * Image propre de l'article : tête (Unsplash créditée ou fichier local, `photoDeCarte`), sinon
+   * photo créditée de son texte (`illustrerCartes`). Sinon : dessin.
    */
   readonly photo?: PhotoCarte | undefined;
 }
@@ -104,7 +104,13 @@ export interface PhotoCarte {
   readonly alt: string;
   /** Nom du photographe (texte simple sur la carte) ; `null` pour une image locale. */
   readonly credit: string | null;
+  /** Image locale (souvent un schéma avec du texte) : montrée entière, jamais recadrée. */
+  readonly entiere?: boolean;
 }
+
+/** Image d'article servie par le site, sans paramètre (`next/image` le refuserait). */
+const estImageLocale = (src: string) =>
+  /^\/images\/articles\/(?!.*\.\.)[^?#\s\\]+\.(?:png|jpe?g|webp|avif|svg)$/i.test(src);
 
 /** Photo d'une carte depuis les champs de la base, ou `undefined` (illustration de rubrique). */
 export function photoDeCarte(
@@ -114,6 +120,10 @@ export function photoDeCarte(
   photographerName: string | null | undefined,
   photographerUrl: string | null | undefined,
 ): PhotoCarte | undefined {
+  const local = (featuredImage ?? "").trim();
+  if (estImageLocale(local)) {
+    return { src: local, alt: altImageArticle(alt, titre, "fr"), credit: null, entiere: true };
+  }
   if (!photoAffichable(featuredImage, { nom: photographerName, url: photographerUrl })) {
     return undefined;
   }
@@ -182,9 +192,22 @@ export function ImagePhoto({
       height={675}
       sizes="(max-width: 767px) 90vw, (max-width: 1100px) 45vw, 400px"
       unoptimized={unsplash}
+      {...(photo.entiere
+        ? {
+            style: {
+              objectFit: "contain" as const,
+              background: "var(--color-bg)",
+            },
+          }
+        : {})}
       {...(priorite ? { priority: true } : { loading: "lazy" as const })}
     />
   );
+}
+
+/** Nom du photographe sur une carte : la carte est déjà cliquable, donc sans lien imbriqué. */
+export function CreditCarte({ a }: { a: CarteArticle2027 }) {
+  return <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />;
 }
 
 export function MetaLecture({ lecture, publieLe }: { lecture: string; publieLe: string }) {
@@ -234,8 +257,7 @@ export function CarteArticle({
         </T>
         {a.chapo ? <p className="bl-chapo">{a.chapo}</p> : null}
         <MetaLecture lecture={a.lecture} publieLe={a.publieLe} />
-        {/* Carte déjà cliquable : crédit en texte simple, sans lien imbriqué. */}
-        <UnsplashCreditTexte photographerName={a.photo?.credit} className="bl-credit" />
+        <CreditCarte a={a} />
       </div>
     </article>
   );
@@ -409,7 +431,11 @@ export function PictoRss() {
 /** Dernier écran commun : un seul bouton « Réserver un appel » (adresse du registre), jamais de durée. */
 export function AppelFinal2027({
   depuis,
-  titre = { avant: "Du temps rendu à vos équipes, ", accent: "chez vous", apres: " ? Parlons-en." },
+  titre = {
+    avant: "Du temps rendu à vos équipes, ",
+    accent: "dans votre entreprise",
+    apres: " ? Parlons-en.",
+  },
 }: {
   depuis: string;
   titre?: TexteAccent;

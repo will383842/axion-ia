@@ -102,6 +102,12 @@ import {
 } from "./reparation-fond";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
 import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
+import {
+  aSignaler,
+  ciblesApresEdition,
+  douteCible,
+  verifierPhrasesCiblees,
+} from "./roles/verification-ciblee";
 import { CODE_NON_EXAMINEE, MOTIF_NUANCE_SENSIBLE } from "./roles/natures-sensibles";
 import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
 import { critereDe, motifDe, motifIncomplet, phraseDe } from "./doutes";
@@ -737,15 +743,40 @@ function sectionDePorte(section: string): Correction["section"] {
   return "global";
 }
 
+/** Début qui renvoie à la phrase d'avant : mot de reprise, ou participe (« Vendues au prix… »). */
+const REPRISE =
+  /^[«"“(\s]*(?:(?:ils?|elles?|cela|ça|ceci|ces?|cet|cette|celui-ci|celle-ci|ceux-ci|celles-ci)(?![\p{L}])|(?:mais|or|donc|ainsi|pourtant|cependant|toutefois|ensuite|puis|enfin|en revanche|par exemple|de plus)(?![\p{L}])|c['’]|\p{L}+(?:ées?|és|us?|ues?|is|ies?) (?:à|au|aux|en|par|sans|avec)(?![\p{L}]))/iu;
+
+/** Première suite de phrases entières et consécutives de `min` à `max` caractères, sans reprise. */
+function suiteDePhrases(
+  texte: string,
+  bouts: ReadonlyArray<number>,
+  min: number,
+  max: number,
+): string | null {
+  // Une fin suivie d'une minuscule ou d'un chiffre (« art. 5 ») n'ouvre ni ne ferme une phrase.
+  const sures = bouts.filter((b) => /^\s[«"“(\s]*\p{Lu}/u.test(texte.slice(b)));
+  const fins = /[.!?…»)"”]$/.test(texte) ? [...sures, texte.length] : sures;
+  const suites = [0, ...sures].flatMap((debut) => {
+    for (const fin of fins) {
+      const suite = texte.slice(debut, fin).trim();
+      if (suite.length >= min && suite.length <= max) return [suite];
+    }
+    return [];
+  });
+  return suites.find((s) => !REPRISE.test(s)) ?? suites[0] ?? null;
+}
+
 /**
  * Meta-description par défaut : la réponse directe, d'au plus 160 caractères (haut de la fourchette
  * `META_LENGTH.metaDescription`, contrôlée par la porte, B11).
  * Coupe à la dernière phrase entière, même sous 140 caractères (la longueur est un défaut léger,
- * une phrase coupée se voit). Si la première phrase dépasse 160 : mot entier, sans mot de liaison
+ * une phrase coupée se voit). Si ce résultat fait moins de 110 : `suiteDePhrases`. Si la première phrase dépasse 160 : mot entier, sans mot de liaison
  * ni virgule en fin, puis un point.
  */
 export function metaDescriptionDepuis(directAnswer: string): string {
   // Recopié de META_LENGTH : l'orchestrateur est pur (C10).
+  const min = 110;
   const max = 160;
   const texte = directAnswer.replace(/\s+/g, " ").trim();
   const fin = /[.!?…»)"”]$/;
@@ -753,12 +784,17 @@ export function metaDescriptionDepuis(directAnswer: string): string {
   // Fin de phrase : ponctuation suivie d'une espace. Ne comptent pas « M. Durand » (abréviations),
   // ni « etc. » ou « … » suivis d'une minuscule.
   const phrase = /(?<!(?<![\p{L}\p{N}])(?:M|MM|Me|Dr|St|cf|ex|p|env))[.!?…]+(?:\s?[»)"”])*(?=\s)/gu;
-  let derniere = 0;
+  const bouts: number[] = [];
   for (const m of texte.matchAll(phrase)) {
     const bout = m.index + m[0].length;
     const enSuspens = /(?:etc\.|…|\.\.\.)$/.test(texte.slice(0, bout));
     if (enSuspens && /^\s\p{Ll}/u.test(texte.slice(bout))) continue;
-    if (bout <= max) derniere = bout;
+    bouts.push(bout);
+  }
+  const derniere = bouts.filter((b) => b <= max).at(-1) ?? 0;
+  // Sous le bas de la fourchette (B11) : d'autres phrases entières de la réponse, si elles tiennent.
+  if (derniere > 0 && derniere < min) {
+    return suiteDePhrases(texte, bouts, min, max) ?? texte.slice(0, derniere);
   }
   if (derniere > 0) return texte.slice(0, derniere);
   // On garde un caractère pour le point ; on lit un caractère de plus pour ne pas couper un mot.
@@ -958,6 +994,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Retraits seuls après la vérification : critique et vérificateur ne sont pas rappelés (une fois). */
   let sautVerification = false;
   let phrasesRetirees = false;
+  /** Dernière vérification ciblée : un seul appel par contenu. */
+  let verificationCibleeFaite = false;
+  /** Article d'avant l'édition tant que ce que l'éditeur a touché n'est pas rejugé. */
+  let avantEditionEnAttente: ArticleRedige | null = null;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -1144,6 +1184,74 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       noter(avertissements, c, "redacteur", false);
       return false;
     });
+
+  /**
+   * Rejuge ce que l'éditeur a touché. Succès : les avis des phrases validées ou disparues sont levés,
+   * les autres phrases ciblées deviennent des doutes. Sinon : tous les avis restent.
+   */
+  async function verifierApresEdition(
+    avant: ArticleRedige,
+    apres: ArticleRedige,
+    faits: ReadonlyArray<FaitSource>,
+    intertitresDuPlan: ReadonlyArray<string>,
+  ): Promise<void> {
+    const { cibles, neuves, suivis } = ciblesApresEdition(
+      articleMarqueNormalisee(avant),
+      apres,
+      avertissements.filter(estAvisANuancer),
+      faits,
+      intertitresDuPlan,
+    );
+    // Phrase ni vérifiable ni sensible : l'avis d'origine suffit, aucun doute de plus.
+    const retenus = (doutes: ReadonlyArray<Correction>) =>
+      doutes.filter((d) => aSignaler(d.verification?.affirmation ?? ""));
+    const ajouterDoutes = (doutes: ReadonlyArray<Correction>) => {
+      for (const d of retenus(doutes)) {
+        const vise = d.verification?.affirmation;
+        if (avertissements.some((a) => estAvisANuancer(a) && a.verification?.affirmation === vise))
+          continue;
+        noterAvis(avertissements, d);
+      }
+    };
+    const garder = async (motif: string) => {
+      ajouterDoutes(neuves.map(douteCible));
+      await journal("edite", `avertissement : dernière vérification non faite (${motif})`);
+    };
+    let validees: ReadonlyArray<string> = [];
+    let doutes: ReadonlyArray<Correction> = [];
+    if (cibles.length > 0) {
+      if (verificationCibleeFaite) return garder("déjà passée pour ce contenu");
+      if (!roleAllume("verificateur")) return garder("rôle éteint");
+      if (total() >= PLAFOND_COUT_ARTICLE_USD) return garder("plafond de coût atteint");
+      verificationCibleeFaite = true;
+      try {
+        ({ validees, doutes } = await verifierPhrasesCiblees(
+          { ...apres, faits },
+          cibles,
+          ports.appel,
+          compteur,
+        ));
+      } catch (e) {
+        if (estAnnulationJob(e)) throw e;
+        return garder(e instanceof Error ? e.message.slice(0, 160) : "erreur");
+      }
+    }
+    const bonnes = new Set(validees.map(normaliserTitre));
+    const leves = new Set(
+      suivis.filter((s) => s.requises.every((r) => bonnes.has(r))).map((s) => s.avis),
+    );
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      if (leves.has(avertissements[i]!)) avertissements.splice(i, 1);
+    }
+    ajouterDoutes(doutes);
+    nuancesDe.set(apres, avertissements.filter(estAvisANuancer));
+    if (cibles.length > 0) {
+      await journal(
+        "edite",
+        `dernière vérification : ${validees.length} phrase(s) confirmée(s), ${retenus(doutes).length} à relire`,
+      );
+    }
+  }
 
   /** Posé dès que le dossier est établi sous l'objectif de sources. */
   let manqueSources: ManqueDeSources | null = null;
@@ -2011,6 +2119,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               { motif: raison },
             );
           } else {
+            // Vérification complète de ce texte : rien n'attend plus d'être rejugé.
+            avantEditionEnAttente = null;
             // Avis recalculés à chaque passage : un lien parti n'est plus signalé.
             retirerAvisDeLiens(() => true);
             retirerNuances(() => true);
@@ -2055,8 +2165,17 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
         // édition de forme
         await aller("edite");
+        // La plus ancienne gagne : tout ce qui a changé depuis la dernière vérification compte.
+        avantEditionEnAttente ??= article;
         const edition = await editerForme(
-          { ...entreeRedaction, article, avis: avisExpert },
+          {
+            ...entreeRedaction,
+            article,
+            avis: avisExpert,
+            nuances: avertissements.filter(
+              (a) => a.probleme.startsWith(`${CODE_A_NUANCER} :`) && a.verification?.nuance,
+            ),
+          },
           ports.appel,
           compteur,
         );
@@ -2124,6 +2243,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           continue;
         }
         seoRepli = null;
+      }
+      // Tout chemin vers la porte passe ici, renvoi de l'éditeur non réécrit compris.
+      if (avantEditionEnAttente !== null) {
+        const avant: ArticleRedige = avantEditionEnAttente;
+        avantEditionEnAttente = null;
+        const plan = structure.planHn.map((p) => p.intitule);
+        await verifierApresEdition(avant, article, faits, plan);
       }
       auPorte = false;
 

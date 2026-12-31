@@ -35,10 +35,10 @@ export function EquipePartoutEnFrance({
             id={ID_TITRE}
             className="text-fg text-[28px] leading-[1.06] font-extrabold tracking-[-0.03em] text-balance md:text-[40px] lg:text-5xl"
           >
-            Votre interlocuteur Axion-IA.com près de chez vous
+            Votre interlocuteur Axion-IA.com près de votre entreprise
           </h2>
           <p className="text-fg-soft mt-4 max-w-xl text-lg leading-relaxed">
-            Touchez un point&nbsp;: voici la personne près de chez vous.
+            Touchez un point&nbsp;: voici la personne près de vos locaux.
           </p>
         </div>
         <CarteFranceUnique usage="collaborateurs" fiches={fiches} idTitre={ID_TITRE} />

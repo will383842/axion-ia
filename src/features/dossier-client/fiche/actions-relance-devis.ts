@@ -44,6 +44,7 @@ import {
   MESSAGE_RELANCE_PRETE,
   TEMPLATE_RELANCE_DEVIS,
 } from "./relance-devis";
+import { devisDansSaValidite } from "@/server/qualiopi/devis/date-validite";
 
 const uuid = z.string().uuid();
 
@@ -113,7 +114,8 @@ export async function preparerRelanceDevisAction(fd: FormData): Promise<void> {
       },
     });
     if (!devis) return r("erreur", ERREUR_DEVIS_INTROUVABLE);
-    if (devis.dateValidite < new Date()) return r("erreur", ERREUR_DEVIS_PERIME);
+    if (!devisDansSaValidite(devis.dateValidite, new Date()))
+      return r("erreur", ERREUR_DEVIS_PERIME);
 
     // Lot I1 : aucun e-mail n'est parti pour un devis remis en main propre ; pas de relance par e-mail.
     if (await devisRemisEnMainPropre(prisma, devis.id)) {

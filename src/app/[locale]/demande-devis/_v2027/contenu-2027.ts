@@ -69,7 +69,7 @@ export const TUILES = [
   {
     href: "/fr/implementation",
     titre: "La mise en place",
-    appui: "Ce que nous installons chez vous",
+    appui: "Ce que nous installons dans votre entreprise",
     icone: "engrenage",
   },
   {

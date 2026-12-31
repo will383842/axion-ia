@@ -75,7 +75,7 @@ export const ZONE_WILLIAMS = {
     {
       href: "/equipe",
       titre: "Les collaborateurs d’Axion-IA.com",
-      precision: "Près de chez vous",
+      precision: "Près de votre entreprise",
     },
   ],
 } as const;

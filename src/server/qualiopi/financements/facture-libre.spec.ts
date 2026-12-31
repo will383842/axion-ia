@@ -217,6 +217,9 @@ describe("planifierFacturationDevis — acompte / solde / totalité", () => {
       acomptePercent: 30,
     });
     expect(plan.ok).toBe(false);
+    if (plan.ok) return;
+    expect(plan.erreur).toMatch(/\d,\d{2}\s€ HT/);
+    expect(plan.erreur).not.toMatch(/\d\.\d{2} €/);
   });
 
   it("totalité (aucun acompte préalable) → lignes du devis telles quelles", () => {

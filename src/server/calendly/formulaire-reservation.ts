@@ -32,7 +32,11 @@
 
 import type { DemandeReservation, FormatDemande } from "./reservation";
 import { MAX_INVITES } from "./reservation";
-import type { QuestionEventType } from "./questions";
+import {
+  estQuestionSiteWeb,
+  remplaceeParLeChampEntreprise,
+  type QuestionEventType,
+} from "./questions";
 import { FORMES_ACCEPTEES, normaliserTelephone, telephoneEstLisible } from "@/lib/telephone";
 
 /** Les champs fixes du formulaire. Les questions ajoutent `q0`, `q1`, … */
@@ -59,6 +63,7 @@ export type Porte = (typeof PORTES)[number];
 /** Longueurs maximales des champs facultatifs (« un mot » : décision de Williams, 500 caractères). */
 export const ENTREPRISE_MAX = 120;
 export const UN_MOT_MAX = 500;
+export const SITE_WEB_MAX = 300;
 
 /** Caractères de commande (hors saut de ligne et tabulation) : jamais conservés. */
 const CARACTERES_DE_COMMANDE =
@@ -331,12 +336,27 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
       `Calendly accepte ${MAX_INVITES} invités au maximum, vous en avez indiqué ${invites.length}. Retirez-en ${invites.length - MAX_INVITES}.`;
   }
 
+  // Le champ fixe « Entreprise ou organisation » se lit AVANT les questions : il répond à celle du nom.
+  const entreprise = lire(fd, CHAMPS.entreprise).replace(CARACTERES_DE_COMMANDE, "").trim();
+  const entrepriseUneLigne = entreprise.replace(/\s+/g, " ");
+
   // -- Questions de l'event-type
   const reponses: Array<{ question: string; reponse: string; position: number }> = [];
   for (const q of o.questions) {
     const valeur = lire(fd, q.champ);
     valeurs[q.champ] = valeur;
     if (valeur === "") {
+      if (remplaceeParLeChampEntreprise(q)) {
+        if (entrepriseUneLigne !== "") {
+          reponses.push({ question: q.libelle, reponse: entrepriseUneLigne, position: q.position });
+          continue;
+        }
+        // Question non posée (parcours public) : l'erreur se montre sur le champ fixe, pas sur un champ absent.
+        if (q.requise && !fd.has(q.champ)) {
+          erreurs[CHAMPS.entreprise] = "Cette réponse est nécessaire.";
+          continue;
+        }
+      }
       if (q.requise) erreurs[q.champ] = "Cette réponse est nécessaire.";
       // Une question facultative sans réponse ne part PAS : envoyer une chaîne
       // vide écrirait « (vide) » dans le récapitulatif reçu par Will.
@@ -344,6 +364,10 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
     }
     if (valeur.length > 10_000) {
       erreurs[q.champ] = "Réponse trop longue.";
+      continue;
+    }
+    if (estQuestionSiteWeb(q.libelle) && valeur.length > SITE_WEB_MAX) {
+      erreurs[q.champ] = `Adresse trop longue (${SITE_WEB_MAX} caractères maximum).`;
       continue;
     }
     // 🔑 Un menu déroulant se valide contre ses choix : le HTML d'un `<select>`
@@ -361,8 +385,6 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
   // 🔑 Absents = comme avant : rien n'est exigé, rien n'est ajouté à la demande. Présents, ils sont
   // validés comme tout le reste. Rien n'est tronqué en silence : un « mot » trop long est REFUSÉ avec
   // son compte, comme la liste d'invités.
-  const entreprise = lire(fd, CHAMPS.entreprise).replace(CARACTERES_DE_COMMANDE, "").trim();
-  const entrepriseUneLigne = entreprise.replace(/\s+/g, " ");
   if (entreprise !== "") valeurs[CHAMPS.entreprise] = entrepriseUneLigne;
   if (entrepriseUneLigne.length > ENTREPRISE_MAX)
     erreurs[CHAMPS.entreprise] = `Nom trop long (${ENTREPRISE_MAX} caractères maximum).`;

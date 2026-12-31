@@ -220,10 +220,13 @@ export default async function AdminAlertsPage({ params }: PageProps) {
     fetchUptimeRobotAlerts(),
     fetchCoolifyAlerts(),
     fetchSentryAlerts(),
-    getBackupAlerts(adminPrefix).catch(() => [] as Alert[]),
+    getBackupAlerts(adminPrefix).then(
+      (alerts) => ({ alerts: alerts as Alert[], err: null as string | null }),
+      () => ({ alerts: [] as Alert[], err: "lecture impossible" }),
+    ),
   ]);
 
-  const allAlerts = [...uptime.alerts, ...coolify.alerts, ...sentry.alerts, ...backups].sort(
+  const allAlerts = [...uptime.alerts, ...coolify.alerts, ...sentry.alerts, ...backups.alerts].sort(
     (a, b) => {
       // critical > warning > info, then by date desc
       const sevOrder: Record<Alert["severity"], number> = { critical: 0, warning: 1, info: 2 };
@@ -247,12 +250,23 @@ export default async function AdminAlertsPage({ params }: PageProps) {
     ...(sentry.configured ? [] : [{ name: "Sentry", err: sentry.err ?? "unknown" }]),
   ];
 
+  // Branchée mais en erreur : son silence ne vaut pas « aucun problème ».
+  const sansReponse = [
+    { nom: "UptimeRobot", source: uptime },
+    { nom: "Coolify", source: coolify },
+    { nom: "Sentry", source: sentry },
+    { nom: "Sauvegardes", source: { ...backups, configured: true } },
+  ]
+    .filter(({ source }) => source.configured && source.err !== null)
+    .map(({ nom }) => nom);
+
   return (
     <AlertsV2
       adminPrefix={adminPrefix}
       allAlerts={allAlerts}
       counts={counts}
       unconfigured={unconfiguredV2}
+      sansReponse={sansReponse}
     />
   );
 }

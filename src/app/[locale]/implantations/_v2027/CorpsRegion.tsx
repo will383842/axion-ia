@@ -282,7 +282,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
 
         <AppelFinal
           titre={{
-            avant: `Une journée chez vous, ${en}\u00a0: `,
+            avant: `Une journée dans vos locaux, ${en}\u00a0: `,
             accent: "parlons-en",
             apres: "\u00a0?",
           }}

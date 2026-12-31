@@ -99,6 +99,8 @@ export type TypeGabaritSignable =
  * | `facture` | 3 | 29/12 — même formule de tête, facture ET avoir. **v2 archivée** |
  * | `devis` | 8 | 30/12 — nouveau dessin (charte v2) ; « l'organisme » remplacé par la raison sociale dans les zones de signature. Montants, TVA, conditions et mentions inchangés. **v7 archivée** |
  * | `facture` | 4 | 30/12 — même nouveau dessin, facture ET avoir ; libellés « SIRET d'AXION IA SAS » et catégorie de l'opération. **v3 archivée** |
+ * | `devis` | 9 | 30/12 — dessin accepté (charte v3 : bandeau, cartouches, tableau, total sur safran, slogan au pied). Contenu, montants, TVA et mentions inchangés. **v8 archivée** |
+ * | `facture` | 5 | 30/12 — même dessin (charte v3), facture ET avoir. **v4 archivée** |
  * | `convention` | 6 | 16/10 — L15 : même mention, section non numérotée « Accessibilité et situation de handicap » avant les signatures. **v5 archivée** |
  * | `convention_tripartite` | 6 | 16/10 — L15 : même mention, mot pour mot. **v5 archivée** |
  * | `convention` | 7 | 18/11 — refonte au style de la charte 2027 (`charte/v1`) : sections en cartes, lignes libellé / valeur, signatures en cadre. Aucun texte changé (mentions, clauses, intitulés, montants) ; taux écrits à la française. **v6 archivée** |
@@ -154,7 +156,8 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
   /* v6 — 18/11/2026, refonte au style de la charte 2027 (libellés simplifiés, même sens) ; v5 archivée. */
   /* v7 — 29/12/2026, formule de tête le slogan d'Axion-IA.com (`SLOGAN_AXION_COURT`) ; v6 archivée. */
   /* v8 — 30/12/2026, nouveau dessin (charte v2) ; v7 archivée. */
-  devis: 8,
+  /* v9 — 30/12/2026, REFONTE-481 : dessin accepté (charte v3) ; v8 archivée. */
+  devis: 9,
   /*
     v5 — 04/10/2026, INT-T65-A : clause de condition suspensive OPCO.
 
@@ -259,7 +262,8 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
   */
   /* v3 — 29/12/2026, même formule de tête (facture et avoir) ; v2 archivée. */
   /* v4 — 30/12/2026, nouveau dessin (charte v2), facture et avoir ; v3 archivée. */
-  facture: 4,
+  /* v5 — 30/12/2026, REFONTE-481 : dessin accepté (charte v3), facture et avoir ; v4 archivée. */
+  facture: 5,
 };
 
 /**
@@ -320,6 +324,7 @@ export function versionGabaritInstantane(snapshot: unknown): number {
  * | `attestation` | 2 | 18/11 — idem. **v1 archivée** |
  * | `attestation_partielle` | 2 | 18/11 — idem. **v1 archivée** |
  * | `certificat` | 2 | 18/11 — idem. **v1 archivée** |
+ * | `attestation`, `attestation_partielle`, `certificat` | 3 | 30/12 — nouveau dessin « attestation et certificat » (`charte/v3`, REFONTE-483). Aucun texte retiré ; ajout du slogan, du cachet de durée et du titre de la page de détail. **v2 archivées** |
  */
 export type TypeGabaritFormation =
   "programme" | "convocation" | "attestation" | "attestation_partielle" | "certificat";
@@ -327,7 +332,7 @@ export type TypeGabaritFormation =
 export const GABARIT_VERSIONS_FORMATION: Record<TypeGabaritFormation, number> = {
   programme: 2,
   convocation: 3,
-  attestation: 2,
-  attestation_partielle: 2,
-  certificat: 2,
+  attestation: 3,
+  attestation_partielle: 3,
+  certificat: 3,
 };

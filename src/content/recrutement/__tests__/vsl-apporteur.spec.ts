@@ -14,7 +14,7 @@ import * as contenuClient from "../vsl-apporteur-client";
 import * as contenuMerci from "../vsl-apporteur-merci";
 import { AFFICHER_BLOC_COMMISSION, commissionVsl, faqVsl } from "../vsl-apporteur";
 import { VSL_CONSENT_TEXTE } from "@/lib/commercial-application/vsl-apporteur";
-import { COMMISSION_FORMATION_PAR_JOURNEE_EUR } from "@/content/pricing";
+import { COMMISSION_JOURNEE_IA_EUR } from "@/content/pricing";
 
 /** Toutes les chaînes que le module exporte, à plat (fonctions exclues). */
 function chaines(valeur: unknown, acc: string[] = []): string[] {
@@ -108,8 +108,8 @@ describe("le texte de la page VSL apporteurs", () => {
     ].join(" ");
     expect(tout).not.toMatch(/calculée sur la facture|chaque mission/i);
     expect(tout).toContain("SIREN actif");
-    // La page l'alimente avec `COMMISSION_FORMATION_PAR_JOURNEE_EUR`, pas avec un littéral.
-    expect(COMMISSION_FORMATION_PAR_JOURNEE_EUR).toBeGreaterThan(0);
+    // La page l'alimente avec `COMMISSION_JOURNEE_IA_EUR`, pas avec un littéral.
+    expect(COMMISSION_JOURNEE_IA_EUR).toBeGreaterThan(0);
   });
 
   it("aucun gain, aucune somme en tête de page", () => {

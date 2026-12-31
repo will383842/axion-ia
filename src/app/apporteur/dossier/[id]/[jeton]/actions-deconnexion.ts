@@ -5,6 +5,27 @@ import { deconnecterApporteur } from "@/features/apporteurs-reseau/deconnexion";
 import { noterConnexionDeLaRequete } from "@/features/apporteurs-reseau/journal-connexions-requete";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
+async function couperLeLien(id: string, jeton: string): Promise<void> {
+  if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) return;
+  const d = await lireDossierParLien(id, jeton); // null si lien faux/révoqué : on ne révèle rien
+  if (d && (await deconnecterApporteur(d.id, d.versionLien))) {
+    // Après la coupure réussie, hors de la transaction. Ne lève jamais : la sortie est la même.
+    await noterConnexionDeLaRequete(d.id, "deconnexion", d.versionLien);
+  }
+}
+
+/**
+ * La même coupure, SANS redirection : le navigateur sort ensuite par un vrai chargement
+ * (`GardeDeconnexion`). Une redirection reste dans l'application, qui garde les pages vues : « Retour »
+ * les réaffichait. Jamais depuis un emprunt.
+ */
+export async function couperLeLienAction(fd: FormData): Promise<void> {
+  const id = String(fd.get("id") ?? "").slice(0, 100);
+  const jeton = String(fd.get("jeton") ?? "").slice(0, 100);
+  if (jeton === JETON_EMPRUNT) return;
+  await couperLeLien(id, jeton);
+}
+
 export async function seDeconnecterAction(fd: FormData): Promise<void> {
   const id = String(fd.get("id") ?? "").slice(0, 100);
   const jeton = String(fd.get("jeton") ?? "").slice(0, 100);
@@ -16,12 +37,6 @@ export async function seDeconnecterAction(fd: FormData): Promise<void> {
     sortie.set("apporteurId", id);
     return quitterEmpruntAction(sortie);
   }
-  if (id.toLowerCase() !== ID_DOSSIER_EXEMPLE) {
-    const d = await lireDossierParLien(id, jeton); // null si lien faux/révoqué : on ne révèle rien
-    if (d && (await deconnecterApporteur(d.id, d.versionLien))) {
-      // Après la coupure réussie, hors de la transaction. Ne lève jamais : la redirection est la même.
-      await noterConnexionDeLaRequete(d.id, "deconnexion", d.versionLien);
-    }
-  }
+  await couperLeLien(id, jeton);
   redirect("/apporteur/dossier/retrouver?deconnecte=1"); // HORS de tout try/catch (redirect lève)
 }

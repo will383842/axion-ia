@@ -20,7 +20,7 @@
     "numeroCourt": "Chapitre {numero}"
   },
   "ctaMilieu1": {
-    "titre": "Par où commencer chez vous ?",
+    "titre": "Par où commencer dans votre entreprise ?",
     "texte": "Quelques questions sur votre activité, et vous repartez avec des pistes concrètes.",
     "lien": "Le guide IA entreprise, {pages} pages"
   },
