@@ -20,6 +20,7 @@ import { EspaceCadre } from "../../EspaceCadre";
 import { demanderEffacementDemandesContactAction } from "./actions";
 import { TEXTES_ACCES_DEMANDES as T, libelleDemandeMasquee } from "./textes";
 import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export const dynamic = "force-dynamic";
 
@@ -55,10 +56,7 @@ export default async function DemandesContactPage({
   } catch {
     acces = null;
   }
-  const jour = (iso: string) =>
-    new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
-      new Date(iso),
-    );
+  const jour = (iso: string) => jourEnLettres(jourParisDe(new Date(iso)), true);
 
   if (espaceV10Pour(dossier.id))
     return (

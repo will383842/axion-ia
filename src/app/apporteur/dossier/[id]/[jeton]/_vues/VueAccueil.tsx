@@ -99,23 +99,12 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { LienInerte } from "./LienInerte";
 import { PieceEtat } from "./PieceEtat";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 /** « 24 décembre 2026 », heure de Paris : comme dans l'e-mail « de nouveau disponible ». */
-const dateLongue = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const dateLongue = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
-const jourParis = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const jourParis = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", {

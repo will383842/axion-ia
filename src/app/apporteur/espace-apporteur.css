@@ -30,6 +30,16 @@ header.h-14[class*="bg-mocha"] > :last-child {
 }
 
 /*
+ * Pièces à déposer : une longue adresse ou un long nom de fichier se coupe au lieu d'élargir la page (320 à 390 px).
+ */
+li[aria-busy] p {
+  overflow-wrap: anywhere;
+}
+li[aria-busy] p.truncate {
+  white-space: normal;
+}
+
+/*
  * Zoom de 200 % sur un téléphone de 390 px (écran de 195 px), lot H points 8 et 9. Posé en feuille de style, sans
  * toucher au HTML de `EspaceCadre` (instantané protégé).
  * - La barre du bas passe à DEUX colonnes (les libellés « Commissions » et « Entreprises » ne tiennent pas à

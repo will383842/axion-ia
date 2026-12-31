@@ -58,6 +58,25 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+describe("mention IA signalée absente", () => {
+  it("la page est relue dès le passage suivant, sans attendre sept jours", async () => {
+    const article = { id: "a1", pathRendered: "/fr/blog/a", pathPattern: "/fr/blog/[slug]" };
+    m.findMany.mockResolvedValueOnce([article]).mockResolvedValueOnce([]);
+    repondre(200);
+    await passer();
+    expect(m.findMany.mock.calls[0]![0].where).toMatchObject({
+      hasAiDisclaimer: false,
+      sourceDbTable: "articles",
+    });
+    expect(m.findMany.mock.calls[0]![0].where.OR).toBeUndefined();
+    expect(m.findMany.mock.calls[1]![0]).toMatchObject({
+      where: { id: { notIn: ["a1"] } },
+      take: 499,
+    });
+    expect(tetes()).toBe(1);
+  });
+});
+
 describe("téléchargement de la galerie", () => {
   it("le passage complet ne le demande pas à la base", async () => {
     m.findMany.mockResolvedValue([]);

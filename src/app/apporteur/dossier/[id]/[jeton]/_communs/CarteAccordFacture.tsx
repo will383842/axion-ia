@@ -14,16 +14,11 @@ import { euros } from "@/features/apporteurs-reseau/regles";
 
 import { autoriserFactureDePrimeAction } from "../mes-commissions/actions-accord-facture";
 import { CONTENU_FACTURE, TEXTES_ACCORD as T } from "../mes-commissions/textes-accord";
+import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export type IssueAccord = "panne" | "ferme" | "emprunt" | undefined;
 
-const date = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const date = (d: Date): string => jourEnLettres(jourParisDe(d), true);
 
 export function CartesAccordFacture({
   demandes,

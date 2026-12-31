@@ -14,6 +14,7 @@ import { initiales } from "../blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 import type { FiltreEntreprises } from "./BandeResume";
+import { dateEspace } from "../textes-v10/challenge";
 
 /** La forme de l'état (icône) : le mot est toujours écrit à côté, la couleur ne porte jamais seule. */
 const FORME: Record<EtatDeclaration, NomIcone | null> = {
@@ -28,13 +29,7 @@ const FORME: Record<EtatDeclaration, NomIcone | null> = {
   non_disponible: null,
 };
 
-const date = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Paris",
-  });
+const date = (d: Date): string => dateEspace(d);
 
 /** « 9 » et « décembre 2026 », pour la feuille de calendrier. */
 const jourEtMois = (d: Date) => {

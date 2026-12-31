@@ -62,6 +62,8 @@ function nomsCites(): string[] {
 /** Les libellés de menu et de sous-menu que le nouvel espace affiche réellement. */
 function libellesDuMenu(): Set<string> {
   const libelles = new Set<string>([
+    // Le titre de la rubrique : le menu à 5 entrées la nomme ainsi.
+    TEXTES_ENTREPRISES.titre,
     TEXTES_ENTREPRISES.ongletDeclarations,
     TEXTES_ENTREPRISES.ongletDemandes,
   ]);
@@ -80,7 +82,7 @@ function libellesDuMenu(): Set<string> {
 describe("noms des rubriques", () => {
   it("la recherche trouve bien les noms connus", () => {
     expect(nomsCites()).toEqual(
-      expect.arrayContaining(["Challenge", "Ma page web", "Mes documents", "Vos déclarations"]),
+      expect.arrayContaining(["Challenge", "Ma page web", "Mes documents", "Mes entreprises"]),
     );
   });
 

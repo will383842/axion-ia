@@ -12,11 +12,9 @@ import { Chevron } from "./blocs/Chevron";
 import { Enveloppe } from "./blocs/dessins";
 import { BOUTON_SAFRAN, CarteCompte, LIEN } from "./compte/CartesCompte";
 import { Icone } from "./icones";
+import { dateEspace } from "./textes-v10/challenge";
 
-const jour = (iso: string) =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
-    new Date(iso),
-  );
+const jour = (iso: string) => dateEspace(new Date(iso));
 
 export function VueDemandesContactV10({
   id,

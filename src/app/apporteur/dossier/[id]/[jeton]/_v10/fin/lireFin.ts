@@ -11,11 +11,13 @@ import { ACCUEIL } from "../../_vues/textes-accueil";
 import { piecesADeposer } from "../commissions/pieces-attendues";
 import {
   argentEnAttente,
+  duEnPreparation,
   prochainVersement,
   virementsParEcheance,
 } from "../commissions/prochain-versement";
 import { dateAffichable, echeancePassee } from "../textes-v10/commissions";
 import { TEXTES_VERSEMENTS_V10 } from "../textes-v10/versements";
+import { TEXTES_ACCUEIL_V10 } from "../textes-v10/accueil";
 
 export type VersementFin =
   | { genre: "phrase"; phrase: string }
@@ -59,6 +61,15 @@ async function lireVersement(dossier: DossierVue, maintenant: Date): Promise<Ver
     return { genre: "phrase", phrase: TEXTES_VERSEMENTS_V10.gel[vue.virementsGeles] };
   // LE calcul de l'accueil et de « Mes commissions » : jamais un second.
   const prochain = prochainVersement(vue, maintenant);
+  // Commission née, facture pas encore faite : le montant dû, sans date.
+  const du = vue.virementsIndisponibles ? null : duEnPreparation(vue);
+  if (prochain === null && du !== null)
+    return {
+      genre: "montant",
+      montant: euros(du),
+      date: null,
+      quand: TEXTES_ACCUEIL_V10.duFactureEnPreparation,
+    };
   if (prochain === null)
     return {
       genre: "phrase",
