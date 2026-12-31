@@ -52,7 +52,7 @@
 @media (max-width:860px){
 .esp .sh-barre .hd-nom{text-align:right}
 .esp .sh-barre .hd-user .av{order:2}
-.esp .sh-barre .hd-user form{order:3}
+.esp .sh-barre .hd-user form,.esp .sh-barre .hd-user>:is(.ef-quit,.quit){order:3}
 }
 @media (max-width:359px){
 .esp .sh-barre .hd{gap:8px;padding:8px 12px}

@@ -49,7 +49,7 @@ export function MesRessources2027({
     >
       <header className="pt us-tete">
         <div className="us-tete-tx">
-          <p className="surt">Espace client</p>
+          <p className="surt">Espace ressources</p>
           <h1>
             Mes <em>ressources</em>
           </h1>
