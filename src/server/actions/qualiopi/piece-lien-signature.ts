@@ -316,7 +316,6 @@ export async function envoyerLienSignatureParEmailAction(
         ...(messagePersonnalise ? { messagePersonnalise } : {}),
       },
       {
-        sujet: `Convention à signer — ${piece.numero}`,
         entityType: "DocumentGenere",
         entityId: documentGenereId,
         ...(piece.clientId ? { clientId: piece.clientId } : {}),

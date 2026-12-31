@@ -56,9 +56,10 @@ function monter(mentions: readonly string[] = MENTIONS) {
 
 describe("aucun texte ne disparaît de la page de consentement", () => {
   it("rend TOUTES les mentions fournies", () => {
-    monter();
+    const { container } = monter();
     for (const texte of MENTIONS) {
-      expect(screen.getByText(texte)).toBeInTheDocument();
+      // Le numéro de pièce a son propre `<span>` (pas de coupure) : on lit le texte de la page.
+      expect(container.textContent).toContain(texte);
     }
   });
 

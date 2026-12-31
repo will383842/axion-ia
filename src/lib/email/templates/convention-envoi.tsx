@@ -55,7 +55,7 @@ const COPY = {
     perso: "Ce lien vous est personnel et vaut signature : merci de ne pas le transférer.",
     ref: (n: string) => `Référence du document : ${n}`,
     questions:
-      "Pour toute question sur le contenu ou les modalités, répondez simplement à cet email : nous sommes à votre écoute.",
+      "Pour toute question sur le contenu ou les modalités, répondez simplement à cet e-mail : nous sommes à votre écoute.",
     close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {
