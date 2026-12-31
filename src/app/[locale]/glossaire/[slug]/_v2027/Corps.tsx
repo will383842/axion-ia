@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { FinParrainage } from "@/components/partenaires/EncartsParrainage";
+import {
+  FeuillesPartenairesHorsBlog,
+  FinParrainage,
+} from "@/components/partenaires/EncartsParrainage";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -15,6 +18,7 @@ import {
   isGlossaryTermIndexable,
 } from "@/content/glossary-extension";
 import { LIBELLES_FAQ_2027, offreFiche2027 } from "@/content/contenu-2027/glossaire-ressources";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FeuillesGlossaire2027, NuitFinale2027, dateLisible } from "../../_v2027/commun";
 import { PICTO_FAMILLE, Picto2027 } from "../../_v2027/Pictos";
@@ -131,7 +135,8 @@ export function CorpsFiche2027({
           </>
         ) : null}
         {/* Carte de fin seule : la fiche est trop courte pour Systeme.io (moins de 900 px de texte). */}
-        <FinParrainage maintenant={maintenant} cible />
+        {parrainageActif() ? <FeuillesPartenairesHorsBlog /> : null}
+        <FinParrainage maintenant={maintenant} cible feuille={false} />
       </Section>
 
       {related.length > 0 ? (

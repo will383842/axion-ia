@@ -1055,6 +1055,9 @@ export function BlocAppel({
   );
 }
 
+/** Titre et marges d'une bande, en px : valeur basse (les bandes mesurées au navigateur sont plus hautes). */
+const BANDE_PX = 200;
+
 /**
  * Hauteur estimée de ce qui suit Systeme.io et précède la carte de fin : le moyen et ses étapes, les conditions,
  * ce que la personne valide, les questions (une seule réponse ouverte). La formation et « pour qui », placés
@@ -1068,8 +1071,13 @@ export function hauteurApresSysteme(cas: CasConcret, enrichi?: Enrichi): number 
     ...cas.questions.map((q) => q.question),
     cas.questions[0]?.reponse ?? "",
   ];
-  return hauteurEstimee(
-    textes.map((t) => `<p>${t}</p>`).join("") + puces.map((t) => `<li>${t}</li>`).join(""),
+  // Le moyen et la validation toujours ; les conditions et les questions selon le cas.
+  const bandes = 2 + (enrichi ? 1 : 0) + (cas.questions.length > 0 ? 1 : 0);
+  return (
+    bandes * BANDE_PX +
+    hauteurEstimee(
+      textes.map((t) => `<p>${t}</p>`).join("") + puces.map((t) => `<li>${t}</li>`).join(""),
+    )
   );
 }
 

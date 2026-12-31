@@ -151,6 +151,19 @@ export function FeuillePartenaires() {
   return <FeuillePage2027 cle="partenaires" />;
 }
 
+/**
+ * Hors du blog : la feuille des encarts, puis sa retouche de tailles de texte (règle de forme des pages 2027).
+ * À écrire une fois par page ; les encarts reçoivent alors `feuille={false}`.
+ */
+export function FeuillesPartenairesHorsBlog() {
+  return (
+    <>
+      <FeuillePartenaires />
+      <FeuillePage2027 cle="partenaires-lisible" />
+    </>
+  );
+}
+
 const ARIA_PUB = "Publicité : offre partenaire";
 
 export function EncartParrainage({

@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { FinParrainage } from "@/components/partenaires/EncartsParrainage";
+import {
+  FeuillesPartenairesHorsBlog,
+  FinParrainage,
+} from "@/components/partenaires/EncartsParrainage";
 import { AppelFinal2027, Bref2027, Feuille2027, Heros2027, dateLisible } from "../../_v2027/commun";
 import {
   DATE_CONSULTATION_SOURCES,
@@ -221,7 +225,8 @@ export function CorpsFiche2027({
           <Faq id={`faq-${slug}`} questions={f.faq} premiereOuverte />
         </div>
         {/* Carte de fin seule : jamais Systeme.io sur un comparatif. */}
-        <FinParrainage maintenant={maintenant} cible sansMontant />
+        {parrainageActif() ? <FeuillesPartenairesHorsBlog /> : null}
+        <FinParrainage maintenant={maintenant} cible sansMontant feuille={false} />
       </Section>
 
       <Section fond="sable" id="autres" etiquette="t-autres">

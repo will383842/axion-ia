@@ -3,7 +3,7 @@
  * Composant SERVEUR. Reçoit un cas PUBLIÉ (la route a déjà répondu 404 sinon).
  */
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
-import { FeuillePartenaires } from "@/components/partenaires/EncartsParrainage";
+import { FeuillesPartenairesHorsBlog } from "@/components/partenaires/EncartsParrainage";
 import { gabaritDuGain, type Gabarit } from "@/lib/cas-concrets/gabarits";
 import { jsonLdCas } from "@/lib/cas-concrets/seo";
 import { parrainageActif } from "@/lib/partenaires/offres-visibles";
@@ -28,7 +28,7 @@ export function PageCas(donnees: DonneesPageCas) {
   return (
     <>
       <JsonLd graphe={jsonLdCas(donnees.cas, donnees.dates, donnees.enrichi)} />
-      {parrainageActif() ? <FeuillePartenaires /> : null}
+      {parrainageActif() ? <FeuillesPartenairesHorsBlog /> : null}
       <Corps {...donnees} />
     </>
   );

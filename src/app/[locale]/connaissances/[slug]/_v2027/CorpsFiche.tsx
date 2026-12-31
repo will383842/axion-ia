@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
-import { FeuillePartenaires, FinParrainage } from "@/components/partenaires/EncartsParrainage";
+import {
+  FeuillesPartenairesHorsBlog,
+  FinParrainage,
+} from "@/components/partenaires/EncartsParrainage";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -355,7 +358,7 @@ export async function CorpsConnaissance2027({
                   </section>
                 ) : null}
                 {/* Corps riche (titres, listes, liens) : rendu tel quel. Fiche simple : le fait est déjà ci-dessus. */}
-                {encarts ? <FeuillePartenaires /> : null}
+                {encarts ? <FeuillesPartenairesHorsBlog /> : null}
                 {blocs ? null : coupe === null ? (
                   <div className="ac-art" dangerouslySetInnerHTML={{ __html: html }} />
                 ) : (
