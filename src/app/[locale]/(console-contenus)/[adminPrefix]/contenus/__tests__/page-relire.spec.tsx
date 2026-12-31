@@ -26,6 +26,13 @@ vi.mock("@/features/console-contenus/relire/actions", () => ({
   publierQuandMemeDepuisConsole: vi.fn(),
   approuverEnForcantDepuisConsole: vi.fn(),
 }));
+vi.mock("@/features/console-contenus/relire/panne", () => ({
+  lireEnPanne: async () => ({ indisponible: false, lignes: [], total: 0, page: 1, pages: 1 }),
+  lirePagePanne: () => 1,
+}));
+vi.mock("@/features/console-contenus/relire/actions-panne", () => ({
+  relancerDepuisConsole: vi.fn(),
+}));
 vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
   SubmitButton: ({ children }: { children: React.ReactNode }) => <button>{children}</button>,
 }));

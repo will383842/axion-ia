@@ -29,6 +29,8 @@ import {
   lireFiltre,
   type FicheARelire,
 } from "@/features/console-contenus/relire/donnees";
+import { EnPanne } from "@/features/console-contenus/relire/EnPanne";
+import { lireEnPanne, lirePagePanne } from "@/features/console-contenus/relire/panne";
 import {
   COOKIE_MESSAGE,
   lireMessage,
@@ -98,7 +100,9 @@ export default async function PageARelire({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { adminPrefix } = await params;
-  const filtre = lireFiltre((await searchParams).filtre);
+  const sp = await searchParams;
+  const filtre = lireFiltre(sp.filtre);
+  const relance = typeof sp.relance === "string" ? sp.relance : "";
   const maintenant = new Date(); // UN instant figé pour toute la page
 
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
@@ -120,6 +124,8 @@ export default async function PageARelire({
     ...filtrer(enQuarantaine, filtre),
   ];
   const aRelire = visibles.filter((f) => !estSousSeuil(f.note, seuil));
+
+  const enPanne = ecrit ? await lireEnPanne(lirePagePanne(sp.panne)) : null;
 
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
 
@@ -175,6 +181,8 @@ export default async function PageARelire({
         superAdmin={superAdmin}
         message={message}
       />
+
+      <EnPanne adminPrefix={adminPrefix} donnees={enPanne} info={relance} />
     </Cadre>
   );
 }
