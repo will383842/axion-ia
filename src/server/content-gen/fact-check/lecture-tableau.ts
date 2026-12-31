@@ -1,7 +1,7 @@
 /**
  * Lecture STRICTE d'un résultat dans le tableau d'un exemple chiffré (module pur). Une phrase nomme une
  * LIGNE (« marge ») et une COLONNE (« première année ») : chacun de ses montants doit être la cellule de
- * cette ligne à la colonne citée au plus près, ou l'écart de cette cellule avec une autre de la MÊME
+ * la ligne et de la colonne citées au plus près, ou l'écart de cette cellule avec une autre de la MÊME
  * ligne. Sans ligne ou sans colonne, rien n'est admis en plus ; un montant qui contredit le tableau est
  * refusé. Un tableau sans libellés de ligne (quantités en tête de ligne) n'est pas lu ici.
  */
@@ -80,36 +80,91 @@ export function lireTableau(html: string): TableauLu | null {
   return colonnes.length >= 2 && lignes.length > 0 ? { colonnes, lignes } : null;
 }
 
-/** La ligne nommée par son libellé entier, ou par son premier mot s'il n'est qu'à elle. */
-function lignesNommees(phrase: string, t: TableauLu): Ligne[] {
+/** Une mention d'une ligne ou d'une colonne (`rang` dans le tableau), à sa place dans la phrase. */
+interface Mention {
+  readonly rang: number;
+  readonly debut: number;
+  readonly fin: number;
+}
+
+/**
+ * Les lignes citées, par leur libellé entier ou par leur premier mot s'il n'est qu'à elles. Une
+ * mention comprise dans une plus longue (« marge » dans « marge nette ») ne compte pas.
+ */
+function lignesCitees(phrase: string, t: TableauLu): Mention[] {
   const premiers = t.lignes.map((l) => motsDe(l.nom)[0]);
-  return t.lignes.filter((l, i) => {
-    if (mentions(phrase, motsDe(l.nom)).length > 0) return true;
-    const tete = premiers[i];
-    return (
+  const toutes = t.lignes.flatMap((l, rang) => {
+    let trouvees = mentions(phrase, motsDe(l.nom));
+    const tete = premiers[rang];
+    if (
+      trouvees.length === 0 &&
       tete !== undefined &&
-      premiers.filter((p) => p === tete).length === 1 &&
-      mentions(phrase, [tete]).length > 0
-    );
+      premiers.filter((p) => p === tete).length === 1
+    )
+      trouvees = mentions(phrase, [tete]);
+    return trouvees.map(([debut, fin]) => ({ rang, debut, fin }));
   });
+  return toutes.filter(
+    (m) =>
+      !toutes.some(
+        (x) => x.debut <= m.debut && x.fin >= m.fin && x.fin - x.debut > m.fin - m.debut,
+      ),
+  );
+}
+
+/** La phrase sans les libellés de colonnes cités, d'au moins deux mots (« avec l'IA »). */
+export function sansColonnesCitees(phrase: string, t: TableauLu): string {
+  const texte = phrase.normalize("NFKC");
+  const plie = plier(texte);
+  const signes = texte.split("");
+  for (const c of t.colonnes) {
+    const mots = motsDe(c);
+    if (mots.length < 2) continue;
+    for (const [debut, fin] of mentions(plie, mots)) signes.fill(" ", debut, fin);
+  }
+  return signes.join("");
 }
 
 /** Ce qui change de colonne : la ponctuation forte, ou un mot qui oppose ou enchaîne. */
 const SEPARATEUR = /[;:]|,\s|(?<!\p{L})(?:puis|contre|et|mais|tandis|alors)(?!\p{L})/gu;
+
+/** Distance d'une mention au montant : chaque séparateur franchi pèse plus que tous les signes. */
+function cout(phrase: string, debut: number, fin: number, c: Mention): number {
+  const [a, b] = c.fin <= debut ? [c.fin, debut] : [fin, c.debut];
+  const entre = phrase.slice(a, Math.max(a, b));
+  return (entre.match(SEPARATEUR)?.length ?? 0) * 1000 + entre.length;
+}
 
 /** La colonne citée au plus près du montant, sans franchir de séparateur si une autre ne le fait pas. */
 function colonneProche(
   phrase: string,
   debut: number,
   fin: number,
-  citees: ReadonlyArray<{ rang: number; debut: number; fin: number }>,
+  citees: ReadonlyArray<Mention>,
 ): number | null {
-  const cout = (c: { debut: number; fin: number }) => {
-    const [a, b] = c.fin <= debut ? [c.fin, debut] : [fin, c.debut];
-    const entre = phrase.slice(a, Math.max(a, b));
-    return (entre.match(SEPARATEUR)?.length ?? 0) * 1000 + entre.length;
-  };
-  return [...citees].sort((x, y) => cout(x) - cout(y))[0]?.rang ?? null;
+  const c = (m: Mention) => cout(phrase, debut, fin, m);
+  return [...citees].sort((x, y) => c(x) - c(y))[0]?.rang ?? null;
+}
+
+/**
+ * La ligne citée au plus près du montant. Doute (`null`, le montant est refusé) : deux lignes à
+ * égale distance, ou la plus proche suit le montant alors qu'une autre le précède sans séparateur.
+ */
+function ligneProche(
+  phrase: string,
+  debut: number,
+  fin: number,
+  citees: ReadonlyArray<Mention>,
+): number | null {
+  const c = (m: Mention) => cout(phrase, debut, fin, m);
+  const [proche, ...autres] = [...citees].sort((x, y) => c(x) - c(y));
+  if (proche === undefined) return null;
+  const doute = autres.some(
+    (x) =>
+      x.rang !== proche.rang &&
+      (c(x) === c(proche) || (proche.debut >= fin && x.fin <= debut && c(x) < 1000)),
+  );
+  return doute ? null : proche.rang;
 }
 
 /** La phrase parle d'un écart. */
@@ -130,14 +185,13 @@ const pareil = (a: number, b: number) => Math.abs(a - b) < 0.005;
 export function lirePhraseDansTableau(phrase: string, t: TableauLu): Lecture {
   const texte = phrase.normalize("NFKC");
   const plie = plier(texte);
-  const nommees = lignesNommees(plie, t);
+  const nommees = lignesCitees(plie, t);
   const citees = t.colonnes.flatMap((c, rang) =>
     mentions(plie, motsDe(c)).map(([debut, fin]) => ({ rang, debut, fin })),
   );
   const ecartDit = ECART.test(plie);
   if (nommees.length === 0 && !ecartDit) return "autre";
   const strict = nommees.length > 0 && citees.length > 0;
-  const lignes = nommees.length > 0 ? nommees : t.lignes;
   const unites = new Set(
     t.lignes.flatMap((l) => l.cellules.flatMap((c) => (c === null ? [] : [c.unite]))),
   );
@@ -159,6 +213,9 @@ export function lirePhraseDansTableau(phrase: string, t: TableauLu): Lecture {
     const seulEcart = marqueAvant !== undefined || marqueApres !== undefined;
     const sens = `${marqueAvant ?? ""} ${marqueApres ?? ""}`;
     const colonne = colonneProche(plie, n.position, fin, citees);
+    const rang = ligneProche(plie, n.position, fin, nommees);
+    // Sans ligne nommée (écart seul), toutes sont lues ; en cas de doute, aucune.
+    const lignes = nommees.length === 0 ? t.lignes : t.lignes.filter((_, i) => i === rang);
     const admis = lignes.some((l) =>
       l.cellules.some((c, i) => {
         if (c === null || c.unite !== unite || (colonne !== null && i !== colonne)) return false;

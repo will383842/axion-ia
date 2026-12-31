@@ -6,7 +6,12 @@
  */
 
 import { motifsAutorite } from "./autorites-sans-source";
-import { lirePhraseDansTableau, lireTableau, type TableauLu } from "./lecture-tableau";
+import {
+  lirePhraseDansTableau,
+  lireTableau,
+  sansColonnesCitees,
+  type TableauLu,
+} from "./lecture-tableau";
 import { naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
 import { marquerBlocsHypotheses, nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
 
@@ -129,10 +134,13 @@ function parleDesCas(
     .filter((phrase) => nombresComptes(phrase).some((n) => n.notable))
     .every((phrase) => {
       const lecture = tableau === null ? "autre" : lirePhraseDansTableau(phrase, tableau);
+      // Une lecture juste : « avec l'IA » est le nom d'une colonne, pas un résultat prêté à l'outil.
+      const sujet =
+        tableau !== null && lecture === "juste" ? sansColonnesCitees(phrase, tableau) : phrase;
       return (
         lecture !== "faux" &&
         !GENERALITE.test(phrase) &&
-        !SUJET_OUTIL.test(phrase) &&
+        !SUJET_OUTIL.test(sujet) &&
         !NOM_D_OFFRE.test(phrase) &&
         (phrase.match(PERIODICITE) ?? []).every((p) => lu.includes(p.toLowerCase())) &&
         (lecture === "juste" ||
