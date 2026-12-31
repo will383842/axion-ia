@@ -43,13 +43,10 @@ import { FORMULE_TARIF_OUTRE_MER, estOutreMer } from "@/content/villes/journee-i
 export type VilleServiceKey =
   "audit" | "interventions" | "implementation" | "un-a-un" | "sites-web-augmentes";
 
-/** ISO 8601 duration par service (utilisé dans HowTo totalTime). */
-const SERVICE_DURATION: Record<VilleServiceKey, string> = {
-  audit: "P5D",
+/** Durée d'une séance (ISO 8601) ; aucun délai de mission ni de mise en place (REFONTE-504). */
+const SERVICE_DURATION: Partial<Record<VilleServiceKey, string>> = {
   interventions: "PT4H",
-  implementation: "P4W",
   "un-a-un": "PT2H",
-  "sites-web-augmentes": "P3W",
 };
 
 export interface VilleServiceJsonLdInput {
@@ -231,7 +228,7 @@ export function buildVilleServiceJsonLdGraph(
           ? `Comment se déroule ${serviceAvecArticle} à ${ville.nameFr} avec Axion-IA.com`
           : `How ${serviceNameEn.toLowerCase()} in ${ville.nameFr} works with Axion-IA.com`,
         description: (directAnswer ?? hero).slice(0, 200),
-        totalTime: SERVICE_DURATION[service],
+        ...(SERVICE_DURATION[service] ? { totalTime: SERVICE_DURATION[service] } : {}),
         ...(typeof priceEur === "number"
           ? { estimatedCost: { currency: "EUR", value: String(priceEur) } }
           : {}),

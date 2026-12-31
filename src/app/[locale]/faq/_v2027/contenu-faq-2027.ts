@@ -576,8 +576,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Quel est le délai pour mettre en place l’IA en entreprise\u202f?",
     reponse: [
+      "Cela dépend surtout du périmètre retenu, de l’accès à vos données et des outils déjà en place. Brancher un assistant sur votre site demande bien moins de travail qu’une IA intégrée en profondeur à vos systèmes. Le calendrier se fixe avec vous, au devis écrit, après l’échange de cadrage.",
       "La mission se termine à la mise en production : aucun suivi n’est prévu après la livraison.",
-      "Le périmètre fait varier ce délai dans les deux sens.",
       "Rien n’oblige à attendre la fin pour voir quelque chose : on travaille par sprints courts avec des démos régulières, donc vous validez à chaque étape au lieu de découvrir le résultat au dernier jour. Et si votre besoin est d’abord de faire monter vos équipes, une formation collective les rend opérationnelles dès le lendemain.",
     ],
     points: ["Livraison à la mise en production, sans suivi après la livraison"],
@@ -1674,7 +1674,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Sur devis n’est pas un prix opaque",
         detail:
-          "Un devis Axion-IA.com est détaillé et ferme : périmètre écrit, livrables, délais. Il vaut 30 jours et ne bouge pas en cours de mission.",
+          "Un devis Axion-IA.com est détaillé : périmètre écrit, livrables et calendrier convenu avec vous. Il vaut 30 jours et ne bouge pas en cours de mission.",
       },
       {
         titre: "Les montants sont hors taxes",
@@ -2308,7 +2308,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment se déroule une mission avec Axion-IA.com\u00a0?",
     reponse: [
       "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un échange gratuit, en visio ou par téléphone, pour cerner le besoin. Viennent ensuite les quatre étapes : identifier, auditer, mettre en place, mesurer.",
-      "Identifier, c’est une journée sur site : nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
+      "Identifier, c’est une journée sur site : nous prenons la vue d’ensemble de votre entreprise, puis nous allons là où elle peut gagner le plus ; des démonstrations sur vos données anonymisées, des quick-wins à lancer en premier, et une cartographie terrain en sortie. Auditer, c’est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d’un document de 25 à 40 pages et d’un atelier de restitution. Mesurer, c’est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.",
     ],
     points: [
       "Quatre temps séparés, un livrable concret à chaque étape",
@@ -3891,7 +3891,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Comment mettre concrètement l’IA en place dans mon entreprise\u202f?",
     reponse: [
-      "Par étapes, et en commençant petit. Un audit IA identifie d’abord les cas d’usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur en quelques semaines et évite les grands programmes coûteux qui n’aboutissent jamais.",
+      "Par étapes, et en commençant petit. Un audit IA identifie d’abord les cas d’usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur sur un premier cas et évite les grands programmes coûteux qui n’aboutissent jamais.",
       "L’IA se greffe sur vos outils existants (CRM, ERP, messagerie, agenda) via leurs API ou des connecteurs. Vous ne refondez pas votre système d’information, et vos équipes continuent de travailler là où elles ont l’habitude.",
       "Rien n’oblige à aller au bout : la démarche est volontairement découplée du contrat long. Vous pouvez vous arrêter après l’audit, après la première mise en place ou après la mesure, et le plan chiffré reste exploitable même si vous internalisez la suite. Beaucoup d’entreprises déploient elles-mêmes les gains rapides identifiés en début de parcours, puis reviennent pour les chantiers plus lourds.",
     ],
@@ -3912,7 +3912,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Identifier",
         detail:
-          "Une journée sur site pour prendre la vue d’ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains rapides déployables sous trente jours.",
+          "Une journée sur site pour prendre la vue d’ensemble de votre entreprise, puis aller là où elle peut gagner le plus, et repérer les gains à aller chercher en premier.",
       },
       {
         titre: "Auditer",

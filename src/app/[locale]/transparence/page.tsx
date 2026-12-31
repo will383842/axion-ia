@@ -187,7 +187,7 @@ export default async function TransparencePage({ params }: Props) {
           // cette question précise, sur une page dédiée à la transparence,
           // était l'écart le plus difficile à défendre de tout l'audit.
           answer:
-            "Pas systématiquement. Chaque contenu passe par des contrôles automatisés avant publication (contrôle éditorial et alignement avec notre charte) ; les chiffres sont ensuite vérifiés par un modèle tiers après la mise en ligne. Une relecture humaine intervient lorsque ces contrôles bloquent un contenu, et sur signalement, mais elle n'est pas systématique sur l'ensemble de la production. Vous pouvez nous signaler toute erreur à contact@axion-ia.com : nous corrigeons sous 5 jours ouvrés.",
+            "Pas systématiquement. Chaque contenu passe par des contrôles automatisés avant publication (contrôle éditorial et alignement avec notre charte) ; les chiffres sont ensuite vérifiés par un modèle tiers après la mise en ligne. Une relecture humaine intervient lorsque ces contrôles bloquent un contenu, et sur signalement, mais elle n'est pas systématique sur l'ensemble de la production. Vous pouvez nous signaler toute erreur à contact@axion-ia.com : nous vérifions et corrigeons.",
         },
       ]
     : [

@@ -68,7 +68,7 @@ export function SitesWebFaq({
         {
           id: "q-delai-cout",
           question: "Combien de temps et quel budget prévoir ?",
-          answer: `Un chatbot RAG greffé sur un site existant : 2 à 3 semaines, sur devis. Search sémantique : 1 à 2 semaines si le contenu est structuré. Une plateforme sur mesure complète avec IA intégrée : 6 à 12 semaines, devis sur mesure selon le périmètre. Vous avez le devis écrit avant de commencer — pas de régie, pas de dépassement.`,
+          answer: `Cela dépend de la brique choisie, de l'état de vos contenus et des accès à vos outils : un chatbot RAG sur un site existant demande moins de travail qu'une plateforme complète avec IA intégrée. Le calendrier et le budget se fixent avec vous, dans un devis écrit, avant de commencer : pas de régie, pas de dépassement.`,
         },
         {
           id: "q-proprio",
@@ -117,7 +117,7 @@ export function SitesWebFaq({
         {
           id: "q-time-cost",
           question: "How long and what budget should I plan for?",
-          answer: `A RAG chatbot grafted onto an existing site: 2 to 3 weeks, on quote. Semantic search: 1 to 2 weeks if content is structured. A complete custom platform with integrated AI: 6 to 12 weeks, custom quote based on scope. You get a written quote before we start — no time-and-materials, no overruns.`,
+          answer: `It depends on the brick you choose, the state of your content and access to your tools: a RAG chatbot on an existing site takes less work than a complete platform with integrated AI. Schedule and budget are agreed with you in a written quote before we start: no time-and-materials, no overruns.`,
         },
         {
           id: "q-owner",
