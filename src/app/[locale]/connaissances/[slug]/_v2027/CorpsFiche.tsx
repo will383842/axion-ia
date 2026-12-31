@@ -227,7 +227,8 @@ export async function CorpsConnaissance2027({
   const aLateral = sources.length > 0 || prestation !== null || toc.length >= 3;
   const classeCorps = ["ac-corps", aLateral ? "ac-corps--lat" : ""].filter(Boolean).join(" ");
   // Encarts partenaires : APRÈS le JSON-LD et le sommaire, jamais dans la colonne ; aucun sur une fiche vide.
-  const encarts = parrainageActif() && (enBref !== "" || (!blocs && html.trim() !== ""));
+  const encarts =
+    parrainageActif() && (enBref !== "" || (!blocs && html.replace(/<[^>]*>/g, "").trim() !== ""));
   const coupe = encarts && !blocs ? couperPourSysteme(html) : null;
 
   return (

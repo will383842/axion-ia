@@ -150,8 +150,10 @@ describe("connaissances", () => {
   });
 
   it("fiche vide : aucun encart", async () => {
-    const h = renderToStaticMarkup(await connaissance("", ""));
-    expect(h).not.toMatch(/class="pa-fin"|class="sy-enc"/);
+    for (const corps of ["", "<p></p>", "<p> </p>"]) {
+      const h = renderToStaticMarkup(await connaissance(corps, ""));
+      expect(h, corps).not.toMatch(/class="pa-fin"|class="sy-enc"/);
+    }
   });
 
   it("la coupe ne perd rien et laisse au moins une section avant", () => {
