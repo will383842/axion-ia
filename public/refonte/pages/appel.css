@@ -403,3 +403,5 @@
 .p27 .rdm .profils a.profil-client{padding:14px 16px}
 .p27 .rdm .choix.c1 .opt span{flex-direction:row;justify-content:flex-start;min-height:56px;text-align:left}
 }
+/* Très petit téléphone : le titre du grand bouton tient sur 2 ou 3 lignes selon la police (repli ou web). On réserve 3 lignes pour que rien ne bouge au chargement de la police. */
+@media(max-width:359px){.p27 .rdm .profil-client b{min-height:3.6em}}
