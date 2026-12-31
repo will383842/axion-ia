@@ -15,6 +15,7 @@ import { URL_GRAPHQL_CLOUDFLARE } from "../geo/robots-cloudflare";
 import { DNS_SYSTEME, verifierRobotParDnsInverse, type Dns } from "./caddy";
 import { dossierDe, typeFichier, type LigneDossier } from "./dossiers";
 import { categorieGaspillage } from "./gaspillage";
+import { MOTIFS_SAUT_DOSSIERS } from "./motifs-saut";
 import { classerRobotExploration } from "./robots";
 
 export const JOURS_DOSSIERS = 7;
@@ -114,8 +115,8 @@ async function lireJour(
         ok: false,
         raison:
           res.status === 401 || res.status === 403
-            ? "Le jeton Cloudflare n'a pas le droit de lire les statistiques (Analytics:Read)."
-            : "Cloudflare ne répond pas pour le moment.",
+            ? MOTIFS_SAUT_DOSSIERS.droit
+            : MOTIFS_SAUT_DOSSIERS.muet,
       };
     }
     const json = (await res.json()) as Reponse;
@@ -124,10 +125,10 @@ async function lireJour(
         avecMs = false; // champ de temps d'origine refusé par le schéma : on rejoue sans
         continue;
       }
-      return { ok: false, raison: "Cloudflare a refusé la requête de statistiques." };
+      return { ok: false, raison: MOTIFS_SAUT_DOSSIERS.refus };
     }
     const groupes = json.data?.viewer?.zones?.[0]?.httpRequestsAdaptiveGroups;
-    if (!Array.isArray(groupes)) return { ok: false, raison: "Réponse de Cloudflare inattendue." };
+    if (!Array.isArray(groupes)) return { ok: false, raison: MOTIFS_SAUT_DOSSIERS.inattendu };
     const brutes: Brut[] = [];
     for (const g of groupes as Array<{
       count?: unknown;
@@ -152,7 +153,7 @@ async function lireJour(
     }
     return { ok: true, brutes, incomplet: groupes.length >= LIMITE_LIGNES };
   }
-  return { ok: false, raison: "Cloudflare a refusé la requête de statistiques." };
+  return { ok: false, raison: MOTIFS_SAUT_DOSSIERS.refus };
 }
 
 export async function collecterDossiersCloudflare(
@@ -162,13 +163,10 @@ export async function collecterDossiersCloudflare(
   const jeton = env["CLOUDFLARE_API_TOKEN"];
   const zone = env["CLOUDFLARE_ZONE_ID"];
   if (!jeton || !zone) {
-    return { statut: "indisponible", raison: "Jeton ou zone Cloudflare non configurés." };
+    return { statut: "indisponible", raison: MOTIFS_SAUT_DOSSIERS.jeton };
   }
   if (env["DATABASE_URL"]?.includes("stub.invalid")) {
-    return {
-      statut: "indisponible",
-      raison: "Mesure non disponible pendant la construction du site.",
-    };
+    return { statut: "indisponible", raison: MOTIFS_SAUT_DOSSIERS.construction };
   }
   const admin = deps.adminSegment ?? env["ADMIN_URL_PREFIX"] ?? "";
   const dnsBase = deps.dns ?? DNS_SYSTEME;
@@ -244,10 +242,10 @@ export async function collecterDossiersCloudflare(
       }
     }
   } catch {
-    return { statut: "indisponible", raison: "Cloudflare ne répond pas pour le moment." };
+    return { statut: "indisponible", raison: MOTIFS_SAUT_DOSSIERS.muet };
   }
   if (jours.length > 0 && !dnsRepond) {
-    return { statut: "indisponible", raison: "La vérification DNS des robots ne répond pas." };
+    return { statut: "indisponible", raison: MOTIFS_SAUT_DOSSIERS.dns };
   }
   return { statut: "ok", jours, lignes, ecartes, incomplets, vus };
 }

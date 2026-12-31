@@ -3,6 +3,7 @@
  * Entrée = ce que les lectures ont rendu ; `null` = source illisible. Une source illisible produit
  * une phrase qui le dit, JAMAIS un zéro ni un « tout va bien ».
  */
+import { motifDeSautConnu } from "../exploration/motifs-saut";
 import { phraseCause } from "./cause-echec";
 import { libelleChampModifie } from "./libelles-champs";
 import { typePageDepuisChemin } from "../donnees/types-page";
@@ -532,6 +533,7 @@ function phraseTache(
   cause?: string,
   pagesControlees = 0,
   donneesLe?: string,
+  motifSaut?: string | null,
 ): string {
   const le = quand === null ? "" : ` le ${jourFr(quand)}`;
   switch (etat) {
@@ -548,7 +550,9 @@ function phraseTache(
     case "non_branchee":
       return "Pas encore branchée : elle ne tourne pas.";
     case "saute":
-      return `Passée${le} sans rien faire (conditions non réunies).`;
+      return motifSaut
+        ? `Passée${le} sans rien faire : ${motifSaut}`
+        : `Passée${le} sans rien faire (conditions non réunies).`;
     case "inconnu":
       return donneesLe === undefined
         ? "Aucun passage retrouvé dans l'historique conservé : on ne sait pas."
@@ -671,7 +675,16 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         quand: enCours?.depuis ?? dernier?.quand ?? null,
         phrase: enCours
           ? phraseEnCours(enCours, dernier, e.maintenant)
-          : phraseTache(etat, dernier?.quand ?? null, cause, dernier?.interrompuApres, donneesLe),
+          : phraseTache(
+              etat,
+              dernier?.quand ?? null,
+              cause,
+              dernier?.interrompuApres,
+              donneesLe,
+              etat === "saute" && t.cle === "exploration-dossiers"
+                ? motifDeSautConnu(dernier?.motif)
+                : null,
+            ),
         ...(enCours
           ? { precedent: { etat: etatDeTache(dernier), quand: dernier?.quand ?? null } }
           : {}),

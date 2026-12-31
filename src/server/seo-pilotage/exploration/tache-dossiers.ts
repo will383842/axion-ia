@@ -13,6 +13,7 @@ import type { Prisma, PrismaClient } from "../../../../prisma/generated/client";
 import { collecterDossiersCloudflare, type DepsDossiersCloudflare } from "./dossiers-cloudflare";
 import { agregerParDossier } from "./dossiers";
 import { pagesSansPassage, partGaspillee } from "./gaspillage";
+import { MOTIFS_SAUT_DOSSIERS } from "./motifs-saut";
 import { construirePropositions } from "./propositions";
 
 export const CLE_EXPLORATION_DOSSIERS = "exploration_dossiers";
@@ -64,7 +65,7 @@ export async function tacheExplorationDossiers(
       tache: "exploration-dossiers",
       issue: "saute",
       motif: c.raison,
-      anormal: !c.raison.startsWith("Jeton ou zone"),
+      anormal: c.raison !== MOTIFS_SAUT_DOSSIERS.jeton,
     };
   }
   // Rien d'exploitable : écrire effacerait le dernier relevé par un faux « zéro passage ».
@@ -72,10 +73,7 @@ export async function tacheExplorationDossiers(
     return {
       tache: "exploration-dossiers",
       issue: "saute",
-      motif:
-        c.incomplets > 0
-          ? "Réponses de Cloudflare tronquées : aucun jour complet."
-          : "Cloudflare ne rend aucun passage de robot.",
+      motif: c.incomplets > 0 ? MOTIFS_SAUT_DOSSIERS.tronque : MOTIFS_SAUT_DOSSIERS.aucunPassage,
       anormal: true,
     };
   }
