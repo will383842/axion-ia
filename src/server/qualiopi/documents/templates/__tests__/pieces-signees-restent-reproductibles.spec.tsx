@@ -396,7 +396,7 @@ describe("une pièce générée AUJOURD'HUI porte les citations corrigées", () 
     expect(versionGabaritCourante("convention")).toBeGreaterThanOrEqual(6);
     expect(versionGabaritCourante("convention_tripartite")).toBeGreaterThanOrEqual(6);
     expect(versionGabaritCourante("contrat_formation")).toBeGreaterThanOrEqual(2);
-    expect(versionGabaritCourante("releve_connexion")).toBe(2);
+    expect(versionGabaritCourante("releve_connexion")).toBeGreaterThanOrEqual(2);
   });
 
   it("🔴 la pièce de type `contrat` (nom de l'énumération) est bien versionnée", () => {

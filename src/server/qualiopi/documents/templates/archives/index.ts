@@ -79,6 +79,12 @@ import { FacturePdf as FacturePdfV2 } from "./facture.v2";
 import { FacturePdf as FacturePdfV3 } from "./facture.v3";
 import { FacturePdf as FacturePdfV4 } from "./facture.v4";
 
+import { ContratFormationPdf as ContratFormationPdfV3 } from "./contrat-formation.v3";
+import { ContratTravailPdf as ContratTravailPdfV2 } from "./contrat-travail.v2";
+import { ReleveConnexionPdf as ReleveConnexionPdfV2 } from "./releve-connexion.v2";
+import { AutorisationCaptationPdf as AutorisationCaptationPdfV1 } from "./autorisation-captation.v1";
+import { MandatOpcoPdf as MandatOpcoPdfV1 } from "./mandat-opco.v1";
+
 export type ComposantPiece = React.ComponentType<{ data: never; identite?: never }>;
 
 export interface GabaritArchive {
@@ -173,11 +179,37 @@ export const GABARITS_ARCHIVES: Readonly<
       fichier: "contrat-formation.v2.tsx",
       Composant: ContratFormationPdfV2 as unknown as ComposantPiece,
     },
+    3: {
+      fichier: "contrat-formation.v3.tsx",
+      Composant: ContratFormationPdfV3 as unknown as ComposantPiece,
+    },
+  },
+  contrat_travail: {
+    2: {
+      fichier: "contrat-travail.v2.tsx",
+      Composant: ContratTravailPdfV2 as unknown as ComposantPiece,
+    },
+  },
+  autorisation_captation: {
+    1: {
+      fichier: "autorisation-captation.v1.tsx",
+      Composant: AutorisationCaptationPdfV1 as unknown as ComposantPiece,
+    },
+  },
+  mandat_opco: {
+    1: {
+      fichier: "mandat-opco.v1.tsx",
+      Composant: MandatOpcoPdfV1 as unknown as ComposantPiece,
+    },
   },
   releve_connexion: {
     1: {
       fichier: "releve-connexion.v1.tsx",
       Composant: ReleveConnexionPdfV1 as unknown as ComposantPiece,
+    },
+    2: {
+      fichier: "releve-connexion.v2.tsx",
+      Composant: ReleveConnexionPdfV2 as unknown as ComposantPiece,
     },
   },
   facture: {

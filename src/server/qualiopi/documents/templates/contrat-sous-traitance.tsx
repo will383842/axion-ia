@@ -28,8 +28,9 @@ import {
   LegalCallout,
   SignatureZone,
   pdfStyles,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
+import { ContratSousTraitancePdf as ContratSousTraitancePremierDessin } from "./archives/contrat-sous-traitance.v2-premier-dessin";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================
@@ -81,19 +82,24 @@ export interface ContratSousTraitanceData {
    * et la pièce qu'on lui remettait affichait encore des cadres vides.
    */
   signatures?: PreuvesParPartie;
+  /**
+   * REFONTE-513 — posé à l'ÉMISSION : `3` = nouveau dessin (charte v3). Absent : pièce émise avant,
+   * rejouée avec le premier dessin (`archives/contrat-sous-traitance.v2-premier-dessin.tsx`). La
+   * version imprimée reste la 2 : la 3 est déjà celle du contrat-cadre arrêté.
+   */
+  dessin?: 3;
 }
 
 // ============================================================
 // Composant
 // ============================================================
 
-export function ContratSousTraitancePdf({
-  data,
-  identite,
-}: {
+export function ContratSousTraitancePdf(props: {
   data: ContratSousTraitanceData;
   identite: OrganismeIdentite;
 }): React.ReactElement {
+  const { data, identite } = props;
+  if (data.dessin !== 3) return <ContratSousTraitancePremierDessin {...props} />;
   const missions = data.missions.length > 0 ? data.missions : ["Missions à préciser."];
   const dureeValeur = data.dateFin
     ? `Du ${data.dateDebut} au ${data.dateFin}`

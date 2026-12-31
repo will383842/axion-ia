@@ -30,7 +30,7 @@ import { lirePositionnement } from "@/server/qualiopi/positionnement/lecture-pos
 import { AttestationPdf } from "../../archives/attestation.v2";
 import { AttestationPartiellePdf } from "../../archives/attestation-partielle.v2";
 import { CertificatRealisationPdf } from "../../archives/certificat-realisation.v2";
-import { ReleveConnexionPdf } from "../../releve-connexion";
+import { ReleveConnexionPdf } from "../../archives/releve-connexion.v2";
 import { EvaluationRealiseePdf } from "../../evaluation-realisee";
 import { SatisfactionRempliePdf } from "../../__tests__/temoins-493/satisfaction-remplie";
 import { PositionnementRempliPdf } from "../../positionnement-rempli";

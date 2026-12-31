@@ -16,10 +16,13 @@ import {
   FieldRow,
   DataTable,
   LegalCallout,
-  formatEurosFromCents,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { formatEurosFromCents } from "@/server/qualiopi/documents/base-layout";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
-import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
+import { CHARTE3_COULEURS } from "@/server/qualiopi/documents/charte/v3/couleurs";
+
+/** Palette v3, avec le vert des coches (`--color-pep-vert`). */
+const C = { ...CHARTE3_COULEURS, vert: "#1c5b38" } as const;
 
 // ============================================================
 // Styles spécifiques
@@ -30,7 +33,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: brandColor("sand"),
+    borderBottomColor: C.filet,
     alignItems: "flex-start",
   },
   pieceCheck: {
@@ -40,25 +43,24 @@ const styles = StyleSheet.create({
     marginRight: 7,
     borderWidth: 0.8,
     borderStyle: "solid",
-    fontSize: 10,
-    borderColor: brandColor("sage"),
-    color: brandColor("sage"),
+    fontSize: 10.5,
+    borderColor: C.vert,
+    color: C.vert,
   },
   pieceLabel: {
-    fontSize: 10,
-    color: brandColor("fg"),
+    fontSize: 10.5,
+    color: C.texte,
     flex: 1,
   },
   racValue: {
     fontSize: 16,
-    fontFamily: "Inconsolata",
-    fontWeight: "bold",
-    color: brandColor("terracotta"),
+    fontWeight: 800,
+    color: C.brique,
     marginBottom: 2,
   },
   racNote: {
     fontSize: 8,
-    color: brandColor("fg-muted"),
+    color: C.doux,
     fontStyle: "italic",
   },
 });

@@ -54,8 +54,8 @@ import {
   LegalCallout,
   SignatureZone,
   pdfStyles,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { libelleDuree, type DureeEssai } from "@/server/qualiopi/trainers/contrat-travail";
 
@@ -145,7 +145,7 @@ export function ContratTravailPdf({
         docTitle={estCdd ? "Contrat de travail à durée déterminée" : "Contrat de travail"}
         docNumber={data.numero}
         identite={identite}
-        eyebrow="Employeur"
+        sousTitre={`Employeur — ${identite.raisonSociale || "Axion-IA SAS"}`}
         {...(data.estCopie ? { estCopie: true as const } : {})}
         {...(data.estSpecimen ? { estSpecimen: true as const } : {})}
         {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}

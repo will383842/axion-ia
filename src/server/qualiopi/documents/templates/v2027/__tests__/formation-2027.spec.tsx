@@ -37,8 +37,8 @@ import { LivretAccueilPdf as LivretV1 } from "../../__tests__/temoins-493/livret
 import { ReglementInterieurPdf as ReglementV1 } from "../../reglement-interieur";
 import { EmargementPdf as EmargementV1 } from "../../emargement";
 import { OrganisationActionPdf as OrganisationV1 } from "../../organisation-action";
-import { FicheAdaptationPdf as FicheV1 } from "../../fiche-adaptation";
-import { AutorisationCaptationPdf as AutorisationV1 } from "../../autorisation-captation";
+import { FicheAdaptationPdf as FicheV1 } from "../../__tests__/temoins-513/fiche-adaptation";
+import { AutorisationCaptationPdf as AutorisationV1 } from "../../archives/autorisation-captation.v1";
 import * as charteFormationV1 from "../../charte-documents-formation";
 import { CAS_DOCUMENTS, IDENTITE } from "../../__tests__/fixtures-documents-formation";
 import { ConvocationPdf as ConvocationV2 } from "../convocation";

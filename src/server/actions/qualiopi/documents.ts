@@ -2904,6 +2904,8 @@ export async function genererContratSousTraitanceAction(input: {
       React.createElement(ContratSousTraitancePdf, {
         data: {
           numero,
+          // REFONTE-513 : nouveau dessin (les pièces déjà émises gardent le premier).
+          dessin: 3,
           sousTraitant: {
             nom: sousTraitant.nom,
             ...(sousTraitant.siret !== null ? { siret: sousTraitant.siret } : {}),

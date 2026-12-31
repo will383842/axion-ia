@@ -16,12 +16,15 @@ import {
   DocSection,
   FieldRow,
   DataTable,
-  formatEurosFromCents,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { formatEurosFromCents } from "@/server/qualiopi/documents/base-layout";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { formatHeuresCentiemes } from "@/server/qualiopi/legal/legal-mentions";
-import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
+import { CHARTE3_COULEURS } from "@/server/qualiopi/documents/charte/v3/couleurs";
 import type { EncartDepot } from "@/server/qualiopi/financements/dossier-pret-a-deposer";
+
+/** Palette v3, avec le vert des coches (`--color-pep-vert`). */
+const C = { ...CHARTE3_COULEURS, vert: "#1c5b38" } as const;
 
 // ============================================================
 // Styles spécifiques
@@ -32,7 +35,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: brandColor("sand"),
+    borderBottomColor: C.filet,
     alignItems: "center",
   },
   pieceCheck: {
@@ -42,21 +45,21 @@ const styles = StyleSheet.create({
     marginRight: 7,
     borderWidth: 0.8,
     borderStyle: "solid",
-    fontSize: 10,
-    borderColor: brandColor("sage"),
-    color: brandColor("sage"),
+    fontSize: 10.5,
+    borderColor: C.vert,
+    color: C.vert,
   },
   /** Conteneur des deux lignes. C'est LUI qui prend la largeur restante. */
   /** Case COCHÉE : remplie, en géométrie (aucun glyphe, cf. correctif 2026-07-26). */
-  pieceCheckCochee: { backgroundColor: brandColor("sage") },
+  pieceCheckCochee: { backgroundColor: C.vert },
   piecesManquantes: {
     marginTop: 6,
-    fontSize: 9,
-    color: brandColor("terracotta"),
+    fontSize: 10.5,
+    color: C.brique,
   },
   pieceLabelBlock: { flex: 1 },
   pieceLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     // 🔴 PAS de `flex: 1` ici (retiré le 2026-08-03, vérifié sur
     // AXI-DOC-2026-018). Le parent est un conteneur en COLONNE : `flex: 1` sur
     // le label lui faisait réclamer toute la hauteur disponible, et la note
@@ -68,32 +71,31 @@ const styles = StyleSheet.create({
     // rend qu'UNE ligne par pièce. `kit-france-travail.tsx`, qui a la même
     // structure à deux lignes que ce fichier, met bien le `flex` sur le
     // conteneur — c'est le modèle repris ici.
-    color: brandColor("fg"),
+    color: C.texte,
   },
   pieceNote: {
     fontSize: 8,
-    color: brandColor("fg-muted"),
+    color: C.doux,
     fontStyle: "italic",
   },
   ventilTotalRow: {
     flexDirection: "row",
     paddingVertical: 5,
-    backgroundColor: brandColor("sand"),
+    backgroundColor: C.filet,
     paddingHorizontal: 4,
     marginTop: 4,
     borderRadius: 2,
   },
   ventilTotalLabel: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: brandColor("mocha"),
+    fontSize: 10.5,
+    fontWeight: 800,
+    color: C.texte,
     flex: 2,
   },
   ventilTotalValue: {
-    fontSize: 10,
-    fontWeight: "bold",
-    color: brandColor("terracotta"),
-    fontFamily: "Inconsolata",
+    fontSize: 10.5,
+    fontWeight: 800,
+    color: C.brique,
     flex: 1.5,
     textAlign: "right",
   },
@@ -310,7 +312,7 @@ export function KitOpcoPdf({ data }: { data: KitOpcoData }): React.ReactElement 
               {formatEurosFromCents(data.totalPrisEnChargeCents)}
             </Text>
           </View>
-          <View style={[styles.ventilTotalRow, { backgroundColor: brandColor("terracotta-soft") }]}>
+          <View style={[styles.ventilTotalRow, { backgroundColor: C.pecheClaire }]}>
             <Text style={styles.ventilTotalLabel}>Total reste à charge</Text>
             <Text style={styles.ventilTotalValue}>
               {formatEurosFromCents(data.totalResteAChargeCents)}
