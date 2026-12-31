@@ -16,7 +16,8 @@ la rotation) : `faits` (6 colonnes de texte), `enregistrement_consentements` (`t
 `audit_terrain_evenements.donnees_chiffrees`, `audit_terrain_rapports.contenu_chiffre`. Il faudra une migration (fiche 3).
 Ne jamais détourner `axion.effacement_rgpd` pour les réécrire.
 
-**2. Trois cas spéciaux déclarés, non traités** (`CAS_SPECIAUX`, affichés « NON COUVERT » par le script) :
+**2. Trois cas spéciaux déclarés, non traités par le script de base** (`CAS_SPECIAUX`, affichés « NON COUVERT » ; les
+fichiers R2 ont leur propre script, voir « Fichiers R2 ») :
 
 | Genre       | Où                                                          |
 | ----------- | ----------------------------------------------------------- |
@@ -52,8 +53,8 @@ N'écrit rien, ne demande aucune clé à saisir (le conteneur a déjà les sienn
 # 1. Nom du conteneur du worker (préfixe = identifiant de l'application worker dans Coolify).
 docker ps --format '{{.Names}}' | grep '^<UUID_APPLICATION_WORKER>'
 
-# 2. Les deux scripts sont-ils dans l'image en service ?
-docker exec <CONTENEUR_WORKER> sh -c 'test -f /app/scripts/securite/rotation-cle-pii.ts && test -f /app/scripts/securite/rotation-cle-json.ts' && echo présents
+# 2. Les trois scripts sont-ils dans l'image en service ?
+docker exec <CONTENEUR_WORKER> sh -c 'test -f /app/scripts/securite/rotation-cle-pii.ts && test -f /app/scripts/securite/rotation-cle-json.ts && test -f /app/scripts/securite/rotation-cle-r2.ts' && echo présents
 
 # 3. Contrôle.
 docker exec <CONTENEUR_WORKER> sh -c 'cd /app && node_modules/.bin/tsx scripts/securite/rotation-cle-pii.ts --controle'; echo "code=$?"
@@ -181,11 +182,68 @@ en entier par l'application peut remettre un ancien chiffré. Sans `--table`, un
 **Codes de sortie** (priorité 2 > 1 > 3 > 0) : **2** = refus d'usage, rien n'est écrit ; **1** = anomalie (illisible,
 conflit, suspecte, non traitable, échec en cours de route) ; **3** = `--verdict` non concluant, sans anomalie ; **0** sinon.
 
+## Fichiers R2 (fiche 4) : `scripts/securite/rotation-cle-r2.ts`
+
+Après la phase B **et après** `rotation-cle-pii.ts --appliquer --table setting` (phase C). Mêmes clés que la phase C,
+plus les variables `R2_*`. Se lance dans le conteneur du worker (`node_modules/.bin/tsx …`) ou depuis un clone du
+dépôt. Le script ne supprime rien et n'affiche que des nombres et des noms d'objets.
+
+**Gardes** (`--appliquer` refusé avant toute écriture, code 2) : les deux clés présentes, bien formées et différentes ;
+`PII_EMPREINTE_SECRET` **posé** (sinon refus : l'inversion des clés ne serait pas vérifiable) et différent de
+`PII_ENCRYPTION_KEY` ; témoin de clé (`settings`, clé
+`visio.temoin-cle`) déchiffrable avec la clé **courante**. Le site n'écrit ce témoin qu'une fois : c'est la rotation de
+`setting`, elle-même gardée par la preuve de phase B, qui le fait passer sous la nouvelle clé. En essai, les mêmes
+manques n'arrêtent pas le comptage mais le verdict est refusé. Témoin absent (enregistreur jamais utilisé) : refus.
+
+- **Factures reçues des apporteurs** : réécrites sur place, seulement si l'objet n'a pas changé (`If-Match`), après
+  contrôle de l'empreinte gardée en base et relecture. Empreinte différente, illisible ou conflit : objet laissé tel
+  quel, à instruire. Une facture **déjà** sous la clé courante est comparée aussi à l'empreinte de la base : si elle
+  diffère, anomalie (code 1), sans aucune écriture. Un fichier sans ligne en base est réécrit et compté « sans ligne ». Au-delà de 11 Mo, l'objet
+  n'est pas lu.
+- **Son des visios** (`visio-audio/`) : **jamais réécrit**, seulement compté (10 premiers noms affichés). La
+  conservation de 30 jours l'efface. 35 jours après la phase B, un son encore sous l'ancienne clé est une anomalie de
+  purge : la signaler au fondateur, ne pas la supprimer à la main sans décision.
+
+1. Essai (n'écrit rien) : `node_modules/.bin/tsx scripts/securite/rotation-cle-r2.ts`
+2. **Contrôle côté SITE, avant tout `--appliquer` sur les fichiers** : le site doit répondre normalement avec la
+   nouvelle clé. Console → Rendez-vous → « Enregistreur des visios » : « Clé de chiffrement (site) » doit dire
+   « prête », et l'enregistreur répondre sans 503 (un succès est gardé 10 minutes en mémoire : attendre ce délai après
+   la rotation de `setting`). Sinon : STOP. Pourquoi : le témoin lu par le script prouve que le script de base et celui
+   des fichiers ont la même clé, pas que le site a la même.
+3. Une seule facture : `… --appliquer --limite 1`. Son nom est celui qui figure en `[restants]` à l'essai et n'y
+   figure plus après ce passage (il finit par `<identifiant de la facture>.pdf`). **Ouvrez la facture réécrite depuis
+   la console du SITE** (Apporteurs → Commissions, « Ouvrir le PDF ») ; **si elle ne s'ouvre pas : STOP, ne lancez
+   rien d'autre, gardez les deux clés en place, vérifiez que la clé courante est la même sur le site et sur le
+   worker.** Si elle s'ouvre : `… --appliquer`.
+4. Le lendemain, puis 35 jours après la phase B : `… --inventaire` (lit 4 octets de chaque objet du compartiment et
+   trouve un usage oublié). Attendu : « VERDICT R2 : complet ».
+
+**Le verdict est refusé** si : un objet reste sous l'ancienne clé, est illisible, en conflit ou d'empreinte différente ;
+pour les factures : aucun objet (mauvais compartiment ? ou aucune facture jamais reçue : décision du fondateur), objet
+vide, abîmé ou en clair, objet disparu entre la liste et la lecture, `cle_r2` de la base absent du stockage, objet trop
+gros ; liste incomplète, `--limite` ou inventaire non fait.
+
+**Codes de sortie** (priorité 2 > 1 > 3 > 0) : 2 = refus d'usage, rien n'est écrit ; 1 = anomalie à instruire ou échec
+(l'objet en cause est nommé) ; 3 = verdict non concluant ; 0 = verdict complet.
+
+Les noms d'objets portent un identifiant d'apporteur : ne pas coller ce journal dans un lieu public.
+
+Les deux lignes « NON COUVERT [r2] » du script de base restent affichées : voir l'exception de la phase D.
+
+### Retour arrière des fichiers
+
+Le script refuse **exprès** de remettre les factures sous l'ancienne clé (clé courante égale à
+`PII_EMPREINTE_SECRET` : code 2). Ce n'est pas nécessaire : tant que les **deux** clés restent en place, le site lit les
+factures réécrites comme les autres. **Ne jamais retirer une clé pendant un retour arrière** : la nouvelle passe dans
+`PII_ENCRYPTION_KEYS_LECTURE` (voir « En cas de problème »), elle ne disparaît pas.
+
 ## Phase D — Retirer l'ancienne clé (INTERDITE tant qu'il reste une colonne non réécrite ou un cas spécial)
 
 Conditions, toutes : l'inventaire sort sans erreur ; les colonnes bloquées par un déclencheur et la table à clé
 double sont réécrites (fiche 3), les JSON aussi (second passage compris) ; les fichiers R2 sont réécrits ou prouvés purgés (fiche 4) ; l'essai affiche
-0 `lecture` et 0 `illisibles` partout, sans aucune ligne « NON RÉÉCRITE », « NON COUVERT » ni « IGNORÉE » ; les
+0 `lecture` et 0 `illisibles` partout, sans aucune ligne « NON RÉÉCRITE », « NON COUVERT » ni « IGNORÉE » (**seule
+exception** : les deux lignes « NON COUVERT [r2] » des fichiers hors base, acceptées SEULEMENT si
+`rotation-cle-r2.ts --inventaire` a rendu « VERDICT R2 : complet », code 0, avec les mêmes clés) ; les
 empreintes de `--controle` sont identiques à celles d'avant (colonne par colonne, tout écart expliqué) ; plus aucune ligne n'a été écrite avec l'ancienne clé
 depuis la phase B.
 

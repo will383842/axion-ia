@@ -334,7 +334,7 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
                       id: "repars",
                       question: "What do I walk away with?",
                       answer:
-                        "Concrete methods activated on the day itself, then a report within a few days that prioritises the next steps and their expected gains.",
+                        "Concrete methods activated on the day itself, then a written report that prioritises the next steps and their expected gains.",
                     },
                   ]
             }
@@ -358,8 +358,8 @@ export default async function DirigeantsFamilyPage({ params }: Props) {
         titleEm={isFr ? "de tout cadrer à la perfection" : "to scope your project perfectly"}
         description={
           isFr
-            ? "On vous appelle, on comprend votre contexte dirigeant, on choisit le bon format ensemble, on chiffre. Devis sous 48 h. Aucun engagement avant signature."
-            : "We call you, understand your executive context, choose the right format together, and quote. Quote within 48 h. No commitment before signing."
+            ? "On vous appelle, on comprend votre contexte dirigeant, on choisit le bon format ensemble, on chiffre par écrit. Vous gardez la main sur les dates. Aucun engagement avant signature."
+            : "We call you, understand your executive context, choose the right format together, and send a written quote. You keep control of the dates. No commitment before signing."
         }
         cta={
           <Cta

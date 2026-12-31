@@ -90,7 +90,7 @@ function buildEnFaqs(): ReadonlyArray<AuditFaqItem> {
       id: "duree-reservation",
       question: "How does it start?",
       answer:
-        "A 2-minute scoping call. For the Flash audit we plan the day; for a complete audit you receive a quote within 48 business hours.",
+        "A 2-minute scoping call. For the Flash audit we plan the day; for a complete audit you receive a written quote.",
     },
     {
       id: "remote-onsite",

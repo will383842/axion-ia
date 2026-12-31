@@ -1348,6 +1348,6 @@ export const META_PAGES: Readonly<Record<SitesWebSlug, { titre: string; descript
   "ux-ui-product-design": {
     titre: "Design UX/UI & product design sur mesure · Axion-IA.com",
     description:
-      "Agence UX/UI : recherche utilisateur, wireframes, design system, maquettes Figma et prototype testable pour sites, apps et plateformes SaaS. Devis 48 h.",
+      "Agence UX/UI : recherche utilisateur, wireframes, design system, maquettes Figma et prototype testable pour sites, apps et plateformes SaaS. Sur devis.",
   },
 };

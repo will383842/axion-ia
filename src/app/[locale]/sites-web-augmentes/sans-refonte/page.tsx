@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : "Add AI to your site without rebuild · Axion-IA.com",
     description: isFr
       ? "Vous voulez l’IA sur votre site, pas un nouveau site. Nous ajoutons un assistant, une recherche ou des tâches automatiques, sans casser ce qui marche."
-      : "Graft AI (chatbot, search, automation) onto your existing site, on any stack — no rebuild, in a few weeks. On written quote.",
+      : "Graft AI (chatbot, search, automation) onto your existing site, on any stack — no rebuild. On written quote.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });
   // Refonte 2027 : mêmes title, description et canonique ; seulement `noindex` en aperçu admin.
