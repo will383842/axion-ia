@@ -1,7 +1,7 @@
 "use server";
 // Enveloppes minces autour des actions existantes `pauseCampaign` / `resumeCampaign`
 // (lot L4 de F156). Aucune logique d'écriture nouvelle : on contrôle le rôle, on appelle
-// l'action, on rafraîchit, puis on revient sur la page. Un refus ou une erreur revient
+// l'action, on rafraîchit, puis on revient sur la page (ou sur la fiche). Un refus ou une erreur revient
 // dans `?erreur=` et la page l'affiche (rien n'est jeté en silence).
 
 import { revalidatePath } from "next/cache";
@@ -29,7 +29,7 @@ import {
 import { createCampaignFromWizard } from "@/server/actions/content-gen/campaign-wizard";
 import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import { rafraichirCompteurs } from "../contrat-serveur";
-import { lienCampagneAxion, lienConsole } from "../liens";
+import { lienCampagne, lienConsole } from "../liens";
 import {
   campagneDejaCreee,
   consommerJeton,
@@ -55,12 +55,16 @@ async function appliquer(
 ): Promise<void> {
   const prefixe = prefixeAdminAttendu();
   if (prefixe === null) return;
-  const page = lienConsole(prefixe, "campagnes");
   const session = (await auth()) as { user?: { role?: string | null } | null } | null;
   // Appel refusé : aucune redirection, elle révélerait le préfixe de la console.
   if (!peutEcrire(session?.user?.role ?? null)) return;
   const id = formData.get("id");
   if (typeof id !== "string" || id === "") return;
+  // Une action faite sur la fiche revient sur la fiche.
+  const fiche = formData.get("retour") === "fiche";
+  const retour = (q?: Record<string, string>): string =>
+    fiche ? lienCampagne(prefixe, id, q) : lienConsole(prefixe, "campagnes", q);
+  const page = retour();
   let erreur: string | undefined;
   let fait: string | undefined;
   let aConfirmer = false;
@@ -72,12 +76,13 @@ async function appliquer(
   } catch (e) {
     erreur = traduireErreurAction(e);
   }
-  revalidatePath(page);
+  revalidatePath(lienConsole(prefixe, "campagnes"));
+  if (fiche) revalidatePath(page);
   rafraichirCompteurs();
   // Dépense à confirmer : le récapitulatif montre les montants et la case à cocher.
   if (aConfirmer) redirect(lienConsole(prefixe, "campagnes", { lancer: id }, "lancer"));
-  if (erreur) redirect(lienConsole(prefixe, "campagnes", { erreur: erreur.slice(0, 300) }));
-  redirect(fait ? lienConsole(prefixe, "campagnes", { fait }) : page);
+  if (erreur) redirect(retour({ erreur: erreur.slice(0, 300) }));
+  redirect(fait ? retour({ fait }) : page);
 }
 
 export async function mettreEnPause(formData: FormData): Promise<void> {
@@ -89,7 +94,7 @@ export async function reprendre(formData: FormData): Promise<void> {
 }
 
 // ─── Nouvelle campagne (F159) ────────────────────────────────────────────────
-// Trois boutons du récapitulatif : lancer, garder en brouillon, affiner dans l'assistant complet.
+// Trois boutons du récapitulatif : lancer, garder en brouillon, créer le brouillon et l'ouvrir.
 // L'action RECALCULE tout à partir des 5 champs (thème, familles, nombre, rythme, début) : aucune
 // valeur du récapitulatif n'est crue. Les deux campagnes (Guides + Villes) sont d'abord créées en
 // BROUILLON (aucune dépense) ; seulement si les deux existent, chacune est lancée.
@@ -213,7 +218,7 @@ async function ecrireNouvelle(
     ids.push(r.campaignId);
     ecrites.push(r.campaignId);
   }
-  if (mode === "affiner") return { ouvrir: lienCampagneAxion(prefixe, ids[0]!) };
+  if (mode === "affiner") return { ouvrir: lienCampagne(prefixe, ids[0]!) };
   if (mode !== "lancer") {
     return {
       message: `${ids.length > 1 ? "Deux brouillons créés" : "Brouillon créé"} : rien n'est lancé.`,
@@ -391,7 +396,7 @@ export async function brouillonNouvelleCampagne(formData: FormData): Promise<voi
   await creerNouvelle(formData, "brouillon");
 }
 
-/** Crée le brouillon puis ouvre la campagne dans l'assistant complet (la première, si deux). */
+/** Crée le brouillon puis ouvre sa fiche (la première, si deux). */
 export async function affinerNouvelleCampagne(formData: FormData): Promise<void> {
   await creerNouvelle(formData, "affiner");
 }
