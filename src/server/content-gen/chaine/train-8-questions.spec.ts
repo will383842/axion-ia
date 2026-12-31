@@ -52,4 +52,40 @@ describe("point 1 : question reformulée", () => {
     expect(questionDeLaPage(q, page)?.retenue).toBe(q);
     expect(questionDeLaPage("Faut-il 2 versions anglaises du site ?", page)).toBeNull();
   });
+
+  it.each([
+    "Vous cherchez un site internet ?",
+    "Besoin d'un site internet ?",
+    "Envie de refaire votre site internet ?",
+    "Accueil Vous cherchez un site internet ?",
+  ])("une publicité ne valide rien : %s", (pub) => {
+    expect(questionDeLaPage("Combien coûte la création d'un site internet ?", pub)).toBeNull();
+  });
+
+  it("verbes d'action différents : écartée ; même verbe : reconnue", () => {
+    const page = "Comment résilier un logiciel de facturation ?";
+    expect(
+      questionDeLaPage("Quel logiciel de facturation choisir pour un plombier ?", page),
+    ).toBeNull();
+    expect(
+      questionDeLaPage("Comment résilier son logiciel de facturation en cours d'année ?", page),
+    ).not.toBeNull();
+  });
+
+  it.each(["## 3. Faut-il une version anglaise ?", "3) Faut-il une version anglaise ?"])(
+    "le numéro de tête n'est pas retenu : %s",
+    (ligne) => {
+      const r = questionDeLaPage("Faut-il une version anglaise pour vendre en 2027 ?", ligne);
+      expect(r?.retenue).toBe("Faut-il une version anglaise ?");
+    },
+  );
+
+  it("reste de menu devant la question : pas retenue à la place du modèle", () => {
+    expect(
+      questionDeLaPage(
+        "Faut-il une version anglaise pour vendre en 2027 ?",
+        "Accueil Faut-il une version anglaise ?",
+      ),
+    ).toBeNull();
+  });
 });

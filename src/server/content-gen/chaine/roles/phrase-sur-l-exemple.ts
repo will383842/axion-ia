@@ -10,9 +10,9 @@ import { normaliserTitre } from "./structure-hn";
 
 const FORME =
   /^(?:(?:le|ce) (?:calcul|tableau)|(?:l['’]|cet )exemple|(?:les|ces) hypothèses) (?:ne |n['’])?(?:(?:suppose|compte|inclut|inclue?n|comprend|comprenne|intègre|retient|retienne|prévoit|prévoie|porte|chiffre|ajoute|repose|ignore|exclut|exclue|couvre)(?:nt|t)?|(?:tient|tiennent) (?:pas )?compte|(?:prend|prennent) (?:pas )?en compte|(?:laisse|laissent) de côté)(?![\p{L}])/iu;
-/** Promesse, résultat, généralité, obligation, attribution ou déduction : la phrase dit autre chose. */
+/** Promesse, résultat, client, mesure, nombre, généralité, obligation, attribution ou déduction : la phrase dit autre chose. */
 const DIT_AUTRE_CHOSE =
-  /(?<![\p{L}])(?:gagn\p{L}*|gains?|garant\p{L}*|résultats?|économi\p{L}*|rentab\p{L}*|augment\p{L}*|rédui\p{L}*|bénéfic\p{L}*|clients?|tous|toutes|toujours|jamais|la plupart|souvent|généralement|en général|en moyenne|marché|secteur\p{L}*|pme|tpe|entreprises?|artisans?|dirigeante?s?|doit|doivent|oblig\p{L}*|lois?|légal\p{L}*|prouv\p{L}*|montr\p{L}*|démontr\p{L}*|confirm\p{L}*|promet\p{L}*|assur\p{L}*|certifi\p{L}*|meilleur\p{L}*|selon|d['’]après|études?|sources?|donc|car|suppose(?:nt)? qu\p{L}*)(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:gagn\p{L}*|gains?|garant\p{L}*|résultats?|économi\p{L}*|rentab\p{L}*|augment\p{L}*|rédui\p{L}*|bénéfic\p{L}*|clients?|tous|toutes|toujours|jamais|la plupart|souvent|généralement|en général|en moyenne|marché|secteur\p{L}*|pme|tpe|entreprises?|artisans?|dirigeante?s?|doit|doivent|oblig\p{L}*|lois?|légal\p{L}*|prouv\p{L}*|montr\p{L}*|démontr\p{L}*|confirm\p{L}*|promet\p{L}*|assur\p{L}*|certifi\p{L}*|meilleur\p{L}*|selon|d['’]après|études?|sources?|donc|car|suppose(?:nt)? qu\p{L}*|réel\p{L}*|vécu\p{L}*|constat\p{L}*|mesur\p{L}*|observ\p{L}*|nous|notre|nos|accompagn\p{L}*|productivité|baiss\p{L}*|hauss\p{L}*|doubl\p{L}*|tripl\p{L}*|divis\p{L}*|moitié|rapid\p{L}*|officiel\p{L}*|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante\p{L}*|cents?|mille|milliers?|millions?|dizaines?|douzaines?|quinzaine|centaines?|demi\p{L}*|quart|tiers)(?![\p{L}])/iu;
 const MOTS_MAX = 20;
 
 const nu = (html: string) =>
@@ -21,10 +21,6 @@ const nu = (html: string) =>
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-
-/** La remarque du vérificateur dit que la phrase contredit le calcul : le reproche reste. */
-export const diteContradictoire = (remarque: string | null | undefined): boolean =>
-  /contredi|contradi|incohéren|faux|erron|inexact/iu.test(remarque ?? "");
 
 export function phraseSurLExemple(
   bodyHtml: string,

@@ -1385,10 +1385,14 @@ function valider(
   );
   /** Questions de page déjà reprises : deux reformulations de la même n'en font qu'une. */
   const dejaReprises = new Map<string, number>();
+  /** Index du modèle : ceux qu'il désigne principales, et les rangs où deux questions ont fusionné. */
+  const designees = new Set<number>();
+  const fusionnes = new Set<number>();
   (s.questions ?? []).forEach((q, i) => {
     let question = q.question;
     let clePage: string | null = null;
     let reelle: boolean;
+    let rapprochee = false;
     if (q.origine === "autre-source") {
       const page = lues.get(q.reference) ?? "";
       const longue = normaliserTitre(q.question).length >= 15;
@@ -1397,6 +1401,7 @@ function valider(
       const proche = longue && !reelle ? questionDeLaPage(q.question, page) : null;
       if (proche !== null) {
         reelle = true;
+        rapprochee = true;
         question = proche.retenue;
         clePage = normaliserTitre(proche.page);
         avertissements.push(`question reformulée, reconnue d'après la page : « ${proche.page} »`);
@@ -1414,7 +1419,12 @@ function valider(
         : -1);
     const rang = deja >= 0 ? deja : gardees.length;
     ancienVersNouveau.set(i, rang);
-    if (q.principale) principale = rang;
+    if (deja >= 0) fusionnes.add(rang);
+    // Reconnue par rapprochement : jamais à la place de la question du besoin.
+    if (q.principale && !rapprochee) {
+      principale = rang;
+      designees.add(i);
+    }
     if (clePage !== null) dejaReprises.set(clePage, rang);
     if (deja < 0) gardees.push({ question, origine: q.origine, reference: q.reference });
   });
@@ -1459,6 +1469,11 @@ function valider(
   const faqDuModele = [
     ...new Set(
       (s.faqPrevue ?? [])
+        // Une fusion ne fait pas entrer la question principale dans la FAQ.
+        .filter((i) => {
+          const rang = ancienVersNouveau.get(i);
+          return rang !== principale || !fusionnes.has(principale) || designees.has(i);
+        })
         .map((i) => ancienVersNouveau.get(i))
         .filter((i): i is number => i !== undefined),
     ),

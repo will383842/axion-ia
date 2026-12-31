@@ -23,6 +23,38 @@ const sujet = (t: string) =>
 const OBLIGATION =
   /(?<![\p{L}])(?:doi\p{L}*|devez|devons|oblig\p{L}*|loi|légal\p{L}*|réglement\p{L}*|interdi\p{L}*|norme\p{L}*|sanction\p{L}*|amendes?|conform\p{L}*|impos\p{L}*)(?![\p{L}])/iu;
 
+/** Question adressée au visiteur comme une publicité : elle ne valide rien. */
+const PUBLICITE =
+  /(?<![\p{L}])(?:Vous (?:cherchez|recherchez|souhaitez|voulez|avez besoin|avez un projet)|Besoin d|Envie d)/u;
+/** Morceau de menu resté devant la question. */
+const RESTE_DE_MENU =
+  /^(?:Accueil|Menu|Blog|Contact|Services|FAQ)(?![\p{L}])|\s(?:Faut-il|Comment|Pourquoi|Combien|Quels?|Quelles?|Que|Qui|Où|Quand|Est-ce|Peut-on|Doit-on)(?![\p{L}])/u;
+/** Verbes d'action (liste fermée), sur `normaliserTitre`. */
+const ACTIONS: ReadonlyArray<RegExp> = [
+  "choisi(?:r|s|t|ssez|ssons|ssent)?",
+  "vend(?:re|s|ez|ons|ent)?",
+  ...[
+    "resili",
+    "achet",
+    "cre",
+    "install",
+    "remplac",
+    "annul",
+    "supprim",
+    "chang",
+    "migr",
+    "financ",
+    "configur",
+    "recrut",
+    "transfer",
+    "sauvegard",
+  ].map((r) => `${r}(?:er|e|es|ez|ons|ent)`),
+].map((r) => new RegExp(`(?:^| )(?:${r})(?= |$)`));
+const actions = (t: string) => {
+  const n = normaliserTitre(t.replace(/-/g, " "));
+  return ACTIONS.filter((a) => a.test(n));
+};
+
 /** Intertitres et phrases interrogatives d'une page lue (texte ou Markdown). */
 function questionsDeLaPage(texte: string): string[] {
   return texte.split(/\n+/).flatMap((ligne) => {
@@ -31,6 +63,7 @@ function questionsDeLaPage(texte: string): string[] {
       .replace(/^[\s#>*•-]+/u, "")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/[*_]{2}/g, "")
+      .replace(/^\s*\d{1,2}\s*[.)°]\s+/u, "")
       .trim();
     if (titre) return [nette];
     return nette.split(/(?<=[.!?…])\s+/u).filter((s) => s.endsWith("?"));
@@ -69,8 +102,13 @@ export function questionDeLaPage(
   texte: string,
 ): { page: string; retenue: string } | null {
   const modele = sujet(question);
+  const gestes = actions(question);
   let meilleure: { page: string; score: number } | null = null;
   for (const page of questionsDeLaPage(texte)) {
+    if (PUBLICITE.test(page)) continue;
+    const autres = actions(page);
+    // « choisir » contre « résilier » : autre intention, quels que soient les mots communs.
+    if (gestes.length > 0 && autres.length > 0 && !autres.some((a) => gestes.includes(a))) continue;
     const siens = sujet(page);
     const communs = [...siens].filter((m) => modele.has(m)).length;
     if (
@@ -86,5 +124,7 @@ export function questionDeLaPage(
   const { page } = meilleure;
   if (!ajoute(question, page)) return { page, retenue: question };
   // Le texte de la page remplace : seulement s'il est lui-même une question.
-  return page.endsWith("?") && normaliserTitre(page).length >= 15 ? { page, retenue: page } : null;
+  return page.endsWith("?") && normaliserTitre(page).length >= 15 && !RESTE_DE_MENU.test(page)
+    ? { page, retenue: page }
+    : null;
 }

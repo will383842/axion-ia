@@ -60,7 +60,7 @@ import {
 
 export { CODE_NON_EXAMINEE };
 import { CODE_A_NUANCER, nuanceToleree, sansFamilleSensible } from "./nuance-sans-risque";
-import { diteContradictoire, phraseSurLExemple } from "./phrase-sur-l-exemple";
+import { phraseSurLExemple } from "./phrase-sur-l-exemple";
 import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
@@ -293,7 +293,7 @@ const MOTS_D_ABSENCE: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 
-function neDitQueLAbsenceDeSource(remarque: string): boolean {
+export function neDitQueLAbsenceDeSource(remarque: string): boolean {
   if (/[^\p{L}\s.,;:'’"«»()-]/u.test(remarque)) return false;
   const vus = remarque.toLowerCase().match(/\p{L}+/gu) ?? [];
   return (
@@ -441,7 +441,7 @@ export async function verifierFaits(
   const surLExemple = (a: { affirmation: string; remarque?: string | null | undefined }) => {
     const porteuses = phrasesPorteuses(e, a.affirmation);
     return (
-      !diteContradictoire(a.remarque) &&
+      (!a.remarque || neDitQueLAbsenceDeSource(a.remarque)) &&
       porteuses.length > 0 &&
       porteuses.every(
         (p) =>

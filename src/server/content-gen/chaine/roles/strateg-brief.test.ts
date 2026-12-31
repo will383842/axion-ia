@@ -2313,4 +2313,48 @@ describe("questions reformulées d'une page lue (train 8)", () => {
     expect(r.structure.faqPrevue.filter((n) => n === i)).toHaveLength(1);
     expect(r.avertissements?.join(" ")).toContain(`« ${PAGE_QUESTION} »`);
   });
+
+  it("une reformulation ne prend pas la place de la question du besoin", async () => {
+    const page = sources.map((x, i) =>
+      i === 0 ? { ...x, texte: `${x.texte}. Faut-il automatiser les notes de frais ?` } : x,
+    );
+    const reformulee = "Faut-il automatiser les notes de frais sans tarder ?";
+    const r = await strategeBrief(
+      entree(),
+      appelant(
+        {
+          questions: [{ ...lue(reformulee), principale: true }, ...sortie().questions.slice(1)],
+        },
+        page,
+      ),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") return;
+    expect(r.brief.questions[r.structure.questionPrincipale]?.question).toBe(QUESTION);
+    expect(r.brief.questions.map((q) => q.question)).toContain(reformulee);
+  });
+
+  it("une fusion ne fait pas entrer la question principale dans la FAQ", async () => {
+    const page = sources.map((x, i) => (i === 0 ? { ...x, texte: `${x.texte}. ${QUESTION}` } : x));
+    const r = await strategeBrief(
+      entree(),
+      appelant(
+        {
+          questions: [
+            ...sortie().questions,
+            lue("Comment automatiser les notes de frais dans une PME en 2027 ?"),
+          ],
+          faqPrevue: [3, 1, 2],
+        },
+        page,
+      ),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") return;
+    const principale = r.structure.questionPrincipale;
+    expect(r.brief.questions[principale]?.question).toBe(QUESTION);
+    expect(r.structure.faqPrevue).not.toContain(principale);
+  });
 });

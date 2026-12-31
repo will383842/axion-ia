@@ -6,7 +6,8 @@
  * la phrase ne porte ni chiffre, ni attribution, ni renvoi (sinon la phrase part). Après une phrase
  * retirée, la suivante du même bloc part aussi si elle la reprend (« Ce chiffre », « Cela »…) ou en
  * dépend (« Condition : »), une seule, sans effet en chaîne ; si ce second retrait fait renoncer,
- * seule la phrase fautive part. Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
+ * seule la phrase fautive part ; si une phrase suivante reste alors orpheline, elle est notée à relire
+ * (`PROBLEME_REPRISE_ORPHELINE`). Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
  * bloquent toujours.
  *
  * Elle travaille DÉFAUT PAR DÉFAUT (C44 assoupli) : un retrait impossible (phrase introuvable, ambiguë,
@@ -20,7 +21,7 @@
  * faits). La borne de mots est CUMULÉE entre les deux, sur le texte d'avant la première.
  */
 
-import { motifsAutorite } from "../fact-check/autorites-sans-source";
+import { MOTIFS_AUTORITE, motifsAutorite } from "../fact-check/autorites-sans-source";
 import { extraireApports } from "../porte-qualite/apports";
 import { baliseEquilibree } from "../quality/faits-avant-publication";
 import { estCorrectionGrave, hrefsDe, type Correction } from "./roles/commun";
@@ -49,6 +50,9 @@ export const CODES_REPARABLES: ReadonlySet<string> = new Set([
   "chiffre_sans_source",
   "lien_non_autorise",
 ]);
+
+/** Phrase gardée qui reprend une phrase retirée : à relire, ce n'est pas une affirmation refusée. */
+export const PROBLEME_REPRISE_ORPHELINE = "reprise_orpheline";
 
 export interface Retrait {
   readonly section: Correction["section"];
@@ -150,14 +154,35 @@ function attribueEnReprenant(e: EntreeRedaction, texte: string): boolean {
   return e.faits.some((f) => f.editeur && bas.includes(f.editeur.toLowerCase()));
 }
 
+/** Organismes que la liste d'autorités ne porte pas. Liste FERMÉE : « PDF » n'en est pas un. */
+const AUTRES_ORGANISMES =
+  /(?<![\p{L}\p{N}-])(?:URSSAF|Urssaf|ADEME|Ademe|AFNOR|INRS|ARCEP|APEC|DGE|DGFiP|DGCCRF|DINUM|Eurostat)(?![\p{L}\p{N}-])/u;
+const DEMONSTRATIF = /^[«"“(\s]*(?:ce|cet|cette|ces)(?![\p{L}])/iu;
+
+function nommeUnOrganisme(e: EntreeRedaction, texte: string): boolean {
+  if (MOTIFS_AUTORITE.some((m) => m.famille === "organisme" && m.re.test(texte))) return true;
+  const bas = texte.toLowerCase();
+  return (
+    AUTRES_ORGANISMES.test(texte) ||
+    e.faits.some((f) => f.editeur && bas.includes(f.editeur.toLowerCase()))
+  );
+}
+
 /** Où l'on en est dans un fragment, d'un paragraphe à l'autre. */
 interface Suite {
   /** La dernière phrase lue est retirée. */
   coupee: boolean;
+  /** Cette phrase retirée est dans un paragraphe précédent : la reprise doit être explicite. */
+  autreBloc: boolean;
   readonly retirees: string[];
   readonly restantes: string[];
 }
-const nouvelleSuite = (): Suite => ({ coupee: false, retirees: [], restantes: [] });
+const nouvelleSuite = (): Suite => ({
+  coupee: false,
+  autreBloc: false,
+  retirees: [],
+  restantes: [],
+});
 
 /** « La même X » dont la première mention est partie : la phrase ne renverrait à rien. */
 function memeSansAntecedent(suite: Suite, texte: string): boolean {
@@ -171,7 +196,12 @@ function memeSansAntecedent(suite: Suite, texte: string): boolean {
 
 /** La phrase, gardée après un retrait, attribuerait à tort ou ne renverrait à rien. */
 const orpheline = (e: EntreeRedaction, suite: Suite, texte: string): boolean =>
-  (suite.coupee && attribueEnReprenant(e, texte)) || memeSansAntecedent(suite, texte);
+  (suite.coupee &&
+    (suite.autreBloc
+      ? REPRISE_D_ATTRIBUTION.test(texte) ||
+        (DEMONSTRATIF.test(texte) && nommeUnOrganisme(e, texte))
+      : attribueEnReprenant(e, texte))) ||
+  memeSansAntecedent(suite, texte);
 
 const LIEN = /<a(?=[\s>])[^>]*>([\s\S]*?)<\/a>/gi;
 
@@ -224,6 +254,7 @@ function nettoyer(
   // Contexte du contrôle : le texte du bloc entier, comme dans `analyserArticle`.
   const contexte = html === null ? citation : sansBalises(html);
   let precedenteRetiree = false;
+  if (suite.coupee) suite.autreBloc = true;
   const toutes = phrasesDe(contenu);
   for (const [i, phrase] of toutes.entries()) {
     const texte = sansBalises(phrase);
@@ -319,6 +350,7 @@ function nettoyer(
     // Phrase retirée SEULE : la suite n'est pas entraînée, `refuserLesOrphelines` la juge.
     const seule = x.sansReprise?.has(cleDe(section, texte)) === true;
     suite.coupee = !seule;
+    suite.autreBloc = false;
     if (!seule) suite.retirees.push(texte);
   }
   return change ? gardees.join(" ").trim() : contenu;
@@ -414,12 +446,12 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
 
 /** Phrases de texte suivi de l'article, groupées par fragment ; `titre` : un intertitre les sépare. */
 function fragmentsDe(a: ArticleRedige) {
-  type Lue = { texte: string; titre: boolean };
+  type Lue = { texte: string; titre: boolean; debut: boolean };
   const lire = (html: string): Lue[] =>
-    phrasesDe(html).map((p) => ({ texte: sansBalises(p), titre: false }));
+    phrasesDe(html).map((p, i) => ({ texte: sansBalises(p), titre: false, debut: i === 0 }));
   const fragment = (html: string): Lue[] =>
     segmenter(html).flatMap((seg) => {
-      if (/^<h[23](?=[\s>])/i.test(seg)) return [{ texte: "", titre: true }];
+      if (/^<h[23](?=[\s>])/i.test(seg)) return [{ texte: "", titre: true, debut: true }];
       const bloc = /^<(p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/i.exec(seg);
       return bloc ? lire(bloc[2] ?? "") : [];
     });
@@ -432,30 +464,33 @@ function fragmentsDe(a: ArticleRedige) {
   ];
 }
 
-/** Aucune reprise qui attribue, ni « la même X », ne reste après le retrait de ce qu'elle reprend. */
-function refuserLesOrphelines(
+/** Reprises qui attribuent, ou « la même X », gardées après le retrait de ce qu'elles reprennent. */
+function lesOrphelines(
   e: EntreeRedaction,
   avant: ArticleRedige,
   retraits: ReadonlyArray<Retrait>,
-): void {
+): Array<{ section: Correction["section"]; texte: string }> {
   const partis = new Set(
     retraits.filter((r) => r.nature === "phrase").map((r) => cleDe(r.section, r.texte)),
   );
+  const orphelines: Array<{ section: Correction["section"]; texte: string }> = [];
   for (const { section, phrases: lues } of fragmentsDe(avant)) {
     const suite = nouvelleSuite();
-    for (const { texte, titre } of lues) {
+    for (const { texte, titre, debut } of lues) {
       if (titre) suite.coupee = false;
       else if (partis.has(cleDe(section, texte))) {
         suite.coupee = true;
+        suite.autreBloc = false;
         suite.retirees.push(texte);
       } else {
-        if (orpheline(e, suite, texte))
-          throw new Renoncer("la phrase suivante attribuerait à tort ou ne renverrait à rien");
+        if (debut && suite.coupee) suite.autreBloc = true;
+        if (orpheline(e, suite, texte)) orphelines.push({ section, texte });
         suite.coupee = false;
         suite.restantes.push(texte);
       }
     }
   }
+  return orphelines;
 }
 
 /** Titres suivis d'aucun texte (avant le titre suivant ou la fin du corps). */
@@ -562,39 +597,57 @@ function appliquer(
         `défaut nouveau après retrait : ${[...new Set(nouveaux.map(([c]) => c.split("|")[1]))].join(", ")}`,
       );
     }
-    refuserLesOrphelines(base.e, article, x.retraits);
     controler(repare, accepte);
     controlerApports(article, repare);
-    return { repare, retraits: x.retraits, motsRetires };
+    const orphelines = lesOrphelines(base.e, article, x.retraits);
+    return { repare, retraits: x.retraits, motsRetires, orphelines };
   };
 
   const retenues = new Set<string>();
+  let orphelinesRetenues = 0;
+  const essayer = (essai: ReadonlySet<string>): { motif: string | null; orphelines: number } => {
+    try {
+      return { motif: null, orphelines: tenter(essai).orphelines.length };
+    } catch (err) {
+      if (!(err instanceof Renoncer)) throw err;
+      return { motif: err.message, orphelines: 0 };
+    }
+  };
   for (const c of candidats) {
     if (retenues.has(c.cle)) continue;
     const essai = new Set([...retenues, c.cle]);
-    const echec = (): string | null => {
-      try {
-        tenter(essai);
-        return null;
-      } catch (err) {
-        if (!(err instanceof Renoncer)) throw err;
-        return err.message;
-      }
-    };
-    let motif = echec();
-    if (motif !== null) {
+    const propre = (r: ReturnType<typeof essayer>) =>
+      r.motif === null && r.orphelines <= orphelinesRetenues;
+    // D'abord sans nouvelle orpheline (avec la reprise, puis seule) ; à défaut la phrase fautive
+    // part quand même : une orpheline est signalée, un fait faux ne reste pas.
+    let choisi = essayer(essai);
+    if (!propre(choisi)) {
       sansReprise.add(c.cle);
-      motif = echec();
+      const seule = essayer(essai);
+      if (propre(seule) || choisi.motif !== null) choisi = seule;
+      else sansReprise.delete(c.cle);
     }
-    if (motif === null) retenues.add(c.cle);
-    else gardes.push({ section: c.section, probleme: c.motif, phrase: c.texte, motif });
+    if (choisi.motif === null) {
+      retenues.add(c.cle);
+      orphelinesRetenues = choisi.orphelines;
+    } else
+      gardes.push({ section: c.section, probleme: c.motif, phrase: c.texte, motif: choisi.motif });
   }
-  let resultat: { repare: ArticleRedige; retraits: Retrait[]; motsRetires: number } = {
+  let resultat: ReturnType<typeof tenter> = {
     repare: article,
     retraits: [],
     motsRetires: cumul?.motsRetires ?? 0,
+    orphelines: [],
   };
   if (retenues.size > 0) resultat = tenter(retenues);
+  for (const o of resultat.orphelines) {
+    gardes.push({
+      section: o.section,
+      probleme: PROBLEME_REPRISE_ORPHELINE,
+      phrase: o.texte,
+      motif: "phrase à relire : elle reprend une phrase retirée",
+    });
+  }
   const sansMorts = retirerLiensMorts(resultat.repare, liensMorts);
   const retraits: Retrait[] = [...resultat.retraits];
   for (const l of sansMorts.liens) {
