@@ -68,6 +68,7 @@ export default async function OutilsCommunicationPage({ params, searchParams }: 
           titre={dossier?.restreint ? "Mes outils de communication" : OUTILS_RESERVES.titre}
           // Contrat terminé ou accès limité : « une fois votre contrat signé » serait faux.
           ligne={dossier?.restreint ? SUPPORTS_RESERVE.restreint.texte : OUTILS_RESERVES.texte}
+          lienMort={!dossier || (!dossier.restreint && etatDeLaPage(dossier.statut) === "neutre")}
         />
       );
     return (

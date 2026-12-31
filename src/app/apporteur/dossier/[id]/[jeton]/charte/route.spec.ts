@@ -49,7 +49,11 @@ describe("la charte de marque est réservée aux apporteurs signés", () => {
     h.dossier = etat.dossier as Record<string, unknown> | null;
     const r = await appel(id);
     expect(r.status).toBe(404);
-    expect(await r.text()).not.toContain("Charte");
+    const corps = await r.text();
+    expect(corps).not.toContain("Charte");
+    // Jamais une page morte : les deux mêmes sorties dans tous les cas.
+    expect(corps).toContain(`href="/apporteur/dossier/${id}/jeton-valide"`);
+    expect(corps).toContain('href="/apporteur/dossier/retrouver"');
   });
 
   it("aucune copie publique de la charte dans public/", () => {

@@ -3,6 +3,7 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
+import { lienTelechargement } from "@/lib/content-disposition";
 import {
   texteEtatAvecResteV10 as texteEtatAvecReste,
   texteEtatV10 as texteEtatDeclaration,
@@ -252,7 +253,7 @@ export function LigneCommission({
           href === null ? (
             <LienInerte texte={`↓ ${libelleFacture}`} />
           ) : (
-            <a href={href} target="_blank" rel="noopener" className={LIEN}>
+            <a href={lienTelechargement(href)} target="_blank" rel="noopener" className={LIEN}>
               ↓ {libelleFacture}
             </a>
           )

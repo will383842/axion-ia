@@ -97,9 +97,17 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   const cas = casReserveSupports({ active, exemple, dossier });
   if (!dossier || cas) {
     const r = SUPPORTS_RESERVE[cas ?? "lien"];
-    if (espaceV10Actif() && cas === "non-signe")
+    if (espaceV10Actif())
       return (
-        <EcranReserve id={id} jeton={jeton} pastille={r.pastille} titre={r.titre} ligne={r.texte} />
+        <EcranReserve
+          id={id}
+          jeton={jeton}
+          pastille={r.pastille}
+          titre={r.titre}
+          ligne={r.texte}
+          lienMort={cas === "lien"}
+          aide={cas === "restreint"}
+        />
       );
     return (
       <Coquille>

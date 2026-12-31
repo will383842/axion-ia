@@ -3,7 +3,8 @@
 // `/apporteur/dossier/<apporteurId>/<jeton>/charte` : la page HTML autonome (6 feuilles A4,
 // enregistrable en PDF par le navigateur), seulement pour un lien personnel valide d'une fiche
 // signée et dans le réseau — même contrôle que la page des outils. Sinon : 404 neutre, sans
-// rien dire du cas. Jamais en cache partagé, jamais indexée.
+// rien dire du cas, avec deux sorties identiques pour tous (l'accueil de CE lien, et
+// « Retrouver mon espace »). Jamais en cache partagé, jamais indexée.
 
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -20,6 +21,14 @@ const ENTETES_PRIVES = {
   "X-Robots-Tag": "noindex, nofollow, noarchive",
   "Referrer-Policy": "same-origin",
 } as const;
+
+/** La même page dans tous les cas. `encodeURIComponent` ne laisse passer ni guillemet ni chevron. */
+function pageIntrouvable(id: string, jeton: string): string {
+  const accueil = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}`;
+  const lien = (href: string, texte: string) =>
+    `<p><a href="${href}" style="display:inline-block;padding:14px 0">${texte}</a></p>`;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page introuvable — Axion-IA.com</title></head><body style="font-family:system-ui,sans-serif;font-size:18px;margin:0;padding:24px"><main><h1>Page introuvable.</h1>${lien(accueil, "Retour à mon espace")}${lien("/apporteur/dossier/retrouver", "Retrouver mon espace")}</main></body></html>`;
+}
 
 export async function GET(
   _requete: Request,
@@ -47,9 +56,9 @@ export async function GET(
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
-    return new Response("Page introuvable.", {
+    return new Response(pageIntrouvable(id, jeton), {
       status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
+      headers: { "Content-Type": "text/html; charset=utf-8", ...ENTETES_PRIVES },
     });
   }
   return new Response(CHARTE_HTML, {
