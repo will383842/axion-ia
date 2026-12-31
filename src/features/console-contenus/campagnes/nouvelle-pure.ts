@@ -210,6 +210,8 @@ export interface ChampsBruts {
   readonly relectureAffiche?: string | undefined;
   /** Montant maximal affiché au récapitulatif (champ caché de contrôle). */
   readonly maxAffiche?: string | undefined;
+  /** « 1 » si le récapitulatif annonçait une campagne réduite aux guides (champ caché de contrôle). */
+  readonly guidesSeulsAffiche?: string | undefined;
   /** Jeton à usage unique du récapitulatif. */
   readonly jeton?: string | undefined;
 }
@@ -271,6 +273,7 @@ export function champsDepuisPaires(paires: Iterable<readonly [string, unknown]>)
     rythmeAffiche: un["rythmeAffiche"],
     relectureAffiche: un["relectureAffiche"],
     maxAffiche: un["maxAffiche"],
+    guidesSeulsAffiche: un["guidesSeulsAffiche"],
     jeton: un["jeton"],
   };
 }
@@ -387,6 +390,8 @@ export interface Recapitulatif {
   /** Vrai si le rythme réel est inférieur au rythme demandé. */
   readonly finAuPlusTot: boolean;
   readonly relectureObligatoire: boolean;
+  /** Villes cochée avec Guides, mais plus aucune ville sans article : guides seulement. */
+  readonly guidesSeuls: boolean;
   readonly alertes: ReadonlyArray<string>;
   /** Dépense à confirmer par une case cochée ; `null` = rien à confirmer. */
   readonly avertissement: AvertissementDepense | null;
@@ -667,25 +672,33 @@ export function planifierNouvelle(
   if (villesCochees && disponibles.length === 0) {
     return { ok: false, message: "Aucune ville disponible dans cette région." };
   }
-  if (guides && villesCochees && n < 2) {
-    return { ok: false, message: "Pour deux familles, il faut au moins 2 articles." };
-  }
   // « Un article par ville, jamais deux fois » : seules les villes sans article comptent.
   const libres = disponibles.filter((v) => v.articles === 0).length;
   const regionTxt = entrees.region === null ? "" : " dans cette région";
-  if (villesCochees && libres === 0) {
+  // Plus aucune ville libre : avec Guides cochée aussi, la campagne est proposée avec les guides seuls.
+  const guidesSeuls = guides && villesCochees && libres === 0;
+  const avecVilles = villesCochees && !guidesSeuls;
+  if (guidesSeuls) {
+    alertes.push(
+      `Toutes les villes${entrees.region === null ? "" : " de cette région"} ont déjà un article : la campagne ne contiendra que des guides.`,
+    );
+  }
+  if (avecVilles && libres === 0) {
     return {
       ok: false,
       message: `Toutes les villes${regionTxt} ont déjà un article : un article par ville, jamais deux fois. Choisissez une autre région ou décochez Villes.`,
     };
   }
-  if (!guides && villesCochees && n > libres) {
+  if (guides && avecVilles && n < 2) {
+    return { ok: false, message: "Pour deux familles, il faut au moins 2 articles." };
+  }
+  if (!guides && avecVilles && n > libres) {
     return {
       ok: false,
       message: `Seulement ${libres} ville${libres > 1 ? "s" : ""} sans article${regionTxt} : un article par ville, jamais deux fois. Le maximum possible est ${libres} article${libres > 1 ? "s" : ""} ; baissez le nombre ou cochez aussi Guides.`,
     };
   }
-  if (guides && villesCochees && Math.max(1, Math.round(n * PART_VILLES)) > libres) {
+  if (guides && avecVilles && Math.max(1, Math.round(n * PART_VILLES)) > libres) {
     const max = nombreMaxAvecGuides(libres);
     return {
       ok: false,
@@ -693,7 +706,7 @@ export function planifierNouvelle(
     };
   }
 
-  const nVille = !villesCochees ? 0 : guides ? Math.max(1, Math.round(n * PART_VILLES)) : n;
+  const nVille = !avecVilles ? 0 : guides ? Math.max(1, Math.round(n * PART_VILLES)) : n;
   const nGuide = n - nVille;
 
   // Rythme réel : jamais au-dessus de ce qui reste du plafond commun, au moins 1.
@@ -710,7 +723,7 @@ export function planifierNouvelle(
   const villesRetenues = disponibles.slice(0, nVille);
   const campagnes: CampagnePlanifiee[] = [];
   let dureeTotale: number;
-  if (guides && villesCochees) {
+  if (guides && avecVilles) {
     const rep = repartirRythme(rythmeReel);
     const g = construire(theme, "guides", nGuide, rep.guides, entrees.debut, []);
     const debutVilles = rep.suite ? ajouteJours(entrees.debut, g.dureeJours) : entrees.debut;
@@ -791,6 +804,7 @@ export function planifierNouvelle(
       finEstimeeJour: ajouteJours(entrees.debut, dureeTotale - 1),
       finAuPlusTot: rythmeReel < entrees.rythme,
       relectureObligatoire: ctx.relectureObligatoire,
+      guidesSeuls,
       alertes,
       avertissement,
     },
