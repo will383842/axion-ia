@@ -31,7 +31,7 @@ export function QuestionAmenagementsUtiles({
   return (
     <fieldset className="border-border rounded-md border p-3" {...lien}>
       <legend className="text-fg-soft px-1 text-sm">
-        Les aménagements prévus pour vous vous ont-ils été utiles ?
+        Les aménagements prévus pour vous vous ont-ils été utiles&nbsp;?
       </legend>
       <div className="mt-2 flex flex-wrap gap-4">
         {[true, false].map((oui) => (

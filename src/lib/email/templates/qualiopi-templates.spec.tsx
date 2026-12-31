@@ -296,11 +296,11 @@ describe("L4c — positionnement : relances distinctes du premier envoi", () => 
     }
   });
 
-  it("rang 2 : objet « Rappel : » et corps commencent par « Petit rappel : »", async () => {
+  it("rang 2 : objet « Rappel : » et corps ouvert par « Bonjour, petit rappel : »", async () => {
     const r1 = await renderEmailTemplate("qualiopi-positionnement", "fr", { ...POS, rang: 1 });
     const r2 = await renderEmailTemplate("qualiopi-positionnement", "fr", { ...POS, rang: 2 });
     expect(r2.subject).toContain("Rappel :");
-    expect(r2.text).toContain("Petit rappel :");
+    expect(r2.text.replace(/\s+/g, " ")).toMatch(/Bonjour[^.]*, petit rappel :/);
     expect(r2.subject).not.toBe(r1.subject);
     expect(r2.text).not.toBe(r1.text);
   });

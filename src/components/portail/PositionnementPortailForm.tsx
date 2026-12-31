@@ -278,7 +278,7 @@ export function PositionnementPortailForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="pos-outils" className={libelle}>
-            Quels outils d&apos;IA utilisez-vous déjà ?
+            Quels outils d&apos;IA utilisez-vous déjà&nbsp;?
           </label>
           <input
             id="pos-outils"
@@ -292,7 +292,7 @@ export function PositionnementPortailForm({
         </div>
         <div>
           <label htmlFor="pos-frequence" className={libelle}>
-            À quelle fréquence ?
+            À quelle fréquence&nbsp;?
           </label>
           <select
             id="pos-frequence"
@@ -314,7 +314,7 @@ export function PositionnementPortailForm({
       {objectifs.length > 0 && (
         <fieldset>
           <legend className={libelle}>
-            Sur les objectifs de cette formation, où vous situez-vous aujourd&apos;hui ?
+            Sur les objectifs de cette formation, où vous situez-vous aujourd&apos;hui&nbsp;?
           </legend>
           <ul className="mt-2 space-y-3">
             {objectifs.map((objectif, i) => (
@@ -346,7 +346,7 @@ export function PositionnementPortailForm({
 
       <div>
         <label htmlFor="pos-attentes" className={libelle}>
-          Qu&apos;attendez-vous concrètement de cette formation ?
+          Qu&apos;attendez-vous concrètement de cette formation&nbsp;?
         </label>
         <textarea
           id="pos-attentes"
@@ -361,7 +361,7 @@ export function PositionnementPortailForm({
 
       <div>
         <label htmlFor="pos-tache" className={libelle}>
-          Quelle tâche de votre quotidien aimeriez-vous voir traitée ?
+          Quelle tâche de votre quotidien aimeriez-vous voir traitée&nbsp;?
         </label>
         <textarea
           id="pos-tache"
@@ -377,12 +377,12 @@ export function PositionnementPortailForm({
       <fieldset className="border-border rounded-md border p-3" {...lier("besoin")}>
         <legend className="text-fg px-1 text-sm font-medium">
           Avez-vous besoin d&apos;un aménagement pour suivre cette formation, en raison d&apos;un
-          handicap, d&apos;un problème de santé ou d&apos;une difficulté d&apos;accès ?
+          handicap, d&apos;un problème de santé ou d&apos;une difficulté d&apos;accès&nbsp;?
         </legend>
         <p id="pos-besoin-aide" className="text-fg-soft mt-1 text-xs">
           Par exemple : accès à la salle, supports agrandis, sous-titrage, pauses supplémentaires.
           Vos attentes sur le contenu ou le niveau se précisent plus haut, dans «
-          Qu&apos;attendez-vous concrètement de cette formation ? ».
+          Qu&apos;attendez-vous concrètement de cette formation&nbsp;? ».
         </p>
         <div className="mt-2 flex flex-wrap gap-4" aria-describedby="pos-besoin-aide">
           <label className="text-fg flex items-center gap-2 text-sm">

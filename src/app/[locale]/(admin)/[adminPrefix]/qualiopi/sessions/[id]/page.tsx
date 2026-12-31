@@ -73,6 +73,10 @@ import { lireEtatSignatureLettreMissionConsole } from "@/server/qualiopi/documen
 import { QuestionnairesSection } from "@/components/admin/qualiopi/QuestionnairesSection";
 import { ReclamationsIncidentsSession } from "@/components/admin/qualiopi/ReclamationsIncidentsSession";
 import { envoyerQuestionnaireAction } from "@/server/actions/qualiopi/questionnaires";
+import {
+  etatSansProposition,
+  propositionDue,
+} from "@/server/qualiopi/trainers/etat-proposition-mission";
 import { lirePositionnement } from "@/server/qualiopi/positionnement/lecture-positionnement";
 import { lireReponsesDetailleesSession } from "@/server/qualiopi/pedagogie/reponses-detaillees-session";
 import { stagiairesAvecPrecision } from "@/server/qualiopi/positionnement/precision-presente";
@@ -685,9 +689,13 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
       .map((f) => [f.documentId, f.numero]),
   );
 
+  const statutFormateurPrincipal = allTrainers.find(
+    (t) => t.id === trainingSession.formateurPrincipalId,
+  )?.statut;
+
   const etatMissionFormateur =
     missionFormateur === null
-      ? "aucune proposition envoyée (affectation antérieure au 3 septembre 2026, ou e-mail non parti)."
+      ? etatSansProposition(statutFormateurPrincipal)
       : `${LIBELLE_STATUT_MISSION[missionFormateur.statut].toLowerCase()}` +
         (missionFormateur.statut === "en_attente"
           ? ` depuis le ${missionFormateur.solliciteAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}` +
@@ -1094,6 +1102,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                 }
                 etat={etatMissionFormateur}
                 enAttente={missionFormateur?.statut === "en_attente"}
+                propositionPossible={propositionDue(statutFormateurPrincipal)}
                 sessionAVenir={
                   trainingSession.statut === "planifiee" && trainingSession.dateDebut > new Date()
                 }

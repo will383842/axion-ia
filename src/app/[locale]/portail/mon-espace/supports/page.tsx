@@ -13,19 +13,13 @@ import { notFound } from "next/navigation";
 
 import { pageNouvelle } from "@/lib/refonte/choix";
 
+import { libelleSupport } from "../../_affichage";
 import { CoquilleStagiaire } from "../_coquille";
 import { chargerEspaceStagiaire } from "../_chargement";
 import { lirePedagogie } from "@/server/qualiopi/pedagogie/interrupteur";
 import { lireMesSupports } from "@/server/qualiopi/pedagogie/mes-supports-service";
 import { verifierToken } from "@/server/qualiopi/portail/portail-service";
 import { getPortailToken } from "@/server/qualiopi/portail/cookie";
-
-const LIBELLES: Record<string, string> = {
-  livret_stagiaire: "Livret du stagiaire",
-  memo: "Mémo",
-  exercices: "Exercices",
-  slides_stagiaire: "Support de présentation",
-};
 
 const date = new Intl.DateTimeFormat("fr-FR", {
   day: "2-digit",
@@ -87,7 +81,7 @@ export default async function MesSupportsPage({
                   >
                     <div className="min-w-0">
                       <p className="text-mocha font-serif text-base font-semibold">
-                        {LIBELLES[s.type] ?? s.titre}
+                        {libelleSupport(s.type)}
                       </p>
                       <p className="text-fg-muted mt-0.5 text-xs">
                         {s.sessionTitre} · version {s.version} · mis à disposition le{" "}

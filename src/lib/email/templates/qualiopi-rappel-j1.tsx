@@ -92,13 +92,14 @@ export function QualiopiRappelJ1Email({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        <strong>{p.titreFormation}</strong> démarre le <strong>{p.dateDebut}</strong>
+        {salutation({ prenom: p.prenom }, "fr")} votre formation <strong>{p.titreFormation}</strong>{" "}
+        démarre le <strong>{p.dateDebut}</strong>
         {p.modalite ? `, ${p.modalite}` : ""}
         {lieu ? ` (${lieu})` : ""}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {salutation({ prenom: p.prenom }, "fr")} voici tout ce dont vous avez besoin pour demain,
-        sans avoir à chercher dans vos anciens messages.
+        Voici tout ce dont vous avez besoin pour demain, sans avoir à chercher dans vos anciens
+        messages.
       </Text>
       {p.lienVisio ? (
         <>
