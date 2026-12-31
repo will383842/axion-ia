@@ -195,6 +195,10 @@ describe("🔴 deux émissions simultanées", () => {
 
     expect(mockGenerate, "deux PDF produits pour le même relevé").toHaveBeenCalledTimes(1);
     expect(mockEnqueue, "deux e-mails envoyés pour le même relevé").toHaveBeenCalledTimes(1);
+    // Le nom de marque complet est « Axion-IA.com » dans l'objet.
+    expect(mockEnqueue.mock.calls[0]![4]).toMatchObject({
+      sujet: expect.stringMatching(/ — Axion-IA\.com$/) as unknown as string,
+    });
     const emises = [r1, r2].filter((r) => "data" in r);
     expect(emises).toHaveLength(1);
     const refus = [r1, r2].find((r) => "error" in r);

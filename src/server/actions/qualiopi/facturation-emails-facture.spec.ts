@@ -106,7 +106,7 @@ describe("envoyerFactureEmailAction — comportement du bouton", () => {
     expect(options).toMatchObject({
       attachments: [{ filename: "AXI-FACT-2026-042.pdf", r2Key: expect.any(String) }],
       clientId: "client-1",
-      sujet: "Facture AXI-FACT-2026-042 — Axion-IA",
+      sujet: "Facture AXI-FACT-2026-042 — Axion-IA.com",
     });
     // Le bouton laisse les règles d'automatisation décider : il ne force rien.
     expect((options as Record<string, unknown>)["exigerValidation"]).toBeUndefined();
