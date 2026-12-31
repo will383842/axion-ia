@@ -5,6 +5,7 @@ import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAv
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import type { ResultatAction } from "@/server/actions/content-gen/_roles";
+import { CONFIRMATION_MODIFICATION } from "../confirmations";
 import {
   corrigerTexteDepuisFiche,
   remettreEnLigneDepuisFiche,
@@ -114,7 +115,11 @@ export function GestesArticle({
       <details className="cc-fiche-geste">
         <summary className="cc-btn cc-btn-s">Corriger le texte</summary>
         {/* `key` : après un enregistrement, le formulaire repart des textes relus. */}
-        <FormulaireAvecRefus key={donnees.majVue} action={corrigerTexteDepuisFiche}>
+        <FormulaireAvecRefus
+          key={donnees.majVue}
+          action={corrigerTexteDepuisFiche}
+          {...(enLigne ? { confirmation: CONFIRMATION_MODIFICATION } : {})}
+        >
           <Caches {...cible} />
           <input type="hidden" name="majVue" value={donnees.majVue} />
           <Champ nom="title" libelle="Titre" valeur={donnees.titre} max={255} requis />
@@ -163,7 +168,11 @@ export function GestesArticle({
                 ))}
               </div>
             ))}
-            <FormulaireAvecRefus key={donnees.majVue} action={remplacerDepuisFiche}>
+            <FormulaireAvecRefus
+              key={donnees.majVue}
+              action={remplacerDepuisFiche}
+              confirmation={CONFIRMATION_MODIFICATION}
+            >
               <Caches {...cible} />
               <input type="hidden" name="majVue" value={donnees.majVue} />
               <label htmlFor="article-champ">Où</label>

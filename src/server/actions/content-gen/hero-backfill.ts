@@ -31,6 +31,15 @@ import {
   type DuplicateArticle,
 } from "@/server/content-gen/images/duplicate-report";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
+import { purgerArticlesModifies } from "./article-purge";
+
+/** Rafraîchit la page de chaque article dont la photo vient de changer. */
+async function rafraichirArticles(items: ReadonlyArray<BackfillHeroItem>): Promise<void> {
+  await purgerArticlesModifies(
+    items.filter((i) => i.action !== "skip").map((i) => i.slug),
+    "photo-article",
+  );
+}
 
 // Plafond d'articles traités par clic. Chaque article = 1 appel Unsplash
 // (~0,5–2 s). 25 garde la requête bien sous les timeouts proxy/Coolify.
@@ -95,6 +104,7 @@ export async function runHeroBackfill(
     }
 
     const result = await backfillHeroImages({ replaceBank, limit: BATCH_LIMIT });
+    await rafraichirArticles(result.items);
     const remaining = await countHeroBackfillTargets(replaceBank);
 
     // Les pages blog sont en ISR (revalidate 3600) ; on force un refresh des
@@ -147,6 +157,7 @@ export async function replaceDuplicateHero(
       return { error: "UNSPLASH_ACCESS_KEY absente côté serveur (doctrine Unsplash-only)." };
     }
     const result = await backfillHeroImages({ articleIds: [articleId], limit: 1 });
+    await rafraichirArticles(result.items);
     revalidatePath("/[locale]/blog", "page");
     const item = result.items[0];
     if (result.updated > 0) return { replaced: true };
@@ -192,6 +203,7 @@ export async function fixDuplicateHeroes(input: {
       dryRun: !ecrire,
     });
     if (!ecrire) return { remaining: cibles.length, items: result.items };
+    await rafraichirArticles(result.items);
     revalidatePath("/[locale]/blog", "page");
     return { remaining: cibles.length - result.updated, items: result.items };
   } catch (err) {
