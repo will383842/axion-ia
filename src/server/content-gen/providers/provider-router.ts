@@ -13,6 +13,7 @@
  */
 
 import { verifierPlafondJob } from "./plafond-job";
+import { estAnnulationJob } from "../chaine/est-annulation-job";
 import {
   ProviderError,
   type GenerationRequest,
@@ -198,6 +199,8 @@ export async function generate(requete: GenerationRequest): Promise<GenerationRe
       void clearProviderFailureStreak(provider.key).catch(() => undefined);
       return result;
     } catch (err) {
+      // Exécution arrêtée : ni panne du fournisseur, ni repli, ni alerte.
+      if (estAnnulationJob(err)) throw err;
       lastError = err instanceof Error ? err : new Error(String(err));
       const isRetryable = err instanceof ProviderError ? err.retryable : true;
       if (isRetryable) {

@@ -17,6 +17,8 @@
  * Aucun appel réseau dans les tests : l'appel HTTP et le registre sont injectables.
  */
 
+import { JobAnnuleError, leverSiExecutionAbandonnee } from "@/server/queue/lib/signal-job";
+import { estAnnulationJob } from "../chaine/est-annulation-job";
 import { appelerAvecCles, computeCost } from "../providers/anthropic";
 import {
   estRefusFacturation,
@@ -144,6 +146,7 @@ export function rienDeFacture(err: unknown): boolean {
 
 /**
  * Appel en échec : décide de ce qui reste compté, puis rend l'erreur à lever.
+ *  - arrêt après le délai : erreur relancée telle quelle ; solde à zéro si rien n'est parti ;
  *  - clé absente : aucune requête partie, solde à zéro (comme avant) ;
  *  - refus avant traitement, `CONTENU_PLAFOND_VERIFICATION_V1` allumé : solde à zéro ;
  *  - tout le reste (coupure, délai, 5xx…) : la réservation maximale est GARDÉE et c'est écrit au
@@ -157,6 +160,12 @@ export async function solderAppelEchoue(
   solder: typeof solderReservation,
   contexte: { readonly jobId: string; readonly role: string },
 ): Promise<FactCheckClaudeError> {
+  if (estAnnulationJob(err)) {
+    if ((err as JobAnnuleError).rienEnvoye) {
+      await solder(accord.reservation.id, 0, { input: 0, output: 0 });
+    }
+    throw err;
+  }
   const erreur =
     err instanceof FactCheckClaudeError
       ? err
@@ -254,10 +263,14 @@ export const appelerMessagesApi: AppelMessages = async (corps) => {
   if (utilisables.length === 0) {
     throw new FactCheckClaudeError("Clé Anthropic absente", "cle_absente");
   }
+  let envoye = false;
   return appelerAvecCles(async (cle) => {
+    // Avant chaque clé : rien ne part après le délai maximal.
+    leverSiExecutionAbandonnee();
     if (!cle || cle.includes("stub.invalid")) {
       throw new FactCheckClaudeError("Clé Anthropic absente", "cle_absente");
     }
+    envoye = true;
     const rep = await fetch(URL_API, {
       method: "POST",
       headers: {
@@ -287,6 +300,9 @@ export const appelerMessagesApi: AppelMessages = async (corps) => {
       // Le message de l'analyseur recopie le début du corps : jamais repris. Coût inconnu.
       throw new FactCheckClaudeError("API Anthropic : réponse illisible", "appel");
     }
+  }).catch((err: unknown) => {
+    if (!envoye && estAnnulationJob(err)) (err as JobAnnuleError).rienEnvoye = true;
+    throw err;
   });
 };
 
@@ -449,6 +465,9 @@ export async function verifierAffirmationsAvecClaude(
   const restantes = args.affirmations.slice(MAX_AFFIRMATIONS);
   const model = MODELES.court;
   const userPrompt = promptUtilisateur(aVerifier);
+
+  // Après le délai maximal, rien n'est réservé.
+  leverSiExecutionAbandonnee();
 
   // 1. Réservation AVANT l'appel (plafonds jour/mois, réserve Qualiopi, suspension, type).
   let accord: AccordBlogClaude;
