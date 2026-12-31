@@ -5,7 +5,7 @@
 // V1 : type + domain + audience + slug + titre + body FR.
 // Translation EN + tags + relations + medias → onglets en KB-4/KB-11/KB-15.
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useId } from "react";
 import { useRouter } from "next/navigation";
 import { createEntryAction, type CreateEntryResult } from "@/server/actions/knowledge/create-entry";
 import { KB_TYPES, getKbTypeMeta } from "@/content/knowledge/types";
@@ -16,6 +16,8 @@ import {
   getConfidentialityLabel,
 } from "@/content/knowledge/confidentialities";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
+import { useEnvoiSansEffacement } from "@/components/admin/useEnvoiSansEffacement";
+import { useRefusSurChamp } from "@/components/admin/useRefusSurChamp";
 import { messageErreurKb } from "@/server/knowledge/erreurs-labels";
 
 interface Props {
@@ -26,45 +28,55 @@ async function submitAction(
   _prev: CreateEntryResult | null,
   formData: FormData,
 ): Promise<CreateEntryResult> {
-  return await createEntryAction({
-    type: formData.get("type") as never,
-    domain: formData.get("domain") as never,
-    audience: (formData.get("audience") as never) ?? "team",
-    confidentiality: (formData.get("confidentiality") as never) ?? "internal",
-    status: "draft",
-    pipelineStage: "idea",
-    slug: String(formData.get("slug") ?? ""),
-    briefMarkdown: String(formData.get("briefMarkdown") ?? "") || null,
-    targetKeyword: String(formData.get("targetKeyword") ?? "") || null,
-    targetWordCount: formData.get("targetWordCount")
-      ? Number(formData.get("targetWordCount"))
-      : null,
-    translations: [
-      {
-        locale: "fr",
-        title: String(formData.get("title_fr") ?? ""),
-        slug: String(formData.get("slug_fr") ?? formData.get("slug") ?? ""),
-        excerpt: String(formData.get("excerpt_fr") ?? "") || null,
-        body: String(formData.get("body_fr_html") ?? ""),
-        bodyJson: formData.get("body_fr_json")
-          ? JSON.parse(String(formData.get("body_fr_json")))
-          : null,
-        bodyText: String(formData.get("body_fr_text") ?? "") || null,
-      },
-    ],
-  });
+  try {
+    return await createEntryAction({
+      type: formData.get("type") as never,
+      domain: formData.get("domain") as never,
+      audience: (formData.get("audience") as never) ?? "team",
+      confidentiality: (formData.get("confidentiality") as never) ?? "internal",
+      status: "draft",
+      pipelineStage: "idea",
+      slug: String(formData.get("slug") ?? ""),
+      briefMarkdown: String(formData.get("briefMarkdown") ?? "") || null,
+      targetKeyword: String(formData.get("targetKeyword") ?? "") || null,
+      targetWordCount: formData.get("targetWordCount")
+        ? Number(formData.get("targetWordCount"))
+        : null,
+      translations: [
+        {
+          locale: "fr",
+          title: String(formData.get("title_fr") ?? ""),
+          // Vide ou fait d'espaces : l'identifiant commun.
+          slug: String(formData.get("slug_fr") ?? "").trim() || String(formData.get("slug") ?? ""),
+          excerpt: String(formData.get("excerpt_fr") ?? "") || null,
+          body: String(formData.get("body_fr_html") ?? ""),
+          bodyJson: formData.get("body_fr_json")
+            ? JSON.parse(String(formData.get("body_fr_json")))
+            : null,
+          bodyText: String(formData.get("body_fr_text") ?? "") || null,
+        },
+      ],
+    });
+  } catch {
+    // Erreur levée (session, droits, réseau) : on la montre sans perdre la saisie.
+    return { ok: false, error: "creation_echouee" };
+  }
 }
 
 export function ConnaissancesNouvelleForm({ adminPrefix }: Props) {
   const [state, formAction, pending] = useActionState(submitAction, null);
   const router = useRouter();
+  const { ref, onSubmit } = useEnvoiSansEffacement(formAction, state ?? { ok: false });
+  const idRefus = useId();
+  useRefusSurChamp(ref, state, state?.champ, idRefus);
 
-  if (state?.ok && state.entryId) {
-    router.push(`/fr/${adminPrefix}/connaissances/${state.entryId}`);
-  }
+  const idCree = state?.ok ? state.entryId : undefined;
+  useEffect(() => {
+    if (idCree) router.push(`/fr/${adminPrefix}/connaissances/${idCree}`);
+  }, [idCree, adminPrefix, router]);
 
   return (
-    <form action={formAction} className="admin-card admin-form">
+    <form ref={ref} action={formAction} onSubmit={onSubmit} className="admin-card admin-form">
       <div className="admin-field">
         <label className="admin-label" htmlFor="type">
           Type
@@ -233,19 +245,10 @@ export function ConnaissancesNouvelleForm({ adminPrefix }: Props) {
         </a>
       </div>
 
-      {state?.error && state.error !== "validation" ? (
-        <p className="admin-error" role="alert">
-          {messageErreurKb(state.error, "reason" in state ? state.reason : null)}
+      {state?.error ? (
+        <p id={idRefus} className="admin-error" role="alert">
+          {state.message ?? messageErreurKb(state.error, state.reason)}
         </p>
-      ) : null}
-      {state?.error === "validation" && state.fieldErrors ? (
-        <ul className="admin-error" role="alert">
-          {Object.entries(state.fieldErrors).map(([k, v]) => (
-            <li key={k}>
-              {k} : {(v ?? []).join(", ")}
-            </li>
-          ))}
-        </ul>
       ) : null}
     </form>
   );

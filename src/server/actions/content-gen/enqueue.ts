@@ -25,6 +25,7 @@ import {
 } from "@/server/content-gen/queue/lancement-manuel";
 import type { ResultatLancement } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { requireAdmin } from "./_auth";
+import { refusDeSaisie } from "./_refus-saisie";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 // `landing_ville` exclu : CLI-only, hors REGISTRY content-gen (generators/index.ts)
@@ -60,7 +61,11 @@ const EnqueueDirectGenInputSchema = z
   .object({
     contentType: ContentTypeSchema,
     targetSearchIntent: SearchIntentSchema,
-    anchorVilleSlug: z.string().min(1).max(120).optional(),
+    anchorVilleSlug: z
+      .string()
+      .max(120)
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      .optional(),
     anchorRegionSlug: z.string().min(1).max(120).optional(),
     anchorDepartementCode: z.string().min(2).max(5).optional(),
     primaryKeyword: z.string().max(500).optional(),
@@ -68,6 +73,11 @@ const EnqueueDirectGenInputSchema = z
     templateId: z.string().min(1).max(64).optional(),
   })
   .strict();
+
+const REFUS_PAR_CHAMP: Record<string, string> = {
+  anchorVilleSlug:
+    "Ville : écrivez son identifiant en minuscules, sans espace ni accent (ex. lyon).",
+};
 
 export interface EnqueueDirectGenInput {
   readonly contentType: ContentType;
@@ -91,7 +101,10 @@ export async function enqueueDirectGen(input: EnqueueDirectGenInput): Promise<Re
   try {
     const session = await requireAdmin();
     // Sprint Final P1-3 — Zod runtime validation.
-    EnqueueDirectGenInputSchema.parse(input);
+    const saisie = EnqueueDirectGenInputSchema.safeParse(input);
+    if (!saisie.success) {
+      return { ok: false, message: refusDeSaisie(saisie.error, REFUS_PAR_CHAMP) };
+    }
     const refus = refuserH1Impose(input.contentType, input.primaryKeyword ?? input.title);
     if (refus) return { ok: false, message: refus };
 

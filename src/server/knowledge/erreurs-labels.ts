@@ -31,6 +31,7 @@ export const ERREURS_KB: Record<string, string> = {
   alt_text_violation: "Une image n'a pas de texte alternatif.",
   rename_via_update_entry_action: "Le renommage se fait depuis le formulaire d'édition.",
   validation: "Certains champs sont incomplets ou invalides.",
+  creation_echouee: "La création a échoué. Réessayez ; votre saisie est conservée.",
 };
 
 /** Message lisible d'un code d'erreur, avec sa raison éventuelle. */
