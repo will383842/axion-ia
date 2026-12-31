@@ -22,14 +22,21 @@ const h = vi.hoisted(() => ({
   genererFactureLibre: vi.fn(),
   generateDocument: vi.fn(),
   lectureEnPanne: { v: false },
+  /** Factures réellement créées par le double d'émission (crochet `avant` passé). */
+  creees: [] as unknown[],
+  documentOrigine: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $executeRaw: vi.fn(async () => 0),
+    $queryRaw: vi.fn(async () => [{ acquis: true }]),
+    documentGenere: { findFirst: (...a: unknown[]) => h.documentOrigine(...a) },
     devis: { findUnique: (...a: unknown[]) => h.devisFind(...a) },
     documentSignature: { findMany: vi.fn().mockResolvedValue([]) },
     factureFormation: {
       findUnique: (...a: unknown[]) => h.factureFind(...a),
+      findMany: vi.fn(async () => []),
       update: vi.fn(async () => ({})),
     },
     trainingSession: {
@@ -127,7 +134,16 @@ beforeEach(() => {
     formuleRetenue: null,
     facturesFormation: [],
   });
-  h.genererFactureLibre.mockResolvedValue({ factureId: "f", numero: "N", chorusProRequis: false });
+  h.creees = [];
+  h.documentOrigine.mockResolvedValue(null);
+  // Comme le vrai : le crochet `avant` tourne dans la transaction, puis la pièce lit `input`.
+  h.genererFactureLibre.mockImplementation(
+    async (input: object, options: { avant?: (tx: unknown) => Promise<unknown> }) => {
+      await options.avant?.((await import("@/lib/prisma")).prisma);
+      h.creees.push({ ...input });
+      return { factureId: "f", numero: "N", chorusProRequis: false };
+    },
+  );
   h.generateDocument.mockResolvedValue({ id: "doc" });
 });
 
@@ -136,7 +152,8 @@ async function emettre(acomptePercent?: number) {
     devisId: DEVIS_ID,
     nature: acomptePercent === undefined ? "solde" : "acompte",
     ...(acomptePercent === undefined ? {} : { acomptePercent }),
-    montantHtConfirmeCents: 0,
+    // Montant HT revérifié par le crochet `avant` : devis de 1 000 €.
+    montantHtConfirmeCents: 1000 * (acomptePercent ?? 100),
     montantTtcConfirmeCents: 0,
     dejaFactureConfirmeCents: 0,
   });
@@ -145,10 +162,10 @@ async function emettre(acomptePercent?: number) {
 
 async function periodeEmise(acomptePercent?: number): Promise<string | undefined> {
   expect(await emettre(acomptePercent)).toHaveProperty("data");
-  return h.genererFactureLibre.mock.calls.at(-1)![0].periodePrestation;
+  return (h.creees.at(-1) as { periodePrestation?: string }).periodePrestation;
 }
 
-async function regenerer(lignes: unknown[]) {
+async function regenerer(lignes: unknown[], sessionId: string | null = null) {
   h.factureFind.mockResolvedValue({
     id: "fac-1",
     numero: "AXI-FACT-2030-001",
@@ -165,7 +182,7 @@ async function regenerer(lignes: unknown[]) {
     documentId: null,
     emiseAt: new Date("2030-02-01T10:00:00Z"),
     echeanceAt: new Date("2030-03-01T10:00:00Z"),
-    sessionId: null,
+    sessionId,
     devisId: DEVIS_ID,
     devis: { numero: NUMERO_DEVIS },
     destinataire: "entreprise",
@@ -272,7 +289,98 @@ describe("rien d'autre ne change", () => {
   it("lecture de la période en panne : refus AVANT toute création", async () => {
     h.lectureEnPanne.v = true;
     expect(await emettre()).toHaveProperty("error");
-    expect(h.genererFactureLibre).not.toHaveBeenCalled();
+    expect(h.creees).toHaveLength(0);
+  });
+});
+
+describe("régénération : la période figée à l'émission prime (REFONTE-520)", () => {
+  const instantane = (periodePrestation?: string) => ({
+    metadata: {
+      renderData: {
+        data: {
+          numero: "AXI-FACT-2030-001",
+          ...(periodePrestation !== undefined ? { periodePrestation } : {}),
+        },
+      },
+    },
+  });
+  const annulee = [session("a", "2030-03-04", "2030-03-04", { statut: "annulee" })];
+  const autre = [
+    session("a", "2030-03-04", "2030-03-04", { statut: "annulee" }),
+    session("b", "2030-06-01", "2030-06-02"),
+  ];
+
+  it.each([
+    ["session annulée après l'émission", annulee, "04/03/2030"],
+    ["session remplacée après l'émission", autre, "04/03/2030"],
+    ["« à venir » figé, session planifiée depuis", autre, A_VENIR],
+  ])("%s : la pièce garde sa période", async (_nom, sessions, figee) => {
+    h.sessions = sessions;
+    h.documentOrigine.mockResolvedValue(instantane(figee));
+    expect((await regenerer(LIGNE_TOTALE)).periodePrestation).toBe(figee);
+  });
+
+  const memeDestinataire = {
+    metadata: {
+      path: ["renderData", "data", "client", "raisonSociale"],
+      equals: "Entreprise fictive",
+    },
+  };
+  it.each([
+    ["facture de session", "ses-1", [{ sessionId: "ses-1" }, memeDestinataire]],
+    ["facture sans session", null, [memeDestinataire]],
+  ])(
+    "%s : PREMIÈRE pièce non annulée de ce numéro ET de ce dossier",
+    async (_nom, sessionId, dossier) => {
+      await regenerer(LIGNE_TOTALE, sessionId);
+      expect(h.documentOrigine).toHaveBeenCalledWith({
+        where: {
+          type: "facture",
+          annuleeAt: null,
+          metadata: { path: ["renderData", "data", "numero"], equals: "AXI-FACT-2030-001" },
+          OR: dossier,
+        },
+        orderBy: { createdAt: "asc" },
+        select: { metadata: true },
+      });
+    },
+  );
+
+  it.each([
+    ["aucun instantané", null],
+    ["instantané sans période", instantane()],
+    ["instantané illisible", { metadata: "x" }],
+  ])("%s : calcul d'aujourd'hui", async (_nom, doc) => {
+    h.sessions = [session("a", "2030-03-04", "2030-03-04")];
+    h.documentOrigine.mockResolvedValue(doc);
+    expect((await regenerer(LIGNE_TOTALE)).periodePrestation).toBe("04/03/2030");
+  });
+});
+
+describe("émission : période lue dans la transaction, après le verrou (REFONTE-520)", () => {
+  it("un changement de session pendant l'attente du verrou est pris en compte", async () => {
+    h.sessions = [session("a", "2030-03-04", "2030-03-04")];
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.$executeRaw).mockImplementationOnce((async () => {
+      h.sessions = [session("a", "2030-05-06", "2030-05-06")];
+      return 0;
+    }) as never);
+    expect(await periodeEmise()).toBe("06/05/2030");
+  });
+
+  it("transaction rejouée : la période de la première lecture ne reste pas", async () => {
+    h.sessions = [session("a", "2030-03-04", "2030-03-04")];
+    h.genererFactureLibre.mockImplementationOnce(
+      async (input: object, options: { avant: (tx: unknown) => Promise<unknown> }) => {
+        const { prisma } = await import("@/lib/prisma");
+        await options.avant(prisma);
+        h.sessions = [];
+        await options.avant(prisma);
+        h.creees.push({ ...input });
+        return { factureId: "f", numero: "N", chorusProRequis: false };
+      },
+    );
+    expect(await periodeEmise()).toBeUndefined();
   });
 });
 
