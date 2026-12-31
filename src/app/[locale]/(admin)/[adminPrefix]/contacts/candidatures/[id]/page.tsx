@@ -76,7 +76,7 @@ import { extraireLiensVideo, montreDuTravail, sourcesDeLiens } from "@/lib/caree
 import { prisma } from "@/lib/prisma";
 import { resumeInvitationDeLaFiche } from "@/server/qualiopi/formateurs-independants/suivi-invitations";
 import { relancerAnalysesEnAttente } from "@/server/careers/videos-candidat";
-import { tailleLisible } from "@/lib/careers/videos";
+import { tailleLisible, VIDEO_NON_CONTROLEE } from "@/lib/careers/videos";
 import { isVideoFreelanceOffer } from "@/lib/careers/video-editor-offer";
 
 export const dynamic = "force-dynamic";
@@ -194,7 +194,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
     ).map((l) => [l.url, l]),
   );
   // Vidéos DÉPOSÉES (2026-09-28) : lues ici, relancées si l'antivirus a été
-  // interrompu (le worker n'a pas le volume : pas de cron possible).
+  // interrompu (aucune tâche planifiée ne les reprend).
   await relancerAnalysesEnAttente(a.id);
   const videos = await prisma.jobApplicationVideo
     .findMany({
@@ -203,7 +203,10 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
       select: { id: true, nomOriginal: true, taille: true, statut: true, motifRejet: true },
     })
     .catch(() => []);
-  const montreVideo = liens.some(montreDuTravail) || videos.some((v) => v.statut === "disponible");
+  // Un seul compte pour la tuile et pour la phrase « aucune » : une vidéo refusée n'est pas un
+  // travail à voir, un lien n'en est un que s'il en montre.
+  const travaux =
+    videos.filter((v) => v.statut !== "rejetee").length + liens.filter(montreDuTravail).length;
 
   // Ce que la candidature dit de son poste : l'offre si elle existe encore,
   // sinon l'intitulé figé (spontanée, offre supprimée). Forme du prédicat U2 :
@@ -298,8 +301,8 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
           tuiles={[
             {
               libelle: "Travaux à voir",
-              valeur: videos.length + liens.length,
-              ton: videos.length + liens.length > 0 ? "success" : "default",
+              valeur: travaux,
+              ton: travaux > 0 ? "success" : "default",
               icone: Film,
             },
             {
@@ -443,7 +446,14 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
                 <p className="text-sm font-medium">
                   {v.nomOriginal}{" "}
                   <span className="admin-meta-small">· {tailleLisible(v.taille)}</span>{" "}
-                  {estEtatMedia(v.statut) ? <PastilleEtat etat={v.statut} /> : null}
+                  {v.statut === "analyse" && v.motifRejet === VIDEO_NON_CONTROLEE ? (
+                    <AdminBadge tone="warning">Non contrôlée</AdminBadge>
+                  ) : estEtatMedia(v.statut) ? (
+                    <PastilleEtat etat={v.statut} />
+                  ) : null}
+                  {v.statut === "analyse" && v.motifRejet === VIDEO_NON_CONTROLEE ? (
+                    <span className="admin-meta-small"> · {v.motifRejet}</span>
+                  ) : null}
                   {v.statut === "rejetee" ? (
                     <span className="admin-meta-small"> · {v.motifRejet ?? "motif inconnu"}</span>
                   ) : null}
@@ -460,7 +470,7 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
             ))}
           </div>
         ) : null}
-        {!montreVideo ? (
+        {travaux === 0 ? (
           <AdminEmptyState
             variant="inline"
             icon={<Film size={20} />}

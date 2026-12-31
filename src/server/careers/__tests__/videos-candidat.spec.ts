@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -191,11 +191,14 @@ describe("L12 — verdict de l'antivirus : les deux colonnes d'état bougent ens
     expect(lignes.get(VID)).toMatchObject({ statut: "disponible", etatFerme: "disponible" });
   });
 
-  it("infecté → rejetee, en texte ET en liste fermée", async () => {
+  it("infecté → rejetee, en texte ET en liste fermée ; le fichier est gardé", async () => {
     trouvee = enAnalyse();
+    mkdirSync(dossierVideos(APP), { recursive: true });
+    writeFileSync(cheminVideo(APP, VID), "octets");
     analyser.mockResolvedValue({ issue: "infecte", signature: "Eicar-Test" });
     await analyserVideo(VID);
     expect(lignes.get(VID)).toMatchObject({ statut: "rejetee", etatFerme: "rejetee" });
+    expect(existsSync(cheminVideo(APP, VID))).toBe(true);
   });
 });
 

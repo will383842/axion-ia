@@ -513,13 +513,16 @@ export function buildAdminNav(
     readonly apporteursV10?: EntreesApporteursNav | undefined;
     /** « E-mails non rangés » : `false` pour un rôle qui ne peut pas ouvrir l'écran. Absent = présent. */
     readonly emailsNonRanges?: boolean | undefined;
+    /** « Sécurité » : `false` pour un rôle qui ne peut pas ouvrir la page. Absent = présent. */
+    readonly securite?: boolean | undefined;
   } = {},
 ): ReadonlyArray<AdminNavItem> {
   const complet = buildAdminNavSocle(adminPrefix);
-  const socle =
-    options.emailsNonRanges === false
-      ? complet.filter((i) => i.href !== `/fr/${adminPrefix}/contacts/emails-non-ranges`)
-      : complet;
+  const masques = new Set([
+    ...(options.emailsNonRanges === false ? [`/fr/${adminPrefix}/contacts/emails-non-ranges`] : []),
+    ...(options.securite === false ? [`/fr/${adminPrefix}/securite`] : []),
+  ]);
+  const socle = complet.filter((i) => !masques.has(i.href));
   const items = options.apporteursV10
     ? apporteursEnSeptEntrees(socle, adminPrefix, options.apporteursV10)
     : socle;
@@ -2004,6 +2007,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "ops",
     },
     { href: `${base}/alerts`, label: "Alertes ops", icon: "AlertTriangle", group: "ops" },
+    { href: `${base}/securite`, label: "Sécurité", icon: "ShieldCheck", group: "ops" },
     // Provenance des candidatures commerciales (2026-08-23). Rangée en « ops »
     // et non en « contacts » : c'est un tableau de pilotage d'acquisition, pas
     // un écran de traitement — on y décide où remettre de l'argent, on n'y
