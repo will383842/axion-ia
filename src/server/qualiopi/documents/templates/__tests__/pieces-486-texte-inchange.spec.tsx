@@ -38,12 +38,18 @@ export function mots(composant: unknown, data: unknown, identite: unknown): Map<
   );
 }
 
+/** La SUITE des mots d'un texte : un mot déplacé, coupé ou recollé la change. */
+export function suiteDeMots(texte: string): string[] {
+  return texte
+    .replace(/’/g, "'")
+    .split(/\s+/)
+    .map((m) => m.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%€]+$/gu, "").toLowerCase())
+    .filter((mot) => mot !== "");
+}
+
 export function sacDeMots(texte: string): Map<string, number> {
   const sac = new Map<string, number>();
-  for (const m of texte.replace(/’/g, "'").split(/\s+/)) {
-    const mot = m.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%€]+$/gu, "").toLowerCase();
-    if (mot !== "") sac.set(mot, (sac.get(mot) ?? 0) + 1);
-  }
+  for (const mot of suiteDeMots(texte)) sac.set(mot, (sac.get(mot) ?? 0) + 1);
   return sac;
 }
 
@@ -146,6 +152,22 @@ describe("REFONTE-486 — contrat-cadre : mêmes mots, clause après clause", ()
       const avant = plat(CADRE.avant, c.data);
       const apres = plat(CADRE.apres, { ...c.data, dessin: 3 });
       expect([...avant.values()].reduce((a, b) => a + b, 0)).toBeGreaterThan(4000);
+      // REFONTE-507 — pas seulement les mêmes mots : la même SUITE, ligne de version retirée.
+      const suite = (composant: unknown, data: unknown) =>
+        suiteDeMots(
+          corpsDesFeuillets(
+            React.createElement(
+              composant as React.ComponentType<object>,
+              { data, identite: c.identite } as object,
+            ),
+          ),
+        ).join(" ");
+      const version = suiteDeMots(LIGNE_VERSION).join(" ");
+      const ancienne = suite(CADRE.avant, c.data);
+      expect(ancienne).toContain(version);
+      expect(suite(CADRE.apres, { ...c.data, dessin: 3 })).toBe(
+        ancienne.replace(`${version} `, ""),
+      );
       expect(enPlus(apres, avant)).toEqual([]);
       expect(ecart(avant, apres)).toEqual(
         Object.fromEntries([...sacDeMots(LIGNE_VERSION)].map(([m, n]) => [m, -n])),
