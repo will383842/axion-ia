@@ -20,7 +20,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined }),
 }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: async () => ({ allowed: true }),
+  reserverTentative: async () => ({ allowed: true, rendre: async () => undefined }),
+}));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/honeypot-observable", () => ({
   signalerHoneypot: (...a: unknown[]) => signalerHoneypot(...a),

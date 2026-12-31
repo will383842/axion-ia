@@ -6,6 +6,8 @@
 
 export const VIDEOS_MAX = 3;
 export const VIDEO_OCTETS_MAX = 200 * 1024 * 1024; // 200 Mo
+/** Vidéo plus grosse que ce que l'antivirus lit : gardée, en analyse, jamais lisible. */
+export const VIDEO_NON_CONTROLEE = "Trop grosse pour l'antivirus : non contrôlée.";
 /**
  * Taille d'un morceau d'envoi. Cloudflare refuse un corps de plus de 100 Mo, et
  * le `proxy` de Next borne ce qu'il met en mémoire : 4 Mo passent partout, et
