@@ -38,8 +38,8 @@ export const COURNONTERRAL_COPY: VilleCopy = {
       en: "Interventions IA sur site à Cournonterral : ateliers adaptés au commerce de proximité, à l'artisan BTP, au cabinet libéral, au domaine viticole ou à la cave coopérative. Équipes formées et autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas de no-code.",
-      en: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas de no-code.",
+      fr: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas d'outil à assembler.",
+      en: "Implémentation IA à Cournonterral : automatisation devis artisans BTP, chatbot client commerces, agents IA prise de RDV professions libérales, gestion vignoble et cave coopérative. Code custom RGPD, pas d'outil à assembler.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Cournonterral : sessions individuelles sur site ou en visio pour gérants TPE, artisans, professions libérales, viticulteurs et dirigeants PME.",
@@ -57,7 +57,7 @@ export const COURNONTERRAL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une implémentation IA à Cournonterral ?",
-      a: "Audit sur place : 2 jours ouvrés. Intervention sur site : sous 2 semaines. Implémentation custom (automatisation devis, chatbot, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée.",
+      a: "Nous convenons de la date avec vous après un premier échange. Implémentation custom (automatisation devis, chatbot, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée.",
     },
     {
       q: "Vos solutions IA sont-elles conformes RGPD pour les TPE/PME de Cournonterral ?",

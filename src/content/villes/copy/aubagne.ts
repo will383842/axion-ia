@@ -53,9 +53,9 @@ export const AUBAGNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Aubagne (13) conjugue un ancrage industriel high-tech — Sartorius Stedim, équipementier biopharmaceutique dont le nouveau campus technologique et industriel a été inauguré en juin 2025 sur la ZI des Paluds — et un tissu dense de TPE/PME de la vallée de l'Huveaune : artisanat d'art du santon d'argile (Santons Escoffier), céramique et tuilerie, agroalimentaire, logistique et commerce des Paluds (117 ha, plus de 1 000 entreprises) et du parc de Napollon, au pied du Garlaban. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces acteurs aubagnais, du santonnier qui veut une e-boutique à l'industriel biopharma qui veut un portail métier — UX/UI, mobile, e-commerce multi-CMS et IA, hébergement UE/RGPD, sans dépendance technique.",
+        hero: "Aubagne (13) conjugue un ancrage industriel high-tech — Sartorius Stedim, équipementier biopharmaceutique dont le nouveau campus technologique et industriel a été inauguré en juin 2025 sur la ZI des Paluds — et un tissu dense de TPE/PME de la vallée de l'Huveaune : artisanat d'art du santon d'argile (Santons Escoffier), céramique et tuilerie, agroalimentaire, logistique et commerce des Paluds (117 ha, plus de 1 000 entreprises) et du parc de Napollon, au pied du Garlaban. Axion-IA.com conçoit ici des sites web et plateformes en ligne augmentés par l'IA pour ces acteurs aubagnais, du santonnier qui veut une e-boutique à l'industriel biopharma qui veut un portail métier — UX/UI, mobile, e-commerce multi-CMS et IA, hébergement UE/RGPD, sans dépendance technique.",
         whyHere: [
-          "Aubagne accueille des industriels exigeants comme Sartorius Stedim (bioprocédés biopharmaceutiques, campus 200 M€ inauguré en 2025 aux Paluds) et a longtemps hébergé le site sonars de Thales DMS : pour ces filières et leurs sous-traitants, nous construisons des portails documentaires, configurateurs et plateformes SaaS métier avec recherche sémantique sur données techniques.",
+          "Aubagne accueille des industriels exigeants comme Sartorius Stedim (bioprocédés biopharmaceutiques, campus 200 M€ inauguré en 2025 aux Paluds) et a longtemps hébergé le site sonars de Thales DMS : pour ces filières et leurs sous-traitants, nous construisons des portails documentaires, configurateurs et plateformes en ligne métier avec recherche sémantique sur données techniques.",
           "Capitale du santon d'argile et de la céramique provençale (Santons Escoffier et les ateliers de la vallée de l'Huveaune), Aubagne a besoin d'e-boutiques saisonnières robustes : catalogue santons, crèches sur mesure, expéditions de fin d'année — nous livrons des sites e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) avec recherche et recommandations IA.",
           "Les zones Les Paluds (117 ha, ~10 000 emplois) et Napollon (27 ha, une centaine d'entreprises au pied du Garlaban) concentrent agroalimentaire, BTP, logistique et services : nous y déployons des sites vitrines générateurs de devis, des espaces clients et des chatbots de qualification adaptés à des TPE/PME sans service informatique.",
           "Le tourisme culturel Marcel Pagnol (né à Aubagne), le Garlaban et le Festival international du film, desservis par le tramway gratuit et le futur Val'Tram, nourrissent une demande d'hôtellerie, restauration et boutiques locales : nous créons des sites de réservation et des e-boutiques de terroir avec assistant IA multilingue.",
@@ -102,7 +102,7 @@ export const AUBAGNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour ETI industrielles et biopharma type Sartorius Stedim ou sous-traitants défense/acoustique : portail documentaire, configurateur produit, search sémantique sur données techniques, code custom et intégrations ERP, hébergement UE souverain.",
           },
@@ -120,7 +120,7 @@ export const AUBAGNE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous accompagner un industriel des Paluds comme Sartorius ou ses sous-traitants ?",
-            a: "Oui. Pour les acteurs biopharma et industriels des Paluds et de Napollon, nous concevons des plateformes SaaS IA-native : portails documentaires, configurateurs, recherche sémantique sur données techniques, intégrations ERP. Code custom, hébergement UE souverain et conformité RGPD, sans verrou éditeur.",
+            a: "Oui. Pour les acteurs biopharma et industriels des Paluds et de Napollon, nous concevons des plateformes en ligne IA-native : portails documentaires, configurateurs, recherche sémantique sur données techniques, intégrations ERP. Code custom, hébergement UE souverain et conformité RGPD, sans verrou éditeur.",
           },
           {
             q: "Combien de temps pour recevoir un devis à Aubagne ?",
@@ -136,7 +136,7 @@ export const AUBAGNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, tarifs sur grille claire. Hébergement en Union européenne, conformité RGPD, DPO sur demande. Nous prenons en charge l'UX/UI, le mobile, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA intégrée. À la livraison à Aubagne — atelier de santonnier, site des Paluds ou boutique du centre — vos équipes sont formées et vous gardez la pleine propriété du code, des accès et des comptes : aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.com.",
+          "Devis remis selon la complexité, tarifs sur grille claire. Hébergement en Union européenne, conformité RGPD, DPO sur demande. Nous prenons en charge l'UX/UI, le mobile, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA intégrée. À la livraison à Aubagne — atelier de santonnier, site des Paluds ou boutique du centre — vos équipes sont formées et vous gardez la pleine propriété du code, des accès et des comptes : aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.com.",
       },
       en: {
         hero: "Aubagne (13) combines a high-tech industrial anchor — Sartorius Stedim, the biopharmaceutical equipment maker whose new technology and industrial campus opened in June 2025 on the Les Paluds industrial estate — with a dense fabric of micro-businesses and SMEs in the Huveaune valley: clay santon craft (Santons Escoffier), ceramics and tile-making, food processing, logistics and retail across Les Paluds (117 ha, over 1,000 firms) and the Napollon park at the foot of the Garlaban. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Aubagne players, from the santon maker who needs an online store to the biopharma manufacturer who needs a business portal — UX/UI, mobile, multi-CMS e-commerce and AI, EU/GDPR hosting, no tech lock-in.",
@@ -210,7 +210,7 @@ export const AUBAGNE_COPY: VilleCopy = {
           },
           {
             q: "How long does it take to get a quote in Aubagne?",
-            a: "The quote is delivered from 24 to 48 h depending on project complexity, after an initial discussion of your activity — a craftsperson's showcase, a seasonal online store, a Les Paluds business portal or a Pagnol tourism site.",
+            a: "The quote is delivered depending on project complexity, after an initial discussion of your activity — a craftsperson's showcase, a seasonal online store, a Les Paluds business portal or a Pagnol tourism site.",
           },
           {
             q: "Do you cover UX/UI, mobile and e-commerce, or only AI?",
@@ -222,7 +222,7 @@ export const AUBAGNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 h depending on complexity, with clear pricing. EU hosting, GDPR compliance, DPO on request. We cover UX/UI, mobile, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and integrated AI. On delivery in Aubagne — a santon workshop, a Les Paluds site or an old-town shop — your teams are trained and you retain full ownership of the code, access and accounts: no vendor lock-in, no contractual dependency on Axion-IA.com.",
+          "Quote delivered depending on complexity, with clear pricing. EU hosting, GDPR compliance, DPO on request. We cover UX/UI, mobile, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and integrated AI. On delivery in Aubagne — a santon workshop, a Les Paluds site or an old-town shop — your teams are trained and you retain full ownership of the code, access and accounts: no vendor lock-in, no contractual dependency on Axion-IA.com.",
       },
     },
   },

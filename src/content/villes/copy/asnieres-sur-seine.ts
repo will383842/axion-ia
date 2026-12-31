@@ -44,18 +44,18 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
       en: "Implémentation d'outils IA opérationnels — agents RAG (Retrieval-Augmented Generation), automatisations métier — intégrés à vos systèmes existants, CRM ou ERP inclus. Périmètre complet sur la sous-page /implementations.",
     },
     unAUn: {
-      fr: "Accompagnement individuel dirigeant à Asnières-sur-Seine : sessions stratégiques en tête-à-tête avec Williams pour cadrer votre feuille de route IA, prioriser les investissements et sécuriser les décisions. Modalités sur la sous-page /un-a-un.",
-      en: "Accompagnement individuel dirigeant à Asnières-sur-Seine : sessions stratégiques en tête-à-tête avec Williams pour cadrer votre feuille de route IA, prioriser les investissements et sécuriser les décisions. Modalités sur la sous-page /un-a-un.",
+      fr: "Accompagnement individuel dirigeant à Asnières-sur-Seine : sessions stratégiques en tête-à-tête avec un membre de notre équipe pour cadrer votre feuille de route IA, prioriser les investissements et sécuriser les décisions. Modalités sur la sous-page /un-a-un.",
+      en: "Accompagnement individuel dirigeant à Asnières-sur-Seine : sessions stratégiques en tête-à-tête avec un membre de notre équipe pour cadrer votre feuille de route IA, prioriser les investissements et sécuriser les décisions. Modalités sur la sous-page /un-a-un.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Asnières-sur-Seine, c'est le berceau de Louis Vuitton : l'atelier de la rue de la Comète, ouvert en 1859 sur les quais de Seine, produit toujours la Haute Maroquinerie avec près de 200 artisans (commandes spéciales, cuirs précieux et exotiques, malles rigides). Autour de ce pôle luxe gravitent l'industrie agroalimentaire (Lesieur, quai Aulagnier), le conseil et l'audit (KPMG), la reconversion tertiaire de la friche PSA Peugeot Citroën (ZAC PSA, campus Nexity) et une dense couche d'agences web, e-commerce et SEO du Quartier de Seine. Axion-IA.com conçoit pour ces entreprises asniéroises des sites web et plateformes SaaS augmentés par l'IA, sur site dans vos locaux le long de la Seine — du commerce de détail au e-commerce, en passant par les services financiers.",
+        hero: "Asnières-sur-Seine, c'est le berceau de Louis Vuitton : l'atelier de la rue de la Comète, ouvert en 1859 sur les quais de Seine, produit toujours la Haute Maroquinerie avec près de 200 artisans (commandes spéciales, cuirs précieux et exotiques, malles rigides). Autour de ce pôle luxe gravitent l'industrie agroalimentaire (Lesieur, quai Aulagnier), le conseil et l'audit (KPMG), la reconversion tertiaire de la friche PSA Peugeot Citroën (ZAC PSA, campus Nexity) et une dense couche d'agences web, e-commerce et SEO du Quartier de Seine. Axion-IA.com conçoit pour ces entreprises asniéroises des sites web et plateformes en ligne augmentés par l'IA, sur site dans vos locaux le long de la Seine — du commerce de détail au e-commerce, en passant par les services financiers.",
         whyHere: [
           "Asnières-sur-Seine combine un patrimoine de luxe artisanal unique (atelier Louis Vuitton rue de la Comète, ~200 artisans, Galerie/Musée) et une attente e-commerce : nous concevons des vitrines et configurateurs produits dignes de ce positionnement, avec recherche sémantique et recommandation IA.",
           "Le tissu retail et grande distribution asniérois (commerce de détail dominant dans les créations d'entreprises) a besoin de sites marchands multi-CMS performants : nous livrons sur Shopify, WooCommerce, PrestaShop ou headless selon votre catalogue, hébergés en UE.",
-          "La forte densité d'agences web, e-commerce et SEO et de sociétés de programmation (ex. BRAINWAVE) crée un marché de scale-ups digitales asniéroises qui veulent une plateforme SaaS IA-native : chatbot RAG, agents conversationnels, automatisations — code custom, zéro lock-in éditeur.",
+          "La forte densité d'agences web, e-commerce et SEO et de sociétés de programmation (ex. BRAINWAVE) crée un marché de scale-ups digitales asniéroises qui veulent une plateforme en ligne IA-native : chatbot RAG, agents conversationnels, automatisations — code custom, zéro lock-in éditeur.",
           "La reconversion de la friche PSA Peugeot Citroën en campus tertiaire (ZAC PSA, Nexity, halle historique conservée) et les sièges services/finance (KPMG, agroalimentaire Lesieur) génèrent une demande de portails métier et d'outils internes IA, que nous intégrons à vos systèmes existants (CRM, ERP, PIM).",
         ],
         methodology: [
@@ -67,7 +67,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Architecture & choix CMS/stack",
             detail:
-              "On arbitre le socle technique selon votre métier : CMS e-commerce (Shopify, WooCommerce, PrestaShop) ou headless/SaaS sur mesure pour les éditeurs et scale-ups digitales du tissu asniérois. UX/UI et mobile-first inclus, hébergement UE/RGPD par défaut.",
+              "On arbitre le socle technique selon votre métier : CMS e-commerce (Shopify, WooCommerce, PrestaShop) ou headless ou logiciel en ligne sur mesure pour les éditeurs et scale-ups digitales du tissu asniérois. UX/UI et mobile-first inclus, hébergement UE/RGPD par défaut.",
           },
           {
             step: "Design & intégration IA",
@@ -93,7 +93,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
               "Pour les commerces de détail, artisans et indépendants asniérois du Quartier de Seine : site vitrine ou boutique en ligne sur CMS, avec assistant IA et recherche produit. Hébergement UE/RGPD.",
           },
           {
-            price: "Plateforme e-commerce ou SaaS sur mesure",
+            price: "Plateforme e-commerce ou logiciel en ligne sur mesure",
             sizeLabel: "PME",
             detail:
               "Pour les PME du e-commerce, agences web et éditeurs logiciels asniérois : plateforme multi-CMS ou headless, chatbot RAG, automatisations métier, intégration CRM/PIM.",
@@ -118,11 +118,11 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Sur quels CMS travaillez-vous pour le tissu retail et e-commerce asniérois ?",
-            a: "Multi-CMS. Selon votre catalogue et vos volumes, nous déployons sur Shopify, WooCommerce, PrestaShop, ou une architecture headless/SaaS custom pour les éditeurs et scale-ups digitales du Quartier de Seine. Le commerce de détail et la grande distribution figurent parmi les secteurs les plus dynamiques d'Asnières : nous calibrons la stack sur votre réalité, pas sur un template générique.",
+            a: "Multi-CMS. Selon votre catalogue et vos volumes, nous déployons sur Shopify, WooCommerce, PrestaShop, ou une architecture headless ou logiciel en ligne custom pour les éditeurs et scale-ups digitales du Quartier de Seine. Le commerce de détail et la grande distribution figurent parmi les secteurs les plus dynamiques d'Asnières : nous calibrons la stack sur votre réalité, pas sur un template générique.",
           },
           {
-            q: "Nous sommes une agence web ou un éditeur logiciel à Asnières — pouvez-vous construire une plateforme SaaS IA-native ?",
-            a: "Oui, c'est un de nos cœurs de métier. Asnières concentre une forte densité d'agences web, e-commerce, SEO et de sociétés de programmation (comme BRAINWAVE). Nous développons des plateformes SaaS IA-native : chatbot RAG sur votre documentation, agents conversationnels, search sémantique, copilotes intégrés au produit — en code custom, hébergement Europe RGPD, zéro lock-in éditeur. Vos équipes gardent la maîtrise complète de la stack.",
+            q: "Nous sommes une agence web ou un éditeur logiciel à Asnières — pouvez-vous construire une plateforme en ligne IA-native ?",
+            a: "Oui, c'est un de nos cœurs de métier. Asnières concentre une forte densité d'agences web, e-commerce, SEO et de sociétés de programmation (comme BRAINWAVE). Nous développons des plateformes en ligne IA-native : chatbot RAG sur votre documentation, agents conversationnels, search sémantique, copilotes intégrés au produit — en code custom, hébergement Europe RGPD, zéro lock-in éditeur. Vos équipes gardent la maîtrise complète de la stack.",
           },
           {
             q: "Pouvez-vous intégrer le site ou la plateforme à nos outils existants (CRM, ERP, PIM) ?",
@@ -134,14 +134,14 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité du projet. Hébergement UE par défaut, conformité RGPD et AI Act, revue des flux de données incluse. Code, prompts et intégrations livrés restent intégralement votre propriété — aucun lock-in éditeur, aucune dépendance contractuelle Axion-IA.com : votre équipe asniéroise ou tout intégrateur d'Île-de-France peut reprendre la main après la mission. UX/UI, mobile-first et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) couverts en interne. Recette et formation sur site dans vos locaux le long de la Seine.",
+          "Devis selon la complexité du projet. Hébergement UE par défaut, conformité RGPD et AI Act, revue des flux de données incluse. Code, prompts et intégrations livrés restent intégralement votre propriété — aucun lock-in éditeur, aucune dépendance contractuelle Axion-IA.com : votre équipe asniéroise ou tout intégrateur d'Île-de-France peut reprendre la main après la mission. UX/UI, mobile-first et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) couverts en interne. Recette et formation sur site dans vos locaux le long de la Seine.",
       },
       en: {
-        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Asnières micro-businesses and SMEs, on site at your offices along the Seine — from retail to e-commerce and financial services.",
+        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA.com designs AI-augmented websites and online software platforms for these Asnières micro-businesses and SMEs, on site at your offices along the Seine — from retail to e-commerce and financial services.",
         whyHere: [
           "Asnières-sur-Seine combines a unique artisanal luxury heritage (Louis Vuitton workshop on rue de la Comète, ~200 artisans, Galerie/Museum) with e-commerce expectations: we build storefronts and product configurators worthy of that positioning, with semantic search and AI recommendation.",
           "The Asnières retail and large-distribution fabric (retail is the dominant sector in new business creations) needs high-performance multi-CMS commerce sites: we deliver on Shopify, WooCommerce, PrestaShop or headless depending on your catalogue, hosted in the EU.",
-          "The high density of web, e-commerce and SEO agencies and programming companies (e.g. BRAINWAVE) creates a market of Asnières digital scale-ups wanting an AI-native SaaS platform: RAG chatbot, conversational agents, automations — custom code, zero vendor lock-in.",
+          "The high density of web, e-commerce and SEO agencies and programming companies (e.g. BRAINWAVE) creates a market of Asnières digital scale-ups wanting an AI-native online software platform: RAG chatbot, conversational agents, automations — custom code, zero vendor lock-in.",
           "The reconversion of the former PSA Peugeot Citroën brownfield into a tertiary campus (ZAC PSA, Nexity, historic hall preserved) and the services/finance HQs (KPMG, food manufacturer Lesieur) generate demand for business portals and internal AI tools, which we integrate into your existing systems (CRM, ERP, PIM).",
         ],
         methodology: [
@@ -153,7 +153,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Architecture & CMS/stack choice",
             detail:
-              "We choose the technical foundation per business: e-commerce CMS (Shopify, WooCommerce, PrestaShop) or headless/custom SaaS for the Asnières software publishers and digital scale-ups. UX/UI and mobile-first included, EU/GDPR hosting by default.",
+              "We choose the technical foundation per business: e-commerce CMS (Shopify, WooCommerce, PrestaShop) or headless/custom online software for the Asnières software publishers and digital scale-ups. UX/UI and mobile-first included, EU/GDPR hosting by default.",
           },
           {
             step: "Design & AI integration",
@@ -204,10 +204,10 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Which CMS do you work with for the Asnières retail and e-commerce fabric?",
-            a: "Multi-CMS. Depending on your catalogue and volumes, we deploy on Shopify, WooCommerce, PrestaShop, or a custom headless/SaaS architecture for the Quartier de Seine publishers and digital scale-ups. Retail and large distribution are among the most dynamic sectors in Asnières: we calibrate the stack on your reality, not a generic template.",
+            a: "Multi-CMS. Depending on your catalogue and volumes, we deploy on Shopify, WooCommerce, PrestaShop, or a custom headless or online software architecture for the Quartier de Seine publishers and digital scale-ups. Retail and large distribution are among the most dynamic sectors in Asnières: we calibrate the stack on your reality, not a generic template.",
           },
           {
-            q: "We're a web agency or software publisher in Asnières — can you build an AI-native SaaS platform?",
+            q: "We're a web agency or software publisher in Asnières — can you build an AI-native online software platform?",
             a: "Yes, it's one of our core offerings. Asnières concentrates a high density of web, e-commerce, SEO agencies and programming companies (such as BRAINWAVE). We develop AI-native SaaS platforms: RAG chatbot on your documentation, conversational agents, semantic search, copilots embedded in the product — custom code, Europe/GDPR hosting, zero vendor lock-in. Your teams keep full control of the stack.",
           },
           {
@@ -220,7 +220,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on project complexity. EU hosting by default, GDPR and AI Act compliance, data-flow review included. The delivered code, prompts and integrations remain entirely your property — no vendor lock-in, no Axion-IA.com contractual dependency: your Asnières team or any Île-de-France integrator can take over after the mission. UX/UI, mobile-first and multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, headless) covered in-house. Acceptance and training on site at your offices along the Seine.",
+          "Quote depending on project complexity. EU hosting by default, GDPR and AI Act compliance, data-flow review included. The delivered code, prompts and integrations remain entirely your property — no vendor lock-in, no Axion-IA.com contractual dependency: your Asnières team or any Île-de-France integrator can take over after the mission. UX/UI, mobile-first and multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, headless) covered in-house. Acceptance and training on site at your offices along the Seine.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Asnières-sur-Seine pour les audits ?",
-      a: "Oui. Williams et l'équipe Axion-IA.com interviennent sur site dans vos locaux asniérois. L'audit se déroule en immersion dans votre environnement de travail réel, ce qui garantit une lecture précise de vos processus.",
+      a: "Oui. Notre équipe intervient sur site dans vos locaux asniérois. L'audit se déroule en immersion dans votre environnement de travail réel, ce qui garantit une lecture précise de vos processus.",
     },
     {
       q: "Quels sont les tarifs d'un audit IA pour une PME basée à Asnières-sur-Seine ?",

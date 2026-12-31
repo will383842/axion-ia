@@ -161,7 +161,7 @@ export default async function MethodologyPage({ params }: Props) {
       ? [
           {
             name: "Identifier",
-            text: "Cartographie terrain en 1 journée d'intervention sur site. Process candidats à l'IA, démos live sur vos données anonymisées, identification des quick-wins à lancer en premier.",
+            text: "Cartographie terrain en 1 journée d'intervention sur site. Process candidats à l'IA, démos live sur vos données anonymisées, identification des premières actions à lancer.",
           },
           {
             name: "Auditer",
@@ -179,7 +179,7 @@ export default async function MethodologyPage({ params }: Props) {
       : [
           {
             name: "Identify",
-            text: "Field mapping in 1 day on-site session. Candidate processes for AI, live demos on your anonymised data, identification of the quick-wins to launch first.",
+            text: "Field mapping in 1 day on-site session. Candidate processes for AI, live demos on your anonymised data, identification of the first actions to launch.",
           },
           {
             name: "Audit",
@@ -255,7 +255,7 @@ export default async function MethodologyPage({ params }: Props) {
           bullets: [
             "Process candidats à l'IA retenus",
             "Démos live sur vos données anonymisées",
-            "Quick-wins à lancer en premier",
+            "Premières actions à lancer",
           ],
           livrable: "Cartographie terrain",
         },
@@ -297,7 +297,7 @@ export default async function MethodologyPage({ params }: Props) {
           bullets: [
             "Candidate processes selected",
             "Live demos on your anonymised data",
-            "Quick-wins to launch first",
+            "First actions to launch",
           ],
           livrable: "Field mapping",
         },
@@ -421,7 +421,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "taille-entreprise",
           question: "La méthode fonctionne-t-elle pour une TPE de 5 personnes ?",
           answer:
-            "Oui, avec le même niveau d'exigence que pour une PME structurée. Les 4 étapes sont les mêmes, seule leur profondeur varie : chez un artisan, l'étape 1 suffit souvent à dégager 1 à 3 heures par jour.",
+            "Oui, avec le même niveau d'exigence que pour une PME structurée. Les 4 étapes sont les mêmes, seule leur profondeur varie : chez un artisan, l'étape 1 peut suffire pour savoir par quoi commencer.",
         },
         {
           id: "roi-absent",
@@ -459,7 +459,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "par-ou-commencer",
           question: "Where do we start if we have never done any AI?",
           answer:
-            "With step 1, the on-site day. No technical prerequisite: we start from your current processes and your real documents. By the end of the day you have the first actions to launch, costed, and you know whether the rest is worth it. Many companies stop there and roll out the quick-wins in-house.",
+            "With step 1, the on-site day. No technical prerequisite: we start from your current processes and your real documents. By the end of the day you have the first actions to launch, costed, and you know whether the rest is worth it. You can stop there and put the first actions in place in-house.",
         },
         {
           id: "donnees-propres",
@@ -483,7 +483,7 @@ export default async function MethodologyPage({ params }: Props) {
           id: "taille-entreprise",
           question: "Does the method work for a 5-person business?",
           answer:
-            "Yes, with the same standard as for a multi-site organisation. The 4 steps are identical, only their depth varies: for a craftsman, step 1 alone often frees up 1 to 3 hours a day.",
+            "Yes, with the same standard as for a multi-site organisation. The 4 steps are identical, only their depth varies: for a craftsman, step 1 alone may be enough to know where to start.",
         },
         {
           id: "roi-absent",

@@ -118,7 +118,7 @@ export const ville: Gabarit<"ville"> = {
             </div>
             <div style={flex({ marginTop: Math.round(26 * e) })}>
               <Pastille
-                texte="Rendez-vous près de chez vous"
+                texte="Rendez-vous dans vos locaux"
                 fond={t.aplat}
                 couleur={texteSur(t.aplat)}
                 taille={Math.round(27 * e)}

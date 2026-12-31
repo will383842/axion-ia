@@ -49,7 +49,7 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Longué-Jumelles et dans le Baugeois ?",
-      a: "Oui, Axion-IA.com intervient à Longué-Jumelles et dans tout le Baugeois (Baugé-en-Anjou, Beaufort-en-Anjou, Vernantes). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Longué-Jumelles et dans tout le Baugeois (Baugé-en-Anjou, Beaufort-en-Anjou, Vernantes). Nos consultants se déplacent sur site.",
     },
     {
       q: "Tarifs audit IA à Longué-Jumelles  : quel budget prévoir ?",

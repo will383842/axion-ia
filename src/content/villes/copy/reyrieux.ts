@@ -46,8 +46,8 @@ export const REYRIEUX_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Reyrieux : sessions dans votre bureau, cabinet, exploitation ou en visio. Pour gérants de TPE, professions libérales, agriculteurs et dirigeants de PME du val de Saône.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Reyrieux : plateformes et outils SaaS IA sur mesure — vente directe dombiste, portails clients, prise de RDV intelligente et devis en ligne connectés à vos process.",
-      en: "Sites web augmentés à Reyrieux : plateformes et outils SaaS IA sur mesure — vente directe dombiste, portails clients, prise de RDV intelligente et devis en ligne connectés à vos process.",
+      fr: "Sites web augmentés à Reyrieux : plateformes et outils en ligne IA sur mesure — vente directe dombiste, portails clients, prise de RDV intelligente et devis en ligne connectés à vos process.",
+      en: "Sites web augmentés à Reyrieux : plateformes et outils en ligne IA sur mesure — vente directe dombiste, portails clients, prise de RDV intelligente et devis en ligne connectés à vos process.",
     },
   },
   faqGeolocalisee: [

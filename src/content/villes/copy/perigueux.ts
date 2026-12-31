@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const PERIGUEUX_COPY: VilleCopy = {
   pitchFr:
-    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA.com, cabinet IA en code custom, accompagne ici les TPE et PME du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA.com, cabinet IA en code custom, accompagne ici les TPE et PME du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans outil à assembler, conformes RGPD et AI Act.",
   pitchEn:
-    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA.com, cabinet IA en code custom, accompagne ici les TPE et PME du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Périgueux, 29 055 habitants (2023), préfecture de la Dordogne en Nouvelle-Aquitaine, est la ville la plus peuplée du Périgord et siège de la communauté d'agglomération Le Grand Périgueux. Sa cathédrale Saint-Front est classée au patrimoine mondial de l'UNESCO (chemins de Saint-Jacques). Le Technicentre SNCF du Toulon (~600 salariés) ancre le pôle ferroviaire. Axion-IA.com, cabinet IA en code custom, accompagne ici les TPE et PME du tourisme patrimonial, du commerce de détail, de la santé et de la construction avec des automatisations sur mesure, sans outil à assembler, conformes RGPD et AI Act.",
   directAnswerFr:
     "Axion-IA.com intervient à Périgueux (Dordogne, 24000) auprès des TPE et PME du Grand Périgueux — commerces du centre médiéval et Renaissance, hôteliers et restaurateurs (tourisme UNESCO), artisans du BTP, cabinets de santé, services administratifs. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA mesurables : réservations touristiques, gestion patients, devis BTP, relances clients. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, accès A89 et liaison TER/Intercités.",
   directAnswerEn:
@@ -51,9 +51,9 @@ export const PERIGUEUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Périgueux, préfecture de la Dordogne et siège du Grand Périgueux (43 communes), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très spécifique : commerces et hôteliers du secteur sauvegardé médiéval-Renaissance autour de la cathédrale Saint-Front (UNESCO), producteurs de foie gras et de truffe du Périgord à vendre en ligne, et porteurs de projets logiciels de l'écosystème naissant Digital Valley. Depuis l'incubateur lancé en 2024 à l'Espace Aliénor avec Bordeaux Technowest jusqu'au parc d'activités Cré@vallée Nord (filière e-commerce et TIC), nous développons en code custom — UX/UI, mobile, e-commerce multi-CMS et IA embarquée — hébergé en Union européenne et conforme RGPD.",
+        hero: "À Périgueux, préfecture de la Dordogne et siège du Grand Périgueux (43 communes), Axion-IA.com conçoit des sites web et plateformes logicielles augmentés par l'IA pour un tissu très spécifique : commerces et hôteliers du secteur sauvegardé médiéval-Renaissance autour de la cathédrale Saint-Front (UNESCO), producteurs de foie gras et de truffe du Périgord à vendre en ligne, et porteurs de projets logiciels de l'écosystème naissant Digital Valley. Depuis l'incubateur lancé en 2024 à l'Espace Aliénor avec Bordeaux Technowest jusqu'au parc d'activités Cré@vallée Nord (filière e-commerce et TIC), nous développons en code custom — UX/UI, mobile, e-commerce multi-CMS et IA embarquée — hébergé en Union européenne et conforme RGPD.",
         whyHere: [
-          "L'écosystème Digital Valley — association créée fin 2023, incubateur SaaS lancé en mars 2024 à l'Espace Aliénor avec Bordeaux Technowest et la pépinière Cap@cités — fait émerger des porteurs de projets logiciels propriétaires (plateformes, applications) au stade idée ou MVP : exactement le profil pour lequel nous construisons des produits SaaS IA-native sans lock-in éditeur.",
+          "L'écosystème Digital Valley — association créée fin 2023, incubateur du logiciel en ligne lancé en mars 2024 à l'Espace Aliénor avec Bordeaux Technowest et la pépinière Cap@cités — fait émerger des porteurs de projets logiciels propriétaires (plateformes, applications) au stade idée ou MVP : exactement le profil pour lequel nous construisons des produits en ligne IA-native sans lock-in éditeur.",
           "Le tourisme patrimonial autour de Saint-Front (UNESCO) et le secteur sauvegardé génèrent un dense réseau d'hôtels, restaurants et commerces d'artisanat qui ont besoin de sites de réservation, de vitrines mobiles et de moteurs de recherche sémantique multilingues pour une clientèle largement étrangère.",
           "La filière agroalimentaire périgourdine — foie gras, truffe, conserves fines vendus bien au-delà de la Dordogne — appelle des boutiques e-commerce multi-CMS (Shopify, WooCommerce, headless) avec gestion saisonnière, paiement et logistique colis, que nous outillons d'agents IA de recommandation et de service client.",
           "Le parc Cré@vallée Nord (60 ha à Coulounieix-Chamiers, 1er pôle économique du département, orienté TIC, e-commerce, logistique et tertiaire) concentre des PME pour lesquelles nous concevons des plateformes métier et des portails clients IA-native déployés sur leurs propres données.",
@@ -62,12 +62,12 @@ export const PERIGUEUX_COPY: VilleCopy = {
           {
             step: "Cadrage à Périgueux",
             detail:
-              "Kick-off sur site à Périgueux — vos locaux, l'Espace Aliénor, la pépinière Cap@cités ou le parc Cré@vallée Nord. Nous cartographions vos parcours utilisateurs réels (réservation hôtelière, vente de produits du terroir en ligne, portail SaaS) et vos contraintes : saisonnalité touristique, clientèle internationale, logistique colis pour le foie gras et la truffe.",
+              "Kick-off sur site à Périgueux — vos locaux, l'Espace Aliénor, la pépinière Cap@cités ou le parc Cré@vallée Nord. Nous cartographions vos parcours utilisateurs réels (réservation hôtelière, vente de produits du terroir en ligne, portail en ligne) et vos contraintes : saisonnalité touristique, clientèle internationale, logistique colis pour le foie gras et la truffe.",
           },
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes UX/UI mobile-first et choix d'architecture : site vitrine, e-commerce multi-CMS (Shopify, WooCommerce, headless) ou SaaS sur mesure. Pour les porteurs Digital Valley au stade MVP, nous cadrons un produit logiciel propriétaire dont la valeur repose sur la techno, pas sur du no-code.",
+              "Maquettes UX/UI mobile-first et choix d'architecture : site vitrine, e-commerce multi-CMS (Shopify, WooCommerce, headless) ou logiciel en ligne sur mesure. Pour les porteurs Digital Valley au stade MVP, nous cadrons un produit logiciel propriétaire dont la valeur repose sur la techno, pas sur des outils à assembler.",
           },
           {
             step: "Développement en code custom",
@@ -77,7 +77,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
           {
             step: "Intégrations et IA métier",
             detail:
-              "Branchement à vos outils existants (PMS hôtelier, ERP, CRM, paiement, transporteurs) et entraînement des assistants IA sur VOS données : réservations Saint-Front, commandes saisonnières truffe/foie gras, onboarding d'un SaaS incubé. Hébergement Union européenne, conformité RGPD et AI Act.",
+              "Branchement à vos outils existants (PMS hôtelier, ERP, CRM, paiement, transporteurs) et entraînement des assistants IA sur VOS données : réservations Saint-Front, commandes saisonnières truffe/foie gras, onboarding d'un logiciel en ligne incubé. Hébergement Union européenne, conformité RGPD et AI Act.",
           },
           {
             step: "Recette, mise en ligne et transfert",
@@ -100,9 +100,9 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
-              "Pour les structures établies et les projets logiciels propriétaires sortis de l'incubateur Digital Valley : plateforme SaaS multi-tenant, agents conversationnels, search sémantique, gouvernance des données — code custom, hébergement UE, zéro lock-in.",
+              "Pour les structures établies et les projets logiciels propriétaires sortis de l'incubateur Digital Valley : plateforme en ligne multi-tenant, agents conversationnels, search sémantique, gouvernance des données — code custom, hébergement UE, zéro lock-in.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -114,7 +114,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les porteurs de projets de l'incubateur Digital Valley à Périgueux ?",
-            a: "Oui. L'incubateur Digital Valley, lancé en 2024 à l'Espace Aliénor avec Bordeaux Technowest et la pépinière Cap@cités, cible des solutions logicielles propriétaires (SaaS, plateforme, application) au stade idée ou MVP. C'est précisément notre métier : nous transformons un MVP en produit SaaS IA-native en code custom, sans no-code ni dépendance éditeur, pour que vous gardiez la propriété intégrale de la techno.",
+            a: "Oui. L'incubateur Digital Valley, lancé en 2024 à l'Espace Aliénor avec Bordeaux Technowest et la pépinière Cap@cités, cible des solutions logicielles propriétaires (logiciel en ligne, plateforme, application) au stade idée ou MVP. C'est précisément notre métier : nous transformons un MVP en produit en ligne IA-native en code custom, sans outil à assembler ni dépendance éditeur, pour que vous gardiez la propriété intégrale de la techno.",
           },
           {
             q: "Pouvez-vous créer une boutique en ligne pour vendre du foie gras et de la truffe du Périgord ?",
@@ -126,20 +126,20 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'UX/UI, du mobile et de l'e-commerce, ou seulement de l'IA ?",
-            a: "Nous faisons tout : UX/UI, développement mobile, e-commerce multi-CMS et plateformes SaaS, avec l'IA embarquée au cœur. Un site vitrine pour un artisan du centre médiéval, une boutique pour un producteur de truffe ou un SaaS pour un projet Cré@vallée relèvent du même atelier intégré, en code custom TypeScript/Python.",
+            a: "Nous faisons tout : UX/UI, développement mobile, e-commerce multi-CMS et plateformes en ligne, avec l'IA embarquée au cœur. Un site vitrine pour un artisan du centre médiéval, une boutique pour un producteur de truffe ou un logiciel en ligne pour un projet Cré@vallée relèvent du même atelier intégré, en code custom TypeScript/Python.",
           },
           {
             q: "Sous quel délai et avec quelles garanties RGPD livrez-vous à Périgueux ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet. Tout est développé en code custom et hébergé en Union européenne, conforme RGPD et AI Act, avec registre des traitements et possibilité de DPIA — un point clé pour les acteurs touristiques (données clients) et les futurs SaaS de Digital Valley. À la livraison, le code, les modèles et les intégrations restent intégralement chez vous.",
+            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet. Tout est développé en code custom et hébergé en Union européenne, conforme RGPD et AI Act, avec registre des traitements et possibilité de DPIA — un point clé pour les acteurs touristiques (données clients) et les futurs logiciels en ligne de Digital Valley. À la livraison, le code, les modèles et les intégrations restent intégralement dans votre entreprise.",
           },
         ],
         guarantees:
-          "Sites web et plateformes SaaS développés en code custom (TypeScript/Next.js, Python), hébergés en Union européenne, conformes RGPD et AI Act. Devis à partir de 24-48 h selon la complexité. Vous conservez la propriété intégrale du code, des modèles IA et des intégrations : le produit est repris en interne ou par tout prestataire de l'écosystème Digital Valley / Cap@cités, sans lock-in Axion-IA.com. Web Vitals soignés (performance mobile), UX/UI et e-commerce multi-CMS inclus.",
+          "Sites web et plateformes en ligne développés en code custom (TypeScript/Next.js, Python), hébergés en Union européenne, conformes RGPD et AI Act. Devis selon la complexité. Vous conservez la propriété intégrale du code, des modèles IA et des intégrations : le produit est repris en interne ou par tout prestataire de l'écosystème Digital Valley / Cap@cités, sans lock-in Axion-IA.com. Web Vitals soignés (performance mobile), UX/UI et e-commerce multi-CMS inclus.",
       },
       en: {
-        hero: "In Périgueux, capital of the Dordogne and seat of the Grand Périgueux (43 communes), Axion-IA.com builds AI-augmented websites and SaaS platforms for a very specific fabric: shops and hoteliers of the medieval-Renaissance conservation area around Saint-Front Cathedral (UNESCO), Périgord foie gras and truffle producers selling online, and software project founders from the emerging Digital Valley ecosystem. From the incubator launched in 2024 at the Espace Aliénor with Bordeaux Technowest to the Cré@vallée Nord business park (e-commerce and ICT cluster), we develop in custom code — UX/UI, mobile, multi-CMS e-commerce and embedded AI — hosted in the European Union and GDPR-compliant.",
+        hero: "In Périgueux, capital of the Dordogne and seat of the Grand Périgueux (43 communes), Axion-IA.com builds AI-augmented websites and online software platforms for a very specific fabric: shops and hoteliers of the medieval-Renaissance conservation area around Saint-Front Cathedral (UNESCO), Périgord foie gras and truffle producers selling online, and software project founders from the emerging Digital Valley ecosystem. From the incubator launched in 2024 at the Espace Aliénor with Bordeaux Technowest to the Cré@vallée Nord business park (e-commerce and ICT cluster), we develop in custom code — UX/UI, mobile, multi-CMS e-commerce and embedded AI — hosted in the European Union and GDPR-compliant.",
         whyHere: [
-          "The Digital Valley ecosystem — an association created in late 2023, with a SaaS incubator launched in March 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator — brings out founders of proprietary software projects (platforms, applications) at idea or MVP stage: exactly the profile for which we build AI-native SaaS products with no vendor lock-in.",
+          "The Digital Valley ecosystem — an association created in late 2023, with an online software incubator launched in March 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator — brings out founders of proprietary software projects (platforms, applications) at idea or MVP stage: exactly the profile for which we build AI-native online software products with no vendor lock-in.",
           "Heritage tourism around Saint-Front (UNESCO) and the conservation area generate a dense network of hotels, restaurants and craft shops that need booking sites, mobile storefronts and multilingual semantic search engines for a largely foreign clientele.",
           "The Périgord agri-food sector — foie gras, truffle, fine preserves sold well beyond the Dordogne — calls for multi-CMS e-commerce stores (Shopify, WooCommerce, headless) with seasonal management, payment and parcel logistics, which we equip with AI recommendation and customer-service agents.",
           "The Cré@vallée Nord park (60 ha in Coulounieix-Chamiers, the department's leading economic hub, focused on ICT, e-commerce, logistics and tertiary services) concentrates SMEs for which we design business platforms and AI-native client portals deployed on their own data.",
@@ -200,7 +200,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work with the founders of the Digital Valley incubator in Périgueux?",
-            a: "Yes. The Digital Valley incubator, launched in 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator, targets proprietary software solutions (SaaS, platform, application) at idea or MVP stage. That is precisely our work: we turn an MVP into an AI-native SaaS product in custom code, with no no-code and no vendor dependency, so you keep full ownership of the technology.",
+            a: "Yes. The Digital Valley incubator, launched in 2024 at the Espace Aliénor with Bordeaux Technowest and the Cap@cités business incubator, targets proprietary software solutions (online software, platform, application) at idea or MVP stage. That is precisely our work: we turn an MVP into an AI-native SaaS product in custom code, with no no-code and no vendor dependency, so you keep full ownership of the technology.",
           },
           {
             q: "Can you build an online store to sell Périgord foie gras and truffle?",
@@ -212,7 +212,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
           {
             q: "Do you do UX/UI, mobile and e-commerce, or only AI?",
-            a: "We do it all: UX/UI, mobile development, multi-CMS e-commerce and SaaS platforms, with AI embedded at the core. A showcase site for a craftsperson in the medieval centre, a store for a truffle producer or a SaaS for a Cré@vallée project all come from the same integrated workshop, in custom TypeScript/Python code.",
+            a: "We do it all: UX/UI, mobile development, multi-CMS e-commerce and SaaS platforms, with AI embedded at the core. A showcase site for a craftsperson in the medieval centre, a store for a truffle producer or online software for a Cré@vallée project all come from the same integrated workshop, in custom TypeScript/Python code.",
           },
           {
             q: "What is the lead time and the GDPR guarantee for delivery in Périgueux?",
@@ -220,7 +220,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Websites and SaaS platforms developed in custom code (TypeScript/Next.js, Python), hosted in the European Union, GDPR and AI Act compliant. Quote from 24-48 h depending on complexity. You retain full ownership of the code, AI models and integrations: the product is taken over in-house or by any provider of the Digital Valley / Cap@cités ecosystem, with no Axion-IA.com lock-in. Polished Web Vitals (mobile performance), UX/UI and multi-CMS e-commerce included.",
+          "Websites and SaaS platforms developed in custom code (TypeScript/Next.js, Python), hosted in the European Union, GDPR and AI Act compliant. Quote depending on complexity. You retain full ownership of the code, AI models and integrations: the product is taken over in-house or by any provider of the Digital Valley / Cap@cités ecosystem, with no Axion-IA.com lock-in. Polished Web Vitals (mobile performance), UX/UI and multi-CMS e-commerce included.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA.com intervient-il à Périgueux ?",
-      a: "Nous nous déplaçons à Périgueux sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+      a: "Nous nous déplaçons à Périgueux. Nous intervenons partout en France, dans vos locaux.",
     },
     {
       q: "Axion-IA.com couvre-t-il les communes autour de Périgueux ?",
@@ -247,7 +247,7 @@ export const PERIGUEUX_COPY: VilleCopy = {
       a: "Code custom hébergé en Union européenne, registre des traitements, DPIA et journal d'audit IA conformes RGPD et AI Act. Particulièrement adapté aux professions de santé et à l'hôtellerie soumises à des obligations de protection des données patients/clients.",
     },
     {
-      q: "Axion-IA.com propose-t-il du no-code à Périgueux ?",
+      q: "Axion-IA.com propose-t-il des outils à assembler, sans programmation, à Périgueux ?",
       a: "Non. Axion-IA.com développe en code custom (TypeScript, Python, Next.js) pour garantir la propriété intellectuelle, la portabilité et la conformité réglementaire, essentielles pour les TPE/PME santé, hôtellerie et BTP du Périgord.",
     },
   ],

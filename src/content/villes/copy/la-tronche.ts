@@ -59,7 +59,7 @@ export const LA_TRONCHE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME santé du bassin grenoblois ?",
-      a: "Pour les PME santé à La Tronche et autour du CHU (laboratoires, prestataires médicaux, dispositifs), nous proposons les 5 services Axion-IA.com : audit, interventions sur site, implémentation IA spécifique santé, coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME santé à La Tronche et autour du CHU (laboratoires, prestataires médicaux, dispositifs), nous proposons les 5 services Axion-IA.com : audit, interventions sur site, implémentation IA spécifique santé, coaching 1-to-1, et plateformes web IA sur mesure.",
     },
     {
       q: "Comment se passe une mission en environnement hospitalier ?",

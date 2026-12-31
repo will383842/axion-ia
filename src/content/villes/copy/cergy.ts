@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const CERGY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme à assembler.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Cergy, préfecture du Val-d'Oise (70 906 habitants en 2023), dans l'intégration concrète de l'IA dans leurs opérations quotidiennes. Au sein de la communauté d'agglomération de Cergy-Pontoise, la ville rassemble un tissu dense de PME tertiaires, de services aux entreprises et de structures liées à CY Cergy Paris Université et à l'ESSEC. Nos consultants se déplacent sur site pour cadrer un audit, prototyper un automatisme métier ou former un dirigeant, en code custom et sans dépendance à une plateforme à assembler.",
   directAnswerFr:
     "Axion-IA.com intervient à Cergy auprès des TPE et PME de la communauté d'agglomération de Cergy-Pontoise, en priorité sur les automatisations métier, l'industrialisation d'usages IA et la formation des dirigeants. Nous intervenons partout en France, dans vos locaux. Nos tarifs sont publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un à {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const CERGY_COPY: VilleCopy = {
       en: "Nos interventions à Cergy (à partir de {{price:intervention-4h|flat}}) ciblent les automatisations à fort retour : extraction de données depuis emails ou PDF, pré-remplissage CRM, génération de devis, ou agents internes branchés sur les outils existants.",
     },
     implementation: {
-      fr: "Sur les projets d'implémentation à Cergy, Axion-IA.com code en TypeScript, Python ou Node.js — pas de plateforme no-code captive — et raccorde les briques IA aux ERP, CRM et systèmes documentaires des PME locales.",
-      en: "Sur les projets d'implémentation à Cergy, Axion-IA.com code en TypeScript, Python ou Node.js — pas de plateforme no-code captive — et raccorde les briques IA aux ERP, CRM et systèmes documentaires des PME locales.",
+      fr: "Sur les projets d'implémentation à Cergy, Axion-IA.com code en TypeScript, Python ou Node.js — pas de plateforme à assembler captive — et raccorde les briques IA aux ERP, CRM et systèmes documentaires des PME locales.",
+      en: "Sur les projets d'implémentation à Cergy, Axion-IA.com code en TypeScript, Python ou Node.js — pas de plateforme à assembler captive — et raccorde les briques IA aux ERP, CRM et systèmes documentaires des PME locales.",
     },
     unAUn: {
       fr: "L'accompagnement un-à-un à Cergy (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de TPE et PME qui veulent comprendre, prioriser et arbitrer leurs usages IA sans déléguer la décision à un prestataire technique.",
@@ -51,23 +51,23 @@ export const CERGY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Cergy, préfecture du Val-d'Oise et cœur de l'agglomération de Cergy-Pontoise (~92 000 emplois, ~11 000 entreprises), concentre un tissu rare : le siège européen de SPIE et le Campus Saint-Christophe (~1 800 salariés sur 30+ entreprises), le siège 3M / 3M Health, le plus grand centre logistique mondial de Louis Vuitton Malletier, l'ESSEC et son incubateur Essec Ventures, et trois filières signature — éco-mobilité (Johnson Controls), cosmétique-santé (Cosmetic Valley) et aéronautique-sécurité (ASTech, ~6 000 emplois). Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ce mix industrie-services-retail, en code custom, hébergement Europe RGPD, sans dépendance éditeur.",
+        hero: "Cergy, préfecture du Val-d'Oise et cœur de l'agglomération de Cergy-Pontoise (~92 000 emplois, ~11 000 entreprises), concentre un tissu rare : le siège européen de SPIE et le Campus Saint-Christophe (~1 800 salariés sur 30+ entreprises), le siège 3M / 3M Health, le plus grand centre logistique mondial de Louis Vuitton Malletier, l'ESSEC et son incubateur Essec Ventures, et trois filières signature — éco-mobilité (Johnson Controls), cosmétique-santé (Cosmetic Valley) et aéronautique-sécurité (ASTech, ~6 000 emplois). Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA pour ce mix industrie-services-retail, en code custom, hébergement Europe RGPD, sans dépendance éditeur.",
         whyHere: [
           "Filière aéronautique-sécurité et industrie technologique (ASTech, ~6 000 emplois, pôle System@tic) : portails fournisseurs, configurateurs techniques, moteurs de recherche documentaire RAG pour normes et dossiers de fabrication, là où les éditeurs nommés du parc Saint-Christophe et de Saint-Ouen-l'Aumône produisent des données denses.",
           "Cosmétique-santé et logistique de marque (3M Health, Cosmetic Valley, centre logistique mondial Louis Vuitton Malletier) : plateformes e-commerce et omnicanal multi-CMS, suivi traçabilité, fiches produit générées et traduites par IA, recommandation et recherche sémantique catalogue.",
           "Retail Grand Centre et commerce multi-sites : avec Les 3 Fontaines rénové en 2024 (~200 boutiques, 100 000+ m²), nous construisons des sites e-commerce, click-and-collect et agents conversationnels d'avant-vente pour enseignes et commerçants de l'agglomération.",
-          "Écosystème ESSEC / Essec Ventures / CY Cergy Paris Université (~30 000 étudiants, ~1 500 chercheurs, 15 grandes écoles) : MVP SaaS IA-native, copilotes métiers et plateformes data pour startups incubées et éditeurs logiciels du bassin tertiaire de Cergy-Pontoise.",
+          "Écosystème ESSEC / Essec Ventures / CY Cergy Paris Université (~30 000 étudiants, ~1 500 chercheurs, 15 grandes écoles) : MVP de logiciel en ligne IA-native, copilotes métiers et plateformes data pour startups incubées et éditeurs logiciels du bassin tertiaire de Cergy-Pontoise.",
         ],
         methodology: [
           {
             step: "Cadrage à Cergy",
             detail:
-              "Kick-off sur site à Cergy — parc Saint-Christophe, Grand Centre ou commune de l'agglomération (Pontoise, Osny, Vauréal, Saint-Ouen-l'Aumône, Éragny-sur-Oise) — pour cartographier vos parcours utilisateurs, votre catalogue ou vos données métier et cadrer le périmètre du site ou de la plateforme SaaS.",
+              "Kick-off sur site à Cergy — parc Saint-Christophe, Grand Centre ou commune de l'agglomération (Pontoise, Osny, Vauréal, Saint-Ouen-l'Aumône, Éragny-sur-Oise) — pour cartographier vos parcours utilisateurs, votre catalogue ou vos données métier et cadrer le périmètre du site ou de la plateforme en ligne.",
           },
           {
             step: "Architecture et choix techniques",
             detail:
-              "Sélection du socle (CMS headless, framework custom, stack e-commerce multi-CMS) et des briques IA — chatbot RAG, recherche sémantique, génération de contenu — adaptés à votre filière (industrie ASTech, cosmétique-santé, retail 3 Fontaines, SaaS Essec Ventures). Hébergement Europe, conformité RGPD validée dès cette étape.",
+              "Sélection du socle (CMS headless, framework custom, stack e-commerce multi-CMS) et des briques IA — chatbot RAG, recherche sémantique, génération de contenu — adaptés à votre filière (industrie ASTech, cosmétique-santé, retail 3 Fontaines, logiciel en ligne Essec Ventures). Hébergement Europe, conformité RGPD validée dès cette étape.",
           },
           {
             step: "Design UX/UI et mobile",
@@ -100,9 +100,9 @@ export const CERGY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native ou portail métier",
+            price: "Logiciel en ligne IA-native ou portail métier",
             detail:
-              "Pour ETI industrielles et cosmétique-santé (filières ASTech, Cosmetic Valley, 3M Health) : plateforme SaaS, portail fournisseurs ou catalogue PIM augmenté IA, traçabilité et recherche documentaire.",
+              "Pour ETI industrielles et cosmétique-santé (filières ASTech, Cosmetic Valley, 3M Health) : plateforme en ligne, portail fournisseurs ou catalogue PIM augmenté IA, traçabilité et recherche documentaire.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -122,7 +122,7 @@ export const CERGY_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour obtenir un devis à Cergy ?",
-            a: "Nous envoyons un devis à partir de 24-48 h selon la complexité du projet (site vitrine, e-commerce multi-CMS, plateforme SaaS IA-native). Le cadrage initial se tient sur site à Cergy ou dans votre commune de l'agglomération.",
+            a: "Nous envoyons un devis à partir de 24-48 h selon la complexité du projet (site vitrine, e-commerce multi-CMS, plateforme en ligne IA-native). Le cadrage initial se tient sur site à Cergy ou dans votre commune de l'agglomération.",
           },
           {
             q: "Faites-vous l'UX/UI et le mobile, ou seulement la partie IA ?",
@@ -134,7 +134,7 @@ export const CERGY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Développement en code custom (TypeScript, Python, Node.js), hébergement Europe et conformité RGPD par défaut, sans dépendance à une plateforme no-code captive. Vous conservez la pleine propriété du code, des prompts et des intégrations, transférables à tout intégrateur d'Île-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et briques IA livrés par une seule équipe, du cadrage sur site à Cergy jusqu'à la passation.",
+          "Devis selon la complexité. Développement en code custom (TypeScript, Python, Node.js), hébergement Europe et conformité RGPD par défaut, sans dépendance à une plateforme à assembler captive. Vous conservez la pleine propriété du code, des prompts et des intégrations, transférables à tout intégrateur d'Île-de-France ou repris en interne. UX/UI, mobile, e-commerce multi-CMS et briques IA livrés par une seule équipe, du cadrage sur site à Cergy jusqu'à la passation.",
       },
       en: {
         hero: "Cergy, prefecture of Val-d'Oise and heart of the Cergy-Pontoise agglomeration (~92,000 jobs, ~11,000 companies), concentrates a rare fabric: SPIE's European headquarters and the Saint-Christophe Campus (~1,800 staff across 30+ companies), the 3M / 3M Health headquarters, Louis Vuitton Malletier's largest logistics center worldwide, ESSEC and its Essec Ventures incubator, and three signature sectors — eco-mobility (Johnson Controls), cosmetics-health (Cosmetic Valley) and aerospace-security (ASTech, ~6,000 jobs). Axion-IA.com designs AI-augmented websites and SaaS platforms for this industry-services-retail mix, in custom code, EU hosting GDPR, with no vendor lock-in.",
@@ -142,13 +142,13 @@ export const CERGY_COPY: VilleCopy = {
           "Aerospace-security sector and tech industry (ASTech, ~6,000 jobs, System@tic cluster): supplier portals, technical configurators, RAG document search engines for standards and manufacturing files, where the named publishers of the Saint-Christophe park and Saint-Ouen-l'Aumône produce dense data.",
           "Cosmetics-health and brand logistics (3M Health, Cosmetic Valley, Louis Vuitton Malletier's largest worldwide logistics center): e-commerce and omnichannel multi-CMS platforms, traceability tracking, AI-generated and translated product sheets, recommendation and semantic catalog search.",
           "Grand Centre retail and multi-site commerce: with Les 3 Fontaines refurbished in 2024 (~200 shops, 100,000+ m²), we build e-commerce sites, click-and-collect and pre-sales conversational agents for brands and retailers of the agglomeration.",
-          "ESSEC / Essec Ventures / CY Cergy Paris Université ecosystem (~30,000 students, ~1,500 researchers, 15 grandes écoles): AI-native SaaS MVPs, business copilots and data platforms for incubated startups and software publishers of the Cergy-Pontoise tertiary basin.",
+          "ESSEC / Essec Ventures / CY Cergy Paris Université ecosystem (~30,000 students, ~1,500 researchers, 15 grandes écoles): AI-native online software MVPs, business copilots and data platforms for incubated startups and software publishers of the Cergy-Pontoise tertiary basin.",
         ],
         methodology: [
           {
             step: "Framing in Cergy",
             detail:
-              "Kick-off on site in Cergy — Saint-Christophe park, Grand Centre or agglomeration commune (Pontoise, Osny, Vauréal, Saint-Ouen-l'Aumône, Éragny-sur-Oise) — to map your user journeys, catalog or business data and scope the website or SaaS platform.",
+              "Kick-off on site in Cergy — Saint-Christophe park, Grand Centre or agglomeration commune (Pontoise, Osny, Vauréal, Saint-Ouen-l'Aumône, Éragny-sur-Oise) — to map your user journeys, catalog or business data and scope the website or online software platform.",
           },
           {
             step: "Architecture and technical choices",
@@ -220,7 +220,7 @@ export const CERGY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. Development in custom code (TypeScript, Python, Node.js), EU hosting and GDPR compliance by default, with no dependency on a captive no-code platform. You keep full ownership of the code, prompts and integrations, transferable to any Île-de-France integrator or taken in-house. UX/UI, mobile, multi-CMS e-commerce and AI blocks delivered by a single team, from on-site framing in Cergy to handover.",
+          "Quote depending on complexity. Development in custom code (TypeScript, Python, Node.js), EU hosting and GDPR compliance by default, with no dependency on a captive no-code platform. You keep full ownership of the code, prompts and integrations, transferable to any Île-de-France integrator or taken in-house. UX/UI, mobile, multi-CMS e-commerce and AI blocks delivered by a single team, from on-site framing in Cergy to handover.",
       },
     },
   },
@@ -228,11 +228,11 @@ export const CERGY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA.com pour une intervention à Cergy ?",
-      a: "Nos tarifs publics s'appliquent à Cergy comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Aucun forfait caché, devis envoyé sous 48 h.",
+      a: "Nos tarifs publics s'appliquent à Cergy comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Aucun forfait caché, devis écrit.",
     },
     {
       q: "Sous quel délai un consultant Axion-IA.com peut-il se déplacer à Cergy ?",
-      a: "Nous intervenons partout en France, dans vos locaux. Notre délai standard d'intervention sur site est de 5 jours ouvrés après validation du devis.",
+      a: "Nous intervenons partout en France, dans vos locaux. Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Intervenez-vous aussi dans les communes voisines de Cergy ?",
@@ -247,7 +247,7 @@ export const CERGY_COPY: VilleCopy = {
       a: "Nos clients à Cergy et dans le Val-d'Oise sont majoritairement des PME de services aux entreprises, des cabinets d'expertise, des éditeurs logiciels, des structures liées à l'enseignement supérieur (ESSEC, CY Cergy Paris Université) et des commerces de détail multi-sites.",
     },
     {
-      q: "Travaillez-vous avec des plateformes no-code à Cergy ?",
+      q: "Travaillez-vous avec des plateformes à assembler à Cergy ?",
       a: "Non. Nous codons en TypeScript, Python ou Node.js et raccordons les briques IA aux outils existants de nos clients. Cela évite la dépendance à un éditeur tiers et garantit la portabilité des automatismes livrés.",
     },
   ],

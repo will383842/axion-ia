@@ -417,6 +417,7 @@ function Fiche(): React.ReactElement {
       <PieceSignaturePanel
         documentGenereId="d-signable"
         numero="AXI-DOC-2026-002"
+        pieceType="convention_formation"
         pieceLibelle="Convention de formation"
         parties={["client", "axionia"]}
         signatures={[]}

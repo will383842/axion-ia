@@ -63,7 +63,7 @@ export const COGOLIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Cogolin ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants interviennent sur site.",
+      a: "Nous convenons de la date avec vous après un premier échange. Nos consultants interviennent sur site.",
     },
   ],
 };

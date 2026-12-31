@@ -9,9 +9,9 @@ export const BAUGE_EN_ANJOU_COPY: VilleCopy = {
   pitchEn:
     "Baugé-en-Anjou (49), commune nouvelle du Baugeois regroupant 16 communes déléguées, rassemble près de 12 000 habitants en territoire rural actif. Axion-IA.com opère pour entreprises et indépendants du secteur : agriculture, artisanat, commerces de bourg, PME industrielles et services.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Baugé-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Baugé-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Baugé-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Baugé-en-Anjou (49). Nous accompagnons les TPE, PME et exploitants agricoles du Baugeois dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   seoHook: "agriculture grandes & artisanat métiers",
   ecosystemFr:
     "Baugé-en-Anjou est un pôle rural structurant du Baugeois, territoire agricole entre forêts de Chandelais et plaines céréalières. Tissu économique : exploitations agricoles (céréales, élevage), artisanat BTP, commerces de bourg, PME agroalimentaires et services de proximité. Patrimoine historique (château, apothicairerie).",
@@ -49,7 +49,7 @@ export const BAUGE_EN_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Baugé-en-Anjou et dans le Baugeois ?",
-      a: "Oui, Axion-IA.com intervient à Baugé-en-Anjou et sur l'ensemble du Baugeois (Longué-Jumelles, Noyant-Villages, Beaufort-en-Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Baugé-en-Anjou et sur l'ensemble du Baugeois (Longué-Jumelles, Noyant-Villages, Beaufort-en-Anjou). Nos consultants se déplacent sur site.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Baugé-en-Anjou  ?",

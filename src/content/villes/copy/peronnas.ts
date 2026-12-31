@@ -62,7 +62,7 @@ export const PERONNAS_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention sur site à Péronnas ?",
-      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible sous 48-72h en agglomération burgienne selon la disponibilité de nos consultants.",
+      a: "Nous convenons de la date avec vous après un premier échange. Intervention possible en agglomération burgienne selon la disponibilité de nos consultants.",
     },
     {
       q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Péronnas ?",
@@ -70,7 +70,7 @@ export const PERONNAS_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les artisans BTP et commerçants indépendants ?",
-      a: "Oui, formats TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Code custom intégré à vos outils existants — pas de solution no-code générique.",
+      a: "Oui, formats TPE : audit ciblé un processus, intervention 1 journée, coaching 1-to-1 dirigeant. Code custom intégré à vos outils existants — pas de solution à assembler générique.",
     },
   ],
 };

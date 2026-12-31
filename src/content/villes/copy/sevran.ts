@@ -46,14 +46,14 @@ export const SEVRAN_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Sevran : sessions individuelles pour dirigeants de TPE et PME, sur site ou en visio, pour adopter l'IA au rythme de l'entreprise sans dépendre d'un prestataire.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Sevran : plateformes et SaaS IA sur mesure pour commerces et artisans — boutiques en ligne, prise de rendez-vous, portails clients connectés à vos outils de gestion.",
-      en: "Sites web augmentés à Sevran : plateformes et SaaS IA sur mesure pour commerces et artisans — boutiques en ligne, prise de rendez-vous, portails clients connectés à vos outils de gestion.",
+      fr: "Sites web augmentés à Sevran : plateformes et logiciels en ligne IA sur mesure pour commerces et artisans — boutiques en ligne, prise de rendez-vous, portails clients connectés à vos outils de gestion.",
+      en: "Sites web augmentés à Sevran : plateformes et logiciels en ligne IA sur mesure pour commerces et artisans — boutiques en ligne, prise de rendez-vous, portails clients connectés à vos outils de gestion.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sevran change d'échelle : deux gares du Grand Paris Express (ligne 16) y arrivent — Sevran-Beaudottes, attendue en 2027 avec plus de 45 000 voyageurs par jour, et Sevran-Livry — au cœur du projet « Sevran Terre d'avenir » de 120 hectares porté par Grand Paris Aménagement. Sur ce territoire d'environ 866 entreprises et 3 800 salariés, Axion-IA.com déploie sites web et plateformes SaaS augmentés par l'IA pour les commerces, transporteurs, logisticiens et PME de services de l'est de la Seine-Saint-Denis : code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
+        hero: "Sevran change d'échelle : deux gares du Grand Paris Express (ligne 16) y arrivent — Sevran-Beaudottes, attendue en 2027 avec plus de 45 000 voyageurs par jour, et Sevran-Livry — au cœur du projet « Sevran Terre d'avenir » de 120 hectares porté par Grand Paris Aménagement. Sur ce territoire d'environ 866 entreprises et 3 800 salariés, Axion-IA.com déploie sites web et plateformes en ligne augmentés par l'IA pour les commerces, transporteurs, logisticiens et PME de services de l'est de la Seine-Saint-Denis : code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD.",
         whyHere: [
           "Logistique et transport tirés par Roissy-Charles-de-Gaulle (~10 km) : pour les transporteurs et logisticiens de la ZA Bernard-Vergnaud (pôle logistique + zone industrielle, 282 entreprises), nous construisons des portails de suivi de tournées, des espaces clients et des back-offices connectés à vos outils de gestion.",
           "Commerce de proximité dense, du centre-ville au centre commercial Beau Sevran (96 boutiques, hypermarché Carrefour, quartier des Beaudottes) : boutiques en ligne, click-and-collect, prise de rendez-vous et fiches produits optimisées pour la recherche locale.",
@@ -69,7 +69,7 @@ export const SEVRAN_COPY: VilleCopy = {
           {
             step: "Architecture et maquettes",
             detail:
-              "Conception UX/UI mobile-first et arborescence orientée recherche locale (commerce, transport, services de l'est francilien). Choix du socle : CMS e-commerce, headless ou SaaS sur mesure selon votre volume et votre catalogue.",
+              "Conception UX/UI mobile-first et arborescence orientée recherche locale (commerce, transport, services de l'est francilien). Choix du socle : CMS e-commerce, headless ou logiciel en ligne sur mesure selon votre volume et votre catalogue.",
           },
           {
             step: "Développement et briques IA",
@@ -102,7 +102,7 @@ export const SEVRAN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et intégrations avancées",
+            price: "Logiciel en ligne IA-native et intégrations avancées",
             detail:
               "Cas plus rare à Sevran : plateforme multi-sites, intégrations ERP/WMS pour la logistique proche de Roissy, gouvernance des données et briques IA cadrées sur un périmètre pluriannuel.",
           },
@@ -136,7 +136,7 @@ export const SEVRAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, avec périmètre, planning et tarif explicites avant signature. Hébergement des données en Union européenne, conformité RGPD, et code sur mesure sans lock-in éditeur : vous gardez la propriété et la maîtrise pleine de votre site ou de votre plateforme. Performances mesurées (Web Vitals) et formation de votre équipe à l'édition incluses, pour rester autonome après la mise en ligne — sans dépendance contractuelle à Axion-IA.com.",
+          "Devis selon la complexité, avec périmètre, planning et tarif explicites avant signature. Hébergement des données en Union européenne, conformité RGPD, et code sur mesure sans lock-in éditeur : vous gardez la propriété et la maîtrise pleine de votre site ou de votre plateforme. Performances mesurées (Web Vitals) et formation de votre équipe à l'édition incluses, pour rester autonome après la mise en ligne — sans dépendance contractuelle à Axion-IA.com.",
       },
       en: {
         hero: 'Sevran is scaling up: two Grand Paris Express stations (line 16) are arriving — Sevran-Beaudottes, expected in 2027 with more than 45,000 travelers a day, and Sevran-Livry — at the heart of the 120-hectare "Sevran Terre d\'avenir" project led by Grand Paris Aménagement. Across a territory of around 866 businesses and 3,800 employees, Axion-IA.com builds AI-augmented websites and SaaS platforms for the retailers, carriers, logistics firms and service SMEs of eastern Seine-Saint-Denis: custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR.',
@@ -222,7 +222,7 @@ export const SEVRAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, with explicit scope, schedule and price before signing. Data hosted in the European Union, GDPR-compliant, and custom code with no vendor lock-in: you keep full ownership and control of your site or platform. Measured performance (Web Vitals) and training of your team to edit content are included, so you stay autonomous after go-live — with no contractual dependency on Axion-IA.com.",
+          "Quote depending on complexity, with explicit scope, schedule and price before signing. Data hosted in the European Union, GDPR-compliant, and custom code with no vendor lock-in: you keep full ownership and control of your site or platform. Measured performance (Web Vitals) and training of your team to edit content are included, so you stay autonomous after go-live — with no contractual dependency on Axion-IA.com.",
       },
     },
   },

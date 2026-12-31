@@ -53,7 +53,7 @@ export const GUICHEN_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les PME de services du sud de Rennes ?",
-      a: "Oui, nous accompagnons les PME de services et tertiaire du sud de Rennes sur leurs cas IA : automatisation CRM, agents conversationnels, classification documents, optimisation planning et relation client B2B. Confidentialité garantie.",
+      a: "Oui, nous accompagnons les PME de services et tertiaire du sud de Rennes sur leurs cas IA : automatisation CRM, agents conversationnels, classification documents, optimisation planning et relation client B2B.",
     },
     {
       q: "Accompagnez-vous les TPE artisans et commerçants de Guichen ?",

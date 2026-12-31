@@ -57,7 +57,7 @@ export const BOUAYE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME du sud-ouest nantais ?",
-      a: "Pour les PME tertiaires du sud-ouest nantais, nous proposons audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics.",
+      a: "Pour les PME tertiaires du sud-ouest nantais, nous proposons audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure. Tarifs publics.",
     },
     {
       q: "L'IA est-elle pertinente pour les activités autour du lac de Grand-Lieu ?",
@@ -65,7 +65,7 @@ export const BOUAYE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour recevoir un devis à Bouaye ?",
-      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
+      a: "Devis et calendrier fournis après un premier échange de cadrage.",
     },
   ],
 };

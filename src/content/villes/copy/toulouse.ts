@@ -43,8 +43,8 @@ export const TOULOUSE_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Toulouse: individual coaching for Aerospace Valley executives and engineers, French Tech Toulouse managers and Toulouse SME leaders. On-site sessions (Blagnac, Labège, Toulouse centre) or remote. Price on request.",
     },
     sitesWeb: {
-      fr: "Sites web et plateformes SaaS IA sur mesure à Toulouse : conception de plateformes IA-native pour PME aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
-      en: "Sites web et plateformes SaaS IA sur mesure à Toulouse : conception de plateformes IA-native pour PME aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      fr: "Sites web et plateformes en ligne IA sur mesure à Toulouse : conception de plateformes IA-native pour PME aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+      en: "Sites web et plateformes en ligne IA sur mesure à Toulouse : conception de plateformes IA-native pour PME aéronautiques sous-traitantes d'Aerospace Valley (Blagnac, Colomiers, Labège), scale-ups French Tech Toulouse, PME agro-industrielles. Chatbot RAG, search sémantique, agents conversationnels — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
     },
   },
 
@@ -347,7 +347,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -439,7 +439,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -521,7 +521,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, option local pur pour données sensibles aérospatiales.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée si vous préférez (souveraineté UE). RGPD strict, option local pur pour données sensibles aérospatiales.",
           },
           {
             q: "Quels modèles IA utilisez-vous ?",
@@ -533,7 +533,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Modèles, données et runbook restent intégralement chez vous, transférables à tout intégrateur Aerospace Valley / IoT Valley ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
+          "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Modèles, données et runbook restent intégralement dans votre entreprise, transférables à tout intégrateur Aerospace Valley / IoT Valley ou repris en interne. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
         hero: "Axion-IA.com's AI implementation in Toulouse brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off in Toulouse or the greater basin.",
@@ -811,9 +811,9 @@ export const TOULOUSE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Toulouse des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulouse, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Toulouse des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Toulouse, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS toulousains : aérospatial & défense (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, scale-ups French Tech, services Labège-Innopole.",
+          "Projets web et logiciels en ligne toulousains : aérospatial & défense (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, scale-ups French Tech, services Labège-Innopole.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Documentation technique massive (aéro/défense) : RAG, recherche sémantique et agents sur vos référentiels — hébergement UE, RGPD strict, confidentialité.",
@@ -822,7 +822,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           {
             step: "Cadrage à Toulouse",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -842,7 +842,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -860,7 +860,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, IoT ou portail technique sur mesure pour l'aérospatial et la deeptech, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -874,7 +874,7 @@ export const TOULOUSE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Toulouse — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Toulouse — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez la documentation technique aéro/défense ?",
@@ -894,12 +894,12 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région toulousaine ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région toulousaine ou repris en interne.",
       },
       en: {
-        hero: "In Toulouse, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Toulouse kick-off, remote iterations.",
+        hero: "In Toulouse, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Toulouse kick-off, remote iterations.",
         whyHere: [
-          "Toulouse web & SaaS projects: aerospace & defence (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, French Tech scale-ups, Labège-Innopole services.",
+          "Toulouse web and online software projects: aerospace & defence (Aerospace Valley, Airbus, Thales), IoT (IoT Valley), deeptech, French Tech scale-ups, Labège-Innopole services.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "Massive technical documentation (aero/defence): RAG, semantic search and agents on your repositories — EU hosting, strict GDPR, confidentiality.",
@@ -908,7 +908,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           {
             step: "Scoping in Toulouse",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -980,7 +980,7 @@ export const TOULOUSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Toulouse-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Toulouse-area provider or taken in-house.",
       },
     },
   },

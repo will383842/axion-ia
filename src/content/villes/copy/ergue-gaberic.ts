@@ -53,7 +53,7 @@ export const ERGUE_GABERIC_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les PME industrielles des zones d'activités gabéricoises ?",
-      a: "Oui, nous accompagnons les PME industrielles et sous-traitants des zones d'activités d'Ergué-Gabéric sur leurs cas IA : automatisation process industriels, agents conversationnels SAV, prédiction maintenance, classification documentaire technique. Conformité sectorielle et confidentialité garanties.",
+      a: "Oui, nous accompagnons les PME industrielles et sous-traitants des zones d'activités d'Ergué-Gabéric sur leurs cas IA : automatisation process industriels, agents conversationnels SAV, prédiction maintenance, classification documentaire technique. Conformité sectorielle.",
     },
     {
       q: "Accompagnez-vous les TPE artisans et commerçants d'Ergué-Gabéric ?",

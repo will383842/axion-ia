@@ -53,12 +53,12 @@ export const AGEN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Agen vit de trois moteurs très concrets : la pharma-chimie (UPSA fabrique le paracétamol Efferalgan/Dafalgan, ~1 500 salariés, 1er employeur privé du Lot-et-Garonne ; CURIA produit les principes actifs), l'agroalimentaire structuré autour de l'Agropole — unique technopole européenne du secteur, 91 entreprises et 3 100 emplois — et la filière pruneau d'Agen IGP portée par la coopérative France Prune / Maître Prunille (~12 000 t/an). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : e-commerce de produits du terroir avec traçabilité IGP, portails négoce coopératif, outils documentaires pour l'industrie pharma. Code sur mesure, UX/UI et mobile soignés, hébergement UE conforme au RGPD, zéro verrou éditeur.",
+        hero: "Agen vit de trois moteurs très concrets : la pharma-chimie (UPSA fabrique le paracétamol Efferalgan/Dafalgan, ~1 500 salariés, 1er employeur privé du Lot-et-Garonne ; CURIA produit les principes actifs), l'agroalimentaire structuré autour de l'Agropole — unique technopole européenne du secteur, 91 entreprises et 3 100 emplois — et la filière pruneau d'Agen IGP portée par la coopérative France Prune / Maître Prunille (~12 000 t/an). Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA : e-commerce de produits du terroir avec traçabilité IGP, portails négoce coopératif, outils documentaires pour l'industrie pharma. Code sur mesure, UX/UI et mobile soignés, hébergement UE conforme au RGPD, zéro verrou éditeur.",
         whyHere: [
           "L'Agropole (Estillac/Damazan) concentre 91 entreprises agroalimentaires et un centre Agrotec d'analyse : ces conserveries, transformateurs et start-ups food ont besoin de boutiques e-commerce, de fiches produit traçables IGP et de configurateurs B2B, pas de sites vitrines génériques.",
           "La filière pruneau d'Agen IGP (France Prune, Maître Prunille, ~345 producteurs, leader fruits secs à l'export) appelle des plateformes de vente directe multilingues, de la gestion d'allégations IGP/bio et des espaces revendeurs B2B reliés aux ERP coopératifs.",
           "Le pôle pharma-chimie (UPSA, CURIA — 44% de l'emploi industriel local) impose des exigences documentaires et qualité fortes : nous construisons des portails internes, des moteurs de recherche sur référentiels réglementaires et des interfaces RGPD-by-design adaptés à ces contraintes.",
-          "Le Technopole Agen-Garonne de Sainte-Colombe-en-Bruilhois (212 ha, ~1 300 emplois, Gozoki/Maison Briau, Agralis Services) et la future gare LGV GPSO attirent de nouveaux acteurs : nous y déployons des SaaS métier, dashboards data agronomique et sites corporate IA-ready.",
+          "Le Technopole Agen-Garonne de Sainte-Colombe-en-Bruilhois (212 ha, ~1 300 emplois, Gozoki/Maison Briau, Agralis Services) et la future gare LGV GPSO attirent de nouveaux acteurs : nous y déployons des logiciels en ligne métier, dashboards data agronomique et sites corporate IA-ready.",
         ],
         methodology: [
           {
@@ -74,7 +74,7 @@ export const AGEN_COPY: VilleCopy = {
           {
             step: "Développement et IA embarquée",
             detail:
-              "Site ou SaaS codé sur mesure (multi-CMS si besoin : headless, WooCommerce, Shopify, ou full custom) avec briques IA utiles : recherche sémantique sur catalogue, recommandation produit, génération de fiches multilingues pour l'export, chatbot RAG sur votre documentation réglementaire ou commerciale.",
+              "Site ou logiciel en ligne codé sur mesure (multi-CMS si besoin : headless, WooCommerce, Shopify, ou full custom) avec briques IA utiles : recherche sémantique sur catalogue, recommandation produit, génération de fiches multilingues pour l'export, chatbot RAG sur votre documentation réglementaire ou commerciale.",
           },
           {
             step: "Intégrations et données",
@@ -102,7 +102,7 @@ export const AGEN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier ou portail data avec IA intégrée",
+            price: "Logiciel en ligne métier ou portail data avec IA intégrée",
             detail:
               "Pour acteurs structurés (filière pruneau, agro-industrie du Technopole Agen-Garonne, data agronomique) : application web complète, tableaux de bord, agents IA, gouvernance des données et montée en charge maîtrisée.",
           },
@@ -110,7 +110,7 @@ export const AGEN_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites IA-native",
             detail:
-              "Pour grands employeurs du bassin (industrie pharma UPSA/CURIA, groupes agroalimentaires) : portails internes, moteurs de recherche documentaire réglementaire, SaaS multi-entités, conformité RGPD/qualité de bout en bout.",
+              "Pour grands employeurs du bassin (industrie pharma UPSA/CURIA, groupes agroalimentaires) : portails internes, moteurs de recherche documentaire réglementaire, logiciel en ligne multi-entités, conformité RGPD/qualité de bout en bout.",
           },
         ],
         faq: [
@@ -120,14 +120,14 @@ export const AGEN_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous répondre aux exigences documentaires d'un acteur pharma comme ceux d'Agen ?",
-            a: "Oui. Le bassin agenais étant dominé par la pharma-chimie (UPSA, CURIA, ~44% de l'emploi industriel local), nous savons construire des portails internes, des moteurs de recherche sur référentiels réglementaires et qualité, et des chatbots RAG sur documentation, avec une logique RGPD-by-design et la maîtrise des données chez vous.",
+            a: "Oui. Le bassin agenais étant dominé par la pharma-chimie (UPSA, CURIA, ~44% de l'emploi industriel local), nous savons construire des portails internes, des moteurs de recherche sur référentiels réglementaires et qualité, et des chatbots RAG sur documentation, avec une logique RGPD-by-design et la maîtrise des données dans votre entreprise.",
           },
           {
             q: "Travaillez-vous avec les entreprises de l'Agropole et du Technopole Agen-Garonne ?",
-            a: "Oui, ce sont nos cibles prioritaires. Pour les 91 entreprises de l'Agropole comme pour les acteurs installés au Technopole Agen-Garonne de Sainte-Colombe-en-Bruilhois, nous concevons sites corporate IA-ready, SaaS métier, dashboards de données agronomiques et plateformes e-commerce connectées à vos ERP et outils existants.",
+            a: "Oui, ce sont nos cibles prioritaires. Pour les 91 entreprises de l'Agropole comme pour les acteurs installés au Technopole Agen-Garonne de Sainte-Colombe-en-Bruilhois, nous concevons sites corporate IA-ready, logiciel métier en ligne, dashboards de données agronomiques et plateformes e-commerce connectées à vos ERP et outils existants.",
           },
           {
-            q: "Le site ou le SaaS reste-t-il ma propriété, sans dépendance à Axion-IA.com ?",
+            q: "Le site ou le logiciel en ligne reste-t-il ma propriété, sans dépendance à Axion-IA.com ?",
             a: "Oui. Vous récupérez l'intégralité du code, des contenus, des accès et des modèles IA configurés. Nous travaillons en multi-CMS (headless, WooCommerce, Shopify ou full custom) selon votre besoin, sans verrou éditeur : vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire.",
           },
           {
@@ -136,7 +136,7 @@ export const AGEN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure, propriété pleine de la solution et zéro verrou éditeur : vous reprenez la main quand vous voulez. Hébergement en Union européenne conforme au RGPD par défaut, traçabilité IGP et conformité qualité intégrées dès la conception pour les acteurs agroalimentaires et pharma agenais. UX/UI, accessibilité et performance mobile soignées sur chaque livrable. Devis transparent à partir de 24-48 h selon la complexité, périmètre contractuel défini avant développement, équipes formées et autonomes à la mise en ligne.",
+          "Code sur mesure, propriété pleine de la solution et zéro verrou éditeur : vous reprenez la main quand vous voulez. Hébergement en Union européenne conforme au RGPD par défaut, traçabilité IGP et conformité qualité intégrées dès la conception pour les acteurs agroalimentaires et pharma agenais. UX/UI, accessibilité et performance mobile soignées sur chaque livrable. Devis transparent selon la complexité, périmètre contractuel défini avant développement, équipes formées et autonomes à la mise en ligne.",
       },
       en: {
         hero: "Agen runs on three very concrete engines: pharma-chemistry (UPSA manufactures paracetamol — Efferalgan/Dafalgan — with ~1,500 staff, the top private employer in Lot-et-Garonne; CURIA produces the active ingredients), agri-food structured around the Agropole — Europe's only technopole dedicated to the sector, 91 companies and 3,100 jobs — and the Agen prune PGI value chain led by the France Prune / Maître Prunille cooperative (~12,000 t/year). Axion-IA.com builds AI-augmented websites and SaaS platforms for this fabric: terroir e-commerce with PGI traceability, cooperative trade portals, document tooling for the pharma industry. Custom code, polished UX/UI and mobile, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const AGEN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code, full ownership of the solution and zero vendor lock-in: you take back control whenever you want. EU hosting GDPR-compliant by default, PGI traceability and quality compliance built in from the start for Agen agri-food and pharma players. Polished UX/UI, accessibility and mobile performance on every deliverable. Transparent quote from 24-48 h depending on complexity, contractual scope defined before development, teams trained and autonomous at go-live.",
+          "Custom code, full ownership of the solution and zero vendor lock-in: you take back control whenever you want. EU hosting GDPR-compliant by default, PGI traceability and quality compliance built in from the start for Agen agri-food and pharma players. Polished UX/UI, accessibility and mobile performance on every deliverable. Transparent quote depending on complexity, contractual scope defined before development, teams trained and autonomous at go-live.",
       },
     },
   },

@@ -61,7 +61,7 @@ export const WAZIERS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Waziers ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site apres validation.",
     },
     {
       q: "Vos interventions respectent-elles le RGPD a Waziers ?",

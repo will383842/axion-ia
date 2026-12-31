@@ -46,18 +46,18 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 aux Sables-d'Olonne : sessions dans votre établissement, chantier, commerce ou en visio. Pour dirigeants de TPE/PME touristiques, nautiques et de la pêche souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA aux Sables-d'Olonne : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques avec assistants intelligents, devis automatisés et contenus optimisés pour le référencement balnéaire.",
-      en: "Sites web & SaaS IA aux Sables-d'Olonne : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques avec assistants intelligents, devis automatisés et contenus optimisés pour le référencement balnéaire.",
+      fr: "Sites web et logiciels en ligne IA aux Sables-d'Olonne : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques avec assistants intelligents, devis automatisés et contenus optimisés pour le référencement balnéaire.",
+      en: "Sites web et logiciels en ligne IA aux Sables-d'Olonne : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques avec assistants intelligents, devis automatisés et contenus optimisés pour le référencement balnéaire.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Aux Sables-d'Olonne, l'économie tient sur deux quais : celui de la mer — port de pêche 3e de France en valeur, Port Olona et son quai de départ du Vendée Globe, chantiers navals OCEA (navires aluminium jusqu'à 85 m, La Cabaude) et Privilège Marine (catamarans de luxe) — et celui du numérique, avec le technopôle NUMERIMER, son data center Etix Olona, l'école d'ingénieurs ESAIP et une pépinière de startups (Zelok, Aïoli Digital, Innlog). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : moteurs de réservation touristique multilingues, portails de devis nautiques, espaces clients pour la criée et la filière mer, hébergés en Europe et conformes RGPD.",
+        hero: "Aux Sables-d'Olonne, l'économie tient sur deux quais : celui de la mer — port de pêche 3e de France en valeur, Port Olona et son quai de départ du Vendée Globe, chantiers navals OCEA (navires aluminium jusqu'à 85 m, La Cabaude) et Privilège Marine (catamarans de luxe) — et celui du numérique, avec le technopôle NUMERIMER, son data center Etix Olona, l'école d'ingénieurs ESAIP et une pépinière de startups (Zelok, Aïoli Digital, Innlog). Axion-IA.com conçoit pour ce tissu des sites web et plateformes en ligne augmentés par l'IA : moteurs de réservation touristique multilingues, portails de devis nautiques, espaces clients pour la criée et la filière mer, hébergés en Europe et conformes RGPD.",
         whyHere: [
           "Le port de pêche sablais (85 bateaux, 255 marins, 3e de France en valeur) et sa criée appellent des plateformes de vente directe et de traçabilité produits de la mer, là où un site vitrine générique ne suffit pas.",
           "La filière nautique structurée autour de Port Olona — OCEA, Privilège Marine, la vingtaine d'entreprises de Cabaude Navale Développement — a besoin de configurateurs de devis, d'espaces de suivi de chantier et de portails plaisanciers, pas d'un simple catalogue.",
-          "Le technopôle NUMERIMER (data center Etix Olona d'Océanet Technology, école ESAIP, pépinière) fournit fibre, hébergement local et viviers de développeurs : nous y livrons des SaaS IA-native pour les éditeurs et agences déjà installés sur le campus.",
+          "Le technopôle NUMERIMER (data center Etix Olona d'Océanet Technology, école ESAIP, pépinière) fournit fibre, hébergement local et viviers de développeurs : nous y livrons des logiciels en ligne IA-native pour les éditeurs et agences déjà installés sur le campus.",
           "La saisonnalité balnéaire — thalassos Côte Ouest et Mercure, hôtellerie, loueurs, commerces du remblai — impose des sites de réservation qui absorbent le pic estival avec assistants multilingues et relances automatisées, conçus pour la haute saison.",
         ],
         methodology: [
@@ -69,7 +69,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           {
             step: "Kick-off aux Sables-d'Olonne",
             detail:
-              "Première venue sur site, sur Port Olona, à La Cabaude, au quartier de la criée ou au Centre Numerimer, pour observer vos flux réels (demandes entrantes, devis nautiques, planning saisonnier) et cadrer l'architecture du site ou du SaaS.",
+              "Première venue sur site, sur Port Olona, à La Cabaude, au quartier de la criée ou au Centre Numerimer, pour observer vos flux réels (demandes entrantes, devis nautiques, planning saisonnier) et cadrer l'architecture du site ou du logiciel en ligne.",
           },
           {
             step: "Maquettes et IA sur vos données",
@@ -79,7 +79,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           {
             step: "Développement et intégration",
             detail:
-              "Développement du site ou de la plateforme SaaS (multi-CMS ou code custom selon le besoin), intégration paiement, réservation, devis et chatbot RAG, hébergement Europe conforme RGPD, recette fonctionnelle avec vos équipes.",
+              "Développement du site ou de la plateforme en ligne (multi-CMS ou code custom selon le besoin), intégration paiement, réservation, devis et chatbot RAG, hébergement Europe conforme RGPD, recette fonctionnelle avec vos équipes.",
           },
           {
             step: "Mise en ligne et autonomie",
@@ -102,7 +102,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure",
+            price: "Logiciel en ligne métier sur mesure",
             detail:
               "Pour les acteurs structurés comme les chantiers navals (OCEA, Privilège Marine) ou les groupes touristiques : suivi de chantier, configurateur produit complexe, search sémantique de documentation technique, intégration ERP.",
           },
@@ -110,7 +110,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les éditeurs et opérateurs hébergés à NUMERIMER ou multi-établissements : architecture SaaS IA-native, agents conversationnels, gouvernance données et hébergement sur data center régional (Etix Olona / Océanet Technology).",
+              "Pour les éditeurs et opérateurs hébergés à NUMERIMER ou multi-établissements : architecture du logiciel en ligne IA-native, agents conversationnels, gouvernance données et hébergement sur data center régional (Etix Olona / Océanet Technology).",
           },
         ],
         faq: [
@@ -120,7 +120,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec la filière nautique de Port Olona et les chantiers comme OCEA ou Privilège Marine ?",
-            a: "Oui. Les chantiers navals (OCEA, navires aluminium jusqu'à 85 m ; Privilège Marine, catamarans de luxe) et les entreprises de Cabaude Navale Développement ont des besoins spécifiques : configurateurs de devis, portails de suivi de chantier, espaces plaisanciers Port Olona, recherche sémantique dans la documentation technique. Nous développons ces SaaS sur mesure.",
+            a: "Oui. Les chantiers navals (OCEA, navires aluminium jusqu'à 85 m ; Privilège Marine, catamarans de luxe) et les entreprises de Cabaude Navale Développement ont des besoins spécifiques : configurateurs de devis, portails de suivi de chantier, espaces plaisanciers Port Olona, recherche sémantique dans la documentation technique. Nous développons ces logiciels en ligne sur mesure.",
           },
           {
             q: "Mon site doit absorber le pic touristique estival — comment l'IA aide-t-elle ?",
@@ -128,7 +128,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous héberger sur le data center local de NUMERIMER ?",
-            a: "C'est possible. Le technopôle NUMERIMER dispose du data center Etix Olona exploité par Océanet Technology. Selon vos exigences de souveraineté, nous hébergeons votre site ou SaaS sur infrastructure européenne, et nous savons travailler avec les éditeurs et écoles (ESAIP) déjà présents sur le campus.",
+            a: "C'est possible. Le technopôle NUMERIMER dispose du data center Etix Olona exploité par Océanet Technology. Selon vos exigences de souveraineté, nous hébergeons votre site ou logiciel en ligne sur infrastructure européenne, et nous savons travailler avec les éditeurs et écoles (ESAIP) déjà présents sur le campus.",
           },
           {
             q: "Quel délai pour un devis et qui garde la main sur le site ?",
@@ -136,14 +136,14 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites web et plateformes SaaS développés sur des standards ouverts (multi-CMS ou code custom), hébergés en Europe et conformes RGPD, avec analyse des données clients (réservations, paiements, contacts criée et chantiers) dès la conception. Vous restez propriétaire de l'ensemble — code, contenus, accès — repris en interne ou par tout intégrateur de l'agglomération sablaise, sans verrou éditeur. Devis remis à partir de 24-48 h selon la complexité.",
+          "Sites web et plateformes en ligne développés sur des standards ouverts (multi-CMS ou code custom), hébergés en Europe et conformes RGPD, avec analyse des données clients (réservations, paiements, contacts criée et chantiers) dès la conception. Vous restez propriétaire de l'ensemble — code, contenus, accès — repris en interne ou par tout intégrateur de l'agglomération sablaise, sans verrou éditeur. Devis remis selon la complexité.",
       },
       en: {
         hero: "In Les Sables-d'Olonne, the economy rests on two quays: the sea — France's 3rd fishing port by value, Port Olona and its Vendée Globe start quay, the OCEA shipyard (aluminium vessels up to 85 m, La Cabaude) and Privilège Marine (luxury catamarans) — and the digital one, with the NUMERIMER technology park, its Etix Olona data centre, the ESAIP engineering school and a startup incubator (Zelok, Aïoli Digital, Innlog). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: multilingual tourism booking engines, nautical quote portals, customer spaces for the fish market and the maritime sector, hosted in Europe and GDPR-compliant.",
         whyHere: [
           "The Sables fishing port (85 boats, 255 sailors, 3rd in France by value) and its auction (criée) call for direct-sales and seafood traceability platforms, where a generic showcase site falls short.",
           "The nautical sector around Port Olona — OCEA, Privilège Marine, the twenty-odd Cabaude Navale Développement firms — needs quote configurators, build-tracking spaces and boater portals, not a simple catalogue.",
-          "The NUMERIMER technology park (Etix Olona data centre run by Océanet Technology, ESAIP school, incubator) provides fibre, local hosting and developer pools: we deliver AI-native SaaS there for the publishers and agencies already on campus.",
+          "The NUMERIMER technology park (Etix Olona data centre run by Océanet Technology, ESAIP school, incubator) provides fibre, local hosting and developer pools: we deliver AI-native online software there for the publishers and agencies already on campus.",
           "The seaside seasonality — Côte Ouest and Mercure thalasso resorts, hotels, rental firms, seafront shops — demands booking sites that absorb the summer peak with multilingual assistants and automated follow-ups, built for high season.",
         ],
         methodology: [
@@ -196,7 +196,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-site platform programme",
             detail:
-              "For NUMERIMER-hosted publishers or multi-site operators: AI-native SaaS architecture, conversational agents, data governance and hosting on the regional data centre (Etix Olona / Océanet Technology).",
+              "For NUMERIMER-hosted publishers or multi-site operators: AI-native online software architecture, conversational agents, data governance and hosting on the regional data centre (Etix Olona / Océanet Technology).",
           },
         ],
         faq: [
@@ -222,7 +222,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Websites and SaaS platforms built on open standards (multi-CMS or custom code), hosted in Europe and GDPR-compliant, with customer-data analysis (bookings, payments, fish-market and yard contacts) from the design stage. You remain owner of everything — code, content, access — taken back in-house or by any integrator in the Sables agglomeration, with no vendor lock-in. Quote issued from 24-48 h depending on complexity, transparent",
+          "Websites and SaaS platforms built on open standards (multi-CMS or custom code), hosted in Europe and GDPR-compliant, with customer-data analysis (bookings, payments, fish-market and yard contacts) from the design stage. You remain owner of everything — code, content, access — taken back in-house or by any integrator in the Sables agglomeration, with no vendor lock-in. Quote issued depending on complexity, transparent",
       },
     },
   },
@@ -250,7 +250,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission aux Sables-d'Olonne ?",
-      a: "Sous 5 jours ouvrés après validation. Nous planifions un premier rendez-vous sur site, suivi d'un audit puis d'un plan d'action chiffré.",
+      a: "La date est convenue avec vous après validation. Nous planifions un premier rendez-vous sur site, suivi d'un audit puis d'un plan d'action chiffré.",
     },
   ],
 };

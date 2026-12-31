@@ -61,7 +61,7 @@ export const MERU_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Méru ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés à Méru.",
+      a: "Nous intervenons à Méru.",
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Méru ?",

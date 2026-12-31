@@ -46,17 +46,17 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Rillieux-la-Pape : sessions dans votre atelier, entrepôt, commerce ou en visio. Pour gérants de TPE, artisans et dirigeants de PME rilliardes.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Rillieux-la-Pape : plateformes et outils SaaS IA sur mesure — portails clients, suivi de livraison, devis en ligne et catalogues connectés à vos process.",
-      en: "Sites web augmentés à Rillieux-la-Pape : plateformes et outils SaaS IA sur mesure — portails clients, suivi de livraison, devis en ligne et catalogues connectés à vos process.",
+      fr: "Sites web augmentés à Rillieux-la-Pape : plateformes et outils en ligne IA sur mesure — portails clients, suivi de livraison, devis en ligne et catalogues connectés à vos process.",
+      en: "Sites web augmentés à Rillieux-la-Pape : plateformes et outils en ligne IA sur mesure — portails clients, suivi de livraison, devis en ligne et catalogues connectés à vos process.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Rillieux-la-Pape, sur le plateau nord-est de la Métropole de Lyon, est un territoire de production : quatre zones d'activité — PERICA (près de 300 entreprises et 5 000 emplois, industrie et services aux entreprises), Sermenaz (PME et services près de l'A46), Champ du Roy (commerce et artisanat, dont Castorama) et le futur quartier Ostérode (15 ha sur ancienne friche militaire, environ 1 000 emplois visés d'ici 2028). Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentées par l'IA pour ce tissu de TPE et PME industrielles, logistiques et artisanales — sous-traitance mécanique, transport, BTP, commerce de proximité — avec un code sur mesure, un hébergement en Union européenne conforme au RGPD et zéro verrou éditeur.",
+        hero: "Rillieux-la-Pape, sur le plateau nord-est de la Métropole de Lyon, est un territoire de production : quatre zones d'activité — PERICA (près de 300 entreprises et 5 000 emplois, industrie et services aux entreprises), Sermenaz (PME et services près de l'A46), Champ du Roy (commerce et artisanat, dont Castorama) et le futur quartier Ostérode (15 ha sur ancienne friche militaire, environ 1 000 emplois visés d'ici 2028). Axion-IA.com y conçoit des sites web et des plateformes en ligne augmentées par l'IA pour ce tissu de TPE et PME industrielles, logistiques et artisanales — sous-traitance mécanique, transport, BTP, commerce de proximité — avec un code sur mesure, un hébergement en Union européenne conforme au RGPD et zéro verrou éditeur.",
         whyHere: [
           "Le tissu rilliard est dominé par la production et la sous-traitance : des ateliers de mécanique de précision comme Monin Mécanique (armement, hydraulique, aéronautique, spatial) aux industriels de PERICA (Cotelle, Gravotech Marking, Petavit). Pour eux, un site web n'est pas une vitrine décorative mais un portail de devis, de suivi de commande et de catalogue technique connecté à l'atelier.",
-          "La logistique et le transport structurent le plateau, à l'intersection de l'A46, l'A6 et l'A42 avec le périphérique nord immédiat. Nous construisons des outils SaaS de suivi de livraison, de planification de tournées et de portail transporteur, calibrés pour les flux d'entrepôt de la zone (Champ du Roy, Castorama).",
+          "La logistique et le transport structurent le plateau, à l'intersection de l'A46, l'A6 et l'A42 avec le périphérique nord immédiat. Nous construisons des outils en ligne de suivi de livraison, de planification de tournées et de portail transporteur, calibrés pour les flux d'entrepôt de la zone (Champ du Roy, Castorama).",
           "Le quartier Ostérode (Pro Urba, Axesspack, Xefi, Monin Mécanique actés, desserte ligne C5 et Voie Lyonnaise n°7) fait émerger une nouvelle génération de locaux mixtes artisanat–bureaux–services. Les jeunes structures qui s'y implantent ont besoin d'un site et d'outils numériques dès leur arrivée, pas dans deux ans.",
           "Les commerces et artisans de proximité de Rillieux (plus de 200 enseignes, BTP, services) cherchent une présence en ligne simple : prise de rendez-vous, devis automatisé, fiche Google et e-commerce léger. Nous livrons des sites multi-CMS (WordPress, Shopify, ou code sur mesure) adaptés à une TPE, pas une usine à gaz.",
         ],
@@ -64,7 +64,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           {
             step: "Cadrage à Rillieux-la-Pape",
             detail:
-              "Premier rendez-vous sur site — dans votre atelier de PERICA ou Sermenaz, votre entrepôt de Champ du Roy ou un local d'Ostérode — pour comprendre vos flux réels : devis, commandes, suivi de production, relation transporteur ou clientèle de proximité. On cartographie ce qu'un site ou un SaaS doit vraiment faire avant d'écrire une ligne de code.",
+              "Premier rendez-vous sur site — dans votre atelier de PERICA ou Sermenaz, votre entrepôt de Champ du Roy ou un local d'Ostérode — pour comprendre vos flux réels : devis, commandes, suivi de production, relation transporteur ou clientèle de proximité. On cartographie ce qu'un site ou un logiciel en ligne doit vraiment faire avant d'écrire une ligne de code.",
           },
           {
             step: "Maquette UX/UI et arborescence",
@@ -96,7 +96,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Portail métier ou plateforme SaaS",
+            price: "Portail métier ou plateforme en ligne",
             detail:
               "Pour les PME industrielles et logistiques de PERICA et Sermenaz (sous-traitance mécanique, transport, services) : portail clients, suivi de commande et de livraison, catalogue technique connecté à votre gestion, chatbot RAG sur vos références.",
           },
@@ -108,7 +108,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web et SaaS sur mesure",
+            price: "Programme web et logiciels en ligne sur mesure",
             detail:
               "Pour les grands employeurs et groupes du nord-est lyonnais : conception de plateformes IA-native multi-déploiement, agents conversationnels métier, intégration au système d'information, en mode projet ou régie.",
           },
@@ -124,7 +124,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'e-commerce et des outils logistiques pour les acteurs du transport et du commerce ?",
-            a: "Oui. Sur un plateau structuré par la logistique (A46/A6/A42, zones Champ du Roy avec Castorama), nous développons des SaaS de suivi de livraison, de planification de tournées, des portails transporteurs et de l'e-commerce multi-CMS (WordPress, Shopify ou code sur mesure) connectés à vos flux d'entrepôt.",
+            a: "Oui. Sur un plateau structuré par la logistique (A46/A6/A42, zones Champ du Roy avec Castorama), nous développons des logiciels en ligne de suivi de livraison, de planification de tournées, des portails transporteurs et de l'e-commerce multi-CMS (WordPress, Shopify ou code sur mesure) connectés à vos flux d'entrepôt.",
           },
           {
             q: "Travaillez-vous avec les TPE, artisans et commerces de proximité de Rillieux ?",
@@ -136,7 +136,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis chiffré à partir de 24-48 h selon la complexité, tarifs publics sans devis opaque. Conception UX/UI mobile-first, e-commerce multi-CMS (WordPress, Shopify) ou code sur mesure selon votre besoin, briques IA intégrées (chatbot RAG, génération de devis, recherche sémantique). Hébergement en Union européenne conforme au RGPD par défaut. À la livraison, code, contenus et accès vous reviennent intégralement : aucune dépendance à Axion-IA.com, portabilité totale vers tout intégrateur de la région lyonnaise ou vos équipes internes.",
+          "Devis chiffré selon la complexité, tarifs publics sans devis opaque. Conception UX/UI mobile-first, e-commerce multi-CMS (WordPress, Shopify) ou code sur mesure selon votre besoin, briques IA intégrées (chatbot RAG, génération de devis, recherche sémantique). Hébergement en Union européenne conforme au RGPD par défaut. À la livraison, code, contenus et accès vous reviennent intégralement : aucune dépendance à Axion-IA.com, portabilité totale vers tout intégrateur de la région lyonnaise ou vos équipes internes.",
       },
       en: {
         hero: "Rillieux-la-Pape, on the north-east plateau of the Métropole de Lyon, is a production-driven territory: four activity zones — PERICA (nearly 300 companies and 5,000 jobs, industry and business services), Sermenaz (SMEs and services near the A46), Champ du Roy (retail and trades, including Castorama) and the future Ostérode district (15 hectares on a former military site, around 1,000 jobs targeted by 2028). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric of industrial, logistics and trade micro-businesses and SMEs — precision subcontracting, transport, construction, local retail — with custom code, European Union hosting compliant with GDPR and zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const RILLIEUX_LA_PAPE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Costed quote from 24-48 h depending on complexity, public pricing with no opaque quotes. Mobile-first UX/UI design, multi-CMS e-commerce (WordPress, Shopify) or custom code as needed, integrated AI blocks (RAG chatbot, quote generation, semantic search). European Union hosting compliant with GDPR by default. On delivery, code, content and access return fully to you: no dependency on Axion-IA.com, full portability to any Lyon-area integrator or your in-house teams.",
+          "Costed quote depending on complexity, public pricing with no opaque quotes. Mobile-first UX/UI design, multi-CMS e-commerce (WordPress, Shopify) or custom code as needed, integrated AI blocks (RAG chatbot, quote generation, semantic search). European Union hosting compliant with GDPR by default. On delivery, code, content and access return fully to you: no dependency on Axion-IA.com, full portability to any Lyon-area integrator or your in-house teams.",
       },
     },
   },

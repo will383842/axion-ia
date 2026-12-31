@@ -65,7 +65,7 @@ export const ISBERGUES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Isbergues ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, dans vos locaux.",
+      a: "Intervention après validation. Nous intervenons partout en France, dans vos locaux.",
     },
   ],
 };

@@ -36,8 +36,8 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
       en: "Audit IA à Vitry-sur-Seine : nous cartographions vos processus métier — notamment dans les secteurs R&D et santé présents sur la ville — pour identifier 3 chantiers IA prioritaires chiffrés. Détail complet sur la sous-page /audits.",
     },
     interventions: {
-      fr: "Intervention collective à Vitry-sur-Seine : Williams intervient sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
-      en: "Intervention collective à Vitry-sur-Seine : Williams intervient sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
+      fr: "Intervention collective à Vitry-sur-Seine : notre équipe intervient sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
+      en: "Intervention collective à Vitry-sur-Seine : notre équipe intervient sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
     },
     implementation: {
       fr: "Implémentation IA à Vitry-sur-Seine : déploiement d'outils RAG (Retrieval-Augmented Generation), automatisation de workflows et intégration dans votre SI existant — sans dépendance à un éditeur unique. Détail sur /implementations.",
@@ -51,10 +51,10 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Les formations IA en entreprise d'Axion-IA.com à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Williams calibre chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Notre équipe calibre chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
         whyHere: [
           "Vitry-sur-Seine concentre des profils techniques et scientifiques exigeants — autour du Centre de recherche Sanofi Vitry et des pôles Medicen Paris Region et Systematic Paris-Region — qui réclament des sessions IA calibrées par métier, pas des ateliers génériques.",
-          "Toute la commune est couverte en présentiel : ZAC Les Ardoines, Port à l'Anglais, ZAC Rouget de Lisle et centre-ville près du MAC VAL. Williams arrive sur site.",
+          "Toute la commune est couverte en présentiel : ZAC Les Ardoines, Port à l'Anglais, ZAC Rouget de Lisle et centre-ville près du MAC VAL. Notre équipe arrive sur site.",
           "La formation d'une journée (2 à 15 participants) convient aux PME vitriotes — industrie chimique, construction, commerce de détail, santé — qui veulent une montée en compétences collective en une journée.",
           "Le format Conférence s'adresse aux grandes plénières des acteurs industriels et de R&D implantés sur la ville, là où une audience large doit être sensibilisée d'un coup.",
           "Le format Dirigeant (1 jour) cadre la trajectoire IA en huis clos pour les DG et directions d'opérations, sans passer par un comité élargi, avec une feuille de route concrète à la sortie.",
@@ -145,10 +145,10 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. L'objectif est l'autonomie : si vos collaborateurs ne sont pas à l'aise le lendemain matin sur les outils installés, une séance de remédiation est prévue. Vocabulaire et démos ajustés à votre secteur vitriot — industrie chimique, R&D, construction, commerce ou santé — sans session générique recyclée. Hébergement des données en UE et prise en compte du RGPD intégrés à chaque recommandation.",
       },
       en: {
-        hero: "Les formations IA en entreprise d'Axion-IA.com à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Williams calibre chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Notre équipe calibre chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
         whyHere: [
           "Vitry-sur-Seine concentre des profils techniques et scientifiques exigeants — autour du Centre de recherche Sanofi Vitry et des pôles Medicen Paris Region et Systematic Paris-Region — qui réclament des sessions IA calibrées par métier, pas des ateliers génériques.",
-          "Toute la commune est couverte en présentiel : ZAC Les Ardoines, Port à l'Anglais, ZAC Rouget de Lisle et centre-ville près du MAC VAL. Williams arrive sur site.",
+          "Toute la commune est couverte en présentiel : ZAC Les Ardoines, Port à l'Anglais, ZAC Rouget de Lisle et centre-ville près du MAC VAL. Notre équipe arrive sur site.",
           "La formation d'une journée (2 à 15 participants) convient aux PME vitriotes — industrie chimique, construction, commerce de détail, santé — qui veulent une montée en compétences collective en une journée.",
           "Le format Conférence s'adresse aux grandes plénières des acteurs industriels et de R&D implantés sur la ville, là où une audience large doit être sensibilisée d'un coup.",
           "Le format Dirigeant (1 jour) cadre la trajectoire IA en huis clos pour les DG et directions d'opérations, sans passer par un comité élargi, avec une feuille de route concrète à la sortie.",
@@ -241,7 +241,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Vitry-sur-Seine des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : la plateforme R&D et bioproduction Sanofi héritée des usines Poulenc du Port-à-l'Anglais, les industriels et logisticiens qui se réimplantent dans les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry, terrain à 90 % inondable), et l'écosystème culturel-créatif fédéré autour du MAC VAL et de la scène street art vitriote. Nous livrons du code custom — portails métier, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE, sans dépendance à un éditeur unique.",
+        hero: "Axion-IA.com conçoit à Vitry-sur-Seine des sites web et plateformes en ligne augmentés par l'IA pour un tissu économique singulier : la plateforme R&D et bioproduction Sanofi héritée des usines Poulenc du Port-à-l'Anglais, les industriels et logisticiens qui se réimplantent dans les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry, terrain à 90 % inondable), et l'écosystème culturel-créatif fédéré autour du MAC VAL et de la scène street art vitriote. Nous livrons du code custom — portails métier, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE, sans dépendance à un éditeur unique.",
         whyHere: [
           "Vitry est un territoire de bioproduction et de chimie régulée : la plateforme Sanofi (immunologie, atelier anticorps 40 000 L) et son voisinage Air Liquide imposent aux outils numériques une exigence documentaire et de traçabilité que nos plateformes RAG adressent sans transfert de données hors UE.",
           "Les ZAC Les Ardoines réimplantent industrie productive, hôtel logistique et locaux d'activité à 3 km de Paris : ces PME productives et logisticiens ont besoin de portails clients, de configurateurs et d'e-commerce B2B taillés pour des catalogues techniques, pas de vitrines génériques.",
@@ -272,7 +272,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Mise en production & autonomie",
             detail:
-              "Déploiement, monitoring Core Web Vitals, formation de vos équipes à l'administration et runbook remis. Vous gardez la main : code, contenus et modèles restent chez vous, repris en interne ou par tout prestataire de Seine-Amont, sans verrou Axion-IA.com.",
+              "Déploiement, monitoring Core Web Vitals, formation de vos équipes à l'administration et runbook remis. Vous gardez la main : code, contenus et modèles restent dans votre entreprise, repris en interne ou par tout prestataire de Seine-Amont, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -280,7 +280,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce IA essentiel",
             detail:
-              "Pour artisans, commerçants et indépendants vitriots — galeries, ateliers d'artistes du quartier MAC VAL, boutiques du centre-ville : site mobile-first, e-commerce simple, chatbot de premier contact, devis à partir de 24-48 h selon la complexité.",
+              "Pour artisans, commerçants et indépendants vitriots — galeries, ateliers d'artistes du quartier MAC VAL, boutiques du centre-ville : site mobile-first, e-commerce simple, chatbot de premier contact, devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -290,9 +290,9 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native & portail multi-sites",
+            price: "Logiciel en ligne IA-native & portail multi-sites",
             detail:
-              "Pour les ETI industrielles et de services de Seine-Amont : application SaaS sur mesure, RAG sur base documentaire régulée, intégration ERP/PIM, gouvernance données conforme RGPD et AI Act.",
+              "Pour les ETI industrielles et de services de Seine-Amont : application en ligne sur mesure, RAG sur base documentaire régulée, intégration ERP/PIM, gouvernance données conforme RGPD et AI Act.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -320,14 +320,14 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais et quelle autonomie après la livraison ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. À la livraison, le code, les contenus et les modèles restent chez vous : vos équipes administrent le site en autonomie après formation, et tout prestataire de Seine-Amont peut reprendre la maintenance. Aucun verrou éditeur, aucune dépendance contractuelle imposée par Axion-IA.com.",
+            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. À la livraison, le code, les contenus et les modèles restent dans votre entreprise : vos équipes administrent le site en autonomie après formation, et tout prestataire de Seine-Amont peut reprendre la maintenance. Aucun verrou éditeur, aucune dépendance contractuelle imposée par Axion-IA.com.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD et prise en compte de l'AI Act intégrées dès la conception — un impératif pour les acteurs de bioproduction et de R&D régulée de Vitry-sur-Seine. Aucun verrou éditeur : code custom, e-commerce multi-CMS et modèles IA restent votre propriété, repris en interne ou par tout intégrateur de Seine-Amont. Performance Web Vitals contractualisée et accessibilité visées dès le design. Devis à partir de 24-48 h selon la complexité.",
+          "Hébergement en Union européenne par défaut, conformité RGPD et prise en compte de l'AI Act intégrées dès la conception — un impératif pour les acteurs de bioproduction et de R&D régulée de Vitry-sur-Seine. Aucun verrou éditeur : code custom, e-commerce multi-CMS et modèles IA restent votre propriété, repris en interne ou par tout intégrateur de Seine-Amont. Performance Web Vitals contractualisée et accessibilité visées dès le design. Devis selon la complexité.",
       },
       en: {
-        hero: "In Vitry-sur-Seine, Axion-IA.com builds AI-augmented websites and SaaS platforms for a singular economy: Sanofi's R&D and bioproduction platform, heir to the Poulenc chemical works on the Port-à-l'Anglais quay; the industrial firms and logistics operators returning to the Les Ardoines districts (Gare Ardoines and Seine Gare Vitry, a 90%-floodplain site); and the cultural-creative ecosystem clustered around the MAC VAL museum and Vitry's street-art scene. We deliver custom code — business portals, multi-CMS e-commerce, RAG chatbots, semantic search — hosted in the EU, with no single-vendor lock-in.",
+        hero: "In Vitry-sur-Seine, Axion-IA.com builds AI-augmented websites and online software platforms for a singular economy: Sanofi's R&D and bioproduction platform, heir to the Poulenc chemical works on the Port-à-l'Anglais quay; the industrial firms and logistics operators returning to the Les Ardoines districts (Gare Ardoines and Seine Gare Vitry, a 90%-floodplain site); and the cultural-creative ecosystem clustered around the MAC VAL museum and Vitry's street-art scene. We deliver custom code — business portals, multi-CMS e-commerce, RAG chatbots, semantic search — hosted in the EU, with no single-vendor lock-in.",
         whyHere: [
           "Vitry is a regulated bioproduction and chemistry territory: the Sanofi platform (immunology research, a 40,000-litre antibody workshop) and its Air Liquide neighbour demand documentary rigour and traceability from digital tools — needs our RAG platforms address with no data transfer outside the EU.",
           "The Les Ardoines districts are bringing productive industry, a logistics hotel and activity premises back 3 km from Paris: these productive SMEs and logisticians need client portals, configurators and B2B e-commerce built for technical catalogues, not generic showcase sites.",
@@ -366,7 +366,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Entry-level AI showcase or e-commerce site",
             detail:
-              "For Vitry artisans, retailers and freelancers — galleries and artist studios in the MAC VAL district, town-centre shops: mobile-first site, simple e-commerce, first-contact chatbot, quote from 24-48 h depending on complexity.",
+              "For Vitry artisans, retailers and freelancers — galleries and artist studios in the MAC VAL district, town-centre shops: mobile-first site, simple e-commerce, first-contact chatbot, quote depending on complexity.",
           },
           {
             sizeLabel: "PME",
@@ -410,7 +410,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "EU hosting by default, GDPR compliance and AI Act considerations built in from design — essential for Vitry-sur-Seine's regulated bioproduction and R&D players. No vendor lock-in: custom code, multi-CMS e-commerce and AI models remain your property, taken back in-house or by any Seine-Amont integrator. Contractualised Web Vitals performance and accessibility targeted from design. Quote from 24-48 h depending on complexity.",
+          "EU hosting by default, GDPR compliance and AI Act considerations built in from design — essential for Vitry-sur-Seine's regulated bioproduction and R&D players. No vendor lock-in: custom code, multi-CMS e-commerce and AI models remain your property, taken back in-house or by any Seine-Amont integrator. Contractualised Web Vitals performance and accessibility targeted from design. Quote depending on complexity.",
       },
     },
   },

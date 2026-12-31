@@ -114,11 +114,14 @@ function Tete({
 }
 
 function H1({ h1 }: { h1: { avant: string; accent: string; apres: string } }) {
+  // La ponctuation qui suit le mot d'accent reste collée à lui : jamais seule en début de ligne.
+  const ponctuation = /^[?!:;.,]/.exec(h1.apres)?.[0] ?? "";
   return (
     <h1 className="h1" id="hero-heading">
       {h1.avant}
       <span className="soul">
         <em className="acc">{h1.accent}</em>
+        {ponctuation}
         <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
           <path
             d="M3 9C30 3 60 12 100 6S170 4 197 8"
@@ -129,7 +132,7 @@ function H1({ h1 }: { h1: { avant: string; accent: string; apres: string } }) {
           />
         </svg>
       </span>
-      {h1.apres}
+      {h1.apres.slice(ponctuation.length)}
     </h1>
   );
 }
@@ -635,7 +638,10 @@ export function CorpsGabarit2027({ slug }: { slug: SitesWebSlug }) {
           id="t-faq"
           texte={
             p.variante === "plateforme"
-              ? { avant: "Questions sur l’assistant pour ", accent: p.nom }
+              ? {
+                  avant: "Questions sur l’assistant pour ",
+                  accent: p.slug === "sans-refonte" ? "tout autre site" : p.nom,
+                }
               : { avant: "Questions sur ", accent: p.nom }
           }
         />

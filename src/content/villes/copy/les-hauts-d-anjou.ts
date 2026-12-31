@@ -49,7 +49,7 @@ export const LES_HAUTS_D_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il aux Hauts-d'Anjou et dans le nord angevin ?",
-      a: "Oui, Axion-IA.com intervient aux Hauts-d'Anjou et sur tout le nord d'Angers (Longuenée-en-Anjou, Tiercé, Soulaire-et-Bourg). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient aux Hauts-d'Anjou et sur tout le nord d'Angers (Longuenée-en-Anjou, Tiercé, Soulaire-et-Bourg). Nos consultants se déplacent sur site.",
     },
     {
       q: "Quel est le tarif d'un audit IA aux Hauts-d'Anjou ?",

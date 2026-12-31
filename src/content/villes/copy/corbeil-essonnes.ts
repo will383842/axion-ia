@@ -53,7 +53,7 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour le tissu très technique de Corbeil-Essonnes (91, Essonne) : sous-traitants et bureaux d'études gravitant autour de Safran Aircraft Engines (site Évry-Corbeil, usinage et assemblage de moteurs, fabrication additive, soudage par faisceau d'électrons) et de l'écosystème microélectronique hérité d'Altis Semiconductor, repris par X-FAB ; acteurs de la santé autour du Centre Hospitalier Sud Francilien ; agroalimentaire des Moulins Soufflet sur le quai de l'Apport-Paris ; négoce, BTP et logistique des Z.A. de l'Apport-Paris, des Coquibus et de Montconseil. UX/UI, mobile, e-commerce multi-CMS et IA embarquée (chatbot RAG, recherche sémantique, agents) — code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour le tissu très technique de Corbeil-Essonnes (91, Essonne) : sous-traitants et bureaux d'études gravitant autour de Safran Aircraft Engines (site Évry-Corbeil, usinage et assemblage de moteurs, fabrication additive, soudage par faisceau d'électrons) et de l'écosystème microélectronique hérité d'Altis Semiconductor, repris par X-FAB ; acteurs de la santé autour du Centre Hospitalier Sud Francilien ; agroalimentaire des Moulins Soufflet sur le quai de l'Apport-Paris ; négoce, BTP et logistique des Z.A. de l'Apport-Paris, des Coquibus et de Montconseil. UX/UI, mobile, e-commerce multi-CMS et IA embarquée (chatbot RAG, recherche sémantique, agents) — code sur mesure, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le sud francilien de Corbeil-Essonnes concentre une sous-traitance industrielle de très haute technicité : ateliers et fournisseurs alignés sur les exigences de Safran Aircraft Engines (fabrication additive, perçage laser, soudage robotisé) et de la fonderie de silicium Altis/X-FAB. Ces PME ont besoin de portails fournisseurs, de configurateurs de devis techniques et de bases documentaires interrogeables par IA, pas de vitrines génériques.",
           "Le Centre Hospitalier Sud Francilien (av. Serge Dassault, 1068 lits) structure un écosystème santé et services associés (prestataires, dispositifs médicaux, cabinets) : nous y déployons des plateformes de prise de contact, de tri documentaire et d'assistants conformes aux contraintes de confidentialité des données de santé.",
@@ -102,7 +102,7 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
               "Pour les acteurs industriels de l'écosystème Altis/X-FAB, agroalimentaire Moulins Soufflet ou prestataires du CHSF : plateforme métier custom, recherche sémantique documentaire et intégrations ERP/GPAO/LIMS.",
           },
@@ -128,7 +128,7 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai livrez-vous un devis ?",
-            a: "À partir de 24-48 h selon la complexité. Un site vitrine TPE pour un commerce des Coquibus est cadré rapidement ; une plateforme SaaS pour un sous-traitant Safran ou un acteur de l'écosystème Altis/X-FAB demande un cadrage technique plus poussé avant chiffrage.",
+            a: "À partir de 24-48 h selon la complexité. Un site vitrine TPE pour un commerce des Coquibus est cadré rapidement ; une plateforme en ligne pour un sous-traitant Safran ou un acteur de l'écosystème Altis/X-FAB demande un cadrage technique plus poussé avant chiffrage.",
           },
           {
             q: "Mes données et mon site restent-ils ma propriété ?",
@@ -136,10 +136,10 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, hébergement en Union européenne conforme RGPD par défaut. Code, contenus et accès vous appartiennent : aucun lock-in éditeur, votre site ou plateforme est repris en interne ou par tout intégrateur du Grand Paris Sud. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et IA embarquée sur un même projet, avec optimisation Web Vitals et SEO local Corbeil-Essonnes / Essonne. Pour les secteurs sensibles du bassin — aéronautique (Safran), microélectronique (Altis/X-FAB), santé (CHSF) — nous appliquons souveraineté et confidentialité des données dès la conception.",
+          "Devis selon la complexité, hébergement en Union européenne conforme RGPD par défaut. Code, contenus et accès vous appartiennent : aucun lock-in éditeur, votre site ou plateforme est repris en interne ou par tout intégrateur du Grand Paris Sud. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et IA embarquée sur un même projet, avec optimisation Web Vitals et SEO local Corbeil-Essonnes / Essonne. Pour les secteurs sensibles du bassin — aéronautique (Safran), microélectronique (Altis/X-FAB), santé (CHSF) — nous appliquons souveraineté et confidentialité des données dès la conception.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for the highly technical fabric of Corbeil-Essonnes (91, Essonne): subcontractors and engineering offices orbiting Safran Aircraft Engines (Évry-Corbeil site, engine machining and assembly, additive manufacturing, electron beam welding) and the microelectronics ecosystem inherited from Altis Semiconductor, taken over by X-FAB; healthcare players around the Centre Hospitalier Sud Francilien; food processing at Moulins Soufflet on the quai de l'Apport-Paris; trade, construction and logistics in the Apport-Paris, Coquibus and Montconseil business parks. UX/UI, mobile, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, agents) — custom code, EU hosting, GDPR-compliant, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms for the highly technical fabric of Corbeil-Essonnes (91, Essonne): subcontractors and engineering offices orbiting Safran Aircraft Engines (Évry-Corbeil site, engine machining and assembly, additive manufacturing, electron beam welding) and the microelectronics ecosystem inherited from Altis Semiconductor, taken over by X-FAB; healthcare players around the Centre Hospitalier Sud Francilien; food processing at Moulins Soufflet on the quai de l'Apport-Paris; trade, construction and logistics in the Apport-Paris, Coquibus and Montconseil business parks. UX/UI, mobile, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, agents) — custom code, EU hosting, GDPR-compliant, zero vendor lock-in.",
         whyHere: [
           "Southern Île-de-France around Corbeil-Essonnes concentrates highly technical industrial subcontracting: workshops and suppliers aligned with Safran Aircraft Engines (additive manufacturing, laser drilling, robotized welding) and the Altis/X-FAB silicon foundry. These SMEs need supplier portals, technical quote configurators and AI-searchable document bases, not generic showcase sites.",
           "The Centre Hospitalier Sud Francilien (av. Serge Dassault, 1068 beds) structures a healthcare and associated-services ecosystem (providers, medical devices, practices): we deploy contact platforms, document triage and assistants compliant with health-data confidentiality constraints.",
@@ -222,7 +222,7 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, EU hosting GDPR-compliant by default. Code, content and access belong to you: no vendor lock-in, your site or platform can be taken back in-house or by any Grand Paris Sud integrator. We cover UX/UI, mobile, multi-CMS e-commerce and embedded AI in a single project, with Web Vitals optimization and local SEO Corbeil-Essonnes / Essonne. For the basin's sensitive sectors — aerospace (Safran), microelectronics (Altis/X-FAB), healthcare (CHSF) — we apply data sovereignty and confidentiality by design.",
+          "Quote depending on complexity, EU hosting GDPR-compliant by default. Code, content and access belong to you: no vendor lock-in, your site or platform can be taken back in-house or by any Grand Paris Sud integrator. We cover UX/UI, mobile, multi-CMS e-commerce and embedded AI in a single project, with Web Vitals optimization and local SEO Corbeil-Essonnes / Essonne. For the basin's sensitive sectors — aerospace (Safran), microelectronics (Altis/X-FAB), healthcare (CHSF) — we apply data sovereignty and confidentiality by design.",
       },
     },
   },

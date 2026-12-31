@@ -10,9 +10,9 @@ export const QUETIGNY_COPY: VilleCopy = {
     "Quetigny (21), commune dynamique à l'est de Dijon, concentre un pôle commercial majeur et des zones d'activités denses. Tissu économique mixte : grande distribution, TPE/PME commerce et services, artisanat, restauration. Axion-IA.com y intervient pour tous types d'activités du bassin est-dijonnais.",
   seoHook: "commerce, services & zones d'activités",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quetigny (21). Nous accompagnons TPE, PME et commerçants du pôle commercial est-dijonnais : distribution, restauration, services aux entreprises, artisanat. Audit sur place sur mesure.",
   ecosystemFr:
     "Quetigny est un pôle commercial et économique majeur de l'est dijonnais. Son centre commercial et ses zones d'activités attirent un tissu dense de TPE/PME : grande distribution, commerce spécialisé, restauration, services aux entreprises, artisanat. Commune limitrophe de Chevigny-Saint-Sauveur, bien desservie par le réseau Divia et l'A39.",
   ecosystemEn:
@@ -65,7 +65,7 @@ export const QUETIGNY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Quetigny ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Quetigny ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention. Nos consultants interviennent sur site à Quetigny ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

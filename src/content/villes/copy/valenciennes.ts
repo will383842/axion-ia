@@ -53,10 +53,10 @@ export const VALENCIENNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Valenciennes, le web et le SaaS ne se conçoivent pas comme dans une métropole de services : ils servent un tissu industriel ultra-spécialisé. L'usine Toyota d'Onnaing (env. 5 000 salariés, un véhicule toutes les 58 secondes) et son réseau de sous-traitants automobile, le pôle ferroviaire Alstom de Petite-Forêt et Crespin (env. 4 000 salariés, ex-Bombardier), le siège valenciennois de l'Agence de l'Union européenne pour les chemins de fer (ERA) et les studios de la Serre Numérique (jeu vidéo, serious game, animation 3D autour de Rubika) ont chacun des besoins digitaux radicalement différents. Axion-IA.com conçoit à Valenciennes des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels et recherche sémantique — pour ces équipementiers, ces fournisseurs ferroviaires, ces studios numériques et les TPE/PME du Hainaut, avec du code maîtrisé et un hébergement UE conforme RGPD.",
+        hero: "À Valenciennes, le web et le logiciel en ligne ne se conçoivent pas comme dans une métropole de services : ils servent un tissu industriel ultra-spécialisé. L'usine Toyota d'Onnaing (env. 5 000 salariés, un véhicule toutes les 58 secondes) et son réseau de sous-traitants automobile, le pôle ferroviaire Alstom de Petite-Forêt et Crespin (env. 4 000 salariés, ex-Bombardier), le siège valenciennois de l'Agence de l'Union européenne pour les chemins de fer (ERA) et les studios de la Serre Numérique (jeu vidéo, serious game, animation 3D autour de Rubika) ont chacun des besoins digitaux radicalement différents. Axion-IA.com conçoit à Valenciennes des sites web et plateformes en ligne augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels et recherche sémantique — pour ces équipementiers, ces fournisseurs ferroviaires, ces studios numériques et les TPE/PME du Hainaut, avec du code maîtrisé et un hébergement UE conforme RGPD.",
         whyHere: [
           "Sous-traitance automobile et ferroviaire : autour de Toyota Onnaing et des sites Alstom de Petite-Forêt/Crespin gravitent des équipementiers et fournisseurs qui ont besoin de portails fournisseurs, de catalogues de pièces avec configurateur e-commerce et de recherche IA dans des nomenclatures techniques volumineuses — pas de simple site vitrine.",
-          "Filière numérique de la Serre Numérique : les studios de jeu vidéo, serious game et animation 3D issus de l'écosystème Rubika ont besoin de sites builds/portfolios performants, de plateformes de diffusion et d'outils SaaS d'organisation de pipeline de production — un usage très différent de l'industriel d'à côté.",
+          "Filière numérique de la Serre Numérique : les studios de jeu vidéo, serious game et animation 3D issus de l'écosystème Rubika ont besoin de sites builds/portfolios performants, de plateformes de diffusion et d'outils en ligne d'organisation de pipeline de production — un usage très différent de l'industriel d'à côté.",
           "Écosystème transport et conformité : avec le siège de l'Agence de l'UE pour les chemins de fer (ERA) et le cluster i-Trans, le Valenciennois concentre des acteurs pour qui documentation réglementaire, traçabilité et reporting de conformité sont centraux — terrain idéal pour des plateformes IA de recherche documentaire et de synthèse normative.",
           "Zones d'activités et logistique : les parcs Vallée de l'Escaut, Prouvy/Rouvignies et le pôle Petite-Forêt – Valenciennes Nord (150+ entreprises, env. 4 000 emplois) regroupent industrie, logistique et commerce ; nous y déployons e-commerce B2B, suivi de commandes et formulaires intelligents adaptés aux PME du Hainaut.",
         ],
@@ -102,9 +102,9 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure",
+            price: "Logiciel en ligne métier sur mesure",
             detail:
-              "Pour les ETI industrielles et logistiques des parcs Vallée de l'Escaut et Prouvy/Rouvignies : application SaaS sur mesure (portail fournisseurs, gestion documentaire, suivi de production) intégrée à l'ERP, avec agents IA et tableaux de bord.",
+              "Pour les ETI industrielles et logistiques des parcs Vallée de l'Escaut et Prouvy/Rouvignies : application en ligne sur mesure (portail fournisseurs, gestion documentaire, suivi de production) intégrée à l'ERP, avec agents IA et tableaux de bord.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -120,7 +120,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les studios de la Serre Numérique ?",
-            a: "Oui. Pour les studios de jeu vidéo, serious game et animation 3D issus de l'écosystème Rubika et de la Serre Numérique, nous concevons des sites builds et portfolios performants, des plateformes de diffusion et des outils SaaS d'organisation de pipeline de production, avec hébergement UE conforme RGPD.",
+            a: "Oui. Pour les studios de jeu vidéo, serious game et animation 3D issus de l'écosystème Rubika et de la Serre Numérique, nous concevons des sites builds et portfolios performants, des plateformes de diffusion et des outils en ligne d'organisation de pipeline de production, avec hébergement UE conforme RGPD.",
           },
           {
             q: "Pouvez-vous gérer la documentation réglementaire liée au secteur ferroviaire ?",
@@ -136,13 +136,13 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement dans l'Union européenne et conformité RGPD par défaut. Vous restez propriétaire du code, des accès et des données : aucun verrou éditeur, aucune dépendance imposée à Axion-IA.com, et toute reprise par vos équipes ou un autre prestataire du Hainaut reste possible. Devis à partir de 24-48 h selon la complexité, chiffré et sans tarif caché. UX/UI, mobile, e-commerce multi-CMS et couche IA sont calibrés sur votre secteur réel à Valenciennes — automobile, ferroviaire, numérique ou commerce — jamais un gabarit recyclé.",
+          "Hébergement dans l'Union européenne et conformité RGPD par défaut. Vous restez propriétaire du code, des accès et des données : aucun verrou éditeur, aucune dépendance imposée à Axion-IA.com, et toute reprise par vos équipes ou un autre prestataire du Hainaut reste possible. Devis selon la complexité, chiffré et sans tarif caché. UX/UI, mobile, e-commerce multi-CMS et couche IA sont calibrés sur votre secteur réel à Valenciennes — automobile, ferroviaire, numérique ou commerce — jamais un gabarit recyclé.",
       },
       en: {
         hero: "In Valenciennes, web and SaaS aren't built like in a services metropolis: they serve a highly specialised industrial fabric. The Toyota plant in Onnaing (around 5,000 staff, one vehicle every 58 seconds) and its network of automotive subcontractors, the Alstom rail hub at Petite-Forêt and Crespin (around 4,000 staff, formerly Bombardier), the Valenciennes headquarters of the European Union Agency for Railways (ERA) and the studios of the Serre Numérique (video games, serious games, 3D animation around the Rubika school) each have radically different digital needs. In Valenciennes, Axion-IA.com designs AI-augmented websites and SaaS platforms — UX/UI, mobile, multi-CMS e-commerce, conversational agents and semantic search — for these equipment suppliers, rail vendors, digital studios and the micro-businesses and SMEs of the Hainaut, with owned code and EU, GDPR-compliant hosting.",
         whyHere: [
           "Automotive and rail subcontracting: around Toyota Onnaing and the Alstom sites at Petite-Forêt/Crespin orbit equipment makers and suppliers who need supplier portals, parts catalogues with an e-commerce configurator, and AI search across large technical bills of materials — not a simple brochure site.",
-          "Serre Numérique digital cluster: the video game, serious game and 3D animation studios from the Rubika ecosystem need fast build sites/portfolios, distribution platforms and SaaS tools to organise their production pipeline — a very different use case from the industrial firm next door.",
+          "Serre Numérique digital cluster: the video game, serious game and 3D animation studios from the Rubika ecosystem need fast build sites/portfolios, distribution platforms and online software tools to organise their production pipeline — a very different use case from the industrial firm next door.",
           "Transport and compliance ecosystem: with the EU Agency for Railways (ERA) headquarters and the i-Trans cluster, the Valenciennes area concentrates players for whom regulatory documentation, traceability and compliance reporting are central — ideal ground for AI platforms doing document search and standards synthesis.",
           "Activity zones and logistics: the Vallée de l'Escaut and Prouvy/Rouvignies parks and the Petite-Forêt – Valenciennes Nord hub (150+ companies, around 4,000 jobs) bring together industry, logistics and retail; we deploy B2B e-commerce, order tracking and smart forms tailored to Hainaut SMEs there.",
         ],
@@ -190,7 +190,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom business SaaS",
             detail:
-              "For industrial and logistics mid-caps in the Vallée de l'Escaut and Prouvy/Rouvignies parks: custom SaaS app (supplier portal, document management, production tracking) integrated with the ERP, with AI agents and dashboards.",
+              "For industrial and logistics mid-caps in the Vallée de l'Escaut and Prouvy/Rouvignies parks: custom online software app (supplier portal, document management, production tracking) integrated with the ERP, with AI agents and dashboards.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -206,7 +206,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
           {
             q: "Do you work with Serre Numérique studios?",
-            a: "Yes. For the video game, serious game and 3D animation studios from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and SaaS tools to organise production pipelines, with EU, GDPR-compliant hosting.",
+            a: "Yes. For the video game, serious game and 3D animation studios from the Rubika and Serre Numérique ecosystem, we design fast build sites and portfolios, distribution platforms and online software tools to organise production pipelines, with EU, GDPR-compliant hosting.",
           },
           {
             q: "Can you handle rail-sector regulatory documentation?",
@@ -222,7 +222,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "EU hosting and GDPR compliance by default. You remain the owner of the code, access and data: no vendor lock-in, no dependency imposed by Axion-IA.com, and a handover to your teams or another Hainaut provider stays possible. Quote from 24-48 h depending on complexity, costed and with no hidden pricing. UX/UI, mobile, multi-CMS e-commerce and the AI layer are calibrated to your real Valenciennes sector — automotive, rail, digital or retail — never a recycled template.",
+          "EU hosting and GDPR compliance by default. You remain the owner of the code, access and data: no vendor lock-in, no dependency imposed by Axion-IA.com, and a handover to your teams or another Hainaut provider stays possible. Quote depending on complexity, costed and with no hidden pricing. UX/UI, mobile, multi-CMS e-commerce and the AI layer are calibrated to your real Valenciennes sector — automotive, rail, digital or retail — never a recycled template.",
       },
     },
   },

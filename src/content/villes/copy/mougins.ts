@@ -53,7 +53,7 @@ export const MOUGINS_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les PME tech de Sophia Antipolis ?",
-      a: "Oui, nous accompagnons les PME tech et startups de Sophia Antipolis implantées ou débordant sur Mougins : intégration IA produit, automatisation workflows, agents conversationnels SaaS, optimisation pipeline données.",
+      a: "Oui, nous accompagnons les PME tech et startups de Sophia Antipolis implantées ou débordant sur Mougins : intégration IA produit, automatisation workflows, agents conversationnels en ligne, optimisation pipeline données.",
     },
     {
       q: "Accompagnez-vous les restaurateurs gastronomiques mouginois ?",

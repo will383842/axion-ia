@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const COMPIEGNE_COPY: VilleCopy = {
   pitchFr:
-    "Compiègne, sous-préfecture de l'Oise (40 761 habitants en 2023), est un pôle universitaire et touristique à 71 km au nord de Paris. Axion-IA.com y accompagne les TPE et PME locales — commerces du centre-ville historique, prestataires de services autour du Château et de la Forêt domaniale, sous-traitants industriels du bassin de Margny-lès-Compiègne — dans la mise en place d'automatisations IA sur mesure : devis, relances, suivi client, reporting. Notre approche reste artisanale et codée maison, sans no-code, pour des dirigeants qui veulent garder la main sur leurs données.",
+    "Compiègne, sous-préfecture de l'Oise (40 761 habitants en 2023), est un pôle universitaire et touristique à 71 km au nord de Paris. Axion-IA.com y accompagne les TPE et PME locales — commerces du centre-ville historique, prestataires de services autour du Château et de la Forêt domaniale, sous-traitants industriels du bassin de Margny-lès-Compiègne — dans la mise en place d'automatisations IA sur mesure : devis, relances, suivi client, reporting. Notre approche reste artisanale et codée maison, sans outil à assembler, pour des dirigeants qui veulent garder la main sur leurs données.",
   pitchEn:
-    "Compiègne, sous-préfecture de l'Oise (40 761 habitants en 2023), est un pôle universitaire et touristique à 71 km au nord de Paris. Axion-IA.com y accompagne les TPE et PME locales — commerces du centre-ville historique, prestataires de services autour du Château et de la Forêt domaniale, sous-traitants industriels du bassin de Margny-lès-Compiègne — dans la mise en place d'automatisations IA sur mesure : devis, relances, suivi client, reporting. Notre approche reste artisanale et codée maison, sans no-code, pour des dirigeants qui veulent garder la main sur leurs données.",
+    "Compiègne, sous-préfecture de l'Oise (40 761 habitants en 2023), est un pôle universitaire et touristique à 71 km au nord de Paris. Axion-IA.com y accompagne les TPE et PME locales — commerces du centre-ville historique, prestataires de services autour du Château et de la Forêt domaniale, sous-traitants industriels du bassin de Margny-lès-Compiègne — dans la mise en place d'automatisations IA sur mesure : devis, relances, suivi client, reporting. Notre approche reste artisanale et codée maison, sans outil à assembler, pour des dirigeants qui veulent garder la main sur leurs données.",
   directAnswerFr:
-    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme no-code propriétaire.",
+    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Notre équipe intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme à assembler propriétaire.",
   directAnswerEn:
-    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme no-code propriétaire.",
+    "Axion-IA.com intervient à Compiègne (Oise, Hauts-de-France) auprès des TPE et PME du bassin compiégnois. La présence de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial (Château impérial, Forêt domaniale, Clairière de l'Armistice) et de l'activité tertiaire crée un terrain favorable aux projets IA mesurés. Notre équipe intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1 entièrement codés maison, sans plateforme à assembler propriétaire.",
   seoHook: "UTC & tourisme patrimonial",
   ecosystemFr:
     "Le tissu économique compiégnois s'articule autour de l'Université de Technologie de Compiègne (UTC), du tourisme patrimonial lié au Château et à la Forêt domaniale (5ᵉ plus grande forêt d'État de France), et d'un réseau dense de TPE/PME dans le commerce, les services aux entreprises et la sous-traitance. Margny-lès-Compiègne, Venette, Clairoix, Choisy-au-Bac et Jaux complètent l'agglomération.",
@@ -40,8 +40,8 @@ export const COMPIEGNE_COPY: VilleCopy = {
       en: "Interventions ciblées à Compiègne pour les hôteliers, restaurateurs et commerçants du quartier du Château, ou pour les sous-traitants industriels de l'agglomération : assistants email, génération de devis, suivi qualité client.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA codées maison à Compiègne, hébergées en France, intégrées aux outils existants des TPE/PME — sans dépendance à une plateforme no-code propriétaire, code livré et documenté.",
-      en: "Implémentation de solutions IA codées maison à Compiègne, hébergées en France, intégrées aux outils existants des TPE/PME — sans dépendance à une plateforme no-code propriétaire, code livré et documenté.",
+      fr: "Implémentation de solutions IA codées maison à Compiègne, hébergées en France, intégrées aux outils existants des TPE/PME — sans dépendance à une plateforme à assembler propriétaire, code livré et documenté.",
+      en: "Implémentation de solutions IA codées maison à Compiègne, hébergées en France, intégrées aux outils existants des TPE/PME — sans dépendance à une plateforme à assembler propriétaire, code livré et documenté.",
     },
     unAUn: {
       fr: "Accompagnement 1-à-1 à Compiègne pour les dirigeants de TPE/PME : 2 heures de coaching IA opérationnel, cas concrets, prompts adaptés à leur métier, sensibilisation RGPD et AI Act.",
@@ -51,10 +51,10 @@ export const COMPIEGNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Compiègne, dont la zone d'emploi reste l'une des plus industrialisées des Hauts-de-France (18 % des emplois dans l'industrie, contre une nette dominante services à 56 %), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très spécifique : les industriels des filières chimie/chimie verte et systèmes mécaniques (Colgate-Palmolive av. du Verma, Weylchem, DSM Résines, Saint-Gobain, CIE Automotive, Poclain Hydraulics), les spin-offs et ingénieurs issus de l'UTC, les ~10 500 établissements de l'agglomération (ARC) répartis sur le Parc Technologique des Rives de l'Oise, le Parc Tertiaire et Scientifique ou la ZI Le Meux–Armancourt, et les acteurs du tourisme patrimonial autour du Château impérial et de la Forêt domaniale. Code custom, hébergement UE/RGPD, zéro dépendance no-code.",
+        hero: "À Compiègne, dont la zone d'emploi reste l'une des plus industrialisées des Hauts-de-France (18 % des emplois dans l'industrie, contre une nette dominante services à 56 %), Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu très spécifique : les industriels des filières chimie/chimie verte et systèmes mécaniques (Colgate-Palmolive av. du Verma, Weylchem, DSM Résines, Saint-Gobain, CIE Automotive, Poclain Hydraulics), les spin-offs et ingénieurs issus de l'UTC, les ~10 500 établissements de l'agglomération (ARC) répartis sur le Parc Technologique des Rives de l'Oise, le Parc Tertiaire et Scientifique ou la ZI Le Meux–Armancourt, et les acteurs du tourisme patrimonial autour du Château impérial et de la Forêt domaniale. Code custom, hébergement UE/RGPD, zéro dépendance à des outils à assembler.",
         whyHere: [
           "Bassin industriel dense et nommé : portails techniques, configurateurs produit, portails fournisseurs et e-commerce B2B pour les sites chimie/cosmétique (Colgate-Palmolive, Weylchem, DSM Résines) et systèmes mécaniques/transports (Poclain Hydraulics, CIE Automotive, Saint-Gobain) du bassin compiégnois.",
-          "Proximité de l'UTC : les fondateurs de spin-offs et les ingénieurs formés au pôle mécanique Gauss-Huygens ou à la plateforme agro-ressources Dalton ont besoin de plateformes SaaS IA-native (RAG documentaire, search sémantique sur normes et brevets, agents) construites avec un partenaire qui parle leur langage technique.",
+          "Proximité de l'UTC : les fondateurs de spin-offs et les ingénieurs formés au pôle mécanique Gauss-Huygens ou à la plateforme agro-ressources Dalton ont besoin de plateformes en ligne IA-native (RAG documentaire, search sémantique sur normes et brevets, agents) construites avec un partenaire qui parle leur langage technique.",
           "Immobilier d'entreprise structuré : nous intervenons sur les 7 parcs en commercialisation (Bois de Plaisance, Rives de l'Oise, Camp des Sablons, Les Hauts de Margny…) et les ~20 zones d'activité de l'ARC qui regroupent ~20 000 emplois — sites vitrines, prise de RDV, espaces clients pour PME de services aux entreprises.",
           "Verticale tourisme patrimonial : billetterie, réservation et assistants multilingues pour l'hôtellerie-restauration et les acteurs autour du Château impérial, de la Forêt domaniale (5e forêt domaniale de France) et de la Clairière de l'Armistice.",
         ],
@@ -62,7 +62,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
           {
             step: "Cadrage à distance",
             detail:
-              "Brief confidentiel pour comprendre votre activité — site chimie/mécanique du bassin, spin-off UTC, PME de service d'un parc ARC ou acteur touristique du Château — vos outils existants (ERP, CRM, PIM, GMAO, billetterie) et le périmètre du site ou de la plateforme SaaS visée.",
+              "Brief confidentiel pour comprendre votre activité — site chimie/mécanique du bassin, spin-off UTC, PME de service d'un parc ARC ou acteur touristique du Château — vos outils existants (ERP, CRM, PIM, GMAO, billetterie) et le périmètre du site ou de la plateforme en ligne visée.",
           },
           {
             step: "Kick-off sur site à Compiègne",
@@ -100,7 +100,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme sur mesure pour les sites industriels chimie/mécanique du bassin (type Colgate-Palmolive, Poclain, Saint-Gobain, CIE Automotive) : portail fournisseurs, RAG sur normes et fiches techniques, agents documentaires.",
           },
@@ -114,11 +114,11 @@ export const COMPIEGNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les industriels du bassin de Compiègne ?",
-            a: "Oui. La zone d'emploi compiégnoise est très industrialisée (18 % des emplois) et structurée autour des filières chimie/chimie verte et systèmes mécaniques/transports identifiées par l'ARC. Nous concevons portails fournisseurs, configurateurs, e-commerce B2B et plateformes SaaS IA pour ce type de sites (chimie/cosmétique, mécanique, équipementiers automobiles), avec intégration à vos ERP/PIM existants.",
+            a: "Oui. La zone d'emploi compiégnoise est très industrialisée (18 % des emplois) et structurée autour des filières chimie/chimie verte et systèmes mécaniques/transports identifiées par l'ARC. Nous concevons portails fournisseurs, configurateurs, e-commerce B2B et plateformes en ligne IA pour ce type de sites (chimie/cosmétique, mécanique, équipementiers automobiles), avec intégration à vos ERP/PIM existants.",
           },
           {
             q: "Pouvez-vous accompagner une spin-off ou un projet issu de l'UTC ?",
-            a: "Oui, c'est un profil que nous adressons spécifiquement. Les projets nés de l'écosystème UTC (pôle mécanique Gauss-Huygens, plateforme agro-ressources Dalton) ont souvent besoin d'une plateforme SaaS IA-native dès le départ : RAG documentaire, search sémantique sur brevets et normes, agents conversationnels. Nous construisons en code custom, hébergement UE, sans lock-in éditeur.",
+            a: "Oui, c'est un profil que nous adressons spécifiquement. Les projets nés de l'écosystème UTC (pôle mécanique Gauss-Huygens, plateforme agro-ressources Dalton) ont souvent besoin d'une plateforme en ligne IA-native dès le départ : RAG documentaire, search sémantique sur brevets et normes, agents conversationnels. Nous construisons en code custom, hébergement UE, sans lock-in éditeur.",
           },
           {
             q: "Intervenez-vous sur les parcs d'activité et communes de l'agglomération ?",
@@ -130,14 +130,14 @@ export const COMPIEGNE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et un projet à Compiègne ?",
-            a: "Le devis est envoyé à partir de 24-48 h selon la complexité du projet. Le calendrier de réalisation (vitrine, e-commerce ou plateforme SaaS IA) est fixé ensemble au kick-off sur site à Compiègne, en fonction du périmètre et de vos intégrations existantes.",
+            a: "Le devis est envoyé à partir de 24-48 h selon la complexité du projet. Le calendrier de réalisation (vitrine, e-commerce ou plateforme en ligne IA) est fixé ensemble au kick-off sur site à Compiègne, en fonction du périmètre et de vos intégrations existantes.",
           },
         ],
         guarantees:
-          "Engagement clair : devis à partir de 24-48 h selon la complexité, périmètre et livrables définis avant le démarrage. UX/UI + mobile + e-commerce multi-CMS + briques IA en code custom. Hébergement en UE, conformité RGPD, DPA sur demande. Le code et les contenus vous appartiennent intégralement — aucune dépendance no-code propriétaire, aucun verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur des Hauts-de-France après notre mission.",
+          "Engagement clair : devis selon la complexité, périmètre et livrables définis avant le démarrage. UX/UI + mobile + e-commerce multi-CMS + briques IA en code custom. Hébergement en UE, conformité RGPD, DPA sur demande. Le code et les contenus vous appartiennent intégralement — aucune dépendance à des outils à assembler propriétaires, aucun verrou éditeur : votre site ou plateforme reste maintenable par vos équipes ou tout intégrateur des Hauts-de-France après notre mission.",
       },
       en: {
-        hero: "In Compiègne, whose employment area remains one of the most industrialized in Hauts-de-France (18% of jobs in industry, against a clear 56% services majority), Axion-IA.com designs AI-augmented websites and SaaS platforms for a very specific fabric: industrial sites in the chemicals/green-chemistry and mechanical-systems sectors (Colgate-Palmolive on Avenue du Verma, Weylchem, DSM Résines, Saint-Gobain, CIE Automotive, Poclain Hydraulics), spin-offs and engineers from UTC, the ~10,500 businesses of the agglomeration (ARC) spread across the Parc Technologique des Rives de l'Oise, the Parc Tertiaire et Scientifique or the ZI Le Meux–Armancourt, and heritage-tourism players around the Imperial Château and the state forest. Custom code, EU/GDPR hosting, zero no-code dependency.",
+        hero: "In Compiègne, whose employment area remains one of the most industrialized in Hauts-de-France (18% of jobs in industry, against a clear 56% services majority), Axion-IA.com designs AI-augmented websites and online software platforms for a very specific fabric: industrial sites in the chemicals/green-chemistry and mechanical-systems sectors (Colgate-Palmolive on Avenue du Verma, Weylchem, DSM Résines, Saint-Gobain, CIE Automotive, Poclain Hydraulics), spin-offs and engineers from UTC, the ~10,500 businesses of the agglomeration (ARC) spread across the Parc Technologique des Rives de l'Oise, the Parc Tertiaire et Scientifique or the ZI Le Meux–Armancourt, and heritage-tourism players around the Imperial Château and the state forest. Custom code, EU/GDPR hosting, zero no-code dependency.",
         whyHere: [
           "Dense, named industrial base: technical portals, product configurators, supplier portals and B2B e-commerce for the chemicals/cosmetics sites (Colgate-Palmolive, Weylchem, DSM Résines) and mechanical-systems/transport sites (Poclain Hydraulics, CIE Automotive, Saint-Gobain) of the Compiègne basin.",
           "Proximity to UTC: founders of spin-offs and engineers trained at the Gauss-Huygens mechanical pole or the Dalton agro-resources platform need AI-native SaaS platforms (document RAG, semantic search over standards and patents, agents) built with a partner who speaks their technical language.",
@@ -216,11 +216,11 @@ export const COMPIEGNE_COPY: VilleCopy = {
           },
           {
             q: "What are the lead times for a quote and a project in Compiègne?",
-            a: "The quote is sent from 24-48 h depending on project complexity. The delivery schedule (showcase, e-commerce or AI SaaS platform) is set together at the on-site kick-off in Compiègne, based on scope and your existing integrations.",
+            a: "The quote is sent from 24-48 h depending on project complexity. The delivery schedule (showcase, e-commerce or AI online software platform) is set together at the on-site kick-off in Compiègne, based on scope and your existing integrations.",
           },
         ],
         guarantees:
-          "Clear commitment: quote from 24-48 h depending on complexity, scope and deliverables defined before start. UX/UI + mobile + multi-CMS e-commerce + custom-code AI blocks. EU hosting, GDPR compliance, DPA on request. The code and content are entirely yours — no proprietary no-code dependency, no vendor lock-in: your site or platform stays maintainable by your teams or any Hauts-de-France integrator after our mission.",
+          "Clear commitment: quote depending on complexity, scope and deliverables defined before start. UX/UI + mobile + multi-CMS e-commerce + custom-code AI blocks. EU hosting, GDPR compliance, DPA on request. The code and content are entirely yours — no proprietary no-code dependency, no vendor lock-in: your site or platform stays maintainable by your teams or any Hauts-de-France integrator after our mission.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const COMPIEGNE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention Axion-IA.com à Compiègne ?",
-      a: "Williams intervient à Compiègne sous 5 à 10 jours ouvrés après validation de la mission. Pour un Audit sur place, le rapport est livré après la visite sur site.",
+      a: "Notre équipe intervient à Compiègne après validation de la mission. Pour un Audit sur place, le rapport est livré après la visite sur site.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Compiègne ?",
@@ -240,15 +240,15 @@ export const COMPIEGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit la conformité RGPD à Compiègne ?",
-      a: "Toutes nos solutions sont codées maison et hébergées en France ou en UE. Les données clients ne transitent jamais par des plateformes no-code propriétaires. Nous fournissons un registre de traitement et un DPA si nécessaire.",
+      a: "Toutes nos solutions sont codées maison et hébergées en France ou en UE. Les données clients ne transitent jamais par des plateformes à assembler propriétaires. Nous fournissons un registre de traitement et un DPA si nécessaire.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Compiègne ?",
       a: "Principalement les TPE et PME du commerce de détail, de l'hôtellerie-restauration autour du Château, des services aux entreprises, et les sous-traitants industriels du bassin compiégnois.",
     },
     {
-      q: "Pourquoi pas de no-code chez Axion-IA.com à Compiègne ?",
-      a: "Le no-code crée une dépendance à un éditeur tiers, des coûts par exécution et des limites techniques. Notre code maison appartient au client, reste lisible, modifiable, et survit à la disparition d'un fournisseur SaaS.",
+      q: "Pourquoi pas d'outil à assembler chez Axion-IA.com à Compiègne ?",
+      a: "Un outil à assembler crée une dépendance à un éditeur tiers, des coûts par exécution et des limites techniques. Notre code maison appartient au client, reste lisible, modifiable, et survit à la disparition d'un fournisseur de logiciel en ligne.",
     },
   ],
 };

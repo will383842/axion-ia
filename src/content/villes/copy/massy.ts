@@ -53,23 +53,23 @@ export const MASSY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Massy, première ville économique de l'Essonne (environ 2 500 entreprises, 32 000 emplois), Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour le tissu tertiaire du quartier Massy-Atlantis et du pôle gare Massy TGV. Ce bassin concentre des sièges sociaux majeurs — Carrefour (siège France et monde), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — et un dense écosystème d'ESN, de cabinets de conseil et de prestataires de services aux entreprises gravitant autour d'Atlantis (90 hectares, environ 12 000 salariés). Pour ces structures, nous livrons des plateformes IA-native : portails B2B, espaces clients, configurateurs et SaaS métier avec chatbot RAG, recherche sémantique et agents conversationnels — code sur mesure, UX/UI et mobile soignés, e-commerce multi-CMS, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "À Massy, première ville économique de l'Essonne (environ 2 500 entreprises, 32 000 emplois), Axion-IA.com conçoit des sites web et des plateformes en ligne augmentés par l'IA pour le tissu tertiaire du quartier Massy-Atlantis et du pôle gare Massy TGV. Ce bassin concentre des sièges sociaux majeurs — Carrefour (siège France et monde), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — et un dense écosystème d'ESN, de cabinets de conseil et de prestataires de services aux entreprises gravitant autour d'Atlantis (90 hectares, environ 12 000 salariés). Pour ces structures, nous livrons des plateformes IA-native : portails B2B, espaces clients, configurateurs et logiciels métier en ligne avec chatbot RAG, recherche sémantique et agents conversationnels — code sur mesure, UX/UI et mobile soignés, e-commerce multi-CMS, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
-          "Massy-Atlantis (90 ha, ~12 000 salariés) aligne sièges et fonctions support — Carrefour France et monde, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric : un terrain où portails B2B, espaces fournisseurs et SaaS internes augmentés par l'IA ont une valeur directe.",
-          "Le tissu d'ESN, de cabinets de conseil et de prestataires de services qui orbitent autour d'Atlantis et de la gare Massy TGV a besoin de sites de génération de leads et de plateformes SaaS différenciantes ; nous y intégrons recherche sémantique et agents conversationnels pour qualifier la demande B2B du sud francilien.",
+          "Massy-Atlantis (90 ha, ~12 000 salariés) aligne sièges et fonctions support — Carrefour France et monde, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric : un terrain où portails B2B, espaces fournisseurs et logiciels en ligne internes augmentés par l'IA ont une valeur directe.",
+          "Le tissu d'ESN, de cabinets de conseil et de prestataires de services qui orbitent autour d'Atlantis et de la gare Massy TGV a besoin de sites de génération de leads et de plateformes en ligne différenciantes ; nous y intégrons recherche sémantique et agents conversationnels pour qualifier la demande B2B du sud francilien.",
           "La gare Massy TGV interconnecte la province sans passer par Paris (RER B et C) : vos plateformes web doivent servir une clientèle nationale et des équipes multi-sites — nous concevons des architectures performantes pensées pour ce trafic et ces parcours.",
-          "La proximité immédiate du plateau de Saclay (Safran Tech, Dassault Systèmes, écoles) et d'Orly amène à Massy des entreprises tech et industrielles exigeantes : nous y déployons des SaaS métier IA-native, configurateurs et copilotes documentaires plutôt que des sites vitrines génériques.",
+          "La proximité immédiate du plateau de Saclay (Safran Tech, Dassault Systèmes, écoles) et d'Orly amène à Massy des entreprises tech et industrielles exigeantes : nous y déployons des logiciels en ligne métier IA-native, configurateurs et copilotes documentaires plutôt que des sites vitrines génériques.",
         ],
         methodology: [
           {
             step: "Cadrage à Massy",
             detail:
-              "Lancement dans vos locaux à Massy — quartier Atlantis, pôle Massy-Vilgénis ou parc Vilmorin — pour cartographier vos parcours utilisateurs, vos outils existants (CRM, ERP, PIM, CMS) et le cas d'usage IA prioritaire de votre site ou SaaS.",
+              "Lancement dans vos locaux à Massy — quartier Atlantis, pôle Massy-Vilgénis ou parc Vilmorin — pour cartographier vos parcours utilisateurs, vos outils existants (CRM, ERP, PIM, CMS) et le cas d'usage IA prioritaire de votre site ou logiciel en ligne.",
           },
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes UX/UI mobile-first et architecture technique : choix du socle (headless multi-CMS, e-commerce, SaaS sur mesure), modélisation des données, et points d'intégration IA (RAG sur vos documents, recherche sémantique, agents). Calibré pour des audiences B2B nationales transitant par l'interconnexion TGV.",
+              "Maquettes UX/UI mobile-first et architecture technique : choix du socle (headless multi-CMS, e-commerce, logiciel en ligne sur mesure), modélisation des données, et points d'intégration IA (RAG sur vos documents, recherche sémantique, agents). Calibré pour des audiences B2B nationales transitant par l'interconnexion TGV.",
           },
           {
             step: "Développement IA-native",
@@ -96,13 +96,13 @@ export const MASSY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme web + SaaS sur mesure",
+            price: "Plateforme web + logiciel en ligne sur mesure",
             detail:
-              "Portail B2B, espace client ou SaaS métier avec chatbot RAG et recherche sémantique, pour les ESN, cabinets de conseil et prestataires de services d'Atlantis et du pôle gare.",
+              "Portail B2B, espace client ou logiciel métier en ligne avec chatbot RAG et recherche sémantique, pour les ESN, cabinets de conseil et prestataires de services d'Atlantis et du pôle gare.",
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier IA-native étendu",
+            price: "Logiciel en ligne métier IA-native étendu",
             detail:
               "Plateforme multi-modules avec agents conversationnels, intégrations CRM/ERP/PIM et gouvernance des données, pour les ETI tertiaires et tech du sud francilien et de la frange Saclay.",
           },
@@ -110,21 +110,21 @@ export const MASSY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Portails fournisseurs, espaces clients et SaaS internes augmentés par l'IA pour les grands sièges implantés à Massy-Atlantis (type Carrefour, Crédit Agricole Consumer Finance, Orange), avec architecture haute performance et déploiement multi-équipes.",
+              "Portails fournisseurs, espaces clients et logiciels en ligne internes augmentés par l'IA pour les grands sièges implantés à Massy-Atlantis (type Carrefour, Crédit Agricole Consumer Finance, Orange), avec architecture haute performance et déploiement multi-équipes.",
           },
         ],
         faq: [
           {
-            q: "Concevez-vous des plateformes web et SaaS pour les sièges et ESN de Massy-Atlantis ?",
-            a: "Oui. Le quartier Atlantis, avec 90 hectares et environ 12 000 salariés, est notre cœur de cible à Massy : sièges sociaux comme Carrefour, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, et l'écosystème d'ESN et de cabinets de conseil autour. Nous y livrons portails B2B, espaces clients et SaaS métier avec chatbot RAG, recherche sémantique et agents conversationnels intégrés à vos outils.",
+            q: "Concevez-vous des plateformes web et logiciels en ligne pour les sièges et ESN de Massy-Atlantis ?",
+            a: "Oui. Le quartier Atlantis, avec 90 hectares et environ 12 000 salariés, est notre cœur de cible à Massy : sièges sociaux comme Carrefour, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, et l'écosystème d'ESN et de cabinets de conseil autour. Nous y livrons portails B2B, espaces clients et logiciels métier en ligne avec chatbot RAG, recherche sémantique et agents conversationnels intégrés à vos outils.",
           },
           {
             q: "Faites-vous de l'e-commerce et de l'UX/UI, ou seulement de l'IA ?",
             a: "Les deux. Nous revendiquons l'UX/UI, le mobile et l'e-commerce multi-CMS (headless ou plateformes classiques) en plus de l'IA. À Massy, où le commerce et les services côtoient de grands sièges retail comme Carrefour, nous concevons des boutiques et des configurateurs augmentés par l'IA, pas seulement des chatbots posés sur un site existant.",
           },
           {
-            q: "Sous quel délai recevons-nous un devis pour un site ou un SaaS à Massy ?",
-            a: "Le devis est remis à partir de 24 à 48 heures selon la complexité du projet, après un premier échange de cadrage. Pour un SaaS métier multi-modules ou une intégration CRM/ERP lourde, nous prenons le temps de chiffrer précisément le périmètre avant de vous transmettre la proposition.",
+            q: "Sous quel délai recevons-nous un devis pour un site ou un logiciel en ligne à Massy ?",
+            a: "Le devis est remis à partir de 24 à 48 heures selon la complexité du projet, après un premier échange de cadrage. Pour un logiciel en ligne métier multi-modules ou une intégration CRM/ERP lourde, nous prenons le temps de chiffrer précisément le périmètre avant de vous transmettre la proposition.",
           },
           {
             q: "Où sont hébergées les données de la plateforme ?",
@@ -136,21 +136,21 @@ export const MASSY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : livrable mis en ligne dans les délais convenus à la signature, devis remis à partir de 24 à 48 heures selon la complexité. Conformité RGPD et hébergement en Union européenne par défaut, DPO sur demande. Aucun verrou éditeur : le code, les modèles et les contenus de votre site ou SaaS restent intégralement chez vous, repris en interne ou transférables à tout intégrateur francilien. UX/UI, mobile, e-commerce multi-CMS et briques IA sont livrés et documentés ; vos référents internes sont formés et autonomes après la mise en ligne.",
+          "Engagement contractuel : livrable mis en ligne dans les délais convenus à la signature, devis remis selon la complexité. Conformité RGPD et hébergement en Union européenne par défaut, DPO sur demande. Aucun verrou éditeur : le code, les modèles et les contenus de votre site ou logiciel en ligne restent intégralement dans votre entreprise, repris en interne ou transférables à tout intégrateur francilien. UX/UI, mobile, e-commerce multi-CMS et briques IA sont livrés et documentés ; vos référents internes sont formés et autonomes après la mise en ligne.",
       },
       en: {
         hero: "In Massy, the leading economic city of the Essonne (around 2,500 companies, 32,000 jobs), Axion-IA.com designs AI-augmented websites and SaaS platforms for the tertiary fabric of the Massy-Atlantis district and the Massy TGV station hub. This area concentrates major headquarters — Carrefour (French and global HQ), Crédit Agricole Consumer Finance / Sofinco, Orange Labs, Ericsson, CGG — and a dense ecosystem of IT services firms, consultancies and business-service providers around Atlantis (90 hectares, around 12,000 employees). For these organisations we deliver AI-native platforms: B2B portals, client areas, configurators and line-of-business SaaS with RAG chatbots, semantic search and conversational agents — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
-          "Massy-Atlantis (90 ha, ~12,000 employees) aligns HQs and support functions — Carrefour France and global, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric: a setting where AI-augmented B2B portals, supplier areas and internal SaaS deliver direct value.",
+          "Massy-Atlantis (90 ha, ~12,000 employees) aligns HQs and support functions — Carrefour France and global, Crédit Agricole Consumer Finance/Sofinco, Orange Labs, Ericsson, CGG, Schneider Electric: a setting where AI-augmented B2B portals, supplier areas and internal online software deliver direct value.",
           "The IT services firms, consultancies and service providers orbiting Atlantis and the Massy TGV station need lead-generation sites and differentiating SaaS platforms; we embed semantic search and conversational agents to qualify B2B demand across the southern Paris region.",
           "Massy TGV station interconnects regional France without going through Paris (RER B and C): your web platforms must serve a national clientele and multi-site teams — we design high-performance architectures built for that traffic and those journeys.",
-          "The immediate proximity of the Saclay plateau (Safran Tech, Dassault Systèmes, grandes écoles) and Orly brings demanding tech and industrial firms to Massy: we deploy AI-native line-of-business SaaS, configurators and document copilots rather than generic showcase sites.",
+          "The immediate proximity of the Saclay plateau (Safran Tech, Dassault Systèmes, grandes écoles) and Orly brings demanding tech and industrial firms to Massy: we deploy AI-native line-of-business online software, configurators and document copilots rather than generic showcase sites.",
         ],
         methodology: [
           {
             step: "Framing in Massy",
             detail:
-              "Launch at your offices in Massy — Atlantis district, Vilgénis hub or Vilmorin park — to map your user journeys, existing tools (CRM, ERP, PIM, CMS) and the priority AI use case for your site or SaaS.",
+              "Launch at your offices in Massy — Atlantis district, Vilgénis hub or Vilmorin park — to map your user journeys, existing tools (CRM, ERP, PIM, CMS) and the priority AI use case for your site or online software.",
           },
           {
             step: "UX/UI design and architecture",
@@ -196,7 +196,7 @@ export const MASSY_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "Supplier portals, client areas and AI-augmented internal SaaS for the large HQs based at Massy-Atlantis (such as Carrefour, Crédit Agricole Consumer Finance, Orange), with high-performance architecture and multi-team deployment.",
+              "Supplier portals, client areas and AI-augmented internal online software for the large HQs based at Massy-Atlantis (such as Carrefour, Crédit Agricole Consumer Finance, Orange), with high-performance architecture and multi-team deployment.",
           },
         ],
         faq: [
@@ -230,7 +230,7 @@ export const MASSY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Massy ?",
-      a: "Oui. Nos experts IA interviennent dans vos locaux à Massy, notamment au quartier Atlantis, pour audits, interventions et implémentations, généralement sous cinq jours ouvrés après validation.",
+      a: "Oui. Nos experts IA interviennent dans vos locaux à Massy, notamment au quartier Atlantis, pour audits, interventions et implémentations, après validation.",
     },
     {
       q: "Accompagnez-vous les ESN et cabinets de conseil de Massy ?",

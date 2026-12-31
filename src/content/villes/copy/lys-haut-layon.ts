@@ -49,7 +49,7 @@ export const LYS_HAUT_LAYON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Lys-Haut-Layon et sur les coteaux du Layon ?",
-      a: "Oui, Axion-IA.com intervient à Lys-Haut-Layon et sur tout le vignoble des coteaux du Layon (Chalonnes-sur-Loire, Doué-en-Anjou, Brissac Loire Aubance). Démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Lys-Haut-Layon et sur tout le vignoble des coteaux du Layon (Chalonnes-sur-Loire, Doué-en-Anjou, Brissac Loire Aubance). Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Lys-Haut-Layon  ?",

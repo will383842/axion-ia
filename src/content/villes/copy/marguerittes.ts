@@ -65,7 +65,7 @@ export const MARGUERITTES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Marguerittes ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Marguerittes. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage après validation. Nos consultants se déplacent sur site à Marguerittes. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

@@ -9,9 +9,9 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
   pitchEn:
     "Bruay-la-Buissière (62), 21 424 habitants, ancien bassin minier UNESCO du Pas-de-Calais, à 8 km au sud-ouest de Béthune. Issue de la fusion Bruay-en-Artois–Labuissière (1987), la ville conserve son patrimoine corons, fosses et cités minières classées Patrimoine mondial. Tissu économique aujourd'hui dominé par le commerce de détail, la construction, la plasturgie héritée de la reconversion post-mine, les transports et la restauration. Axion-IA.com accompagne les TPE et PME locales sur leurs cas IA concrets, depuis l'audit jusqu'à l'implémentation.",
   directAnswerFr:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bruay-la-Buissière (Pas-de-Calais, communauté d'agglomération Béthune-Bruay) auprès des TPE, PME et artisans : commerces de détail, entreprises BTP, plasturgistes, transporteurs et restaurateurs. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA et coaching 1-to-1 dirigeants. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bruay-la-Buissière (Pas-de-Calais, communauté d'agglomération Béthune-Bruay) auprès des TPE, PME et artisans : commerces de détail, entreprises BTP, plasturgistes, transporteurs et restaurateurs. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA et coaching 1-to-1 dirigeants. Code custom, pas d'outil à assembler, conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bruay-la-Buissière (Pas-de-Calais, communauté d'agglomération Béthune-Bruay) auprès des TPE, PME et artisans : commerces de détail, entreprises BTP, plasturgistes, transporteurs et restaurateurs. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA et coaching 1-to-1 dirigeants. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Bruay-la-Buissière (Pas-de-Calais, communauté d'agglomération Béthune-Bruay) auprès des TPE, PME et artisans : commerces de détail, entreprises BTP, plasturgistes, transporteurs et restaurateurs. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA et coaching 1-to-1 dirigeants. Code custom, pas d'outil à assembler, conformité RGPD intégrée.",
   seoHook: "commerce, BTP & plasturgie post-mine",
   ecosystemFr:
     "Bruay-la-Buissière fait partie de la communauté d'agglomération Béthune-Bruay Artois Lys Romane. Le territoire, marqué par un siècle d'exploitation charbonnière (Compagnie des mines de Bruay, 1850-1978), a opéré une reconversion vers la plasturgie, le commerce de détail et le BTP. Le patrimoine minier inscrit UNESCO (six fosses et corons) structure une économie touristique et culturelle. Tissu TPE dense : artisans BTP, commerces de proximité, garages, restauration. PME industrielles en plasturgie et logistique.",
@@ -50,18 +50,18 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Bruay-la-Buissière des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie d'ancien bassin minier UNESCO — héritage de la Compagnie des mines de Bruay (1850-1978) — reconvertie vers la plasturgie, le commerce de détail, le BTP et le tourisme patrimonial, faite d'un tissu dense de TPE et de PME industrielles sur les 21 424 habitants de la commune née de la fusion Bruay-en-Artois–Labuissière. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bruay-la-Buissière, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Bruay-la-Buissière des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie d'ancien bassin minier UNESCO — héritage de la Compagnie des mines de Bruay (1850-1978) — reconvertie vers la plasturgie, le commerce de détail, le BTP et le tourisme patrimonial, faite d'un tissu dense de TPE et de PME industrielles sur les 21 424 habitants de la commune née de la fusion Bruay-en-Artois–Labuissière. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bruay-la-Buissière, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Tissu dense d'artisans BTP et de commerces de proximité hérités de la reconversion post-mine, concentrés au cœur de ville et dans les anciennes cités minières classées : on greffe l'IA sur l'existant — devis automatisés, classification des photos de chantier, agent de réponse client — ou on construit une vitrine e-commerce sur WordPress, WooCommerce ou Shopify sans refonte coûteuse, pensée mobile-first pour un comptoir ou un chantier.",
           "PME industrielles en plasturgie, héritage direct de la reconversion charbonnière de la Compagnie des mines de Bruay : portails clients sur mesure, configurateurs produits, recherche sémantique de catalogue plastiques et automatisations branchées sur vos outils métier (ERP, gestion de stock, GPAO), avec un design system mobile-first utilisable depuis l'atelier comme depuis le bureau commercial.",
           "Patrimoine minier inscrit à l'UNESCO — corons, fosses et cités de l'ancienne Compagnie des mines de Bruay — qui structure un tourisme culturel à l'échelle du bassin de Béthune-Bruay : sites vitrines, billetterie en ligne, parcours de visite augmentés et chatbots RAG multilingues pour accueillir des visiteurs venus de Lens, Lille ou plus loin, le tout hébergé en UE.",
-          "Logistique et transports terrestres structurés par l'A26 (sortie 6 à 10 min), la gare de Calonne-Ricouart et la proximité de Lens et de Lille : applications de suivi, optimisation de tournées, tableaux de bord temps réel et recherche sémantique sur documents transport, hébergeables en UE et conformes RGPD pour des données clients et chauffeurs maîtrisées, sans dépendance à un éditeur SaaS américain.",
+          "Logistique et transports terrestres structurés par l'A26 (sortie 6 à 10 min), la gare de Calonne-Ricouart et la proximité de Lens et de Lille : applications de suivi, optimisation de tournées, tableaux de bord temps réel et recherche sémantique sur documents transport, hébergeables en UE et conformes RGPD pour des données clients et chauffeurs maîtrisées, sans dépendance à un éditeur de logiciels en ligne américain.",
         ],
         methodology: [
           {
             step: "Cadrage à Bruay-la-Buissière",
             detail:
-              "Atelier sur site — cœur de ville, zones d'activité de l'agglomération Béthune-Bruay Artois Lys Romane, ateliers de plasturgie ou sites patrimoniaux — pour cerner objectifs, parcours utilisateurs et auditer la stack et les contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — cœur de ville, zones d'activité de l'agglomération Béthune-Bruay Artois Lys Romane, ateliers de plasturgie ou sites patrimoniaux — pour cerner objectifs, parcours utilisateurs et auditer la stack et les contenus existants. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -71,7 +71,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -81,7 +81,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
           },
         ],
         pricing: [
@@ -99,7 +99,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs industriels structurants de la plasturgie, de la logistique et du transport terrestre, IA intégrée et branchée sur votre SI (CRM, ERP, GPAO, gestion de stock).",
           },
@@ -125,7 +125,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Vous gardez la propriété complète de vos données et de vos modèles, sans verrou ni dépendance à un éditeur SaaS américain — un point clé pour les transporteurs et commerces qui manipulent des données clients sensibles.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Vous gardez la propriété complète de vos données et de vos modèles, sans verrou ni dépendance à un éditeur de logiciels en ligne américain — un point clé pour les transporteurs et commerces qui manipulent des données clients sensibles.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -133,21 +133,21 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre écrit avant développement. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur les sites patrimoniaux UNESCO. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de dérive horaire cachée, périmètre écrit avant développement. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur les sites patrimoniaux UNESCO. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Bruay-la-Buissière des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie d'ancien bassin minier UNESCO — héritage de la Compagnie des mines de Bruay (1850-1978) — reconvertie vers la plasturgie, le commerce de détail, le BTP et le tourisme patrimonial, faite d'un tissu dense de TPE et de PME industrielles sur les 21 424 habitants de la commune née de la fusion Bruay-en-Artois–Labuissière. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bruay-la-Buissière, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Bruay-la-Buissière des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie d'ancien bassin minier UNESCO — héritage de la Compagnie des mines de Bruay (1850-1978) — reconvertie vers la plasturgie, le commerce de détail, le BTP et le tourisme patrimonial, faite d'un tissu dense de TPE et de PME industrielles sur les 21 424 habitants de la commune née de la fusion Bruay-en-Artois–Labuissière. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bruay-la-Buissière, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Tissu dense d'artisans BTP et de commerces de proximité hérités de la reconversion post-mine, concentrés au cœur de ville et dans les anciennes cités minières classées : on greffe l'IA sur l'existant — devis automatisés, classification des photos de chantier, agent de réponse client — ou on construit une vitrine e-commerce sur WordPress, WooCommerce ou Shopify sans refonte coûteuse, pensée mobile-first pour un comptoir ou un chantier.",
           "PME industrielles en plasturgie, héritage direct de la reconversion charbonnière de la Compagnie des mines de Bruay : portails clients sur mesure, configurateurs produits, recherche sémantique de catalogue plastiques et automatisations branchées sur vos outils métier (ERP, gestion de stock, GPAO), avec un design system mobile-first utilisable depuis l'atelier comme depuis le bureau commercial.",
           "Patrimoine minier inscrit à l'UNESCO — corons, fosses et cités de l'ancienne Compagnie des mines de Bruay — qui structure un tourisme culturel à l'échelle du bassin de Béthune-Bruay : sites vitrines, billetterie en ligne, parcours de visite augmentés et chatbots RAG multilingues pour accueillir des visiteurs venus de Lens, Lille ou plus loin, le tout hébergé en UE.",
-          "Logistique et transports terrestres structurés par l'A26 (sortie 6 à 10 min), la gare de Calonne-Ricouart et la proximité de Lens et de Lille : applications de suivi, optimisation de tournées, tableaux de bord temps réel et recherche sémantique sur documents transport, hébergeables en UE et conformes RGPD pour des données clients et chauffeurs maîtrisées, sans dépendance à un éditeur SaaS américain.",
+          "Logistique et transports terrestres structurés par l'A26 (sortie 6 à 10 min), la gare de Calonne-Ricouart et la proximité de Lens et de Lille : applications de suivi, optimisation de tournées, tableaux de bord temps réel et recherche sémantique sur documents transport, hébergeables en UE et conformes RGPD pour des données clients et chauffeurs maîtrisées, sans dépendance à un éditeur de logiciels en ligne américain.",
         ],
         methodology: [
           {
             step: "Cadrage à Bruay-la-Buissière",
             detail:
-              "Atelier sur site — cœur de ville, zones d'activité de l'agglomération Béthune-Bruay Artois Lys Romane, ateliers de plasturgie ou sites patrimoniaux — pour cerner objectifs, parcours utilisateurs et auditer la stack et les contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — cœur de ville, zones d'activité de l'agglomération Béthune-Bruay Artois Lys Romane, ateliers de plasturgie ou sites patrimoniaux — pour cerner objectifs, parcours utilisateurs et auditer la stack et les contenus existants. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -157,7 +157,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné chez vous.",
+              "Greffe IA sur l'existant ou build IA-native : boutique e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), automatisation de devis BTP, chatbot RAG multilingue, recherche sémantique de catalogue plasturgie, agents métier. Démos hebdomadaires en visio et code versionné dans votre entreprise.",
           },
           {
             step: "Recette + mise en ligne",
@@ -167,7 +167,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
           },
         ],
         pricing: [
@@ -211,7 +211,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Vous gardez la propriété complète de vos données et de vos modèles, sans verrou ni dépendance à un éditeur SaaS américain — un point clé pour les transporteurs et commerces qui manipulent des données clients sensibles.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA signé. Vous gardez la propriété complète de vos données et de vos modèles, sans verrou ni dépendance à un éditeur de logiciels en ligne américain — un point clé pour les transporteurs et commerces qui manipulent des données clients sensibles.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
@@ -219,7 +219,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre écrit avant développement. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur les sites patrimoniaux UNESCO. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de dérive horaire cachée, périmètre écrit avant développement. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur les sites patrimoniaux UNESCO. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à un prestataire local des Hauts-de-France (Lille, Lens, Arras) ou repris en interne sans rupture.",
       },
     },
   },
@@ -227,7 +227,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour une intervention IA à Bruay-la-Buissière ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site, livré sous 5 jours ouvrés), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), interventions sur site à partir de {{price:intervention-4h|flat}} la demi-journée, coaching 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Tarifs publics, pas de devis opaque.",
     },
     {
       q: "Intervenez-vous à Bruay-la-Buissière ?",
@@ -243,7 +243,7 @@ export const BRUAY_LA_BUISSIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA.com garantit-il la conformité RGPD à Bruay-la-Buissière ?",
-      a: "Conformité RGPD intégrée dès la conception (privacy by design) : hébergement UE, anonymisation données, registre des traitements, DPA fourni. Code custom auditable, aucune dépendance opaque à un éditeur SaaS américain.",
+      a: "Conformité RGPD intégrée dès la conception (privacy by design) : hébergement UE, anonymisation données, registre des traitements, DPA fourni. Code custom auditable, aucune dépendance opaque à un éditeur de logiciels en ligne américain.",
     },
     {
       q: "Proposez-vous des formations IA pour dirigeants à Bruay-la-Buissière ?",

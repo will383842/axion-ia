@@ -61,7 +61,7 @@ export const BREAL_SOUS_MONTFORT_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les PME de services de l'ouest Rennes ?",
-      a: "Oui, nous accompagnons les PME de services et tertiaire de l'ouest rennais sur leurs cas IA : automatisation CRM, agents conversationnels client, classification documents, optimisation workflow. Confidentialité garantie, tarifs publics.",
+      a: "Oui, nous accompagnons les PME de services et tertiaire de l'ouest rennais sur leurs cas IA : automatisation CRM, agents conversationnels client, classification documents, optimisation workflow. Tarifs publics.",
     },
     {
       q: "Comment se déroule une mission IA à Bréal-sous-Montfort ?",

@@ -53,7 +53,7 @@ export const ORLY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Orly des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Économie aéroportuaire à forte contrainte de délais : transitaires et logisticiens autour de la plateforme Paris-Orly et de la zone fret de SOGARIS au sud francilien ont besoin de portails clients B2B, de suivis d'expédition en temps réel et d'agents qui qualifient les demandes 24/7 — exactement le type de site augmenté, branché sur le WMS, que nous construisons.",
           "Maintenance et services aéronautiques pointus : pour les sous-traitants techniques qui gravitent autour d'Air France Industries et des ateliers de la plateforme, nous bâtissons des plateformes métier sur mesure et des moteurs de recherche sémantique branchés sur la documentation, les catalogues de pièces et les procédures réglementaires.",
@@ -64,7 +64,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Cadrage à Orly",
             detail:
-              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const ORLY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants du fret, de la maintenance aéronautique et de l'entreposage du sud francilien, IA intégrée, branchée sur votre SI (WMS, ERP, CRM, douane).",
           },
@@ -136,10 +136,10 @@ export const ORLY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne par vos équipes orlysiennes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne par vos équipes orlysiennes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Orly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Orly des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails B2B, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie soudée à l'aéroport Paris-Orly, deuxième plateforme de France opérée par le Groupe ADP, où s'entremêlent fret, transitaires, maintenance aéronautique et un tissu dense de TPE de services et de commerces du territoire Grand-Orly Seine Bièvre. Du quartier d'affaires Cœur d'Orly aux entrepôts de la zone SENIA, nous bâtissons des outils utiles dès le premier sprint. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Orly, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Économie aéroportuaire à forte contrainte de délais : transitaires et logisticiens autour de la plateforme Paris-Orly et de la zone fret de SOGARIS au sud francilien ont besoin de portails clients B2B, de suivis d'expédition en temps réel et d'agents qui qualifient les demandes 24/7 — exactement le type de site augmenté, branché sur le WMS, que nous construisons.",
           "Maintenance et services aéronautiques pointus : pour les sous-traitants techniques qui gravitent autour d'Air France Industries et des ateliers de la plateforme, nous bâtissons des plateformes métier sur mesure et des moteurs de recherche sémantique branchés sur la documentation, les catalogues de pièces et les procédures réglementaires.",
@@ -150,7 +150,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Cadrage à Orly",
             detail:
-              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, dans vos entrepôts ou bureaux des zones d'activités proches de l'aéroport Paris-Orly — zone SENIA, Cœur d'Orly ou abords de la SOGARIS : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux logistiques. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const ORLY_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
+              "Code source, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie depuis Orly, formation et documentation à l'appui, sans verrou ni abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const ORLY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne par vos équipes orlysiennes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des outils opérés en flux tendu jour et nuit autour de la plateforme Paris-Orly. Web Vitals, performance et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Outil transférable à tout prestataire francilien ou repris en interne par vos équipes orlysiennes.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const ORLY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il sur site à Orly ?",
-      a: "Oui. Nos experts IA se déplacent à Orly et sur toute la plateforme aéroportuaire pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation.",
+      a: "Oui. Nos experts IA se déplacent à Orly et sur toute la plateforme aéroportuaire pour réaliser audits, interventions et implémentations dans vos locaux, après validation.",
     },
     {
       q: "Travaillez-vous avec les transitaires et logisticiens d'Orly ?",

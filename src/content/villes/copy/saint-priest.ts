@@ -53,10 +53,10 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Saint-Priest, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour le tissu industriel et logistique le plus dense de l'est lyonnais : sous-traitants mécaniques et du travail des métaux de la ZI Mi-Plaine (2e zone industrielle de France par l'emploi), prestataires logistiques et de commerce de gros, PME tech et bureaux d'études du Parc Technologique de Lyon-Porte des Alpes, fournisseurs gravitant autour de Renault Trucks, Montabert ou Boehringer Ingelheim. Vitrines de devis B2B, portails fournisseurs, configurateurs techniques, espaces clients connectés à l'ERP : du code sur mesure, un chatbot RAG nourri de vos catalogues et fiches techniques, hébergement en Union européenne et conformité RGPD dès la conception.",
+        hero: "À Saint-Priest, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour le tissu industriel et logistique le plus dense de l'est lyonnais : sous-traitants mécaniques et du travail des métaux de la ZI Mi-Plaine (2e zone industrielle de France par l'emploi), prestataires logistiques et de commerce de gros, PME tech et bureaux d'études du Parc Technologique de Lyon-Porte des Alpes, fournisseurs gravitant autour de Renault Trucks, Montabert ou Boehringer Ingelheim. Vitrines de devis B2B, portails fournisseurs, configurateurs techniques, espaces clients connectés à l'ERP : du code sur mesure, un chatbot RAG nourri de vos catalogues et fiches techniques, hébergement en Union européenne et conformité RGPD dès la conception.",
         whyHere: [
           "La ZI Mi-Plaine de Saint-Priest concentre des centaines de sous-traitants mécaniques, métalliers et logisticiens dont le site web se résume souvent à une plaquette : nous le transformons en outil de captation de devis B2B et de qualification des demandes d'appels d'offres des donneurs d'ordre.",
-          "Les PME tech et bureaux d'études du Parc Technologique de Lyon (écosystème Renault Trucks, Boehringer Ingelheim, Schneider Electric, Capgemini) attendent des plateformes rapides, sobres et documentées — pas des sites marketing : nous livrons des SaaS métier avec recherche sémantique sur vos référentiels techniques.",
+          "Les PME tech et bureaux d'études du Parc Technologique de Lyon (écosystème Renault Trucks, Boehringer Ingelheim, Schneider Electric, Capgemini) attendent des plateformes rapides, sobres et documentées — pas des sites marketing : nous livrons des logiciels en ligne métier avec recherche sémantique sur vos référentiels techniques.",
           "Le territoire vit de la logistique et du commerce de gros (un des 4 pôles de Mi-Plaine) : nous équipons les transporteurs et grossistes d'espaces clients connectés (suivi de commandes, demandes de cotation, catalogue produits indexé pour l'IA), pensés pour les flux de l'aéroport Lyon-Saint-Exupéry et de la rocade est.",
           "Industriels comme Montabert ou Gattefossé travaillent sur des gammes techniques complexes : nous construisons configurateurs et portails fournisseurs alimentés par vos nomenclatures, avec un chatbot capable de répondre sur vos fiches produits, certifications et délais.",
         ],
@@ -74,7 +74,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
           {
             step: "Développement & IA",
             detail:
-              "Intégration du site ou de la plateforme SaaS avec chatbot RAG entraîné sur vos catalogues, fiches produits et certifications, recherche sémantique, génération assistée de contenu. Connexions à votre ERP/CRM lorsque c'est pertinent (suivi commandes, espace fournisseur).",
+              "Intégration du site ou de la plateforme en ligne avec chatbot RAG entraîné sur vos catalogues, fiches produits et certifications, recherche sémantique, génération assistée de contenu. Connexions à votre ERP/CRM lorsque c'est pertinent (suivi commandes, espace fournisseur).",
           },
           {
             step: "Recette & conformité",
@@ -102,7 +102,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS métier sur mesure",
+            price: "Plateforme en ligne métier sur mesure",
             detail:
               "Pour les ETI industrielles et tech du Parc Technologique de Lyon : application IA-native connectée à l'ERP, recherche sémantique sur référentiels, agents conversationnels, portail fournisseurs multi-sites.",
           },
@@ -124,7 +124,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous de l'e-commerce et de l'UX/UI mobile, ou seulement des sites techniques ?",
-            a: "Les deux. Nous couvrons l'UX/UI mobile-first, l'e-commerce multi-CMS (ou headless), les espaces clients et les plateformes SaaS sur mesure. Une boutique de pièces pour un grossiste de Mi-Plaine et un portail fournisseur connecté pour une PME du Parc Technologique relèvent du même savoir-faire chez nous.",
+            a: "Les deux. Nous couvrons l'UX/UI mobile-first, l'e-commerce multi-CMS (ou headless), les espaces clients et les plateformes en ligne sur mesure. Une boutique de pièces pour un grossiste de Mi-Plaine et un portail fournisseur connecté pour une PME du Parc Technologique relèvent du même savoir-faire chez nous.",
           },
           {
             q: "Où sont hébergées les données et le site est-il conforme RGPD ?",
@@ -136,13 +136,13 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, scope écrit avant signature. Sites et plateformes construits pour la performance (Web Vitals stricts) et la citabilité par les moteurs IA. Hébergement en Union européenne, conformité RGPD et AI Act cadrées dès la conception. Aucun verrou éditeur : code, contenus et données restent les vôtres, transférables à tout intégrateur de la métropole lyonnaise. Votre équipe est formée à l'édition et au pilotage du chatbot pour rester autonome après la mise en ligne.",
+          "Devis selon la complexité, scope écrit avant signature. Sites et plateformes construits pour la performance (Web Vitals stricts) et la citabilité par les moteurs IA. Hébergement en Union européenne, conformité RGPD et AI Act cadrées dès la conception. Aucun verrou éditeur : code, contenus et données restent les vôtres, transférables à tout intégrateur de la métropole lyonnaise. Votre équipe est formée à l'édition et au pilotage du chatbot pour rester autonome après la mise en ligne.",
       },
       en: {
-        hero: "In Saint-Priest, Axion-IA.com builds AI-augmented websites and SaaS platforms for the densest industrial and logistics fabric in eastern Lyon: mechanical and metalworking subcontractors of the ZI Mi-Plaine (France's second largest industrial zone by employment), logistics and wholesale operators, tech SMEs and engineering offices of the Parc Technologique de Lyon-Porte des Alpes, suppliers orbiting Renault Trucks, Montabert or Boehringer Ingelheim. B2B quote front-ends, supplier portals, technical configurators, customer areas connected to your ERP: custom code, a RAG chatbot fed with your catalogues and datasheets, hosting in the European Union and GDPR compliance by design.",
+        hero: "In Saint-Priest, Axion-IA.com builds AI-augmented websites and online software platforms for the densest industrial and logistics fabric in eastern Lyon: mechanical and metalworking subcontractors of the ZI Mi-Plaine (France's second largest industrial zone by employment), logistics and wholesale operators, tech SMEs and engineering offices of the Parc Technologique de Lyon-Porte des Alpes, suppliers orbiting Renault Trucks, Montabert or Boehringer Ingelheim. B2B quote front-ends, supplier portals, technical configurators, customer areas connected to your ERP: custom code, a RAG chatbot fed with your catalogues and datasheets, hosting in the European Union and GDPR compliance by design.",
         whyHere: [
           "Saint-Priest's ZI Mi-Plaine concentrates hundreds of mechanical subcontractors, metalworkers and logistics firms whose website is often just a brochure: we turn it into a tool for capturing B2B quotes and qualifying the tender requests from prime contractors.",
-          "The tech SMEs and engineering offices of the Parc Technologique de Lyon (Renault Trucks, Boehringer Ingelheim, Schneider Electric, Capgemini ecosystem) expect fast, lean, documented platforms — not marketing sites: we deliver business SaaS with semantic search over your technical references.",
+          "The tech SMEs and engineering offices of the Parc Technologique de Lyon (Renault Trucks, Boehringer Ingelheim, Schneider Electric, Capgemini ecosystem) expect fast, lean, documented platforms — not marketing sites: we deliver business online software with semantic search over your technical references.",
           "The territory lives on logistics and wholesale trade (one of Mi-Plaine's 4 hubs): we equip carriers and wholesalers with connected customer areas (order tracking, quotation requests, AI-indexed product catalogue), designed for the flows of Lyon-Saint-Exupéry airport and the eastern ring road.",
           "Manufacturers like Montabert or Gattefossé work on complex technical ranges: we build configurators and supplier portals fed by your bills of materials, with a chatbot able to answer on your datasheets, certifications and lead times.",
         ],
@@ -242,7 +242,7 @@ export const SAINT_PRIEST_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Saint-Priest ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
+      a: "Nous visons un démarrage après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Saint-Priest ?",

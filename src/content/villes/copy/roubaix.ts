@@ -140,7 +140,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -236,7 +236,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -245,10 +245,10 @@ export const ROUBAIX_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Roubaix est le berceau historique de la vente par correspondance française devenu pôle e-commerce, RetailTech et cloud souverain : La Redoute et Damart y ont leur siège, OVHcloud y est né en 1999 et y exploite ses datacenters RBX, et Blanchemaille by EuraTechnologies — l'incubateur 100 % e-commerce installé dans les anciens locaux de La Redoute — y concentre une cinquantaine de jeunes pousses du commerce connecté. Axion-IA.com conçoit à Roubaix des sites web et des plateformes SaaS augmentés par l'IA pour ce tissu : marchands en ligne, RetailTech de Blanchemaille, acteurs textile de l'écoquartier de l'Union et PME de distribution. UX/UI, mobile, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) — code sur mesure, hébergement en Union européenne conforme RGPD, zéro dépendance éditeur.",
+        hero: "Roubaix est le berceau historique de la vente par correspondance française devenu pôle e-commerce, RetailTech et cloud souverain : La Redoute et Damart y ont leur siège, OVHcloud y est né en 1999 et y exploite ses datacenters RBX, et Blanchemaille by EuraTechnologies — l'incubateur 100 % e-commerce installé dans les anciens locaux de La Redoute — y concentre une cinquantaine de jeunes pousses du commerce connecté. Axion-IA.com conçoit à Roubaix des sites web et des plateformes logicielles augmentés par l'IA pour ce tissu : marchands en ligne, RetailTech de Blanchemaille, acteurs textile de l'écoquartier de l'Union et PME de distribution. UX/UI, mobile, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) — code sur mesure, hébergement en Union européenne conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Roubaix concentre l'héritage VPC reconverti en e-commerce : La Redoute (siège + centre logistique automatisé Quai 30) et Damart (catalogue lancé en 1954) y côtoient une nouvelle génération de marchands en ligne — nos plateformes IA s'adressent directement à ce socle distribution.",
-          "Blanchemaille by EuraTechnologies, incubateur RetailTech 100 % e-commerce installé dans les anciens locaux de La Redoute, regroupe une cinquantaine de structures du commerce connecté : nous y construisons des SaaS IA-native (search sémantique, recommandation, agents conversationnels) pour scale-ups et éditeurs.",
+          "Blanchemaille by EuraTechnologies, incubateur RetailTech 100 % e-commerce installé dans les anciens locaux de La Redoute, regroupe une cinquantaine de structures du commerce connecté : nous y construisons des logiciels en ligne IA-native (search sémantique, recommandation, agents conversationnels) pour scale-ups et éditeurs.",
           "OVHcloud, né et siégeant à Roubaix avec ses datacenters RBX et le label SecNumCloud, fait de la souveraineté un réflexe local : nous hébergeons en Union européenne et savons cibler une infrastructure cloud souveraine quand le métier l'exige.",
           "L'écoquartier de l'Union (CETI textiles innovants, Plaine Images industries créatives, à cheval Roubaix-Tourcoing-Wattrelos) génère des besoins de plateformes métier : configurateurs produit, portails B2B textile, sites contenu pour studios image et jeu vidéo.",
         ],
@@ -266,7 +266,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           {
             step: "Développement & briques IA",
             detail:
-              "Développement du site ou SaaS avec intégration des composants IA — search sémantique sur le catalogue, chatbot RAG sur vos fiches produit et FAQ, agents de génération de contenu ou de relance — branchés sur vos données réelles, pas sur des démos.",
+              "Développement du site ou logiciel en ligne avec intégration des composants IA — search sémantique sur le catalogue, chatbot RAG sur vos fiches produit et FAQ, agents de génération de contenu ou de relance — branchés sur vos données réelles, pas sur des démos.",
           },
           {
             step: "Intégration & hébergement souverain",
@@ -294,9 +294,9 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier IA-native",
+            price: "Logiciel en ligne métier IA-native",
             detail:
-              "Pour scale-ups RetailTech de Blanchemaille, acteurs textile du CETI/Union ou ETI de distribution : plateforme SaaS sur mesure (portail B2B, configurateur, agents), architecture scalable et gouvernance des données.",
+              "Pour scale-ups RetailTech de Blanchemaille, acteurs textile du CETI/Union ou ETI de distribution : plateforme en ligne sur mesure (portail B2B, configurateur, agents), architecture scalable et gouvernance des données.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -312,7 +312,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les startups RetailTech de Blanchemaille by EuraTechnologies ?",
-            a: "Oui. Blanchemaille, l'incubateur 100 % e-commerce installé dans les anciens locaux de La Redoute, regroupe une cinquantaine de structures du commerce connecté. Nous y construisons des SaaS IA-native : search sémantique, agents conversationnels, copilotes produit — code custom, architecture scalable, sans dépendance éditeur.",
+            a: "Oui. Blanchemaille, l'incubateur 100 % e-commerce installé dans les anciens locaux de La Redoute, regroupe une cinquantaine de structures du commerce connecté. Nous y construisons des logiciels en ligne IA-native : search sémantique, agents conversationnels, copilotes produit — code custom, architecture scalable, sans dépendance éditeur.",
           },
           {
             q: "Pouvez-vous héberger sur une infrastructure souveraine type OVHcloud ?",
@@ -328,7 +328,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement Axion-IA.com à Roubaix : devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Conception UX/UI et mobile-first, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) développées sur vos données réelles. Hébergement en Union européenne conforme RGPD par défaut, infrastructure cloud souveraine type OVHcloud/SecNumCloud disponible selon votre métier. Code et contenus vous appartiennent, sans dépendance éditeur : la plateforme reste reprenable en interne ou par tout intégrateur de la métropole lilloise.",
+          "Engagement Axion-IA.com à Roubaix : devis remis selon la complexité, périmètre et livrables définis avant signature. Conception UX/UI et mobile-first, e-commerce multi-CMS et briques IA (recherche sémantique, chatbot RAG, agents) développées sur vos données réelles. Hébergement en Union européenne conforme RGPD par défaut, infrastructure cloud souveraine type OVHcloud/SecNumCloud disponible selon votre métier. Code et contenus vous appartiennent, sans dépendance éditeur : la plateforme reste reprenable en interne ou par tout intégrateur de la métropole lilloise.",
       },
       en: {
         hero: "Roubaix is the historic cradle of French mail-order retail turned e-commerce, RetailTech and sovereign-cloud hub: La Redoute and Damart are headquartered here, OVHcloud was founded here in 1999 and runs its RBX datacenters here, and Blanchemaille by EuraTechnologies — the 100% e-commerce incubator set up in La Redoute's former premises — gathers some fifty connected-commerce startups. In Roubaix, Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: online merchants, Blanchemaille RetailTech, textile players of the Union eco-district and distribution SMEs. UX/UI, mobile, multi-CMS e-commerce and AI building blocks (semantic search, RAG chatbot, agents) — custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
@@ -406,7 +406,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we get a quote?",
-            a: "We deliver a quote from 24 to 48 h depending on project complexity, after a framing exchange on site in Roubaix or by video. The quote details the UX/UI scope, the CMS or custom stack choice, the AI building blocks and the chosen hosting.",
+            a: "We deliver a quote depending on project complexity, after a framing exchange on site in Roubaix or by video. The quote details the UX/UI scope, the CMS or custom stack choice, the AI building blocks and the chosen hosting.",
           },
           {
             q: "Do we own the site and the code in the end?",
@@ -414,7 +414,7 @@ export const ROUBAIX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Axion-IA.com commitment in Roubaix: quote delivered from 24 to 48 h depending on complexity, scope and deliverables defined before signature. UX/UI and mobile-first design, multi-CMS e-commerce and AI building blocks (semantic search, RAG chatbot, agents) developed on your real data. EU hosting GDPR-compliant by default, sovereign cloud infrastructure such as OVHcloud/SecNumCloud available depending on your business. Code and content belong to you, with no vendor lock-in: the platform remains reclaimable in-house or by any integrator of the Lille metropolitan area.",
+          "Axion-IA.com commitment in Roubaix: quote delivered depending on complexity, scope and deliverables defined before signature. UX/UI and mobile-first design, multi-CMS e-commerce and AI building blocks (semantic search, RAG chatbot, agents) developed on your real data. EU hosting GDPR-compliant by default, sovereign cloud infrastructure such as OVHcloud/SecNumCloud available depending on your business. Code and content belong to you, with no vendor lock-in: the platform remains reclaimable in-house or by any integrator of the Lille metropolitan area.",
       },
     },
   },
@@ -422,7 +422,7 @@ export const ROUBAIX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Roubaix pour les audits et interventions ?",
-      a: "Oui. Williams et l'équipe Axion-IA.com interviennent sur site à Roubaix pour les audits, interventions collectives et implémentations. Le format présentiel est privilégié pour les sessions de travail sur vos outils et données réels. Les échanges de cadrage peuvent se tenir en visioconférence selon votre préférence.",
+      a: "Oui. Notre équipe intervient sur site à Roubaix pour les audits, interventions collectives et implémentations. Le format présentiel est privilégié pour les sessions de travail sur vos outils et données réels. Les échanges de cadrage peuvent se tenir en visioconférence selon votre préférence.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA d'une PME roubaisienne ?",

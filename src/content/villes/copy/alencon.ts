@@ -10,17 +10,17 @@ export const ALENCON_COPY: VilleCopy = {
     "Axion-IA.com accompagne les TPE et PME d'Alençon, préfecture de l'Orne et capitale historique de la dentelle au point d'Alençon (UNESCO 2010). Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des sous-traitants automobiles de l'écosystème Faurecia, des PME agroalimentaires de la plaine d'Alençon (lait, viande, céréales normandes), des artisans textile-patrimoine du centre historique, des acteurs BTP rénovation, du commerce indépendant et des structures de santé (Polyclinique de l'Orne, EHPAD). Position charnière Normandie / Pays-de-la-Loire à 50 km du Mans, 100 km de Caen et 200 km de Paris via l'A28. Quelques ETI locales (Faurecia, MPO) complètent ce tissu mixte.",
   seoHook: "sous-traitance auto & agroalimentaire",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alençon (Orne, Normandie) pour auditer, déployer et accompagner les TPE et PME dans leur intégration de l'intelligence artificielle. Nous travaillons sur le tissu local réel : sous-traitance automobile (écosystème Faurecia, équipementiers rang 1 Renault et Stellantis), PME agroalimentaires (lait, viande, céréales de la plaine d'Alençon), artisanat dentelle et textile patrimoine, BTP rénovation du bâti historique, commerce centre-ville, services aux entreprises et santé (Polyclinique de l'Orne, EHPAD du département). Williams intervient sur site à Alençon sous 5 jours ouvrés. Tarifs publics consultables sur la page pricing.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alençon (Orne, Normandie) pour auditer, déployer et accompagner les TPE et PME dans leur intégration de l'intelligence artificielle. Nous travaillons sur le tissu local réel : sous-traitance automobile (écosystème Faurecia, équipementiers rang 1 Renault et Stellantis), PME agroalimentaires (lait, viande, céréales de la plaine d'Alençon), artisanat dentelle et textile patrimoine, BTP rénovation du bâti historique, commerce centre-ville, services aux entreprises et santé (Polyclinique de l'Orne, EHPAD du département). Notre équipe intervient sur site à Alençon. Tarifs publics consultables sur la page pricing.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alençon (Orne, Normandie) pour auditer, déployer et accompagner les TPE et PME dans leur intégration de l'intelligence artificielle. Nous travaillons sur le tissu local réel : sous-traitance automobile (écosystème Faurecia, équipementiers rang 1 Renault et Stellantis), PME agroalimentaires (lait, viande, céréales de la plaine d'Alençon), artisanat dentelle et textile patrimoine, BTP rénovation du bâti historique, commerce centre-ville, services aux entreprises et santé (Polyclinique de l'Orne, EHPAD du département). Williams intervient sur site à Alençon sous 5 jours ouvrés. Tarifs publics consultables sur la page pricing.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Alençon (Orne, Normandie) pour auditer, déployer et accompagner les TPE et PME dans leur intégration de l'intelligence artificielle. Nous travaillons sur le tissu local réel : sous-traitance automobile (écosystème Faurecia, équipementiers rang 1 Renault et Stellantis), PME agroalimentaires (lait, viande, céréales de la plaine d'Alençon), artisanat dentelle et textile patrimoine, BTP rénovation du bâti historique, commerce centre-ville, services aux entreprises et santé (Polyclinique de l'Orne, EHPAD du département). Notre équipe intervient sur site à Alençon. Tarifs publics consultables sur la page pricing.",
   ecosystemFr:
     "Alençon, 26 000 habitants intra-muros et 50 000 en agglomération, est la préfecture de l'Orne et un carrefour économique entre Normandie et Pays-de-la-Loire. Le tissu local repose sur quatre piliers : sous-traitance automobile structurée autour de Faurecia (équipementier rang 1 Renault et Stellantis) et son réseau d'équipementiers ; agroalimentaire ancré dans la plaine d'Alençon avec le lait, la viande bovine normande et les céréales, en lien avec Lactalis à Laval (70 km) ; artisanat textile-patrimoine héritier de la dentelle au point d'Alençon inscrite UNESCO 2010 ; santé avec la Polyclinique de l'Orne et un maillage dense d'EHPAD lié au vieillissement départemental. S'y ajoutent un commerce de centre historique (Basilique Notre-Dame, Maison d'Ozé, Musée de la Dentelle, maison natale de Sainte Thérèse de Lisieux) et un secteur BTP rénovation du bâti normand. MPO et Faurecia complètent ce paysage à dominante TPE-PME.",
   ecosystemEn:
     "Alençon, 26 000 habitants intra-muros et 50 000 en agglomération, est la préfecture de l'Orne et un carrefour économique entre Normandie et Pays-de-la-Loire. Le tissu local repose sur quatre piliers : sous-traitance automobile structurée autour de Faurecia (équipementier rang 1 Renault et Stellantis) et son réseau d'équipementiers ; agroalimentaire ancré dans la plaine d'Alençon avec le lait, la viande bovine normande et les céréales, en lien avec Lactalis à Laval (70 km) ; artisanat textile-patrimoine héritier de la dentelle au point d'Alençon inscrite UNESCO 2010 ; santé avec la Polyclinique de l'Orne et un maillage dense d'EHPAD lié au vieillissement départemental. S'y ajoutent un commerce de centre historique (Basilique Notre-Dame, Maison d'Ozé, Musée de la Dentelle, maison natale de Sainte Thérèse de Lisieux) et un secteur BTP rénovation du bâti normand. Quelques ETI locales (MPO, Faurecia) complètent ce paysage à dominante TPE-PME.",
   distancesFr:
-    "Alençon est positionnée à 50 km du Mans (Sarthe) et de sa gare TGV, 100 km de Caen, 150 km de Rennes et 200 km de Paris par l'autoroute A28. La gare SNCF d'Alençon relie Paris en 2 h via Le Mans, ce qui permet un déplacement sur site sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+    "Alençon est positionnée à 50 km du Mans (Sarthe) et de sa gare TGV, 100 km de Caen, 150 km de Rennes et 200 km de Paris par l'autoroute A28. La gare SNCF d'Alençon relie Paris en 2 h via Le Mans, ce qui permet un déplacement sur site. Nous intervenons partout en France, dans vos locaux.",
   distancesEn:
-    "Alençon est positionnée à 50 km du Mans (Sarthe) et de sa gare TGV, 100 km de Caen, 150 km de Rennes et 200 km de Paris par l'autoroute A28. La gare SNCF d'Alençon relie Paris en 2 h via Le Mans, ce qui permet un déplacement sur site sous 5 jours ouvrés. Nous intervenons partout en France, dans vos locaux.",
+    "Alençon est positionnée à 50 km du Mans (Sarthe) et de sa gare TGV, 100 km de Caen, 150 km de Rennes et 200 km de Paris par l'autoroute A28. La gare SNCF d'Alençon relie Paris en 2 h via Le Mans, ce qui permet un déplacement sur site. Nous intervenons partout en France, dans vos locaux.",
   topSectorsNaf: [
     "Sous-traitance automobile (équipementiers Faurecia, Renault, Stellantis)",
     "Agroalimentaire normand (lait, viande bovine, céréales plaine d'Alençon)",
@@ -46,14 +46,14 @@ export const ALENCON_COPY: VilleCopy = {
       en: "Accompagnement individuel un-à-un d'un dirigeant alençonnais : montée en compétence IA d'un chef d'entreprise sous-traitance auto, d'un patron de PME agroalimentaire ou d'un responsable d'EHPAD, en visio ou sur site.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés et plateformes SaaS IA sur mesure pour les TPE-PME d'Alençon : vitrine artisans dentelle et patrimoine, outil métier sous-traitance auto, portail traçabilité agroalimentaire ou prise de rendez-vous santé.",
-      en: "Sites web augmentés et plateformes SaaS IA sur mesure pour les TPE-PME d'Alençon : vitrine artisans dentelle et patrimoine, outil métier sous-traitance auto, portail traçabilité agroalimentaire ou prise de rendez-vous santé.",
+      fr: "Sites web augmentés et plateformes en ligne IA sur mesure pour les TPE-PME d'Alençon : vitrine artisans dentelle et patrimoine, outil métier sous-traitance auto, portail traçabilité agroalimentaire ou prise de rendez-vous santé.",
+      en: "Sites web augmentés et plateformes en ligne IA sur mesure pour les TPE-PME d'Alençon : vitrine artisans dentelle et patrimoine, outil métier sous-traitance auto, portail traçabilité agroalimentaire ou prise de rendez-vous santé.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Alençon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de l'Orne (26 000 habitants intra-muros, 50 000 en agglomération), carrefour entre Normandie et Pays-de-la-Loire à 50 km du Mans et de sa gare TGV, où le tissu mêle sous-traitance automobile de l'écosystème Faurecia, agroalimentaire de la plaine d'Alençon, presses optiques MPO, artisanat héritier de la dentelle au point d'Alençon (UNESCO 2010) et santé départementale. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Alençon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Alençon des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de l'Orne (26 000 habitants intra-muros, 50 000 en agglomération), carrefour entre Normandie et Pays-de-la-Loire à 50 km du Mans et de sa gare TGV, où le tissu mêle sous-traitance automobile de l'écosystème Faurecia, agroalimentaire de la plaine d'Alençon, presses optiques MPO, artisanat héritier de la dentelle au point d'Alençon (UNESCO 2010) et santé départementale. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Alençon, itérations à distance.",
         whyHere: [
           "Sous-traitance automobile rang 1 et rang 2 (écosystème Faurecia, équipementiers de Renault et Stellantis) le long de l'A28 : on construit des portails qualité, des outils de pilotage de production et des tableaux de bord clients connectés à votre MES, avec maintenance prédictive et contrôle visuel augmentés à l'IA pour réduire les rebuts en ligne.",
           "Agroalimentaire de la plaine d'Alençon (lait, viande bovine normande, céréales) relié aux filières régionales et à Lactalis à Laval (70 km) : on développe des portails de traçabilité produit, des plateformes fournisseurs et des recherches sémantiques sur vos référentiels qualité, du champ jusqu'à la commande client en ligne.",
@@ -64,7 +64,7 @@ export const ALENCON_COPY: VilleCopy = {
           {
             step: "Cadrage à Alençon",
             detail:
-              "Atelier sur site — centre historique autour de la Basilique Notre-Dame, zones d'activité de l'agglomération, sites industriels des sous-traitants auto le long de l'A28 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre historique autour de la Basilique Notre-Dame, zones d'activité de l'agglomération, sites industriels des sous-traitants auto le long de l'A28 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const ALENCON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const ALENCON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour un équipementier de l'écosystème Faurecia, MPO ou une ETI agroalimentaire : pilotage qualité, traçabilité, contrôle visuel, IA intégrée, branchée sur votre SI (CRM, ERP, MES) et vos référentiels normalisés.",
           },
@@ -136,10 +136,10 @@ export const ALENCON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison marchande ou en flux industriel continu. Web Vitals et accessibilité contrôlés et tenus au vert à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, projet transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par vos équipes à tout moment.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison marchande ou en flux industriel continu. Web Vitals et accessibilité contrôlés et tenus au vert à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, projet transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par vos équipes à tout moment.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Alençon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de l'Orne (26 000 habitants intra-muros, 50 000 en agglomération), carrefour entre Normandie et Pays-de-la-Loire à 50 km du Mans et de sa gare TGV, où le tissu mêle sous-traitance automobile de l'écosystème Faurecia, agroalimentaire de la plaine d'Alençon, presses optiques MPO, artisanat héritier de la dentelle au point d'Alençon (UNESCO 2010) et santé départementale. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Alençon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Alençon des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la préfecture de l'Orne (26 000 habitants intra-muros, 50 000 en agglomération), carrefour entre Normandie et Pays-de-la-Loire à 50 km du Mans et de sa gare TGV, où le tissu mêle sous-traitance automobile de l'écosystème Faurecia, agroalimentaire de la plaine d'Alençon, presses optiques MPO, artisanat héritier de la dentelle au point d'Alençon (UNESCO 2010) et santé départementale. Devis selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Alençon, itérations à distance.",
         whyHere: [
           "Sous-traitance automobile rang 1 et rang 2 (écosystème Faurecia, équipementiers de Renault et Stellantis) le long de l'A28 : on construit des portails qualité, des outils de pilotage de production et des tableaux de bord clients connectés à votre MES, avec maintenance prédictive et contrôle visuel augmentés à l'IA pour réduire les rebuts en ligne.",
           "Agroalimentaire de la plaine d'Alençon (lait, viande bovine normande, céréales) relié aux filières régionales et à Lactalis à Laval (70 km) : on développe des portails de traçabilité produit, des plateformes fournisseurs et des recherches sémantiques sur vos référentiels qualité, du champ jusqu'à la commande client en ligne.",
@@ -150,7 +150,7 @@ export const ALENCON_COPY: VilleCopy = {
           {
             step: "Cadrage à Alençon",
             detail:
-              "Atelier sur site — centre historique autour de la Basilique Notre-Dame, zones d'activité de l'agglomération, sites industriels des sous-traitants auto le long de l'A28 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre historique autour de la Basilique Notre-Dame, zones d'activité de l'agglomération, sites industriels des sous-traitants auto le long de l'A28 : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes métier. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const ALENCON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
+              "Code, bases et modèles livrés dans votre entreprise, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par votre service informatique.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const ALENCON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison marchande ou en flux industriel continu. Web Vitals et accessibilité contrôlés et tenus au vert à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, projet transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par vos équipes à tout moment.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas d'abonnement imposé. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison marchande ou en flux industriel continu. Web Vitals et accessibilité contrôlés et tenus au vert à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, projet transférable à tout prestataire local de l'Orne, du Mans ou de Caen, ou repris en interne par vos équipes à tout moment.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const ALENCON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à Alençon ?",
-      a: "Oui. Nous intervenons sur site à Alençon, préfecture de l'Orne, comme partout en France. Le délai standard d'intervention est de 5 jours ouvrés après validation de la prestation, avec confirmation écrite des horaires d'intervention sur site.",
+      a: "Oui. Nous intervenons sur site à Alençon, préfecture de l'Orne, comme partout en France. Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants automobiles de Faurecia à Alençon ?",

@@ -5,10 +5,10 @@
 import type { VilleCopy } from "./types";
 
 const PITCH_FR =
-  "Axion-IA.com accompagne les TPE et PME d'Illkirch-Graffenstaden, troisième commune de l'Eurométropole de Strasbourg avec 27 872 habitants. Williams intervient sur site auprès des entreprises du Parc d'Innovation, des artisans du sud strasbourgeois et des PME bas-rhinoises pour livrer du code custom — Python ou TypeScript — propriétaire, documenté, sans dépendance no-code.";
+  "Axion-IA.com accompagne les TPE et PME d'Illkirch-Graffenstaden, troisième commune de l'Eurométropole de Strasbourg avec 27 872 habitants. Notre équipe intervient sur site auprès des entreprises du Parc d'Innovation, des artisans du sud strasbourgeois et des PME bas-rhinoises pour livrer du code custom — Python ou TypeScript — propriétaire, documenté, sans dépendance à des outils à assembler.";
 
 const DIRECT_ANSWER_FR =
-  "Axion-IA.com intervient à Illkirch-Graffenstaden pour les TPE et PME bas-rhinoises : entreprises biotech et logicielles du Parc d'Innovation, artisans et commerçants du centre, sous-traitants industriels gravitant autour de Flender-Graffenstaden et du tissu mécanique alsacien, professions libérales et cabinets de la Krimmeri à Graffenstaden. Williams cadre les besoins sur site, livrer du code custom et former l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, 1-à-1 {{price:intervention-dirigeants|flat}}.";
+  "Axion-IA.com intervient à Illkirch-Graffenstaden pour les TPE et PME bas-rhinoises : entreprises biotech et logicielles du Parc d'Innovation, artisans et commerçants du centre, sous-traitants industriels gravitant autour de Flender-Graffenstaden et du tissu mécanique alsacien, professions libérales et cabinets de la Krimmeri à Graffenstaden. Notre équipe cadre les besoins sur site, livre du code custom et forme l'équipe. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, 1-à-1 {{price:intervention-dirigeants|flat}}.";
 
 const ECOSYSTEM_FR =
   "Illkirch-Graffenstaden est la troisième commune de l'Eurométropole de Strasbourg avec 27 872 habitants (Insee 2023, densité 1 255 hab/km²). L'économie locale repose sur le Parc d'Innovation d'Illkirch (biotech, IT, cluster Alsace BioValley), des employeurs industriels historiques comme Flender-Graffenstaden (mécanique) et un tissu de TPE-PME en R&D, ingénierie et services. La proximité de l'Université de Strasbourg, de l'École nationale supérieure de physique et de l'IUT Robert-Schuman alimente le bassin de talents.";
@@ -39,8 +39,8 @@ const VILLE_COPY: VilleCopy = {
       en: "Audit sur place à Illkirch-Graffenstaden pour TPE et PME du Parc d'Innovation ou du tissu industriel : 4 heures sur site, cartographie des processus chronophages (reporting R&D, suivi sous-traitance, devis), plan d'action chiffré. {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Formation collective à Illkirch-Graffenstaden pour PME alsaciennes : automatisation devis-relances, OCR factures multilingues FR-DE, suivi qualité production. Code custom livré, pas de SaaS verrouillant. Dès {{price:intervention-4h|flat}}.",
-      en: "Formation collective à Illkirch-Graffenstaden pour PME alsaciennes : automatisation devis-relances, OCR factures multilingues FR-DE, suivi qualité production. Code custom livré, pas de SaaS verrouillant. Dès {{price:intervention-4h|flat}}.",
+      fr: "Formation collective à Illkirch-Graffenstaden pour PME alsaciennes : automatisation devis-relances, OCR factures multilingues FR-DE, suivi qualité production. Code custom livré, pas de logiciels en ligne verrouillant. Dès {{price:intervention-4h|flat}}.",
+      en: "Formation collective à Illkirch-Graffenstaden pour PME alsaciennes : automatisation devis-relances, OCR factures multilingues FR-DE, suivi qualité production. Code custom livré, pas de logiciels en ligne verrouillant. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation d'agents IA à Illkirch-Graffenstaden pour PME bas-rhinoises : tri automatique des emails clients multilingues, génération de comptes rendus R&D, intégration ERP-CRM existant. Tarifs publics, devis sur cadrage.",
@@ -54,12 +54,12 @@ const VILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Illkirch-Graffenstaden, 3e commune de l'Eurométropole de Strasbourg, abrite le Parc d'Innovation d'Illkirch (P2I) : plus de 110 hectares, près de 7 000 personnes, et une densité rare de biotech — Transgene (immunothérapie du cancer), Biosynex (tests de diagnostic rapide), Polyplus-Transfection (délivrance d'acides nucléiques), Domain Therapeutics, ABL Europe — adossées à l'IGBMC et au Pôle API. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces sciences du vivant, pour l'industrie de précision (Flender-Graffenstaden) et pour les PME du sud strasbourgeois : code custom, hébergement UE/RGPD, zéro dépendance no-code.",
+        hero: "Illkirch-Graffenstaden, 3e commune de l'Eurométropole de Strasbourg, abrite le Parc d'Innovation d'Illkirch (P2I) : plus de 110 hectares, près de 7 000 personnes, et une densité rare de biotech — Transgene (immunothérapie du cancer), Biosynex (tests de diagnostic rapide), Polyplus-Transfection (délivrance d'acides nucléiques), Domain Therapeutics, ABL Europe — adossées à l'IGBMC et au Pôle API. Axion-IA.com y conçoit des sites web et plateformes en ligne augmentés par l'IA pour ces sciences du vivant, pour l'industrie de précision (Flender-Graffenstaden) et pour les PME du sud strasbourgeois : code custom, hébergement UE/RGPD, zéro dépendance à des outils à assembler.",
         whyHere: [
           "Le Parc d'Innovation concentre des biotech aux besoins web et data très spécifiques : portails investisseurs et data-rooms pour sociétés cotées (Transgene, Biosynex), catalogues e-commerce de réactifs et kits (Polyplus-Transfection, Alsachim), portails scientifiques bilingues FR-EN pour une distribution mondiale. On code ces plateformes sur mesure, pas sur un template recyclé.",
           "L'écosystème santé exige une rigueur documentaire que peu d'agences gèrent : mentions de dispositifs médicaux, conformité aux communications réglementées, traçabilité des contenus produits/lots. Nos sites intègrent une couche IA de génération et de relecture assistée alignée sur ces contraintes (ANSM, EMA, marquage CE).",
           "L'industrie de précision locale — Flender-Graffenstaden, engrenages et multiplicateurs turbo pour le pétrole & gaz mondial, 123 M€ de CA — a besoin de configurateurs techniques, de portails pièces/SAV et de moteurs de recherche sémantique sur catalogues lourds. On déploie du search IA (RAG) sur ces référentiels, pas une simple vitrine.",
-          "Le campus IGBMC / ESBS / TPS et l'IUT Robert-Schuman alimentent un vivier de spin-offs et de start-ups deep-tech qui passent du labo au marché. Pour elles, on construit des MVP SaaS IA-native (chatbots RAG, agents conversationnels, espaces clients) prêts à scaler, en FR et en allemand pour le marché transfrontalier.",
+          "Le campus IGBMC / ESBS / TPS et l'IUT Robert-Schuman alimentent un vivier de spin-offs et de start-ups deep-tech qui passent du labo au marché. Pour elles, on construit des MVP de logiciel en ligne IA-native (chatbots RAG, agents conversationnels, espaces clients) prêts à scaler, en FR et en allemand pour le marché transfrontalier.",
         ],
         methodology: [
           {
@@ -103,7 +103,7 @@ const VILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
               "Pour les ETI cotées et exportatrices (profil Transgene, Biosynex, Flender-Graffenstaden) : data-room investisseurs, configurateur technique, portail mondial multilingue, agents IA intégrés à l'ERP/LIMS, gouvernance des contenus réglementés.",
           },
@@ -124,8 +124,8 @@ const VILLE_COPY: VilleCopy = {
             a: "Oui. Pour l'industrie de précision locale — engrenages, réducteurs et multiplicateurs turbo destinés au pétrole & gaz mondial — nous déployons des configurateurs, des portails pièces et SAV, et un moteur de recherche sémantique RAG capable d'interroger des référentiels techniques volumineux, en français et en allemand pour les marchés transfrontaliers et export.",
           },
           {
-            q: "Quel délai pour un devis sur un site ou un SaaS à Illkirch-Graffenstaden ?",
-            a: "Devis à partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Pour un site vitrine TPE le périmètre est rapide à chiffrer ; pour une plateforme SaaS IA-native de PME biotech ou industrielle, le devis détaille architecture, intégrations LIMS/ERP et couche IA.",
+            q: "Quel délai pour un devis sur un site ou un logiciel en ligne à Illkirch-Graffenstaden ?",
+            a: "Devis à partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Pour un site vitrine TPE le périmètre est rapide à chiffrer ; pour une plateforme en ligne IA-native de PME biotech ou industrielle, le devis détaille architecture, intégrations LIMS/ERP et couche IA.",
           },
           {
             q: "Vos sites et plateformes sont-ils conformes au RGPD ?",
@@ -137,7 +137,7 @@ const VILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, sans montant caché. Code custom propriétaire et documenté : vous êtes propriétaire de la plateforme et des modèles, exécutable par tout intégrateur alsacien ou repris en interne — aucune licence Axion-IA.com récurrente. Hébergement UE par défaut (OVHcloud, Scaleway) ou on-premise selon vos contraintes biotech/pharma, registre des traitements et DPA fournis, conformité RGPD validée avant mise en ligne. Données cliniques, R&D ou industrielles cloisonnées, jamais réutilisées pour entraîner un modèle tiers. Parcours bilingues FR-DE pour vos marchés transfrontaliers.",
+          "Devis selon la complexité, sans montant caché. Code custom propriétaire et documenté : vous êtes propriétaire de la plateforme et des modèles, exécutable par tout intégrateur alsacien ou repris en interne — aucune licence Axion-IA.com récurrente. Hébergement UE par défaut (OVHcloud, Scaleway) ou on-premise selon vos contraintes biotech/pharma, registre des traitements et DPA fournis, conformité RGPD validée avant mise en ligne. Données cliniques, R&D ou industrielles cloisonnées, jamais réutilisées pour entraîner un modèle tiers. Parcours bilingues FR-DE pour vos marchés transfrontaliers.",
       },
       en: {
         hero: "Illkirch-Graffenstaden, the Eurométropole de Strasbourg's third-largest town, is home to the Illkirch Innovation Park (P2I): over 110 hectares, nearly 7,000 people, and a rare density of biotech firms — Transgene (cancer immunotherapy), Biosynex (rapid diagnostic tests), Polyplus-Transfection (nucleic acid delivery), Domain Therapeutics, ABL Europe — backed by the IGBMC institute and the Pôle API campus. Axion-IA.com builds AI-augmented websites and SaaS platforms here for these life sciences, for precision industry (Flender-Graffenstaden) and for southern Strasbourg SMEs: custom code, EU/GDPR hosting, zero no-code dependency.",
@@ -231,7 +231,7 @@ const VILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels tarifs Axion-IA.com pratique-t-il à Illkirch-Graffenstaden ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics, pas de licence SaaS récurrente — vous êtes propriétaire du code livré.",
+      a: "Audit sur place {{price:audit-flash|flat}} (4 h sur site), Formation 4 h {{price:intervention-4h|flat}} (cadrage + livraison d'un automatisme), accompagnement 1-à-1 {{price:intervention-dirigeants|flat}}. Tarifs publics, pas de licence de logiciel en ligne récurrente — vous êtes propriétaire du code livré.",
     },
     {
       q: "Intervenez-vous à Illkirch-Graffenstaden ?",
@@ -243,7 +243,7 @@ const VILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Illkirch-Graffenstaden ?",
-      a: "Audit sur place bookable sous 5 à 10 jours ouvrés. Formation collective livrée en 2 à 4 semaines selon complexité. Axion-IA.com peut intervenir dès la semaine suivante pour cadrer un besoin urgent (panne de process, automatisation à fenêtre courte).",
+      a: "Audit sur place sur rendez-vous. Formation collective livrée en 2 à 4 semaines selon complexité. Axion-IA.com peut intervenir dès la semaine suivante pour cadrer un besoin urgent (panne de process, automatisation à fenêtre courte).",
     },
     {
       q: "Quelles communes proches couvrez-vous autour d'Illkirch-Graffenstaden ?",

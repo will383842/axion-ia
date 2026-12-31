@@ -53,7 +53,7 @@ export const NEVERS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sites web et plateformes SaaS augmentés par l'IA à Nevers : nous concevons des outils sur mesure pour l'écosystème nivernais — le cluster sport automobile du technopole Magny-Cours (Ligier Advanced Technologies, marque Mygale, Oreca, Bodycote), les industriels de la mobilité comme Look Cycle et Minebea AccessSolutions, les ateliers de faïence d'art grand feu et les acteurs du tourisme de sanctuaire le long de la Loire à Vélo. Configurateurs produit, portails de pièces et de sous-traitance, e-commerce multi-CMS, réservation en ligne, recherche sémantique et agents conversationnels intégrés à vos outils existants. Code custom, UX/UI et mobile soignés, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "Sites web et plateformes en ligne augmentés par l'IA à Nevers : nous concevons des outils sur mesure pour l'écosystème nivernais — le cluster sport automobile du technopole Magny-Cours (Ligier Advanced Technologies, marque Mygale, Oreca, Bodycote), les industriels de la mobilité comme Look Cycle et Minebea AccessSolutions, les ateliers de faïence d'art grand feu et les acteurs du tourisme de sanctuaire le long de la Loire à Vélo. Configurateurs produit, portails de pièces et de sous-traitance, e-commerce multi-CMS, réservation en ligne, recherche sémantique et agents conversationnels intégrés à vos outils existants. Code custom, UX/UI et mobile soignés, hébergement en Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Industrie de pointe et sport automobile : pour les constructeurs et ingénieries du technopole Magny-Cours (Ligier/Mygale, Oreca, Bodycote, Piller Cleantech), nous construisons des portails de configuration monoplace, des extranets de sous-traitance et des catalogues de pièces de compétition, avec recherche sémantique sur la documentation technique.",
           "Cycle et mobilité : Look Cycle (cadres carbone et pédales depuis 1951 à Nevers, vélo de piste T20 de l'équipe de France) et Minebea AccessSolutions illustrent un savoir-faire industriel exportateur — nous livrons des sites produit performants, configurateurs et e-commerce B2B/B2C multilingues taillés pour le made-in-Nevers.",
@@ -102,7 +102,7 @@ export const NEVERS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Portail et SaaS IA-native",
+            price: "Portail et logiciel en ligne IA-native",
             detail:
               "Pour les ETI industrielles et ingénieries du technopole (profil Ligier/Mygale, Oreca, Minebea AccessSolutions) : extranet de sous-traitance, recherche sémantique sur documentation technique de compétition et agents intégrés à l'ERP.",
           },
@@ -136,10 +136,10 @@ export const NEVERS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous nous engageons sur des sites et plateformes que vous maîtrisez réellement : code et contenus vous appartiennent, hébergement en Union européenne conforme RGPD, et aucun verrou éditeur. Devis remis à partir de 24-48 h selon la complexité. Nos consultants se déplacent à Nevers et sur le technopole de Magny-Cours, ou interviennent en visio. Nous couvrons l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et briques IA — et formons vos équipes nivernaises pour qu'elles restent autonomes après notre intervention.",
+          "Nous nous engageons sur des sites et plateformes que vous maîtrisez réellement : code et contenus vous appartiennent, hébergement en Union européenne conforme RGPD, et aucun verrou éditeur. Devis remis selon la complexité. Nos consultants se déplacent à Nevers et sur le technopole de Magny-Cours, ou interviennent en visio. Nous couvrons l'ensemble du périmètre — UX/UI, mobile, e-commerce multi-CMS et briques IA — et formons vos équipes nivernaises pour qu'elles restent autonomes après notre intervention.",
       },
       en: {
-        hero: "AI-augmented websites and SaaS platforms in Nevers: we build bespoke tools for the Nièvre ecosystem — the Magny-Cours motorsport cluster (Ligier Advanced Technologies, the Mygale brand, Oreca, Bodycote), mobility manufacturers such as Look Cycle and Minebea AccessSolutions, grand-feu art faience workshops, and sanctuary-tourism operators along the Loire à Vélo cycle route. Product configurators, parts and subcontracting portals, multi-CMS e-commerce, online booking, semantic search and conversational agents integrated with your existing tools. Custom code, polished UX/UI and mobile, EU-based GDPR-compliant hosting, no vendor lock-in.",
+        hero: "AI-augmented websites and online software platforms in Nevers: we build bespoke tools for the Nièvre ecosystem — the Magny-Cours motorsport cluster (Ligier Advanced Technologies, the Mygale brand, Oreca, Bodycote), mobility manufacturers such as Look Cycle and Minebea AccessSolutions, grand-feu art faience workshops, and sanctuary-tourism operators along the Loire à Vélo cycle route. Product configurators, parts and subcontracting portals, multi-CMS e-commerce, online booking, semantic search and conversational agents integrated with your existing tools. Custom code, polished UX/UI and mobile, EU-based GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
           "Advanced industry and motorsport: for the constructors and engineering firms of the Magny-Cours technopole (Ligier/Mygale, Oreca, Bodycote, Piller Cleantech), we build single-seater configurators, subcontracting extranets and competition parts catalogues, with semantic search over technical documentation.",
           "Cycling and mobility: Look Cycle (carbon frames and pedals since 1951 in Nevers, T20 track bike for the French national team) and Minebea AccessSolutions embody an exporting industrial expertise — we deliver high-performance product sites, configurators and multilingual B2B/B2C e-commerce built for made-in-Nevers.",
@@ -222,7 +222,7 @@ export const NEVERS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We commit to sites and platforms you genuinely control: code and content belong to you, hosting in the European Union is GDPR-compliant, and there is no vendor lock-in. Quote provided from 24-48 h depending on complexity. Our consultants travel to Nevers and the Magny-Cours technopole, or work by video. We cover the full scope — UX/UI, mobile, multi-CMS e-commerce and AI building blocks — and train your Nevers teams so they stay autonomous after our work.",
+          "We commit to sites and platforms you genuinely control: code and content belong to you, hosting in the European Union is GDPR-compliant, and there is no vendor lock-in. Quote provided depending on complexity. Our consultants travel to Nevers and the Magny-Cours technopole, or work by video. We cover the full scope — UX/UI, mobile, multi-CMS e-commerce and AI building blocks — and train your Nevers teams so they stay autonomous after our work.",
       },
     },
   },
