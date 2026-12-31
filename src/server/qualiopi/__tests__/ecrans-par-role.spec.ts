@@ -69,7 +69,7 @@ const ID = "11111111-1111-4111-8111-111111111111";
 
 /** Rubriques tenues ailleurs : ni leurs pages ni leurs entrées de menu ne sont jugées ici. */
 const AILLEURS =
-  /^\/(apporteurs|content-gen|backlinks|collaborateurs|emails|contacts\/emails-non-ranges|contacts\/commercial|tunnels\/apporteurs|qr-codes\/cartes-apporteurs)(\/|$)/;
+  /^\/(apporteurs|content-gen|backlinks|emails|contacts\/emails-non-ranges|contacts\/commercial|tunnels\/apporteurs|qr-codes\/cartes-apporteurs)(\/|$)/;
 
 type Issue = "ouvert" | "refus" | "connexion" | "introuvable" | "panne";
 
