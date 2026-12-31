@@ -210,7 +210,7 @@ describe("nouvelle campagne : création", () => {
   it("affiner : brouillon créé, puis ouverture de la fiche dans l'assistant", async () => {
     const vers = await destination(affinerNouvelleCampagne(formulaire()));
     expect(lancer).not.toHaveBeenCalled();
-    expect(vers).toBe("/fr/pfx-essai/content-gen/coverage/c1");
+    expect(vers).toBe("/fr/pfx-essai/contenus/campagnes/c1");
   });
 
   it("Guides + Villes : deux brouillons d'abord, puis les deux lancements", async () => {
