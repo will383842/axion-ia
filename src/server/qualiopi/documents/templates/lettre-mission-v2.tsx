@@ -49,10 +49,6 @@ export interface JourLettreV2 {
 
 export interface LettreMissionV2Data {
   numero: string;
-  /** Injectés par `generateDocument` : filigrane « COPIE » et marquage « SPÉCIMEN ». */
-  estCopie?: boolean;
-  estSpecimen?: boolean;
-  specimenMotif?: string;
   /** Formateur indépendant, ou organisme sous-traitant (intervenant désigné). */
   partie:
     | {
@@ -192,9 +188,6 @@ export function LettreMissionV2Pdf({
         rappel={["Lettre de mission", `N° ${data.numero}`]}
         docNumber={data.numero}
         identite={identite}
-        {...(data.estCopie ? { estCopie: true as const } : {})}
-        {...(data.estSpecimen ? { estSpecimen: true as const } : {})}
-        {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
       >
         <Text style={[fort, corps]}>Les parties</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
