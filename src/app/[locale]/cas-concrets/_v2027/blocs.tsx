@@ -13,6 +13,8 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { EncartSystemeIo } from "@/components/partenaires/EncartSystemeIo";
+import { FinParrainage } from "@/components/partenaires/EncartsParrainage";
 import { articleLie } from "@/lib/cas-concrets/articles-lies";
 import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
 import { altScene, sceneDuDecor, type Scene } from "@/lib/cas-concrets/decors";
@@ -22,6 +24,8 @@ import type { Gabarit } from "@/lib/cas-concrets/gabarits";
 import { adresseListe, type CarteCas } from "@/lib/cas-concrets/liste";
 import { MENTION_EXEMPLE, cheminCas, titrePage } from "@/lib/cas-concrets/seo";
 import type { CasConcret, CasEnrichi, ChiffrePublic, Gain } from "@/lib/cas-concrets/types";
+import { parrainageActif } from "@/lib/partenaires/offres-visibles";
+import { ECART_MIN_SYSTEME_PX, hauteurEstimee } from "@/lib/partenaires/placement";
 
 import { SceneDecor } from "./scenes";
 import {
@@ -1048,5 +1052,47 @@ export function BlocAppel({
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * Hauteur estimée de ce qui suit Systeme.io et précède la carte de fin : le moyen et ses étapes, les conditions,
+ * ce que la personne valide, les questions (une seule réponse ouverte). La formation et « pour qui », placés
+ * différemment selon le gabarit, ne comptent pas : l'estimation reste prudente.
+ */
+export function hauteurApresSysteme(cas: CasConcret, enrichi?: Enrichi): number {
+  const puces = [...cas.etapes, ...(enrichi ? [...enrichi.prerequis, ...enrichi.limites] : [])];
+  const textes = [
+    cas.moyen,
+    cas.validation_humaine,
+    ...cas.questions.map((q) => q.question),
+    cas.questions[0]?.reponse ?? "",
+  ];
+  return hauteurEstimee(
+    textes.map((t) => `<p>${t}</p>`).join("") + puces.map((t) => `<li>${t}</li>`).join(""),
+  );
+}
+
+/** Systeme.io : après la situation (et la démonstration), avant le moyen ; seulement sur une page assez longue. */
+export function BlocSystemeIo({ cas, enrichi }: { cas: CasConcret; enrichi?: Enrichi }) {
+  if (!parrainageActif() || hauteurApresSysteme(cas, enrichi) < ECART_MIN_SYSTEME_PX) return null;
+  return (
+    <div className="p27-sec pa-bande">
+      <div className="p27-in">
+        <EncartSystemeIo maintenant={new Date()} feuille={false} />
+      </div>
+    </div>
+  );
+}
+
+/** Carte de fin du parrainage : après le contenu, avant les cas proches. La feuille est écrite par `PageCas`. */
+export function BlocFinParrainage() {
+  if (!parrainageActif()) return null;
+  return (
+    <div className="p27-sec pa-bande">
+      <div className="p27-in">
+        <FinParrainage maintenant={new Date()} cible feuille={false} sansMontant />
+      </div>
+    </div>
   );
 }

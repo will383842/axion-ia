@@ -187,6 +187,19 @@ export function EncartParrainage({
   );
 }
 
+/** Même encart, sans prime ni prix : pour les pages qui n'affichent aucun montant (cas concrets, comparatifs). */
+function sansMontants(c: Contexte): Contexte {
+  return {
+    ...c,
+    total: null,
+    offres: c.offres.map((o) => ({
+      ...o,
+      prime: null,
+      points: o.points.filter((t) => !t.includes("€")) as unknown as OffrePartenaire["points"],
+    })),
+  };
+}
+
 /** Titre de la carte de fin : montant tiré de `c.total` (duo) ou de la prime de Finom (solo) ; null = sans somme. */
 function titreFin(c: Contexte): ReactNode {
   const m = montantTitre(c);
@@ -212,14 +225,18 @@ export function FinParrainage({
   maintenant,
   cible = false,
   feuille = true,
+  sansMontant = false,
 }: {
   maintenant: Date;
   cible?: boolean;
   /** `false` : la page a déjà écrit `<FeuillePartenaires />` plus haut. */
   feuille?: boolean;
+  /** `true` : ni prime ni prix (titre sans somme, points chiffrés en euros retirés). */
+  sansMontant?: boolean;
 }) {
-  const c = contexte(maintenant);
-  if (!c) return null;
+  const base = contexte(maintenant);
+  if (!base) return null;
+  const c = sansMontant ? sansMontants(base) : base;
   const duo = c.mode === "duo";
   return (
     <aside

@@ -4,6 +4,7 @@ import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { FinParrainage } from "@/components/partenaires/EncartsParrainage";
 import { AppelFinal2027, Bref2027, Feuille2027, Heros2027, dateLisible } from "../../_v2027/commun";
 import {
   DATE_CONSULTATION_SOURCES,
@@ -51,7 +52,14 @@ function Carte({ o, cote, pic }: { o: Option2027; cote: "a" | "b"; pic: string }
 }
 
 /** Fiche d'un comparatif v2027 : options à armes égales, tableau de critères, verdicts, sources, limites, FAQ. */
-export function CorpsFiche2027({ slug }: { slug: string }) {
+export function CorpsFiche2027({
+  slug,
+  maintenant = new Date(),
+}: {
+  slug: string;
+  /** Date de référence des primes partenaires (essais). */
+  maintenant?: Date;
+}) {
   const f = FICHES_2027[slug];
   if (!f) return null;
   const titre = titreFiche(slug);
@@ -212,6 +220,8 @@ export function CorpsFiche2027({ slug }: { slug: string }) {
           />
           <Faq id={`faq-${slug}`} questions={f.faq} premiereOuverte />
         </div>
+        {/* Carte de fin seule : jamais Systeme.io sur un comparatif. */}
+        <FinParrainage maintenant={maintenant} cible sansMontant />
       </Section>
 
       <Section fond="sable" id="autres" etiquette="t-autres">
