@@ -226,4 +226,204 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     description:
       "Quand vous travaillez plus sans garder plus, quand tout passe par une personne, ou quand vous ne savez pas par où commencer avec l'IA.",
   },
+  "form-001": {
+    titre: "Formation IA en demi-journée pour vos équipes",
+    description:
+      "Un format de 4 h en intra-entreprise, de 2 à 15 participants, pour découvrir les outils IA sans immobiliser l'équipe.",
+  },
+  "form-002": {
+    titre: "Combien de temps dure une formation IA complète ?",
+    description:
+      "Les formations complètes d'Axion-IA.com durent 1 à 3 jours, selon le niveau des participants et les outils ciblés.",
+  },
+  "form-003": {
+    titre: "Formation IA puis coaching : un suivi en 3 phases",
+    description:
+      "Une formation intensive de 1 à 3 jours puis un coaching 1-to-1 régulier : découverte, expérimentation, intégration opérationnelle.",
+  },
+  "form-004": {
+    titre: "Quels outils IA apprend-on en formation ?",
+    description:
+      "ChatGPT, Claude, Copilot Microsoft 365, Perplexity, Make, Zapier et Notion AI, pour la rédaction, l'automatisation et la recherche.",
+  },
+  "form-006": {
+    titre: "Formation IA : des parcours pour 5 profils",
+    description:
+      "Dirigeants, managers, marketing, commerciaux et RH : les formations d'Axion-IA.com sont adaptées à chacun de ces profils.",
+  },
+  "form-008": {
+    titre: "Sur quelles tâches l'IA fait-elle gagner du temps ?",
+    description:
+      "La formation vise d'abord la rédaction, le résumé de documents et la préparation de réunions. Le gain réel se mesure avec vous.",
+  },
+  "form-009": {
+    titre: "IA générative : quel temps récupérable au bureau ?",
+    description:
+      "McKinsey Global Institute (2023) évalue à 45 minutes par jour le temps récupérable par un salarié de bureau grâce à l'IA générative.",
+  },
+  "form-010": {
+    titre: "Formation découverte IA sur devis pour 2 à 15 personnes",
+    description:
+      "Une demi-journée de 4 h en entreprise, pour un groupe de 2 à 15 personnes, sur devis, avec les supports pédagogiques inclus.",
+  },
+  "form-011": {
+    titre: "Formation IA d'une journée en entreprise, sur devis",
+    description:
+      "Pour 2 à 15 personnes, sur devis selon la catégorie : offre générale, par métier ou par secteur. Premier échange gratuit, sans engagement.",
+  },
+  "form-017": {
+    titre: "Une formation IA sur les cas réels de votre entreprise",
+    description:
+      "Chaque exercice utilise les données, les documents et les enjeux de votre entreprise, sans simulation générique.",
+  },
+  "form-020": {
+    titre: "Conférence IA pour sensibiliser vos dirigeants",
+    description:
+      "Conférences, keynotes et tables rondes sont des formats courts pour sensibiliser un COMEX en amont d'un programme de formation.",
+  },
+  "form-021": {
+    titre: "Conférence IA sur votre secteur : format et devis",
+    description:
+      "Une plénière sur 1 journée pour grands effectifs, sur devis selon le périmètre, le format (sur place, à distance ou hybride) et les déplacements.",
+  },
+  "form-081": {
+    titre: "La Journée IA : audit et formation en un seul jour",
+    description:
+      "Le matin, toute votre entreprise est regardée service par service ; l'après-midi, jusqu'à 15 personnes sont formées, dans vos locaux.",
+  },
+  "form-082": {
+    titre: "Journée IA : la garantie de 10 000 € HT de gains",
+    description:
+      "Sous 10 000 € HT de gains identifiés par an, la journée est remboursée sur demande écrite, hors heures de dépassement, selon les CGV.",
+  },
+  "form-083": {
+    titre: "Journée IA : ce que l'on regarde dans l'entreprise",
+    description:
+      "Ce qui la freine, ce qui lui coûte et ce qui peut lui rapporter plus ; les ventes possibles sont présentées à part des gains.",
+  },
+  "form-084": {
+    titre: "Journée IA : comment se passe le jour J ?",
+    description:
+      "Chaque service est reçu le matin, jusqu'à 15 personnes sont formées l'après-midi et un point sur l'entreprise est fait le soir.",
+  },
+  "form-085": {
+    titre: "La Journée IA pour l'artisan et le commerçant",
+    description:
+      "Elle convient à l'artisan, au commerçant et à l'indépendant : nous cherchons ce qui peut vous laisser plus à la fin du mois.",
+  },
+  "form-086": {
+    titre: "La Journée IA dans une PME de plusieurs services",
+    description:
+      "Direction, finances, ressources humaines et informatique : gains chiffrés avec calcul, attestations et règles d'usage écrites.",
+  },
+  "form-090": {
+    titre: "Journée IA : la formation de l'après-midi",
+    description:
+      "Jusqu'à 15 personnes, même débutantes, avec attestation par personne et règles d'usage écrites, en lien avec l'article 4 de l'AI Act.",
+  },
+  "form-093": {
+    titre: "Après la Journée IA : quelles suites possibles ?",
+    description:
+      "Formations, automatisations, accompagnement du dirigeant, sites et outils sur mesure : vous choisissez, avec un devis écrit.",
+  },
+  "form-023": {
+    titre: "Que saurez-vous faire après une formation IA ?",
+    description:
+      "Construire des prompts efficaces, évaluer les réponses de l'IA, l'intégrer à votre travail et appliquer les bonnes pratiques RGPD.",
+  },
+  "form-025": {
+    titre: "Emplois et IA d'ici 2030 : l'estimation de l'OCDE",
+    description:
+      "L'OCDE estime que 40 % des emplois des pays développés seront significativement transformés par l'IA d'ici 2030.",
+  },
+  "form-027": {
+    titre: "Ancrer la formation IA avec un champion interne",
+    description:
+      "Sans relais identifié, les acquis retombent : désigner un champion IA fait partie de la restitution de fin de formation.",
+  },
+  "form-028": {
+    titre: "Référent IA interne : un relais après la formation",
+    description:
+      "La formation peut être complétée par la désignation et le coaching d'un référent IA, pour faciliter l'adoption et l'autonomie.",
+  },
+  "form-030": {
+    titre: "Former les dirigeants à la gouvernance de l'IA",
+    description:
+      "Politique d'utilisation acceptable, gestion des risques de biais et traçabilité des décisions aidées par l'IA sont abordées.",
+  },
+  "form-031": {
+    titre: "Quel délai avant de suivre une formation IA ?",
+    description:
+      "Comptez environ 2 semaines entre votre demande et la formation, à une date convenue lors d'un échange gratuit et sans engagement.",
+  },
+  "form-032": {
+    titre: "Où se déroulent les interventions d'Axion-IA.com ?",
+    description:
+      "Partout en France, en français ou en anglais ; la Journée IA a lieu dans vos locaux, le premier échange en visio ou par téléphone.",
+  },
+  "form-052": {
+    titre: "IA au travail : une compétence demandée en 2027",
+    description:
+      "Le World Economic Forum classe « travailler efficacement avec l'IA » 3e compétence la plus demandée à l'horizon 2027.",
+  },
+  "form-059": {
+    titre: "AI Act article 4 : faut-il former ses salariés ?",
+    description:
+      "Les entreprises qui utilisent l'IA prennent des mesures pour sa maîtrise. Le règlement omnibus a assoupli l'obligation, sans la supprimer.",
+  },
+  "form-060": {
+    titre: "RGPD et IA : pourquoi former vos équipes ?",
+    description:
+      "La CNIL recommande de former les équipes à la minimisation des données, à la transparence algorithmique et aux droits des personnes.",
+  },
+  "form-063": {
+    titre: "Formations IA par secteur : 8 secteurs couverts",
+    description:
+      "Immobilier, juridique, RH, finance, marketing, logistique, santé et e-commerce font l'objet de formations IA spécialisées.",
+  },
+  "form-064": {
+    titre: "Formation IA pour les équipes RH : quel contenu ?",
+    description:
+      "Offres d'emploi, lecture des CV avec attention aux biais (la décision reste humaine), accueil des salariés et tableaux de bord RH.",
+  },
+  "form-067": {
+    titre: "Lancer un premier groupe pilote en demi-journée",
+    description:
+      "Le format de 4 h initie un premier groupe sans mobiliser un budget de formation complet, avec des supports remis à la fin.",
+  },
+  "form-068": {
+    titre: "Bootcamp IA : 3 jours pour un premier prototype",
+    description:
+      "En 3 jours, une équipe de 2 à 15 personnes apprend les fondamentaux de l'IA générative et produit un prototype d'automatisation.",
+  },
+  "form-069": {
+    titre: "Comment suivre l'effet d'une formation à l'IA ?",
+    description:
+      "Outils d'IA utilisés au quotidien, temps gagné par semaine et projets lancés ensuite : l'effet de la formation se suit avec vous.",
+  },
+  "form-071": {
+    titre: "Un questionnaire avant chaque formation IA",
+    description:
+      "Envoyé aux participants avant la session, il permet d'adapter le contenu au niveau réel et aux cas d'usage de votre équipe.",
+  },
+  "form-072": {
+    titre: "Des supports de formation IA tenus à jour",
+    description:
+      "Ils sont mis à jour tous les 90 jours avec les modèles récents d'OpenAI, Anthropic et Google, utilisés au moment de la formation.",
+  },
+  "form-073": {
+    titre: "Formation IA en intra : sur site ou à distance",
+    description:
+      "Les formations se font en intra-entreprise, partout en France ou à distance, calibrées sur votre secteur et vos cas réels.",
+  },
+  "form-075": {
+    titre: "Handicap et formation IA : un référent à contacter",
+    description:
+      "Un référent handicap, joignable avant l'entrée en formation, étudie chaque situation et convient des adaptations possibles.",
+  },
+  "form-080": {
+    titre: "Formation IA à la prospection pour les commerciaux",
+    description:
+      "LinkedIn Sales Navigator assisté par IA, messages personnalisés à grande échelle et qualification automatique des leads.",
+  },
 };
