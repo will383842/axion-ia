@@ -258,3 +258,31 @@ describe("mapEnToFr", () => {
     });
   });
 });
+
+describe("accueils anglais sans page française équivalente", () => {
+  const hubs = [
+    ["/en/formations/by-city", "/fr/formations"],
+    ["/en/interventions/by-city", "/fr/formations"],
+    ["/en/audit/by-city", "/fr/audit"],
+    ["/en/implementation/by-city", "/fr/implementation"],
+    ["/en/one-to-one/by-city", "/fr/un-a-un"],
+    ["/en/help/category", "/fr/centre-aide"],
+  ] as const;
+
+  it.each(hubs)("%s → %s, avec et sans barre finale", (en, fr) => {
+    expect(mapEnToFr(en)).toBe(fr);
+    expect(mapEnToFr(`${en}/`)).toBe(fr);
+  });
+
+  // La correspondance est exacte : les sous-chemins gardent leur règle.
+  it.each([
+    ["/en/audit/by-city/lyon", "/fr/audit/par-ville/lyon"],
+    ["/en/formations/by-city/lyon", "/fr/formations/par-ville/lyon"],
+    ["/en/one-to-one/by-city/lyon", "/fr/un-a-un/par-ville/lyon"],
+    ["/en/help/category/audit", "/fr/centre-aide/categorie/audit"],
+    ["/en/videos/theme/x", "/fr/videos/theme/x"],
+    ["/en/booking/abc/cancel", "/fr/booking/abc/cancel"],
+  ])("sous-chemin inchangé : %s → %s", (en, fr) => {
+    expect(mapEnToFr(en)).toBe(fr);
+  });
+});

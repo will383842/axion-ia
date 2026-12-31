@@ -79,9 +79,14 @@ export function estImageUnsplash(src: string): boolean {
   );
 }
 
+/** Nom du photographe d'après les crédits existants ; `null` s'il n'est pas connu. */
+export function nomPhotographeUnsplash(src: string): string | null {
+  return PHOTOS_UNSPLASH_LOCALES.get(src)?.trim() || null;
+}
+
 /** Crédit à publier : le photographe s'il est connu, sinon Unsplash seul. */
 export function creditImageUnsplash(src: string, locale: "fr" | "en"): string {
-  const nom = PHOTOS_UNSPLASH_LOCALES.get(src)?.trim();
+  const nom = nomPhotographeUnsplash(src);
   if (!nom) return "Unsplash";
   return `${locale === "fr" ? "Photo :" : "Photo:"} ${nom} / Unsplash`;
 }

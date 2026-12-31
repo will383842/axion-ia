@@ -170,7 +170,7 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
               <th>Catégorie</th>
               <th>Lieu</th>
               <th>Statut</th>
-              <th>Indexation</th>
+              <th>Fiche</th>
               <th>Carte</th>
               <th>Publiée le</th>
             </tr>

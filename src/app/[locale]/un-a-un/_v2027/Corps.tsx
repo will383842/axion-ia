@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
+import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -400,6 +401,7 @@ export async function CorpsCoaching2027() {
         fiches={fichesGalerie}
         titre={{ avant: "Le Coaching IA ", accent: "en images" }}
       />
+      <VillesOffre2027 famille="un-a-un" />
       {/* 9. Appel final : scène de nuit, liste de tâches à cocher à droite */}
       <BandeauNuit
         classe="cch-nuit"

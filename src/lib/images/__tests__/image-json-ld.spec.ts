@@ -2,7 +2,11 @@
  * F131 — alt et crédit photo du JSON-LD (blog, actualités, guides) : un seul calcul.
  */
 import { describe, expect, it } from "vitest";
-import { buildHowToJsonLd, buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
+import {
+  buildArticleJsonLd,
+  buildHowToJsonLd,
+  buildNewsArticleJsonLd,
+} from "@/lib/seo-content-gen-factories";
 import { champsImageJsonLd } from "../image-json-ld";
 
 const SITE = "https://axion-ia.com";
@@ -22,6 +26,8 @@ describe("champsImageJsonLd", () => {
       imageAlt: "Une équipe au travail.",
       imageCreditText: "Photo : Jeanne Martin / Unsplash",
       imageLicenseUrl: "https://unsplash.com/license",
+      imageAcquireLicensePage: "https://unsplash.com/license",
+      imagePhotographe: { name: "Jeanne Martin", url: "https://unsplash.com/@jeanne" },
     });
   });
   it("alt anglais ou vide : repli « Illustration : titre »", () => {
@@ -79,6 +85,48 @@ describe("branchement dans les fabriques", () => {
     });
     expect(ld.isBasedOn.publisher).toBe("Le Média");
     expect(JSON.stringify(ld.image)).not.toContain("Le Média");
+  });
+  const DROITS = {
+    license: "https://unsplash.com/license",
+    acquireLicensePage: "https://unsplash.com/license",
+    creator: { "@type": "Person", name: "Jeanne Martin", url: "https://unsplash.com/@jeanne" },
+    copyrightHolder: {
+      "@type": "Person",
+      name: "Jeanne Martin",
+      url: "https://unsplash.com/@jeanne",
+    },
+    copyrightNotice: "© Jeanne Martin",
+  };
+  const communs = {
+    slug: "s",
+    locale: "fr" as const,
+    publishedAt: new Date("2026-12-01"),
+    updatedAt: new Date("2026-12-02"),
+  };
+  it("fabrique des articles : droits du photographe dans l'ImageObject", () => {
+    const ld = buildArticleJsonLd({ ...communs, title: "t", description: "d", ...champs }) as {
+      image: Record<string, unknown>;
+    };
+    expect(ld.image).toMatchObject(DROITS);
+    expect(JSON.stringify(ld.image)).not.toMatch(/axion|#organization/i);
+  });
+  it("fabrique des guides HowTo : droits du photographe dans l'ImageObject", () => {
+    const ld = buildHowToJsonLd({
+      ...communs,
+      name: "n",
+      description: "d",
+      steps: [{ name: "a", text: "b" }],
+      ...champs,
+    }) as { image: Record<string, unknown> };
+    expect(ld.image).toMatchObject(DROITS);
+    expect(JSON.stringify(ld.image)).not.toMatch(/axion|#organization/i);
+  });
+  it("image non Unsplash : aucun champ de droits dans l'ImageObject", () => {
+    const autre = champsImageJsonLd({ ...base, src: "/images/a.jpg", alt: null })!;
+    const ld = buildArticleJsonLd({ ...communs, title: "t", description: "d", ...autre }) as {
+      image: Record<string, unknown>;
+    };
+    for (const cle of Object.keys(DROITS)) expect(ld.image).not.toHaveProperty(cle);
   });
   it("guide HowTo : image transmise avec alt et crédit", () => {
     const ld = buildHowToJsonLd({

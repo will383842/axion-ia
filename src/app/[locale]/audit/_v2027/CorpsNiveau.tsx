@@ -278,6 +278,13 @@ export function CorpsAuditNiveau2027({ cle }: { cle: CleNiveau }) {
             </h2>
           </div>
           <FaqMq questions={n.faq} />
+          <p className="au-lead">
+            {"Pour faire le point avant de demander\u00a0: le "}
+            <Link href="/fr/diagnostic" prefetch={false}>
+              test de maturité IA
+            </Link>
+            .
+          </p>
           <div className="fm-plus" style={{ marginTop: "var(--s-3)" }}>
             <details>
               <summary>{NIVEAU_COMMUN.pourQuiResume}</summary>

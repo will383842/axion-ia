@@ -14,6 +14,8 @@ export interface ImageJsonLdChamps {
   readonly imageAlt: string;
   readonly imageCreditText?: string;
   readonly imageLicenseUrl?: string;
+  readonly imageAcquireLicensePage?: string;
+  readonly imagePhotographe?: { readonly name: string; readonly url?: string };
 }
 
 /**
@@ -43,11 +45,17 @@ export function champsImageJsonLd(entree: {
     ? src
     : `${entree.siteUrl}${src.startsWith("/") ? "" : "/"}${src}`;
   const nom = (entree.photographerName ?? "").trim();
+  const profil = (entree.photographerUrl ?? "").trim();
   return {
     imageUrl,
     imageAlt: altImageArticle(entree.alt, entree.titre, entree.locale),
     ...(unsplash && nom
-      ? { imageCreditText: `Photo : ${nom} / Unsplash`, imageLicenseUrl: URL_LICENCE_UNSPLASH }
+      ? {
+          imageCreditText: `Photo : ${nom} / Unsplash`,
+          imageLicenseUrl: URL_LICENCE_UNSPLASH,
+          imageAcquireLicensePage: URL_LICENCE_UNSPLASH,
+          imagePhotographe: { name: nom, ...(profil ? { url: profil } : {}) },
+        }
       : {}),
   };
 }
