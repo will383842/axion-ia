@@ -30,6 +30,7 @@ import {
   MARQUE_JSON_TRONQUE,
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
+import { estAnnulationJob } from "../chaine/est-annulation-job";
 import { assertCostCapAvailable, erreurSiCoupeParPlafond, trackCost } from "../lib/cost-tracker";
 import { exigerReservationSiPlafonne } from "./plafond-job";
 import { readProviderConfig } from "../lib/config-reader";
@@ -540,6 +541,7 @@ export const anthropicProvider: IProvider = {
           cheminBlog ? { maxAttempts: 1 } : {},
         );
       } catch (err) {
+        if (estAnnulationJob(err)) throw err;
         throw annoterDrapeaux(err instanceof ProviderError ? err : mapAnthropicError(err));
       }
 

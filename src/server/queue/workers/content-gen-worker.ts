@@ -35,6 +35,7 @@ import {
   executerAvecDelai,
   leverSiDelaiDepasse,
   messageDelaiDepasse,
+  signalDuJob,
 } from "../lib/delai-job";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
 import {
@@ -763,17 +764,20 @@ export async function enregistrerEchecStalled(
  */
 /**
  * Contenus en cours dans CE processus : la même ligne ne se traite pas deux fois à la fois.
- * Marque en mémoire, repassée à `false` à la fin : le cliquet RGPD compte à la lecture tout appel
+ * Marque en mémoire propre à chaque exécution, remise à `null` à la fin : le cliquet RGPD compte à la lecture tout appel
  * de suppression, même sur un `Set` qui ne porte aucune donnée.
  */
-const contenusEnCours = new Map<string, boolean>();
+const contenusEnCours = new Map<string, symbol | null>();
+/** Après le délai maximal, une exécution qui ne finit pas retient encore le contenu ce temps-là. */
+export const LIBERATION_APRES_DELAI_MS = 15 * 60_000;
 /** Attente d'une seconde tâche sur un contenu déjà en cours (aucun essai consommé). */
 export const DELAI_CONTENU_DEJA_EN_COURS_MS = 5 * 60_000;
 
 /**
  * Deux tâches pour le même contenu dans le même worker : la seconde est repoussée AVANT toute
  * lecture ou dépense. À son réveil, un contenu sorti de génération est ignoré. La marque est rendue
- * quand le traitement se termine VRAIMENT (un délai dépassé ne la rend pas trop tôt).
+ * quand le traitement se termine VRAIMENT, ou `LIBERATION_APRES_DELAI_MS` après le délai maximal
+ * s'il ne finit pas (jamais au délai même).
  */
 async function traiterUneSeuleFois(
   job: Job<ContentGenJobPayload>,
@@ -781,7 +785,7 @@ async function traiterUneSeuleFois(
   porteur?: { jeton?: Date | null },
 ): Promise<void> {
   const { contentGenJobId } = job.data;
-  if (contenusEnCours.get(contentGenJobId) === true) {
+  if (contenusEnCours.get(contentGenJobId)) {
     await logStep(
       contentGenJobId,
       "validation",
@@ -793,11 +797,25 @@ async function traiterUneSeuleFois(
     await job.moveToDelayed(Date.now() + DELAI_CONTENU_DEJA_EN_COURS_MS, token);
     throw new DelayedError();
   }
-  contenusEnCours.set(contentGenJobId, true);
+  const marque = Symbol(contentGenJobId);
+  contenusEnCours.set(contentGenJobId, marque);
+  // Jamais la marque d'une autre exécution.
+  const rendre = (): void => {
+    if (contenusEnCours.get(contentGenJobId) === marque) contenusEnCours.set(contentGenJobId, null);
+  };
+  let secours: ReturnType<typeof setTimeout> | undefined;
+  const signal = signalDuJob(contentGenJobId);
+  const auDelai = (): void => {
+    secours = setTimeout(rendre, LIBERATION_APRES_DELAI_MS);
+    secours.unref?.();
+  };
+  signal?.addEventListener("abort", auDelai, { once: true });
   try {
     await processJobInterne(job, token, porteur);
   } finally {
-    contenusEnCours.set(contentGenJobId, false);
+    signal?.removeEventListener("abort", auDelai);
+    clearTimeout(secours);
+    rendre();
   }
 }
 
@@ -4251,6 +4269,15 @@ async function processJobInterne(
   } finally {
     // Garde de plafond du routeur (équipe éditoriale) : jamais laissée en place après le job.
     cleanupPlafondJob?.();
+    // Délai dépassé puis relance : verrou, réservation et place ont la même clé (`jobId`), la
+    // nouvelle exécution les tient.
+    if (
+      signalDuJob(contentGenJobId)?.aborted &&
+      (await etatExecution(contentGenJobId, jeton)) === "relance"
+    ) {
+      reservationJourPosee = false;
+      appelPayantPossible = true;
+    }
     // R6 — réservation du jour relâchée : la dépense réelle est désormais au registre.
     if (reservationJourPosee) await portReservation.liberer(contentGenJobId).catch(() => undefined);
     // Arrêté avant tout appel payant (annulation, doublon, erreur) : la place d'article est rendue.

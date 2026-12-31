@@ -24,6 +24,7 @@ import {
   type IProvider,
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
+import { estAnnulationJob } from "../chaine/est-annulation-job";
 import {
   assertCostCapAvailable,
   erreurSiCoupeParPlafond,
@@ -347,6 +348,7 @@ const openaiBase: IProvider = {
         await releaseCostReservation("openai", reserveRestante);
         reserveRestante = 0;
       }
+      if (estAnnulationJob(err)) throw err;
       // ProviderError final après retry exhausted ou non-retryable
       throw err instanceof ProviderError ? err : mapOpenAiError(err);
     }

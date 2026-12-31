@@ -17,6 +17,7 @@
  * Aucun appel réseau dans les tests : l'appel HTTP et le registre sont injectables.
  */
 
+import { leverSiExecutionAbandonnee } from "@/server/queue/lib/signal-job";
 import { appelerAvecCles, computeCost } from "../providers/anthropic";
 import {
   estRefusFacturation,
@@ -249,6 +250,8 @@ async function messageErreurApi(rep: Response): Promise<string> {
  * sans crédit (400/402) ou refusée (401/403) laisse la place à la suivante.
  */
 export const appelerMessagesApi: AppelMessages = async (corps) => {
+  // Vérification web et chaîne : appels hors routeur, même arrêt après le délai maximal.
+  leverSiExecutionAbandonnee();
   const env = process.env as EnvCles;
   const utilisables = listerCles(env, "content_gen").filter((c) => !c.cle.includes("stub.invalid"));
   if (utilisables.length === 0) {

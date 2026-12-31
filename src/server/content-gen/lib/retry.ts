@@ -6,6 +6,7 @@
  * Respecte la flag `retryable` de ProviderError (auth_failed → no retry).
  */
 
+import { leverSiExecutionAbandonnee } from "@/server/queue/lib/signal-job";
 import { ProviderError } from "../providers/IProvider";
 
 export interface RetryOptions {
@@ -40,6 +41,8 @@ export async function withRetry<T>(fn: () => Promise<T>, opts: RetryOptions = {}
 
   let lastError: Error | null = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    // Chaque essai est facturable : aucun ne part après le délai maximal (hors du `try`).
+    leverSiExecutionAbandonnee();
     try {
       return await fn();
     } catch (err) {
