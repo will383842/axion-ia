@@ -217,13 +217,17 @@ function Section({
   const titre = <TitreNumerote titre={title} rang={rangDe(title)} />;
   // Le titre et le premier alinéa vont ensemble : jamais un titre seul en bas de page. Un premier
   // élément qui n'est pas un alinéa (tableau, liste, cartes) reste sécable.
-  const alinea = React.isValidElement(premier) && premier.type === P;
+  const alinea = estAlinea(premier);
+  // REFONTE-507 — au moins trois lignes sous le titre : un premier alinéa court emmène le suivant.
+  const second =
+    alinea && longueur(premier) < LONGUEUR_DEUX_LIGNES && estAlinea(suite[0]) ? suite[0] : null;
   return (
     <View style={{ marginBottom: mm(2.6) }} break={nouvellePage}>
       {alinea ? (
         <View wrap={false}>
           {titre}
           {premier}
+          {second}
         </View>
       ) : (
         <>
@@ -231,9 +235,24 @@ function Section({
           {premier}
         </>
       )}
-      {suite}
+      {second === null ? suite : suite.slice(1)}
     </View>
   );
+}
+
+/** Sous cette longueur, un alinéa ne fait pas trois lignes pleine largeur. */
+const LONGUEUR_DEUX_LIGNES = 200;
+
+/** Nombre de caractères d'un alinéa écrit à la main (chaînes et `Text` imbriqués). */
+function longueur(noeud: React.ReactNode): number {
+  if (typeof noeud === "string" || typeof noeud === "number") return String(noeud).length;
+  if (Array.isArray(noeud)) return noeud.reduce<number>((n, e) => n + longueur(e), 0);
+  if (!React.isValidElement<{ children?: React.ReactNode }>(noeud)) return 0;
+  return longueur(noeud.props.children);
+}
+
+function estAlinea(noeud: React.ReactNode): boolean {
+  return React.isValidElement(noeud) && noeud.type === P;
 }
 
 /** « Terme : définition » : le terme en gras. */

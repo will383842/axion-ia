@@ -170,3 +170,50 @@ describe("REFONTE-507, point 3 — conditions financières jamais sur le pied de
     }, 600_000);
   }
 });
+
+/**
+ * Titres d'article (corps 14) suivis, sur leur page, de moins de trois lignes de texte.
+ */
+function titresOrphelins(r: Rendu): string[] {
+  return r.pages.flatMap((page, i) => {
+    const corps = page.filter((t) => t.y < 841.89 - mm(24) && t.corps < 40);
+    return corps
+      .filter((t) => Math.abs(t.corps - 14) < 0.3)
+      .flatMap((titre) => {
+        const sous = new Set(
+          corps
+            .filter((t) => t.y > titre.y + 5 && Math.abs(t.corps - 14) >= 0.3)
+            .map((t) => Math.round(t.y / 3)),
+        );
+        return sous.size < 3 ? [`p. ${i + 1} « ${titre.str} » : ${sous.size} ligne(s)`] : [];
+      });
+  });
+}
+
+describe("REFONTE-507, point 7 — un titre est suivi d'au moins trois lignes", () => {
+  for (const journeeIa of [false, true]) {
+    it(`les 22 formations, deux conventions${journeeIa ? ", Journée IA" : ""}`, async () => {
+      const fautes: string[] = [];
+      for (const acompte of [30, 0]) {
+        for (const c of cas507(acompte)) {
+          const r = await rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
+            data: { ...c.data, journeeIa },
+            identite: IDENTITE_486,
+          });
+          fautes.push(...titresOrphelins(r).map((t) => `${c.nom} (${acompte} %) : ${t}`));
+        }
+      }
+      expect(fautes).toEqual([]);
+    }, 900_000);
+  }
+
+  for (const c of [CONTRAT_486, CONTRAT_ORGANISME_486]) {
+    it(`contrat-cadre ${c.nature}`, async () => {
+      const r = await rendre(ContratCadrePdf, {
+        data: { ...c, dessin: 3 },
+        identite: IDENTITE_486,
+      });
+      expect(titresOrphelins(r)).toEqual([]);
+    }, 120_000);
+  }
+});
