@@ -36,6 +36,7 @@ import { schemaJsonDe } from "./schema-json";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
 import { decouperSections } from "./redacteur";
 import { mesurerEquilibre } from "./equilibre-sections";
+import { blocsReperes } from "./reperes-droit";
 import type { Gabarit, TypeSection } from "./structure-hn";
 
 export const NOTE_MIN_REFUS = 3;
@@ -196,6 +197,7 @@ function userExpert(e: EntreeExpert, mesures: ReadonlyArray<Correction>): string
     encadrerDonnees("reponse-directe", e.directAnswer),
     encadrerDonnees("article", e.bodyHtml),
     encadrerDonnees("faq", faq || "(aucune)"),
+    ...blocsReperes([e.titre, e.directAnswer, e.bodyHtml, faq]),
     `Mesures du code (pour q5 et q6) :\n${m}`,
   ].join("\n\n");
 }

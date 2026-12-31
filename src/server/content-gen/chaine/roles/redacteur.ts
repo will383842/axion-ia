@@ -66,6 +66,7 @@ import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales"
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { blocsConnaissances, systemeAvecFiche, type ConnaissancesInternes } from "./connaissances";
 import { consigneDossierMince } from "./peu-de-sources";
+import { avecReperes, blocsReperes } from "./reperes-droit";
 import { PARAGRAPHE_JOURNEE_IA, sansPhraseRemboursement } from "./offre-maison";
 
 export interface EntreeRedaction {
@@ -140,7 +141,7 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   "Un fait du dossier ne sert que s'il aide le lecteur à décider : sinon laisse-le. Aucun n'est obligatoire, et l'article s'écrit sans source.",
   `Fin du dernier H2 : une liste <ul> de 2 ou 3 gestes pour un premier relevé simple, cette semaine, avec les chiffres de l'entreprise (retrouver, comparer, noter), jamais l'installation d'un outil ni le mot « seul » ; puis une phrase qui dit ce qu'Axion-IA.com prend ensuite en charge ; puis la proposition de la maison : la Journée IA en une phrase sans lien, suivie de ce paragraphe recopié mot pour mot : <p>${PARAGRAPHE_JOURNEE_IA}</p>`,
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
-  "Droit : d'une règle, n'écris que ce que dit le dossier de preuves, avec ses conditions et ses seuils. S'il ne donne qu'un titre d'article ou de chapitre, n'en tire aucune conséquence et n'en fais pas une section (sous un H2 imposé : reformule-le comme dit plus haut). Loi ou obligation : cite le texte officiel s'il est au dossier, sinon nomme la source secondaire. L'avis d'un cabinet privé sur une loi est attribué à ce cabinet, jamais présenté comme la règle. Toute source nommée porte son lien du dossier, FAQ comprise. Ne parle jamais au lecteur du dossier, du brief ni des consignes ; dis quel texte vérifier et auprès de qui.",
+  "Droit : d'une règle, n'écris que ce que dit le dossier de preuves, avec ses conditions et ses seuils. S'il ne donne qu'un titre d'article ou de chapitre, n'en tire aucune conséquence et n'en fais pas une section (sous un H2 imposé : reformule-le comme dit plus haut). Loi ou norme : texte officiel (dossier ou reperes-droit), jamais un cabinet seul ; sinon nomme la source secondaire. L'avis d'un cabinet privé sur une loi est attribué à ce cabinet, jamais présenté comme la règle. Toute source nommée porte son lien du dossier, FAQ comprise. Ne parle jamais au lecteur du dossier, du brief ni des consignes ; dis quel texte vérifier et auprès de qui.",
   "Prudence : pas de « la plupart des entreprises », « beaucoup de » ou « souvent » présentés comme un constat sans source du dossier : écris « si votre atelier… » ou « vérifiez si… ». Pas de résultat certain (« vous gardez le contrat », « votre trésorerie suit ») : un effet au conditionnel ou lié à une condition. Garde ta position tranchée, sans qu'une autre section la contredise.",
   "Exemple chiffré : la mention « Exemple type, non tiré d'un client réel. », puis un paragraphe « Hypothèses de calcul : », puis un même tableau pour le cas de départ et le cas proposé (ou le bon et le mauvais cas), avec prix, coût et marge ; les lignes d'hypothèses d'abord, les lignes de résultat ensuite. Écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul, et compte le coût de la solution elle-même (outil, mise en place, action corrective). Quand l'article compare deux choix, le tableau montre les coûts des deux côtés, coût de l'outil compris, ou « à demander au fournisseur » s'il est inconnu. Juste après le tableau, annonce le gain en clair dans une phrase, sans jamais présenter un temps rendu comme de l'argent encaissé. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, et aucun fait du dossier ne contredit le tableau.",
   "Si le titre porte un lieu, nomme-le dans l'introduction et dis en une phrase concrète ce que cela change pour le lecteur (type d'entreprises, métier dominant), sans chiffre ni fait inventé, jamais « comme ailleurs ».",
@@ -221,7 +222,8 @@ export const segmenter = (html: string): string[] => html.split(/(?=<(?:p|li|td|
  * Partagé avec la réparation mécanique (`reparation-fond.ts`) : un seul contrôle, jamais deux.
  * `admis` : voir `chiffres-admis.ts` ; sans effet si le bloc invoque une source ou un prix maison.
  */
-export function creerControleChiffres(e: EntreeRedaction) {
+export function creerControleChiffres(entree: EntreeRedaction) {
+  const e = avecReperes(entree, sujetDe(entree));
   const nombresDossier = new Map<string, FaitSource[]>();
   const anneesDossier = new Set<number>([e.maintenant.getUTCFullYear()]);
   for (const f of e.faits) {
@@ -279,14 +281,35 @@ export function creerControleChiffres(e: EntreeRedaction) {
 }
 
 /** Un lien est permis s'il n'est pas interdit ET figure au dossier (externe) ou au brief (interne). */
-export function creerControleLiens(e: EntreeRedaction) {
+export function creerControleLiens(entree: EntreeRedaction) {
+  const e = avecReperes(entree, sujetDe(entree));
   const urlsDossier = new Set(e.faits.map((f) => f.url));
   return (href: string): boolean =>
     !hrefInterdit(href) &&
     (/^https?:/i.test(href) ? urlsDossier.has(href) : e.structure.liensInternes.includes(href));
 }
 
-export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correction[] {
+/** Ce qui dit de quoi parle l'article avant qu'il soit écrit : sert à choisir les repères de droit. */
+function sujetDe(e: EntreeRedaction): Array<string | undefined> {
+  return [
+    e.brief?.motCle,
+    e.structure?.h1,
+    e.structure?.angleUnique,
+    ...(e.structure?.planHn ?? []).map((p) => p.intitule),
+    ...(e.structure?.faitsACollecter ?? []),
+    ...(e.structure?.faqPrevue ?? []).map((i) => e.brief?.questions?.[i]?.question),
+    ...e.faits.map((f) => f.enonce),
+  ];
+}
+
+const texteDeLArticle = (a: ArticleRedige): string[] => [
+  a.directAnswer,
+  a.bodyHtml,
+  ...a.faq.map((f) => `${f.question} ${f.answer}`),
+];
+
+export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Correction[] {
+  const e = avecReperes(entree, [...sujetDe(entree), ...texteDeLArticle(a)]);
   const pb: Correction[] = [];
   const { sections, avant } = decouperSections(a.bodyHtml);
   const plan = e.structure.planHn;
@@ -545,7 +568,7 @@ function filtrerFaq(
 const faqNormalisee = (faq: ReadonlyArray<{ question: string; answer: string }>) =>
   faq.map((f) => ({ ...f, answer: normaliserGuillemetsAttributs(f.answer) }));
 
-function userRedaction(e: EntreeRedaction): string {
+function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): string {
   const plan = e.structure.planHn
     .map(
       (p, i) =>
@@ -567,6 +590,7 @@ function userRedaction(e: EntreeRedaction): string {
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
     ...(mince ? [mince] : []),
+    ...blocsReperes([...sujetDe(e), ...texte]),
     ...blocsConnaissances(e.connaissances),
     encadrerDonnees("questions-faq", faq || "(aucune : FAQ vide)"),
     encadrerDonnees("liens-internes", (e.structure.liensInternes ?? []).join("\n") || "(aucun)"),
@@ -728,7 +752,7 @@ export async function reecrireSections(
       '\n\nMODE RÉÉCRITURE CIBLÉE : réécris UNIQUEMENT les sections données, sans changer leur titre H2. Réponds par {"sections":[{"index":N,"html":"<h2>…</h2>…"}], "directAnswer":"(seulement si demandé)", "faq":[...] (seulement si demandé)}. Rends chaque section ENTIÈRE. ' +
       CONSIGNE_GUILLEMETS,
     user: [
-      userRedaction(e),
+      userRedaction(e, texteDeLArticle(article)),
       encadrerDonnees("sections-a-reecrire", aReecrire),
       encadrerDonnees("autres-corrections", autres),
     ].join("\n\n"),

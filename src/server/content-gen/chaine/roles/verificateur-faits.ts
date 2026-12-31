@@ -47,6 +47,7 @@ import {
   naturesSensibles,
 } from "./natures-sensibles";
 import { marquerBlocsExemple } from "./chiffres-admis";
+import { avecReperes } from "./reperes-droit";
 
 import {
   ENGAGEANT,
@@ -328,10 +329,16 @@ function neDitQueLIdentite(e: EntreeVerification, affirmation: string): boolean 
 const MOTS_MAX_ETIQUETTE = 4;
 
 export async function verifierFaits(
-  e: EntreeVerification,
+  entree: EntreeVerification,
   appel: AppelModele,
   compteur: CompteurCout,
 ): Promise<ResultatVerification> {
+  // Repères de droit et de normes au dossier, seulement si le texte en parle.
+  const e = avecReperes(entree, [
+    entree.directAnswer,
+    entree.bodyHtml,
+    ...entree.faq.map((f) => `${f.question} ${f.answer}`),
+  ]);
   const reponse = await appelerRole(appel, compteur, "verificateur", {
     system: SYSTEM_VERIFICATEUR,
     user: [
