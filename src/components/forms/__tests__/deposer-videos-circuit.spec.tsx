@@ -156,6 +156,7 @@ const seule = () => [...lignes.values()][0]!;
 beforeEach(async () => {
   cleanup();
   lignes.clear();
+  rmSync(join(racine, "videos"), { recursive: true, force: true });
   appels = [];
   reseau = (_m, _u, suite) => suite();
   vi.stubGlobal(

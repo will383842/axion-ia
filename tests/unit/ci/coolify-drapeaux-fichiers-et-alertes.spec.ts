@@ -40,6 +40,7 @@ function valider(cle: string, valeur: string, cible: string, confirmer = "false"
 describe.each([
   { cle: "CV_ANTIVIRUS_OUVERTURE", cible: "site", refusees: ["worker"] },
   { cle: "SECURITE_ALERTES_ENABLED", cible: "les-deux", refusees: ["site", "worker"] },
+  { cle: "ANALYSE_ANCIENS_FICHIERS_ENABLED", cible: "worker", refusees: ["site", "les-deux"] },
 ])("$cle", ({ cle, cible, refusees }) => {
   it("est dans les deux listes fermées, une fois", () => {
     expect(poser.match(new RegExp(`^ {10}- "${cle}"$`, "gm"))).toHaveLength(1);

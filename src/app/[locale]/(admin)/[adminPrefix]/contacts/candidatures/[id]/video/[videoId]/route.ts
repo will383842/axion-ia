@@ -15,7 +15,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
+import { refusOuverture } from "@/server/careers/refus-ouverture";
 import { cheminVideo } from "@/server/careers/videos-candidat";
+import { fichierNoteInfecte } from "@/server/securite/marques-analyse";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 
 export const runtime = "nodejs";
@@ -51,6 +53,9 @@ export async function GET(
   } catch {
     return new NextResponse("Not found", { status: 404 });
   }
+
+  // Trouvée infectée par l'analyse des anciens fichiers : gardée, jamais servie.
+  if (await fichierNoteInfecte(chemin)) return refusOuverture("infecte");
 
   // Trace d'accès, une fois par ouverture (pas à chaque morceau lu par le lecteur).
   const range = req.headers.get("range");

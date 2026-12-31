@@ -176,7 +176,7 @@ export function analyserFichier(
 export function analyserFlux(
   flux: AsyncIterable<Uint8Array>,
   delaiMs: number = DELAI_MS,
-  origine: string = "fichier reçu",
+  origine: string | SourceFichier = "fichier reçu",
 ): Promise<VerdictAntivirus> {
   return new Promise((resolve) => {
     let fini = false;
@@ -218,5 +218,51 @@ export function analyserFlux(
         }
       })();
     });
+  });
+}
+
+export interface VersionAntivirus {
+  readonly moteur: string;
+  /** `null` : l'antivirus n'a pas dit de quand datent ses signatures. */
+  readonly signaturesLe: Date | null;
+}
+
+const AGE_MAX_SIGNATURES_MS = 48 * 3600 * 1000;
+
+/** Réponse à `zVERSION` : `ClamAV <moteur>/<numéro>/<date>` (date lue en UTC). Pure, testée. */
+export function lireVersionClamd(brut: string): VersionAntivirus | null {
+  const m = /^ClamAV ([^/\s]+)(?:\/\d+\/(.+))?$/.exec(brut.replace(/\0/g, "").trim());
+  if (!m) return null;
+  const date = m[2] ? new Date(`${m[2].trim()} UTC`) : null;
+  return {
+    moteur: m[1]!,
+    signaturesLe: date && !Number.isNaN(date.getTime()) ? date : null,
+  };
+}
+
+export function signaturesTropVieilles(le: Date, maintenant: Date = new Date()): boolean {
+  return maintenant.getTime() - le.getTime() > AGE_MAX_SIGNATURES_MS;
+}
+
+/** `null` : l'antivirus n'a pas répondu. Ne lève jamais. */
+export function versionAntivirus(delaiMs = 5000): Promise<VersionAntivirus | null> {
+  return new Promise((resolve) => {
+    let fini = false;
+    let reponse = "";
+    const finir = (v: VersionAntivirus | null) => {
+      if (fini) return;
+      fini = true;
+      socket.destroy();
+      resolve(v);
+    };
+    const socket = connect({ host: HOTE, port: PORT });
+    socket.setTimeout(delaiMs, () => finir(null));
+    socket.on("error", () => finir(null));
+    socket.on("data", (d) => {
+      reponse += d.toString("utf8");
+      if (reponse.includes("\0")) finir(lireVersionClamd(reponse));
+    });
+    socket.on("end", () => finir(lireVersionClamd(reponse)));
+    socket.on("connect", () => socket.write("zVERSION\0"));
   });
 }

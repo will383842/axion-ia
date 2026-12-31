@@ -48,7 +48,13 @@ export async function PiecesJointesMessage({
                 <strong>{p.nomFichier}</strong>{" "}
                 <span className="text-[color:var(--color-admin-fg-muted)]">
                   · {tailleLisiblePieceJointe(p.tailleOctets)}
-                  {recue ? null : ` · ${LIBELLE_STATUT[p.statut] ?? "pièce non reçue"}`}
+                  {recue
+                    ? null
+                    : ` · ${
+                        p.motifRefus === "infecte"
+                          ? "infectée : gardée, mais bloquée"
+                          : (LIBELLE_STATUT[p.statut] ?? "pièce non reçue")
+                      }`}
                 </span>
                 {recue && FORMATS_A_OUVRIR_AVEC_PRUDENCE.has(p.format) ? (
                   <span className="block text-[color:var(--color-admin-fg-muted)]">

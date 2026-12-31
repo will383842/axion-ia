@@ -21,6 +21,7 @@ import {
   derniereActivite,
   relancerAnalysesEnAttente,
   supprimerVideo,
+  videosSurDisque,
 } from "@/server/careers/videos-candidat";
 
 import { candidatureDuJeton } from "./_autorisation";
@@ -80,7 +81,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   // Compter puis créer, une annonce à la fois par candidature : deux annonces
   // simultanées liraient sinon le même compte, et dépasseraient le maximum.
-  const { id, perimes } = await prisma.$transaction(async (tx) => {
+  const { id, perimes, gardees } = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`candidature-video:${a.applicationId}`}))`;
     const limite = Date.now() - VIDEO_PERIMEE_MS;
     // Un envoi abandonné (onglet fermé) ne doit pas occuper une place. Il est
@@ -103,11 +104,17 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       });
       if (count > 0) perimes.push(v);
     }
-    // Les vidéos refusées ne comptent pas ; celles en cours d'envoi, si.
-    const occupees = await tx.jobApplicationVideo.count({
+    // Comptent : les envois en cours, et tout fichier gardé sur le disque, refusé compris.
+    const lignes = await tx.jobApplicationVideo.findMany({
       where: { applicationId: a.applicationId, statut: { in: ["envoi", "analyse", "disponible"] } },
+      select: { id: true },
     });
-    if (occupees >= VIDEOS_MAX) return { id: null, perimes };
+    const actives = new Set(lignes.map((v) => v.id));
+    // Un envoi périmé garde son fichier partiel jusqu'après la transaction : il n'est pas compté.
+    const gardees = (await videosSurDisque(a.applicationId)).filter((n) => !actives.has(n));
+    if (actives.size + gardees.length >= VIDEOS_MAX) {
+      return { id: null, perimes, gardees: gardees.length };
+    }
     const v = await tx.jobApplicationVideo.create({
       data: {
         applicationId: a.applicationId,
@@ -118,7 +125,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       },
       select: { id: true },
     });
-    return { id: v.id, perimes };
+    return { id: v.id, perimes, gardees: 0 };
   });
   // Les morceaux partent APRÈS la validation : une transaction annulée garde ligne et fichier.
   for (const v of perimes) await supprimerVideo(v);
@@ -126,7 +133,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json(
       {
         ok: false,
-        error: `${VIDEOS_MAX} vidéos au maximum. Un envoi en cours ou interrompu compte aussi : retirez de la liste ceux qui sont interrompus pour libérer la place.`,
+        error: gardees
+          ? `Nous ne pouvons plus recevoir de vidéo pour cette candidature : le maximum de ${VIDEOS_MAX} fichiers est atteint, fichiers refusés compris. Pour nous montrer un autre travail, écrivez-nous depuis la page Contact.`
+          : `${VIDEOS_MAX} vidéos au maximum. Un envoi en cours ou interrompu compte aussi : retirez de la liste ceux qui sont interrompus pour libérer la place.`,
       },
       { status: 422 },
     );

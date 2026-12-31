@@ -2,6 +2,7 @@
 // Les CV ne sont JAMAIS servis en statique : téléchargement via route admin
 // authentifiée uniquement (cf. L4). Helper DÉDIÉ : ne PAS réutiliser
 // getStorageBasePath() de l'image-bank (pointe /var/data/image-bank + couplé Sharp).
+import { createReadStream } from "node:fs";
 import { mkdir, writeFile, readFile, stat, unlink } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -12,6 +13,7 @@ import {
   type SourceFichier,
   type VerdictAntivirus,
 } from "@/server/careers/clamav";
+import { fichierNoteInfecte } from "@/server/securite/marques-analyse";
 
 /** Racine de stockage des CV. Prod = volume Coolify ; dev = dossier git-ignoré hors public/. */
 export function getCvStorageBasePath(): string {
@@ -119,6 +121,8 @@ export async function lireCvVerifie(
   { dossier, delaiMs = DELAI_OUVERTURE_MS }: { dossier?: DossierFichier; delaiMs?: number } = {},
 ): Promise<LectureVerifiee> {
   const octets = await readFile(storagePath);
+  // Trouvé infecté par l'analyse des anciens fichiers : bloqué, interrupteur ou non.
+  if (await fichierNoteInfecte(storagePath)) return { etat: "infecte" };
   if (!controleOuvertureActif()) return { etat: "ok", octets };
 
   const etat = await attendreVerdict(
@@ -199,6 +203,18 @@ async function borner(
 
   if (verdict.issue === "sain") return "ok";
   return verdict.issue === "infecte" ? "infecte" : "muet";
+}
+
+/**
+ * Passe un fichier du volume à l'antivirus en flux, pour l'analyse des anciens fichiers : rend un
+ * verdict, jamais les octets.
+ */
+export function analyserFichierStocke(
+  chemin: string,
+  delaiMs: number,
+  source: SourceFichier,
+): Promise<VerdictAntivirus> {
+  return analyserFlux(createReadStream(chemin), delaiMs, source);
 }
 
 /** Vrai seulement si le disque dit que le fichier n'existe pas (pas pour une autre panne). */
