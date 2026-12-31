@@ -180,6 +180,24 @@ export function fusionner(...lots: ReadonlyArray<Declarations>): Declarations {
   return { sondables, nonSondees: lots.reduce((n, l) => n + l.nonSondees, 0) };
 }
 
+/**
+ * Sources dont la destination en `noindex` est VOULUE : liste fermée, adresse par adresse (sans `/fr`,
+ * comme la sonde les compare). Une destination en `noindex` hors de cette liste reste un écart.
+ */
+export function sourcesVersNoindexVoulu(): ReadonlySet<string> {
+  return new Set([
+    // Page « merci » supprimée : réservation de la visio avec paramètre d'origine, non indexée.
+    "/facebook/merci",
+    // Même page « merci », sous son adresse apporteurs.
+    "/apporteur-affaires/merci",
+    // Ancienne page de visio du Tour (éteint) : sa remplaçante n'a pas vocation à être indexée.
+    "/appel/tour-de-france-ia",
+    // Anciennes images de galerie, nommées une à une par les tables de redirection : la fiche
+    // d'arrivée peut être volontairement en `noindex`.
+    ...declarationsGalerie().sondables.map((d) => d.source.replace(/^\/fr(?=\/)/, "")),
+  ]);
+}
+
 /** Carte de la galerie (proxy) : doublons, renommages et images retirées, en UN saut. */
 export function declarationsGalerie(): Declarations {
   const slugs = [

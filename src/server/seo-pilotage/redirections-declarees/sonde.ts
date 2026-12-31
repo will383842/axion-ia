@@ -9,7 +9,7 @@
 import { enteteNoindex, metaNoindex } from "../coherence-plan/analyser";
 import { classer404 } from "../registres/404-voulues";
 import { requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
-import type { Declaration, Declarations } from "./declarations";
+import { sourcesVersNoindexVoulu, type Declaration, type Declarations } from "./declarations";
 
 export const SOURCES_MAX = 1_000;
 export const ECARTS_LISTES_MAX = 50;
@@ -61,6 +61,8 @@ function noindex(res: Response, corps: string): boolean {
   return enteteNoindex(res.headers.get("x-robots-tag")) || metaNoindex(corps);
 }
 
+const NOINDEX_VOULU = sourcesVersNoindexVoulu();
+
 type Verdict = Ecart | "ok" | "voulue" | "non_lue";
 
 const cleEcart = (e: Ecart): string => `${e.source}|${e.motif}`;
@@ -104,7 +106,8 @@ async function controler(d: Declaration, fetcher: Fetcher, hote: string): Promis
   if (ts >= 300 && ts < 400) return { source: d.source, motif: "chaine" };
   if (ts === 404 || ts === 410) return { source: d.source, motif: "cible_absente" };
   if (ts !== 200) return { source: d.source, motif: "cible_statut" };
-  return noindex(t.res, await texteBorne(t.res, 300_000))
+  return noindex(t.res, await texteBorne(t.res, 300_000)) &&
+    !NOINDEX_VOULU.has(normaliser(d.source))
     ? { source: d.source, motif: "cible_noindex" }
     : "ok";
 }

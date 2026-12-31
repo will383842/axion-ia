@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { declarationsRetraits, depuisRegles, fusionner } from "../declarations";
+import {
+  declarationsGalerie,
+  declarationsRetraits,
+  depuisRegles,
+  fusionner,
+} from "../declarations";
 import { sondeRedirectionsDeclarees } from "../sonde";
 
 type Rep = { s: number; loc?: string; corps?: string; h?: Record<string, string> };
@@ -158,5 +163,32 @@ describe("pages retirées", () => {
     expect(new Set(sources).size).toBe(sources.length);
     expect(sources.every((s) => s.startsWith("/") && !/[:*(]/.test(s))).toBe(true);
     expect(sondables.every((d) => d.statut === 301)).toBe(true);
+  });
+});
+
+describe("R8 · destinations en noindex voulues (liste fermée)", () => {
+  const cible = { s: 200, h: { "x-robots-tag": "noindex" } };
+  const essai = (source: string) =>
+    sonde(
+      { [source]: { s: 301, loc: "/fr/nouveau" }, "/fr/nouveau": cible },
+      decl(source, "/fr/nouveau"),
+    );
+
+  it("adresses nommées, et anciennes images de galerie des tables : pas d'écart", async () => {
+    const galerie = declarationsGalerie().sondables[0]!.source;
+    for (const source of [
+      "/facebook/merci",
+      "/apporteur-affaires/merci",
+      "/fr/appel/tour-de-france-ia",
+      galerie,
+    ]) {
+      expect(await essai(source)).toMatchObject({ statut: "ok" });
+    }
+  });
+
+  it("hors liste : toujours un écart", async () => {
+    for (const source of ["/facebook/merci-bis", "/fr/galerie/image-inventee"]) {
+      expect(await essai(source)).toMatchObject({ ecarts: [{ source, motif: "cible_noindex" }] });
+    }
   });
 });
