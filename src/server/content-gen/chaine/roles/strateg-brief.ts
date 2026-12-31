@@ -35,6 +35,7 @@ import {
   retirerLiensHorsListe,
 } from "./pages-reelles";
 import { estAnnulationJob } from "../est-annulation-job";
+import { questionDeLaPage } from "./question-de-page";
 import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
 import {
   CONSIGNE_DONNEES,
@@ -1382,19 +1383,40 @@ function valider(
   const connues = new Set(
     [e.besoin, ...e.questionsConnues].map((q) => `${q.origine}|${norme(q.question)}`),
   );
+  /** Questions de page déjà reprises : deux reformulations de la même n'en font qu'une. */
+  const dejaReprises = new Map<string, number>();
   (s.questions ?? []).forEach((q, i) => {
-    const reelle =
-      q.origine === "autre-source"
-        ? normaliserTitre(q.question).length >= 15 &&
-          normaliserTitre(lues.get(q.reference) ?? "").includes(normaliserTitre(q.question))
-        : connues.has(`${q.origine}|${norme(q.question)}`);
+    let question = q.question;
+    let clePage: string | null = null;
+    let reelle: boolean;
+    if (q.origine === "autre-source") {
+      const page = lues.get(q.reference) ?? "";
+      const longue = normaliserTitre(q.question).length >= 15;
+      reelle = longue && normaliserTitre(page).includes(normaliserTitre(q.question));
+      // Reformulée : la vraie question de la MÊME page, si elle est assez proche.
+      const proche = longue && !reelle ? questionDeLaPage(q.question, page) : null;
+      if (proche !== null) {
+        reelle = true;
+        question = proche.retenue;
+        clePage = normaliserTitre(proche.page);
+        avertissements.push(`question reformulée, reconnue d'après la page : « ${proche.page} »`);
+      }
+    } else reelle = connues.has(`${q.origine}|${norme(q.question)}`);
     if (!reelle) {
       questionsEcartees.push({ question: q.question, motif: "sans_origine_reelle" });
       return;
     }
-    ancienVersNouveau.set(i, gardees.length);
-    if (q.principale) principale = gardees.length;
-    gardees.push({ question: q.question, origine: q.origine, reference: q.reference });
+    const cle = normaliserTitre(question);
+    const deja =
+      (clePage !== null ? dejaReprises.get(clePage) : undefined) ??
+      (q.origine === "autre-source"
+        ? gardees.findIndex((g) => normaliserTitre(g.question) === cle)
+        : -1);
+    const rang = deja >= 0 ? deja : gardees.length;
+    ancienVersNouveau.set(i, rang);
+    if (q.principale) principale = rang;
+    if (clePage !== null) dejaReprises.set(clePage, rang);
+    if (deja < 0) gardees.push({ question, origine: q.origine, reference: q.reference });
   });
   // Forme : la question principale est celle du H1, donc celle du besoin. Le modèle a oublié
   // `principale: true`, ou l'a écrite avec une autre origine : on la rattache (ou on l'ajoute en fin de
@@ -1434,9 +1456,13 @@ function valider(
       avertissements.push("question_inconnue");
     }
   }
-  const faqDuModele = (s.faqPrevue ?? [])
-    .map((i) => ancienVersNouveau.get(i))
-    .filter((i): i is number => i !== undefined);
+  const faqDuModele = [
+    ...new Set(
+      (s.faqPrevue ?? [])
+        .map((i) => ancienVersNouveau.get(i))
+        .filter((i): i is number => i !== undefined),
+    ),
+  ];
   const traitees = new Set<number>(
     planRemappe.map((p) => p.question).filter((q): q is number => q !== null),
   );

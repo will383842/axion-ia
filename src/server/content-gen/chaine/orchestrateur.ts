@@ -77,6 +77,7 @@ import { secteurPourCritique } from "./roles/secteur-critique";
 import { editerForme } from "./roles/editeur-forme";
 import { dansTableauDHypotheses, retablirBlocs } from "./roles/fusion-edition";
 import { phrases } from "./roles/phrases-verifiables";
+import { diteContradictoire, phraseSurLExemple } from "./roles/phrase-sur-l-exemple";
 import {
   controlerSeo,
   normaliserMarque,
@@ -1217,7 +1218,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       const phrase = d.verification?.affirmation ?? "";
       const avis = avisDeLaPhrase(phrase);
       const reproche = avis.find((a) => a.probleme.startsWith(`${CODE_A_NUANCER} :`));
-      if (reproche === undefined) {
+      // Phrase sur le calcul de sa section : pas un fait à sourcer, elle reste (simple note).
+      const surExemple =
+        !diteContradictoire(reproche?.verification?.nuance?.remarque) &&
+        phraseSurLExemple(
+          article.bodyHtml,
+          phrase,
+          entree.faits.map((f) => f.editeur),
+        );
+      if (reproche === undefined || surExemple) {
         for (const a of avis) {
           const i = avertissements.indexOf(a);
           if (i < 0 || !estDoute(a)) continue;

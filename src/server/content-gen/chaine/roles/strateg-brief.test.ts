@@ -2274,3 +2274,43 @@ describe("strategeBrief : FAQ prévue complétée avec les autres questions du b
     expect(t.faqPrevue).toEqual([5, 6, 1, 2, 3]);
   });
 });
+
+describe("questions reformulées d'une page lue (train 8)", () => {
+  const PAGE_QUESTION = "Faut-il une version anglaise ?";
+  const REFORMULEE = "Faut-il une version anglaise pour répondre aux acheteurs étrangers ?";
+  const lue = (question: string) => ({
+    question,
+    origine: "autre-source",
+    reference: "https://a.fr/1",
+  });
+  const src = sources.map((s, i) =>
+    i === 0 ? { ...s, texte: `${s.texte}. ${PAGE_QUESTION}` } : s,
+  );
+
+  it("gardée, avertie, une seule fois pour deux reformulations", async () => {
+    const r = await strategeBrief(
+      entree(),
+      appelant(
+        {
+          questions: [
+            ...sortie().questions,
+            lue(REFORMULEE),
+            lue("Faut-il une version anglaise pour rassurer les donneurs d'ordre ?"),
+          ],
+          faqPrevue: [3, 4],
+        },
+        src,
+      ),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("brief_pret");
+    if (r.verdict !== "brief_pret") return;
+    expect(r.brief.questions.map((q) => q.question).filter((q) => /anglaise/.test(q))).toEqual([
+      REFORMULEE,
+    ]);
+    expect(r.structure.questionsEcartees).toEqual([]);
+    const i = r.brief.questions.findIndex((q) => q.question === REFORMULEE);
+    expect(r.structure.faqPrevue.filter((n) => n === i)).toHaveLength(1);
+    expect(r.avertissements?.join(" ")).toContain(`« ${PAGE_QUESTION} »`);
+  });
+});

@@ -113,6 +113,15 @@ const RENVOI =
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
   /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|(?:ce|cet|cette)(?!\s+(?:semaine|année|fois|mois|jour)(?![\p{L}]))|ces|les\s+deux(?=\s*(?:[^\s\p{L}\p{N}]|$)|\s+(?:\p{L}+ent|ont|sont|vont|font|se|ne|y|en|aussi)(?![\p{L}])|\s+[ns]['’])|tou(?:s|tes)\s+deux|l(?:['’]|&apos;)\s*une?\s+et\s+l(?:['’]|&apos;)\s*autre|ces\s+derni(?:ers|ères)|la\s+première|le\s+premier|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
+/** « Selon la même source », « D'après ce rapport » : reprise d'une attribution. */
+const REPRISE_D_ATTRIBUTION =
+  /^[«"“(\s]*(?:toujours\s+)?(?:selon|d['’]après)\s+(?:ce|cet|cette|ces|la\s+même|le\s+même|les\s+mêmes)(?![\p{L}])/iu;
+/** Une source ou un texte nommés par leur sorte. */
+const SOURCE_OU_TEXTE =
+  /(?<![\p{L}])(?:sources?|études?|enquêtes?|sondages?|rapports?|baromètres?|publications?|publié\p{L}*\s+par|recommandations?|guides?|textes?|règlements?|règles?|lois?|décrets?|directives?|normes?|articles?|observatoires?|instituts?|organismes?|cabinets?|autorités?|commissions?|selon|d['’]après)(?![\p{L}])/iu;
+/** « la même CNIL », « le même organisme » : renvoie à une mention précédente. */
+const MEME =
+  /(?<![\p{L}])(?:[Ll]a|[Ll]e|[Ll]es|[Cc]ette|[Cc]e|[Cc]es)\s+mêmes?\s+(source|organisme|étude|enquête|rapport|institut|observatoire|texte|guide|autorité|commission|baromètre|publication|document|règlement|recommandation|\p{Lu}[\p{L}-]*)(?![\p{L}])/u;
 /** « Condition : … » : ne vaut que pour la phrase qui la précède. */
 const CONDITION = /^[«"“(\s]*conditions?(?:\s|&nbsp;|&#160;)*:/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
@@ -131,6 +140,38 @@ function attribueAUnOrganisme(e: EntreeRedaction, texte: string, ancres: string[
     return /\p{Lu}/u.test(i === 0 ? a.slice(1) : a);
   });
 }
+
+/** La phrase reprend la précédente ET attribue quelque chose à une source, un organisme ou un texte. */
+function attribueEnReprenant(e: EntreeRedaction, texte: string): boolean {
+  if (!REPRISE.test(texte) && !REPRISE_D_ATTRIBUTION.test(texte)) return false;
+  if (SOURCE_OU_TEXTE.test(texte) || SIGLE.test(texte) || motifsAutorite(texte).length > 0)
+    return true;
+  const bas = texte.toLowerCase();
+  return e.faits.some((f) => f.editeur && bas.includes(f.editeur.toLowerCase()));
+}
+
+/** Où l'on en est dans un fragment, d'un paragraphe à l'autre. */
+interface Suite {
+  /** La dernière phrase lue est retirée. */
+  coupee: boolean;
+  readonly retirees: string[];
+  readonly restantes: string[];
+}
+const nouvelleSuite = (): Suite => ({ coupee: false, retirees: [], restantes: [] });
+
+/** « La même X » dont la première mention est partie : la phrase ne renverrait à rien. */
+function memeSansAntecedent(suite: Suite, texte: string): boolean {
+  const nom = MEME.exec(texte)?.[1];
+  if (nom === undefined) return false;
+  if (!/^\p{Lu}/u.test(nom)) return suite.coupee;
+  const cherche = normaliserTitre(nom);
+  const nomme = (t: string) => contient(normaliserTitre(t), cherche);
+  return suite.retirees.some(nomme) && !suite.restantes.some(nomme);
+}
+
+/** La phrase, gardée après un retrait, attribuerait à tort ou ne renverrait à rien. */
+const orpheline = (e: EntreeRedaction, suite: Suite, texte: string): boolean =>
+  (suite.coupee && attribueEnReprenant(e, texte)) || memeSansAntecedent(suite, texte);
 
 const LIEN = /<a(?=[\s>])[^>]*>([\s\S]*?)<\/a>/gi;
 
@@ -176,6 +217,7 @@ function nettoyer(
   avantListe = false,
   /** Chiffres de l'exemple de la même section (`chiffres-admis.ts`). */
   admis?: ReadonlySet<string>,
+  suite: Suite = nouvelleSuite(),
 ): string {
   const gardees: string[] = [];
   let change = false;
@@ -188,9 +230,16 @@ function nettoyer(
     const chiffres = x.chiffres(texte, html, contexte, admis);
     const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
     const vise = x.viser?.(texte, section) ?? null;
-    const reprise: boolean = precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte));
+    const reprise: boolean =
+      (precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte))) ||
+      orpheline(x.e, suite, texte);
     precedenteRetiree = false;
+    const garder = () => {
+      suite.coupee = false;
+      suite.restantes.push(texte);
+    };
     if (vise === null && chiffres.length === 0 && mauvais.length === 0 && !reprise) {
+      garder();
       gardees.push(phrase);
       continue;
     }
@@ -205,6 +254,7 @@ function nettoyer(
         });
       }
       if (!x.accepte.has(cle)) {
+        garder();
         gardees.push(phrase);
         continue;
       }
@@ -232,6 +282,7 @@ function nettoyer(
         for (const h of hrefsRetires) {
           x.retraits.push({ section, motif: x.motifLien, nature: "lien", texte: h });
         }
+        garder();
         gardees.push(sansLien);
         continue;
       }
@@ -265,6 +316,10 @@ function nettoyer(
     precedenteRetiree =
       (!reprise || vise !== null || chiffres.length > 0 || mauvais.length > 0) &&
       !x.sansReprise?.has(cleDe(section, texte));
+    // Phrase retirée SEULE : la suite n'est pas entraînée, `refuserLesOrphelines` la juge.
+    const seule = x.sansReprise?.has(cleDe(section, texte)) === true;
+    suite.coupee = !seule;
+    if (!seule) suite.retirees.push(texte);
   }
   return change ? gardees.join(" ").trim() : contenu;
 }
@@ -278,8 +333,10 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
   const hypotheses = marquerBlocsExemple(segments, editeurs);
   const poses = chiffresPosesDansLExemple(segments, editeurs);
   let profondeurTable = 0;
+  const suite = nouvelleSuite();
   return segments
     .map((seg, k) => {
+      if (/^<h[23](?=[\s>])/i.test(seg)) suite.coupee = false;
       const dansTable = profondeurTable > 0;
       profondeurTable +=
         (seg.match(/<table(?=[\s>])/gi)?.length ?? 0) - (seg.match(/<\/table>/gi)?.length ?? 0);
@@ -293,7 +350,7 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
       ];
       // La liste ouvre après le bloc, dans le même segment (`segmenter` coupe avant `<li>`).
       const avantListe = /^(?:\s|<!--[\s\S]*?-->)*<(?:ul|ol)[\s>]/i.test(seg.slice(entier.length));
-      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe, poses);
+      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe, poses, suite);
       if (propre === (contenu ?? "")) return seg;
       if (dansTable) throw new Renoncer("le défaut est dans un tableau");
       if (estVide(propre)) throw new Renoncer("un paragraphe deviendrait vide");
@@ -353,6 +410,52 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
     throw new Renoncer(`la FAQ tomberait sous ${minimum} questions, ou une réponse serait vide`);
   }
   return sortie;
+}
+
+/** Phrases de texte suivi de l'article, groupées par fragment ; `titre` : un intertitre les sépare. */
+function fragmentsDe(a: ArticleRedige) {
+  type Lue = { texte: string; titre: boolean };
+  const lire = (html: string): Lue[] =>
+    phrasesDe(html).map((p) => ({ texte: sansBalises(p), titre: false }));
+  const fragment = (html: string): Lue[] =>
+    segmenter(html).flatMap((seg) => {
+      if (/^<h[23](?=[\s>])/i.test(seg)) return [{ texte: "", titre: true }];
+      const bloc = /^<(p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/i.exec(seg);
+      return bloc ? lire(bloc[2] ?? "") : [];
+    });
+  const { avant, sections } = decouperSections(a.bodyHtml);
+  return [
+    { section: "directAnswer" as Correction["section"], phrases: lire(a.directAnswer) },
+    { section: "global" as Correction["section"], phrases: fragment(avant) },
+    ...sections.map((s, i) => ({ section: i as Correction["section"], phrases: fragment(s) })),
+    ...a.faq.map((f) => ({ section: "faq" as Correction["section"], phrases: lire(f.answer) })),
+  ];
+}
+
+/** Aucune reprise qui attribue, ni « la même X », ne reste après le retrait de ce qu'elle reprend. */
+function refuserLesOrphelines(
+  e: EntreeRedaction,
+  avant: ArticleRedige,
+  retraits: ReadonlyArray<Retrait>,
+): void {
+  const partis = new Set(
+    retraits.filter((r) => r.nature === "phrase").map((r) => cleDe(r.section, r.texte)),
+  );
+  for (const { section, phrases: lues } of fragmentsDe(avant)) {
+    const suite = nouvelleSuite();
+    for (const { texte, titre } of lues) {
+      if (titre) suite.coupee = false;
+      else if (partis.has(cleDe(section, texte))) {
+        suite.coupee = true;
+        suite.retirees.push(texte);
+      } else {
+        if (orpheline(e, suite, texte))
+          throw new Renoncer("la phrase suivante attribuerait à tort ou ne renverrait à rien");
+        suite.coupee = false;
+        suite.restantes.push(texte);
+      }
+    }
+  }
 }
 
 /** Titres suivis d'aucun texte (avant le titre suivant ou la fin du corps). */
@@ -459,6 +562,7 @@ function appliquer(
         `défaut nouveau après retrait : ${[...new Set(nouveaux.map(([c]) => c.split("|")[1]))].join(", ")}`,
       );
     }
+    refuserLesOrphelines(base.e, article, x.retraits);
     controler(repare, accepte);
     controlerApports(article, repare);
     return { repare, retraits: x.retraits, motsRetires };

@@ -60,6 +60,7 @@ import {
 
 export { CODE_NON_EXAMINEE };
 import { CODE_A_NUANCER, nuanceToleree, sansFamilleSensible } from "./nuance-sans-risque";
+import { diteContradictoire, phraseSurLExemple } from "./phrase-sur-l-exemple";
 import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
@@ -435,6 +436,24 @@ export async function verifierFaits(
   const dites = new Map<LigneVerification, (typeof lu.valeur.affirmations)[number]>();
   /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
   const tolerees = new Set<LigneVerification>();
+  /** Parmi elles, les phrases sur l'exemple chiffré : rien n'est demandé à l'éditeur. */
+  const surExemple = new Set<LigneVerification>();
+  const surLExemple = (a: { affirmation: string; remarque?: string | null | undefined }) => {
+    const porteuses = phrasesPorteuses(e, a.affirmation);
+    return (
+      !diteContradictoire(a.remarque) &&
+      porteuses.length > 0 &&
+      porteuses.every(
+        (p) =>
+          normaliserTitre(p) === normaliserTitre(a.affirmation) &&
+          phraseSurLExemple(
+            e.bodyHtml,
+            p,
+            e.faits.map((f) => f.editeur),
+          ),
+      )
+    );
+  };
   const tableau: LigneVerification[] = lu.valeur.affirmations
     .filter((a) => !estHypothese(a.affirmation))
     // Proposition de la maison, mot pour mot : un fait du code, pas une affirmation à sourcer.
@@ -489,9 +508,15 @@ export async function verifierFaits(
         nuanceToleree(e, a.affirmation, a.remarque)
       )
         tolerees.add(ligne);
+      // Phrase sur le calcul de sa section : pas un fait à sourcer, simple note.
+      if (verdict === "a_nuancer" && motif === "jugement_modele" && surLExemple(a)) {
+        tolerees.add(ligne);
+        surExemple.add(ligne);
+      }
       return ligne;
     })
-    .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
+    // Faits maison, quel que soit le verdict du modèle : écartés AVANT tout renvoi en réécriture.
+    .filter((l) => !(l.motif !== null && neDitQueLIdentite(e, l.affirmation)));
 
   const titres = intertitresDe(e.bodyHtml);
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
@@ -623,7 +648,7 @@ export async function verifierFaits(
       verification: {
         affirmation: l.affirmation,
         motif: anodine ? CODE_A_NUANCER : MOTIF_NUANCE_SENSIBLE,
-        nuance: nuanceDe(l),
+        ...(surExemple.has(l) ? {} : { nuance: nuanceDe(l) }),
       },
     };
   });
