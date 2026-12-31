@@ -14,6 +14,8 @@ import {
   SITE_WEB_MAX,
   UN_MOT_MAX,
   validerFormulaire,
+  jugerProfil,
+  PROFIL_OBLIGATOIRE_DES,
 } from "../formulaire-reservation";
 import { estQuestionNomEntreprise, estQuestionSiteWeb } from "../questions";
 
@@ -308,5 +310,34 @@ describe("reconnaissance des libellés", () => {
       "Votre site web",
       "Site internet de votre entreprise",
     ]);
+  });
+});
+
+describe("jugerProfil (« Vous êtes… »)", () => {
+  const AVANT = new Date("2027-01-07T23:59:59.999Z");
+  const APRES = PROFIL_OBLIGATOIRE_DES;
+
+  it("la date de bascule est le 8 janvier 2027, à minuit UTC", () => {
+    expect(PROFIL_OBLIGATOIRE_DES.toISOString()).toBe("2027-01-08T00:00:00.000Z");
+  });
+
+  it.each(["diagnostic", "projet"] as const)("%s : client passe, les autres sont refusés", (c) => {
+    for (const quand of [AVANT, APRES]) {
+      expect(jugerProfil(c, "client", quand)).toEqual({ verdict: "passe" });
+      for (const profil of ["candidat", "partenaire", "presse", "autre"])
+        expect(jugerProfil(c, profil, quand)).toEqual({ verdict: "refus-autre", profil });
+    }
+  });
+
+  it("absent ou forgé : toléré avant la date, refusé à partir de la date", () => {
+    for (const brut of [null, "", "<script>", "CLIENT", 3]) {
+      expect(jugerProfil("diagnostic", brut, AVANT)).toEqual({ verdict: "tolere" });
+      expect(jugerProfil("diagnostic", brut, APRES)).toEqual({ verdict: "refus-absent" });
+    }
+  });
+
+  it.each(["apporteur", "salon", "formateur", "tour"] as const)("%s (privé) : exempté", (c) => {
+    for (const brut of [null, "candidat", "x"])
+      expect(jugerProfil(c, brut, APRES)).toEqual({ verdict: "passe" });
   });
 });
