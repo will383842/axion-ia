@@ -334,9 +334,7 @@ export function FormulaireContactCourt() {
             ) : null}
           </div>
           <div className="cr-champ">
-            <label htmlFor="f-objet">
-              Votre demande concerne… <span>(facultatif)</span>
-            </label>
+            <label htmlFor="f-objet">Votre demande concerne… (facultatif)</label>
             <select id="f-objet" name="objet" ref={objetRef} defaultValue="">
               <option value="">Choisissez si vous le souhaitez</option>
               {OBJETS.map((o) => (
