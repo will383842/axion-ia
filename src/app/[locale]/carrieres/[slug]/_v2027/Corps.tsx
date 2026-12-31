@@ -107,6 +107,8 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
     <CadrePage2027 cle={CLE_OFFRE}>
       <FeuillePage2027 cle="carrieres" />
       <FeuillePage2027 cle="carriere-offre" />
+      {/* Repli calibré lettre à lettre (`@font-face` seuls), utilisé par le premier écran. */}
+      <FeuillePage2027 cle="titres-repli" />
       <JsonLd graphe={d.jsonLd} />
 
       {/* 1. Premier écran (B1 + B3) : l'intitulé, le billet des faits clés, un seul bouton */}

@@ -4,6 +4,12 @@
  * globals.css. Les cartes d'offre et les vignettes de métier (`car-carte`, `car-vig`) servent aussi à la fiche d'une
  * offre, qui charge cette feuille. Texte courant ≥ 16 px ; cibles tactiles ≥ 44 px ; dimensions réservées (CLS 0).
  */
+/*
+ * Largeurs en « em » et non en « ch » (2026-12-31, décalages à l'arrivée de la police). « ch » suit la largeur du « 0 »
+ * de la police affichée : 0,674 em pour Manrope en graisse 800, environ 0,552 em pour la police de repli. Le bloc
+ * était donc plus étroit avant la police, prenait une ligne de plus, puis remontait. Équivalences Manrope (chasse du
+ * « 0 ») : 400 = 0,61 em ; 500 = 0,626 ; 600 = 0,642 ; 700 = 0,658 ; 800 = 0,674. Rendu final inchangé.
+ */
 .p27 .car-nw {
   white-space: nowrap;
 }
@@ -56,7 +62,7 @@
 .p27 .car-hero .p27-h--1 {
   grid-area: h1;
   margin: var(--s-2) 0 0;
-  max-width: 16ch;
+  max-width: 10.784em;
 }
 .p27 .car-gros {
   grid-area: gros;
@@ -92,7 +98,7 @@
 .p27 .car-lead {
   grid-area: lead;
   margin: var(--s-2) 0 0;
-  max-width: 40ch;
+  max-width: 25.68em;
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--color-fg-soft);
