@@ -41,6 +41,7 @@ import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
 import { HUB_GENERAL_FR, TITRES_SECTIONS } from "../hub-contenu";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const refonte = vi.hoisted(() => ({ nouvelle: false }));
 vi.mock("@/lib/refonte/choix", () => ({
@@ -286,7 +287,7 @@ describe("hub nu en sections", () => {
     expect(ou).toContainEqual({ translations: { some: { slug: { in: slugs } } } });
   });
 
-  it("JSON-LD du hub : une photo du fondateur, en cc-by-4.0 en base, n'a aucune licence", async () => {
+  it("JSON-LD du hub : une photo du fondateur, en cc-by-4.0 en base, n'a aucune licence libre", async () => {
     const theme = THEMES.find((t) =>
       VITRINES[t.cle]?.some((s) => estPhotoDuFondateur({ slug: s })),
     );
@@ -301,8 +302,9 @@ describe("hub nu en sections", () => {
     const du = (s: string) => noeuds.filter((n) => String(n["contentUrl"]).includes(`/${s}.`));
     expect(du(slug).length).toBeGreaterThan(0);
     for (const n of du(slug)) {
-      expect(n).not.toHaveProperty("license");
-      expect(n).not.toHaveProperty("acquireLicensePage");
+      expect(n["license"]).toBe(urlLicenceDesImages());
+      expect(n["acquireLicensePage"]).toBe(urlContactLicenceImages());
+      expect(JSON.stringify(n)).not.toMatch(/creativecommons/i);
       expect(n["copyrightNotice"]).toContain("Tous droits réservés");
     }
     // Témoin : une image ordinaire de la même rubrique garde sa licence.

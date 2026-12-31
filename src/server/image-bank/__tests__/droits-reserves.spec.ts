@@ -20,6 +20,7 @@ import {
   mentionDroitsReserves,
   photosEnDouble,
 } from "../droits-reserves";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const ORG = "https://axion-ia.com/#organization";
 const BASE = {
@@ -120,9 +121,9 @@ describe("JSON-LD : photo du fondateur sous droits réservés", () => {
   it("créateur = Person du fondateur (même @id que le graphe)", () => {
     expect(p["creator"]).toMatchObject({ "@type": "Person", "@id": FOUNDER_PERSON_ID });
   });
-  it("aucune licence libre, aucune page d'acquisition, mais un crédit", () => {
-    expect(p).not.toHaveProperty("license");
-    expect(p).not.toHaveProperty("acquireLicensePage");
+  it("licence = mentions légales, acquisition = contact, jamais de licence libre, et un crédit", () => {
+    expect(p["license"]).toBe(urlLicenceDesImages());
+    expect(p["acquireLicensePage"]).toBe(urlContactLicenceImages());
     expect(p["creditText"]).toBe("Axion-IA.com");
     expect(p["copyrightNotice"]).toBe("© 2026 Axion IA SAS — Tous droits réservés.");
     expect(JSON.stringify(p)).not.toMatch(/CC BY|creativecommons/i);

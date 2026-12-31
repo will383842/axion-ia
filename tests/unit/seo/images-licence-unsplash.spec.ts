@@ -17,6 +17,7 @@ import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { buildImageGraphJsonLd, buildPageImageGraphJsonLd, SITE_URL } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { estUrlPhotoUnsplash } from "@/lib/images/photo-unsplash";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const LICENCE_UNSPLASH = "https://unsplash.com/license";
 const LICENCE_CC = "https://creativecommons.org/licenses/by/4.0/";
@@ -155,9 +156,11 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
       // IMAGES-153 : comme le fondateur, une image faite par IA ne déclare aucune licence.
       estUnsplash(src)
         ? LICENCE_UNSPLASH
-        : estFichierPhotoDuFondateur(src) || estFichierFaitParIa(src)
+        : estFichierFaitParIa(src)
           ? null
-          : LICENCE_CC;
+          : estFichierPhotoDuFondateur(src)
+            ? urlLicenceDesImages()
+            : LICENCE_CC;
     const cas = new Set<string | null>();
     const fautes: string[] = [];
 
@@ -172,7 +175,7 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
     }
 
     expect(fautes).toEqual([]);
-    expect(cas).toEqual(new Set([LICENCE_UNSPLASH, LICENCE_CC, null]));
+    expect(cas).toEqual(new Set([LICENCE_UNSPLASH, LICENCE_CC, urlLicenceDesImages(), null]));
   });
 
   const noeud = (src: string) =>
@@ -219,8 +222,9 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
     });
 
     const portrait = noeud(parSrc((s) => estFichierPhotoDuFondateur(s)));
-    expect(portrait).not.toHaveProperty("license");
-    expect(portrait).not.toHaveProperty("acquireLicensePage");
+    expect(portrait["license"]).toBe(urlLicenceDesImages());
+    expect(portrait["acquireLicensePage"]).toBe(urlContactLicenceImages());
+    expect(JSON.stringify(portrait)).not.toMatch(/creativecommons/i);
     expect(portrait["copyrightNotice"]).toBe("© Axion-IA.com 2026 — Tous droits réservés");
 
     const ia = noeud(parSrc((s) => estFichierFaitParIa(s)));

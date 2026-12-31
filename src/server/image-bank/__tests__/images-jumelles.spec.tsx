@@ -55,6 +55,7 @@ import { SLUGS_IMAGES_RETIREES, estImageRetiree } from "@/lib/galerie/images-ret
 import { REDIRECTIONS_DOUBLONS, RENOMMAGES_SLUG } from "@/lib/galerie/redirections-g9-3";
 import { slugCanoniqueJumelle } from "@/server/image-bank/indexabilite";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const PAIRES = Object.entries(IMAGES_JUMELLES);
 const [JUMELLE, PRINCIPALE] = PAIRES[0]!;
@@ -286,8 +287,12 @@ describe.each([
       const { declarees, page, image: noeudImage } = await adresses(j);
       expect(m.alternates?.canonical, j).toEqual(adresse(p));
       expect(m.openGraph?.url, j).toBe(m.alternates?.canonical);
-      // Un logo n'a pas de page de licence.
-      for (const url of declarees.filter((u) => u !== undefined))
+      // Un logo (ou une image réservée) renvoie sa licence vers le contact, jamais vers une fiche.
+      const acq = noeudImage.acquireLicensePage;
+      if (acq === urlContactLicenceImages()) {
+        expect(noeudImage.license, j).toBe(urlLicenceDesImages());
+      }
+      for (const url of declarees.filter((u) => u !== undefined && u !== urlContactLicenceImages()))
         expect(new URL(String(url)).pathname, j).toBe(`/fr/galerie/${p}`);
       // Fichier et identifiants : ceux de la fiche affichée, sans conflit avec la principale.
       expect(noeudImage.contentUrl, j).toContain(`/images/${j}.webp`);

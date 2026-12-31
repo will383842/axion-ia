@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { faqFondateurV8 } from "@/content/equipe/fondateur-v8";
 import { buildGrapheFondateur, dateModifieeFondateur } from "../fondateur-jsonld";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const DATE = "2026-12-08T00:00:00.000Z";
 const faq = faqFondateurV8({ financementPublic: false });
@@ -41,11 +42,12 @@ describe("graphe fondateur v8", () => {
     expect(p.name).toBe("Williams Jullin");
   });
 
-  it("portrait : crédit « Axion-IA.com », droits réservés (ni licence ni page d'achat)", () => {
+  it("portrait : crédit « Axion-IA.com », droits réservés (licence = mentions légales, acquisition = contact)", () => {
     const image = noeud("Person").image as Record<string, unknown>;
     expect(image.creditText).toBe("Axion-IA.com");
-    expect(image).not.toHaveProperty("license");
-    expect(image).not.toHaveProperty("acquireLicensePage");
+    expect(image.license).toBe(urlLicenceDesImages());
+    expect(image.acquireLicensePage).toBe(urlContactLicenceImages());
+    expect(JSON.stringify(image)).not.toMatch(/creativecommons/i);
   });
 
   it("aucun award, alumniOf, telephone, address, et aucun « formateur » dans l'occupation", () => {
