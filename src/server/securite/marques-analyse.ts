@@ -15,6 +15,9 @@ export const ACTION_ANALYSE_REVOIR = "securite.analyse_anciens.revoir";
 /** Une ligne par passage : ce qu'il reste, et ce qui n'a pas pu être lu. */
 export const ACTION_ANALYSE_PASSAGE = "securite.analyse_anciens.passage";
 
+/** Longueur des listes montrées en console ; les comptes, eux, restent entiers. */
+export const LISTE_MAX = 50;
+
 export const CIBLE_FICHIER = "FichierAncien";
 export const CIBLE_PIECE_MESSAGE = "SubmissionAttachment";
 

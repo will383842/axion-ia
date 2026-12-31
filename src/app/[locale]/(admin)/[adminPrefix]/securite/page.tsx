@@ -40,6 +40,12 @@ function Ligne({ titre, valeur, detail }: { titre: string; valeur: string; detai
   );
 }
 
+/** « Illisible » est déjà dit par la valeur : rien à ajouter alors. */
+function trace(c: Compte | null, le: Date | null): string {
+  if (!c) return "";
+  return le ? ` Plus ancienne trace gardée : ${jour(le)}.` : " Aucune trace gardée à ce jour.";
+}
+
 function texteSignatures(s: Signatures): [string, string] {
   if (s.etat === "sans-reponse") {
     return ["Antivirus sans réponse", "Les fichiers ne peuvent pas être contrôlés en ce moment."];
@@ -53,11 +59,29 @@ function texteSignatures(s: Signatures): [string, string] {
   return [`Du ${jour(s.le)}`, "Moins de 48 heures au moment de l'affichage."];
 }
 
-function lien(prefixe: string, r: Retrouve): string | null {
-  const d = r.dossier;
-  if (d?.type === "JobApplication") return `/fr/${prefixe}/contacts/candidatures/${d.id}`;
-  if (d?.type === "Submission") return `/fr/${prefixe}/contacts/messages/${d.id}`;
-  return null;
+const FICHES: Record<string, (id: string) => string> = {
+  JobApplication: (id) => `contacts/candidatures/${id}`,
+  Submission: (id) => `contacts/messages/${id}`,
+  customer_review: (id) => `avis/${id}`,
+  collaborator_review: (id) => `avis/collaborateurs/${id}`,
+  TeamMember: (id) => `collaborateurs/${id}`,
+  Apporteur: (id) => `apporteurs/${id}`,
+  ChangementDeCompte: (id) => `apporteurs/changements-de-compte/${id}`,
+  Formateur: (id) => `qualiopi/formateurs/${id}`,
+  Financement: (id) => `qualiopi/sessions/${id}/financement`,
+};
+
+function Dossier({ prefixe, d }: { prefixe: string; d: Retrouve["dossier"] }) {
+  const fiche = d ? FICHES[d.type] : undefined;
+  if (!d || !fiche) return null;
+  return (
+    <>
+      {" · "}
+      <Link href={`/fr/${prefixe}/${fiche(d.id)}`} className="admin-link">
+        Ouvrir le dossier
+      </Link>
+    </>
+  );
 }
 
 function EtatDuPassage({ p }: { p: Extract<Analyse, { etat: "commencee" }>["dernierPassage"] }) {
@@ -109,23 +133,34 @@ function AnalyseAnciens({ a, prefixe }: { a: Analyse | null; prefixe: string }) 
           </p>
           {a.infectesListe.length > 0 ? (
             <ul className="admin-meta space-y-1">
-              {a.infectesListe.map((r, i) => {
-                const href = lien(prefixe, r);
-                return (
-                  <li key={i}>
-                    Fichier infecté, gardé et bloqué : {r.nature}
-                    {href ? (
-                      <>
-                        {" · "}
-                        <Link href={href} className="admin-link">
-                          Ouvrir le dossier
-                        </Link>
-                      </>
-                    ) : null}
-                  </li>
-                );
-              })}
+              {a.infectesListe.map((r, i) => (
+                <li key={i}>
+                  Fichier infecté, gardé et bloqué : {r.nature}
+                  <Dossier prefixe={prefixe} d={r.dossier} />
+                </li>
+              ))}
             </ul>
+          ) : null}
+          {a.aRevoirListe.length > 0 ? (
+            <>
+              <h3 className="admin-h2">À revoir</h3>
+              {a.aRevoir > a.aRevoirListe.length ? (
+                <p className="admin-meta">
+                  Les {a.aRevoirListe.length} premiers sur {a.aRevoir}.
+                </p>
+              ) : null}
+              <ul className="admin-meta space-y-1">
+                {a.aRevoirListe.map((r, i) => (
+                  <li key={i}>
+                    {r.nature} :{" "}
+                    {r.raison === "trop gros"
+                      ? "trop gros pour l'antivirus"
+                      : "pas de réponse de l'antivirus"}
+                    <Dossier prefixe={prefixe} d={r.dossier} />
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : null}
         </>
       )}
@@ -162,22 +197,22 @@ export default async function PageSecurite({
         <Ligne
           titre="Connexions refusées"
           valeur={chiffre(s.connexionsRefusees)}
-          detail="Essais de connexion à la console qui n'ont pas abouti."
+          detail={`Essais de connexion à la console qui n'ont pas abouti.${trace(s.connexionsRefusees, s.depuis.connexionsRefusees)}`}
         />
         <Ligne
           titre="Appareils nouveaux"
           valeur={chiffre(s.appareilsNouveaux)}
-          detail="Connexions réussies depuis un appareil que la console ne connaissait pas."
+          detail={`Connexions réussies depuis un appareil que la console ne connaissait pas.${trace(s.appareilsNouveaux, s.depuis.appareilsNouveaux)}`}
         />
         <Ligne
           titre="Fichiers infectés"
           valeur={chiffre(s.fichiersInfectes)}
-          detail="Fichiers reçus ou relus dans lesquels l'antivirus a trouvé un risque."
+          detail={`Fichiers reçus ou relus dans lesquels l'antivirus a trouvé un risque.${trace(s.fichiersInfectes, s.depuis.fichiersInfectes)}`}
         />
         <Ligne
           titre="Champ piège"
           valeur={chiffre(s.champPiege)}
-          detail="Envois de formulaires écartés par le champ invisible, le plus souvent des robots."
+          detail={`Envois de formulaires écartés par le champ invisible, le plus souvent des robots.${trace(s.champPiege, s.depuis.champPiege)}`}
         />
         <Ligne
           titre="Signatures de l'antivirus"

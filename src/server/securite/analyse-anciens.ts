@@ -10,13 +10,14 @@
  * Sans `server-only` : elle tourne dans le worker.
  */
 import { readdir, stat } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 
 import { prisma } from "@/lib/prisma";
 import { fluxTelechargementR2 } from "@/lib/r2-storage";
 import {
   analyserFlux,
   analyserOctets,
+  limiteAnalyseOctets,
   versionAntivirus,
   type SourceFichier,
   type VerdictAntivirus,
@@ -33,6 +34,7 @@ import {
   CIBLE_FICHIER,
   CIBLE_PIECE_MESSAGE,
   idFichier,
+  LISTE_MAX,
 } from "./marques-analyse";
 import { lireOctets } from "./reprise-fichiers-a-controler";
 
@@ -46,12 +48,6 @@ const MUETS_DE_SUITE = 3;
 
 export function analyseActive(): boolean {
   return process.env.ANALYSE_ANCIENS_FICHIERS_ENABLED === "true";
-}
-
-/** Au-delà, un « sain » de l'antivirus n'est pas tenu pour une preuve. */
-function tailleSureOctets(): number {
-  const mo = Number(process.env.ANTIVIRUS_TAILLE_SURE_MO);
-  return (Number.isFinite(mo) && mo > 0 ? mo : 250) * 1024 * 1024;
 }
 
 interface Dossier {
@@ -73,7 +69,8 @@ interface Fichier {
 async function dossierDe(racine: string, chemin: string): Promise<Dossier | null> {
   const parties = relative(racine, chemin).split(sep);
   if (parties[0] === "videos" && parties[1]) return { type: "JobApplication", id: parties[1] };
-  const repertoire = `${sep}${parties[0]}${sep}`;
+  // Le dossier qui contient le fichier, entier : deux photos d'équipe partagent le premier niveau.
+  const repertoire = `${sep}${dirname(relative(racine, chemin))}${sep}`;
   const c = await prisma.jobApplication.findFirst({
     where: {
       OR: [
@@ -88,7 +85,17 @@ async function dossierDe(racine: string, chemin: string): Promise<Dossier | null
     where: { photoStoragePath: { contains: repertoire } },
     select: { id: true },
   });
-  return avis ? { type: "customer_review", id: avis.id } : null;
+  if (avis) return { type: "customer_review", id: avis.id };
+  const collaborateur = await prisma.collaboratorReview.findFirst({
+    where: { photoStoragePath: { contains: repertoire } },
+    select: { id: true },
+  });
+  if (collaborateur) return { type: "collaborator_review", id: collaborateur.id };
+  const membre = await prisma.teamMember.findFirst({
+    where: { photoStoragePath: { contains: repertoire } },
+    select: { id: true },
+  });
+  return membre ? { type: "TeamMember", id: membre.id } : null;
 }
 
 const SOURCE_VOLUME = "dossier des candidatures";
@@ -139,6 +146,43 @@ async function piecesDeMessage(avant: Date): Promise<Fichier[]> {
     },
     dossier: async () => ({ type: "Submission", id: l.submissionId }),
   }));
+}
+
+/** La fiche d'où s'ouvre une pièce enregistrée en base. */
+async function dossierDePiece(cible: CibleFichier, id: string): Promise<Dossier | null> {
+  switch (cible) {
+    case "PieceApporteur": {
+      const l = await prisma.pieceApporteur.findUnique({
+        where: { id },
+        select: { apporteurId: true },
+      });
+      return l ? { type: "Apporteur", id: l.apporteurId } : null;
+    }
+    case "ApporteurChangementIbanRib":
+      return { type: "ChangementDeCompte", id };
+    case "ApporteurFactureRecue": {
+      const l = await prisma.apporteurFactureRecue.findUnique({
+        where: { id },
+        select: { apporteurId: true },
+      });
+      return l ? { type: "Apporteur", id: l.apporteurId } : null;
+    }
+    case "TrainerDocument": {
+      const l = await prisma.trainerDocument.findUnique({
+        where: { id },
+        select: { trainerId: true },
+      });
+      return l ? { type: "Formateur", id: l.trainerId } : null;
+    }
+    case "OpcoSuiviMessage": {
+      const l = await prisma.opcoSuiviMessage.findUnique({
+        where: { id },
+        select: { suivi: { select: { dossier: { select: { trainingSessionId: true } } } } },
+      });
+      const session = l?.suivi.dossier.trainingSessionId;
+      return session ? { type: "Financement", id: session } : null;
+    }
+  }
 }
 
 /** Les pièces que la console bloque déjà par une marque au journal. */
@@ -198,13 +242,22 @@ async function piecesEnregistrees(): Promise<Fichier[]> {
         const octets = await lireOctets(cible, id);
         return octets ? analyserOctets(octets, DELAI_ANTIVIRUS_MS, source) : null;
       },
+      dossier: () => dossierDePiece(cible, id),
     })),
   );
 }
 
 const ACTIONS_VERDICT = [ACTION_ANALYSE_SAIN, ACTION_ANALYSE_INFECTE, ACTION_ANALYSE_REVOIR];
 
+/** Un fichier sans verdict : sa nature, la raison et son dossier, jamais son nom. */
+export interface ARevoir {
+  readonly nature: string;
+  readonly raison: string;
+  readonly dossier: Dossier | null;
+}
+
 interface Etat {
+  note?: ARevoir;
   essais: number;
   clos: "sain" | "infecte" | "revoir" | null;
 }
@@ -222,7 +275,13 @@ async function etatsNotes(): Promise<Map<string, Etat>> {
     else if (l.action === ACTION_ANALYSE_SAIN) e.clos = e.clos === "infecte" ? "infecte" : "sain";
     else {
       e.essais += 1;
-      const definitif = (l.changes as { definitif?: boolean } | null)?.definitif === true;
+      const c = (l.changes ?? {}) as Partial<ARevoir> & { definitif?: boolean };
+      e.note = {
+        nature: c.nature ?? "fichier",
+        raison: c.raison ?? "sans réponse",
+        dossier: c.dossier ?? null,
+      };
+      const definitif = c.definitif === true;
       if (!e.clos && (definitif || e.essais >= ESSAIS_MAX)) e.clos = "revoir";
     }
     etats.set(cle, e);
@@ -236,6 +295,8 @@ export interface BilanAnalyse {
   readonly sains: number;
   readonly infectes: number;
   readonly aRevoir: number;
+  /** Au plus `LISTE_MAX` ; le compte ci-dessus reste entier. */
+  readonly aRevoirListe: ReadonlyArray<ARevoir>;
 }
 
 /** Le compte rendu cumulé, lu dans le journal. */
@@ -243,7 +304,17 @@ export async function lireBilanAnalyse(): Promise<BilanAnalyse> {
   const etats = [...(await etatsNotes()).values()];
   const sains = etats.filter((e) => e.clos === "sain").length;
   const infectes = etats.filter((e) => e.clos === "infecte").length;
-  return { analyses: etats.length, sains, infectes, aRevoir: etats.length - sains - infectes };
+  const aRevoirListe = etats
+    .filter((e) => e.clos !== "sain" && e.clos !== "infecte")
+    .flatMap((e) => (e.note ? [e.note] : []))
+    .slice(0, LISTE_MAX);
+  return {
+    analyses: etats.length,
+    sains,
+    infectes,
+    aRevoir: etats.length - sains - infectes,
+    aRevoirListe,
+  };
 }
 
 /** La date qui sépare les « anciens » fichiers : posée une fois, au premier passage. */
@@ -367,7 +438,7 @@ export async function passerAnalyseAnciens({
         });
       }
     } else if (verdict.issue === "sain") {
-      if (f.taille !== undefined && f.taille > tailleSureOctets()) {
+      if (f.taille !== undefined && f.taille > limiteAnalyseOctets()) {
         await noter(f, ACTION_ANALYSE_REVOIR, { raison: "trop gros", definitif: true });
       } else {
         await noter(f, ACTION_ANALYSE_SAIN);

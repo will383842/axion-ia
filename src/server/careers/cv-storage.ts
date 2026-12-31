@@ -10,6 +10,7 @@ import {
   analyserFlux,
   analyserOctets,
   type DossierFichier,
+  type SourceFichier,
   type VerdictAntivirus,
 } from "@/server/careers/clamav";
 import { fichierNoteInfecte } from "@/server/securite/marques-analyse";

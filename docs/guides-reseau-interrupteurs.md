@@ -533,6 +533,14 @@ Pose : `gh workflow run coolify-drapeau.yml -f cle=SECURITE_ALERTES_ENABLED -f v
 
 Lu par le **worker** seulement (cible `worker`), **éteint par défaut** : valeur exactement `true` pour allumer.
 
-Allumé, la tâche horaire passe une fois à l'antivirus les fichiers reçus avant son premier passage (dossier des candidatures, vidéos comprises, pièces des messages de contact, pièces enregistrées des apporteurs et des formateurs), au plus 100 par passage et 5 minutes. Elle n'efface, ne déplace et ne modifie aucun fichier : elle note sain, infecté (bloqué) ou à revoir. Un fichier au-delà de `ANTIVIRUS_TAILLE_SURE_MO` (250 par défaut) n'est pas noté sain. Le compte rendu se lit sur la page « Sécurité » de la console. Éteindre arrête l'analyse ; les fichiers notés infectés restent bloqués.
+Allumé, la tâche horaire passe une fois à l'antivirus les fichiers reçus avant son premier passage (dossier des candidatures, vidéos comprises, pièces des messages de contact, pièces enregistrées des apporteurs et des formateurs), au plus 100 par passage et 5 minutes. Elle n'efface, ne déplace et ne modifie aucun fichier : elle note sain, infecté (bloqué) ou à revoir. Un fichier au-delà de `ANTIVIRUS_TAILLE_SURE_MO` (200 par défaut) n'est pas noté sain. Le compte rendu se lit sur la page « Sécurité » de la console. Éteindre arrête l'analyse ; les fichiers notés infectés restent bloqués.
 
 Pose : `gh workflow run coolify-drapeau.yml -f cle=ANALYSE_ANCIENS_FICHIERS_ENABLED -f valeur=true -f cible=worker -f redeploy=true`. Retour arrière : la même commande avec `valeur=false`.
+
+## `ANTIVIRUS_TAILLE_SURE_MO` — taille maximale d'un fichier tenu pour contrôlé
+
+Lu par le **site et le worker** (cible `les-deux` dans `coolify-drapeau.yml`, scope RUN), en Mo, **200 si absent ou vide**. Au-delà, un fichier n'est jamais dit sain : il reste gardé, sans verdict.
+
+Valeur : un entier de 1 à 250, ou vide pour revenir à 200. Ne la relever au-dessus de 250 qu'après avoir relevé les réglages de taille de l'antivirus lui-même, puis la borne du workflow.
+
+Pose : `gh workflow run coolify-drapeau.yml -f cle=ANTIVIRUS_TAILLE_SURE_MO -f valeur=200 -f cible=les-deux -f redeploy=true`.

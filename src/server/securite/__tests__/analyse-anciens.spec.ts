@@ -45,6 +45,12 @@ vi.mock("@/lib/prisma", () => ({
     opcoSuiviMessage: { findMany: async () => [] },
     jobApplication: { findFirst: async () => null, count: async () => h.cvEnregistres },
     customerReview: { findFirst: async () => null },
+    collaboratorReview: { findFirst: async () => null },
+    teamMember: {
+      findFirst: async ({ where }: { where: { photoStoragePath: { contains: string } } }) =>
+        where.photoStoragePath.contains === "/equipe-photos/u2/" ? { id: "membre-2" } : null,
+    },
+    pieceApporteur: { findUnique: async () => ({ apporteurId: "apporteur-1" }) },
   },
 }));
 vi.mock("@/features/apporteurs-reseau/pieces-chiffrement", () => ({
@@ -63,7 +69,8 @@ async function lire(flux: AsyncIterable<Uint8Array>): Promise<string> {
   return Buffer.concat(blocs).toString();
 }
 const rendre = (texte: string) => h.verdict.get(texte) ?? { issue: "sain" };
-vi.mock("@/server/careers/clamav", () => ({
+vi.mock("@/server/careers/clamav", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/careers/clamav")>()),
   versionAntivirus: async () => h.version,
   analyserFlux: async (f: AsyncIterable<Uint8Array>) => rendre(await lire(f)),
   analyserOctets: async (o: Uint8Array) => rendre(Buffer.from(o).toString()),
@@ -161,6 +168,30 @@ describe("analyse des anciens fichiers", () => {
     await deposer("a/gros.bin", "x".repeat(2 * 1024 * 1024));
     await passer();
     expect(await lireBilanAnalyse()).toMatchObject({ aRevoir: 1, sains: 0 });
+  });
+
+  it("liste les fichiers à revoir, avec leur dossier", async () => {
+    await deposer("equipe-photos/u2/original.jpg", "silence");
+    h.stockees = [{ pieceId: "22222222-2222-4222-8222-222222222222" }];
+    h.verdict.set("silence", { issue: "indisponible", raison: "délai dépassé" });
+    h.verdict.set("piece-stockee", { issue: "indisponible", raison: "size limit exceeded" });
+    await passer();
+    const { aRevoirListe } = await lireBilanAnalyse();
+    expect(aRevoirListe).toEqual(
+      expect.arrayContaining([
+        {
+          nature: "CV ou photo",
+          raison: "sans réponse",
+          dossier: { type: "TeamMember", id: "membre-2" },
+        },
+        {
+          nature: "pièce d'apporteur",
+          raison: "trop gros",
+          dossier: { type: "Apporteur", id: "apporteur-1" },
+        },
+      ]),
+    );
+    expect(aRevoirListe).toHaveLength(2);
   });
 
   it("pièce de message infectée : notée bloquée ; pièce enregistrée en base : marquée infectée", async () => {

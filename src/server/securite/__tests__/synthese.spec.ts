@@ -15,8 +15,14 @@ vi.mock("@/lib/prisma", () => ({
         const actions = typeof where.action === "string" ? [where.action] : where.action.in;
         return h.lignes.filter((l) => actions.includes(l.action));
       },
-      findFirst: async ({ where }: { where: { action: string } }) =>
-        h.lignes.find((l) => l.action === where.action) ?? null,
+      findFirst: async ({ where }: { where: { action: string } }) => {
+        if (h.panne) throw new Error("base");
+        return (
+          h.lignes
+            .filter((l) => l.action === where.action)
+            .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0] ?? null
+        );
+      },
     },
   },
 }));
@@ -58,6 +64,17 @@ describe("synthèse de sécurité", () => {
     expect(s.appareilsNouveaux).toEqual({ nombre: 1, auMoins: false });
     expect(s.fichiersInfectes).toEqual({ nombre: 1, auMoins: false });
     expect(s.champPiege).toEqual({ nombre: 1, auMoins: false });
+  });
+
+  it("dit depuis quand chaque journal garde une trace", async () => {
+    const premiere = new Date("2026-12-28T09:00:00Z");
+    h.lignes = [
+      l("auth.login.failed"),
+      { action: "auth.login.failed", changes: {}, createdAt: premiere },
+    ];
+    const s = await lire();
+    expect(s.depuis.connexionsRefusees).toEqual(premiere);
+    expect(s.depuis.fichiersInfectes).toBeNull();
   });
 
   it("journal illisible : aucun zéro inventé", async () => {
