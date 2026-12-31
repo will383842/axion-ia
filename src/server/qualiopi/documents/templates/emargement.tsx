@@ -223,6 +223,9 @@ export function EmargementPdf({
         </V3.Grille>
       </V3.Carte>
 
+      {/* Aucune journée : la certification et la mention de conservation restent imprimées. */}
+      {data.journees.length === 0 ? cloture : null}
+
       {/* Un tableau PAR JOURNÉE : une session de trois jours produit trois
           tableaux, chacun avec ses horaires réels et son formateur. */}
       {data.journees.map((journee, index) => (
