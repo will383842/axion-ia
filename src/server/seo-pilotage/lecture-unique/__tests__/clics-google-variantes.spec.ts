@@ -3,6 +3,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   lireClicsGoogleParChemin,
+  lireClicsGoogleParPage,
+  lireClicsGoogleParTypePage,
   lireJoursCouvertsGoogle,
   lireSommeClicsGoogle,
 } from "../clics-google";
@@ -84,5 +86,29 @@ describe("clics Google : variantes canoniques (même requête qu'avant)", () => 
   it("une panne reste à l'appelant : jamais un zéro silencieux", async () => {
     const d = { gscPageJour: { groupBy: vi.fn().mockRejectedValue(new Error("x")) } } as never;
     await expect(lireClicsGoogleParChemin(d, { debut: D1 })).rejects.toThrow("x");
+  });
+});
+
+describe("comparaison par type de page : même règle pour les deux périodes", () => {
+  const ligne = (chemin: string, typePage: string | null, clics: number) => ({
+    chemin,
+    typePage,
+    _sum: { clics, impressions: clics * 10, positionSum: clics },
+  });
+
+  it("un classement changé entre deux imports ne crée pas de fausse chute", async () => {
+    const avant = db([ligne("/fr/formations/x", "autre", 5)]);
+    const apres = db([ligne("/fr/formations/x", "offre", 5)]);
+    const [a, b] = await Promise.all(
+      [avant, apres].map((x) => lireClicsGoogleParTypePage(x.d, { debut: D1, fin: D2 })),
+    );
+    expect(a).toEqual(b);
+    expect(a![0]).toMatchObject({ typePage: "offre", clics: 5 });
+  });
+
+  it("le filtre par type porte sur le type d'aujourd'hui", async () => {
+    const { d } = db([ligne("/fr/formations/x", "autre", 5), ligne("/fr/blog/y", "article", 1)]);
+    const r = await lireClicsGoogleParPage(d, { debut: D1, type: "offre", limite: 10 });
+    expect(r.map((l) => l.chemin)).toEqual(["/fr/formations/x"]);
   });
 });

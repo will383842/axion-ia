@@ -11,6 +11,7 @@
  * « indisponible » : jamais un zéro sur une panne).
  */
 import type { Prisma, PrismaClient } from "../../../../prisma/generated/client";
+import { typePageDepuisChemin } from "../donnees/types-page";
 
 export type LecteurClicsGoogle = Pick<PrismaClient, "gscPageJour">;
 
@@ -71,22 +72,35 @@ export interface SommeParTypePage extends SommeClics {
   readonly typePage: string | null;
 }
 
-/** Totaux par type de page sur une période (vue d'ensemble de l'écran de pilotage). */
+/**
+ * Type d'une page AUJOURD'HUI, d'après son chemin. La colonne `typePage` est figée à l'import : quand la
+ * règle de classement change, comparer deux périodes sur elle montre des chutes qui n'existent pas.
+ */
+const typeActuel = (l: { chemin?: string; typePage?: string | null }): string | null =>
+  l.chemin ? typePageDepuisChemin(l.chemin) : (l.typePage ?? null);
+
+/** Totaux par type de page sur une période, TOUTES les périodes classées avec la même règle. */
 export async function lireClicsGoogleParTypePage(
   db: LecteurClicsGoogle,
   filtre: FiltreClics,
 ): Promise<SommeParTypePage[]> {
   const lignes = await db.gscPageJour.groupBy({
-    by: ["typePage"],
+    by: ["chemin"],
     where: ou(filtre),
     _sum: { clics: true, impressions: true, positionSum: true },
   });
-  return lignes.map((l) => ({
-    typePage: l.typePage,
-    clics: l._sum.clics ?? 0,
-    impressions: l._sum.impressions ?? 0,
-    positionSum: l._sum.positionSum ?? 0,
-  }));
+  const parType = new Map<string | null, SommeParTypePage>();
+  for (const l of lignes) {
+    const typePage = typeActuel(l);
+    const c = parType.get(typePage);
+    parType.set(typePage, {
+      typePage,
+      clics: (c?.clics ?? 0) + (l._sum.clics ?? 0),
+      impressions: (c?.impressions ?? 0) + (l._sum.impressions ?? 0),
+      positionSum: (c?.positionSum ?? 0) + (l._sum.positionSum ?? 0),
+    });
+  }
+  return [...parType.values()];
 }
 
 export interface SommeParPage extends SommeClics {
@@ -100,27 +114,25 @@ export async function lireClicsGoogleParPage(
   filtre: FiltreClics & { readonly type?: string | undefined; readonly limite: number },
 ): Promise<SommeParPage[]> {
   const type = filtre.type;
+  const filtreType = type === undefined || type === "" ? null : type;
+  // Le filtre porte sur le type d'aujourd'hui : il s'applique après lecture, comme le tableau.
   const lignes = await db.gscPageJour.groupBy({
-    by: ["chemin", "typePage"],
-    where: {
-      ...ou(filtre),
-      ...(type === undefined || type === ""
-        ? {}
-        : type === "autre"
-          ? { OR: [{ typePage: null }, { typePage: "autre" }] }
-          : { typePage: type }),
-    },
+    by: ["chemin"],
+    where: ou(filtre),
     _sum: { clics: true, impressions: true, positionSum: true },
     orderBy: { _sum: { impressions: "desc" } },
-    take: filtre.limite,
+    ...(filtreType === null ? { take: filtre.limite } : {}),
   });
-  return lignes.map((l) => ({
-    chemin: l.chemin,
-    typePage: l.typePage,
-    clics: l._sum.clics ?? 0,
-    impressions: l._sum.impressions ?? 0,
-    positionSum: l._sum.positionSum ?? 0,
-  }));
+  return lignes
+    .map((l) => ({
+      chemin: l.chemin,
+      typePage: typeActuel(l),
+      clics: l._sum.clics ?? 0,
+      impressions: l._sum.impressions ?? 0,
+      positionSum: l._sum.positionSum ?? 0,
+    }))
+    .filter((l) => filtreType === null || (l.typePage ?? "autre") === filtreType)
+    .slice(0, filtre.limite);
 }
 
 /** Totaux de CHAQUE page sur une période, sans limite (P-mesure-8 : effet d'une mise en ligne). */
@@ -183,15 +195,19 @@ export async function lireClicsGoogleParTypePageEtJour(
   filtre: Pick<FiltreClics, "debut" | "fin" | "typeRecherche">,
 ): Promise<ClicsTypePageJour[]> {
   const lignes = await db.gscPageJour.groupBy({
-    by: ["typePage", "date"],
+    by: ["chemin", "date"],
     where: ou(filtre),
     _sum: { clics: true },
   });
-  return lignes.map((l) => ({
-    typePage: l.typePage,
-    jour: l.date.toISOString().slice(0, 10),
-    clics: l._sum.clics ?? 0,
-  }));
+  const parTypeJour = new Map<string, ClicsTypePageJour>();
+  for (const l of lignes) {
+    const typePage = typeActuel(l);
+    const jour = l.date.toISOString().slice(0, 10);
+    const cle = `${typePage ?? ""}|${jour}`;
+    const clics = (parTypeJour.get(cle)?.clics ?? 0) + (l._sum.clics ?? 0);
+    parTypeJour.set(cle, { typePage, jour, clics });
+  }
+  return [...parTypeJour.values()];
 }
 
 export interface ClicsTypeJourPage {

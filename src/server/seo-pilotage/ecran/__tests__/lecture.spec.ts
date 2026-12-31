@@ -118,9 +118,13 @@ describe("lireModelePilotage", () => {
     expect(where.date.lte).toEqual(new Date("2026-11-25T00:00:00Z"));
   });
 
-  it("pages : le filtre par type est appliqué en base, avant la limite", async () => {
-    const groupBy = vi.fn().mockResolvedValue([]);
-    await lireModelePilotage({
+  it("pages : le filtre par type porte sur le type d'aujourd'hui, avant la limite", async () => {
+    const somme = { clics: 1, impressions: 10, positionSum: 30 };
+    const groupBy = vi.fn().mockResolvedValue([
+      { chemin: "/fr/blog/a", _sum: somme },
+      { chemin: "/fr/implantations/r/v", _sum: somme },
+    ]);
+    const m = await lireModelePilotage({
       prisma: fauxPrisma({
         gscImportRun: {
           findMany: vi.fn().mockResolvedValue([{ jour: new Date("2026-11-25"), statut: "reussi" }]),
@@ -131,8 +135,10 @@ describe("lireModelePilotage", () => {
       aujourdhui: "2026-11-27",
       type: "ville",
     });
-    const appelPages = groupBy.mock.calls.find((c) => c[0].by.includes("chemin"));
-    expect(appelPages?.[0].where.typePage).toBe("ville");
+    if (m.etat !== "actif") throw new Error("attendu actif");
+    expect(m.pages?.map((p) => p.chemin)).toEqual(["/fr/implantations/r/v"]);
+    // Aucune limite en base quand on filtre : sinon le filtre s'appliquerait à une liste déjà coupée.
+    expect(groupBy.mock.calls.every((c) => c[0].take === undefined)).toBe(true);
   });
 
   it("fenêtres incomplètes : aucune évolution calculée, et l'écran est prévenu", async () => {
