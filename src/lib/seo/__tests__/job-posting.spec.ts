@@ -79,8 +79,8 @@ describe("buildJobPostingJsonLd", () => {
     expect(j!["@type"]).toBe("JobPosting");
     expect(j!.title).toBe("Développeur Fullstack");
     expect(String(j!.datePosted)).toContain("2026-06-01");
-    // Pas de date de fin automatique : validThrough omis tant que l'admin ne l'a pas fixé.
-    expect(j!.validThrough).toBeUndefined();
+    // Sans date saisie : 31 décembre de l'année suivante, 23:59:59 heure de Paris.
+    expect(j!.validThrough).toBe(`${new Date().getFullYear() + 1}-12-31T23:59:59+01:00`);
     expect(j!.hiringOrganization).toBeTruthy();
     expect((j!.hiringOrganization as Record<string, unknown>)["@id"]).toContain("#organization");
     expect(j!.image).toBeTruthy();
@@ -97,8 +97,15 @@ describe("buildJobPostingJsonLd", () => {
     expect(j.datePosted).toBe("2026-06-01T00:00:00.000Z");
   });
 
-  it("émet validThrough UNIQUEMENT si fixé par l'admin (jamais de +1 an auto)", () => {
-    expect(buildJobPostingJsonLd(makeOffer())!.validThrough).toBeUndefined();
+  it("validThrough : la date saisie par l'admin d'abord, sinon le 31/12 de l'année suivante", () => {
+    const maintenant = new Date("2026-12-31T10:00:00Z");
+    expect(buildJobPostingJsonLd(makeOffer(), "fr", { maintenant })!.validThrough).toBe(
+      "2027-12-31T23:59:59+01:00",
+    );
+    expect(
+      buildJobPostingJsonLd(makeOffer(), "fr", { maintenant: new Date("2027-01-02T10:00:00Z") })!
+        .validThrough,
+    ).toBe("2028-12-31T23:59:59+01:00");
     const avec = buildJobPostingJsonLd(
       makeOffer({ validThrough: new Date("2027-12-31T00:00:00.000Z") }),
     )!;
