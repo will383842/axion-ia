@@ -56,9 +56,9 @@ const CAS = [
   {
     nom: "/appel",
     url: "/fr/appel",
-    // Page v2027 (clé `appel` à « nouvelle ») : les deux boutons du haut sont les deux portes du parcours.
-    boutons: ["Réserver un appel", "Décrire d.abord mon besoin"],
-    racine: ".portes",
+    // Page v2027 (clé `appel` à « nouvelle ») : les boutons du haut sont les réponses à « Vous êtes… ».
+    boutons: ["Une entreprise, une association", "Journaliste"],
+    racine: ".profils",
     pleineLargeur: false,
   },
 ] as const;

@@ -92,6 +92,7 @@ function formulaire(over: Record<string, string> = {}): FormData {
     [CHAMPS.format]: "visio",
     [CHAMPS.telephone]: "06 39 98 12 34",
     [CHAMPS.consent]: "on",
+    [CHAMPS.profil]: "client",
     ...over,
   };
   for (const [k, v] of Object.entries(base)) fd.set(k, v);
