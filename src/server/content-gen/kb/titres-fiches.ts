@@ -1106,4 +1106,169 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     description:
       "Un pôle gaming et esport, et une stratégie d'IA industrielle transfrontalière du Grand Est avec le Luxembourg et l'Allemagne.",
   },
+  "ville-061": {
+    titre: "Nancy : population, université et recherche",
+    description:
+      "Environ 104 000 habitants (INSEE 2021), 450 000 dans la métropole, 60 000 étudiants et les laboratoires INRIA Grand Est et LORIA.",
+  },
+  "ville-062": {
+    titre: "Nancy : la recherche en IA et en langage",
+    description:
+      "Le LORIA-CNRS travaille l'IA et le traitement du langage, avec l'incubateur IMPACT et des partenariats dans le secteur forestier.",
+  },
+  "ville-063": {
+    titre: "Tours : population et situation en Touraine",
+    description:
+      "Environ 136 000 habitants (INSEE 2021), 380 000 dans la métropole, au cœur de la Touraine et sur l'axe Paris-Bordeaux.",
+  },
+  "ville-064": {
+    titre: "Tours : énergie intelligente et IoT industriel",
+    description:
+      "Le pôle S2E2 sur l'énergie électrique intelligente, des acteurs de l'IoT industriel et la proximité des centrales de la Loire.",
+  },
+  "ville-065": {
+    titre: "Caen : population, industries et recherche",
+    description:
+      "Environ 105 000 habitants (INSEE 2021), 430 000 dans la métropole, avec Philips, NXP Semiconductors et la recherche en mémoires.",
+  },
+  "ville-067": {
+    titre: "Brest : population et ville maritime",
+    description:
+      "Environ 140 000 habitants (INSEE 2021), 400 000 dans la métropole, avec la base de la Marine nationale et l'IFREMER.",
+  },
+  "ville-068": {
+    titre: "Brest : l'IA au service des sciences de la mer",
+    description:
+      "IFREMER, École Navale et IMT Atlantique y innovent en IA pour l'observation des océans et la robotique sous-marine.",
+  },
+  "ville-069": {
+    titre: "Limoges : porcelaine et céramique de pointe",
+    description:
+      "Environ 129 000 habitants (INSEE 2021), 300 000 dans la métropole, porcelaine, céramique haute technologie et école ENSIL-ENSCI.",
+  },
+  "ville-070": {
+    titre: "Limoges : céramiques techniques et photonique",
+    description:
+      "Le pôle ESTER Technopole et des PME en fabrication additive et photonique, où l'IA d'optimisation des procédés est demandée.",
+  },
+  "ville-071": {
+    titre: "Orléans : population et entreprises attirées",
+    description:
+      "Environ 114 000 habitants (INSEE 2021), 440 000 dans la métropole, à 1h10 de Paris : logistique, cosmétique et pharmacie.",
+  },
+  "ville-073": {
+    titre: "Amiens : population et activités industrielles",
+    description:
+      "Environ 133 000 habitants (INSEE 2021), 290 000 dans la métropole, pôle industriel et agroalimentaire avec logistique automatisée.",
+  },
+  "ville-075": {
+    titre: "Perpignan : population et carrefour logistique",
+    description:
+      "Environ 120 000 habitants (INSEE 2021), 340 000 dans la métropole, entre France et Espagne, avec un hub de fret européen.",
+  },
+  "ville-076": {
+    titre: "Besançon : capitale de la microtechnique",
+    description:
+      "Environ 117 000 habitants (INSEE 2021), 260 000 dans la métropole, avec le laboratoire FEMTO-ST en sciences de l'ingénieur.",
+  },
+  "ville-078": {
+    titre: "Poitiers : population, université et recherche",
+    description:
+      "Environ 90 000 habitants (INSEE 2021), 26 000 étudiants et un pôle de recherche en matériaux, chimie et sciences humaines numériques.",
+  },
+  "ville-079": {
+    titre: "La Rochelle : pionnière de la mobilité électrique",
+    description:
+      "Environ 79 000 habitants (INSEE 2021), pionnière du développement durable avec le projet Île de Ré 100% électrique.",
+  },
+  "ville-080": {
+    titre: "La Rochelle : cleantech maritime et offshore",
+    description:
+      "Cleantech maritime et énergie en mer, avec le technopôle Atlantech et des startups en transition énergétique et mobilité.",
+  },
+  "ville-081": {
+    titre: "Chambéry : montagne, tourisme et énergies",
+    description:
+      "Environ 63 000 habitants (INSEE 2021), 230 000 dans la métropole, pour les technologies de montagne et les énergies renouvelables.",
+  },
+  "ville-082": {
+    titre: "Mulhouse : population et industrie frontalière",
+    description:
+      "Environ 108 000 habitants (INSEE 2021), 285 000 dans la métropole : automobile, chimie et textile technique, près de l'Allemagne.",
+  },
+  "ville-083": {
+    titre: "Pau : du pétrole à l'hydrogène",
+    description:
+      "Environ 77 000 habitants (INSEE 2021), un pôle pétrolier avec le centre de recherche de TotalEnergies et une reconversion engagée.",
+  },
+  "ville-084": {
+    titre: "Avignon : culture, logistique et agritech",
+    description:
+      "Environ 93 000 habitants (INSEE 2021), 350 000 dans l'agglomération, au carrefour Rhône-Durance, avec un pôle agritech.",
+  },
+  "ville-085": {
+    titre: "Valence : logistique, plasturgie et mécanique",
+    description:
+      "Environ 64 000 habitants (INSEE 2021), 220 000 avec Romans : nœud logistique, agroalimentaire et mécanique de précision.",
+  },
+  "ville-086": {
+    titre: "Bayonne : un pôle tech sur la côte basque",
+    description:
+      "Environ 52 000 habitants (INSEE 2021), 320 000 avec Anglet et Biarritz, une zone côtière attractive pour les entreprises numériques.",
+  },
+  "ville-087": {
+    titre: "Chartres : la Cosmetic Valley et l'industrie",
+    description:
+      "Environ 38 000 habitants (INSEE 2021), 140 000 dans l'agglomération, avec des sites de L'Oréal, LVMH et de la pharmacie.",
+  },
+  "ville-088": {
+    titre: "Brive : agroalimentaire et contrôle qualité",
+    description:
+      "Environ 47 000 habitants (INSEE 2021), un hub agroalimentaire où l'IA de contrôle qualité et de traçabilité progresse.",
+  },
+  "ville-089": {
+    titre: "Annecy : mécanique de précision et outdoor",
+    description:
+      "Environ 127 000 habitants (INSEE 2021), 225 000 dans l'agglomération : décolletage, mécatronique et technologies des sports outdoor.",
+  },
+  "ville-090": {
+    titre: "Aix-en-Provence : une ville d'affaires",
+    description:
+      "Environ 143 000 habitants (INSEE 2021), dans la métropole Aix-Marseille-Provence, avec de nombreux sièges de groupes internationaux.",
+  },
+  "ville-092": {
+    titre: "Montbéliard : berceau automobile et robotique",
+    description:
+      "Environ 26 000 habitants (INSEE 2021), berceau de l'industrie automobile française, avec des compétences en industrie 4.0 et robotique.",
+  },
+  "ville-093": {
+    titre: "Angoulême : bande dessinée et création numérique",
+    description:
+      "Environ 42 000 habitants (INSEE 2021), capitale de la bande dessinée et pôle du motion design et de l'animation 3D.",
+  },
+  "ville-094": {
+    titre: "Troyes : textile, mode et IA appliquée",
+    description:
+      "Environ 60 000 habitants (INSEE 2021), capitale de la bonneterie, qui développe l'IA pour la mode : vision et gestion des stocks.",
+  },
+  "ville-095": {
+    titre: "Thionville : services aux frontaliers du Luxembourg",
+    description:
+      "Environ 41 000 habitants (INSEE 2021), 200 000 dans l'agglomération, un pôle de services financiers et informatiques.",
+  },
+  "ville-096": {
+    titre: "Vannes : tourisme numérique et mer",
+    description:
+      "Environ 56 000 habitants (INSEE 2021), 180 000 dans l'agglomération, avec une tech côtière autour de la mer et des énergies marines.",
+  },
+  "ville-097": {
+    titre: "Saint-Nazaire : construction navale et IA",
+    description:
+      "Environ 70 000 habitants (INSEE 2021), pôle mondial de construction navale qui développe l'IA pour la conception numérique.",
+  },
+  "ville-098": {
+    titre: "Lorient : course au large et IA embarquée",
+    description:
+      "Environ 57 000 habitants (INSEE 2021), 1er port thonnier français et compétences en bateaux de course avec IA embarquée.",
+  },
 };
