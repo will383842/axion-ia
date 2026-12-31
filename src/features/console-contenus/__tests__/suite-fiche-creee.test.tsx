@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** m2 : après « Créer », on arrive sur la fiche ; une modification ne redirige pas. */
 /* eslint-disable no-restricted-imports -- l'essai vérifie le rendu des écrans, il doit les importer */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CaseStudyForm } from "@/app/[locale]/(admin)/[adminPrefix]/case-studies/CaseStudyForm";
@@ -42,6 +42,7 @@ describe.each([
     const { container } = render(ecran());
     fireEvent.submit(container.querySelector("form")!);
     await screen.findByRole("status");
-    expect(push.mock.calls).toEqual(attendu);
+    // Le message s'affiche avant l'effet qui redirige.
+    await waitFor(() => expect(push.mock.calls).toEqual(attendu));
   });
 });
