@@ -606,4 +606,184 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     description:
       "De l'amorçage à la série A : une journée intensive pour intégrer l'IA au produit, puis un coaching de 6 à 24 mois.",
   },
+  "impl-001": {
+    titre: "Chatbot IA métier : quels usages en entreprise ?",
+    description:
+      "Demandes clients, FAQ dynamique et assistance interne RH ou finance, avec Claude API et une base de connaissances RAG.",
+  },
+  "impl-002": {
+    titre: "Interroger vos documents internes avec un RAG",
+    description:
+      "Contrats, procédures et emails se consultent par conversation, sans que les données quittent votre infrastructure.",
+  },
+  "impl-003": {
+    titre: "Quelle stack technique pour un projet d'IA ?",
+    description:
+      "Next.js, Claude API d'Anthropic, PostgreSQL avec pgvector, Vercel ou Hetzner et Prisma forment la stack standard.",
+  },
+  "impl-004": {
+    titre: "6 domaines à automatiser avec l'IA",
+    description:
+      "Emails, devis et rapports, veille sectorielle, extraction de données, scoring de leads et relances commerciales.",
+  },
+  "impl-005": {
+    titre: "Délai pour un chatbot branché sur vos documents",
+    description:
+      "Il dépend de la complexité de la base documentaire et du nombre d'intégrations avec vos outils, et figure dans votre devis.",
+  },
+  "impl-006": {
+    titre: "Projet d'IA en entreprise : les 5 phases",
+    description:
+      "Audit des besoins et données, prototype, développement et tests, formation des utilisateurs, puis suivi en production de 3 mois.",
+  },
+  "impl-007": {
+    titre: "Délai d'un projet d'IA complexe avec ERP ou CRM",
+    description:
+      "Plusieurs modules, intégration ERP ou CRM, plusieurs sites : le délai dépend du périmètre et s'écrit dans votre devis, avec les étapes.",
+  },
+  "impl-008": {
+    titre: "Chatbot RAG simple : périmètre et devis",
+    description:
+      "Jusqu'à 1 000 documents, un canal et deux intégrations : développement et maintenance sur devis selon le périmètre.",
+  },
+  "impl-009": {
+    titre: "Automatiser un processus avec l'IA : sur devis",
+    description:
+      "Le prix dépend du périmètre, des étapes et des intégrations. Le code sur mesure est l'approche par défaut, les gains se mesurent avec vous.",
+  },
+  "impl-010": {
+    titre: "Projet IA multi-agents et ERP : devis et objectifs",
+    description:
+      "Système multi-agents, intégration ERP ou tableau de bord IA : sur devis selon le périmètre, avec des objectifs écrits.",
+  },
+  "impl-014": {
+    titre: "RGPD et implémentation IA : quelles protections ?",
+    description:
+      "Pas de données personnelles envoyées à des API IA tierces sans consentement, chiffrement et droit à l'effacement garanti.",
+  },
+  "impl-015": {
+    titre: "Chatbot IA : informer qu'on parle à une machine",
+    description:
+      "L'utilisateur est informé qu'il échange avec une IA, conformément à l'article 50 de l'AI Act, dates à vérifier sur EUR-Lex.",
+  },
+  "impl-016": {
+    titre: "Pourquoi Claude comme modèle principal ?",
+    description:
+      "Claude Sonnet est retenu pour ses textes techniques en français, la non-réutilisation des données clients et le coût par token.",
+  },
+  "impl-017": {
+    titre: "Quels usages de l'IA mettre en place chez vous ?",
+    description:
+      "Support client, propositions commerciales, contrats, reporting ou veille : nous partons de ce qui freine et coûte à votre entreprise.",
+  },
+  "impl-018": {
+    titre: "Chatbot de support : répondre plus vite aux demandes",
+    description:
+      "Il réduit fortement le délai de première réponse sur les demandes standard couvertes par sa base documentaire, sans intervention humaine.",
+  },
+  "impl-019": {
+    titre: "Limiter les hallucinations d'un chatbot avec le RAG",
+    description:
+      "Ancrer les réponses sur des documents vérifiés de votre entreprise réduit sensiblement les hallucinations du modèle.",
+  },
+  "impl-020": {
+    titre: "Connecter l'IA à votre CRM, ERP ou SharePoint",
+    description:
+      "Salesforce, HubSpot, SAP, Sage, Dolibarr, SharePoint ou Notion, via API sur mesure ; Make et Zapier sur demande seulement.",
+  },
+  "impl-024": {
+    titre: "Code source et documentation : ce qui vous revient",
+    description:
+      "Chaque implémentation est livrée avec documentation complète, code source propriété du client et formation de vos équipes IT.",
+  },
+  "impl-025": {
+    titre: "Implémentation IA : devis fixe, sans engagement",
+    description:
+      "Aucune mensualité imposée ni engagement de durée : les indicateurs sont définis avant le projet et mesurés après déploiement.",
+  },
+  "impl-029": {
+    titre: "Projet RAG : pourquoi auditer d'abord vos données ?",
+    description:
+      "La préparation et la structuration des données sources pèsent lourd dans la charge d'un projet RAG : un audit qualité les précède.",
+  },
+  "impl-030": {
+    titre: "Données sensibles : IA sur site ou cloud souverain",
+    description:
+      "Pour les données RH, financières ou de santé, un déploiement sur site ou chez OVH Cloud ou Scaleway, sans serveur hors UE.",
+  },
+  "impl-031": {
+    titre: "Systèmes multi-agents : automatiser de bout en bout",
+    description:
+      "Plusieurs modèles spécialisés enchaînent les étapes, par exemple d'un email client à la réponse et à la mise à jour du CRM.",
+  },
+  "impl-050": {
+    titre: "IA à haut risque : quelles obligations et quand ?",
+    description:
+      "Documentation, évaluation de conformité et supervision humaine, reportées au 2 décembre 2027 pour l'annexe III, à vérifier sur EUR-Lex.",
+  },
+  "impl-051": {
+    titre: "Comment classer votre projet IA selon l'AI Act ?",
+    description:
+      "Niveau de risque inacceptable, élevé, limité ou minimal, documentation technique requise et mesures de supervision humaine.",
+  },
+  "impl-055": {
+    titre: "Projet d'IA : faire examiner vos données d'abord",
+    description:
+      "Gouvernance, qualité, accessibilité et sécurité : cet examen dit quel travail préparatoire est nécessaire avant le projet.",
+  },
+  "impl-057": {
+    titre: "Bases vectorielles pour le RAG : pourquoi pgvector ?",
+    description:
+      "Devenues indispensables aux projets RAG en 2024 ; PostgreSQL avec pgvector limite la complexité d'exploitation chez le client.",
+  },
+  "impl-059": {
+    titre: "Comment surveiller la dérive d'un modèle d'IA ?",
+    description:
+      "Alertes automatiques de dérive des données et des concepts, avec des tableaux de bord hebdomadaires sur la qualité des réponses.",
+  },
+  "impl-060": {
+    titre: "Annonces immobilières : les rédiger avec l'IA",
+    description:
+      "Annonces et comptes rendus de visite sont un usage direct : un volume de rédaction élevé, répétitif et très structuré.",
+  },
+  "impl-062": {
+    titre: "Quels garde-fous éthiques pour une IA en entreprise ?",
+    description:
+      "Filtrage des contenus inappropriés, limitation des biais et contrôle régulier des réponses par un humain qualifié.",
+  },
+  "impl-063": {
+    titre: "Registre des traitements IA recommandé par la CNIL",
+    description:
+      "La CNIL recommande un registre spécifique pour les systèmes IA traitant des données personnelles : un modèle pré-rempli est fourni.",
+  },
+  "impl-070": {
+    titre: "Commencer un projet d'IA par un prototype",
+    description:
+      "Un projet d'IA peut commencer par un prototype que vous essayez avant d'engager le budget complet, au délai écrit au devis.",
+  },
+  "impl-071": {
+    titre: "Sécurité IA : tester les attaques avant de déployer",
+    description:
+      "Prompt injection, data poisoning et extraction de modèle font l'objet de tests de robustesse au moment du déploiement.",
+  },
+  "impl-072": {
+    titre: "Sécuriser un système d'IA avec le guide de l'ANSSI",
+    description:
+      "Publié en 2024, ce guide sert d'appui aux implémentations, notamment pour le cloisonnement et la journalisation.",
+  },
+  "impl-077": {
+    titre: "Méthode agile pour un projet d'IA : comment ?",
+    description:
+      "Sprints de 2 semaines avec démo, priorités selon la valeur métier et validations RGPD dans la définition de terminé.",
+  },
+  "impl-079": {
+    titre: "Comment faire adopter un outil d'IA par vos équipes ?",
+    description:
+      "Le taux d'adoption est nettement supérieur quand la formation porte sur les cas propres à chaque poste, plutôt que sur l'outil seul.",
+  },
+  "impl-080": {
+    titre: "Conduite du changement dans un projet d'IA",
+    description:
+      "Communication anticipée, ambassadeurs IA internes et accompagnement individuel des utilisateurs les plus résistants.",
+  },
 };
