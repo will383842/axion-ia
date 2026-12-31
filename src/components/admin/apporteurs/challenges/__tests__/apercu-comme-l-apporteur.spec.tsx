@@ -62,7 +62,7 @@ describe("aperçu « comme l'apporteur »", () => {
     expect(rendre(ACCUEIL)).toContain(espace);
   });
 
-  it("avec avancement : marqué « exemple », le plus haut atteint seul « enregistrée », aucun lien actif", () => {
+  it("avec avancement : marqué « exemple », le plus haut atteint seul « en cours de vérification », aucun lien actif", () => {
     const html = rendre({
       ...ACCUEIL,
       paliers: [...PALIERS, { marche: 3, seuil: 9, montantHtCents: 55500 }],
@@ -73,7 +73,9 @@ describe("aperçu « comme l'apporteur »", () => {
     expect(exemple).not.toContain("Entreprise d&#x27;exemple 8");
     expect(exemple.match(/data-marche="enregistree"/g)).toHaveLength(2);
     expect(exemple.match(/data-marche="neutre"/g)).toHaveLength(1);
-    expect(exemple.match(/Prime enregistrée/g)).toHaveLength(1);
+    // Prime constatée, pas encore validée : la carte le dit comme dans l'espace.
+    expect(exemple.match(/Prime en cours de vérification/g)).toHaveLength(1);
+    expect(exemple).not.toContain("Prime enregistrée");
     expect(exemple.match(/Niveau atteint/g)).toHaveLength(1);
     expect(exemple).not.toContain("À verser au plus tard");
     expect(html).not.toContain("<a ");

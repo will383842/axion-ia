@@ -12,7 +12,6 @@ import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
 import { AIDE_PIECE, LIBELLE_PIECE, PIECES_VIGILANCE } from "@/features/apporteurs-reseau/regles";
 import { DUREE_COMPTABLE_ANS } from "@/features/apporteurs-reseau/purge-rgpd-regles";
 import {
-  dateFrancaise,
   libelleMotif,
   piecesRefuseesApresSignature,
 } from "@/features/apporteurs-reseau/signature-regles";
@@ -49,6 +48,7 @@ import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 import { TEXTES_BANQUE_V10 } from "./textes-v10/fin";
+import { dateEspace } from "./textes-v10/challenge";
 
 export interface PropsVueMonCompteV10 {
   /** Les sous-onglets de la rubrique, posés sous le bloc de tête. */
@@ -153,15 +153,15 @@ export async function VueMonCompteV10({
               {lienFiche ? lien(lienFiche, T.avenants.ouvrirFiche, true) : null}
               {vue.preuve ? (
                 <p className="text-fg-soft text-[18px] leading-relaxed [overflow-wrap:anywhere]">
-                  {T.documents.avenantSigne} : accepté le {dateFrancaise(vue.preuve.date)},
-                  empreinte du texte accepté{" "}
+                  {T.documents.avenantSigne} : accepté le {dateEspace(vue.preuve.date)}, empreinte
+                  du texte accepté{" "}
                   <span className="font-mono">{vue.preuve.empreinteTexteRempli}</span>.
                 </p>
               ) : null}
               {vue.contratEnVigueur ? (
                 <p className="text-fg-soft text-[18px] leading-relaxed">
                   Votre contrat en vigueur est la version {vue.contratEnVigueur.version}, à partir
-                  du {dateFrancaise(vue.contratEnVigueur.date)}.
+                  du {dateEspace(vue.contratEnVigueur.date)}.
                 </p>
               ) : null}
             </li>

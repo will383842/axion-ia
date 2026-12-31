@@ -22,6 +22,7 @@ import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { Jalons } from "./graphiques/Jalons";
 import { Icone, type NomIcone } from "./icones";
 import { TEXTES_ACTIVITE as T } from "./textes-v10/activite";
+import { dateEspace } from "./textes-v10/challenge";
 
 const PARIS = "Europe/Paris";
 const nombre = (n: number) => n.toLocaleString("fr-FR");
@@ -339,12 +340,7 @@ export function VueActiviteV10({
               titre={T.jalonsTitre}
               jalons={[
                 {
-                  date: arriveeLe.toLocaleDateString("fr-FR", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                    timeZone: PARIS,
-                  }),
+                  date: dateEspace(arriveeLe),
                   libelle: T.jalonRejoint,
                 },
               ]}
