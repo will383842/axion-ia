@@ -48,6 +48,12 @@ import {
   resteReclamableCents,
   ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
+import {
+  factureEnRetard,
+  joursDeRetard,
+  retardParLaDate,
+  statutAffiche,
+} from "@/server/qualiopi/financements/retard-facture";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
@@ -105,7 +111,7 @@ function fmtEur(cents: number): string {
 }
 
 function fmtDate(d: Date | null): string {
-  return d ? d.toLocaleDateString("fr-FR") : "—";
+  return d ? d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "—";
 }
 
 function isStatut(v: string | undefined): v is FactureFormationStatut {
@@ -173,14 +179,19 @@ export default async function FacturationHubPage({
 
   // Requêtes en parallèle : page courante + total + KPIs transverses (hors filtre).
   const now = new Date();
-  // La liste filtrée « En retard » écarte les mêmes factures que le compteur. La règle ne
-  // s'écrit pas en filtre Prisma : on lit les candidates, seulement pour ce filtre.
+  // Filtre « En retard » : la même règle de date que le compteur, pas le statut stocké. Elle ne
+  // s'écrit pas en filtre Prisma : on lit les factures ouvertes échues, seulement pour ce filtre.
   if (statutParam === "en_retard") {
     const candidates = await prisma.factureFormation.findMany({
-      where: { statut: "en_retard", avoirDeId: null },
-      select: { id: true, ...SELECT_RESTE },
+      where: {
+        statut: { in: [...STATUTS_FACTURE_OUVERTE] },
+        avoirDeId: null,
+        OR: [{ echeanceAt: { lt: now } }, { echeanceAt: null }],
+      },
+      select: { id: true, statut: true, avoirDeId: true, echeanceAt: true, ...SELECT_RESTE },
     });
-    where.id = { notIn: candidates.filter((f) => resteReclamableCents(f) <= 0).map((f) => f.id) };
+    delete where.statut;
+    where.id = { in: candidates.filter((f) => factureEnRetard(f, now)).map((f) => f.id) };
   }
   // Périmètre du CA émis, partagé par les deux agrégats de la tuile « Émis (TTC) ».
   // ⚠️ VOLONTAIREMENT différent du SSOT `STATUTS_FACTURE_OUVERTE` : ce KPI
@@ -330,15 +341,14 @@ export default async function FacturationHubPage({
   for (const f of ouvertes) {
     const montant = resteReclamableCents(f);
     if (montant <= 0) continue;
-    if (f.statut === "en_retard") {
-      retardCount++;
-      retardCents += montant;
-    }
-    if (f.echeanceAt === null || f.echeanceAt >= now) {
+    // Le retard se lit sur le JOUR, pas sur le statut (changé au passage quotidien seulement).
+    if (!retardParLaDate(f, now)) {
       buckets.courant += montant;
       continue;
     }
-    const jours = Math.floor((now.getTime() - f.echeanceAt.getTime()) / 86_400_000);
+    retardCount++;
+    retardCents += montant;
+    const jours = f.echeanceAt === null ? 0 : joursDeRetard(f.echeanceAt, now);
     if (jours <= 30) buckets.b0_30 += montant;
     else if (jours <= 60) buckets.b31_60 += montant;
     else buckets.b60plus += montant;
@@ -470,6 +480,7 @@ export default async function FacturationHubPage({
     const resteDuCents = ttcCents(f) + avoirsTtc - encaisse;
     // Encaissement et avoir partiel qui se complètent : plus rien à réclamer non plus.
     const annuleeParAvoir = f.statut === "en_retard" && factureEteinteParAvoir(f);
+    const statut = statutAffiche(f, now);
     const rienAReclamer =
       f.statut === "en_retard" && !annuleeParAvoir && resteReclamableCents(f) <= 0;
     // « Encaisser » : factures OUVERTES seulement (pas les brouillons ni les
@@ -488,12 +499,12 @@ export default async function FacturationHubPage({
       estAvoir: f.avoirDeId !== null,
       // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus.
       // « brouillon » : la clé de ton neutre, pour ne pas passer pour « payee ».
-      statut: annuleeParAvoir ? "annulee" : rienAReclamer ? "brouillon" : f.statut,
+      statut: annuleeParAvoir ? "annulee" : rienAReclamer ? "brouillon" : statut,
       statutLibelle: annuleeParAvoir
         ? "Annulée par avoir"
         : rienAReclamer
           ? "Rien à réclamer"
-          : STATUT_LABELS[f.statut],
+          : STATUT_LABELS[statut],
       activite: f.activite !== null ? ACTIVITE_LABELS[f.activite] : null,
       client: f.destinataireNom,
       chorusPro: f.client?.estPublic === true,

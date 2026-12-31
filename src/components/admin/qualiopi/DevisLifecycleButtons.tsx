@@ -39,7 +39,7 @@ import { marquerRemisEnMainPropreAction } from "@/server/actions/qualiopi/devis-
 import { useConfirmation } from "@/components/admin/ui/useConfirmation";
 import { envoyerDevisEmailAction } from "@/server/actions/qualiopi/facturation-emails";
 import { prolongerValiditeDevisAction } from "@/server/actions/qualiopi/devis-prolonger-validite";
-import { formatDateParis } from "@/components/admin/qualiopi/devis-validite";
+import { formatJourValidite } from "@/components/admin/qualiopi/devis-validite";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -116,16 +116,8 @@ function minNouvelleDate(dateValiditeIso: string | undefined): string {
   if (!dateValiditeIso) return demain;
   const actuelle = new Date(dateValiditeIso);
   if (Number.isNaN(actuelle.getTime())) return demain;
-  const [y, mo, d] = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Paris",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  })
-    .format(actuelle)
-    .split("-")
-    .map(Number) as [number, number, number];
-  const lendemain = new Date(Date.UTC(y, mo - 1, d) + JOUR_MS).toISOString().slice(0, 10);
+  // Lendemain du jour IMPRIMÉ (jour UTC de la date enregistrée).
+  const lendemain = new Date(actuelle.getTime() + JOUR_MS).toISOString().slice(0, 10);
   return lendemain > demain ? lendemain : demain;
 }
 
@@ -293,7 +285,7 @@ export function DevisLifecycleButtons({
   function handleProlonger() {
     if (!dateValiditeIso || nouvelleDate === "") return;
     const nouvelle = jourLisible(nouvelleDate);
-    const ancienne = formatDateParis(new Date(dateValiditeIso));
+    const ancienne = formatJourValidite(new Date(dateValiditeIso));
     const expire = statut === "expire";
     demander(
       {
@@ -366,7 +358,7 @@ export function DevisLifecycleButtons({
   }
 
   function handleAcceptExpire() {
-    const depassee = dateValiditeIso ? formatDateParis(new Date(dateValiditeIso)) : "";
+    const depassee = dateValiditeIso ? formatJourValidite(new Date(dateValiditeIso)) : "";
     demander(
       {
         titre: "Marquer accepté un devis expiré ?",

@@ -36,6 +36,8 @@ const h = vi.hoisted(() => ({
   etatsSignature: vi.fn(),
   envoyer: vi.fn(),
   p: {
+    $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
     documentGenere: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
     trainer: { findUnique: vi.fn(), updateMany: vi.fn() },
   },
@@ -152,7 +154,9 @@ beforeEach(() => {
     numero: "AXI-DOC-2026-1",
     metadata: metadataV3(),
   });
-  h.p.documentGenere.updateMany.mockResolvedValue({ count: 0 });
+  h.p.documentGenere.updateMany.mockResolvedValue({ count: 1 });
+  h.p.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(h.p));
+  h.p.$queryRaw.mockResolvedValue([]);
   h.p.trainer.findUnique.mockResolvedValue({ adresseProfessionnelle: null });
   h.p.trainer.updateMany.mockResolvedValue({ count: 1 });
   h.lire.mockResolvedValue(REGISTRE_OK);

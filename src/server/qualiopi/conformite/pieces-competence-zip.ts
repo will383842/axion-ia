@@ -34,6 +34,7 @@ import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import { createHash } from "node:crypto";
 
 import { dechiffrerOctetsPii } from "@/lib/pii-crypto";
+import { verifierAvantUsage } from "@/server/securite/fichiers-a-controler";
 import {
   aUnFichier,
   estPieceCompetenceProbante,
@@ -233,11 +234,29 @@ export async function lireContenuDepose(trainerDocumentId: string): Promise<Recu
     }
     const extension = EXTENSION_PAR_TYPE_MIME[c.mime];
     if (extension === undefined) return { ok: false, motif: "format de pièce déposée inconnu" };
+    // Remis à un tiers (certificateur) : jamais sans verdict sain.
+    const controle = await verifierAvantUsage(
+      "TrainerDocument",
+      trainerDocumentId,
+      async () => new Uint8Array(clair),
+    );
+    if (controle !== "ok") {
+      return {
+        ok: false,
+        motif: MOTIF_CONTROLE[controle],
+      };
+    }
     return { ok: true, buffer: clair, extension };
   } catch {
     return { ok: false, motif: "pièce déposée illisible" };
   }
 }
+
+const MOTIF_CONTROLE = {
+  infecte: "pièce bloquée par l'antivirus",
+  muet: "pièce à contrôler par l'antivirus",
+  trop_gros: "pièce trop grosse pour l'antivirus : demander un fichier plus léger",
+} as const;
 
 export interface ResultatPiecesCompetence {
   readonly nbInclus: number;

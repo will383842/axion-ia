@@ -33,6 +33,7 @@ import {
   resteReclamableCents,
   ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
+import { statutAffiche } from "@/server/qualiopi/financements/retard-facture";
 import { factureCommissionneeParApporteur } from "@/server/qualiopi/financements/avoir-commission-apporteur";
 import { FactureFormationActions } from "@/components/admin/qualiopi/FactureFormationActions";
 import { lienTelechargement } from "@/lib/content-disposition";
@@ -88,6 +89,7 @@ function eur(cents: number): string {
 function fmtDate(d: Date | null): string {
   return d
     ? new Intl.DateTimeFormat("fr-FR", {
+        timeZone: "Europe/Paris",
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -219,13 +221,17 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
   const ttc = ttcCents(facture);
   const resteDuCents = ttc + avoirsTtc - encaisse;
   const estAvoir = facture.avoirDeId !== null;
+  // Sans encaissement, un reste négatif n'est qu'un centime d'arrondi d'avoir.
+  const tropPercu = !estAvoir && encaisse > 0 && resteDuCents < 0;
   // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus s'il ne reste rien.
   const libelleStatut =
     !estAvoir && facture.statut === "en_retard" && resteReclamableCents(facture) <= 0
       ? factureEteinteParAvoir(facture)
         ? "Annulée par avoir"
         : "Rien à réclamer"
-      : (STATUT_LABELS[facture.statut] ?? facture.statut);
+      : estAvoir
+        ? (STATUT_LABELS[facture.statut] ?? facture.statut)
+        : (STATUT_LABELS[statutAffiche(facture, new Date())] ?? facture.statut);
 
   const canal =
     CANAL_LABELS[
@@ -338,15 +344,15 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
             </p>
           </div>
           <div>
-            <p className={infoLabelCls}>Reste dû (net)</p>
+            <p className={infoLabelCls}>{tropPercu ? "Trop-perçu" : "Reste dû (net)"}</p>
             <p
               className={
-                resteDuCents > 0
+                resteDuCents > 0 || tropPercu
                   ? `${infoValueCls} text-[color:var(--color-admin-warning)]`
                   : `${infoValueCls} text-[color:var(--color-admin-success)]`
               }
             >
-              <span className="tabular-nums">{eur(resteDuCents)}</span>
+              <span className="tabular-nums">{eur(tropPercu ? -resteDuCents : resteDuCents)}</span>
             </p>
           </div>
           <div>

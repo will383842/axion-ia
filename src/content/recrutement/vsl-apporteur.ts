@@ -85,7 +85,7 @@ export const VSL_VIDEO_FICHIERS = {
  * commit (le passer à `false`), sans toucher à la page ni au reste du texte.
  *
  * 🔴 Le montant n'est JAMAIS écrit ici : il entre par paramètre, formaté par la
- * page à partir de `COMMISSION_FORMATION_PAR_JOURNEE_EUR` (`pricing.ts`).
+ * page à partir de `COMMISSION_JOURNEE_IA_EUR` (`pricing.ts`).
  * 🔴 Il ne figure NI dans le titre de la page, NI dans le sous-titre du héro, NI
  * dans les métadonnées / OG / annonce : seulement ce bloc et la FAQ.
  * 🔴 « À titre indicatif » est dans le bloc (garde `jur:remuneration-indicative`) ;

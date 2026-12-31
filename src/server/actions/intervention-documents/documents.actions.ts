@@ -14,7 +14,15 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getSignedUploadUrlR2, deleteFromR2, isR2Configured } from "@/lib/r2-storage";
+import {
+  getSignedUploadUrlR2,
+  deleteFromR2,
+  isR2Configured,
+  enteteObjetR2,
+  fluxObjetGeneralR2,
+} from "@/lib/r2-storage";
+import { verifierFluxAuDepot } from "@/server/careers/cv-storage";
+import { signalerAccepteSansControle } from "@/server/securite/alertes-fichiers";
 import { logActivity } from "@/server/intervention-documents/activity-log";
 import { buildR2Key } from "@/server/intervention-documents/keys";
 import { notifyNewVersion } from "@/server/intervention-documents/notifications";
@@ -139,13 +147,15 @@ export async function attachFileAction(raw: unknown): Promise<{ ok: boolean; err
   if (!version) return { ok: false, error: "Version introuvable." };
   if (version.statut !== "brouillon") return { ok: false, error: "Version déjà publiée." };
 
-  await prisma.interventionDocumentVersion.update({
-    where: { id: versionId },
+  // Publiée entre la lecture et l'écriture : le fichier ne s'ajoute pas sans contrôle.
+  const { count } = await prisma.interventionDocumentVersion.updateMany({
+    where: { id: versionId, statut: "brouillon" },
     data:
       kind === "source"
         ? { sourceKey: key, sourceSizeBytes: sizeBytes, sourceFormat: sourceFormat ?? null }
         : { pdfKey: key, pdfSizeBytes: sizeBytes },
   });
+  if (count === 0) return { ok: false, error: "Version déjà publiée." };
   return { ok: true };
 }
 
@@ -154,10 +164,74 @@ const publishSchema = z.object({
   changeNote: z.string().max(2000).optional(),
 });
 
+const CIRCUIT_ANTIVIRUS = "document d'intervention publié en console";
+
+type FichiersBrouillon = {
+  sourceKey: string | null;
+  sourceSizeBytes: number;
+  pdfKey: string | null;
+  pdfSizeBytes: number;
+};
+
+const BROUILLON_CHANGE =
+  "Le brouillon a changé pendant le contrôle (nouveau dépôt ou publication). Réessayez.";
+
+/** La version n'est écrite que si le brouillon est resté celui qui a été lu avant l'analyse. */
+function brouillonLu(id: string, v: FichiersBrouillon) {
+  const { sourceKey, sourceSizeBytes, pdfKey, pdfSizeBytes } = v;
+  return { id, statut: "brouillon" as const, sourceKey, sourceSizeBytes, pdfKey, pdfSizeBytes };
+}
+
+/** Les fichiers d'un brouillon à l'antivirus (sous interrupteur) ; ne lève jamais. */
+async function controlerFichiers(sourceKey: string | null, pdfKey: string | null) {
+  // Un nouveau dépôt de même format réécrit le même objet : son empreinte est retenue.
+  const analyses = new Map<string, string>();
+  const resultats = await Promise.all(
+    (
+      [
+        ["source", sourceKey],
+        ["pdf", pdfKey],
+      ] as const
+    ).map(async ([kind, key]) => {
+      if (!key) return null;
+      let tropGros = false;
+      const etat = await verifierFluxAuDepot(
+        async () => {
+          const entete = await enteteObjetR2(key);
+          if (!entete) throw new Error("objet absent");
+          analyses.set(key, entete.etag);
+          return fluxObjetGeneralR2(key, entete.etag);
+        },
+        CIRCUIT_ANTIVIRUS,
+        undefined,
+        () => {
+          tropGros = true;
+        },
+      );
+      return { kind, etat, tropGros };
+    }),
+  );
+  const faits = resultats.filter((r) => r !== null);
+  return {
+    refuses: faits.filter((r) => r.etat === "infecte").map((r) => r.kind),
+    muet: faits.some((r) => r.etat === "muet" && !r.tropGros),
+    tropGros: faits.some((r) => r.etat === "muet" && r.tropGros),
+    /** Faux si un des objets analysés a été réécrit depuis. */
+    async objetsInchanges(): Promise<boolean> {
+      for (const [key, etag] of analyses) {
+        const entete = await enteteObjetR2(key).catch(() => undefined);
+        // Stockage qui ne répond pas : ne bloque pas la publication.
+        if (entete !== undefined && entete?.etag !== etag) return false;
+      }
+      return true;
+    },
+  };
+}
+
 /** Étape 5 : publie la version brouillon (devient la version courante). */
 export async function publishVersionAction(
   raw: unknown,
-): Promise<{ ok: boolean; error?: string; version?: number }> {
+): Promise<{ ok: boolean; error?: string; version?: number; avertissement?: string }> {
   const session = await requireAdminPublish();
   const parsed = publishSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "Paramètres invalides." };
@@ -173,11 +247,37 @@ export async function publishVersionAction(
     return { ok: false, error: "Aucun fichier déposé sur cette version." };
   }
 
+  const controle = await controlerFichiers(version.sourceKey, version.pdfKey);
+  if (!(await controle.objetsInchanges())) return { ok: false, error: BROUILLON_CHANGE };
+  if (controle.refuses.length > 0) {
+    // Le fichier refusé est détaché du brouillon, sans être effacé : un nouveau dépôt repart propre.
+    const { count } = await prisma.interventionDocumentVersion.updateMany({
+      where: brouillonLu(versionId, version),
+      data: {
+        ...(controle.refuses.includes("source") ? { sourceKey: null, sourceFormat: null } : {}),
+        ...(controle.refuses.includes("pdf") ? { pdfKey: null } : {}),
+      },
+    });
+    if (count === 0) return { ok: false, error: BROUILLON_CHANGE };
+    await logActivity({
+      action: "documents-interventions.version.refus_antivirus",
+      targetType: "InterventionDocumentVersion",
+      targetId: versionId,
+      changes: { documentId: version.documentId, fichiers: controle.refuses },
+      session,
+    });
+    const noms = controle.refuses.map((k) => (k === "pdf" ? "le PDF" : "la source")).join(" et ");
+    return {
+      ok: false,
+      error: `L'antivirus a refusé ${noms} : la version n'est pas publiée. Déposez un autre fichier.`,
+    };
+  }
+
   const previousCurrentId = version.document.currentVersionId;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.interventionDocumentVersion.update({
-      where: { id: versionId },
+  const publiee = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.interventionDocumentVersion.updateMany({
+      where: brouillonLu(versionId, version),
       data: {
         statut: "publie",
         changeNote: changeNote ?? null,
@@ -185,6 +285,7 @@ export async function publishVersionAction(
         publishedById: session.userId,
       },
     });
+    if (count === 0) return false;
     if (previousCurrentId && previousCurrentId !== versionId) {
       await tx.interventionDocumentVersion.update({
         where: { id: previousCurrentId },
@@ -195,7 +296,9 @@ export async function publishVersionAction(
       where: { id: version.documentId },
       data: { currentVersionId: versionId },
     });
+    return true;
   });
+  if (!publiee) return { ok: false, error: BROUILLON_CHANGE };
 
   await logActivity({
     action: "documents-interventions.version.publish",
@@ -209,10 +312,31 @@ export async function publishVersionAction(
     session,
   });
 
+  // La marque précède l'e-mail : le fichier part en ayant été signalé comme non contrôlé.
+  if (controle.muet || controle.tropGros) {
+    await signalerAccepteSansControle(
+      CIRCUIT_ANTIVIRUS,
+      { type: "InterventionDocumentVersion", id: versionId },
+      { dejaSignale: !controle.muet },
+    );
+  }
+
   // Notifie les destinataires e-mail (fail-soft : ne bloque jamais la publication).
   await notifyNewVersion(versionId).catch(() => undefined);
 
-  return { ok: true, version: version.version };
+  return {
+    ok: true,
+    version: version.version,
+    ...(controle.muet || controle.tropGros
+      ? {
+          avertissement: `Version publiée. ${
+            controle.muet
+              ? "Antivirus sans réponse"
+              : "Fichier trop gros pour l'antivirus, ou envoi coupé"
+          } : fichier accepté sans contrôle, c'est signalé à l'équipe.`,
+        }
+      : {}),
+  };
 }
 
 const discardSchema = z.object({ versionId: z.string().uuid() });

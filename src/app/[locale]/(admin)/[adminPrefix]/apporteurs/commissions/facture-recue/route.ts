@@ -18,7 +18,9 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
 import { getObjectBufferR2 } from "@/lib/r2-storage";
 import { peutEngager } from "@/server/auth/habilitations";
+import { refusControle } from "@/server/careers/refus-ouverture";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
+import { verifierAvantUsage } from "@/server/securite/fichiers-a-controler";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,9 @@ export async function GET(
     );
     return new NextResponse("Fichier différent de la facture contrôlée.", { status: 502 });
   }
+  // Reçue pendant une panne d'antivirus : servie seulement après un verdict sain.
+  const controle = await verifierAvantUsage("ApporteurFactureRecue", id, async () => octets);
+  if (controle !== "ok") return refusControle(controle);
   // Trace d'accès : sans elle, le document s'ouvre quand même.
   await prisma.activityLog
     .create({

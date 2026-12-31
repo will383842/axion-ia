@@ -4,6 +4,7 @@
  * correspond du début à la fin à l'une des `TOURNURES_ADMISES` (liste fermée). Les exclusions et le
  * contexte restent une seconde protection. Au moindre doute : non (la ligne reste bloquante).
  */
+import { ATTRIBUE } from "../../fact-check/blocs-exemple";
 import { NOMS_D_OUTILS } from "../noms-outils";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
@@ -151,10 +152,6 @@ const OUVREURS: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 
-/** Résultat attribué à quelqu'un : tout passé composé, ou « grâce à ». */
-const ATTRIBUE =
-  /(?<![\p{L}])(?:grâce (?:à|au|aux)|(?:a|ont|avait|avaient)\s+(?:\p{L}+\s+){0,2}?\p{L}+(?:é|ée|és|ées|i|is|it|u|us|ert))(?![\p{L}])/iu;
-
 /** La famille « promesse » prend la préposition « sur » pour « sûr » : on la retire avant. */
 const sansSur = (t: string) => t.replace(/(?<![\p{L}])sur(?![\p{L}])/giu, " ");
 
@@ -165,6 +162,10 @@ export const porteAutreSens = (t: string): boolean =>
   AUTRES_ALLEGATIONS.test(t) ||
   ATTRIBUE.test(t) ||
   SENSIBLES.some((m) => m.test(sansSur(t)));
+
+/** Obligation, droit, financement, résultat, généralisation, argent ou proportion. */
+export const porteFamilleSensible = (t: string): boolean =>
+  [MARGE, REDUCTION, AUTRES_ALLEGATIONS, ...ARGENT, ...SENSIBLES].some((m) => m.test(sansSur(t)));
 
 const ouvreurDe = (t: string) => /^[«"“(\s]*(\p{L}+)/u.exec(t);
 

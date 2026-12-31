@@ -166,7 +166,13 @@ export function Accueil({
     <ChassisClient cadre={cadre} courant="accueil">
       <header className="pt id">
         <h1>
-          Bonjour <em className="acc">{prenom}</em>
+          Bonjour
+          {prenom ? (
+            <>
+              {" "}
+              <em className="acc">{prenom}</em>
+            </>
+          ) : null}
         </h1>
         <p className="ident">{`${cadre.entreprise} · ${LIBELLE_ROLE[cadre.role]}`}</p>
       </header>

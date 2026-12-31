@@ -325,7 +325,8 @@ function Contenu({
         <ul className="admin-meta-block">
           {r.tendance.map((t) => (
             <li key={t.semaineDebut.toISOString()}>
-              {t.semaineDebut.toLocaleDateString("fr-FR")} : {t.nombre}
+              {t.semaineDebut.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} :{" "}
+              {t.nombre}
             </li>
           ))}
         </ul>
@@ -333,7 +334,8 @@ function Contenu({
         <ul className="admin-meta-block">
           {r.exemples.map((x, i) => (
             <li key={i}>
-              {x.createdAt.toLocaleDateString("fr-FR")} · {x.role} · {x.code}
+              {x.createdAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} · {x.role} ·{" "}
+              {x.code}
               {x.jobId ? ` · job ${x.jobId}` : ""}
             </li>
           ))}

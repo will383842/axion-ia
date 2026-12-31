@@ -78,9 +78,9 @@ describe("T-1 — pas de consentement, pas d'écriture", () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  it("Turnstile refusé → rien d'écrit", async () => {
+  it("Turnstile refusé → toujours sans consentement, rien d'écrit", async () => {
     turnstileMock.mockResolvedValue(false);
-    const r = await ajouterALObservatoire(base());
+    const r = await ajouterALObservatoire({ ...base(), consentement: false });
     expect(r.ok).toBe(false);
     expect(createMock).not.toHaveBeenCalled();
   });

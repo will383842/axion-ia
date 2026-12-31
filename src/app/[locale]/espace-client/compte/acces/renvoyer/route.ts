@@ -28,6 +28,6 @@ export async function POST(
   return suiteDuGeste(
     jeton,
     () => renvoyerInvitation(jeton, { membreId }),
-    (fait) => versInvitationEnvoyee(fait.membreId),
+    (fait) => versInvitationEnvoyee(fait.membreId, fait.autreDomaine),
   );
 }

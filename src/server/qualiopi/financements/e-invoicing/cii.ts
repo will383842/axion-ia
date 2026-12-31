@@ -19,6 +19,7 @@
  */
 
 import { XMLBuilder } from "fast-xml-parser";
+import { jourPiece } from "@/lib/dates-pieces";
 import {
   arrondirCents,
   computeTotauxFacture,
@@ -59,8 +60,8 @@ export interface FactureCIIInput {
 }
 
 const eur = (cents: number): string => (cents / 100).toFixed(2);
-const dateCII = (d: Date): string =>
-  `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+/** `AAAAMMJJ`, le jour imprimé sur la pièce émise à `emission`. */
+const dateCII = (d: Date, emission: Date): string => jourPiece(d, emission).replaceAll("-", "");
 
 /** Catégorie TVA UNTDID 5305 : S = taux standard, E = exonéré, Z = taux zéro. */
 function categorieTva(tauxPercent: number, exoneration: boolean): "S" | "E" | "Z" {
@@ -172,7 +173,10 @@ export function genererXmlCII(input: FactureCIIInput): string {
         "ram:ID": input.numero,
         "ram:TypeCode": input.estAvoir ? "381" : "380",
         "ram:IssueDateTime": {
-          "udt:DateTimeString": { "@_format": "102", "#text": dateCII(input.dateEmission) },
+          "udt:DateTimeString": {
+            "@_format": "102",
+            "#text": dateCII(input.dateEmission, input.dateEmission),
+          },
         },
       },
       "rsm:SupplyChainTradeTransaction": {
@@ -202,7 +206,7 @@ export function genererXmlCII(input: FactureCIIInput): string {
                   "ram:DueDateDateTime": {
                     "udt:DateTimeString": {
                       "@_format": "102",
-                      "#text": dateCII(input.dateEcheance),
+                      "#text": dateCII(input.dateEcheance, input.dateEmission),
                     },
                   },
                 },

@@ -20,7 +20,13 @@ const m = vi.hoisted(() => ({
   docFindUnique: vi.fn(),
   contenuCreate: vi.fn(),
   logCreate: vi.fn(),
+  logFindMany: vi.fn(),
+  analyser: vi.fn(),
 }));
+vi.mock("@/server/careers/clamav", () => ({
+  analyserOctets: (...a: unknown[]) => m.analyser(...a),
+}));
+vi.mock("@/server/securite/alertes", () => ({ actives: () => false, envoyer: vi.fn() }));
 
 vi.mock("@/lib/prisma", () => {
   const client = {
@@ -31,7 +37,10 @@ vi.mock("@/lib/prisma", () => {
       findUnique: (...a: unknown[]) => m.docFindUnique(...a),
     },
     trainerDocumentContenu: { create: (...a: unknown[]) => m.contenuCreate(...a) },
-    activityLog: { create: (...a: unknown[]) => m.logCreate(...a) },
+    activityLog: {
+      create: (...a: unknown[]) => m.logCreate(...a),
+      findMany: (...a: unknown[]) => m.logFindMany(...a),
+    },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(client),
   };
   return { prisma: client };
@@ -88,6 +97,8 @@ beforeEach(() => {
   m.docUpdateMany.mockResolvedValue({ count: 0 });
   m.contenuCreate.mockResolvedValue({});
   m.logCreate.mockResolvedValue({});
+  m.logFindMany.mockResolvedValue([]);
+  m.analyser.mockResolvedValue({ issue: "sain" });
 });
 
 describe("deposerPieceFormateur — écriture du dépôt", () => {
@@ -307,5 +318,46 @@ describe("lirePieceDeposee — route console", () => {
     const r = await lirePieceDeposee({ trainerId: "x", documentId: "y", session: qualite });
     expect(r).toEqual({ ok: false, statut: 404 });
     expect(m.docFindUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe("pièce reçue pendant une panne d'antivirus", () => {
+  const admin = { userId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", role: "admin" };
+  const actions = () =>
+    m.logCreate.mock.calls.map((c) => (c[0] as { data: { action: string } }).data.action);
+
+  it("dépôt accepté et marqué « à contrôler »", async () => {
+    m.controler.mockResolvedValue({
+      ok: true,
+      aControler: true,
+      typeMime: "application/pdf",
+      taille: CLAIR.length,
+      sha256: SHA,
+    });
+    expect((await depot()).ok).toBe(true);
+    expect(actions()).toContain("securite.fichier.a_controler");
+    expect(m.controler.mock.calls[0]![2]).toMatchObject({ accepterSiMuet: true });
+  });
+
+  it("lecture : 503 sans verdict, 409 infectée, servie et marque retirée sur verdict sain", async () => {
+    m.docFindUnique.mockResolvedValue({
+      id: DOC,
+      trainerId: TRAINER,
+      type: "cv",
+      contenu: {
+        octets: Buffer.concat([Buffer.from("AXB1"), CLAIR]),
+        sha256: SHA,
+        mime: "application/pdf",
+        nomOriginal: "cv.pdf",
+      },
+    });
+    m.logFindMany.mockResolvedValue([{ targetId: DOC, action: "securite.fichier.a_controler" }]);
+    const lire = () => lirePieceDeposee({ trainerId: TRAINER, documentId: DOC, session: admin });
+    m.analyser.mockResolvedValueOnce({ issue: "indisponible", raison: "délai" });
+    expect(await lire()).toEqual({ ok: false, statut: 503, motif: "muet" });
+    m.analyser.mockResolvedValueOnce({ issue: "infecte", signature: "Eicar" });
+    expect(await lire()).toEqual({ ok: false, statut: 409, motif: "infecte" });
+    expect((await lire()).ok).toBe(true);
+    expect(actions()).toContain("securite.fichier.controle_sain");
   });
 });

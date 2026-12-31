@@ -10,7 +10,8 @@
  *   3. la pièce appartient bien à la fiche de l'adresse (IDOR) ;
  *   4. déchiffrement, puis l'empreinte du clair doit être celle du dépôt ;
  *   5. la lecture est JOURNALISÉE avant de servir : journal en panne = rien servi.
- * Tout refus après le droit rend la même réponse neutre (404).
+ * Tout refus après le droit rend la même réponse neutre (404), sauf un fichier reçu pendant une
+ * panne d'antivirus : réanalysé ici, il n'est servi qu'après un verdict sain (409 ou 503).
  */
 
 import { createHash } from "node:crypto";
@@ -19,6 +20,7 @@ import { dechiffrerOctetsPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 import { journaliser } from "@/server/journal/journaliser";
+import { verifierAvantUsage } from "@/server/securite/fichiers-a-controler";
 
 import { envoiAllume } from "./interrupteurs-envoi";
 
@@ -33,7 +35,12 @@ export type LecturePiece =
       readonly mime: string;
       readonly nom: string;
     }
-  | { readonly ok: false; readonly statut: 403 | 404 };
+  | {
+      readonly ok: false;
+      /** 409 : bloqué par l'antivirus ; 503 : « à contrôler », pas encore de verdict. */
+      readonly statut: 403 | 404 | 409 | 503;
+      readonly motif?: "infecte" | "muet" | "trop_gros";
+    };
 
 const INTROUVABLE = { ok: false, statut: 404 } as const;
 
@@ -69,6 +76,15 @@ export async function lirePieceDeposee(demande: {
     return INTROUVABLE;
   }
   if (createHash("sha256").update(clair).digest("hex") !== doc.contenu.sha256) return INTROUVABLE;
+
+  const controle = await verifierAvantUsage(
+    "TrainerDocument",
+    doc.id,
+    async () => new Uint8Array(clair),
+  );
+  if (controle !== "ok") {
+    return { ok: false, statut: controle === "muet" ? 503 : 409, motif: controle };
+  }
 
   try {
     await journaliser(

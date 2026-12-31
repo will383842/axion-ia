@@ -138,11 +138,29 @@ describe("pièce remplacée", () => {
     expect(html).not.toContain("FORMULAIRE_SIGNATURE");
   });
 
-  it("qui a déjà signé garde son écran", async () => {
-    m.piece.mockResolvedValue(convention({ remplaceeParNumero: "AXI-DOC-2026-040" }));
+  it("qui a déjà signé garde son écran, qui dit le remplacement sans numéro neuf", async () => {
+    m.piece.mockResolvedValue(
+      convention({ remplaceeParNumero: "AXI-DOC-2026-040", statutSignature: "partielle" }),
+    );
     m.count.mockResolvedValue(1);
     const html = await rendu();
     expect(html).toContain("Vous avez déjà signé cette pièce");
+    expect(html).toContain(
+      "Votre signature sur la convention de formation AXI-DOC-2026-039 est enregistrée. Ce document a depuis été remplacé par une version plus récente : Organisme vous l&#x27;adressera pour signature.",
+    );
+    expect(html).not.toContain("contresigné");
+    expect(html).not.toContain("AXI-DOC-2026-040");
+    expect(html).not.toContain("FORMULAIRE_SIGNATURE");
+  });
+
+  it.each([
+    ["entièrement signée puis remplacée", "AXI-DOC-2026-040", "signee"],
+    ["non remplacée", null, "partielle"],
+  ])("pièce %s : le texte d'avant", async (_cas, remplaceeParNumero, statutSignature) => {
+    m.piece.mockResolvedValue(convention({ remplaceeParNumero, statutSignature }));
+    m.count.mockResolvedValue(1);
+    const html = await rendu();
+    expect(html).toContain("vous adressera l&#x27;exemplaire contresigné.");
     expect(html).not.toContain("remplacé");
   });
 });

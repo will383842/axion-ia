@@ -19,10 +19,14 @@ const h = vi.hoisted(() => ({
   horodater: vi.fn(),
   peut: vi.fn(),
   antivirus: vi.fn(),
+  nonControle: vi.fn(),
 }));
 
 vi.mock("@/server/careers/cv-storage", () => ({ verifierAuDepot: h.antivirus }));
 
+vi.mock("@/server/securite/alertes-fichiers", () => ({
+  signalerAccepteSansControle: h.nonControle,
+}));
 vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("./_guards", () => ({
@@ -141,6 +145,21 @@ describe("antivirus sur le scan", () => {
     expect(r.ok).toBe(true);
     expect(h.signer).toHaveBeenCalledTimes(1);
     expect(h.antivirus).toHaveBeenCalledWith(OCTETS, "scan de devis signé");
+    expect(h.nonControle).toHaveBeenCalledWith(
+      "scan de devis signé",
+      expect.objectContaining({ type: "DocumentSignature" }),
+    );
+    expect(h.log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        changes: expect.objectContaining({ antivirus: "non_controle" }),
+      }),
+    );
+  });
+
+  it("fichier contrôlé sain : aucune marque", async () => {
+    await verserScanDevisSigneAction(formulaire());
+    expect(h.nonControle).not.toHaveBeenCalled();
+    expect(JSON.stringify(h.log.mock.calls)).not.toContain("non_controle");
   });
 });
 
@@ -496,6 +515,18 @@ describe("F2 — devis expiré et date écrite par le client", () => {
       dateEcriteAvantEnvoi: true,
     });
   });
+
+  it.each(["2026-11-10T00:00:00Z", "2026-11-10T10:00:00Z"])(
+    "validité %s : écrit le dernier jour = dans les temps, le lendemain = après",
+    async (validite) => {
+      h.prisma.devis.findUnique.mockResolvedValue(devis({ dateValidite: new Date(validite) }));
+      await verserScanDevisSigneAction(formulaire({ dateEcriteParClient: "2026-11-10" }));
+      expect(journalVerse().changes).toMatchObject({ dateEcriteApresValidite: false });
+      h.log.mockClear();
+      await verserScanDevisSigneAction(formulaire({ dateEcriteParClient: "2026-11-11" }));
+      expect(journalVerse().changes).toMatchObject({ dateEcriteApresValidite: true });
+    },
+  );
 
   it("signeAt_jamais_remplace_par_date_ecrite", async () => {
     await verserScanDevisSigneAction(formulaire({ dateEcriteParClient: "2026-11-12" }));

@@ -132,8 +132,10 @@ export function AdminSessionExpiryWarning({
       </h2>
       <p id="admin-session-expiry-desc">
         Votre session expire bientôt
-        {expiresAt ? ` (${new Date(expiresAt).toLocaleTimeString("fr-FR")})` : ""}. Pour éviter de
-        perdre votre travail en cours, reconnectez-vous ou sauvegardez localement.
+        {expiresAt
+          ? ` (${new Date(expiresAt).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })})`
+          : ""}
+        . Pour éviter de perdre votre travail en cours, reconnectez-vous ou sauvegardez localement.
       </p>
       <div style={{ display: "flex", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
         {onSaveLocalDraft ? (

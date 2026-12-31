@@ -18,9 +18,11 @@ import type { AlerteNiveau, AlerteSysteme } from "../../../../prisma/generated/c
 import { evaluerAlertesDetaille } from "./evaluateur";
 import { ALERTE_CATALOGUE } from "./catalogue";
 import { fermerAvecMotif } from "./fermer-avec-motif";
+import { noterCausesCessees, sansFermeesALaMain } from "./fermees-a-la-main";
 import { fermerDemandesDeContratServies } from "./fermeture-contrat-demande";
 import {
   CLE_MOTIF,
+  MOTIF_A_LA_MAIN,
   CODES_REGROUPES,
   enObjet,
   MOTIF_CONDITION_DISPARUE,
@@ -292,10 +294,19 @@ export async function resoudreAlertesParCode(codes: readonly string[]): Promise<
 
 export async function resoudreAlerte(id: string): Promise<AlerteSysteme | null> {
   if (isStub()) return null;
-  return prisma.alerteSysteme.update({
+  const ouverte = await prisma.alerteSysteme.findUnique({
     where: { id },
-    data: { resolue: true, resolueAt: new Date() },
+    select: { resolue: true, metadata: true },
   });
+  if (ouverte === null) return null;
+  // Déjà fermée (autre onglet, balayage) : on garde sa date et son motif d'origine.
+  const motif = ouverte.resolue
+    ? {}
+    : {
+        resolueAt: new Date(),
+        metadata: { ...enObjet(ouverte.metadata), [CLE_MOTIF]: MOTIF_A_LA_MAIN } as never,
+      };
+  return prisma.alerteSysteme.update({ where: { id }, data: { resolue: true, ...motif } });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -655,11 +666,15 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
   // journal — plus aucune alerte créée, sans que rien ne le dise. En cas d'échec
   // de la salve, on réessaie ligne à ligne : la fautive est nommée dans le
   // journal, toutes les autres sont créées.
+  // Même avec une règle en panne : dans le doute, l'alerte fermée à la main reviendra.
+  await noterCausesCessees(candidats, codesTronques);
+  const aCreer = await sansFermeesALaMain(aInserer);
+
   let crees = 0;
-  if (aInserer.length > 0) {
+  if (aCreer.length > 0) {
     try {
       ({ count: crees } = await prisma.alerteSysteme.createMany({
-        data: aInserer,
+        data: aCreer,
         skipDuplicates: true,
       }));
     } catch (err) {
@@ -667,7 +682,7 @@ export async function synchroniserAlertes(): Promise<SyntheseSynchronisation> {
         "[alertes-service] création en salve refusée — reprise ligne à ligne :",
         err instanceof Error ? err.message : String(err),
       );
-      for (const ligne of aInserer) {
+      for (const ligne of aCreer) {
         try {
           const { count } = await prisma.alerteSysteme.createMany({
             data: [ligne],

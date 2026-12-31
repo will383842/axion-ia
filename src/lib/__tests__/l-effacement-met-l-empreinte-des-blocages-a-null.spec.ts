@@ -17,6 +17,7 @@ vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({
   blocages: vi.fn(),
   demandes: vi.fn(),
+  fiches: vi.fn(),
 }));
 
 vi.mock("@/lib/security/email-hash", () => ({
@@ -29,7 +30,7 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: async () => null,
       updateMany: async () => ({ count: 0 }),
     },
-    submission: { findMany: async () => [], updateMany: async () => ({ count: 1 }) },
+    submission: { findMany: async () => [], updateMany: h.fiches },
     teamMemberDemande: { findMany: async () => [], updateMany: h.demandes },
     apporteurBlocageDeclaration: { updateMany: h.blocages },
   },
@@ -41,6 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.demandes.mockResolvedValue({ count: 0 });
   h.blocages.mockResolvedValue({ count: 1 });
+  h.fiches.mockResolvedValue({ count: 1 });
 });
 
 describe("effacement d'une personne : blocages de déclaration", () => {
@@ -63,6 +65,15 @@ describe("effacement d'une personne : blocages de déclaration", () => {
     h.blocages.mockRejectedValue(new Error("connexion perdue"));
     await expect(eraseSubmissionsForEmail("personne@exemple.invalid")).rejects.toThrow(
       "connexion perdue",
+    );
+  });
+});
+
+describe("effacement d'une personne : la fiche du message", () => {
+  it("retire la clé anti-doublon, qui porte une empreinte de la demande", async () => {
+    await eraseSubmissionsForEmail("personne@exemple.invalid");
+    expect(h.fiches).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ idempotencyKey: null }) }),
     );
   });
 });

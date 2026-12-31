@@ -16,6 +16,7 @@
 
 "use server";
 
+import { dateFrPiece, debutAnneePiece } from "@/lib/dates-pieces";
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
 import type { Prisma } from "../../../../prisma/generated/client";
@@ -30,7 +31,11 @@ import {
   genererFactureLibre,
   genererAvoirFacture,
   enregistrerPaiementFacture,
+  totauxFactureAEmettre,
+  TropPercuNonConfirme,
 } from "@/server/qualiopi/financements/facture-libre";
+import { eurosFr } from "@/server/qualiopi/financements/euros-fr";
+import type { TropPercu } from "@/server/qualiopi/financements/trop-percu";
 import {
   AVERTISSEMENT_PARTS_NON_RECALCULEES,
   transitionnerDossier,
@@ -89,7 +94,6 @@ import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/leg
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
 const eur = (cents: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(cents / 100);
-const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 
 const ActiviteSchema = z.enum(["formation", "un_a_un", "audit", "implementation", "site_web"]);
 
@@ -166,6 +170,18 @@ export async function genererFactureLibreAction(
   }
 }
 
+const REFUS_SANS_CONFIRMATION =
+  "Rechargez la page avant de facturer : le montant doit être confirmé à l'écran. Aucune facture n'a été émise.";
+
+const MONTANT_CHANGE =
+  "Le montant à facturer a changé depuis la confirmation : rechargez la page. Aucune facture n'a été émise.";
+
+const FACTURES_CHANGEES =
+  "Les factures de ce devis ont changé depuis la confirmation : rechargez la page. Aucune facture n'a été émise.";
+
+const REFUS_ACOMPTE =
+  "Indiquez un acompte en nombre entier, entre 1 et 90 %. Aucune facture n'a été émise.";
+
 const DepuisDevisSchema = z.object({
   devisId: z.string().uuid(),
   /**
@@ -174,6 +190,19 @@ const DepuisDevisSchema = z.object({
    * devis MOINS les acomptes déjà facturés (déduits au taux facturé).
    */
   acomptePercent: z.number().int().min(1).max(90).optional(),
+  /** Ce que la personne a demandé : un « acompte » sans pourcentage n'émet jamais la totalité. */
+  nature: z.enum(["acompte", "solde"]).optional(),
+  /**
+   * HT et TTC annoncés dans la confirmation : s'ils ont changé depuis, rien n'est émis.
+   * Avec `nature`, obligatoires à l'émission ; absents seulement pour l'aperçu.
+   */
+  montantHtConfirmeCents: z.number().int().optional(),
+  montantTtcConfirmeCents: z.number().int().optional(),
+  /**
+   * HT déjà facturé sur le devis au moment de la confirmation : il change à chaque facture, donc
+   * un acompte confirmé ne sert qu'une fois, même si son montant reste identique.
+   */
+  dejaFactureConfirmeCents: z.number().int().optional(),
   /** Rang du palier affiché à l'écran (devis à formules). Absent = ancien onglet. */
   palierRang: z.number().int().positive().optional(),
 });
@@ -230,8 +259,78 @@ export async function genererFactureDepuisDevisAction(
   }
   // Acte ENGAGEANT : facture issue d'un devis accepte.
   const session = await requireHabilitation("facturer");
+  const prete = await preparerFactureDevis(rawInput, { emission: true });
+  if (prete.error !== undefined) return { error: prete.error };
+  return emettreFactureDevis(prete, session);
+}
+
+/** Ce que la confirmation annonce avant l'émission. Mêmes refus que l'émission, rien d'écrit. */
+export async function apercuFactureDepuisDevisAction(rawInput: unknown): Promise<
+  | {
+      data: {
+        pourcentage: number;
+        /** Vrai si la facture porte tout le devis (rien n'a été facturé avant). */
+        totalite: boolean;
+        htCents: number;
+        ttcCents: number;
+        /** HT déjà facturé sur le devis, à renvoyer avec la confirmation. */
+        dejaFactureHtCents: number;
+        clientNom: string;
+      };
+    }
+  | { error: string }
+> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
+    return { error: "Indisponible au build." };
+  }
+  await requireHabilitation("facturer");
+  const prete = await preparerFactureDevis(rawInput);
+  if (prete.error !== undefined) return { error: prete.error };
+  const { devis, parsed, totalLignesHtCents, dejaSurDevisHtCents, avant } = prete;
+  try {
+    const lignes = await prisma.$transaction(avant);
+    const totaux = await totauxFactureAEmettre(lignes, devis.activite);
+    return {
+      data: {
+        pourcentage:
+          parsed.acomptePercent ??
+          Math.round((totaux.totalHtCents / Math.max(1, totalLignesHtCents)) * 100),
+        totalite: parsed.acomptePercent === undefined && totaux.totalHtCents >= totalLignesHtCents,
+        htCents: totaux.totalHtCents,
+        ttcCents: totaux.totalTtcCents,
+        dejaFactureHtCents: dejaSurDevisHtCents,
+        clientNom: devis.client.raisonSociale,
+      },
+    };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : "Facturation impossible." };
+  }
+}
+
+async function preparerFactureDevis(rawInput: unknown, opts: { emission?: boolean } = {}) {
   const parsed = DepuisDevisSchema.safeParse(rawInput);
-  if (!parsed.success) return { error: "Entrée invalide." };
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues.some((i) => i.path[0] === "acomptePercent")
+        ? REFUS_ACOMPTE
+        : "Entrée invalide.",
+    };
+  }
+  if (parsed.data.nature === "acompte" && parsed.data.acomptePercent === undefined) {
+    return { error: REFUS_ACOMPTE };
+  }
+  if (parsed.data.nature === "solde" && parsed.data.acomptePercent !== undefined) {
+    return { error: "Entrée invalide." };
+  }
+  if (
+    opts.emission === true &&
+    (parsed.data.nature === undefined ||
+      parsed.data.montantHtConfirmeCents === undefined ||
+      parsed.data.montantTtcConfirmeCents === undefined ||
+      parsed.data.dejaFactureConfirmeCents === undefined)
+  ) {
+    return { error: REFUS_SANS_CONFIRMATION };
+  }
 
   const devis = await prisma.devis.findUnique({
     where: { id: parsed.data.devisId },
@@ -255,7 +354,7 @@ export async function genererFactureDepuisDevisAction(
       // règle de droit, pas un réglage commercial. Elle doit vivre au serveur —
       // le template du contrat la « rattrape » par un Math.min(…, 30), ce qui
       // corrige l'affichage du PDF mais n'empêche nullement d'ÉMETTRE la facture.
-      client: { select: { type: true } },
+      client: { select: { type: true, raisonSociale: true } },
       facturesFormation: {
         where: { statut: { not: "annulee" }, avoirDeId: null },
         select: SELECT_FACTURE_LIEE_DEVIS,
@@ -427,10 +526,10 @@ export async function genererFactureDepuisDevisAction(
         const encaissableLe = dateEncaissablePartir(engagement.date);
         const origine =
           engagement.source === "signature_contrat"
-            ? `Le contrat de formation a été signé le ${engagement.date.toLocaleDateString("fr-FR")}`
-            : `Aucun contrat de formation signé n'est rattaché à ce devis : le délai court, à titre de repli, depuis l'acceptation du devis le ${engagement.date.toLocaleDateString("fr-FR")}`;
+            ? `Le contrat de formation a été signé le ${engagement.date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`
+            : `Aucun contrat de formation signé n'est rattaché à ce devis : le délai court, à titre de repli, depuis l'acceptation du devis le ${engagement.date.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
         return {
-          error: `${prefixe} ${origine} — facturation possible à partir du ${encaissableLe.toLocaleDateString("fr-FR")}.`,
+          error: `${prefixe} ${origine} — facturation possible à partir du ${encaissableLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.`,
         };
       }
       return {
@@ -447,8 +546,7 @@ export async function genererFactureDepuisDevisAction(
     const demandeHtCents =
       montantAcompteHtCents ?? Math.round((totalLignesHtCents * parsed.data.acomptePercent) / 100);
     if (dejaFactureHtCents + demandeHtCents <= plafondHtCents) return null;
-    const eur = (c: number): string => (c / 100).toFixed(2);
-    return `Acompte refusé : l'article L6353-6 plafonne à ${PLAFOND_ACOMPTE_PARTICULIER_PCT} % du prix convenu la somme appelée à un particulier (déjà facturé ${eur(dejaFactureHtCents)} € HT + ${eur(demandeHtCents)} € HT demandés > plafond ${eur(plafondHtCents)} € HT). Le solde s'échelonne au fur et à mesure du déroulement de l'action.`;
+    return `Acompte refusé : l'article L6353-6 plafonne à ${PLAFOND_ACOMPTE_PARTICULIER_PCT} % du prix convenu la somme appelée à un particulier (déjà facturé ${eurosFr(dejaFactureHtCents)} HT + ${eurosFr(demandeHtCents)} HT demandés > plafond ${eurosFr(plafondHtCents)} HT). Le solde s'échelonne au fur et à mesure du déroulement de l'action.`;
   };
   // Refus rapide, sur les seules factures du devis ; le contrôle complet est rejoué dans `avant`.
   const dejaSurDevisHtCents = comptees.reduce((acc, f) => acc + htCompteSurDevisCents(f), 0);
@@ -533,9 +631,42 @@ export async function genererFactureDepuisDevisAction(
     if (plafondSousVerrou !== null) throw new Error(plafondSousVerrou);
     const definitif = planifier(parts);
     if (!definitif.ok) throw new Error(definitif.erreur);
+    // `dejaSurDevisHtCents` vaut toujours : l'empreinte des factures vient d'être relue sous verrou.
+    const dejaConfirme = parsed.data.dejaFactureConfirmeCents;
+    if (dejaConfirme !== undefined && dejaConfirme !== dejaSurDevisHtCents) {
+      throw new Error(FACTURES_CHANGEES);
+    }
+    const confirme = parsed.data.montantHtConfirmeCents;
+    if (
+      confirme !== undefined &&
+      definitif.lignes.reduce((acc, l) => acc + htLigneCents(l), 0) !== confirme
+    ) {
+      throw new Error(MONTANT_CHANGE);
+    }
     return definitif.lignes;
   };
 
+  return {
+    devis: { ...devis, activite: devis.activite },
+    parsed: parsed.data,
+    totalLignesHtCents,
+    dejaSurDevisHtCents,
+    plan,
+    avant,
+  };
+}
+
+async function emettreFactureDevis(
+  {
+    devis,
+    parsed,
+    plan,
+    avant,
+  }: Exclude<Awaited<ReturnType<typeof preparerFactureDevis>>, { error: string }>,
+  session: Awaited<ReturnType<typeof requireHabilitation>>,
+): Promise<
+  { data: { factureId: string; numero: string; chorusProRequis: boolean } } | { error: string }
+> {
   try {
     const result = await genererFactureLibre(
       {
@@ -545,7 +676,17 @@ export async function genererFactureDepuisDevisAction(
         devisId: devis.id,
         ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
       },
-      { avant },
+      {
+        avant,
+        ...(parsed.montantTtcConfirmeCents !== undefined
+          ? {
+              ttcConfirme: {
+                cents: parsed.montantTtcConfirmeCents,
+                refus: MONTANT_CHANGE,
+              },
+            }
+          : {}),
+      },
     );
     await logQualiopiActivity({
       action: plan.estAcompte ? "facturation.devis.facturer_acompte" : "facturation.devis.facturer",
@@ -554,7 +695,7 @@ export async function genererFactureDepuisDevisAction(
       changes: {
         devisNumero: devis.numero,
         factureNumero: result.numero,
-        acomptePercent: parsed.data.acomptePercent ?? null,
+        acomptePercent: parsed.acomptePercent ?? null,
       },
       session,
     });
@@ -655,13 +796,16 @@ const EnregistrerPaiementSchema = z.object({
   mode: z.enum(["manual_wire", "manual_check", "manual_cash"]),
   reference: z.string().max(120).optional(),
   notes: z.string().max(2000).optional(),
+  /** Reste dû et total déjà encaissé affichés dans la confirmation d'un trop-perçu. */
+  tropPercuConfirmeResteCents: z.number().int().nonnegative().optional(),
+  tropPercuConfirmeEncaisseCents: z.number().int().nonnegative().optional(),
 });
 
 export async function enregistrerPaiementFactureAction(
   rawInput: unknown,
 ): Promise<
   | { data: { paymentId: string; statut: "partiellement_payee" | "payee"; resteACents: number } }
-  | { error: string }
+  | { error: string; tropPercu?: TropPercu }
 > {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
@@ -691,7 +835,18 @@ export async function enregistrerPaiementFactureAction(
       ...(input.reference !== undefined ? { reference: input.reference } : {}),
       ...(input.notes !== undefined ? { notes: input.notes } : {}),
       recordedByAdminId: session.userId,
+      gardeTropPercu:
+        input.tropPercuConfirmeResteCents !== undefined &&
+        input.tropPercuConfirmeEncaisseCents !== undefined
+          ? {
+              confirme: {
+                resteCents: input.tropPercuConfirmeResteCents,
+                encaisseCents: input.tropPercuConfirmeEncaisseCents,
+              },
+            }
+          : {},
     });
+    const { tropPercuAccepte, ...donnees } = result;
     await logQualiopiActivity({
       action: "facturation.paiement.enregistrer",
       targetType: "FactureFormation",
@@ -701,11 +856,17 @@ export async function enregistrerPaiementFactureAction(
         mode: input.mode,
         statut: result.statut,
         resteACents: result.resteACents,
+        ...(tropPercuAccepte !== undefined
+          ? { tropPercuConfirme: true, resteDuAfficheCents: tropPercuAccepte.resteDuCents }
+          : {}),
       },
       session,
     });
-    return { data: result };
+    return { data: donnees };
   } catch (err) {
+    if (err instanceof TropPercuNonConfirme) {
+      return { error: err.message, tropPercu: err.tropPercu };
+    }
     return { error: err instanceof Error ? err.message : "Encaissement impossible." };
   }
 }
@@ -1310,6 +1471,7 @@ export async function envoyerRelanceAction(
       montantTvaCents: true,
       montantTtcCents: true,
       echeanceAt: true,
+      emiseAt: true,
       destinataire: true,
       destinataireNom: true,
       clientId: true,
@@ -1458,7 +1620,10 @@ export async function envoyerRelanceAction(
       // RESTE DÛ NET — jamais le TTC total : un client ayant versé son acompte
       // recevait sinon une relance au montant plein.
       montantDu: `${eur(resteDuCents)} TTC`,
-      dateEcheance: facture.echeanceAt !== null ? dateFr(facture.echeanceAt) : "non renseignée",
+      dateEcheance:
+        facture.echeanceAt !== null
+          ? dateFrPiece(facture.echeanceAt, facture.emiseAt ?? facture.echeanceAt)
+          : "non renseignée",
       joursRetard,
       ton: tonPalier(relance.palier),
       soldePartiel: aDejaVerse,
@@ -1709,8 +1874,8 @@ export async function exporterFecAction(
   const parsed = ExporterFecSchema.safeParse(rawInput);
   if (!parsed.success) return { error: "Année invalide." };
   const annee = parsed.data.annee;
-  const debut = new Date(Date.UTC(annee, 0, 1));
-  const fin = new Date(Date.UTC(annee + 1, 0, 1));
+  const debut = debutAnneePiece(annee);
+  const fin = debutAnneePiece(annee + 1);
 
   const [factures, paiements] = await Promise.all([
     prisma.factureFormation.findMany({

@@ -294,6 +294,8 @@ export default async function SignerDevisPage({ params }: PageProps) {
       annuleeAt: true,
       // Remplacée par une rectification : même sort, sans nommer la pièce neuve.
       remplaceeParNumero: true,
+      // Remplacée mais entièrement signée : l'exemplaire promis reste dû.
+      statutSignature: true,
       // Contrat-cadre v3 (lot L7c) : la version du gabarit dit si un code est exigé.
       metadata: true,
       client: { select: { raisonSociale: true } },
@@ -349,6 +351,12 @@ export default async function SignerDevisPage({ params }: PageProps) {
     where: { documentGenereId: verif.documentGenereId, partie: verif.partie, revokedAt: null },
   });
   if (dejaSignee > 0) {
+    // Remplacée avant d'être entièrement signée : elle ne peut plus être contresignée. On ne
+    // promet donc aucun exemplaire, et on ne nomme pas la pièce neuve.
+    const suite =
+      piece.remplaceeParNumero != null && piece.statutSignature !== "signee"
+        ? `Ce document a depuis été remplacé par une version plus récente : ${identite.raisonSociale} vous l'adressera pour signature.`
+        : `${identite.raisonSociale} vous adressera l'exemplaire contresigné.`;
     return (
       <Message
         nouveau={nouveau}
@@ -356,7 +364,7 @@ export default async function SignerDevisPage({ params }: PageProps) {
         pdfHref={piece.pdfUrl != null && piece.pdfUrl !== "" ? pdfHref : undefined}
         devis={piece.type === "devis"}
         titre="Vous avez déjà signé cette pièce"
-        detail={`Votre signature sur ${circuit.libelleDefini} ${await numeroAffiche()} est enregistrée. ${identite.raisonSociale} vous adressera l'exemplaire contresigné.`}
+        detail={`Votre signature sur ${circuit.libelleDefini} ${await numeroAffiche()} est enregistrée. ${suite}`}
       />
     );
   }

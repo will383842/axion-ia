@@ -273,7 +273,7 @@ export function ApplicationsV2({
         title={offreActive ? `${titreMenu} — ${offreActive.label}` : titreMenu}
         description={`${total} candidature${total > 1 ? "s" : ""} · page ${page}/${totalPages}`}
         actions={
-          <div className="flex items-center gap-[var(--space-admin-3)]">
+          <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
             <Link href={`${baseHref}/pilotage`} className="admin-button-ghost">
               <Gauge size={15} aria-hidden="true" /> Suivi des candidatures
             </Link>
@@ -301,12 +301,14 @@ export function ApplicationsV2({
           quelque part dedans, mais rien ne le désigne. */}
       {plusAncienJamaisRepondu ? (
         <p className="admin-alert admin-alert-error mb-[var(--space-admin-4)]" role="alert">
-          Le plus ancien dossier sans réponse attend depuis{" "}
-          <strong>{plusAncienJamaisRepondu.jours} j</strong> —{" "}
-          {plusAncienJamaisRepondu.offerTitleSnap}.{" "}
-          <Link href={`${baseHref}/${plusAncienJamaisRepondu.id}`} className="admin-link">
-            Ouvrir le dossier
-          </Link>
+          <span className="min-w-0">
+            Le plus ancien dossier sans réponse attend depuis{" "}
+            <strong>{plusAncienJamaisRepondu.jours} j</strong> —{" "}
+            {plusAncienJamaisRepondu.offerTitleSnap}.{" "}
+            <Link href={`${baseHref}/${plusAncienJamaisRepondu.id}`} className="admin-link">
+              Ouvrir le dossier
+            </Link>
+          </span>
         </p>
       ) : null}
 
@@ -318,16 +320,18 @@ export function ApplicationsV2({
           className={`admin-alert ${reponseAuto.active ? "admin-alert-success" : "admin-alert-info"} mb-[var(--space-admin-4)]`}
         >
           <input type="hidden" name="actif" value={reponseAuto.active ? "0" : "1"} />
-          <strong>
-            Réponse automatique « poste pourvu » : {reponseAuto.active ? "active" : "arrêtée"}.
-          </strong>{" "}
-          Chaque heure, au plus 15 candidats hors vidéo restés « nouvelle » sans réponse depuis{" "}
-          {reponseAuto.ageMinJours} jours reçoivent « pas de besoin immédiat, nous gardons votre
-          dossier deux ans ». Passer un dossier « en revue » le protège. En attente :{" "}
-          <strong>{reponseAuto.enAttente}</strong>.{" "}
-          <button type="submit" className="admin-button-ghost">
-            {reponseAuto.active ? "Arrêter" : "Mettre en marche"}
-          </button>
+          <div className="min-w-0">
+            <strong>
+              Réponse automatique « poste pourvu » : {reponseAuto.active ? "active" : "arrêtée"}.
+            </strong>{" "}
+            Chaque heure, au plus 15 candidats hors vidéo restés « nouvelle » sans réponse depuis{" "}
+            {reponseAuto.ageMinJours} jours reçoivent « pas de besoin immédiat, nous gardons votre
+            dossier deux ans ». Passer un dossier « en revue » le protège. En attente :{" "}
+            <strong>{reponseAuto.enAttente}</strong>.{" "}
+            <button type="submit" className="admin-button-ghost">
+              {reponseAuto.active ? "Arrêter" : "Mettre en marche"}
+            </button>
+          </div>
         </form>
       ) : null}
 

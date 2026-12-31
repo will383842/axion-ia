@@ -233,7 +233,7 @@ describe.each(NOMS)("ouverture : %s", (nom) => {
     expect(r.status).toBe(409);
     expect(await r.text()).not.toContain("contenu d'essai");
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(r.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(r.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
     expect(m.journal).not.toHaveBeenCalled();
     expect(readFileSync(chemin)).toEqual(OCTETS);
     await vi.waitFor(() => expect(m.signaler).toHaveBeenCalledTimes(1));

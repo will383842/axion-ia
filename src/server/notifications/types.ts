@@ -277,6 +277,10 @@ export type NotificationEvent =
         /** Début du commentaire (aperçu). */
         excerpt?: string;
         locale: "fr" | "en";
+        /** Vérification anti-spam non aboutie : à relire. */
+        antispamNonVerifie?: true;
+        /** Dernière alerte avant le plafond horaire : d'autres ne seront pas annoncées. */
+        autresEnAttente?: true;
       };
     }
   | {
@@ -312,6 +316,10 @@ export type NotificationEvent =
         message?: string;
         source?: string;
         locale: "fr" | "en";
+        /** Vérification anti-spam non aboutie : à relire. */
+        antispamNonVerifie?: true;
+        /** Dernière alerte avant le plafond horaire : d'autres ne seront pas annoncées. */
+        autresEnAttente?: true;
       };
     }
   | {

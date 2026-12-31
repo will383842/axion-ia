@@ -521,6 +521,55 @@ describe("rien de perdu par rapport à l'ancienne page (27/12/2026)", () => {
   });
 });
 
+describe("visuel du premier écran au téléphone (REFONTE-476)", () => {
+  const css = readFileSync(
+    resolve(IMPL, "../../../../public/refonte/pages/implantations.css"),
+    "utf8",
+  ).replace(/\/\*[\s\S]*?\*\//g, "");
+  const avecPhoto = villes.find((x) => hasVilleHeroImage(x.v.slug))!;
+  const sansPhoto = villes.find((x) => !hasVilleHeroImage(x.v.slug))!;
+
+  it("ville avec photo, ville sans photo, région : un seul H1, un seul visuel, jamais les deux", () => {
+    for (const [html, photo] of [
+      [avecPhoto.html, 1],
+      [sansPhoto.html, 0],
+      [regions[0]!.html, 0],
+    ] as const) {
+      expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+      expect(html.match(/class="im-photo"/g) ?? []).toHaveLength(photo);
+      expect(html.match(/class="im-plaque"/g) ?? []).toHaveLength(1 - photo);
+      expect(html.indexOf("<h1")).toBeLessThan(html.indexOf('class="im-hero-v"'));
+    }
+  });
+
+  it("la photo est chargée tout de suite, à sa taille réelle au téléphone", () => {
+    const img = /<img[^>]*class="im-photo"[^>]*>/.exec(avecPhoto.html)![0];
+    expect(img).not.toMatch(/(?:^|[ "])1px/);
+    expect(img).toContain("min(304px, calc(100vw - 32px))"); // 19 rem, la largeur affichée
+    expect(img).toContain("min-resolution: 2.5dppx");
+    expect(img).toContain('loading="eager"');
+  });
+
+  it("image en échec : ni texte alternatif ni icône à l'écran, l'alt reste dans le HTML", () => {
+    expect(css).toMatch(/\.im-hero-v > \.im-photo \{[^}]*color: transparent;[^}]*font-size: 0;/);
+    expect(css).toMatch(/\.im-photo::after \{[^}]*content: "";[^}]*position: absolute;/);
+    expect(avecPhoto.html).toContain(`alt="Vue de ${avecPhoto.v.nameFr.replace(/'/g, "&#x27;")}"`);
+  });
+
+  it("sous 900 px la feuille ne masque plus le visuel et le place avant le paragraphe", () => {
+    expect(css).not.toMatch(/\.im-hero-v[^{}]*\{[^}]*display:\s*none/);
+    const telephone = css.slice(css.indexOf("@media (max-width: 899.98px)"));
+    const photo = /\.im-hero-v > \.im-photo \{[^}]*order: 1;[^}]*\}/.exec(telephone)![0];
+    // REFONTE-478 : visuel carré montré entier, jamais rogné ; on limite sa largeur.
+    expect(photo).toMatch(/aspect-ratio: 1;/);
+    expect(photo).toContain("max-width: 19rem");
+    expect(photo).not.toMatch(/object-(fit|position)/);
+    expect(telephone).toMatch(/\.im-hero-v > \.im-plaque \{[^}]*order: 1;[^}]*min-height: 9rem/);
+    expect(telephone).toMatch(/\.im-hero-tx > \.p27-h--1 \{\s*order: 0/);
+    expect(telephone).toMatch(/\.im-hero-tx > \* \{\s*order: 2/);
+  });
+});
+
 describe("interrupteur, poids, feuille", () => {
   it("le hub, les régions et les villes sont allumés", () => {
     expect(REFONTE.pages.implantations).toBe("nouvelle");

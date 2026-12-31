@@ -10,9 +10,16 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { champDuRefus, messageZod, ongletDuRefus } from "@/lib/formulaire/message-zod";
+import { langueDuSlugPris } from "@/lib/formulaire/slug-pris";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { pingIndexNow } from "@/lib/indexnow";
+import {
+  champEnManquant,
+  classerTraductionEn,
+  MESSAGE_EN_PARTIEL,
+} from "@/features/admin-blog/traduction-en";
 import type { PublishStatus } from "../../../prisma/generated/client";
 
 async function requireAdminWrite() {
@@ -140,6 +147,19 @@ const translationSchema = z.object({
   metaDescription: z.string().max(160).optional(),
 });
 
+/** Libellés tels qu'affichés à l'écran. */
+const LIBELLES = {
+  categoryId: "Catégorie",
+  status: "Statut",
+  publishedAt: "Date publication",
+  title: "Titre",
+  slug: "Slug",
+  excerpt: "Chapeau",
+  body: "Corps",
+  metaTitle: "Meta title",
+  metaDescription: "Meta description",
+};
+
 const upsertSchema = z.object({
   id: z.string().uuid().optional(),
   categoryId: z.string().uuid().nullable().optional(),
@@ -147,10 +167,12 @@ const upsertSchema = z.object({
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   publishedAt: z.string().optional(),
   fr: translationSchema,
-  en: translationSchema,
+  // Anglais facultatif (site en français seul) : absent = rien n'est écrit en anglais.
+  en: translationSchema.optional(),
 });
 export type UpsertHelpArticleState =
-  { ok: true; id: string; created: boolean } | { ok: false; error: string };
+  | { ok: true; id: string; created: boolean; anglaisGarde?: true }
+  | { ok: false; error: string; onglet?: "fr" | "en" | undefined; champ?: string | undefined };
 
 export async function upsertHelpArticleAction(
   _prev: UpsertHelpArticleState,
@@ -161,6 +183,27 @@ export async function upsertHelpArticleAction(
     session = await requireAdminWrite();
   } catch {
     return { ok: false, error: "Permission insuffisante." };
+  }
+
+  const texteEn = (cle: string) => {
+    const v = formData.get(cle);
+    return typeof v === "string" ? v : "";
+  };
+  const etatEn = classerTraductionEn({
+    title: texteEn("en_title"),
+    slug: texteEn("en_slug"),
+    body: texteEn("en_body_html"),
+    excerpt: texteEn("en_excerpt"),
+    metaTitle: texteEn("en_metaTitle"),
+    metaDescription: texteEn("en_metaDescription"),
+  });
+  if (etatEn === "partielle") {
+    const champ = champEnManquant({
+      en_title: texteEn("en_title"),
+      en_slug: texteEn("en_slug"),
+      en_body_html: texteEn("en_body_html"),
+    });
+    return { ok: false, error: MESSAGE_EN_PARTIEL, onglet: "en", champ };
   }
 
   const parsed = upsertSchema.safeParse({
@@ -180,20 +223,28 @@ export async function upsertHelpArticleAction(
       metaTitle: formData.get("fr_metaTitle") || undefined,
       metaDescription: formData.get("fr_metaDescription") || undefined,
     },
-    en: {
-      locale: "en",
-      title: formData.get("en_title"),
-      slug: formData.get("en_slug"),
-      excerpt: formData.get("en_excerpt") || undefined,
-      body: formData.get("en_body_html"),
-      bodyJson: formData.get("en_body_json") || undefined,
-      bodyText: formData.get("en_body_text") || undefined,
-      metaTitle: formData.get("en_metaTitle") || undefined,
-      metaDescription: formData.get("en_metaDescription") || undefined,
-    },
+    en:
+      etatEn === "vide"
+        ? undefined
+        : {
+            locale: "en",
+            title: formData.get("en_title"),
+            slug: formData.get("en_slug"),
+            excerpt: formData.get("en_excerpt") || undefined,
+            body: formData.get("en_body_html"),
+            bodyJson: formData.get("en_body_json") || undefined,
+            bodyText: formData.get("en_body_text") || undefined,
+            metaTitle: formData.get("en_metaTitle") || undefined,
+            metaDescription: formData.get("en_metaDescription") || undefined,
+          },
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return {
+      ok: false,
+      error: messageZod(parsed.error, LIBELLES),
+      onglet: ongletDuRefus(parsed.error),
+      champ: champDuRefus(parsed.error),
+    };
   }
 
   const haData = {
@@ -205,11 +256,20 @@ export async function upsertHelpArticleAction(
 
   try {
     const created = !parsed.data.id;
+    let anglaisGarde = false;
     const ha = await prisma.$transaction(async (tx) => {
       const a = parsed.data.id
         ? await tx.helpArticle.update({ where: { id: parsed.data.id }, data: haData })
         : await tx.helpArticle.create({ data: haData });
-      for (const tr of [parsed.data.fr, parsed.data.en]) {
+      // Anglais vidé sur une fiche qui en avait un : rien n'est effacé, on le dit à l'écran.
+      if (parsed.data.id && !parsed.data.en) {
+        anglaisGarde = !!(await tx.helpArticleTranslation.findUnique({
+          where: { helpArticleId_locale: { helpArticleId: a.id, locale: "en" } },
+          select: { locale: true },
+        }));
+      }
+      const traductions = [parsed.data.fr, ...(parsed.data.en ? [parsed.data.en] : [])];
+      for (const tr of traductions) {
         await tx.helpArticleTranslation.upsert({
           where: { helpArticleId_locale: { helpArticleId: a.id, locale: tr.locale } },
           create: {
@@ -259,17 +319,34 @@ export async function upsertHelpArticleAction(
       pingIndexNow(
         [
           `${baseUrl}/fr/centre-aide/${parsed.data.fr.slug}`,
-          `${baseUrl}/en/help/${parsed.data.en.slug}`,
+          ...(parsed.data.en ? [`${baseUrl}/en/help/${parsed.data.en.slug}`] : []),
         ],
         `admin-help:${ha.id}`,
       );
     }
 
-    return { ok: true, id: ha.id, created };
+    return {
+      ok: true,
+      id: ha.id,
+      created,
+      ...(anglaisGarde ? { anglaisGarde: true as const } : {}),
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
     if (msg.includes("Unique") || msg.includes("unique")) {
-      return { ok: false, error: "Slug déjà utilisé pour cette langue." };
+      const designe = await langueDuSlugPris(
+        [parsed.data.fr, ...(parsed.data.en ? [parsed.data.en] : [])],
+        ({ locale, slug }) =>
+          prisma.helpArticleTranslation.findFirst({
+            where: {
+              locale,
+              slug,
+              ...(parsed.data.id ? { helpArticleId: { not: parsed.data.id } } : {}),
+            },
+            select: { locale: true },
+          }),
+      );
+      return { ok: false, error: "Slug déjà utilisé pour cette langue.", ...designe };
     }
     return { ok: false, error: "Erreur interne." };
   }

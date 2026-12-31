@@ -8,6 +8,7 @@
  * Contrat « stub.invalid » (ADR 0026) : sous l'URL factice du build, rien ne part.
  */
 
+import { publicationAutoChaineActive } from "../../quality/chaine-sans-relecture";
 import { estAnnulationJob } from "../est-annulation-job";
 import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
@@ -695,6 +696,15 @@ function alerterCarteIndisponible(
   }).catch(() => undefined);
 }
 
+/** Réglage de console, éteint par défaut ; illisible = éteint. */
+async function publicationAutoChaineAllumee(): Promise<boolean> {
+  try {
+    return publicationAutoChaineActive(await readContentGenConfigDirect<unknown>("policies", {}));
+  } catch {
+    return false;
+  }
+}
+
 /** Reports consécutifs « carte indisponible » tolérés avant de passer le job en `needs_review`. */
 export const NB_REPORTS_CARTE_MAX = 3;
 
@@ -767,7 +777,9 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
       });
       // C44 : un défaut de FOND non corrigé impose la relecture humaine : la fiche est posée tout de
       // suite, en attente, avec sa note. Le worker la retrouve ensuite (conflit d'unicité toléré).
-      if (contenu.relectureObligatoire) {
+      // Réglage « titres 2027 sans relecture » allumé et rien à signaler : le worker crée la fiche.
+      const sansFiche = contenu.sansReserve === true && (await publicationAutoChaineAllumee());
+      if (contenu.relectureObligatoire && !sansFiche) {
         const note =
           contenu.motifRelecture === "avis_a_nuancer"
             ? NOTE_RELECTURE_AVIS

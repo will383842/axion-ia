@@ -184,7 +184,7 @@ export default async function QualiopiSousTraitantsPage({ params }: PageProps) {
                   <td className={cellCls}>
                     {s.contratSigneAt != null ? (
                       <span className="text-[color:var(--color-admin-success)]">
-                        {s.contratSigneAt.toLocaleDateString("fr-FR")}
+                        {s.contratSigneAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
                       </span>
                     ) : (
                       <span className="text-[color:var(--color-admin-warning)]">À signer</span>
@@ -193,7 +193,9 @@ export default async function QualiopiSousTraitantsPage({ params }: PageProps) {
                   <td className={cellCls}>
                     {s.verifieDataGouvAt != null ? (
                       <span className="text-[color:var(--color-admin-success)]">
-                        {s.verifieDataGouvAt.toLocaleDateString("fr-FR")}
+                        {s.verifieDataGouvAt.toLocaleDateString("fr-FR", {
+                          timeZone: "Europe/Paris",
+                        })}
                       </span>
                     ) : (
                       <span className="text-[color:var(--color-admin-warning)]">Non vérifié</span>

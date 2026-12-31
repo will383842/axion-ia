@@ -36,6 +36,7 @@ import {
   telecharger,
   telechargerArchive,
 } from "./pieces-outils";
+import { mentionApporteur } from "@/features/apporteurs-reseau/textes-communs/statut";
 
 const BOUTON =
   "bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-bold text-white";
@@ -214,7 +215,7 @@ export function OutilsCommunication({
                 checked={accord === a}
                 onChange={() => setAccord(a)}
               />
-              {a === "m" ? "Collaborateur Axion-IA.com" : "Collaboratrice Axion-IA.com"}
+              {mentionApporteur(a)}
             </label>
           ))}
         </div>

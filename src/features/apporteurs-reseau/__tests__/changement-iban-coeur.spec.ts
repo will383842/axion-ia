@@ -23,6 +23,8 @@ vi.hoisted(() => {
 const m = vi.hoisted(() => {
   const f = () => vi.fn();
   const prisma = {
+    // Journal : la marque « à contrôler » (aucune par défaut).
+    activityLog: { findMany: f(), create: f() },
     apporteurReseau: { findUnique: f(), update: f(), updateMany: f() },
     apporteurChangementIban: {
       findUnique: f(),
@@ -46,6 +48,7 @@ const m = vi.hoisted(() => {
     retraitDe: f(),
     enqueueEmail: f(),
     signaler: f(),
+    analyser: f(),
   };
 });
 
@@ -57,6 +60,7 @@ vi.mock("@/server/pieces/depot-controle", async (orig) => ({
   ...(await orig<typeof import("@/server/pieces/depot-controle")>()),
   controlerPiece: m.controlerPiece,
 }));
+vi.mock("@/server/careers/clamav", () => ({ analyserOctets: m.analyser }));
 vi.mock("../envois", () => ({ envoyer: m.envoyer }));
 vi.mock("../retrait", async (orig) => ({
   ...(await orig<typeof import("../retrait")>()),
@@ -144,6 +148,8 @@ beforeEach(() => {
     nomFichier: "rib.pdf",
   });
   m.retraitDe.mockResolvedValue(null);
+  m.prisma.activityLog.findMany.mockResolvedValue([]);
+  m.analyser.mockResolvedValue({ issue: "sain" });
   m.envoyer.mockResolvedValue("envoye");
   m.journaliser.mockResolvedValue(true);
   m.enqueueEmail.mockResolvedValue({ enqueued: true });
@@ -184,6 +190,20 @@ const demander = (over: Record<string, unknown> = {}) =>
   } as Parameters<typeof demanderChangementIban>[0]);
 
 describe("demande", () => {
+  it("RIB reçu pendant une panne d'antivirus : marqué « à contrôler » avec la demande", async () => {
+    const controle = await m.controlerPiece();
+    m.controlerPiece.mockResolvedValue({ ...controle, aControler: true });
+    expect((await demander()).ok).toBe(true);
+    const marque = m.prisma.activityLog.create.mock.calls.map((c) => c[0].data);
+    expect(marque).toContainEqual(
+      expect.objectContaining({
+        action: "securite.fichier.a_controler",
+        targetType: "ApporteurChangementIbanRib",
+        targetId: m.prisma.apporteurChangementIban.create.mock.calls[0]![0].data.id,
+      }),
+    );
+  });
+
   it("la demande ne touche jamais la fiche : ni IBAN, ni pièce RIB, ni version du lien", async () => {
     const r = await demander();
     expect(r.ok).toBe(true);
@@ -1042,5 +1062,37 @@ describe("expiration annoncée au passage du matin", () => {
     m.prisma.apporteurChangementIban.findMany.mockResolvedValue([]);
     expect(await avertirDemandesExpirees(new Date())).toBe(0);
     expect(m.envoyer).not.toHaveBeenCalled();
+  });
+});
+
+describe("RIB « à contrôler » : aucun compte n'est changé sans verdict sain", () => {
+  const valider = () =>
+    validerDemande({
+      demandeId: ID,
+      acteur: SUPER,
+      cases: CASES,
+      ibanRecopie: IBAN_NEUF,
+    } as Parameters<typeof validerDemande>[0]);
+
+  beforeEach(() =>
+    m.prisma.activityLog.findMany.mockResolvedValue([
+      { targetId: ID, action: "securite.fichier.a_controler" },
+    ]),
+  );
+
+  it.each([
+    [{ issue: "indisponible", raison: "délai" }, "à contrôler"],
+    [{ issue: "infecte", signature: "Eicar" }, "risque"],
+  ])("%o : validation refusée, fiche intacte", async (verdict, mot) => {
+    m.analyser.mockResolvedValue(verdict);
+    const r = await valider();
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining(mot) });
+    expect(m.prisma.apporteurReseau.updateMany).not.toHaveBeenCalled();
+    expect(m.prisma.pieceApporteur.create).not.toHaveBeenCalled();
+  });
+
+  it("verdict sain à la relecture : la validation passe", async () => {
+    expect((await valider()).ok).toBe(true);
+    expect(m.analyser).toHaveBeenCalledTimes(1);
   });
 });

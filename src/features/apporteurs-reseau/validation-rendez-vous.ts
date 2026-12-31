@@ -377,6 +377,8 @@ export async function validerParRendezVous(
   const avertissements: string[] = [];
   let retire = false;
   let rattrapage = false;
+  // « tenu » : les 6 mois partent du rendez-vous ; « reservation » (2.11) : de sa réservation.
+  let mode = "tenu" as "tenu" | "reservation";
   try {
     await prisma.$transaction(
       async (tx) => {
@@ -467,7 +469,7 @@ export async function validerParRendezVous(
         let tenuAt = e.tenuAt;
         // Lot 5b : « tenu » (règle actuelle) ou « reservation » (la réservation suffit), jugé à la date
         // de PRISE. Interrupteur 5b éteint : toujours « tenu », comportement inchangé.
-        let mode: "tenu" | "reservation" = "tenu";
+        mode = "tenu";
         const jugerMode = (pris: Date) =>
           modeDeValidation({
             regleLigne: reservation.regle,
@@ -823,11 +825,11 @@ export async function validerParRendezVous(
 
   // Apporteur RETIRÉ : l'annonce d'attribution n'est pas un e-mail « argent » : `envoyer` la
   // refuserait (« fiche-retiree »). On ne la tente pas et on le dit.
+  const depuis = mode === "reservation" ? "de la réservation du rendez-vous" : "du rendez-vous";
   if (retire)
     return {
       ok: true,
-      message:
-        "Entreprise validée : protection de 6 mois à compter du rendez-vous. Cet apporteur est retiré du réseau : l'annonce d'attribution ne lui est pas envoyée (seuls les e-mails liés à l'argent lui parviennent).",
+      message: `Entreprise validée : protection de 6 mois à compter ${depuis}. Cet apporteur est retiré du réseau : l'annonce d'attribution ne lui est pas envoyée (seuls les e-mails liés à l'argent lui parviennent).`,
       avertissements,
     };
   // Une seule annonce : `annoncerAttribution` se garde par `jobId` (aucun envoi si déjà parti).
@@ -835,8 +837,8 @@ export async function validerParRendezVous(
   return {
     ok: true,
     message: annonce
-      ? "Entreprise validée : protection de 6 mois à compter du rendez-vous ; l'apporteur est prévenu."
-      : "Entreprise validée : protection de 6 mois à compter du rendez-vous. L'annonce à l'apporteur n'est pas partie (déjà envoyée, ou à refaire à la main).",
+      ? `Entreprise validée : protection de 6 mois à compter ${depuis} ; l'apporteur est prévenu.`
+      : `Entreprise validée : protection de 6 mois à compter ${depuis}. L'annonce à l'apporteur n'est pas partie (déjà envoyée, ou à refaire à la main).`,
     avertissements,
   };
 }

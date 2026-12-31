@@ -15,7 +15,7 @@ import {
   textesDe,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
-import { COMMISSION_FORMATION_PAR_JOURNEE_EUR, getCommissionById } from "@/content/pricing";
+import { COMMISSION_JOURNEE_IA_EUR, getCommissionById } from "@/content/pricing";
 import { PAGES_OUVERTES } from "@/features/pages-apporteurs/interrupteurs";
 import { lireDepuis } from "@/server/calendly/choix-rendez-vous";
 
@@ -96,10 +96,7 @@ describe("source du texte", () => {
 describe("l'argent", () => {
   it("la commission affichée (premier écran et section commission) vient de pricing.ts", async () => {
     const html = await rendu();
-    const attendu = `${COMMISSION_FORMATION_PAR_JOURNEE_EUR.toLocaleString("fr-FR")} €`.replace(
-      /\s+/g,
-      " ",
-    );
+    const attendu = `${COMMISSION_JOURNEE_IA_EUR.toLocaleString("fr-FR")} €`.replace(/\s+/g, " ");
     for (const debut of ['class="lap-hero"', 'id="commission"']) {
       const i = html.indexOf(debut);
       expect(i, debut).toBeGreaterThan(-1);
@@ -152,7 +149,7 @@ describe("l'argent", () => {
     const taux = `${getCommissionById("com-integration").percent} %`;
     expect(t.match(/\d+ ?%/g)).toEqual([taux, taux]);
     // Seuls montants : la commission d'une Journée IA, et celle de dix.
-    const unite = COMMISSION_FORMATION_PAR_JOURNEE_EUR;
+    const unite = COMMISSION_JOURNEE_IA_EUR;
     const permis = [unite, 10 * unite].map((n) => texteDe(`${n.toLocaleString("fr-FR")} €`));
     for (const m of t.match(/\d[\d ]*€/g)!) expect(permis).toContain(m);
   });
@@ -283,8 +280,8 @@ describe("un dirigeant ou dix", () => {
   it("montants égaux à la source ; celui de dix vaut dix fois celui d'un", async () => {
     const doc = analyser(await rendu());
     const lu = (id: string) => net(doc.querySelector(`[data-carte="${id}"] .lap-ud-n`));
-    expect(lu("un")).toBe(montant(COMMISSION_FORMATION_PAR_JOURNEE_EUR));
-    expect(lu("dix")).toBe(montant(10 * COMMISSION_FORMATION_PAR_JOURNEE_EUR));
+    expect(lu("un")).toBe(montant(COMMISSION_JOURNEE_IA_EUR));
+    expect(lu("dix")).toBe(montant(10 * COMMISSION_JOURNEE_IA_EUR));
     expect(lu("mise-en-service")).toBe(`${getCommissionById("com-integration").percent} %`);
   });
 

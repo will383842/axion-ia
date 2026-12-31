@@ -31,6 +31,7 @@ import {
   unifiedContactSchema,
   type UnifiedContactType,
 } from "@/lib/schemas/unified-contact-schema";
+import type { z } from "zod";
 import { unifiedContactSchemaHerite } from "./schema-herite";
 import { unifiedContactSchemaEquipe } from "./schema-equipe";
 import { unifiedContactSchemaCourt } from "./schema-court";
@@ -45,6 +46,7 @@ import {
 } from "@/server/equipe/demandes/copie-interne";
 import { alerterDemandeARattraper } from "@/features/apporteurs-reseau/alerte-telegram";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { cleDeComptage } from "@/lib/client-ip-core";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
 import { CLE_IDENTITE, identitePourDetails } from "@/server/contact/identite-contact";
@@ -52,7 +54,7 @@ import { hashIp } from "@/lib/security/ip-hash";
 import type { NotifyInput } from "@/server/notifications";
 import { notifCategoryFor } from "./categorie-notification";
 import { notifyApresReponse } from "@/server/notifications/apres-reponse";
-import { enqueueEmail } from "@/server/queue/queues";
+import { enqueueEmail, retirerJobEmailEchoue } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
 import { parseLocale } from "@/lib/schemas/locale";
 import { getClientIp } from "@/lib/client-ip";
@@ -66,8 +68,10 @@ import { normaliserTelephone } from "@/lib/telephone";
 import { isR2Configured } from "@/lib/r2-storage";
 import {
   lireAnnoncePiecesJointes,
+  lirePiecesDejaAnnoncees,
   ouvrirEnvoisPiecesJointes,
   PlafondStockageAtteint,
+  type AnnoncePiecesJointes,
   type EnvoisOuverts,
 } from "@/server/contact/pieces-jointes";
 import {
@@ -81,6 +85,8 @@ import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
 import { instantRappelAxion, jourRappelEcran, jourRappelEmail } from "@/lib/equipe/jour-rappel";
 import { instantRappelRegimeAppel } from "@/server/contact/jour-rappel-regime-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
+import { eventIdDeterministe, uuidV5 } from "@/server/crm-sync/event-id";
+import { creerOuRetrouver, empreinteDemande, partagerEnvoi } from "./double-envoi";
 
 /** Rattachement à la page d'un collaborateur, décidé côté serveur (jamais lu du navigateur). */
 export interface EquipeResolue {
@@ -238,9 +244,14 @@ export async function traiterContactUnifie(
   const equipe = options?.equipe;
   const ip = await getClientIp();
 
-  // 1. Rate-limit
-  const rl = await checkRateLimit(`unified-contact:${ip}`, { limit: 3, windowSec: 600 });
-  if (!rl.allowed) {
+  // 1. Anti-martèlement : compteur de TENTATIVES, large. Il borne le coût d'un flot ; la limite
+  // d'envois, plus bas, n'est consommée que par une demande complète.
+  const connexion = cleDeComptage(ip);
+  const essais = await checkRateLimit(`unified-contact:essai:${connexion}`, {
+    limit: 30,
+    windowSec: 600,
+  });
+  if (!essais.allowed) {
     return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
   }
 
@@ -317,6 +328,20 @@ export async function traiterContactUnifie(
       champ: "telephone",
     };
   }
+  // Limite d'ENVOIS. Vérifié : par adresse exacte et large, plusieurs personnes d'une même
+  // entreprise ne se gênent pas. Non vérifié : par connexion et serrée.
+  const envois = await checkRateLimit(
+    turnstilePassed ? `unified-contact:${ip}` : `unified-contact:non-verifie:${connexion}`,
+    { limit: turnstilePassed ? 12 : 3, windowSec: 600 },
+  );
+  if (!envois.allowed) {
+    return {
+      ok: false,
+      error:
+        "Plusieurs demandes viennent d'être envoyées depuis cette connexion. Réessayez dans quelques minutes, ou écrivez à contact@axion-ia.com.",
+    };
+  }
+
   const data = parsed.data;
   // `contactName` reste « Prénom Nom » (plus de trente consommateurs le lisent) ;
   // prénom et nom de famille vont, chiffrés, dans `details.identite`.
@@ -378,53 +403,130 @@ export async function traiterContactUnifie(
 
   const userAgent = (await headers()).get("user-agent") ?? null;
 
+  // Ce qui fait « la même demande » : tout ce que la personne a rempli, et d'où elle écrit.
+  const empreinte = empreinteDemande({
+    data,
+    nomComplet,
+    telephone,
+    rappelCoche,
+    siret,
+    rappelSouhaite,
+    membre: equipe?.memberId ?? null,
+    // Sans date de modification (navigateur, ancienne page) : nom et taille seuls.
+    pieces: annonce.pieces.map((p) =>
+      p.modifie === undefined ? [p.nom, p.taille] : [p.nom, p.taille, p.modifie],
+    ),
+    nombrePieces: annonce.nombre,
+  });
+  const recue: DemandeRecue = {
+    equipe,
+    ip,
+    data,
+    identite,
+    nomComplet,
+    siret,
+    rappelCoche,
+    rappelSouhaite,
+    annonce,
+    envoisPossibles,
+    motifSansEnvoi,
+    turnstilePassed,
+    telephone,
+    locale,
+    utm,
+    funnel,
+    userAgent,
+    empreinte,
+  };
+  return partagerEnvoi(empreinte && `${empreinte}:${envoisPossibles}`, () =>
+    enregistrerEtPrevenir(recue),
+  );
+}
+
+type DonneesContact =
+  | z.infer<typeof unifiedContactSchema>
+  | z.infer<typeof unifiedContactSchemaEquipe>
+  | z.infer<typeof unifiedContactSchemaCourt>
+  | z.infer<typeof unifiedContactSchemaHerite>;
+
+/** Une demande contrôlée, prête à être enregistrée. */
+interface DemandeRecue {
+  equipe: EquipeResolue | undefined;
+  ip: string;
+  data: DonneesContact;
+  identite: { civilite?: "madame" | "monsieur"; prenom: string; nomFamille: string } | null;
+  nomComplet: string;
+  siret: string | null;
+  rappelCoche: boolean;
+  rappelSouhaite: boolean;
+  annonce: AnnoncePiecesJointes;
+  envoisPossibles: boolean;
+  motifSansEnvoi: string | null;
+  turnstilePassed: boolean;
+  telephone: string | null;
+  locale: ReturnType<typeof parseLocale>;
+  utm: ReturnType<typeof readUtmCookie>;
+  funnel: { utm?: ReturnType<typeof readUtmCookie>; referrerCity?: string; arrivee?: Arrivee };
+  userAgent: string | null;
+  /** `null` : pas d'anti-doublon possible, la demande est créée. */
+  empreinte: string | null;
+}
+
+/**
+ * Écrit la demande, puis ses suites. 🔑 Rejouable : un double envoi, ou un nouvel essai après une
+ * panne, repasse ici sur la MÊME ligne. Toute suite ajoutée doit porter un identifiant tiré de la
+ * demande, sinon elle partirait deux fois.
+ */
+async function enregistrerEtPrevenir(recue: DemandeRecue): Promise<UnifiedContactState> {
+  const { equipe, ip, data, identite, nomComplet, siret, rappelCoche, rappelSouhaite } = recue;
+  const { annonce, envoisPossibles, motifSansEnvoi, turnstilePassed, telephone, locale } = recue;
+  const { utm, funnel, userAgent, empreinte } = recue;
+
   // 6. Persist Submission (table polymorphe)
   try {
-    const submission = await prisma.submission.create({
-      data: {
-        type: submissionTypeFor(data.type),
-        locale,
-        companyName: data.companyName ?? "—",
-        contactName: encryptPii(nomComplet),
-        contactEmail: encryptPii(data.email),
-        contactEmailHash: hashEmailForLookup(data.email),
-        contactPhone: telephone === null ? null : encryptPii(telephone),
-        sector: data.companySector ?? null,
-        employeesCount: data.companySize ?? null,
-        details: {
-          unifiedType: data.type,
-          subType: data.subType,
-          ville: data.ville,
-          message: data.message,
-          budgetIndicative: data.budgetIndicative,
-          timingWeeks: data.timingWeeks,
-          source: data.source,
-          consentVersion: CONSENT_VERSION,
-          // Formulaire court : la case « Je préfère être rappelé(e) » n'a pas de colonne ; elle voyage dans `details`.
-          ...(rappelCoche ? { rappelSouhaite: true } : {}),
-          ...(identite ? { [CLE_IDENTITE]: identitePourDetails(identite) } : {}),
-          // Turnstile soft-fail : trace si le captcha n'a pas validé (audit abus).
-          ...(turnstilePassed ? {} : { turnstilePassed: false }),
-          // Pièces jointes (2026-10-15) : combien annoncées ; si aucune URL n'a été
-          // délivrée, pourquoi (la console dit « pièces non reçues ») ; et, quand
-          // elles vont arriver, le gabarit de l'accusé qui les attendra.
-          ...(annonce.nombre > 0 ? { piecesJointesAnnoncees: annonce.nombre } : {}),
-          ...(motifSansEnvoi ? { piecesJointesNonRecues: motifSansEnvoi } : {}),
-          ...(envoisPossibles
-            ? { [CLE_ACCUSE_DIFFERE]: equipe ? "contact-confirmed" : emailTemplateFor(data.type) }
-            : {}),
-          ...(Object.keys(funnel).length > 0 ? { funnel: funnel as unknown as object } : {}),
-          // Aucune donnée du collaborateur ici : seulement son slug public.
-          ...(equipe
-            ? { equipe: { slug: equipe.slug, ...(siret ? { siret } : {}), rappelSouhaite } }
-            : {}),
-        } as object,
-        ipAddress: ip,
-        // hashIp défensif : ne doit JAMAIS faire échouer la capture du lead
-        // (throw si IP_HASH_SALT absent). En cas d'échec → null + log.
-        ipHash: safeHashIp(ip),
-        userAgent,
-      },
+    const { submission, reprise } = await creerOuRetrouver(empreinte, {
+      type: submissionTypeFor(data.type),
+      locale,
+      companyName: data.companyName ?? "—",
+      contactName: encryptPii(nomComplet),
+      contactEmail: encryptPii(data.email),
+      contactEmailHash: hashEmailForLookup(data.email),
+      contactPhone: telephone === null ? null : encryptPii(telephone),
+      sector: data.companySector ?? null,
+      employeesCount: data.companySize ?? null,
+      details: {
+        unifiedType: data.type,
+        subType: data.subType,
+        ville: data.ville,
+        message: data.message,
+        budgetIndicative: data.budgetIndicative,
+        timingWeeks: data.timingWeeks,
+        source: data.source,
+        consentVersion: CONSENT_VERSION,
+        // Formulaire court : la case « Je préfère être rappelé(e) » n'a pas de colonne ; elle voyage dans `details`.
+        ...(rappelCoche ? { rappelSouhaite: true } : {}),
+        ...(identite ? { [CLE_IDENTITE]: identitePourDetails(identite) } : {}),
+        // Turnstile soft-fail : trace si le captcha n'a pas validé (audit abus).
+        ...(turnstilePassed ? {} : { turnstilePassed: false }),
+        // Pièces jointes (2026-10-15) : combien annoncées ; si aucune URL n'a été
+        // délivrée, pourquoi (la console dit « pièces non reçues ») ; et, quand
+        // elles vont arriver, le gabarit de l'accusé qui les attendra.
+        ...(annonce.nombre > 0 ? { piecesJointesAnnoncees: annonce.nombre } : {}),
+        ...(motifSansEnvoi ? { piecesJointesNonRecues: motifSansEnvoi } : {}),
+        ...(envoisPossibles
+          ? { [CLE_ACCUSE_DIFFERE]: equipe ? "contact-confirmed" : emailTemplateFor(data.type) }
+          : {}),
+        ...(Object.keys(funnel).length > 0 ? { funnel: funnel as unknown as object } : {}),
+        // Aucune donnée du collaborateur ici : seulement son slug public.
+        ...(equipe
+          ? { equipe: { slug: equipe.slug, ...(siret ? { siret } : {}), rappelSouhaite } }
+          : {}),
+      } as object,
+      ipAddress: ip,
+      // hashIp défensif : ne doit JAMAIS faire échouer la capture du lead
+      // (throw si IP_HASH_SALT absent). En cas d'échec → null + log.
+      ipHash: safeHashIp(ip),
+      userAgent,
     });
 
     // 6 ante. Page d'un collaborateur : enregistrement de la demande (corps provisoire, cf. E2).
@@ -542,6 +644,7 @@ export async function traiterContactUnifie(
     // rien du tout tant que `CRM_SYNC_ENABLED` n'est pas à "true".
     await syncFormSubmissionToCrm({
       subjectRef: `site:submission:${submission.id}`,
+      eventId: eventIdDeterministe(`form_submission:${submission.id}`),
       formType: crmFormTypeFor(data.type),
       occurredAt: submission.submittedAt,
       person: {
@@ -579,6 +682,7 @@ export async function traiterContactUnifie(
     // à l'unité, inexploitable pour répondre « prouvez le consentement de cette
     // personne ». Elle est désormais AUSSI dans un registre indexé par personne.
     await recordConsentEvent({
+      id: uuidV5(submission.id, "consentement"),
       email: data.email,
       formRef: CONSENT_FORM_REFS.unifiedContact,
       consentVersion: CONSENT_VERSION,
@@ -592,9 +696,29 @@ export async function traiterContactUnifie(
     // bloquant : la demande est en base quoi qu'il arrive au stockage
     // (cf. `server/contact/pieces-jointes.ts`).
     let envoiPieces: EnvoisOuverts | null = null;
-    if (envoisPossibles) {
+    // Demande reprise dont les pièces sont déjà entre les mains du premier envoi : leur accusé
+    // partira avec leur nombre, donc pas d'accusé immédiat ici.
+    const dejaAnnoncees =
+      reprise && annonce.nombre > 0
+        ? await lirePiecesDejaAnnoncees(submission.id).catch(() => ({
+            traitees: true,
+            nonRecues: annonce.nombre,
+            aRedeposer: false,
+          }))
+        : null;
+    if (envoisPossibles && (!dejaAnnoncees?.traitees || dejaAnnoncees.aRedeposer)) {
       try {
         envoiPieces = await ouvrirEnvoisPiecesJointes(submission.id, annonce.pieces);
+        // Le premier envoi n'avait pas pu ouvrir ses pièces : l'accusé les attend désormais.
+        if (reprise && !dejaAnnoncees) {
+          const attente = JSON.stringify({
+            [CLE_ACCUSE_DIFFERE]: equipe ? "contact-confirmed" : emailTemplateFor(data.type),
+          });
+          await prisma.$executeRaw`
+            UPDATE submissions
+            SET details = (details - 'piecesJointesNonRecues') || ${attente}::jsonb
+            WHERE id = ${submission.id}::uuid`;
+        }
       } catch (err) {
         // Plafond 24 h : déjà alerté (une fois par jour) par le module ; la
         // demande part, les pièces sont « non reçues ».
@@ -605,12 +729,15 @@ export async function traiterContactUnifie(
         }
       }
     }
-    const piecesNonRecues = envoiPieces ? 0 : annonce.nombre;
+    const piecesNonRecues = envoiPieces
+      ? 0
+      : dejaAnnoncees?.traitees
+        ? dejaAnnoncees.nonRecues
+        : annonce.nombre;
 
     // 7. Telegram notification — via hub typé (cf. ADR 0027).
-    // dedupKey = submission.id pour neutraliser un éventuel double-submit
-    // qui passerait au niveau DB (improbable car idempotencyKey, mais
-    // defense-in-depth).
+    // dedupKey = submission.id : une demande reprise (double envoi, nouvel essai)
+    // repasse ici, et l'alerte ne part qu'une fois.
     const category = notifCategoryFor(data.type);
     const notifPayload = {
       submissionId: submission.id,
@@ -678,7 +805,7 @@ export async function traiterContactUnifie(
     // Des fichiers vont arriver : l'accusé les attend (il dira combien sont
     // reçus) — cf. `server/contact/accuse-contact.ts`. Sinon, il part maintenant.
     try {
-      if (!envoiPieces) {
+      if (!envoiPieces && !dejaAnnoncees) {
         // Demande venue d'une page : toujours l'accusé fusionné, quel que soit le type (E2).
         let equipeAccuse: EquipeAccuse | undefined;
         if (equipe && issueEquipe) {
@@ -692,6 +819,10 @@ export async function traiterContactUnifie(
             ...(rappelLe ? { rappelLe } : {}),
           };
         }
+        const lien = { entityType: ENTITE_MESSAGE, entityId: submission.id };
+        const jobId = `accuse-contact-${submission.id}`;
+        // Demande reprise : un accusé resté en échec dans la file bloquerait le nouvel ajout.
+        if (reprise) await retirerJobEmailEchoue(jobId);
         await enqueueEmail(
           equipe ? "contact-confirmed" : emailTemplateFor(data.type),
           data.email,
@@ -709,7 +840,8 @@ export async function traiterContactUnifie(
           }),
           // 🔑 L'entité liée (2026-09-18) : la fiche du message dit alors EXACTEMENT
           // si l'accusé est parti — cf. `admin-submissions/accuse-reception.ts`.
-          { entityType: ENTITE_MESSAGE, entityId: submission.id },
+          // `jobId` : le même que l'accusé différé, un seul accusé par demande.
+          { ...lien, jobId },
         );
       }
     } catch (mailErr) {

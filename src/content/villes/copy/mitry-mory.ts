@@ -226,7 +226,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Mitry-Mory et dans la zone Mitry-Compans ?",
-      a: "Oui, nous intervenons à Mitry-Mory et dans toute la communauté d'agglomération Roissy Pays de France (Villeparisis, Claye-Souilly, Tremblay-en-France, Compans, Le Mesnil-Amelot, Gressy). Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, nous intervenons à Mitry-Mory et dans toute la communauté d'agglomération Roissy Pays de France (Villeparisis, Claye-Souilly, Tremblay-en-France, Compans, Le Mesnil-Amelot, Gressy). Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Quels sont vos tarifs à Mitry-Mory ?",

@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
+import { refusControle } from "@/server/careers/refus-ouverture";
 import { lirePieceDeposee } from "@/server/qualiopi/formateurs-independants/lecture-piece";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 
@@ -38,6 +39,7 @@ export async function GET(
     session: { userId: session.user.id, role },
   });
   if (!r.ok) {
+    if (r.motif) return refusControle(r.motif);
     return new NextResponse(r.statut === 403 ? "Forbidden" : "Not found", {
       status: r.statut,
       headers: EN_TETES_NEUTRES,

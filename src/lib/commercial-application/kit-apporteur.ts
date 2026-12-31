@@ -25,9 +25,9 @@ import { SITE_URL } from "@/lib/site-url";
 export { estLienCalendlyValide } from "@/lib/calendly/lien-valide";
 
 /**
- * Chemin public du document de présentation, servi depuis `public/imprimes/`.
- * Il figure aussi dans l'onglet Imprimés (`src/content/imprimes.ts`).
- * ⚠️ Ne pas renommer le fichier : ce chemin part dans des e-mails déjà envoyés.
+ * Ancien chemin public du document de présentation. Le fichier a été RETIRÉ le 30/12/2026.
+ * ⚠️ Ne pas changer ce chemin : il est parti dans des e-mails déjà envoyés, et la
+ * redirection de `next.config.ts` s'appuie dessus.
  */
 export const DOCUMENT_APPORTEUR_CHEMIN = "imprimes/devenir-apporteur-d-affaires-axion-ia.pdf";
 
@@ -41,8 +41,8 @@ export const DOCUMENT_APPORTEUR_CHEMIN = "imprimes/devenir-apporteur-d-affaires-
  * remet qu'après cette réécriture (JUR-T45) — en repassant ce drapeau à `true`
  * et en rétablissant les textes qui l'annonçaient.
  *
- * Le fichier reste dans `public/`, mais depuis R7 (08/11/2026, plus aucun prix public)
- * son chemin est REDIRIGÉ par `next.config.ts` vers /fr/apporteur-affaires : il porte
+ * Le fichier n'existe plus (30/12/2026). Depuis R7 (08/11/2026, plus aucun prix public)
+ * son chemin est REDIRIGÉ par `next.config.ts` vers /fr/apporteur-affaires : il portait
  * des commissions et des prix de vente (`fichiers-publics-a-prix-masques.spec.ts`). Témoin : `__tests__/kit-apporteur-sans-pdf.spec.ts`, sur le rendu
  * réel de chaque gabarit et de la page de remerciement.
  */

@@ -112,7 +112,9 @@ export function FormateurAccountManager({
               <td className="pr-3 text-right">{f.formationsCount}</td>
               <td className="text-fg-muted pr-3 text-xs">
                 {f.lastFormateurLoginAt
-                  ? new Date(f.lastFormateurLoginAt).toLocaleDateString("fr-FR")
+                  ? new Date(f.lastFormateurLoginAt).toLocaleDateString("fr-FR", {
+                      timeZone: "Europe/Paris",
+                    })
                   : "jamais"}
               </td>
               <td className="pr-3">

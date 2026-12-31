@@ -18,6 +18,8 @@ import { lireOctetsPiece } from "@/features/apporteurs-reseau/requetes-console";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { prisma } from "@/lib/prisma";
 import { analyserOctets } from "@/server/careers/clamav";
+import { refusControle } from "@/server/careers/refus-ouverture";
+import { noterVerdict } from "@/server/securite/fichiers-a-controler";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import {
   peutLireContratEtPiecesApporteur,
@@ -60,14 +62,9 @@ export async function GET(
   if (p.type === "photo" && !peutVoirPhotoApporteur(role))
     return refus(403, "Réservé aux administrateurs.");
   const verdict = await analyserOctets(p.octets, 30_000, "pièce d'apporteur, à l'ouverture");
-  if (verdict.issue === "infecte")
-    return refus(409, "L'antivirus a trouvé un risque dans ce fichier.");
-  if (verdict.issue === "indisponible") {
-    return refus(
-      503,
-      "La vérification antivirus est momentanément indisponible. Réessayez dans quelques minutes.",
-    );
-  }
+  // Un fichier « à contrôler » perd sa marque sur un verdict sain ; bloqué, il le reste.
+  const suite = await noterVerdict("PieceApporteur", pieceId.toLowerCase(), verdict);
+  if (suite !== "ok") return refusControle(suite);
   // Trace de l'ouverture (qui, quelle pièce, quel type) : jamais bloquante, jamais de nom de fichier.
   try {
     await prisma.activityLog.create({

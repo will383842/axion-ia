@@ -137,7 +137,7 @@ async function fetchCoolifyAlerts(): Promise<{
       // Le statut sortait brut : « Déploiement failed », « Déploiement
       // cancelled-by-user ».
       title: d.status === "failed" ? "Déploiement en échec" : "Déploiement annulé",
-      detail: `commit ${(d.commit ?? "?").slice(0, 8)} · ${new Date(d.created_at).toLocaleString("fr-FR")}`,
+      detail: `commit ${(d.commit ?? "?").slice(0, 8)} · ${new Date(d.created_at).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`,
       url: d.deployment_uuid ? `${url}/deployment/${d.deployment_uuid}` : url,
       createdAt: d.created_at,
     }));
@@ -197,7 +197,7 @@ async function fetchSentryAlerts(): Promise<{
             ? "warning"
             : "info",
       title: issue.title,
-      detail: `${issue.culprit ?? ""} · ${issue.count} occurrences · dernière le ${new Date(issue.lastSeen).toLocaleString("fr-FR")}`,
+      detail: `${issue.culprit ?? ""} · ${issue.count} occurrences · dernière le ${new Date(issue.lastSeen).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}`,
       url: issue.permalink,
       createdAt: issue.lastSeen,
     }));
@@ -220,10 +220,13 @@ export default async function AdminAlertsPage({ params }: PageProps) {
     fetchUptimeRobotAlerts(),
     fetchCoolifyAlerts(),
     fetchSentryAlerts(),
-    getBackupAlerts(adminPrefix).catch(() => [] as Alert[]),
+    getBackupAlerts(adminPrefix).then(
+      (alerts) => ({ alerts: alerts as Alert[], err: null as string | null }),
+      () => ({ alerts: [] as Alert[], err: "lecture impossible" }),
+    ),
   ]);
 
-  const allAlerts = [...uptime.alerts, ...coolify.alerts, ...sentry.alerts, ...backups].sort(
+  const allAlerts = [...uptime.alerts, ...coolify.alerts, ...sentry.alerts, ...backups.alerts].sort(
     (a, b) => {
       // critical > warning > info, then by date desc
       const sevOrder: Record<Alert["severity"], number> = { critical: 0, warning: 1, info: 2 };
@@ -247,12 +250,23 @@ export default async function AdminAlertsPage({ params }: PageProps) {
     ...(sentry.configured ? [] : [{ name: "Sentry", err: sentry.err ?? "unknown" }]),
   ];
 
+  // Branchée mais en erreur : son silence ne vaut pas « aucun problème ».
+  const sansReponse = [
+    { nom: "UptimeRobot", source: uptime },
+    { nom: "Coolify", source: coolify },
+    { nom: "Sentry", source: sentry },
+    { nom: "Sauvegardes", source: { ...backups, configured: true } },
+  ]
+    .filter(({ source }) => source.configured && source.err !== null)
+    .map(({ nom }) => nom);
+
   return (
     <AlertsV2
       adminPrefix={adminPrefix}
       allAlerts={allAlerts}
       counts={counts}
       unconfigured={unconfiguredV2}
+      sansReponse={sansReponse}
     />
   );
 }

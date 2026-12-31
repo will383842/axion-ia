@@ -38,7 +38,6 @@
  */
 
 import { formatAmount } from "@/content/pricing";
-import { DOCUMENT_APPORTEUR_CHEMIN } from "@/lib/commercial-application/kit-apporteur";
 import { GUIDE_IA_CHEMIN, GUIDE_IA_PAGES } from "@/content/guide-ia";
 
 /**
@@ -312,35 +311,6 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     ],
   },
   {
-    id: "devenir-apporteur",
-    icon: "Handshake",
-    nom: "Devenir apporteur d'affaires · 13 pages",
-    format: "A4 paysage · 297 × 210 mm · 13 pages, lecture à l'écran",
-    resume:
-      "Le document de présentation du réseau d'apporteurs d'affaires : commissions, fonctionnement, prestations à recommander, profils recherchés. RETIRÉ des e-mails, de la page de remerciement et du composeur de la console depuis le 2026-10-01 (décision de Williams, JUR-T44 et JUR-T44b) : il n'est plus envoyé aux candidats jusqu'à sa réécriture (JUR-T45).",
-    fichiersPublics: [],
-    fichiersHorsLigne: [
-      {
-        nom: "devenir-apporteur-d-affaires-axion-ia.pdf (13 pages)",
-        ou: "docs/pdf-hors-ligne-certification/apporteur/ (dans le dépôt)",
-        pourquoi:
-          "Retiré du site le 2026-11-08 (audit d'harmonie) : le PDF cite le financement par les OPCO ou France Travail, la ville de Grenoble et des ventes fictives. Son ancienne adresse (" +
-          DOCUMENT_APPORTEUR_CHEMIN +
-          ", déjà dans des e-mails envoyés) redirige vers la page /fr/apporteur-affaires (next.config.ts). Ne pas le régénérer ni le remettre sous public/ sans décision de Williams.",
-      },
-      {
-        nom: "devenir-apporteur-d-affaires.html",
-        ou: "docs/imprimes/ (dans le dépôt)",
-        pourquoi:
-          "La source du PDF. Toute correction se fait là, puis le PDF se régénère — la commande est écrite en tête du fichier. Corriger le PDF à la main ferait diverger les deux.",
-      },
-    ],
-    avantTirage: [
-      "Le vocabulaire est celui de l'apporteur qui RECOMMANDE, jamais du commercial qui vend : ni « prospection », ni « argumentaire », ni « formation à l'offre ». Relire toute correction à l'aune de docs/partners/ANTI-REQUALIFICATION.md.",
-      "Les commissions imprimées dans le document (par journée de formation, audit, intégration) viennent de COMMERCIAL_COMMISSIONS dans pricing.ts : si la grille change, le document doit être régénéré.",
-    ],
-  },
-  {
     id: "trame-echange-apporteur",
     icon: "MessagesSquare",
     nom: "Trame de l'entretien apporteur (15 min)",
@@ -366,7 +336,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
       },
     ],
     avantTirage: [
-      "Les commissions et la durée de protection des contacts citées dans la trame doivent rester celles du document « Devenir apporteur d'affaires » et de COMMERCIAL_COMMISSIONS dans pricing.ts : si la grille change, régénérer les deux documents ensemble.",
+      "Les commissions et la durée de protection des contacts citées dans la trame doivent rester celles du contrat en vigueur (annexe 1) : si la grille change, régénérer la trame.",
       "Le vocabulaire face au candidat est celui de l'échange entre indépendants — jamais « entretien », « poste », « recrutement », « objectifs » ni « exclusivité ». Relire toute correction à l'aune de docs/partners/ANTI-REQUALIFICATION.md.",
       "Ne jamais déposer ce PDF sous public/, ni l'envoyer en pièce jointe : il contient la grille de notation et les critères éliminatoires.",
     ],

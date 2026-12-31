@@ -65,7 +65,7 @@ export const PORDIC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pordic ?",
-      a: "Axion IA intervient partout en France, dans vos locaux, y compris chez vous à Pordic.",
+      a: "Axion IA intervient partout en France, dans votre entreprise, y compris à Pordic.",
     },
   ],
 };

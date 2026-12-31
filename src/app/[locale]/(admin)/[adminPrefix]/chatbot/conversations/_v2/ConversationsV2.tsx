@@ -16,7 +16,11 @@ import {
 import type { ConversationRow } from "@/features/admin-chatbot/actions";
 
 function frDate(d: Date): string {
-  return new Date(d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  return new Date(d).toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 }
 
 export function ConversationsV2({

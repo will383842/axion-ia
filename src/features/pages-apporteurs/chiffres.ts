@@ -1,9 +1,5 @@
 /** Les seuls chiffres des pages, lus dans `pricing.ts`. Aucun montant ne se tape ailleurs. Module pur. */
-import {
-  COMMISSION_FORMATION_PAR_JOURNEE_EUR,
-  JOURNEE_IA_TIER,
-  getCommissionById,
-} from "@/content/pricing";
+import { COMMISSION_JOURNEE_IA_EUR, JOURNEE_IA_TIER, getCommissionById } from "@/content/pricing";
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 
 import { MONTANTS_AFFICHES } from "./interrupteurs";
@@ -36,7 +32,7 @@ export interface ChiffresPages {
 export function chiffresPages(
   affiches: boolean = COMMISSIONS_PUBLIQUES_AFFICHEES && MONTANTS_AFFICHES,
 ): ChiffresPages {
-  const commissionEur = COMMISSION_FORMATION_PAR_JOURNEE_EUR;
+  const commissionEur = COMMISSION_JOURNEE_IA_EUR;
   const tauxPourcent = getCommissionById("com-integration").percent;
   const prixEur = JOURNEE_IA_TIER.priceFlat;
   if (tauxPourcent === undefined || prixEur === undefined || prixEur === null) {

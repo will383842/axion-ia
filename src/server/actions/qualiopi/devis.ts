@@ -34,6 +34,12 @@ import {
   TITRE_ECHEANCIER,
 } from "@/server/qualiopi/devis/assistant/conditions-prix-unique";
 import { refusFraisJourneeIa } from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
+import {
+  dateValiditeParDefaut,
+  devisDansSaValidite,
+  limiteValiditeDevis,
+} from "@/server/qualiopi/devis/date-validite";
+import { messageValiditeBrouillon } from "@/server/qualiopi/devis/message-validite-depassee";
 import { nextNumero } from "@/server/qualiopi/numbering/allocate";
 import { withNumberRetry } from "@/server/qualiopi/numbering/retry";
 import {
@@ -134,7 +140,7 @@ export async function lireBandeauAttributionAction(clientId: string): Promise<st
  * - Numéro : AXI-DEV-<année>-NNN (borne haute de la série + 1).
  * - montantTotalHtCents = Σ lignes.quantite × lignes.prixUnitaireHtCents.
  * - mentionTva : dérivée du régime configuré (`null` si assujetti).
- * - dateValidite = maintenant + 30 jours.
+ * - dateValidite = fin de la journée, 30 jours plus tard.
  * - Si financementSuggere==="opco" et nbParticipants/dureeHeures/modaliteOpco fournis
  *   → estimateOpcoCoverage renseigne montantOpcoEstimeCents/resteAChargeCents.
  */
@@ -170,9 +176,8 @@ export async function createDevisAction(
 
   const year = new Date().getFullYear();
 
-  // Date de validité : +30 jours
-  const dateValidite = new Date();
-  dateValidite.setDate(dateValidite.getDate() + 30);
+  // Date de validité : +30 jours, jusqu'à la fin de la journée.
+  const dateValidite = dateValiditeParDefaut();
 
   // Estimation OPCO si applicable (extraction pure : champs-classiques.ts)
   const {
@@ -462,6 +467,13 @@ export async function sendDevisAction(
             "statut_non_brouillon",
           );
         }
+        // Validité passée : refus avant tout PDF, jeton ou courriel.
+        if (!devisDansSaValidite(devis.dateValidite, new Date())) {
+          throw new EnvoiRefuse(
+            `${messageValiditeBrouillon(devis, "envoyez-le")} ${MSG_RIEN_NE_PART}`,
+            "validite_depassee",
+          );
+        }
         // (a ter) Journée IA : un devis d'avant (ou une révision qui en recopie les lignes) peut
         // porter une ligne de frais de déplacement ; elle ne part jamais chez le client.
         if (devis.journeeIa === true) {
@@ -641,7 +653,7 @@ export async function sendDevisAction(
               signataireEmail: contactEmail,
               signataireQualite: devis.client.contactFonction,
               // La date de validité borne le lien : tenir une offre ferme au-delà n'aurait aucun sens.
-              borneMetier: devis.dateValidite,
+              borneMetier: limiteValiditeDevis(devis.dateValidite),
             });
             signatureUrl = publicUrl(`/fr/portail/signer/${token}`).toString();
           } catch (err) {
@@ -1293,8 +1305,9 @@ const STATUTS_REVISABLES = ["envoye", "refuse", "expire"] as const;
  * d'écrasement d'un devis envoyé/refusé/expiré. Un devis accepté ne se révise plus.
  *
  * - Nouveau numéro AXI-DEV-YYYY-NNN (même pattern que createDevisAction).
- * - Copie clientId/lignes/activite/refClient/financementSuggere/mentionTva/
- *   montants ; `replacesDevisId` pointe la version remplacée.
+ * - Copie clientId/lignes/activite/refClient/financementSuggere/montants ;
+ *   `replacesDevisId` pointe la version remplacée. `mentionTva` n'est pas copiée :
+ *   elle suit le régime en vigueur, comme à la création.
  * - L'ancienne version passera `expire` à l'ENVOI de la nouvelle
  *   (cf. sendDevisAction), pas à la création du brouillon.
  */
@@ -1320,7 +1333,6 @@ export async function reviseDevisAction(
       activite: true,
       refClient: true,
       financementSuggere: true,
-      mentionTva: true,
       montantTotalHtCents: true,
       montantOpcoEstimeCents: true,
       opcoEstimationOrigine: true,
@@ -1344,8 +1356,9 @@ export async function reviseDevisAction(
   const year = new Date().getFullYear();
 
   // Date de validité : +30 jours (comme à la création).
-  const dateValidite = new Date();
-  dateValidite.setDate(dateValidite.getDate() + 30);
+  const dateValidite = dateValiditeParDefaut();
+  // Relue, jamais recopiée : un ancien devis peut porter une exonération qui n'est plus applicable.
+  const mentionTvaRevision = await mentionTvaDevisClassique();
 
   // Allocation numéro séquentiel + insertion, avec retry sur collision (R7).
   // Chantier visio (PR 7) : la révision reste dans le projet de la version
@@ -1400,7 +1413,7 @@ export async function reviseDevisAction(
           clientId: origine.clientId,
           lignes: origine.lignes as never,
           montantTotalHtCents: origine.montantTotalHtCents,
-          mentionTva: origine.mentionTva,
+          mentionTva: mentionTvaRevision,
           statut: "brouillon",
           dateValidite,
           replacesDevisId: origine.id,

@@ -243,6 +243,16 @@ function formatKV(label: string, value: string | number | null | undefined): str
   return `• *${escapeMarkdownV2(label)}* : ${escapeMarkdownV2(String(value))}`;
 }
 
+/** Une ligne par champ, jamais le JSON entier. Les bornes gardent le message court. */
+function lignesDeDetails(details: Record<string, unknown> | undefined): (string | null)[] {
+  return Object.entries(details ?? {})
+    .slice(0, 12)
+    .map(([cle, valeur]) => {
+      const texte = typeof valeur === "object" ? JSON.stringify(valeur) : String(valeur ?? "");
+      return formatKV(cle.charAt(0).toUpperCase() + cle.slice(1), texte.slice(0, 200));
+    });
+}
+
 /**
  * Extrait le corps texte des call-sites legacy passés via `sendTelegram()`
  * (`@/lib/telegram`), dont le payload a la forme `{ kind, details: { legacyBody } }`.
@@ -585,6 +595,10 @@ function formatBody(event: NotificationEvent): string {
         p.city ? formatKV("Ville", p.city) : null,
         p.serviceLine ? formatKV("Service", p.serviceLine) : null,
         formatKV("Photo", p.hasPhoto ? "jointe ✅" : "aucune"),
+        p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
+        p.autresEnAttente
+          ? formatKV("Attention", "d'autres envois attendent en console, sans alerte")
+          : null,
         formatKV("Modérer en console", lienConsole(`avis/${p.reviewId}`)),
       ]
         .filter((v): v is string => v !== null)
@@ -620,6 +634,10 @@ function formatBody(event: NotificationEvent): string {
         formatKV("Dirigeant", prenomEtInitialeDepuisNomComplet(p.leaderName)),
         formatKV("Ville du tournage", p.city),
         p.source ? formatKV("Source", p.source) : null,
+        p.antispamNonVerifie ? formatKV("Anti-spam", "non vérifié") : null,
+        p.autresEnAttente
+          ? formatKV("Attention", "d'autres envois attendent en console, sans alerte")
+          : null,
         formatKV("Voir en console", lienConsole(`podcast/${p.requestId}`)),
       ]
         .filter((v): v is string => v !== null)
@@ -975,10 +993,11 @@ function formatBody(event: NotificationEvent): string {
     }
     case "SECURITY_ALERT": {
       const p = event.payload;
+      const legacy = legacyBodyOf(p);
       return [
         formatKV("Type", p.kind),
         formatKV("IP", p.ip),
-        formatKV("Détails", JSON.stringify(p.details).slice(0, 800)),
+        ...(legacy ? [escapeMarkdownV2(legacy.slice(0, 800))] : lignesDeDetails(p.details)),
       ]
         .filter((v): v is string => v !== null)
         .join("\n");

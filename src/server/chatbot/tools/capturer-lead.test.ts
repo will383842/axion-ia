@@ -19,9 +19,20 @@ const convUpdate = vi.fn();
 const transaction = vi.fn(
   (fn: (tx: unknown) => unknown) =>
     fn({
-      submission: { create: (...a: unknown[]) => submissionCreate(...a) },
-      chatActionIdempotency: { create: (...a: unknown[]) => idemCreate(...a) },
-      chatConversation: { update: (...a: unknown[]) => convUpdate(...a) },
+      // Verrou, puis relecture sous verrou : aucun lead antérieur dans cette conversation.
+      $executeRaw: async () => 0,
+      submission: {
+        create: (...a: unknown[]) => submissionCreate(...a),
+        findFirst: async () => null,
+      },
+      chatActionIdempotency: {
+        create: (...a: unknown[]) => idemCreate(...a),
+        findUnique: async () => null,
+      },
+      chatConversation: {
+        update: (...a: unknown[]) => convUpdate(...a),
+        findUnique: async () => ({ submissionId: null }),
+      },
     }) as unknown,
 );
 

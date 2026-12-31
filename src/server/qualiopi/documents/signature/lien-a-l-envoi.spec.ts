@@ -2,9 +2,10 @@
  * Lien de signature créé À L'ENVOI (lot B2).
  * Mocks Prisma comme les specs voisines ; aucun fichier existant n'est modifié.
  */
+import { limiteValiditeDevis } from "@/server/qualiopi/devis/date-validite";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELAI_MISE_EN_FILE_OUTBOX_MS, MiseEnFileIncertaine } from "@/server/email/outbox-en-cours";
 
 const h = vi.hoisted(() => ({
@@ -373,7 +374,7 @@ describe("devis-premier-envoi", () => {
       signataireNom: "Contact",
       signataireEmail: ADRESSE,
       signataireQualite: "Gérant",
-      borneMetier: devisRelu().dateValidite,
+      borneMetier: limiteValiditeDevis(devisRelu().dateValidite as Date),
     });
     // verrou : même clé que l'envoi et la remise en main propre
     expect(JSON.stringify(h.queryRaw.mock.calls[0])).toContain("devis.envoi:" + DEVIS_ID);
@@ -1670,4 +1671,38 @@ describe("relance de devis : version remplacée, délai du client, ligne sans ma
       expect(enfiler).toHaveBeenCalledTimes(1);
     });
   });
+});
+
+describe("dernier jour de validité, à l'approbation", () => {
+  // Valable jusqu'au 15 juillet : enregistré à 10 h à Paris ce jour-là.
+  const DATE_VALIDITE = new Date("2026-07-15T08:00:00Z");
+  const lancer = (marqueur: unknown, enfiler: ReturnType<typeof vi.fn>) =>
+    envoyerAvecLienALEnvoi({
+      ligne: LIGNE,
+      payload: payloadAvec(marqueur),
+      acteur: ACTEUR,
+      enfiler: enfiler as never,
+    });
+
+  afterEach(() => vi.useRealTimers());
+
+  for (const [nature, marqueur, statut] of [
+    ["renvoi", marqueurRenvoi, "envoye"],
+    ["premier envoi", marqueurPremier, "brouillon"],
+  ] as const) {
+    it.each([
+      ["dans la journée (17 h à Paris)", "2026-07-15T15:00:00Z", "envoi", 1],
+      ["à 23 h 59 à Paris", "2026-07-15T21:59:00Z", "envoi", 1],
+      ["le lendemain à 00 h 01 à Paris", "2026-07-15T22:01:00Z", "refus", 0],
+    ])(`${nature} %s : %s`, async (_quand, maintenant, attendu, jetons) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(maintenant));
+      h.txDevisFindUnique.mockResolvedValue(devisRelu({ statut, dateValidite: DATE_VALIDITE }));
+      const enfiler = vi.fn(enfileOk);
+      const r = await lancer(marqueur(), enfiler);
+      expect(r.type).toBe(attendu);
+      expect(h.creerToken).toHaveBeenCalledTimes(jetons);
+      expect(enfiler).toHaveBeenCalledTimes(jetons);
+    });
+  }
 });
