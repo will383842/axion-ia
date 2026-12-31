@@ -28,3 +28,11 @@ export function classer<T extends { priorite: number; url: string; requete?: str
       (a.requete ?? "").localeCompare(b.requete ?? ""),
   );
 }
+
+/**
+ * Note affichée. « Jamais affichée » (`f`) n'a aucune donnée à pondérer : gain 1, confiance 0,5, effort 1
+ * pour toutes, donc la même note. On le dit au lieu de la présenter comme une mesure.
+ */
+export function libellePriorite(detecteur: string, note: string): string {
+  return detecteur === "f" ? `${note} (note fixe)` : note;
+}

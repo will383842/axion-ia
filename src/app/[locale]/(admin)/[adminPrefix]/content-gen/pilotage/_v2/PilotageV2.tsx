@@ -17,6 +17,7 @@ import {
 import type { EnvoiBing } from "@/server/seo-pilotage/lecture-unique/envois-bing";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { TYPES_PAGE } from "@/server/seo-pilotage/donnees/types-page";
+import { libellePriorite } from "@/server/seo-pilotage/opportunites/score";
 import type {
   ImportEcran,
   LignePageEcran,
@@ -445,7 +446,12 @@ function Opportunites({
     },
     { key: "cible", header: "Page ou requête", cell: (l) => l.cible },
     { key: "motif", header: "Pourquoi", cell: (l) => l.motif ?? "—" },
-    { key: "prio", header: "Priorité", align: "right", cell: (l) => decimal(l.priorite) },
+    {
+      key: "prio",
+      header: "Priorité",
+      align: "right",
+      cell: (l) => libellePriorite(l.detecteur, decimal(l.priorite)),
+    },
   ];
   const aTraiter = lignes.filter((l) => !l.signalement);
   const signalements = lignes.filter((l) => l.signalement);
