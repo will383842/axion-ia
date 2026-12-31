@@ -79,6 +79,17 @@ describe("motifs", () => {
     expect(motifs(h)).toEqual(["balise_absente", "titre_sans_marque", "url_non_canonique"]);
   });
 
+  it("la marque est acceptée dans og:title ou dans og:site_name", () => {
+    const sansMarque = { "og:title": "L'audit IA" };
+    const avecSite = html("/fr/audit", { ...sansMarque, "og:site_name": "Axion-IA.com" });
+    expect(motifs(avecSite)).toEqual([]);
+    // Absente des deux : toujours en défaut.
+    expect(motifs(html("/fr/audit", { ...sansMarque, "og:site_name": "Autre" }))).toEqual([
+      "titre_sans_marque",
+    ]);
+    expect(motifs(html("/fr/audit", sansMarque))).toEqual(["titre_sans_marque"]);
+  });
+
   it("image trop petite, trop lourde, dimensions mensongères ou absentes", () => {
     expect(motifs(html("/fr/audit"), { ...imageOk, hauteur: 626 })).toEqual([
       "image_trop_petite",

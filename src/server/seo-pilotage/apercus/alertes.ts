@@ -11,7 +11,7 @@ const REPETITION_APERCUS_S = 7 * 24 * 3600;
 
 const LIBELLES: Readonly<Record<MotifApercu, string>> = {
   balise_absente: "balise de partage absente",
-  titre_sans_marque: "titre sans « Axion-IA.com »",
+  titre_sans_marque: "ni le titre ni le nom du site ne portent « Axion-IA.com »",
   url_non_canonique: "og:url différente de l'adresse canonique",
   image_tierce: "image hébergée hors de chez nous",
   image_format: "image ni JPEG ni PNG",

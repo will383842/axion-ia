@@ -157,7 +157,9 @@ export function analyserApercu(
     (p) => balise(html, p),
   );
   if (!titre || !description || !url || !og) motifs.add("balise_absente");
-  if (titre && !titre.includes(MARQUE)) motifs.add("titre_sans_marque");
+  // La marque suffit dans le titre OU dans le nom du site : les deux sont affichés au partage.
+  if (titre && !titre.includes(MARQUE) && !balise(html, "og:site_name")?.includes(MARQUE))
+    motifs.add("titre_sans_marque");
   const sansBarre = (u: string) => u.replace(/\/$/, "");
   const canon = canonique(html);
   if (url && canon && sansBarre(url) !== sansBarre(canon)) motifs.add("url_non_canonique");
