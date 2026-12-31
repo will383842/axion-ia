@@ -1,5 +1,6 @@
 // @vitest-environment node
-// Rendu PDF réel : sous jsdom, react-pdf prend sa version navigateur, qui ne lit pas le logo.
+// Le bandeau porte le logo en image : le rendu se fait, comme en production, sous Node.
+
 /**
  * Tests unitaires — 5 templates PDF Qualiopi (T7).
  *

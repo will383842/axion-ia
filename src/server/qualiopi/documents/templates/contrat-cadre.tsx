@@ -130,7 +130,6 @@ function champ(valeur: string | null | undefined): string {
   return v === "" ? BLANC : v;
 }
 
-/** « 1 000 » → « 1 000 € » ; une valeur qui porte déjà son unité reste telle quelle. */
 /** Largeur d'une carte de partie, en caractères : au-delà, une adresse électronique en sortait. */
 const EMAIL_PAR_LIGNE = 34;
 
@@ -150,6 +149,7 @@ function emailEnLignes(valeur: string): string {
   return lignes.filter((l) => l !== "").join("\n");
 }
 
+/** « 1 000 » → « 1 000 € » ; une valeur qui porte déjà son unité reste telle quelle. */
 function capital(valeur: string | null | undefined): string {
   const v = champ(valeur);
   return v === BLANC || v.includes("€") ? v : `${v} €`;
