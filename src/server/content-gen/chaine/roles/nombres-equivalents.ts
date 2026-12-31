@@ -6,6 +6,7 @@
  * SIMPLE (`phraseSimple`) : une seule forme admise, tout le reste est refusé (échec fermé).
  */
 
+import { portionsProuvees, valeurEnAnglais } from "./equivalents-anglais";
 import { nombresSitues, type NombreTrouve } from "./nombres";
 import { debutDePhrase, phraseEntiereDansPage, texteVisible } from "./comparaison-souple";
 
@@ -255,8 +256,13 @@ export function nombresSansEquivalent(
   const cles = new Set(extraits.flatMap((x) => nombresSitues(x).map((n) => n.cle)));
   const lisible = enPlace(texte);
   const mesures = mesuresDe(lisible);
+  // Date, durée ou norme lue sur une page anglaise : ses nombres sont prouvés.
+  const prouvees = portionsProuvees(texte, extraits, pages);
   return nombresSitues(texte).filter((n) => {
     if (cles.has(n.cle)) return false;
+    // Un nombre en lettres (« txt: ») doit tenir TOUT ENTIER dans la portion (« trois … sur dix » non).
+    const longueur = n.cle.startsWith("txt:") ? n.cle.length - 4 : 1;
+    if (prouvees.some((p) => n.position >= p.debut && n.position + longueur <= p.fin)) return false;
     if (n.annee ? anneesAdmises.has(n.valeur) : !n.notable) return false;
     const m = mesures.find((x) => x.debut === n.position);
     const attendue = m && phraseSimple(lisible, m.debut, m.fin);
@@ -287,6 +293,7 @@ export function valeurDansExtrait(
   enonce: string,
   page: string,
 ): boolean {
+  if (valeurEnAnglais(valeur, extrait)) return true;
   const v = texteVisible(valeur);
   const [m, ...autres] = mesuresDe(v);
   if (m === undefined || m.debut !== 0 || autres.length > 0) return false;

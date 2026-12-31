@@ -36,6 +36,8 @@ import { schemaJsonDe } from "./schema-json";
 import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
 import { cleUrl } from "./sortie-structuree";
 import { CONSIGNE_PDF } from "./adresses-pdf";
+import { sansAnneesDEdition } from "./equivalents-anglais";
+import { completerExtrait } from "./extrait-complete";
 import {
   AGE_MAX_SOURCE_SENSIBLE_MOIS,
   SOURCES_DISTINCTES_MIN,
@@ -152,6 +154,8 @@ export interface ResultatCollecte {
   readonly desaccordsSansPaire?: ReadonlyArray<string>;
   /** Bilan court de la collecte (une ligne), pour le journal. */
   readonly bilan?: string;
+  /** Le bilan suivi d'une ligne par fait écarté (motif, énoncé court, adresse) : écrit au journal. */
+  readonly trace?: string;
   /**
    * Dossier insuffisant : bilan, exemples de faits écartés et, si la réponse est illisible, erreur de
    * schéma + extrait borné de la réponse brute (colonne `preuve`).
@@ -169,7 +173,7 @@ export const SYSTEM_COLLECTEUR = [
   `Avant de répondre, ouvre avec web_fetch au moins ${PAGES_A_OUVRIR_MIN} pages d'hôtes différents, avec l'adresse copiée telle quelle depuis les résultats (jamais devinée ni raccourcie). Page inaccessible ? Ouvre une page d'un autre site à la place et ne cite pas celle qui a échoué.`,
   CONSIGNE_PDF,
   "Tes seuls outils sont web_search et web_fetch. Termine toujours par l'objet JSON demandé.",
-  "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
+  "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue ; l'extrait est une phrase entière, du début à la fin), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
   "L'enonce dit ce que dit l'extrait, sans commentaire sur la date, l'ancienneté ou la source ; la date va dans datePublication.",
   "Le chiffre de valeur et TOUS les chiffres de l'enonce doivent figurer dans l'extrait exact ; sinon, choisis la phrase de la page qui les porte ou retire le chiffre.",
@@ -299,15 +303,13 @@ export async function collecterFaits(
       if (ancien === null) continue;
       if (ancien !== undefined) ecartes.splice(ecartes.indexOf(ancien), 1);
       const page = pagesLues.get(cleUrl(brut.url));
-      let fait = brut;
-      let raison = motifDEcart(fait, page, entree.maintenant);
-      if (raison === "enonce_hors_extrait" && page) {
-        const enonce = enonceNettoye(brut, page, entree.maintenant);
-        // TOUS les contrôles repassent sur l'énoncé raccourci ; sinon, rejet d'origine.
-        if (enonce !== null && motifDEcart({ ...brut, enonce }, page, entree.maintenant) === null) {
-          fait = { ...brut, enonce };
-          raison = null;
-        }
+      let { fait, raison } = examiner(brut, page, entree.maintenant);
+      // Extrait coupé en pleine phrase : la phrase entière de la page. Si elle n'est pas recevable,
+      // l'extrait d'origine et son verdict sont gardés (aucun refus de plus).
+      const complet = page?.texte ? completerExtrait(brut.extrait, page.texte) : brut.extrait;
+      if (complet !== brut.extrait) {
+        const essai = examiner({ ...brut, extrait: complet }, page, entree.maintenant);
+        if (essai.raison === null) ({ fait, raison } = essai);
       }
       if (raison || !page) {
         const ecart: EcartFait<RaisonEcartFait> = {
@@ -323,7 +325,7 @@ export async function collecterFaits(
       const retenu: FaitSource = {
         enonce: fait.enonce,
         valeur: brut.valeur ?? null,
-        extrait: brut.extrait,
+        extrait: fait.extrait,
         // L'adresse RÉELLEMENT lue : deux adresses redirigées vers un même hôte ne font qu'une source.
         url: page.url,
         editeur: brut.editeur ?? null,
@@ -436,6 +438,7 @@ export async function collecterFaits(
     ecartes,
     raison: raisonDossier,
     bilan: `${resume.bilan}${depense}`,
+    trace: [`${resume.bilan}${depense}`, ...resume.lignesEcartes].join("\n"),
     ...(raisonDossier ? { diagnostic: `${resume.detail}${depense}` } : {}),
     ...(panne !== null ? { panne } : {}),
   };
@@ -557,6 +560,23 @@ function motifDEcart(
   return null;
 }
 
+/** Contrôles d'un fait, avec repli sur l'énoncé débarrassé de ses phrases non prouvées. */
+function examiner(
+  brut: FaitBrut,
+  page: PageLue | undefined,
+  maintenant: Date,
+): { fait: FaitBrut; raison: RaisonEcartFait | null } {
+  const raison = motifDEcart(brut, page, maintenant);
+  if (raison === "enonce_hors_extrait" && page) {
+    const enonce = enonceNettoye(brut, page, maintenant);
+    // TOUS les contrôles repassent sur l'énoncé raccourci ; sinon, rejet d'origine.
+    if (enonce !== null && motifDEcart({ ...brut, enonce }, page, maintenant) === null) {
+      return { fait: { ...brut, enonce }, raison: null };
+    }
+  }
+  return { fait: brut, raison };
+}
+
 /** Phrase qui dit que la donnée est ancienne ou limitée : la retirer ferait passer un vieux chiffre pour actuel. */
 const SIGNALE_ANCIENNETE =
   /(?<!\p{L})(?:date|dates|datée?s?|datant|datent|dater|porte(?:nt)? sur|remonte\p{L}*|ancien\p{L}*|périm\p{L}*|obsolètes?|dépassée?s?|depuis|époque|données|chiffres?|statistiques?|enquêtes?|études?|estimation\p{L}*|provisoire\p{L}*)(?!\p{L})/iu;
@@ -606,7 +626,9 @@ function motifDEcartDate(
   }
   // L'extrait lui-même ne doit pas porter d'année plus vieille que la limite d'âge.
   const limite = maintenant.getUTCFullYear() - Math.floor(AGE_MAX_SOURCE_MOIS / 12);
-  return anneesCitees(extrait).some((a) => a < limite) ? "source_trop_ancienne" : null;
+  return anneesCitees(sansAnneesDEdition(extrait)).some((a) => a < limite)
+    ? "source_trop_ancienne"
+    : null;
 }
 
 function verifierDossier(faits: ReadonlyArray<FaitSource>, e: EntreeCollecte): string | null {

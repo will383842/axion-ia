@@ -5,7 +5,7 @@
  */
 
 /** Suivi d'une unité (ou d'un autre chiffre collé), le numéro redevient une quantité. */
-const PAS_UNE_QUANTITE =
+export const PAS_UNE_QUANTITE =
   "(?![\\p{L}\\p{N}]|[.,]\\p{N}|\\s?\\p{N}{3}(?!\\p{N})|\\s*(?:[%€$]|(?:k€|m€|euros?|millions?|milliards?|pour cent|heures?|jours?|semaines?|mois|ans|minutes?|pi[èe]ces?)(?!\\p{L})))";
 
 const NORMES = new RegExp(

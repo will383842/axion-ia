@@ -33,6 +33,7 @@ const LIBELLES_RELANCE: Readonly<Record<EtatRelance, string>> = {
 };
 
 const EXEMPLES_MAX = 6;
+const LIGNES_ECARTES_MAX = 60;
 const ENONCE_MAX = 120;
 const ADRESSE_MAX = 120;
 /** Borne du résumé détaillé : il tient dans la colonne `preuve`, avec l'extrait brut éventuel. */
@@ -68,7 +69,12 @@ export function resumerCollecte(c: {
   readonly ecartes: ReadonlyArray<EcartFait>;
   readonly reponses: ReadonlyArray<ReponseModele>;
   readonly relance: EtatRelance;
-}): { readonly bilan: string; readonly detail: string } {
+}): {
+  readonly bilan: string;
+  readonly detail: string;
+  /** Une ligne par fait écarté, tous (bornée par le nombre de faits d'une réponse). */
+  readonly lignesEcartes: ReadonlyArray<string>;
+} {
   // Une page vue deux fois (recherche puis lecture, 1re passe puis relance) compte une fois, au mieux.
   const pages = new Map<string, "avec" | "sans" | "non_lue">();
   for (const s of c.reponses.flatMap((r) => r.sources ?? [])) {
@@ -93,13 +99,13 @@ export function resumerCollecte(c: {
     ...(arrets.length > 0 ? [`arrêt ${arrets.join(", ")}`] : []),
     `relance : ${LIBELLES_RELANCE[c.relance]}`,
   ].join(" ; ");
-  const exemples = choisirExemples(c.ecartes).map(
-    (e) =>
-      `- ${e.raison} : « ${couper(e.enonce, ENONCE_MAX)} »${e.url ? ` [${adresse(e.url)}]` : ""}${e.date ? ` (date annoncée ${couper(e.date, 20)})` : ""}`,
-  );
+  const ligne = (e: EcartFait): string =>
+    `- ${e.raison} : « ${couper(e.enonce, ENONCE_MAX)} »${e.url ? ` [${adresse(e.url)}]` : ""}${e.date ? ` (date annoncée ${couper(e.date, 20)})` : ""}`;
+  const exemples = choisirExemples(c.ecartes).map(ligne);
   const detail = [bilan, ...(exemples.length > 0 ? ["exemples écartés :", ...exemples] : [])];
   return {
     bilan: extraitBorne(bilan, 900),
     detail: extraitBorne(detail.join("\n"), RESUME_COLLECTE_MAX),
+    lignesEcartes: c.ecartes.slice(0, LIGNES_ECARTES_MAX).map((e) => extraitBorne(ligne(e), 300)),
   };
 }

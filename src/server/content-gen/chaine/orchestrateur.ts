@@ -1678,7 +1678,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         );
       }
       faits = collecte.faits;
-      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+      const trace = collecte.trace ?? collecte.bilan;
+      if (trace !== undefined) await journal("faits", trace);
       if (collecte.verdict !== "dossier_complet") {
         manque =
           avertissementSources(faits, besoin.sujetSensible, ports.maintenant()) ?? collecte.raison;
@@ -3161,7 +3162,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
       }
       faits = collecte.faits;
-      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+      const trace = collecte.trace ?? collecte.bilan;
+      if (trace !== undefined) await journal("faits", trace);
       if (collecte.verdict !== "dossier_complet") {
         manque =
           avertissementSources(faits, d.sujetSensible, ports.maintenant()) ?? collecte.raison;
