@@ -466,13 +466,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment se passe la facturation\u00a0?",
     reponse: [
       "Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.",
-      "Tous nos devis sont établis hors taxes : la TVA française à 20 % s’ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture, pas de régie, pas de facturation à l’heure passée, pas de dépassement de périmètre décidé en cours de route. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+      "Tous nos devis sont établis hors taxes : la TVA française à 20 % s’ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture, pas de régie, pas de facturation à l’heure passée, pas de dépassement de périmètre décidé en cours de route. Un report sans frais est possible une fois, sur demande écrite, au plus tard 15 jours ouvrés avant la date prévue.",
     ],
     points: [
       "Devis détaillé valable 30 jours : la commande est ferme à la signature",
       "Un prix connu avant de commencer : devis écrit après un échange, règlement par virement",
       "Devis établis hors taxes : la TVA française à 20 % s’ajoute sur la facture",
-      "Prestation reportable une fois sans frais en cas d’imprévu",
+      "Un report sans frais est possible une fois, sur demande écrite, au plus tard 15 jours ouvrés avant la date prévue",
     ],
     chiffres: [
       {
@@ -481,7 +481,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       },
       {
         valeur: "1",
-        legende: "report sans frais possible",
+        legende: "report sans frais, demandé 15 jours ouvrés avant",
       },
     ],
     etapes: [

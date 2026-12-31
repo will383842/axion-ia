@@ -530,18 +530,18 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe la facturation ?",
       answer:
-        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans contrat récurrent ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours. La commande devient ferme au retour du devis signé. Le règlement se fait par virement ; les conditions de paiement figurent sur votre devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi après notre échange sur votre besoin. Un report sans frais est possible une fois, sur demande écrite, au plus tard 15 jours ouvrés avant la date prévue.",
       keyPoints: [
         "Devis détaillé valable 30 jours : la commande est ferme à la signature",
         "Règlement par virement bancaire, aucun contrat récurrent ni engagement de durée",
         "Devis établis hors taxes — la TVA française à 20 % s'ajoute sur la facture",
         "Devis personnalisé après le premier échange gratuit",
-        "Prestation reportable une fois sans frais en cas d'imprévu",
+        "Un report sans frais est possible une fois, sur demande écrite, au plus tard 15 jours ouvrés avant la date prévue",
       ],
       facts: [
         { figure: "30 j", label: "de validité du devis" },
         { figure: "20 %", label: "de TVA en sus" },
-        { figure: "1", label: "report sans frais possible" },
+        { figure: "1", label: "report sans frais, demandé 15 jours ouvrés avant" },
       ],
       steps: [
         {
