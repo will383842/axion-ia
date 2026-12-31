@@ -85,7 +85,7 @@ export default async function PageRythme({
                     : `sur ${montantUsd(budget.plafond)} de plafond (${budget.pourcent} %)`}
                 </span>
                 {budget.pourcent !== null ? (
-                  <span className="cc-barre" aria-hidden="true">
+                  <span className="cc-barre cc-ryt-jauge" aria-hidden="true">
                     <i style={{ width: `${Math.min(100, budget.pourcent)}%` }} />
                   </span>
                 ) : null}

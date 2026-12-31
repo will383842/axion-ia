@@ -57,3 +57,9 @@
     max-width: none;
   }
 }
+.cc-app .cc-carte h2 {
+  margin-top: 0;
+}
+.cc-app .cc-ryt-jauge i {
+  background: var(--cc-brique);
+}
