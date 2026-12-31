@@ -17,14 +17,14 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
   h1Texte: "Coaching IA : du temps retrouvé sur votre poste",
   appui: "Une journée à deux : vos tâches répétitives allégées, vos dossiers avancent plus vite.",
   enBref:
-    "Le coaching IA « optimisation du poste » est une journée en tête-à-tête avec un expert d’Axion-IA.com, pour un manager, un collaborateur clé ou un indépendant. On cartographie vos tâches chronophages, on installe les outils essentiels, on teste 3 à 5 automatismes et on chiffre un plan. Sur devis, dans vos locaux partout en France ou à distance.",
+    "Le coaching IA « optimisation du poste » est une journée en tête-à-tête avec un expert d’Axion-IA.com, pour un manager, un collaborateur clé ou un indépendant. On cartographie vos tâches chronophages, on installe les outils essentiels, on teste des automatismes sur vos dossiers et on chiffre un plan. Sur devis, dans vos locaux partout en France ou à distance.",
   puce: "Plan chiffré",
   image: "carte-coaching-ia",
   titreEmporte: { avant: "Ce que vous ", accent: "emportez" },
   emporte: [
     { icone: "recherche", titre: "Vos chronophages", texte: "Cartographiés, tâche par tâche." },
     { icone: "boite", titre: "Vos outils", texte: "Les essentiels, installés avec vous." },
-    { icone: "engrenage", titre: "Vos automatismes", texte: "3 à 5, testés sur vos dossiers." },
+    { icone: "engrenage", titre: "Vos automatismes", texte: "Testés sur vos dossiers." },
     { icone: "courbe", titre: "Votre plan", texte: "Chiffré, à votre nom." },
   ],
   bloc: {
@@ -50,7 +50,7 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
     },
     {
       q: "Que reçois-je à la fin de la journée ?",
-      r: "Un livrable écrit et nominatif : un cahier de consignes (3 à 5 méthodes testées sur vos dossiers) et un plan d’action chiffré.",
+      r: "Un livrable écrit et nominatif : un cahier de consignes (les méthodes testées sur vos dossiers) et un plan d’action chiffré.",
     },
     {
       q: "Quels outils utilise-t-on ?",
@@ -63,5 +63,5 @@ export const CONFIG_DECOUVERTE: ConfigIntervention = {
   ],
   titreMeta: "Coaching IA · Découverte personnelle · 1 jour · Axion-IA.com",
   description:
-    "Coaching IA individuel 1-to-1 sur votre poste de travail (1 jour). Audit chronophages, installation des outils essentiels, 3 à 5 automatismes opérationnels, plan d'implémentation chiffré. Pour managers, indépendants, dirigeants solo.",
+    "Coaching IA individuel 1-to-1 sur votre poste de travail (1 jour). Audit chronophages, installation des outils essentiels, des automatismes opérationnels, plan d'implémentation chiffré. Pour managers, indépendants, dirigeants solo.",
 };

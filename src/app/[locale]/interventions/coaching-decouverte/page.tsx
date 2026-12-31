@@ -30,8 +30,8 @@ export async function generateMetadata({
         : "AI Coaching · Personal discovery · 1 day · Axion-IA.com",
     description:
       loc === "fr"
-        ? "Coaching IA individuel 1-to-1 sur votre poste de travail (1 jour). Audit chronophages, installation des outils essentiels, 3 à 5 automatismes opérationnels, plan d'implémentation chiffré. Pour managers, indépendants, dirigeants solo."
-        : "1-on-1 individual AI coaching on your workstation (1 day). Time-sinks audit, essential tools installation, 3-5 working automations, quantified implementation plan. For managers, independents, solo executives.",
+        ? "Coaching IA individuel 1-to-1 sur votre poste de travail (1 jour). Audit chronophages, installation des outils essentiels, des automatismes opérationnels, plan d'implémentation chiffré. Pour managers, indépendants, dirigeants solo."
+        : "1-on-1 individual AI coaching on your workstation (1 day). Time-sinks audit, essential tools installation, working automations, quantified implementation plan. For managers, independents, solo executives.",
   });
 }
 

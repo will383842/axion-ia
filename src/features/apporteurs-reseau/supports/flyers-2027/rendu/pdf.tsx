@@ -1,6 +1,7 @@
 // Un document 2027 (flyer ou dépliant) en PDF : deux pages. Le fond est la face fabriquée à 300 points par pouce ; le
 // nom, le téléphone et le QR (vectoriels) sont posés dessus aux cotes de la maquette. Sorties : « bureau » =
 // A4 exact (le fond perdu est rogné) ; « imprimeur » = fond perdu de 3 mm compris.
+import { poserBoitesImpression } from "../../boites-impression";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -136,10 +137,11 @@ export async function rendreFlyerPdf(
   );
 
   garantirGlyphesJustes();
-  return renderToBuffer(
+  const pdf = await renderToBuffer(
     <Document title={`${flyer.titre} — Axion-IA.com`} author="Axion-IA.com">
       {face(faces[0])}
       {face(faces[1])}
     </Document>,
   );
+  return sortie === "imprimeur" ? poserBoitesImpression(pdf, page.fondPerdu) : pdf;
 }

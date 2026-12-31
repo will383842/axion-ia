@@ -31,11 +31,11 @@ export function SitesWebContactBand({
     variant === "quote"
       ? {
           eyebrow: isFr ? "Prêt·e à augmenter votre site ?" : "Ready to augment your site?",
-          titleA: isFr ? "Un devis écrit," : "A written quote,",
-          titleB: isFr ? "avec un devis écrit" : "with a written quote",
+          titleA: isFr ? "Un périmètre précis," : "A precise scope,",
+          titleB: isFr ? "avant de commencer" : "before we start",
           desc: isFr
-            ? "Décrivez votre site ou votre projet : on revient vers vous avec un périmètre précis, un forfait fixe et un délai précisé au devis. Forfait fixe, pas de régie, code et données à vous."
-            : "Describe your site or project: we come back to you with a precise scope, a fixed fee and a timeline set out in the quote. Fixed fee, no time-and-materials, code and data yours.",
+            ? "Décrivez votre site ou votre projet : vous recevez une proposition chiffrée, délai compris. Pas de régie, code et données à vous."
+            : "Describe your site or project: you receive a costed proposal, timeline included. No time-and-materials, code and data yours.",
         }
       : {
           eyebrow: isFr ? "Pas sûr·e par où commencer ?" : "Not sure where to start?",

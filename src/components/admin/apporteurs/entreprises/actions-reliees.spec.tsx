@@ -296,7 +296,9 @@ describe("RendezVousPriseEnCharge", () => {
     render(<RendezVousPriseEnCharge id="c1" pris aujourdhuiLocal="2026-12-04T10:00" />);
     fireEvent.click(screen.getByRole("button", { name: "Rendez-vous tenu" }));
     await waitFor(() => expect(h.rdvTenu).toHaveBeenCalledTimes(1));
-    fireEvent.click(screen.getByRole("button", { name: "Rendez-vous annulé ou non tenu" }));
+    const annule = screen.getByRole("button", { name: "Rendez-vous annulé ou non tenu" });
+    await waitFor(() => expect((annule as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(annule);
     await waitFor(() => expect(h.rdvAnnule).toHaveBeenCalledTimes(1));
     expect(champs(h.rdvTenu)).toMatchObject({ id: "c1" });
     expect(champs(h.rdvAnnule)).toMatchObject({ id: "c1" });
@@ -309,7 +311,10 @@ describe("AnnulationRendezVous", () => {
     fireEvent.click(screen.getByRole("button", { name: "Annulé ou manqué par l'entreprise" }));
     await waitFor(() => expect(h.qualifier).toHaveBeenCalledTimes(1));
     expect(champs(h.qualifier)).toMatchObject({ id: "a1" });
-    fireEvent.click(screen.getByRole("button", { name: "Annulé par Axion-IA.com" }));
+    // Les boutons sont désactivés pendant l'envoi : le second clic attend la fin du premier.
+    const second = screen.getByRole("button", { name: "Annulé par Axion-IA.com" });
+    await waitFor(() => expect((second as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(second);
     await waitFor(() => expect(h.qualifier).toHaveBeenCalledTimes(2));
   });
 

@@ -80,7 +80,10 @@ export function fautes(sources: Source[]): string[] {
       if (/\btext-(xs|sm|base)\b/.test(texte)) f.push(`${chemin} : text-xs/sm/base`);
       for (const m of texte.matchAll(/text-\[(\d+(?:\.\d+)?)px\]/g)) {
         const n = Number(m[1]);
-        if (n < 14 || (n < 16 && !estGraphique(chemin))) f.push(`${chemin} : text-[${n}px]`);
+        // Menu de gauche d'ordinateur (remarque de Will, 30/12) : 14 et 15 px comme les autres menus.
+        const menu = chemin.endsWith("_v10/CadreV10.tsx");
+        if (n < 14 || (n < 16 && !estGraphique(chemin) && !menu))
+          f.push(`${chemin} : text-[${n}px]`);
       }
     }
     if (/(?<![a-z])(?:rgba?|hsla?)\(/i.test(texte))

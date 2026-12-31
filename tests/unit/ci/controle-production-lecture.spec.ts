@@ -126,14 +126,14 @@ case "$1" in
     if [ "$c" = coolify-proxy ]; then printf 'Version:      %s\\nGo version:   go1\\n' "$VERSION"; exit 0; fi
     [ "$c" = "$MUET-SENTINELLE" ] && { echo "SENTINELLE erreur" >&2; exit 1; }
     [ "$c" = "$SANS_CLES-SENTINELLE" ] && unset R2_SECRET_ACCESS_KEY
-    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" BAC="$BAC" BASE_MUETTE="$BASE_MUETTE" SUIVANTE="$SUIVANTE" ENCAISSEMENT="$ENCAISSEMENT" SANS_CONTRAT="$SANS_CONTRAT" \\
+    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" BAC="$BAC" BASE_MUETTE="$BASE_MUETTE" SUIVANTE="$SUIVANTE" ENCAISSEMENT="$ENCAISSEMENT" SANS_CONTRAT="$SANS_CONTRAT" ATTENTE="$ATTENTE" A_VIRER="$A_VIRER" ANNONCE="$ANNONCE" PRIME="$PRIME" \\
       R2_ENDPOINT="$R2_ENDPOINT" R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" \\
       \${VALEUR+${INTERRUPTEUR}="$VALEUR"} "\${@//\\/app\\/prisma/$BAC/prisma}" ;;
 esac
 `,
     { mode: 0o755 },
   );
-  // Faux client Prisma : note chaque ordre reçu dans la transaction, rend les deux nombres et les trois oui ou non.
+  // Faux client Prisma : note chaque ordre reçu dans la transaction, rend les deux nombres et les sept oui ou non.
   mkdirSync(join(racine, "prisma/generated/client"), { recursive: true });
   writeFileSync(
     join(racine, "prisma/generated/client/index.js"),
@@ -145,7 +145,7 @@ exports.PrismaClient = class {
     if (process.env.BASE_MUETTE) throw new Error("SENTINELLE postgresql://u:p@hote/base");
     return f({
       $executeRawUnsafe: async (q) => note(q),
-      $queryRawUnsafe: async (q) => (note(q), [{ sessions: 4, inscriptions: 0, suivante: JSON.parse(process.env.SUIVANTE || "false"), encaissement: JSON.parse(process.env.ENCAISSEMENT || "false"), sans_contrat: JSON.parse(process.env.SANS_CONTRAT || "false") }]),
+      $queryRawUnsafe: async (q) => (note(q), [{ sessions: 4, inscriptions: 0, suivante: JSON.parse(process.env.SUIVANTE || "false"), encaissement: JSON.parse(process.env.ENCAISSEMENT || "false"), sans_contrat: JSON.parse(process.env.SANS_CONTRAT || "false"), attente: JSON.parse(process.env.ATTENTE || "false"), a_virer: JSON.parse(process.env.A_VIRER || "false"), annonce: JSON.parse(process.env.ANNONCE || "false"), prime: JSON.parse(process.env.PRIME || "false") }]),
     });
   }
 };
@@ -254,6 +254,10 @@ describe("ce que le contrôle affiche", () => {
       ...DU_SERVEUR.map((f) => `Script du serveur ${f}, identique à celui de main : oui`),
       "Certificat de l'origine pour coolify, jours restants : 26",
       "Certificat de l'origine pour coolify, renouvellement prévu : http",
+      "Reprise ou avoir partiel de client en attente sur une commission facturée et non virée : aucun",
+      "Facture d'apporteur émise et non virée : aucune",
+      "Challenge portant une décision d'annonce : aucun",
+      "Prime en attente de validation : aucune",
       NOTE,
     ]);
     expect(r.code).toBe(0);
@@ -557,6 +561,72 @@ describe("ce qui est lu dans la base", () => {
     expect(sql).toContain(`statut IN (${liste.replace(/"(\w+)"/g, "$$$$$1$$$$")})`);
   });
 
+  it("🔴 versement mensuel : tables, colonnes et valeurs du schéma et du code", async () => {
+    await jouer();
+    const sql = readFileSync(join(racine, "sql"), "utf8");
+    const schema = readFileSync("prisma/schema.prisma", "utf8");
+    const bloc = (nom: string) =>
+      new RegExp(`^(model|enum) ${nom} \\{\\n[\\s\\S]*?^\\}`, "m").exec(schema)![0];
+    for (const [nom, table, colonnes] of [
+      [
+        "CommissionApporteur",
+        "commissions_apporteur",
+        {
+          apporteurId: "apporteur_id",
+          verseeAt: "versee_at",
+          releveMois: "releve_mois",
+          autofactureNumero: "autofacture_numero",
+          montantCents: "montant_cents",
+          litigeDepuis: "litige_depuis",
+          creeAt: "cree_at",
+          activite: "",
+        },
+      ],
+      [
+        "FactureFormation",
+        "factures_formation",
+        { gesteCommercial: "geste_commercial", emiseAt: "emise_at", createdAt: "created_at" },
+      ],
+      ["PieceAutofactureApporteur", "pieces_autofacture_apporteur", { numero: "", origine: "" }],
+      ["ChallengeApporteur", "challenges_apporteur", { annonceDecision: "annonce_decision" }],
+      ["ChallengePrime", "challenges_primes", { statut: "" }],
+      ["ChallengePrimeVersement", "challenges_primes_versements", { primeId: "prime_id" }],
+    ] as const) {
+      expect(bloc(nom)).toContain(`@@map("${table}")`);
+      expect(sql).toContain(`${table} `);
+      for (const [champ, colonne] of Object.entries(colonnes)) {
+        const ligne = new RegExp(`^ +${champ} .*$`, "m").exec(bloc(nom))?.[0];
+        expect(ligne, `${nom}.${champ}`).toBeDefined();
+        if (colonne) expect(ligne).toContain(`@map("${colonne}")`);
+        else expect(ligne).not.toContain("@map(");
+        expect(sql).toContain(colonne || champ);
+      }
+    }
+    expect(bloc("StatutCommissionApporteur")).toMatch(/^ +reprise$/m);
+    const { PREFIXE_FACTURE_RECUE } =
+      await import("@/features/apporteurs-reseau/facture-recue-regles");
+    const { ACTIVITE_PRIME_CHALLENGE } =
+      await import("@/features/apporteurs-reseau/prime-challenge");
+    for (const alias of ["d", "c"])
+      expect(sql).toContain(
+        `starts_with(${alias}.autofacture_numero, $$${PREFIXE_FACTURE_RECUE}$$)`,
+      );
+    expect(sql).toContain(`c.activite <> $$${ACTIVITE_PRIME_CHALLENGE}$$`);
+    expect(
+      readFileSync("src/features/apporteurs-reseau/accord-facture-prime.ts", "utf8"),
+    ).toContain('ORIGINE_ACCORD_PRIME = "accord_prime"');
+    expect(sql).toContain("p.origine = $$accord_prime$$");
+    // La reprise libre : les mêmes conditions que REPRISE_LIBRE.
+    const code = readFileSync("src/features/apporteurs-reseau/facturation.ts", "utf8");
+    const libre = /const REPRISE_LIBRE = \{([\s\S]*?)\} as const;/.exec(code)![1]!;
+    expect(libre.replace(/\s/g, "")).toBe(
+      'statut:"reprise",verseeAt:null,releveMois:null,autofactureNumero:null,montantCents:{not:null},',
+    );
+    expect(sql).toContain(
+      "r.statut = $$reprise$$ AND r.versee_at IS NULL AND r.releve_mois IS NULL AND r.autofacture_numero IS NULL AND r.montant_cents IS NOT NULL",
+    );
+  });
+
   it("🔴 la version cherchée est celle du contrat suivant", async () => {
     await jouer();
     const { CONTRAT_VERSION_2_13 } = await import("@/features/apporteurs-reseau/contrat-v2-13");
@@ -584,6 +654,18 @@ describe("ce qui est lu dans la base", () => {
     ["SANS_CONTRAT", "false", "sans fichier de contrat : aucun", 0],
     ["SANS_CONTRAT", "true", "sans fichier de contrat : au moins un", 0],
     ["SANS_CONTRAT", "7", "sans fichier de contrat : inconnu", 1],
+    ["ATTENTE", "false", "facturée et non virée : aucun", 0],
+    ["ATTENTE", "true", "facturée et non virée : au moins un", 0],
+    ["ATTENTE", "null", "facturée et non virée : inconnu", 1],
+    ["A_VIRER", "false", "émise et non virée : aucune", 0],
+    ["A_VIRER", "true", "émise et non virée : au moins une", 0],
+    ["A_VIRER", "7", "émise et non virée : inconnu", 1],
+    ["ANNONCE", "false", "décision d'annonce : aucun", 0],
+    ["ANNONCE", "true", "décision d'annonce : au moins un", 0],
+    ["ANNONCE", "null", "décision d'annonce : inconnu", 1],
+    ["PRIME", "false", "en attente de validation : aucune", 0],
+    ["PRIME", "true", "en attente de validation : au moins une", 0],
+    ["PRIME", "7", "en attente de validation : inconnu", 1],
   ])("🔴 %s, la base rend « %s » : « %s »", async (nom, valeur, attendu, code) => {
     const r = await jouer({ [nom]: valeur });
     expect(r.sortie).toContain(`${attendu}\n`);
@@ -598,6 +680,11 @@ describe("ce qui est lu dans la base", () => {
     expect(r.sortie).toContain("version suivante déjà signée ou proposée : inconnu");
     expect(r.sortie).toContain("n'a pas ses encaissements : inconnu");
     expect(r.sortie).toContain("sans fichier de contrat : inconnu");
+    expect(r.sortie).toContain("facturée et non virée : inconnu");
+    expect(r.sortie).toContain("émise et non virée : inconnu");
+    expect(r.sortie).toContain("décision d'annonce : inconnu");
+    expect(r.sortie).toContain("en attente de validation : inconnu");
+    expect(r.sortie).not.toMatch(/ : (aucune?|au moins une?)$/m);
     expect(r.sortie).toContain("(clés de la sauvegarde quotidienne) : lisible");
     expect(r.sortie).not.toMatch(/SENTINELLE|postgresql/);
   });

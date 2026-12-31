@@ -67,10 +67,10 @@ export function MesSupports({
       <ul className="grid gap-3">
         {entrees.map((e) => (
           <li key={e.cle} className="flex min-w-0 items-center gap-3">
-            {e.cle === fiche ? (
+            {e.cle === fiche || e.miniature ? (
               // eslint-disable-next-line @next/next/no-img-element -- vignette statique déjà à sa taille.
               <img
-                src={cheminMiniature(e.cle)}
+                src={e.miniature ?? cheminMiniature(e.cle)}
                 alt=""
                 width={56}
                 height={80}

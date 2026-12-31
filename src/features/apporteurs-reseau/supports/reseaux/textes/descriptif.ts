@@ -8,6 +8,7 @@
  */
 import { APPEL_DIAGNOSTIC } from "../../fiches/commun";
 import { mentionApporteur } from "../../mention";
+import { titreLinkedinAvec } from "../../outils-guide";
 import type { DescriptifPersonne, PersonneKit } from "../types";
 import { SOUS_MON_STATUT } from "../../../textes-communs/statut";
 
@@ -39,7 +40,11 @@ function listeFrancaise(items: readonly string[]): string {
   return `${items.slice(0, -1).join(", ")} et ${items[items.length - 1]}`;
 }
 
-export function descriptifDe(p: PersonneKit): DescriptifPersonne {
+export function descriptifDe(
+  p: PersonneKit,
+  /** « Mes outils de communication » allumé : le titre est celui du Guide, comme sur cette page. */
+  { titreDuGuide = false }: { titreDuGuide?: boolean } = {},
+): DescriptifPersonne {
   // Sans page, l'accord n'est pas connu (il vient de la page) : mention neutre, jamais « Collaborateur ».
   const mention = p.sansPage ? MENTION_SANS_PAGE : mentionApporteur(p.accord);
   const lieu = p.lieu ? ` ${p.lieu}` : "";
@@ -47,7 +52,9 @@ export function descriptifDe(p: PersonneKit): DescriptifPersonne {
   // Titre : « {intitulé} · {Mention}{lieu} · Formation et intégration de l'IA en entreprise », sans intitulé si trop long.
   const base = `${mention}${lieu} · ${FIN_TITRE}`;
   const avecIntitule = p.intitule ? `${p.intitule} · ${base}` : base;
-  const titre = propre(avecIntitule.length <= PLAFONDS.titre ? avecIntitule : base);
+  const titre = titreDuGuide
+    ? titreLinkedinAvec(mention)
+    : propre(avecIntitule.length <= PLAFONDS.titre ? avecIntitule : base);
 
   // Première phrase : avec le lieu tant que `court` et `moyen` tiennent, sinon sans (jamais sans la mention).
   const candidates = [`${mention}${lieu}.`, `${mention}.`];

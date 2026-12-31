@@ -1,7 +1,7 @@
 // Server Component — rendu d'une landing détail sites-web/SaaS depuis son slug.
 // Pattern miroir de CollectiveTrainingPage : une route mince délègue tout ici.
 // hero DetailHeroSchema + ProductPageTemplate + SitesWebContactBand (midBand) +
-// SitesWebSubPageExtras + JSON-LD Service/FAQ. AUCUN prix affiché (forfait/devis).
+// SitesWebSubPageExtras + JSON-LD Service/FAQ. AUCUN prix affiché (sur devis).
 
 import type { ReactNode } from "react";
 import {
