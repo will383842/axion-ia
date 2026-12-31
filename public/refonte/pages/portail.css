@@ -116,7 +116,8 @@
 .esp .sh-stag .hd-user{flex:none}
 .esp .sh-stag .quit-w{order:3}
 }
-/* « Se déconnecter » garde sa largeur ; l'étiquette passe sur deux lignes, puis n'est plus que lue sous 360 px. */
+/* « Se déconnecter » garde sa largeur. Sous 480 px, l'étiquette n'est plus que lue : avec une police plus large que
+   prévu, elle poussait le bouton hors de l'écran (3 px de trop à 360 px). */
 @media (max-width:480px){
 .esp .sh-stag .hd-user .av{display:none}
 }
@@ -124,7 +125,7 @@
 .esp .sh-stag .hd{gap:8px;padding:8px 12px}
 .esp .sh-stag .logo img{width:80px;height:34px}
 }
-@media (max-width:359px){
+@media (max-width:479px){
 .esp .sh-stag .lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (min-width:861px){
