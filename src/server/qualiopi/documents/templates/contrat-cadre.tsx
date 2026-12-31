@@ -241,7 +241,8 @@ function Section({
   const second =
     alinea && longueur(premier) < LONGUEUR_DEUX_LIGNES && estAlinea(suite[0]) ? suite[0] : null;
   return (
-    <View style={{ marginBottom: mm(2.6) }} break={nouvellePage}>
+    <>
+      {nouvellePage ? <View break /> : null}
       {alinea ? (
         <View wrap={false}>
           {titre}
@@ -255,7 +256,8 @@ function Section({
         </>
       )}
       {second === null ? suite : suite.slice(1)}
-    </View>
+      <View style={{ height: mm(2.6) }} />
+    </>
   );
 }
 
@@ -1344,7 +1346,7 @@ export function ContratCadrePdf({
           />
         </Section>
 
-        <Section title="Annexe 2 — Pièces à fournir et durée de validité (version 2)" nouvellePage>
+        <Section title="Annexe 2 — Pièces à fournir et durée de validité (version 2)">
           <Tableau
             columns={[
               { key: "piece", header: "Pièce", flex: 3 },
