@@ -1,6 +1,6 @@
 /**
  * Un fait JUSTE lu sur une page anglaise ne doit pas être jeté parce qu'il s'écrit autrement : date,
- * durée, nombre en lettres, numéro de norme, année d'édition, extrait coupé. Module PUR. Il n'ajoute
+ * durée, nombre en lettres, numéro de norme ou de clause, année d'édition, extrait coupé. Module PUR. Il n'ajoute
  * aucun refus et n'admet jamais un chiffre absent de la source.
  */
 
@@ -187,6 +187,64 @@ function estNumeroDeNorme(avant: string, nombre: string, pages: ReadonlyArray<st
   return pages.some((p) => motif.test(p.normalize("NFKC")));
 }
 
+// ── Numéro d'une clause d'une norme ─────────────────────────────────────────────────────────────
+
+/** « clause 10.2 », « article 8.7 » : le numéro, sans le mot qui l'annonce (groupe 1). */
+const RE_CLAUSE =
+  /(?<![\p{L}])(?:clauses?|articles?|chapitres?|chapters?|paragraphes?|paragraphs?|sections?|§)\s*(\d{1,2}(?:\.\d{1,2}){0,3})(?![\d%€]|[.,]\d)/giu;
+/** « article 8.7 du code … » : un texte de loi, pas une norme. */
+const D_UNE_LOI =
+  /^\s*(?:du code|de la loi|du décret|du règlement|de la directive|de l['’]arrêté)/iu;
+const NOM_DE_NORME = `(?<![\\p{L}])${PREFIXE_NORME}[\\s-]?\\d{3,5}(?!\\d)`;
+/** « À côté » du nom de la norme, en caractères. */
+const VOISINAGE = 80;
+const FIN_DE_PHRASE_DE_PAGE = /(?<=[.!?])\s+(?=[\p{Lu}«"“])|\n\s*\n/u;
+
+const normesDe = (t: string): string[] =>
+  [...t.matchAll(new RegExp(NOM_DE_NORME, "gu"))].map((m) => m[0].replace(/\D/g, ""));
+
+/**
+ * Le nombre en `position` est-il le numéro d'une clause que la page lue porte, dans la même phrase
+ * que le nom d'une norme ou juste à côté ? Si le texte nomme une norme, c'est de celle-là qu'il faut.
+ */
+function estClauseDeNorme(texte: string, position: number, pages: ReadonlyArray<string>): boolean {
+  const clause = [...texte.matchAll(RE_CLAUSE)].find((m) => {
+    const debut = m.index + m[0].length - m[1]!.length;
+    return position >= debut && position < m.index + m[0].length;
+  });
+  if (!clause || D_UNE_LOI.test(texte.slice(clause.index + clause[0].length))) return false;
+  const nommees = normesDe(texte);
+  const laBonne = (t: string) => {
+    const lues = normesDe(t);
+    return nommees.length === 0 ? lues.length > 0 : lues.some((n) => nommees.includes(n));
+  };
+  return pages.some((page) => {
+    const p = page.normalize("NFKC");
+    return [...p.matchAll(RE_CLAUSE)].some((m) => {
+      if (m[1] !== clause[1]) return false;
+      const fin = m.index + m[0].length;
+      if (laBonne(p.slice(Math.max(0, m.index - VOISINAGE), fin + VOISINAGE))) return true;
+      const avant = p.slice(0, m.index).split(FIN_DE_PHRASE_DE_PAGE).at(-1) ?? "";
+      const apres = p.slice(fin).split(FIN_DE_PHRASE_DE_PAGE)[0] ?? "";
+      return laBonne(`${avant}${m[0]}${apres}`);
+    });
+  });
+}
+
+/** La valeur annoncée (« clause 10.2 », « 10.2 ») est-elle la clause de norme que l'énoncé cite ? */
+export function valeurEstClauseDeNorme(valeur: string, enonce: string, page: string): boolean {
+  const v = valeur
+    .normalize("NFKC")
+    .trim()
+    .replace(/^(?:la\s+|le\s+|l['’])/iu, "");
+  const t = enonce.normalize("NFKC");
+  return [...t.matchAll(RE_CLAUSE)].some(
+    (m) =>
+      (v === m[1] || v.toLowerCase() === m[0].toLowerCase()) &&
+      estClauseDeNorme(t, m.index + m[0].length - m[1]!.length, [page]),
+  );
+}
+
 // ── Point d'entrée ──────────────────────────────────────────────────────────────────────────────
 
 /** Le nombre `n` de `texte`, absent tel quel des extraits, y est-il écrit autrement ? */
@@ -202,6 +260,7 @@ export function prouveAutrement(
   if (estNumeroDeNorme(t.slice(Math.max(0, n.position - 30), n.position), n.cle, pages)) {
     return true;
   }
+  if (estClauseDeNorme(t, n.position, pages)) return true;
   const mesure = mesureFr(t.slice(n.position));
   return mesure !== null && porteLaMesure(mesure, extraits);
 }

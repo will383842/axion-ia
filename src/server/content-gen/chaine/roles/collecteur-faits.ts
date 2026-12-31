@@ -51,7 +51,12 @@ import {
 } from "./comparaison-souple";
 import { anneesCitees, nombresSansEquivalent, valeurDansExtrait } from "./nombres-equivalents";
 import { listerEcarts, resumerCollecte, type EcartFait, type EtatRelance } from "./resume-collecte";
-import { completerExtrait, sansAnneesDEdition, valeurEcriteEnAnglais } from "./ecritures-anglaises";
+import {
+  completerExtrait,
+  sansAnneesDEdition,
+  valeurEcriteEnAnglais,
+  valeurEstClauseDeNorme,
+} from "./ecritures-anglaises";
 import { consignesRelance } from "./relance-collecte";
 import { MARQUE_DESACCORD } from "../desaccord";
 
@@ -565,7 +570,8 @@ function motifDEcart(
     f.valeur &&
     !normaliser(f.extrait).includes(normaliser(f.valeur)) &&
     !valeurDansExtrait(f.valeur, f.extrait, f.enonce, page.texte) &&
-    !valeurEcriteEnAnglais(f.valeur, f.extrait)
+    !valeurEcriteEnAnglais(f.valeur, f.extrait) &&
+    !valeurEstClauseDeNorme(f.valeur, f.enonce, page.texte)
   ) {
     return "valeur_absente_de_l_extrait";
   }

@@ -112,6 +112,58 @@ describe("lot 1 : numéro de norme", () => {
   });
 });
 
+// « 10.2 » se lit comme deux petits nombres, jamais contrôlés : les essais prennent la clause 11.2.
+describe("lot 1 : numéro de clause d'une norme", () => {
+  const extrait = "The standard requires corrective action when a nonconformity occurs.";
+  const enonce = "La clause 11.2 de l'ISO 9001 demande une action corrective.";
+  const o = { enonce, extrait };
+  it.each([
+    `In ISO 9001, clause 11.2 covers nonconformity. ${extrait}`,
+    `ISO 9001:2015\n\nClause 11.2\n\n${extrait}`,
+    `Clause 11.2 ${"of this very long and detailed requirement ".repeat(4)}belongs to ISO 9001. ${extrait}`,
+  ])("admet le numéro présent près du nom de la norme (%#)", async (page) => {
+    expect(await raisons(page, o)).toEqual([]);
+  });
+  it("admet « article 8.7 de l'ISO 9001 », et la clause sans la norme dans l'énoncé", async () => {
+    const page = `ISO 9001 article 8.7 covers outputs. ${extrait}`;
+    for (const e of [
+      "L'article 8.7 de l'ISO 9001 traite des non-conformités.",
+      "La clause 8.7 traite des non-conformités.",
+    ]) {
+      expect(await raisons(page, { enonce: e, extrait })).toEqual([]);
+    }
+  });
+  it.each([
+    ["clause absente de la page", `ISO 9001 covers nonconformity. ${extrait}`],
+    ["autre clause", `In ISO 9001, clause 11.3 covers improvement. ${extrait}`],
+    ["autre norme", `In ISO 14001, clause 11.2 covers nonconformity. ${extrait}`],
+    ["sous-clause seulement", `In ISO 9001, clause 11.2.1 covers it. ${extrait}`],
+    [
+      "loin de la norme",
+      `ISO 9001 is a standard. ${"Unrelated words here. ".repeat(8)}See clause 11.2 below. ${extrait}`,
+    ],
+  ])("refuse : %s", async (_, page) => {
+    expect(await raisons(page, o)).toEqual(["enonce_hors_extrait"]);
+  });
+  it("admet la valeur « clause 11.2 » seulement quand la page la porte près de la norme", async () => {
+    const v = { ...o, valeur: "clause 11.2" };
+    expect(await raisons(`In ISO 9001, clause 11.2 applies. ${extrait}`, v)).toEqual([]);
+    expect(await raisons(`ISO 9001 applies. ${extrait}`, v)).toEqual([
+      "valeur_absente_de_l_extrait",
+    ]);
+  });
+  it("n'assouplit aucun autre nombre, ni l'article d'une loi", async () => {
+    const page = `In ISO 9001, clause 11.2 covers 45 cases. ${extrait}`;
+    for (const e of [
+      "La clause 11.2 de l'ISO 9001 couvre 45 cas.",
+      "Selon l'ISO 9001, le taux atteint 11.2 %.",
+      "L'article 11.2 du code impose une action, comme l'ISO 9001.",
+    ]) {
+      expect(await raisons(page, { enonce: e, extrait })).toEqual(["enonce_hors_extrait"]);
+    }
+  });
+});
+
 describe("lot 1 : année d'une édition", () => {
   it.each([
     "The 2015 edition of ISO 9001 focuses on risk-based thinking.",
