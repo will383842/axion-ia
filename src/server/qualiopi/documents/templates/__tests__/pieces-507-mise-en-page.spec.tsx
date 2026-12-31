@@ -20,7 +20,17 @@ import {
   TRIPARTITE_486,
   lettre486,
 } from "./cas-486.spec-util";
-import { lignes, mm, rendre, type Texte } from "./geometrie-507.spec-util";
+import { cas507 } from "./formations-507.spec-util";
+import {
+  chevauchements,
+  horsPage,
+  lignes,
+  mm,
+  rendre,
+  surLePied,
+  type Rendu,
+  type Texte,
+} from "./geometrie-507.spec-util";
 
 const EMPREINTE = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
 
@@ -120,5 +130,43 @@ describe("REFONTE-507, point 1 — pièces signées : l'empreinte reste dans son
         .join("");
       expect(hexa.length).toBe(EMPREINTE.length * p.titres.length);
     }, 120_000);
+  }
+});
+
+/** Tout ce que le pied des pièces imprime, pour l'identité d'essai. */
+const PIED = [
+  `${IDENTITE_486.raisonSociale} — ${IDENTITE_486.adresseSiege}`,
+  `SIRET ${IDENTITE_486.siret}  ·  NDA ${IDENTITE_486.nda}`,
+  `${IDENTITE_486.email}  ·  ${IDENTITE_486.telephone}  ·  ${IDENTITE_486.site}`,
+  `Axion-IA.com  ·  ${IDENTITE_486.raisonSociale}  ·  `,
+].join("  ·  ");
+
+/** Les défauts communs d'un rendu : rien sur le pied, hors page, superposé, ni rogné. */
+function defauts(r: Rendu, margeBasse = mm(24)): string[] {
+  return [
+    ...r.alertes,
+    ...r.pages.flatMap((p, i) =>
+      [
+        ...surLePied(p, PIED, margeBasse).map((t) => `sur le pied : ${t}`),
+        ...horsPage(p).map((t) => `hors page : ${t}`),
+        ...chevauchements(p).map((t) => `superposés : ${t}`),
+      ].map((t) => `p. ${i + 1} ${t}`),
+    ),
+  ];
+}
+
+describe("REFONTE-507, point 3 — conditions financières jamais sur le pied de page", () => {
+  for (const acompte of [30, 0]) {
+    it(`les 22 formations, deux conventions, acompte ${acompte} %`, async () => {
+      const fautes: string[] = [];
+      for (const c of cas507(acompte)) {
+        const r = await rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
+          data: c.data,
+          identite: IDENTITE_486,
+        });
+        fautes.push(...defauts(r).map((t) => `${c.nom} : ${t}`));
+      }
+      expect(fautes).toEqual([]);
+    }, 600_000);
   }
 });

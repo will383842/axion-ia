@@ -448,30 +448,33 @@ export function ConventionTripartitePdf({
 
         {/* 3. Conditions financières */}
         <Section titre="3. Conditions financières" rang={2}>
-          <View style={local.amountRow}>
-            <Text style={local.amountLabel}>Prix total HT</Text>
-            <Text style={local.amountValue}>{formatEur(data.prixHt)}</Text>
-          </View>
-          {/* 🔴 Un montant NON ÉTABLI se dit, il ne s'imprime pas à zéro.
-              « 0,00 € » sur une convention affirme que le financeur ne prend
-              rien en charge — une affirmation, et fausse. « À déterminer »
-              décrit exactement l'état du dossier : le barème n'a pas encore été
-              relevé, ou son unité n'a pas été saisie. */}
-          <View style={local.amountRow}>
-            <Text style={local.amountLabel}>Prise en charge OPCO ({data.opco.nom})</Text>
-            <Text style={local.amountValue}>
-              {data.montantPrisEnCharge !== null
-                ? formatEur(data.montantPrisEnCharge)
-                : "À déterminer"}
-            </Text>
-          </View>
-          <View style={local.amountRow}>
-            <Text style={local.amountLabel}>Reste à charge client</Text>
-            <Text style={local.amountValue}>
-              {data.resteAChargeClient !== null
-                ? formatEur(data.resteAChargeClient)
-                : "À déterminer"}
-            </Text>
+          {/* REFONTE-507 — titre et montants d'un seul tenant : jamais sur le pied. */}
+          <View>
+            <View style={local.amountRow}>
+              <Text style={local.amountLabel}>Prix total HT</Text>
+              <Text style={local.amountValue}>{formatEur(data.prixHt)}</Text>
+            </View>
+            {/* 🔴 Un montant NON ÉTABLI se dit, il ne s'imprime pas à zéro.
+                « 0,00 € » sur une convention affirme que le financeur ne prend
+                rien en charge — une affirmation, et fausse. « À déterminer »
+                décrit exactement l'état du dossier : le barème n'a pas encore été
+                relevé, ou son unité n'a pas été saisie. */}
+            <View style={local.amountRow}>
+              <Text style={local.amountLabel}>Prise en charge OPCO ({data.opco.nom})</Text>
+              <Text style={local.amountValue}>
+                {data.montantPrisEnCharge !== null
+                  ? formatEur(data.montantPrisEnCharge)
+                  : "À déterminer"}
+              </Text>
+            </View>
+            <View style={local.amountRow}>
+              <Text style={local.amountLabel}>Reste à charge client</Text>
+              <Text style={local.amountValue}>
+                {data.resteAChargeClient !== null
+                  ? formatEur(data.resteAChargeClient)
+                  : "À déterminer"}
+              </Text>
+            </View>
           </View>
           {data.montantPrisEnCharge === null ? (
             <Text style={local.subrogationNote}>
