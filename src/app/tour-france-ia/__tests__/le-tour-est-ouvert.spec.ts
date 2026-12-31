@@ -483,7 +483,7 @@ describe("🔴 le contenu : mots interdits, typographie, SEO", () => {
   it("l'offre est COMMUNIQUÉE : une journée offerte, toujours avec sa sélection et sa contrepartie", () => {
     expect(texte).toMatch(/journée offerte/);
     expect(CONDITIONS).toBe(
-      "Offerte aux 5 entreprises retenues par ville, après une visio, en échange d’un podcast chez vous. Votre ville s’ouvre dès 5 demandes.",
+      "Offerte aux 5 entreprises retenues par ville, après une visio, en échange d’un podcast dans vos locaux. Votre ville s’ouvre dès 5 demandes.",
     );
     expect(META.titre).toMatch(/journée offerte/);
     expect(META.description).toBe(

@@ -49,7 +49,7 @@ export const PARENTIS_EN_BORN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Parentis-en-Born et le pays de Born ?",
-      a: "Oui, Axion-IA.com intervient à Parentis-en-Born et tout le pays de Born (Biscarrosse, Mimizan, Sainte-Eulalie-en-Born, Gastes, Ychoux). Couverture lac, forêt et bourg. Nous nous déplaçons chez vous, partout en France.",
+      a: "Oui, Axion-IA.com intervient à Parentis-en-Born et tout le pays de Born (Biscarrosse, Mimizan, Sainte-Eulalie-en-Born, Gastes, Ychoux). Couverture lac, forêt et bourg. Nous nous déplaçons dans votre entreprise, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour les entreprises pétrolières ?",

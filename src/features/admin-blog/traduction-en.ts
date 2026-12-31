@@ -52,3 +52,8 @@ export function classerTraductionEn(s: SaisieEn): EtatTraductionEn {
   if (titre && adresse && texte) return "complete";
   return "partielle";
 }
+
+/** Premier essentiel laissé vide dans une version anglaise incomplète. */
+export function champEnManquant(essentiels: Readonly<Record<string, string>>): string | undefined {
+  return Object.keys(essentiels).find((champ) => !aContenuVisible(essentiels[champ]));
+}

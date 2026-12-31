@@ -30,7 +30,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Ces exemples sont-ils réels ?",
-    r: `Non, ce sont des exemples types, écrits à partir de situations courantes, avec des données fictives annoncées comme telles. Les noms, comme la facture 2026-118 ou la mairie de Fictiville, sont inventés. Aucun témoignage n’est inventé, et un exemple n’est jamais une promesse de résultat chez vous.`,
+    r: `Non, ce sont des exemples types, écrits à partir de situations courantes, avec des données fictives annoncées comme telles. Les noms, comme la facture 2026-118 ou la mairie de Fictiville, sont inventés. Aucun témoignage n’est inventé, et un exemple n’est jamais une promesse de résultat pour votre entreprise.`,
   },
   {
     q: "L’IA décide-t-elle à ma place ?",

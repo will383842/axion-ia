@@ -205,7 +205,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas une antenne locale",
           detail:
-            "Il n'y a pas de bureau Axion-IA.com à Lyon ou à Nantes. Ce sont les intervenants qui viennent chez vous, à la date convenue, avec leur propre équipement.",
+            "Il n'y a pas de bureau Axion-IA.com à Lyon ou à Nantes. Ce sont les intervenants qui viennent dans vos locaux, à la date convenue, avec leur propre équipement.",
         },
         {
           title: "Le prix ne dépend pas de la ville",

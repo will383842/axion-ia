@@ -134,6 +134,35 @@ export function normaliserLibelle(s: string): string {
     .trim();
 }
 
+/** Le libellé demande-t-il un site web (ou internet) ? */
+export function estQuestionSiteWeb(libelle: string): boolean {
+  return /\bsite ?(web|internet)\b/.test(normaliserLibelle(libelle));
+}
+
+const MOT_ENTREPRISE =
+  "(?:(?:votre|l|la|le) )?(?:entreprise|societe|structure|organisation|organisme)";
+const NOM_ENTREPRISE = new RegExp(
+  `^(?:(?:nom|raison sociale) (?:(?:de|d) )?)?${MOT_ENTREPRISE}(?: (?:ou )?(?:(?:de|d) )?${MOT_ENTREPRISE})*(?: facultatif)?$`,
+);
+
+/**
+ * La question demande-t-elle le NOM de l'entreprise (« Nom de l'entreprise », « Société »…) ?
+ *
+ * Volontairement stricte : le libellé entier doit correspondre, sinon non. Sur le
+ * parcours public elle décide de NE PAS poser la question et d'y répondre par le
+ * champ fixe « Entreprise ou organisation » : la ville, la taille, le secteur, le
+ * site web ou une phrase qui cite « votre entreprise » ne doivent jamais passer.
+ * La console garde sa règle large (`estQuestionEntreprise`), qui n'a pas ce risque.
+ */
+export function estQuestionNomEntreprise(libelle: string): boolean {
+  return NOM_ENTREPRISE.test(normaliserLibelle(libelle));
+}
+
+/** La même question, en champ de saisie libre : la seule que le champ fixe peut remplacer. */
+export function remplaceeParLeChampEntreprise(q: QuestionEventType): boolean {
+  return (q.type === "string" || q.type === "text") && estQuestionNomEntreprise(q.libelle);
+}
+
 const MASQUEES_NORMALISEES = new Set(QUESTIONS_MASQUEES.map(normaliserLibelle));
 
 /** Cette question active et FACULTATIVE est-elle de celles qu'on ne pose plus ? */

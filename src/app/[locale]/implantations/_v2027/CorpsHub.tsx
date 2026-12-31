@@ -100,7 +100,7 @@ export function CorpsHub2027() {
             <Titre
               niveau={2}
               id="journee-titre"
-              texte={{ avant: "Une journée, ", accent: "chez vous" }}
+              texte={{ avant: "Une journée ", accent: "dans vos locaux" }}
             />
             <ol className="imh-jour">
               {MOMENTS.map((m, i) => (
@@ -212,7 +212,7 @@ export function CorpsHub2027() {
               <Titre
                 niveau={2}
                 id="faq-titre"
-                texte={{ avant: "Questions sur la Journée IA ", accent: "chez vous" }}
+                texte={{ avant: "Questions sur la Journée IA ", accent: "dans votre entreprise" }}
               />
               <div data-en-bref className="imh-bref imh-pc">
                 <b>En bref.</b> {HUB.enBref}

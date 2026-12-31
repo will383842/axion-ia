@@ -59,6 +59,7 @@ describe("sendDevisAction — données du PDF", () => {
       numero: "AXI-DEV-2026-001",
       clientId: "c1",
       statut: "brouillon",
+      dateValidite: new Date("2099-12-31T00:00:00Z"),
       montantTotalHtCents: 150000,
       lignes: [],
       client: {
@@ -85,6 +86,7 @@ describe("sendDevisAction — données du PDF", () => {
       numero: "AXI-DEV-2026-001",
       clientId: "c1",
       statut: "brouillon",
+      dateValidite: new Date("2099-12-31T00:00:00Z"),
       montantTotalHtCents: 150000,
       lignes: [],
       client: {

@@ -34,7 +34,7 @@ export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 /** Titre ABSOLU (le gabarit ne s'y ajoute pas deux fois : la marque est dans le titre). */
 export const TITRE_META = "Qui est Axion-IA.com ? L’équipe, la méthode, le fondateur";
 
-export const DESCRIPTION_META = `Axion-IA.com, entreprise française fondée par ${FOUNDER.fullName}. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail chez vous.`;
+export const DESCRIPTION_META = `Axion-IA.com, entreprise française fondée par ${FOUNDER.fullName}. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail dans vos équipes.`;
 
 export const OG_IMAGE_ALT =
   "Axion-IA.com, entreprise française de l’IA : cinq équipes qui se complètent, partout en France.";
@@ -119,7 +119,7 @@ export const METHODE = {
   titre: { avant: "L’IA prépare le travail, ", accent: "vous le validez" },
   schema: ["Votre tâche", "L’IA prépare", "Vous validez"],
   phrase: "Une personne de votre équipe valide toujours.",
-  pastilles: ["Chez vous", "Un rapport chiffré", "Site hébergé en Europe"],
+  pastilles: ["Sur place", "Un rapport chiffré", "Site hébergé en Europe"],
 } as const;
 
 // ── Ce que nous faisons : six offres, la Journée IA seule porte un prix ────────────────────────────────────────────
@@ -139,7 +139,7 @@ export const OFFRES: ReadonlyArray<Offre> = [
   {
     nom: "La Journée IA",
     href: "/journee-ia",
-    phrase: "Audit et formation, chez vous.",
+    phrase: "Audit et formation, sur place.",
     prix: PRIX_HT,
     detail: `Le matin, l’audit de vos tâches ; l’après-midi, la formation de vos équipes (jusqu’à ${EFFECTIF_MAX}, une attestation par personne), dans vos locaux, partout en France. Rapport chiffré, en heures et en euros. ${PRIX_HT} la journée.`,
   },

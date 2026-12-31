@@ -672,6 +672,12 @@ export async function genererAttestationPourEnrollment(
     .filter((l): l is string => l !== null)
     .join(" · ");
 
+  // La liste une à une, pour les coches de la pièce : mêmes libellés que la phrase ci-dessus.
+  const competencesListe =
+    resultatsFinale !== null && !sansAucuneNote && resultatsFinale.acquis.length > 0
+      ? [...resultatsFinale.acquis]
+      : undefined;
+
   const formatDate = (d: Date) =>
     d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
 
@@ -772,6 +778,7 @@ export async function genererAttestationPourEnrollment(
                 heuresTotales: dureeHeures,
                 ...(evaluationObtenue !== undefined ? { evaluationObtenue } : {}),
                 competencesAcquises: competencesAcquisesStr,
+                ...(competencesListe !== undefined ? { competencesListe } : {}),
                 ...(competencesReserves !== "" ? { competencesReserves } : {}),
               },
               qrToken: token,
@@ -791,6 +798,7 @@ export async function genererAttestationPourEnrollment(
                 heuresTotales: dureeHeures,
                 ...(evaluationObtenue !== undefined ? { evaluationObtenue } : {}),
                 competencesPartiellesValidees: competencesAcquisesStr,
+                ...(competencesListe !== undefined ? { competencesListe } : {}),
                 ...(competencesReserves !== "" ? { competencesReserves } : {}),
               },
               qrToken: token,
