@@ -38,7 +38,11 @@ export function Semaine({
                 {FORMAT_JOUR.format(new Date(`${j.jour}T12:00:00.000Z`))}
                 {j.jour === aujourdhui ? <span className="cc-sr"> (aujourd&apos;hui)</span> : null}
               </b>
-              <Pastilles adminPrefix={adminPrefix} elements={j.elements} />
+              <Pastilles
+                adminPrefix={adminPrefix}
+                elements={j.elements}
+                passe={j.jour < aujourdhui}
+              />
             </li>
           );
         })}

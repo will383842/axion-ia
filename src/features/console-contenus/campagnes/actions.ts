@@ -167,7 +167,11 @@ async function ecrireNouvelle(
   ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif." };
   }
-  if (totalPlusEleve(maxAffiche, plan.recap.coutMaxUsd, mode)) {
+  // Les villes se sont épuisées entre-temps : on ne crée pas en silence une autre campagne.
+  if (
+    plan.recap.guidesSeuls !== planVu.recap.guidesSeuls ||
+    totalPlusEleve(maxAffiche, plan.recap.coutMaxUsd, mode)
+  ) {
     return { erreur: "Les chiffres ont changé, vérifiez le récapitulatif.", revoirRecap: true };
   }
   if (mode === "lancer") {
@@ -325,6 +329,8 @@ async function creerNouvelle(formData: FormData, mode: ModeNouvelle): Promise<vo
         champs.rythmeAffiche !== String(plan.recap.rythmeReel)) ||
       (champs.relectureAffiche !== undefined &&
         champs.relectureAffiche !== (plan.recap.relectureObligatoire ? "1" : "0")) ||
+      (champs.guidesSeulsAffiche !== undefined &&
+        champs.guidesSeulsAffiche !== (plan.recap.guidesSeuls ? "1" : "0")) ||
       totalPlusEleve(champs.maxAffiche, plan.recap.coutMaxUsd, mode)
     ) {
       erreur = "Les chiffres ont changé, vérifiez le récapitulatif.";

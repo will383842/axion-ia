@@ -714,14 +714,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // ArticleTransparencyBlock.tsx`), lu en texte pour compter ses étiquettes. Aucun import,
   // aucun code du pipeline : même cas que `services-ssot.spec.ts` ci-dessus. Nominatif.
   /^tests\/unit\/seo\/un-seul-mis-a-jour-par-article\.spec\.ts$/,
-  // Gabarits d'articles, socle S1 (2026-11) : le gabarit restant (guide pilier) CONSOMMENT les
-  // briques d'article déjà publiques (`@/components/content-gen/Article*`, `@/server/
-  // content-gen/blog/*`) et ses tests les lisent. Le marqueur vient de ces seuls chemins
-  // d'import ; aucun code du pipeline éditorial n'est exécuté ni modifié. Nominatif.
-  /^src\/components\/article-v2\/(HerosArticle|PhotoArticle|types|gabarits\/GabaritGuidePilier)\.tsx?$/,
   // S2 : table des photos de repli, indexée par le type `GabaritArticle` (import de type seul).
   /^src\/lib\/blog\/photos-repli\.ts$/,
-  /^tests\/unit\/blog\/(gabarits-(socle|aiguillage-page)|article-v2-(composants|garde-fous)|gabarit-guide-pilier|charger-releve)\.spec\.tsx?$/,
+  /^tests\/unit\/blog\/(gabarits-(socle|aiguillage-page)|article-v2-garde-fous|charger-releve)\.spec\.tsx?$/,
 ];
 
 /**
@@ -789,7 +784,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/app/_llms/blog.ts",
   "src/app/api/markdown/[type]/[slug]/route.ts",
   "src/app/sitemap-images-blog.xml/route.ts",
-  "src/components/article-v2/CorpsArticle.tsx",
   "src/components/content-gen/faq-page-unique.ts",
   // Bibliothèques partagées du site : réutilisent des fonctions de lecture ou de filtrage du domaine. DETTE : `src/lib/` dépend ici du serveur.
   "src/lib/blog/titre-page-ville.ts",

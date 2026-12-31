@@ -29,7 +29,12 @@ import {
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
 import { avecConsignes } from "./consignes-editoriales";
-import { fusionnerEdition, type MotifRejetEdition, type RejetPartiel } from "./fusion-edition";
+import {
+  fusionnerEdition,
+  sectionsDeCalcul,
+  type MotifRejetEdition,
+  type RejetPartiel,
+} from "./fusion-edition";
 import { normaliserGuillemetsAttributs as guillemets } from "./html-coupe";
 import { mesurerEquilibre } from "./equilibre-sections";
 import { analyserArticle, type ArticleRedige, type EntreeRedaction } from "./redacteur";
@@ -89,6 +94,10 @@ export const SYSTEM_EDITEUR = [
 const CONSIGNE_NUANCES =
   "Exception à « ne change pas le fond » : ramène chaque phrase du bloc « phrases-a-ramener-a-la-source » à ce que dit l'extrait ou le dossier fourni avec elle, sans rien ajouter, en gardant ses nombres, ses années et ses liens. Si rien ne la soutient et qu'elle n'a ni nombre ni lien, supprime-la.";
 
+/** Ajoutée seulement si l'avis vise le calcul d'un exemple fictif : la fusion l'admet alors. */
+export const CONSIGNE_CALCUL =
+  "Exception, dans l'exemple annoncé fictif seulement : quand l'avis-du-lecteur demande de corriger un calcul ou une hypothèse (coût de la solution oublié, arrondi, années suivantes), fais-le : complète le paragraphe « Hypothèses de calcul : », recalcule le tableau et le gain, et laisse le texte cohérent. Ne change aucun chiffre sourcé ou hors de l'exemple, et n'ajoute aucun fait.";
+
 /** Une entrée par phrase : la remarque, l'extrait retrouvé et le fait du dossier de la même source. */
 function blocNuances(e: EntreeEdition): string {
   return (e.nuances ?? [])
@@ -115,7 +124,11 @@ export async function editerForme(
   const { article } = e;
   const reponse = await appelerRole(appel, compteur, "editeur", {
     system: avecConsignes(
-      e.nuances?.length ? `${SYSTEM_EDITEUR}\n\n${CONSIGNE_NUANCES}` : SYSTEM_EDITEUR,
+      [
+        SYSTEM_EDITEUR,
+        ...(e.nuances?.length ? [CONSIGNE_NUANCES] : []),
+        ...(sectionsDeCalcul(e.avis, article).size > 0 ? [CONSIGNE_CALCUL] : []),
+      ].join("\n\n"),
       e.consignes,
     ),
     user: [

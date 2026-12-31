@@ -7,6 +7,7 @@
  */
 
 import { nombresSitues, type NombreTrouve } from "./nombres";
+import { prouveAutrement } from "./ecritures-anglaises";
 import { debutDePhrase, phraseEntiereDansPage, texteVisible } from "./comparaison-souple";
 
 interface Mesure {
@@ -258,6 +259,8 @@ export function nombresSansEquivalent(
   return nombresSitues(texte).filter((n) => {
     if (cles.has(n.cle)) return false;
     if (n.annee ? anneesAdmises.has(n.valeur) : !n.notable) return false;
+    // Date, durée ou numéro de norme écrits autrement dans la source.
+    if (prouveAutrement(texte, n, extraits, pages)) return false;
     const m = mesures.find((x) => x.debut === n.position);
     const attendue = m && phraseSimple(lisible, m.debut, m.fin);
     if (!m || !attendue) return true;
