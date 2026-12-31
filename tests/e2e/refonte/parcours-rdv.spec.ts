@@ -237,6 +237,16 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
       await expect(page.locator('input[name="entreprise"]')).toHaveAttribute("required", "");
       await expect(page.locator('input[name="telephone"]')).toHaveAttribute("required", "");
       await expect(page.locator('textarea[name="un_mot"]')).toHaveAttribute("maxlength", "500");
+      // Formulaire court : blocs à petit titre, « un mot » replié, listes déroulantes (jamais de radios) hors taille,
+      // bouton de 56 px.
+      await expect(page.locator("form.form-blocs h2.bloc-t").first()).toHaveText("Vos coordonnées");
+      await expect(page.locator("details.mot")).not.toHaveAttribute("open", "");
+      await expect(page.locator("form.form-blocs .choix.q4")).toHaveCount(0);
+      expect(
+        await page
+          .locator('button[type="submit"]')
+          .evaluate((b) => b.getBoundingClientRect().height),
+      ).toBe(56);
     } else {
       expect(page.url()).toMatch(/\/fr\/appel/);
     }

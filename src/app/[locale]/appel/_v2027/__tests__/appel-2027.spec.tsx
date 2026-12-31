@@ -6,6 +6,7 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { cleanup, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -28,6 +29,7 @@ import { CorpsAppel2027 } from "../Corps";
 import { CorpsConfirme2027, CorpsReserver2027, CorpsReserverPrive2027 } from "../Ecrans";
 import { TYPES_RESERVABLES } from "@/server/calendly/types-reservables";
 import { creneauLisible2027, heureLisible } from "../composants";
+import { FormulaireRdv2027 } from "../FormulaireRdv2027";
 import { jsonLdAppel2027 } from "../jsonld-2027";
 import { metaAppel2027, metaConfirme2027, metaReserver2027 } from "../meta-2027";
 import { parametresDeLaPorte, porteDemandee } from "../rendre";
@@ -487,7 +489,7 @@ describe("écran 2 : le formulaire respecte le contrat serveur", () => {
     champ: `q${position}`,
   });
 
-  it("public : « Votre site web » facultative est posée après l'entreprise, sans `required`", () => {
+  it("public : « Votre site web » facultative ferme les coordonnées (après e-mail et téléphone), sans `required`", () => {
     const html = formulaire("rendez-vous", {
       questions: [question("Votre site web", 3, false)],
     });
@@ -497,7 +499,8 @@ describe("écran 2 : le formulaire respecte le contrat serveur", () => {
     expect(saisieSite).toContain('autoComplete="url"');
     expect(saisieSite).not.toContain("required");
     expect(html.indexOf('name="q3"')).toBeGreaterThan(html.indexOf('name="entreprise"'));
-    expect(html.indexOf('name="q3"')).toBeLessThan(html.indexOf('name="email"'));
+    expect(html.indexOf('name="q3"')).toBeGreaterThan(html.indexOf('name="telephone"'));
+    expect(html.indexOf('name="q3"')).toBeLessThan(html.indexOf('name="format"'));
     expect(texteDe(html)).toContain("Votre site web (facultatif)");
     expect(texteDe(html)).not.toContain("(facultatif) (facultatif)");
   });
@@ -587,6 +590,281 @@ describe("écran 2 : le formulaire respecte le contrat serveur", () => {
     const html = formulaire("rendez-vous", { formats: ["visio"], profil: "client" });
     expect(html).toMatch(/<input type="hidden" name="format" value="visio"/);
     expect(html).not.toContain('type="radio"');
+  });
+});
+
+describe("écran 2 : formulaire court (version figée du 31/12)", () => {
+  const sel = (libelle: string, position: number, choix: string[], requise = true) => ({
+    libelle,
+    type: "single_select" as const,
+    position,
+    requise,
+    choix,
+    autreAutorise: false,
+    champ: `q${position}`,
+  });
+  const SECTEURS = ["Commerce", "Industrie", "Autre"];
+  const TAILLES = ["1 à 9 salariés", "10 à 49 salariés", "50 salariés et plus"];
+  const USAGES = ["Non, pas encore", "Oui, régulièrement"];
+  const CONNU = ["Recherche Google", "LinkedIn", "Autre"];
+  // Ordre de Calendly volontairement mélangé : le formulaire range par le SENS, jamais par la position.
+  const QUESTIONS = [
+    sel("Comment nous avez-vous connu ?", 0, CONNU),
+    sel("Utilisez-vous déjà l'IA dans votre entreprise ?", 1, USAGES),
+    {
+      libelle: "Quelles tâches vous prennent le plus de temps aujourd'hui ?",
+      type: "text" as const,
+      position: 2,
+      requise: true,
+      choix: [],
+      autreAutorise: false,
+      champ: "q2",
+    },
+    sel("Taille de l'entreprise", 3, TAILLES),
+    sel("Secteur d'activité", 4, SECTEURS),
+    {
+      libelle: "Votre site web",
+      type: "string" as const,
+      position: 5,
+      requise: false,
+      choix: [],
+      autreAutorise: false,
+      champ: "q5",
+    },
+  ];
+  const rendu = (extra: Record<string, unknown> = {}) =>
+    formulaire("rendez-vous", { profil: "client", questions: QUESTIONS, ...extra });
+  const pos = (html: string, motif: string) => {
+    const i = html.indexOf(motif);
+    expect(i, motif).toBeGreaterThan(-1);
+    return i;
+  };
+
+  it("ordre des blocs : coordonnées, appel, entreprise (secteur, taille, IA, tâches), connu, un mot, bouton", () => {
+    const html = rendu();
+    const ordre = [
+      ">Vos coordonnées</h2>",
+      'name="nom"',
+      'name="entreprise"',
+      'name="email"',
+      'name="telephone"',
+      'name="q5"',
+      ">Votre appel</span>",
+      'name="format"',
+      ">Votre entreprise</h2>",
+      'name="q4"',
+      'name="q3"',
+      'name="q1"',
+      'name="q2"',
+      'name="q0"',
+      'name="un_mot"',
+      'type="submit"',
+    ].map((m) => pos(html, m));
+    expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
+    // L'astérisque est expliqué une fois.
+    expect(texteDe(html).match(/\* obligatoire/g)).toHaveLength(1);
+    expect(texteDe(html)).toContain(contenu.FORMULAIRE.envoi);
+  });
+
+  it("secteur, usage de l'IA et « connu » : listes déroulantes natives aux MÊMES valeurs, option vide non sélectionnable", () => {
+    const html = rendu();
+    for (const [champ, choix] of [
+      ["q4", SECTEURS],
+      ["q1", USAGES],
+      ["q0", CONNU],
+    ] as const) {
+      const liste = html.match(new RegExp(`<select[^>]*name="${champ}"[\\s\\S]*?</select>`))![0];
+      expect(liste).toMatch(/^<select[^>]*required/);
+      expect(liste).toMatch(/<option value="" disabled=""[^>]*>Choisir…<\/option>/);
+      expect([...liste.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1])).toEqual(
+        choix.map((c) => c.replace(/'/g, "&#x27;")),
+      );
+      expect(html).not.toMatch(new RegExp(`type="radio"[^>]*name="${champ}"`));
+      expect(html).toContain(`<label for="${champ}">`);
+    }
+  });
+
+  it("taille : trois pastilles radio sur une ligne, libellé court visible, libellé complet lu, valeur exacte envoyée", () => {
+    const html = rendu();
+    const groupe = html.match(/<fieldset[^>]*id="q3"[\s\S]*?<\/fieldset>/)![0];
+    expect(groupe).toContain("<legend>Taille de l&#x27;entreprise");
+    const radios = [...groupe.matchAll(/<input type="radio"[^>]*name="q3" value="([^"]+)"[^>]*>/g)];
+    expect(radios.map((m) => m[1])).toEqual(TAILLES);
+    for (const r of radios) expect(r[0]).toContain("required");
+    expect(groupe).toContain('class="pastilles pastilles-3"');
+    expect(groupe).not.toContain("style=");
+    for (const [court, complet] of [
+      ["1 à 9", "1 à 9 salariés"],
+      ["10 à 49", "10 à 49 salariés"],
+      ["50 et plus", "50 salariés et plus"],
+    ])
+      expect(groupe).toContain(
+        `<span aria-hidden="true">${court}</span><span class="sr">${complet}</span>`,
+      );
+  });
+
+  it("format : contrôle segmenté, la légende est le titre du bloc et garde la question pour les lecteurs d'écran", () => {
+    const html = rendu();
+    const groupe = html.match(/<fieldset[^>]*id="format"[\s\S]*?<\/fieldset>/)![0];
+    expect(groupe).toContain('class="seg"');
+    expect(texteDe(groupe)).toContain(`Votre appel : ${contenu.FORMULAIRE.format}`);
+    expect(groupe.match(/type="radio"/g)).toHaveLength(2);
+  });
+
+  it("tâches : zone de texte de trois lignes ; un mot : replié, ouvert d'office s'il contient du texte ou une erreur", () => {
+    expect(rendu()).toMatch(/<textarea[^>]*name="q2"[^>]*rows="3"/);
+    const ferme = rendu();
+    expect(ferme).toMatch(
+      /<details class="mot"><summary class="plus">Ajouter un mot sur votre demande/,
+    );
+    expect(rendu({ valeurs: { [CHAMPS.unMot]: "Bonjour" } })).toContain(
+      '<details class="mot" open="">',
+    );
+    expect(rendu({ erreurs: { [CHAMPS.unMot]: "Trop long" } })).toContain(
+      '<details class="mot" open="">',
+    );
+    expect(rendu({ valeurs: { [CHAMPS.unMot]: "   " } })).not.toContain(
+      '<details class="mot" open="">',
+    );
+  });
+
+  it("après un refus : la liste garde le choix, l'erreur est au-dessus et reliée par aria-describedby", () => {
+    const html = rendu({
+      erreurs: { q4: "Choisissez votre secteur.", q0: "Choisissez une réponse." },
+      valeurs: { q1: "Oui, régulièrement", q3: "10 à 49 salariés" },
+    });
+    const secteur = html.match(/<select[^>]*name="q4"[^>]*>/)![0];
+    expect(secteur).toContain('aria-invalid="true"');
+    expect(secteur).toContain('aria-describedby="q4-erreur"');
+    expect(html.indexOf('id="q4-erreur"')).toBeLessThan(html.indexOf('name="q4"'));
+    expect(html).toMatch(/<option value="Oui, régulièrement" selected="">/);
+    const coche = html.match(/<input type="radio"[^>]*value="10 à 49 salariés"[^>]*>/)![0];
+    expect(coche).toContain('checked=""');
+    expect(html).toContain("2 points à corriger avant d’envoyer.");
+  });
+
+  /** Le formulaire seul, montable dans un vrai DOM ; `prive` : rendez-vous privé (ni porte, ni profil). */
+  const element = (extra: Record<string, unknown> = {}, prive = false) => (
+    <FormulaireRdv2027
+      debutIso="2026-12-18T09:30:00.000Z"
+      {...(prive
+        ? { prive: { replidUrl: "https://calendly.test/x" } }
+        : { porte: "rendez-vous" as const, profil: "client" as const })}
+      questions={QUESTIONS}
+      formats={["visio", "telephone"]}
+      action={action}
+      locale="fr"
+      champLocale="locale"
+      champLeurre={CHAMP_LEURRE}
+      retourAuCalendrier="/fr/appel"
+      {...extra}
+    />
+  );
+  const listes = (racine: HTMLElement) =>
+    Object.fromEntries([...racine.querySelectorAll("select")].map((l) => [l.name, l.value]));
+
+  it("après un refus SANS remontage (même conteneur) : chaque liste reprend la valeur envoyée, même après la remise à zéro du formulaire", () => {
+    for (const prive of [false, true]) {
+      const { container, rerender } = render(element({}, prive));
+      const form = container.querySelector("form")!;
+      expect(listes(container)).toEqual({ q0: "", q1: "", q4: "" });
+
+      const premier = { q0: "LinkedIn", q1: "Oui, régulièrement", q4: "Industrie" };
+      rerender(element({ erreurs: { nom: "Indiquez votre nom." }, valeurs: premier }, prive));
+      // Contre-témoin : c'est bien le MÊME formulaire, redessiné et non remonté.
+      expect(container.querySelector("form")).toBe(form);
+      expect(listes(container)).toEqual(premier);
+      // React remet à zéro les champs non contrôlés à la fin de l'action.
+      form.reset();
+      expect(listes(container)).toEqual(premier);
+
+      // Second refus, autres réponses.
+      const second = { q0: "Autre", q1: "Non, pas encore", q4: "Commerce" };
+      rerender(element({ erreurs: { nom: "Indiquez votre nom." }, valeurs: second }, prive));
+      expect(container.querySelector("form")).toBe(form);
+      expect(listes(container)).toEqual(second);
+      cleanup();
+    }
+  });
+
+  it("valeur reprise absente des choix (liste changée chez Calendly) : option vide, jamais la première en silence", () => {
+    const { container, rerender } = render(element());
+    rerender(
+      element({
+        erreurs: { q4: "Choisissez votre secteur." },
+        valeurs: { q0: "Salon disparu", q1: "Oui, régulièrement", q4: "Secteur disparu" },
+      }),
+    );
+    expect(listes(container)).toEqual({ q0: "", q1: "Oui, régulièrement", q4: "" });
+    cleanup();
+  });
+
+  it("format en rendez-vous privé : la question reste la légende VISIBLE ; public : le titre du bloc", () => {
+    const legende = (prive: boolean) => {
+      const { container } = render(
+        element({ formats: ["visio", "telephone", "sur_place"] }, prive),
+      );
+      const l = container.querySelector("fieldset#format > legend")!.cloneNode(true) as HTMLElement;
+      l.querySelectorAll('.sr, [aria-hidden="true"]').forEach((x) => x.remove());
+      cleanup();
+      return l.textContent!.trim();
+    };
+    expect(legende(true)).toBe(contenu.FORMULAIRE.format);
+    expect(legende(false)).toBe(contenu.FORMULAIRE.blocAppel);
+  });
+
+  it("colonnes par classes : quatre tailles sur deux colonnes au téléphone, secteur et taille empilés de 900 à 1 023 px", () => {
+    const quatre = ["1 à 9", "10 à 49", "50 à 249", "250 personnes et plus"];
+    const { container } = render(
+      element({ questions: [sel("Taille de l'entreprise", 0, quatre)] }, true),
+    );
+    const groupe = container.querySelector(".pastilles")!;
+    expect(groupe.className).toBe("pastilles pastilles-4");
+    expect(groupe.hasAttribute("style")).toBe(false);
+    expect(groupe.querySelectorAll("input[type=radio]")).toHaveLength(4);
+    cleanup();
+    expect(rendu()).toMatch(/<div class="lg2 lg2-taille"><div[\s\S]*?name="q4"[\s\S]*?name="q3"/);
+
+    const css = readFileSync(
+      resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
+      "utf8",
+    );
+    for (const n of [2, 3, 4])
+      expect(css).toContain(`.p27 .rdm .pastilles-${n}{grid-template-columns:repeat(${n},1fr)}`);
+    expect(css).toContain(
+      "@media(max-width:599px){.p27 .rdm .pastilles-4{grid-template-columns:repeat(2,minmax(0,1fr))}",
+    );
+    expect(css).toContain(
+      "@media(min-width:900px) and (max-width:1023.98px){.p27 .rdm .form-blocs .lg2-taille{grid-template-columns:minmax(0,1fr)}",
+    );
+  });
+
+  it("claviers et saisie automatique justes", () => {
+    const html = rendu();
+    const champ = (nom: string) => html.match(new RegExp(`<input[^>]*name="${nom}"[^>]*>`))![0];
+    expect(champ(CHAMPS.nom)).toContain('autoComplete="name"');
+    expect(champ(CHAMPS.entreprise)).toContain('autoComplete="organization"');
+    expect(champ(CHAMPS.email)).toMatch(
+      /type="email"[\s\S]*inputMode="email"[\s\S]*autoComplete="email"/,
+    );
+    expect(champ(CHAMPS.telephone)).toMatch(
+      /type="tel"[\s\S]*inputMode="tel"[\s\S]*autoComplete="tel"/,
+    );
+    expect(champ("q5")).toContain('autoComplete="url"');
+  });
+
+  it("feuille : bouton de 56 px, h1 de 28 à 36 px, champs à 16 px au moins au téléphone, aucun script ajouté", () => {
+    const css = readFileSync(
+      resolve(__dirname, "../../../../../../public/refonte/pages/appel.css"),
+      "utf8",
+    );
+    expect(css).toContain(".p27 .rdm .form .btn-p.bloc{min-height:56px}");
+    expect(css).toContain(".p27 .rdm .etape2 .h1{font-size:clamp(1.75rem,1.2rem + 1.6vw,2.25rem)");
+    expect(css).toContain(".p27 .rdm .ch select{font-size:1rem}");
+    expect(css).not.toMatch(/font-size:0?\.\d+rem/);
+    expect(rendu().replace(/<script>addEventListener\("submit"[\s\S]*?<\/script>/, "")).not.toMatch(
+      /<script/i,
+    );
   });
 });
 

@@ -167,7 +167,6 @@ export const PRIVE = {
   question: "Une question avant de réserver ?",
   /** Écran 2 : les champs que seul le formulaire des rendez-vous privés porte. */
   telephoneAide: "Pour vous joindre en cas d’imprévu.",
-  choisir: "Choisissez",
   invites: "Inviter des collègues à ce rendez-vous",
   accord:
     "J’accepte qu’Axion-IA.com enregistre ces informations pour organiser ce rendez-vous et me recontacter à ce sujet.",
@@ -207,6 +206,16 @@ export const FORMULAIRE = {
   unMotAide:
     "500 caractères au maximum. Pas d’informations sensibles (santé, opinions, données de vos clients ou de vos salariés).",
   unMotPlaceholder: "Ce qui vous occupe, en quelques mots",
+  /** Le volet replié qui porte « un mot » (ouvert d'office s'il contient du texte ou une erreur). */
+  unMotOuvrir: "Ajouter un mot sur votre demande",
+  /** Petits titres des blocs du formulaire public. */
+  blocCoordonnees: "Vos coordonnées",
+  blocAppel: "Votre appel",
+  blocEntreprise: "Votre entreprise",
+  /** L'astérisque, expliqué une fois en tête du formulaire. */
+  obligatoire: "obligatoire",
+  /** Option vide des listes déroulantes. */
+  choisir: "Choisir…",
   envoi: "Réserver ce créneau",
   information: "Vos coordonnées servent à organiser cet échange et à vous recontacter.",
   confidentialite: {
