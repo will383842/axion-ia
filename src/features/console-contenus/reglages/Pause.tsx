@@ -1,4 +1,4 @@
-// Carte « Publication automatique » (lot L7). Composant serveur ; seuls les boutons sont clients.
+// Carte « Publier dès que j'approuve » (lot L7). Composant serveur ; seuls les boutons sont clients.
 // `etat === null` : lecture impossible (base factice du build, erreur) → on le dit, sans boutons.
 
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
@@ -26,10 +26,13 @@ export function Pause({
   etat,
   peutAgir,
   erreur = null,
+  rienSansAccord = false,
 }: {
   etat: EtatPause | null;
   /** Message de refus renvoyé par l'action (`?erreur=`). */
   erreur?: string | null;
+  /** Vrai seulement si tout est lu et qu'aucune publication ne se fait sans une personne. */
+  rienSansAccord?: boolean;
   /** Rôle autorisé à agir (administrateurs) : sinon les boutons sont masqués. */
   peutAgir: boolean;
 }) {
@@ -42,14 +45,16 @@ export function Pause({
       data-etat={etat === null ? "inconnu" : enPause ? "pause" : "active"}
     >
       <div>
-        <h3 id="reg-pause-titre">Publication automatique</h3>
+        <h3 id="reg-pause-titre">Publier dès que j’approuve</h3>
         <div className="cc-info">
           <span>
             {etat === null
               ? "L’état n’a pas pu être lu. Réessayez dans un instant."
               : enPause
                 ? `Aucun écrit ne part tant que la pause dure${depuis ? ` (depuis le ${depuis})` : ""}.`
-                : "Les articles approuvés sont publiés tout de suite."}
+                : rienSansAccord
+                  ? "Rien ne part sans votre accord."
+                  : "Un article approuvé part en ligne tout de suite."}
           </span>
         </div>
         {enPause && etat?.reason ? <div className="cc-info">Motif : {etat.reason}</div> : null}
@@ -64,7 +69,7 @@ export function Pause({
       ) : (
         <span className={enPause ? "cc-inter cc-off" : "cc-inter"} role="status">
           <i aria-hidden="true" />
-          {enPause ? "En pause" : "Allumée"}
+          {enPause ? "En pause" : "Oui"}
         </span>
       )}
       {etat !== null && peutAgir ? (

@@ -56,16 +56,20 @@
 
 export {
   PAGES_CONSOLE,
+  PAGES_REGLAGE,
   cleFiche,
+  lienCampagne,
   lienConsole,
   lienConsoleAxion,
   lienFiche,
+  lienReglage,
   lireCleFiche,
   lireCleFicheUrl,
   racineConsole,
   type CleFiche,
   type GenreCle,
   type PageConsole,
+  type PageReglage,
 } from "./liens";
 
 export {
