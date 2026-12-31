@@ -69,6 +69,9 @@ export interface SocieteCocontractant {
 export interface ContratCadreData {
   numero: string;
   estCopie?: boolean;
+  /** Injecté par `generateDocument` quand l'identité de l'organisme est incomplète. */
+  estSpecimen?: boolean;
+  specimenMotif?: string;
   /** Formateur indépendant, ou organisme de formation sous-traitant. */
   nature: NatureCocontractant;
   cocontractant: {
@@ -321,6 +324,8 @@ function Feuillet({
       docNumber={data.numero}
       identite={identite}
       {...(data.estCopie ? { estCopie: true as const } : {})}
+      {...(data.estSpecimen ? { estSpecimen: true as const } : {})}
+      {...(data.specimenMotif ? { specimenMotif: data.specimenMotif } : {})}
     >
       {children}
     </PageContrat>
