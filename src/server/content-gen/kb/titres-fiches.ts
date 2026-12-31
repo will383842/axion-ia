@@ -292,7 +292,7 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
       "Le matin, toute votre entreprise est regardée service par service ; l'après-midi, jusqu'à 15 personnes sont formées, dans vos locaux.",
   },
   "form-082": {
-    titre: "Journée IA : la garantie de 10 000 € HT de gains", // price-exempt: seuil de garantie, hors grille
+    titre: "Garantie de 10 000 € HT de gains : la Journée IA", // price-exempt: seuil de garantie, hors grille
     description:
       "Sous 10 000 € HT de gains identifiés par an : remboursement sur demande écrite, hors dépassement, si décideur et équipe prévue sont là.", // price-exempt: seuil de garantie, hors grille
   },
