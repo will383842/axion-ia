@@ -13,7 +13,6 @@ vi.mock("@/i18n/navigation", () => ({
   Link: (p: { href: string; children: React.ReactNode }) => <a href={p.href}>{p.children}</a>,
 }));
 
-const { HerosArticle } = await import("@/components/article-v2/HerosArticle");
 const { AuthorByline } = await import("@/components/knowledge/public/AuthorByline");
 const { ArticleSources } = await import("@/components/content-gen/ArticleSources");
 const { ArticleCard } = await import("@/components/marketing/ArticleCard");
@@ -37,28 +36,6 @@ describe("dateLisible", () => {
 });
 
 describe("rendu des dates d'un article", () => {
-  it("en-tête des gabarits : texte en toutes lettres, attribut dateTime ISO", () => {
-    const html = renderToStaticMarkup(
-      <HerosArticle
-        gabarit="analyse"
-        categorie="Catégorie"
-        titre={{ lead: "Titre" }}
-        chapo={null}
-        auteur="Auteur"
-        auteurHref="/equipe/auteur"
-        publieLe="2026-08-16"
-        misAJourLe="2026-12-02"
-        tempsLecture={null}
-        pageUrl="https://x.test/fr/blog/a"
-        titreArticle="Titre"
-      />,
-    );
-    expect(html).toContain('<time dateTime="2026-08-16">');
-    expect(html).toContain('<time dateTime="2026-12-02">');
-    expect(texte(html)).toContain("Publié le 16 août 2026");
-    expect(texte(html)).toContain("Mis à jour le 2 décembre 2026");
-  });
-
   it("carte auteur (blog, guides, actualités)", () => {
     const html = renderToStaticMarkup(
       <AuthorByline

@@ -45,7 +45,11 @@ async function controles(page: Page) {
 
   // Cibles tactiles : chaque lien et bouton visible du corps fait au moins 44 px de haut.
   const basses = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>(".p27 :is(a.porte,a.hre,a.bouton,button,summary)")]
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        ".p27 :is(.profils a,a.hre,a.bouton,button,summary)",
+      ),
+    ]
       .filter((e) => e.offsetParent)
       .filter((e) => e.getBoundingClientRect().height < 44)
       .map((e) => `${e.tagName}.${e.className}`)
@@ -143,10 +147,17 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText(p.h1);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", p.robots);
-        // Aiguillage et deux portes visibles.
-        for (const lien of ["Nous rejoindre", "Contact presse", "Votre espace", "Nous écrire"])
-          await expect(page.getByRole("link", { name: lien }).first()).toBeVisible();
-        await expect(page.locator("a.porte")).toHaveCount(2);
+        // « Vous êtes… » : cinq choix visibles, calendrier fermé tant qu'aucun n'est pris.
+        await expect(page.locator(".profils a")).toHaveCount(5);
+        for (const lien of await page.locator(".profils a").all()) await expect(lien).toBeVisible();
+        await expect(page.locator("#creneaux")).toBeHidden();
+        // Le grand bouton se voit sans défiler au plus petit téléphone.
+        if (l === 360)
+          expect(
+            await page
+              .locator("a.profil-client")
+              .evaluate((e) => e.getBoundingClientRect().bottom <= window.innerHeight),
+          ).toBe(true);
         await controles(page);
 
         const feuille = await feuilleAppliquee(page, "/appel.css");
@@ -171,6 +182,8 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     });
     await activerApercu(page);
     await page.goto("/fr/appel");
+    await page.locator("a.profil-client").click();
+    await expect(page.locator("#creneaux")).toBeVisible();
     if ((await page.locator("a.hre").count()) === 0) {
       await expect(page.getByText("Les créneaux ne s’affichent pas pour le moment.")).toBeVisible();
       await expect(
@@ -181,13 +194,28 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     expect(appelsCalendly).toEqual([]);
   });
 
-  test("la porte 2 s'ouvre depuis la porte 1 (lien), sans rien réserver", async ({ page }) => {
+  for (const l of [320, 375]) {
+    test(`/fr/appel à ${l} px, calendrier ouvert : liens de créneau ≥ 44 px`, async ({ page }) => {
+      await activerApercu(page);
+      await page.setViewportSize({ width: l, height: 700 });
+      await page.goto("/fr/appel");
+      await page.locator("a.profil-client").click();
+      await expect(page.locator("#creneaux")).toBeVisible();
+      await controles(page);
+      await eteindreApercu(page);
+    });
+  }
+
+  test("un choix qui n'est pas client ouvre son panneau, sans calendrier, et permet de revenir", async ({
+    page,
+  }) => {
     await activerApercu(page);
     await page.goto("/fr/appel");
-    await page.locator('a.porte[data-porte="demande-diagnostic"]').click();
-    await expect(page).toHaveURL(/\/fr\/appel\/demande-diagnostic/);
-    await expect(page.locator("h1")).toContainText("Décrivez d’abord votre besoin");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/fr\/appel$/);
+    await page.locator('.profils a[href="#candidat"]').click();
+    await expect(page.locator("#candidat")).toBeVisible();
+    await expect(page.locator("#creneaux")).toBeHidden();
+    await page.locator("#candidat").getByRole("link", { name: "Changer de réponse" }).click();
+    await expect(page.locator("#candidat")).toBeHidden();
   });
 
   test("écran 2 sans réservation directe : retour au calendrier, jamais un formulaire vide", async ({
