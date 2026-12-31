@@ -205,9 +205,9 @@ describe("ouvrir", () => {
 });
 
 describe("ce que la route annonce", () => {
-  it("treize pages ouvertes, toutes les autres fermées, la 102 comprise", async () => {
+  it("quatorze pages ouvertes, toutes les autres fermées, la 102 comprise", async () => {
     const e = await etatOuverturePages(MAINTENANT);
-    expect(e.ouvertes).toHaveLength(13);
+    expect(e.ouvertes).toHaveLength(14);
     expect(e.ouvertes.every((p) => p.vague === "plancher")).toBe(true);
     expect(e.fermees).toHaveLength(VAGUES_PAGES.flatMap((v) => v.slugs).length + 1);
     expect(e.fermees.some((u) => u.endsWith(`/${PRIMES}`))).toBe(true);
