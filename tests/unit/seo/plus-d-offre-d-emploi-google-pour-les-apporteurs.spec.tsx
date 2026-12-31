@@ -156,7 +156,8 @@ describe("JobPosting prudent des apporteurs d'affaires", () => {
   it("validThrough = 31 décembre de l'année suivante, 23:59:59 heure de Paris", async () => {
     const j = await lireJobPosting();
     // Année lue à Paris, comme le code : en UTC l'essai échouerait le 31/12 après 23 h.
-    const annee = Number(new Intl.DateTimeFormat("en-CA", { year: "numeric", timeZone: "Europe/Paris" }).format(new Date()));
+    const aParis = new Intl.DateTimeFormat("en-CA", { year: "numeric", timeZone: "Europe/Paris" });
+    const annee = Number(aParis.format(new Date()));
     expect(j.validThrough).toBe(`${annee + 1}-12-31T23:59:59+01:00`);
   });
 
