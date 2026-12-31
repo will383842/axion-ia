@@ -11,10 +11,9 @@
 // par la page d'un collaborateur. L'émetteur (E4b) n'est fusionné qu'une fois le worker en ligne sur
 // un commit qui contient ce gabarit ; sinon un worker antérieur reporte le job 9 fois puis échoue.
 //
-// Le bouton « Déclarer cette entreprise » mène au lien d'espace que `envoyer()` pose dans la charge
-// (`lienEspace`) : la charge ne porte pas de lien, et sans lien d'espace il n'y a pas de bouton. Ce
-// lien est SIMPLE tant que l'écran des demandes (E9c) n'existe pas ; `demandeId` est déjà dans la charge
-// pour l'ancre `…/demandes#<demandeId>` que E9c ajoutera. Le jeton ne sort jamais de son `href` exact
+// Le bouton est posé sur le lien d'espace que `envoyer()` met dans la charge (`lienEspace`) : la charge
+// ne porte pas de lien, et sans lien d'espace il n'y a pas de bouton. « Déclarer » ouvre le formulaire,
+// « Ouvrir la demande » la demande elle-même (`demandeId`). Le jeton ne sort jamais de son `href`
 // (garde `famille-apporteur-habillage-commun.spec.tsx`).
 
 import { Text } from "@react-email/components";
@@ -22,6 +21,8 @@ import { Text } from "@react-email/components";
 import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import type { Locale } from "../../../../prisma/generated/client";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Payload {
   prenom?: string;
@@ -170,7 +171,13 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   const sousOffre = Boolean(garde) || repris;
   const fin = txt(p.fenetreFin, 20);
   const rappelFin = txt(p.fenetreRappelFin, 80);
-  const href = txt(p.lienEspace, 600);
+  const espace = txt(p.lienEspace, 600).replace(/\/+$/, "");
+  const demandeId = txt(p.demandeId, 64);
+  // Offre à prendre : LA demande, à la page « Demandes reçues ». Sinon : le formulaire de déclaration.
+  const rubrique = garde
+    ? `/demandes${UUID.test(demandeId) ? `#demande-${demandeId}` : ""}`
+    : "/entreprises#declarer";
+  const href = espace ? `${espace}${rubrique}` : "";
 
   return (
     <EmailLayout

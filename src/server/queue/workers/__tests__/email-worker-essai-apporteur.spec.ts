@@ -70,7 +70,13 @@ vi.mock("@/server/email/code-en-file", async (o) => ({
 }));
 // L'interrupteur 2027 est doublé pour rendre les deux châssis ; le fichier réel reste inchangé.
 import { startEmailWorker } from "../email-worker";
-import { ACCUEIL_ESSAI, ESSAIS_APPORTEUR, chargeEssai } from "@/server/email/essai-apporteur";
+import {
+  ACCUEIL_ESSAI,
+  AVIS_ESSAI,
+  ESSAIS_APPORTEUR,
+  chargeEssai,
+  lienEssai,
+} from "@/server/email/essai-apporteur";
 
 type Processeur = (job: Record<string, unknown>) => Promise<unknown>;
 let traiter: Processeur;
@@ -109,14 +115,23 @@ const liens = (html: string): string[] =>
 
 describe("essai des e-mails apporteurs au départ du worker", () => {
   it.each(ESSAIS_APPORTEUR)(
-    "$gabarit : objet [ESSAI], accueil seul, aucun jeton",
+    "$gabarit : objet [ESSAI], accueil ou page publique nue, aucun jeton",
     async ({ gabarit }) => {
       const e = await envoyer(gabarit, chargeEssai(gabarit));
       expect(e.subject.startsWith("[ESSAI] ")).toBe(true);
       expect(liens(e.html).length).toBeGreaterThan(0);
-      expect([...new Set(liens(e.html))]).toEqual([ACCUEIL_ESSAI]);
-      const web = e.text.match(/https?:\/\/\S+/g) ?? [];
-      expect(web.filter((u) => u.replace(/[).,]+$/, "") !== ACCUEIL_ESSAI)).toEqual([]);
+      const web = [...liens(e.html), ...(e.text.match(/https?:\/\/[^\s<>"'\])]+/g) ?? [])].map(
+        (u) => u.replace(/[.,;:!?]+$/, ""),
+      );
+      // Chaque adresse est son propre résultat : accueil, ou page publique sans paramètre ni ancre.
+      expect(web.filter((u) => lienEssai(u) !== u)).toEqual([]);
+      expect(web.filter((u) => /[?#]/.test(u))).toEqual([]);
+      expect(web).toContain(ACCUEIL_ESSAI);
+      expect(e.text.startsWith(AVIS_ESSAI)).toBe(true);
+      expect(e.html).toContain("mènent ici à la page d&#x27;accueil");
+      if (gabarit === "candidature-commercial-confirmee") {
+        expect(liens(e.html)).toContain(`${ACCUEIL_ESSAI}/appel/apporteur`);
+      }
       expect(`${e.html}${e.text}`).not.toMatch(/token=|jeton|\/apporteur\/dossier/);
       expect(e.unsubscribeToken).toBeUndefined();
       expect(e.attachments).toBeUndefined();

@@ -1,4 +1,5 @@
 import type { VirementAVenirVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { lienTelechargement } from "@/lib/content-disposition";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
@@ -107,7 +108,7 @@ export function ChiffreProchainVersement({
         <LienInerte texte={`↓ ${A.telechargerFacture(v.numero)}`} />
       ) : (
         <a
-          href={href}
+          href={lienTelechargement(href)}
           target="_blank"
           rel="noopener"
           className="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"

@@ -12,6 +12,7 @@ import type {
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 import { moisDuPaiement, moisSuivant } from "@/features/apporteurs-reseau/versement-mensuel-regles";
+import { lienTelechargement } from "@/lib/content-disposition";
 
 import { lienDocument, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
@@ -66,7 +67,13 @@ function Montants({ m }: { m: MontantPiece }) {
 function Telecharger({ href, aria, texte }: { href: string | null; aria: string; texte: string }) {
   if (href === null) return <LienInerte texte={texte} />;
   return (
-    <a href={href} target="_blank" rel="noopener" aria-label={aria} className={LIEN}>
+    <a
+      href={lienTelechargement(href)}
+      target="_blank"
+      rel="noopener"
+      aria-label={aria}
+      className={LIEN}
+    >
       <Icone nom="telecharger" taille={22} />
       {texte}
     </a>

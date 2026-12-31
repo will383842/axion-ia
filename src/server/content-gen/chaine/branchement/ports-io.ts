@@ -10,6 +10,8 @@
 
 import { publicationAutoChaineActive } from "../../quality/chaine-sans-relecture";
 import { estAnnulationJob } from "../est-annulation-job";
+import { etatExecution } from "@/server/queue/lib/annulation-job";
+import { contexteDuJob, executionAbandonnee } from "@/server/queue/lib/signal-job";
 import { existsSync } from "node:fs";
 import { lookup } from "node:dns/promises";
 import { join } from "node:path";
@@ -208,6 +210,16 @@ export async function appelerPorteReelle(
 
 // ── Points de reprise : brief et faits ──────────────────────────────────────────────────────────
 
+/**
+ * Écriture tardive : refusée seulement si cette exécution a dépassé son délai ET que le job a été
+ * relancé, pour ne pas écraser la relance. Sans relance, le travail déjà payé est enregistré.
+ */
+async function ecraseraitUneRelance(jobId: string): Promise<boolean> {
+  const e = contexteDuJob(jobId);
+  if (!e?.controller.signal.aborted || e.jeton === undefined) return false;
+  return (await etatExecution(jobId, e.jeton)) === "relance";
+}
+
 const ENVELOPPE_VERSION = 1;
 
 interface EnveloppeBrief {
@@ -267,6 +279,7 @@ async function memoriserBrief(jobId: string, brief: BriefPret): Promise<void> {
     brief: enveloppe as never,
   };
   const existant = await ligneBrief(jobId);
+  if (await ecraseraitUneRelance(jobId)) return;
   if (existant) await prisma.contenuBrief.update({ where: { id: existant.id }, data: donnees });
   else await prisma.contenuBrief.create({ data: { jobId, ...donnees } });
 }
@@ -307,6 +320,7 @@ async function fusionnerReprise(
     typeof env["reprise"] === "object" && env["reprise"] !== null
       ? (env["reprise"] as Record<string, unknown>)
       : {};
+  if (await ecraseraitUneRelance(jobId)) return;
   await prisma.contenuBrief.update({
     where: { id: ligne.id },
     data: { brief: { ...env, reprise: fusion(ancienne) } as never },
@@ -346,6 +360,7 @@ async function memoriserDepotSecours(jobId: string, contenu: ContenuARelire): Pr
       ? (ligne.brief as Record<string, unknown>)
       : {};
   const brief = { ...env, depotSecours: { version: 1, contenu } } as never;
+  if (await ecraseraitUneRelance(jobId)) return;
   // Voie dépôt arrêtée avant le dossier de preuves : aucune ligne n'existe encore.
   if (ligne) await prisma.contenuBrief.update({ where: { id: ligne.id }, data: { brief } });
   else await prisma.contenuBrief.create({ data: { jobId, statut: "valide", brief } });
@@ -475,6 +490,7 @@ async function verifierAvantEcriture(): Promise<string | null> {
 }
 
 async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): Promise<void> {
+  if (await ecraseraitUneRelance(jobId)) return;
   // Voie dépôt : R2 n'est jamais lancé, donc aucun brief n'existe : une ligne vide le porte.
   const brief =
     (await ligneBrief(jobId)) ??
@@ -596,7 +612,7 @@ async function journaliser(jobId: string, e: EvenementJournal): Promise<void> {
     par_role: e.parRole,
     ...(e.detail !== undefined ? { detail: e.detail } : {}),
   });
-  if (e.etat === "abandonne") {
+  if (e.etat === "abandonne" && !(await ecraseraitUneRelance(jobId))) {
     await prisma.contenuBrief.updateMany({ where: { jobId }, data: { statut: "abandonne" } });
   }
 }
@@ -793,6 +809,7 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     },
     relireBrief: () => relireBrief(jobId),
     relireFaits: () => relireFaits(jobId),
+    executionAbandonnee,
     memoriserBrief: (_id, brief) => memoriserBrief(jobId, brief),
     memoriserFaits: (_id, faits) => memoriserFaits(jobId, faits),
     memoriserArticle: (_id, article, reecritures, avis, autreMotif) =>

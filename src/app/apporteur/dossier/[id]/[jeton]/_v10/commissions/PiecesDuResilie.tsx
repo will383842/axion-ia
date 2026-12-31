@@ -2,6 +2,7 @@
 // relevés envoyés (pas la grille, réservée au réseau). Mêmes textes et mêmes liens que l'espace actuel ; les routes PDF revérifient
 // l'accès. Composant SERVEUR, sans lecture : tout arrive de la vue.
 
+import { lienTelechargement } from "@/lib/content-disposition";
 import { libelleMois } from "@/features/apporteurs-reseau/autofacture-donnees";
 import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
@@ -27,7 +28,7 @@ function Pdf({
   const href = lienDocument(contexte, chemin);
   if (href === null) return <LienInerte texte={`↓ ${texte}`} />;
   return (
-    <a href={href} target="_blank" rel="noopener" className={LIEN}>
+    <a href={lienTelechargement(href)} target="_blank" rel="noopener" className={LIEN}>
       ↓ {texte}
     </a>
   );

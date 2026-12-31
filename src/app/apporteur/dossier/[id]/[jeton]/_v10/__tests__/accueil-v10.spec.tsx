@@ -753,8 +753,11 @@ describe("Accueil V10 : le contenu", () => {
     h.vigilance = true;
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
     const html = principal(await rendre());
-    expect(html).not.toContain('id="depot"');
-    expect(html).not.toContain('id="compte"');
+    // Les ancres des e-mails : deux liens masqués (`:target`) vers « Mes documents », rien d'autre.
+    for (const ancre of ["depot", "compte"]) {
+      expect(html.match(new RegExp(`id="${ancre}"`, "g"))).toHaveLength(1);
+      expect(html).toMatch(new RegExp(`<a id="${ancre}" href="${BASE}/documents#${ancre}"`));
+    }
     expect(html).not.toContain('id="depot-mock"');
     expect(lignesAFaire(html).join()).toContain(`${BASE}/documents#depot`);
   });

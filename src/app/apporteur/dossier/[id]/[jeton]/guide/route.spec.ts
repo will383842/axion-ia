@@ -6,12 +6,14 @@ vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
   lireDossierParLien: vi.fn(),
+  etatLienDossier: vi.fn(),
   checkRateLimit: vi.fn(),
   r2: vi.fn(),
 }));
 
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: (...a: unknown[]) => h.lireDossierParLien(...a),
+  etatLienDossier: (...a: unknown[]) => h.etatLienDossier(...a),
 }));
 vi.mock("@/lib/r2-storage", () => ({
   isR2Configured: () => true,
@@ -39,6 +41,7 @@ const TAILLE = PDF.byteLength;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.etatLienDossier.mockResolvedValue("invalide");
   h.r2.mockResolvedValue(PDF);
   h.checkRateLimit.mockResolvedValue({ allowed: true });
   h.lireDossierParLien.mockImplementation(async (id: string, jeton: string) =>
@@ -104,6 +107,16 @@ describe("guide/route.ts : 404 neutre, toujours le même", () => {
     const r = await appel("", autre);
     expect(r.status).toBe(404);
     expect(await r.text()).toBe("Introuvable");
+  });
+
+  it("lien PÉRIMÉ : retour à l'accueil du dossier (lien neuf proposé), sans le PDF", async () => {
+    h.lireDossierParLien.mockResolvedValue(null);
+    h.etatLienDossier.mockResolvedValue({ expire: true, versionLien: 1 });
+    const r = await appel();
+    expect(r.status).toBe(307);
+    expect(r.headers.get("Location")).toBe(`/apporteur/dossier/${ID}/${encodeURIComponent(JETON)}`);
+    expect(r.headers.get("Cache-Control")).toContain("no-store");
+    expect(h.r2).not.toHaveBeenCalled();
   });
 
   it("🔴 guide absent de R2 : 404 neutre (jamais de 500)", async () => {
