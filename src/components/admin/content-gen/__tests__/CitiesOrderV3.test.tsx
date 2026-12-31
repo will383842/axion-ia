@@ -216,7 +216,7 @@ describe("CitiesOrderV3 — Sprint v7 Phase 2 commit 1", () => {
 
     expect(pinCityMock).toHaveBeenCalledWith({ slug: "paris", pinned: true });
     await vi.waitFor(() => {
-      expect(toastSuccessMock).toHaveBeenCalled();
+      expect(toastSuccessMock).toHaveBeenCalledWith("paris : épinglée");
     });
   });
 
@@ -235,6 +235,9 @@ describe("CitiesOrderV3 — Sprint v7 Phase 2 commit 1", () => {
 
     await user.click(unpinButton);
     expect(pinCityMock).toHaveBeenCalledWith({ slug: "nantes", pinned: false });
+    await vi.waitFor(() => {
+      expect(toastSuccessMock).toHaveBeenCalledWith("nantes : n'est plus épinglée");
+    });
   });
 
   it("place chaque ville à sa hauteur, sans les empiler en haut de la liste", () => {

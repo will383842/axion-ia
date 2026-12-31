@@ -373,7 +373,7 @@ export function CampaignWizardV2({
 
   async function handleSubmit(action: "draft" | "launch"): Promise<void> {
     if (!state.serviceSector) {
-      toast.error("Choisissez une verticale (étape 2)");
+      toast.error("Choisissez une activité (étape 2)");
       return;
     }
     // « Contenu local » : sans ville, rien de local à écrire. Refus clair, pas de lancement.
@@ -465,7 +465,7 @@ export function CampaignWizardV2({
       // Détail technique en console — le toast porte un message métier fixe,
       // jamais err.message brut.
       console.error("[campaign-wizard] création de campagne en échec :", err);
-      toast.error("Échec de la création de la campagne. Réessayez — détail en console.");
+      toast.error("La campagne n'a pas été créée. Votre saisie est gardée : réessayez.");
       update("submitting", false);
     }
   }
@@ -696,12 +696,12 @@ export function CampaignWizardV2({
           </h2>
 
           <h3 className="mb-[var(--space-admin-2,4px)] text-[length:var(--text-admin-sm)] font-semibold">
-            Verticale Axion-IA *
+            Activité Axion-IA *
           </h3>
           <div
             className="mb-[var(--space-admin-5,12px)] grid grid-cols-1 gap-[var(--space-admin-3,6px)] sm:grid-cols-2 lg:grid-cols-3"
             role="radiogroup"
-            aria-label="Verticale Axion-IA"
+            aria-label="Activité Axion-IA"
           >
             {(
               Object.entries(SERVICE_LABELS) as Array<[ServiceSector, { fr: string; desc: string }]>
@@ -1067,7 +1067,9 @@ export function CampaignWizardV2({
           </h2>
           <dl className="grid grid-cols-1 gap-[var(--space-admin-2,4px)] text-[length:var(--text-admin-sm)] sm:grid-cols-2">
             <div>
-              <dt className="font-medium text-[color:var(--color-admin-fg-soft)]">Verticale</dt>
+              <dt className="font-medium text-[color:var(--color-admin-fg-soft)]">
+                Activité principale
+              </dt>
               <dd className="font-semibold">
                 {state.serviceSector ? SERVICE_LABELS[state.serviceSector].fr : "—"}
               </dd>
@@ -1205,7 +1207,7 @@ export function CampaignWizardV2({
                 return;
               }
               if (state.step === 2 && !canGoStep3) {
-                toast.error("Choisissez une verticale");
+                toast.error("Choisissez une activité");
                 return;
               }
               if (state.step === 3 && refusEtape3) {

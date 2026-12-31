@@ -204,7 +204,7 @@ export function CitiesOrderV3({ initialRows, initialTotal }: Props): React.React
 
       try {
         await pinCity({ slug, pinned: nextPinned });
-        toast.success(nextPinned ? `${slug} épinglé` : `${slug} désépinglé`);
+        toast.success(nextPinned ? `${slug} : épinglée` : `${slug} : n'est plus épinglée`);
       } catch (err) {
         // Détail technique en console, message métier fixe à l'écran.
         setRows(previousRows);
