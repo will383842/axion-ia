@@ -208,7 +208,7 @@ test.describe("Parcours de rendez-vous v2027, aperçu allumé", () => {
     await page.locator('.autres a[href="#candidat"]').click();
     await expect(page.locator("#candidat")).toBeVisible();
     await expect(page.locator("#creneaux")).toBeHidden();
-    await page.locator("#candidat").getByRole("link", { name: "Changer de réponse" }).click();
+    await page.locator("#candidat").getByRole("link", { name: "Revenir au calendrier" }).click();
     await expect(page.locator("#candidat")).toBeHidden();
     await expect(page.locator("#creneaux")).toBeVisible();
   });

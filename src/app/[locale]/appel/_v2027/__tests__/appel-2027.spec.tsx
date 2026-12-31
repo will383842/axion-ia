@@ -114,7 +114,7 @@ describe("écran 1 : créneaux d'office, autres profils, panneaux", () => {
       "#partenaire",
       "#autre",
     ]);
-    expect(texteDe(nav)).toContain("Vous n’êtes pas une entreprise ?");
+    expect(texteDe(nav)).toContain("Votre demande est différente ?");
     expect(html.indexOf('class="autres"')).toBeGreaterThan(html.indexOf('id="creneaux"'));
     // Aucune classe de statistiques sur les choix, aucun script.
     expect(nav).not.toMatch(/plausible|<script/);
@@ -141,7 +141,7 @@ describe("écran 1 : créneaux d'office, autres profils, panneaux", () => {
         "#creneaux",
       ]);
       expect(texteDe(p)).toContain(contenu.AIGUILLE.reserve);
-      expect(texteDe(p)).toContain("Changer de réponse");
+      expect(texteDe(p)).toContain("Revenir au calendrier");
       expect(p).not.toMatch(/class="hre"|<form/);
     }
   });
