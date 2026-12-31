@@ -56,10 +56,12 @@ import { sha256Offre } from "@/server/qualiopi/devis/offre-calculs";
 import { offreDevisV1 } from "@/server/qualiopi/devis/offre-devis";
 import type { OffreAffichee } from "@/server/qualiopi/devis/choix-affichage";
 import { codeRequis } from "@/server/qualiopi/documents/signature/contrat-cadre-signature";
+import { numerosInsecables } from "@/components/portail/numeros-insecables";
 import { PieceSignatureForm } from "@/components/portail/PieceSignatureForm";
 import { lienTelechargement } from "@/lib/content-disposition";
 import { prisma } from "@/lib/prisma";
 import { estEmailSimple } from "@/lib/email-simple";
+import { telephoneAffiche } from "@/lib/telephone-affiche";
 import { pageNouvelle } from "@/lib/refonte/choix";
 type Ecrans2027 = typeof import("../../_v2027/Ecrans");
 
@@ -145,6 +147,8 @@ function Message({
   // Pas de lien `mailto:` pour une adresse qui n'a pas une forme simple (injection de paramètres).
   const email = estEmailSimple(emailBrut) ? emailBrut : "";
   const telephone = contact?.telephone.trim() ?? "";
+  // Lu « 07 43 61 38 73 » ; le lien `tel:` garde le numéro d'origine.
+  const telephoneLu = telephoneAffiche(telephone);
   if (nouveau) {
     return (
       <nouveau.MessageSigner2027
@@ -163,7 +167,7 @@ function Message({
             <p className="micro">
               {email !== "" ? <a href={`mailto:${email}`}>{email}</a> : null}
               {email !== "" && telephone !== "" ? " · " : ""}
-              {telephone !== "" ? <a href={hrefTel(telephone)}>{telephone}</a> : null}
+              {telephone !== "" ? <a href={hrefTel(telephone)}>{telephoneLu}</a> : null}
             </p>
           ) : undefined
         }
@@ -173,7 +177,7 @@ function Message({
   return (
     <div className="mx-auto w-full max-w-md px-4 py-16">
       <h1 className="text-fg text-lg font-semibold">{titre}</h1>
-      <p className="text-fg-soft mt-2 text-sm">{detail}</p>
+      <p className="text-fg-soft mt-2 text-sm">{numerosInsecables(detail)}</p>
       {pdfHref !== undefined && (
         <p className="mt-4 text-sm">
           <a
@@ -198,7 +202,7 @@ function Message({
           )}
           {telephone !== "" && (
             <a href={hrefTel(telephone)} className="underline underline-offset-4">
-              {telephone}
+              {telephoneLu}
             </a>
           )}
         </p>

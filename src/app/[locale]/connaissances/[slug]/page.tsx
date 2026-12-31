@@ -121,6 +121,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ),
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
+    // `article:published_time` / `modified_time`, comme le blog et les actualités : les dates de la
+    // fiche, celles du JSON-LD et de la page. Date absente : balise absente, jamais de repli.
+    article: {
+      ...(entry.publishedAt ? { publishedTime: entry.publishedAt.toISOString() } : {}),
+      ...(entry.updatedAt ? { modifiedTime: entry.updatedAt.toISOString() } : {}),
+    },
   });
   // Balise `<title>` seule : 60 signes au plus, marque comprise. Le titre de l'aperçu social (OG) ne change pas.
   meta.title = { absolute: titreDePage(titreSource, slug.startsWith("kb-fact-")) };

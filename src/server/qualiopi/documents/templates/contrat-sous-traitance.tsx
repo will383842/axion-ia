@@ -18,7 +18,7 @@
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
+import { Document, Text, View } from "@react-pdf/renderer";
 import {
   QualiopiPage,
   DocSection,
@@ -28,8 +28,9 @@ import {
   LegalCallout,
   SignatureZone,
   pdfStyles,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
+import { ContratSousTraitancePdf as ContratSousTraitancePremierDessin } from "./archives/contrat-sous-traitance.v2-premier-dessin";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================
@@ -81,19 +82,24 @@ export interface ContratSousTraitanceData {
    * et la pièce qu'on lui remettait affichait encore des cadres vides.
    */
   signatures?: PreuvesParPartie;
+  /**
+   * REFONTE-513 — posé à l'ÉMISSION : `3` = nouveau dessin (charte v3). Absent : pièce émise avant,
+   * rejouée avec le premier dessin (`archives/contrat-sous-traitance.v2-premier-dessin.tsx`). La
+   * version imprimée reste la 2 : la 3 est déjà celle du contrat-cadre arrêté.
+   */
+  dessin?: 3;
 }
 
 // ============================================================
 // Composant
 // ============================================================
 
-export function ContratSousTraitancePdf({
-  data,
-  identite,
-}: {
+export function ContratSousTraitancePdf(props: {
   data: ContratSousTraitanceData;
   identite: OrganismeIdentite;
 }): React.ReactElement {
+  const { data, identite } = props;
+  if (data.dessin !== 3) return <ContratSousTraitancePremierDessin {...props} />;
   const missions = data.missions.length > 0 ? data.missions : ["Missions à préciser."];
   const dureeValeur = data.dateFin
     ? `Du ${data.dateDebut} au ${data.dateFin}`
@@ -408,39 +414,42 @@ export function ContratSousTraitancePdf({
           </Text>
         </DocSection>
 
-        {/* 13. Droit applicable */}
-        <DocSection title="13. Droit applicable et différends">
-          <Text style={pdfStyles.paragraph}>
-            Le présent contrat est régi par le droit français. En cas de différend relatif à sa
-            formation, son exécution ou son interprétation, les parties s&apos;efforceront de
-            trouver une solution amiable. À défaut d&apos;accord dans un délai de trente (30) jours
-            à compter de la première notification écrite, le litige sera porté devant le tribunal
-            compétent du ressort du siège de l&apos;organisme.
-          </Text>
-        </DocSection>
+        {/* La section 13 accompagne les signatures : jamais une page de cadres seuls. */}
+        <View wrap={false}>
+          {/* 13. Droit applicable */}
+          <DocSection title="13. Droit applicable et différends">
+            <Text style={pdfStyles.paragraph}>
+              Le présent contrat est régi par le droit français. En cas de différend relatif à sa
+              formation, son exécution ou son interprétation, les parties s&apos;efforceront de
+              trouver une solution amiable. À défaut d&apos;accord dans un délai de trente (30)
+              jours à compter de la première notification écrite, le litige sera porté devant le
+              tribunal compétent du ressort du siège de l&apos;organisme.
+            </Text>
+          </DocSection>
 
-        {/* 14. Signatures */}
-        {/* « Fait à » = ville du siège — même raisonnement que la convention : un
+          {/* 14. Signatures */}
+          {/* « Fait à » = ville du siège — même raisonnement que la convention : un
             blanc sur une pièce signée électroniquement reste vide pour toujours. */}
-        <DocSection title="14. Signatures">
-          <SignatureZone
-            intro="Le présent contrat est établi en deux exemplaires originaux, un pour chaque partie."
-            faitLe={`${identite.rcsVille || "_________________________"}, le ${data.dateContrat}`}
-            parties={[
-              {
-                titre: "Pour l'organisme de formation",
-                signature: data.signatures?.axionia ?? null,
-                nom: identite.raisonSociale || "Axion-IA SAS",
-              },
-              {
-                titre: "Le sous-traitant",
-                signature: data.signatures?.sous_traitant ?? null,
-                nom: data.sousTraitant.nom,
-                mention: "Nom, qualité, signature et cachet",
-              },
-            ]}
-          />
-        </DocSection>
+          <DocSection title="14. Signatures">
+            <SignatureZone
+              intro="Le présent contrat est établi en deux exemplaires originaux, un pour chaque partie."
+              faitLe={`${identite.rcsVille || "_________________________"}, le ${data.dateContrat}`}
+              parties={[
+                {
+                  titre: "Pour l'organisme de formation",
+                  signature: data.signatures?.axionia ?? null,
+                  nom: identite.raisonSociale || "Axion-IA SAS",
+                },
+                {
+                  titre: "Le sous-traitant",
+                  signature: data.signatures?.sous_traitant ?? null,
+                  nom: data.sousTraitant.nom,
+                  mention: "Nom, qualité, signature et cachet",
+                },
+              ]}
+            />
+          </DocSection>
+        </View>
       </QualiopiPage>
     </Document>
   );

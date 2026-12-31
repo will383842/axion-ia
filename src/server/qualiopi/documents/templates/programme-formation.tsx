@@ -20,6 +20,7 @@ import React from "react";
 import { View, Document } from "@react-pdf/renderer";
 import * as V3 from "../charte/v3/formation";
 import { CHARTE3_COULEURS as C } from "../charte/v3/couleurs";
+import { mm } from "../charte/v3/typo";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { formaterDuree, type ModuleProgramme } from "@/server/qualiopi/documents/programme-modules";
 import { programmeImprimable } from "@/server/qualiopi/documents/texte-imprime";
@@ -114,14 +115,21 @@ function CarteModule({
   });
   const [premiere, ...suite] = sequences;
   const tete = `${titreSeul} ${premiere ?? ""}`;
+  // La marge basse voyage avec la dernière séquence : laissée à la carte, elle passait seule à la
+  // page suivante et y laissait un liseré de couleur vide (REFONTE-511).
+  const derniere = suite.pop();
   return (
-    <V3.Carte teinte={teinte} insecable={false} style={enColonne ? { flex: 1 } : {}}>
+    <V3.Carte
+      teinte={teinte}
+      insecable={false}
+      style={enColonne ? { flex: 1 } : { paddingBottom: 0 }}
+    >
       {/* Le titre et la première séquence vont ensemble : jamais un titre seul en bas de page. */}
       <View wrap={!V3.court(tete)} minPresenceAhead={40}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", columnGap: 6 }}>
           <View style={{ flex: 1 }}>
             <V3.T style={[V3.styles.libelle, { color: couleur, fontSize: 10 }]}>
-              {`Module ${rang + 1} —`}
+              {`Module ${rang + 1}`}
             </V3.T>
             <V3.T style={V3.styles.carteTitre}>{titreSeul}</V3.T>
             {duree !== null ? (
@@ -135,6 +143,13 @@ function CarteModule({
         {premiere !== undefined ? <V3.Puces couleur={couleur} items={[premiere]} /> : null}
       </View>
       <V3.Puces couleur={couleur} items={suite} />
+      {derniere !== undefined ? (
+        <View wrap={!V3.court(derniere)} style={enColonne ? {} : { paddingBottom: mm(3) }}>
+          <V3.Puces couleur={couleur} items={[derniere]} />
+        </View>
+      ) : (
+        <View style={enColonne ? {} : { height: mm(3) }} />
+      )}
     </V3.Carte>
   );
 }
@@ -275,9 +290,22 @@ export function ProgrammeFormationPdf({
     />
   );
   const carteObjectifs = (
-    <V3.Carte teinte="anis" insecable={objectifsCourts}>
+    <V3.Carte
+      teinte="anis"
+      insecable={objectifsCourts}
+      {...(objectifsCourts ? {} : { style: { paddingBottom: 0 } })}
+    >
       {data.objectifs.length > 0 ? (
-        <V3.Coches items={data.objectifs} fond={V3.PEP_VERT} />
+        objectifsCourts ? (
+          <V3.Coches items={data.objectifs} fond={V3.PEP_VERT} />
+        ) : (
+          <>
+            <V3.Coches items={data.objectifs.slice(0, -1)} fond={V3.PEP_VERT} />
+            <View wrap={false} style={{ paddingBottom: mm(3) }}>
+              <V3.Coches items={data.objectifs.slice(-1)} fond={V3.PEP_VERT} />
+            </View>
+          </>
+        )
       ) : (
         absent("Objectifs non renseignés au programme de cette action.")
       )}

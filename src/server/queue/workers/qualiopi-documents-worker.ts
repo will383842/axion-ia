@@ -62,6 +62,7 @@ import {
   produireOrganisationAction,
   produireLivretAccueil,
 } from "@/server/qualiopi/documents/production/producteurs";
+import { avecTexteConvocation } from "@/server/qualiopi/convocation-v2/options-texte";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types job
@@ -94,7 +95,11 @@ const PRODUCTEURS: Partial<Record<string, Producteur>> = {
   programme: (_p, sessionId, metadata) => produireProgramme(sessionId, { metadata }),
   reglement_interieur: (_p, sessionId, metadata) =>
     produireReglementInterieur(sessionId, { metadata }),
-  livret_accueil: (_p, sessionId, metadata) => produireLivretAccueil(sessionId, { metadata }),
+  livret_accueil: async (_p, sessionId, metadata) =>
+    produireLivretAccueil(
+      sessionId,
+      await avecTexteConvocation({ type: "livret_accueil", sessionId }, { metadata }),
+    ),
   organisation_action: (_p, sessionId, metadata) =>
     produireOrganisationAction(sessionId, { metadata }),
   positionnement: (_p, sessionId, metadata) => produirePositionnement(sessionId, { metadata }),
@@ -105,7 +110,14 @@ const PRODUCTEURS: Partial<Record<string, Producteur>> = {
     produireConventionTripartite(sessionId, { metadata }),
 
   // Pièces PAR STAGIAIRE — le module pur garantit `enrollmentId` non nul (G4).
-  convocation: (p, _sessionId, metadata) => produireConvocation(p.enrollmentId!, { metadata }),
+  convocation: async (p, _sessionId, metadata) =>
+    produireConvocation(
+      p.enrollmentId!,
+      await avecTexteConvocation(
+        { type: "convocation", enrollmentId: p.enrollmentId! },
+        { metadata },
+      ),
+    ),
   contrat: (p, _sessionId, metadata) => produireContratFormation(p.enrollmentId!, { metadata }),
   grille_evaluation: (p, _sessionId, metadata) =>
     produireGrilleEvaluation(p.enrollmentId!, { metadata }),

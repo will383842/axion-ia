@@ -91,7 +91,8 @@ function empreinte(fichier: string): string {
 
 /** Textes déjà arrêtés ou déjà émis : leur empreinte ne bouge jamais. */
 const EMPREINTES: Readonly<Record<string, string>> = {
-  "contrat-sous-traitance.tsx": "826c87dd9c49c4d2424bfb8a9457e22bd6b99cbb8c14752e6588fb05a01136eb",
+  // REFONTE-513 : nouveau dessin derrière le drapeau `dessin` ; texte et version 2 inchangés.
+  "contrat-sous-traitance.tsx": "f1063da8549cb31439c8087999e6bbd3a4e48f11aed3a63800379ef5f768bb38",
   // Étape 3 du C4 : les textes v3 / v2 vivent désormais dans leurs copies figées, à
   // l'empreinte IDENTIQUE ; les fichiers courants portent la v4 et la v3 (retouchées le
   // 14/10/2026 avant toute signature : paiement 30 jours après l'autofacture).

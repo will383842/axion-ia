@@ -182,7 +182,7 @@ export function LivretAccueilPdf({
               >
                 <V3.Carte teinte="peche" titre="Référent pédagogique" style={colonne}>
                   <V3.Champ libelle="Nom / Prénom" valeur={data.contactPedagogique.nomPrenom} />
-                  <V3.Champ libelle="Email" valeur={data.contactPedagogique.email} />
+                  <V3.Champ libelle="E-mail" valeur={data.contactPedagogique.email} />
                   {data.contactPedagogique.telephone ? (
                     <V3.Champ libelle="Téléphone" valeur={data.contactPedagogique.telephone} />
                   ) : null}
@@ -190,7 +190,7 @@ export function LivretAccueilPdf({
                 {data.contactAdministratif ? (
                   <V3.Carte teinte="rose" titre="Contact administratif" style={colonne}>
                     <V3.Champ libelle="Nom / Prénom" valeur={data.contactAdministratif.nomPrenom} />
-                    <V3.Champ libelle="Email" valeur={data.contactAdministratif.email} />
+                    <V3.Champ libelle="E-mail" valeur={data.contactAdministratif.email} />
                     {data.contactAdministratif.telephone ? (
                       <V3.Champ libelle="Téléphone" valeur={data.contactAdministratif.telephone} />
                     ) : null}
@@ -230,7 +230,7 @@ export function LivretAccueilPdf({
               <V3.Puces
                 couleur={C.framboise}
                 items={[
-                  "Le lien de connexion vous est communiqué par email avant la session.",
+                  "Le lien de connexion vous est communiqué par e-mail avant la session.",
                   "Merci d'activer votre caméra pendant les séquences synchrones.",
                   v2
                     ? "L'émargement se signe pendant chaque demi-journée, en visioconférence, avec le lien personnel de signature reçu par courriel."
@@ -322,7 +322,7 @@ export function LivretAccueilPdf({
                     obligatoire
                   />
                   <V3.Champ
-                    libelle="Email"
+                    libelle="E-mail"
                     valeur={identite.referentHandicapEmail || identite.email || "—"}
                   />
                   {identite.referentHandicapTelephone ? (
@@ -384,11 +384,11 @@ export function LivretAccueilPdf({
                 </V3.T>
                 <V3.Puces
                   items={[
-                    "Par écrit (courrier ou email) auprès de votre référent pédagogique.",
+                    "Par écrit (courrier ou e-mail) auprès de votre référent pédagogique.",
                     "Nous vous accuserons réception sous 5 jours ouvrés et vous apporterons une réponse circonstanciée dans un délai maximum de 15 jours ouvrés.",
                   ]}
                 />
-                <V3.Champ libelle="Email réclamations" valeur={identite.email || "—"} />
+                <V3.Champ libelle="E-mail réclamations" valeur={identite.email || "—"} />
                 {v2 ? (
                   <>
                     {data.formulaireReclamationActif === true ? (

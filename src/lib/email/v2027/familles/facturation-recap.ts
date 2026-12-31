@@ -197,10 +197,8 @@ export function recapFacturation(
         [t.dateEnvoi, p["dateEnvoi"]],
       ]);
     case "convention-envoi":
-      return construire(t.tDocument, [
-        [t.numero, p["numero"]],
-        [t.formation, p["titreFormation"]],
-      ]);
+      // La référence est déjà écrite dans le corps du gabarit : une seule fois dans l'e-mail.
+      return construire(t.tDocument, [[t.formation, p["titreFormation"]]]);
     case "piece-exemplaire-signe":
       return construire(t.tDocument, [
         // Même choix que le gabarit : le numéro de devis, celui que le client connaît, sinon celui de la pièce.

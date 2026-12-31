@@ -38,9 +38,10 @@ import {
   NdaFieldRow,
   SignatureZone,
   pdfStyles,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 import { MENTION_PLAFOND_CANAL_MAISON } from "@/server/qualiopi/documents/signature/mentions-document";
+import { CHARTE3_COULEURS } from "@/server/qualiopi/documents/charte/v3/couleurs";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================
@@ -89,13 +90,16 @@ export interface MandatOpcoData {
   signatures?: PreuvesParPartie;
 }
 
+/** Palette v3, avec le vert des coches (`--color-pep-vert`). */
+const C = { ...CHARTE3_COULEURS, vert: "#1c5b38" } as const;
+
 // ============================================================
 // Styles locaux
 // ============================================================
 
 const local = StyleSheet.create({
   listItem: {
-    fontSize: 10,
+    fontSize: 10.5,
     marginBottom: 2,
     paddingLeft: 8,
   },
@@ -103,7 +107,7 @@ const local = StyleSheet.create({
     fontSize: 8,
     fontStyle: "italic",
     marginBottom: 6,
-    color: pdfStyles.legalNote.color,
+    color: C.doux,
   },
 });
 

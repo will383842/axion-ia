@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Tests — procédure de sous-traitance (indicateur 27).
  *

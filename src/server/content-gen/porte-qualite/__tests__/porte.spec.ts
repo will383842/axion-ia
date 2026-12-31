@@ -82,7 +82,7 @@ describe("note : une seule formule verrouillée", () => {
 describe("réglages (schéma Zod unique)", () => {
   it("les valeurs par défaut sont valides et figées au verdict", () => {
     expect(ReglagesPorteSchema.parse(REGLAGES_PAR_DEFAUT)).toEqual(REGLAGES_PAR_DEFAUT);
-    expect(REGLAGES_PAR_DEFAUT.seuilPublication).toBe(85);
+    expect(REGLAGES_PAR_DEFAUT.seuilPublication).toBe(75);
     expect(REGLAGES_PAR_DEFAUT.seuilBloque).toBe(70);
   });
   it("refuse une clé inconnue et des seuils incohérents", () => {
@@ -156,21 +156,22 @@ describe("décision", () => {
         .verdict,
     ).toBe("bloque");
     expect(
-      evaluerPorte(contenuValide(), contexteValide({ penalites: { ...base, avertissements: 20 } }))
+      evaluerPorte(contenuValide(), contexteValide({ penalites: { ...base, avertissements: 26 } }))
         .verdict,
     ).toBe("a_corriger");
     expect(
-      evaluerPorte(contenuValide(), contexteValide({ penalites: { ...base, avertissements: 15 } }))
+      evaluerPorte(contenuValide(), contexteValide({ penalites: { ...base, avertissements: 25 } }))
         .verdict,
     ).toBe("publiable");
   });
-  it("bornes exactes : note 70 = a_corriger, 85 = publiable, 69 = bloque", () => {
+  it("bornes exactes : note 70 = a_corriger, 75 = publiable, 69 = bloque", () => {
     const n = (p: number) =>
       evaluerPorte(contenuValide(), contexteValide({ penalites: { avertissements: p } }));
     expect(n(30).note).toBe(70);
     expect(n(30).verdict).toBe("a_corriger");
-    expect(n(15).note).toBe(85);
-    expect(n(15).verdict).toBe("publiable");
+    expect(n(25).note).toBe(75);
+    expect(n(25).verdict).toBe("publiable");
+    expect(n(26).verdict).toBe("a_corriger");
     expect(n(31).verdict).toBe("bloque");
   });
   it("réglages illisibles (NaN, clé manquante) : bloque, jamais publiable", () => {

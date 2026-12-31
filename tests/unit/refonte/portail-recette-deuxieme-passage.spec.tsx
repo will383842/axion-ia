@@ -21,11 +21,18 @@ import { SatisfactionPortailForm } from "@/components/portail/SatisfactionPortai
 import { SatisfactionV2PortailForm } from "@/components/portail/SatisfactionV2PortailForm";
 
 const lire = (f: string) => readFileSync(resolve(process.cwd(), f), "utf8");
-const css = lire("public/refonte/pages/espaces-connectes.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const sansCommentaires = (f: string) => lire(f).replace(/\/\*[\s\S]*?\*\//g, "");
+const css = sansCommentaires("public/refonte/pages/espaces-connectes.css");
+// REFONTE-516 : les règles de l'en-tête stagiaire vivent dans `portail.css` (cadre à barre latérale).
+const cssPortail = sansCommentaires("public/refonte/pages/portail.css");
 
 /** Règles posées dans `@media (max-width:<px>)`, tous blocs confondus. */
 const sous = (px: number) =>
-  [...css.matchAll(new RegExp(`@media \\(max-width:${px}px\\)\\{\\n([\\s\\S]*?)\\n\\}`, "g"))]
+  [
+    ...cssPortail.matchAll(
+      new RegExp(`@media \\(max-width:${px}px\\)\\{\\n([\\s\\S]*?)\\n\\}`, "g"),
+    ),
+  ]
     .map((m) => m[1])
     .join("\n");
 
@@ -78,12 +85,12 @@ const declaration = (consentement: boolean) =>
   );
 
 describe("portail 2027, deuxième passage de la recette", () => {
-  it("N1 : l'en-tête stagiaire se resserre sous 390 px, son étiquette n'est plus que lue sous 360 px", () => {
-    expect(sous(389)).toContain(".esp .sh-stag .hd-in{gap:8px;padding:8px 12px}");
+  it("N1 : l'en-tête stagiaire se resserre sous 390 px, son étiquette n'est plus que lue sous 480 px", () => {
+    expect(sous(389)).toContain(".esp .sh-stag .hd{gap:8px;padding:8px 12px}");
     // Sans cette règle, c'est le bloc « Se déconnecter » qui rétrécit, et son bouton sort de l'écran.
-    expect(sous(389)).toContain(".esp .sh-stag .hd-user{flex:none}");
-    expect(sous(359)).toMatch(/\.esp \.sh-stag \.hd-lbl\{position:absolute;width:1px;height:1px/);
-    expect(sous(359)).not.toMatch(/\.hd-lbl\{[^}]*display:none/);
+    expect(sous(860)).toContain(".esp .sh-stag .hd-user{flex:none}");
+    expect(sous(479)).toMatch(/\.esp \.sh-stag \.lab\{position:absolute;width:1px;height:1px/);
+    expect(sous(479)).not.toMatch(/\.lab\{[^}]*display:none/);
   });
 
   it("N2 : aucune étoile vide en gris clair, dans les deux avis", () => {

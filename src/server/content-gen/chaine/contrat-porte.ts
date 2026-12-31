@@ -28,8 +28,12 @@ const estNonBrancheTolere = (id: string): boolean => NON_BRANCHES_TOLERES.includ
 
 // ─── Constantes (valeurs de départ des conceptions) ──────────────────────────
 
-/** Note minimale pour publier (relevée à 90 par la porte si l'indexation est faible). */
-export const SEUIL_PUBLICATION_DEPART = 85;
+/**
+ * Note minimale pour publier. Le relèvement à 90 quand l'indexation est faible
+ * (`seuilPublicationRelevee` et `indexationMinPct`, posés en base par la migration
+ * `porte_qualite`) n'est appliqué par AUCUN code à ce jour.
+ */
+export const SEUIL_PUBLICATION_DEPART = 75;
 /** Sous cette note, le verdict est `bloque`. */
 export const SEUIL_BLOQUE = 70;
 /** C44 : une seule réécriture de FOND par contenu (2 passages au total). Module pur : valeur dupliquée de roles/commun.ts, verrouillée par plafonds-figes.test.ts. */
@@ -418,7 +422,7 @@ export function refusDepuisVerdict(sortie: SortiePorte, ctx: ContexteRefus): Ref
       raison:
         sortie.note < SEUIL_PUBLICATION_DEPART
           ? `Note de ${sortie.note} sur 100, sous le seuil de publication`
-          : `Verdict « ${sortie.verdict} » sans critère en défaut (sortie de la porte incohérente)`,
+          : `Verdict « ${sortie.verdict} » sans critère en défaut (seuil réglé plus haut dans la console, ou sortie de la porte incohérente)`,
       preuve: "",
     });
   }

@@ -7,6 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { FeuilleNav2027 } from "@/components/nav/v2027/FeuilleNav2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
@@ -141,11 +142,24 @@ export interface EntreeNav {
   libelle: string;
   court: string;
   icone: NomIcone;
-  /** Faux : seulement dans la navigation haute (l'onglet « Supports » vit dans « Documents »). */
+  /** Faux : seulement dans la barre latérale (l'onglet « Supports » vit dans « Documents »). */
   onglet?: boolean;
 }
 
-/** Châssis de l'espace stagiaire : navigation haute (ordinateur), quatre onglets bas (téléphone). */
+/** Teinte de chaque rubrique (picto de la barre, bandeau et feuille) : la couleur accompagne toujours un libellé. */
+export const TEINTE_RUBRIQUE: Readonly<Record<string, string>> = {
+  accueil: "t-or",
+  formations: "t-prune",
+  documents: "t-mandarine",
+  supports: "t-vert",
+  compte: "t-peche",
+};
+
+/**
+ * Châssis de l'espace stagiaire, au cadre de l'espace client (`chassis-barre.css`) : barre latérale mocha à partir de
+ * 861 px, barre haute compacte et onglets du bas au téléphone. Un seul `<header>`, donc un seul logo et un seul bouton
+ * de sortie. Sans entrée de navigation : l'écran de refus d'accès, au même dessin.
+ */
 export function ChassisStagiaire({
   children,
   navigation,
@@ -174,25 +188,35 @@ export function ChassisStagiaire({
   const page = (e: EntreeNav) => (e.cle === actif ? ({ "aria-current": "page" } as const) : {});
   const onglet = (e: EntreeNav) =>
     e.cle === actifOnglet ? ({ "aria-current": "page" } as const) : {};
+  const menu = navigation.length > 0;
   return (
     <CadrePage2027 cle="portail">
       <FeuillePage2027 cle="espaces-connectes" />
+      <FeuillePage2027 cle="chassis-barre" />
       <FeuillePage2027 cle="portail" />
       <FeuillePage2027 cle="pages-usage" />
+      {/* Règle commune du trait ondulé sous le mot en italique des titres. */}
+      <FeuilleNav2027 />
       <div className="esp">
         <Sprite />
-        <div className="sh sh-stag">
+        <div className={`sh sh-barre sh-stag ${menu ? "avec-menu" : "sans-menu"}`}>
           <a className="skip" href="#contenu">
             Aller au contenu
           </a>
           <header className="hd">
-            <div className="hd-in">
-              <Logo />
-              <span className="hd-lbl">Espace stagiaire</span>
+            <Logo />
+            <p className="lab">Espace stagiaire</p>
+            {menu ? (
               <nav className="nav-d" aria-label="Mon espace">
                 {navigation.map((e) => (
-                  <a key={e.cle} className="ni" href={e.href} {...page(e)}>
-                    {e.libelle}
+                  <a
+                    key={e.cle}
+                    className={`ni ${TEINTE_RUBRIQUE[e.cle] ?? ""}`}
+                    href={e.href}
+                    {...page(e)}
+                  >
+                    <Ico n={e.icone} />
+                    <span className="lib">{e.libelle}</span>
                     {e.cle === "accueil" && enAttente > 0 ? (
                       // `--n` : la feuille de style en retranche les envois faits sur place, sans JavaScript.
                       <span className="pastille" style={{ "--n": enAttente } as CSSProperties}>
@@ -202,32 +226,65 @@ export function ChassisStagiaire({
                   </a>
                 ))}
               </nav>
-              <div className="hd-user">
-                <span className="av" aria-hidden="true">
-                  {initiales}
-                </span>
-                <span className="hd-nom">{nom}</span>
-                <span className="quit-w">{sortie}</span>
+            ) : null}
+            <div className="bas">
+              <div className="aide-b">
+                <p>Une question ?</p>
+                <Link href="/fr/contact" prefetch={false}>
+                  <Ico n="mail" />
+                  Nous écrire
+                </Link>
               </div>
+              {nom !== "" || sortie ? (
+                <div className="hd-user">
+                  <span className="av" aria-hidden="true">
+                    {initiales}
+                  </span>
+                  <span className="hd-nom">
+                    <b>{nom}</b>
+                  </span>
+                  <span className="quit-w">{sortie}</span>
+                </div>
+              ) : null}
             </div>
           </header>
-          <div className="mn" id="contenu" tabIndex={-1}>
-            {children}
+          <div className="col">
+            <div className="mn" id="contenu" tabIndex={-1}>
+              {children}
+            </div>
+            <Pied complet />
           </div>
-          <Pied complet />
-          <nav className="tabs-m" aria-label="Mon espace">
-            {navigation
-              .filter((e) => e.onglet !== false)
-              .map((e) => (
-                <a key={e.cle} className="tb" href={e.href} {...onglet(e)}>
-                  <Ico n={e.icone} />
-                  <span>{e.court}</span>
-                </a>
-              ))}
-          </nav>
+          {menu ? (
+            <nav className="tabs-m" aria-label="Mon espace">
+              {navigation
+                .filter((e) => e.onglet !== false)
+                .map((e) => (
+                  <a key={e.cle} className="tb" href={e.href} {...onglet(e)}>
+                    <span className="ic">
+                      <Ico n={e.icone} />
+                    </span>
+                    <span>{e.court}</span>
+                  </a>
+                ))}
+            </nav>
+          ) : null}
         </div>
       </div>
     </CadrePage2027>
+  );
+}
+
+/** Date de session en feuille de calendrier. Décorative : la date est toujours écrite en toutes lettres à côté. */
+export function FeuilleDate({ date }: { date: Date }) {
+  const partie = (o: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("fr-FR", { ...o, timeZone: "Europe/Paris" }).format(date);
+  return (
+    <span
+      className="jr"
+      aria-hidden="true"
+      data-mois={partie({ month: "short" })}
+      data-jour={partie({ day: "numeric" })}
+    />
   );
 }
 
@@ -246,7 +303,7 @@ export function EnTete({
 }) {
   if (scene) {
     return (
-      <header className="pt us-tete">
+      <header className={`pt us-tete us-tete--${scene}`}>
         <div className="us-tete-tx">
           {surt ? <p className="surt">{surt}</p> : null}
           <h1>

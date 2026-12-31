@@ -49,6 +49,8 @@ const mockCreneauImporteCount = vi.fn();
 const mockDocumentFindUnique = vi.fn();
 const mockDocumentUpdate = vi.fn();
 const mockAdminUserFindUnique = vi.fn();
+/** L'interrupteur de la convocation v2 : absent (éteint) sauf dans les essais qui le règlent. */
+const mockSettingFindUnique = vi.fn(async (): Promise<unknown> => null);
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -98,7 +100,9 @@ vi.mock("@/lib/prisma", () => ({
     presenceCreneau: {
       count: (...args: unknown[]) => mockCreneauImporteCount(...args),
     },
+    setting: { findUnique: () => mockSettingFindUnique() },
     documentGenere: {
+      findFirst: async () => null,
       findUnique: (...args: unknown[]) => mockDocumentFindUnique(...args),
       update: (...args: unknown[]) => mockDocumentUpdate(...args),
     },
@@ -460,6 +464,23 @@ describe("genererConvocationAction", () => {
     expect(element).toBeDefined();
     // refs pointe la session
     expect(call.refs.sessionId).toBe(SESSION_ID);
+  });
+
+  it("interrupteur v2 actif : le bouton établit le texte v2 et pose sa marque", async () => {
+    mockEnrollmentFindUnique.mockResolvedValue(makeEnrollment());
+    mockSettingFindUnique.mockResolvedValue({ value: { etat: "actif" } });
+    try {
+      await genererConvocationAction({
+        enrollmentId: ENROLLMENT_ID,
+        rectificationMotif: "Texte mis à jour",
+      });
+    } finally {
+      mockSettingFindUnique.mockResolvedValue(null);
+    }
+    expect(donneesPdf<{ versionTexte?: number }>().versionTexte).toBe(2);
+    const call = mockGenerateDocument.mock.calls[0]![0]! as Record<string, unknown>;
+    expect(call["metadata"]).toEqual({ convocationV2: true });
+    expect(call["rectificationMotif"]).toBe("Texte mis à jour");
   });
 
   it("🔴 annonce les horaires RÉELS des journées déclarées", async () => {
@@ -1484,6 +1505,22 @@ describe("genererLivretAccueilAction", () => {
     expect(result).toEqual({ data: { documentId: DOCUMENT_ID, numero: NUMERO } });
     const call = mockGenerateDocument.mock.calls[0]![0]! as { type: string };
     expect(call.type).toBe("livret_accueil");
+  });
+
+  it("interrupteur v2 actif : le livret porte le texte v2 et sa marque", async () => {
+    mockSessionFindUnique.mockResolvedValue({ id: SESSION_ID, coFormateurs: [] });
+    mockSettingFindUnique.mockResolvedValue({ value: { etat: "actif" } });
+    try {
+      await genererLivretAccueilAction({
+        sessionId: SESSION_ID,
+        rectificationMotif: "Texte mis à jour",
+      });
+    } finally {
+      mockSettingFindUnique.mockResolvedValue(null);
+    }
+    expect(donneesPdf<{ versionTexte?: number }>().versionTexte).toBe(2);
+    const call = mockGenerateDocument.mock.calls[0]![0]! as Record<string, unknown>;
+    expect(call["metadata"]).toEqual({ convocationV2: true });
   });
 });
 

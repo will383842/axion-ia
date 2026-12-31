@@ -60,6 +60,10 @@ import {
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
+import {
+  PERIODE_ACOMPTE_SANS_SESSION,
+  periodePrestationDevis,
+} from "@/server/qualiopi/financements/periode-prestation-devis";
 import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { designationFormation } from "@/server/qualiopi/financements/designation-facture";
 import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
@@ -69,6 +73,7 @@ import { versionGabaritDeLaPieceOrigine } from "@/server/qualiopi/documents/vers
 import type { FactureData } from "@/server/qualiopi/documents/templates/facture";
 import { lireAvoirOrigine } from "@/server/qualiopi/financements/avoir-instantane-origine";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
+import { estAcompteDeDevis } from "@/server/qualiopi/financements/facture-libre-pur";
 import { avecVerrouFactureSession } from "@/server/qualiopi/financements/verrou-facture-session";
 import {
   SELECT_REMPLACANTE,
@@ -807,6 +812,9 @@ export async function genererPdfFactureFormation(
       emiseAt: true,
       echeanceAt: true,
       sessionId: true,
+      // Facture faite depuis un devis : pas de `sessionId`, la période se lit sur ses sessions.
+      devisId: true,
+      devis: { select: { numero: true } },
       // 🔴 2026-08-25, cahier D4-3 — la REGENERATION doit rendre la meme piece
       // que l'emission. Sans ces deux champs, un PDF regenere reimprimerait les
       // trois mentions du Code de commerce ENTRE PROFESSIONNELS sur la facture
@@ -992,7 +1000,13 @@ export async function genererPdfFactureFormation(
           select: { dateDebut: true, dateFin: true },
         })
       : null;
-  const periodePrestation = periodePrestationSession(sessionFacture);
+  let periodePrestation = periodePrestationSession(sessionFacture);
+  // Devis : même règle qu'à l'émission (`emettreFactureDevis`).
+  if (facture.sessionId == null && facture.devisId != null) {
+    periodePrestation =
+      (await periodePrestationDevis(prisma, facture.devisId)) ??
+      (estAcompteDeDevis(lignes, facture.devis?.numero) ? PERIODE_ACOMPTE_SANS_SESSION : undefined);
+  }
 
   const factureData: FactureData = {
     numero: facture.numero,

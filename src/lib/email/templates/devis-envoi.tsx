@@ -137,7 +137,11 @@ export function DevisEnvoiEmail({
       title={t.title}
       /* Le pré-en-tête reprenait l'objet mot pour mot. Il porte désormais le
          montant et la date de validité — ce qu'on cherche avant d'ouvrir. */
-      preview={t.preview(field(p, "montantLabel", ""), field(p, "dateValiditeLabel", ""))}
+      preview={t.preview(
+        // Espace insécable pleine avant « € » : une espace fine ou absente s'affiche « 1,00€ ».
+        field(p, "montantLabel", "").replace(/(\d)\s*€/, "$1\u00a0€"),
+        field(p, "dateValiditeLabel", ""),
+      )}
       {...(signatureValide
         ? { cta: { label: t.signCta, href: lienSignature }, ctaSecret: true }
         : {})}

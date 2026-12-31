@@ -60,3 +60,12 @@ describe("positionnement — besoin d'adaptation", () => {
     expect(soumettre.mock.calls[0]?.[0].reponses["besoinAdaptation"]).toBe(true);
   });
 });
+
+describe("positionnement — ponctuation (REFONTE-514)", () => {
+  it("aucun « ? » ne peut partir seul à la ligne", () => {
+    const { form } = monter();
+    const texte = form.textContent ?? "";
+    expect(texte).toContain("d'accès\u00a0?");
+    expect(texte).not.toMatch(/ [?!;]/);
+  });
+});
