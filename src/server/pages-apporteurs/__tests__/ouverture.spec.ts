@@ -122,7 +122,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SENTRY_RELEASE", "");
   vi.stubEnv("APPORTEURS_CONTRAT_2_11", "true");
   vi.stubEnv("APPORTEURS_CONTRAT_2_12", "");
-  vi.stubEnv("APPORTEURS_CONTRAT_2_13", "");
+  vi.stubEnv("APPORTEURS_CONTRAT_2_13", "true");
   vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
 });
 
@@ -181,16 +181,19 @@ describe("ouvrir", () => {
     expect(h.creations).toBe(1);
   });
 
-  it.each(["APPORTEURS_CONTRAT_2_12", "APPORTEURS_CONTRAT_2_13"])(
-    "contrat suivant (%s) : on attend",
-    async (variable) => {
-      vi.stubEnv(variable, "true");
+  it.each(["", "true"])(
+    "contrat précédent (2.13 éteint, 2.12 à « %s ») : on attend",
+    async (valeur) => {
+      vi.stubEnv("APPORTEURS_CONTRAT_2_13", "");
+      vi.stubEnv("APPORTEURS_CONTRAT_2_12", valeur);
       expect(await ouvrirProchainePages(MAINTENANT)).toMatchObject({ code: "contrat" });
       expect(h.creations).toBe(0);
     },
   );
 
   it("contrat lu : 2.9 sans interrupteur", () => {
+    expect(contratActif()).toBe("2.13");
+    vi.stubEnv("APPORTEURS_CONTRAT_2_13", "");
     expect(contratActif()).toBe("2.11");
     vi.stubEnv("APPORTEURS_CONTRAT_2_11", "");
     expect(contratActif()).toBe("2.9");
@@ -213,7 +216,7 @@ describe("ce que la route annonce", () => {
     expect(e.fermees.some((u) => u.endsWith(`/${PRIMES}`))).toBe(true);
     expect(e.prochaine).toMatchObject({ nom: "vague-2" });
     expect(e.prochaine!.sautees).toContain("vdi-ou-apporteur-d-affaires");
-    expect(e).toMatchObject({ mode: "marche", contrat: "2.11" });
+    expect(e).toMatchObject({ mode: "marche", contrat: "2.13" });
   });
 
   it("une ligne forgée pour la 102 ne l'ouvre pas", async () => {
