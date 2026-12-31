@@ -31,6 +31,10 @@ describe.each(["CRM_ESPACE_URL", "CRM_ESPACE_KID", "CRM_ESPACE_SECRET"])("%s", (
   it("n'est montré que « présent » ou « absent » à la lecture", () => {
     const listes = lecture.split("\n").filter((ligne) => ligne.includes(`"${cle}"`));
     expect(listes).toHaveLength(2);
-    expect(listes.some((ligne) => ligne.includes('"APPORTEUR_PAIEMENT_TELEGRAM_ADMINS","TELEGRAM_CHAT_ID'))).toBe(true);
+    expect(
+      listes.some((ligne) =>
+        ligne.includes('"APPORTEUR_PAIEMENT_TELEGRAM_ADMINS","TELEGRAM_CHAT_ID'),
+      ),
+    ).toBe(true);
   });
 });
