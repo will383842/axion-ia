@@ -11,6 +11,8 @@ export interface EntreeGabarit2027 {
   villeNom: string | null;
   releve?: Releve | null;
   pageUrl: string;
+  /** Questions de la FAQ que la page affiche sous le corps (champ FAQ), dans l'ordre. */
+  faqAffichee?: ReadonlyArray<string>;
 }
 
 export interface SortieGabarit2027 {
@@ -36,6 +38,8 @@ export interface SortieGabarit2027 {
   sansSommaire?: boolean;
   /** L'article ne tient pas la promesse de l'étiquette (rien à comparer, aucune option). */
   sansPastille?: boolean;
+  /** La grille pointe vers la FAQ affichée par la page : chaque question y porte `faq-q-N`. */
+  ancresFaq?: boolean;
 }
 
 export type PreparerGabarit2027 = (e: EntreeGabarit2027) => SortieGabarit2027;
