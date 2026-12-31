@@ -83,6 +83,16 @@ export function EtatSondeLivraison({ dernier }: Props): React.ReactElement {
                 </dd>
               </div>
               <div className="flex flex-wrap items-baseline gap-[var(--space-admin-4)]">
+                <dt className="admin-dt">Chaîne des réponses (References)</dt>
+                <dd className="admin-dd min-w-0 break-words">
+                  {v.referencesGardees === undefined || v.referencesGardees === null
+                    ? "non vérifiable"
+                    : v.referencesGardees
+                      ? "gardée par le relais"
+                      : "retirée par le relais"}
+                </dd>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-[var(--space-admin-4)]">
                 <dt className="admin-dt">Délai d’acheminement</dt>
                 <dd className="admin-dd min-w-0 break-words">
                   {v.delaiMs === null ? "non mesuré" : `${Math.round(v.delaiMs / 1000)} s`}
@@ -99,6 +109,13 @@ export function EtatSondeLivraison({ dernier }: Props): React.ReactElement {
       {v && v.problemes.length > 0 ? (
         <ul className="admin-meta-small list-disc pl-[var(--space-admin-5)]">
           {v.problemes.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      ) : null}
+      {v?.informations && v.informations.length > 0 ? (
+        <ul className="admin-meta-small list-disc pl-[var(--space-admin-5)]">
+          {v.informations.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
