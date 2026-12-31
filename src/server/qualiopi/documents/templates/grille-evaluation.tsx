@@ -11,65 +11,10 @@
  */
 
 import React from "react";
-import { Document, View, Text, StyleSheet } from "@react-pdf/renderer";
-import {
-  QualiopiPage,
-  pdfStyles,
-  DocSection,
-  FieldRow,
-  DataTable,
-} from "@/server/qualiopi/documents/base-layout";
+import { Document, View } from "@react-pdf/renderer";
+import * as V3 from "../charte/v3/formation";
+import { CHARTE3_COULEURS as C } from "../charte/v3/couleurs";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
-import { brandColor } from "@/server/qualiopi/brand/brand-tokens";
-
-// ============================================================
-// Styles locaux
-// ============================================================
-
-const localStyles = StyleSheet.create({
-  typeRow: {
-    flexDirection: "row",
-    marginBottom: 12,
-    gap: 16,
-  },
-  typeOption: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  checkBox: {
-    width: 12,
-    height: 12,
-    borderWidth: 1,
-    borderColor: brandColor("border-strong"),
-  },
-  checkBoxChecked: {
-    width: 12,
-    height: 12,
-    borderWidth: 1,
-    borderColor: brandColor("terracotta"),
-    backgroundColor: brandColor("terracotta"),
-  },
-  typeLabel: { fontSize: 10, color: brandColor("fg") },
-  summaryBox: {
-    backgroundColor: brandColor("sand"),
-    borderRadius: 2,
-    padding: 8,
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  levelRow: {
-    flexDirection: "row",
-    marginTop: 8,
-    gap: 12,
-  },
-  levelOption: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  levelLabel: { fontSize: 10, color: brandColor("fg") },
-});
 
 // ============================================================
 // Types
@@ -144,6 +89,112 @@ function computeNiveauGlobal(scores: number[], max: number): string {
 // Composant
 // ============================================================
 
+/** Case à cocher ; cochée : pleine. */
+function Case({ cochee, libelle }: { cochee: boolean; libelle: string }): React.ReactElement {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <View
+        style={{
+          width: 13,
+          height: 13,
+          borderWidth: 0.85,
+          borderColor: cochee ? C.brique : C.doux,
+          borderRadius: 3,
+          backgroundColor: cochee ? C.brique : C.papier,
+          marginRight: 6,
+        }}
+      />
+      <V3.T style={[V3.styles.texte, { marginBottom: 0 }]}>{libelle}</V3.T>
+    </View>
+  );
+}
+
+function Signature({
+  titre,
+  nom,
+  enColonne,
+}: {
+  titre: string;
+  nom: string;
+  enColonne: boolean;
+}): React.ReactElement {
+  return (
+    <View
+      style={{
+        ...(enColonne ? {} : { flex: 1 }),
+        ...(V3.court(nom) ? { minHeight: 74 } : {}),
+        borderWidth: 0.85,
+        borderColor: C.filet,
+        borderRadius: 10,
+        backgroundColor: C.papier,
+        padding: 10,
+      }}
+      wrap={!V3.court(nom)}
+    >
+      <V3.T style={[V3.styles.texte, V3.styles.gras, { fontSize: 9.5 }]}>{titre}</V3.T>
+      <V3.T style={[V3.styles.libelle, { fontSize: 9 }]}>Nom : {nom}</V3.T>
+      <V3.T style={[V3.styles.libelle, { fontSize: 9, marginTop: 4 }]}>Date :</V3.T>
+    </View>
+  );
+}
+
+const COLONNES = [
+  { flex: 4, align: "left" },
+  { flex: 1.4, align: "center" },
+  { flex: 3, align: "left" },
+] as const;
+
+function Ligne({
+  cellules,
+  entete = false,
+}: {
+  cellules: readonly [string, string, string];
+  entete?: boolean;
+}): React.ReactElement {
+  return (
+    <View
+      style={
+        entete
+          ? {
+              flexDirection: "row",
+              backgroundColor: C.briqueProfonde,
+              borderRadius: 7,
+              paddingVertical: 5,
+              paddingHorizontal: 8,
+              columnGap: 6,
+            }
+          : {
+              flexDirection: "row",
+              minHeight: 24,
+              paddingVertical: 4,
+              paddingHorizontal: 8,
+              columnGap: 6,
+              borderBottomWidth: 0.85,
+              borderBottomColor: C.filet,
+            }
+      }
+      wrap={!V3.court(cellules.join(" "))}
+      fixed={entete}
+    >
+      {cellules.map((texte, i) => (
+        <View key={i} style={{ flex: COLONNES[i]!.flex }}>
+          <V3.T
+            style={{
+              fontSize: entete ? 9 : 10,
+              fontWeight: entete || i === 0 ? 800 : 400,
+              color: entete ? C.papier : C.texte,
+              textAlign: COLONNES[i]!.align,
+              lineHeight: 1.35,
+            }}
+          >
+            {texte}
+          </V3.T>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function GrilleEvaluationPdf({
   data,
   identite,
@@ -154,6 +205,34 @@ export function GrilleEvaluationPdf({
   const notedItems = data.competences.filter((c) => c.note !== undefined);
   const scoreTotal = notedItems.reduce((s, c) => s + (c.note ?? 0), 0);
   const scoreMax = data.competences.length * 3;
+  const recommandationsCourtes = V3.court(data.recommandations ?? "");
+  const nomsCourts = V3.court(`${data.nomFormateur} ${data.nomStagiaire}`);
+  const signatures = (
+    <View
+      style={{ flexDirection: nomsCourts ? "row" : "column", columnGap: 8, rowGap: 8 }}
+      wrap={!nomsCourts}
+    >
+      <Signature
+        titre="Signature du formateur / de la formatrice"
+        nom={data.nomFormateur}
+        enColonne={!nomsCourts}
+      />
+      <Signature
+        titre="Signature du / de la stagiaire"
+        nom={data.nomStagiaire}
+        enColonne={!nomsCourts}
+      />
+    </View>
+  );
+  const carteRecommandations = (
+    <V3.Carte
+      titre="Recommandations du formateur"
+      style={{ minHeight: 60 }}
+      insecable={recommandationsCourtes}
+    >
+      {data.recommandations ? <V3.T>{data.recommandations}</V3.T> : null}
+    </V3.Carte>
+  );
   const niveauGlobal = computeNiveauGlobal(
     notedItems.map((c) => c.note ?? 0),
     scoreMax,
@@ -161,121 +240,85 @@ export function GrilleEvaluationPdf({
 
   return (
     <Document>
-      <QualiopiPage
-        docTitle="Grille d'évaluation des compétences"
-        docNumber={data.numero}
-        identite={identite}
-        {...(data.estCopie !== undefined ? { estCopie: data.estCopie } : {})}
-      >
-        {/* Mention indicateur */}
-        <View style={{ marginBottom: 10 }}>
-          <Text style={pdfStyles.legalNote}>
-            Indicateur Qualiopi n°11 — Évaluation des acquis à l'issue de la formation.
-          </Text>
-        </View>
+      {V3.PageFormation({
+        docTitle: "Grille d'évaluation des compétences",
+        titre: { debut: "Grille d'évaluation des", mot: "compétences" },
+        numero: data.numero,
+        identite,
+        hauteurBandeau: 165,
+        ...(data.estCopie !== undefined ? { estCopie: data.estCopie } : {}),
+        children: (
+          <>
+            {/* Mention indicateur */}
+            <V3.T style={[V3.styles.note, { marginTop: 0, marginBottom: 6 }]}>
+              Indicateur Qualiopi n°11 — Évaluation des acquis à l'issue de la formation.
+            </V3.T>
 
-        {/* Type d'évaluation */}
-        <DocSection title="Type d'évaluation">
-          <View style={localStyles.typeRow}>
-            {(["initiale", "en-cours", "finale"] as EvaluationType[]).map((t) => (
-              <View key={t} style={localStyles.typeOption}>
-                <View
-                  style={
-                    data.typeEvaluation === t ? localStyles.checkBoxChecked : localStyles.checkBox
-                  }
-                />
-                <Text style={localStyles.typeLabel}>{TYPE_LABELS[t]}</Text>
+            {/* Type d'évaluation */}
+            <V3.Carte titre="Type d'évaluation">
+              <View style={{ flexDirection: "row", columnGap: 16, marginBottom: 8 }}>
+                {(["initiale", "en-cours", "finale"] as EvaluationType[]).map((t) => (
+                  <Case key={t} cochee={data.typeEvaluation === t} libelle={TYPE_LABELS[t]} />
+                ))}
               </View>
-            ))}
-          </View>
-          <FieldRow label="Formation" value={data.intituleFormation} />
-          <FieldRow label="Date d'évaluation" value={data.dateEvaluation} />
-          <FieldRow label="Stagiaire" value={data.nomStagiaire} />
-          <FieldRow label="Formateur / Formatrice" value={data.nomFormateur} />
-        </DocSection>
+              <V3.Grille colonnes={2}>
+                <V3.Champ libelle="Formation" valeur={data.intituleFormation} />
+                <V3.Champ libelle="Date d'évaluation" valeur={data.dateEvaluation} />
+                <V3.Champ libelle="Stagiaire" valeur={data.nomStagiaire} />
+                <V3.Champ libelle="Formateur / Formatrice" valeur={data.nomFormateur} />
+              </V3.Grille>
+            </V3.Carte>
 
-        {/* Grille des compétences */}
-        <DocSection title="Grille des compétences — Barème : 1 Non acquis | 2 En cours | 3 Acquis">
-          <DataTable
-            columns={[
-              { key: "competence", header: "Compétence", flex: 4 },
-              { key: "note", header: "Note /3", flex: 1, align: "center" },
-              { key: "observations", header: "Observations", flex: 3 },
-            ]}
-            rows={data.competences.map((comp) => ({
-              competence: comp.libelle,
-              note: noteToText(comp.note),
-              observations: comp.observations ?? "",
-            }))}
-            minRowHeight={28}
-          />
+            {/* Grille des compétences */}
+            <V3.TitreSection
+              debut="Grille des compétences — Barème : 1 Non acquis | 2 En cours | 3 Acquis"
+              petit
+            />
+            <View style={{ marginBottom: 8 }}>
+              <Ligne entete cellules={["Compétence", "Note /3", "Observations"]} />
+              {data.competences.map((comp, i) => (
+                // La ligne passe entière à la page suivante, note comprise.
+                <View key={i} wrap={!V3.court(`${comp.libelle} ${comp.observations ?? ""}`)}>
+                  <Ligne
+                    cellules={[comp.libelle, noteToText(comp.note), comp.observations ?? ""]}
+                  />
+                </View>
+              ))}
+            </View>
+            <V3.Carte teinte="safran">
+              <V3.T style={[V3.styles.valeur, { fontSize: 12 }]}>
+                Score total : {notedItems.length > 0 ? String(scoreTotal) : "—"} /{" "}
+                {String(scoreMax)}
+              </V3.T>
+            </V3.Carte>
 
-          {/* Score */}
-          <View style={localStyles.summaryBox}>
-            <Text style={{ fontSize: 10, fontWeight: "bold" }}>
-              Score total : {notedItems.length > 0 ? scoreTotal : "—"} / {scoreMax}
-            </Text>
-          </View>
-        </DocSection>
-
-        {/* Niveau global */}
-        <DocSection title="Niveau global">
-          <View style={localStyles.levelRow}>
-            {(["Non acquis", "Partiellement acquis (50–80 %)", "Acquis"] as const).map((n) => (
-              <View key={n} style={localStyles.levelOption}>
-                <View
-                  style={niveauGlobal === n ? localStyles.checkBoxChecked : localStyles.checkBox}
-                />
-                <Text style={localStyles.levelLabel}>{n}</Text>
+            {/* Niveau global */}
+            <V3.Carte titre="Niveau global" teinte="anis">
+              <View style={{ flexDirection: "row", columnGap: 14 }}>
+                {(["Non acquis", "Partiellement acquis (50–80 %)", "Acquis"] as const).map((n) => (
+                  <Case key={n} cochee={niveauGlobal === n} libelle={n} />
+                ))}
               </View>
-            ))}
-          </View>
-          <View style={{ marginTop: 6 }}>
-            <Text style={{ fontSize: 9, color: brandColor("fg-soft") }}>
-              Seuils : Non acquis {"<"} 50 % | Partiellement acquis 50–80 % | Acquis {">"} 80 %
-            </Text>
-          </View>
-        </DocSection>
+              <V3.T style={V3.styles.note}>
+                Seuils : Non acquis {"<"} 50 % | Partiellement acquis 50–80 % | Acquis {">"} 80 %
+              </V3.T>
+            </V3.Carte>
 
-        {/* Recommandations */}
-        <DocSection title="Recommandations du formateur">
-          <View
-            style={{
-              borderWidth: 1,
-              borderColor: brandColor("border"),
-              minHeight: 50,
-              padding: 6,
-              borderRadius: 2,
-            }}
-          >
-            {data.recommandations ? (
-              <Text style={pdfStyles.paragraph}>{data.recommandations}</Text>
-            ) : null}
-          </View>
-        </DocSection>
-
-        {/* Signatures */}
-        <View style={pdfStyles.signatureZone}>
-          <View style={pdfStyles.signatureBox}>
-            <Text style={{ fontSize: 9, fontWeight: "bold", marginBottom: 4 }}>
-              Signature du formateur / de la formatrice
-            </Text>
-            <Text style={{ fontSize: 8, color: brandColor("fg-soft") }}>
-              Nom : {data.nomFormateur}
-            </Text>
-            <Text style={{ fontSize: 8, color: brandColor("fg-soft"), marginTop: 4 }}>Date :</Text>
-          </View>
-          <View style={pdfStyles.signatureBox}>
-            <Text style={{ fontSize: 9, fontWeight: "bold", marginBottom: 4 }}>
-              Signature du / de la stagiaire
-            </Text>
-            <Text style={{ fontSize: 8, color: brandColor("fg-soft") }}>
-              Nom : {data.nomStagiaire}
-            </Text>
-            <Text style={{ fontSize: 8, color: brandColor("fg-soft"), marginTop: 4 }}>Date :</Text>
-          </View>
-        </View>
-      </QualiopiPage>
+            {/* Courtes, les recommandations restent avec les signatures ; longues, elles se coupent. */}
+            {recommandationsCourtes && nomsCourts ? (
+              <View wrap={false}>
+                {carteRecommandations}
+                {signatures}
+              </View>
+            ) : (
+              <>
+                {carteRecommandations}
+                {signatures}
+              </>
+            )}
+          </>
+        ),
+      })}
     </Document>
   );
 }

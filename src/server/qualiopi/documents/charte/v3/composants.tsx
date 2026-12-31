@@ -105,6 +105,7 @@ export const s = StyleSheet.create({
     paddingHorizontal: mm(5),
     marginBottom: mm(2),
   },
+  carteSerree: { paddingVertical: mm(1.3), marginBottom: mm(1.3) },
   carteAnis: { backgroundColor: C.anis, borderColor: C.anis },
   cartePeche: { backgroundColor: C.pecheClaire, borderColor: C.pecheClaire },
   carteTitre: {
@@ -408,11 +409,14 @@ export function Carte({
   titre,
   teinte,
   insecable = false,
+  serre = false,
   children,
 }: {
   titre?: string;
   teinte?: "anis" | "peche";
   insecable?: boolean;
+  /** Espacements resserrés (autofacture, REFONTE-500). Les corps de texte ne changent pas. */
+  serre?: boolean;
   children?: React.ReactNode;
 }): React.ReactElement {
   const style =
@@ -422,7 +426,7 @@ export function Carte({
         ? [s.carte, s.cartePeche]
         : s.carte;
   return (
-    <View style={style} wrap={!insecable}>
+    <View style={serre ? [style, s.carteSerree].flat() : style} wrap={!insecable}>
       {titre ? <Text style={s.carteTitre}>{titre}</Text> : null}
       {typeof children === "string" ? <Text style={s.texte}>{children}</Text> : children}
     </View>

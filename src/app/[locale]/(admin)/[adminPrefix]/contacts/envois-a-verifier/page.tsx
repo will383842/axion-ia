@@ -10,7 +10,8 @@ import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
-import { gardePage } from "@/server/auth/garde-page";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutVoirEnvoisAVerifier } from "@/server/auth/habilitations";
 import { ENVOIS_AFFICHES, lireEnvoisPieges } from "@/server/securite/envois-pieges-lecture";
 
 export const dynamic = "force-dynamic";
@@ -48,16 +49,8 @@ export default async function EnvoisAVerifierPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutVoirEnvoisAVerifier);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
-  if (acces.role !== "super_admin" && acces.role !== "admin") {
-    return (
-      <AccesRefuse
-        motif="Cet écran est réservé aux administrateurs."
-        retourHref={`/fr/${adminPrefix}`}
-      />
-    );
-  }
 
   const { envois, declenchements, total, depuis, page, pages } = await lireEnvoisPieges(
     Number((await searchParams).page ?? 1),

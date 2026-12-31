@@ -2,11 +2,10 @@
 // super-administrateur et à l'administrateur. Elle n'affirme jamais que tout va bien : elle dit ce
 // qui est enregistré, et ce qu'elle ne sait pas.
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
+import { gardeRole } from "@/server/auth/garde-page";
 import { peutVoirSecurite } from "@/server/auth/habilitations";
 import {
   JOURS_SYNTHESE,
@@ -174,16 +173,8 @@ export default async function PageSecurite({
   params: Promise<{ adminPrefix: string }>;
 }) {
   const { adminPrefix } = await params;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  if (!peutVoirSecurite((session.user as { role?: string }).role)) {
-    return (
-      <AccesRefuse
-        motif="La page « Sécurité » est réservée au super-administrateur et à l'administrateur."
-        retourHref={`/fr/${adminPrefix}`}
-      />
-    );
-  }
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutVoirSecurite);
+  if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
 
   const s = await lireSyntheseSecurite();
   const [valeurSignatures, detailSignatures] = texteSignatures(s.signatures);

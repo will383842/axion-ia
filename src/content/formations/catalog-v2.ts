@@ -261,7 +261,7 @@ const BIEN_COMMENCER_4H: FormationV2 = {
           temps: "12'",
           type: "cadre",
           titre:
-            "Avant de toucher au moindre fichier : les trois régimes d'usage des données (compte grand public, offre entreprise avec engagement de non-réutilisation, environnement validé par votre entreprise), la liste de ce qui ne sort jamais, et pourquoi retirer le nom ne rend pas un document anonyme — un dossier reste identifiable par le croisement de ses autres éléments. Mention du règlement européen sur l'IA : les contenus générés diffusés à des tiers relèvent d'une obligation d'information (voir alerte de relecture juridique)",
+            "Avant de toucher au moindre fichier : les trois régimes d'usage des données (compte grand public, offre entreprise avec engagement de non-réutilisation, environnement validé par votre entreprise), la liste de ce qui ne sort jamais, et pourquoi retirer le nom ne rend pas un document anonyme — un dossier reste identifiable par le croisement de ses autres éléments. Mention du règlement européen sur l'IA : les contenus générés diffusés à des tiers relèvent d'une obligation d'information",
         },
         {
           temps: "30'",

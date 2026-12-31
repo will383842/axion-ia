@@ -513,14 +513,11 @@ export function buildAdminNav(
     readonly apporteursV10?: EntreesApporteursNav | undefined;
     /** « E-mails non rangés » : `false` pour un rôle qui ne peut pas ouvrir l'écran. Absent = présent. */
     readonly emailsNonRanges?: boolean | undefined;
-    /** « Sécurité » : `false` pour un rôle qui ne peut pas ouvrir la page. Absent = présent. */
-    readonly securite?: boolean | undefined;
   } = {},
 ): ReadonlyArray<AdminNavItem> {
   const complet = buildAdminNavSocle(adminPrefix);
   const masques = new Set([
     ...(options.emailsNonRanges === false ? [`/fr/${adminPrefix}/contacts/emails-non-ranges`] : []),
-    ...(options.securite === false ? [`/fr/${adminPrefix}/securite`] : []),
   ]);
   const socle = complet.filter((i) => !masques.has(i.href));
   const items = options.apporteursV10

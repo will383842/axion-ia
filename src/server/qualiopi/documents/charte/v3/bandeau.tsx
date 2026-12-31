@@ -118,10 +118,56 @@ export interface BandeauProps {
   /** Le mot en Fraunces italique : « devis », « facture », « avoir ». */
   mot: string;
   sousTitre: string;
+  /**
+   * REFONTE-505 (autofacture) : l'émetteur est le fournisseur, pas nous. Son nom et ses coordonnées
+   * remplacent le logo. Absent : bandeau inchangé (devis, facture, avoir client…).
+   */
+  emetteur?: EmetteurBandeau;
+}
+
+export interface EmetteurBandeau {
+  nom: string;
+  /** Adresse, identifiant : une ligne par élément, déjà rédigées. */
+  coordonnees: readonly string[];
+}
+
+/** Coupe en deux lignes au plus, à un espace ; le reste entier va sur la seconde. */
+export function deuxLignes(texte: string, max: number): [string, string] {
+  if (texte.length <= max) return [texte, ""];
+  const espace = texte.lastIndexOf(" ", max);
+  const coupe = espace > max / 2 ? espace : max;
+  return [texte.slice(0, coupe).trimEnd(), texte.slice(coupe).trimStart()];
+}
+
+/** Au-delà (bien plus que les 90 caractères attendus), le bandeau abrège : le corps dit tout. */
+const abreger = (texte: string, max: number): string =>
+  texte.length <= max ? texte : `${texte.slice(0, max).trimEnd()}…`;
+
+function BlocEmetteur({ nom, coordonnees }: EmetteurBandeau): React.ReactElement {
+  return (
+    <View style={{ marginBottom: mm(1) }}>
+      <Text
+        style={{
+          fontSize: nom.length <= 45 ? 16 : 12,
+          fontWeight: 800,
+          letterSpacing: -0.2,
+          lineHeight: 1.2,
+          color: C.clair,
+        }}
+      >
+        {abreger(nom, 130)}
+      </Text>
+      {coordonnees.map((ligne, i) => (
+        <Text key={i} style={{ fontSize: 8.5, lineHeight: 1.25, color: C.clair }}>
+          {abreger(ligne, 180)}
+        </Text>
+      ))}
+    </View>
+  );
 }
 
 /** Bandeau de la première page (absolu, en tête de page : il ne prend pas de place dans le flux). */
-export function Bandeau({ titre, mot, sousTitre }: BandeauProps): React.ReactElement {
+export function Bandeau({ titre, mot, sousTitre, emetteur }: BandeauProps): React.ReactElement {
   return (
     <View
       style={{ position: "absolute", top: 0, left: 0, width: mm(LARGEUR_A4), height: M.bandeau }}
@@ -131,31 +177,34 @@ export function Bandeau({ titre, mot, sousTitre }: BandeauProps): React.ReactEle
         <Path d="M0 0H210V47H14A14 14 0 0 1 0 33Z" fill="url(#v3br)" />
         {portail(176, 47, 0.36, true)}
         {portail(149, 47, 0.23, false)}
-        <Path
-          d="M118 14q5-5 10 0t10 0"
-          fill="none"
-          stroke={C.safran}
-          strokeWidth={1}
-          strokeLinecap="round"
-        />
+        {/* Avec un émetteur, le texte occupe toute la largeur jusqu'aux portails : pas de vague. */}
+        {emetteur ? null : (
+          <Path
+            d="M118 14q5-5 10 0t10 0"
+            fill="none"
+            stroke={C.safran}
+            strokeWidth={1}
+            strokeLinecap="round"
+          />
+        )}
       </Svg>
       <View
         style={{
           position: "absolute",
           left: M.margeCote,
-          top: mm(5),
+          top: emetteur ? mm(3.5) : mm(5),
           width: mm(138) - M.margeCote,
         }}
       >
-        <Logo />
+        {emetteur ? BlocEmetteur(emetteur) : <Logo />}
         <Text
           style={{
-            fontSize: 25,
+            fontSize: emetteur ? 20 : 25,
             fontWeight: 800,
             letterSpacing: -1,
             lineHeight: 1.15,
             color: C.clair,
-            marginTop: mm(2),
+            marginTop: emetteur ? 0 : mm(2),
           }}
         >
           {`${titre} `}
@@ -183,7 +232,15 @@ export function Bandeau({ titre, mot, sousTitre }: BandeauProps): React.ReactEle
  * Bandeau réduit des pages suivantes. Fixe et peint AVANT le grand bandeau : sur la première page il
  * est entièrement recouvert, et son texte n'y est pas écrit.
  */
-export function BandeauReduit({ libelle }: { libelle: string }): React.ReactElement {
+export function BandeauReduit({
+  libelle,
+  emetteur,
+}: {
+  libelle: string;
+  /** REFONTE-505 : nom de l'émetteur, à la place du logo. */
+  emetteur?: string;
+}): React.ReactElement {
+  const noms = emetteur === undefined ? null : deuxLignes(emetteur, 72);
   return (
     <View
       style={{
@@ -207,23 +264,54 @@ export function BandeauReduit({ libelle }: { libelle: string }): React.ReactElem
           strokeLinecap="round"
         />
       </Svg>
-      <View style={{ position: "absolute", left: M.margeCote, top: mm(2.2) }}>
-        <Logo />
-      </View>
-      <Text
-        style={{
-          position: "absolute",
-          left: mm(60),
-          width: mm(95),
-          top: mm(5.5),
-          fontSize: 10,
-          fontWeight: 800,
-          color: C.clair,
-          lineHeight: 0,
-        }}
-        render={({ pageNumber }) => (pageNumber > 1 ? libelle : "")}
-        fixed
-      />
+      {noms === null ? (
+        <>
+          <View style={{ position: "absolute", left: M.margeCote, top: mm(2.2) }}>
+            <Logo />
+          </View>
+          <Text
+            style={{
+              position: "absolute",
+              left: mm(60),
+              width: mm(95),
+              top: mm(5.5),
+              fontSize: 10,
+              fontWeight: 800,
+              color: C.clair,
+              lineHeight: 0,
+            }}
+            render={({ pageNumber }) => (pageNumber > 1 ? libelle : "")}
+            fixed
+          />
+        </>
+      ) : (
+        <>
+          {texteReduit(noms[0], 3.2)}
+          {texteReduit(noms[1], 6.8)}
+          {texteReduit(libelle, 11.2)}
+        </>
+      )}
     </View>
+  );
+}
+
+/** Une ligne du bandeau réduit avec émetteur, écrite à partir de la page 2 seulement. */
+function texteReduit(texte: string, haut: number): React.ReactElement {
+  return (
+    <Text
+      style={{
+        position: "absolute",
+        left: M.margeCote,
+        width: mm(145),
+        top: mm(haut),
+        fontSize: 8.5,
+        fontWeight: 800,
+        color: C.clair,
+        // ⚠️ `lineHeight: 0` est VOULU (voir plus haut).
+        lineHeight: 0,
+      }}
+      render={({ pageNumber }) => (pageNumber > 1 ? texte : "")}
+      fixed
+    />
   );
 }

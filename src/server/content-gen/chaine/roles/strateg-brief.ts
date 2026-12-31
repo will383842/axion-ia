@@ -36,6 +36,8 @@ import {
 } from "./pages-reelles";
 import { estAnnulationJob } from "../est-annulation-job";
 import { questionDeLaPage } from "./question-de-page";
+import { estAutonome } from "./question-autonome";
+import { estPageEnAnglais, traductionFidele } from "./page-etrangere";
 import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
 import {
   CONSIGNE_DONNEES,
@@ -1397,8 +1399,15 @@ function valider(
       const page = lues.get(q.reference) ?? "";
       const longue = normaliserTitre(q.question).length >= 15;
       reelle = longue && normaliserTitre(page).includes(normaliserTitre(q.question));
+      // Page en anglais : comparer les mots n'a pas de sens, la question en est la traduction.
+      const etrangere = longue && !reelle && estPageEnAnglais(page);
+      if (etrangere && traductionFidele(q.question, page)) {
+        reelle = true;
+        rapprochee = true;
+        avertissements.push(`question traduite d'une page en langue étrangère : « ${q.question} »`);
+      }
       // Reformulée : la vraie question de la MÊME page, si elle est assez proche.
-      const proche = longue && !reelle ? questionDeLaPage(q.question, page) : null;
+      const proche = longue && !reelle && !etrangere ? questionDeLaPage(q.question, page) : null;
       if (proche !== null) {
         reelle = true;
         rapprochee = true;
@@ -1488,11 +1497,14 @@ function valider(
     ...(s.champSemantique ?? []),
     ...(s.entites ?? []),
   ];
-  const horsDuSujet = new Set<number>(
-    gardees.flatMap((q, i) =>
-      i !== principale && q.origine === "autre-source" && horsSujet(q.question, termes) ? [i] : [],
-    ),
-  );
+  const autres = (test: (question: string) => boolean) =>
+    new Set<number>(
+      gardees.flatMap((q, i) =>
+        i !== principale && q.origine === "autre-source" && test(q.question) ? [i] : [],
+      ),
+    );
+  const horsDuSujet = autres((q) => horsSujet(q, termes));
+  const incomprises = autres((q) => !estAutonome(q));
   const prevoirFaq = (ecartees: ReadonlySet<number>) => {
     const faq = faqDuModele.filter((i) => !ecartees.has(i));
     const couvertes = new Set<number>([...traitees, ...faq]);
@@ -1503,19 +1515,28 @@ function valider(
     completerFaqPrevue(faq, gardees, principale, traitees, ecartees);
     return { faq, nonCouvertes: nonCouvertes.length };
   };
-  let prevue = prevoirFaq(horsDuSujet);
-  // Sous le minimum sans les questions hors sujet : ancien comportement.
-  const sousLeMinimum =
+  // Sous le minimum : les hors sujet reviennent d'abord, les incompréhensibles en dernier recours.
+  const sousLeMinimum = (faq: ReadonlyArray<number>) =>
     new Set(
-      prevue.faq
-        .filter((i) => i !== principale)
-        .map((i) => normaliserTitre(gardees[i]?.question ?? "")),
+      faq.filter((i) => i !== principale).map((i) => normaliserTitre(gardees[i]?.question ?? "")),
     ).size < FAQ_PREVUE_MIN;
-  if (horsDuSujet.size > 0 && sousLeMinimum) prevue = prevoirFaq(new Set());
-  else if (horsDuSujet.size > 0) {
-    avertissements.push(
-      `faq : questions hors sujet écartées (${[...horsDuSujet].map((i) => `« ${gardees[i]!.question} »`).join(" ; ")})`,
-    );
+  let ecartees = new Set<number>([...horsDuSujet, ...incomprises]);
+  let prevue = prevoirFaq(ecartees);
+  for (const repli of [incomprises, new Set<number>()]) {
+    if (ecartees.size === repli.size || !sousLeMinimum(prevue.faq)) break;
+    ecartees = repli;
+    prevue = prevoirFaq(ecartees);
+  }
+  for (const [motif, visees] of [
+    ["hors sujet", [...horsDuSujet].filter((i) => !incomprises.has(i))],
+    ["incompréhensibles seules", [...incomprises]],
+  ] as const) {
+    const sorties = visees.filter((i) => ecartees.has(i));
+    if (sorties.length > 0) {
+      avertissements.push(
+        `faq : questions ${motif} écartées (${sorties.map((i) => `« ${gardees[i]!.question} »`).join(" ; ")})`,
+      );
+    }
   }
   const faqPrevue = prevue.faq;
   // FORME : une question non couverte est ajoutée à la FAQ prévue (avertissement).

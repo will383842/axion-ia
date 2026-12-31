@@ -99,12 +99,11 @@ describe("v2 (charte 2027) : le texte est celui de la v1 archivée, à l'espace 
   for (const cas of CAS_DOCUMENTS) {
     it(cas.nom, () => {
       const v1 = cas.rendre(gabaritArchiveFormation(cas.gabarit, 1) as never);
-      // Attestations et certificat sont passés en v3 (REFONTE-483) : leur v2 est l'archive.
-      const v2 = cas.rendre(
-        (GABARIT_VERSIONS_FORMATION[cas.gabarit] === 3 && cas.gabarit !== "convocation"
-          ? gabaritArchiveFormation(cas.gabarit, 2)
-          : COURANTS[cas.gabarit]) as never,
-      );
+      // Attestations et certificat (REFONTE-483), programme et convocation (REFONTE-493) sont passés au
+      // dessin v3 : la comparaison vise la dernière version en `charte/v1`, archivée ; le dessin v3
+      // est comparé à elle par les mots dans ses propres essais.
+      const derniereV1 = cas.gabarit === "convocation" ? 3 : 2;
+      const v2 = cas.rendre(gabaritArchiveFormation(cas.gabarit, derniereV1) as never);
       const numero = numeroDe(v2);
       const t1 = sansEspace(texteCorps(v1, QualiopiPage as never, numero));
       const t2 = sansEspace(texteCorps(v2, PageCharte as never, numero));
@@ -198,9 +197,9 @@ describe("v2 : pièces d'essai, copie, spécimen et pages", () => {
 });
 
 describe("registre des versions", () => {
-  it("programme en v2, les quatre autres en v3 ; toute version antérieure est archivée", () => {
+  it("convocation en v4, les quatre autres en v3 ; toute version antérieure est archivée", () => {
     for (const [type, version] of Object.entries(GABARIT_VERSIONS_FORMATION)) {
-      expect(version, type).toBe(type === "programme" ? 2 : 3);
+      expect(version, type).toBe(type === "convocation" ? 4 : 3);
       for (let v = 1; v < version; v += 1) {
         expect(gabaritArchiveFormation(type as TypeGabaritFormation, v), type).not.toBeNull();
       }

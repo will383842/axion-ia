@@ -552,7 +552,7 @@ export function VenteWizard({
     // reste orpheline.
     if (chemin === "adaptation" && (adaptation === null || formationId !== adaptation.id)) {
       toast.error(
-        "Chemin adaptation : publiez l'adaptation puis re-sélectionnez-la à l'étape 2 (elle apparaît dans la liste une fois publiée).",
+        "Publiez d'abord l'adaptation, puis choisissez-la à nouveau à l'étape 2 (elle apparaît dans la liste une fois publiée).",
       );
       return;
     }

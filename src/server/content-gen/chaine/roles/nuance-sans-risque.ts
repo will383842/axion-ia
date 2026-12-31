@@ -4,6 +4,7 @@
  * correspond du début à la fin à l'une des `TOURNURES_ADMISES` (liste fermée). Les exclusions et le
  * contexte restent une seconde protection. Au moindre doute : non (la ligne reste bloquante).
  */
+import { decouperEnPhrases } from "./abreviations";
 import { ATTRIBUE } from "../../fact-check/blocs-exemple";
 import { NOMS_D_OUTILS } from "../noms-outils";
 import { nombresDe } from "./nombres";
@@ -264,7 +265,8 @@ interface PhraseLue {
   readonly contexte: ReadonlyArray<string>;
 }
 
-const couper = (t: string): string[] => t.split(/(?<=[.!?…])\s+(?=[«"“(⟦]?\s?\p{Lu})/u);
+const couper = (t: string): string[] =>
+  decouperEnPhrases(t, /(?<=[.!?…])\s+(?=[«"“(⟦]?\s?\p{Lu})/u);
 const lues = (bloc: string, contexte: ReadonlyArray<string>): PhraseLue[] =>
   couper(lisible(bloc)).map((texte) => ({ texte, contexte }));
 

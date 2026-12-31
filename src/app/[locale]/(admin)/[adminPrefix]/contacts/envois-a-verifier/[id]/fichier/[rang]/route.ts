@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { getClientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
+import { peutVoirEnvoisAVerifier } from "@/server/auth/habilitations";
 import { lireCvVerifie, stockageInaccessible } from "@/server/careers/cv-storage";
 import { refusFichierAbsent, refusOuverture } from "@/server/careers/refus-ouverture";
 import { lireFichierGarde } from "@/server/securite/envois-pieges-lecture";
@@ -25,7 +26,7 @@ export async function GET(
   const session = await auth();
   if (!session?.user?.id) return new NextResponse("Unauthorized", { status: 401 });
   const role = (session.user as { role?: string }).role;
-  if (role !== "super_admin" && role !== "admin") {
+  if (!peutVoirEnvoisAVerifier(role)) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 

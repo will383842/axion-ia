@@ -10,6 +10,9 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import { markInboxRead } from "@/features/admin-inbox/reads";
 import {
   AdminPageShell,
@@ -93,6 +96,11 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
   const { adminPrefix, id } = await params;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  // Même règle que `requireAdminRead()`, vérifiée AVANT tout appel de données.
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutOuvrirDossierCandidat);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
 
   const a = await getApplicationDetailAction(id);
   // Boîte de réception (2026-07-29) — « non lu » façon boîte mail : ouvrir la

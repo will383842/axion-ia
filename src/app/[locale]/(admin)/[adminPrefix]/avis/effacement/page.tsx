@@ -1,8 +1,9 @@
 // Effacement des avis d'une personne (droit à l'effacement). Réservé au rôle super_admin.
 // Jamais de suppression de lignes : les avis sont mis à l'écart et les données personnelles vidées.
 
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { estSuperAdmin } from "@/server/auth/habilitations";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { FormEffacement } from "./FormEffacement";
@@ -11,9 +12,10 @@ export const dynamic = "force-dynamic";
 
 export default async function Page({ params }: { params: Promise<{ adminPrefix: string }> }) {
   const { adminPrefix } = await params;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  if ((session.user as { role?: string }).role !== "super_admin") notFound();
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, estSuperAdmin);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
 
   return (
     <AdminPageShell width="wide">

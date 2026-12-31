@@ -25,6 +25,8 @@ import {
 } from "@/server/content-gen/queue/lancement-manuel";
 import type { ResultatLancement } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { requireAdmin } from "./_auth";
+import { refusDeSaisie } from "./_refus-saisie";
+import { VilleSaisieSchema } from "./_ville-saisie";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 // `landing_ville` exclu : CLI-only, hors REGISTRY content-gen (generators/index.ts)
@@ -60,7 +62,7 @@ const EnqueueDirectGenInputSchema = z
   .object({
     contentType: ContentTypeSchema,
     targetSearchIntent: SearchIntentSchema,
-    anchorVilleSlug: z.string().min(1).max(120).optional(),
+    anchorVilleSlug: VilleSaisieSchema.optional(),
     anchorRegionSlug: z.string().min(1).max(120).optional(),
     anchorDepartementCode: z.string().min(2).max(5).optional(),
     primaryKeyword: z.string().max(500).optional(),
@@ -91,7 +93,11 @@ export async function enqueueDirectGen(input: EnqueueDirectGenInput): Promise<Re
   try {
     const session = await requireAdmin();
     // Sprint Final P1-3 — Zod runtime validation.
-    EnqueueDirectGenInputSchema.parse(input);
+    const saisie = EnqueueDirectGenInputSchema.safeParse(input);
+    if (!saisie.success) {
+      return { ok: false, message: refusDeSaisie(saisie.error) };
+    }
+    const ville = saisie.data.anchorVilleSlug;
     const refus = refuserH1Impose(input.contentType, input.primaryKeyword ?? input.title);
     if (refus) return { ok: false, message: refus };
 
@@ -99,7 +105,7 @@ export async function enqueueDirectGen(input: EnqueueDirectGenInput): Promise<Re
     // titre + intention). Avant : tester deux gabarits dans la même minute rendait le job du premier.
     const idemSource = [
       input.contentType,
-      input.anchorVilleSlug ?? "",
+      ville ?? "",
       input.anchorRegionSlug ?? "",
       input.anchorDepartementCode ?? "",
       input.templateId ?? "",
@@ -125,7 +131,7 @@ export async function enqueueDirectGen(input: EnqueueDirectGenInput): Promise<Re
         status: "queued",
         priority: 3, // user-initiated > campagnes (5)
         ...(input.templateId ? { templateId: input.templateId } : {}),
-        ...(input.anchorVilleSlug ? { anchorVilleSlug: input.anchorVilleSlug } : {}),
+        ...(ville ? { anchorVilleSlug: ville } : {}),
         ...(input.anchorRegionSlug ? { anchorRegionSlug: input.anchorRegionSlug } : {}),
         ...(input.anchorDepartementCode
           ? { anchorDepartementCode: input.anchorDepartementCode }

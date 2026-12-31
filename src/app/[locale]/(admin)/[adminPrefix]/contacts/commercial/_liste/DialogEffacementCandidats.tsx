@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { racineConsole } from "@/components/admin/racine-console";
 
 import {
   DETAIL_AUTRE_MIN,
@@ -31,14 +32,6 @@ interface Props {
     readonly reason: string;
     readonly mot: string;
   }) => Promise<string | null>;
-}
-
-/** Racine de la console, porteuse des jetons admin ; <body> seulement si elle est introuvable. */
-function racineConsole(): HTMLElement {
-  return (
-    document.querySelector<HTMLElement>(".admin-layout-v2, .admin-v2, .admin-layout") ??
-    document.body
-  );
 }
 
 /**
