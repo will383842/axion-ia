@@ -56,3 +56,52 @@ describe("portail/acces/[token] — trace d'ouverture", () => {
     expect((await appel()).status).toBe(302);
   });
 });
+
+describe("portail/acces/[token] — destination nommée (REFONTE-517)", () => {
+  const versQuoi = async (requete: string) => {
+    const r = await GET(new NextRequest(`https://axion-ia.com/fr/portail/acces/tok${requete}`), {
+      params: Promise.resolve({ locale: "fr", token: "tok" }),
+    });
+    expect(r.status).toBe(302);
+    return new URL(r.headers.get("location") as string);
+  };
+
+  it("`vers=documents` ouvre « Mes documents », cookie posé et trace faite", async () => {
+    const url = await versQuoi("?vers=documents");
+    expect(url.pathname).toBe("/fr/portail/mon-espace/documents");
+    expect(url.search).toBe("");
+    expect(setPortailCookie).toHaveBeenCalledWith("tok");
+    expect(trace).toHaveBeenCalledWith("t1", expect.any(String));
+  });
+
+  it.each([
+    ["absente", ""],
+    ["vide", "?vers="],
+    ["inconnue", "?vers=formations"],
+    ["casse différente", "?vers=Documents"],
+    ["nom du paramètre en majuscules", "?VERS=documents"],
+    ["répétée", "?vers=documents&vers=documents"],
+    ["répétée et hostile", "?vers=documents&vers=//exemple.test"],
+    ["adresse complète", "?vers=https://exemple.test"],
+    ["adresse sans protocole", "?vers=//exemple.test"],
+    ["remontée de chemin", "?vers=documents/../.."],
+    ["barres encodées", "?vers=%2F%2F"],
+    ["chemin", "?vers=/portail/mon-espace/documents"],
+    ["propriété du prototype", "?vers=__proto__"],
+    ["méthode du prototype", "?vers=toString"],
+  ])("valeur %s : accueil de l'espace, sans erreur", async (_cas, requete) => {
+    const url = await versQuoi(requete);
+    const accueil = await versQuoi("");
+    expect(url.href).toBe(accueil.href);
+    expect(url.pathname).toBe("/fr/portail/mon-espace");
+  });
+
+  it("jeton refusé AVEC `vers` : page de refus, ni cookie ni trace", async () => {
+    verif.mockResolvedValue(null);
+    const url = await versQuoi("?vers=documents");
+    expect(url.pathname).toBe("/fr/portail/acces-invalide");
+    expect(url.search).toBe("");
+    expect(setPortailCookie).not.toHaveBeenCalled();
+    expect(trace).not.toHaveBeenCalled();
+  });
+});

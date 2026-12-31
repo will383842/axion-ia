@@ -37,6 +37,7 @@ import { lienVisioRemis } from "@/server/qualiopi/lieu/format-lieu";
 // « — présentiel — » dans la phrase, jamais l'énumération brute « presentiel ».
 import { libelleModaliteMinuscule } from "@/server/qualiopi/documents/libelles-enumerations";
 import { creerAcces } from "@/server/qualiopi/portail/portail-service";
+import { lienAccesVers } from "@/server/qualiopi/portail/destination-acces";
 import {
   convocationV2Applique,
   cibleEssaiConvocation,
@@ -1132,7 +1133,8 @@ export async function envoyerAttestationDisponible(enrollmentId: string): Promis
 
   const { trainee, session } = enrollment;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
-  const lienPortail = await getOrCreatePortailLien(trainee.id, baseUrl);
+  // Le bouton dit « Télécharger mon document » : il ouvre « Mes documents ».
+  const lienPortail = lienAccesVers(await getOrCreatePortailLien(trainee.id, baseUrl), "documents");
 
   // Détermine le libellé du document selon le résultat d'attestation
   // Enum AttestationResultat : complete | partielle | aucune
