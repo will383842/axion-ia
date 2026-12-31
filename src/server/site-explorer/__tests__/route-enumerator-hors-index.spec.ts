@@ -191,6 +191,7 @@ describe("pages éteintes par un interrupteur", () => {
     ["/fr/espace-client", "espace_client.actif", { etat: "essai" }],
     ["/fr/portail/mon-espace/supports", "qualiopi.pedagogie.actif", { etat: "actif" }],
     ["/formateur/dossier/retrouver", "formateurs.dossier_en_ligne", { actif: true }],
+    ["/fr/reclamations/deposer", "qualiopi.reclamations.actif", { etat: "actif" }],
   ])(
     "%s : éteinte réglage absent, privée réglage allumé, base en panne = on ne conclut rien",
     async (chemin, key, value) => {
@@ -201,6 +202,15 @@ describe("pages éteintes par un interrupteur", () => {
       expect((await lire(chemin)).reason).toBe(RAISONS_HORS_INDEX.privee);
     },
   );
+
+  it("dépôt de réclamation en essai : 404 pour un visiteur anonyme, donc éteinte", async () => {
+    reglages.mockResolvedValue([{ key: "qualiopi.reclamations.actif", value: { etat: "essai" } }]);
+    expect((await lire("/fr/reclamations/deposer")).reason).toBe(RAISONS_HORS_INDEX.eteinte);
+  });
+
+  it("page de travail /design : 404 en ligne, dite éteinte", async () => {
+    expect((await lire("/fr/design")).reason).toBe(RAISONS_HORS_INDEX.eteinte);
+  });
 
   it("les autres pages privées ne dépendent d'aucun de ces réglages", async () => {
     for (const p of ["/fr/portail/demander-acces", "/fr/espace-formateur/connexion"])
