@@ -76,9 +76,9 @@ const FRAGMENTS = [
 ];
 
 describe("conventions : report sans frais à l'initiative de l'organisme (§ 4)", () => {
-  it("versions : convention 13 (report introduit en v12, archivée avec la v11 le 11/12/2026 pour le paragraphe Journée IA), tripartite 10 (v9 archivée)", () => {
-    expect(GABARIT_VERSIONS.convention).toBe(13);
-    expect(GABARIT_VERSIONS.convention_tripartite).toBe(10);
+  it("versions : convention 14 (report introduit en v12 ; dessin accepté et clause de report en v14), tripartite 11", () => {
+    expect(GABARIT_VERSIONS.convention).toBe(14);
+    expect(GABARIT_VERSIONS.convention_tripartite).toBe(11);
     expect(gabaritArchive("convention", 12)).toBeDefined();
     expect(gabaritArchive("convention", 11)).toBeDefined();
     expect(gabaritArchive("convention_tripartite", 9)).toBeDefined();

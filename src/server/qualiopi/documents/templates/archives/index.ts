@@ -57,6 +57,8 @@ import { ConventionPdf as ConventionPdfV10 } from "./convention.v10";
 import { ConventionPdf as ConventionPdfV11 } from "./convention.v11";
 import { ConventionPdf as ConventionPdfV12 } from "./convention.v12";
 import { ConventionTripartitePdf as ConventionTripartitePdfV9 } from "./convention-tripartite.v9";
+import { ConventionPdf as ConventionPdfV13 } from "./convention.v13";
+import { ConventionTripartitePdf as ConventionTripartitePdfV10 } from "./convention-tripartite.v10";
 import { ConventionTripartitePdf as ConventionTripartitePdfV8 } from "./convention-tripartite.v8";
 import { ConventionTripartitePdf as ConventionTripartitePdfV7 } from "./convention-tripartite.v7";
 import { ConventionTripartitePdf as ConventionTripartitePdfV6 } from "./convention-tripartite.v6";
@@ -109,6 +111,10 @@ export const GABARITS_ARCHIVES: Readonly<
       fichier: "convention.v12.tsx",
       Composant: ConventionPdfV12 as unknown as ComposantPiece,
     },
+    13: {
+      fichier: "convention.v13.tsx",
+      Composant: ConventionPdfV13 as unknown as ComposantPiece,
+    },
   },
   convention_tripartite: {
     2: {
@@ -142,6 +148,10 @@ export const GABARITS_ARCHIVES: Readonly<
     9: {
       fichier: "convention-tripartite.v9.tsx",
       Composant: ConventionTripartitePdfV9 as unknown as ComposantPiece,
+    },
+    10: {
+      fichier: "convention-tripartite.v10.tsx",
+      Composant: ConventionTripartitePdfV10 as unknown as ComposantPiece,
     },
   },
   devis: {

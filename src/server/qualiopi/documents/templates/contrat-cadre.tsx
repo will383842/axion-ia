@@ -34,16 +34,19 @@
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
+import { Document, Text, View } from "@react-pdf/renderer";
+import { SignatureZone, type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 import {
-  QualiopiPage,
-  DocSection,
-  BulletList,
-  DataTable,
-  SignatureZone,
-  pdfStyles,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+  Carte,
+  CarteSignatures,
+  PageContrat,
+  Para,
+  Puces,
+  TitreNumerote,
+} from "@/server/qualiopi/documents/charte/v3/contrat";
+import { Tableau } from "@/server/qualiopi/documents/charte/v3/composants";
+import { mm } from "@/server/qualiopi/documents/charte/v3/typo";
+import { ContratCadrePdf as ContratCadrePremierDessin } from "./archives/contrat-cadre.v4-premier-dessin";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================
@@ -106,6 +109,12 @@ export interface ContratCadreData {
     adresseFormateurs: string;
   };
   dateContrat: string;
+  /**
+   * REFONTE-486 — posé à l'ÉMISSION : `3` = dessin accepté (charte v3). Absent : pièce émise avant,
+   * rejouée avec le premier dessin (`archives/contrat-cadre.v4-premier-dessin.tsx`). La version
+   * imprimée reste la 4 : aucun mot ne change.
+   */
+  dessin?: 3;
   /** Preuves de signature apposées, par partie (`sous_traitant`, `axionia`). */
   signatures?: PreuvesParPartie;
 }
@@ -119,6 +128,25 @@ const BLANC = "____________";
 function champ(valeur: string | null | undefined): string {
   const v = typeof valeur === "string" ? valeur.trim() : "";
   return v === "" ? BLANC : v;
+}
+
+/** Largeur d'une carte de partie, en caractères : au-delà, une adresse électronique en sortait. */
+const EMAIL_PAR_LIGNE = 34;
+
+/**
+ * Une adresse électronique est un seul « mot » : très longue, elle est coupée après « @ », « . »,
+ * « - » ou « _ », sans tiret ajouté (REFONTE-507).
+ */
+function emailEnLignes(valeur: string): string {
+  if (valeur.length <= EMAIL_PAR_LIGNE) return valeur;
+  const lignes = [""];
+  for (const morceau of valeur.match(/[^@._-]*[@._-]?/g) ?? []) {
+    for (const bout of morceau.match(new RegExp(`.{1,${EMAIL_PAR_LIGNE}}`, "g")) ?? []) {
+      if (lignes.at(-1)!.length + bout.length > EMAIL_PAR_LIGNE) lignes.push("");
+      lignes[lignes.length - 1] += bout;
+    }
+  }
+  return lignes.filter((l) => l !== "").join("\n");
 }
 
 /** « 1 000 » → « 1 000 € » ; une valeur qui porte déjà son unité reste telle quelle. */
@@ -178,21 +206,97 @@ export function champsManquantsContratCadre(
 // Mise en forme
 // ============================================================
 
-const gras = { fontWeight: "bold" as const };
+const gras = { fontWeight: 700 };
 
 function P({ children }: { children: React.ReactNode }): React.ReactElement {
-  return <Text style={pdfStyles.paragraph}>{children}</Text>;
+  return <Para>{children}</Para>;
 }
 
 function B({ children }: { children: React.ReactNode }): React.ReactElement {
   return <Text style={gras}>{children}</Text>;
 }
 
+/** Teinte du galet d'un article ou d'une annexe, d'après son numéro. */
+function rangDe(titre: string): number {
+  return Number(/\d+/.exec(titre)?.[0] ?? 1) - 1;
+}
+
+/** Article ou annexe : repère en galet, titre, puis le texte sur toute la largeur. */
+function Section({
+  title,
+  nouvellePage = false,
+  children,
+}: {
+  title: string;
+  /** Annexe à tableau : elle ouvre sa page, son titre ne reste jamais sous le tableau d'avant. */
+  nouvellePage?: boolean;
+  children?: React.ReactNode;
+}): React.ReactElement {
+  const [premier, ...suite] = React.Children.toArray(children);
+  const titre = <TitreNumerote titre={title} rang={rangDe(title)} />;
+  // Le titre et le premier alinéa vont ensemble : jamais un titre seul en bas de page. Un premier
+  // élément qui n'est pas un alinéa (tableau, liste, cartes) reste sécable.
+  const alinea = estAlinea(premier);
+  // REFONTE-507 — au moins trois lignes sous le titre : un premier alinéa court emmène le suivant.
+  const second =
+    alinea && longueur(premier) < LONGUEUR_DEUX_LIGNES && estAlinea(suite[0]) ? suite[0] : null;
+  return (
+    <>
+      {nouvellePage ? <View break /> : null}
+      {alinea ? (
+        <View wrap={false}>
+          {titre}
+          {premier}
+          {second}
+        </View>
+      ) : (
+        <>
+          {titre}
+          {premier}
+        </>
+      )}
+      {second === null ? suite : suite.slice(1)}
+      <View style={{ height: mm(2.6) }} />
+    </>
+  );
+}
+
+/** Sous cette longueur, un alinéa ne fait pas trois lignes pleine largeur. */
+const LONGUEUR_DEUX_LIGNES = 200;
+
+/** Nombre de caractères d'un alinéa écrit à la main (chaînes et `Text` imbriqués). */
+function longueur(noeud: React.ReactNode): number {
+  if (typeof noeud === "string" || typeof noeud === "number") return String(noeud).length;
+  if (Array.isArray(noeud)) return noeud.reduce<number>((n, e) => n + longueur(e), 0);
+  if (!React.isValidElement<{ children?: React.ReactNode }>(noeud)) return 0;
+  return longueur(noeud.props.children);
+}
+
+function estAlinea(noeud: React.ReactNode): boolean {
+  return React.isValidElement(noeud) && noeud.type === P;
+}
+
+/** « Terme : définition » : le terme en gras. */
+function Termes({ items }: { items: readonly string[] }): React.ReactElement {
+  return (
+    <>
+      {items.map((item, i) => {
+        const coupure = item.indexOf(" : ");
+        return (
+          <Para key={i}>
+            <Text style={gras}>{item.slice(0, coupure)}</Text>
+            {item.slice(coupure)}
+          </Para>
+        );
+      })}
+    </>
+  );
+}
+
 /**
- * Le contrat est découpé en plusieurs feuillets (`Page` @react-pdf). D'un seul
- * tenant, ses quelque quinze pages font diverger la hauteur du pied de page
- * fixe d'une page à l'autre jusqu'à l'échec du rendu (« unsupported number »).
- * Chaque feuillet reprend en-tête, pied et numérotation continue.
+ * Le contrat entier, sur une seule `Page` @react-pdf qui se découpe seule : plus de sauts forcés
+ * (ils laissaient des pages presque vides). Le premier dessin en avait besoin pour que le pied ne
+ * fasse pas diverger la mise en page ; `pieces-486-rendu.spec.tsx` éprouve des longueurs variées.
  */
 function Feuillet({
   data,
@@ -204,14 +308,22 @@ function Feuillet({
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <QualiopiPage
-      docTitle="Contrat-cadre de sous-traitance de formation"
+    <PageContrat
+      titre={"Contrat-cadre de\nsous-traitance de"}
+      mot="formation"
+      motEnLigne
+      sousTitres={[
+        `N° ${data.numero}`,
+        `Version 4 du ${DATE_ARRET_CONTRAT_CADRE_V4} · Annexe 1 version 2 · Annexe 2 version 2 · Annexe 3 version 1 · Annexe 4 version 1`,
+      ]}
+      hauteur={68}
+      rappel={["Contrat-cadre de sous-traitance de formation", `N° ${data.numero}`]}
       docNumber={data.numero}
       identite={identite}
       {...(data.estCopie ? { estCopie: true as const } : {})}
     >
       {children}
-    </QualiopiPage>
+    </PageContrat>
   );
 }
 
@@ -226,6 +338,8 @@ export function ContratCadrePdf({
   data: ContratCadreData;
   identite: OrganismeIdentite;
 }): React.ReactElement {
+  // Pièce émise avant le dessin accepté : elle se rejoue et se signe avec SON gabarit.
+  if (data.dessin !== 3) return <ContratCadrePremierDessin data={data} identite={identite} />;
   const ind = data.nature === "independant";
   const org = !ind;
   const c = data.cocontractant;
@@ -234,84 +348,64 @@ export function ContratCadrePdf({
   return (
     <Document>
       <Feuillet data={data} identite={identite}>
-        <Text style={pdfStyles.legalNote}>
-          Version 4 du {DATE_ARRET_CONTRAT_CADRE_V4} · Annexe 1 version 2 · Annexe 2 version 2 ·
-          Annexe 3 version 1 · Annexe 4 version 1
-        </Text>
-
-        <DocSection title="Article 1 — Les parties">
-          <P>
-            <B>1.1 Axion.</B> Axion-IA SAS, au capital de {capital(identite.capitalSocial)},
-            immatriculée au RCS de {champ(identite.rcsVille)} sous le numéro {champ(identite.siren)}
-            , dont le siège est situé {champ(identite.adresseSiege)}, représentée par{" "}
-            {champ(identite.representantLegalNom)}, {champ(identite.representantLegalQualite)}.
-            Déclaration d&apos;activité de prestataire de formation enregistrée sous le numéro{" "}
-            {champ(identite.nda)} auprès du préfet de la région{" "}
-            {champ(data.axion.regionDeclaration)}. Cet enregistrement ne vaut pas agrément de
-            l&apos;État.
-            {axionCertifiee
-              ? ` Certification Qualiopi n° ${champ(identite.qualiopi)}, délivrée par ${champ(
-                  data.axion.certificateur,
-                )}, au titre de la catégorie « actions de formation ».`
-              : ""}
-          </P>
-          <P>
-            <B>1.2 Vous.</B>
-          </P>
-          {ind ? (
-            <>
-              {c.societe ? (
+        <Section title="Article 1 — Les parties">
+          <View style={{ flexDirection: "row", columnGap: mm(4), marginBottom: mm(2.6) }}>
+            <View style={{ flex: 1 }}>
+              <Carte style={{ flexGrow: 1 }}>
+                {/* REFONTE-507 — une seule chaîne : découpée en morceaux, la ponctuation passait à la
+                    ligne seule et un tiret s'ajoutait. */}
                 <P>
-                  {champ(c.prenomNom)}, formateur indépendant, exerçant par la société{" "}
-                  {champ(c.societe.denomination)}, {champ(c.societe.forme)}, au capital de{" "}
-                  {capital(c.societe.capital)}, immatriculée sous le numéro SIRET {champ(c.siret)},
-                  dont le siège est situé {champ(c.adresse)}, représentée par {champ(c.prenomNom)},
-                  son dirigeant, qui anime lui-même les formations.
+                  <B>1.1 Axion.</B>
+                  {` Axion-IA SAS, au capital de ${capital(identite.capitalSocial)}, immatriculée au RCS de ${champ(identite.rcsVille)} sous le numéro ${champ(identite.siren)}, dont le siège est situé ${champ(identite.adresseSiege)}, représentée par ${champ(identite.representantLegalNom)}, ${champ(identite.representantLegalQualite)}. Déclaration d'activité de prestataire de formation enregistrée sous le numéro ${champ(identite.nda)} auprès du préfet de la région ${champ(data.axion.regionDeclaration)}. Cet enregistrement ne vaut pas agrément de l'État.${
+                    axionCertifiee
+                      ? ` Certification Qualiopi n° ${champ(identite.qualiopi)}, délivrée par ${champ(data.axion.certificateur)}, au titre de la catégorie « actions de formation ».`
+                      : ""
+                  }`}
                 </P>
-              ) : (
+              </Carte>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Carte teinte="peche" style={{ flexGrow: 1 }}>
                 <P>
-                  {champ(c.prenomNom)}, formateur indépendant, exerçant en entreprise individuelle,
-                  y compris sous le régime de la micro-entreprise, sous le numéro SIRET{" "}
-                  {champ(c.siret)}, à l&apos;adresse professionnelle {champ(c.adresse)}.
+                  <B>1.2 Vous.</B>
                 </P>
-              )}
-              <P>
-                Numéro de déclaration d&apos;activité :{" "}
-                {vide(c.numeroDeclaration)
-                  ? "en cours d'obtention (article 19)."
-                  : `${champ(c.numeroDeclaration)}.`}
-              </P>
-              <P>
-                Numéro de TVA intracommunautaire :{" "}
-                {vide(c.tvaIntracom) ? "sans objet." : `${champ(c.tvaIntracom)}.`}
-              </P>
-              <P>Adresse électronique de contact : {champ(c.email)}.</P>
-            </>
-          ) : (
-            <>
-              <P>
-                {champ(c.societe?.denomination)}, {champ(c.societe?.forme)}, au capital de{" "}
-                {capital(c.societe?.capital)}, immatriculée sous le numéro SIRET {champ(c.siret)},
-                dont le siège est situé {champ(c.adresse)}, représentée par {champ(c.prenomNom)},{" "}
-                {champ(c.qualiteRepresentant)}. Organisme de formation déclaré sous le numéro{" "}
-                {champ(c.numeroDeclaration)} auprès du préfet de la région{" "}
-                {champ(c.regionDeclaration)}. Numéro de TVA intracommunautaire :{" "}
-                {champ(c.tvaIntracom)}. Adresse électronique de contact : {champ(c.email)}.
-              </P>
-              <P>
-                Les personnes qui animent les formations pour votre compte sont appelées «
-                intervenants désignés » (article 7).
-              </P>
-            </>
-          )}
+                {ind ? (
+                  <>
+                    {c.societe ? (
+                      <P>{`${champ(c.prenomNom)}, formateur indépendant, exerçant par la société ${champ(c.societe.denomination)}, ${champ(c.societe.forme)}, au capital de ${capital(c.societe.capital)}, immatriculée sous le numéro SIRET ${champ(c.siret)}, dont le siège est situé ${champ(c.adresse)}, représentée par ${champ(c.prenomNom)}, son dirigeant, qui anime lui-même les formations.`}</P>
+                    ) : (
+                      <P>{`${champ(c.prenomNom)}, formateur indépendant, exerçant en entreprise individuelle, y compris sous le régime de la micro-entreprise, sous le numéro SIRET ${champ(c.siret)}, à l'adresse professionnelle ${champ(c.adresse)}.`}</P>
+                    )}
+                    <P>{`Numéro de déclaration d'activité : ${
+                      vide(c.numeroDeclaration)
+                        ? "en cours d'obtention (article 19)."
+                        : `${champ(c.numeroDeclaration)}.`
+                    }`}</P>
+                    <P>{`Numéro de TVA intracommunautaire : ${
+                      vide(c.tvaIntracom) ? "sans objet." : `${champ(c.tvaIntracom)}.`
+                    }`}</P>
+                    <P>{`Adresse électronique de contact : ${emailEnLignes(champ(c.email))}.`}</P>
+                  </>
+                ) : (
+                  <>
+                    <P>{`${champ(c.societe?.denomination)}, ${champ(c.societe?.forme)}, au capital de ${capital(c.societe?.capital)}, immatriculée sous le numéro SIRET ${champ(c.siret)}, dont le siège est situé ${champ(c.adresse)}, représentée par ${champ(c.prenomNom)}, ${champ(c.qualiteRepresentant)}. Organisme de formation déclaré sous le numéro ${champ(c.numeroDeclaration)} auprès du préfet de la région ${champ(c.regionDeclaration)}. Numéro de TVA intracommunautaire : ${champ(c.tvaIntracom)}. Adresse électronique de contact : ${emailEnLignes(champ(c.email))}.`}</P>
+                    <P>
+                      Les personnes qui animent les formations pour votre compte sont appelées «
+                      intervenants désignés » (article 7).
+                    </P>
+                  </>
+                )}
+              </Carte>
+            </View>
+          </View>
           <P>
             <B>1.3 Établissement en France.</B> Vous déclarez être établi en France. Ce contrat ne
             s&apos;applique pas à un formateur ou à un organisme établi hors de France.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 2 — Les mots du contrat">
-          <BulletList
+        <Section title="Article 2 — Les mots du contrat">
+          <Termes
             items={[
               "Mission : l'animation d'une formation précise, organisée par Axion pour un client, à des dates données.",
               "Proposition : le message par lequel Axion vous propose une mission dans votre espace et par e-mail. Il indique la formation, le client, les dates et horaires, le lieu ou la visio, les honoraires et, s'il y en a un, le forfait de déplacement.",
@@ -324,9 +418,9 @@ export function ContratCadrePdf({
               "Jour ouvré : un jour du lundi au vendredi, hors jours fériés en France métropolitaine.",
             ]}
           />
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 3 — Objet et nature du contrat">
+        <Section title="Article 3 — Objet et nature du contrat">
           <P>
             <B>3.1</B> Ce contrat fixe une fois pour toutes les règles des missions d&apos;animation
             de formation qu&apos;Axion <B>peut</B> vous proposer. À lui seul, il ne crée aucune
@@ -346,9 +440,9 @@ export function ContratCadrePdf({
             <B>3.4</B> Vous exercez en professionnel indépendant, immatriculé à ce titre. Aucun lien
             de subordination n&apos;existe entre vous et Axion.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 4 — Comment une mission est proposée et acceptée">
+        <Section title="Article 4 — Comment une mission est proposée et acceptée">
           <P>
             <B>4.1 La proposition.</B> Axion vous propose une mission dans votre espace et vous en
             informe par e-mail. La proposition indique, <B>avant</B> toute réponse de votre part, la
@@ -388,9 +482,9 @@ export function ContratCadrePdf({
             acceptation ne vous ouvre aucun droit. Un refus notifié après votre acceptation est
             traité comme une annulation par Axion (article 11).
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 5 — La lettre de mission et l'ordre des documents">
+        <Section title="Article 5 — La lettre de mission et l'ordre des documents">
           <P>
             <B>5.1</B> Pour chaque mission acceptée, Axion vous adresse une lettre de mission
             d&apos;une page, dans votre espace et par e-mail. Elle reprend les données de la mission
@@ -417,9 +511,9 @@ export function ContratCadrePdf({
             <B>5.4</B> Une mission non encore confirmée par une lettre de mission signée reste régie
             par ce contrat dès votre acceptation.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 6 — Votre indépendance dans l'exécution">
+        <Section title="Article 6 — Votre indépendance dans l'exécution">
           <P>
             <B>6.1</B> Vous animez la formation selon le programme convenu entre Axion et le client
             et en visant les compétences qu&apos;il décrit. Vous choisissez librement vos méthodes
@@ -441,9 +535,9 @@ export function ContratCadrePdf({
             séquences et ne vous demande aucun compte rendu de votre activité en dehors des pièces
             de l&apos;article 20.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 7 — Qui anime, et le remplacement">
+        <Section title="Article 7 — Qui anime, et le remplacement">
           {ind ? (
             <>
               <P>
@@ -483,9 +577,9 @@ export function ContratCadrePdf({
             pourrez pas animer la mission. Aucune pénalité ni indemnité n&apos;est due du seul fait
             de ce désistement.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 8 — Votre nom et la marque Axion">
+        <Section title="Article 8 — Votre nom et la marque Axion">
           <P>
             <B>8.1</B> Vous intervenez sous votre propre nom
             {org ? " et sous celui de votre organisme" : ""},{" "}
@@ -504,9 +598,9 @@ export function ContratCadrePdf({
             d&apos;Axion ni la marque ou le logo Qualiopi, et vous ne faites aucune mention de
             certification, de label ou de financement liée à Axion.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 9 — Honoraires">
+        <Section title="Article 9 — Honoraires">
           <P>
             <B>9.1</B> Les honoraires sont de <B>350 € HT par journée</B> et de{" "}
             <B>175 € HT par demi-journée</B>. Ils sont les mêmes en présentiel et à distance.
@@ -524,9 +618,9 @@ export function ContratCadrePdf({
             <B>9.4</B> Les montants sont hors taxes. La TVA s&apos;ajoute selon votre régime
             (article 14).
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 10 — Déplacements">
+        <Section title="Article 10 — Déplacements">
           <P>
             <B>10.1</B> Les déplacements dans votre département et les formations à distance sont
             compris dans les honoraires.
@@ -545,9 +639,9 @@ export function ContratCadrePdf({
             <B>10.4</B> Le forfait suit les journées réellement réalisées. Une journée annulée
             n&apos;ouvre pas droit au forfait.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 11 — Annulation et report">
+        <Section title="Article 11 — Annulation et report">
           <P>
             <B>11.1 Annulation par Axion à moins de 72 heures.</B> Si Axion annule une mission
             acceptée, ou certaines de ses journées, moins de 72 heures avant le début de la première
@@ -574,10 +668,8 @@ export function ContratCadrePdf({
             <B>11.6 Force majeure.</B> En cas de force majeure au sens de l&apos;article 1218 du
             code civil, aucune indemnité n&apos;est due de part et d&apos;autre.
           </P>
-        </DocSection>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
-        <DocSection title="Article 12 — Feuilles de présence et service fait">
+        </Section>
+        <Section title="Article 12 — Feuilles de présence et service fait">
           <P>
             <B>12.1</B> Les présences sont attestées par demi-journée. Vous faites signer la feuille
             de présence par les stagiaires et vous la signez.
@@ -591,9 +683,9 @@ export function ContratCadrePdf({
             <B>12.3</B> Le service fait est constaté par les feuilles de présence signées. Les
             journées et demi-journées payées sont celles qui y figurent.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 13 — Facturation par Axion (autofacturation)">
+        <Section title="Article 13 — Facturation par Axion (autofacturation)">
           <P>
             <B>13.1</B> Vous donnez à Axion mandat d&apos;établir en votre nom et pour votre compte
             les factures de vos honoraires, de vos forfaits de déplacement et des sommes de
@@ -620,14 +712,14 @@ export function ContratCadrePdf({
               l&apos;article 16.
             </P>
           ) : null}
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 14 — TVA">
+        <Section title="Article 14 — TVA">
           <P>
             <B>14.1</B> Vous déclarez votre régime de TVA dans votre dossier. L&apos;autofacture
             porte la mention qui y correspond :
           </P>
-          <BulletList
+          <Puces
             items={[
               "franchise en base : « TVA non applicable, art. 293 B du CGI » ;",
               "exonération des prestations de formation professionnelle continue : « Exonération de TVA, art. 261-4-4° a du CGI ». Vous ne choisissez ce régime que si vous disposez d'un numéro de déclaration d'activité et que vous bénéficiez de cette exonération ; vous le déclarez dans votre dossier ;",
@@ -647,9 +739,9 @@ export function ContratCadrePdf({
             disposition qui lui succède, y compris en cas de renumérotation ou de transfert dans un
             autre code.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 15 — Facture électronique">
+        <Section title="Article 15 — Facture électronique">
           <P>
             <B>15.1</B> Axion reçoit et émet ses factures par la plateforme agréée qu&apos;elle a
             choisie, actuellement Tiime.
@@ -668,9 +760,9 @@ export function ContratCadrePdf({
             <B>15.3</B> Vous indiquez à Axion la plateforme agréée que vous avez choisie pour
             recevoir vos factures et vous tenez à jour votre adresse de facturation.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 16 — Paiement">
+        <Section title="Article 16 — Paiement">
           <P>
             <B>16.1 Date limite.</B> Axion établit votre autofacture dès que tout est complet : vos
             feuilles de présence contresignées (article 12) et, pour le dernier mois de la mission,
@@ -726,9 +818,9 @@ export function ContratCadrePdf({
             honoraires qu&apos;elle vous verse, dans les conditions de l&apos;article 240 du code
             général des impôts.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 17 — Coordonnées bancaires">
+        <Section title="Article 17 — Coordonnées bancaires">
           <P>
             <B>17.1</B> Les virements sont faits sur le compte{" "}
             {org ? "au nom de l'organisme" : "à votre nom"} déclaré dans votre dossier.
@@ -740,9 +832,9 @@ export function ContratCadrePdf({
             que ce changement n&apos;est pas confirmé, les virements continuent vers l&apos;ancien
             compte.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 18 — Pièces à fournir et à tenir à jour">
+        <Section title="Article 18 — Pièces à fournir et à tenir à jour">
           <P>
             <B>18.1</B> Les pièces nécessaires pour vous confier une mission, le moment où elles
             sont demandées et leur durée de validité figurent à l&apos;annexe 2.
@@ -758,7 +850,7 @@ export function ContratCadrePdf({
             vous prévient avant la fin de validité de votre attestation. À partir du seuil, tant
             qu&apos;une attestation à jour manque :
           </P>
-          <BulletList
+          <Puces
             items={[
               "aucune nouvelle mission ne vous est proposée ;",
               "les virements attendent le dépôt d'une attestation à jour (article 16.7) ;",
@@ -789,9 +881,9 @@ export function ContratCadrePdf({
             vous n&apos;en détenez pas. Axion vous la conseille. Elle n&apos;est pas une condition
             de ce contrat ni des missions.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 19 — Numéro de déclaration d'activité">
+        <Section title="Article 19 — Numéro de déclaration d'activité">
           <P>
             <B>19.1</B> Le numéro de déclaration d&apos;activité est celui que la préfecture de
             région attribue à un prestataire de formation (articles L6351-1 et suivants du code du
@@ -818,9 +910,9 @@ export function ContratCadrePdf({
             <B>19.5</B> Vous informez Axion sans attendre si votre numéro devient caduc, notamment
             faute de bilan pédagogique et financier annuel, ou s&apos;il est annulé.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 20 — Engagements qualité">
+        <Section title="Article 20 — Engagements qualité">
           <P>
             <B>20.1</B> Axion est l&apos;organisme qui organise la formation et qui en répond devant
             le client. Aucune certification Qualiopi ne vous est demandée. Vous concourez, pour les
@@ -830,7 +922,7 @@ export function ContratCadrePdf({
           <P>
             <B>20.2</B> Pour chaque mission, vous :
           </P>
-          <BulletList
+          <Puces
             items={[
               "animez la formation conformément au programme et aux compétences visées ;",
               "tenez compte des adaptations qu'Axion vous signale pour une personne en situation de handicap, avec les moyens que vous jugez adaptés ;",
@@ -850,9 +942,9 @@ export function ContratCadrePdf({
             <B>20.4</B> Vous permettez à Axion de présenter ces pièces à son organisme certificateur
             et aux autorités de contrôle.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 21 — Présentation de la méthode Axion">
+        <Section title="Article 21 — Présentation de la méthode Axion">
           <P>
             <B>21.1</B> Après la prise d&apos;effet du contrat, Axion peut vous proposer une
             présentation de sa méthode et de ses supports. Elle est <B>facultative</B>.
@@ -866,9 +958,9 @@ export function ContratCadrePdf({
             <B>21.3</B> Ce que vous apprenez lors de cette présentation est couvert par
             l&apos;article 22.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 22 — Confidentialité">
+        <Section title="Article 22 — Confidentialité">
           <P>
             <B>22.1</B> Cet article s&apos;applique dès votre signature, avant même la
             contresignature d&apos;Axion et donc avant toute présentation de la méthode.
@@ -895,10 +987,8 @@ export function ContratCadrePdf({
             fin du contrat, vous rendez ou détruisez les documents confidentiels d&apos;Axion, sauf
             ceux qu&apos;une loi vous impose de garder.
           </P>
-        </DocSection>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
-        <DocSection title="Article 23 — Propriété intellectuelle">
+        </Section>
+        <Section title="Article 23 — Propriété intellectuelle">
           <P>
             <B>23.1 Vos supports restent les vôtres.</B> Vous restez titulaire de tous vos droits
             sur les supports, exercices et contenus que vous créez ou apportez, qu&apos;ils existent
@@ -908,7 +998,7 @@ export function ContratCadrePdf({
             <B>23.2 Ce que vous autorisez.</B> Pour chaque mission, vous autorisez gratuitement
             Axion, sans exclusivité :
           </P>
-          <BulletList
+          <Puces
             items={[
               "à remettre ces supports, sur papier ou en format numérique, aux stagiaires de la formation concernée, pour leur usage personnel ;",
               "à les conserver comme preuves de la formation, et à les présenter à son organisme certificateur, au client, au financeur et aux autorités de contrôle ;",
@@ -926,9 +1016,9 @@ export function ContratCadrePdf({
             usage. Aucune cession n&apos;est consentie par ce contrat, dans un sens comme dans
             l&apos;autre.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 24 — Données personnelles">
+        <Section title="Article 24 — Données personnelles">
           <P>
             <B>24.1 Rôles.</B> Pour les missions, vous traitez des données personnelles pour le
             compte d&apos;Axion, au sens de l&apos;article 28 du règlement (UE) 2016/679 (RGPD).
@@ -938,7 +1028,7 @@ export function ContratCadrePdf({
           <P>
             <B>24.2 Ce qui est traité.</B>
           </P>
-          <BulletList
+          <Puces
             items={[
               "Objet et finalité : l'animation des formations confiées et la constitution de leurs preuves (présence, évaluations, réclamations).",
               "Durée : celle de la mission, augmentée du temps nécessaire pour remettre les pièces à Axion.",
@@ -950,7 +1040,7 @@ export function ContratCadrePdf({
           <P>
             <B>24.3 Vos engagements.</B> Vous :
           </P>
-          <BulletList
+          <Puces
             items={[
               "traitez ces données sur les seules instructions écrites d'Axion, et l'avertissez si une instruction vous semble contraire à la réglementation ;",
               `veillez à ce que toute personne qui y accède${org ? " y compris vos intervenants désignés" : ""} soit tenue à la confidentialité ;`,
@@ -976,9 +1066,9 @@ export function ContratCadrePdf({
             la politique de confidentialité d&apos;Axion, à la section consacrée aux formateurs
             indépendants.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 25 — Prises de vue et interviews filmées">
+        <Section title="Article 25 — Prises de vue et interviews filmées">
           <P>
             <B>25.1</B> Vous ne réalisez aucune photo, vidéo ni enregistrement sonore des stagiaires
             ou des personnels du client, sauf dans le cadre d&apos;une interview filmée organisée
@@ -1003,9 +1093,9 @@ export function ContratCadrePdf({
             qu&apos;avec une autorisation séparée de ce contrat, facultative et que vous pouvez
             retirer à tout moment pour l&apos;avenir.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 26 — Non-sollicitation">
+        <Section title="Article 26 — Non-sollicitation">
           <P>
             <B>26.1</B> Pendant le contrat et pendant <B>12 mois</B> après votre dernière mission,
             vous ne démarchez pas, de votre propre initiative, pour des prestations de formation de
@@ -1022,17 +1112,17 @@ export function ContratCadrePdf({
             <B>26.3</B> En cas de manquement, Axion peut demander réparation du préjudice
             qu&apos;elle prouve.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 27 — Si vous êtes aussi apporteur d'affaires d'Axion">
+        <Section title="Article 27 — Si vous êtes aussi apporteur d'affaires d'Axion">
           <P>
             Si vous êtes aussi apporteur d&apos;affaires d&apos;Axion, aucune commission
             d&apos;apporteur n&apos;est due sur une formation que vous animez vous-même. Vos
             honoraires de formateur pour cette formation restent dus.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 28 — Vos autres activités et vos déclarations">
+        <Section title="Article 28 — Vos autres activités et vos déclarations">
           <P>
             <B>28.1</B> Si vous exercez par ailleurs un emploi, une fonction publique ou un autre
             mandat, vous déclarez que votre activité de formateur indépendant est compatible avec
@@ -1042,7 +1132,7 @@ export function ContratCadrePdf({
           <P>
             <B>28.2</B> À la signature, vous déclarez :
           </P>
-          <BulletList
+          <Puces
             items={[
               "exercer en indépendant, être immatriculé et à jour de vos déclarations sociales et fiscales ;",
               "que les informations et les pièces de votre dossier sont exactes ;",
@@ -1054,9 +1144,9 @@ export function ContratCadrePdf({
           <P>
             <B>28.3</B> Vous informez Axion de tout changement de ces informations.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 29 — Responsabilité et force majeure">
+        <Section title="Article 29 — Responsabilité et force majeure">
           <P>
             <B>29.1</B> Chaque partie répond des dommages directs causés à l&apos;autre par un
             manquement à ce contrat. Le désistement prévu à l&apos;article 7.4 n&apos;est pas un
@@ -1074,9 +1164,9 @@ export function ContratCadrePdf({
             force majeure au sens de l&apos;article 1218 du code civil. La partie empêchée prévient
             l&apos;autre sans attendre.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 30 — Durée, préavis et fin du contrat">
+        <Section title="Article 30 — Durée, préavis et fin du contrat">
           <P>
             <B>30.1</B> Le contrat est conclu pour une durée indéterminée.
           </P>
@@ -1084,7 +1174,7 @@ export function ContratCadrePdf({
             <B>30.2</B> Chaque partie peut y mettre fin à tout moment, sans avoir à se justifier,
             par e-mail ou depuis votre espace, avec un préavis de :
           </P>
-          <BulletList
+          <Puces
             items={[
               "30 jours si la durée de la relation est inférieure à un an à la date de l'envoi ;",
               "60 jours si elle est comprise entre un et deux ans ;",
@@ -1101,7 +1191,7 @@ export function ContratCadrePdf({
             <B>30.4 Fin sans préavis.</B> Axion peut mettre fin au contrat sans préavis, par une
             lettre de fin adressée par e-mail :
           </P>
-          <BulletList
+          <Puces
             items={[
               "si votre entreprise est cessée ou radiée au registre public ;",
               "si votre numéro de déclaration d'activité est caduc ou annulé, ou n'a pas été communiqué dans le délai de l'article 19.4 ;",
@@ -1122,9 +1212,9 @@ export function ContratCadrePdf({
             manquement grave d&apos;Axion, notamment un défaut de paiement à la date limite resté
             sans effet 8 jours après une mise en demeure par e-mail.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 31 — Ce qui continue après la fin du contrat">
+        <Section title="Article 31 — Ce qui continue après la fin du contrat">
           <P>
             Continuent de s&apos;appliquer après la fin du contrat, pour la durée qui leur est
             propre : le paiement des missions réalisées ou maintenues (articles 16 et 30) ; le
@@ -1134,9 +1224,9 @@ export function ContratCadrePdf({
             les vidéos déjà réalisées ; la non-sollicitation (article 26) ; la responsabilité
             (article 29) ; les articles 34 et 35.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 32 — Nouvelles versions du contrat">
+        <Section title="Article 32 — Nouvelles versions du contrat">
           <P>
             <B>32.1</B> Chaque version du contrat porte un numéro et une date. La version que vous
             signez est conservée telle quelle.
@@ -1160,9 +1250,9 @@ export function ContratCadrePdf({
             antérieur entre les parties ayant le même objet. Les missions acceptées sous
             l&apos;ancien texte restent régies par lui.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 33 — Signature, preuve et prise d'effet">
+        <Section title="Article 33 — Signature, preuve et prise d'effet">
           <P>
             <B>33.1</B> Vous signez ce contrat en ligne, dans votre dossier : vous lisez le texte
             intégral et ses annexes, vous cochez les déclarations de l&apos;article 28.2, vous tapez
@@ -1185,17 +1275,17 @@ export function ContratCadrePdf({
             <B>33.4</B> La version signée par les deux parties vous est adressée par e-mail et reste
             disponible dans votre espace.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 34 — Communications entre les parties">
+        <Section title="Article 34 — Communications entre les parties">
           <P>
             Les communications prévues par ce contrat se font par e-mail, aux adresses indiquées à
             l&apos;article 1, ou dans votre espace. Chaque partie informe l&apos;autre de tout
             changement d&apos;adresse. Axion écrit à : {champ(data.axion.adresseFormateurs)}.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Article 35 — Droit applicable et différends">
+        <Section title="Article 35 — Droit applicable et différends">
           <P>
             <B>35.1</B> Ce contrat est régi par le droit français. Le français est la seule langue
             qui fait foi.
@@ -1210,11 +1300,9 @@ export function ContratCadrePdf({
             est porté devant le tribunal compétent du ressort du siège d&apos;Axion, à{" "}
             {champ(identite.rcsVille)}.
           </P>
-        </DocSection>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
-        <DocSection title="Annexe 1 — Honoraires, déplacements et annulation (version 2)">
-          <DataTable
+        </Section>
+        <Section title="Annexe 1 — Honoraires, déplacements et annulation (version 2)">
+          <Tableau
             columns={[
               { key: "element", header: "Élément", flex: 3 },
               { key: "regle", header: "Montant ou règle", flex: 3 },
@@ -1256,10 +1344,10 @@ export function ContratCadrePdf({
               },
             ]}
           />
-        </DocSection>
+        </Section>
 
-        <DocSection title="Annexe 2 — Pièces à fournir et durée de validité (version 2)">
-          <DataTable
+        <Section title="Annexe 2 — Pièces à fournir et durée de validité (version 2)">
+          <Tableau
             columns={[
               { key: "piece", header: "Pièce", flex: 3 },
               { key: "quand", header: "Quand", flex: 2 },
@@ -1343,10 +1431,8 @@ export function ContratCadrePdf({
                 : []),
             ]}
           />
-        </DocSection>
-      </Feuillet>
-      <Feuillet data={data} identite={identite}>
-        <DocSection title="Annexe 3 — Mandat d'autofacturation (version 1)">
+        </Section>
+        <Section title="Annexe 3 — Mandat d'autofacturation (version 1)">
           <P>Article 289, I-2 du code général des impôts.</P>
           <P>
             <B>A3.1 Le mandat.</B> Vous donnez mandat à Axion, qui l&apos;accepte, d&apos;établir en
@@ -1398,9 +1484,9 @@ export function ContratCadrePdf({
             continue de s&apos;appliquer aux missions réalisées avant la fin, ou maintenues après
             elle, jusqu&apos;à leur complet règlement.
           </P>
-        </DocSection>
+        </Section>
 
-        <DocSection title="Annexe 4 — Interviews filmées (version 1)">
+        <Section title="Annexe 4 — Interviews filmées (version 1)">
           <P>
             <B>A4.1 Facultatives.</B> Les interviews filmées de stagiaires ou de représentants du
             client sont facultatives et non payées. Vous êtes libre de ne jamais en réaliser. Un
@@ -1424,7 +1510,7 @@ export function ContratCadrePdf({
             vue, des droits sur ces vidéos, vous les cédez à Axion, gratuitement, dans les
             conditions suivantes :
           </P>
-          <BulletList
+          <Puces
             items={[
               "droits cédés : reproduction, représentation, adaptation (montage, sous-titrage, extraits) ;",
               "destination : communication d'Axion sur ses formations, sur son site, ses réseaux sociaux, ses présentations et ses documents commerciaux ;",
@@ -1432,43 +1518,46 @@ export function ContratCadrePdf({
               "durée : 10 ans à compter de la prise de vue.",
             ]}
           />
-          <P>
-            <B>A4.5 Les personnes filmées.</B> L&apos;utilisation de l&apos;image et de la voix des
-            personnes filmées suit l&apos;autorisation que chacune a donnée à Axion. Si une personne
-            retire son autorisation, Axion cesse les nouvelles diffusions.
-          </P>
-          <P>
-            <B>A4.6 Votre image.</B> Si vous apparaissez vous-même à l&apos;image ou au son,
-            l&apos;article 25.5 s&apos;applique.
-          </P>
-        </DocSection>
+          {/* Les derniers alinéas et les signatures vont ensemble : jamais une page de cadres seuls. */}
+          <View wrap={false}>
+            <P>
+              <B>A4.5 Les personnes filmées.</B> L&apos;utilisation de l&apos;image et de la voix
+              des personnes filmées suit l&apos;autorisation que chacune a donnée à Axion. Si une
+              personne retire son autorisation, Axion cesse les nouvelles diffusions.
+            </P>
+            <P>
+              <B>A4.6 Votre image.</B> Si vous apparaissez vous-même à l&apos;image ou au son,
+              l&apos;article 25.5 s&apos;applique.
+            </P>
 
-        <>
-          <Text style={pdfStyles.legalNote}>
-            Signatures : {org ? "représentant de l'organisme" : "formateur"} — signature
-            électronique avec code (article 33) ; Axion-IA SAS, représentée par{" "}
-            {champ(identite.representantLegalNom)} — contresignature électronique. Certificat de
-            signature joint.
-          </Text>
-          <SignatureZone
-            parties={[
-              {
-                titre: org ? "Pour l'organisme sous-traitant" : "Le formateur indépendant",
-                signature: data.signatures?.sous_traitant ?? null,
-                nom: org
-                  ? `${champ(c.societe?.denomination)}, représentée par ${champ(c.prenomNom)}`
-                  : champ(c.prenomNom),
-                mention: "Signature électronique avec code (article 33)",
-              },
-              {
-                titre: "Pour Axion-IA SAS",
-                signature: data.signatures?.axionia ?? null,
-                nom: champ(identite.representantLegalNom),
-                mention: "Contresignature électronique",
-              },
-            ]}
-          />
-        </>
+            <CarteSignatures titre="Signatures :" hauteurCadre={30}>
+              <Para>
+                {org ? "représentant de l'organisme" : "formateur"} — signature électronique avec
+                code (article 33) ; Axion-IA SAS, représentée par{" "}
+                {champ(identite.representantLegalNom)} — contresignature électronique. Certificat de
+                signature joint.
+              </Para>
+              <SignatureZone
+                parties={[
+                  {
+                    titre: org ? "Pour l'organisme sous-traitant" : "Le formateur indépendant",
+                    signature: data.signatures?.sous_traitant ?? null,
+                    nom: org
+                      ? `${champ(c.societe?.denomination)}, représentée par ${champ(c.prenomNom)}`
+                      : champ(c.prenomNom),
+                    mention: "Signature électronique avec code (article 33)",
+                  },
+                  {
+                    titre: "Pour Axion-IA SAS",
+                    signature: data.signatures?.axionia ?? null,
+                    nom: champ(identite.representantLegalNom),
+                    mention: "Contresignature électronique",
+                  },
+                ]}
+              />
+            </CarteSignatures>
+          </View>
+        </Section>
       </Feuillet>
     </Document>
   );

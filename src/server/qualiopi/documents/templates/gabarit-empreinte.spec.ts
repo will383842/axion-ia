@@ -144,8 +144,9 @@ const EMPREINTES: Readonly<
     // v13 — 11/12/2026 : le paragraphe Journée IA (`TEXTE_GARANTIE_JOURNEE_IA`, constante vivante)
     // passe à la règle des 10 000 € HT par an ; le SOURCE est inchangé (même empreinte), mais le
     // texte RENDU change : incrément, v12 archivée, archives v9 à v12 figées sur l'ancien paragraphe.
-    sha: "ff4ae3be526a35f5360e37178656d29914ac5f8fd07050ceac3e4e099e4c3205",
-    version: 13,
+    // v14 — 30/12/2026 : dessin accepté (charte v3, REFONTE-486) ; v13 archivée.
+    sha: "d98c4ca5a3c4de83c97b634a6ca7fbcf0eb0a4257ac7bd907eee081523009901",
+    version: 14,
   },
   convention_tripartite: {
     // v7 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v6 archivée.
@@ -154,8 +155,9 @@ const EMPREINTES: Readonly<
     // v9 — 26/11/2026 : même règle de l'acompte et même clause réciproque (§ 4), mot pour mot ;
     // v8 archivée.
     // v10 — 26/11/2026 : même règle de report sans frais (§ 4), mot pour mot ; v9 archivée.
-    sha: "8c1f63fab6ba031dd249a8837d34f927844c80c733b94c35687464a36408d15f",
-    version: 10,
+    // v11 — 30/12/2026 : même dessin ; v10 archivée.
+    sha: "5063d4fb4fcd436a35228ab54132fb6e8345e4615114235e5a4fb5721881960c",
+    version: 11,
   },
   contrat_formation: {
     // v3 — 18/11/2026 : refonte au style de la charte 2027, texte inchangé ; v2 archivée.
@@ -415,6 +417,17 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // 11/12/2026 : copie conforme du gabarit courant d'avant la règle des 10 000 € (v13), mention
   // légale et paragraphe Journée IA figés.
   "convention.v12.tsx": "4e82712ade135a59758787ca63229afe20ce6dfc40ac067c19067571b2a06b7e",
+  "convention.v13.tsx": "25c09a294af171e6602d5afffe55c19b70aa38a7f2c059f3cdfbe1d9f1c3fd23",
+  "convention-tripartite.v10.tsx":
+    "a7d7c9152efa7ded6a5c4cc46f097004fc1c466be78ed79784b7e2c134cc6771",
+  // REFONTE-486 : contrat-cadre v4 et lettre v3 gardent leur numéro ; la photo sans `dessin`
+  // se rejoue avec ces copies du premier dessin.
+  "contrat-cadre.v4-premier-dessin.tsx":
+    "2c8a6ec6e91f2ba9f9f2f0c802301b445e726c5c9eeaf683aed2b19bfed4eba6",
+  "lettre-mission-v2.v3-premier-dessin.tsx":
+    "d36f90c00185f0e8696396628264afc469c8b0be8202d28ad68d96f8ca41f10e",
+  "garantie-journee-ia-figee-v13.ts":
+    "64bd24a28535859fa8e1da4b6ce2523952e85f27b56870f775975acf94bfcfd7",
   "convention-tripartite.v9.tsx":
     "434bb7584074d52abb58151cc783fbcd9a6b58ddf3efdc8d690ccefbbc45ef21",
   "convention-tripartite.v8.tsx":
@@ -489,6 +502,11 @@ describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
         ...inscritsFormation,
         "mentions-figees.ts",
         "garantie-journee-ia-figee.ts",
+        "garantie-journee-ia-figee-v13.ts",
+        // Versions arrêtées dont le numéro est imprimé : le premier dessin se choisit par la
+        // photo (`dessin` absent), pas par le registre.
+        "contrat-cadre.v4-premier-dessin.tsx",
+        "lettre-mission-v2.v3-premier-dessin.tsx",
       ].sort(),
     ).toEqual(Object.keys(EMPREINTES_ARCHIVES).sort());
   });

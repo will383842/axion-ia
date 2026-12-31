@@ -81,6 +81,8 @@ describe("assemblerLettreV2 — ce qui s'imprime", () => {
     expect(r.data.contratCadre).toEqual({ version: 3, signeLe: "02/10/2026" });
     expect(r.data.accordLe).toBe("12/10/2026 à 09:41");
     expect(r.data.mentionExpresse).toBeNull();
+    // REFONTE-507 — une lettre émise aujourd'hui part au dessin accepté.
+    expect(r.data.dessin).toBe(3);
   });
 
   it("les conditions FIGÉES de la mission priment : tarif, forfait, régime de TVA", () => {

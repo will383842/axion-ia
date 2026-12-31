@@ -183,6 +183,8 @@ describe("donneesContratCadreIndependant", () => {
     expect(d.cocontractant.numeroDeclaration).toBeNull();
     expect(d.mandatAutofacturation).toBe(true);
     expect(d.axion).not.toHaveProperty("certificateur");
+    // REFONTE-507 — une pièce émise aujourd'hui part au dessin accepté.
+    expect(d.dessin).toBe(3);
   });
 
   it("un numéro de 11 chiffres est repris tel quel", () => {
