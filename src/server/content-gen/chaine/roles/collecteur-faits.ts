@@ -562,7 +562,7 @@ const SIGNALE_ANCIENNETE =
   /(?<!\p{L})(?:date|dates|datée?s?|datant|datent|dater|porte(?:nt)? sur|remonte\p{L}*|ancien\p{L}*|périm\p{L}*|obsolètes?|dépassée?s?|depuis|époque|données|chiffres?|statistiques?|enquêtes?|études?|estimation\p{L}*|provisoire\p{L}*)(?!\p{L})/iu;
 /** Phrase qui restreint l'affirmation (condition, exclusion, seuil) : elle ne se retire jamais. */
 const RESTREINT =
-  /(?<!\p{L})(?:si|sauf|hors|excepté\p{L}*|exclu\p{L}*|uniquement|seulement|seule?s?|réservée?s?|condition\p{L}*|réserve|lorsque|quand|pas|que|qu|jamais|aucune?|au plus|au moins|maximum|minimum|plafonn\p{L}*|limit\p{L}*|moins de|plus de|jusqu|éligib\p{L}*|concerne\p{L}*|adresse\p{L}*|destinée?s?|applicables?)(?!\p{L})/iu;
+  /(?<!\p{L})(?:si|sauf|hors|excepté\p{L}*|exclu\p{L}*|uniquement|seulement|seule?s?|réservée?s?|condition\p{L}*|réserve|lorsque|quand|pas|que|qu|jamais|aucune?|au plus|au moins|maximum|minimum|plafonn\p{L}*|limit\p{L}*|moins de|plus de|à partir|dès|entre|au-delà|en dessous|au-dessus|supérieure?s?|inférieure?s?|jusqu|éligib\p{L}*|concerne\p{L}*|adresse\p{L}*|destinée?s?|applicables?)(?!\p{L})/iu;
 
 /**
  * L'énoncé sans les phrases ENTIÈRES dont un nombre manque à l'extrait, ou `null` si ce retrait n'est

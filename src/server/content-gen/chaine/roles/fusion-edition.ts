@@ -7,6 +7,7 @@
  * d'exemple et phrases d'offre sont toujours ceux d'origine. Module PUR.
  */
 
+import { extraireApports } from "../../porte-qualite/apports";
 import { hrefInterdit, hrefsDe, verifierReglesMarque, type Correction } from "./commun";
 import { marquerBlocsExemple } from "./chiffres-admis";
 import { nombresDe } from "./nombres";
@@ -104,8 +105,15 @@ function marqueIntroduite(e: EntreeFusion, avant: string, apres: string): boolea
 
 const cleProbleme = (c: Correction) => `${c.probleme}|${c.section}`;
 
-function problemeIntroduit(e: EntreeFusion, avant: ArticleRedige, apres: ArticleRedige): boolean {
-  const deja = new Set(analyserArticle(e, avant).map(cleProbleme));
+/** Problèmes connus d'avant l'édition : à calculer UNE fois, l'analyse est longue. */
+const problemesDe = (e: EntreeFusion, a: ArticleRedige) =>
+  new Set(analyserArticle(e, a).map(cleProbleme));
+
+function problemeIntroduit(
+  e: EntreeFusion,
+  deja: ReadonlySet<string>,
+  apres: ArticleRedige,
+): boolean {
   return analyserArticle(e, apres).some(
     (c) => !deja.has(cleProbleme(c)) && c.probleme !== "longueur_hors_fourchette",
   );
@@ -159,18 +167,38 @@ function ressemblance(a: string, b: string): number {
 
 const serre = (g: string) => g.replace(/\s+/g, "");
 
+const MARQUEURS = /<!--(?:apport:[A-D]|\/apport)-->/g;
+const marqueursDe = (h: string) => (h.match(MARQUEURS) ?? []).join("");
+/** En dessous, le marqueur entoure un autre passage que celui d'origine. */
+const RESSEMBLANCE_APPORT_MIN = 0.5;
+
+/** Mêmes marqueurs, dans le même ordre, autour des mêmes passages. */
+function apportsEnPlace(origine: string, propose: string): boolean {
+  if (marqueursDe(origine) !== marqueursDe(propose)) return false;
+  const b = extraireApports(propose);
+  return extraireApports(origine).every(
+    (x, i) => ressemblance(x.html, b[i]?.html ?? "") >= RESSEMBLANCE_APPORT_MIN,
+  );
+}
+
+const apportsVides = (h: string) =>
+  extraireApports(h).filter((x) => !/[\p{L}\p{N}]/u.test(sansBalises(x.html))).length;
+
 /** Les blocs s'apparient rang à rang sans ambiguïté : même structure, aucun bloc déplacé. */
 function appariables(a: Decoupe, b: Decoupe): boolean {
   if (a.blocs.length === 0 || a.blocs.length !== b.blocs.length) return false;
   if (a.blocs.some((x, i) => x.tag !== b.blocs[i]!.tag)) return false;
   if (a.glue.some((g, i) => serre(g) !== serre(b.glue[i]!))) return false;
+  // Un marqueur passé d'un bloc à l'autre serait perdu ou doublé en mêlant les deux textes.
+  if (a.blocs.some((x, i) => !apportsEnPlace(x.html, b.blocs[i]!.html))) return false;
   return b.blocs.every((y, i) => {
     const mienne = ressemblance(a.blocs[i]!.html, y.html);
     return a.blocs.every((x, j) => j === i || ressemblance(x.html, y.html) <= mienne);
   });
 }
 
-const porteUneOffre = (h: string) => phrases(sansBalises(h)).some(estOffre);
+const offresDe = (h: string) => phrases(sansBalises(h)).filter(estOffre).map(normaliserTitre);
+const porteUneOffre = (h: string) => offresDe(h).length > 0;
 
 /** Blocs d'exemple d'un morceau (HTML exact de chaque bloc). */
 function blocsExemple(e: EntreeFusion, html: string): Set<string> {
@@ -186,9 +214,6 @@ function blocsExemple(e: EntreeFusion, html: string): Set<string> {
   });
   return exemples;
 }
-
-const MARQUEURS = /<!--(?:apport:[A-D]|\/apport)-->/g;
-const marqueursDe = (h: string) => (h.match(MARQUEURS) ?? []).join("");
 
 // ── Fusion d'un morceau ────────────────────────────────────────────────────────────────────────
 
@@ -228,7 +253,13 @@ function fusionnerMorceau(
   } else {
     const intacts = a.blocs.filter((x) => x.tag !== "h2" && toujoursDOrigine(x));
     const tables = (d: Decoupe) => d.blocs.filter((x) => x.tag === "table").length;
-    if (intacts.some((x) => !propose.includes(x.html)) || tables(a) !== tables(b)) {
+    const offres = new Set(offresDe(propose));
+    if (
+      intacts.some((x) => !propose.includes(x.html)) ||
+      tables(a) !== tables(b) ||
+      offresDe(origine).some((o) => !offres.has(o)) ||
+      !apportsEnPlace(origine, propose)
+    ) {
       return refuse("probleme_introduit");
     }
     const titre = a.blocs.find((x) => x.tag === "h2")?.html;
@@ -240,12 +271,25 @@ function fusionnerMorceau(
   motifs.push(motif);
   if (!paires) return { html: origine, motifs };
   let blocs = [...a.blocs];
-  for (const [i, y] of b.blocs.entries()) {
-    const x = a.blocs[i]!;
-    if (x.html === y.html || toujoursDOrigine(x) || (x.tag !== "p" && x.tag !== "li")) continue;
-    const essai = blocs.map((z, j) => (j === i ? y : z));
-    if (controler(recoller(a.glue, essai)) === null) blocs = essai;
-  }
+  // Par moitiés : un seul bloc fautif ne coûte pas un contrôle complet par bloc.
+  const admettre = (rangs: ReadonlyArray<number>): void => {
+    if (rangs.length === 0) return;
+    const essai = blocs.map((z, j) => (rangs.includes(j) ? b.blocs[j]! : z));
+    if (controler(recoller(a.glue, essai)) === null) {
+      blocs = essai;
+    } else if (rangs.length > 1) {
+      const milieu = Math.ceil(rangs.length / 2);
+      admettre(rangs.slice(0, milieu));
+      admettre(rangs.slice(milieu));
+    }
+  };
+  admettre(
+    a.blocs.flatMap((x, i) =>
+      x.html !== b.blocs[i]!.html && !toujoursDOrigine(x) && (x.tag === "p" || x.tag === "li")
+        ? [i]
+        : [],
+    ),
+  );
   return { html: recoller(a.glue, blocs), motifs };
 }
 
@@ -304,7 +348,7 @@ function controleGlobal(
     return "liens_modifies";
   }
   if (marqueIntroduite(e, toutLeTexte(avant), toutLeTexte(apres))) return "regle_de_marque";
-  if (problemeIntroduit(e, avant, apres)) return "probleme_introduit";
+  if (problemeIntroduit(e, problemesDe(e, avant), apres)) return "probleme_introduit";
   return null;
 }
 
@@ -338,6 +382,20 @@ export function fusionnerEdition(
   const titres = origines.map((m) => h2De(m.html));
   const questions = avant.faq.map((f) => normaliserTitre(f.question));
   const premiereFaq = origines.length - avant.faq.length;
+  const deja = problemesDe(e, avant);
+  /** Le texte proposé ressemble plus à une AUTRE section (ou réponse de FAQ) : il a changé de place. */
+  const vientDAilleurs = (k: number, propose: string): boolean => {
+    const { section, html } = origines[k]!;
+    if (propose === html || (typeof section !== "number" && section !== "faq")) return false;
+    const mienne = ressemblance(html, propose);
+    return origines.some(
+      (m, j) =>
+        j !== k &&
+        typeof m.section === typeof section &&
+        (typeof section === "number" || m.section === "faq") &&
+        ressemblance(m.html, propose) > mienne,
+    );
+  };
 
   const retenus = origines.map((origine, k) => {
     const propose = proposes[k]!.html;
@@ -347,7 +405,10 @@ export function fusionnerEdition(
       origine.section === "faq" ? normaliserTitre(apres.faq[k - premiereFaq]!.question) : "";
     if (
       (titre !== "" && titre !== titres[k] && titres.includes(titre)) ||
-      (question !== "" && question !== questions[k - premiereFaq] && questions.includes(question))
+      (question !== "" &&
+        question !== questions[k - premiereFaq] &&
+        questions.includes(question)) ||
+      vientDAilleurs(k, propose)
     ) {
       noter(origine.section, "probleme_introduit");
       return origine.html;
@@ -358,11 +419,12 @@ export function fusionnerEdition(
         return "liens_modifies";
       }
       if (marqueIntroduite(e, origine.html, candidat)) return "regle_de_marque";
+      if (apportsVides(candidat) > apportsVides(origine.html)) return "probleme_introduit";
       const essai = remonter(
         avant,
         origines.map((m, j) => (j === k ? candidat : m.html)),
       );
-      return problemeIntroduit(e, avant, essai) ? "probleme_introduit" : null;
+      return problemeIntroduit(e, deja, essai) ? "probleme_introduit" : null;
     };
     const r = fusionnerMorceau(e, origine.html, propose, controler);
     for (const motif of r.motifs) noter(origine.section, motif);
@@ -381,9 +443,20 @@ export function fusionnerEdition(
 
 // ── Retour au texte d'origine, bloc par bloc (après la dernière vérification) ──────────────────
 
+/** Chiffres et liens sortants d'un morceau : aucun ne doit se perdre ni se doubler. */
+const trace = (html: string) =>
+  JSON.stringify([
+    cles(sansBalises(html)),
+    hrefsDe(html)
+      .filter((u) => /^https?:/i.test(u))
+      .sort(),
+  ]);
+
 /**
- * Rétablit, dans `apres`, le bloc d'origine de chaque phrase donnée. Une phrase dont le bloc ne
- * s'apparie pas sans ambiguïté reste en place. `retablis` : texte des blocs d'origine revenus.
+ * Rétablit, dans `apres`, le bloc d'origine de chaque phrase donnée, PARTOUT où elle figure. Une
+ * phrase dont le bloc ne s'apparie pas sans ambiguïté reste en place. Si l'éditeur a déplacé un
+ * chiffre ou un lien d'un bloc à l'autre, c'est tout le morceau d'origine qui revient.
+ * `retablies` : phrases qui ne sont plus nulle part ; `retablis` : texte des blocs d'origine revenus.
  */
 export function retablirBlocs(
   avant: ArticleRedige,
@@ -392,36 +465,43 @@ export function retablirBlocs(
 ): { article: ArticleRedige; retablies: string[]; retablis: string[] } {
   const rien = { article: apres, retablies: [], retablis: [] };
   if (douteuses.length === 0) return rien;
-  const origines = morceauxDe(avant);
-  const courants = morceauxDe(apres);
+  const origines = morceauxDe(avant).map((m) => m.html);
+  const courants = morceauxDe(apres).map((m) => m.html);
   if (origines.length !== courants.length || avant.faq.length !== apres.faq.length) return rien;
-  const htmls = courants.map((m) => m.html);
-  const retablies: string[] = [];
-  const retablis: string[] = [];
   const contient = (html: string, phrase: string) =>
     ` ${normaliserTitre(sansBalises(html))} `.includes(` ${normaliserTitre(phrase)} `);
-  for (const phrase of douteuses) {
-    const k = htmls.findIndex((h) => contient(h, phrase));
-    if (k < 0) {
-      // Déjà partie avec un bloc rétabli pour une autre phrase.
-      if (retablis.length > 0) retablies.push(phrase);
-      continue;
+  const retablis: string[] = [];
+  const htmls = courants.map((courant, k) => {
+    const origine = origines[k]!;
+    let html = courant;
+    for (const phrase of douteuses) {
+      if (!contient(html, phrase)) continue;
+      const a = decouper(origine);
+      const b = decouper(html);
+      const entier = a.blocs.length === 0 && b.blocs.length === 0;
+      if (!entier && !appariables(a, b)) continue;
+      const revient = (i: number) =>
+        contient(b.blocs[i]!.html, phrase) && !contient(a.blocs[i]!.html, phrase);
+      const rangs = b.blocs.flatMap((_, i) => (revient(i) ? [i] : []));
+      if (entier ? contient(origine, phrase) : rangs.length === 0) continue;
+      const mele = recoller(
+        b.glue,
+        b.blocs.map((x, i) => (rangs.includes(i) ? a.blocs[i]! : x)),
+      );
+      if (!entier && [html, origine].some((h) => trace(h) === trace(mele))) {
+        html = mele;
+        retablis.push(...rangs.map((i) => sansBalises(a.blocs[i]!.html)));
+      } else {
+        html = origine;
+        retablis.push(sansBalises(origine));
+      }
     }
-    const a = decouper(origines[k]!.html);
-    const b = decouper(htmls[k]!);
-    if (a.blocs.length === 0 && b.blocs.length === 0) {
-      htmls[k] = origines[k]!.html;
-      retablis.push(sansBalises(origines[k]!.html));
-    } else {
-      const i = b.blocs.findIndex((x) => contient(x.html, phrase));
-      if (i < 0 || !appariables(a, b) || contient(a.blocs[i]!.html, phrase)) continue;
-      const blocs = b.blocs.map((x, j) => (j === i ? a.blocs[i]! : x));
-      htmls[k] = recoller(b.glue, blocs);
-      retablis.push(sansBalises(a.blocs[i]!.html));
-    }
-    retablies.push(phrase);
-  }
-  if (retablies.length === 0) return rien;
+    return html;
+  });
+  if (retablis.length === 0) return rien;
+  const retablies = douteuses.filter(
+    (p) => courants.some((h) => contient(h, p)) && !htmls.some((h) => contient(h, p)),
+  );
   return { article: remonter(apres, htmls), retablies, retablis };
 }
 

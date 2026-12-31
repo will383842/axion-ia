@@ -188,6 +188,17 @@ describe("après la dernière vérification ciblée", () => {
     expect(c.correctionsARelire?.map((x) => x.probleme)).not.toContain("phrase_retiree");
   });
 
+  it.each([
+    ["seule puce de sa liste", `<ul><li><!--apport:C-->${CNIL}<!--/apport--></li></ul>`],
+    ["annoncée juste avant", `<p>Voici l'angle à retenir :</p>${apport("C", CNIL)}`],
+  ])("6 ter : apport %s : la phrase reste et part en relecture", async (_n, bloc) => {
+    nuancee = CNIL;
+    const c = await lancer(EXEMPLE + CHIFFRE + bloc);
+    expect(c.article.bodyHtml).toContain(bloc);
+    expect(c.relectureObligatoire).toBe(true);
+    expect(c.correctionsARelire?.some((x) => x.nature === "doute")).toBe(true);
+  });
+
   it("7 : phrase jamais reprochée par le vérificateur complet : gardée, simple note", async () => {
     const c = await lancer(`<p>${GAIN}</p>`);
     expect(c.article.bodyHtml).toContain(GAIN);
@@ -205,6 +216,19 @@ describe("après la dernière vérification ciblée", () => {
     );
     expect(c.article.bodyHtml).toContain(origine);
     expect(c.article.bodyHtml).not.toContain("La loi impose");
+  });
+
+  it("phrase reprochée revenue avec son bloc : l'avis reste, même s'il vise deux blocs", async () => {
+    const un = "Un plan client passe par un compte professionnel.";
+    const deux = "Un accord de confidentialité couvre chaque plan.";
+    nuancee = `${un} ${deux}`;
+    const suite = "Gardez la fiche de réglage du moule près de la presse.";
+    const c = await lancer(
+      `<p>${un} ${suite} Rangez les plans par client.</p><p>${deux} Notez la date du devis.</p>`,
+      `<p>${suite} La loi impose cette relecture à chaque atelier. Rangez les plans par client.</p><p>Notez la date du devis.</p>`,
+    );
+    expect(c.article.bodyHtml).toContain(un);
+    expect(c.correctionsARelire?.some((x) => x.verification?.affirmation === nuancee)).toBe(true);
   });
 
   it("les morceaux non gardés sont notés, sans avis pour le relecteur", async () => {

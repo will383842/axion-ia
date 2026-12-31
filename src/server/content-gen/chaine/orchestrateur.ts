@@ -76,6 +76,7 @@ import { critiquerArticle, type ResultatExpert } from "./roles/expert-critique";
 import { secteurPourCritique } from "./roles/secteur-critique";
 import { editerForme } from "./roles/editeur-forme";
 import { dansTableauDHypotheses, retablirBlocs } from "./roles/fusion-edition";
+import { phrases } from "./roles/phrases-verifiables";
 import {
   controlerSeo,
   normaliserMarque,
@@ -1350,8 +1351,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     let article = retour.article;
     const revenues = new Set(retour.retablies.map(normaliserTitre));
     const revenu = (a: Correction) => {
-      const vise = normaliserTitre(a.verification?.affirmation ?? "");
-      return vise !== "" && retour.retablis.some((t) => normaliserTitre(t).includes(vise));
+      // UNE phrase de l'affirmation revenue suffit : les autres peuvent être dans un autre bloc.
+      const visees = phrases(a.verification?.affirmation ?? "")
+        .map(normaliserTitre)
+        .filter(Boolean);
+      return retour.retablis.some((t) => visees.some((v) => normaliserTitre(t).includes(v)));
     };
     const leves = new Set(
       suivis

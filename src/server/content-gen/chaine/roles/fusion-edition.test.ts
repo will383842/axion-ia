@@ -1,7 +1,7 @@
 /** L'édition est gardée morceau par morceau : phrases relevées sur deux essais réels. */
 import { describe, expect, it } from "vitest";
 import { PARAGRAPHE_JOURNEE_IA } from "./offre-maison";
-import { fusionnerEdition, type EntreeFusion } from "./fusion-edition";
+import { fusionnerEdition, retablirBlocs, type EntreeFusion } from "./fusion-edition";
 import type { ArticleRedige } from "./redacteur";
 
 const remplissage = (s: string) =>
@@ -130,5 +130,127 @@ describe("fusionnerEdition", () => {
     const r = fusion({ bodyHtml: `${corps}<h2>En plus</h2><p>Relisez.</p>` });
     expect(r.article).toBe(origine);
     expect(r.motifRejet).not.toBeNull();
+  });
+});
+
+// ── Marqueurs, places et phrases rétablies ────────────────────────────────────────────────────
+
+const P1 = "La fiche de poste décrit le réglage et le contrôle de chaque pièce.";
+const P2 = "Le chef d'atelier relit la demande de prix avant son envoi au client.";
+const P3 = "Un plan mal lu coûte une série entière et du temps de machine.";
+const LOI = "La loi impose cette relecture à chaque atelier.";
+const H2 = "<h2>Choisir son outil</h2>";
+const art = (bodyHtml: string, reponses: string[] = []): ArticleRedige => ({
+  directAnswer: "Une réponse courte.",
+  bodyHtml,
+  faq: reponses.map((answer, i) => ({ question: `Question ${"abc"[i]} ?`, answer })),
+  h1DansSortieBrute: false,
+});
+const avecPlan = (...titres: string[]) =>
+  ({
+    ...entree,
+    structure: {
+      ...entree.structure,
+      planHn: titres.map((intitule) => ({ type: "informatif", intitule })),
+    },
+  }) as unknown as EntreeFusion;
+const PLAN = avecPlan("Choisir son outil");
+
+describe("fusionnerEdition : rien ne change de place", () => {
+  it.each([
+    [
+      "marqueur passé au paragraphe suivant",
+      `<p><!--apport:A-->${P1}<!--/apport--></p><p>${P2}</p>`,
+      `<p>${P1}</p><p><!--apport:A-->${P2}<!--/apport--></p>`,
+    ],
+    [
+      "marqueur déplacé hors des paragraphes",
+      `<!--apport:C--><p>${P1}</p><!--/apport--><p>${P2}</p>`,
+      `<p>${P1}</p><!--apport:C--><p>${P2}</p><!--/apport-->`,
+    ],
+    [
+      "apport vidé de son texte",
+      `<!--apport:C--><p>${P1}</p><!--/apport--><p>${P2}</p>`,
+      `<!--apport:C--><!--/apport--><p>${P1}</p><p>${P2}</p>`,
+    ],
+  ])("%s : texte d'origine", (_n, avant, apres) => {
+    const r = fusionnerEdition(art(H2 + avant), art(H2 + apres), PLAN);
+    expect(r.article.bodyHtml).toBe(H2 + avant);
+    expect(r.rejets).toEqual([{ section: 0, motif: "probleme_introduit" }]);
+  });
+
+  it("deux sections permutées sous des titres reformulés : chacune garde son texte", () => {
+    const plan = avecPlan("Choisir son outil", "Former son équipe");
+    const origine2 = art(`${H2}<p>${P1}</p><h2>Former son équipe</h2><p>${P2}</p>`);
+    const r = fusionnerEdition(
+      origine2,
+      art(`<h2>Comment former ?</h2><p>${P2}</p><h2>Comment choisir ?</h2><p>${P1}</p>`),
+      plan,
+    );
+    expect(r.article.bodyHtml).toBe(origine2.bodyHtml);
+  });
+
+  it("deux réponses de FAQ permutées : chacune reste sous sa question", () => {
+    const origine2 = art(`${H2}<p>${P1}</p>`, [P2, P3]);
+    const faq = [
+      { question: "Autre question b ?", answer: P3 },
+      { question: "Autre question a ?", answer: P2 },
+    ];
+    expect(fusionnerEdition(origine2, { ...origine2, faq }, PLAN).article.faq).toEqual(
+      origine2.faq,
+    );
+  });
+
+  it("offre reformulée dans une réponse mise en paragraphe : texte d'origine", () => {
+    const origine2 = art(`${H2}<p>${P1}</p>`, [PARAGRAPHE_JOURNEE_IA]);
+    const answer = `<p>${PARAGRAPHE_JOURNEE_IA.replace(/\.\s*$/, ", sans surprise.")}</p>`;
+    const apres = { ...origine2, faq: [{ ...origine2.faq[0]!, answer }] };
+    expect(fusionnerEdition(origine2, apres, PLAN).article.faq).toEqual(origine2.faq);
+  });
+
+  it("un seul bloc fautif sur beaucoup : lui seul revient", () => {
+    const blocs = Array.from({ length: 12 }, (_, i) => remplissage(`poste${"abcdefghijkl"[i]}`));
+    const corps2 = (t: string[]) => H2 + t.map((p) => `<p>${p}</p>`).join("");
+    const edites = blocs.map((p) => p.replace("décrit", "détaille"));
+    const fautifs = edites.map((p, i) => (i === 7 ? `${p} Comptez 47 % de plus.` : p));
+    const r = fusionnerEdition(art(corps2(blocs)), art(corps2(fautifs)), PLAN);
+    expect(r.article.bodyHtml).toBe(corps2(edites.map((p, i) => (i === 7 ? blocs[i]! : p))));
+  });
+});
+
+describe("retablirBlocs", () => {
+  it("phrase à deux endroits : les deux reviennent", () => {
+    const avant = art(`${H2}<p>${P1}</p><p>${P2}</p>`, [P3]);
+    const apres = art(`${H2}<p>${P1} ${LOI}</p><p>${P2} ${LOI}</p>`, [`${P3} ${LOI}`]);
+    const r = retablirBlocs(avant, apres, [LOI]);
+    expect(r.article).toEqual(avant);
+    expect(r.retablies).toEqual([LOI]);
+  });
+
+  it("phrase encore là à un endroit non apparié : elle n'est pas dite rétablie", () => {
+    const avant = art(`${H2}<p>${P1}</p>`, [P3]);
+    const apres = art(`${H2}<p>${P1}</p><p>${P2} ${LOI}</p>`, [`${P3} ${LOI}`]);
+    const r = retablirBlocs(avant, apres, [LOI]);
+    expect(r.article.faq).toEqual(avant.faq);
+    expect(r.article.bodyHtml).toContain(LOI);
+    expect(r.retablies).toEqual([]);
+    expect(r.retablis).toEqual([P3]);
+  });
+
+  it("phrase jamais trouvée : elle n'est pas dite rétablie", () => {
+    const r = retablirBlocs(art(`${H2}<p>${P1}</p>`), art(`${H2}<p>${P1} ${LOI}</p>`), [
+      LOI,
+      "Phrase absente du texte.",
+    ]);
+    expect(r.retablies).toEqual([LOI]);
+  });
+
+  it("chiffre et lien déplacés par l'éditeur : ni perdus ni doublés", () => {
+    const lien = '<a href="https://exemple.fr/delai">délai de 60 jours</a>';
+    const avant = art(`${H2}<p>${P1} Prévoyez un ${lien}.</p><p>${P2}</p>`);
+    const apres = art(`${H2}<p>${P1}</p><p>${P2} La loi fixe un ${lien}.</p>`);
+    const r = retablirBlocs(avant, apres, ["La loi fixe un délai de 60 jours."]);
+    expect(r.article.bodyHtml).toBe(avant.bodyHtml);
+    expect(r.retablies).toHaveLength(1);
   });
 });

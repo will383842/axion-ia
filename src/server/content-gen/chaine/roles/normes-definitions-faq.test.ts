@@ -298,6 +298,10 @@ describe("énoncé du collecteur", () => {
     ["ancienneté sans « date »", `${DIAG} Les montants portent sur 2019.`],
     ["donnée trop ancienne", `${DIAG} Cette page de 2022 est trop ancienne.`],
     ["restriction", `${DIAG} Il est réservé aux entreprises de 49 salariés au plus.`],
+    ["seuil « à partir de »", `${DIAG} La règle vaut à partir de 50 salariés.`],
+    ["seuil « dès »", `${DIAG} Il est ouvert dès 10 salariés.`],
+    ["seuil « supérieur à »", `${DIAG} Il vise un effectif supérieur à 50 personnes.`],
+    ["fourchette", `${DIAG} Il vise les entreprises entre 10 et 249 personnes.`],
     ["une seule phrase", "Le devis est plafonné à 12 500 € HT."],
     ["aucune phrase vraie", "Le devis vaut 12 500 € HT. Il reste 7 500 € HT."],
   ])("reste rejeté : %s", async (_, enonce) => {

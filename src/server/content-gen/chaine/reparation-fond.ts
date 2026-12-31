@@ -360,6 +360,10 @@ function titresVides(html: string): number {
   return [...html.matchAll(/<\/h[2-6]>\s*(?=<h[2-6][\s>]|$)/gi)].length;
 }
 
+/** Listes sans aucune puce. */
+const listesVides = (html: string): number =>
+  [...html.matchAll(/<(ul|ol)(?:\s[^>]*)?>\s*<\/\1>/gi)].length;
+
 const APPORT = "<!--apport:[A-D]-->(?:(?!<!--apport:)[\\s\\S])*?<!--/apport-->";
 /** Un bloc apport, avec le paragraphe ou la puce qui ne contient que lui. */
 const BLOC_APPORT = new RegExp(`<(p|li)(?:\\s[^>]*)?>\\s*${APPORT}\\s*</\\1>|${APPORT}`, "g");
@@ -373,7 +377,7 @@ function retirerApportsSeuls(x: Contexte, html: string, section: Correction["sec
   const editeurs = x.e.faits.map((f) => f.editeur);
   const segments = segmenter(html);
   const hypotheses = marquerBlocsExemple(segments, editeurs);
-  return html.replace(BLOC_APPORT, (bloc: string, _balise: unknown, position: number) => {
+  const sortie = html.replace(BLOC_APPORT, (bloc: string, _balise: unknown, position: number) => {
     const texte = sansBalises(bloc);
     if (phrasesDe(texte).length !== 1 || /<(?:ul|ol|table|h[1-6])[\s>]/i.test(bloc)) return bloc;
     const motif = x.viser!(texte, section);
@@ -384,9 +388,12 @@ function retirerApportsSeuls(x: Contexte, html: string, section: Correction["sec
     const enExemple = segments.some((s, i) => hypotheses[i] && sansBalises(s).includes(texte));
     if (enTableau || enExemple) return bloc;
     if (/:\s*$/u.test(texte)) throw new Renoncer("la phrase annonce la suite du texte");
+    if (/:\s*$/u.test(sansBalises(avant))) throw new Renoncer("le texte qui précède l'annonce");
     x.retraits.push({ section, motif, nature: "phrase", texte });
     return "";
   });
+  if (listesVides(sortie) > listesVides(html)) throw new Renoncer("une liste deviendrait vide");
+  return sortie;
 }
 
 function retirerPhrases(x: Contexte, article: ArticleRedige): ArticleRedige {
