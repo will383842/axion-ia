@@ -259,7 +259,7 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
         ) : s.chemin.endsWith("/sitemap-videos.xml") ? (
           <span>pas lu : ce plan répond 404 tant qu&apos;aucune vidéo n&apos;est publiée</span>
         ) : (
-          "pas lu : Google ne donne aucune date"
+          dateLue(s.derniereLecture)
         ),
     },
   ];

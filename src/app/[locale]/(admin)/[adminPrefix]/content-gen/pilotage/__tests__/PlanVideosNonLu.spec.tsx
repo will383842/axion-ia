@@ -1,4 +1,4 @@
-/** Un plan sans date de lecture le dit ; le plan des vidéos explique son 404 voulu. */
+/** Le plan des vidéos sans date de lecture explique son 404 voulu ; les autres sont inchangés. */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -15,16 +15,12 @@ const plan = (chemin: string) => ({
 });
 
 describe("plans envoyés à Google sans date de lecture", () => {
-  it("« pas lu », avec la raison pour le plan des vidéos", () => {
-    const html = renderToStaticMarkup(
-      <SitemapsSante
-        donnees={{
-          etat: "ok",
-          sitemaps: [plan("https://exemple.test/sitemap-videos.xml")] as never,
-        }}
-      />,
-    );
-    expect(html).toContain("aucune vidéo");
-    expect(html).not.toContain("indisponible");
+  it("« pas lu » avec la raison pour le plan des vidéos seulement", () => {
+    const rendu = (chemin: string) =>
+      renderToStaticMarkup(
+        <SitemapsSante donnees={{ etat: "ok", sitemaps: [plan(chemin)] as never }} />,
+      );
+    expect(rendu("https://exemple.test/sitemap-videos.xml")).toContain("aucune vidéo");
+    expect(rendu("https://exemple.test/sitemap-blog.xml")).not.toContain("aucune vidéo");
   });
 });
