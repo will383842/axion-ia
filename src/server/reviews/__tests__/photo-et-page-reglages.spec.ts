@@ -47,6 +47,7 @@ vi.mock("@/server/reviews/notification-refus", () => ({
 }));
 
 import { GET } from "@/app/api/avis/photo/[id]/route";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import ReglagesAvisPage from "@/app/[locale]/(admin)/[adminPrefix]/avis/reglages/page";
 
 beforeEach(() => {
@@ -70,9 +71,11 @@ describe("photo d'un avis", () => {
 
 describe("garde de la page Réglages des avis", () => {
   const params = Promise.resolve({ adminPrefix: "x" });
-  it("role admin → notFound", async () => {
+  it("role admin → refus nommé, rien de lu", async () => {
     h.role = "admin";
-    await expect(ReglagesAvisPage({ params })).rejects.toThrow("NEXT_NOT_FOUND");
+    const rendu = await ReglagesAvisPage({ params });
+    expect(rendu.type).toBe(AccesRefuse);
+    expect((rendu.props as { motif: string }).motif).toContain("(administrateur)");
   });
   it("role super_admin → rendu", async () => {
     h.role = "super_admin";

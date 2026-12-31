@@ -37,7 +37,8 @@ function formulaire(): FormData {
   f.set("rating", "5");
   f.set("offre", "audit");
   f.set("experienceMois", "3");
-  f.set("experienceAnnee", String(new Date().getFullYear()));
+  // L'an dernier : « mars » reste dans le passé même quand l'essai tourne en janvier.
+  f.set("experienceAnnee", String(new Date().getUTCFullYear() - 1));
   f.set("comment", "Très bon accompagnement, vraiment utile. ".repeat(3));
   f.set("consent", "true");
   f.set("locale", "fr");

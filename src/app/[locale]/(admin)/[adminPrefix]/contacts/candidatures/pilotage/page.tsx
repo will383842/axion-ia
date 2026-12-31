@@ -12,9 +12,10 @@
 // ouvre sur des compteurs se lit comme un bilan ; celui-ci doit se lire comme
 // une liste de gestes à poser.
 
-import { redirect } from "next/navigation";
 import { ArrowRight, Clock, Inbox, MailQuestion, MailX, UserRoundCheck } from "lucide-react";
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import {
   AdminPageShell,
   AdminPageHeader,
@@ -81,14 +82,14 @@ const TON_TUILE = {
 
 export default async function PilotageRecrutementPage({ params }: PageProps) {
   const { adminPrefix } = await params;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-
-  // 🔑 Le rôle est passé au lecteur, pas tranché ici : c'est
-  //    `listerDossiersEnSommeil` qui appelle le prédicat, pour la même raison
-  //    que `reads.ts` — un booléen déjà calculé ne peut plus se vérifier, et un
-  //    `true` posé par erreur ne se verrait nulle part.
-  const role = (session.user as { role?: string }).role ?? null;
+  // Même règle de lecture que la liste des candidatures : l'écran montre une ligne par candidat
+  // (offre, étape, attente), même sans le nom. Vérifiée AVANT toute lecture.
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutOuvrirDossierCandidat);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
+  // Le rôle est aussi passé au lecteur, qui rappelle le prédicat pour les noms.
+  const role = acces.role;
   const maintenant = new Date();
   // Information ACCESSOIRE : une lecture qui échoue ne ferme pas l'écran, elle vide la tuile.
   const [bilan, sommeil, aDecider, aVerifier] = await Promise.all([

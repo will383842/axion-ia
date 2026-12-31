@@ -160,13 +160,15 @@ export async function getTrainerConformite(
   config?: ConformiteConfig,
 ): Promise<TrainerConformite | null> {
   let statut: TrainerStatutValue;
+  let numeroDeclaration: string | null;
+  let organismeSousTraitantId: string | null;
   try {
     const trainer = await prisma.trainer.findUnique({
       where: { id: trainerId },
-      select: { statut: true },
+      select: { statut: true, sousTraitantNda: true, organismeSousTraitantId: true },
     });
     if (trainer === null) return null;
-    statut = trainer.statut;
+    ({ statut, organismeSousTraitantId, sousTraitantNda: numeroDeclaration } = trainer);
   } catch {
     return null;
   }
@@ -183,6 +185,8 @@ export async function getTrainerConformite(
       statut,
       documents,
       montantRetenuCents,
+      numeroDeclaration,
+      organismeSousTraitantId,
       ...(config !== undefined ? { config } : {}),
     },
     now,

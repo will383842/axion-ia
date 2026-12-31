@@ -19,6 +19,7 @@ import type { EcheanceFormateur } from "@/server/formateur/echeances-formateur";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
 
 import { Feuillet, Vue } from "./commun";
+import { phraseRienASigner } from "@/components/espace-formateur/phrase-rien-a-signer";
 import { Picto, type NomPicto } from "./pictos";
 
 /*
@@ -130,6 +131,7 @@ export function AFaire2027({
   contrats,
   lettres,
   aSigner,
+  statut,
   signerContrat,
   signerLettre,
 }: {
@@ -145,6 +147,8 @@ export function AFaire2027({
   contrats: Contrats;
   lettres: Lettres;
   aSigner: number;
+  /** Statut du formateur, pour l'état « Rien à signer » ; absent : phrase neutre. */
+  statut?: string | null;
   /** Actions serveur de signature, celles de la page actuelle, passées telles quelles. */
   signerContrat: SignatureDocumentProps["signerAction"];
   signerLettre: SignatureDocumentProps["signerAction"];
@@ -323,11 +327,7 @@ export function AFaire2027({
               <Picto nom="coche" />
             </span>
             <h2 className="fv-h2">Rien à signer</h2>
-            <p>
-              Aucune pièce ne vous attend. C’est le cas normal si vous êtes salarié permanent et que
-              votre contrat est déjà signé : les lettres de mission ne nomment que les intervenants
-              missionnés.
-            </p>
+            <p>{phraseRienASigner(statut)}</p>
           </section>
         )
       ) : (

@@ -152,7 +152,7 @@ export function Galerie() {
           <CaseStudyCard
             href="/cas-concrets/exemple"
             title="Industrie · -32% temps administratif"
-            excerpt="Implémentation IA sur les flux comptables et fournisseurs en 6 semaines."
+            excerpt="Implémentation IA sur les flux comptables et fournisseurs."
             industry="Industrie"
             metric="-32%"
           />

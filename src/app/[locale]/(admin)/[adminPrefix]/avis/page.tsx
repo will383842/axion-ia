@@ -1,7 +1,8 @@
 // Listing + modération des avis clients (admin).
 
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutOuvrirLesAvis } from "@/server/auth/habilitations";
 import { listReviewsAction } from "@/features/admin-reviews/actions";
 import { AvisListV2 } from "./_v2/AvisListV2";
 
@@ -15,10 +16,11 @@ interface PageProps {
 export default async function AvisListPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
   const sp = await searchParams;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
-  const role = (session.user as { role?: string }).role;
-  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
+  const acces = await gardeRole(`/fr/${adminPrefix}/login`, peutOuvrirLesAvis);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
+  const role = acces.role;
 
   const result = await listReviewsAction({
     status: sp.status as never,

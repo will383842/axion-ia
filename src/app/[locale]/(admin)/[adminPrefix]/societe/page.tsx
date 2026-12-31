@@ -6,9 +6,10 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { gardeRole } from "@/server/auth/garde-page";
+import { peutLireLaSociete } from "@/server/auth/habilitations";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { SocieteTabs } from "@/components/admin/societe-documents/SocieteTabs";
 import {
@@ -31,8 +32,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const ROLES_LECTURE = new Set(["super_admin", "admin", "editor"]);
-
 export default async function SocietePage({
   params,
 }: {
@@ -40,10 +39,9 @@ export default async function SocietePage({
 }): Promise<React.ReactElement> {
   const { locale, adminPrefix } = await params;
 
-  const session = await auth();
-  const role = (session?.user as { role?: string } | undefined)?.role;
-  if (!session?.user || !ROLES_LECTURE.has(role ?? "")) {
-    redirect(`/${locale}/${adminPrefix}/login`);
+  const acces = await gardeRole(`/${locale}/${adminPrefix}/login`, peutLireLaSociete);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
 
   const maintenant = new Date();

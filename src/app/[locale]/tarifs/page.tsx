@@ -165,7 +165,7 @@ export default async function PricingPage({ params }: Props) {
 
   const heroDesc = isFr
     ? `${RAPPORT_COMPLET} ${GARANTIE_PHRASE} Tout le reste — formations, audit approfondi, accompagnement individuel, mise en place de l'IA — est sur devis écrit, délai précisé au devis.`
-    : `You then receive your full report. If the gains identified in the report do not reach ${seuilEn} per year, the day is refunded in full on written request. Everything else — trainings, in-depth audit, 1-to-1 support, AI deployment — is on written quote, within 48 business hours.`;
+    : `You then receive your full report. If the gains identified in the report do not reach ${seuilEn} per year, the day is refunded in full on written request. Everything else — trainings, in-depth audit, 1-to-1 support, AI deployment — is on written quote.`;
 
   // Accompagnement individuel : Collaborateur & Dirigeant × 1 jour + coaching régulier.
   // Les formats 2 jours ont été RETIRÉS de la vente (décision Will 2026-07-17).
@@ -220,7 +220,7 @@ export default async function PricingPage({ params }: Props) {
         : "When your situation needs more than a day: detailed mapping, gains costed action by action, roadmap.",
       detail: isFr
         ? "Un autre cadrage que La Journée IA : périmètre, durée et livrables sont fixés ensemble, puis chiffrés sur devis écrit."
-        : "A different scope from the AI Day: perimeter, duration and deliverables are set together, then priced on written quote within 48 business hours.",
+        : "A different scope from the AI Day: perimeter, duration and deliverables are set together, then priced on written quote.",
       ctaLabel: isFr ? "Voir l'audit IA" : "See the AI audit",
     },
     {
@@ -230,7 +230,7 @@ export default async function PricingPage({ params }: Props) {
       title: serviceOfficial(SERVICE_BY_ID.implementation, isFr),
       description: isFr
         ? "Pilote, assistant sur vos documents, agents IA, automatisations, IA sur mesure. Délai précisé au devis."
-        : "Pilot, assistant on your documents, AI agents, automations, custom AI. In production in 4 to 12 weeks.",
+        : "Pilot, assistant on your documents, AI agents, automations, custom AI. The go-live schedule is agreed in the quote.",
       detail: isFr
         ? "Chaque chantier est chiffré sur devis écrit, après un premier échange gratuit."
         : "Each build is priced on written quote, after a free first call.",
@@ -300,7 +300,7 @@ export default async function PricingPage({ params }: Props) {
         {
           id: "tarifs-publics",
           question: "Why a quote rather than a price grid?",
-          answer: `Because no two companies have the same need: team size, tools in place, goals. The written quote starts from your situation and arrives within 48 business hours, with no commitment. Only one engagement has a displayed price: the AI Day, ${prixJournee}.`,
+          answer: `Because no two companies have the same need: team size, tools in place, goals. The written quote starts from your situation, with no commitment. Only one engagement has a displayed price: the AI Day, ${prixJournee}.`,
         },
         {
           id: "tva",

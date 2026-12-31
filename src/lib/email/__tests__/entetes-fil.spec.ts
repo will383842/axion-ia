@@ -22,14 +22,18 @@ describe("en-têtes de fil (lot L4f)", () => {
     expect(identifiantEntete("a\r\nb")).not.toMatch(/[\r\n]/);
   });
 
-  it("sans message reçu : ni In-Reply-To ni References", () => {
+  it("sans message reçu : pas d'In-Reply-To, References porte notre identifiant", () => {
     const e = composerEnTetesFil("r1", null);
-    expect(e).toEqual({ messageId: "<reponse-r1@axion-ia.com>", fromName: NOM_EXPEDITEUR_REPONSE });
+    expect(e).toEqual({
+      messageId: "<reponse-r1@axion-ia.com>",
+      references: "<reponse-r1@axion-ia.com>",
+      fromName: NOM_EXPEDITEUR_REPONSE,
+    });
   });
 
-  it("avec un message reçu : In-Reply-To et References identiques", () => {
+  it("avec un message reçu : notre identifiant en tête de References, puis le parent", () => {
     const e = composerEnTetesFil("r1", "<x@y>");
     expect(e.inReplyTo).toBe("<x@y>");
-    expect(e.references).toBe("<x@y>");
+    expect(e.references).toBe("<reponse-r1@axion-ia.com> <x@y>");
   });
 });

@@ -45,6 +45,7 @@ import {
 } from "./html-coupe";
 import { schemaJsonDe } from "./schema-json";
 import { nombresDe } from "./nombres";
+import { masquerNormes } from "./noms-de-normes";
 import { porteUnPrixMaison } from "./natures-sensibles";
 import {
   chiffresAdmis,
@@ -237,7 +238,7 @@ export function creerControleChiffres(e: EntreeRedaction) {
     const permis =
       admis && !refuseLAdmission(html ?? texte, editeurs) ? chiffresAdmis(texte, admis) : undefined;
     const defauts: Array<Omit<Correction, "section">> = [];
-    for (const n of nombresDe(sansPhraseRemboursement(texte))) {
+    for (const n of nombresDe(masquerNormes(sansPhraseRemboursement(texte)))) {
       if (n.annee) {
         if (!anneesDossier.has(n.valeur)) {
           defauts.push({

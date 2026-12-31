@@ -12,12 +12,16 @@ const BASE = { prenom: "Camille", date: "vendredi 25 septembre", heure: "11:30" 
 
 async function texte(locale: "fr" | "en", payload: Record<string, unknown>): Promise<string> {
   const html = await render(<AppelRappelEmail locale={locale} payload={payload} />);
-  return html
-    .replace(/<style[\s\S]*?<\/style>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&#x27;/g, "'")
-    .replace(/© \d{4}/, "© ANNEE")
-    .replace(/\s+/g, " ");
+  return (
+    html
+      .replace(/<style[\s\S]*?<\/style>/g, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&#x27;/g, "'")
+      .replace(/\s+/g, " ")
+      // Après la réduction des blancs : le rendu écrit « © <!-- -->2026 ». La valeur figée est
+      // celle de l'année où les empreintes ci-dessous ont été calculées.
+      .replace(/© \d{4}/, "© 2026")
+  );
 }
 
 describe("rappel sans moment", () => {
