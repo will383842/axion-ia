@@ -7,6 +7,7 @@ import { CompteurCout, type AppelModele, type SourceLue } from "./roles/commun";
 import { SYSTEM_COLLECTEUR, collecterFaits } from "./roles/collecteur-faits";
 import { completerExtrait } from "./roles/ecritures-anglaises";
 import { completerFaitsDesApports } from "./roles/faits-des-apports";
+import { PROMPT_REDACTEUR_SYSTEME } from "./roles/redacteur";
 
 const MAINTENANT = new Date("2026-12-28T10:00:00Z");
 const URL_PAGE = "https://standards.example/page";
@@ -177,5 +178,18 @@ describe("lot 2 : apport B chiffré et sourcé", () => {
   it("liste pleine : rien n'est retiré, l'avertissement est demandé", () => {
     const pleine = Array.from({ length: 20 }, (_, i) => `Question ${String(i)} ?`);
     expect(completer(pleine)).toEqual({ liste: pleine, pleine: true });
+  });
+});
+
+describe("lot 3 : consignes au rédacteur", () => {
+  it.each([
+    "Toute marge et tout arrondi sont écrits dans le texte",
+    "Un coût de première année s'accompagne du résultat des années suivantes",
+    "reformule son intertitre vers ce que l'article sait vraiment dire",
+    "jamais « comme ailleurs »",
+    "40 à 60 mots",
+    "ni obligation ni « donc » que la source ne dit pas",
+  ])("porte « %s »", (consigne) => {
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain(consigne);
   });
 });
