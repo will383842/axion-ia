@@ -63,6 +63,7 @@ import { compterEmailsNonRanges } from "@/features/emails-non-ranges/lecture";
 import { entreesApporteursV10 } from "@/features/apporteurs-reseau/design-v10/entrees-console-v10";
 import { buildAdminNav, type AdminNavItem } from "@/lib/admin-nav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
+import { ConsoleToaster } from "@/components/admin/ui/ConsoleToaster";
 import { getDateDernierEchec, getFailedJobsCount } from "@/server/actions/content-gen/jobs";
 import { notificationEchecs } from "@/server/content-gen/shared/notification-echecs";
 import { prisma } from "@/lib/prisma";
@@ -716,6 +717,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
           <div className="admin-main min-w-0 flex-1">{children}</div>
         </div>
         <AdminSessionExpiryWarning />
+        <ConsoleToaster />
       </div>
     );
   }

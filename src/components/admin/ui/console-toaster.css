@@ -1,0 +1,33 @@
+/* Messages `toast()` (sonner). Sélecteurs plus précis que la feuille que sonner injecte. */
+.admin-layout-v2 [data-sonner-toaster][data-sonner-theme] {
+  z-index: var(--z-admin-toast);
+  font-family: var(--font-admin), ui-sans-serif, system-ui, sans-serif;
+  --normal-bg: var(--color-admin-paper);
+  --normal-border: var(--color-admin-border-strong);
+  --normal-text: var(--color-admin-fg);
+  --border-radius: var(--radius-admin-md);
+}
+.admin-layout-v2 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  /* Radix coupe les clics sur la page quand une fenêtre est ouverte : le message reste fermable. */
+  pointer-events: auto;
+  font-size: var(--text-admin-sm);
+  box-shadow: var(--shadow-admin-3);
+}
+.admin-layout-v2 [data-sonner-toaster] [data-sonner-toast][data-type="error"] {
+  background: var(--color-admin-destructive-soft);
+  border-color: var(--color-admin-destructive);
+  color: var(--color-admin-destructive-fg);
+}
+.admin-layout-v2 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
+  background: var(--color-admin-success-soft);
+  border-color: var(--color-admin-success);
+  color: var(--color-admin-success-fg);
+}
+.admin-layout-v2 [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  background: var(--color-admin-paper);
+  border-color: var(--color-admin-border-strong);
+  color: var(--color-admin-fg);
+}
