@@ -143,7 +143,7 @@ function AnalyseAnciens({ a, prefixe }: { a: Analyse | null; prefixe: string }) 
           ) : null}
           {a.aRevoirListe.length > 0 ? (
             <>
-              <h3 className="admin-h2">À revoir</h3>
+              <h3 className="admin-h2 mt-4">À revoir</h3>
               {a.aRevoir > a.aRevoirListe.length ? (
                 <p className="admin-meta">
                   Les {a.aRevoirListe.length} premiers sur {a.aRevoir}.
