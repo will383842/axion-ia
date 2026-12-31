@@ -107,7 +107,6 @@ export async function CorpsGuide2027({
         locale: "fr",
         publishedAt: guide.publishedAt,
         updatedAt: guide.updatedAt,
-        totalTimeMinutes: guide.readingTimeMinutes,
         steps: guide.steps.map((s) => ({ name: s.name, text: s.text })),
         auteur: auteurArticleJsonLd(),
         ...(imageGuide ?? {}),
