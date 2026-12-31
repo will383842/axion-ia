@@ -1,7 +1,7 @@
 // Lot L13b — relances des pièces à renouveler (séquences S6 et S6 bis, 10c §3) :
 // l'attestation URSSAF (F40) et les autres pièces (F41) s'inscrivent au registre
 // des campagnes, ÉTEINTES derrière `formateurs.pieces_cron`.
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 vi.mock("@/server/qualiopi/formateurs-independants/interrupteurs-etat", () => ({
@@ -78,6 +78,10 @@ function lecture(pieces: PieceLue[], over: Partial<LecturePieces> = {}): Lecture
     ...over,
   };
 }
+
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.invalid");
+});
 
 describe("livré éteint", () => {
   it("les deux campagnes sont inscrites au registre, derrière `pieces_cron`", () => {
@@ -576,5 +580,22 @@ describe("relecture au départ : arrêt immédiat", () => {
     const [f] = faitsPieces(lecture([piece()]), MAINTENANT);
     expect(f!.payload.origineRelance).toBe("assurance_rc_pro-20261102");
     expect(JSON.stringify(f!.payload)).not.toMatch(/@/);
+  });
+});
+
+describe("le bouton des relances mène à « Mon dossier »", () => {
+  it("F40 avant l'échéance et F41", () => {
+    const attestation = piece({
+      type: "attestation_vigilance_urssaf",
+      dateEmission: new Date(MAINTENANT.getTime() - 175 * JOUR),
+      dateExpiration: null,
+    });
+    const vigilance = faitsVigilance(
+      lecture([attestation], { cumuls: new Map([[T1, 600_000]]) }),
+      MAINTENANT,
+    );
+    const pieces = faitsPieces(lecture([piece()]), MAINTENANT);
+    expect(vigilance[0]?.payload.lien).toBe("https://exemple.invalid/fr/espace-formateur/dossier");
+    expect(pieces[0]?.payload.lien).toBe("https://exemple.invalid/fr/espace-formateur/dossier");
   });
 });
