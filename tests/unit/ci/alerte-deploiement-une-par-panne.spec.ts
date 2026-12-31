@@ -178,6 +178,22 @@ describe("seul un passage plus récent referme la panne", () => {
     expect(jouer({ success: true, run: 11 }).etat).toBe("site");
   });
 
+  it("un vieux lot qui échoue après un succès plus récent ne sonne pas", () => {
+    jouer({ success: true, run: 12 });
+    const ancien = jouer({ success: false, run: 11, site: { code: "000" } });
+    expect(ancien.corps).toContain('"silencieux":true');
+    expect([ancien.direct, ancien.memoire]).toEqual([0, "ok 12"]);
+    // Un échec plus récent que le succès sonne.
+    expect(jouer({ success: false, run: 13 }).corps).not.toContain('"silencieux":true');
+  });
+
+  it("un succès plus ancien ou sans mise en ligne ne déplace pas le repère", () => {
+    jouer({ success: true, run: 12 });
+    expect(jouer({ success: true, run: 11 }).memoire).toBe("ok 12");
+    const sansEnvoi = jouer({ success: true, run: 14, env: { DEPLOIEMENT_REEL: "false" } });
+    expect(sansEnvoi.memoire).toBe("ok 12");
+  });
+
   it("la relance du passage en échec lui-même referme la panne", () => {
     jouer({ success: false, run: 12 });
     expect(jouer({ success: true, run: 12 }).etat).toBe("ok");

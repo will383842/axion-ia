@@ -9,6 +9,7 @@
 # ETAT_PANNE        fichier de mémoire (cache Actions) ; vide = sans mémoire, on alerte toujours.
 #                   Contenu : « site|worker|retour|ok <numéro du passage> ».
 #                   « retour » = retour pas encore délivré : une nouvelle panne sonne quand même.
+#                   « ok N » = dernier succès mis en ligne : un échec d'un passage antérieur est tu.
 # GITHUB_RUN_ID     numéro du passage : seul un passage au moins aussi récent referme la panne
 # REVALIDATE_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 #
@@ -29,7 +30,12 @@ if [ -n "${ETAT_PANNE:-}" ] && [ -f "${ETAT_PANNE}" ]; then
   read -r avant avant_run <"${ETAT_PANNE}" 2>/dev/null || true
 fi
 [[ "${avant_run:-}" =~ ^[0-9]+$ ]] || avant_run=0
-[ "${avant}" = "ok" ] && avant=""
+# Échec d'un lot plus ancien que le dernier succès noté : déjà dépassé, personne n'est sonné.
+depasse=false
+if [ "${avant}" = "ok" ]; then
+  avant=""
+  [ "${RUN}" -gt 0 ] && [ "${RUN}" -lt "${avant_run}" ] && depasse=true
+fi
 
 # Écrit la mémoire seulement si elle change (le workflow ne l'enregistre qu'alors).
 retenir() {
@@ -46,15 +52,18 @@ silencieux=false
 retour=false
 if [ "${success}" = "false" ]; then
   # Même panne déjà annoncée : le site la journalise, personne n'est re-sonné.
-  if [ "${avant}" = "${NATURE}" ]; then
+  if [ "${avant}" = "${NATURE}" ] || [ "${depasse}" = "true" ]; then
     silencieux=true
     PAYLOAD=$(jq -c '. + {silencieux:true}' <<<"${PAYLOAD}")
-    retenir "${NATURE} ${recent}"
+    [ "${depasse}" = "true" ] || retenir "${NATURE} ${recent}"
   fi
 elif [ -n "${avant}" ] && [ "${DEPLOIEMENT_REEL:-true}" = "true" ] && [ "${RUN}" -ge "${avant_run}" ]; then
   # Un lot plus ancien qui finit après l'échec d'un plus récent ne referme rien.
   retour=true
   PAYLOAD=$(jq -c '.retour = true | .subject = (("[retour après panne] " + (.subject // ""))[0:300])' <<<"${PAYLOAD}")
+elif [ -z "${avant}" ] && [ "${DEPLOIEMENT_REEL:-true}" = "true" ] && [ "${RUN}" -gt "${avant_run}" ]; then
+  # Succès ordinaire : noté, pour taire l'échec tardif d'un lot plus ancien.
+  retenir "ok ${RUN}"
 fi
 
 livree=false

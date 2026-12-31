@@ -214,6 +214,26 @@ describe("mises en ligne ratées (passages GitHub)", () => {
     });
   });
 
+  it("worker : la date de retour est celle du premier succès, pas d'un échec ultérieur", async () => {
+    fauxGitHub([
+      run(1, "05:00", "worker"),
+      run(2, "05:36", "en-ligne"),
+      run(3, "21:12", "controle"),
+    ]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    const worker = r.alerts.find((a) => a.title.startsWith("Worker"));
+    // 05:56 UTC = 06:56 à Paris.
+    expect(worker?.detail).toContain("rétabli le 30/12/2026 06:56:00");
+  });
+
+  it("worker : sans succès avant lui, l'échec ultérieur au worker à jour referme", async () => {
+    fauxGitHub([run(1, "05:00", "worker"), run(3, "21:12", "controle")]);
+    const r = await lireAlertesMisesEnLigne(MAINTENANT);
+    const worker = r.alerts.find((a) => a.title.startsWith("Worker"));
+    expect(worker?.title).toBe("Worker non mis à jour, puis rétabli");
+    expect(worker?.detail).toContain("rétabli le 30/12/2026 22:32:00");
+  });
+
   it("seuls les commits jamais mis en ligne masquent une alerte Coolify", async () => {
     fauxGitHub([run(1, "19:44", "construction"), run(2, "20:54", "controle")]);
     const r = await lireAlertesMisesEnLigne(MAINTENANT);

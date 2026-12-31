@@ -287,9 +287,11 @@ async function relire(maintenant: Date): Promise<LectureMisesEnLigne> {
     lus.map(({ run, genre }, i) => {
       if (genre === "worker") {
         const plusTard = lus.slice(i + 1).find((l) => l.jobs !== null && workerAJour(l.jobs));
-        return plusTard
-          ? Promise.resolve(plusTard.run)
-          : premierSucces(run, undefined, maintenant, workerAJour);
+        if (!plusTard) return premierSucces(run, undefined, maintenant, workerAJour);
+        // Un succès a pu remettre le worker à jour avant cet échec ultérieur : il date le retour.
+        return premierSucces(run, plusTard.run, maintenant, workerAJour).then((r) =>
+          r === null || r === "inconnu" ? plusTard.run : r,
+        );
       }
       if (genre === "controle") return Promise.resolve(null);
       return premierSucces(run, lus[i + 1]?.run, maintenant, siteEnvoye);

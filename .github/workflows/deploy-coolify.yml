@@ -188,6 +188,7 @@ jobs:
           # ou refus « version illisible » de ce job ; étape marqueur du même job réussie) ne compte
           # pas, dans la limite de REPRISES_MAX reprises par commit, les deux sortes confondues ;
           # au-delà, tous comptent (pas de boucle). Jobs illisibles = l'échec compte.
+          # Le job d'alerte, `continue-on-error`, reste noté « failure » par GitHub : il ne compte pas.
           REPRISES_MAX=3
           rates_cron=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?event=schedule&status=completed&head_sha=${SHA}&per_page=100" \
             --jq '[.workflow_runs[] | select(.conclusion=="failure"), select(.conclusion=="timed_out"), select(.conclusion=="startup_failure")] | .[].id' 2>/dev/null) || rates_cron=""
@@ -197,7 +198,7 @@ jobs:
           pannes=0
           for id in ${rates_cron} ${rates_push}; do
             passagere=$(gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
-              --jq '[.jobs[] | select(.conclusion=="failure" or .conclusion=="timed_out")] | length == 1 and (.[0] | ([.steps[] | select(.conclusion=="failure")] | length) == 1 and ((.name=="Trigger Coolify deploy" and any(.steps[]; .name=="Panne passagère : reprise permise" and .conclusion=="success")) or (.name=="Créneau de mise en ligne" and any(.steps[]; .name=="Refus rejouable (version en ligne illisible)" and .conclusion=="success"))))' 2>/dev/null) || passagere=""
+              --jq '[.jobs[] | select(.name!="Alerte de mise en ligne bloquée" and (.conclusion=="failure" or .conclusion=="timed_out"))] | length == 1 and (.[0] | ([.steps[] | select(.conclusion=="failure")] | length) == 1 and ((.name=="Trigger Coolify deploy" and any(.steps[]; .name=="Panne passagère : reprise permise" and .conclusion=="success")) or (.name=="Créneau de mise en ligne" and any(.steps[]; .name=="Refus rejouable (version en ligne illisible)" and .conclusion=="success"))))' 2>/dev/null) || passagere=""
             if [ "${passagere}" = "true" ]; then pannes=$((pannes + 1)); else echecs=$((echecs + 1)); fi
           done
           if [ "${pannes}" -gt "${REPRISES_MAX}" ]; then echecs=$((echecs + pannes)); fi
