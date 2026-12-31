@@ -14,12 +14,14 @@
  */
 
 import React from "react";
-import { Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { SEGMENT_ESSAI } from "@/server/qualiopi/essai/numerotation";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { lireLogo } from "../v2/logo";
 import { Bandeau, BandeauReduit, type BandeauProps } from "./bandeau";
 import { s } from "./composants";
 import { CHARTE3_COULEURS as C } from "./couleurs";
+import { mm } from "./typo";
 
 const styles = StyleSheet.create({
   ligne: { fontSize: 9, color: C.texte, lineHeight: 1.22, marginBottom: 0.4 },
@@ -36,7 +38,34 @@ const styles = StyleSheet.create({
     paddingBottom: 3,
   },
   encartTexte: { fontSize: 9, color: C.texte, lineHeight: 1.22, marginBottom: 0.4 },
+  mandant: { flexDirection: "row", alignItems: "center", columnGap: mm(3), marginBottom: 0.8 },
+  mandantTexte: { flex: 1 },
 });
+
+/** Logo : au moins 25 mm de large (charte), jamais redessiné, sur fond clair. */
+const LOGO_MANDANT = mm(25);
+
+/**
+ * La mention « … au nom et pour le compte de … », avec notre logo en petit à côté : nous établissons
+ * la pièce, nous n'en sommes pas l'émetteur (REFONTE-505).
+ */
+export function MentionMandataire({ mention }: { mention: string }): React.ReactElement {
+  const logo = lireLogo("clair");
+  return (
+    <View style={styles.mandant} wrap={false}>
+      {logo ? (
+        // eslint-disable-next-line jsx-a11y/alt-text -- <Image> de @react-pdf/renderer : pas d'attribut alt.
+        <Image
+          src={logo.src}
+          style={{ width: LOGO_MANDANT, height: LOGO_MANDANT / logo.proportion }}
+        />
+      ) : null}
+      <View style={styles.mandantTexte}>
+        <Text style={styles.encartTexte}>{mention}</Text>
+      </View>
+    </View>
+  );
+}
 
 export const stylesAutofacture = styles;
 
@@ -116,7 +145,10 @@ export function PageAutofacture({
   const pied = lignesPied(identite);
   return (
     <Page size="A4" style={s.page}>
-      {BandeauReduit({ libelle: reference })}
+      {BandeauReduit({
+        libelle: reference,
+        ...(bandeau.emetteur ? { emetteur: bandeau.emetteur.nom } : {}),
+      })}
       {Bandeau(bandeau)}
       <View style={s.reserveBandeau} />
       {estSpecimen ? (

@@ -58,6 +58,20 @@ function champs(avant: string): string[] {
   return bornes.map((debut, n) => zone.slice(debut, bornes[n + 1]).trim());
 }
 
+/**
+ * REFONTE-505 : le bandeau ajoute le nom, l'adresse et l'identifiant de l'émetteur, déjà dans la
+ * carte « Fournisseur ». Ce seul bloc est retiré avant la comparaison ; il doit être là, une fois.
+ */
+function sansBandeauEmetteur(t: string, d: AutofactureData): string {
+  const { nom, adresseProfessionnelle: adresse, siret } = d.sousTraitant;
+  const bloc = [nom, adresse, siret ? `${d.libelleIdentifiantFournisseur ?? "SIRET"} ${siret}` : ""]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ");
+  expect(t.startsWith(bloc)).toBe(true);
+  return t.slice(bloc.length).trim();
+}
+
 describe("autofacture : le texte d'avant, au mot près", () => {
   it("les 14 cas sont figés", () => {
     expect(Object.keys(AVANT)).toEqual(CAS_AUTOFACTURE.map(([nom]) => nom));
@@ -66,7 +80,7 @@ describe("autofacture : le texte d'avant, au mot près", () => {
 
   it.each(CAS_AUTOFACTURE)("%s", (nom, d) => {
     const avant = sansPonctuationDeDessin(AVANT[nom]!);
-    const apres = sansPonctuationDeDessin(texte(d));
+    const apres = sansPonctuationDeDessin(sansBandeauEmetteur(texte(d), d));
     // Tous les mots, montants et numéros, ni plus ni moins.
     expect(mots(apres)).toEqual(mots(avant));
     // L'encart de mandat, puis tout ce qui suit le vendeur (identités, lignes, totaux, mentions,

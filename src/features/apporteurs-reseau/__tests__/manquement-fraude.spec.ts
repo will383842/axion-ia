@@ -188,6 +188,7 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { constaterManquement, regenererAvoirsSansPiece } from "../manquement";
+import { genererPdfAutofacture } from "../commissions";
 import { oublierPiecesFigeesDisponible } from "../tva-pieces";
 import { signalerErreurReseau } from "../signaler";
 import { prisma } from "@/lib/prisma";
@@ -433,5 +434,39 @@ describe("relecture 3 de la PR 1371 (a1) : rattrapage des avoirs", () => {
     etat.pdfEchoue = false;
     expect(await regenererAvoirsSansPiece(MAINTENANT)).toBe(1);
     expect(etat.pdfs.at(-1)).toMatchObject({ maintenant: emis });
+  });
+
+  it("REFONTE-505 : un avoir jamais publié est refait avec le même numéro, la même date, les mêmes montants et mentions", async () => {
+    vi.mocked(genererPdfAutofacture).mockClear();
+    etat.pdfEchoue = true;
+    etat.lignes = [ligne("b", "due", { autofactureNumero: "AXI-APP-2026-0001" })];
+    await constater();
+    etat.pdfEchoue = false;
+    etat.r2Present = false;
+    expect(await regenererAvoirsSansPiece(new Date("2026-12-31T09:00:00Z"))).toBe(1);
+    // Les deux demandes au générateur : celle de l'émission (échouée) et celle de la reprise.
+    const appels = vi.mocked(genererPdfAutofacture).mock.calls;
+    expect(appels).toHaveLength(2);
+    const [premier, repris] = appels.map(([e]) => e as unknown as Record<string, unknown>);
+    for (const champ of [
+      "numero",
+      "maintenant",
+      "totalCents",
+      "commissionIds",
+      "periodeLibelle",
+      "avoir",
+    ])
+      expect(repris![champ], champ).toEqual(premier![champ]);
+  });
+
+  it("REFONTE-505 : un avoir dont le PDF est au stockage n'est JAMAIS refait", async () => {
+    etat.pdfEchoue = true;
+    etat.lignes = [ligne("b", "due", { autofactureNumero: "AXI-APP-2026-0001" })];
+    await constater();
+    etat.pdfEchoue = false;
+    etat.r2Present = true;
+    const avant = etat.pdfs.length;
+    expect(await regenererAvoirsSansPiece(MAINTENANT)).toBe(0);
+    expect(etat.pdfs).toHaveLength(avant);
   });
 });

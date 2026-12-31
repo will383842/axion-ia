@@ -20,15 +20,13 @@
  *   4. droit de contestation → encart, avec la date limite CALCULÉE, jamais un
  *      « sous huitaine » que le lecteur devrait convertir lui-même.
  *
- * ── Pourquoi l'en-tête reste celui de l'organisme ───────────────────────────
+ * ── Qui est en tête, qui est au pied ────────────────────────────────────────
  *
- * `QualiopiPage` imprime en pied « Déclaration d'activité non encore
- * enregistrée (art. L.6351-1) » quand le NDA manque. Fabriquer une identité de
- * synthèse à partir du formateur pour la lui passer aurait donc fait AFFIRMER,
- * sur la facture d'un tiers, quelque chose que nous ne savons pas de lui. On
- * garde donc l'en-tête de l'émetteur — ce que nous sommes réellement, le
- * mandataire — et l'identité du vendeur est portée par le corps, en `required`,
- * là où un manque se voit au lieu de disparaître.
+ * Le bandeau porte le NOM et les coordonnées du fournisseur : c'est lui qui émet la facture
+ * (REFONTE-505). Notre logo n'apparaît qu'en petit, à côté de la mention de mandat. Le PIED reste
+ * celui de l'organisme : y mettre une identité de synthèse du fournisseur ferait affirmer, à son
+ * sujet, « Déclaration d'activité non encore enregistrée ». Son identité complète est dans le corps,
+ * en `required`, là où un manque se voit.
  *
  * ── Les mentions de retard sont contre NOUS ─────────────────────────────────
  *
@@ -65,6 +63,7 @@ import {
 } from "@/server/qualiopi/documents/charte/v3";
 import {
   LigneChamp,
+  MentionMandataire,
   ouNonRenseigne,
   PageAutofacture,
   stylesAutofacture,
@@ -213,6 +212,18 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
     </Carte>
   );
 
+  // REFONTE-505 : en tête, l'émetteur de la facture (le fournisseur). Seulement des données que la
+  // pièce affiche déjà ; une donnée vide est omise ici et dite « Non renseigné » dans sa carte.
+  const emetteur = {
+    nom: sousTraitant.nom,
+    coordonnees: [
+      sousTraitant.adresseProfessionnelle.replace(/\s*\n\s*/g, ", ").trim(),
+      sousTraitant.siret.trim()
+        ? `${data.libelleIdentifiantFournisseur ?? "SIRET"} ${sousTraitant.siret}`
+        : "",
+    ].filter((l) => l !== ""),
+  };
+
   return composerPiece(
     <Document>
       <PageAutofacture
@@ -221,6 +232,7 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
           titre: avoir ? "Avoir —" : mentions.titre,
           mot: avoir ? mentions.titre : "",
           sousTitre: `${eyebrow} · N° ${data.numero}`,
+          emetteur,
         }}
         reference={`${docTitle} · N° ${data.numero}`}
         docNumber={data.numero}
@@ -236,11 +248,13 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
         */}
         <Carte titre={mentions.titre} teinte="peche" insecable serre>
           <View>
-            <Text style={stylesAutofacture.encartTexte}>
-              {avoir
-                ? mentions.pourLeCompte.replace(/^Facture établie/, "Avoir établi")
-                : mentions.pourLeCompte}
-            </Text>
+            <MentionMandataire
+              mention={
+                avoir
+                  ? mentions.pourLeCompte.replace(/^Facture établie/, "Avoir établi")
+                  : mentions.pourLeCompte
+              }
+            />
             {data.mandatReference ? (
               <Text style={stylesAutofacture.encartTexte}>{data.mandatReference}</Text>
             ) : null}
@@ -348,7 +362,8 @@ export function AutofactureHonorairesPdf({ data }: { data: AutofactureData }): R
         {/*
           Recette lot 2, D5 : le titre et l'en-tête du tableau ne restent jamais seuls en bas de page.
           Tableau court : titre, tableau, totaux et mentions ensemble. Sinon il peut se couper, la
-          tête est répétée, les totaux et les mentions gardent les deux dernières lignes.
+          tête est répétée, les totaux et les mentions gardent avec eux les dernières lignes : deux, ou
+          une seule si elles sont très hautes (`finDeTableau`).
         */}
         <View minPresenceAhead={90} />
         <View wrap={secable}>
