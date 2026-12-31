@@ -78,7 +78,7 @@ export const REIMS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé chez vous et chiffre le retour sur investissement à 12-24 mois. Il est établi sur devis pour les TPE artisanales du Grand Reims, les PME de la filière Champagne et de l'agroalimentaire, les associations et les collectivités. Reims, capitale du Champagne à 45 minutes de Paris en TGV, est un marché B2B à haut potentiel IA — agroalimentaire de prestige, bioéconomie industrielle, tertiaire académique — que nous connaissons en profondeur.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. Il est établi sur devis pour les TPE artisanales du Grand Reims, les PME de la filière Champagne et de l'agroalimentaire, les associations et les collectivités. Reims, capitale du Champagne à 45 minutes de Paris en TGV, est un marché B2B à haut potentiel IA — agroalimentaire de prestige, bioéconomie industrielle, tertiaire académique — que nous connaissons en profondeur.",
         whyHere: [
           "Reims concentre des secteurs à forte valeur ajoutée — Champagne, agroalimentaire, bioéconomie, enseignement supérieur — où l'IA opérationnelle génère des gains mesurables : traçabilité, génération de documents export, qualification commerciale internationale.",
           "Les grandes maisons de Champagne (LVMH/MHCS, Taittinger, Vranken-Pommery, Lanson-BCC) ont des équipes commerciales, export, marketing et RH éligibles à des cas IA structurés — comptes-rendus de dégustation, traduction multilingue automatique, qualification de leads B2B internationaux.",

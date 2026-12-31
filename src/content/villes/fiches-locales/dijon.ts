@@ -134,8 +134,8 @@ export const FICHE_DIJON: FicheLocale = {
     tissu:
       "Dijon dénombre 4 949 établissements employeurs privés et 58 919 salariés (Urssaf, 31 décembre 2025). Les activités scientifiques et techniques mènent avec 983 établissements, talonnées par le commerce (927). Puis viennent les autres services (646) et la part privée de l’administration, de l’enseignement et de la santé (607), premier employeur de ces quatre secteurs avec 12 544 salariés. À côté, les 96 établissements agroalimentaires font travailler 825 personnes.",
     ecosysteme:
-      "Côté formation, Dijon aligne l’Université Bourgogne Europe, l’Institut Agro Dijon (enseignement supérieur agronomique) et BSB, grande école de management implantée à Dijon et à Lyon. Côté filière, Vitagora se définit sur son site comme un cluster agroalimentaire et d’innovation. Aucun de ces quatre noms ne désigne un partenaire commercial : ce sont des points de repère lus sur des sites publics.",
-    zone: "Dijon Métropole réunit 23 communes et 261 178 habitants, d’Ahuy à Chevigny-Saint-Sauveur en passant par Chenôve et Bressey-sur-Tille. Que votre équipe travaille au centre ou en périphérie, c’est elle qui reçoit : audit le matin, atelier l’après-midi, chez vous et non dans une agence dijonnaise, puisqu’il n’en existe aucune. Le lieu se choisit au premier échange.",
+      "Côté formation, Dijon aligne l’Université Bourgogne Europe, l’Institut Agro Dijon (enseignement supérieur agronomique) et BSB, grande école de management implantée à Dijon et à Lyon. Côté filière, Vitagora se définit sur son site comme un cluster agroalimentaire et d’innovation. Université, agronomie, management et agroalimentaire : quatre repères qui dessinent le paysage dijonnais.",
+    zone: "Dijon Métropole réunit 23 communes et 261 178 habitants, d’Ahuy à Chevigny-Saint-Sauveur en passant par Chenôve et Bressey-sur-Tille. Que votre équipe travaille au centre ou en périphérie, c’est elle qui reçoit : audit le matin, atelier l’après-midi, dans vos locaux et non dans une agence dijonnaise, puisqu’il n’en existe aucune. Le lieu se choisit au premier échange.",
   },
   faqLocale: [
     {
@@ -148,7 +148,7 @@ export const FICHE_DIJON: FicheLocale = {
     },
     {
       q: "Quelles écoles et universités entourent Dijon ?",
-      a: "D’après leurs sites officiels : l’Université Bourgogne Europe, l’Institut Agro Dijon et BSB, école de management présente à Dijon et à Lyon. S’y ajoute le cluster Vitagora. Ces organismes publics ou associatifs ne travaillent pas avec nous ; les liens vers leurs sites, datés de leur consultation, sont regroupés en fin de page pour que vous jugiez par vous-même.",
+      a: "Parmi les repères dijonnais : l’Université Bourgogne Europe, l’Institut Agro Dijon et BSB, école de management présente à Dijon et à Lyon. S’y ajoute le cluster Vitagora, consacré à l’agroalimentaire et à l’innovation. Pour connaître leurs programmes, adressez-vous directement à chacun de ces organismes publics ou associatifs.",
     },
   ],
   identite: {

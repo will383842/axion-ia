@@ -35,8 +35,12 @@ export type LecturePiece =
       readonly mime: string;
       readonly nom: string;
     }
-  /** 409 : bloqué par l'antivirus ; 503 : « à contrôler », pas encore de verdict. */
-  | { readonly ok: false; readonly statut: 403 | 404 | 409 | 503 };
+  | {
+      readonly ok: false;
+      /** 409 : bloqué par l'antivirus ; 503 : « à contrôler », pas encore de verdict. */
+      readonly statut: 403 | 404 | 409 | 503;
+      readonly motif?: "infecte" | "muet" | "trop_gros";
+    };
 
 const INTROUVABLE = { ok: false, statut: 404 } as const;
 
@@ -78,7 +82,9 @@ export async function lirePieceDeposee(demande: {
     doc.id,
     async () => new Uint8Array(clair),
   );
-  if (controle !== "ok") return { ok: false, statut: controle === "muet" ? 503 : 409 };
+  if (controle !== "ok") {
+    return { ok: false, statut: controle === "muet" ? 503 : 409, motif: controle };
+  }
 
   try {
     await journaliser(

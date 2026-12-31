@@ -19,6 +19,8 @@ import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { enregistrerPaiementFactureAction } from "@/server/actions/qualiopi/facturation-hub";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
+import { useConfirmation } from "@/components/admin/ui/useConfirmation";
+import { demandeTropPercu, type TropPercu } from "@/server/qualiopi/financements/trop-percu";
 
 const MODES: ReadonlyArray<{ value: "manual_wire" | "manual_cash"; label: string }> = [
   { value: "manual_wire", label: "Virement" },
@@ -63,6 +65,7 @@ export function EncaisserRapideButton({
   const [enCours, startTransition] = useTransition();
   const [ouvert, setOuvert] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const { demander, dialogue } = useConfirmation();
   const [succes, setSucces] = useState<string | null>(null);
 
   const [montantEur, setMontantEur] = useState<string>(
@@ -83,6 +86,10 @@ export function EncaisserRapideButton({
       setErreur("Indiquez la date d'encaissement.");
       return;
     }
+    encaisser(cents);
+  }
+
+  function encaisser(cents: number, confirme?: TropPercu) {
     startTransition(async () => {
       const res = await enregistrerPaiementFactureAction({
         factureId,
@@ -90,8 +97,19 @@ export function EncaisserRapideButton({
         paidAt,
         mode,
         ...(reference.trim() !== "" ? { reference: reference.trim() } : {}),
+        ...(confirme !== undefined
+          ? {
+              tropPercuConfirmeResteCents: confirme.resteDuCents,
+              tropPercuConfirmeEncaisseCents: confirme.encaisseCents,
+            }
+          : {}),
       });
       if ("error" in res) {
+        const trop = res.tropPercu;
+        if (trop) {
+          demander(demandeTropPercu(trop), () => encaisser(cents, trop));
+          return;
+        }
         setErreur(res.error);
         return;
       }
@@ -135,6 +153,7 @@ export function EncaisserRapideButton({
       >
         Encaisser
       </AdminButton>
+      {dialogue}
 
       {ouvert && (
         <div className="min-w-56 space-y-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-surface)] p-[var(--space-admin-3)] text-left">

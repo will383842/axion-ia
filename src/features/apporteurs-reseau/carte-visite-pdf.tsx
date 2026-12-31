@@ -35,6 +35,7 @@ import { LIBELLES_CARTE, NOMS_FICHIERS_CARTE } from "./carte-visite-libelles";
 import { lireLogo } from "./carte-visite-logo";
 import { PICTO_EMAIL, PICTO_TELEPHONE, TRAIT_ONDULE } from "./carte-visite-pictos";
 import type { FormatCarte, ModeleCarte } from "./carte-visite";
+import { poserBoitesImpression, type BoitesPdf } from "./supports/boites-impression";
 
 const PT = 72 / 25.4;
 const mm = (v: number): number => v * PT;
@@ -658,8 +659,14 @@ export function DocumentCarte({ modele, format }: { modele: ModeleCarte; format:
   );
 }
 
-export async function rendreCartePdf(modele: ModeleCarte, format: FormatCarte): Promise<Buffer> {
-  return enBuffer(<DocumentCarte modele={modele} format={format} />);
+export async function rendreCartePdf(
+  modele: ModeleCarte,
+  format: FormatCarte,
+  /** « fini » : 85 × 55, à couper chez soi. */
+  boites: BoitesPdf = "imprimeur",
+): Promise<Buffer> {
+  const pdf = await enBuffer(<DocumentCarte modele={modele} format={format} />);
+  return poserBoitesImpression(pdf, CARTE.fp, boites);
 }
 
 /** Réponse PDF : privée, non indexée, nom de fichier neutre. `dl=1` force l'enregistrement. */

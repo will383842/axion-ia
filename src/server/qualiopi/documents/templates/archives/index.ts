@@ -67,6 +67,9 @@ import { ConvocationPdf as ConvocationPdfV2 } from "./convocation.v2";
 import { AttestationPdf as AttestationPdfV1 } from "./attestation.v1";
 import { AttestationPartiellePdf as AttestationPartiellePdfV1 } from "./attestation-partielle.v1";
 import { CertificatRealisationPdf as CertificatRealisationPdfV1 } from "./certificat-realisation.v1";
+import { AttestationPdf as AttestationPdfV2 } from "./attestation.v2";
+import { AttestationPartiellePdf as AttestationPartiellePdfV2 } from "./attestation-partielle.v2";
+import { CertificatRealisationPdf as CertificatRealisationPdfV2 } from "./certificat-realisation.v2";
 import { FacturePdf as FacturePdfV1 } from "./facture.v1";
 import { FacturePdf as FacturePdfV2 } from "./facture.v2";
 import { FacturePdf as FacturePdfV3 } from "./facture.v3";
@@ -181,7 +184,7 @@ export function gabaritArchive(type: TypeGabaritSignable, version: number): Comp
 /**
  * Pièces de formation NON signables (programme, convocation, attestations, certificat) :
  * leur v1 est conservée ici pour re-rendre à l'identique une pièce émise avant le passage à la
- * charte 2027 (et la v2 de la convocation, d'avant l'information sur l'espace client). Même règle que ci-dessus : une archive ne se modifie jamais.
+ * charte 2027 (la v2 des attestations et du certificat (avant le dessin « attestation et certificat »), et la v2 de la convocation, d'avant l'information sur l'espace client). Même règle que ci-dessus : une archive ne se modifie jamais.
  */
 export const GABARITS_ARCHIVES_FORMATION: Readonly<
   Record<TypeGabaritFormation, Readonly<Record<number, GabaritArchive>>>
@@ -198,17 +201,26 @@ export const GABARITS_ARCHIVES_FORMATION: Readonly<
   },
   attestation: {
     1: { fichier: "attestation.v1.tsx", Composant: AttestationPdfV1 as unknown as ComposantPiece },
+    2: { fichier: "attestation.v2.tsx", Composant: AttestationPdfV2 as unknown as ComposantPiece },
   },
   attestation_partielle: {
     1: {
       fichier: "attestation-partielle.v1.tsx",
       Composant: AttestationPartiellePdfV1 as unknown as ComposantPiece,
     },
+    2: {
+      fichier: "attestation-partielle.v2.tsx",
+      Composant: AttestationPartiellePdfV2 as unknown as ComposantPiece,
+    },
   },
   certificat: {
     1: {
       fichier: "certificat-realisation.v1.tsx",
       Composant: CertificatRealisationPdfV1 as unknown as ComposantPiece,
+    },
+    2: {
+      fichier: "certificat-realisation.v2.tsx",
+      Composant: CertificatRealisationPdfV2 as unknown as ComposantPiece,
     },
   },
 };

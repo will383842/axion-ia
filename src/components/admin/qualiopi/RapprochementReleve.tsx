@@ -21,6 +21,8 @@ import { useRouter } from "next/navigation";
 import { analyserReleveAction } from "@/server/actions/qualiopi/rapprochement";
 import type { AnalyseReleveResult, LigneReleveDto } from "@/server/actions/qualiopi/rapprochement";
 import { enregistrerPaiementFactureAction } from "@/server/actions/qualiopi/facturation-hub";
+import { useConfirmation } from "@/components/admin/ui/useConfirmation";
+import { demandeTropPercu, type TropPercu } from "@/server/qualiopi/financements/trop-percu";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { formatDateFrShort } from "@/lib/format-date-fr";
@@ -81,6 +83,8 @@ export function RapprochementReleve(): React.ReactElement {
     });
   }
 
+  const { demander, dialogue } = useConfirmation();
+
   function rapprocher(ligne: LigneReleveDto, factureId: string) {
     const cle = cleLigne(ligne);
     setErreursLigne((prev) => {
@@ -89,6 +93,11 @@ export function RapprochementReleve(): React.ReactElement {
       delete reste[cle];
       return reste;
     });
+    encaisser(ligne, factureId);
+  }
+
+  function encaisser(ligne: LigneReleveDto, factureId: string, confirme?: TropPercu) {
+    const cle = cleLigne(ligne);
     startEncaissement(async () => {
       const res = await enregistrerPaiementFactureAction({
         factureId,
@@ -96,9 +105,20 @@ export function RapprochementReleve(): React.ReactElement {
         paidAt: ligne.dateIso,
         mode: "manual_wire",
         reference: ligne.reference ?? ligne.contrepartie,
+        ...(confirme !== undefined
+          ? {
+              tropPercuConfirmeResteCents: confirme.resteDuCents,
+              tropPercuConfirmeEncaisseCents: confirme.encaisseCents,
+            }
+          : {}),
       });
       setAConfirmer(null);
       if ("error" in res) {
+        const trop = res.tropPercu;
+        if (trop) {
+          demander(demandeTropPercu(trop), () => encaisser(ligne, factureId, trop));
+          return;
+        }
         setErreursLigne((prev) => ({ ...prev, [cle]: res.error }));
         return;
       }
@@ -114,6 +134,7 @@ export function RapprochementReleve(): React.ReactElement {
 
   return (
     <div className="space-y-[var(--space-admin-6)]">
+      {dialogue}
       <div className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
         <form onSubmit={analyser} className="space-y-[var(--space-admin-4)]">
           <div>

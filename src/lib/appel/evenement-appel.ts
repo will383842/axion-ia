@@ -4,8 +4,8 @@
  * Avant, chaque bouton pointait vers `/appel?depuis=<emplacement>` : autant d'adresses
  * que d'emplacements, que Google explorait (et préchargeait en `?_rsc=`) une à une.
  * Désormais le lien est `/appel`, et l'emplacement du bouton voyage dans un événement
- * Plausible « Appel clic » (propriété `depuis`), SANS JavaScript ajouté : l'extension
- * `tagged-events`, déjà chargée par `<Plausible />`, lit les classes `plausible-event-*`
+ * Plausible « Appel clic » (propriété `depuis`), sans JavaScript dans la page :
+ * `surveillerClics` (`mesure-plausible.ts`) lit les classes `plausible-event-*`
  * du lien cliqué (même mécanisme que « Appel choix » dans `appel/page.tsx`).
  *
  * Les anciennes adresses `/appel?depuis=…` (e-mails, favoris, liens externes) continuent

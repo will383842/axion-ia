@@ -30,6 +30,7 @@ vi.mock("@/server/actions/qualiopi/documents", () => ({ genererConventionAction:
 vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn() }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn() }));
 
+import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import { reviseDevisAction } from "../devis";
 
 const ORIGINE = "66666666-6666-4666-8666-666666666666";
@@ -102,5 +103,17 @@ describe("reviseDevisAction — conditions particulières", () => {
     await reviseDevisAction(ORIGINE);
     const revision = etat.devis.find((d) => d["replacesDevisId"] === ORIGINE);
     expect(revision && "journeeIa" in revision).toBe(false);
+  });
+});
+
+describe("reviseDevisAction — mention de TVA", () => {
+  it("la révision porte la mention du régime en vigueur, jamais une ancienne exonération", async () => {
+    const { etat } = semer(null);
+    etat.devis[0]!["mentionTva"] = "TVA non applicable, art. 261-4-4° du CGI";
+    await reviseDevisAction(ORIGINE);
+    const revision = etat.devis.find((d) => d["replacesDevisId"] === ORIGINE);
+    expect(revision?.["mentionTva"]).toBe(LEGAL_MENTIONS.factureTvaAssujetti);
+    // L'original n'est pas réécrit : il garde ce qui a été envoyé.
+    expect(etat.devis[0]!["mentionTva"]).toContain("261-4-4");
   });
 });

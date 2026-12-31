@@ -1305,8 +1305,9 @@ const STATUTS_REVISABLES = ["envoye", "refuse", "expire"] as const;
  * d'écrasement d'un devis envoyé/refusé/expiré. Un devis accepté ne se révise plus.
  *
  * - Nouveau numéro AXI-DEV-YYYY-NNN (même pattern que createDevisAction).
- * - Copie clientId/lignes/activite/refClient/financementSuggere/mentionTva/
- *   montants ; `replacesDevisId` pointe la version remplacée.
+ * - Copie clientId/lignes/activite/refClient/financementSuggere/montants ;
+ *   `replacesDevisId` pointe la version remplacée. `mentionTva` n'est pas copiée :
+ *   elle suit le régime en vigueur, comme à la création.
  * - L'ancienne version passera `expire` à l'ENVOI de la nouvelle
  *   (cf. sendDevisAction), pas à la création du brouillon.
  */
@@ -1332,7 +1333,6 @@ export async function reviseDevisAction(
       activite: true,
       refClient: true,
       financementSuggere: true,
-      mentionTva: true,
       montantTotalHtCents: true,
       montantOpcoEstimeCents: true,
       opcoEstimationOrigine: true,
@@ -1357,6 +1357,8 @@ export async function reviseDevisAction(
 
   // Date de validité : +30 jours (comme à la création).
   const dateValidite = dateValiditeParDefaut();
+  // Relue, jamais recopiée : un ancien devis peut porter une exonération qui n'est plus applicable.
+  const mentionTvaRevision = await mentionTvaDevisClassique();
 
   // Allocation numéro séquentiel + insertion, avec retry sur collision (R7).
   // Chantier visio (PR 7) : la révision reste dans le projet de la version
@@ -1411,7 +1413,7 @@ export async function reviseDevisAction(
           clientId: origine.clientId,
           lignes: origine.lignes as never,
           montantTotalHtCents: origine.montantTotalHtCents,
-          mentionTva: origine.mentionTva,
+          mentionTva: mentionTvaRevision,
           statut: "brouillon",
           dateValidite,
           replacesDevisId: origine.id,
