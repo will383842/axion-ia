@@ -879,7 +879,7 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
   "web-048": {
     titre: "Site multilingue avec l'IA : à moindre coût",
     description:
-      "Une traduction automatique avec relecture et correction humaine coûte moins cher qu'une traduction entièrement humaine.",
+      "Une traduction automatique avec relecture et correction humaine coûte moins cher qu'une traduction intégrale du site.",
   },
   "web-049": {
     titre: "Performance : les seuils avant mise en ligne",
@@ -925,5 +925,185 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     titre: "Schéma Article : les balises pour les réponses IA",
     description:
       "Perplexity et ChatGPT Search citent en priorité les schémas complets avec auteur, dates de publication, de mise à jour et organisation.",
+  },
+  "ville-001": {
+    titre: "Combien d'habitants à Paris et dans son aire ?",
+    description:
+      "Environ 2,1 millions d'habitants intra-muros (INSEE 2021) et plus de 12 millions dans l'aire urbaine, soit 18 % des Français.",
+  },
+  "ville-003": {
+    titre: "Île-de-France : quel poids dans l'économie ?",
+    description:
+      "31 % du PIB national et les sièges de 65 % des entreprises du CAC 40, avec une forte présence de la tech, de la finance et du conseil.",
+  },
+  "ville-006": {
+    titre: "Lyon : population de la ville et de la métropole",
+    description:
+      "Environ 522 000 habitants intra-muros (INSEE 2021) et 2,3 millions dans la métropole, 2e métropole économique de France.",
+  },
+  "ville-010": {
+    titre: "Lyon : les grandes écoles qui forment à la tech",
+    description:
+      "L'ENS de Lyon, l'université Claude Bernard Lyon 1 et l'INSA Lyon forment un vivier de talents tech et scientifiques pour l'IA.",
+  },
+  "ville-011": {
+    titre: "Marseille : combien d'habitants ?",
+    description:
+      "Environ 870 000 habitants intra-muros (INSEE 2021) et 1,76 million dans la métropole Aix-Marseille-Provence, 2e ville de France.",
+  },
+  "ville-012": {
+    titre: "Startups à Marseille : quels pôles tech ?",
+    description:
+      "Marseille Innovation, la French Tech Aix-Marseille et des pôles maritime, tourisme numérique et logistique, avec le 1er port de France.",
+  },
+  "ville-015": {
+    titre: "Toulouse : population et croissance",
+    description:
+      "Environ 480 000 habitants intra-muros (INSEE 2021), 1,4 million dans l'aire urbaine et une forte croissance démographique.",
+  },
+  "ville-018": {
+    titre: "French Tech Toulouse : quels secteurs forts ?",
+    description:
+      "Aérospatial, cybersécurité, santé et agritech, avec l'IoT Valley, un pôle spécialisé dans les objets connectés.",
+  },
+  "ville-019": {
+    titre: "Bordeaux : population et attractivité",
+    description:
+      "Environ 260 000 habitants intra-muros (INSEE 2021) et 900 000 dans la métropole, attractive depuis le TGV Paris-Bordeaux en 2h04.",
+  },
+  "ville-020": {
+    titre: "Startups à Bordeaux : les secteurs en pointe",
+    description:
+      "Bordeaux Métropole French Tech anime un écosystème actif dans la wine-tech, la santé, les technologies propres et l'éducation.",
+  },
+  "ville-022": {
+    titre: "Nice : combien d'habitants et de touristes ?",
+    description:
+      "Environ 344 000 habitants (INSEE 2021), 1 million dans la métropole et 5 millions de touristes par an, 1er pôle hors Paris.",
+  },
+  "ville-024": {
+    titre: "French Tech Côte d'Azur : Nice et Sophia Antipolis",
+    description:
+      "Cybersécurité, objets connectés, santé et tourisme numérique, avec les bureaux de recherche de plusieurs licornes européennes.",
+  },
+  "ville-025": {
+    titre: "Nantes : population et attractivité",
+    description:
+      "Environ 320 000 habitants intra-muros (INSEE 2021) et 960 000 dans la métropole, régulièrement citée parmi les villes attractives.",
+  },
+  "ville-027": {
+    titre: "French Tech Nantes : quels domaines ?",
+    description:
+      "Jeux vidéo, numérique industriel, agroalimentaire numérique et ville intelligente, avec l'incubateur La Ruche.",
+  },
+  "ville-028": {
+    titre: "Strasbourg : population et rôle européen",
+    description:
+      "Environ 285 000 habitants (INSEE 2021), 850 000 dans l'Eurométropole, et capitale européenne co-siège du Parlement européen.",
+  },
+  "ville-029": {
+    titre: "Strasbourg : un pôle tech transfrontalier",
+    description:
+      "L'Espace Européen de l'Entreprise et la French Tech Alsace, à proximité de l'Allemagne et de la Suisse, réunissent les startups.",
+  },
+  "ville-031": {
+    titre: "Montpellier : une démographie en croissance",
+    description:
+      "Environ 295 000 habitants (INSEE 2021), 640 000 dans la métropole, 7e ville de France et une croissance soutenue depuis 30 ans.",
+  },
+  "ville-034": {
+    titre: "Lille : combien d'habitants dans la métropole ?",
+    description:
+      "Environ 232 000 habitants intra-muros (INSEE 2021), 1,1 million dans la métropole et plus de 2 millions dans l'aire transfrontalière.",
+  },
+  "ville-036": {
+    titre: "French Tech Lille : commerce et logistique",
+    description:
+      "Une expertise reconnue dans le commerce, l'e-commerce et la chaîne logistique intelligente, avec Décathlon, Leroy Merlin et La Redoute.",
+  },
+  "ville-037": {
+    titre: "Rennes : un pôle numérique français",
+    description:
+      "Environ 221 000 habitants (INSEE 2021), 450 000 dans la métropole et plus de 10 000 emplois dans les technologies de l'information.",
+  },
+  "ville-043": {
+    titre: "Rouen : population et port fluvial",
+    description:
+      "Environ 110 000 habitants (INSEE 2021), 660 000 dans la métropole, 1er port fluvial de France et pôle industriel de Normandie.",
+  },
+  "ville-044": {
+    titre: "Rouen : industrie 4.0 et incubateur SEINARI",
+    description:
+      "La Normandie French Tech relie pétrochimie, pharmacie et logistique fluviale, avec SEINARI comme incubateur phare.",
+  },
+  "ville-045": {
+    titre: "Toulon : population et base navale",
+    description:
+      "Environ 176 000 habitants (INSEE 2021), 635 000 dans la métropole et la plus grande base navale d'Europe occidentale.",
+  },
+  "ville-046": {
+    titre: "Toulon : tech maritime et cyberdéfense",
+    description:
+      "Maritime, cyberdéfense liée à la Marine nationale et tourisme intelligent, avec le technopôle de la Mer et l'IFREMER.",
+  },
+  "ville-047": {
+    titre: "Saint-Étienne : population et reconversion",
+    description:
+      "Environ 171 000 habitants (INSEE 2021), 510 000 dans la métropole : de l'armement et du textile au design et à la créativité.",
+  },
+  "ville-049": {
+    titre: "Le Havre : population et poids du port",
+    description:
+      "Environ 170 000 habitants (INSEE 2021), 250 000 dans la communauté urbaine et le 1er port français pour les conteneurs.",
+  },
+  "ville-050": {
+    titre: "Le Havre : l'IA au service du port",
+    description:
+      "Une offre spécialisée dans la logistique portuaire, avec l'Université Le Havre Normandie et l'ISEL pour former des ingénieurs.",
+  },
+  "ville-051": {
+    titre: "Dijon : population et économie",
+    description:
+      "Environ 155 000 habitants (INSEE 2021), 420 000 dans la métropole, centre agro-industriel et universitaire de la région.",
+  },
+  "ville-052": {
+    titre: "Dijon : Vitagora, agritech et foodtech",
+    description:
+      "Vitagora, pôle goût-nutrition-santé, des acteurs liés à la viticulture bourguignonne et un nœud logistique ferroviaire.",
+  },
+  "ville-053": {
+    titre: "Angers : population et filière du végétal",
+    description:
+      "Environ 155 000 habitants (INSEE 2021), 430 000 dans la métropole, et un pôle majeur en horticulture et en French Tech du végétal.",
+  },
+  "ville-054": {
+    titre: "French Tech Angers : végétal et numérique",
+    description:
+      "Labellisée depuis 2014, Angers est forte dans le végétal avec Végépolys Valley, le numérique et les mobilités électriques.",
+  },
+  "ville-055": {
+    titre: "Reims : population, champagne et patrimoine",
+    description:
+      "Environ 182 000 habitants (INSEE 2021), 320 000 dans la métropole, connue pour le champagne et la cathédrale classée à l'UNESCO.",
+  },
+  "ville-057": {
+    titre: "Clermont-Ferrand : population et Michelin",
+    description:
+      "Environ 147 000 habitants (INSEE 2021), 500 000 dans la métropole, siège mondial de Michelin et pôle industriel d'Auvergne.",
+  },
+  "ville-058": {
+    titre: "Clermont-Ferrand : industrie 4.0 et IA",
+    description:
+      "Pneu intelligent, mobilité et matériaux avancés : Michelin y expérimente l'IA pour optimiser ses procédés de fabrication.",
+  },
+  "ville-059": {
+    titre: "Metz : population, culture et numérique",
+    description:
+      "Environ 116 000 habitants (INSEE 2021), 400 000 dans la métropole, avec le Centre Pompidou-Metz et une reconversion réussie.",
+  },
+  "ville-060": {
+    titre: "Metz : jeux vidéo et IA industrielle",
+    description:
+      "Un pôle gaming et esport, et une stratégie d'IA industrielle transfrontalière du Grand Est avec le Luxembourg et l'Allemagne.",
   },
 };
