@@ -12,8 +12,8 @@ export const DATE_MAJ_ISO = "2026-12-31";
 export const DATE_MAJ_LISIBLE = "31 décembre 2026";
 
 /**
- * « Vous êtes… » : les cinq réponses, dans l'ordre affiché. `client` ouvre le calendrier ; les autres
- * mènent à la page qui les concerne. « partenaire », jamais « apporteur d'affaires ».
+ * « Vous êtes… » : les cinq réponses, dans l'ordre affiché. `client` ouvre le calendrier ; `presse` mène
+ * droit au formulaire presse ; les autres ouvrent un panneau. « partenaire », jamais « apporteur d'affaires ».
  */
 export const PROFILS = [
   {
@@ -26,10 +26,10 @@ export const PROFILS = [
   },
   {
     profil: "presse",
-    ancre: "presse",
     libelle: "Journaliste",
     picto: "i-presse",
-    texte: "Merci de votre intérêt. L’espace presse est là pour vous.",
+    // Le choix mène droit au formulaire de demande presse, sans panneau. `liens` : refus à l'écran 2.
+    href: "/fr/presse#presse-form",
     liens: [
       { libelle: "Espace presse", href: "/fr/presse" },
       { libelle: "Nous écrire", href: "/fr/contact?type=presse" },
