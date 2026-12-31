@@ -2,7 +2,9 @@
 /**
  * Guides déjà publiés (corps sans `data-section="etape-guide"`) : la vue du chargeur et le
  * JSON-LD des deux rendus de la page restent ceux d'avant les guides H1 v1. Empreintes
- * calculées en exécutant ce test sur le code d'avant (commit 4c360027).
+ * calculées en exécutant ce test sur le code d'avant (commit 4c360027). Seule évolution voulue depuis :
+ * le HowTo ne déclare plus de `totalTime` (c'était le temps de lecture) ; empreintes des 4 cas HowTo
+ * recalculées, les autres sont d'origine.
  */
 import { createHash } from "node:crypto";
 import type { ReactNode } from "react";
@@ -128,17 +130,17 @@ const ATTENDU: Record<string, [string, string, string]> = {
   "html, avec sources en base": ["1d4dd5622412cbdd", "35bd932c41b20bc2", "2d6e7636d97ec740"],
   "deux-titres, sans sources en base": ["1782516b9452678a", "35bd932c41b20bc2", "2d6e7636d97ec740"],
   "deux-titres, avec sources en base": ["1cdc9e73c82d06d6", "35bd932c41b20bc2", "2d6e7636d97ec740"],
-  "markdown, sans sources en base": ["782480dd5bf8dc5b", "ec0472a76e36fdc7", "7acde812ca639b1d"],
-  "markdown, avec sources en base": ["ed95256917d7d661", "ec0472a76e36fdc7", "7acde812ca639b1d"],
+  "markdown, sans sources en base": ["782480dd5bf8dc5b", "8225c9b7576272bd", "aa105ec26bd5e5ad"],
+  "markdown, avec sources en base": ["ed95256917d7d661", "8225c9b7576272bd", "aa105ec26bd5e5ad"],
   "liste-numerotee, sans sources en base": [
     "694b44609af5d20f",
-    "c71b040a9d012205",
-    "6149a048ada3761c",
+    "2efe4424afb1d633",
+    "91709e558b245723",
   ],
   "liste-numerotee, avec sources en base": [
     "ad52be8e1db19076",
-    "c71b040a9d012205",
-    "6149a048ada3761c",
+    "2efe4424afb1d633",
+    "91709e558b245723",
   ],
   "prose, sans sources en base": ["64733f456b3c3dde", "35bd932c41b20bc2", "2d6e7636d97ec740"],
   "prose, avec sources en base": ["766abc5642838e61", "35bd932c41b20bc2", "2d6e7636d97ec740"],

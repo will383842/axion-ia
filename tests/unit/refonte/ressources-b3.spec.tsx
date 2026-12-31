@@ -281,6 +281,8 @@ describe("rendu serveur : guides", () => {
       keyTakeaway: "Commencer petit.",
       expertQuote: null,
     };
+    // Texte du site seul : la publicité partenaire (« offerts ») a ses essais dans guide-2027.
+    vi.stubEnv("PARRAINAGE_BLOC", "off");
     const html = renderToStaticMarkup(await CorpsGuide2027({ guide: g as never, slug: g.slug }));
     expect(h1(html)).toEqual(["Premiers pas avec l’IA en entreprise : le guide"]);
     expect(html).toContain("data-en-bref");
@@ -293,8 +295,12 @@ describe("rendu serveur : guides", () => {
     expect(html).toContain('href="/fr/guides/precedent"');
     expect(html).toContain('"@type":"Article"');
     expect(html).not.toContain("/fr/fr/");
-    expect((html.match(/Réserver un appel/g) ?? []).length).toBe(1);
+    // Deux boutons, jamais sur le même écran : la carte d'action en colonne et le dernier écran.
+    expect((html.match(/Réserver un appel/g) ?? []).length).toBe(2);
+    expect((html.match(/class="ac-action"/g) ?? []).length).toBe(1);
+    expect(html).not.toContain('class="ac-action ac-action--milieu"');
     expect(trouverInterdits(texte(html))).toEqual([]);
+    vi.unstubAllEnvs();
   });
   it("guide en étapes : le HowTo, une liste numérotée, un lien de sommaire par étape", async () => {
     const { CorpsGuide2027 } = await import(`@/app/[locale]/guides/[slug]/_v2027/Corps`);
@@ -384,9 +390,11 @@ describe("guide : protections reprises de l'ancien gabarit", () => {
     expect((html.match(/"@type":"FAQPage"/g) ?? []).length).toBe(1);
   });
 
-  it("tableaux défilants : le corps est dans .ac-art et la feuille chargée les fait défiler", async () => {
+  it("tableaux défilants : région nommée, atteignable au clavier, et la feuille chargée les fait défiler", async () => {
     const html = await rendu({ body: "<table><tbody><tr><td>1</td></tr></tbody></table>" });
-    expect(html).toMatch(/class="ac-art"><div><table/);
+    expect(html).toMatch(
+      /class="ac-art">(?:<div>)?<div class="table-scroll" role="region" tabindex="0" aria-labelledby="[^"]+"><table/,
+    );
     expect(html).toContain("/refonte/pages/actualites-connaissances.css");
     expect(lire("public/refonte/pages/actualites-connaissances.css")).toMatch(
       /\.p27 \.ac-art table \{[^}]*overflow-x: auto;/,
