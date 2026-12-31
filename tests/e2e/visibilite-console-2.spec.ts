@@ -128,7 +128,7 @@ test.describe("Visibilité, partie 2 @visibilite", () => {
       questions.push(d.message());
       void d.dismiss();
     });
-    await page.goto(`${CONSOLE}/settings/kill-switch`, { waitUntil: "load" });
+    await page.goto(`${CONSOLE}/settings/kill-switch?ancien=1`, { waitUntil: "load" });
     const raison = page.locator("textarea[name='reason']");
     const bouton = page.getByRole("button", { name: "Arrêter les générations" });
     // Témoin d'hydratation : une vraie raison fait bien paraître la question.
