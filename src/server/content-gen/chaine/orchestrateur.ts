@@ -550,6 +550,19 @@ function noter(
   }
 }
 
+const OBLIGATION_AFFIRMEE =
+  /(?<![\p{L}])(?:doit|doivent|devez|devons|devra\p{L}*|faut|faudra\p{L}*|obligat\p{L}*|oblig\p{L}*|lois?|l[ée]gal\p{L}*|r[ée]glement\p{L}*|interdi\p{L}*|sanction\p{L}*|amendes?|exig\p{L}*|impos\p{L}*|tenue?s? de)(?![\p{L}])/iu;
+const DITE_FAUSSE =
+  /(?<![\p{L}])(?:faux|fausse|contredi\p{L}*|inexact\p{L}*|erron\p{L}*|contraire)(?![\p{L}])/iu;
+/**
+ * Phrase seulement « à nuancer », sans chiffre ni obligation affirmée, et que la remarque ne dit ni
+ * fausse ni contredite : la réparation mécanique la garde.
+ */
+export const nuanceAGarder = (phrase: string, remarque: string | undefined): boolean =>
+  !/\p{N}|%|€/u.test(phrase) &&
+  !OBLIGATION_AFFIRMEE.test(phrase) &&
+  !DITE_FAUSSE.test(remarque ?? "");
+
 /** Un avis du vérificateur : une phrase non examinée est un doute, « à nuancer » une note. */
 function noterAvis(liste: CorrectionARelire[], c: Correction): void {
   const doute =
@@ -1232,7 +1245,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           phrase,
           entree.faits.map((f) => f.editeur),
         );
-      if (reproche === undefined || surExemple) {
+      // Seulement « à nuancer », sans chiffre ni obligation, et pas dite fausse : elle reste.
+      const anodine = reproche !== undefined && nuanceAGarder(phrase, remarque);
+      if (reproche === undefined || surExemple || anodine) {
         for (const a of avis) {
           const i = avertissements.indexOf(a);
           if (i < 0 || !estDoute(a)) continue;
