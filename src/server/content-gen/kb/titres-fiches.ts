@@ -786,4 +786,144 @@ export const TITRES_FICHES: Readonly<Record<string, TitreFiche>> = {
     description:
       "Communication anticipée, ambassadeurs IA internes et accompagnement individuel des utilisateurs les plus résistants.",
   },
+  "web-001": {
+    titre: "Site web augmenté par l'IA : que contient-il ?",
+    description:
+      "Chatbot, contenu SEO généré, recommandations et analyse comportementale, livrés clé en main en 4 à 8 semaines.",
+  },
+  "web-002": {
+    titre: "Ajouter de l'IA à un site existant sans refonte",
+    description:
+      "Chatbot Claude API, recherche sémantique ou FAQ dynamique sur WordPress, Webflow ou Next.js, sans refonte complète.",
+  },
+  "web-003": {
+    titre: "Projet web IA : les 3 phases et leur durée",
+    description:
+      "Audit de l'existant (1 semaine), développement des fonctions IA (2 à 6 semaines), puis intégration et formation (1 semaine).",
+  },
+  "web-009": {
+    titre: "Contenu généré par IA : qu'en pense Google ?",
+    description:
+      "Google distingue le contenu IA utile et validé par un humain du contenu de masse pénalisé : la transparence devient un signal positif.",
+  },
+  "web-016": {
+    titre: "Projet web avec IA : un échange gratuit puis un devis",
+    description:
+      "En visio ou par téléphone, sans engagement, pour repérer les usages prioritaires ; le chiffrage fait ensuite l'objet d'un devis écrit.",
+  },
+  "web-017": {
+    titre: "Faut-il prévenir qu'un chatbot est une IA ?",
+    description:
+      "Oui depuis le 2 août 2026 selon l'article 50 de l'AI Act, sauf si cela ressort clairement du contexte. À vérifier sur EUR-Lex.",
+  },
+  "web-018": {
+    titre: "Mention « assistant IA » sur votre chatbot",
+    description:
+      "Il est recommandé d'indiquer qu'il s'agit d'un assistant IA et de garder une trace des consignes données à l'assistant.",
+  },
+  "web-019": {
+    titre: "Chatbot et RGPD : quelles règles respecter ?",
+    description:
+      "Base légale documentée, information des personnes, droit à l'effacement et registre de traitement quand des données personnelles sont traitées.",
+  },
+  "web-023": {
+    titre: "Développement assisté par IA : et pour le prix ?",
+    description:
+      "Les outils comme Claude Code et Cursor apportent un gain de productivité répercuté sur le prix client plutôt que sur la marge.",
+  },
+  "web-025": {
+    titre: "Relier votre chatbot à HubSpot ou Salesforce",
+    description:
+      "Par API, chaque prospect capté par le chatbot est qualifié et ajouté au suivi commercial sans action manuelle, avec Pipedrive aussi.",
+  },
+  "web-027": {
+    titre: "Chatbot RAG : répondre à partir de vos documents",
+    description:
+      "Il s'appuie sur vos PDF, Google Docs ou Notion, avec des réponses ancrées dans les sources réelles de votre entreprise.",
+  },
+  "web-028": {
+    titre: "Où sont hébergés les chatbots et sites livrés ?",
+    description:
+      "Sur une infrastructure européenne (Hetzner et Cloudflare), conforme au RGPD, surveillée et sans SaaS américain pour les données clients.",
+  },
+  "web-031": {
+    titre: "Schéma Speakable : préparer la recherche vocale",
+    description:
+      "Il indique aux moteurs et aux assistants vocaux les passages à lire en priorité ; Google recommande son adoption.",
+  },
+  "web-035": {
+    titre: "Réponses par IA : les clics vers votre site changent",
+    description:
+      "Résultats enrichis, réponses générées et position 0 pèsent sur les clics classiques : un site doit aussi être conçu pour être cité.",
+  },
+  "web-037": {
+    titre: "AEO : comment être cité par les moteurs IA ?",
+    description:
+      "Structurez vos contenus pour répondre aux questions de ChatGPT, Perplexity ou Gemini, avec un balisage JSON-LD adapté.",
+  },
+  "web-038": {
+    titre: "Données structurées JSON-LD d'un site web IA",
+    description:
+      "Organization, WebSite, FAQPage, Article ou LocalBusiness selon les pages, pour les résumés par IA et les réponses des modèles.",
+  },
+  "web-044": {
+    titre: "Un chatbot ralentit-il votre site web ?",
+    description:
+      "Chargé de façon synchrone, il peut nuire à l'INP : ici, les chatbots sont chargés en différé pour préserver les Core Web Vitals.",
+  },
+  "web-047": {
+    titre: "Accessibilité d'un site avec IA : quels critères ?",
+    description:
+      "Conception selon WCAG 2.1 niveau AA : chatbot au clavier et messages clairs ; le niveau atteint est mesuré projet par projet.",
+  },
+  "web-048": {
+    titre: "Site multilingue avec l'IA : à moindre coût",
+    description:
+      "Une traduction automatique avec relecture et correction humaine coûte moins cher qu'une traduction entièrement humaine.",
+  },
+  "web-049": {
+    titre: "Performance : les seuils avant mise en ligne",
+    description:
+      "Un budget contrôlé automatiquement : LCP de 1,8 s au plus, INP de 100 ms au plus et CLS à 0, sinon la livraison est bloquée.",
+  },
+  "web-050": {
+    titre: "Audit SEO et AEO livré avec votre projet web",
+    description:
+      "Maturité des données structurées, occasions d'extraits optimisés et plan JSON-LD priorisé selon l'impact métier estimé.",
+  },
+  "web-053": {
+    titre: "Qualifier les prospects avec un chatbot et un CRM",
+    description:
+      "Budget, autorité, besoin, calendrier et taille sont qualifiés automatiquement, ce qui allège le premier tri des commerciaux.",
+  },
+  "web-054": {
+    titre: "Repérer les pages abandonnées avec l'IA",
+    description:
+      "Cartes de chaleur, relecture de sessions résumée et prévision d'abandon aident à prioriser les améliorations, avec Plausible.",
+  },
+  "web-056": {
+    titre: "Sécurité d'un site web IA : quelles protections ?",
+    description:
+      "Politique CSP stricte, en-têtes de sécurité comme HSTS et analyse de vulnérabilités OWASP automatique à chaque déploiement.",
+  },
+  "web-057": {
+    titre: "Protéger un site contre les attaques DDoS et bots",
+    description:
+      "Avec Cloudflare, pare-feu applicatif et limitation du débit sont configurés par défaut pour préserver la disponibilité.",
+  },
+  "web-058": {
+    titre: "GEO : être cité par ChatGPT, Claude et Gemini",
+    description:
+      "Le GEO optimise un site pour être cité par les modèles : contenu factuel sourcé, peu d'erreurs et balisage sémantique riche.",
+  },
+  "web-059": {
+    titre: "Fichiers llms.txt et ai.txt : à quoi servent-ils ?",
+    description:
+      "Ces standards émergents indiquent aux modèles la structure du site et les règles d'usage du contenu, comme robots.txt aux moteurs.",
+  },
+  "web-060": {
+    titre: "Schéma Article : les balises pour les réponses IA",
+    description:
+      "Perplexity et ChatGPT Search citent en priorité les schémas complets avec auteur, dates de publication, de mise à jour et organisation.",
+  },
 };
