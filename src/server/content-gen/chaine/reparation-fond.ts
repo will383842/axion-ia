@@ -24,6 +24,7 @@
 import { MOTIFS_AUTORITE, motifsAutorite } from "../fact-check/autorites-sans-source";
 import { extraireApports } from "../porte-qualite/apports";
 import { baliseEquilibree } from "../quality/faits-avant-publication";
+import { decouperEnPhrases } from "./roles/abreviations";
 import { estCorrectionGrave, hrefsDe, type Correction } from "./roles/commun";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./roles/correspondance-phrases";
 import { nombresDe } from "./roles/nombres";
@@ -91,22 +92,14 @@ export type ResultatReparationFond =
 
 class Renoncer extends Error {}
 
-const ABREVIATION = /(?:^|[\s(«"'’>])(?:art|M|MM|Mme|Dr|p|pp|cf|env|n|St|vol|éd|min|max)\.$/u;
-
 /** Phrases d'un fragment (HTML gardé). Une abréviation courante ne termine pas une phrase. */
 export function phrasesDe(contenu: string): string[] {
   // Une balise FERMANTE peut suivre le point (« fin.</a> Suite ») : la phrase s'arrête là aussi.
-  const morceaux = contenu.split(
+  return decouperEnPhrases(
+    contenu,
     /(?<=[.!?…](?:<\/[a-z][^<>]*>|<!--\/apport-->)*)\s+(?=(?:<[^>]+>)*[«"(]?\s?[\p{Lu}\p{Nd}])/u,
+    { minMaxToujours: true },
   );
-  const sortie: string[] = [];
-  for (const m of morceaux) {
-    const avant = sortie[sortie.length - 1];
-    if (avant !== undefined && ABREVIATION.test(avant.replace(/(?:<[^<>]*>)+$/, "")))
-      sortie[sortie.length - 1] = `${avant} ${m}`;
-    else sortie.push(m);
-  }
-  return sortie;
 }
 
 const ATTRIBUTION =
