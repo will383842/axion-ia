@@ -37,8 +37,21 @@ vi.mock("@/server/actions/content-gen/kill-switch", () => ({
 vi.mock("@/server/actions/content-gen/plan-365", () => ({
   getParJourPlan365: vi.fn(async () => 12),
 }));
+const listRss = vi.fn();
+const getEcran = vi.fn();
+const anciennes = vi.fn();
+const getCosts = vi.fn();
 vi.mock("@/server/actions/content-gen/rss-sources", () => ({
-  listRssSourcesFromDb: vi.fn(async () => [{}, {}, {}]),
+  listRssSourcesFromDb: (...a: unknown[]) => listRss(...a),
+}));
+vi.mock("@/server/actions/content-gen/plan-2027-console", () => ({
+  getEcranPlan2027: (...a: unknown[]) => getEcran(...a),
+}));
+vi.mock("@/server/content-gen/config-store", () => ({
+  readContentGenConfigDirect: (...a: unknown[]) => anciennes(...a),
+}));
+vi.mock("@/server/actions/content-gen/geo", () => ({
+  getCostsStats: (...a: unknown[]) => getCosts(...a),
 }));
 vi.mock("@/server/actions/content-gen/banned-phrases", () => ({
   listBannedPhrases: vi.fn(async () => [{}, {}]),
@@ -46,7 +59,6 @@ vi.mock("@/server/actions/content-gen/banned-phrases", () => ({
 
 import PageReglages from "../../../../app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/page";
 import { mettreEnPause, reprendre } from "../actions";
-import { lienTuile } from "../Tuiles";
 
 const P = "pfx-essai";
 
@@ -59,8 +71,23 @@ async function rendre(role: string, erreur?: string) {
   return render(ui);
 }
 
+const ecran = (lectureSeule: object, connu = true) => ({
+  lectureSeule: {
+    relectureObligatoire: true,
+    publicationAutoAllumee: false,
+    ...lectureSeule,
+  },
+  serveur: { connu },
+});
+
 beforeEach(() => {
   auth.mockReset();
+  listRss.mockReset().mockResolvedValue([{}, {}, {}]);
+  getEcran.mockReset().mockResolvedValue(ecran({}));
+  anciennes.mockReset().mockResolvedValue([]);
+  getCosts
+    .mockReset()
+    .mockResolvedValue({ totalMonthUsd: 62, providers: [{ monthlyCapUsd: 100 }] });
   getKillSwitch.mockReset().mockResolvedValue({ active: false });
   activate.mockReset().mockResolvedValue({ ok: true });
   rafraichirCompteurs.mockReset();
@@ -129,20 +156,51 @@ describe("réglages de la console contenus", () => {
     }
   });
 
-  it("liens des tuiles vers les écrans existants, préfixe reçu en paramètre", async () => {
+  it("les six cartes ouvrent leur page de la console contenus", async () => {
     await rendre("admin");
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(
-      [
-        "plan-365",
-        "keyword-strategy",
-        "rss",
-        "hero-images",
-        "kb-readonly",
-        "settings/banned-phrases",
-      ].map((c) => `/fr/${P}/content-gen/${c}`),
+      ["rythme", "mots-cles", "sources", "photos", "connaissances", "phrases"].map(
+        (n) => `/fr/${P}/contenus/reglages/${n}`,
+      ),
     );
-    expect(lienTuile(P, "rss")).toBe(`/fr/${P}/content-gen/rss`);
+  });
+
+  it("part du budget : administrateurs seulement", async () => {
+    await rendre("admin");
+    expect(screen.getByRole("link", { name: /Rythme/ }).textContent).toMatch(/62 % du budget/);
+    cleanup();
+    getCosts.mockClear();
+    await rendre("editor");
+    expect(screen.getByRole("link", { name: /Rythme/ }).textContent).not.toMatch(/% du budget/);
+    expect(getCosts).not.toHaveBeenCalled();
+  });
+
+  it("« Rien ne part sans votre accord » : seulement quand tout est lu et éteint", async () => {
+    await rendre("admin");
+    expect(screen.getByRole("heading", { name: "Publier dès que j’approuve" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Oui");
+    expect(screen.getByText("Rien ne part sans votre accord.")).toBeTruthy();
+    cleanup();
+
+    const cas: Array<() => unknown> = [
+      () => getEcran.mockResolvedValue(ecran({ relectureObligatoire: false })),
+      () => getEcran.mockResolvedValue(ecran({ publicationAutoAllumee: true })),
+      () => getEcran.mockResolvedValue(ecran({}, false)),
+      () => getEcran.mockRejectedValue(new Error("forbidden")),
+      () => listRss.mockResolvedValue([{ enabled: true, autoPublish: true }]),
+      () => anciennes.mockResolvedValue([{ enabled: true, autoPublish: true }]),
+    ];
+    for (const casser of cas) {
+      getEcran.mockResolvedValue(ecran({}));
+      listRss.mockResolvedValue([]);
+      anciennes.mockResolvedValue([]);
+      casser();
+      await rendre("admin");
+      expect(screen.queryByText("Rien ne part sans votre accord.")).toBeNull();
+      expect(screen.getByText("Un article approuvé part en ligne tout de suite.")).toBeTruthy();
+      cleanup();
+    }
   });
 
   it("actions : motif rogné passé à l'action existante, puis rafraîchissement", async () => {
