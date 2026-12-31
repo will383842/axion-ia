@@ -49,7 +49,7 @@ export const BOUCHEMAINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Bouchemaine et dans l'ouest angevin ?",
-      a: "Oui, Axion-IA.com intervient à Bouchemaine et dans tout l'ouest d'Angers Loire Métropole (Sainte-Gemmes-sur-Loire, Saint-Jean-de-Linières, Bécon-les-Granits). Démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Bouchemaine et dans tout l'ouest d'Angers Loire Métropole (Sainte-Gemmes-sur-Loire, Saint-Jean-de-Linières, Bécon-les-Granits). Nous convenons de la date avec vous après un premier échange.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bouchemaine  ?",

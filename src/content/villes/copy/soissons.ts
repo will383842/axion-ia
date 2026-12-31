@@ -53,7 +53,7 @@ export const SOISSONS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Soissons (02), l'économie réelle n'est pas celle d'un quartier d'affaires : c'est la filière sucre-betterave (Cristal Union, Tereos) sous pression marché en 2024-2025, la zone d'activités Le Plateau à Courmelles — 180 hectares, près de 580 salariés, labellisée site industriel clés en main par Territoires d'industrie — et un tissu de TPE/PME en logistique, plasturgie, commerce et maraîchage de la vallée de l'Aisne. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces métiers concrets : prise de commande agroalimentaire, devis B2B de fournitures industrielles, suivi de tournées transport, vitrine du commerce du centre historique. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "À Soissons (02), l'économie réelle n'est pas celle d'un quartier d'affaires : c'est la filière sucre-betterave (Cristal Union, Tereos) sous pression marché en 2024-2025, la zone d'activités Le Plateau à Courmelles — 180 hectares, près de 580 salariés, labellisée site industriel clés en main par Territoires d'industrie — et un tissu de TPE/PME en logistique, plasturgie, commerce et maraîchage de la vallée de l'Aisne. Axion-IA.com conçoit ici des sites web et plateformes en ligne augmentés par l'IA pour ces métiers concrets : prise de commande agroalimentaire, devis B2B de fournitures industrielles, suivi de tournées transport, vitrine du commerce du centre historique. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "La filière betteravière soissonnaise (Cristal Union, Tereos) traverse une chute des prps du sucre d'environ 40 % et une rémunération betterave passée de 41,44 €/t à une fourchette 30-35 €/t : les coopératives et industries de transformation ont besoin de portails de suivi des contrats, des tonnages livrés et de la traçabilité — pas de gadgets, des outils qui sécurisent la marge.",
           "La ZA Le Plateau à Courmelles concentre des acteurs comme OREXAD (distribution de fournitures industrielles), HBS WICONA (laquage aluminium et logistique), HOUTCT (transport) ou BASTIDE (matériel médical) : autant de besoins e-commerce B2B, de configurateurs de devis et de suivi de livraison que nous savons bâtir avec un moteur IA de recherche produit et de génération de devis.",
@@ -64,7 +64,7 @@ export const SOISSONS_COPY: VilleCopy = {
           {
             step: "Cadrage à distance",
             detail:
-              "Brief confidentiel pour comprendre votre activité réelle — coopérative betteravière, distributeur de fournitures industrielles type Le Plateau, transformateur agroalimentaire, commerce du centre historique — et cartographier ce qu'un site ou un SaaS augmenté par l'IA doit automatiser (commandes, devis, suivi livraison, réponses clients).",
+              "Brief confidentiel pour comprendre votre activité réelle — coopérative betteravière, distributeur de fournitures industrielles type Le Plateau, transformateur agroalimentaire, commerce du centre historique — et cartographier ce qu'un site ou un logiciel en ligne augmenté par l'IA doit automatiser (commandes, devis, suivi livraison, réponses clients).",
           },
           {
             step: "Kick-off à Soissons",
@@ -102,7 +102,7 @@ export const SOISSONS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS métier sur mesure",
+            price: "Logiciel en ligne métier sur mesure",
             detail:
               "Portail de suivi des contrats et tonnages betteraviers, traçabilité agroalimentaire lot par lot ou gestion de tournées transport, avec IA intégrée et intégrations ERP — calibré pour les acteurs structurants du Soissonnais.",
           },
@@ -123,7 +123,7 @@ export const SOISSONS_COPY: VilleCopy = {
             a: "Oui. La ZA Le Plateau, avec 180 ha, près de 580 salariés et un label de site industriel clés en main, regroupe des distributeurs et industriels comme OREXAD, HBS WICONA, HOUTCT ou BASTIDE. Pour ce type d'acteurs B2B, nous développons des catalogues en ligne, des configurateurs de devis et des espaces clients dotés de recherche produit et de génération de devis par IA.",
           },
           {
-            q: "Quel délai pour un devis sur mon projet de site ou SaaS à Soissons ?",
+            q: "Quel délai pour un devis sur mon projet de site ou logiciel en ligne à Soissons ?",
             a: "Un premier devis est généralement remis à partir de 24 à 48 h selon la complexité, une fois le besoin cadré. Nous démarrons par un kick-off à Soissons ou sur Le Plateau pour qualifier le périmètre avant tout chiffrage détaillé.",
           },
           {
@@ -136,7 +136,7 @@ export const SOISSONS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, après un kick-off à Soissons. Hébergement en Union européenne conforme RGPD, code et contenus livrés sans verrou éditeur : vous pouvez reprendre la maintenance en interne ou avec tout prestataire de l'Aisne. Nous couvrons l'ensemble de la chaîne — UX/UI, mobile, e-commerce multi-CMS et IA — et les cas d'usage sont ancrés dans le tissu réel du Soissonnais (sucre-betterave, ZA Le Plateau, plasturgie, commerce, maraîchage), jamais des modèles génériques recyclés.",
+          "Devis remis selon la complexité, après un kick-off à Soissons. Hébergement en Union européenne conforme RGPD, code et contenus livrés sans verrou éditeur : vous pouvez reprendre la maintenance en interne ou avec tout prestataire de l'Aisne. Nous couvrons l'ensemble de la chaîne — UX/UI, mobile, e-commerce multi-CMS et IA — et les cas d'usage sont ancrés dans le tissu réel du Soissonnais (sucre-betterave, ZA Le Plateau, plasturgie, commerce, maraîchage), jamais des modèles génériques recyclés.",
       },
       en: {
         hero: "In Soissons (02), the real economy isn't a downtown business district: it's the sugar-beet supply chain (Cristal Union, Tereos) under market pressure in 2024-2025, the Le Plateau business park in Courmelles — 180 hectares, nearly 580 employees, certified a turnkey industrial site by France's Territoires d'industrie programme — and a fabric of micro-businesses and SMEs in logistics, plastics, retail and market gardening across the Aisne valley. Axion-IA.com designs AI-augmented websites and SaaS platforms for these concrete trades: agri-food order intake, B2B industrial-supply quoting, transport route tracking, and storefronts for the historic-centre retailers. Custom code, EU hosting under GDPR, zero vendor lock-in.",

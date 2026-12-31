@@ -61,7 +61,7 @@ export const COULOUNIEIX_CHAMIERS_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Coulounieix-Chamiers ?",
-      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Nous convenons de la date avec vous après un premier échange. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous du coaching IA pour professions libérales à Périgueux ?",

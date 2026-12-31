@@ -53,7 +53,7 @@ export const PLEDRAN_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les PME de services de l'agglomération briochine ?",
-      a: "Oui, nous accompagnons les PME de services, cabinets de conseil, agences et prestataires de l'agglomération briochine sur leurs cas IA : automatisation administrative, agents conversationnels relation client, classification documents, optimisation process métier. Confidentialité garantie.",
+      a: "Oui, nous accompagnons les PME de services, cabinets de conseil, agences et prestataires de l'agglomération briochine sur leurs cas IA : automatisation administrative, agents conversationnels relation client, classification documents, optimisation process métier.",
     },
     {
       q: "Accompagnez-vous les TPE artisans et professions libérales de Plédran ?",

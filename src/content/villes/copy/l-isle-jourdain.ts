@@ -65,7 +65,7 @@ export const L_ISLE_JOURDAIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à L'Isle-Jourdain ?",
-      a: "Nos consultants interviennent sur site à L'Isle-Jourdain. Déplacement direct dans votre entreprise. Intervention sous 5 jours ouvrés.",
+      a: "Nos consultants interviennent sur site à L'Isle-Jourdain. Déplacement direct dans votre entreprise. Nous convenons de la date avec vous après un premier échange.",
     },
   ],
 };

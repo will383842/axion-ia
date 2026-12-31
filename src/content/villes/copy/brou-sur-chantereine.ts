@@ -61,7 +61,7 @@ export const BROU_SUR_CHANTEREINE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Brou-sur-Chantereine  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis écrit après un premier échange.",
     },
     {
       q: "Intervenez-vous aussi à Chelles et Vaires-sur-Marne ?",

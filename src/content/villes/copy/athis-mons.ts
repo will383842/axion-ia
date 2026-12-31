@@ -14,9 +14,9 @@ export const ATHIS_MONS_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME d'Athis-Mons (36 613 habitants, Essonne) dans l'adoption concrète de l'IA. Située à 12 km au sud de Paris, la commune accueille 13,6 % de l'emprise de l'aéroport Paris-Orly sur son territoire et regroupe commerces de proximité, logistique aéroportuaire et services. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi client et reporting.",
   directAnswerFr:
-    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Athis-Mons (Essonne, métropole du Grand Paris) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi logistique aéroportuaire Orly, planning équipes terrain) avant toute Formation 4 h à partir de {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Athis-Mons (Essonne, métropole du Grand Paris) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi logistique aéroportuaire Orly, planning équipes terrain) avant toute Formation 4 h à partir de {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas d'outil à assembler — et respectent strictement le RGPD.",
   directAnswerEn:
-    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Athis-Mons (Essonne, métropole du Grand Paris) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi logistique aéroportuaire Orly, planning équipes terrain) avant toute Formation 4 h à partir de {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Athis-Mons (Essonne, métropole du Grand Paris) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi logistique aéroportuaire Orly, planning équipes terrain) avant toute Formation 4 h à partir de {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas d'outil à assembler — et respectent strictement le RGPD.",
   seoHook: "commerce détail & logistique aéroportuaire",
   ecosystemFr:
     "Athis-Mons s'étend sur 8,56 km² avec une densité de 4 277 hab/km² et appartient à l'Établissement public territorial Grand-Orly Seine Bièvre, au sein de la métropole du Grand Paris. Son tissu économique combine commerces de proximité, restauration, services aux entreprises et un poids important de la logistique liée à l'aéroport Paris-Orly. La gare d'Athis-Mons sur le RER C et l'arrivée du tramway T7 en 2013 ouvrent le bassin d'emploi vers Villejuif et Paris.",
@@ -40,8 +40,8 @@ export const ATHIS_MONS_COPY: VilleCopy = {
       en: "Audit sur place 4 h à Athis-Mons dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, logistique Orly ou services.",
     },
     interventions: {
-      fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Athis-Mons pour automatiser devis, relances clients et suivi terrain — code custom, pas de no-code.",
-      en: "Formation 4 h dès {{price:intervention-4h|flat}} à Athis-Mons pour automatiser devis, relances clients et suivi terrain — code custom, pas de no-code.",
+      fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Athis-Mons pour automatiser devis, relances clients et suivi terrain — code custom, pas d'outil à assembler.",
+      en: "Formation 4 h dès {{price:intervention-4h|flat}} à Athis-Mons pour automatiser devis, relances clients et suivi terrain — code custom, pas d'outil à assembler.",
     },
     implementation: {
       fr: "Implémentation IA sur site à Athis-Mons à partir de {{price:impl-poc|entry}} : intégration aux outils existants (CRM, ERP, comptabilité) avec passation à l'équipe.",
@@ -55,7 +55,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Athis-Mons (Essonne, EPT Grand-Orly Seine Bièvre), une commune dont la signature économique est unique en Île-de-France : elle accueille au 9 rue de Champagne le CRNA Nord (Centre en route de la navigation aérienne, DSNA/DGAC), la DSAC-Nord et le SNA Région Parisienne, à côté de l'emprise de Paris-Orly dont 13,6 % se trouve sur son territoire. Autour de ce pôle gravitent sous-traitants aéronautiques, services aéroportuaires, et un tissu de commerce de détail (centre commercial Carrefour Athis-Mons, commerces du Pont d'Athis). Nous construisons pour ces acteurs des portails métier, des e-commerces multi-CMS et des outils internes avec chatbot RAG, recherche sémantique et agents — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Athis-Mons (Essonne, EPT Grand-Orly Seine Bièvre), une commune dont la signature économique est unique en Île-de-France : elle accueille au 9 rue de Champagne le CRNA Nord (Centre en route de la navigation aérienne, DSNA/DGAC), la DSAC-Nord et le SNA Région Parisienne, à côté de l'emprise de Paris-Orly dont 13,6 % se trouve sur son territoire. Autour de ce pôle gravitent sous-traitants aéronautiques, services aéroportuaires, et un tissu de commerce de détail (centre commercial Carrefour Athis-Mons, commerces du Pont d'Athis). Nous construisons pour ces acteurs des portails métier, des e-commerces multi-CMS et des outils internes avec chatbot RAG, recherche sémantique et agents — code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Athis-Mons est un point de gouvernance du ciel français : CRNA Nord, DSAC-Nord et SNA Région Parisienne y sont co-implantés. L'écosystème de prestataires, bureaux d'études et services tournés vers l'aviation civile et Orly a des besoins de portails documentaires et d'outils internes que nous savons sécuriser et structurer.",
           "13,6 % de l'emprise de l'aéroport Paris-Orly (Groupe ADP) est sur la commune : les TPE/PME de la logistique, du fret, de l'assistance et des services aéroportuaires ont besoin de plateformes de suivi opérationnel, de prise de rendez-vous et de devis en ligne adaptées à des flux 24/7.",
@@ -71,7 +71,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
           {
             step: "Architecture et choix CMS",
             detail:
-              "On choisit la stack adaptée : site sur mesure (Next.js), e-commerce multi-CMS (WooCommerce, PrestaShop, Shopify) ou SaaS métier. Pour les acteurs liés à la navigation aérienne et aux services Orly, on isole les données critiques et on documente l'hébergement UE.",
+              "On choisit la stack adaptée : site sur mesure (Next.js), e-commerce multi-CMS (WooCommerce, PrestaShop, Shopify) ou logiciel métier en ligne. Pour les acteurs liés à la navigation aérienne et aux services Orly, on isole les données critiques et on documente l'hébergement UE.",
           },
           {
             step: "Design UX/UI et mobile",
@@ -104,7 +104,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure IA-native",
+            price: "Logiciel en ligne sur mesure IA-native",
             detail:
               "Pour ETI logistique/fret et services techniques liés à Orly : application métier avec recherche sémantique, agents de traitement documentaire, tableaux de bord opérationnels, isolement des données sensibles et hébergement UE.",
           },
@@ -118,7 +118,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les prestataires liés au pôle aviation civile et à Orly d'Athis-Mons ?",
-            a: "Oui. Athis-Mons accueille le CRNA Nord, la DSAC-Nord et le SNA Région Parisienne (9 rue de Champagne), et 13,6 % de l'emprise de Paris-Orly est sur la commune. Nous concevons des portails documentaires, outils de suivi et SaaS pour les TPE/PME de cet écosystème — bureaux d'études, sous-traitants, services aéroportuaires — en isolant les données sensibles et en hébergeant en UE.",
+            a: "Oui. Athis-Mons accueille le CRNA Nord, la DSAC-Nord et le SNA Région Parisienne (9 rue de Champagne), et 13,6 % de l'emprise de Paris-Orly est sur la commune. Nous concevons des portails documentaires, outils de suivi et logiciels en ligne pour les TPE/PME de cet écosystème — bureaux d'études, sous-traitants, services aéroportuaires — en isolant les données sensibles et en hébergeant en UE.",
           },
           {
             q: "Pouvez-vous créer un e-commerce pour un commerce d'Athis-Mons ?",
@@ -126,7 +126,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "Un premier devis chiffré est remis à partir de 24 à 48 h selon la complexité, après un échange de cadrage. Pour un projet aéroportuaire 24/7 ou un SaaS métier, le périmètre est précisé avant tout chiffrage ferme.",
+            a: "Un premier devis chiffré est remis à partir de 24 à 48 h selon la complexité, après un échange de cadrage. Pour un projet aéroportuaire 24/7 ou un logiciel en ligne métier, le périmètre est précisé avant tout chiffrage ferme.",
           },
           {
             q: "Où sont hébergées les données de notre site ou plateforme ?",
@@ -138,10 +138,10 @@ export const ATHIS_MONS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom et propriété complète : vous repartez avec le code source, les modèles et la documentation, sans verrou éditeur ni dépendance Axion-IA.com. Hébergement Union européenne par défaut et conformité RGPD stricte — un point essentiel pour les acteurs du pôle aviation civile d'Athis-Mons (CRNA Nord, DSAC-Nord, services Orly) et leurs données sensibles. Performance web tenue (LCP, INP, CLS conformes aux budgets Web Vitals) et accessibilité. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature.",
+          "Code custom et propriété complète : vous repartez avec le code source, les modèles et la documentation, sans verrou éditeur ni dépendance Axion-IA.com. Hébergement Union européenne par défaut et conformité RGPD stricte — un point essentiel pour les acteurs du pôle aviation civile d'Athis-Mons (CRNA Nord, DSAC-Nord, services Orly) et leurs données sensibles. Performance web tenue (LCP, INP, CLS conformes aux budgets Web Vitals) et accessibilité. Devis remis selon la complexité, périmètre et livrables définis avant signature.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Athis-Mons (Essonne, Grand-Orly Seine Bièvre territory), a town with a unique economic signature in the Paris region: at 9 rue de Champagne it hosts the CRNA Nord (en-route air navigation control centre, DSNA/DGAC), the DSAC-Nord and the SNA Région Parisienne, next to the Paris-Orly airport footprint, 13.6% of which sits on its territory. Around this hub revolve aeronautical subcontractors, airport services and a retail fabric (Carrefour Athis-Mons shopping centre, Pont d'Athis shops). We build business portals, multi-CMS e-commerce and internal tools with RAG chatbots, semantic search and agents — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Athis-Mons (Essonne, Grand-Orly Seine Bièvre territory), a town with a unique economic signature in the Paris region: at 9 rue de Champagne it hosts the CRNA Nord (en-route air navigation control centre, DSNA/DGAC), the DSAC-Nord and the SNA Région Parisienne, next to the Paris-Orly airport footprint, 13.6% of which sits on its territory. Around this hub revolve aeronautical subcontractors, airport services and a retail fabric (Carrefour Athis-Mons shopping centre, Pont d'Athis shops). We build business portals, multi-CMS e-commerce and internal tools with RAG chatbots, semantic search and agents — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Athis-Mons is a control point of French airspace: CRNA Nord, DSAC-Nord and SNA Région Parisienne are co-located here. The ecosystem of providers, engineering firms and services geared toward civil aviation and Orly needs document portals and internal tools that we know how to secure and structure.",
           "13.6% of the Paris-Orly airport footprint (Groupe ADP) is on the town: logistics, freight, handling and airport-services SMEs need operational tracking platforms, online booking and quoting tailored to 24/7 flows.",
@@ -236,7 +236,7 @@ export const ATHIS_MONS_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à Athis-Mons ?",
-      a: `Pour les TPE et PME d'Athis-Mons, nous planifions l'Audit sur place sous 5 jours ouvrés après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour les TPE et PME d'Athis-Mons, nous planifions l'Audit sur place après validation. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Intervenez-vous aussi à Juvisy-sur-Orge, Paray-Vieille-Poste et Ablon-sur-Seine ?",

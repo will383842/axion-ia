@@ -53,18 +53,18 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Caluire-et-Cuire, commune résidentielle aisée du nord de la Métropole de Lyon, mêle un tissu de services et de professions libérales de santé à un noyau d'activité ciblé sur la ZI de Perica (258 ha, ~5 000 emplois mutualisés avec Rillieux-la-Pape) et le Parc de Poumeyrol : industrie du caoutchouc technique et de l'équipement automobile (ContiTech Anoflex), télésurveillance (Securitas Alert Services), facility management (ISS), à quoi s'ajoutent l'hôpital gériatrique Dr Dugoujon (HCL) et un commerce de proximité dense. Axion-IA.com conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Caluire-et-Cuire, commune résidentielle aisée du nord de la Métropole de Lyon, mêle un tissu de services et de professions libérales de santé à un noyau d'activité ciblé sur la ZI de Perica (258 ha, ~5 000 emplois mutualisés avec Rillieux-la-Pape) et le Parc de Poumeyrol : industrie du caoutchouc technique et de l'équipement automobile (ContiTech Anoflex), télésurveillance (Securitas Alert Services), facility management (ISS), à quoi s'ajoutent l'hôpital gériatrique Dr Dugoujon (HCL) et un commerce de proximité dense. Axion-IA.com conçoit pour ces structures des sites web et plateformes en ligne augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Un noyau industriel et de services concentré sur Perica et Poumeyrol (ContiTech Anoflex en flexibles automobile/poids lourd, Securitas Alert Services en télésurveillance, ISS en facility management) : pour eux on bâtit des portails B2B, catalogues techniques avec recherche sémantique et espaces clients connectés à l'ERP, plutôt que de simples vitrines.",
           "Une forte densité de professions de santé libérales et d'établissements de soins de suite autour de l'hôpital gériatrique Dr Dugoujon : sites de prise de rendez-vous, espaces patients et FAQ intelligentes RGPD, hébergement de santé conforme, sans donnée patient envoyée hors UE.",
-          "Le départ du siège d'APICIL vers Lyon 3e (2024) laisse à Caluire un réseau de sous-traitants, cabinets de conseil et prestataires de la protection sociale : on les outille avec des SaaS de qualification, de production documentaire et de portails partenaires.",
+          "Le départ du siège d'APICIL vers Lyon 3e (2024) laisse à Caluire un réseau de sous-traitants, cabinets de conseil et prestataires de la protection sociale : on les outille avec des logiciels en ligne de qualification, de production documentaire et de portails partenaires.",
           "Un commerce de proximité et un artisanat répartis par quartier (boulangeries, pharmacies, services), pour qui on déploie des sites e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) avec catalogue, click-and-collect et relation client assistée par IA.",
         ],
         methodology: [
           {
             step: "Cadrage à Caluire-et-Cuire",
             detail:
-              "Premier atelier dans vos locaux — centre-ville, Perica ou Poumeyrol — pour cartographier votre activité (industrie, santé, services, commerce), vos outils existants (ERP, CRM, agenda, caisse) et définir le périmètre du site ou du SaaS.",
+              "Premier atelier dans vos locaux — centre-ville, Perica ou Poumeyrol — pour cartographier votre activité (industrie, santé, services, commerce), vos outils existants (ERP, CRM, agenda, caisse) et définir le périmètre du site ou du logiciel en ligne.",
           },
           {
             step: "Architecture et maquettage UX/UI",
@@ -102,7 +102,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et portail B2B",
+            price: "Logiciel en ligne IA-native et portail B2B",
             detail:
               "Pour les acteurs de Perica/Poumeyrol type ContiTech Anoflex, Securitas ou ISS : portail B2B, catalogue technique à recherche sémantique, agents conversationnels intégrés à l'ERP, multi-sites et multilingue.",
           },
@@ -128,7 +128,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
           },
           {
             q: "Le siège d'APICIL ayant quitté Caluire, accompagnez-vous encore les acteurs de la protection sociale ?",
-            a: "Oui. Le départ du siège d'APICIL vers Lyon 3e en 2024 laisse à Caluire un réseau de sous-traitants, cabinets de conseil et prestataires. Nous les outillons avec des plateformes SaaS de qualification, de production documentaire et des portails partenaires, dans un cadre RGPD strict.",
+            a: "Oui. Le départ du siège d'APICIL vers Lyon 3e en 2024 laisse à Caluire un réseau de sous-traitants, cabinets de conseil et prestataires. Nous les outillons avec des plateformes en ligne de qualification, de production documentaire et des portails partenaires, dans un cadre RGPD strict.",
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
@@ -136,7 +136,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure dont vous restez propriétaire, hébergement en Union européenne et conformité RGPD par défaut (consentement, registre, hébergement de données de santé pour les professions médicales). Aucun verrou éditeur : votre site, votre plateforme SaaS et vos données sont transférables à tout prestataire ou repris en interne après notre mission. UX/UI et mobile-first systématiques, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et briques IA intégrées. Devis à partir de 24 à 48 h selon la complexité, grille tarifaire publique.",
+          "Code sur mesure dont vous restez propriétaire, hébergement en Union européenne et conformité RGPD par défaut (consentement, registre, hébergement de données de santé pour les professions médicales). Aucun verrou éditeur : votre site, votre plateforme en ligne et vos données sont transférables à tout prestataire ou repris en interne après notre mission. UX/UI et mobile-first systématiques, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et briques IA intégrées. Devis selon la complexité, grille tarifaire publique.",
       },
       en: {
         hero: "Caluire-et-Cuire, an affluent residential commune in the northern Lyon Métropole, blends a services and liberal-health-professions fabric with a focused activity core on the Perica industrial estate (258 ha, ~5,000 jobs shared with Rillieux-la-Pape) and the Parc de Poumeyrol: technical rubber and automotive equipment manufacturing (ContiTech Anoflex), remote security (Securitas Alert Services), facility management (ISS), alongside the Dr Dugoujon geriatric hospital (HCL) and a dense neighbourhood retail base. Axion-IA.com builds AI-augmented websites and SaaS platforms for these organisations — custom code, EU/GDPR hosting, zero vendor lock-in.",

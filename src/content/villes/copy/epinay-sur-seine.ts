@@ -40,8 +40,8 @@ export const EPINAY_SUR_SEINE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Épinay-sur-Seine : automatisation devis BTP, gestion documentaire, transcription audiovisuelle, prise de commande commerce. Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Épinay-sur-Seine : code custom Python/TypeScript pour PME locales, intégration outils métier BTP, automatisation back-office. Pas de no-code, code source livré.",
-      en: "Implémentation IA à Épinay-sur-Seine : code custom Python/TypeScript pour PME locales, intégration outils métier BTP, automatisation back-office. Pas de no-code, code source livré.",
+      fr: "Implémentation IA à Épinay-sur-Seine : code custom Python/TypeScript pour PME locales, intégration outils métier BTP, automatisation back-office. Pas d'outil à assembler, code source livré.",
+      en: "Implémentation IA à Épinay-sur-Seine : code custom Python/TypeScript pour PME locales, intégration outils métier BTP, automatisation back-office. Pas d'outil à assembler, code source livré.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Épinay-sur-Seine : sessions sur site ou en visio pour dirigeants TPE/PME, artisans, gérants de commerce et professions libérales du territoire Plaine Commune.",
@@ -51,7 +51,7 @@ export const EPINAY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Épinay-sur-Seine (93), l'économie locale est structurée par trois logiques très concrètes : la livraison urbaine — la commune abrite le siège de Star's Service, opérateur de last-mile de plusieurs milliers de salariés et de véhicules pour la distribution de colis et de repas ; le commerce de masse, incarné par l'hypermarché Auchan de l'avenue De Lattre de Tassigny avec son drive et sa livraison ; et l'image, héritée des Studios d'Épinay (ex-Éclair) et du site Éclair reconverti en tiers-lieu, au cœur du cluster audiovisuel de Plaine Commune. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : code sur mesure, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "À Épinay-sur-Seine (93), l'économie locale est structurée par trois logiques très concrètes : la livraison urbaine — la commune abrite le siège de Star's Service, opérateur de last-mile de plusieurs milliers de salariés et de véhicules pour la distribution de colis et de repas ; le commerce de masse, incarné par l'hypermarché Auchan de l'avenue De Lattre de Tassigny avec son drive et sa livraison ; et l'image, héritée des Studios d'Épinay (ex-Éclair) et du site Éclair reconverti en tiers-lieu, au cœur du cluster audiovisuel de Plaine Commune. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA : code sur mesure, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "Logistique last-mile à fort volume : Star's Service (siège épinaysien, milliers de tournées colis et repas par jour) et les transporteurs du territoire ont besoin de portails de suivi de livraison, de tableaux de bord de flotte et d'agents IA de gestion d'incidents — pas d'un site vitrine générique.",
           "Retail et e-commerce de proximité : autour de l'hypermarché Auchan De Lattre de Tassigny et des commerces du centre-ville rénové, nous bâtissons des boutiques en ligne multi-CMS (Shopify, WooCommerce, PrestaShop, Medusa) avec recherche sémantique et recommandations produit.",
@@ -100,21 +100,21 @@ export const EPINAY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Pour les opérateurs logistiques type Star's Service et les acteurs de la distribution : portail de suivi de livraison, tableaux de bord de flotte, agents IA de gestion d'incidents, intégrations aux outils de tournée existants.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Écosystème digital et SaaS à l'échelle",
+            price: "Écosystème digital et logiciel en ligne à l'échelle",
             detail:
               "Pour les grands employeurs et enseignes implantés à Épinay (réseau Auchan, groupes audiovisuels du cluster Plaine Commune) : portails multi-sites, design system, RAG sur référentiels internes, SLA et gouvernance des données UE.",
           },
         ],
         faq: [
           {
-            q: "Axion-IA.com conçoit-il des sites web et SaaS à Épinay-sur-Seine ?",
-            a: "Oui. Nous concevons sites web, boutiques e-commerce et plateformes SaaS augmentées par l'IA pour les entreprises d'Épinay-sur-Seine et du territoire Plaine Commune. Kick-off sur site dans vos locaux, du siège logistique au commerce de l'avenue De Lattre de Tassigny.",
+            q: "Axion-IA.com conçoit-il des sites web et logiciels en ligne à Épinay-sur-Seine ?",
+            a: "Oui. Nous concevons sites web, boutiques e-commerce et plateformes en ligne augmentées par l'IA pour les entreprises d'Épinay-sur-Seine et du territoire Plaine Commune. Kick-off sur site dans vos locaux, du siège logistique au commerce de l'avenue De Lattre de Tassigny.",
           },
           {
             q: "Pouvez-vous construire une plateforme de suivi de livraison pour un opérateur logistique épinaysien ?",
@@ -134,7 +134,7 @@ export const EPINAY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous livrons un site ou une plateforme dont vous gardez la pleine propriété : code source et documentation remis, hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée (registre des traitements, droit à l'effacement, DPO sur demande). Performance et accessibilité visées dès la conception (mobile-first, Web Vitals). Aucun verrou éditeur : la stack reste reprenable par vos équipes ou par tout intégrateur du territoire Plaine Commune. Devis à partir de 24-48 h selon la complexité, sur tarifs publics.",
+          "Nous livrons un site ou une plateforme dont vous gardez la pleine propriété : code source et documentation remis, hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée (registre des traitements, droit à l'effacement, DPO sur demande). Performance et accessibilité visées dès la conception (mobile-first, Web Vitals). Aucun verrou éditeur : la stack reste reprenable par vos équipes ou par tout intégrateur du territoire Plaine Commune. Devis selon la complexité, sur tarifs publics.",
       },
       en: {
         hero: "In Épinay-sur-Seine (93), the local economy is shaped by three very concrete forces: urban delivery — the town is home to the headquarters of Star's Service, a last-mile operator with thousands of staff and vehicles handling parcel and meal distribution; mass retail, embodied by the Auchan hypermarket on Avenue De Lattre de Tassigny with its drive and home delivery; and the moving image, inherited from the Studios d'Épinay (formerly Éclair) and the Éclair site now turned into a community hub, at the heart of Plaine Commune's audiovisual cluster. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players: custom code, EU/GDPR hosting, no vendor lock-in.",
@@ -220,7 +220,7 @@ export const EPINAY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We deliver a website or platform you fully own: source code and documentation handed over, EU hosting by default, GDPR and AI Act compliance built in (processing register, right to erasure, DPO on request). Performance and accessibility targeted from design (mobile-first, Web Vitals). No vendor lock-in: the stack remains maintainable by your teams or any Plaine Commune integrator. Quote from 24-48 h depending on complexity, on public pricing.",
+          "We deliver a website or platform you fully own: source code and documentation handed over, EU hosting by default, GDPR and AI Act compliance built in (processing register, right to erasure, DPO on request). Performance and accessibility targeted from design (mobile-first, Web Vitals). No vendor lock-in: the stack remains maintainable by your teams or any Plaine Commune integrator. Quote depending on complexity, on public pricing.",
       },
     },
   },
@@ -240,7 +240,7 @@ export const EPINAY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Épinay-sur-Seine ?",
-      a: "Nous intervenons dans vos locaux à Épinay-sur-Seine, partout en France, sous 5 jours ouvrés après validation.",
+      a: "Nous intervenons dans vos locaux à Épinay-sur-Seine, partout en France, après validation.",
     },
     {
       q: "Comment Axion-IA.com assure la conformité RGPD à Épinay-sur-Seine ?",

@@ -65,7 +65,7 @@ export const PONT_SAINT_ESPRIT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Pont-Saint-Esprit ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Pont-Saint-Esprit. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage après validation. Nos consultants se déplacent sur site à Pont-Saint-Esprit. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

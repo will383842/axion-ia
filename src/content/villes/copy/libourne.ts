@@ -11,9 +11,9 @@ export const LIBOURNE_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com intervient à Libourne auprès des PME du Libournais. Sous-préfecture de Gironde (25 036 habitants en 2023) située au confluent de la Dordogne et de l'Isle, Libourne s'appuie sur la viticulture des AOC Saint-Émilion, Pomerol et Fronsac, le commerce portuaire historique, une garnison militaire active et le centre hospitalier Robert-Boulin. Nous déployons des solutions IA opérationnelles sur site, sans dépendance éditeur.",
   directAnswerFr:
-    "Axion-IA.com cible en priorité les PME libournaises. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
+    "Axion-IA.com cible en priorité les PME libournaises. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas d'outil à assembler — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
   directAnswerEn:
-    "Axion-IA.com cible en priorité les PME libournaises. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas de no-code — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
+    "Axion-IA.com cible en priorité les PME libournaises. Le bassin économique de Libourne s'organise autour des AOC viticoles (Saint-Émilion, Pomerol, Fronsac), du commerce, du centre hospitalier Robert-Boulin et de plusieurs régiments militaires. Nous auditons, formons et implémentons du code IA sur mesure — pas d'outil à assembler — pour les dirigeants qui veulent automatiser leurs flux administratifs, commerciaux ou logistiques avec des résultats mesurables.",
   seoHook: "viticulture AOC & commerce libournais",
   ecosystemFr:
     "Le tissu économique libournais s'organise autour des AOC viticoles voisines (Saint-Émilion, Pomerol, Fronsac), du port historique sur la Dordogne, du centre hospitalier Robert-Boulin et de la garnison militaire (régiments et école de santé des armées). Le secrétariat du Père Noël, basé à Libourne depuis 1962, gère chaque année les courriers adressés à La Poste. Le réseau de bus Calibus, gratuit depuis 2010, structure la mobilité urbaine.",
@@ -52,7 +52,7 @@ export const LIBOURNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Libourne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme SaaS IA-native, en passant par l'e-commerce viticole multilingue. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Libourne des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme en ligne IA-native, en passant par l'e-commerce viticole multilingue. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
         whyHere: [
           "Vignobles d'appellation tout autour (Saint-Émilion, Pomerol, Fronsac) : on construit des boutiques de vente directe au domaine, des fiches techniques multilingues générées par IA et des espaces acheteurs B2B avec relance automatisée, calibrés pour la clientèle internationale du négoce qui achète en primeurs comme en livrable. Recherche sémantique sur vos millésimes incluse.",
           "Cœur marchand de la bastille et commerces du centre desservis par le réseau gratuit Calibus : nos vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et chatbots ancrés sur vos contenus rapprochent boutiques et clients locaux, avec click-and-collect, gestion de stock et UX mobile-first pour les achats sur smartphone en rue piétonne.",
@@ -63,7 +63,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Libourne",
             detail:
-              "Atelier sur site — quartier de la bastille, quais de la Dordogne, abords de la gare ou directement au chai d'un domaine de Pomerol : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des ventes (primeurs, vendanges, fêtes). Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — quartier de la bastille, quais de la Dordogne, abords de la gare ou directement au chai d'un domaine de Pomerol : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des ventes (primeurs, vendanges, fêtes). Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -83,7 +83,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
           },
         ],
         pricing: [
@@ -95,7 +95,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les acteurs structurants du Libournais (négoce viticole, santé liée au centre hospitalier Robert-Boulin, transport et logistique), IA intégrée, branchée sur votre SI (CRM, ERP, traçabilité des chais).",
           },
@@ -109,7 +109,7 @@ export const LIBOURNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous l'UX/UI et l'e-commerce, pas seulement l'IA ?",
-            a: "Oui, on fait tout. On conçoit l'expérience complète — research utilisateur, wireframes, design system, maquettes Figma, prototype cliquable — pour un site vitrine, une boutique de vente directe au domaine ou une plateforme SaaS, avec ou sans brique IA. E-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code 100 % sur mesure, le tout mobile-first et optimisé Web Vitals.",
+            a: "Oui, on fait tout. On conçoit l'expérience complète — research utilisateur, wireframes, design system, maquettes Figma, prototype cliquable — pour un site vitrine, une boutique de vente directe au domaine ou une plateforme en ligne, avec ou sans brique IA. E-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code 100 % sur mesure, le tout mobile-first et optimisé Web Vitals.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
@@ -129,10 +129,10 @@ export const LIBOURNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine campagne de primeurs, de vendanges ou de fêtes. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in propriétaire, aucun abonnement imposé. Outil transférable à tout prestataire de la région bordelaise ou repris en interne par vos équipes du Libournais.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine campagne de primeurs, de vendanges ou de fêtes. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in propriétaire, aucun abonnement imposé. Outil transférable à tout prestataire de la région bordelaise ou repris en interne par vos équipes du Libournais.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Libourne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme SaaS IA-native, en passant par l'e-commerce viticole multilingue. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Libourne des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette sous-préfecture girondine de 25 036 habitants, au confluent de la Dordogne et de l'Isle, où le tissu mêle les domaines des AOC Saint-Émilion, Pomerol et Fronsac, le cœur marchand de la bastille desservi par le réseau gratuit Calibus, le centre hospitalier Robert-Boulin et la garnison militaire avec son école de santé des armées, et les zones d'activités gérées par La Cali. On fait tout, de la maquette Figma à la plateforme en ligne IA-native, en passant par l'e-commerce viticole multilingue. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Libourne, itérations à distance.",
         whyHere: [
           "Vignobles d'appellation tout autour (Saint-Émilion, Pomerol, Fronsac) : on construit des boutiques de vente directe au domaine, des fiches techniques multilingues générées par IA et des espaces acheteurs B2B avec relance automatisée, calibrés pour la clientèle internationale du négoce qui achète en primeurs comme en livrable. Recherche sémantique sur vos millésimes incluse.",
           "Cœur marchand de la bastille et commerces du centre desservis par le réseau gratuit Calibus : nos vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) et chatbots ancrés sur vos contenus rapprochent boutiques et clients locaux, avec click-and-collect, gestion de stock et UX mobile-first pour les achats sur smartphone en rue piétonne.",
@@ -143,7 +143,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Libourne",
             detail:
-              "Atelier sur site — quartier de la bastille, quais de la Dordogne, abords de la gare ou directement au chai d'un domaine de Pomerol : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des ventes (primeurs, vendanges, fêtes). Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — quartier de la bastille, quais de la Dordogne, abords de la gare ou directement au chai d'un domaine de Pomerol : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des ventes (primeurs, vendanges, fêtes). Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -163,7 +163,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
+              "Code source, bases et modèles livrés dans votre entreprise (hébergement UE possible), documentation et formation de vos équipes du Libournais incluses. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez libre de reprendre la main ou de changer de prestataire.",
           },
         ],
         pricing: [
@@ -189,7 +189,7 @@ export const LIBOURNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous l'UX/UI et l'e-commerce, pas seulement l'IA ?",
-            a: "Oui, on fait tout. On conçoit l'expérience complète — research utilisateur, wireframes, design system, maquettes Figma, prototype cliquable — pour un site vitrine, une boutique de vente directe au domaine ou une plateforme SaaS, avec ou sans brique IA. E-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code 100 % sur mesure, le tout mobile-first et optimisé Web Vitals.",
+            a: "Oui, on fait tout. On conçoit l'expérience complète — research utilisateur, wireframes, design system, maquettes Figma, prototype cliquable — pour un site vitrine, une boutique de vente directe au domaine ou une plateforme en ligne, avec ou sans brique IA. E-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code 100 % sur mesure, le tout mobile-first et optimisé Web Vitals.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
@@ -209,7 +209,7 @@ export const LIBOURNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine campagne de primeurs, de vendanges ou de fêtes. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in propriétaire, aucun abonnement imposé. Outil transférable à tout prestataire de la région bordelaise ou repris en interne par vos équipes du Libournais.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine campagne de primeurs, de vendanges ou de fêtes. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in propriétaire, aucun abonnement imposé. Outil transférable à tout prestataire de la région bordelaise ou repris en interne par vos équipes du Libournais.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const LIBOURNE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA.com peut-il accompagner les domaines viticoles du Libournais sur des usages IA spécifiques ?",
-      a: "Oui. Pour les domaines de Saint-Émilion, Pomerol ou Fronsac, nous travaillons sur des cas d'usage concrets : automatisation de la relance acheteurs, génération assistée de fiches techniques multilingues, classification d'avis clients, traitement de mails commerciaux. Toujours en code custom RGPD, sans no-code.",
+      a: "Oui. Pour les domaines de Saint-Émilion, Pomerol ou Fronsac, nous travaillons sur des cas d'usage concrets : automatisation de la relance acheteurs, génération assistée de fiches techniques multilingues, classification d'avis clients, traitement de mails commerciaux. Toujours en code custom RGPD, sans outil à assembler.",
     },
   ],
 };

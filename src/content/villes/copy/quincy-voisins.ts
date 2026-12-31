@@ -61,7 +61,7 @@ export const QUINCY_VOISINS_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Quincy-Voisins  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis sous 48h après premier échange.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics, sans engagement. Devis écrit après un premier échange.",
     },
     {
       q: "Intervenez-vous aussi à Meaux et alentours ?",

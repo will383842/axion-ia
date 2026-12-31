@@ -52,18 +52,18 @@ export const ANGOULEME_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Angoulême, où coexistent deux mondes que peu de villes réunissent : les industries de l'image — Pôle Image Magelis, plus de 200 entreprises, 2e centre français de production de dessins animés, studios comme Blue Spirit, Unique Animation, La Station Animation, FOST, et les studios de jeu vidéo Hibernian Workshop et Bulwark Studios — et un socle industriel lourd (Leroy-Somer, Schneider Electric, Saft, Naval Group, filière packaging papier-carton). Nous construisons des plateformes IA-native pour ces deux écosystèmes : pipelines de production animation, portfolios de studios, ERP industriels mécatroniques, sites e-commerce packaging. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Angoulême, où coexistent deux mondes que peu de villes réunissent : les industries de l'image — Pôle Image Magelis, plus de 200 entreprises, 2e centre français de production de dessins animés, studios comme Blue Spirit, Unique Animation, La Station Animation, FOST, et les studios de jeu vidéo Hibernian Workshop et Bulwark Studios — et un socle industriel lourd (Leroy-Somer, Schneider Electric, Saft, Naval Group, filière packaging papier-carton). Nous construisons des plateformes IA-native pour ces deux écosystèmes : pipelines de production animation, portfolios de studios, ERP industriels mécatroniques, sites e-commerce packaging. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
-          "Le Pôle Image Magelis concentre plus de 200 structures (124 M€ de CA direct en 2022) où la production d'animation pèse 62 % de l'emploi, sous statut d'intermittence à 78 % : nous bâtissons des plateformes SaaS de gestion de production, de suivi d'intermittents et de portfolios pour studios comme Blue Spirit, Unique Animation ou La Station Animation.",
+          "Le Pôle Image Magelis concentre plus de 200 structures (124 M€ de CA direct en 2022) où la production d'animation pèse 62 % de l'emploi, sous statut d'intermittence à 78 % : nous bâtissons des plateformes en ligne de gestion de production, de suivi d'intermittents et de portfolios pour studios comme Blue Spirit, Unique Animation ou La Station Animation.",
           "Angoulême abrite la seule école publique française du jeu vidéo, le Cnam-Enjmin, installée dans les anciennes papeteries du Nil, et le campus de 15 écoles Magelis (~2 000 étudiants) : pour les studios de jeu (Hibernian Workshop, Bulwark Studios) et le collectif AngoulemeJV, nous développons sites de lancement, back-offices et intégrations build/store IA-native.",
-          "Le tissu industriel charentais — Leroy-Somer (1 500+ salariés, mécatronique, 1er employeur du territoire), Schneider Electric, Saft, Naval Group sur la ZI des Agriers et les zones de GrandAngoulême — réclame des portails clients, catalogues techniques et SaaS de configuration produit connectés à l'ERP, pas des vitrines génériques.",
+          "Le tissu industriel charentais — Leroy-Somer (1 500+ salariés, mécatronique, 1er employeur du territoire), Schneider Electric, Saft, Naval Group sur la ZI des Agriers et les zones de GrandAngoulême — réclame des portails clients, catalogues techniques et logiciels en ligne de configuration produit connectés à l'ERP, pas des vitrines génériques.",
           "La filière packaging et papier-carton historique, ancrée depuis le XVIe siècle (Smurfit Kappa, cluster Angoulême-Cognac représentant ~50 % de l'emploi régional du secteur), a besoin de plateformes e-commerce B2B et de devis en ligne intelligents : nous les couvrons en multi-CMS avec couche IA de génération et de recherche.",
         ],
         methodology: [
           {
             step: "Cadrage à Angoulême",
             detail:
-              "Kick-off sur site à Angoulême — locaux Magelis, atelier du Nil, ZI des Agriers ou siège industriel de GrandAngoulême. On cartographie votre métier réel : pipeline d'animation, build de jeu, ERP mécatronique ou catalogue packaging, et on identifie où l'IA crée de la valeur sur votre site ou votre SaaS.",
+              "Kick-off sur site à Angoulême — locaux Magelis, atelier du Nil, ZI des Agriers ou siège industriel de GrandAngoulême. On cartographie votre métier réel : pipeline d'animation, build de jeu, ERP mécatronique ou catalogue packaging, et on identifie où l'IA crée de la valeur sur votre site ou votre logiciel en ligne.",
           },
           {
             step: "Architecture et maquettes UX/UI",
@@ -101,7 +101,7 @@ export const ANGOULEME_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure intégré à l'ERP",
+            price: "Logiciel en ligne sur mesure intégré à l'ERP",
             detail:
               "Pour les industriels de GrandAngoulême type Leroy-Somer, Schneider Electric ou Saft : configurateur produit, portail client et catalogue technique connectés à l'ERP, avec recherche sémantique sur la documentation.",
           },
@@ -115,7 +115,7 @@ export const ANGOULEME_COPY: VilleCopy = {
         faq: [
           {
             q: "Savez-vous construire des plateformes pour les studios d'animation et de jeu vidéo de Magelis ?",
-            a: "Oui, c'est un cœur de notre activité à Angoulême. Pour les studios du Pôle Image Magelis — animation comme Blue Spirit, Unique Animation, La Station Animation ou FOST, jeu vidéo comme Hibernian Workshop et Bulwark Studios — nous développons des portfolios, des sites de lancement, des back-offices de production et des SaaS de gestion adaptés aux contraintes du secteur, dont la gestion des équipes intermittentes qui représentent 78 % des emplois de la filière.",
+            a: "Oui, c'est un cœur de notre activité à Angoulême. Pour les studios du Pôle Image Magelis — animation comme Blue Spirit, Unique Animation, La Station Animation ou FOST, jeu vidéo comme Hibernian Workshop et Bulwark Studios — nous développons des portfolios, des sites de lancement, des back-offices de production et des logiciels en ligne de gestion adaptés aux contraintes du secteur, dont la gestion des équipes intermittentes qui représentent 78 % des emplois de la filière.",
           },
           {
             q: "Travaillez-vous avec les industriels de GrandAngoulême comme Leroy-Somer ou Schneider Electric ?",
@@ -135,14 +135,14 @@ export const ANGOULEME_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites et plateformes livrés en code custom ou multi-CMS, portables et exécutables par vos équipes ou tout intégrateur de Nouvelle-Aquitaine après la mission — aucun lock-in Axion-IA.com. Hébergement en Union européenne et conformité RGPD par défaut. Devis à partir de 24 à 48 h selon la complexité, périmètre et architecture détaillés avant toute ligne de code. Performances Web Vitals mesurées à la mise en production. Vous conservez la propriété complète du code, des modèles IA et des contenus, qu'il s'agisse d'un portfolio de studio Magelis, d'un portail industriel GrandAngoulême ou d'une boutique packaging.",
+          "Sites et plateformes livrés en code custom ou multi-CMS, portables et exécutables par vos équipes ou tout intégrateur de Nouvelle-Aquitaine après la mission — aucun lock-in Axion-IA.com. Hébergement en Union européenne et conformité RGPD par défaut. Devis selon la complexité, périmètre et architecture détaillés avant toute ligne de code. Performances Web Vitals mesurées à la mise en production. Vous conservez la propriété complète du code, des modèles IA et des contenus, qu'il s'agisse d'un portfolio de studio Magelis, d'un portail industriel GrandAngoulême ou d'une boutique packaging.",
       },
       en: {
-        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Angoulême, where two worlds few cities combine coexist: the image industries — Pôle Image Magelis, more than 200 companies, France's second largest animation production hub, with studios such as Blue Spirit, Unique Animation, La Station Animation and FOST, and the video game studios Hibernian Workshop and Bulwark Studios — and a heavy industrial base (Leroy-Somer, Schneider Electric, Saft, Naval Group, the paper-and-board packaging sector). We build AI-native platforms for both ecosystems: animation production pipelines, studio portfolios, mechatronics industrial ERPs, packaging e-commerce sites. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and online software platforms in Angoulême, where two worlds few cities combine coexist: the image industries — Pôle Image Magelis, more than 200 companies, France's second largest animation production hub, with studios such as Blue Spirit, Unique Animation, La Station Animation and FOST, and the video game studios Hibernian Workshop and Bulwark Studios — and a heavy industrial base (Leroy-Somer, Schneider Electric, Saft, Naval Group, the paper-and-board packaging sector). We build AI-native platforms for both ecosystems: animation production pipelines, studio portfolios, mechatronics industrial ERPs, packaging e-commerce sites. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "The Pôle Image Magelis concentrates over 200 organisations (€124m direct revenue in 2022) where animation production accounts for 62% of jobs, 78% under freelance (intermittent) status: we build production-management SaaS, freelance-tracking tools and portfolios for studios like Blue Spirit, Unique Animation or La Station Animation.",
           "Angoulême hosts France's only public video game school, the Cnam-Enjmin, set in the former Nil paper mills, plus the 15-school Magelis campus (~2,000 students): for game studios (Hibernian Workshop, Bulwark Studios) and the AngoulemeJV collective, we build launch sites, back-offices and AI-native build/store integrations.",
-          "The Charente industrial fabric — Leroy-Somer (1,500+ staff, mechatronics, the area's top employer), Schneider Electric, Saft, Naval Group on the ZI des Agriers and across GrandAngoulême zones — needs customer portals, technical catalogues and product-configuration SaaS connected to the ERP, not generic showcases.",
+          "The Charente industrial fabric — Leroy-Somer (1,500+ staff, mechatronics, the area's top employer), Schneider Electric, Saft, Naval Group on the ZI des Agriers and across GrandAngoulême zones — needs customer portals, technical catalogues and product-configuration online software connected to the ERP, not generic showcases.",
           "The historic packaging and paper-board sector, rooted since the 16th century (Smurfit Kappa, the Angoulême-Cognac cluster representing ~50% of regional sector employment), needs B2B e-commerce platforms and smart online quoting: we cover these multi-CMS with an AI generation and search layer.",
         ],
         methodology: [
@@ -233,7 +233,7 @@ export const ANGOULEME_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient-il à Angoulême ?",
-      a: "Après validation du devis, Williams et l'équipe Axion-IA.com se déplacent à Angoulême sous 5 jours ouvrés en moyenne pour les missions standard, et plus rapidement pour les Audits Sur place.",
+      a: "Après validation du devis, notre équipe se déplace à Angoulême pour les missions standard, et plus rapidement pour les Audits Sur place.",
     },
     {
       q: "Axion-IA.com couvre-t-il les communes autour d'Angoulême ?",

@@ -53,7 +53,7 @@ export const MONTLUCON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Montluçon, Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS pour le tissu industriel du bassin : sous-traitants de mécanique de précision et d'électronique gravitant autour de Safran Electronics & Defense, ateliers héritiers de Dunlop et de la tradition métallurgique du « petit Manchester français », commerces et services. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montluçon, itérations à distance.",
+        hero: "À Montluçon, Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes en ligne pour le tissu industriel du bassin : sous-traitants de mécanique de précision et d'électronique gravitant autour de Safran Electronics & Defense, ateliers héritiers de Dunlop et de la tradition métallurgique du « petit Manchester français », commerces et services. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montluçon, itérations à distance.",
         whyHere: [
           "Tissu industriel réel : sous-traitants mécanique et électronique de l'écosystème Safran Electronics & Defense (1 600+ salariés, systèmes inertiels, avionique, drones), ateliers de forge et métallurgie des poudres, héritiers de Dunlop et de Goodyear France.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : un portail donneurs d'ordres ou un site B2B à votre marque, conçu de bout en bout.",
@@ -64,7 +64,7 @@ export const MONTLUCON_COPY: VilleCopy = {
           {
             step: "Cadrage à Montluçon",
             detail:
-              "Atelier sur site, dans votre atelier ou bureau : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, dans votre atelier ou bureau : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const MONTLUCON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire de l'Allier ou repris en interne.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire de l'Allier ou repris en interne.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const MONTLUCON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour l'industrie de précision et la défense, IA intégrée, branchée sur votre SI (CRM, ERP atelier, GED), pensée pour les fournisseurs de l'écosystème Safran.",
           },
@@ -136,10 +136,10 @@ export const MONTLUCON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin de Montluçon et de l'Allier ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin de Montluçon et de l'Allier ou repris en interne.",
       },
       en: {
-        hero: 'In Montluçon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI for the area\'s industrial fabric: precision-mechanics and electronics subcontractors orbiting Safran Electronics & Defense, workshops descended from Dunlop and the metalworking tradition of the "little French Manchester", local retailers and services. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Montluçon kick-off, remote iterations.',
+        hero: 'In Montluçon, Axion-IA.com designs and augments websites, applications and online software platforms with built-in AI for the area\'s industrial fabric: precision-mechanics and electronics subcontractors orbiting Safran Electronics & Defense, workshops descended from Dunlop and the metalworking tradition of the "little French Manchester", local retailers and services. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on complexity, EU hosting, code and data yours. On-site Montluçon kick-off, remote iterations.',
         whyHere: [
           "A real industrial fabric: mechanics and electronics subcontractors in the Safran Electronics & Defense ecosystem (1,600+ employees, inertial systems, avionics, drones), forging and powder-metallurgy workshops, heirs of Dunlop and Goodyear France.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: a supplier portal or a B2B site in your brand, designed end to end.",
@@ -150,7 +150,7 @@ export const MONTLUCON_COPY: VilleCopy = {
           {
             step: "Scoping in Montluçon",
             detail:
-              "On-site workshop, in your workshop or office: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop, in your workshop or office: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -222,7 +222,7 @@ export const MONTLUCON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Zero-downtime go-live when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in the Montluçon basin and Allier or taken back in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Zero-downtime go-live when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in the Montluçon basin and Allier or taken back in-house.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const MONTLUCON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il sur site à Montluçon ?",
-      a: "Oui. Nos experts IA se déplacent à Montluçon et dans tout le bassin pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation, malgré l'éloignement des grandes métropoles.",
+      a: "Oui. Nos experts IA se déplacent à Montluçon et dans tout le bassin pour réaliser audits, interventions et implémentations dans vos locaux, après validation, malgré l'éloignement des grandes métropoles.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants métallurgie de Montluçon ?",

@@ -65,7 +65,7 @@ export const MAZINGARBE_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Mazingarbe ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

@@ -49,7 +49,7 @@ export const LILLE_COPY: VilleCopy = {
       en: "Individual AI coaching in Lille — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Lille or metropolitan premises: retail director, supply chain manager, EuraTechnologies founder or large-group HQ manager who wants to progress alone, on their own data and challenges.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises lilloises — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour les entreprises lilloises — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
       en: "Custom web platforms and SaaS AI for Lille SMEs — showcase site for retail, e-commerce and logistics, interactive customer space, business dashboard connected to your CRM/ERP/WMS. Axion-IA.com design system, European hosting.",
     },
   },
@@ -88,7 +88,7 @@ export const LILLE_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. L'audit fait l'objet d'un devis, pour les TPE du Vieux-Lille, les PME du commerce, de la logistique et du numérique, les associations et les collectivités. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
         whyHere: [
           "Lille est une place prioritaire pour Axion-IA.com : tissu retail/e-commerce le plus dense de France hors Île-de-France, sièges de groupes internationaux (Decathlon, Auchan, La Redoute) et 466 startups issues d'EuraTechnologies.",
-          "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT/SaaS EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
+          "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT ou logiciel en ligne EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
           "Nos consultants se déplacent sur l'ensemble de la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul et communes limitrophes.",
           "Restitutions toujours en présentiel : atelier d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
@@ -158,7 +158,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles confidentielles pendant l'audit ?",
-            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, pas d'extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée chez vous si la souveraineté est requise.",
+            a: "Oui. Confidentialité stricte dès le démarrage, données traitées exclusivement sur vos infrastructures, pas d'extraction vers nos serveurs. Conformité RGPD, modèles testés en local ou sur infra dédiée dans vos locaux si la souveraineté est requise.",
           },
           {
             q: "Comment se déroule la restitution finale à Lille ?",
@@ -357,7 +357,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -449,7 +449,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -535,7 +535,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur OVHcloud dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur OVHcloud dédié) ou sur infra dédiée si vous préférez (souveraineté UE). RGPD strict, DPO sur demande.",
           },
           {
             q: "Que se passe-t-il si l'IA produit des erreurs ou hallucine ?",
@@ -814,9 +814,9 @@ export const LILLE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Lille des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lille, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lille des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lille, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS lillois : retail & e-commerce à grande échelle (sièges Decathlon, Auchan, La Redoute), cloud souverain (OVHcloud), scale-ups EuraTechnologies, cluster retail Picom, tertiaire Euralille.",
+          "Projets web et logiciels en ligne lillois : retail & e-commerce à grande échelle (sièges Decathlon, Auchan, La Redoute), cloud souverain (OVHcloud), scale-ups EuraTechnologies, cluster retail Picom, tertiaire Euralille.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "E-commerce à grande échelle : recommandation, fiches générées, search produit, personnalisation — la spécialité du retail nordiste. Hébergement UE, souverain possible (OVHcloud).",
@@ -825,7 +825,7 @@ export const LILLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Lille",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -845,7 +845,7 @@ export const LILLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -863,7 +863,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS / e-commerce IA-native",
+            price: "Plateforme en ligne / e-commerce IA-native",
             detail:
               "Plateforme e-commerce, retail ou portail client à grande échelle, IA intégrée, branchée sur votre SI (PIM, OMS, ERP, datalake).",
           },
@@ -877,7 +877,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Lille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous.",
+            a: "Oui. On conçoit l'expérience complète à Lille — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous.",
           },
           {
             q: "Vous gérez l'e-commerce et le retail à grande échelle ?",
@@ -897,10 +897,10 @@ export const LILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région lilloise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région lilloise ou repris en interne.",
       },
       en: {
-        hero: "In Lille, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Lille kick-off, remote iterations.",
+        hero: "In Lille, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Lille kick-off, remote iterations.",
         whyHere: [
           "Lille web & SaaS projects: large-scale retail & e-commerce (Decathlon, Auchan, La Redoute HQs), sovereign cloud (OVHcloud), EuraTechnologies scale-ups, Picom retail cluster, Euralille business district.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -911,7 +911,7 @@ export const LILLE_COPY: VilleCopy = {
           {
             step: "Scoping in Lille",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -983,7 +983,7 @@ export const LILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Lille-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Lille-area provider or taken in-house.",
       },
     },
   },

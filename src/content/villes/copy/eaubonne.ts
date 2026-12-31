@@ -49,18 +49,18 @@ export const EAUBONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
+        hero: "Axion-IA.com conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
         whyHere: [
           "Densité d'artisans BTP (plomberie, électricité, menuiserie, peinture) au cœur du Val Parisis, autour de l'avenue de Paris et de la route de Saint-Leu : on construit des sites vitrines qui convertissent et on greffe des automatisations concrètes — devis de chantier générés, prise de RDV par agent IA, galeries avant/après classées automatiquement, relances clients sur les zones pavillonnaires d'Eaubonne et de Saint-Leu-la-Forêt.",
           "Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, ~2 000 salariés, 14 rue de Saint-Prix) et professions de santé structurantes du Val-d'Oise est : on conçoit des portails patients, des prises de RDV en ligne et des chatbots RAG cadrés par le secret médical, avec une chaîne IA hébergeable en UE et conforme RGPD-santé, pour cabinets et praticiens libéraux du bassin Eaubonne–Montmorency.",
           "Commerce de détail dense en centre-ville, du marché couvert (une cinquantaine d'étals sous la halle plus les forains) à l'avenue du Général-Leclerc et au boulevard de la République : on déploie des boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) avec click-and-collect et recherche sémantique, pour capter une clientèle locale à 25 minutes de Saint-Lazare via la gare Ermont-Eaubonne.",
-          "PME industrielles de mécanique et de métallerie du bassin Val Parisis (Cormeilles-en-Parisis, Herblay-sur-Seine, Sannois) : on bâtit des plateformes SaaS sur mesure branchées sur votre ERP/CRM — portails clients, configurateurs de pièces, suivi de production augmenté, GMAO connectée — sans refonte brutale de l'existant, en s'appuyant sur la desserte A15/A86 et la proximité de Roissy-CDG.",
+          "PME industrielles de mécanique et de métallerie du bassin Val Parisis (Cormeilles-en-Parisis, Herblay-sur-Seine, Sannois) : on bâtit des plateformes en ligne sur mesure branchées sur votre ERP/CRM — portails clients, configurateurs de pièces, suivi de production augmenté, GMAO connectée — sans refonte brutale de l'existant, en s'appuyant sur la desserte A15/A86 et la proximité de Roissy-CDG.",
         ],
         methodology: [
           {
             step: "Cadrage à Eaubonne",
             detail:
-              "Atelier sur site (centre-ville et marché couvert, abords de la gare Ermont-Eaubonne, ateliers PME du Val Parisis) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville et marché couvert, abords de la gare Ermont-Eaubonne, ateliers PME du Val Parisis) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const EAUBONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -98,7 +98,7 @@ export const EAUBONNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les PME industrielles de mécanique et métallerie du Val Parisis (Cormeilles, Herblay, Sannois), IA intégrée, branchée sur votre SI (CRM, ERP, GMAO) sans rupture de production.",
           },
@@ -132,21 +132,21 @@ export const EAUBONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en jour de marché ou en pleine prise de RDV. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le projet reste transférable à tout prestataire du Val-d'Oise ou repris en interne par vos équipes, en toute autonomie.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en jour de marché ou en pleine prise de RDV. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le projet reste transférable à tout prestataire du Val-d'Oise ou repris en interne par vos équipes, en toute autonomie.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
+        hero: "Axion-IA.com conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
         whyHere: [
           "Densité d'artisans BTP (plomberie, électricité, menuiserie, peinture) au cœur du Val Parisis, autour de l'avenue de Paris et de la route de Saint-Leu : on construit des sites vitrines qui convertissent et on greffe des automatisations concrètes — devis de chantier générés, prise de RDV par agent IA, galeries avant/après classées automatiquement, relances clients sur les zones pavillonnaires d'Eaubonne et de Saint-Leu-la-Forêt.",
           "Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, ~2 000 salariés, 14 rue de Saint-Prix) et professions de santé structurantes du Val-d'Oise est : on conçoit des portails patients, des prises de RDV en ligne et des chatbots RAG cadrés par le secret médical, avec une chaîne IA hébergeable en UE et conforme RGPD-santé, pour cabinets et praticiens libéraux du bassin Eaubonne–Montmorency.",
           "Commerce de détail dense en centre-ville, du marché couvert (une cinquantaine d'étals sous la halle plus les forains) à l'avenue du Général-Leclerc et au boulevard de la République : on déploie des boutiques e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) avec click-and-collect et recherche sémantique, pour capter une clientèle locale à 25 minutes de Saint-Lazare via la gare Ermont-Eaubonne.",
-          "PME industrielles de mécanique et de métallerie du bassin Val Parisis (Cormeilles-en-Parisis, Herblay-sur-Seine, Sannois) : on bâtit des plateformes SaaS sur mesure branchées sur votre ERP/CRM — portails clients, configurateurs de pièces, suivi de production augmenté, GMAO connectée — sans refonte brutale de l'existant, en s'appuyant sur la desserte A15/A86 et la proximité de Roissy-CDG.",
+          "PME industrielles de mécanique et de métallerie du bassin Val Parisis (Cormeilles-en-Parisis, Herblay-sur-Seine, Sannois) : on bâtit des plateformes en ligne sur mesure branchées sur votre ERP/CRM — portails clients, configurateurs de pièces, suivi de production augmenté, GMAO connectée — sans refonte brutale de l'existant, en s'appuyant sur la desserte A15/A86 et la proximité de Roissy-CDG.",
         ],
         methodology: [
           {
             step: "Cadrage à Eaubonne",
             detail:
-              "Atelier sur site (centre-ville et marché couvert, abords de la gare Ermont-Eaubonne, ateliers PME du Val Parisis) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville et marché couvert, abords de la gare Ermont-Eaubonne, ateliers PME du Val Parisis) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. On repart avec un périmètre clair et un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const EAUBONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible), avec documentation et transfert de compétences. Vos équipes — artisans, commerçants du centre-ville, soignants, gérants de PME industrielle — pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const EAUBONNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en jour de marché ou en pleine prise de RDV. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le projet reste transférable à tout prestataire du Val-d'Oise ou repris en interne par vos équipes, en toute autonomie.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en jour de marché ou en pleine prise de RDV. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le projet reste transférable à tout prestataire du Val-d'Oise ou repris en interne par vos équipes, en toute autonomie.",
       },
     },
   },

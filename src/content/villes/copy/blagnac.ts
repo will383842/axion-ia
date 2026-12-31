@@ -53,7 +53,7 @@ export const BLAGNAC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Blagnac concentre, sur un même territoire, le siège mondial d'Airbus, ATR (co-entreprise Airbus/Leonardo) et la zone AéroConstellation de 272 hectares qui a accueilli la chaîne d'assemblage final de l'A380 — le plus grand site aéronautique d'Europe. Autour de ces donneurs d'ordres gravite une supply chain dense de bureaux d'études, ateliers d'usinage de précision, équipementiers et ESN (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : qualification des appels d'offres aéronautiques, portails fournisseurs traçables, recherche documentaire technique — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
+        hero: "Blagnac concentre, sur un même territoire, le siège mondial d'Airbus, ATR (co-entreprise Airbus/Leonardo) et la zone AéroConstellation de 272 hectares qui a accueilli la chaîne d'assemblage final de l'A380 — le plus grand site aéronautique d'Europe. Autour de ces donneurs d'ordres gravite une supply chain dense de bureaux d'études, ateliers d'usinage de précision, équipementiers et ESN (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA : qualification des appels d'offres aéronautiques, portails fournisseurs traçables, recherche documentaire technique — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
         whyHere: [
           "La supply chain Airbus/ATR de Blagnac impose une exigence de traçabilité et de conformité qualité (référentiels donneurs d'ordres) que nos plateformes intègrent nativement : espaces fournisseurs auditables, historisation des échanges techniques, recherche sémantique sur cahiers des charges et normes.",
           "Sur le boulevard Henri Ziegler dans la ZAC Andromède, les ESN et bureaux d'études (Capgemini Technology Services, Sogeti High Tech) et les sous-traitants d'AéroConstellation ont besoin de sites vitrines crédibles côté ingénierie : nous y déployons portails projet, espaces client sécurisés et chatbots RAG branchés sur la documentation technique.",
@@ -69,12 +69,12 @@ export const BLAGNAC_COPY: VilleCopy = {
           {
             step: "Architecture et maquettage",
             detail:
-              "Conception UX/UI desktop et mobile, choix de la stack (CMS headless, e-commerce, framework sur mesure) et des points d'intégration IA : chatbot RAG sur votre documentation, qualification automatique des leads, recherche sémantique. Devis à partir de 24-48 h selon la complexité.",
+              "Conception UX/UI desktop et mobile, choix de la stack (CMS headless, e-commerce, framework sur mesure) et des points d'intégration IA : chatbot RAG sur votre documentation, qualification automatique des leads, recherche sémantique. Devis selon la complexité.",
           },
           {
             step: "Développement et intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS, branchement des modèles IA (Claude, Mistral, GPT) sur vos vraies données techniques, connexions CRM/ERP et aux outils qualité utilisés par les sous-traitants aéronautiques.",
+              "Développement du site ou de la plateforme en ligne, branchement des modèles IA (Claude, Mistral, GPT) sur vos vraies données techniques, connexions CRM/ERP et aux outils qualité utilisés par les sous-traitants aéronautiques.",
           },
           {
             step: "Recette et conformité",
@@ -102,9 +102,9 @@ export const BLAGNAC_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS sur mesure multi-sites",
+            price: "Logiciel en ligne sur mesure multi-sites",
             detail:
-              "Pour les ETI de la supply chain et ESN de la ZAC Andromède (type Capgemini, Sogeti, Derichebourg Aeronautics) : application SaaS IA-native, recherche sémantique, gouvernance des accès et traçabilité auditable.",
+              "Pour les ETI de la supply chain et ESN de la ZAC Andromède (type Capgemini, Sogeti, Derichebourg Aeronautics) : application en ligne IA-native, recherche sémantique, gouvernance des accès et traçabilité auditable.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -136,7 +136,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Conformité RGPD et AI Act, hébergement des données en UE par défaut. Sites et plateformes pensés performance (Web Vitals) et accessibilité, UX/UI desktop et mobile, e-commerce multi-CMS et IA intégrée. Code et contenus portables, repris par vos équipes ou tout intégrateur de l'écosystème toulousain — aucun verrou éditeur, aucune dépendance contractuelle durable. Devis à partir de 24-48 h selon la complexité, scope et livrables définis avant signature.",
+          "Conformité RGPD et AI Act, hébergement des données en UE par défaut. Sites et plateformes pensés performance (Web Vitals) et accessibilité, UX/UI desktop et mobile, e-commerce multi-CMS et IA intégrée. Code et contenus portables, repris par vos équipes ou tout intégrateur de l'écosystème toulousain — aucun verrou éditeur, aucune dépendance contractuelle durable. Devis selon la complexité, scope et livrables définis avant signature.",
       },
       en: {
         hero: "Blagnac brings together, on a single territory, Airbus' global headquarters, ATR (the Airbus/Leonardo joint venture) and the 272-hectare AéroConstellation zone that hosted the A380 final assembly line — Europe's largest aeronautics site. Around these prime contractors revolves a dense supply chain of design offices, precision-machining workshops, equipment suppliers and IT services firms (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA.com builds AI-augmented websites and SaaS platforms for these players: aerospace tender qualification, traceable supplier portals, technical document search — EU-hosted, GDPR-compliant, with no vendor lock-in.",
@@ -155,7 +155,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           {
             step: "Architecture and prototyping",
             detail:
-              "Desktop and mobile UX/UI design, stack selection (headless CMS, e-commerce, custom framework) and AI integration points: RAG chatbot on your documentation, automatic lead qualification, semantic search. Quote from 24-48 h depending on complexity.",
+              "Desktop and mobile UX/UI design, stack selection (headless CMS, e-commerce, custom framework) and AI integration points: RAG chatbot on your documentation, automatic lead qualification, semantic search. Quote depending on complexity.",
           },
           {
             step: "Development and AI integration",
@@ -190,7 +190,7 @@ export const BLAGNAC_COPY: VilleCopy = {
             sizeLabel: "Mid-cap",
             price: "Custom multi-site SaaS",
             detail:
-              "For supply-chain mid-caps and ZAC Andromède IT firms (such as Capgemini, Sogeti, Derichebourg Aeronautics): AI-native SaaS app, semantic search, access governance and auditable traceability.",
+              "For supply-chain mid-caps and ZAC Andromède IT firms (such as Capgemini, Sogeti, Derichebourg Aeronautics): AI-native online software app, semantic search, access governance and auditable traceability.",
           },
           {
             sizeLabel: "Large enterprise",
@@ -222,7 +222,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "GDPR and AI Act compliance, EU data hosting by default. Sites and platforms built for performance (Web Vitals) and accessibility, desktop and mobile UX/UI, multi-CMS e-commerce and integrated AI. Portable code and content, taken over by your teams or any integrator in the Toulouse ecosystem — no vendor lock-in, no lasting contractual dependency. Quote from 24-48 h depending on complexity, scope and deliverables defined before signature.",
+          "GDPR and AI Act compliance, EU data hosting by default. Sites and platforms built for performance (Web Vitals) and accessibility, desktop and mobile UX/UI, multi-CMS e-commerce and integrated AI. Portable code and content, taken over by your teams or any integrator in the Toulouse ecosystem — no vendor lock-in, no lasting contractual dependency. Quote depending on complexity, scope and deliverables defined before signature.",
       },
     },
   },

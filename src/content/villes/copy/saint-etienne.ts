@@ -48,8 +48,8 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
       en: "Individual AI coaching in Saint-Étienne: 1-to-1 support rooted in your Loire reality — manufacturing, design, medical textiles or distribution. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME stéphanoises — site vitrine pour acteurs design et textile médical, espace client pour PME industrielles et distribution, dashboard métier connecté à votre ERP industriel ou GMAO. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Saint-Étienne SMEs — showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution, business dashboard connected to your industrial ERP or CMMS. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et logiciels en ligne IA sur mesure pour PME stéphanoises — site vitrine pour acteurs design et textile médical, espace client pour PME industrielles et distribution, dashboard métier connecté à votre ERP industriel ou GMAO. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and AI online software for Saint-Étienne SMEs — showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution, business dashboard connected to your industrial ERP or CMMS. Axion-IA.com design system, European hosting.",
     },
   },
 
@@ -96,7 +96,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Préparation",
             detail:
-              "Brief de cadrage à distance : signature Confidentialité assurée, accès aux documents clés (organigramme, processus, indicateurs de production ou de service selon votre activité).",
+              "Brief de cadrage à distance : accès aux documents clés (organigramme, processus, indicateurs de production ou de service selon votre activité).",
           },
           {
             step: "Kick-off sur site",
@@ -355,7 +355,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
+            a: "Les conditions de report et d'annulation figurent dans votre devis.",
           },
         ],
         guarantees:
@@ -447,7 +447,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
+            a: "Rescheduling and cancellation terms are set out in your quote.",
           },
         ],
         guarantees:
@@ -529,7 +529,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "Mes données industrielles restent-elles chez moi ?",
-            a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE. Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
+            a: "Toujours : elles restent sous votre contrôle. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur dédié) ou sur infra dédiée UE. RGPD strict, DPO sur demande.",
           },
           {
             q: "Quels modèles IA utilisez-vous pour des contextes industriels ?",
@@ -820,9 +820,9 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Saint-Étienne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Étienne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Étienne des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Étienne, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS stéphanois : industries créatives & design (Cité du design, UNESCO Design), industrie de précision & mécanique, retail (siège Casino), santé-textile, PME de la Loire.",
+          "Projets web et logiciels en ligne stéphanois : industries créatives & design (Cité du design, UNESCO Design), industrie de précision & mécanique, retail (siège Casino), santé-textile, PME de la Loire.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois.",
           "Ville UNESCO du design : une exigence forte sur l'UX/UI et l'identité de marque — c'est exactement notre métier, au-delà de la seule brique IA.",
@@ -831,7 +831,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Saint-Étienne",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -851,7 +851,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
           },
         ],
         pricing: [
@@ -869,7 +869,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier, industrielle ou e-commerce sur mesure, IA intégrée, branchée sur votre SI (PLM, ERP, datalake).",
           },
@@ -883,7 +883,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui, et c'est particulièrement pertinent à Saint-Étienne, ville UNESCO du design. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA.",
+            a: "Oui, et c'est particulièrement pertinent à Saint-Étienne, ville UNESCO du design. On conçoit l'expérience complète — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA.",
           },
           {
             q: "Vous travaillez pour l'industrie et le manufacturing ?",
@@ -903,12 +903,12 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région stéphanoise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région stéphanoise ou repris en interne.",
       },
       en: {
-        hero: "In Saint-Étienne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Saint-Étienne kick-off, remote iterations.",
+        hero: "In Saint-Étienne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting, code and data yours. On-site Saint-Étienne kick-off, remote iterations.",
         whyHere: [
-          "Saint-Étienne web & SaaS projects: creative industries & design (Cité du design, UNESCO Design), precision industry & mechanics, retail (Casino HQ), health-textile, Loire SMEs.",
+          "Saint-Étienne web and online software projects: creative industries & design (Cité du design, UNESCO Design), precision industry & mechanics, retail (Casino HQ), health-textile, Loire SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months.",
           "UNESCO City of Design: high expectations on UX/UI and brand identity — exactly our craft, beyond the AI brick alone.",
@@ -917,7 +917,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Scoping in Saint-Étienne",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -989,7 +989,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Saint-Étienne-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Saint-Étienne-area provider or taken in-house.",
       },
     },
   },

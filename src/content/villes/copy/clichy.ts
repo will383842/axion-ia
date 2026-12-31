@@ -53,7 +53,7 @@ export const CLICHY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Clichy concentre une singularité rare en proche couronne : deux sièges de dimension internationale et nationale y sont physiquement implantés — le siège mondial de L'Oréal, 41 rue Martre (rénovation confiée à Jean-Michel Wilmotte, plus 6 550 m² dans l'immeuble Link-It) et le siège de Monoprix, 14-16 rue Marc Bloch, qui pilote les enseignes Monop', Monoprix Maison et Naturalia. Autour gravitent l'Hôpital Beaujon (AP-HP), un dense tissu d'agences de publicité et de communication, de TPE de services et de commerces, et la reconversion des friches industrielles en bureaux neufs (Écoquartier du Bac, ZAC Bac d'Asnières). Axion-IA.com conçoit à Clichy des sites web et plateformes SaaS augmentés par l'IA pour ce bassin beauté-cosmétique, retail/distribution et communication, sur site puis à distance.",
+        hero: "Clichy concentre une singularité rare en proche couronne : deux sièges de dimension internationale et nationale y sont physiquement implantés — le siège mondial de L'Oréal, 41 rue Martre (rénovation confiée à Jean-Michel Wilmotte, plus 6 550 m² dans l'immeuble Link-It) et le siège de Monoprix, 14-16 rue Marc Bloch, qui pilote les enseignes Monop', Monoprix Maison et Naturalia. Autour gravitent l'Hôpital Beaujon (AP-HP), un dense tissu d'agences de publicité et de communication, de TPE de services et de commerces, et la reconversion des friches industrielles en bureaux neufs (Écoquartier du Bac, ZAC Bac d'Asnières). Axion-IA.com conçoit à Clichy des sites web et plateformes en ligne augmentés par l'IA pour ce bassin beauté-cosmétique, retail/distribution et communication, sur site puis à distance.",
         whyHere: [
           "Écosystème beauté-cosmétique et retail unique : le voisinage des sièges L'Oréal (rue Martre, Link-It) et Monoprix (rue Marc Bloch) tire un tissu de prestataires — agences, studios créatifs, e-commerçants, sous-traitants packaging et logistique — pour lesquels nous construisons sites de marque, configurateurs produit et portails B2B IA-native.",
           "Pôle communication et publicité dense (agences type 14 Septembre, bd Victor Hugo, sociétés de conseil en systèmes et logiciels) : nous outillons leur production éditoriale et leur relation client avec des plateformes à génération de contenu et search sémantique intégrés.",
@@ -102,9 +102,9 @@ export const CLICHY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Portail B2B / SaaS IA-native",
+            price: "Portail B2B / logiciel en ligne IA-native",
             detail:
-              "Pour les ETI de distribution, de services ou de l'écosystème retail/beauté de la proche couronne : portail B2B, configurateur produit ou SaaS interne avec gouvernance des données et intégrations ERP.",
+              "Pour les ETI de distribution, de services ou de l'écosystème retail/beauté de la proche couronne : portail B2B, configurateur produit ou logiciel en ligne interne avec gouvernance des données et intégrations ERP.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -136,7 +136,7 @@ export const CLICHY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis détaillé à partir de 24 à 48 h selon la complexité, périmètre et livrables fixés par écrit avant tout démarrage. Conception UX/UI et mobile, e-commerce multi-CMS et briques IA développées sur mesure. Hébergement en Union européenne par défaut, conformité RGPD, propriété pleine du code et des données côté client. Kick-off et recette en présentiel à Clichy (rue Martre, rue Marc Bloch, Écoquartier du Bac, incubateur Intencity) ou en proche couronne. À la livraison, votre équipe est formée et autonome — aucun verrou éditeur, aucune dépendance imposée.",
+          "Devis détaillé selon la complexité, périmètre et livrables fixés par écrit avant tout démarrage. Conception UX/UI et mobile, e-commerce multi-CMS et briques IA développées sur mesure. Hébergement en Union européenne par défaut, conformité RGPD, propriété pleine du code et des données côté client. Kick-off et recette en présentiel à Clichy (rue Martre, rue Marc Bloch, Écoquartier du Bac, incubateur Intencity) ou en proche couronne. À la livraison, votre équipe est formée et autonome — aucun verrou éditeur, aucune dépendance imposée.",
       },
       en: {
         hero: "Clichy holds a rare profile for inner-ring Paris: two head offices of international and national scale are physically based here — L'Oréal's world headquarters at 41 rue Martre (renovation led by architect Jean-Michel Wilmotte, plus 6,550 m² in the Link-It building) and Monoprix's head office at 14-16 rue Marc Bloch, which runs the Monop', Monoprix Maison and Naturalia banners. Around them sit Beaujon Hospital (AP-HP), a dense fabric of advertising and communication agencies, service micro-businesses and shops, and the conversion of former industrial land into new offices (Écoquartier du Bac, ZAC Bac d'Asnières). In Clichy, Axion-IA.com designs AI-augmented websites and SaaS platforms for this beauty-cosmetics, retail/distribution and communication hub, on site then remotely.",

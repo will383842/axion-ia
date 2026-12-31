@@ -53,7 +53,7 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Vaulx-en-Velin, dans l'est de la Métropole de Lyon, concentre près de 2 500 entreprises sur quatre zones d'activité — ZI La Rize (86 ha, négoce de gros, fabrication, ingénierie technique), ZI La Soie (70 ha, négoce de composants et matériaux), et le Carré de Soie, ancien site de l'usine de soie TASE devenu quartier d'affaires avec le siège électronique ferroviaire d'Alstom Transport (~800 ingénieurs), Veolia, EDF et Technip. Axion-IA.com conçoit pour ces TPE et PME des sites web et plateformes SaaS augmentés par l'IA — devis en ligne, configurateurs techniques, recherche sémantique catalogue, agents conversationnels — en code maîtrisé, hébergé en UE et conforme RGPD, sans verrou éditeur.",
+        hero: "Vaulx-en-Velin, dans l'est de la Métropole de Lyon, concentre près de 2 500 entreprises sur quatre zones d'activité — ZI La Rize (86 ha, négoce de gros, fabrication, ingénierie technique), ZI La Soie (70 ha, négoce de composants et matériaux), et le Carré de Soie, ancien site de l'usine de soie TASE devenu quartier d'affaires avec le siège électronique ferroviaire d'Alstom Transport (~800 ingénieurs), Veolia, EDF et Technip. Axion-IA.com conçoit pour ces TPE et PME des sites web et plateformes logicielles augmentés par l'IA — devis en ligne, configurateurs techniques, recherche sémantique catalogue, agents conversationnels — en code maîtrisé, hébergé en UE et conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le négoce de gros de composants et matériaux qui structure les ZI La Rize et La Soie a besoin de catalogues web exploitables : nous construisons des sites e-commerce B2B multi-CMS avec recherche sémantique par référence technique, devis en ligne et portail revendeur, là où un site vitrine statique ne suffit plus.",
           "Le tissu d'ingénierie technique et industrielle gravitant autour du Carré de Soie (signalisation ferroviaire Alstom, environnement Veolia, énergie EDF/Technip) attire des PME sous-traitantes qui ont besoin de plateformes de documentation, configurateurs produit et espaces clients sécurisés plutôt que de simples pages institutionnelles.",
@@ -102,13 +102,13 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour les entreprises d'ingénierie technique et industrielle de l'est lyonnais : configurateur produit, documentation technique searchable, agents conversationnels sur vos données, gouvernance et sécurité renforcées.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web & SaaS multi-déploiement",
+            price: "Programme web et logiciels en ligne multi-déploiement",
             detail:
               "Pour les grands sites du Carré de Soie (signalisation ferroviaire, environnement, énergie) : plateformes internes ou clients, portails multi-sites, intégration aux systèmes existants et équipe dédiée en mode régie.",
           },
@@ -136,7 +136,7 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut et conformité RGPD sur l'ensemble de la plateforme. Devis clair à partir de 24 à 48 h selon la complexité, sans frais cachés. Vous restez propriétaire du code, des contenus et des modèles IA : pas de verrou éditeur, reprise possible en interne ou par tout intégrateur de la Métropole de Lyon. Formation de vos équipes et documentation runbook remises à la mise en ligne, pour que votre site web ou plateforme SaaS reste maîtrisé à Vaulx-en-Velin après notre intervention.",
+          "Hébergement en Union européenne par défaut et conformité RGPD sur l'ensemble de la plateforme. Devis clair selon la complexité, sans frais cachés. Vous restez propriétaire du code, des contenus et des modèles IA : pas de verrou éditeur, reprise possible en interne ou par tout intégrateur de la Métropole de Lyon. Formation de vos équipes et documentation runbook remises à la mise en ligne, pour que votre site web ou plateforme logicielle reste maîtrisé à Vaulx-en-Velin après notre intervention.",
       },
       en: {
         hero: "Vaulx-en-Velin, in the eastern Lyon Métropole, hosts nearly 2,500 businesses across four activity zones — the La Rize industrial estate (86 ha: wholesale trade, manufacturing, technical engineering), the La Soie estate (70 ha: components and materials wholesale), and the Carré de Soie, the former TASE silk factory site turned business district home to Alstom Transport's railway electronics headquarters (~800 engineers), Veolia, EDF and Technip. Axion-IA.com designs AI-augmented websites and SaaS platforms for these micro-businesses and SMEs — online quoting, technical configurators, semantic catalogue search, conversational agents — with controlled code, EU hosting and GDPR compliance, no vendor lock-in.",

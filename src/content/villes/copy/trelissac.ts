@@ -61,7 +61,7 @@ export const TRELISSAC_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Trélissac ?",
-      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Nous convenons de la date avec vous après un premier échange. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous des formations IA pour équipes logistique à Trélissac ?",

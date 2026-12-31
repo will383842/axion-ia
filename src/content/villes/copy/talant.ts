@@ -10,9 +10,9 @@ export const TALANT_COPY: VilleCopy = {
     "Talant (21), commune résidentielle au nord-ouest de Dijon surplombant le lac Kir, accueille un tissu de TPE/PME tertiaires, commerces de proximité et professions libérales. Cadre de vie prisé entre plateau et vallée de l'Ouche. Axion-IA.com couvre les activités professionnelles du bassin de l'ouest dijonnais.",
   seoHook: "tertiaire, santé & commerces",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talant (21). Nous accompagnons TPE, PME et professions libérales de l'ouest dijonnais : cabinets médicaux, commerces, prestataires tertiaires, services à la personne. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talant (21). Nous accompagnons TPE, PME et professions libérales de l'ouest dijonnais : cabinets médicaux, commerces, prestataires tertiaires, services à la personne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talant (21). Nous accompagnons TPE, PME et professions libérales de l'ouest dijonnais : cabinets médicaux, commerces, prestataires tertiaires, services à la personne. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Talant (21). Nous accompagnons TPE, PME et professions libérales de l'ouest dijonnais : cabinets médicaux, commerces, prestataires tertiaires, services à la personne. Audit sur place sur mesure.",
   ecosystemFr:
     "Talant est une commune résidentielle de Dijon Métropole perchée sur le plateau nord-ouest, surplombant le lac Kir et la vallée de l'Ouche. Économie locale tournée vers les services : professions libérales (santé, juridique), commerces de proximité, TPE tertiaires, services à la personne, quelques activités artisanales.",
   ecosystemEn:
@@ -65,7 +65,7 @@ export const TALANT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à Talant ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Talant ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention. Nos consultants interviennent sur site à Talant ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

@@ -51,7 +51,7 @@ export const NOISY_LE_SEC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Noisy-le-Sec (93, Est Ensemble), ville ferroviaire où le Technicentre SNCF de Paris-Est — atelier d'environ 15 500 m² ouvert 7j/7 — occupe près d'un cinquième du territoire. Sur un tissu de ~3 508 entreprises et ~12 074 salariés dominé par la logistique et la maintenance, le BTP/construction, le commerce et les services aux entreprises, nous livrons des plateformes IA-native: portails de gestion d'interventions et de planning chantier, e-commerce multi-CMS pour les commerçants du centre, chatbots RAG et search sémantique — code custom, UX/UI et mobile soignés, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA à Noisy-le-Sec (93, Est Ensemble), ville ferroviaire où le Technicentre SNCF de Paris-Est — atelier d'environ 15 500 m² ouvert 7j/7 — occupe près d'un cinquième du territoire. Sur un tissu de ~3 508 entreprises et ~12 074 salariés dominé par la logistique et la maintenance, le BTP/construction, le commerce et les services aux entreprises, nous livrons des plateformes IA-native: portails de gestion d'interventions et de planning chantier, e-commerce multi-CMS pour les commerçants du centre, chatbots RAG et search sémantique — code custom, UX/UI et mobile soignés, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Logistique et maintenance ferroviaire au cœur du territoire: autour du Technicentre SNCF de Paris-Est et du Parc d'activités Le Terminal / Groux (~9,74 ha, ~162 entreprises à moins de 10 min du RER), nous outillons les transporteurs, sociétés de nettoyage technique (type Samsic Transport) et prestataires d'installation électrique (type Transport Tertiaire Industrie) avec des portails de suivi d'interventions, de planning et de pièces.",
           "BTP et construction sur-représentés: la ZAC Quartier durable de la Plaine de l'Ourcq (35 ha, ~75 000 m² d'activités et 30 000 m² de bureaux pilotés par Est Ensemble et Séquano d'ici 2029) alimente artisans et PME du bâtiment — nous construisons leurs sites de devis en ligne, suivis de chantier et e-commerce de matériaux.",
@@ -62,7 +62,7 @@ export const NOISY_LE_SEC_COPY: VilleCopy = {
           {
             step: "Cadrage à Noisy-le-Sec",
             detail:
-              "Réunion de lancement dans vos locaux — Le Terminal/Groux, ZI du Parc, centre-ville ou abords de la gare RER E — pour cartographier vos process réels (interventions ferroviaires, planning chantier BTP, caisse commerce, prise de rendez-vous santé) et définir le périmètre du site ou de la plateforme SaaS.",
+              "Réunion de lancement dans vos locaux — Le Terminal/Groux, ZI du Parc, centre-ville ou abords de la gare RER E — pour cartographier vos process réels (interventions ferroviaires, planning chantier BTP, caisse commerce, prise de rendez-vous santé) et définir le périmètre du site ou de la plateforme en ligne.",
           },
           {
             step: "Conception UX/UI et architecture",
@@ -72,7 +72,7 @@ export const NOISY_LE_SEC_COPY: VilleCopy = {
           {
             step: "Développement et IA",
             detail:
-              "Code custom: chatbot RAG sur vos données, search sémantique catalogue, automatisation administrative, génération de devis ou de comptes-rendus de chantier. Hébergement UE, modèles choisis et justifiés (Mistral, Claude, GPT) — aucun no-code opaque.",
+              "Code custom: chatbot RAG sur vos données, search sémantique catalogue, automatisation administrative, génération de devis ou de comptes-rendus de chantier. Hébergement UE, modèles choisis et justifiés (Mistral, Claude, GPT) — aucun outil à assembler opaque.",
           },
           {
             step: "Recette et mise en ligne",
@@ -100,9 +100,9 @@ export const NOISY_LE_SEC_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native multi-modules",
+            price: "Logiciel en ligne IA-native multi-modules",
             detail:
-              "Pour transporteurs, prestataires logistiques/maintenance et acteurs santé de l'Est parisien: plateforme SaaS multi-modules (planning, interventions, documentation réglementaire), gouvernance des données et intégrations ERP/CRM.",
+              "Pour transporteurs, prestataires logistiques/maintenance et acteurs santé de l'Est parisien: plateforme en ligne multi-modules (planning, interventions, documentation réglementaire), gouvernance des données et intégrations ERP/CRM.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -130,11 +130,11 @@ export const NOISY_LE_SEC_COPY: VilleCopy = {
           },
           {
             q: "Comment gérez-vous la conformité RGPD et l'hébergement ?",
-            a: "Tous nos sites et plateformes à Noisy-le-Sec sont hébergés dans l'Union européenne et intègrent les exigences RGPD: minimisation, registre des traitements, droit à l'effacement. Le code est custom et auditable, vous en restez propriétaire — pas de no-code opaque ni de verrou éditeur.",
+            a: "Tous nos sites et plateformes à Noisy-le-Sec sont hébergés dans l'Union européenne et intègrent les exigences RGPD: minimisation, registre des traitements, droit à l'effacement. Le code est custom et auditable, vous en restez propriétaire — pas d'outil à assembler opaque ni de verrou éditeur.",
           },
         ],
         guarantees:
-          "Hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre, droit à l'effacement). Devis à partir de 24-48 h selon la complexité, périmètre et stack arrêtés avant signature. Vous restez propriétaire du code, des contenus et des accès, repris en interne ou par tout intégrateur de l'Est parisien — aucune dépendance Axion-IA.com, aucun verrou éditeur. UX/UI et mobile soignés, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et intégrations IA livrés avec formation de vos équipes et documentation.",
+          "Hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre, droit à l'effacement). Devis selon la complexité, périmètre et stack arrêtés avant signature. Vous restez propriétaire du code, des contenus et des accès, repris en interne ou par tout intégrateur de l'Est parisien — aucune dépendance Axion-IA.com, aucun verrou éditeur. UX/UI et mobile soignés, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et intégrations IA livrés avec formation de vos équipes et documentation.",
       },
       en: {
         hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Noisy-le-Sec (93, Est Ensemble), a railway town where the SNCF Paris-Est Technicentre — a workshop of about 15,500 m² open 7 days a week — occupies nearly a fifth of the territory. On a fabric of ~3,508 businesses and ~12,074 employees dominated by logistics and maintenance, construction/BTP, retail and business services, we deliver AI-native platforms: intervention and site-planning portals, multi-CMS e-commerce for town-centre shops, RAG chatbots and semantic search — custom code, polished UX/UI and mobile, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -220,7 +220,7 @@ export const NOISY_LE_SEC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hosting in the European Union and GDPR compliance by default (minimisation, register, right to erasure). Quote from 24-48 h depending on complexity, scope and stack fixed before signature. You own the code, content and access, taken in-house or by any East-Paris integrator — no Axion-IA.com dependency, no vendor lock-in. Polished UX/UI and mobile, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and AI integrations delivered with team training and documentation.",
+          "Hosting in the European Union and GDPR compliance by default (minimisation, register, right to erasure). Quote depending on complexity, scope and stack fixed before signature. You own the code, content and access, taken in-house or by any East-Paris integrator — no Axion-IA.com dependency, no vendor lock-in. Polished UX/UI and mobile, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and AI integrations delivered with team training and documentation.",
       },
     },
   },
@@ -236,11 +236,11 @@ export const NOISY_LE_SEC_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Noisy-le-Sec ?",
-      a: "Nous planifions les interventions à Noisy-le-Sec sous 5 jours ouvrés après validation. Demi-journée découverte ou journée atelier selon le besoin.",
+      a: "Nous planifions les interventions à Noisy-le-Sec après validation. Demi-journée découverte ou journée atelier selon le besoin.",
     },
     {
       q: "Comment Axion-IA.com gère-t-il la conformité RGPD à Noisy-le-Sec ?",
-      a: "Tous nos déploiements à Noisy-le-Sec intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas de no-code opaque.",
+      a: "Tous nos déploiements à Noisy-le-Sec intègrent les exigences RGPD : minimisation, hébergement européen, registre des traitements, droit à l'effacement. Code custom auditable, pas d'outil à assembler opaque.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Noisy-le-Sec ?",

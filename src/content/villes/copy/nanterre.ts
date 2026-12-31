@@ -237,10 +237,10 @@ export const NANTERRE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "À Nanterre, le tissu B2B se joue sur deux fronts : les grands sièges de la frange ouest de La Défense — VINCI et son QG mondial « L'Archipel » (74 000 m²) qui enjambe la gare RER E Nanterre-La Folie, Faurecia Sièges d'Automobile au parc des Champs-Pierreux, les directions tertiaires de Nanterre-Préfecture — et l'éco-quartier des Groues, 76 hectares en chantier appelés à accueillir 12 000 emplois, PME, startups et fab-labs. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : portails clients, chatbots RAG, recherche sémantique et automatisations métier, en code sur mesure, hébergés en UE et conformes RGPD, sans verrou éditeur.",
+        hero: "À Nanterre, le tissu B2B se joue sur deux fronts : les grands sièges de la frange ouest de La Défense — VINCI et son QG mondial « L'Archipel » (74 000 m²) qui enjambe la gare RER E Nanterre-La Folie, Faurecia Sièges d'Automobile au parc des Champs-Pierreux, les directions tertiaires de Nanterre-Préfecture — et l'éco-quartier des Groues, 76 hectares en chantier appelés à accueillir 12 000 emplois, PME, startups et fab-labs. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes en ligne augmentés par l'IA : portails clients, chatbots RAG, recherche sémantique et automatisations métier, en code sur mesure, hébergés en UE et conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Les grands sièges nanterriens (VINCI « L'Archipel », Faurecia Sièges d'Automobile aux Champs-Pierreux, établissements Société Générale) ont des intranets, extranets fournisseurs et portails métier lourds : nous y greffons recherche sémantique et agents IA sans remplacer le SI existant.",
-          "L'arrivée du terminus RER E Nanterre-La Folie (ouvert en mai 2024) et la livraison progressive de l'éco-quartier des Groues attirent un front de PME, startups et fab-labs qui ont besoin de sites vitrines, plateformes e-commerce et SaaS IA-native rapides à mettre en ligne.",
+          "L'arrivée du terminus RER E Nanterre-La Folie (ouvert en mai 2024) et la livraison progressive de l'éco-quartier des Groues attirent un front de PME, startups et fab-labs qui ont besoin de sites vitrines, plateformes e-commerce et logiciels en ligne IA-native rapides à mettre en ligne.",
           "Le profil dominant — concessions et BTP (VINCI), équipement automobile (Faurecia), finance et conseil de La Défense Ouest — appelle des plateformes orientées appels d'offres, suivi de chantier/production et documentation technique, où le RAG sur vos propres documents fait gagner un temps réel.",
           "La proximité de l'Université Paris Nanterre et du laboratoire EconomiX (UMR 7235 CNRS, avenue de la République) alimente un vivier data/éco/gestion : nous construisons aussi des outils d'analyse et des tableaux de bord IA pour structures de recherche, cabinets et services études du 92.",
         ],
@@ -248,7 +248,7 @@ export const NANTERRE_COPY: VilleCopy = {
           {
             step: "Cadrage à distance",
             detail:
-              "Brief confidentiel pour comprendre votre existant (CMS, ERP, CRM, intranet), votre secteur — concessions/BTP, équipement automobile, finance La Défense Ouest, recherche — et le périmètre du site ou de la plateforme SaaS visée. Devis remis à partir de 24-48 h selon la complexité.",
+              "Brief confidentiel pour comprendre votre existant (CMS, ERP, CRM, intranet), votre secteur — concessions/BTP, équipement automobile, finance La Défense Ouest, recherche — et le périmètre du site ou de la plateforme en ligne visée. Devis remis selon la complexité.",
           },
           {
             step: "Kick-off sur site à Nanterre",
@@ -258,7 +258,7 @@ export const NANTERRE_COPY: VilleCopy = {
           {
             step: "Maquettage UX/UI et architecture",
             detail:
-              "Conception des écrans (desktop et mobile d'abord), choix de la stack (site headless, e-commerce multi-CMS, ou SaaS sur mesure) et de l'architecture IA — chatbot RAG, recherche sémantique, génération de contenu — validés avant toute ligne de code de production.",
+              "Conception des écrans (desktop et mobile d'abord), choix de la stack (site headless, e-commerce multi-CMS, ou logiciel en ligne sur mesure) et de l'architecture IA — chatbot RAG, recherche sémantique, génération de contenu — validés avant toute ligne de code de production.",
           },
           {
             step: "Développement et intégration IA",
@@ -286,7 +286,7 @@ export const NANTERRE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native ou refonte d'application métier",
+            price: "Logiciel en ligne IA-native ou refonte d'application métier",
             detail:
               "Pour ETI type équipementier (Faurecia) ou services aux entreprises : application web sur mesure avec agents IA, automatisation des appels d'offres et de la documentation technique, intégration ERP/CRM, gouvernance des données.",
           },
@@ -303,8 +303,8 @@ export const NANTERRE_COPY: VilleCopy = {
             a: "Oui. Pour les grands sièges nanterriens (type VINCI L'Archipel ou établissements Société Générale), nous ne remplaçons pas votre intranet/extranet : nous y greffons des briques IA — recherche sémantique, chatbot RAG sur votre base documentaire, agents d'aide à la saisie — connectées à vos données via API, avec hébergement UE et conformité RGPD/AI Act traités dès le cadrage.",
           },
           {
-            q: "Nous lançons une activité dans l'éco-quartier des Groues à Nanterre : pouvez-vous livrer vite un site ou un SaaS ?",
-            a: "Oui. Les structures qui s'implantent aux Groues ou près du terminus RER E Nanterre-La Folie ont souvent besoin d'aller vite : site vitrine, e-commerce ou MVP de plateforme SaaS IA-native. Après cadrage, le devis est remis à partir de 24-48 h selon la complexité, et nous travaillons en sprints pour une première version en ligne rapidement, sans verrou éditeur.",
+            q: "Nous lançons une activité dans l'éco-quartier des Groues à Nanterre : pouvez-vous livrer vite un site ou un logiciel en ligne ?",
+            a: "Oui. Les structures qui s'implantent aux Groues ou près du terminus RER E Nanterre-La Folie ont souvent besoin d'aller vite : site vitrine, e-commerce ou MVP de plateforme en ligne IA-native. Après cadrage, le devis est remis à partir de 24-48 h selon la complexité, et nous travaillons en sprints pour une première version en ligne rapidement, sans verrou éditeur.",
           },
           {
             q: "L'IA de notre plateforme peut-elle exploiter nos documents techniques, par exemple pour un équipementier ou un acteur du BTP ?",
@@ -312,15 +312,15 @@ export const NANTERRE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec plusieurs CMS et solutions e-commerce, et restons-nous propriétaires ?",
-            a: "Oui, nous sommes multi-CMS et multi-plateformes e-commerce. Selon votre besoin à Nanterre nous partons d'un CMS headless, d'une solution e-commerce du marché ou d'un SaaS sur mesure — le critère est votre cas d'usage et votre autonomie future, jamais une licence imposée. Vous restez propriétaire du code et des données.",
+            a: "Oui, nous sommes multi-CMS et multi-plateformes e-commerce. Selon votre besoin à Nanterre nous partons d'un CMS headless, d'une solution e-commerce du marché ou d'un logiciel en ligne sur mesure — le critère est votre cas d'usage et votre autonomie future, jamais une licence imposée. Vous restez propriétaire du code et des données.",
           },
           {
-            q: "Comment garantissez-vous la conformité RGPD pour un site ou un SaaS conçu à Nanterre ?",
+            q: "Comment garantissez-vous la conformité RGPD pour un site ou un logiciel en ligne conçu à Nanterre ?",
             a: "Hébergement en Union européenne par défaut (OVHcloud, Scaleway ou équivalent), aucune donnée client transmise à un LLM tiers sans accord explicite, et un volet conformité RGPD/AI Act documenté et livré avec le projet. Pour les directions sensibles de La Défense Ouest, nous appliquons les contraintes de souveraineté dès le choix des modèles.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au contrat. Hébergement en Union européenne par défaut, conformité RGPD et AI Act documentée et livrée avec le projet, DPO sur demande. Vous restez propriétaire du code, des modèles et des données : la plateforme est portable, maintenable en interne ou par tout intégrateur des Hauts-de-Seine, sans verrou éditeur ni dépendance contractuelle imposée. Kick-off et recette toujours en présentiel à Nanterre.",
+          "Devis remis selon la complexité, périmètre et livrables fixés au contrat. Hébergement en Union européenne par défaut, conformité RGPD et AI Act documentée et livrée avec le projet, DPO sur demande. Vous restez propriétaire du code, des modèles et des données : la plateforme est portable, maintenable en interne ou par tout intégrateur des Hauts-de-Seine, sans verrou éditeur ni dépendance contractuelle imposée. Kick-off et recette toujours en présentiel à Nanterre.",
       },
       en: {
         hero: "In Nanterre, the B2B fabric plays out on two fronts: the major headquarters on the western edge of La Défense — VINCI and its global HQ \"L'Archipel\" (74,000 m²) straddling the Nanterre-La Folie RER E station, Faurecia Sièges d'Automobile in the Champs-Pierreux business park, the tertiary offices of Nanterre-Préfecture — and the Les Groues eco-district, 76 hectares under construction set to host 12,000 jobs, SMEs, startups and fab-labs. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players: client portals, RAG chatbots, semantic search and business automations, custom-coded, EU-hosted and GDPR-compliant, with no vendor lock-in.",
@@ -334,7 +334,7 @@ export const NANTERRE_COPY: VilleCopy = {
           {
             step: "Remote framing",
             detail:
-              "Confidential brief to understand your existing stack (CMS, ERP, CRM, intranet), your sector — concessions/construction, automotive equipment, La Défense Ouest finance, research — and the scope of the targeted website or SaaS platform. Quote delivered from 24-48 h depending on complexity.",
+              "Confidential brief to understand your existing stack (CMS, ERP, CRM, intranet), your sector — concessions/construction, automotive equipment, La Défense Ouest finance, research — and the scope of the targeted website or online software platform. Quote delivered depending on complexity.",
           },
           {
             step: "On-site kick-off in Nanterre",
@@ -406,7 +406,7 @@ export const NANTERRE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24-48 h depending on complexity, scope and deliverables fixed in the contract. EU hosting by default, documented GDPR and AI Act compliance delivered with the project, DPO on request. You remain owner of the code, models and data: the platform is portable, maintainable in-house or by any integrator in the Hauts-de-Seine, with no vendor lock-in or imposed contractual dependency. Kick-off and acceptance always in person in Nanterre.",
+          "Quote delivered depending on complexity, scope and deliverables fixed in the contract. EU hosting by default, documented GDPR and AI Act compliance delivered with the project, DPO on request. You remain owner of the code, models and data: the platform is portable, maintainable in-house or by any integrator in the Hauts-de-Seine, with no vendor lock-in or imposed contractual dependency. Kick-off and acceptance always in person in Nanterre.",
       },
     },
   },

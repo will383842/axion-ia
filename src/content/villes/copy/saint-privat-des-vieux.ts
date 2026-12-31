@@ -65,7 +65,7 @@ export const SAINT_PRIVAT_DES_VIEUX_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Saint-Privat-des-Vieux ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Saint-Privat-des-Vieux. Possibilité de sessions visio pour cadrage et suivi.",
+      a: "Démarrage après validation. Nos consultants se déplacent sur site à Saint-Privat-des-Vieux. Possibilité de sessions visio pour cadrage et suivi.",
     },
   ],
 };

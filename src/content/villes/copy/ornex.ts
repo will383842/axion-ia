@@ -53,7 +53,7 @@ export const ORNEX_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Ornex et dans le pays de Gex ?",
-      a: "Oui. Nos experts IA se déplacent à Ornex et dans tout le pays de Gex, de Ferney-Voltaire à Gex, Saint-Genis-Pouilly et Divonne-les-Bains, pour audits, interventions et implémentations, généralement sous cinq jours ouvrés après validation.",
+      a: "Oui. Nos experts IA se déplacent à Ornex et dans tout le pays de Gex, de Ferney-Voltaire à Gex, Saint-Genis-Pouilly et Divonne-les-Bains, pour audits, interventions et implémentations, après validation.",
     },
     {
       q: "Travaillez-vous avec l'économie frontalière de Genève ?",

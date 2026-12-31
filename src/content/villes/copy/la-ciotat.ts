@@ -53,11 +53,11 @@ export const LA_CIOTAT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "La Ciotat a transformé ses chantiers de construction navale en premier pôle européen de refit et de maintenance de superyachts, structuré autour de La Ciotat Shipyards (SPL), de l'ascenseur à bateaux Atlas (4 300 t, yachts jusqu'à 115 m) et d'une cinquantaine d'entreprises spécialisées — MB92 La Ciotat, Monaco Marine, Nautec, et leurs sous-traitants peinture, mécanique, agencement, domotique et menuiserie marine. Axion-IA.com conçoit pour ces acteurs, comme pour les entreprises numériques des parcs Athélia et les commerces touristiques du port et des calanques, des sites web et plateformes SaaS augmentés par l'IA : portails de suivi de chantier de refit, configurateurs de devis multi-métiers, espaces armateurs multilingues. Code sur mesure, hébergement en Union européenne conforme RGPD, aucun verrou éditeur.",
+        hero: "La Ciotat a transformé ses chantiers de construction navale en premier pôle européen de refit et de maintenance de superyachts, structuré autour de La Ciotat Shipyards (SPL), de l'ascenseur à bateaux Atlas (4 300 t, yachts jusqu'à 115 m) et d'une cinquantaine d'entreprises spécialisées — MB92 La Ciotat, Monaco Marine, Nautec, et leurs sous-traitants peinture, mécanique, agencement, domotique et menuiserie marine. Axion-IA.com conçoit pour ces acteurs, comme pour les entreprises numériques des parcs Athélia et les commerces touristiques du port et des calanques, des sites web et plateformes en ligne augmentés par l'IA : portails de suivi de chantier de refit, configurateurs de devis multi-métiers, espaces armateurs multilingues. Code sur mesure, hébergement en Union européenne conforme RGPD, aucun verrou éditeur.",
         whyHere: [
-          "La filière refit superyacht de La Ciotat Shipyards travaille pour une clientèle d'armateurs et de capitaines internationaux : un site ou un portail SaaS armateur doit être multilingue, sécurisé et capable d'agréger l'avancement d'un chantier réparti entre une cinquantaine de sous-traitants (MB92, Monaco Marine, Nautec et leurs corps de métier).",
+          "La filière refit superyacht de La Ciotat Shipyards travaille pour une clientèle d'armateurs et de capitaines internationaux : un site ou un portail en ligne armateur doit être multilingue, sécurisé et capable d'agréger l'avancement d'un chantier réparti entre une cinquantaine de sous-traitants (MB92, Monaco Marine, Nautec et leurs corps de métier).",
           "Les TPE et PME sous-traitantes du chantier — peinture marine, mécanique, sellerie, électronique de bord, agencement intérieur — perdent un temps considérable en devis et reporting manuels ; un configurateur de devis et un portail de suivi de chantier augmentés par l'IA fiabilisent leurs délais sur des refits à fort enjeu.",
-          "Les parcs d'activités Athélia (I à V, ~400 entreprises) concentrent un tissu numérique et industriel réel, du Design Center Thales DIS (ex-Gemalto, identité numérique et cybersécurité) aux PME innovantes de l'éco-parc Athélia V, qui ont besoin de plateformes web et SaaS exigeantes en sécurité et en intégration.",
+          "Les parcs d'activités Athélia (I à V, ~400 entreprises) concentrent un tissu numérique et industriel réel, du Design Center Thales DIS (ex-Gemalto, identité numérique et cybersécurité) aux PME innovantes de l'éco-parc Athélia V, qui ont besoin de plateformes web et logiciels en ligne exigeants en sécurité et en intégration.",
           "Le tourisme de La Ciotat — calanques du Mugel et de Figuerolles, port, plages, héritage Lumière de l'Eden Théâtre — fait vivre hôtels, restaurants et loueurs nautiques saisonniers, qui gagnent à un site de réservation et un assistant client multilingue augmentés par l'IA pour absorber les pics estivaux.",
         ],
         methodology: [
@@ -74,7 +74,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           {
             step: "Développement & intégration IA",
             detail:
-              "Développement du site ou de la plateforme SaaS avec les briques IA : assistant de devis multi-métiers, recherche sémantique sur fiches techniques et historiques de chantier, chatbot RAG multilingue pour répondre aux armateurs et aux touristes. Connexion à vos outils existants (gestion de chantier, planning, CRM, e-commerce multi-CMS).",
+              "Développement du site ou de la plateforme en ligne avec les briques IA : assistant de devis multi-métiers, recherche sémantique sur fiches techniques et historiques de chantier, chatbot RAG multilingue pour répondre aux armateurs et aux touristes. Connexion à vos outils existants (gestion de chantier, planning, CRM, e-commerce multi-CMS).",
           },
           {
             step: "E-commerce, multilingue & RGPD",
@@ -102,7 +102,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Portail SaaS & intégrations avancées",
+            price: "Portail en ligne & intégrations avancées",
             detail:
               "Pour les structures plus importantes de la filière yachting et les entreprises numériques d'Athélia (à l'image de l'écosystème Thales DIS) : portail armateur multilingue, agrégation des intervenants d'un refit, recherche sémantique documentaire, contraintes de sécurité renforcées.",
           },
@@ -110,7 +110,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour un grand donneur d'ordre du refit ou un acteur industriel d'Athélia opérant plusieurs sites : plateforme SaaS IA-native, gouvernance des données, agents conversationnels métier et intégrations aux systèmes existants, déployés par paliers.",
+              "Pour un grand donneur d'ordre du refit ou un acteur industriel d'Athélia opérant plusieurs sites : plateforme en ligne IA-native, gouvernance des données, agents conversationnels métier et intégrations aux systèmes existants, déployés par paliers.",
           },
         ],
         faq: [
@@ -120,11 +120,11 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           },
           {
             q: "Mes données de chantier et mes clients armateurs sont-ils hébergés en Europe et conformes RGPD ?",
-            a: "Oui. Tous nos sites et plateformes SaaS sont hébergés en Union européenne et conçus conformes RGPD dès l'origine. Pour la clientèle armateur internationale du refit comme pour les données touristiques, nous appliquons une traçabilité complète des traitements et un cloisonnement des accès.",
+            a: "Oui. Tous nos sites et plateformes en ligne sont hébergés en Union européenne et conçus conformes RGPD dès l'origine. Pour la clientèle armateur internationale du refit comme pour les données touristiques, nous appliquons une traçabilité complète des traitements et un cloisonnement des accès.",
           },
           {
             q: "Travaillez-vous avec les entreprises numériques des parcs Athélia, pas seulement le nautisme ?",
-            a: "Oui. Les parcs Athélia (I à V) regroupent environ 400 entreprises, du Design Center Thales DIS (ex-Gemalto) aux PME innovantes de l'éco-parc Athélia V. Nous concevons pour elles des sites et plateformes SaaS exigeants en sécurité et en intégration, avec briques IA (recherche sémantique, agents conversationnels, automatisation documentaire).",
+            a: "Oui. Les parcs Athélia (I à V) regroupent environ 400 entreprises, du Design Center Thales DIS (ex-Gemalto) aux PME innovantes de l'éco-parc Athélia V. Nous concevons pour elles des sites et plateformes en ligne exigeants en sécurité et en intégration, avec briques IA (recherche sémantique, agents conversationnels, automatisation documentaire).",
           },
           {
             q: "Faut-il payer un abonnement à Axion-IA.com pour faire évoluer mon site ensuite ?",
@@ -136,14 +136,14 @@ export const LA_CIOTAT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes SaaS hébergés en Union européenne, conformes RGPD, avec UX/UI, version mobile et e-commerce multi-CMS pris en charge en plus des briques IA. Code, contenus et configuration vous appartiennent : aucun verrou éditeur, aucun abonnement imposé, transfert possible à toute équipe interne ou prestataire régional. Pour la clientèle internationale du refit et du tourisme, multilingue et sécurité traités dès la conception.",
+          "Devis remis selon la complexité, périmètre et livrables définis avant signature. Sites et plateformes en ligne hébergés en Union européenne, conformes RGPD, avec UX/UI, version mobile et e-commerce multi-CMS pris en charge en plus des briques IA. Code, contenus et configuration vous appartiennent : aucun verrou éditeur, aucun abonnement imposé, transfert possible à toute équipe interne ou prestataire régional. Pour la clientèle internationale du refit et du tourisme, multilingue et sécurité traités dès la conception.",
       },
       en: {
-        hero: "La Ciotat has turned its former shipbuilding yards into Europe's leading superyacht refit and maintenance hub, built around La Ciotat Shipyards (SPL), the Atlas ship lift (4,300 tonnes, yachts up to 115 m) and some fifty specialised firms — MB92 La Ciotat, Monaco Marine, Nautec and their painting, mechanics, fit-out, home-automation and marine-carpentry subcontractors. For these players, as for the digital companies of the Athélia parks and the tourism businesses around the harbour and the calanques, Axion-IA.com builds AI-augmented websites and SaaS platforms: refit-progress portals, multi-trade quote configurators, multilingual owner areas. Custom code, hosting in the European Union with GDPR compliance, no vendor lock-in.",
+        hero: "La Ciotat has turned its former shipbuilding yards into Europe's leading superyacht refit and maintenance hub, built around La Ciotat Shipyards (SPL), the Atlas ship lift (4,300 tonnes, yachts up to 115 m) and some fifty specialised firms — MB92 La Ciotat, Monaco Marine, Nautec and their painting, mechanics, fit-out, home-automation and marine-carpentry subcontractors. For these players, as for the digital companies of the Athélia parks and the tourism businesses around the harbour and the calanques, Axion-IA.com builds AI-augmented websites and online software platforms: refit-progress portals, multi-trade quote configurators, multilingual owner areas. Custom code, hosting in the European Union with GDPR compliance, no vendor lock-in.",
         whyHere: [
           "La Ciotat Shipyards' superyacht refit chain serves international owners and captains: a website or SaaS owner portal must be multilingual, secure and able to aggregate the progress of a project spread across some fifty subcontractors (MB92, Monaco Marine, Nautec and their trades).",
           "The yard's subcontracting SMEs — marine painting, mechanics, upholstery, onboard electronics, interior fit-out — lose considerable time on manual quotes and reporting; an AI-augmented quote configurator and refit-tracking portal make their lead times reliable on high-stakes refits.",
-          "The Athélia business parks (I to V, ~400 companies) host a real digital and industrial fabric, from the Thales DIS Design Center (ex-Gemalto, digital identity and cybersecurity) to the innovative SMEs of the Athélia V eco-park, which need web and SaaS platforms demanding in security and integration.",
+          "The Athélia business parks (I to V, ~400 companies) host a real digital and industrial fabric, from the Thales DIS Design Center (ex-Gemalto, digital identity and cybersecurity) to the innovative SMEs of the Athélia V eco-park, which need web and online software platforms demanding in security and integration.",
           "La Ciotat's tourism — the Mugel and Figuerolles calanques, the harbour, the beaches, the Lumière heritage of the Eden Théâtre — sustains seasonal hotels, restaurants and boat-rental firms, which benefit from an AI-augmented booking site and multilingual client assistant to absorb summer peaks.",
         ],
         methodology: [
@@ -196,7 +196,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site platform program",
             detail:
-              "For a major refit principal or an Athélia industrial player operating several sites: AI-native SaaS platform, data governance, business conversational agents and integrations with existing systems, deployed in stages.",
+              "For a major refit principal or an Athélia industrial player operating several sites: AI-native online software platform, data governance, business conversational agents and integrations with existing systems, deployed in stages.",
           },
         ],
         faq: [
@@ -230,7 +230,7 @@ export const LA_CIOTAT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Intervenez-vous à La Ciotat, y compris sur la zone des chantiers ?",
-      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos ateliers, hôtels ou commerces de La Ciotat, y compris sur la zone des chantiers, pour observer vos processus réels, généralement sous cinq jours ouvrés.",
+      a: "Oui. Notre cabinet d'experts IA intervient directement dans vos ateliers, hôtels ou commerces de La Ciotat, y compris sur la zone des chantiers, pour observer vos processus réels.",
     },
     {
       q: "Quels gains l'IA apporte-t-elle à une TPE de la filière yachting de La Ciotat ?",

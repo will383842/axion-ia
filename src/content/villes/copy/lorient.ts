@@ -46,14 +46,14 @@ export const LORIENT_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Lorient : sessions dans votre entreprise portuaire, atelier nautique, commerce ou en visio. Pour dirigeants de TPE/PME de la pêche, de l'agroalimentaire et du nautisme souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
-      fr: "Sites web & SaaS IA à Lorient : portails B2B agroalimentaires avec traçabilité et commandes automatisées, sites vitrines nautiques et touristiques, dotés d'assistants intelligents et de contenus optimisés.",
-      en: "Sites web & SaaS IA à Lorient : portails B2B agroalimentaires avec traçabilité et commandes automatisées, sites vitrines nautiques et touristiques, dotés d'assistants intelligents et de contenus optimisés.",
+      fr: "Sites web et logiciels en ligne IA à Lorient : portails B2B agroalimentaires avec traçabilité et commandes automatisées, sites vitrines nautiques et touristiques, dotés d'assistants intelligents et de contenus optimisés.",
+      en: "Sites web et logiciels en ligne IA à Lorient : portails B2B agroalimentaires avec traçabilité et commandes automatisées, sites vitrines nautiques et touristiques, dotés d'assistants intelligents et de contenus optimisés.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Lorient (56) bâtit son économie sur la mer et sur les composites de haute technologie : le port de pêche de Keroman — premier port français de débarquement de poisson frais, géré par la SEM Lorient Keroman — irrigue une filière agroalimentaire dense (Cinq Degrés Ouest pour les crustacés, conserveries comme Capitaine Cook), tandis que l'ancienne base de sous-marins reconvertie en Lorient La Base abrite le Pôle Course au Large et la Bretagne Sailing Valley, où une cinquantaine d'entreprises (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) conçoivent voiles, mâts et coques carbone. Axion-IA.com conçoit pour ces TPE et PME lorientaises des sites web et plateformes SaaS augmentés par l'IA : portails B2B de traçabilité des produits de la mer, e-commerce de conserveries, outils de planning et de reporting pour les teams de course au large.",
+        hero: "Lorient (56) bâtit son économie sur la mer et sur les composites de haute technologie : le port de pêche de Keroman — premier port français de débarquement de poisson frais, géré par la SEM Lorient Keroman — irrigue une filière agroalimentaire dense (Cinq Degrés Ouest pour les crustacés, conserveries comme Capitaine Cook), tandis que l'ancienne base de sous-marins reconvertie en Lorient La Base abrite le Pôle Course au Large et la Bretagne Sailing Valley, où une cinquantaine d'entreprises (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) conçoivent voiles, mâts et coques carbone. Axion-IA.com conçoit pour ces TPE et PME lorientaises des sites web et plateformes en ligne augmentés par l'IA : portails B2B de traçabilité des produits de la mer, e-commerce de conserveries, outils de planning et de reporting pour les teams de course au large.",
         whyHere: [
           "Le port de pêche de Keroman, premier site français de débarquement de poisson frais, structure une filière mareyage et transformation (Cinq Degrés Ouest, conserveries Capitaine Cook) où un portail B2B avec traçabilité automatisée, prise de commande et facturation pèse plus qu'un simple site vitrine.",
           "La Bretagne Sailing Valley à Lorient La Base réunit une cinquantaine d'entreprises de composite carbone (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) et 122 teams et skippers (IMOCA, Ultim, Ocean Fifty, Figaro) : un terrain naturel pour des plateformes de suivi de projet, de gestion d'atelier et de reporting partenaires.",
@@ -64,12 +64,12 @@ export const LORIENT_COPY: VilleCopy = {
           {
             step: "Cadrage à Lorient",
             detail:
-              "Premier rendez-vous sur site — Keroman, Lorient La Base, Technellys ou zone de Kerpont à Caudan — pour comprendre votre métier (mareyage, conserverie, atelier composite, team de course, commerce) et cartographier ce qu'un site ou un SaaS doit vraiment résoudre.",
+              "Premier rendez-vous sur site — Keroman, Lorient La Base, Technellys ou zone de Kerpont à Caudan — pour comprendre votre métier (mareyage, conserverie, atelier composite, team de course, commerce) et cartographier ce qu'un site ou un logiciel en ligne doit vraiment résoudre.",
           },
           {
             step: "Architecture et maquette",
             detail:
-              "Conception de l'arborescence, des parcours et du design UX/UI mobile-first. Choix du socle selon le besoin : CMS e-commerce (conserverie, boutique nautique), portail B2B sur mesure (traçabilité produits de la mer) ou application SaaS (planning atelier, suivi de campagne course au large).",
+              "Conception de l'arborescence, des parcours et du design UX/UI mobile-first. Choix du socle selon le besoin : CMS e-commerce (conserverie, boutique nautique), portail B2B sur mesure (traçabilité produits de la mer) ou application en ligne (planning atelier, suivi de campagne course au large).",
           },
           {
             step: "Développement et IA embarquée",
@@ -102,13 +102,13 @@ export const LORIENT_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS multi-sites et intégrations",
+            price: "Plateforme en ligne multi-sites et intégrations",
             detail:
-              "Rare à Lorient mais possible : plateforme SaaS connectée à vos ERP/CRM, pour un groupe agroalimentaire ou un acteur structuré de la filière course au large opérant sur plusieurs sites.",
+              "Rare à Lorient mais possible : plateforme en ligne connectée à vos ERP/CRM, pour un groupe agroalimentaire ou un acteur structuré de la filière course au large opérant sur plusieurs sites.",
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "Programme web/SaaS et gouvernance IA",
+            price: "Programme web et gouvernance IA",
             detail:
               "Pour les acteurs majeurs de la filière (gestionnaire portuaire de Keroman, partenaires industriels de la SolidSail Mast Factory) : conception de plateformes IA-native, gouvernance des données et intégrations avancées.",
           },
@@ -119,7 +119,7 @@ export const LORIENT_COPY: VilleCopy = {
             a: "Oui. Pour les mareyeurs, transformateurs et conserveries de la filière Keroman (à l'image de Cinq Degrés Ouest ou Capitaine Cook), nous concevons des portails B2B et des sites e-commerce avec traçabilité des lots, prise de commande, gestion des stocks frais et facturation automatisées — pensés pour des produits périssables et une logistique tendue.",
           },
           {
-            q: "Pouvez-vous développer une plateforme SaaS pour une entreprise de la Bretagne Sailing Valley ?",
+            q: "Pouvez-vous développer une plateforme en ligne pour une entreprise de la Bretagne Sailing Valley ?",
             a: "Oui. Pour les chantiers composite (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) et les teams de course au large basés à Lorient La Base, nous développons des outils sur mesure : suivi de projet et d'atelier, gestion de planning multi-bateaux, reporting partenaires et sponsors, recherche dans la documentation technique. Code custom, hébergé en Europe.",
           },
           {
@@ -136,7 +136,7 @@ export const LORIENT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Chaque site ou plateforme est livré avec un hébergement en Union européenne conforme RGPD, un code et des données dont vous restez intégralement propriétaire, et une documentation permettant à vos équipes ou à tout prestataire breton de reprendre la main — sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA embarquée. Devis à partir de 24 à 48 h selon la complexité.",
+          "Chaque site ou plateforme est livré avec un hébergement en Union européenne conforme RGPD, un code et des données dont vous restez intégralement propriétaire, et une documentation permettant à vos équipes ou à tout prestataire breton de reprendre la main — sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA embarquée. Devis selon la complexité.",
       },
       en: {
         hero: "Lorient (56) builds its economy on the sea and on high-technology composites: the Keroman fishing port — France's leading landing point for fresh fish, run by the SEM Lorient Keroman — feeds a dense seafood-processing sector (Cinq Degrés Ouest for shellfish, canneries such as Capitaine Cook), while the former submarine base, converted into Lorient La Base, hosts the Offshore Racing Centre and the Bretagne Sailing Valley, where some fifty companies (CDK Technologies, Multiplast, Lorima, Avel Robotics, SMM) build carbon sails, masts and hulls. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Lorient micro-businesses and SMEs: B2B seafood-traceability portals, cannery e-commerce, and planning and reporting tools for offshore racing teams.",
@@ -250,7 +250,7 @@ export const LORIENT_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Lorient ?",
-      a: "Sous 5 jours ouvrés après validation. Nous planifions un premier rendez-vous sur site, suivi d'un audit puis d'un plan d'action chiffré.",
+      a: "La date est convenue avec vous après validation. Nous planifions un premier rendez-vous sur site, suivi d'un audit puis d'un plan d'action chiffré.",
     },
   ],
 };

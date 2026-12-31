@@ -46,14 +46,14 @@ export const VERNON_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Vernon : sessions individuelles pour dirigeants de TPE et PME industrielles, touristiques ou de services, sur site ou en visio, pour piloter l'IA en autonomie.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Vernon : plateformes et SaaS IA sur mesure pour acteurs touristiques de Giverny et commerces — réservations, agents IA d'accueil multilingues, portails clients connectés.",
-      en: "Sites web augmentés à Vernon : plateformes et SaaS IA sur mesure pour acteurs touristiques de Giverny et commerces — réservations, agents IA d'accueil multilingues, portails clients connectés.",
+      fr: "Sites web augmentés à Vernon : plateformes et logiciels en ligne IA sur mesure pour acteurs touristiques de Giverny et commerces — réservations, agents IA d'accueil multilingues, portails clients connectés.",
+      en: "Sites web augmentés à Vernon : plateformes et logiciels en ligne IA sur mesure pour acteurs touristiques de Giverny et commerces — réservations, agents IA d'accueil multilingues, portails clients connectés.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
         whyHere: [
           "Pôle spatial structurant : autour du site ArianeGroup, premier employeur du bassin avec près de 1 000 salariés et trois bancs d'essai cryogéniques, gravitent les sous-traitants et bureaux d'études du Campus de l'Espace (Safran, SKF). Leurs exigences documentaires fortes appellent des portails techniques, des moteurs de recherche sémantique sur normes et plans, et l'automatisation des devis et appels d'offres.",
           "Tourisme international de Giverny : les visiteurs des jardins de Monet, à 5 km, viennent du monde entier et débordent sur l'hôtellerie et la restauration vernonnaises, jusqu'aux abords du Vieux-Moulin et de la collégiale Notre-Dame. Nos chatbots et parcours de réservation sont multilingues par défaut, calibrés pour l'accueil saisonnier, la billetterie et la gestion d'avis.",
@@ -64,7 +64,7 @@ export const VERNON_COPY: VilleCopy = {
           {
             step: "Cadrage à Vernon",
             detail:
-              "Atelier sur site — centre-ville près de la place de Paris, abords du Campus de l'Espace ou axe Giverny : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On remet un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville près de la place de Paris, abords du Campus de l'Espace ou axe Giverny : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On remet un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const VERNON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -102,7 +102,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client sur mesure pour les sous-traitants industriels et bureaux d'études du Campus de l'Espace et de la filière Normandie AeroEspace, IA intégrée, branchée sur votre SI (CRM, ERP, GED technique, qualité).",
           },
@@ -120,7 +120,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les sous-traitants du Campus de l'Espace et de la filière spatiale ?",
-            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent chez vous.",
+            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent dans votre entreprise.",
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",
@@ -136,10 +136,10 @@ export const VERNON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique de Giverny. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Le projet reste transférable à tout prestataire de la vallée de la Seine ou de Normandie, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique de Giverny. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Le projet reste transférable à tout prestataire de la vallée de la Seine ou de Normandie, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA.com conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vernon, dans l'Eure, des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Ici, l'économie se joue entre le site ArianeGroup — premier employeur du bassin, où sont produits les moteurs Vulcain et Prometheus des lanceurs Ariane — son Campus de l'Espace de 70 hectares (Safran, SKF, EDF, INSA, CNAM) et un tourisme international tiré par Giverny et les jardins de Monet, à 5 km. Devis selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vernon, itérations à distance.",
         whyHere: [
           "Pôle spatial structurant : autour du site ArianeGroup, premier employeur du bassin avec près de 1 000 salariés et trois bancs d'essai cryogéniques, gravitent les sous-traitants et bureaux d'études du Campus de l'Espace (Safran, SKF). Leurs exigences documentaires fortes appellent des portails techniques, des moteurs de recherche sémantique sur normes et plans, et l'automatisation des devis et appels d'offres.",
           "Tourisme international de Giverny : les visiteurs des jardins de Monet, à 5 km, viennent du monde entier et débordent sur l'hôtellerie et la restauration vernonnaises, jusqu'aux abords du Vieux-Moulin et de la collégiale Notre-Dame. Nos chatbots et parcours de réservation sont multilingues par défaut, calibrés pour l'accueil saisonnier, la billetterie et la gestion d'avis.",
@@ -150,7 +150,7 @@ export const VERNON_COPY: VilleCopy = {
           {
             step: "Cadrage à Vernon",
             detail:
-              "Atelier sur site — centre-ville près de la place de Paris, abords du Campus de l'Espace ou axe Giverny : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On remet un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville près de la place de Paris, abords du Campus de l'Espace ou axe Giverny : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On remet un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const VERNON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases de données et modèles livrés chez vous, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
+              "Code, bases de données et modèles livrés dans votre entreprise, hébergement UE possible chez un infogéreur de la vallée de la Seine. Vos équipes pilotent l'outil en autonomie, avec transfert de compétences et documentation, sans verrou technique ni abonnement imposé.",
           },
         ],
         pricing: [
@@ -206,7 +206,7 @@ export const VERNON_COPY: VilleCopy = {
           },
           {
             q: "Accompagnez-vous les sous-traitants du Campus de l'Espace et de la filière spatiale ?",
-            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent chez vous.",
+            a: "Oui. Pour les sous-traitants industriels et bureaux d'études gravitant autour du site ArianeGroup et du Campus de l'Espace — où voisinent Safran, SKF et des écoles d'ingénieurs comme l'INSA — on bâtit des portails techniques, de la recherche sémantique sur normes, plans et documentation qualité, et des agents qui automatisent devis, appels d'offres et reporting. Le code et les données restent dans votre entreprise.",
           },
           {
             q: "Gérez-vous l'accueil multilingue des visiteurs de Giverny ?",
@@ -222,7 +222,7 @@ export const VERNON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique de Giverny. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Le projet reste transférable à tout prestataire de la vallée de la Seine ou de Normandie, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique de Giverny. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Le projet reste transférable à tout prestataire de la vallée de la Seine ou de Normandie, ou repris en interne par vos équipes.",
       },
     },
   },

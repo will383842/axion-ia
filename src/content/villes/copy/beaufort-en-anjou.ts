@@ -49,7 +49,7 @@ export const BEAUFORT_EN_ANJOU_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beaufort-en-Anjou ?",
-      a: "Oui, Axion-IA.com intervient à Beaufort-en-Anjou et dans le Beaufortais (Baugé-en-Anjou, Longué-Jumelles, Mazé-Milon). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA.com intervient à Beaufort-en-Anjou et dans le Beaufortais (Baugé-en-Anjou, Longué-Jumelles, Mazé-Milon). Nos consultants se déplacent sur site.",
     },
     {
       q: "Combien coûte un audit IA à Beaufort-en-Anjou  ?",

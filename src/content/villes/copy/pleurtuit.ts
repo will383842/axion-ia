@@ -65,7 +65,7 @@ export const PLEURTUIT_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour recevoir un devis à Pleurtuit ?",
-      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
+      a: "Devis et calendrier fournis après un premier échange de cadrage.",
     },
   ],
 };

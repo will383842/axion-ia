@@ -61,7 +61,7 @@ export const EGLY_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME du sud Essonne ?",
-      a: "Pour les PME du sud Essonne, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME du sud Essonne, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web IA sur mesure.",
     },
     {
       q: "Comment se déroule une mission à Égly ?",

@@ -10,9 +10,9 @@ export const WAVRIN_COPY: VilleCopy = {
     "Wavrin (59), commune de l'agglomeration lilloise sud-ouest, reunit pres de 7 800 habitants dans un tissu economique mixte : zones logistiques le long de la Deule, PME industrielles, TPE artisans BTP et commerces de proximite. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "logistique, industrie & agglo Lille sud",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wavrin (59). Nous accompagnons les TPE et PME de l'agglomeration lilloise sud-ouest : logisticiens, PME industrielles, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}, intervention sur site sous 5 jours ouvres.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wavrin (59). Nous accompagnons les TPE et PME de l'agglomeration lilloise sud-ouest : logisticiens, PME industrielles, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}, intervention sur site.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wavrin (59). Nous accompagnons les TPE et PME de l'agglomeration lilloise sud-ouest : logisticiens, PME industrielles, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}, intervention sur site sous 5 jours ouvres.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wavrin (59). Nous accompagnons les TPE et PME de l'agglomeration lilloise sud-ouest : logisticiens, PME industrielles, artisans BTP, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}, intervention sur site.",
   ecosystemFr:
     "Wavrin s'inscrit dans la Metropole Europeenne de Lille (MEL), entre Lille et La Bassee. Le canal de la Deule structure un axe logistique historique. Le tissu economique associe plateformes logistiques, PME industrielles, TPE artisanat BTP, commerces de centre-bourg et agriculture periurbaine (plaine de la Lys).",
   ecosystemEn:
@@ -61,7 +61,7 @@ export const WAVRIN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Wavrin ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site apres validation.",
     },
     {
       q: "Vos interventions respectent-elles le RGPD a Wavrin ?",

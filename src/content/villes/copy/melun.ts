@@ -39,8 +39,8 @@ export const MELUN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Melun : ateliers adaptés aux commerces centre-ville, cabinets libéraux, PME services et acteurs hospitaliers. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Melun : code custom pour automatiser gestion patients (santé), classification documents administratifs, agents IA accueil PME, optimisation devis BTP. Pas de no-code, livrables sur mesure.",
-      en: "Implémentation IA à Melun : code custom pour automatiser gestion patients (santé), classification documents administratifs, agents IA accueil PME, optimisation devis BTP. Pas de no-code, livrables sur mesure.",
+      fr: "Implémentation IA à Melun : code custom pour automatiser gestion patients (santé), classification documents administratifs, agents IA accueil PME, optimisation devis BTP. Pas d'outil à assembler, livrables sur mesure.",
+      en: "Implémentation IA à Melun : code custom pour automatiser gestion patients (santé), classification documents administratifs, agents IA accueil PME, optimisation devis BTP. Pas d'outil à assembler, livrables sur mesure.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Melun : sessions sur site (centre-ville, Vaux-le-Pénil) ou en visio pour dirigeants TPE, gérants PME, professions libérales et responsables administratifs.",
@@ -50,9 +50,9 @@ export const MELUN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit et augmente à Melun des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous soyez sous-traitant de la supply chain aéronautique gravitant autour du site Safran Aircraft Engines de Villaroche, PME industrielle du Parc d'activités de Vaux-le-Pénil, cabinet libéral ou acteur de la santé du Groupe Hospitalier Sud Île-de-France, nous livrons un produit qui vous appartient. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Melun, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Melun des sites web, applications et plateformes en ligne avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Que vous soyez sous-traitant de la supply chain aéronautique gravitant autour du site Safran Aircraft Engines de Villaroche, PME industrielle du Parc d'activités de Vaux-le-Pénil, cabinet libéral ou acteur de la santé du Groupe Hospitalier Sud Île-de-France, nous livrons un produit qui vous appartient. Devis selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Melun, itérations à distance.",
         whyHere: [
-          "Projets web & SaaS melunais : sous-traitants et fournisseurs de la supply chain aéronautique autour de Safran Aircraft Engines (site de Villaroche, Réau), PME industrielles et logistiques du Parc d'activités de Vaux-le-Pénil (2e parc de Seine-et-Marne, ~250 entreprises).",
+          "Projets web et logiciels en ligne melunais : sous-traitants et fournisseurs de la supply chain aéronautique autour de Safran Aircraft Engines (site de Villaroche, Réau), PME industrielles et logistiques du Parc d'activités de Vaux-le-Pénil (2e parc de Seine-et-Marne, ~250 entreprises).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour commerces du centre-ville, cabinets libéraux et acteurs administratifs de la préfecture.",
           "Augmentation de l'existant (widget, API, plugin) ou plateforme IA-native sur mesure, selon le meilleur ROI à 18 mois — portails fournisseurs aéro, extranets PME, outils métier du Groupe Hospitalier Sud Île-de-France.",
           "Données sensibles défense/santé : hébergement UE strict, chaîne IA souveraine RGPD — un vrai atout dans une ville qui accueille l'Académie militaire de la gendarmerie nationale (ex-EOGN) et un pôle hospitalier territorial.",
@@ -61,7 +61,7 @@ export const MELUN_COPY: VilleCopy = {
           {
             step: "Cadrage à Melun",
             detail:
-              "Atelier sur site (centre-ville, Vaux-le-Pénil ou abords de Villaroche) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, Vaux-le-Pénil ou abords de Villaroche) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const MELUN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire de l'agglomération Melun Val de Seine.",
+              "Code, bases et modèles livrés dans votre entreprise (hébergement UE possible). Aucun abonnement imposé : c'est à vous, transférable à tout prestataire de l'agglomération Melun Val de Seine.",
           },
         ],
         pricing: [
@@ -99,7 +99,7 @@ export const MELUN_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native",
+            price: "Plateforme en ligne IA-native",
             detail:
               "Plateforme métier ou portail client/fournisseur sur mesure, IA intégrée, branchée sur votre SI (CRM, ERP, datalake) — par exemple pour la sous-traitance de la supply chain aéronautique autour de Safran Villaroche.",
           },
@@ -117,7 +117,7 @@ export const MELUN_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous vraiment l'UX/UI et le design, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète à Melun — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme SaaS, avec ou sans brique IA. C'est un métier à part entière chez nous, aussi bien pour une vitrine e-commerce du centre-ville que pour un portail PME du Parc de Vaux-le-Pénil.",
+            a: "Oui. On conçoit l'expérience complète à Melun — research, wireframes, design system, maquettes Figma, prototype — pour un site, une app ou une plateforme en ligne, avec ou sans brique IA. C'est un métier à part entière chez nous, aussi bien pour une vitrine e-commerce du centre-ville que pour un portail PME du Parc de Vaux-le-Pénil.",
           },
           {
             q: "Mes données défense/santé restent-elles en Europe ?",
@@ -133,12 +133,12 @@ export const MELUN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'agglomération Melun Val de Seine ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'agglomération Melun Val de Seine ou repris en interne.",
       },
       en: {
-        hero: "In Melun, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you are a subcontractor in the aerospace supply chain orbiting the Safran Aircraft Engines Villaroche site, an industrial SME in the Vaux-le-Pénil business park, a professional practice or a player in the Groupe Hospitalier Sud Île-de-France, we deliver a product that you own. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Melun kick-off, remote iterations.",
+        hero: "In Melun, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Whether you are a subcontractor in the aerospace supply chain orbiting the Safran Aircraft Engines Villaroche site, an industrial SME in the Vaux-le-Pénil business park, a professional practice or a player in the Groupe Hospitalier Sud Île-de-France, we deliver a product that you own. Quote depending on project complexity, EU hosting, code and data yours. On-site Melun kick-off, remote iterations.",
         whyHere: [
-          "Melun web & SaaS projects: subcontractors and suppliers in the aerospace supply chain around Safran Aircraft Engines (Villaroche site, Réau), industrial and logistics SMEs of the Vaux-le-Pénil business park (2nd-largest park in Seine-et-Marne, ~250 companies).",
+          "Melun web and online software projects: subcontractors and suppliers in the aerospace supply chain around Safran Aircraft Engines (Villaroche site, Réau), industrial and logistics SMEs of the Vaux-le-Pénil business park (2nd-largest park in Seine-et-Marne, ~250 companies).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick, for town-centre retailers, professional practices and administrative bodies of the préfecture.",
           "Augment the existing site (widget, API, plugin) or a bespoke AI-native platform, whichever pays off best at 18 months — aerospace supplier portals, SME extranets, business tools for the Groupe Hospitalier Sud Île-de-France.",
           "Sensitive defence/health data: strict EU hosting, GDPR-sovereign AI chain — a real asset in a city hosting the Académie militaire de la gendarmerie nationale (formerly EOGN) and a territorial hospital hub.",
@@ -147,7 +147,7 @@ export const MELUN_COPY: VilleCopy = {
           {
             step: "Scoping in Melun",
             detail:
-              "On-site workshop (town centre, Vaux-le-Pénil or near Villaroche): goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop (town centre, Vaux-le-Pénil or near Villaroche): goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -219,7 +219,7 @@ export const MELUN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in the Melun Val de Seine agglomeration or taken in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any provider in the Melun Val de Seine agglomeration or taken in-house.",
       },
     },
   },

@@ -46,8 +46,8 @@ export const COMMENTRY_COPY: VilleCopy = {
       en: "Coaching 1-to-1 à Commentry : sessions dans votre atelier, bureau, commerce ou en visio. Pour gérants de TPE, artisans et dirigeants de PME commentryennes.",
     },
     sitesWeb: {
-      fr: "Sites web augmentés à Commentry : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, prise de RDV et catalogues techniques connectés à vos process.",
-      en: "Sites web augmentés à Commentry : plateformes et outils SaaS IA sur mesure — portails clients industriels, devis en ligne, prise de RDV et catalogues techniques connectés à vos process.",
+      fr: "Sites web augmentés à Commentry : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, prise de RDV et catalogues techniques connectés à vos process.",
+      en: "Sites web augmentés à Commentry : plateformes et outils en ligne IA sur mesure — portails clients industriels, devis en ligne, prise de RDV et catalogues techniques connectés à vos process.",
     },
   },
   faqGeolocalisee: [

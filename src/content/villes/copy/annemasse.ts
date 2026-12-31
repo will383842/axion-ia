@@ -53,9 +53,9 @@ export const ANNEMASSE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Annemasse, pôle urbain français du Grand Genève et deuxième pôle économique de l'agglomération franco-suisse après le canton de Genève, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très particulier : commerces et services frontaliers, PME industrielles et artisanales des ZAE Mont-Blanc, Borly/Les Érables et du Technosite Altéa, prestataires travaillant pour des clients à cheval sur deux pays. Site vitrine, e-commerce multi-CMS, plateforme métier ou portail client : nous construisons des interfaces UX/UI soignées, pensées mobile-first pour une clientèle qui bascule entre Annemasse et Genève, avec des briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistance bilingue, génération de devis). Hébergement en Union européenne, conformité RGPD intégrée dès la conception, code et données qui vous appartiennent — zéro lock-in éditeur.",
+        hero: "À Annemasse, pôle urbain français du Grand Genève et deuxième pôle économique de l'agglomération franco-suisse après le canton de Genève, Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA pour un tissu très particulier : commerces et services frontaliers, PME industrielles et artisanales des ZAE Mont-Blanc, Borly/Les Érables et du Technosite Altéa, prestataires travaillant pour des clients à cheval sur deux pays. Site vitrine, e-commerce multi-CMS, plateforme métier ou portail client : nous construisons des interfaces UX/UI soignées, pensées mobile-first pour une clientèle qui bascule entre Annemasse et Genève, avec des briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistance bilingue, génération de devis). Hébergement en Union européenne, conformité RGPD intégrée dès la conception, code et données qui vous appartiennent — zéro lock-in éditeur.",
         whyHere: [
-          "Le quotidien des entreprises d'Annemasse est franco-suisse : devis et factures en euros comme en francs, paie de frontaliers, clientèle qui circule par le Léman Express et le tram Annemasse-Genève. Nous bâtissons des sites et SaaS qui gèrent nativement la double tarification CHF/EUR, le bilinguisme et les flux de contacts des deux côtés de la frontière.",
+          "Le quotidien des entreprises d'Annemasse est franco-suisse : devis et factures en euros comme en francs, paie de frontaliers, clientèle qui circule par le Léman Express et le tram Annemasse-Genève. Nous bâtissons des sites et logiciels en ligne qui gèrent nativement la double tarification CHF/EUR, le bilinguisme et les flux de contacts des deux côtés de la frontière.",
           "Les ZAE du territoire concentrent ~700 entreprises et 8 300 emplois : industrie et artisanat avancés de la Z.I. du Mont-Blanc (automobile, mécanique, pharmacie, logistique), PME de services du Technosite Altéa, commerces et logistique de Borly/Les Érables. Pour elles, nous développons des portails devis, catalogues e-commerce et plateformes de suivi de chantier ou de commande connectées à leurs outils existants.",
           "La sous-traitance pour Genève (horlogerie, bijouterie, mécanique de précision, services aux entreprises) impose des sites B2B crédibles côté français comme côté suisse : nous concevons des vitrines et configurateurs produits qui rassurent un donneur d'ordre genevois tout en restant hébergés en UE et conformes RGPD.",
           "L'éco-quartier Étoile (Annemasse, Ambilly, Ville-la-Grand) et l'arrivée de nouveaux commerces et services autour de la gare font émerger des besoins d'e-commerce local, de réservation en ligne et de visibilité mobile : nous équipons ces TPE de sites rapides et de chatbots IA qui qualifient une clientèle frontalière pressée.",
@@ -64,7 +64,7 @@ export const ANNEMASSE_COPY: VilleCopy = {
           {
             step: "Cadrage à Annemasse",
             detail:
-              "Première rencontre sur site — bureaux de l'éco-quartier Étoile, locaux d'une ZAE Mont-Blanc ou Borly, ou commerce du centre-ville. Nous cartographions votre clientèle frontalière, vos outils actuels (devis, ERP, caisse, paie multi-pays), vos contraintes CHF/EUR et bilingues, et le rôle réel attendu du site ou du SaaS.",
+              "Première rencontre sur site — bureaux de l'éco-quartier Étoile, locaux d'une ZAE Mont-Blanc ou Borly, ou commerce du centre-ville. Nous cartographions votre clientèle frontalière, vos outils actuels (devis, ERP, caisse, paie multi-pays), vos contraintes CHF/EUR et bilingues, et le rôle réel attendu du site ou du logiciel en ligne.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -74,7 +74,7 @@ export const ANNEMASSE_COPY: VilleCopy = {
           {
             step: "Développement et briques IA",
             detail:
-              "Intégration multi-CMS (WordPress/WooCommerce, Shopify, ou code sur mesure pour une plateforme SaaS métier) et ajout des fonctions IA utiles : qualification de leads frontaliers, prise de rendez-vous, assistant bilingue FR, génération assistée de devis. Connexion à vos systèmes existants, sans dépendance imposée.",
+              "Intégration multi-CMS (WordPress/WooCommerce, Shopify, ou code sur mesure pour une plateforme en ligne métier) et ajout des fonctions IA utiles : qualification de leads frontaliers, prise de rendez-vous, assistant bilingue FR, génération assistée de devis. Connexion à vos systèmes existants, sans dépendance imposée.",
           },
           {
             step: "Conformité et hébergement UE",
@@ -102,9 +102,9 @@ export const ANNEMASSE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native et intégrations transfrontalières",
+            price: "Logiciel en ligne IA-native et intégrations transfrontalières",
             detail:
-              "Pour les structures multi-sites du bassin franco-suisse : plateforme SaaS sur mesure, agents conversationnels, search sémantique, intégrations CRM/ERP et gestion des spécificités CHF/EUR et bilingues à l'échelle.",
+              "Pour les structures multi-sites du bassin franco-suisse : plateforme en ligne sur mesure, agents conversationnels, search sémantique, intégrations CRM/ERP et gestion des spécificités CHF/EUR et bilingues à l'échelle.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -132,14 +132,14 @@ export const ANNEMASSE_COPY: VilleCopy = {
           },
           {
             q: "Sur quelles technologies construisez-vous, et sommes-nous dépendants de vous ensuite ?",
-            a: "Selon votre besoin : WordPress/WooCommerce ou Shopify pour un e-commerce multi-CMS, ou code sur mesure pour une plateforme SaaS métier. Dans tous les cas, vous récupérez le code, les accès et la documentation. Le résultat est repris en interne ou par tout autre prestataire de la région d'Annemasse — aucun verrou éditeur.",
+            a: "Selon votre besoin : WordPress/WooCommerce ou Shopify pour un e-commerce multi-CMS, ou code sur mesure pour une plateforme en ligne métier. Dans tous les cas, vous récupérez le code, les accès et la documentation. Le résultat est repris en interne ou par tout autre prestataire de la région d'Annemasse — aucun verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, après un échange de cadrage sur site à Annemasse. UX/UI soignée et mobile-first, e-commerce multi-CMS (WooCommerce, Shopify) ou plateforme SaaS sur mesure, briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistant bilingue, génération de devis CHF/EUR). Hébergement en Union européenne et conformité RGPD intégrée dès la conception, avec attention particulière aux flux franco-suisses. Code, accès et documentation vous appartiennent : la solution est transférable à tout prestataire de la région annemassienne ou reprise en interne, sans dépendance imposée ni lock-in éditeur.",
+          "Devis selon la complexité, après un échange de cadrage sur site à Annemasse. UX/UI soignée et mobile-first, e-commerce multi-CMS (WooCommerce, Shopify) ou plateforme en ligne sur mesure, briques IA utiles (qualification de leads frontaliers, prise de rendez-vous, assistant bilingue, génération de devis CHF/EUR). Hébergement en Union européenne et conformité RGPD intégrée dès la conception, avec attention particulière aux flux franco-suisses. Code, accès et documentation vous appartiennent : la solution est transférable à tout prestataire de la région annemassienne ou reprise en interne, sans dépendance imposée ni lock-in éditeur.",
       },
       en: {
-        hero: "In Annemasse, the French urban hub of Greater Geneva and the second economic pole of the Franco-Swiss conurbation after the canton of Geneva, Axion-IA.com designs AI-augmented websites and SaaS platforms for a very specific fabric: cross-border retailers and services, industrial and craft SMEs in the Mont-Blanc, Borly/Les Érables business zones and the Technosite Altéa, and providers serving clients straddling two countries. Showcase site, multi-CMS e-commerce, business platform or client portal: we build polished, mobile-first UX/UI interfaces for a clientele that shuttles between Annemasse and Geneva, with useful AI building blocks (cross-border lead qualification, online booking, bilingual assistance, quote generation). Hosting in the European Union, GDPR compliance built in from the design stage, code and data that belong to you — zero vendor lock-in.",
+        hero: "In Annemasse, the French urban hub of Greater Geneva and the second economic pole of the Franco-Swiss conurbation after the canton of Geneva, Axion-IA.com designs AI-augmented websites and online software platforms for a very specific fabric: cross-border retailers and services, industrial and craft SMEs in the Mont-Blanc, Borly/Les Érables business zones and the Technosite Altéa, and providers serving clients straddling two countries. Showcase site, multi-CMS e-commerce, business platform or client portal: we build polished, mobile-first UX/UI interfaces for a clientele that shuttles between Annemasse and Geneva, with useful AI building blocks (cross-border lead qualification, online booking, bilingual assistance, quote generation). Hosting in the European Union, GDPR compliance built in from the design stage, code and data that belong to you — zero vendor lock-in.",
         whyHere: [
           "Daily life for Annemasse businesses is Franco-Swiss: quotes and invoices in both euros and Swiss francs, cross-border worker payroll, a clientele moving via the Léman Express and the Annemasse-Geneva tram. We build sites and SaaS that natively handle CHF/EUR dual pricing, bilingualism and contact flows on both sides of the border.",
           "The territory's business zones concentrate ~700 companies and 8,300 jobs: advanced industry and crafts in the Mont-Blanc industrial zone (automotive, mechanics, pharmaceuticals, logistics), service SMEs at the Technosite Altéa, retail and logistics at Borly/Les Érables. For them we build quote portals, e-commerce catalogs and project- or order-tracking platforms connected to their existing tools.",

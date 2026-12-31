@@ -10,9 +10,9 @@ export const LA_MEZIERE_COPY: VilleCopy = {
     "La Mézière (35), commune du nord de Rennes Métropole peuplée de 5 033 habitants, conjugue cadre résidentiel paisible et proximité du grand pôle économique rennais. TPE, PME, artisans, commerçants et professions libérales y constituent l'essentiel du tissu économique. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-rennais.",
   seoHook: "résidentiel & proximité nord Rennes",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mézière (35). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants et professions libérales du nord de Rennes Métropole. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mézière (35). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants et professions libérales du nord de Rennes Métropole. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mézière (35). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants et professions libérales du nord de Rennes Métropole. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mézière (35). Nous accompagnons tous types d'activités : TPE et PME locales, artisans, commerçants et professions libérales du nord de Rennes Métropole. Audit sur place sur mesure.",
   ecosystemFr:
     "La Mézière fait partie des 43 communes de Rennes Métropole, en première couronne nord sur l'axe Rennes-Saint-Malo. Son tissu économique s'appuie sur la zone d'activités de Cap Malo (commerces, services, hôtellerie, loisirs), l'artisanat du BTP, le commerce de proximité, les TPE/PME résidentielles et les professions libérales. Cadre de vie verdoyant et accessibilité métropolitaine.",
   ecosystemEn:
@@ -30,8 +30,8 @@ export const LA_MEZIERE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à La Mézière : diagnostic adapté aux TPE/PME, commerçants Cap Malo, artisans et professions libérales du nord rennais. ROI chiffré, Audit sur place {{price:audit-flash|flat}}, démarrage sous 5 jours.",
-      en: "Audit IA à La Mézière : diagnostic adapté aux TPE/PME, commerçants Cap Malo, artisans et professions libérales du nord rennais. ROI chiffré, Audit sur place {{price:audit-flash|flat}}, démarrage sous 5 jours.",
+      fr: "Audit IA à La Mézière : diagnostic adapté aux TPE/PME, commerçants Cap Malo, artisans et professions libérales du nord rennais. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à La Mézière : diagnostic adapté aux TPE/PME, commerçants Cap Malo, artisans et professions libérales du nord rennais. ROI chiffré, Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à La Mézière : formations adaptées aux équipes TPE/PME, commerçants, artisans et professions libérales locales. Vos collaborateurs repartent autonomes sur les outils IA configurés métier.",
@@ -65,7 +65,7 @@ export const LA_MEZIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA.com à La Mézière ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à La Mézière ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention. Nos consultants interviennent sur site à La Mézière ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

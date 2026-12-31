@@ -53,7 +53,7 @@ export const CALAIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA.com conçoit à Calais des sites web et des plateformes SaaS augmentés par l'IA pour une économie tournée vers le transmanche : transitaires et transporteurs branchés sur le Port de Calais (1er port français de voyageurs, un tiers du fret roulant vers le Royaume-Uni) et sur le terminal Eurotunnel de Coquelles, industriels du câble (Alcatel Submarine Networks, Nexans), opérateurs logistiques du parc Transmarck-Turquerie le long de l'A16, dentelliers Leavers et acteurs du tourisme de la Côte d'Opale. Portails de cotation transport, tracking d'expédition, e-commerce bilingue FR-EN, recherche sémantique sur catalogues techniques — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Calais des sites web et des plateformes en ligne augmentés par l'IA pour une économie tournée vers le transmanche : transitaires et transporteurs branchés sur le Port de Calais (1er port français de voyageurs, un tiers du fret roulant vers le Royaume-Uni) et sur le terminal Eurotunnel de Coquelles, industriels du câble (Alcatel Submarine Networks, Nexans), opérateurs logistiques du parc Transmarck-Turquerie le long de l'A16, dentelliers Leavers et acteurs du tourisme de la Côte d'Opale. Portails de cotation transport, tracking d'expédition, e-commerce bilingue FR-EN, recherche sémantique sur catalogues techniques — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le tissu calaisien est structuré par le transmanche : transitaires, transporteurs routiers et entrepôts du parc logistique Transmarck-Turquerie (220 ha, A16, embranchement fer, ~300 000 m² d'entrepôts attendus d'ici 2026) ont besoin de portails de demande de cotation, de suivi d'expédition et d'espaces clients connectés à leur TMS plutôt que de simples sites vitrines.",
           "Les flux passagers britanniques via le Port de Calais et la gare Calais-Fréthun (Eurostar) imposent des sites e-commerce et de réservation réellement bilingues FR-EN : hôtellerie, restauration, commerces et services de la Côte d'Opale gagnent à une plateforme multilingue avec assistant IA capable de répondre aux voyageurs dans les deux langues.",
@@ -102,7 +102,7 @@ export const CALAIS_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "Plateforme SaaS IA-native sur mesure",
+            price: "Plateforme en ligne IA-native sur mesure",
             detail:
               "Pour un industriel du câble (type ASN, Nexans), un opérateur logistique ou un acteur structurant du transmanche : catalogue technique, recherche sémantique, agents conversationnels, intégrations métier avancées et gouvernance des données.",
           },
@@ -136,7 +136,7 @@ export const CALAIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis fourni à partir de 24 à 48 h selon la complexité, sans montant caché. Sites et plateformes mobile-first, optimisés performance et accessibilité, hébergés dans l'Union européenne avec conformité RGPD et AI Act — un point sensible pour les flux de données transfrontaliers du transmanche. Code, accès et données restent à vous : aucun verrou éditeur, reprise possible en interne ou par tout prestataire de la Côte d'Opale. UX/UI, mobile, e-commerce multi-CMS et briques IA sont couverts par nos équipes.",
+          "Devis fourni selon la complexité, sans montant caché. Sites et plateformes mobile-first, optimisés performance et accessibilité, hébergés dans l'Union européenne avec conformité RGPD et AI Act — un point sensible pour les flux de données transfrontaliers du transmanche. Code, accès et données restent à vous : aucun verrou éditeur, reprise possible en interne ou par tout prestataire de la Côte d'Opale. UX/UI, mobile, e-commerce multi-CMS et briques IA sont couverts par nos équipes.",
       },
       en: {
         hero: "In Calais, Axion-IA.com designs AI-augmented websites and SaaS platforms for an economy built around cross-Channel trade: freight forwarders and hauliers plugged into the Port of Calais (France's leading passenger port, a third of roll-on freight to the United Kingdom) and the Eurotunnel terminal at Coquelles, cable manufacturers (Alcatel Submarine Networks, Nexans), logistics operators on the Transmarck-Turquerie estate along the A16, Leavers lace makers and Côte d'Opale tourism businesses. Transport quotation portals, shipment tracking, bilingual FR-EN e-commerce, semantic search over technical catalogues — custom code, EU GDPR-compliant hosting, no vendor lock-in.",

@@ -49,11 +49,11 @@ export const BASTIA_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sites web et plateformes SaaS augmentés par l'IA à Bastia (2B) : nous concevons des outils sur mesure pour l'économie réelle de la préfecture de Haute-Corse — e-réservation et tunnels saisonniers calés sur les pics du Port de Bastia (2,07 M de passagers en 2023, 1er port corse pour le fret, géré par la CCI depuis 1920), boutiques en ligne pour le commerce de détail (La Rocade Furiani, Port Toga) et les épiceries de terroir AOP (Patrimonio, coppa, brocciu, miel de Corse à l'image de U Paese ou A Campagna), portails métier pour les acteurs maritimes et logistiques type Corsica Linea et Corsica Ferries, et applicatifs pour les sociétés tertiaires du Parc Technologique d'Erbajolo. Code custom, UX/UI et mobile-first, e-commerce multi-CMS, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Sites web et plateformes logicielles augmentés par l'IA à Bastia (2B) : nous concevons des outils sur mesure pour l'économie réelle de la préfecture de Haute-Corse — e-réservation et tunnels saisonniers calés sur les pics du Port de Bastia (2,07 M de passagers en 2023, 1er port corse pour le fret, géré par la CCI depuis 1920), boutiques en ligne pour le commerce de détail (La Rocade Furiani, Port Toga) et les épiceries de terroir AOP (Patrimonio, coppa, brocciu, miel de Corse à l'image de U Paese ou A Campagna), portails métier pour les acteurs maritimes et logistiques type Corsica Linea et Corsica Ferries, et applicatifs pour les sociétés tertiaires du Parc Technologique d'Erbajolo. Code custom, UX/UI et mobile-first, e-commerce multi-CMS, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Saisonnalité maritime extrême : le trafic du Port de Bastia explose l'été (Corsica Ferries depuis l'Italie, Corsica Linea depuis Marseille). Nous bâtissons des plateformes de réservation, de planning et de suivi d'expéditions capables d'absorber ces pics sans dégrader l'expérience, avec recherche sémantique et agents conversationnels FR/IT pour la clientèle internationale (+63 % en 2023).",
           "Commerce de détail et terroir AOP exportable : entre les enseignes de La Galerie / La Rocade à Furiani, Géant Casino Port Toga et les épiceries fines corses (charcuterie coppa/lonzu/prisuttu, brocciu, vins de Patrimonio, miel et farine de châtaigne), nous montons des boutiques e-commerce multi-CMS avec expédition UE, gestion de stocks IA et fiches produits générées et traduites automatiquement.",
-          "Tertiaire et tech d'Erbajolo : la Zone d'Activités d'Erbajolo distingue un Parc Technologique (sociétés innovantes, informatique comme SITEC) d'une zone traditionnelle (cabinets financiers/juridiques, fiduciaires type Kalliste, services aux entreprises). Nous y développons SaaS métier, portails clients et automatisations documentaires sur code maîtrisable en interne.",
+          "Tertiaire et tech d'Erbajolo : la Zone d'Activités d'Erbajolo distingue un Parc Technologique (sociétés innovantes, informatique comme SITEC) d'une zone traditionnelle (cabinets financiers/juridiques, fiduciaires type Kalliste, services aux entreprises). Nous y développons un logiciel métier en ligne, portails clients et automatisations documentaires sur code maîtrisable en interne.",
           "Tourisme et croisière du Cap Corse : citadelle, Vieux-Port, route des vins, escales de croisière. Pour hôtels, caves, restaurants et prestataires d'activités, nous livrons des sites mobile-first multilingues, moteurs de réservation et assistants IA qui répondent aux voyageurs hors saison comme en pic estival.",
         ],
         methodology: [
@@ -70,7 +70,7 @@ export const BASTIA_COPY: VilleCopy = {
           {
             step: "Conception UX/UI et architecture",
             detail:
-              "Maquettes mobile-first, arborescence et choix techniques : site éditorial, e-commerce multi-CMS pour le terroir et le détail, ou SaaS métier pour le maritime et le tertiaire. Performance et accessibilité posées dès le départ, hébergement UE/RGPD.",
+              "Maquettes mobile-first, arborescence et choix techniques : site éditorial, e-commerce multi-CMS pour le terroir et le détail, ou logiciel métier en ligne pour le maritime et le tertiaire. Performance et accessibilité posées dès le départ, hébergement UE/RGPD.",
           },
           {
             step: "Développement et intégration IA",
@@ -92,7 +92,7 @@ export const BASTIA_COPY: VilleCopy = {
           },
           {
             sizeLabel: "PME",
-            price: "Plateforme e-commerce ou SaaS métier",
+            price: "Plateforme e-commerce ou logiciel métier en ligne",
             detail:
               "Pour hôtels et prestataires touristiques du Cap Corse, PME du détail (type enseignes La Rocade/Port Toga) et sociétés du Parc Technologique d'Erbajolo : catalogue avancé, moteur de réservation saisonnier, portail client et agents conversationnels multilingues.",
           },
@@ -112,7 +112,7 @@ export const BASTIA_COPY: VilleCopy = {
         faq: [
           {
             q: "Pouvez-vous gérer la forte saisonnalité du trafic touristique et portuaire bastiais ?",
-            a: "Oui. Les pics estivaux du Port de Bastia (plus de 2 millions de passagers par an, clientèle internationale en hausse) imposent des plateformes qui montent en charge sans casser l'expérience. Nous concevons des sites et SaaS dimensionnés pour ces pics — réservation, planning, suivi d'expéditions — avec mise en cache, hébergement UE et agents conversationnels multilingues pour les voyageurs hors saison comme en haute saison.",
+            a: "Oui. Les pics estivaux du Port de Bastia (plus de 2 millions de passagers par an, clientèle internationale en hausse) imposent des plateformes qui montent en charge sans casser l'expérience. Nous concevons des sites et logiciels en ligne dimensionnés pour ces pics — réservation, planning, suivi d'expéditions — avec mise en cache, hébergement UE et agents conversationnels multilingues pour les voyageurs hors saison comme en haute saison.",
           },
           {
             q: "Faites-vous des boutiques e-commerce pour les produits corses AOP (charcuterie, vins de Patrimonio, brocciu) ?",
@@ -120,7 +120,7 @@ export const BASTIA_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les sociétés du Parc Technologique d'Erbajolo ?",
-            a: "Oui. La Zone d'Activités d'Erbajolo réunit un Parc Technologique (sociétés innovantes et informatiques comme SITEC) et une zone traditionnelle de services tertiaires, fiduciaires et juridiques. Pour ces structures nous développons des SaaS métier, portails clients et automatisations documentaires en code maîtrisable en interne, hébergés en UE.",
+            a: "Oui. La Zone d'Activités d'Erbajolo réunit un Parc Technologique (sociétés innovantes et informatiques comme SITEC) et une zone traditionnelle de services tertiaires, fiduciaires et juridiques. Pour ces structures nous développons des logiciels en ligne métier, portails clients et automatisations documentaires en code maîtrisable en interne, hébergés en UE.",
           },
           {
             q: "Quel délai pour un devis, et où intervenez-vous autour de Bastia ?",
@@ -132,10 +132,10 @@ export const BASTIA_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Code custom et propriété pleine de votre stack — aucun verrou éditeur ni dépendance contractuelle Axion-IA.com. UX/UI et mobile-first, e-commerce multi-CMS et intégration IA (chatbot RAG, recherche sémantique, génération et traduction de contenus). Hébergement dans l'Union européenne, conformité RGPD stricte. Intervention sur site à Bastia, dans les communes voisines et sur la plaine orientale. Aucun chiffre ni référence client inventés : nos exemples renvoient à des acteurs et secteurs réels de l'économie bastiaise.",
+          "Devis remis selon la complexité. Code custom et propriété pleine de votre stack — aucun verrou éditeur ni dépendance contractuelle Axion-IA.com. UX/UI et mobile-first, e-commerce multi-CMS et intégration IA (chatbot RAG, recherche sémantique, génération et traduction de contenus). Hébergement dans l'Union européenne, conformité RGPD stricte. Intervention sur site à Bastia, dans les communes voisines et sur la plaine orientale. Aucun chiffre ni référence client inventés : nos exemples renvoient à des acteurs et secteurs réels de l'économie bastiaise.",
       },
       en: {
-        hero: "AI-augmented websites and SaaS platforms in Bastia (2B): we build custom tools for the real economy of Haute-Corse's préfecture — seasonal booking and checkout flows tuned to the peaks of the Port of Bastia (2.07M passengers in 2023, Corsica's leading freight port, CCI-managed since 1920), online stores for local retail (La Rocade Furiani, Port Toga) and AOP regional grocers (Patrimonio wines, coppa, brocciu, Corsican honey, like U Paese or A Campagna), business portals for maritime and logistics operators such as Corsica Linea and Corsica Ferries, and applications for the tertiary firms of the Erbajolo Technology Park. Custom code, mobile-first UX/UI, multi-CMS e-commerce, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "AI-augmented websites and online software platforms in Bastia (2B): we build custom tools for the real economy of Haute-Corse's préfecture — seasonal booking and checkout flows tuned to the peaks of the Port of Bastia (2.07M passengers in 2023, Corsica's leading freight port, CCI-managed since 1920), online stores for local retail (La Rocade Furiani, Port Toga) and AOP regional grocers (Patrimonio wines, coppa, brocciu, Corsican honey, like U Paese or A Campagna), business portals for maritime and logistics operators such as Corsica Linea and Corsica Ferries, and applications for the tertiary firms of the Erbajolo Technology Park. Custom code, mobile-first UX/UI, multi-CMS e-commerce, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Extreme maritime seasonality: Port of Bastia traffic surges in summer (Corsica Ferries from Italy, Corsica Linea from Marseille). We build booking, scheduling and shipment-tracking platforms that absorb these peaks without degrading the experience, with semantic search and FR/IT conversational agents for international travellers (+63% in 2023).",
           "Retail and exportable AOP regional products: between the brands of La Galerie / La Rocade in Furiani, Géant Casino Port Toga and Corsican delicatessens (coppa/lonzu/prisuttu charcuterie, brocciu, Patrimonio wines, honey and chestnut flour), we build multi-CMS e-commerce stores with EU shipping, AI-assisted stock management and auto-generated, auto-translated product pages.",
@@ -218,7 +218,7 @@ export const BASTIA_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quotes issued from 24-48 h depending on complexity. Custom code and full ownership of your stack — no vendor lock-in or Axion-IA.com contractual dependency. Mobile-first UX/UI, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, content generation and translation). Hosting within the European Union, strict GDPR compliance. On-site work in Bastia, neighbouring communes and the eastern plain. No invented figures or client references: our examples point to real players and sectors of the Bastia economy.",
+          "Quotes issued depending on complexity. Custom code and full ownership of your stack — no vendor lock-in or Axion-IA.com contractual dependency. Mobile-first UX/UI, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, content generation and translation). Hosting within the European Union, strict GDPR compliance. On-site work in Bastia, neighbouring communes and the eastern plain. No invented figures or client references: our examples point to real players and sectors of the Bastia economy.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const BASTIA_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Bastia ?",
-      a: "Nous nous engageons à intervenir sur site à Bastia dans un délai de 5 à 10 jours ouvrés après prise de contact, en fonction des liaisons aériennes Bastia-Poretta.",
+      a: "Nous nous engageons à intervenir sur site à Bastia après prise de contact, en fonction des liaisons aériennes Bastia-Poretta.",
     },
     {
       q: "Accompagnez-vous le secteur maritime et logistique portuaire bastiais ?",

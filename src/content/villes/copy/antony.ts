@@ -36,12 +36,12 @@ export const ANTONY_COPY: VilleCopy = {
       en: "Audit IA à Antony : diagnostic pour TPE commerçantes, PME tertiaires, cabinets libéraux et établissements de santé. Audit sur place {{price:audit-flash|flat}} avec ROI chiffré sur 12 mois.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site sous 5 jours ouvrés.",
-      en: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site sous 5 jours ouvrés.",
+      fr: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site.",
+      en: "Interventions IA sur site à Antony : automatisation devis et relances, prise de rendez-vous médicale, gestion documentaire pour cabinets libéraux. Déplacement sur site.",
     },
     implementation: {
-      fr: "Implémentation IA à Antony : code custom Python/TypeScript pour PME tertiaires, intégration CRM, workflows administratifs et facturation. Pas de no-code, pas d'outils boîte noire.",
-      en: "Implémentation IA à Antony : code custom Python/TypeScript pour PME tertiaires, intégration CRM, workflows administratifs et facturation. Pas de no-code, pas d'outils boîte noire.",
+      fr: "Implémentation IA à Antony : code custom Python/TypeScript pour PME tertiaires, intégration CRM, workflows administratifs et facturation. Pas d'outil à assembler, pas d'outils boîte noire.",
+      en: "Implémentation IA à Antony : code custom Python/TypeScript pour PME tertiaires, intégration CRM, workflows administratifs et facturation. Pas d'outil à assembler, pas d'outils boîte noire.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Antony : sessions sur site ou en visio pour dirigeants TPE/PME, gérants de cabinet et chefs d'établissement. Format pédagogique francophone adapté.",
@@ -51,11 +51,11 @@ export const ANTONY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Antony (92) n'est pas une ville-dortoir tertiaire générique : c'est l'un des pôles biopharma et dispositifs médicaux du sud francilien. Le parc d'Antonypôle (61,92 ha, ~378 entreprises) concentre Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin, et la filière santé/biotech pèse à elle seule ~3 800 emplois (15,5 % de l'emploi local). Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ces laboratoires, fabricants de dispositifs médicaux, opticiens (Essilor, Atol) et PME tertiaires de La Croix-de-Berny — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Antony (92) n'est pas une ville-dortoir tertiaire générique : c'est l'un des pôles biopharma et dispositifs médicaux du sud francilien. Le parc d'Antonypôle (61,92 ha, ~378 entreprises) concentre Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin, et la filière santé/biotech pèse à elle seule ~3 800 emplois (15,5 % de l'emploi local). Axion-IA.com conçoit sur place des sites web et plateformes en ligne augmentés par l'IA pour ces laboratoires, fabricants de dispositifs médicaux, opticiens (Essilor, Atol) et PME tertiaires de La Croix-de-Berny — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
-          "Antonypôle est dominé par la santé réglementée : un site ou un SaaS pour Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin doit gérer traçabilité dispositif médical, notices multilingues et données patients — nous concevons des plateformes IA-native avec ces contraintes intégrées dès le départ, pas en rustine.",
+          "Antonypôle est dominé par la santé réglementée : un site ou un logiciel en ligne pour Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin doit gérer traçabilité dispositif médical, notices multilingues et données patients — nous concevons des plateformes IA-native avec ces contraintes intégrées dès le départ, pas en rustine.",
           "La filière optique locale (Essilor, Atol) et les opticiens du bassin ont des besoins e-commerce spécifiques : configurateurs de verres, prise de mesure assistée, parcours mutuelle/tiers-payant — autant de cas où l'IA (recommandation, OCR ordonnance) crée de la valeur sur un site marchand, multi-CMS (Shopify, WooCommerce, headless).",
-          "La Croix-de-Berny (gare RER B) concentre les bureaux tertiaires et des sièges comme Foncia : pour ces PME de services et d'administration de biens, nous bâtissons des portails clients, espaces locataires et SaaS métier avec chatbot RAG et recherche sémantique sur leurs propres documents.",
+          "La Croix-de-Berny (gare RER B) concentre les bureaux tertiaires et des sièges comme Foncia : pour ces PME de services et d'administration de biens, nous bâtissons des portails clients, espaces locataires et logiciels métier en ligne avec chatbot RAG et recherche sémantique sur leurs propres documents.",
           "L'arrivée de la ligne 18 du Grand Paris Express à Antonypôle (annoncée 2027, Orly à ~4 min) accélère l'implantation de scale-ups et de directions techniques : nous accompagnons ces structures en croissance sur des plateformes qui tiennent la montée en charge, avec UX/UI et mobile soignés.",
         ],
         methodology: [
@@ -72,7 +72,7 @@ export const ANTONY_COPY: VilleCopy = {
           {
             step: "Développement sur mesure",
             detail:
-              "Code custom (TypeScript/Python) : site vitrine, e-commerce multi-CMS ou SaaS métier. Intégration des briques IA utiles — chatbot RAG sur votre documentation, recherche sémantique, OCR d'ordonnances ou de notices, recommandation produit — sans no-code boîte noire.",
+              "Code custom (TypeScript/Python) : site vitrine, e-commerce multi-CMS ou logiciel métier en ligne. Intégration des briques IA utiles — chatbot RAG sur votre documentation, recherche sémantique, OCR d'ordonnances ou de notices, recommandation produit — sans outil à assembler en boîte noire.",
           },
           {
             step: "Intégration & conformité",
@@ -100,9 +100,9 @@ export const ANTONY_COPY: VilleCopy = {
           },
           {
             sizeLabel: "ETI",
-            price: "SaaS IA-native & espaces clients réglementés",
+            price: "Logiciel en ligne IA-native & espaces clients réglementés",
             detail:
-              "Pour les laboratoires et fabricants d'Antonypôle (Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria, Diasorin) : SaaS métier, espaces praticiens, gestion documentaire dispositif médical, recherche sémantique multilingue, conformité RGPD/données patients.",
+              "Pour les laboratoires et fabricants d'Antonypôle (Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria, Diasorin) : logiciel métier en ligne, espaces praticiens, gestion documentaire dispositif médical, recherche sémantique multilingue, conformité RGPD/données patients.",
           },
           {
             sizeLabel: "Grande entreprise",
@@ -114,7 +114,7 @@ export const ANTONY_COPY: VilleCopy = {
         faq: [
           {
             q: "Travaillez-vous avec les acteurs santé et biotech d'Antonypôle ?",
-            a: "Oui. Antonypôle concentre la filière santé d'Antony (~3 800 emplois, 15,5 % de l'emploi) avec des acteurs comme Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin. Nous concevons pour eux sites et SaaS en intégrant dès la conception la traçabilité dispositif médical, les notices multilingues et la protection des données patients (RGPD, hébergement UE).",
+            a: "Oui. Antonypôle concentre la filière santé d'Antony (~3 800 emplois, 15,5 % de l'emploi) avec des acteurs comme Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin. Nous concevons pour eux sites et logiciels en ligne en intégrant dès la conception la traçabilité dispositif médical, les notices multilingues et la protection des données patients (RGPD, hébergement UE).",
           },
           {
             q: "Pouvez-vous gérer un e-commerce optique avec configurateur de verres ?",
@@ -122,7 +122,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai pouvez-vous chiffrer un projet à Antony ?",
-            a: "Nous fournissons un devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Pour un site vitrine ou un e-commerce essentiel, l'estimation est rapide ; pour un SaaS réglementé destiné à un fabricant de dispositif médical d'Antonypôle, le chiffrage intègre les exigences de conformité et de sécurité.",
+            a: "Nous fournissons un devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Pour un site vitrine ou un e-commerce essentiel, l'estimation est rapide ; pour un logiciel en ligne réglementé destiné à un fabricant de dispositif médical d'Antonypôle, le chiffrage intègre les exigences de conformité et de sécurité.",
           },
           {
             q: "Où sont hébergées les données et le code reste-t-il à nous ?",
@@ -134,7 +134,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel clair : périmètre, livrables et calendrier fixés à la signature, devis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut et conformité RGPD — indispensable pour les laboratoires et fabricants de dispositifs médicaux d'Antonypôle comme pour les cabinets libéraux. Code source et modèles IA livrés et transférables : aucun lock-in éditeur, vos équipes restent autonomes après la mission. Nous revendiquons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — sans sous-traiter le cœur du projet.",
+          "Engagement contractuel clair : périmètre, livrables et calendrier fixés à la signature, devis selon la complexité. Hébergement en UE par défaut et conformité RGPD — indispensable pour les laboratoires et fabricants de dispositifs médicaux d'Antonypôle comme pour les cabinets libéraux. Code source et modèles IA livrés et transférables : aucun lock-in éditeur, vos équipes restent autonomes après la mission. Nous revendiquons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — sans sous-traiter le cœur du projet.",
       },
       en: {
         hero: "Antony (92) is not a generic tertiary commuter town: it is one of southern Île-de-France's biopharma and medical-device hubs. The Antonypôle park (61.92 ha, ~378 companies) concentrates Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria and Diasorin, and the health/biotech sector alone accounts for ~3,800 jobs (15.5% of local employment). Axion-IA.com designs on site AI-augmented websites and SaaS platforms for these laboratories, medical-device makers, opticians (Essilor, Atol) and tertiary SMEs around La Croix-de-Berny — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -220,7 +220,7 @@ export const ANTONY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear contractual commitment: scope, deliverables and schedule fixed at signature, quote from 24-48 h depending on complexity. EU hosting by default and GDPR compliance — essential for Antonypôle laboratories and medical-device makers as well as private practices. Source code and AI models delivered and transferable: no vendor lock-in, your teams stay autonomous after the engagement. We own the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — without subcontracting the core of the project.",
+          "Clear contractual commitment: scope, deliverables and schedule fixed at signature, quote depending on complexity. EU hosting by default and GDPR compliance — essential for Antonypôle laboratories and medical-device makers as well as private practices. Source code and AI models delivered and transferable: no vendor lock-in, your teams stay autonomous after the engagement. We own the full chain — UX/UI, mobile development, multi-CMS e-commerce and AI — without subcontracting the core of the project.",
       },
     },
   },
@@ -240,7 +240,7 @@ export const ANTONY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur site à Antony ?",
-      a: "Nous intervenons sur site à Antony sous 5 jours ouvrés après validation.",
+      a: "Nous intervenons sur site à Antony après validation.",
     },
     {
       q: "Comment Axion-IA.com garantit la conformité RGPD à Antony ?",

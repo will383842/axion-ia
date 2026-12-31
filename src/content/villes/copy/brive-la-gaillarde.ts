@@ -53,7 +53,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Brive-la-Gaillarde, premier pôle économique de la Corrèze, un site web n'est pas une vitrine décorative : c'est un outil de vente et d'export pour un tissu agroalimentaire de terroir qui exporte (Silab, près de 67 M€ de CA dont 60% à l'international depuis Saint-Viance), transforme et expédie en flux tendu (Bledina/Danone, Francep, Delvert, Fruinov, la filière viande Arcadie Sud-Ouest) depuis le carrefour A20/A89. Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA — e-boutique terroir, catalogue B2B multilingue, portail commande pour la grande distribution, vitrine producteur — avec UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée (recommandation, devis, recherche sémantique). Code hébergé en UE, conforme RGPD, sans verrou éditeur.",
+        hero: "À Brive-la-Gaillarde, premier pôle économique de la Corrèze, un site web n'est pas une vitrine décorative : c'est un outil de vente et d'export pour un tissu agroalimentaire de terroir qui exporte (Silab, près de 67 M€ de CA dont 60% à l'international depuis Saint-Viance), transforme et expédie en flux tendu (Bledina/Danone, Francep, Delvert, Fruinov, la filière viande Arcadie Sud-Ouest) depuis le carrefour A20/A89. Axion-IA.com conçoit des sites web et plateformes en ligne augmentés par l'IA — e-boutique terroir, catalogue B2B multilingue, portail commande pour la grande distribution, vitrine producteur — avec UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée (recommandation, devis, recherche sémantique). Code hébergé en UE, conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "L'agroalimentaire brivois exporte et vend en B2B : un industriel des actifs cosmétiques comme Silab (60% du CA à l'export), un confiturier comme Delvert ou un préparateur de fruits comme Fruinov ont besoin d'un catalogue produit multilingue, d'une fiche technique structurée et d'un portail commande revendeur — pas d'une simple page d'accueil.",
           "La filière viande et conserve (Arcadie Sud-Ouest, Francep, les ateliers de la Zone de La Nau à Saint-Viance) impose traçabilité, fiches lots et gestion d'allergènes : nous intégrons ces contraintes directement dans le back-office du site, avec génération assistée par IA des fiches produit et des mentions réglementaires.",
@@ -64,7 +64,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           {
             step: "Cadrage à Brive-la-Gaillarde",
             detail:
-              "Kick-off sur site dans vos locaux brivois ou sur la Zone de La Nau / l'Escudier : nous cartographions votre objectif réel (export, vente directe, portail B2B revendeur, prise de commande grande distribution) et votre catalogue produit existant. Le devis est remis à partir de 24 à 48 h selon la complexité.",
+              "Kick-off sur site dans vos locaux brivois ou sur la Zone de La Nau / l'Escudier : nous cartographions votre objectif réel (export, vente directe, portail B2B revendeur, prise de commande grande distribution) et votre catalogue produit existant. Le devis est remis selon la complexité.",
           },
           {
             step: "Conception UX/UI et arborescence",
@@ -108,7 +108,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           },
           {
             sizeLabel: "Grande entreprise",
-            price: "SaaS IA-native sur mesure",
+            price: "Logiciel en ligne IA-native sur mesure",
             detail:
               "Pour groupes et grands comptes du bassin de Brive : application web sur mesure (portail fournisseurs, plateforme de traçabilité, agent conversationnel métier), architecture headless, hébergement UE et gouvernance IA centralisée.",
           },
@@ -136,7 +136,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, avec grille tarifaire claire et scope défini avant signature. Sites et plateformes hébergés en UE, conformes RGPD. UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée — jamais de thème recyclé. Vous conservez la propriété pleine du code et des accès, votre équipe est formée à l'administration, sans verrou éditeur ni dépendance technique.",
+          "Devis remis selon la complexité, avec grille tarifaire claire et scope défini avant signature. Sites et plateformes hébergés en UE, conformes RGPD. UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée — jamais de thème recyclé. Vous conservez la propriété pleine du code et des accès, votre équipe est formée à l'administration, sans verrou éditeur ni dépendance technique.",
       },
       en: {
         hero: "In Brive-la-Gaillarde, Corrèze's leading economic hub, a website is not a decorative front: it is a sales and export tool for a regional food-processing fabric that exports (Silab, nearly €67M revenue with 60% international, from Saint-Viance), transforms and ships just-in-time (Bledina/Danone, Francep, Delvert, Fruinov, the Arcadie Sud-Ouest meat sector) from the A20/A89 crossroads. Axion-IA.com builds AI-augmented websites and SaaS platforms — regional e-shop, multilingual B2B catalogue, retail ordering portal, producer showcase — with bespoke UX/UI, mobile version, multi-CMS e-commerce and embedded AI (recommendation, quoting, semantic search). Code hosted in the EU, GDPR-compliant, no vendor lock-in.",
