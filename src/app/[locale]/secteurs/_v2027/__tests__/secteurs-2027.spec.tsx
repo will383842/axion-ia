@@ -281,8 +281,13 @@ describe("pages rendues", () => {
     for (const n of images) {
       expect(n["license"]).toBe(URL_LICENCE_UNSPLASH_SITE);
       expect(String(n["creditText"])).toMatch(/Unsplash$/);
-      // Photo d'un tiers : aucune page d'achat de licence chez nous.
-      expect(n).not.toHaveProperty("acquireLicensePage");
+      // Photo d'un tiers : aucune page d'achat de licence chez nous, et le photographe seul.
+      expect(n["acquireLicensePage"]).toBe(URL_LICENCE_UNSPLASH_SITE);
+      const nom = /^Photo : (.+) \/ Unsplash$/.exec(String(n["creditText"]))?.[1];
+      expect(nom).toBeTruthy();
+      expect(n["creator"]).toEqual({ "@type": "Person", name: nom });
+      expect(n["copyrightHolder"]).toEqual(n["creator"]);
+      expect(n["copyrightNotice"]).toBe(`© ${nom}`);
     }
   });
 
