@@ -1,6 +1,7 @@
 /**
  * Tâche `gsc-ia-generative` (P-gsc-2) : performances dans les fonctions d'IA générative de Google
- * (`scope: GENERATIVE_AI` de Search Analytics), sur 28 jours : par jour, par page et par requête.
+ * (`scope: GENERATIVE_AI` de Search Analytics), sur 28 jours : par jour et par page. Les requêtes ne
+ * sont pas demandées : Google refuse cette coupe.
  *
  * Stockage : UNE ligne de `ContentGenConfig` (clé `gsc:ia-generative`), à part des tables `gsc_*`.
  * `OVERALL` contient déjà l'IA : ces chiffres ne s'ajoutent JAMAIS aux totaux existants ; le total
@@ -11,7 +12,6 @@
  * absents ou panne : saut, rien n'est écrit (le dernier relevé est gardé).
  *
  * ÉTEINTE PAR DÉFAUT : sans `SEO_GSC_IA_GENERATIVE_ENABLED="true"` exact, saut avant tout appel.
- * Les requêtes passent le filtre de données personnelles AVANT stockage ; aucune dans les journaux.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
@@ -22,9 +22,8 @@ import {
   type GscSearchAnalyticsParams,
   type GscSearchRow,
 } from "../adaptateur/axion-server-content-gen-seo-gsc-client";
-import { filtrerDonneesPersonnelles, normaliserChemin } from "../donnees";
+import { normaliserChemin } from "../donnees";
 import { ajouterJours } from "./dates";
-import { chargerNomsConnus, type BaseNoms } from "./noms-connus";
 
 export const CLE_IA_GENERATIVE_API = "gsc:ia-generative";
 export const JOURS_IA = 28;
@@ -63,12 +62,12 @@ export interface ValeurIaApi {
   readonly jours: SectionIa<JourIa>;
   readonly pages: SectionIa<PageIa>;
   readonly requetes: SectionIa<RequeteIa>;
-  /** Requêtes écartées par le filtre de données personnelles : comptées, jamais stockées. */
+  /** Toujours 0 depuis que les requêtes ne sont plus demandées (forme du relevé conservée). */
   readonly requetesFiltrees: number;
 }
 
 export interface DepsIaApi {
-  readonly prisma: Pick<PrismaClient, "contentGenConfig"> & BaseNoms;
+  readonly prisma: Pick<PrismaClient, "contentGenConfig">;
   readonly recherche?: (p: GscSearchAnalyticsParams, d?: GscLotDeps) => Promise<GscLotResultat>;
   readonly maintenant?: () => Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
@@ -102,6 +101,12 @@ function refusee(r: GscLotResultat): boolean {
   throw new Arret(r.etat);
 }
 
+/** Google répond 400 à la dimension « query » dans ce périmètre : on ne la demande plus. */
+const REQUETES_NON_FOURNIES = {
+  etat: "indisponible",
+  raison: "Non fourni par Google.",
+} as const;
+
 const indisponible = { etat: "indisponible", raison: RAISON_REFUS } as const;
 
 const cle = (l: GscSearchRow | undefined): string | null =>
@@ -115,9 +120,6 @@ export async function tacheIaGenerativeApi(deps: DepsIaApi): Promise<IssueIaApi>
   const debut = ajouterJours(fin, -(JOURS_IA - 1));
   const base = { startDate: debut, endDate: fin, dataState: "all" as const };
   const ia = { ...base, scope: "GENERATIVE_AI" as const };
-  const coupe = (dimension: "page" | "query") =>
-    recherche({ ...ia, dimensions: [dimension], rowLimit: LIGNES_MAX_IA }, { pagesMax: 1 });
-
   try {
     // ── Par jour : IA, puis total (requête sans `scope`, identique à celles d'avant) ──
     const a = await recherche({ ...ia, dimensions: ["date"] });
@@ -149,7 +151,10 @@ export async function tacheIaGenerativeApi(deps: DepsIaApi): Promise<IssueIaApi>
     }
 
     // ── Par page ──
-    const p = await coupe("page");
+    const p = await recherche(
+      { ...ia, dimensions: ["page"], rowLimit: LIGNES_MAX_IA },
+      { pagesMax: 1 },
+    );
     let pages: SectionIa<PageIa> = indisponible;
     if (!refusee(p)) {
       const parChemin = new Map<string, PageIa>();
@@ -173,35 +178,14 @@ export async function tacheIaGenerativeApi(deps: DepsIaApi): Promise<IssueIaApi>
       };
     }
 
-    // ── Par requête, filtre de données personnelles avant stockage ──
-    const q = await coupe("query");
-    let requetes: SectionIa<RequeteIa> = indisponible;
-    let requetesFiltrees = 0;
-    if (!refusee(q)) {
-      const brutes = q.rows.flatMap((l) => {
-        const requete = cle(l)?.trim();
-        return requete && requete.length <= 512
-          ? [{ requete, impressions: n(l.impressions), clics: n(l.clicks) }]
-          : [];
-      });
-      const noms = await chargerNomsConnus(deps.prisma);
-      const gardees = filtrerDonneesPersonnelles(brutes, { noms }).conservees;
-      requetesFiltrees = q.rows.length - gardees.length;
-      requetes = {
-        etat: "ok",
-        tronque: !q.complet,
-        lignes: [...gardees].sort((x, y) => y.impressions - x.impressions).slice(0, LIGNES_MAX_IA),
-      };
-    }
-
     const valeur: ValeurIaApi = {
       calculeLe: maintenant.toISOString(),
       debut,
       fin,
       jours,
       pages,
-      requetes,
-      requetesFiltrees,
+      requetes: REQUETES_NON_FOURNIES,
+      requetesFiltrees: 0,
     };
     const json = JSON.parse(JSON.stringify(valeur)) as object;
     await deps.prisma.contentGenConfig.upsert({
@@ -213,7 +197,7 @@ export async function tacheIaGenerativeApi(deps: DepsIaApi): Promise<IssueIaApi>
         description: "Performances dans l'IA générative de Google (Search Console, 28 jours)",
       },
     });
-    const sections = [jours, pages, requetes];
+    const sections = [jours, pages];
     const indisponibles = sections.filter((s) => s.etat === "indisponible").length;
     return { issue: "fait", sections: sections.length - indisponibles, indisponibles };
   } catch (err) {
