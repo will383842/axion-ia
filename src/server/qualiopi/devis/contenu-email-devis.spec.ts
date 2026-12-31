@@ -46,13 +46,13 @@ describe("contenuEmailDevis", () => {
     expect(payloadDe(BASE)).not.toHaveProperty("messagePersonnalise");
   });
 
-  it("la date de validité s'affiche au jour de Paris, hiver comme été", () => {
-    // 22 h 30 UTC : minuit passé à Paris, en hiver (UTC+1) comme en été (UTC+2).
+  it("la date de validité s'affiche au même jour que le PDF (jour UTC), hiver comme été", () => {
+    // 23 h 30 UTC l'hiver, 22 h 30 l'été : minuit passé à Paris, mais le PDF imprime encore le jour UTC.
     for (const [iso, attendu] of [
       ["2026-01-15T22:30:00Z", "15/01/2026"],
-      ["2026-01-15T23:30:00Z", "16/01/2026"],
+      ["2026-01-15T23:30:00Z", "15/01/2026"],
       ["2026-07-15T21:30:00Z", "15/07/2026"],
-      ["2026-07-15T22:30:00Z", "16/07/2026"],
+      ["2026-07-15T22:30:00Z", "15/07/2026"],
       ["2026-07-15T00:30:00Z", "15/07/2026"],
       // Une date seule, enregistrée à minuit UTC, garde son jour.
       ["2026-12-31T00:00:00Z", "31/12/2026"],

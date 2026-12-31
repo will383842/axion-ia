@@ -30,10 +30,11 @@ export function QuestionAmenagementsUtiles({
 }): React.ReactElement {
   return (
     <fieldset className="border-border rounded-md border p-3" {...lien}>
-      <legend className="text-fg-soft px-1 text-sm">
+      {/* Légende flottante : sur plusieurs lignes, le trait du cadre passerait au milieu du texte. */}
+      <legend className="text-fg-soft float-left w-full text-sm">
         Les aménagements prévus pour vous vous ont-ils été utiles&nbsp;?
       </legend>
-      <div className="mt-2 flex flex-wrap gap-4">
+      <div className="clear-both flex flex-wrap gap-4 pt-2">
         {[true, false].map((oui) => (
           <label key={String(oui)} className="text-fg flex items-center gap-2 text-sm">
             <input

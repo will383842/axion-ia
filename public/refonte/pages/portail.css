@@ -58,6 +58,9 @@
 .esp .sh-stag .mn{color:var(--fg)}
 /* Barre : sortie lisible (libellé et pictos en couleur : variantes de `chassis-barre.css`). */
 .esp .sh-stag .ni .pastille{display:inline-flex;gap:0;align-items:center;justify-content:center;min-width:28px;min-height:26px;margin-left:auto;padding:0 8px;border-radius:99px;background:var(--color-pep-safran);color:var(--ink);font-size:.875rem}
+/* Même nombre sur l'onglet « À faire » du bas, posé sur le picto comme dans l'espace client. */
+.esp .sh-stag .tb{position:relative}
+.esp .sh-stag .tb .pastille{position:absolute;top:1px;left:calc(50% + 4px);gap:0;flex-wrap:nowrap;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--color-pep-safran);color:var(--ink);font-weight:800;font-size:.75rem;white-space:nowrap}
 .esp .sh-stag .quit-w button{background:var(--mocha-soft);color:var(--color-paper);border-radius:12px;text-decoration:none;font-weight:700}
 .esp .sh-stag .quit-w button:hover{background:var(--color-mocha-soft);text-decoration:underline}
 .esp .sh-stag .quit-w button:focus-visible{outline-color:var(--color-pep-safran)}
