@@ -60,3 +60,21 @@ describe("lot 3 : retirer l'année d'une phrase visée", () => {
     expect(corps([VISEE, AUTRE], [SANS_ANNEE, AUTRE], AUTRE)).toBe(article(VISEE, AUTRE).bodyHtml);
   });
 });
+
+describe("relecture : une quantité n'est pas une année, une comparaison garde ses années", () => {
+  const QUANTITE = "En 2026, le catalogue compte 2000 références.";
+  const COMPARAISON = "La part passe de 12 % en 2022 à 18 % en 2024.";
+
+  it.each([
+    ["« 2000 références »", QUANTITE, "En 2026, le catalogue compte des références."],
+    ["les deux années", COMPARAISON, "La part passe de 12 % à 18 %."],
+    ["une des deux années", COMPARAISON, "La part passe de 12 % à 18 % en 2024."],
+  ])("refusé : %s", (_nom, avant, apres) => {
+    expect(corps([avant], [apres], avant)).toBe(article(avant).bodyHtml);
+  });
+
+  it("admis : l'année part, la quantité reste", () => {
+    const sans = "Le catalogue compte 2000 références.";
+    expect(corps([QUANTITE], [sans], QUANTITE)).toContain(`<p>${sans}</p>`);
+  });
+});

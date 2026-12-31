@@ -70,9 +70,12 @@ function supprimees(e: EntreeFusion, avant: string, apres: string): string[] {
   });
 }
 
-/** Une année écrite d'un seul tenant et qui ne compte rien (« 2 000 pièces » est une quantité). */
+/**
+ * Une année écrite d'un seul tenant et qui ne compte rien : « 2 000 pièces », « 2000 références »
+ * sont des quantités. Tout pluriel qui suit, hors mot-outil, en fait une quantité.
+ */
 const UNE_ANNEE =
-  /(?<![\p{N}.,])(?:19|20)\d{2}(?![\p{N}]|[.,]\p{N}|\s*(?:pi[èe]ces?|unit[ée]s?|euros?|heures?|jours?|salari|personnes?|clients?|entreprises?|exemplaires?|lots?|kg|km)(?!\p{Ll}))/gu;
+  /(?<![\p{N}.,])(?:19|20)\d{2}(?![\p{N}]|[.,]\p{N}|\s*(?:pi[èe]ces?|unit[ée]s?|euros?|heures?|jours?|salari|personnes?|clients?|entreprises?|exemplaires?|lots?|kg|km)(?!\p{Ll})|\s+(?!(?:les|des|ses|ces|nos|vos|mes|tes|leurs|nous|vous|ils|elles|aux|plus|mais|dans|sans|sous|après|depuis|puis|alors|très|toutes|tous|plusieurs|certains|certaines)(?!\p{L}))\p{Ll}+[sx](?!\p{L}))/gu;
 
 /** Les années de `texte`, hors noms de normes (« ISO 9001:2026 »). */
 const anneesLibres = (texte: string): string[] =>
@@ -115,6 +118,18 @@ function seulesAnneesVisees(e: EntreeFusion, avant: string, apres: string): bool
   const estVisee = (p: string) => visees.some((v) => ` ${normaliserTitre(p)} `.includes(` ${v} `));
   const toutes = phrases(x);
   const reste = ` ${normaliserTitre(y)} `;
+  // Deux années qui datent des chiffres (« 12 % en 2022 à 18 % en 2024 ») : aucune ne part seule.
+  const compare = (p: string) =>
+    anneesLibres(p).length > 1 && nombresDe(masquerNormes(p)).some((n) => !n.annee);
+  if (
+    toutes.some(
+      (p) =>
+        compare(p) &&
+        anneesLibres(p).some((a) => manquants.includes(a)) &&
+        !reste.includes(` ${normaliserTitre(p)} `),
+    )
+  )
+    return false;
   if (
     toutes.some(
       (p) =>
