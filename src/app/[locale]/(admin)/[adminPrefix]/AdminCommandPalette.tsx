@@ -88,6 +88,11 @@ function headingFor(group: AdminNavGroup, subGroup?: AdminNavItem["subGroup"]): 
   return poleLabel ? `${groupLabel} · ${poleLabel}` : groupLabel;
 }
 
+/** Une fenêtre modale rend le reste inerte : la recherche s'ouvrirait derrière elle, invisible. */
+function fenetreModaleOuverte(): boolean {
+  return document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]') !== null;
+}
+
 export function AdminCommandPalette({
   adminPrefix,
   apporteursV10,
@@ -103,6 +108,7 @@ export function AdminCommandPalette({
   apporteursV10?: EntreesApporteursNav | undefined;
   /** Le rôle peut ouvrir « E-mails non rangés » (même valeur que le rail). Absent = présent. */
   emailsNonRanges?: boolean | undefined;
+  /** Écrans que leur page refuse à ce rôle (`ecransFermes`), retirés comme dans le rail. */
   fermes?: ReadonlyArray<string> | undefined;
 }) {
   const [open, setOpen] = useState(false);
@@ -157,7 +163,7 @@ export function AdminCommandPalette({
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         retenirOrigine();
-        setOpen((v) => !v);
+        setOpen((v) => !v && !fenetreModaleOuverte());
       }
       if (e.key === "Escape") {
         setOpen(false);

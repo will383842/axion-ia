@@ -25,7 +25,7 @@ type Regle = readonly [ecrans: RegExp, ouvert: Predicat];
 /** Chemins relatifs à la console (`/avis`), la première règle qui correspond l'emporte. */
 const reglesDe = (peutLireLesAlertes: Predicat): ReadonlyArray<Regle> => [
   [/^\/(rendez-vous|contacts\/appels|tunnels\/tour)(\/|\?|$)/, peutVoirLesAppels],
-  [/^\/contacts\/candidatures(\?|$)/, peutOuvrirDossierCandidat],
+  [/^\/contacts\/candidatures(\/pilotage)?(\?|$)/, peutOuvrirDossierCandidat],
   // « Société » et ses rubriques ; « Fichiers » reste ouvert à tous.
   [/^\/societe(\/(?!fichiers)[a-z-]+)?(\?|$)/, peutLireLaSociete],
   [/^\/annonces(\/|\?|$)/, peutOuvrirRubriqueApporteurs],

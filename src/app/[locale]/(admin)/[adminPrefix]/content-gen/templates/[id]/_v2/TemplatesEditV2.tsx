@@ -205,13 +205,13 @@ export function TesterGabaritForm({
       </div>
       <div className="admin-field">
         <label htmlFor="test-ville" className="admin-label">
-          Ville (slug, optionnel)
+          Ville (facultatif)
         </label>
         <input
           id="test-ville"
           name="ville"
           type="text"
-          placeholder="ex: lyon"
+          placeholder="ex. : Lyon"
           className="admin-input"
         />
       </div>

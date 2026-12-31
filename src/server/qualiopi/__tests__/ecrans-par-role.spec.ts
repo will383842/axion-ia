@@ -135,6 +135,7 @@ const SUPER = ["super_admin"];
 const ECRANS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
   ["/contacts/candidatures", DOSSIER],
   [`/contacts/candidatures/${ID}`, DOSSIER],
+  ["/contacts/candidatures/pilotage", DOSSIER],
   ["/societe", DIRECTION_ET_REDACTEUR],
   ["/societe/identite", DIRECTION_ET_REDACTEUR],
   ["/societe/assurances", DIRECTION_ET_REDACTEUR],

@@ -11,6 +11,7 @@ import {
 } from "@/server/content-gen/queue/lancement-manuel";
 import type { ResultatLancement } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { requireAdminWriteRateLimited } from "./_auth";
+import { identifiantVille, REFUS_VILLE } from "./_ville-saisie";
 
 // `landing_ville` exclu : CLI-only, hors REGISTRY content-gen (generators/index.ts)
 // → un dispatch ad-hoc sur ce type créerait un job « No generator registered ».
@@ -57,6 +58,8 @@ export type AdHocJobInput = z.infer<typeof AdHocJobSchema>;
 export async function dispatchAdHocJob(input: AdHocJobInput): Promise<ResultatLancement> {
   const session = await requireAdminWriteRateLimited("dispatch-adhoc-job", { limit: 10 });
   const data = AdHocJobSchema.parse(input);
+  const ville = data.anchorVilleSlug ? identifiantVille(data.anchorVilleSlug) : undefined;
+  if (data.anchorVilleSlug && !ville) return { ok: false, message: REFUS_VILLE };
   const refus = refuserH1Impose(data.contentType, data.title);
   if (refus) return { ok: false, message: refus };
   const correlationId = crypto.randomUUID();
@@ -71,7 +74,7 @@ export async function dispatchAdHocJob(input: AdHocJobInput): Promise<ResultatLa
         session.userId,
         creneauAntiDoublon(),
         data.contentType,
-        data.anchorVilleSlug ?? "",
+        ville ?? "",
         data.title ?? "",
         intention,
         data.campaignId ?? "",
@@ -100,7 +103,7 @@ export async function dispatchAdHocJob(input: AdHocJobInput): Promise<ResultatLa
         targetSearchIntent: intention as SearchIntent,
         primaryProvider: "openai",
         fallbackProvider: "anthropic",
-        ...(data.anchorVilleSlug ? { anchorVilleSlug: data.anchorVilleSlug } : {}),
+        ...(ville ? { anchorVilleSlug: ville } : {}),
         ...(data.campaignId ? { campaignId: data.campaignId } : {}),
       },
       chargeFile: (jobId) => ({

@@ -56,4 +56,30 @@ describe("AdminCommandPalette — fenêtre", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(document.activeElement).toBe(bouton);
   });
+
+  // Une fenêtre modale rend le reste inerte : la recherche s'ouvrait derrière elle, invisible, et
+  // coupait les clics de la fenêtre du dessus.
+  it.each([
+    ["<dialog open>", () => Object.assign(document.createElement("dialog"), { open: true })],
+    [
+      "role=dialog aria-modal",
+      () => {
+        const d = document.createElement("div");
+        d.setAttribute("role", "dialog");
+        d.setAttribute("aria-modal", "true");
+        return d;
+      },
+    ],
+  ])("ne s'ouvre pas par-dessous une fenêtre déjà ouverte (%s)", async (_nom, fenetre) => {
+    const racine = monter();
+    const dessus = racine.appendChild(fenetre());
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(document.querySelector("[cmdk-dialog]")).toBeNull();
+
+    dessus.remove();
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    await waitFor(() => expect(document.querySelector("[cmdk-dialog]")).not.toBeNull());
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    await waitFor(() => expect(document.querySelector("[cmdk-dialog]")).toBeNull());
+  });
 });

@@ -56,4 +56,33 @@ describe("ConsoleToaster", () => {
     avancer(2000);
     expect(screen.queryByText("Client CLI-1 créé")).toBeNull();
   });
+
+  it("la même erreur répétée ne s'empile pas, et revient après avoir été fermée", () => {
+    act(() => {
+      toast.error("Choisissez une offre");
+      toast.error("Choisissez une offre");
+      toast.error("Renseignez les dates");
+    });
+    avancer(50);
+    expect(screen.getAllByText("Choisissez une offre")).toHaveLength(1);
+    expect(screen.getAllByText("Renseignez les dates")).toHaveLength(1);
+
+    const message = screen.getByText("Choisissez une offre").closest("[data-sonner-toast]");
+    fireEvent.click(message!.querySelector("[data-close-button]")!);
+    avancer(1000);
+    expect(screen.queryByText("Choisissez une offre")).toBeNull();
+    act(() => void toast.error("Choisissez une offre"));
+    avancer(50);
+    expect(screen.getAllByText("Choisissez une offre")).toHaveLength(1);
+  });
+
+  it("n'enveloppe `toast.error` qu'une fois, même si le module est rechargé à chaud", async () => {
+    const enveloppe = toast.error;
+    // Le rechargement à chaud rejoue le module sur le MÊME objet `toast`.
+    vi.resetModules();
+    vi.doMock("sonner", () => ({ toast, Toaster: () => null }));
+    await import("../ConsoleToaster");
+    vi.doUnmock("sonner");
+    expect(toast.error).toBe(enveloppe);
+  });
 });

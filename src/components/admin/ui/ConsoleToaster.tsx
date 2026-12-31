@@ -9,10 +9,21 @@ import "./console-toaster.css";
 export const DUREE_MESSAGE_MS = 6000;
 
 // sonner n'a qu'une durée par coquille : sans ceci, une erreur disparaîtrait avec la même durée
-// qu'une réussite. `toast` est un objet partagé, donc la règle vaut pour tous les écrans.
-const erreurDeSonner = toast.error;
-toast.error = (message, options) =>
-  erreurDeSonner(message, { duration: Number.POSITIVE_INFINITY, ...options });
+// qu'une réussite. `toast` est un objet partagé, donc la règle vaut pour tous les écrans. La marque
+// évite d'envelopper l'enveloppe quand le module est rejoué (rechargement à chaud).
+const MARQUE = Symbol.for("axion.console.erreur-gardee");
+const erreurDeSonner = toast.error as typeof toast.error & { [MARQUE]?: true };
+if (!erreurDeSonner[MARQUE]) {
+  const erreurGardee: typeof erreurDeSonner = (message, options) =>
+    erreurDeSonner(message, {
+      duration: Number.POSITIVE_INFINITY,
+      // Une erreur reste affichée : la même, répétée, remplace la précédente au lieu de s'empiler.
+      ...(typeof message === "string" ? { id: `erreur:${message}` } : {}),
+      ...options,
+    });
+  erreurGardee[MARQUE] = true;
+  toast.error = erreurGardee;
+}
 
 /**
  * Le seul point d'affichage des messages `toast()` de la console. Monté dans la coquille connectée,
