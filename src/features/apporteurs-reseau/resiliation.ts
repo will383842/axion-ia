@@ -320,13 +320,16 @@ export function planNotificationResiliation(e: {
   return { ok: true, effetLe: e.maintenant, immediat: true };
 }
 
-const jourLong = (d: Date) =>
-  d.toLocaleDateString("fr-FR", {
-    timeZone: "Europe/Paris",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+/** « 1er février 2027 » : lu par la fiche et par les e-mails de résiliation. */
+export const jourLong = (d: Date) =>
+  d
+    .toLocaleDateString("fr-FR", {
+      timeZone: "Europe/Paris",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    .replace(/^1 /, "1er ");
 
 /** Le dernier jour du contrat : la veille de la prise d'effet (effet le 1er janvier → fin le 31 décembre au soir). */
 export function dernierJourDuContrat(effetLe: Date): Date {
