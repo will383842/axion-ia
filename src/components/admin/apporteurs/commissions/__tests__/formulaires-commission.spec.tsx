@@ -190,7 +190,12 @@ describe("formulaires client de la page des commissions", () => {
   });
 
   it("3 jours ou plus : case « Sessions » en plus, vide au départ, envoyée avec la quantité", async () => {
-    render(<QualifierForm id={ID} paliers={[{ id: "f-3j-plus", libelle: "3 jours ou plus" }]} />);
+    render(
+      <QualifierForm
+        id={ID}
+        paliers={[{ id: "f-3j-plus", libelle: "3 jours ou plus", detail: "" }]}
+      />,
+    );
     const sessions = screen.getByLabelText("Sessions (3 jours ou plus)") as HTMLInputElement;
     expect(sessions.value).toBe("");
     fireEvent.change(screen.getByLabelText("Palier de formation"), {
