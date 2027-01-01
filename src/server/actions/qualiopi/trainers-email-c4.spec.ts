@@ -10,7 +10,8 @@
  *   restaient valables ;
  * - le journal recopiait nom, e-mail, téléphone et adresse en clair.
  *
- * Salariés et dirigeants : inchangé (un `editor` change leur adresse comme avant).
+ * Salariés et dirigeants : un `editor` change leur adresse comme avant ; seuls les liens
+ * de connexion en attente sont fermés (REFONTE-523).
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -247,16 +248,19 @@ describe("updateTrainerAction — e-mail d'un indépendant", () => {
   });
 });
 
-describe("updateTrainerAction — e-mail d'un salarié ou d'un dirigeant : INCHANGÉ", () => {
+describe("updateTrainerAction — e-mail d'un salarié ou d'un dirigeant", () => {
   it.each(["salarie", "dirigeant"])(
-    "un `editor` change l'adresse d'un %s comme avant",
+    "un `editor` change l'adresse d'un %s : seuls les liens en attente tombent",
     async (statut) => {
       m.session = { userId: "editeur-uuid", role: "editor" };
       m.trainerFindUnique.mockResolvedValue(fiche(statut));
       const r = await updateTrainerAction({ id: ID, email: NOUVELLE });
       expect(r).toEqual({ data: { id: ID } });
       expect(dataEcrite()).toEqual({ email: NOUVELLE });
-      expect(m.magicLinkUpdateMany).not.toHaveBeenCalled();
+      expect(m.magicLinkUpdateMany).toHaveBeenCalledWith({
+        where: { trainerId: ID, usedAt: null },
+        data: { usedAt: expect.any(Date) },
+      });
       expect(m.envoyer).not.toHaveBeenCalled();
     },
   );

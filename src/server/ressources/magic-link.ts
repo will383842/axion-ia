@@ -24,9 +24,10 @@ export async function createRessourcesMagicLink(
 ): Promise<string> {
   const token = await signMagicToken({ scope: "ressources_login", resourceId: recipientId });
   const tokenHash = await sha256Hex(token);
-  // Purge opportuniste des liens consommés/expirés de ce destinataire.
+  // Purge opportuniste des seules lignes EXPIRÉES de ce destinataire. Une ligne utilisée non
+  // expirée reste : la table porte aussi les sessions fermées, que la garde doit lire.
   await prisma.ressourcesMagicLink.deleteMany({
-    where: { recipientId, OR: [{ usedAt: { not: null } }, { expiresAt: { lt: new Date() } }] },
+    where: { recipientId, expiresAt: { lt: new Date() } },
   });
   await prisma.ressourcesMagicLink.create({
     data: {

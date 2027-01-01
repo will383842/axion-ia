@@ -362,6 +362,14 @@ export async function createTrainerAction(
   }
 }
 
+/** Journal sans adresse ni jeton ; n'interrompt pas l'enregistrement de la fiche. */
+function journaliserLiensNonFermes(etape: string, trainerId: string, err: unknown): void {
+  console.error(
+    `[qualiopi:formateur] liens de connexion en attente non fermés (${etape}) pour ${trainerId}`,
+    err instanceof Error ? err.name : "erreur",
+  );
+}
+
 /**
  * Met à jour les champs éditoriaux d'un formateur.
  *
@@ -417,6 +425,18 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
     session,
   });
   if (!email.ok) return { error: email.error };
+
+  // Les autres formateurs (salarié, dirigeant) : l'adresse actuelle est lue AVANT
+  // l'écriture, pour fermer les liens de connexion en attente si elle change.
+  let adresseAvant: string | null = null;
+  if (fields.email !== undefined && email.changement === null) {
+    try {
+      const avant = await prisma.trainer.findUnique({ where: { id }, select: { email: true } });
+      adresseAvant = avant?.email ?? null;
+    } catch (err) {
+      journaliserLiensNonFermes("lecture", id, err);
+    }
+  }
 
   try {
     // V1-A-8 — avec un changement d'adresse, une seule transaction : adresse, liens du
@@ -481,6 +501,20 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
       session,
     });
     await apresChangementEmail(id, email.changement);
+    if (
+      adresseAvant !== null &&
+      fields.email !== undefined &&
+      adresseAvant.trim().toLowerCase() !== fields.email.trim().toLowerCase()
+    ) {
+      try {
+        await prisma.formateurMagicLink.updateMany({
+          where: { trainerId: id, usedAt: null },
+          data: { usedAt: new Date() },
+        });
+      } catch (err) {
+        journaliserLiensNonFermes("annulation", id, err);
+      }
+    }
     const aRenvoyer = piecesARenvoyer > 0 ? { piecesARenvoyer } : {};
 
     if (devientSousTraitant) {

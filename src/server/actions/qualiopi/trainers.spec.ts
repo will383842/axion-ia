@@ -26,6 +26,7 @@ const mockHabilitationCreateMany = vi.fn();
 // Par défaut, toute formation demandée est réputée exister : les tests
 // historiques décrivent un catalogue sain, et c'est le cas nominal.
 const mockFormationFindMany = vi.fn();
+const mockLienUpdateMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => {
   const sessionFormateur = {
@@ -62,6 +63,9 @@ vi.mock("@/lib/prisma", () => {
       formation: {
         findMany: (...args: unknown[]) => mockFormationFindMany(...args),
       },
+      formateurMagicLink: {
+        updateMany: (...args: unknown[]) => mockLienUpdateMany(...args),
+      },
       sessionFormateur,
       trainerHabilitation,
       $transaction: async (cb: (t: typeof tx) => unknown) => cb(tx),
@@ -94,6 +98,14 @@ vi.mock("@/server/qualiopi/trainers/documents", () => ({
   getTrainerConformite: (...a: unknown[]) => mockGetTrainerConformite(...a),
 }));
 
+// Base simulée sans la table des traces (même choix que `trainers-email-c4.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTraceRemplacement: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+  ErreurTraceAdresse: class extends Error {},
+}));
+
 import {
   createTrainerAction,
   setTrainerHabilitationsAction,
@@ -110,6 +122,7 @@ const SESSION_ID = "33333333-3333-3333-3333-333333333333";
 
 beforeEach(() => {
   mockCreate.mockReset();
+  mockLienUpdateMany.mockReset();
   mockUpdate.mockReset();
   mockTrainerFindUnique.mockReset();
   mockSessionFindUnique.mockReset();
@@ -825,5 +838,39 @@ describe("updateTrainerAction — début de collaboration", () => {
     });
     expect(r).toHaveProperty("error");
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateTrainerAction — adresse changée (salarié)", () => {
+  beforeEach(() => {
+    mockTrainerFindUnique.mockResolvedValue({
+      statut: "salarie",
+      email: "camille@exemple.test",
+      prenom: "Camille",
+    });
+    mockUpdate.mockResolvedValue({ id: TRAINER_ID });
+    mockLienUpdateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it("annule les liens de connexion en attente", async () => {
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ data: { id: TRAINER_ID } });
+    expect(mockLienUpdateMany).toHaveBeenCalledWith({
+      where: { trainerId: TRAINER_ID, usedAt: null },
+      data: { usedAt: expect.any(Date) },
+    });
+  });
+
+  it("adresse identique (à la casse près) : aucun lien touché", async () => {
+    await updateTrainerAction({ id: TRAINER_ID, email: "Camille@Exemple.test" });
+    expect(mockLienUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("une panne sur les liens ne bloque pas la fiche", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockLienUpdateMany.mockRejectedValue(new Error("base indisponible"));
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ data: { id: TRAINER_ID } });
+    journal.mockRestore();
   });
 });
