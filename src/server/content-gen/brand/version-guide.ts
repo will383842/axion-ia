@@ -13,7 +13,7 @@ import {
   type EnvGuideConviction,
 } from "./guide-conviction";
 
-export const VERSION_GUIDE = "v2.1";
+export const VERSION_GUIDE = "v2.2";
 
 /** Forme d'une version complète. */
 export const FORMAT_VERSION_GUIDE = /^v\d+\.\d+-[0-9a-f]{8}$/;
