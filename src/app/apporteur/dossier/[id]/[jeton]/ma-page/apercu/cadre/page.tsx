@@ -55,6 +55,8 @@ export default async function CadreApercuMaPage({
   const messages = await messagesApercu();
   return (
     <main className="w-full">
+      {/* La page qui porte ce cadre montre déjà l'information CRM : pas deux fois (sans JS). */}
+      <style>{"[data-information-crm]{display:none}"}</style>
       <div inert className="w-full" data-apercu-inert>
         <NextIntlClientProvider locale="fr" messages={messages}>
           <FicheAvecPalette palette={paletteDe(apercu.categoryAnswers)}>

@@ -319,6 +319,14 @@ describe("aperçu réel : pleine largeur, Ordinateur / Mobile", () => {
     expect(html).toMatch(/aria-current="page"[^>]*data-vue="mobile"/);
     expect(html).not.toContain("data-apercu-inert");
   });
+
+  it("le cadre masque l'information CRM, déjà montrée par la page qui le porte", async () => {
+    const { default: Cadre } = await import("./apercu/cadre/page");
+    const html = renderToStaticMarkup(
+      await Cadre({ params: Promise.resolve({ id: ID, jeton: JETON }) }),
+    );
+    expect(html).toContain("[data-information-crm]{display:none}");
+  });
 });
 
 describe("aperçu réel", () => {

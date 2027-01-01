@@ -99,6 +99,7 @@ export const TEXTES_COMPTE_V10 = {
       autres:
         "Pièces d'identité et RIB : gardées chiffrées le temps de notre relation et des obligations légales et comptables.",
     },
+    crm: "Votre contrat et notre logiciel de suivi",
     demander: "Faire une demande sur mes données",
     contacts: "Voir mes demandes de contact",
     politique: "Lire la politique de confidentialité",

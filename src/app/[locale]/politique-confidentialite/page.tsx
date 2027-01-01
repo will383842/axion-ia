@@ -24,8 +24,9 @@ const SLUG = "politique-confidentialite" as const;
 // #organisateurs-evenements). 20 novembre 2026 : section « Observatoire de l'IA et Score IA TPE-PME »
 // (ancre #observatoire-ia, V2-10 PR-4). 5 décembre 2026 : section « Réseau d'apporteurs d'affaires », historique de connexion (PR 2954 et 2986). 28 décembre 2026 : section
 // « Stagiaires en formation et espace client de leur employeur » (ancre #stagiaires-espace-client). 30 décembre 2026 : section
-// « Personnes qui ont un accès à l'espace client de leur entreprise » (ancre #acces-espace-client). À mettre à jour à chaque révision de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
-const LAST_UPDATED_ISO = "2026-12-30";
+// « Personnes qui ont un accès à l'espace client de leur entreprise » (ancre #acces-espace-client). 1er janvier 2027 : section « Réseau d'apporteurs d'affaires », contrat reporté au CRM
+// et deux usages de plus de l'historique de connexion (PR 5924). À mettre à jour à chaque révision de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
+const LAST_UPDATED_ISO = "2027-01-01";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -66,7 +67,7 @@ export default async function PolitiqueConfidentialite({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
-        lastUpdated={isFr ? "30 décembre 2026" : "December 30, 2026"}
+        lastUpdated={isFr ? "1er janvier 2027" : "January 1, 2027"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           { href: "/sous-processeurs", label: isFr ? "Sous-processeurs" : "Sub-processors" },
@@ -93,7 +94,7 @@ export default async function PolitiqueConfidentialite({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
-        lastUpdated={isFr ? "30 décembre 2026" : "December 30, 2026"}
+        lastUpdated={isFr ? "1er janvier 2027" : "January 1, 2027"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           { href: "/sous-processeurs", label: isFr ? "Sous-processeurs" : "Sub-processors" },

@@ -130,6 +130,7 @@ describe("preparerLien : pièces jointes du lien du contrat à signer", () => {
       titre: "Prime exceptionnelle de décembre",
       periode: "entre le 1er et le 31 décembre 2026",
       reglement: expect.stringContaining("Rien n'est attendu de vous"),
+      premiersPas: null,
     });
   });
 

@@ -88,6 +88,12 @@ describe.skipIf(!jetable)("réseau apporteurs : prospects et rendez-vous sur Pos
 
   beforeAll(async () => {
     reglages();
+    // Le canal est essayé comme après la mise à jour de la mention (`mention-publiee.spec.ts`).
+    const { MENTION_PUBLIEE } = await import("@/server/crm-sync/config");
+    MENTION_PUBLIEE.noms = true;
+    MENTION_PUBLIEE.candidats = true;
+    // Les essais sont datés de 2026 : plancher de « informé » abaissé (éprouvé sur les étapes).
+    (await import("@/server/crm-sync/config")).PLANCHER_INFORMES.setTime(0);
     ({ prisma } = await import("@/lib/prisma"));
     ({ balayerReseauApporteurs: apporteurs } = await import("@/server/crm-sync/reseau-apporteur"));
     ({ balayerCandidatsReseau: candidats, evaluerCandidats: evaluer } =

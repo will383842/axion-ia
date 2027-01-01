@@ -5,12 +5,17 @@
 // imposé, aucun classement, aucune rareté. Aucun challenge, texte refusé par le filtre, table
 // illisible : aucun bloc, et jamais d'erreur — l'e-mail part quand même.
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ findFirst: vi.fn() }));
+const h = vi.hoisted(() => ({ findFirst: vi.fn(), findMany: vi.fn() }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { challengeApporteur: { findFirst: (...a: unknown[]) => h.findFirst(...a) } },
+  prisma: {
+    challengeApporteur: {
+      findFirst: (...a: unknown[]) => h.findFirst(...a),
+      findMany: (...a: unknown[]) => h.findMany(...a),
+    },
+  },
 }));
 
 import { lireChallengeDuMois } from "../challenge-donnees";
@@ -39,6 +44,7 @@ describe("lireChallengeDuMois", () => {
       titre: "Prime exceptionnelle de décembre",
       periode: "entre le 1er et le 31 décembre 2026",
       reglement: REGLEMENT,
+      premiersPas: null,
     });
     // Seuls les challenges PUBLIÉS dont la période couvre le jour de l'envoi sont lus.
     const filtre = h.findFirst.mock.calls[0]?.[0] as { where: Record<string, unknown> };
@@ -154,4 +160,100 @@ describe("bloc « Le challenge du mois » dans l'e-mail du contrat", () => {
     });
     expect(r.text).not.toContain("Le challenge du mois");
   });
+});
+
+describe("« Premiers pas » lu pour l'e-mail du contrat", () => {
+  const PREMIERS_PAS = {
+    titre: "Premiers pas",
+    reglement: "Rien n'est attendu de vous.",
+    statut: "publie",
+    niveau: "demarrage",
+    suspenduLe: null,
+    dureeIndividuelleJours: 100,
+    departAuPlusTotLe: new Date("2026-12-01T00:00:00.000Z"),
+    entrantsJusquAu: new Date("2027-06-30T00:00:00.000Z"),
+    finLe: new Date("2027-12-31T00:00:00.000Z"),
+  };
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED", "");
+    h.findFirst.mockResolvedValue(null);
+    h.findMany.mockResolvedValue([PREMIERS_PAS]);
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("ouvert, aucun challenge du mois : lu, sans le réglage de la page publique", async () => {
+    expect(await lireChallengeDuMois("2026-12-10")).toEqual({
+      premiersPas: { titre: "Premiers pas", dureeJours: 100 },
+    });
+  });
+  it("les deux ouverts : les deux", async () => {
+    h.findFirst.mockResolvedValue(LIGNE);
+    const v = await lireChallengeDuMois("2026-12-10");
+    expect(v?.titre).toBe(LIGNE.titre);
+    expect(v?.premiersPas).toEqual({ titre: "Premiers pas", dureeJours: 100 });
+  });
+  it("suspendu : rien de lui", async () => {
+    h.findMany.mockResolvedValue([{ ...PREMIERS_PAS, suspenduLe: new Date() }]);
+    expect(await lireChallengeDuMois("2026-12-10")).toBeNull();
+  });
+  it("base en panne : rien, rien n'est levé", async () => {
+    h.findFirst.mockRejectedValue(new Error("base en panne"));
+    h.findMany.mockRejectedValue(new Error("base en panne"));
+    await expect(lireChallengeDuMois("2026-12-10")).resolves.toBeNull();
+  });
+  it("interrupteur de l'espace éteint : rien, aucune requête", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "");
+    expect(await lireChallengeDuMois("2026-12-10")).toBeNull();
+    expect(h.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("bloc « Premiers pas » dans l'e-mail du contrat", () => {
+  const base = {
+    contactName: "Claire Martin",
+    dossierUrl: "https://axion-ia.com/apporteur/dossier/x/y",
+  };
+  const premiersPas = { titre: "Premiers pas", dureeJours: 100 };
+  const aPlat = (s: string) => s.replace(/\s+/g, " ");
+
+  it("sans challenge du mois : le bloc seul, sans montant", async () => {
+    const r = await renderEmailTemplate("apporteur-dossier-lien", "fr", {
+      ...base,
+      challengeDuMois: { premiersPas },
+    });
+    const texte = aPlat(r.text);
+    expect(texte).toContain("Pour bien commencer : Premiers pas");
+    expect(texte).toContain(
+      "Pendant vos 100 premiers jours, vos premières Journées IA payées donnent une prime, en plus de la commission. Vos 100 jours commencent le jour où Axion-IA.com signe à son tour votre contrat. Le règlement est dans votre espace.",
+    );
+    expect(texte).not.toContain("Le challenge du mois");
+    expect(texte).not.toContain("€");
+  });
+
+  it("les deux : « Premiers pas » avant « Le challenge du mois »", async () => {
+    const r = await renderEmailTemplate("apporteur-dossier-lien", "fr", {
+      ...base,
+      challengeDuMois: {
+        titre: "Prime exceptionnelle de décembre",
+        periode: "entre le 1er et le 31 décembre 2026",
+        reglement: REGLEMENT,
+        premiersPas,
+      },
+    });
+    const i = r.text.indexOf("Pour bien commencer");
+    expect(i).toBeGreaterThan(-1);
+    expect(r.text.indexOf("Le challenge du mois")).toBeGreaterThan(i);
+  });
+
+  it.each([null, {}, { titre: "x", dureeJours: 0 }, { titre: "x", dureeJours: "100" }])(
+    "charge %j : aucun bloc",
+    async (v) => {
+      const r = await renderEmailTemplate("apporteur-dossier-lien", "fr", {
+        ...base,
+        challengeDuMois: { premiersPas: v },
+      });
+      expect(r.text).not.toContain("Pour bien commencer");
+    },
+  );
 });

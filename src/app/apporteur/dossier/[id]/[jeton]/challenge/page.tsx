@@ -13,6 +13,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { reglementsAAccepter } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { jourEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 import { lireMesPremiersPas } from "@/features/apporteurs-reseau/premiers-pas-espace";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
@@ -30,6 +31,7 @@ import { lireVosChallenges } from "../_v10/challenge/lecture";
 import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnContact";
 import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueChallengeV10 } from "../_v10/VueChallengeV10";
+import { duAu, premierDuMois, TEXTES_CHALLENGE_V10 as TC } from "../_v10/textes-v10/challenge";
 import { VueChallenge } from "../_vues/VueChallenge";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
@@ -143,9 +145,15 @@ export default async function ChallengePage({
               className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
             >
               <h2 className="font-serif text-[22px] font-medium">{c.titre}</h2>
+              {c.suspenduLe ? (
+                <p className="mt-2 font-bold">{TC.suspenduLe(jourEnLettres(c.suspenduLe, true))}</p>
+              ) : c.fini ? (
+                <p className="mt-2 font-bold">
+                  {premierDuMois(TC.fini(jourEnLettres(c.finLe, true)))}
+                </p>
+              ) : null}
               <p className="text-fg-soft mt-2">
-                Votre période : du {c.debutLe.split("-").reverse().join("/")} au{" "}
-                {c.finLe.split("-").reverse().join("/")}. La participation reste libre.
+                Votre période : {duAu(c.debutLe, c.finLe)}. La participation reste libre.
               </p>
               <a
                 href={`${base}/challenge/reglement/${c.id}`}
@@ -158,6 +166,7 @@ export default async function ChallengePage({
           <VueChallenge
             ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
             affiche={affiche}
+            autreMontre={premiersPas.length > 0}
           />
         </>
       )}

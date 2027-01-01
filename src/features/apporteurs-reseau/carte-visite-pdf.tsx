@@ -35,6 +35,7 @@ import { LIBELLES_CARTE, NOMS_FICHIERS_CARTE } from "./carte-visite-libelles";
 import { lireLogo } from "./carte-visite-logo";
 import { PICTO_EMAIL, PICTO_TELEPHONE, TRAIT_ONDULE } from "./carte-visite-pictos";
 import type { FormatCarte, ModeleCarte } from "./carte-visite";
+import { choisirPoliceNom } from "./supports/police-nom/choisir";
 import { poserBoitesImpression, type BoitesPdf } from "./supports/boites-impression";
 
 const PT = 72 / 25.4;
@@ -70,6 +71,46 @@ function enregistrerPolices(): string {
     return MANROPE;
   }
   return "Manrope";
+}
+
+/** La police complète, enregistrée au premier nom qui la demande. */
+const COMPLETE = "ManropeCarteComplete";
+let completePrete = false;
+function enregistrerComplete(police: Buffer): void {
+  if (completePrete) return;
+  const src = `data:font/ttf;base64,${police.toString("base64")}`;
+  Font.register({ family: COMPLETE, fonts: [{ src, fontWeight: 800 }] });
+  completePrete = true;
+}
+
+/** La carte telle qu'elle s'écrit : `nomComplet` quand son nom demande la police complète. */
+type CarteEcrite = ModeleCarte & { readonly nomComplet?: boolean };
+
+/** La règle commune (`supports/police-nom`) : nom courant inchangé, jamais de signe faux. */
+async function ecrireNom(m: ModeleCarte): Promise<CarteEcrite> {
+  const choix = await choisirPoliceNom([...m.prenomLignes, ...m.nomLignes].join(" "), 800);
+  // NFC : un accent saisi à part redevient une seule lettre, même dans la police du dépôt.
+  const nfc = (l: string[]): string[] => l.map((x) => x.normalize("NFC"));
+  if (!choix.complete) {
+    const prenomLignes = nfc(m.prenomLignes);
+    const initiale = ([...(prenomLignes[0] ?? "")][0] ?? "").toLocaleUpperCase("fr-FR");
+    return { ...m, prenomLignes, nomLignes: nfc(m.nomLignes), initiale };
+  }
+  enregistrerComplete(choix.police);
+  const lignes = async (l: string[]): Promise<string[]> =>
+    choix.nom
+      ? (await Promise.all(l.map(async (x) => (await choisirPoliceNom(x, 800)).nom))).filter(
+          Boolean,
+        )
+      : [];
+  const prenomLignes = await lignes(m.prenomLignes);
+  return {
+    ...m,
+    nomComplet: true,
+    prenomLignes,
+    nomLignes: await lignes(m.nomLignes),
+    initiale: ([...(prenomLignes[0] ?? "")][0] ?? "").toLocaleUpperCase("fr-FR"),
+  };
 }
 
 const F = {
@@ -355,9 +396,10 @@ function Trait({
   );
 }
 
-function Recto({ m }: { m: ModeleCarte }) {
+function Recto({ m }: { m: CarteEcrite }) {
   const p = m.palette;
   const pos = { position: "absolute" as const };
+  const policeNom = m.nomComplet ? COMPLETE : F.sans;
   return (
     <View style={{ width: W, height: H }}>
       <FondRecto m={m} />
@@ -375,17 +417,21 @@ function Recto({ m }: { m: ModeleCarte }) {
           alignItems: "center",
         }}
       >
-        <Text
-          style={{
-            fontFamily: F.serif,
-            fontStyle: "italic",
-            fontSize: 46,
-            lineHeight: 1,
-            color: p.nuit,
-          }}
-        >
-          {txt(m.initiale)}
-        </Text>
+        {m.initiale ? (
+          <Text
+            style={{
+              // Fraunces n'a que le latin courant : l'initiale suit la police du nom.
+              ...(m.nomComplet
+                ? { fontFamily: COMPLETE, fontWeight: 800 as const }
+                : { fontFamily: F.serif, fontStyle: "italic" as const }),
+              fontSize: 46,
+              lineHeight: 1,
+              color: p.nuit,
+            }}
+          >
+            {txt(m.initiale)}
+          </Text>
+        ) : null}
       </View>
       {/* Identité : prénom 22 pt et trait ondulé, nom 13 pt (9,5 pt si long). */}
       <View style={{ ...pos, left: cx(5.2), bottom: cx(13.2), width: mm(52) }}>
@@ -394,7 +440,7 @@ function Recto({ m }: { m: ModeleCarte }) {
             <Text
               key={i}
               style={{
-                fontFamily: F.sans,
+                fontFamily: policeNom,
                 fontWeight: 800,
                 fontSize: m.taillePrenom,
                 letterSpacing: -0.045 * m.taillePrenom,
@@ -417,7 +463,7 @@ function Recto({ m }: { m: ModeleCarte }) {
           <Text
             key={i}
             style={{
-              fontFamily: F.sans,
+              fontFamily: policeNom,
               fontWeight: 800,
               fontSize: m.tailleNom,
               letterSpacing: -0.03 * m.tailleNom,
@@ -629,7 +675,7 @@ function Verso({ m }: { m: ModeleCarte }) {
   );
 }
 
-function FaceCarte({ m, face }: { m: ModeleCarte; face: Face }) {
+function FaceCarte({ m, face }: { m: CarteEcrite; face: Face }) {
   enregistrerPolices();
   return face === "recto" ? <Recto m={m} /> : <Verso m={m} />;
 }
@@ -647,7 +693,7 @@ const FACES: Record<FormatCarte, readonly Face[]> = {
   complet: ["recto", "verso"],
 };
 
-export function DocumentCarte({ modele, format }: { modele: ModeleCarte; format: FormatCarte }) {
+export function DocumentCarte({ modele, format }: { modele: CarteEcrite; format: FormatCarte }) {
   return (
     <Document {...META}>
       {FACES[format].map((face) => (
@@ -665,7 +711,8 @@ export async function rendreCartePdf(
   /** « fini » : 85 × 55, à couper chez soi. */
   boites: BoitesPdf = "imprimeur",
 ): Promise<Buffer> {
-  const pdf = await enBuffer(<DocumentCarte modele={modele} format={format} />);
+  const ecrit = await ecrireNom(modele);
+  const pdf = await enBuffer(<DocumentCarte modele={ecrit} format={format} />);
   return poserBoitesImpression(pdf, CARTE.fp, boites);
 }
 
