@@ -45,14 +45,51 @@ const motsDe = (libelle: string): string[] =>
     .filter(Boolean)
     .map((m) => (m.length >= 4 ? m.replace(/[sx]$/, "") : m));
 
-/** Positions où le libellé est écrit, mots entiers et dans l'ordre. */
-function mentions(phrase: string, mots: ReadonlyArray<string>): Array<[number, number]> {
+interface Libelle {
+  readonly mots: ReadonlyArray<string>;
+  /** Ce que le libellé écrit lui-même entre le mot `i` et le suivant. */
+  readonly entre: ReadonlyArray<string>;
+}
+
+const libelleDe = (libelle: string): Libelle => ({
+  mots: motsDe(libelle),
+  entre: plier(libelle)
+    .split(/[\p{L}\p{N}]+/u)
+    .slice(1, -1),
+});
+
+const echappe = (signes: string) => signes.replace(/[\\\]^-]/g, "\\$&");
+
+/**
+ * Positions où le libellé est écrit, mots entiers et dans l'ordre. Entre deux mots : des blancs, ou
+ * la ponctuation que le libellé écrit lui-même à cet endroit ; jamais un autre mot.
+ */
+function mentions(phrase: string, { mots, entre }: Libelle): Array<[number, number]> {
   if (mots.length === 0) return [];
-  const motif = new RegExp(
-    `(?<![\\p{L}\\p{N}])${mots.map((m) => `${m}[sx]?`).join("\\s+")}(?![\\p{L}\\p{N}])`,
-    "gu",
-  );
+  const source = mots
+    .map((m, i) => {
+      if (i === 0) return `${m}[sx]?`;
+      const signes = [...new Set((entre[i - 1] ?? "").replace(/\s/g, ""))].join("");
+      const saut = signes === "" ? "\\s+" : `[\\s${echappe(signes)}]+`;
+      return `${saut}${m}[sx]?`;
+    })
+    .join("");
+  const motif = new RegExp(`(?<![\\p{L}\\p{N}])${source}(?![\\p{L}\\p{N}])`, "gu");
   return [...phrase.matchAll(motif)].map((m) => [m.index, m.index + m[0].length]);
+}
+
+const PARENTHESE_FINALE = /\s*\([^()]*\)\s*$/u;
+
+const contient = (long: ReadonlyArray<string>, court: ReadonlyArray<string>): boolean =>
+  long.some((_, i) => court.every((m, j) => long[i + j] === m));
+
+/** Le libellé sans sa parenthèse finale, s'il n'est qu'à lui ; `null` sinon. */
+function raccourci(noms: ReadonlyArray<string>, rang: number): Libelle | null {
+  const nom = noms[rang]!;
+  if (!PARENTHESE_FINALE.test(nom)) return null;
+  const court = libelleDe(nom.replace(PARENTHESE_FINALE, ""));
+  const partage = noms.some((autre, i) => i !== rang && contient(motsDe(autre), court.mots));
+  return court.mots.length === 0 || partage ? null : court;
 }
 
 function cellule(texte: string): Cellule | null {
@@ -85,44 +122,100 @@ interface Mention {
   readonly rang: number;
   readonly debut: number;
   readonly fin: number;
+  /** Début de la parenthèse finale, quand le libellé est cité avec elle. */
+  readonly parenthese?: number;
 }
 
+/** Les mentions d'un libellé, entier ou sans sa parenthèse finale. */
+function mentionsDuLibelle(phrase: string, noms: ReadonlyArray<string>, rang: number): Mention[] {
+  const entieres = mentions(phrase, libelleDe(noms[rang]!));
+  const court = raccourci(noms, rang);
+  const courtes = court === null ? [] : mentions(phrase, court);
+  return [
+    ...entieres.map(([debut, fin]) => {
+      const parenthese = courtes.find((c) => c[0] === debut)?.[1];
+      return { rang, debut, fin, ...(parenthese === undefined ? {} : { parenthese }) };
+    }),
+    ...courtes
+      .filter(([debut]) => !entieres.some((e) => e[0] === debut))
+      .map(([debut, fin]) => ({ rang, debut, fin })),
+  ];
+}
+
+const plusLongue = (m: Mention, autres: ReadonlyArray<Mention>): boolean =>
+  autres.some((x) => x.debut <= m.debut && x.fin >= m.fin && x.fin - x.debut > m.fin - m.debut);
+
 /**
- * Les lignes citées, par leur libellé entier ou par leur premier mot s'il n'est qu'à elles. Une
- * mention comprise dans une plus longue (« marge » dans « marge nette ») ne compte pas.
+ * Les lignes citées, par leur libellé (entier ou sans sa parenthèse finale) ou par leur premier mot
+ * s'il n'est qu'à elles. Une mention comprise dans une plus longue (« marge » dans « marge nette »)
+ * ne compte pas.
  */
 function lignesCitees(phrase: string, t: TableauLu): Mention[] {
-  const premiers = t.lignes.map((l) => motsDe(l.nom)[0]);
-  const toutes = t.lignes.flatMap((l, rang) => {
-    let trouvees = mentions(phrase, motsDe(l.nom));
+  const noms = t.lignes.map((l) => l.nom);
+  const premiers = noms.map((n) => motsDe(n)[0]);
+  const toutes = noms.flatMap((_, rang) => {
+    const trouvees = mentionsDuLibelle(phrase, noms, rang);
     const tete = premiers[rang];
     if (
       trouvees.length === 0 &&
       tete !== undefined &&
       premiers.filter((p) => p === tete).length === 1
     )
-      trouvees = mentions(phrase, [tete]);
-    return trouvees.map(([debut, fin]) => ({ rang, debut, fin }));
+      return mentions(phrase, { mots: [tete], entre: [] }).map(([debut, fin]) => ({
+        rang,
+        debut,
+        fin,
+      }));
+    return trouvees;
   });
-  return toutes.filter(
-    (m) =>
-      !toutes.some(
-        (x) => x.debut <= m.debut && x.fin >= m.fin && x.fin - x.debut > m.fin - m.debut,
-      ),
+  return toutes.filter((m) => !plusLongue(m, toutes));
+}
+
+/** Les colonnes citées. « Années suivantes » écrit dans le libellé d'une ligne n'en est pas une. */
+function colonnesCitees(phrase: string, t: TableauLu, lignes: ReadonlyArray<Mention>): Mention[] {
+  return t.colonnes
+    .flatMap((_, rang) => mentionsDuLibelle(phrase, t.colonnes, rang))
+    .filter((m) => !plusLongue(m, lignes));
+}
+
+/** `signes` où chaque mention est remplacée par `par`, à longueur égale. */
+function masquer(texte: string, cites: ReadonlyArray<Mention>, par: string): string {
+  const signes = texte.split("");
+  for (const { debut, fin } of cites) signes.fill(par, debut, fin);
+  return signes.join("");
+}
+
+/**
+ * La phrase où les libellés réellement cités (entiers ou sans leur parenthèse finale) sont remplacés
+ * par des « x » : leurs majuscules ne sont pas des noms propres.
+ */
+export function masquerLibellesCites(phrase: string, t: TableauLu): string {
+  const texte = phrase.normalize("NFKC");
+  const plie = plier(texte);
+  const cites = [t.lignes.map((l) => l.nom), t.colonnes].flatMap((noms) =>
+    noms.flatMap((_, rang) => mentionsDuLibelle(plie, noms, rang)),
   );
+  return masquer(texte, cites, "x");
+}
+
+/** La phrase sans la parenthèse des libellés de ligne recopiés en entier : une formule, pas un propos. */
+export function sansParenthesesCitees(phrase: string, t: TableauLu): string {
+  const texte = phrase.normalize("NFKC");
+  const cites = lignesCitees(plier(texte), t).flatMap((m) =>
+    m.parenthese === undefined ? [] : [{ ...m, debut: m.parenthese }],
+  );
+  return masquer(texte, cites, " ");
 }
 
 /** La phrase sans les libellés de colonnes cités, d'au moins deux mots (« avec l'IA »). */
 export function sansColonnesCitees(phrase: string, t: TableauLu): string {
   const texte = phrase.normalize("NFKC");
   const plie = plier(texte);
-  const signes = texte.split("");
-  for (const c of t.colonnes) {
-    const mots = motsDe(c);
-    if (mots.length < 2) continue;
-    for (const [debut, fin] of mentions(plie, mots)) signes.fill(" ", debut, fin);
-  }
-  return signes.join("");
+  // Un seul mot (« Automatisation (option) » cité sans sa parenthèse) reste jugé comme un propos.
+  const cites = t.colonnes
+    .flatMap((_, rang) => mentionsDuLibelle(plie, t.colonnes, rang))
+    .filter((m) => motsDe(plie.slice(m.debut, m.fin)).length >= 2);
+  return masquer(texte, cites, " ");
 }
 
 /** Ce qui change de colonne : la ponctuation forte, ou un mot qui oppose ou enchaîne. */
@@ -135,14 +228,27 @@ function cout(phrase: string, debut: number, fin: number, c: Mention): number {
   return (entre.match(SEPARATEUR)?.length ?? 0) * 1000 + entre.length;
 }
 
-/** La colonne citée au plus près du montant, sans franchir de séparateur si une autre ne le fait pas. */
+/** Ce qui peut seul séparer un montant de SA colonne écrite après lui (« € dans la colonne « »). */
+const COLLEE =
+  /^\s*(?:€\s*)?(?:(?:ht|ttc|par an|par mois)\s+)?(?:(?:dans|sous) la colonne\s*|\(\s*(?:colonne\s*)?|(?:pour |en )?(?:la |les )?)?[«"“\s]*$/u;
+
+/**
+ * La colonne d'un montant : celle écrite collée après lui ; sinon la plus proche. Une colonne placée
+ * après un séparateur ET suivie d'un autre montant ouvre la proposition suivante : elle passe après.
+ */
 function colonneProche(
   phrase: string,
   debut: number,
   fin: number,
   citees: ReadonlyArray<Mention>,
 ): number | null {
-  const c = (m: Mention) => cout(phrase, debut, fin, m);
+  const collee = citees.find((m) => m.debut >= fin && COLLEE.test(phrase.slice(fin, m.debut)));
+  if (collee !== undefined) return collee.rang;
+  const c = (m: Mention) => {
+    const brut = cout(phrase, debut, fin, m);
+    const suivante = m.debut >= fin && brut >= 1000 && /\d/.test(phrase.slice(m.fin));
+    return suivante ? brut + 1_000_000 : brut;
+  };
   return [...citees].sort((x, y) => c(x) - c(y))[0]?.rang ?? null;
 }
 
@@ -186,10 +292,10 @@ export function lirePhraseDansTableau(phrase: string, t: TableauLu): Lecture {
   const texte = phrase.normalize("NFKC");
   const plie = plier(texte);
   const nommees = lignesCitees(plie, t);
-  const citees = t.colonnes.flatMap((c, rang) =>
-    mentions(plie, motsDe(c)).map(([debut, fin]) => ({ rang, debut, fin })),
-  );
-  const ecartDit = ECART.test(plie);
+  const citees = colonnesCitees(plie, t, nommees);
+  // Les mots et la ponctuation D'UN LIBELLÉ cité ne séparent rien et ne disent aucun écart.
+  const hors = masquer(plie, [...nommees, ...citees], "_");
+  const ecartDit = ECART.test(hors);
   if (nommees.length === 0 && !ecartDit) return "autre";
   const strict = nommees.length > 0 && citees.length > 0;
   const unites = new Set(
@@ -201,26 +307,37 @@ export function lirePhraseDansTableau(phrase: string, t: TableauLu): Lecture {
   for (const n of nombres) {
     const unite = n.cle.replace(/^[\d.]+/, "");
     // Un montant seul est tenu au tableau ; une quantité ou un pourcentage garde l'ancien contrôle.
+    // Un montant écrit DANS la parenthèse d'un libellé recopié n'est pas un résultat.
+    if (
+      nommees.some(
+        (m) => m.parenthese !== undefined && n.position >= m.parenthese && n.position < m.fin,
+      )
+    )
+      continue;
     if (n.cle.startsWith("txt:") || !unites.has(unite) || !/€/.test(unite)) {
       horsTableau += 1;
       continue;
     }
     const fin = plie.indexOf("€", n.position) + 1;
-    const avant = plie.slice(Math.max(0, n.position - 45), n.position);
-    const apres = plie.slice(fin, fin + 24);
+    const avant = hors.slice(Math.max(0, n.position - 45), n.position);
+    const apres = hors.slice(fin, fin + 24);
     const marqueAvant = ECART_AVANT.exec(avant)?.[0];
     const marqueApres = ECART_APRES.exec(apres)?.[0];
     const seulEcart = marqueAvant !== undefined || marqueApres !== undefined;
     const sens = `${marqueAvant ?? ""} ${marqueApres ?? ""}`;
-    const colonne = colonneProche(plie, n.position, fin, citees);
-    const rang = ligneProche(plie, n.position, fin, nommees);
+    const colonne = colonneProche(hors, n.position, fin, citees);
+    // « −10 800 € » n'est pas « 10 800 € » : le signe collé au montant est lu.
+    const ecrit = /(?<![\p{L}\p{N}])(?:[-−]|− )$/u.test(texte.slice(0, n.position))
+      ? -n.valeur
+      : n.valeur;
+    const rang = ligneProche(hors, n.position, fin, nommees);
     // Sans ligne nommée (écart seul), toutes sont lues ; en cas de doute, aucune.
     const lignes = nommees.length === 0 ? t.lignes : t.lignes.filter((_, i) => i === rang);
     const admis = lignes.some((l) =>
       l.cellules.some((c, i) => {
         if (c === null || c.unite !== unite || (colonne !== null && i !== colonne)) return false;
-        if (!seulEcart && pareil(c.valeur, n.valeur)) return true;
-        if (!seulEcart && !ecartDit) return false;
+        if (!seulEcart && pareil(c.valeur, ecrit)) return true;
+        if (ecrit < 0 || (!seulEcart && !ecartDit)) return false;
         return l.cellules.some(
           (autre, j) =>
             j !== i &&

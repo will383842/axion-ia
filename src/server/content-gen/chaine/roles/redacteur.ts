@@ -51,6 +51,7 @@ import {
   chiffresAdmis,
   chiffresDeLIntertitre,
   chiffresPosesDansLExemple,
+  calculesDeLExemple,
   marquerBlocsExemple,
   cleAdmise,
   refuseLAdmission,
@@ -144,7 +145,7 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
   "Droit : d'une règle, n'écris que ce que dit le dossier de preuves, avec ses conditions et ses seuils. S'il ne donne qu'un titre d'article ou de chapitre, n'en tire aucune conséquence et n'en fais pas une section (sous un H2 imposé : reformule-le comme dit plus haut). Loi ou norme : texte officiel (dossier ou reperes-droit), jamais un cabinet seul ; sinon nomme la source secondaire. L'avis d'un cabinet privé sur une loi est attribué à ce cabinet, jamais présenté comme la règle. Toute source nommée porte son lien du dossier, FAQ comprise. Ne parle jamais au lecteur du dossier, du brief ni des consignes ; dis quel texte vérifier et auprès de qui.",
   "Prudence : pas de « la plupart des entreprises », « beaucoup de » ou « souvent » présentés comme un constat sans source du dossier : écris « si votre atelier… » ou « vérifiez si… ». Pas de résultat certain (« vous gardez le contrat », « votre trésorerie suit ») : un effet au conditionnel ou lié à une condition. Garde ta position tranchée, sans qu'une autre section la contredise ; un tableau « qui fait quoi » donne les mêmes acteurs et les mêmes tâches que le texte.",
-  "Exemple chiffré : « Exemple type, non tiré d'un client réel. », un paragraphe « Hypothèses de calcul : » qui porte les chiffres de départ (jamais sans chiffre), puis un même tableau pour le cas de départ et le cas proposé, colonnes « sans l'IA » et « avec l'IA » (ou bon et mauvais cas) : prix, coût et marge, hypothèses puis résultats ; compte le coût de la solution elle-même (celui de l'outil posé en hypothèse). Argent encaissé et heures rendues sur des lignes séparées, sans jamais présenter un temps rendu comme de l'argent encaissé ; quantités entières arrondies au-dessus ; écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul. Deux choix comparés : les coûts des deux côtés, ou « à demander au fournisseur ». Juste après le tableau, UNE phrase annonce le résultat en nommant sa ligne et sa colonne, comme le résultat de cet exemple, jamais une promesse. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, aucun fait du dossier ne contredit le tableau.",
+  "Exemple chiffré : « Exemple type, non tiré d'un client réel. », un paragraphe « Hypothèses de calcul : » qui porte les chiffres de départ (jamais sans chiffre), puis un même tableau pour le cas de départ et le cas proposé, colonnes « sans l'IA » et « avec l'IA » (ou bon et mauvais cas) : prix, coût et marge, hypothèses puis résultats ; compte le coût de la solution elle-même (celui de l'outil posé en hypothèse). Argent encaissé et heures rendues sur des lignes séparées, sans jamais présenter un temps rendu comme de l'argent encaissé ; quantités entières arrondies au-dessus ; écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul. Deux choix comparés : les coûts des deux côtés, ou « à demander au fournisseur ». Juste après le tableau, UNE phrase annonce le résultat d'UNE seule ligne, en nommant sa ligne et sa colonne : recopie le libellé de la ligne (sa parenthèse finale peut être omise) et nomme la colonne de chaque montant, comme le résultat de cet exemple, jamais une promesse ; les autres phrases de la section ne reprennent aucun nombre du tableau. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, aucun fait du dossier ne contredit le tableau.",
   "Si le titre porte un lieu, nomme-le dans l'introduction et dis en une phrase concrète ce que cela change pour le lecteur (type d'entreprises, métier dominant), sans chiffre ni fait inventé, jamais « comme ailleurs ».",
   "Ne coupe pas la fin d'une phrase de source qui en limite la portée, et ne tire d'une source ni obligation, ni « suffit », ni « donc » qu'elle ne dit pas.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
@@ -152,6 +153,10 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   CONSIGNE_GUILLEMETS,
   'Réponds uniquement par un objet JSON : {"directAnswer": "...", "bodyHtml": "...", "faq": [{"question": "...", "answer": "..."}]}.',
 ].join("\n\n");
+
+/** Renvoi d'un chiffre calculé de l'exemple : comment l'écrire pour qu'il soit admis. */
+const ECRIRE_LE_RESULTAT =
+  "l'écrire dans la seule phrase juste sous le tableau, qui recopie le libellé d'UNE ligne et nomme la colonne de chaque montant (« la ligne « … » donne … dans la colonne « … » ») ; ailleurs, ne pas le reprendre";
 
 /** Plafonds de sortie des appels du rédacteur, repris tels quels par la correction JSON. */
 const MAX_TOKENS_REDACTION = 9000;
@@ -240,6 +245,7 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
     html: string | null,
     contexte: string = texte,
     admis?: ReadonlySet<string>,
+    calcules?: ReadonlySet<string>,
   ) => {
     const permis =
       admis && !refuseLAdmission(html ?? texte, editeurs) ? chiffresAdmis(texte, admis) : undefined;
@@ -260,7 +266,9 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
       if (!proprietaires) {
         defauts.push({
           probleme: "chiffre_hors_dossier",
-          attendu: `Retirer le chiffre « ${n.cle} » ou le sourcer dans le dossier`,
+          attendu: calcules?.has(cleAdmise(n))
+            ? `Le chiffre « ${n.cle} » vient de l'exemple : ${ECRIRE_LE_RESULTAT}`
+            : `Retirer le chiffre « ${n.cle} » ou le sourcer dans le dossier`,
         });
         continue;
       }
@@ -392,8 +400,11 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
     html: string | null,
     section: Correction["section"],
     admis?: ReadonlySet<string>,
+    segs?: ReadonlyArray<string>,
   ) => {
-    for (const d of controlerChiffres(texte, html, texte, admis)) pb.push({ section, ...d });
+    const calcules = segs && calculesDeLExemple(segs, texte);
+    for (const d of controlerChiffres(texte, html, texte, admis, calcules))
+      pb.push({ section, ...d });
   };
   verifierSegment(a.directAnswer, null, "directAnswer");
   for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
@@ -410,13 +421,13 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
       if (hypotheses[k] && !porteUnPrixMaison(sansBalises(seg))) return;
       const titre = /^<h2[^>]*>[\s\S]*?<\/h2>/i.exec(seg)?.[0];
       if (titre === undefined) {
-        verifierSegment(sansBalises(seg), seg, section, poses);
+        verifierSegment(sansBalises(seg), seg, section, poses, segs);
         return;
       }
       const admis = new Set([...poses, ...chiffresDeLIntertitre(intitule)]);
       verifierSegment(sansBalises(titre), titre, section, admis);
       const suite = seg.slice(titre.length);
-      verifierSegment(sansBalises(suite), suite, section, poses);
+      verifierSegment(sansBalises(suite), suite, section, poses, segs);
     });
   };
   sections.forEach((s, i) => verifierSegments(segmenter(s), i));
