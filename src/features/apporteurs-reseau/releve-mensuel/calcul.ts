@@ -19,7 +19,7 @@ import {
   jourParis,
 } from "../autofacture-donnees";
 import { estPrimeChallenge, precisionDePrime } from "../prime-challenge";
-import { PALIERS_FORMATION } from "../regles";
+import { PALIERS_FORMATION, PALIER_JOURNEE_IA } from "../regles";
 import { jsonCanonique } from "./empreinte";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
 import {
@@ -128,6 +128,8 @@ function detailPrime(p: PrimeExpliquee): string {
 function prestation(c: CommissionLue): string | null {
   if (primeExpliquee(c) && c.prime) return detailPrime(c.prime);
   if (c.parrainage) return LIBELLE_PARRAINAGE;
+  // Comme sur l'autofacture : le palier l'emporte sur l'activité lue sur la facture du client.
+  if (c.palier === PALIER_JOURNEE_IA) return "Journée IA";
   const palier = PALIERS_FORMATION.find((p) => p.id === c.palier);
   if (palier) return palier.libelle;
   return PRESTATION_PAR_ACTIVITE[c.activite] ?? "Prestation";

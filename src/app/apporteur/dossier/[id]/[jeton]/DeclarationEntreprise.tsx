@@ -122,6 +122,7 @@ export function DeclarationEntreprise({
   prerempli,
   depuisCarnet,
   replie = false,
+  aideRepliee = false,
   confirmation,
   sansTitre = false,
 }: {
@@ -131,6 +132,8 @@ export function DeclarationEntreprise({
   sansTitre?: boolean;
   /** Liste des déclarations au-dessus : « Comment ça se passe » passe sous le formulaire, repliée (<details>). */
   replie?: boolean;
+  /** « Comment ça se passe » fermé par défaut, sans changer sa place : le premier champ remonte. */
+  aideRepliee?: boolean;
   id: string;
   jeton: string;
   /** Lignes de « Comment ça se passe », calculées par la page (jamais écrites ici). */
@@ -299,27 +302,28 @@ export function DeclarationEntreprise({
     });
   }
 
-  const aide = replie ? (
-    <details className="bg-sand mt-4 rounded-xl p-3 text-[18px] leading-relaxed">
-      <summary className="focus-visible:outline-terracotta min-h-[44px] cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
-        {T.commentTitre}
-      </summary>
-      <ul className="mt-1 grid gap-1">
-        {lignesComment.map((l) => (
-          <li key={l}>• {l}</li>
-        ))}
-      </ul>
-    </details>
-  ) : (
-    <div className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed">
-      <p className="font-bold">{T.commentTitre}</p>
-      <ul className="mt-1 grid gap-1">
-        {lignesComment.map((l) => (
-          <li key={l}>• {l}</li>
-        ))}
-      </ul>
-    </div>
-  );
+  const aide =
+    replie || aideRepliee ? (
+      <details data-comment="" className="bg-sand mt-4 rounded-xl p-3 text-[18px] leading-relaxed">
+        <summary className="focus-visible:outline-terracotta min-h-[44px] cursor-pointer font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
+          {T.commentTitre}
+        </summary>
+        <ul className="mt-1 grid gap-1">
+          {lignesComment.map((l) => (
+            <li key={l}>• {l}</li>
+          ))}
+        </ul>
+      </details>
+    ) : (
+      <div className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed">
+        <p className="font-bold">{T.commentTitre}</p>
+        <ul className="mt-1 grid gap-1">
+          {lignesComment.map((l) => (
+            <li key={l}>• {l}</li>
+          ))}
+        </ul>
+      </div>
+    );
 
   if (recue) {
     return (

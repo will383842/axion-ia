@@ -234,6 +234,11 @@ li[aria-busy] p.truncate {
     padding: 1.25rem;
   }
 }
+/* `display: flex` ci-dessus l'emporte sur « hidden » : on le rétablit, sauf pour la rubrique visée par l'ancre. */
+[data-cadre-v10] .sb-bloc.hidden:not(:target),
+[data-cadre-v10] .sb-bloc[hidden] {
+  display: none;
+}
 [data-cadre-v10] .sb-bloc h2:not(.sb-titre-page) {
   font-size: var(--sb-carte);
   line-height: 1.15;
@@ -1163,6 +1168,14 @@ li[aria-busy] p.truncate {
 [data-cadre-v10] [data-vue-b] details[open] > summary::after {
   top: 1.5rem;
   transform: rotate(-135deg);
+}
+
+/* « Comment ça se passe » : le chevron ci-dessus suffit, sans le triangle du navigateur. */
+[data-cadre-v10] [data-vue-b] details[data-comment] > summary {
+  list-style: none;
+}
+[data-cadre-v10] [data-vue-b] details[data-comment] > summary::-webkit-details-marker {
+  display: none;
 }
 
 /* Les autres replis sans dessin à eux : le même signe, à la place du triangle du navigateur. */
