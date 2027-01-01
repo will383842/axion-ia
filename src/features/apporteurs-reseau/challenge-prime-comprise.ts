@@ -18,11 +18,9 @@ import { alerteInterne } from "./alerte-interne";
 import {
   primeFermeeParUnePersonne,
   type JourneeLue,
-  type RecomptePrime,
   type recompterPrime,
 } from "./challenge-constat";
 import {
-  jourAtteint,
   lirePaliers,
   lirePaliersDeLaVersion,
   niveauDe,
@@ -341,23 +339,6 @@ async function resteVire(apporteurId: string, challengeId: string): Promise<numb
   }, 0);
 }
 
-/** Deux comptes d'une même personne réunis : une vente présente dans les deux compte une fois. */
-function reunirComptes(a: RecomptePrime, b: RecomptePrime, seuil: number): RecomptePrime {
-  const parFacture = new Map<string, RecomptePrime["preuves"][number]>();
-  for (const p of [...a.preuves, ...b.preuves]) {
-    const deja = parFacture.get(p.factureId);
-    if (!deja || p.journees > deja.journees) parFacture.set(p.factureId, p);
-  }
-  const preuves = [...parFacture.values()].sort((x, y) =>
-    x.jourFacture.localeCompare(y.jourFacture),
-  );
-  return {
-    preuves,
-    nbJournees: preuves.reduce((n, p) => n + p.journees, 0),
-    atteintLe: jourAtteint(preuves, seuil),
-  };
-}
-
 /** J : ce que vaut la prime du mois pour cette personne ; `null` si ses niveaux ne se lisent pas. */
 async function primeDuMois(
   autre: ChallengeDuMois,
@@ -380,10 +361,9 @@ async function primeDuMois(
     seuil,
     fenetreEnregistree: prime ? fenetreDeLaPrime(prime) : null,
   };
-  // Une prime créée à la main compte ses pièces ET les ventes du mois : réunies, chaque vente une fois.
+  // Une prime créée à la main compte aussi sur ses pièces : le plus haut des deux comptes.
   const pieces = prime?.creeePar ? [...journeesDesPreuves(prime.preuves).keys()] : null;
-  const retablie = estPrimeRetablie(prime?.motif);
-  let brut = await recompter(regle, apporteurId, retablie, ventes);
+  const comptes = [regle];
   if (pieces) {
     const numeros = (
       await prisma.factureFormation.findMany({
@@ -391,11 +371,14 @@ async function primeDuMois(
         select: { numero: true },
       })
     ).map((f) => f.numero);
-    const desPieces = await recompter({ ...regle, pieces: numeros }, apporteurId, retablie, ventes);
-    brut = reunirComptes(brut, desPieces, seuil);
+    comptes.push({ ...regle, pieces: numeros } as typeof regle);
   }
-  const r = await recompteDeLaPrimeValidee(brut, apporteurId, autre.reglement, seuil);
-  const niveau = palierAtteint(paliers, r.nbJournees)?.montantHtCents ?? 0;
+  let niveau = 0;
+  for (const c of comptes) {
+    const brut = await recompter(c, apporteurId, estPrimeRetablie(prime?.motif), ventes);
+    const r = await recompteDeLaPrimeValidee(brut, apporteurId, autre.reglement, seuil);
+    niveau = Math.max(niveau, palierAtteint(paliers, r.nbJournees)?.montantHtCents ?? 0);
+  }
   return Math.max(vire, niveau);
 }
 

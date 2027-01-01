@@ -538,34 +538,44 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
     expect(await clic).toMatchObject({ ok: true });
   }
 
-  it("prime du mois créée à la main : ses pièces et ses ventes du mois se réunissent", async () => {
-    const p = await personne();
-    await commande(p, 3, J("03", "10"), J("03", "20"));
-    const avant = await commande(p, 2, J("02", "10"), J("02", "20"));
-    await prisma.challengePrime.create({
-      data: {
-        challengeId: mensuel,
+  it.each([
+    // Les ventes du mois l'emportent : 3 valent 130, la pièce de 2 ne vaut rien et ne s'ajoute pas.
+    { journeesPieces: 2, attendu: 13_000 },
+    // Les pièces l'emportent : 5 valent 470, les 3 ventes du mois ne s'ajoutent pas.
+    { journeesPieces: 5, attendu: 47_000 },
+  ])(
+    "prime du mois créée à la main : le plus haut des deux comptes ($journeesPieces)",
+    async ({ journeesPieces, attendu }) => {
+      const p = await personne();
+      await commande(p, 3, J("03", "10"), J("03", "20"));
+      const avant = await commande(p, journeesPieces, J("02", "10"), J("02", "20"));
+      await prisma.challengePrime.create({
+        data: {
+          challengeId: mensuel,
+          apporteurId: p.id,
+          statut: "a_valider",
+          creeePar: h.admin,
+          motif: "[à la main] essai",
+          atteintLe: D(J("03", "10"), "00:00"),
+          nbJournees: journeesPieces,
+          preuves: [
+            { factureId: avant.facture.id, numero: avant.facture.numero, journees: journeesPieces },
+          ],
+          palierRang: 1,
+          montantHtCents: 13_000,
+        },
+      });
+      const r = await (
+        await import("@/features/apporteurs-reseau/challenge-prime-comprise")
+      ).lirePrimeCompriseDe({
+        challenge: await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: demarrage } }),
         apporteurId: p.id,
-        statut: "a_valider",
-        creeePar: h.admin,
-        motif: "[à la main] essai",
-        atteintLe: D(J("03", "10"), "00:00"),
-        nbJournees: 2,
-        preuves: [{ factureId: avant.facture.id, numero: avant.facture.numero, journees: 2 }],
-        palierRang: 1,
-        montantHtCents: 13_000,
-      },
-    });
-    const r = await (
-      await import("@/features/apporteurs-reseau/challenge-prime-comprise")
-    ).lirePrimeCompriseDe({
-      challenge: await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: demarrage } }),
-      apporteurId: p.id,
-      aujourdhui: J("04", "20"),
-      recompter: constat.recompterPrime,
-    });
-    expect(r).toMatchObject({ etat: "lue", primeHtCents: 47_000 });
-  });
+        aujourdhui: J("04", "20"),
+        recompter: constat.recompterPrime,
+      });
+      expect(r).toMatchObject({ etat: "lue", primeHtCents: attendu });
+    },
+  );
 
   it("première validation à un niveau visé : pas avant le 10 qui suit la fin de l'attente", async () => {
     const p = await personne();
