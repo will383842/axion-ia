@@ -240,6 +240,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Les fiches de supports apparaissent dans « Mes supports ».",
   },
   {
+    nom: "APPORTEUR_CATALOGUE_2027_ENABLED",
+    libelle: "Catalogue 2027",
+    effet:
+      "Le nouvel espace montre le catalogue de 48 pages au nom de l'apporteur, en tête de « Mes supports ». Sans effet tant que le fichier n'est pas déposé.",
+  },
+  {
     nom: "APPORTEUR_FLYERS_PRIX_ENABLED",
     libelle: "Flyers avec un prix",
     effet:
