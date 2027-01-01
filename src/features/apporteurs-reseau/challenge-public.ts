@@ -5,8 +5,9 @@
  * archivé. La base n'a aucune marque « essai » : un challenge d'essai ne se publie donc jamais sur
  * le vrai site, seulement en bac à sable.
  *
- * Un montant n'est jamais rendu seul : chaque challenge porte ses conditions, et un challenge sans
- * règlement lisible n'est pas rendu du tout. Ne lève jamais : liste vide à la place.
+ * JAMAIS un montant de prime : ni dans le type, ni dans une phrase (`citeUneSomme` écarte le
+ * challenge). Un challenge sans règlement lisible n'est pas rendu du tout. Ne lève jamais : liste vide
+ * à la place.
  */
 import { prisma } from "@/lib/prisma";
 
@@ -18,7 +19,6 @@ import {
   jourParisDe,
   LIBELLE_PRODUIT_PLURIEL,
   lireConditionDePrix,
-  montantEnLettres,
   periodeEnLettres,
   PRODUITS_CHALLENGE,
   type ProduitChallenge,
@@ -30,14 +30,19 @@ import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 /** Un titre public ne promet rien : « garanti » et « offert », accords compris. */
 const TITRE_QUI_PROMET = /(?<!\p{L})(garanti|offert)e?s?(?!\p{L})/iu;
 
+/** Un chiffre suivi d'une monnaie ou de « HT » (espaces insécables comprises, « k » et « M » aussi). */
+const SOMME = /\d\s*(?:[kKM]\s*)?(?:€|(?:HT|EUR|euros?)(?!\p{L}))/u;
+
+/** Garde de sortie de la page publique : une phrase qui cite une somme ne sort jamais. */
+export const citeUneSomme = (phrase: string): boolean => SOMME.test(phrase);
+
 export type ChallengePublic = {
   titre: string;
   /** « AAAA-MM-JJ », jour de Paris, inclus. */
   premierJour: string;
   /** « AAAA-MM-JJ », jour de Paris, inclus. */
   dernierJour: string;
-  paliers: readonly { seuil: number; montantHtCents: number }[];
-  /** À montrer à côté des montants, toujours. */
+  /** À montrer avec le challenge, toujours. Aucune ne cite une somme. */
   conditions: readonly string[];
 };
 
@@ -49,8 +54,7 @@ function conditionsDe(c: {
   dernierJour: string;
   paiementJusquAu: string | null;
   reglement: string;
-  plusieursNiveaux: boolean;
-  prixMinimumCents: number | null;
+  prixMinimum: boolean;
 }): string[] {
   const produits = LIBELLE_PRODUIT_PLURIEL[c.produit];
   return [
@@ -59,16 +63,7 @@ function conditionsDe(c: {
     ...(c.paiementJusquAu
       ? [`Le paiement doit être reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}.`]
       : []),
-    ...(c.plusieursNiveaux
-      ? [
-          "Chaque montant est un total : les niveaux ne s'additionnent pas. La prime est celle du plus haut niveau atteint.",
-        ]
-      : []),
-    ...(c.prixMinimumCents !== null
-      ? [
-          `Une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins ${montantEnLettres(c.prixMinimumCents)} HT.`,
-        ]
-      : []),
+    ...(c.prixMinimum ? ["Un prix minimum peut s’appliquer : il est dans le règlement."] : []),
     // Le visiteur n'a pas d'espace : la phrase de l'encart (`challenge-encart.ts`) est adaptée.
     "Montant hors taxes. La prime est versée si toutes les conditions du règlement sont remplies. Chaque apporteur peut lire le règlement dans son espace : lui seul fait foi.",
     ...(reglementDitNonCumul(c.reglement)
@@ -151,7 +146,12 @@ export async function lirePremiersPasPublic(
   maintenant: Date = new Date(),
 ): Promise<PremiersPasPublic | null> {
   if (!challengesPagePubliqueActifs()) return null;
-  return lirePremiersPasOuverts(jourParisDe(maintenant));
+  const pas = await lirePremiersPasOuverts(jourParisDe(maintenant));
+  if (pas && citeUneSomme(pas.titre)) {
+    ecarter();
+    return null;
+  }
+  return pas;
 }
 
 /** Les challenges publiés dont la période couvre le jour de Paris de `maintenant`, ordre fixe. */
@@ -199,23 +199,16 @@ export async function lireChallengesPublics(
       if (prix?.etat === "douteuse") return ecarter();
       const premierJour = enJour(c.debutLe);
       const dernierJour = enJour(c.finLe);
-      return [
-        {
-          titre: c.titre,
-          premierJour,
-          dernierJour,
-          paliers: niveaux ?? [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
-          conditions: conditionsDe({
-            produit: c.produit as ProduitChallenge,
-            premierJour,
-            dernierJour,
-            paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-            reglement: c.reglement,
-            plusieursNiveaux: niveaux !== undefined,
-            prixMinimumCents: prix?.etat === "minimum" ? prix.cents : null,
-          }),
-        },
-      ];
+      const conditions = conditionsDe({
+        produit: c.produit as ProduitChallenge,
+        premierJour,
+        dernierJour,
+        paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+        reglement: c.reglement,
+        prixMinimum: prix?.etat === "minimum",
+      });
+      if ([c.titre, ...conditions].some(citeUneSomme)) return ecarter();
+      return [{ titre: c.titre, premierJour, dernierJour, conditions }];
     });
   } catch {
     // Table absente, base en panne ou construction sans base : la page publique s'affiche sans bloc.

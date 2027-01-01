@@ -1,22 +1,8 @@
-import { montantEnLettres } from "../../../../src/features/apporteurs-reseau/challenge-regles";
-
 /**
- * Retire du HTML les montants des challenges PUBLIÉS, dans le seul bloc « Challenges du mois ». Tout autre montant,
- * et tout montant hors du bloc, reste en place pour le contrôle. Un montant n'est retiré qu'entier : « 2 000 € » ne
- * mord pas sur « 12 000 € ». Les espaces insécables sont déjà remplacées par l'appelant.
+ * Aucun montant de prime n'est toléré sur la page publique, même celui d'un challenge PUBLIÉ : le HTML est rendu tel
+ * quel au contrôle de l'essai de bout en bout, qui rougit donc sur tout montant autre que la Journée IA et la
+ * commission. Le second argument ne sert plus ; il reste pour l'appelant.
  */
-export function sansMontantsDuChallenge(
-  html: string,
-  publies: ReadonlyArray<{ paliers: ReadonlyArray<{ montantHtCents: number }> }>,
-): string {
-  const montants = publies.flatMap((c) =>
-    c.paliers.map((p) => montantEnLettres(p.montantHtCents).replace(/\s/g, " ")),
-  );
-  return html.replace(/<section[^>]*id="challenges-du-mois"[\s\S]*?<\/section>/, (bloc) =>
-    montants.reduce(
-      (reste, montant) =>
-        reste.replace(new RegExp(`(?<![\\d.,]|\\d )${montant.replace(/\./g, "\\.")}`, "g"), ""),
-      bloc,
-    ),
-  );
+export function sansMontantsDuChallenge(html: string, _publies?: unknown): string {
+  return html;
 }

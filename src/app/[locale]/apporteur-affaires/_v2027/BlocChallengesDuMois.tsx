@@ -1,21 +1,25 @@
 /**
  * Bloc « Des primes en plus » de `/fr/apporteur-affaires` v2027. Composant SERVEUR : aucun JavaScript client.
- * Deux lectures : `lirePremiersPasPublic()` (jamais de montant) et `lireChallengesPublics()` (le challenge du mois).
- * Rien des deux (réglage éteint, rien de publié, base en panne) = le bloc ne rend rien. Un montant n'est jamais affiché sans ses conditions :
- * elles sont toutes dans la même carte, et un challenge sans condition n'est pas rendu. Un titre qui dit « garanti » ou « offert » non plus.
+ * Deux lectures : `lirePremiersPasPublic()` et `lireChallengesPublics()` (le challenge du mois). JAMAIS un montant de prime.
+ * Rien des deux (réglage éteint, rien de publié, base en panne) = le bloc ne rend rien. Un challenge sans condition n'est pas rendu,
+ * ni celui dont le titre dit « garanti » ou « offert », ni celui dont une phrase cite une somme.
  * Classes de la feuille de la page (`public/refonte/pages/landing-apporteurs.css`), aucune règle ajoutée.
  */
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import {
+  citeUneSomme,
   lireChallengesPublics,
   lirePremiersPasPublic,
 } from "@/features/apporteurs-reseau/challenge-public";
-import { jourEnLettres, montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
+import { jourEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 
 export async function BlocChallengesDuMois() {
   const challenges = (await lireChallengesPublics()).filter(
-    (c) => c.conditions.length > 0 && !/garanti|\boffert/i.test(c.titre),
+    (c) =>
+      c.conditions.length > 0 &&
+      !/garanti|\boffert/i.test(c.titre) &&
+      ![c.titre, ...c.conditions].some(citeUneSomme),
   );
   const premiersPas = await lirePremiersPasPublic();
   if (challenges.length === 0 && !premiersPas) return null;
@@ -41,20 +45,9 @@ export async function BlocChallengesDuMois() {
               Du {jourEnLettres(c.premierJour, true)} au {jourEnLettres(c.dernierJour, true)}
             </p>
             <p className="lap-ct">
-              Montant fixe, versé selon le règlement du challenge, seulement pour des Journées IA
-              payées en entier.
+              Une prime s’ajoute à la commission, selon le règlement du challenge, seulement pour
+              des Journées IA payées en entier.
             </p>
-            {c.paliers.map((p) => (
-              <div key={p.seuil}>
-                <p className="lap-n">
-                  <span className="lap-nb">{montantEnLettres(p.montantHtCents)} HT</span>
-                </p>
-                <p className="lap-ct">
-                  À partir de {p.seuil} {p.seuil === 1 ? "Journée IA" : "Journées IA"}, selon les
-                  conditions ci-dessous
-                </p>
-              </div>
-            ))}
             {c.conditions.map((condition) => (
               <p className="lap-detail" key={condition}>
                 {condition}

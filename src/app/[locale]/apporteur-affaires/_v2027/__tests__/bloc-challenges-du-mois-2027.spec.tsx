@@ -1,6 +1,6 @@
 /**
- * Bloc « Challenges du mois » de `/fr/apporteur-affaires` : absent si la liste est vide ; sinon titre, dates, paliers
- * et TOUTES les conditions dans la même carte que les montants ; composant serveur, aucun module client atteint.
+ * Bloc « Challenges du mois » de `/fr/apporteur-affaires` : absent si la liste est vide ; sinon titre, dates et TOUTES
+ * les conditions, JAMAIS un montant de prime ; composant serveur, aucun module client atteint.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -16,7 +16,9 @@ import type { ChallengePublic } from "@/features/apporteurs-reseau/challenge-pub
 
 const lire = vi.hoisted(() => vi.fn());
 const pas = vi.hoisted(() => vi.fn());
-vi.mock("@/features/apporteurs-reseau/challenge-public", () => ({
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/features/apporteurs-reseau/challenge-public", async (original) => ({
+  ...(await original<typeof import("@/features/apporteurs-reseau/challenge-public")>()),
   lireChallengesPublics: lire,
   lirePremiersPasPublic: pas,
 }));
@@ -39,17 +41,12 @@ const MARS: ChallengePublic = {
   titre: "Le challenge de mars",
   premierJour: "2027-03-01",
   dernierJour: "2027-03-31",
-  paliers: [
-    { seuil: 3, montantHtCents: 30_000 },
-    { seuil: 7, montantHtCents: 123_450 },
-  ],
   conditions: ["Condition une de mars.", "Condition deux de mars.", "Condition trois de mars."],
 };
 const HIVER: ChallengePublic = {
   titre: "Le challenge d’hiver",
   premierJour: "2026-12-15",
   dernierJour: "2027-03-15",
-  paliers: [{ seuil: 1, montantHtCents: 200_000 }],
   conditions: ["Condition propre à l’hiver."],
 };
 
@@ -57,6 +54,9 @@ const Mesure = () => null;
 const rendre = async () => renderToStaticMarkup(await BlocChallengesDuMois());
 const docDe = (html: string) => new DOMParser().parseFromString(html, "text/html");
 const texte = (n: Element) => (n.textContent ?? "").replace(/[\u00a0\u202f]/g, " ");
+const SOMME = /\d\s*(?:€|HT\b)/;
+const PRIME =
+  "Une prime s’ajoute à la commission, selon le règlement du challenge, seulement pour des Journées IA payées en entier.";
 
 beforeEach(() => {
   lire.mockReset();
@@ -79,14 +79,15 @@ describe("« Premiers pas » dans le bloc", () => {
     expect(doc.querySelectorAll("article")).toHaveLength(1);
   });
 
-  it("les deux ouverts : les deux, montants du mois avec leurs conditions", async () => {
+  it("les deux ouverts : les deux, sans montant, avec les conditions", async () => {
     lire.mockResolvedValue([MARS]);
     pas.mockResolvedValue(PREMIERS_PAS);
     const cartes = [...docDe(await rendre()).querySelectorAll("article")].map(texte);
     expect(cartes).toHaveLength(2);
     expect(cartes[0]).toContain(PHRASE);
     expect(cartes[0]).not.toContain("€");
-    expect(cartes[1]).toContain("300 € HT");
+    expect(cartes[1]).toContain(PRIME);
+    expect(cartes[1]).not.toMatch(SOMME);
     for (const c of MARS.conditions) expect(cartes[1]).toContain(c);
   });
 });
@@ -98,7 +99,7 @@ describe("bloc « Challenges du mois »", () => {
     expect(await rendre()).toBe("");
   });
 
-  it("chaque carte porte son titre, ses dates, ses paliers et toutes ses conditions, sans mélange", async () => {
+  it("chaque carte porte son titre, ses dates et toutes ses conditions, sans mélange", async () => {
     lire.mockResolvedValue([MARS, HIVER]);
     const doc = docDe(await rendre());
     expect(doc.querySelector("h2")?.textContent).toBe("Des primes en plus");
@@ -108,28 +109,37 @@ describe("bloc « Challenges du mois »", () => {
 
     expect(cartes[0]!.querySelector("h3")?.textContent).toBe(MARS.titre);
     expect(mars).toContain("Du 1er mars 2027 au 31 mars 2027");
-    expect(mars).toContain(
-      "Montant fixe, versé selon le règlement du challenge, seulement pour des Journées IA payées en entier.",
-    );
-    expect(mars).toMatch(/300 € HT\s*À partir de 3 Journées IA, selon les conditions ci-dessous/);
-    expect(mars).toMatch(
-      /1 234,50 € HT\s*À partir de 7 Journées IA, selon les conditions ci-dessous/,
-    );
+    expect(mars).toContain(PRIME);
+    expect(mars).not.toMatch(SOMME);
+    expect(mars).not.toContain("À partir de");
     for (const c of MARS.conditions) expect(mars).toContain(c);
     expect(mars).not.toContain(HIVER.conditions[0]);
 
     expect(hiver).toContain("Du 15 décembre 2026 au 15 mars 2027");
-    expect(hiver).toMatch(/2 000 € HT\s*À partir de 1 Journée IA, selon les conditions ci-dessous/);
+    expect(hiver).not.toMatch(SOMME);
     expect(hiver).toContain(HIVER.conditions[0]);
   });
 
-  it("jamais un montant sans ses conditions : un challenge sans condition n'est pas rendu", async () => {
+  it("un challenge sans condition n'est pas rendu", async () => {
     lire.mockResolvedValue([{ ...MARS, conditions: [] }]);
     expect(await rendre()).toBe("");
     lire.mockResolvedValue([{ ...MARS, conditions: [] }, HIVER]);
     const html = await rendre();
     expect(docDe(html).querySelectorAll("article")).toHaveLength(1);
-    expect(html).not.toContain("300");
+    expect(html).not.toContain(MARS.titre);
+  });
+
+  it.each([
+    ["50 € oublié dans une condition", { conditions: ["Une prime de 50 € en plus."] }],
+    ["un montant HT dans une condition", { conditions: ["Au moins 999 HT."] }],
+    ["un montant dans le titre", { titre: "Le challenge à 50\u00a0€" }],
+  ])("%s : challenge non rendu, les autres restent", async (_n, plus) => {
+    lire.mockResolvedValue([{ ...MARS, ...plus }]);
+    expect(await rendre()).toBe("");
+    lire.mockResolvedValue([{ ...MARS, ...plus }, HIVER]);
+    const html = await rendre();
+    expect(docDe(html).querySelectorAll("article")).toHaveLength(1);
+    expect(texte(docDe(html).body)).not.toMatch(SOMME);
   });
 
   it.each(["Prime garantie", "Cadeau offert"])("titre « %s » : aucun article", async (titre) => {
@@ -145,13 +155,7 @@ describe("bloc « Challenges du mois »", () => {
     lire.mockResolvedValue([MARS, HIVER]);
     const html = await rendre();
     const t = texte(docDe(html).body);
-    // Le garde vise « à partir de » devant un PRIX : seul le libellé exact du seuil, un nombre de Journées IA, en sort.
-    const sansSeuil = t.replace(
-      /À partir de \d+ Journées? IA, selon les conditions ci-dessous/g,
-      "",
-    );
-    expect(sansSeuil).not.toBe(t);
-    expect(trouverInterdits(sansSeuil)).toEqual([]);
+    expect(trouverInterdits(t)).toEqual([]);
     expect(t).not.toMatch(/garanti|offert|—|–|\p{Extended_Pictographic}/iu);
     const css = ["pages/landing-apporteurs.css", "socle-2027.css"]
       .map((f) => readFileSync(resolve(RACINE, "public/refonte", f), "utf8"))
