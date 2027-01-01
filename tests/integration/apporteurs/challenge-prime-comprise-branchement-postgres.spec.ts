@@ -55,7 +55,10 @@ const jetable = (() => {
   }
 })();
 
-import { empreinteChallenge } from "@/features/apporteurs-reseau/challenge-regles";
+import {
+  empreinteChallenge,
+  MOTIF_REFUS_RECOMPTE,
+} from "@/features/apporteurs-reseau/challenge-regles";
 
 const AN = 3000 + randomInt(5000);
 const J = (mois: string, jour: string) => `${AN}-${mois}-${jour}`;
@@ -603,6 +606,22 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
       data: { autofactureAttenteMotif: null },
     });
     expect(f!.datePromise).toBe(J("06", "10"));
+  });
+
+  it("prime à valider, plus aucune vente : refus automatique, aucune exception", async () => {
+    const p = await personne();
+    const c = await commande(p, 2, J("04", "05"), J("04", "12"));
+    await passage(J("04", "20"));
+    expect(await laPrime(p)).toMatchObject({ statut: "a_valider" });
+    await prisma.commissionApporteur.deleteMany({ where: { factureId: c.facture.id } });
+    await prisma.factureFormation.delete({ where: { id: c.facture.id } });
+    // Après le dernier jour de création : aucune prime ne peut plus naître.
+    await passage(J("09", "01"));
+    expect(await laPrime(p)).toMatchObject({
+      statut: "refusee",
+      motif: MOTIF_REFUS_RECOMPTE,
+      decideePar: null,
+    });
   });
 
   it("« décider une Journée » attend le verrou des ventes", async () => {

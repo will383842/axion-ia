@@ -2395,10 +2395,10 @@ export async function constaterChallengesAvecEtat(
             // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
             const personne =
               paliers && !creationOuverte(p.apporteurId) && p.statut === "a_valider"
-                ? await niveauxPour(p.apporteurId, p, r!.nbJournees)
+                ? await niveauxPour(p.apporteurId, p, r.nbJournees)
                 : null;
             const comprise = !!personne && personne.comprise.etat !== "sans_objet";
-            const du = personne ? palierDu(personne.pourVerser, r!) : null;
+            const du = personne ? palierDu(personne.pourVerser, r) : null;
             // Le même niveau peut avoir été relevé par une amélioration. Un montant corrigé à la main ne bouge pas.
             const releve =
               !!du &&
@@ -2412,7 +2412,7 @@ export async function constaterChallengesAvecEtat(
                 (du.palier.marche !== p.palierRang || du.palier.montantHtCents !== p.montantHtCents)
               : !!du && (du.palier.marche !== p.palierRang || releve);
             if (p.statut === "a_valider" && du && change)
-              await ecrireRecompte(p, { statut: "a_valider" }, donneesDe(r!, du));
+              await ecrireRecompte(p, { statut: "a_valider" }, donneesDe(r, du));
             continue;
           }
           // Le dirigeant a gardé cette prime : le constat ne la repasse plus à reprendre.
