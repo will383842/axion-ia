@@ -90,9 +90,23 @@ export function QualifierForm({
         required
         className="admin-input"
         style={{ width: "5rem" }}
-        aria-label="Nombre de sessions du palier"
-        title="Nombre de sessions identiques dans la commande"
+        aria-label="Quantité (sessions ou journées)"
+        title="Sessions identiques dans la commande ; pour 3 jours ou plus et la Journée IA : total des journées"
       />
+      {paliers.some((p) => p.id.endsWith("-3j-plus")) ? (
+        <input
+          type="number"
+          name="sessions"
+          min={1}
+          max={33}
+          step={1}
+          className="admin-input"
+          style={{ width: "13rem" }}
+          placeholder="Sessions (3 jours ou plus)"
+          aria-label="Sessions (3 jours ou plus)"
+          title="Seulement pour une formation de 3 jours ou plus : nombre de sessions dans la commande"
+        />
+      ) : null}
       <button type="submit" className="admin-button" disabled={enCours}>
         Qualifier
       </button>

@@ -116,6 +116,19 @@ describe("autofacture : prix public, prix facturé, échéance, reprise (art. 4.
     expect(d).toContain("palier Formation générale, 1 jour");
     expect(d).not.toContain("formation-generale-1j");
   });
+  it("3 jours ou plus, 2 sessions : le libellé dit les sessions et le total des journées", () => {
+    const d = designationCommission({
+      id: "l",
+      activite: "formation",
+      palier: "formation-generale-3j-plus-2s",
+      parrainage: false,
+      montantCents: 200_000,
+      prixPublicHtCents: 1_140_000,
+      factureHtCents: 1_140_000,
+    });
+    expect(d).toContain("Formation générale, 3 jours ou plus, 2 sessions, 6 journées en tout");
+    expect(d).not.toContain("-2s");
+  });
   it("sans prix public (audit, intégration) : seul le prix facturé est cité", () => {
     const d = designationCommission({
       id: "a",

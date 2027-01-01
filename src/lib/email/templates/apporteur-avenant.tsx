@@ -85,7 +85,7 @@ export const COPY_AVENANT = {
     subject: "Rappel : la mise à jour de votre contrat",
     title: "Un rappel au sujet de la mise à jour de votre contrat",
     preview: "Pour mémoire : une mise à jour de votre contrat vous est proposée.",
-    pourMemoire: "Ceci est un simple rappel de notre message précédent.",
+    pourMemoire: "Simple rappel : la mise à jour de votre contrat vous attend dans votre espace.",
   },
   commun: {
     miseAJour: (version: string, cible = "2.8") =>
