@@ -363,7 +363,7 @@ Vous passez directement à la version 2.13, avec une seule signature. Elle conti
 | --- | --- | --- |
 | Journée IA (prix de référence : 1 490 € HT) | montant publié par la Société à la date de la vente | 500 €, écrits dans le contrat, réduits en proportion si le prix est remisé |
 | Formation d'une demi-journée, d'un jour, de deux jours | 250 €, 500 €, 1 000 € | inchangé |
-| Formation de trois jours ou plus | 500 € par journée | 1 000 € en tout (4 bis.3) : **moins favorable** |
+| Formation de trois jours ou plus | 500 € par journée | 1 000 € par session (4 bis.3) : **moins favorable** |
 | Audit vendu seul | 30 % | inchangé |
 | Audit compris dans une autre prestation | 30 % de la part du prix qui lui revient | rien de plus que la commission de cette prestation : **moins favorable** |
 | Automatisations, intégrations, mises en service, ventes en une fois | 15 % | 15 %, mais rien sur les abonnements, l'hébergement, la maintenance (déjà exclue) et les licences : **moins favorable** |
@@ -377,7 +377,7 @@ Vous passez directement à la version 2.13, avec une seule signature. Elle conti
 
 **4 bis.3 — Formations de trois jours ou plus**
 
-Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une durée de **trois jours ou plus** donne lieu à une commission forfaitaire de **1 000 € HT**, réduite au prorata en cas de remise selon l'article 4.1 bis, le prix de référence étant le nombre de journées multiplié par le prix de référence d'une journée de la même formation (1 900 € HT, ou 2 200 € HT pour une formation par secteur).
+Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une durée de **trois jours ou plus** donne lieu à une commission forfaitaire de **1 000 € HT par session**, quel que soit son nombre de journées, réduite au prorata en cas de remise selon l'article 4.1 bis, le prix de référence étant le nombre de journées multiplié par le prix de référence d'une journée de la même formation (1 900 € HT, ou 2 200 € HT pour une formation par secteur).
 
 **4 bis.4 — Quand vous êtes payé**
 

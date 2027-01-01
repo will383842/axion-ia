@@ -313,7 +313,7 @@ describe("lireResiliationEnCours : dernier jour affiché", () => {
     vi.setSystemTime(new Date("2026-12-31T23:30:00Z"));
     const fin = await lireResiliationEnCours("APP1");
     expect(fin?.dernierJourLe).toContain("31 décembre 2026");
-    expect(fin?.effetLe).toContain("1 janvier 2027");
+    expect(fin?.effetLe).toBe("1er janvier 2027");
   });
   it("12.5 dont la prise d'effet n'a pas abouti : le jour de l'effet, pas la veille", async () => {
     await notif("12.5");
@@ -322,7 +322,7 @@ describe("lireResiliationEnCours : dernier jour affiché", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-01T11:00:00Z"));
     const fin = await lireResiliationEnCours("APP1");
-    expect(fin?.dernierJourLe).toContain("1 décembre 2026");
+    expect(fin?.dernierJourLe).toBe("1er décembre 2026");
   });
 });
 
