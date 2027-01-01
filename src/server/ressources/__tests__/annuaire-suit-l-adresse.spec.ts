@@ -110,6 +110,31 @@ describe("l'annuaire ressources suit l'adresse du formateur", () => {
     );
   });
 
+  it("une ligne effacée n'est pas réécrite, la ligne normale à côté suit", async () => {
+    const effacee = "ERASED:0123abcd@Erased.Local";
+    fiches().push({ id: "r3", email: effacee, trainerId: "t1" });
+    liens().push({ recipientId: "r3", usedAt: null });
+    await suivreAdresseFormateur("t1", NOUVELLE);
+    expect(fiches().map((f) => f.email)).toEqual([NOUVELLE, "sam@exemple.test", effacee]);
+    expect(liens()[0]!.usedAt).toBeInstanceOf(Date);
+    expect(liens()[2]!.usedAt).toBeNull();
+    expect(h.trace).toHaveBeenCalledWith(
+      { adresses: [ANCIENNE], fiches: [{ entiteType: "Trainer", entiteId: "t1" }] },
+      "formateur_adresse",
+      "t1",
+    );
+  });
+
+  it("que des lignes effacées : aucune écriture ni trace", async () => {
+    const effacee = "erased:0123abcd@erased.local";
+    fiches()[0]!.email = effacee;
+    await suivreAdresseFormateur("t1", NOUVELLE);
+    expect(fiches()[0]!.email).toBe(effacee);
+    expect(liens()[0]!.usedAt).toBeNull();
+    expect(h.trace).not.toHaveBeenCalled();
+    expect(h.operations).not.toHaveBeenCalled();
+  });
+
   it("la trace de l'ancienne adresse est écrite avec le changement", async () => {
     const lignes = [{ empreinte: "e" }];
     h.trace.mockResolvedValue(lignes);

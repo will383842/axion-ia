@@ -4,11 +4,14 @@
  * bonne et ses liens de connexion en attente sont fermés ; sinon, rien n'est écrit.
  * Ses sessions ouvertes tombent d'elles-mêmes : la garde compare l'empreinte d'adresse.
  *
- * Aucune ligne n'est fusionnée ni retirée.
+ * Aucune ligne n'est fusionnée ni retirée. Une ligne effacée ne suit pas.
  */
 
 import { prisma } from "@/lib/prisma";
 import { operationsTrace, preparerTraceRemplacement } from "@/server/email-manuel/trace-effacement";
+
+/** Adresse laissée par un effacement sur une ligne d'annuaire. */
+const estEffacee = (adresse: string): boolean => /^erased:.*@erased\.local$/i.test(adresse.trim());
 
 /** Ne lève jamais : la fiche est déjà enregistrée. Les journaux ne portent aucune adresse. */
 export async function suivreAdresseFormateur(trainerId: string, adresse: string): Promise<void> {
@@ -19,7 +22,9 @@ export async function suivreAdresseFormateur(trainerId: string, adresse: string)
     });
     // La colonne est `citext` : la casse ne fait pas une nouvelle adresse.
     const nouvelle = adresse.trim().toLowerCase();
-    const aSuivre = liees.filter((l) => l.email.trim().toLowerCase() !== nouvelle);
+    const aSuivre = liees.filter(
+      (l) => !estEffacee(l.email) && l.email.trim().toLowerCase() !== nouvelle,
+    );
     if (aSuivre.length === 0) return;
 
     const prise = await prisma.documentRecipient.findFirst({
