@@ -207,7 +207,14 @@ function commenteLeTableau(
   );
 }
 
-/** La phrase stricte : mêmes gardes sur le paragraphe entier, sauf « indique », verbe permis. */
+/** « Chiffre d'affaires » qui nomme la LIGNE citée ; sa parenthèse finale reste contrôlée. */
+const LIGNE_CHIFFRE_D_AFFAIRES =
+  /(?<=(?<!\p{L})la ligne\s*[«"]\s*)chiffre d['’‘]affaires(?: annuel| mensuel|, première année|, années suivantes)?(?=\s*(?:\([^()«»"]*\)\s*)?[»"])/giu;
+
+/**
+ * La phrase stricte : mêmes gardes sur le paragraphe entier, sauf « indique », verbe permis, et
+ * « Chiffre d'affaires » en libellé de ligne cité, qui n'est pas un résultat annoncé.
+ */
 function phraseStricteAdmise(
   html: string,
   paragraphe: string,
@@ -223,7 +230,7 @@ function phraseStricteAdmise(
     !refuseLAdmission(garde, editeurs) &&
     !HORS_CALCUL.test(texte) &&
     !ATTRIBUE.test(texte) &&
-    !naturesSensibles(texte).some((n) => n !== "chiffre")
+    !naturesSensibles(texte.replace(LIGNE_CHIFFRE_D_AFFAIRES, "")).some((n) => n !== "chiffre")
   );
 }
 
