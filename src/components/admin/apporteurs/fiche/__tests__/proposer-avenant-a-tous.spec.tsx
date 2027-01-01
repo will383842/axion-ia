@@ -42,6 +42,20 @@ describe("ProposerAvenantATous", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("1 avenant"));
   });
 
+  it("sans e-mail : la confirmation est redemandée, puis le choix part avec le numéro", async () => {
+    render(<ProposerAvenantATous numero={4} />);
+    fireEvent.click(screen.getByRole("button", { name: /Aperçu des éligibles/ }));
+    await waitFor(() => expect(screen.getByText(/Alice/)).toBeTruthy());
+    fireEvent.click(screen.getByLabelText(/relu la liste/));
+    fireEvent.click(screen.getByLabelText(/e-mail « avenant proposé »/));
+    fireEvent.click(screen.getByLabelText(/déposer seulement dans leur espace/));
+    const deposer = screen.getByRole("button", { name: /à tous/ }) as HTMLButtonElement;
+    expect(deposer.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(/apparaîtra dans l'espace de chacun, sans e-mail/));
+    fireEvent.click(deposer);
+    await waitFor(() => expect(m.proposer).toHaveBeenCalledWith(4, true));
+  });
+
   it("aperçu en échec : le message s'affiche et rien n'est proposé", async () => {
     m.apercu.mockResolvedValue({ ok: false, message: "Accès refusé." });
     render(<ProposerAvenantATous />);

@@ -1,9 +1,10 @@
 /**
  * Contrat d'apporteur d'affaires, VERSION 2.13 : le texte 2.12 (`CONTRAT_V2_12_MARKDOWN`, INCHANGÉ) avec les
- * 34 opérations de l'avenant n° 4 : 23 pour les challenges, le prix public, la règle de remboursement et le carnet,
- * 11 pour le versement mensuel (3.25 à 3.35).
+ * 36 opérations de l'avenant n° 4 : 23 pour les challenges, le prix public, la règle de remboursement et le carnet,
+ * 11 pour le versement mensuel (3.25 à 3.35), 2 précisions (3.36 et 3.37).
  *
- * Contrat : texte validé le 27/12/2026, avant toute signature ; toute modification exige une nouvelle version. Son empreinte est figée par
+ * Contrat : texte validé le 27/12/2026, corrigé le 31/12/2026 (3.36 à 3.38) avant toute proposition et toute
+ * signature ; dès la première, toute modification exige une nouvelle version. Son empreinte est figée par
  * test (`__tests__/contrat-2-13-texte.spec.ts`). L'interrupteur `APPORTEURS_CONTRAT_2_13` reste éteint par défaut.
  *
  * `n` = point de l'article 3 de l'avenant. « apres » : une espace puis le texte, à la suite de l'ancre ;
@@ -281,6 +282,19 @@ Donner ces deux informations dans ces conditions n'est pas une promesse au sens 
     ancre: "à l'exception de l'échéance de paiement de l'article 5.3, qui court de\nl'émission",
     texte: `à l'exception de l'échéance de paiement de l'article 5.3, que ce retour ne modifie pas`,
   },
+  // Précisions (relecture complète du 31/12/2026).
+  {
+    n: "3.36",
+    geste: "remplacer",
+    ancre: "lesquels le mandat prend fin et la dernière phrase du présent article s'applique",
+    texte: `lesquels le mandat prend fin et les règles du présent article sur la fin du mandat s'appliquent`,
+  },
+  {
+    n: "3.37",
+    geste: "apres",
+    ancre: "et toute communication relative au compte personnel de formation.",
+    texte: `L'Apporteur respecte les règles applicables à la prospection par téléphone et par voie électronique ; il ne sollicite plus une personne qui s'y est opposée.`,
+  },
 ];
 
 /** Applique les opérations à `base` ; lève une erreur si une ancre est absente ou en double. */
@@ -301,11 +315,11 @@ export function construireContrat2_13(base: string): string {
 }
 
 /**
- * Audit d'argent n° 5 : la ligne « 3 jours ou plus » de l'annexe 1, au CONTRAT 2.13 seulement. Hors de
- * `OPERATIONS_2_13` : l'avenant n° 4 ne change pas. Le calcul donne déjà ce montant (grille v3).
+ * Audit d'argent n° 5 : la ligne « 3 jours ou plus » de l'annexe 1, au CONTRAT 2.13 seulement (point 3.38 de
+ * l'avenant n° 4). Même calcul que `commissionFormationLongue` (`regles.ts`), grille v3.
  */
 export const LIGNE_FORMATION_LONGUE_2_13 =
-  "| Formation de 3 jours ou plus | 3 jours ou plus | sur devis | 1 000 € HT, au prorata en cas de remise |";
+  "| Formation de 3 jours ou plus | 3 jours ou plus | nombre de journées × 1 900 € (générale ou par métier) ou × 2 200 € (par secteur) | 1 000 € par session, quel que soit son nombre de journées |";
 const DERNIERE_LIGNE_A1_2 = "| Formation par secteur | 2 jours | 3 900 € | 1 000 € |";
 
 function avecFormationLongue(texte: string): string {

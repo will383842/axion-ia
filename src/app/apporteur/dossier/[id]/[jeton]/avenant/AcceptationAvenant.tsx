@@ -176,8 +176,8 @@ export function AcceptationAvenant({
             {version === "2.13"
               ? ". La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous."
               : ", et cela n'a aucune conséquence pour vous."}{" "}
-            Si vous changez d&apos;avis, répondez simplement à notre e-mail : nous vous proposerons
-            à nouveau la mise à jour.
+            Si vous changez d&apos;avis, écrivez-nous : nous vous proposerons à nouveau la mise à
+            jour.
           </p>
         </section>
         <RetourEspace id={id} jeton={jeton} />

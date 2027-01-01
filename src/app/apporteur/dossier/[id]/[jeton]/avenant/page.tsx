@@ -157,8 +157,8 @@ export default async function AvenantPage({ params }: PageProps) {
   if (avenant.statut === "decline") {
     const ligne =
       avenant.versionCible === CONTRAT_VERSION_2_13
-        ? "C'est noté : votre contrat continue de s'appliquer sans changement. La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
-        : "C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour.";
+        ? "C'est noté : votre contrat continue de s'appliquer sans changement. La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous. Si vous changez d'avis, écrivez-nous : nous vous proposerons à nouveau la mise à jour."
+        : "C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous. Si vous changez d'avis, écrivez-nous : nous vous proposerons à nouveau la mise à jour.";
     if (styleB)
       return (
         <EtatAvenantV10

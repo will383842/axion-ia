@@ -51,20 +51,20 @@ export async function proposerAvenantAction(input: {
   apporteurId: string;
   /** La version cible montrée à l'aperçu : refus si elle a changé entre l'aperçu et le clic. */
   versionAffichee?: string;
+  /** Vrai : déposé dans l'espace de l'apporteur, aucun e-mail. */
+  sansEmail?: boolean;
 }): Promise<RetourAvenant> {
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
   if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
   try {
+    const id = input.apporteurId.toLowerCase();
     const r =
-      input.versionAffichee === undefined
-        ? await proposerAvenant(input.apporteurId.toLowerCase())
-        : await proposerAvenant(
-            input.apporteurId.toLowerCase(),
-            undefined,
-            new Date(),
-            input.versionAffichee,
-          );
+      input.sansEmail === true
+        ? await proposerAvenant(id, undefined, new Date(), input.versionAffichee, true)
+        : input.versionAffichee === undefined
+          ? await proposerAvenant(id)
+          : await proposerAvenant(id, undefined, new Date(), input.versionAffichee);
     if (r.ok) rafraichir(input.apporteurId.toLowerCase());
     return r;
   } catch (err) {
@@ -132,6 +132,7 @@ export async function apercuTousEligiblesAction(
 
 export async function proposerAvenantATousAction(
   numero?: 1 | 2 | 3 | 4,
+  sansEmail?: boolean,
 ): Promise<
   { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
@@ -139,7 +140,12 @@ export async function proposerAvenantATousAction(
   if ("erreur" in a) return { ok: false, message: a.erreur };
   if (!numeroValide(numero)) return { ok: false, message: "Avenant inconnu." };
   try {
-    const r = numero ? await proposerAvenantATous(numero) : await proposerAvenantATous();
+    const r =
+      sansEmail === true
+        ? await proposerAvenantATous(numero, true)
+        : numero
+          ? await proposerAvenantATous(numero)
+          : await proposerAvenantATous();
     if (r.ok) rafraichir();
     return r;
   } catch (err) {

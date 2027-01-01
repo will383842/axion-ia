@@ -583,6 +583,8 @@ function estResilie(a: { statut: string; resilieAt: Date | null }): boolean {
 export const MESSAGE_VERSION_CHANGEE =
   "L'avenant en vigueur a changé depuis l'aperçu : rien n'a été envoyé. Rouvrez l'aperçu avant de confirmer.";
 
+const DEPOSE_SANS_EMAIL = "déposé dans son espace, aucun e-mail envoyé.";
+
 export type GesteAvenant = "proposer" | "relancer" | "retirer";
 
 export type ApercuAvenant =
@@ -706,10 +708,13 @@ export async function proposerAvenant(
   numeroAttendu?: 1 | 2 | 3 | 4,
   maintenant: Date = new Date(),
   versionAffichee?: string,
+  /** Vrai : la proposition est déposée dans l'espace de l'apporteur, et AUCUN e-mail ne part. */
+  sansEmail = false,
 ): Promise<RetourAvenant> {
   const a = await lireApporteur(apporteurId);
   if (!a) return { ok: false, message: "Apporteur inconnu." };
-  if (contrat2_11Actif()) return proposerAllume(a, numeroAttendu, maintenant, versionAffichee);
+  if (contrat2_11Actif())
+    return proposerAllume(a, numeroAttendu, maintenant, versionAffichee, sansEmail);
   if (versionAffichee !== undefined && versionAffichee !== VERSION_AVENANT_CIBLE)
     return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   if (numeroAttendu !== undefined && numeroAttendu !== 1)
@@ -733,6 +738,7 @@ export async function proposerAvenant(
     }
     throw err;
   }
+  if (sansEmail) return { ok: true, message: `Avenant 2.8 ${DEPOSE_SANS_EMAIL}` };
   const r = await envoyerEmailAvenant(a, "apporteur-avenant-propose");
   return {
     ok: true,
@@ -749,6 +755,7 @@ async function proposerAllume(
   numeroAttendu: 1 | 2 | 3 | 4 | undefined,
   maintenant: Date,
   versionAffichee?: string,
+  sansEmail = false,
 ): Promise<RetourAvenant> {
   const e = await eligibiliteAllumee(a, maintenant);
   if (!e) return { ok: false, message: "Cet apporteur n'est éligible à aucun avenant." };
@@ -774,6 +781,11 @@ async function proposerAllume(
     }
     throw err;
   }
+  if (sansEmail)
+    return {
+      ok: true,
+      message: `Avenant n° ${e.avenant.numero} (version ${e.avenant.versionCible}) ${DEPOSE_SANS_EMAIL}`,
+    };
   const r = await envoyerEmailAvenant(a, "apporteur-avenant-propose", {}, undefined, undefined, {
     depart: e.versionDepart,
     cible: e.avenant.versionCible,
@@ -794,6 +806,8 @@ async function proposerAllume(
  */
 export async function proposerAvenantATous(
   numero?: 1 | 2 | 3 | 4,
+  /** Vrai : déposé dans l'espace de chacun, et AUCUN e-mail ne part. */
+  sansEmail = false,
 ): Promise<
   { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
@@ -818,7 +832,11 @@ export async function proposerAvenantATous(
   let proposes = 0;
   let enEchec = 0;
   for (const e of eligibles) {
-    const r = allume ? await proposerAvenant(e.id, numero) : await proposerAvenant(e.id);
+    const r = sansEmail
+      ? await proposerAvenant(e.id, allume ? numero : undefined, new Date(), undefined, true)
+      : allume
+        ? await proposerAvenant(e.id, numero)
+        : await proposerAvenant(e.id);
     if (r.ok) proposes += 1;
     else enEchec += 1;
   }
@@ -826,7 +844,7 @@ export async function proposerAvenantATous(
     ok: true,
     proposes,
     enEchec,
-    message: `Avenant${allume ? ` n° ${numero}` : ""} proposé à ${proposes} apporteur(s)${enEchec > 0 ? `, ${enEchec} en échec` : ""}.`,
+    message: `Avenant${allume ? ` n° ${numero}` : ""} proposé à ${proposes} apporteur(s)${enEchec > 0 ? `, ${enEchec} en échec` : ""}${sansEmail ? ", dans leur espace, aucun e-mail envoyé" : ""}.`,
   };
 }
 

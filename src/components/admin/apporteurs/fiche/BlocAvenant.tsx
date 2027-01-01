@@ -83,13 +83,17 @@ export function BlocAvenant({
       if (r.ok) setApercu(r);
       else setRetour({ ok: false, message: r.message });
     });
-  const confirmer = (geste: Geste) => {
+  const confirmer = (geste: Geste, sansEmail = false) => {
     // La version montrée à l'aperçu part avec le clic : le serveur refuse si elle n'est plus celle en vigueur.
     const versionAffichee = apercu?.versionCible;
     setApercu(null);
     agir(() =>
       geste === "proposer"
-        ? proposerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
+        ? proposerAvenantAction({
+            apporteurId,
+            ...(versionAffichee ? { versionAffichee } : {}),
+            ...(sansEmail ? { sansEmail } : {}),
+          })
         : geste === "relancer"
           ? relancerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
           : retirerPropositionAvenantAction({ apporteurId }),
@@ -160,6 +164,17 @@ export function BlocAvenant({
             >
               {LIBELLE_CONFIRMER[apercu.geste]}
             </button>
+            {apercu.geste === "proposer" ? (
+              <button
+                type="button"
+                className="admin-button-secondary"
+                style={{ whiteSpace: "normal" }}
+                disabled={enCours}
+                onClick={() => confirmer("proposer", true)}
+              >
+                Déposer dans son espace, sans e-mail
+              </button>
+            ) : null}
             <button
               type="button"
               className="admin-button-secondary"
