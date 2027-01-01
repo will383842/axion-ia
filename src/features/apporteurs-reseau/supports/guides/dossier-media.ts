@@ -17,7 +17,7 @@ import { photoPng } from "../reseaux/rendu/photo";
 
 export const FAITS_DOSSIER = {
   slogan: SLOGAN_AXION_COURT,
-  qui: "Axion-IA.com transforme et améliore les entreprises : elle part de leurs comptes et de leur fonctionnement réel, puis forme, met en place et accompagne le dirigeant. Elle a été fondée par Williams Jullin et son équipe compte 10 à 20 personnes.",
+  qui: "Axion-IA.com transforme et améliore les entreprises : elle part de leurs comptes et de leur fonctionnement réel, puis forme, met en place et accompagne le dirigeant. Elle a été fondée par Williams Jullin, qui y travaille avec ses équipes.",
   pourQui:
     "Pour les TPE et les PME, les associations, les fédérations, les collectivités et les administrations, partout en France, en français ou en anglais.",
   offres: [
