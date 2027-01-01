@@ -37,8 +37,21 @@ vi.mock("@/server/actions/content-gen/kill-switch", () => ({
 vi.mock("@/server/actions/content-gen/plan-365", () => ({
   getParJourPlan365: vi.fn(async () => 12),
 }));
+const listRss = vi.fn();
+const getEcran = vi.fn();
+const anciennes = vi.fn();
+const getCosts = vi.fn();
 vi.mock("@/server/actions/content-gen/rss-sources", () => ({
-  listRssSourcesFromDb: vi.fn(async () => [{}, {}, {}]),
+  listRssSourcesFromDb: (...a: unknown[]) => listRss(...a),
+}));
+vi.mock("@/server/actions/content-gen/plan-2027-console", () => ({
+  getEcranPlan2027: (...a: unknown[]) => getEcran(...a),
+}));
+vi.mock("@/server/content-gen/config-store", () => ({
+  readContentGenConfigDirect: (...a: unknown[]) => anciennes(...a),
+}));
+vi.mock("@/server/actions/content-gen/geo", () => ({
+  getCostsStats: (...a: unknown[]) => getCosts(...a),
 }));
 vi.mock("@/server/actions/content-gen/banned-phrases", () => ({
   listBannedPhrases: vi.fn(async () => [{}, {}]),
@@ -46,7 +59,6 @@ vi.mock("@/server/actions/content-gen/banned-phrases", () => ({
 
 import PageReglages from "../../../../app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/page";
 import { mettreEnPause, reprendre } from "../actions";
-import { lienTuile } from "../Tuiles";
 
 const P = "pfx-essai";
 
@@ -59,8 +71,26 @@ async function rendre(role: string, erreur?: string) {
   return render(ui);
 }
 
+const ecran = (lectureSeule: object, connu = true) => ({
+  lectureSeule: {
+    relectureObligatoire: true,
+    publicationAutoAllumee: false,
+    ...lectureSeule,
+  },
+  serveur: { connu },
+});
+
 beforeEach(() => {
   auth.mockReset();
+  listRss.mockReset().mockResolvedValue([{}, {}, {}]);
+  getEcran.mockReset().mockResolvedValue(ecran({}));
+  anciennes.mockReset().mockResolvedValue([]);
+  getCosts.mockReset().mockResolvedValue({
+    totalMonthUsd: 62,
+    providers: [
+      { provider: "anthropic", monthlyCapUsd: 100, currentMonthSpentUsd: 62, enabled: true },
+    ],
+  });
   getKillSwitch.mockReset().mockResolvedValue({ active: false });
   activate.mockReset().mockResolvedValue({ ok: true });
   rafraichirCompteurs.mockReset();
@@ -75,7 +105,7 @@ describe("réglages de la console contenus", () => {
   it("affiche les six chiffres et un seul h1", async () => {
     await rendre("admin");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    const liens = screen.getAllByRole("link");
+    const liens = screen.getAllByRole("link").filter((a) => !a.closest(".cc-reg-techniques"));
     expect(liens).toHaveLength(6);
     const texte = liens.map((l) => l.textContent ?? "").join("|");
     for (const attendu of ["12", "40", "3", /1.500/, "7", "2"]) {
@@ -89,7 +119,7 @@ describe("réglages de la console contenus", () => {
     await rendre("admin");
     const tuile = screen.getByRole("link", { name: /Mots-clés/ });
     expect(within(tuile).getByText("—")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Photos/ }).textContent).toMatch(/1.500/);
+    expect(screen.getByRole("link", { name: /banque de photos/ }).textContent).toMatch(/1.500/);
     expect(screen.getByText("État inconnu")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
@@ -120,6 +150,19 @@ describe("réglages de la console contenus", () => {
     expect(screen.queryByRole("button", { name: "Tout mettre en pause" })).toBeNull();
   });
 
+  it("« Reprendre » : confirmation de dépense, et la carte dit que la génération est arrêtée", async () => {
+    getKillSwitch.mockResolvedValue({ active: true });
+    const { container } = await rendre("admin");
+    expect(container.textContent).toContain("Rien ne s’écrit ni ne part tant que la pause dure");
+    const confirmer = vi.spyOn(window, "confirm").mockReturnValue(false);
+    screen.getByRole("button", { name: "Reprendre" }).click();
+    expect(confirmer).toHaveBeenCalledWith(
+      "Relancer la génération ? Les tâches en attente reprendront et peuvent coûter de l'argent.",
+    );
+    expect(deactivate).not.toHaveBeenCalled();
+    confirmer.mockRestore();
+  });
+
   it("boutons masqués pour un lecteur et pour un éditeur", async () => {
     for (const role of ["reader", "editor"]) {
       await rendre(role);
@@ -129,20 +172,71 @@ describe("réglages de la console contenus", () => {
     }
   });
 
-  it("liens des tuiles vers les écrans existants, préfixe reçu en paramètre", async () => {
-    await rendre("admin");
+  it("« Écrans techniques » : replié, administrateurs seulement", async () => {
+    for (const role of ["admin", "super_admin"]) {
+      const { container } = await rendre(role);
+      const bloc = container.querySelector("details.cc-reg-techniques") as HTMLDetailsElement;
+      expect(bloc.open).toBe(false);
+      expect(bloc.querySelector("summary")!.textContent).toBe("Écrans techniques");
+      expect(bloc.querySelectorAll("a")).toHaveLength(5);
+      cleanup();
+    }
+    for (const role of ["editor", "reader"]) {
+      const { container } = await rendre(role);
+      expect(container.querySelector("details.cc-reg-techniques")).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("les six cartes ouvrent leur page de la console contenus", async () => {
+    await rendre("editor");
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(
-      [
-        "plan-365",
-        "keyword-strategy",
-        "rss",
-        "hero-images",
-        "kb-readonly",
-        "settings/banned-phrases",
-      ].map((c) => `/fr/${P}/content-gen/${c}`),
+      ["rythme", "mots-cles", "sources", "photos", "connaissances", "phrases"].map(
+        (n) => `/fr/${P}/contenus/reglages/${n}`,
+      ),
     );
-    expect(lienTuile(P, "rss")).toBe(`/fr/${P}/content-gen/rss`);
+  });
+
+  it("part du budget : administrateurs seulement", async () => {
+    await rendre("admin");
+    expect(screen.getByRole("link", { name: /Rythme/ }).textContent).toMatch(/62 % du budget/);
+    cleanup();
+    getCosts.mockClear();
+    await rendre("editor");
+    expect(screen.getByRole("link", { name: /Rythme/ }).textContent).not.toMatch(/% du budget/);
+    expect(getCosts).not.toHaveBeenCalled();
+  });
+
+  it("« Rien ne part sans votre accord » : seulement quand tout est lu et éteint", async () => {
+    await rendre("admin");
+    expect(screen.getByRole("heading", { name: "Publier dès que j’approuve" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Oui");
+    expect(screen.getByText("Rien ne part sans votre accord.")).toBeTruthy();
+    cleanup();
+
+    const cas: Array<() => unknown> = [
+      () => getEcran.mockResolvedValue(ecran({ relectureObligatoire: false })),
+      () => getEcran.mockResolvedValue(ecran({ publicationAutoAllumee: true })),
+      () => getEcran.mockResolvedValue(ecran({}, false)),
+      () => getEcran.mockRejectedValue(new Error("forbidden")),
+      () => listRss.mockResolvedValue([{ enabled: true, autoPublish: true }]),
+      () => anciennes.mockResolvedValue([{ enabled: true, autoPublish: true }]),
+    ];
+    for (const casser of cas) {
+      getEcran.mockResolvedValue(ecran({}));
+      listRss.mockResolvedValue([]);
+      anciennes.mockResolvedValue([]);
+      casser();
+      await rendre("admin");
+      expect(screen.queryByText("Rien ne part sans votre accord.")).toBeNull();
+      expect(
+        screen.getByText(
+          "Un article approuvé part en ligne tout de suite, dans la limite du jour.",
+        ),
+      ).toBeTruthy();
+      cleanup();
+    }
   });
 
   it("actions : motif rogné passé à l'action existante, puis rafraîchissement", async () => {
@@ -178,5 +272,12 @@ describe("réglages de la console contenus", () => {
   it("la page affiche le message d'erreur reçu", async () => {
     await rendre("admin", "Réservé aux administrateurs.");
     expect(screen.getByRole("alert").textContent).toBe("Réservé aux administrateurs.");
+  });
+});
+
+describe("réglages : corrections après relecture", () => {
+  it("les photos supprimées ne sont pas comptées", async () => {
+    await rendre("admin");
+    expect(prisma.imageAsset.count).toHaveBeenCalledWith({ where: { deletedAt: null } });
   });
 });

@@ -57,10 +57,13 @@ describe("jobs génériques et plan 365", () => {
     retryCount: 0,
   };
 
-  it("le rejeu à l'unité d'un job du plan est refusé (renvoyé) et renvoie vers l'écran Plan 365", async () => {
+  it("le rejeu à l'unité d'un job du plan est refusé (renvoyé) et renvoie vers Réglages, Rythme", async () => {
     m.findUnique.mockResolvedValue(JOB);
     const r = await retryJob("ckabcdefghijklmnopqrstuvw");
-    expect(r).toEqual({ ok: false, message: "Ce sujet se relance depuis l'écran Plan 365." });
+    expect(r).toEqual({
+      ok: false,
+      message: "Ce sujet se relance depuis Réglages, Rythme (sujets bloqués).",
+    });
     expect(m.update).not.toHaveBeenCalled();
   });
 

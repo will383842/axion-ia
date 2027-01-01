@@ -13,13 +13,13 @@ const FORMAT_NOMBRE = new Intl.NumberFormat("fr-FR");
 export function Tableau({
   adminPrefix,
   lignes,
-  mesurees,
   vide = "Aucun article publié pour ce filtre",
+  legende = "Articles publiés, du plus récent au plus ancien",
 }: {
   adminPrefix: string;
   lignes: ReadonlyArray<LignePubliee>;
-  mesurees: boolean;
   vide?: string | undefined;
+  legende?: string | undefined;
 }) {
   if (lignes.length === 0) {
     return (
@@ -34,13 +34,15 @@ export function Tableau({
   return (
     <div className="cc-pub-tableau-cadre">
       <table className="cc-pub-tableau">
-        <caption className="cc-pub-sr">Articles publiés, du plus récent au plus ancien</caption>
+        <caption className="cc-pub-sr">{legende}</caption>
         <thead>
           <tr>
             <th scope="col">Article</th>
             <th scope="col">Type</th>
             <th scope="col">Publié le</th>
-            <th scope="col">Visites</th>
+            <th scope="col">
+              Visites<span className="cc-pub-sr"> ce mois-ci</span>
+            </th>
             <th scope="col">
               <span className="cc-pub-sr">Fiche</span>
             </th>
@@ -65,12 +67,18 @@ export function Tableau({
                   </time>
                 </td>
                 <td>
-                  {mesurees ? (
-                    <b>{FORMAT_NOMBRE.format(l.vues)}</b>
+                  {l.visites !== null ? (
+                    <>
+                      <b>{FORMAT_NOMBRE.format(l.visites)}</b>
+                      <span className="cc-pub-unite" aria-hidden="true">
+                        {" "}
+                        visite{l.visites > 1 ? "s" : ""}
+                      </span>
+                    </>
                   ) : (
-                    <span title="Visites pas encore mesurées">
+                    <span title="Visites indisponibles">
                       <span aria-hidden="true">—</span>
-                      <span className="cc-pub-sr">pas encore mesurées</span>
+                      <span className="cc-pub-sr">indisponibles</span>
                     </span>
                   )}
                 </td>

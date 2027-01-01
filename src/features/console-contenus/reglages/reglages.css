@@ -30,3 +30,25 @@
     min-height: 44px;
   }
 }
+
+.cc-app .cc-reg-techniques {
+  margin-top: 2rem;
+  font-size: 13.5px;
+  color: var(--cc-fg2);
+}
+.cc-app .cc-reg-techniques > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+}
+.cc-app .cc-reg-techniques ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cc-app .cc-reg-techniques a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}

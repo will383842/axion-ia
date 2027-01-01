@@ -15,6 +15,7 @@ import {
   lireCampagnesDuMois,
   type DonneesCampagnesMois,
 } from "@/features/console-contenus/calendrier/lire-campagnes-mois";
+import { getEcranPlan2027 } from "@/server/actions/content-gen/plan-2027-console";
 
 export default async function PageCalendrier({
   params,
@@ -41,11 +42,20 @@ export default async function PageCalendrier({
     lireCampagnesDuMois(debut, fin, maintenant),
     lireSansDate(),
   ]);
+  // Rythme : lu seulement s'il y a des titres sans date à expliquer.
+  const rythme =
+    sansDate.length === 0
+      ? undefined
+      : await getEcranPlan2027()
+          .then(({ etat }) =>
+            etat.allume ? "allume" : etat.raison === "serveur_inconnu" ? "inconnu" : "eteint",
+          )
+          .catch(() => "inconnu" as const);
   return (
     <Cadre adminPrefix={adminPrefix} actif="calendrier">
       <Mois adminPrefix={adminPrefix} mois={mois} aujourdhui={aujourdhui} jours={jours} />
       <CampagnesDuMois adminPrefix={adminPrefix} donnees={campagnes} ecriture={ecriture} />
-      <SansDate adminPrefix={adminPrefix} elements={sansDate} />
+      <SansDate adminPrefix={adminPrefix} elements={sansDate} rythme={rythme} />
     </Cadre>
   );
 }

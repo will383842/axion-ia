@@ -1,7 +1,7 @@
 // Bloc « Campagnes du mois », sous la grille du calendrier. Server Component, aucun JavaScript client.
 // L'état est écrit dans chaque ligne ; le trait (plein, tirets, gris, pointillés) ne fait que le doubler.
 
-import { lienCampagneAxion, lienConsole } from "../liens";
+import { lienCampagne, lienConsole } from "../liens";
 import type { DonneesCampagnesMois, LigneCampagneMois } from "./lire-campagnes-mois";
 import "./campagnes-mois.css";
 
@@ -77,7 +77,7 @@ export function CampagnesDuMois({
           <ul className={x.classe}>
             {donnees[x.cle].map((l) => (
               <li key={l.id}>
-                <a href={lienCampagneAxion(adminPrefix, l.id)}>{l.nom}</a>
+                <a href={lienCampagne(adminPrefix, l.id)}>{l.nom}</a>
                 {` — ${x.texte(l, donnees.aujourdhui)}`}
                 {ecriture && x.cle === "brouillons" ? (
                   <>

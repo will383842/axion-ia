@@ -1,4 +1,4 @@
-// Les titres 2027 ont tous le même jour cible : tant que le rythme est éteint, ils sont « sans date ».
+// Les titres 2027 ont tous le même jour cible : ils sont « sans date », rythme allumé ou éteint.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
@@ -47,7 +47,7 @@ function rythme(console_: boolean, worker?: "true" | "false") {
   }
 }
 
-describe("calendrier : titres sans date tant que le rythme est éteint", () => {
+describe("calendrier : les titres de la liste prioritaire sont sans date", () => {
   beforeEach(() => {
     h.configs.clear();
     h.jobFindMany.mockReset().mockResolvedValue([]);
@@ -62,10 +62,10 @@ describe("calendrier : titres sans date tant que le rythme est éteint", () => {
     expect((await lireSansDate()).map((e) => e.titre)).toEqual(["Question C1", "Question C2"]);
   });
 
-  it("rythme allumé : les titres reprennent leur jour, le groupe est vide", async () => {
+  it("rythme allumé aussi : hors des jours, dans le groupe", async () => {
     rythme(true, "true");
-    expect(await titresDu1er()).toHaveLength(3);
-    expect(await lireSansDate()).toEqual([]);
+    expect(await titresDu1er()).toEqual(["2026-12-01 Question P1"]);
+    expect((await lireSansDate()).map((e) => e.titre)).toEqual(["Question C1", "Question C2"]);
   });
 
   it("une date déplacée à la main reste une date", async () => {

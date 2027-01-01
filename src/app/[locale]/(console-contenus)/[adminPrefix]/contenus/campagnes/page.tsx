@@ -6,7 +6,7 @@ import { AvertissementBrouillons } from "@/features/console-contenus/Avertisseme
 import { compterBrouillonsOuNull } from "@/features/console-contenus/brouillons-en-attente";
 import { SansAccesCampagnes } from "@/features/console-contenus/campagnes/acces";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
-import { Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
+import { Archivees, Cartes, type Campagne } from "@/features/console-contenus/campagnes/Cartes";
 import { Nouvelle, type ValeursFormulaire } from "@/features/console-contenus/campagnes/Nouvelle";
 import { Recap } from "@/features/console-contenus/campagnes/Recap";
 import { Lancer } from "@/features/console-contenus/campagnes/Lancer";
@@ -45,6 +45,16 @@ async function lireCampagnes(): Promise<Campagne[]> {
     listCampaigns({ view: "terminated", pageSize: 200 }),
   ]);
   return [...actives.rows, ...finies.rows];
+}
+
+/** Lecture à part : en panne, « indisponible », sans cacher les autres campagnes. */
+async function lireArchivees(): Promise<Campagne[] | null> {
+  try {
+    return [...(await listCampaigns({ view: "archived", pageSize: 200 })).rows];
+  } catch (erreur) {
+    console.error("[campagnes] archivées indisponibles", erreur);
+    return null;
+  }
 }
 
 /** En panne, les cartes restent affichées et le disent. */
@@ -127,7 +137,11 @@ export default async function PageCampagnes({
   }
   const ecriture = peutEcrire(session?.user?.role ?? null);
   const campagnes = await lireCampagnes();
-  const [stats, brouillons] = await Promise.all([lireStats(campagnes), compterBrouillonsOuNull()]);
+  const [stats, brouillons, archivees] = await Promise.all([
+    lireStats(campagnes),
+    compterBrouillonsOuNull(),
+    lireArchivees(),
+  ]);
   const nouvelle = ouvert ? await preparerNouvelle(requete, maintenant) : null;
   const lancement = aLancer ? await lireLancement(aLancer, maintenant) : null;
   // Lancer est réservé aux administrateurs et aux éditeurs : plus étroit que `peutEcrire`.
@@ -221,6 +235,7 @@ export default async function PageCampagnes({
         maintenant={maintenant}
         stats={stats}
       />
+      <Archivees campagnes={archivees} adminPrefix={adminPrefix} />
     </Cadre>
   );
 }
