@@ -398,7 +398,7 @@ export const FAQ_VISIBLES: ReadonlyArray<QuestionJournee> = [
   },
   {
     q: `Où a lieu la Journée IA${Q}`,
-    r: "La Journée IA a lieu dans vos locaux, partout en France, en français. La date est fixée avec vous pendant l’échange, puis écrite dans le devis, avec l’adresse de chaque site. Une organisation à plusieurs sites choisit le site de départ. Voir où nous intervenons.",
+    r: "La Journée IA a lieu dans vos locaux, partout en France, en français. Elle peut aussi se faire en anglais. La date est fixée avec vous pendant l’échange, puis écrite dans le devis, avec l’adresse de chaque site. Une organisation à plusieurs sites choisit le site de départ. Voir où nous intervenons.",
     liens: [{ texte: "où nous intervenons", href: "/fr/implantations" }],
   },
 ];
