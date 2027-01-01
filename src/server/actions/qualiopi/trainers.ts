@@ -362,10 +362,17 @@ export async function createTrainerAction(
   }
 }
 
+function fermerLiensConnexionEnAttente(trainerId: string) {
+  return prisma.formateurMagicLink.updateMany({
+    where: { trainerId, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+}
+
 /** Journal sans adresse ni jeton ; n'interrompt pas l'enregistrement de la fiche. */
-function journaliserLiensNonFermes(etape: string, trainerId: string, err: unknown): void {
+function journaliserLiensNonFermes(trainerId: string, err: unknown): void {
   console.error(
-    `[qualiopi:formateur] liens de connexion en attente non fermés (${etape}) pour ${trainerId}`,
+    `[qualiopi:formateur] liens de connexion en attente non fermés pour ${trainerId}`,
     err instanceof Error ? err.name : "erreur",
   );
 }
@@ -426,15 +433,25 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
   });
   if (!email.ok) return { error: email.error };
 
-  // Les autres formateurs (salarié, dirigeant) : l'adresse actuelle est lue AVANT
-  // l'écriture, pour fermer les liens de connexion en attente si elle change.
-  let adresseAvant: string | null = null;
+  // Les autres formateurs (salarié, dirigeant) : même règle que pour un indépendant.
+  // Les liens de connexion en attente tombent AVANT l'écriture ; un échec refuse.
+  let adresseAutreChangee = false;
   if (fields.email !== undefined && email.changement === null) {
+    let avant: { email: string } | null;
     try {
-      const avant = await prisma.trainer.findUnique({ where: { id }, select: { email: true } });
-      adresseAvant = avant?.email ?? null;
-    } catch (err) {
-      journaliserLiensNonFermes("lecture", id, err);
+      avant = await prisma.trainer.findUnique({ where: { id }, select: { email: true } });
+    } catch {
+      return { error: "Erreur lors de la lecture du formateur." };
+    }
+    // Fiche introuvable : l'écriture échouera d'elle-même.
+    adresseAutreChangee =
+      avant !== null && avant.email.trim().toLowerCase() !== fields.email.trim().toLowerCase();
+    if (adresseAutreChangee) {
+      try {
+        await fermerLiensConnexionEnAttente(id);
+      } catch {
+        return { error: "Erreur lors de la fermeture des liens de connexion." };
+      }
     }
   }
 
@@ -501,18 +518,13 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
       session,
     });
     await apresChangementEmail(id, email.changement);
-    if (
-      adresseAvant !== null &&
-      fields.email !== undefined &&
-      adresseAvant.trim().toLowerCase() !== fields.email.trim().toLowerCase()
-    ) {
+    if (adresseAutreChangee) {
+      // Second passage : un lien demandé par l'ancienne adresse entre la fermeture et
+      // l'écriture. L'adresse est déjà changée : un échec est seulement journalisé.
       try {
-        await prisma.formateurMagicLink.updateMany({
-          where: { trainerId: id, usedAt: null },
-          data: { usedAt: new Date() },
-        });
+        await fermerLiensConnexionEnAttente(id);
       } catch (err) {
-        journaliserLiensNonFermes("annulation", id, err);
+        journaliserLiensNonFermes(id, err);
       }
     }
     const aRenvoyer = piecesARenvoyer > 0 ? { piecesARenvoyer } : {};

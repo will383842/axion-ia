@@ -866,11 +866,39 @@ describe("updateTrainerAction — adresse changée (salarié)", () => {
     expect(mockLienUpdateMany).not.toHaveBeenCalled();
   });
 
-  it("une panne sur les liens ne bloque pas la fiche", async () => {
-    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+  it("ferme les liens AVANT d'écrire la fiche, puis une seconde fois après", async () => {
+    await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    const [avant, apres] = mockLienUpdateMany.mock.invocationCallOrder;
+    const ecriture = mockUpdate.mock.invocationCallOrder[0]!;
+    expect(avant).toBeLessThan(ecriture);
+    expect(apres).toBeGreaterThan(ecriture);
+  });
+
+  it("panne : la fiche n'est pas modifiée", async () => {
     mockLienUpdateMany.mockRejectedValue(new Error("base indisponible"));
     const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ error: "Erreur lors de la fermeture des liens de connexion." });
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it("adresse actuelle illisible : refus, la fiche n'est pas modifiée", async () => {
+    // La première lecture (contrôle des indépendants) passe, la seconde échoue.
+    mockTrainerFindUnique
+      .mockResolvedValueOnce({ statut: "salarie", email: "camille@exemple.test" })
+      .mockRejectedValueOnce(new Error("base indisponible"));
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ error: "Erreur lors de la lecture du formateur." });
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it("second passage en panne : l'adresse déjà changée reste enregistrée", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockLienUpdateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockRejectedValueOnce(new Error("base indisponible"));
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
     expect(r).toEqual({ data: { id: TRAINER_ID } });
+    expect(journal).toHaveBeenCalled();
     journal.mockRestore();
   });
 });
