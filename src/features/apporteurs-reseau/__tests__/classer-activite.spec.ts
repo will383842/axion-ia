@@ -366,3 +366,47 @@ describe("version signée inconnue : ESCALADE, jamais 0 € silencieux", () => {
     },
   );
 });
+
+describe("formation de 3 jours ou plus : le nombre de sessions est demandé dès 6 journées (v3)", () => {
+  const G = "formation-generale-3j-plus";
+  const JOUR = new Date("2027-01-05T00:00:00Z");
+  beforeEach(() => {
+    etat.commission = { ...ligne, activite: "formation", factureHtCents: 1_140_000 };
+  });
+
+  it("6 journées, 2 sessions : 2 000 €, le palier garde le nombre de sessions", async () => {
+    expect(await qualifierCommission("C1", G, 6, JOUR, 2)).toEqual({
+      ok: true,
+      montantCents: 200_000,
+    });
+    expect(etat.maj[0]!.data).toMatchObject({
+      palier: `${G}-2s`,
+      montantCents: 200_000,
+      prixPublicHtCents: 1_140_000,
+    });
+  });
+
+  it("6 journées, 1 session : 1 000 €, palier sans suffixe", async () => {
+    expect(await qualifierCommission("C1", G, 6, JOUR, 1)).toMatchObject({ montantCents: 100_000 });
+    expect(etat.maj[0]!.data).toMatchObject({ palier: G });
+  });
+
+  it("signataire 2.6 : 500 € par journée, sessions facultatives et sans effet", async () => {
+    etat.version = "2.6";
+    expect(await qualifierCommission("C1", G, 6, JOUR, 2)).toMatchObject({ montantCents: 300_000 });
+    expect(await qualifierCommission("C1", G, 6, JOUR)).toMatchObject({ montantCents: 300_000 });
+    expect(etat.maj.map((x) => x.data.palier)).toEqual([G, G]);
+  });
+
+  it.each([
+    [G, 6, null, /indiquez le nombre de sessions/],
+    [G, 5, 2, /au moins 3 journées/],
+    ["formation-generale-1j", 1, 2, /Palier inconnu|laissez la case Sessions vide/],
+    ["journee-ia", 1, 2, /laissez la case Sessions vide/],
+    [`${G}-2s`, 6, null, /Palier inconnu/],
+  ])("%s, %i, sessions %s : refus, rien n'est écrit", async (palier, q, s, message) => {
+    const r = await qualifierCommission("C1", palier, q, JOUR, s);
+    expect(r).toMatchObject({ ok: false, message: expect.stringMatching(message) });
+    expect(etat.maj).toHaveLength(0);
+  });
+});

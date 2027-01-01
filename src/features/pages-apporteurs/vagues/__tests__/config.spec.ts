@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +17,7 @@ describe("les groupes d'ouverture", () => {
     expect(VAGUES_PAGES.map((v) => `${v.nom}:${v.slugs.length}`)).toEqual([
       "vague-2:14",
       "vague-3:16",
-      "vague-4:15",
+      "vague-4:16",
       "vague-5:15",
       "vague-6:10",
       "vague-7:10",
@@ -25,21 +25,21 @@ describe("les groupes d'ouverture", () => {
     ]);
   });
 
-  it("92 sujets uniques, tous au registre", () => {
-    expect(toutes).toHaveLength(92);
-    expect(new Set(toutes).size).toBe(92);
+  it("93 sujets uniques, tous au registre", () => {
+    expect(toutes).toHaveLength(93);
+    expect(new Set(toutes).size).toBe(93);
     for (const s of toutes) expect(entreeParSlug(s), s).toBeTruthy();
   });
 
-  it("plancher + vagues + page des primes = les 107 contenus écrits", () => {
-    expect(existsSync(join(__dirname, `../../contenus/${PRIMES}.json`))).toBe(true);
-    expect([...PAGES_OUVERTES, ...toutes, PRIMES].sort()).toEqual([...contenus].sort());
+  it("plancher + vagues = les 107 contenus écrits", () => {
+    expect([...PAGES_OUVERTES, ...toutes].sort()).toEqual([...contenus].sort());
   });
 
-  it("la page des primes n'est dans aucune vague et figure aux interdites", () => {
-    expect(toutes).not.toContain(PRIMES);
+  it("la page des primes attend la vague 4, aucune page n'est interdite", () => {
+    expect(VAGUES_PAGES.find((v) => v.nom === "vague-4")!.slugs).toContain(PRIMES);
+    expect(PAGES_OUVERTES).not.toContain(PRIMES);
     expect(entreeParSlug(PRIMES)!.numero).toBe("102");
-    expect(JAMAIS_OUVERTES).toContain(PRIMES);
+    expect(JAMAIS_OUVERTES).toEqual([]);
     expect(RETIREES).toEqual([]);
   });
 

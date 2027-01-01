@@ -715,8 +715,9 @@ export async function appliquerInterrupteurs(
   const raisons = new Map<string, RaisonHorsIndex>();
   if (!CAS_CONCRETS_AFFICHES) raisons.set("/fr/cas-concrets/[slug]", eteinte);
   if (!videosSiteActives()) raisons.set("/fr/videos", eteinte);
-  // Page de travail : 404 sur le site en ligne, le seul que l'explorateur lit.
+  // Pages de travail : 404 sur le site en ligne, le seul que l'explorateur lit.
   raisons.set("/fr/design", eteinte);
+  raisons.set("/fr/components", eteinte);
   if (!isQualiopiPublicDisclosureEnabled() || !isQualiopiCertificationObtenue())
     raisons.set("/fr/certification-qualiopi", eteinte);
   if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES)

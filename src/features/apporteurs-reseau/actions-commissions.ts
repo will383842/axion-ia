@@ -72,7 +72,11 @@ export async function qualifierCommissionAction(
     const quantite = Number(texte(fd, "quantite") || "1");
     if (!Number.isInteger(quantite) || quantite < 1 || quantite > 99)
       return { etat: "erreur", message: "Le nombre de sessions doit être un entier de 1 à 99." };
-    const r = await qualifierCommission(id, texte(fd, "palier"), quantite);
+    const saisieSessions = texte(fd, "sessions");
+    const sessions = saisieSessions ? Number(saisieSessions) : null;
+    if (sessions !== null && (!Number.isInteger(sessions) || sessions < 1 || sessions > 33))
+      return { etat: "erreur", message: "Le nombre de sessions doit être un entier de 1 à 33." };
+    const r = await qualifierCommission(id, texte(fd, "palier"), quantite, new Date(), sessions);
     if (!r.ok) return { etat: "erreur", message: r.message };
     revalidatePath(adminPath("fr", "apporteurs/commissions"));
     return { etat: "ok", message: `Qualifiée : ${euros(r.montantCents)}.` };

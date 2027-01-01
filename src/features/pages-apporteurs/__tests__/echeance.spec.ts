@@ -7,8 +7,6 @@ import { describe, expect, it } from "vitest";
 import { AVANTAGES } from "../avantages";
 import { chiffresPages } from "../chiffres";
 
-/** La page primes reste fermée jusqu'à l'avenant : elle seule nomme encore une version. */
-const PRIMES = "primes-et-challenges-apporteur-d-affaires.json";
 const DOSSIER = join(__dirname, "..", "contenus");
 /** Les citations (non affichées) reprennent le contrat mot pour mot : elles ne comptent pas. */
 const contenus = readdirSync(DOSSIER)
@@ -38,8 +36,6 @@ describe("délai de paiement de la commission", () => {
   });
 
   it("aucune page ouvrable ne nomme un numéro de version du contrat", () => {
-    expect(
-      contenus.filter(([f, t]) => f !== PRIMES && /version 2\.\d+/.test(t)).map(([f]) => f),
-    ).toEqual([]);
+    expect(contenus.filter(([, t]) => /version 2\.\d+/.test(t)).map(([f]) => f)).toEqual([]);
   });
 });

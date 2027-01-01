@@ -66,6 +66,7 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
       "deux-apporteurs-presentent-la-meme-entreprise",
       "presenter-un-proche-ou-sa-propre-entreprise",
       "dirigeant-pense-que-l-ia-n-est-pas-pour-lui",
+      "primes-et-challenges-apporteur-d-affaires",
     ],
   },
   {
@@ -138,7 +139,7 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
 ];
 
 /** Ne s'ouvre JAMAIS, même si la base le demande. */
-export const JAMAIS_OUVERTES: ReadonlyArray<string> = ["primes-et-challenges-apporteur-d-affaires"];
+export const JAMAIS_OUVERTES: ReadonlyArray<string> = [];
 
 /** Retrait d'urgence par le code (puis mise en ligne) : le bouton « Arrêter » ne ferme rien. */
 export const RETIREES: ReadonlyArray<string> = [];

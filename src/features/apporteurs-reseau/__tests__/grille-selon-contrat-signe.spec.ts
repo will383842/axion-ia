@@ -357,3 +357,37 @@ describe("formation de 3 jours ou plus : v2 = 500 € par journée, v3 = plafond
     expect(montant(longue(avec, 570_000, 3))).toBe(100_000);
   });
 });
+
+describe("formation de 3 jours ou plus, plusieurs sessions : v3 = 1 000 € PAR SESSION", () => {
+  const G = "formation-generale-3j-plus";
+  const c = (grille: GrilleCommission, palier: string, quantite: number, factureHtCents: number) =>
+    calc(grille, { activite: "formation", palier, quantite, factureHtCents });
+
+  it.each([
+    [`${G}-2s`, 6, 1_140_000, 200_000],
+    [`${G}-2s`, 6, 1_026_000, 180_000],
+    [`${G}-2s`, 7, 1_330_000, 200_000],
+    ["formation-secteur-3j-plus-2s", 6, 1_320_000, 200_000],
+    [G, 6, 1_140_000, 100_000],
+  ])("v3 · %s · %i journées · %i → %i", (palier, jours, ht, attendu) => {
+    expect(c("v3", palier, jours, ht)).toMatchObject({ montantCents: attendu, palier });
+  });
+
+  it("v2 inchangée : 500 € par journée, palier sans suffixe", () => {
+    expect(c("v2", `${G}-2s`, 6, 1_140_000)).toMatchObject({ montantCents: 300_000, palier: G });
+  });
+
+  it("moins de 3 journées par session, ou suffixe inconnu : aucun montant deviné", () => {
+    expect(c("v3", `${G}-2s`, 5, 950_000)).toEqual({ statut: "a_qualifier" });
+    for (const s of ["-1s", "-0s", "-34s", "-2"]) {
+      expect(c("v3", `${G}${s}`, 99, 950_000)).toEqual({ statut: "a_qualifier" });
+      expect(libellePalierFormation(`${G}${s}`)).toBeNull();
+    }
+  });
+
+  it("libellé : le nombre de sessions se lit, seulement s'il y en a plusieurs", () => {
+    expect(libellePalierFormation(`${G}-2s`)).toBe(
+      "Formation générale, 3 jours ou plus, 2 sessions",
+    );
+  });
+});

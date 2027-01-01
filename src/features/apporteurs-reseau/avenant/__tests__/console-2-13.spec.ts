@@ -266,3 +266,39 @@ describe("aperçu de « Proposer à tous », avenant n° 4", () => {
     expect(await apercuTousEligiblesAction(4)).toMatchObject({ ok: true });
   });
 });
+
+describe("dépôt dans l'espace, sans e-mail", () => {
+  it("la même ligne est écrite, aucun e-mail ne part, et le message le dit", async () => {
+    await proposerAvenant(ID_211);
+    const avecEmail = h.creerProposition.mock.calls[0];
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+    h.creerProposition.mockClear();
+    h.envoyer.mockClear();
+    const r = await proposerAvenant(ID_211, undefined, new Date(), "2.13", true);
+    expect(h.creerProposition.mock.calls).toEqual([avecEmail]);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(r).toEqual({
+      ok: true,
+      message: "Avenant n° 4 (version 2.13) déposé dans son espace, aucun e-mail envoyé.",
+    });
+  });
+
+  it("à tous : une ligne par éligible, aucun e-mail", async () => {
+    const eligibles = await lireEligiblesAvenant(4);
+    const r = await proposerAvenantATous(4, true);
+    expect(eligibles.length).toBeGreaterThan(0);
+    expect(h.creerProposition).toHaveBeenCalledTimes(eligibles.length);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(r).toMatchObject({ ok: true, proposes: eligibles.length, enEchec: 0 });
+    expect(r.message).toContain("aucun e-mail envoyé");
+  });
+
+  it("mêmes refus : fiche absente ou version changée, rien n'est écrit", async () => {
+    expect((await proposerAvenant(ID_211, undefined, new Date(), "2.12", true)).ok).toBe(false);
+    h.fiche = null;
+    expect((await proposerAvenant(ID_211, undefined, new Date(), "2.13", true)).ok).toBe(false);
+    expect((await proposerAvenantATous(4, true)).ok).toBe(false);
+    expect(h.creerProposition).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+});
