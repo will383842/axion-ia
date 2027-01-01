@@ -8,7 +8,7 @@
  * générique (anti-énumération d'e-mails), rendue avant la recherche de l'adresse.
  * Rate-limité par IP, puis par e-mail.
  *
- * `logoutFormateurAction` : supprime le cookie de session.
+ * `logoutFormateurAction` : ferme la session et supprime son cookie.
  */
 
 import { redirect } from "next/navigation";
@@ -22,6 +22,7 @@ import { enqueueEmail } from "@/server/queue/queues";
 import { createFormateurMagicLink } from "@/server/formateur/magic-link";
 import { buildFormateurMagicLinkUrl, FORMATEUR_CONNEXION_PATH } from "@/server/formateur/routes";
 import { clearFormateurCookie } from "@/server/formateur/cookie";
+import { fermerSessionFormateur } from "@/server/formateur/fermer-session";
 import { accesFormateur } from "@/server/formateur/acces-apres-fin";
 
 export interface FormateurAuthState {
@@ -112,11 +113,12 @@ async function envoyerLienFormateur(email: string, ip: string): Promise<void> {
 }
 
 /**
- * Déconnexion : efface le cookie de session formateur, puis renvoie vers la connexion.
+ * Déconnexion : ferme la session côté serveur, efface le cookie, puis renvoie vers la connexion.
  * Posté par le formulaire serveur de la coquille (aucun JavaScript client) : c'est donc
  * l'action qui redirige, plus le bouton.
  */
 export async function logoutFormateurAction(): Promise<void> {
+  await fermerSessionFormateur();
   await clearFormateurCookie();
   redirect(FORMATEUR_CONNEXION_PATH);
 }

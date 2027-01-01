@@ -20,6 +20,11 @@ import {
 import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
 import { lienConsole } from "@/features/console-contenus/liens";
 import { Approuves } from "@/features/console-contenus/relire/Approuves";
+import { AnciensJamaisPublies } from "@/features/console-contenus/relire/AnciensJamaisPublies";
+import {
+  lireAnciensJamaisPublies,
+  lireRetraitConfirme,
+} from "@/features/console-contenus/relire/lire-retrait";
 import { lireApprouves } from "@/features/console-contenus/relire/lire-approuves";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
@@ -109,7 +114,9 @@ export default async function PageARelire({
   const relance = typeof sp.relance === "string" ? sp.relance : "";
   const maintenant = new Date(); // UN instant figé pour toute la page
 
-  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const session = (await auth()) as {
+    user?: { id?: string; role?: string | null } | null;
+  } | null;
   const ecrit = peutLancerCampagne(session?.user?.role);
   const superAdmin = session?.user?.role === "super_admin";
 
@@ -141,7 +148,15 @@ export default async function PageARelire({
     filtre,
   );
 
-  const approuves = await lireApprouves(maintenant);
+  // La partie « anciens articles » est réservée aux administrateurs : les fiches ne quittent les
+  // « Approuvés » que pour qui les voit là.
+  const peutSupprimer = superAdmin || session?.user?.role === "admin";
+  const anciens = peutSupprimer ? await lireAnciensJamaisPublies() : null;
+  const approuves = await lireApprouves(
+    maintenant,
+    anciens && !anciens.indisponible ? anciens.jobIds : [],
+  );
+  const supprimes = await lireRetraitConfirme(sp.supprimes, session?.user?.id, maintenant);
 
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
 
@@ -156,6 +171,12 @@ export default async function PageARelire({
 
       {message && !refusAfficheSousFiche(message, aRelire, bloquees) ? (
         <BandeauMessage message={message} />
+      ) : null}
+
+      {supprimes > 0 ? (
+        <p role="status" className="cc-relire-message cc-ok">
+          Anciens articles supprimés définitivement : {supprimes}.
+        </p>
       ) : null}
 
       <nav aria-label="Filtrer par famille" className="cc-filtres">
@@ -199,6 +220,8 @@ export default async function PageARelire({
       />
 
       <Approuves adminPrefix={adminPrefix} donnees={approuves} />
+
+      {anciens ? <AnciensJamaisPublies adminPrefix={adminPrefix} donnees={anciens} /> : null}
 
       <CampagnesArretees adminPrefix={adminPrefix} fiches={arretes} maintenant={maintenant} />
 

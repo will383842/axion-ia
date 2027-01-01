@@ -3,6 +3,7 @@
  * et `ContentGenConfig` existants. Appelé par les Server Actions (qui font `requireAdmin`).
  */
 
+import { MESSAGE_RETIRE, noteEstUnRetrait } from "../publication/retrait-marque";
 import { prisma } from "@/lib/prisma";
 import { PLAN_COMPLET } from "./plan-complet";
 import { lirePlanEffectif } from "./jours-deplaces-io";
@@ -34,6 +35,7 @@ export async function lireVuePlan365(maintenant: Date = new Date()): Promise<Vue
         status: true,
         errorMessage: true,
         retryCount: true,
+        reviewQueue: { select: { reviewNotes: true } },
       },
     }),
     prisma.contentGenConfig.findUnique({
@@ -45,6 +47,8 @@ export async function lireVuePlan365(maintenant: Date = new Date()): Promise<Vue
   const jobs: JobPlanVue[] = await enrichirPagesCitees(
     lignes
       .filter((l) => l.status === "failed" || l.status === "cancelled")
+      // Retiré « pour de bon » : plus dans les sujets bloqués (le sujet reste « déjà enfilé »).
+      .filter((l) => !noteEstUnRetrait(l.reviewQueue?.reviewNotes))
       .map((l) => ({
         id: l.id,
         idSujet: l.idempotencyKey.slice(PREFIXE_CLE_PLAN_365.length),
@@ -84,10 +88,19 @@ export type ResultatRemise =
 export async function remettreJobEnJeu(jobId: string): Promise<ResultatRemise> {
   const job = await prisma.contentGenJob.findUnique({
     where: { id: jobId },
-    select: { id: true, idempotencyKey: true, status: true, errorMessage: true },
+    select: {
+      id: true,
+      idempotencyKey: true,
+      status: true,
+      errorMessage: true,
+      reviewQueue: { select: { reviewNotes: true } },
+    },
   });
   if (!job || !job.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365)) {
     return { ok: false, raison: "Ce n'est pas un job du plan 365" };
+  }
+  if (noteEstUnRetrait(job.reviewQueue?.reviewNotes)) {
+    return { ok: false, raison: MESSAGE_RETIRE };
   }
   if (job.status !== "failed" && job.status !== "cancelled") {
     return { ok: false, raison: `Le job est « ${job.status} » : rien à remettre en jeu` };
