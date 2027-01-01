@@ -21,7 +21,10 @@ import { startCrmSyncWorker } from "./workers/crm-sync-worker";
 import { programmerRelaisPartners, startPartnersSyncWorker } from "./workers/partners-sync-worker";
 import { startVivierCronsWorker } from "./workers/vivier-crons-worker";
 import { startGuideIaCronsWorker } from "./workers/guide-ia-crons-worker";
-import { startApporteurCronsWorker } from "./workers/apporteur-crons-worker";
+import {
+  rattraperPassageQuotidienSiManque,
+  startApporteurCronsWorker,
+} from "./workers/apporteur-crons-worker";
 import {
   startAlertesClientsCronsWorker,
   rattraperRecapSiManque,
@@ -426,6 +429,8 @@ async function main() {
   // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
   // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
   void rattraperRecapSiManque();
+  // Réseau d'apporteurs — worker arrêté à l'heure du passage quotidien : il est rejoué une fois.
+  void rattraperPassageQuotidienSiManque();
   // SUJ-S1 — colonnes cible des mots-clés : passage borné et rejouable au démarrage, ÉTEINT par
   // défaut (`SUJETS_CIBLES_ENABLED="true"`). En arrière-plan : un échec ne gêne pas le démarrage.
   void remplirCiblesAuDemarrage();
