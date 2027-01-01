@@ -21,6 +21,8 @@
 //       ex. lienConsole(p, "relire", { filtre: "villes" }), lienConsole(p, "relire", undefined, "bloques")
 //     lienFiche(adminPrefix, cle)                     → /fr/<adminPrefix>/contenus/article/<cle>
 //     lienConsoleAxion(adminPrefix)                   → /fr/<adminPrefix>   (retour console Axion-IA.com)
+//   Anciennes adresses du générateur : `src/lib/contenus-redirections.ts` les renvoie ici (proxy, 307,
+//   GET et HEAD) ; « ?ancien=1 » garde l'ancien écran.
 //
 // ── 2. Clés de fiche (le « clic » d'un titre, partout) ───────────────────────────────────
 //     a-<articleId>  article publié          (L5 : gabarit du site)
@@ -56,16 +58,20 @@
 
 export {
   PAGES_CONSOLE,
+  PAGES_REGLAGE,
   cleFiche,
+  lienCampagne,
   lienConsole,
   lienConsoleAxion,
   lienFiche,
+  lienReglage,
   lireCleFiche,
   lireCleFicheUrl,
   racineConsole,
   type CleFiche,
   type GenreCle,
   type PageConsole,
+  type PageReglage,
 } from "./liens";
 
 export {

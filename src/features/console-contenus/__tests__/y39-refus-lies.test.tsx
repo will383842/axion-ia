@@ -88,8 +88,11 @@ it("un refus suivant sans champ retire la marque", async () => {
   reponse.valeur = { ok: false, error: "Refus 2." };
   fireEvent.submit(container.querySelector("form")!);
   await screen.findByText("Refus 2.");
-  expect(par("#questionFr")().hasAttribute("aria-invalid")).toBe(false);
-  expect(par("#questionFr")().hasAttribute("aria-describedby")).toBe(false);
+  // La marque part dans un effet, parfois juste après l'affichage du message.
+  await waitFor(() => {
+    expect(par("#questionFr")().hasAttribute("aria-invalid")).toBe(false);
+    expect(par("#questionFr")().hasAttribute("aria-describedby")).toBe(false);
+  });
   // Sans champ désigné, plus rien sous le champ : un seul « Refus 2. » à l'écran.
   expect(screen.getAllByText(/Refus [12]\./)).toHaveLength(1);
 });

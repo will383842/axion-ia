@@ -31,15 +31,23 @@ const BASELINE_PAGES: Array<{ slug: string; path: string; note: string }> = [
   { slug: "qualiopi-dossiers", path: "/qualiopi/dossiers", note: "Pipeline dossiers" },
   { slug: "qualiopi-devis", path: "/qualiopi/devis", note: "Devis Qualiopi" },
   { slug: "qualiopi-facturation", path: "/qualiopi/facturation", note: "Hub facturation" },
-  { slug: "content-gen-home", path: "/content-gen", note: "Content-gen home" },
-  { slug: "content-gen-coverage", path: "/content-gen/coverage", note: "Coverage campagnes" },
+  { slug: "content-gen-home", path: "/content-gen?ancien=1", note: "Content-gen home" },
+  {
+    slug: "content-gen-coverage",
+    path: "/content-gen/coverage?ancien=1",
+    note: "Coverage campagnes",
+  },
   { slug: "content-gen-jobs", path: "/content-gen/jobs", note: "Jobs queue + log stream" },
   {
     slug: "content-gen-publications",
-    path: "/content-gen/publications",
+    path: "/content-gen/publications?ancien=1",
     note: "Publications éditoriales",
   },
-  { slug: "content-gen-review-queue", path: "/content-gen/review-queue", note: "Review queue" },
+  {
+    slug: "content-gen-review-queue",
+    path: "/content-gen/review-queue?ancien=1",
+    note: "Review queue",
+  },
   { slug: "image-bank-library", path: "/image-bank/library", note: "Library image-bank V1" },
   { slug: "users", path: "/users", note: "Gestion utilisateurs admin" },
 ];

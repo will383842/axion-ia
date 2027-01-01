@@ -22,7 +22,7 @@ async function rendre(role: string | null): Promise<string> {
   );
 }
 
-const LIEN = "/fr/pfx/content-gen/campaigns/new";
+const LIEN = "/fr/pfx/contenus/campagnes?nouvelle=1#nouvelle";
 
 describe("entrées du générateur selon le rôle", () => {
   it.each(["super_admin", "admin", "editor"])("%s voit « Nouvelle campagne »", async (role) => {

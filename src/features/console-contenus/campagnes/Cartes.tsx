@@ -6,7 +6,7 @@ import type { CampaignRow } from "@/server/actions/content-gen/coverage";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { mettreEnPause, reprendre } from "./actions";
 import { familleDeCampagne, TAG_FAMILLE, type Famille } from "../famille";
-import { lienCampagneAxion, lienConsole } from "../liens";
+import { lienCampagne, lienConsole } from "../liens";
 import { STATS_VIDES, type StatsCampagne } from "./lire-stats";
 import "./campagnes.css";
 
@@ -226,7 +226,7 @@ function Carte({
   stats: StatsCampagne | null;
 }) {
   const pct = pourcentage(c);
-  const fiche = lienCampagneAxion(adminPrefix, c.id);
+  const fiche = lienCampagne(adminPrefix, c.id);
   const etat = pastilleEtat(c, groupe, maintenant);
   return (
     <li className="cc-carte" data-statut={c.status}>
@@ -257,12 +257,9 @@ function Carte({
         nom={c.name}
       />
       <div className="cc-camp-actions">
-        {groupe === "terminees" ? null : (
-          <a className="cc-btn cc-btn-s cc-sm" href={fiche}>
-            {groupe === "a_venir" || groupe === "brouillons" ? "Modifier" : "Ouvrir"}
-            <span className="cc-sr"> la campagne {c.name}</span>
-          </a>
-        )}
+        <a className="cc-btn cc-btn-s cc-sm" href={fiche}>
+          Ouvrir<span className="cc-sr"> la campagne {c.name}</span>
+        </a>
         {groupe === "terminees" || c.publishedCount > 0 ? (
           <a
             className="cc-btn cc-btn-n cc-sm"
@@ -393,5 +390,34 @@ export function Cartes({
         </section>
       ))}
     </>
+  );
+}
+
+/** Campagnes archivées : repliées, consultables par « Ouvrir ». `null` : lecture impossible. */
+export function Archivees({
+  campagnes,
+  adminPrefix,
+}: {
+  campagnes: ReadonlyArray<Campagne> | null;
+  adminPrefix: string;
+}) {
+  if (campagnes === null) {
+    return <p className="cc-info">Campagnes archivées : indisponible.</p>;
+  }
+  if (campagnes.length === 0) return null;
+  return (
+    <details className="cc-camp-archives">
+      <summary>Archivées ({campagnes.length})</summary>
+      <ul className="cc-liste">
+        {campagnes.map((c) => (
+          <li key={c.id} className="cc-ligne">
+            <span>{c.name}</span>
+            <a className="cc-btn cc-btn-s cc-sm" href={lienCampagne(adminPrefix, c.id)}>
+              Ouvrir<span className="cc-sr"> la campagne {c.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

@@ -4,19 +4,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   count: vi.fn(),
-  aggregate: vi.fn(),
+  visites: vi.fn(),
   findMany: vi.fn(),
   jobs: vi.fn(),
   campagne: vi.fn(),
-  mesure: vi.fn(),
+}));
+vi.mock("@/server/seo-pilotage/sources-site/plausible", () => ({
+  LIMITE_LIGNES_PLAUSIBLE: 1000,
+  configPlausible: () => ({ api: "https://mesure.test", cle: "c", site: "s" }),
+  interrogerPlausible: mocks.visites,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     article: {
       count: mocks.count,
-      aggregate: mocks.aggregate,
       findMany: mocks.findMany,
-      findFirst: mocks.mesure,
     },
     contentGenJob: { findMany: mocks.jobs },
     coverageCampaign: { findUnique: mocks.campagne },
@@ -29,22 +31,31 @@ vi.mock("@/features/console-contenus/contrat-serveur", () => ({
 import PagePublies from "../../../../app/[locale]/(console-contenus)/[adminPrefix]/contenus/publies/page";
 import { lireFiltre, lirePage, lirePublies } from "../lire-publies";
 import { aujourdhuiParis, debutSemaineLundi } from "../../contrat";
+import { periodesDeComparaison, viderCacheVisites } from "../visites";
 
 const P = "pfx-essai";
 const ART = (id: string, extra: object = {}) => ({
   id,
   publishedAt: new Date("2026-12-18T10:00:00Z"),
-  viewsCount: 10,
   isNews: false,
   generatedByJobId: null,
   translations: [{ title: `Titre ${id}`, slug: `slug-${id}` }],
   ...extra,
 });
 
+/** Visites par adresse : le mois en cours, puis le mois précédent. */
+function mesurer(mois: Record<string, number>, avant: Record<string, number> = {}) {
+  const courant = aujourdhuiParis(new Date()).slice(0, 7);
+  mocks.visites.mockImplementation(async (_c: unknown, corps: { date_range: string[] }) =>
+    Object.entries(corps.date_range[0]!.startsWith(courant) ? mois : avant).map(([p, n]) => ({
+      dimensions: [p],
+      metrics: [n],
+    })),
+  );
+}
+
 function brancher(articles: object[], total = articles.length) {
   mocks.count.mockResolvedValue(total);
-  mocks.mesure.mockResolvedValue({ id: "a1" });
-  mocks.aggregate.mockResolvedValue({ _sum: { viewsCount: 1234 } });
   mocks.jobs.mockResolvedValue([]);
   mocks.findMany.mockResolvedValue(articles);
 }
@@ -58,7 +69,11 @@ async function rendre(sp: Record<string, string> = {}) {
   );
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  viderCacheVisites();
+  mesurer({});
+});
 
 describe("lecture des paramètres", () => {
   it("page invalide → 1 ; filtre inconnu → tout", () => {
@@ -77,39 +92,112 @@ describe("lecture des paramètres", () => {
 describe("page Publiés", () => {
   it("encarts, tableau, lien de chaque ligne", async () => {
     brancher([ART("a1"), ART("a2", { isNews: true })], 2);
+    // Date fixée : le 1er du mois, il n'y a pas de comparaison.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T12:00:00Z"));
+    mesurer(
+      { "/fr/blog/slug-a1": 1200, "/fr/actualites/slug-a2/": 34, "/fr/blog/autre": 999 },
+      { "/fr/blog/slug-a1": 1000 },
+    );
     await rendre();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByText("articles en ligne")).toBeTruthy();
-    expect(screen.getByText("visites en tout")).toBeTruthy();
+    expect(screen.getByText("visites d'articles ce mois-ci")).toBeTruthy();
     expect(screen.getByText("bientôt")).toBeTruthy();
-    expect(screen.getByText(/1\s234/)).toBeTruthy();
+    // Seules les adresses des articles en ligne comptent.
+    expect(screen.getByText(/^1\s234$/, { selector: ".cc-gros" })).toBeTruthy();
+    expect(screen.getByText(/^\+23 % par rapport à /)).toBeTruthy();
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("columnheader").length).toBe(5);
+    expect(within(table).getByText("34")).toBeTruthy();
     const liens = within(table).getAllByRole("link");
     expect(liens.map((a) => a.getAttribute("href"))).toEqual([
       `/fr/${P}/contenus/article/a-a1`,
       `/fr/${P}/contenus/article/a-a2`,
     ]);
     expect(within(table).getByText("Actualité")).toBeTruthy();
+    vi.useRealTimers();
   });
 
-  it("visites jamais mesurées : un tiret et la raison, pas un faux zéro", async () => {
-    brancher([ART("a1", { viewsCount: 0 })]);
-    mocks.aggregate.mockResolvedValue({ _sum: { viewsCount: 0 } });
-    mocks.mesure.mockResolvedValue(null);
+  it("mesure en panne : un tiret, jamais un faux zéro", async () => {
+    brancher([ART("a1")]);
+    mocks.visites.mockRejectedValue(new Error("http_500"));
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
     await rendre();
-    expect(screen.getByText("pas encore mesurées", { selector: ".cc-encart *" })).toBeTruthy();
+    expect(screen.getByText("indisponibles pour le moment")).toBeTruthy();
     const table = screen.getByRole("table");
-    expect(within(table).getByTitle("Visites pas encore mesurées")).toBeTruthy();
+    expect(within(table).getByTitle("Visites indisponibles")).toBeTruthy();
     expect(within(table).queryByText("0")).toBeNull();
+    erreur.mockRestore();
   });
 
-  it("visites comptées ailleurs : un article à 0 est un vrai zéro", async () => {
-    brancher([ART("a1", { viewsCount: 0 })]);
-    mocks.aggregate.mockResolvedValue({ _sum: { viewsCount: 0 } });
+  it("mesure lue, article sans visite : un vrai zéro, sans comparaison", async () => {
+    brancher([ART("a1")]);
     await rendre();
     expect(within(screen.getByRole("table")).getByText("0")).toBeTruthy();
-    expect(screen.queryByText("pas encore mesurées")).toBeNull();
+    expect(screen.getByText(/^pas de comparaison avec /)).toBeTruthy();
+  });
+
+  it("au-delà de 1 000 lignes, la suite est demandée ; lecture gardée 10 minutes", async () => {
+    brancher([ART("a1")]);
+    mocks.visites.mockImplementation(
+      async (_c: unknown, corps: { pagination: { offset: number } }) =>
+        corps.pagination.offset === 0
+          ? Array.from({ length: 1000 }, (_, i) => ({
+              dimensions: [`/fr/blog/x${i}`],
+              metrics: [1],
+            }))
+          : [{ dimensions: ["/fr/blog/slug-a1"], metrics: [7] }],
+    );
+    const maintenant = new Date("2026-12-20T12:00:00Z");
+    const d = await lirePublies("tout", 1, maintenant);
+    expect(d.visites).toBe(7);
+    const appels = mocks.visites.mock.calls.length;
+    await lirePublies("tout", 1, maintenant);
+    expect(mocks.visites.mock.calls.length).toBe(appels);
+  });
+
+  it("jusqu'à la VEILLE des deux côtés, même durée", () => {
+    expect(periodesDeComparaison("2026-12-20")).toEqual({
+      mois: ["2026-12-01", "2026-12-20"],
+      compare: ["2026-12-01", "2026-12-19"],
+      precedent: ["2026-11-01", "2026-11-19"],
+    });
+    expect(periodesDeComparaison("2027-03-31")).toEqual({
+      mois: ["2027-03-01", "2027-03-31"],
+      compare: ["2027-03-01", "2027-03-28"],
+      precedent: ["2027-02-01", "2027-02-28"],
+    });
+    expect(periodesDeComparaison("2027-01-05").precedent).toEqual(["2026-12-01", "2026-12-04"]);
+  });
+
+  it("le 1er du mois : pas de comparaison", async () => {
+    expect(periodesDeComparaison("2027-01-01")).toEqual({
+      mois: ["2027-01-01", "2027-01-01"],
+      compare: null,
+      precedent: null,
+    });
+    brancher([ART("a1")]);
+    mocks.visites.mockResolvedValue([{ dimensions: ["/fr/blog/slug-a1"], metrics: [7] }]);
+    const d = await lirePublies("tout", 1, new Date("2027-01-01T12:00:00Z"));
+    expect(d.visites).toBe(7);
+    expect(d.evolution).toBeNull();
+    expect(mocks.visites).toHaveBeenCalledTimes(1);
+  });
+
+  it("« Retirés » : les articles archivés, les chiffres restent ceux du site", async () => {
+    brancher([ART("a9")], 3);
+    await rendre({ filtre: "retires" });
+    expect(mocks.findMany.mock.calls.some((c) => c[0].where.status === "archived")).toBe(true);
+    expect(screen.getByRole("link", { name: "Retirés" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("table", { name: /Articles retirés du site/ })).toBeTruthy();
+    expect(screen.getByText("articles en ligne")).toBeTruthy();
+  });
+
+  it("aucun article retiré", async () => {
+    brancher([], 0);
+    await rendre({ filtre: "retires" });
+    expect(screen.getByText("Aucun article retiré.")).toBeTruthy();
   });
 
   it("filtre par famille", async () => {
@@ -143,7 +231,6 @@ describe("page Publiés", () => {
 
   it("base factice : ne plante pas", async () => {
     mocks.count.mockRejectedValue(new Error("stub"));
-    mocks.aggregate.mockRejectedValue(new Error("stub"));
     mocks.findMany.mockRejectedValue(new Error("stub"));
     const d = await lirePublies("tout", 1, new Date());
     expect(d.lignes).toEqual([]);
@@ -174,9 +261,7 @@ describe("page Publiés", () => {
 describe("filtre par campagne", () => {
   const CID = "cm1234567890abcdefghijklm";
   const wheres = () =>
-    [...mocks.count.mock.calls, ...mocks.aggregate.mock.calls, ...mocks.findMany.mock.calls].map(
-      (c) => c[0].where,
-    );
+    [...mocks.count.mock.calls, ...mocks.findMany.mock.calls].map((c) => c[0].where);
 
   function campagneAvec(jobs: string[], articles: object[], total = articles.length) {
     brancher(articles, total);

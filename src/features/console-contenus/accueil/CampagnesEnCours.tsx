@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { CampagneVue } from "./lire-accueil";
 import { familleDeCampagne, TAG_FAMILLE, type Famille } from "../famille";
-import { lienConsole } from "../liens";
+import { lienCampagne, lienConsole } from "../liens";
 
 /** Pastille et barre de chaque famille de campagne (maquettes v2). */
 const STYLE_CAMPAGNE: Readonly<Record<Famille, { tag: string; barre: string; etat: string }>> = {
@@ -41,7 +41,7 @@ export function CampagnesEnCours({
         <span className="cc-vide-txt">Aucune campagne en cours</span>
         {peutLancer ? (
           <Link
-            href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}
+            href={lienConsole(adminPrefix, "campagnes", { nouvelle: 1 }, "nouvelle")}
             className="cc-btn cc-btn-p"
           >
             + Nouvelle campagne
@@ -79,6 +79,12 @@ export function CampagnesEnCours({
                 {c.endDate ? `fin le ${FORMAT_FIN.format(c.endDate)}` : "sans date de fin"}
               </span>
             </div>
+            {/* La fiche est réservée aux mêmes rôles que le lancement. */}
+            {peutLancer ? (
+              <Link href={lienCampagne(adminPrefix, c.id)} className="cc-btn cc-btn-s cc-sm">
+                Ouvrir<span className="cc-sr"> la campagne {c.name}</span>
+              </Link>
+            ) : null}
           </article>
         );
       })}

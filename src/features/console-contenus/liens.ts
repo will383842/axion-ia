@@ -40,13 +40,53 @@ export function lienConsole(
   query?: Readonly<Record<string, string | number | undefined>>,
   ancre?: string,
 ): string {
+  return `${racineConsole(adminPrefix)}${SEGMENT_PAGE[page]}${suite(query, ancre)}`;
+}
+
+/** `?…#…` d'un lien : valeurs vides ignorées, tout encodé. */
+function suite(
+  query?: Readonly<Record<string, string | number | undefined>>,
+  ancre?: string,
+): string {
   const params = new URLSearchParams();
   for (const [k, v] of Object.entries(query ?? {})) {
     if (v === undefined || v === "") continue;
     params.set(k, String(v));
   }
   const qs = params.toString();
-  return `${racineConsole(adminPrefix)}${SEGMENT_PAGE[page]}${qs ? `?${qs}` : ""}${ancre ? `#${ancre}` : ""}`;
+  return `${qs ? `?${qs}` : ""}${ancre ? `#${ancre}` : ""}`;
+}
+
+/** Fiche d'une campagne : `/fr/<adminPrefix>/contenus/campagnes/<id>`. */
+export function lienCampagne(
+  adminPrefix: string,
+  id: string,
+  query?: Readonly<Record<string, string | number | undefined>>,
+  ancre?: string,
+): string {
+  return `${racineConsole(adminPrefix)}/campagnes/${encodeURIComponent(id)}${suite(query, ancre)}`;
+}
+
+/** Les six pages ouvertes depuis les cartes de Réglages. */
+export const PAGES_REGLAGE = [
+  "rythme",
+  "mots-cles",
+  "sources",
+  "photos",
+  "connaissances",
+  "phrases",
+] as const;
+
+export type PageReglage = (typeof PAGES_REGLAGE)[number];
+
+/** Page d'un réglage : `/fr/<adminPrefix>/contenus/reglages/<nom>`. */
+export function lienReglage(
+  adminPrefix: string,
+  nom: PageReglage,
+  query?: Readonly<Record<string, string | number | undefined>>,
+  ancre?: string,
+): string {
+  return `${racineConsole(adminPrefix)}/reglages/${nom}${suite(query, ancre)}`;
 }
 
 /** Les trois sortes de fiche : `a-` article publié, `j-` écrit à relire, `s-` sujet prévu. */
@@ -90,14 +130,4 @@ export function lireCleFicheUrl(brute: string): CleFiche | null {
   } catch {
     return null;
   }
-}
-
-/** Fiche d'une campagne dans la console Axion-IA.com : `/fr/<adminPrefix>/content-gen/coverage/<id>`. */
-export function lienCampagneAxion(adminPrefix: string, id: string): string {
-  return `/fr/${adminPrefix}/content-gen/coverage/${encodeURIComponent(id)}`;
-}
-
-/** Assistant de création d'une campagne (console Axion-IA.com) : `/fr/<adminPrefix>/content-gen/campaigns/new`. */
-export function lienNouvelleCampagneAxion(adminPrefix: string): string {
-  return `/fr/${adminPrefix}/content-gen/campaigns/new`;
 }
