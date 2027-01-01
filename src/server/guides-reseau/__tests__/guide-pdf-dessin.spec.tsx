@@ -62,11 +62,35 @@ describe("guide : mise en page", () => {
           .filter(Boolean)
           // Pied : « Axion IA » et la pagination.
           .filter((l) => l !== "Axion IA" && !/^\d+ \/ \d+$/.test(l));
-        expect(lignes.at(-1) ?? "").not.toMatch(/^(\d\d )?(Chapitre numéro.*|\d\d)$/);
+        expect(lignes.at(-1) ?? "").not.toMatch(/^((\d\d )?(Chapitre numéro.*|\d\d)|À retenir)$/);
       }
     },
     60_000,
   );
+
+  it("titres longs : chaque titre de section est suivi de texte sur sa page", async () => {
+    const contenu: ContenuGuide = {
+      ...GUIDE_525,
+      sections: Array.from({ length: 6 }, (_, i) => ({
+        titre: `Partie ${i + 1} : ${"un titre de section vraiment long ".repeat(3)}`.slice(0, 120),
+        paragraphes: [para(1500), para(900)],
+        puces: Array(4).fill(para(300)),
+      })),
+    };
+    const pdf = await rendreGuidePdf(contenu);
+    if (!avecPdftotext) return;
+    let titres = 0;
+    for (const page of pagesTexte(pdf).slice(2, -1)) {
+      const plat = page.replace(/\s+/g, " ");
+      for (const m of plat.matchAll(/Partie \d : un titre/g)) {
+        titres += 1;
+        expect(plat.slice(m.index)).toContain("Un paragraphe de contenu");
+      }
+      // Un « À retenir » n'est jamais le dernier texte de la page.
+      expect(plat).not.toMatch(/À retenir (Axion IA|\d+ \/ \d+|\s)*$/);
+    }
+    expect(titres).toBe(6);
+  }, 60_000);
 
   it("titre de 120 caractères, 20 sections, 10 puces de 300 caractères : se rend, borné", async () => {
     const contenu: ContenuGuide = {

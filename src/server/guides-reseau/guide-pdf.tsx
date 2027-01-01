@@ -184,6 +184,19 @@ const s = StyleSheet.create({
     paddingVertical: mm(4),
     paddingHorizontal: mm(5),
   },
+  // L'encadré en deux morceaux jointifs : aucun arrondi ni marge à la jonction.
+  encadreHaut: {
+    marginBottom: 0,
+    paddingBottom: 0,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+  encadreSuite: {
+    marginTop: 0,
+    paddingTop: 0,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+  },
   encadreTitre: { fontSize: 12, fontWeight: 800, color: C.briqueProfonde, marginBottom: mm(2) },
   puce: { flexDirection: "row", marginBottom: mm(1.6) },
   puceTexte: { flex: 1, fontSize: 10.5, lineHeight: 1.5, marginLeft: mm(2.6) },
@@ -327,41 +340,64 @@ function Cadre({ titre }: { titre: string }) {
   );
 }
 
+function Puce({ texte }: { texte: string }) {
+  return (
+    <View style={s.puce}>
+      <Svg width={mm(4)} height={mm(4)} viewBox="0 0 20 20" style={{ marginTop: 2 }}>
+        <Circle cx={10} cy={10} r={9.6} fill={C.vert} />
+        <Path
+          d="M5.5 10.4l3 3 6-6.4"
+          fill="none"
+          stroke={C.papier}
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+      <T style={s.puceTexte}>{txt(texte)}</T>
+    </View>
+  );
+}
+
 function SectionBloc({ section, i }: { section: SectionGuide; i: number }) {
+  const [premier, ...suite] = section.paragraphes;
+  const [premierePuce, ...autresPuces] = section.puces;
   return (
     <>
-      {/* Jamais de titre seul en bas de page : il réclame de la place après lui. */}
-      <View style={s.enteteSection} wrap={false} minPresenceAhead={90}>
-        <T style={s.grandNum}>{num(i)}</T>
-        <TitreAccent style={s.titreSection} texte={txt(section.titre)} />
+      {/*
+        Titre et premier paragraphe indissociables : jamais de titre seul en bas de page. Le bloc est
+        BORNÉ par le schéma (titre 120, paragraphe 1 500 caractères, aucun retour à la ligne) : il tient
+        toujours dans une page.
+      */}
+      <View wrap={false}>
+        <View style={s.enteteSection}>
+          <T style={s.grandNum}>{num(i)}</T>
+          <TitreAccent style={s.titreSection} texte={txt(section.titre)} />
+        </View>
+        {premier !== undefined && <T style={s.paragraphe}>{txt(premier)}</T>}
       </View>
-      {section.paragraphes.map((p, j) => (
+      {suite.map((p, j) => (
         <T key={j} style={s.paragraphe} orphans={3} widows={3}>
           {txt(p)}
         </T>
       ))}
-      {section.puces.length > 0 && (
-        <View style={s.encadre}>
-          <T style={s.encadreTitre} minPresenceAhead={40}>
-            À retenir
-          </T>
-          {section.puces.map((p, j) => (
-            <View key={j} style={s.puce} wrap={false}>
-              <Svg width={mm(4)} height={mm(4)} viewBox="0 0 20 20" style={{ marginTop: 2 }}>
-                <Circle cx={10} cy={10} r={9.6} fill={C.vert} />
-                <Path
-                  d="M5.5 10.4l3 3 6-6.4"
-                  fill="none"
-                  stroke={C.papier}
-                  strokeWidth={2.2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-              <T style={s.puceTexte}>{txt(p)}</T>
+      {premierePuce !== undefined && (
+        <>
+          {/* « À retenir » reste avec sa première puce (300 caractères au plus). */}
+          <View style={[s.encadre, autresPuces.length > 0 ? s.encadreHaut : {}]} wrap={false}>
+            <T style={s.encadreTitre}>À retenir</T>
+            <Puce texte={premierePuce} />
+          </View>
+          {autresPuces.length > 0 && (
+            <View style={[s.encadre, s.encadreSuite]}>
+              {autresPuces.map((p, j) => (
+                <View key={j} wrap={false}>
+                  <Puce texte={p} />
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          )}
+        </>
       )}
       <View style={s.separation} />
     </>
