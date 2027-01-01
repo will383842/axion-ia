@@ -78,6 +78,31 @@ describe("🔴 REFONTE-525 — mêmes mots que la v1", () => {
   }
 });
 
+/** Titres d'articles, dans l'ordre de l'arbre (la prop `title` des sections). */
+function titresDArticles(composant: unknown, data: LettreMissionData): string[] {
+  const titres: string[] = [];
+  const parcourir = (noeud: React.ReactNode): void => {
+    if (Array.isArray(noeud)) return noeud.forEach(parcourir);
+    if (!React.isValidElement(noeud)) return;
+    const props = noeud.props as { title?: unknown; children?: React.ReactNode };
+    if (typeof props.title === "string") titres.push(props.title);
+    parcourir(props.children);
+  };
+  const rendre = composant as (p: object) => React.ReactNode;
+  parcourir(rendre({ data, identite: IDENTITE_525 }));
+  return titres;
+}
+
+describe("🔴 REFONTE-528 — mêmes articles que la v1, dans le même ordre", () => {
+  for (const [nom, data] of CAS_525) {
+    it(nom, () => {
+      const avant = titresDArticles(LettreV1, data);
+      expect(avant.length).toBeGreaterThanOrEqual(11);
+      expect(titresDArticles(LettreMissionPdf, data)).toEqual(avant);
+    });
+  }
+});
+
 describe("REFONTE-525 — registre des versions de la lettre de mission", () => {
   it("v1 archivée, v2 et v3 arrêtées, v4 courante : chacune garde son composant", () => {
     expect(composantGabarit("lettre_mission", 1)).toBe(LettreV1);

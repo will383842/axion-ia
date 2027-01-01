@@ -666,9 +666,15 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
   // Les zones de signature du devis viennent du socle (REFONTE-490).
   "src/server/qualiopi/documents/base-layout.tsx":
     "00cbb47125b52d38d8636b6a924031827d86ff7ed54de8ba679f35c0b4902806",
+  // 01/01/2027 (REFONTE-528) : dessin de la lettre de mission v4. Ces deux sources servent aussi
+  // à d'autres pièces (contrats, conventions, pièces du dossier) : la même règle s'y applique.
+  "src/server/qualiopi/documents/charte/v3/contrat.tsx":
+    "970eb908bd7e9e277d1ca2658e6a7df7006ea1248669b509495a5c461fe0cf0f",
+  "src/server/qualiopi/documents/charte/v3/dossier.tsx":
+    "59e7ddaf9b41a8b9bdf3f986d0d4b5ab860ddf73730701e9672400c663ff12ac",
 };
 
-describe("⛔ le dessin des devis (v8, v9) et factures (v4, v5) ne change pas sans qu'on tranche", () => {
+describe("⛔ le dessin des devis (v8, v9), factures (v4, v5) et lettre (v4) ne change pas sans qu'on tranche", () => {
   const mesure = (chemin: string): string =>
     createHash("sha256")
       .update(texteMesurable(readFileSync(join(process.cwd(), chemin), "utf8")), "utf8")
@@ -680,7 +686,7 @@ describe("⛔ le dessin des devis (v8, v9) et factures (v4, v5) ne change pas sa
       .map(([chemin]) => `${chemin} → ${mesure(chemin)}`);
     expect(
       modifies,
-      "Une source du dessin des devis et factures émis a changé.\n" +
+      "Une source du dessin des devis, factures ou lettres de mission émis a changé.\n" +
         "  · Si le rendu de ces pièces est INCHANGÉ (ajout d'un composant ou d'une propriété " +
         "facultative pour une autre famille, renommage, commentaire) : vérifiez-le en comparant le " +
         "PDF avant et après, puis reportez l'empreinte ci-dessus, sans changer de version.\n" +

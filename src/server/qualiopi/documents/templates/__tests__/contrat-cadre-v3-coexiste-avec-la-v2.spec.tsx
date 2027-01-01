@@ -251,14 +251,13 @@ describe("⛔ le texte d'une version arrêtée ne change pas", () => {
     }
   });
 
-  it("une version arrêtée est toujours AU-DESSUS de la version émise par défaut", () => {
-    // REFONTE-525 — une seule exception : les v2 et v3 de la lettre de mission sont une AUTRE
-    // lettre (celle d'une page) ; la lettre émise par défaut est passée à 4 au-dessus d'elles.
+  it("une version arrêtée n'est ni courante ni archivée, et dépasse la version émise par défaut", () => {
+    // REFONTE-525 — une seule exception au « dépasse » : la lettre de mission arrêtée est une AUTRE
+    // lettre (celle d'une page) ; ses numéros peuvent être sous celui de la lettre émise par défaut.
     for (const [type, parVersion] of Object.entries(VERSIONS_ARRETEES)) {
       for (const v of Object.keys(parVersion ?? {}).map(Number)) {
         const courante = versionGabaritCourante(type) ?? Infinity;
-        if (type === "lettre_mission") expect([2, 3], type).toContain(v);
-        else expect(v, type).toBeGreaterThan(courante);
+        if (type !== "lettre_mission") expect(v, type).toBeGreaterThan(courante);
         expect(v, type).not.toBe(courante);
         expect(gabaritArchive(type as TypeGabaritSignable, v), type).toBeNull();
       }

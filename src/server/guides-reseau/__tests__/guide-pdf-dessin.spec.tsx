@@ -18,7 +18,10 @@ const avecPdftotext = !spawnSync("pdftotext", ["-v"]).error;
 function pagesTexte(pdf: Buffer): string[] {
   const f = join(mkdtempSync(join(tmpdir(), "guide-")), "g.pdf");
   writeFileSync(f, pdf);
-  return execFileSync("pdftotext", [f, "-"]).toString("utf8").split("\f").slice(0, -1);
+  return execFileSync("pdftotext", ["-enc", "UTF-8", f, "-"])
+    .toString("utf8")
+    .split("\f")
+    .slice(0, -1);
 }
 
 const para = (n: number) =>
@@ -41,7 +44,7 @@ describe("guide : mêmes mots qu'avant le dessin", () => {
 });
 
 describe("guide : mise en page", () => {
-  it.each([120, 400, 700, 1000, 1300, 1500])(
+  it.skipIf(!avecPdftotext).each([120, 400, 700, 1000, 1300, 1500])(
     "paragraphes de %i caractères : aucun titre de section seul en bas de page",
     async (n) => {
       const contenu: ContenuGuide = {
@@ -53,7 +56,6 @@ describe("guide : mise en page", () => {
         })),
       };
       const pdf = await rendreGuidePdf(contenu);
-      if (!avecPdftotext) return;
       // Pages intérieures : sans couverture, sommaire ni page de fin.
       for (const page of pagesTexte(pdf).slice(2, -1)) {
         const lignes = page
@@ -68,29 +70,35 @@ describe("guide : mise en page", () => {
     60_000,
   );
 
-  it("titres longs : chaque titre de section est suivi de texte sur sa page", async () => {
-    const contenu: ContenuGuide = {
-      ...GUIDE_525,
-      sections: Array.from({ length: 6 }, (_, i) => ({
-        titre: `Partie ${i + 1} : ${"un titre de section vraiment long ".repeat(3)}`.slice(0, 120),
-        paragraphes: [para(1500), para(900)],
-        puces: Array(4).fill(para(300)),
-      })),
-    };
-    const pdf = await rendreGuidePdf(contenu);
-    if (!avecPdftotext) return;
-    let titres = 0;
-    for (const page of pagesTexte(pdf).slice(2, -1)) {
-      const plat = page.replace(/\s+/g, " ");
-      for (const m of plat.matchAll(/Partie \d : un titre/g)) {
-        titres += 1;
-        expect(plat.slice(m.index)).toContain("Un paragraphe de contenu");
+  it.skipIf(!avecPdftotext)(
+    "titres longs : chaque titre de section est suivi de texte sur sa page",
+    async () => {
+      const contenu: ContenuGuide = {
+        ...GUIDE_525,
+        sections: Array.from({ length: 6 }, (_, i) => ({
+          titre: `Partie ${i + 1} : ${"un titre de section vraiment long ".repeat(3)}`.slice(
+            0,
+            120,
+          ),
+          paragraphes: [para(1500), para(900)],
+          puces: Array(4).fill(para(300)),
+        })),
+      };
+      const pdf = await rendreGuidePdf(contenu);
+      let titres = 0;
+      for (const page of pagesTexte(pdf).slice(2, -1)) {
+        const plat = page.replace(/\s+/g, " ");
+        for (const m of plat.matchAll(/Partie \d : un titre/g)) {
+          titres += 1;
+          expect(plat.slice(m.index)).toContain("Un paragraphe de contenu");
+        }
+        // Un « À retenir » n'est jamais le dernier texte de la page.
+        expect(plat).not.toMatch(/À retenir (Axion IA|\d+ \/ \d+|\s)*$/);
       }
-      // Un « À retenir » n'est jamais le dernier texte de la page.
-      expect(plat).not.toMatch(/À retenir (Axion IA|\d+ \/ \d+|\s)*$/);
-    }
-    expect(titres).toBe(6);
-  }, 60_000);
+      expect(titres).toBe(6);
+    },
+    60_000,
+  );
 
   it("titre de 120 caractères, 20 sections, 10 puces de 300 caractères : se rend, borné", async () => {
     const contenu: ContenuGuide = {
@@ -107,9 +115,12 @@ describe("guide : mise en page", () => {
     expect(pages).toBeLessThanOrEqual(30);
   }, 90_000);
 
-  it("aucun signe absent des polices dans le texte fixe", async () => {
-    const pdf = await rendreGuidePdf(GUIDE_525);
-    if (!avecPdftotext) return;
-    expect(pagesTexte(pdf).join("")).not.toMatch(/[≥→�]/);
-  }, 60_000);
+  it.skipIf(!avecPdftotext)(
+    "aucun signe absent des polices dans le texte fixe",
+    async () => {
+      const pdf = await rendreGuidePdf(GUIDE_525);
+      expect(pagesTexte(pdf).join("")).not.toMatch(/[≥→�]/);
+    },
+    60_000,
+  );
 });
