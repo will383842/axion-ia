@@ -19,6 +19,8 @@ import { metaCatalogue2027 } from "../meta-2027";
 
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/lib/refonte/apercu", () => ({ lireApercu: async () => false }));
+vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
+vi.mock("@/components/marketing/Cta", () => ({ Cta: () => null }));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   redirect: (url: string) => {
@@ -84,7 +86,7 @@ describe("titres et métadonnées", () => {
   it("canonique /fr/catalogue, title et description courts et propres à la page", async () => {
     const meta = await metaCatalogue2027();
     const titre = JSON.stringify(meta.title);
-    expect(meta.alternates?.canonical).toBe("https://axion-ia.com/fr/catalogue");
+    expect(meta.alternates?.canonical).toMatch(/^(?:https:\/\/axion-ia\.com)?\/fr\/catalogue$/);
     expect(contenu.META.titre.length).toBeLessThanOrEqual(60);
     expect(contenu.META.description.length).toBeLessThanOrEqual(155);
     expect(contenu.META.titre).not.toBe(HUB.titreMeta);

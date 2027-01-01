@@ -32,10 +32,13 @@ export const COUVERTURE = {
   hauteur: 636,
 } as const;
 
+/** Pas de tiret long sur la page : deux titres du catalogue en portent un, remplacé à l'affichage seulement. */
+const sansTiretLong = (texte: string) => texte.replace(/ — /g, " : ");
+
 const ficheDe = (f: Parameters<typeof nomPublic>[0]) => ({
   href: `/fr/formations/${f.slugFr}`,
-  nom: nomPublic(f),
-  description: t(descriptionPublique(f)),
+  nom: t(sansTiretLong(nomPublic(f))),
+  description: t(sansTiretLong(descriptionPublique(f))),
 });
 
 export const GROUPES_FORMATIONS = [
